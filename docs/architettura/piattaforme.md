@@ -195,3 +195,7 @@ Il runner Flutter esiste in `macos/` (id `com.freekmusic.player`). `just_audio_m
 | [D-539](../decisioni.md) | Nome FreeKmusic, `applicationId` `com.freekmusic.player`, pacchetto Dart e `namespace` invariati. |
 | [D-540](../decisioni.md) | Verifica di compatibilità con `ci.yml` lanciato a mano su tutte le piattaforme. |
 | [D-637](../decisioni.md), [D-654](../decisioni.md) | Librerie video di media_kit per piattaforma; esclusione dalla lite. |
+
+## Rimandi dal kickoff del 30/11 (Android)
+- **Ripresa all'aggancio (I-11)**: ricevitore nel manifest per `ACTION_ACL_CONNECTED` (esente dai limiti dei broadcast impliciti, vuole `BLUETOOTH_CONNECT`, D-201), `CompanionDeviceManager` con `uses-feature android.software.companion_device_setup` (non obbligatoria), `CompanionDeviceService` e `startObservingDevicePresence` solo da API 31; da API 26 a 30 e su rifiuto resta la notifica «Riprendi». Nuovo permesso `REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND`. Tutto **da verificare sul telefono** (Mi A3 Android 11 e Redmi). Progetto in [`riproduzione-e-coda.md`](riproduzione-e-coda.md).
+- **Trasloco (I-15)**: `ReceiveService` (servizio `specialUse`) con un testo nuovo tiene vivi entrambi i dispositivi; in più un `WifiManager.WifiLock` (`WIFI_MODE_FULL_HIGH_PERF`, permesso `WAKE_LOCK` già presente) per non far dormire il Wi-Fi a schermo spento; i file ricevuti passano da MediaStore come i download (`publishesToMediaStore`). Da verificare sul telefono con lo schermo spento 5 min. Progetto in [`sync-backup-jam.md`](sync-backup-jam.md).

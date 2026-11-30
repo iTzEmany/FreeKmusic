@@ -4,6 +4,15 @@ Aggiornato: 2026-11-28 · Stato: refactor «playlist-aggiungi-e-casuale» (fasi 
 ## Prossima sessione
 Feature «Continua qui» (I-09, kickoff del 28/11): fasi scritte [`fasi/fase-171-continua-qui-manda-e-prendi.md`](fasi/fase-171-continua-qui-manda-e-prendi.md) e [`fasi/fase-172-continua-qui-brani-mancanti-e-suggerimento.md`](fasi/fase-172-continua-qui-brani-mancanti-e-suggerimento.md); requisiti in [`feature/feature-continua-qui.md`](feature/feature-continua-qui.md). Prompt: `/pilot phase 171`.
 
+Dopo «Continua qui», le idee mancanti (kickoff del 30/11, cinque pacchetti, D-780…D-803 in `decisioni.md`), fasi scritte in `fasi/` nell'ordine:
+- 173 «Azioni complete» (I-01, I-07, I-06, I-05) · [`feature/feature-azioni-complete.md`](feature/feature-azioni-complete.md)
+- 174 «Podcast» (I-02, I-03, I-04, I-08, migrazione 26) · [`feature/feature-podcast.md`](feature/feature-podcast.md)
+- 175 «Offline automatico» (I-10, migrazione 27) e 176 «Ripresa all'aggancio» (I-11, solo Android) · [`feature/feature-offline-e-ripresa.md`](feature/feature-offline-e-ripresa.md)
+- 177 «Controllo della libreria e versione migliore» (I-12, I-13; mockup `mockups/libreria-e-regole/b-salute/`) e 178 «Regole su dispositivo e Un anno fa oggi» (I-14, I-16, migrazione 28, dopo la 175) · [`feature/feature-libreria-e-regole.md`](feature/feature-libreria-e-regole.md)
+- 179-180 «Trasloco» (I-15; mockup `mockups/trasloco/a-procedura/`) · [`feature/feature-trasloco.md`](feature/feature-trasloco.md)
+
+Architettura in fondo ai documenti di `architettura/` (sezioni «… — progetto»), rischi R100-R137 in `99-rischi-e-fallback.md`. I numeri di migrazione 26-28 valgono se le fasi vanno in quest'ordine: altrimenti il primo libero. Prompt: `/pilot phase 173` (una fase alla volta).
+
 Altri obiettivi possibili:
 0. **Seguiti della revisione di architettura delle fasi 162-169**: le 8 voci in [`prossimi-lavori.md`](prossimi-lavori.md) («Dalla revisione di architettura delle fasi 162-169»): un solo «Home bloccata», pulizia delle impostazioni in `PlaylistOps.delete`, parti delle playlist guidate da `OfferService`, esenzione dai limiti dopo la validazione, pausa 429 del karaoke, `KaraokeRadio` fuori da `PlayerController`, helper delle liste miste, righe ombra create in un solo modo. Prompt: `/refactor` oppure una fase scritta a mano.
 1. Memoria della griglia (era la «fase 162» proposta il 25/11, mai scritta): RSS dopo il giro della libreria a 778 MB contro la soglia di 680; provare a limitare `imageCache` sul desktop o `cacheWidth` delle copertine della griglia, poi rimisurare. Numero di fase: 170.
