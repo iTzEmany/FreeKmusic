@@ -5,22 +5,22 @@ verifica nel codice dei casi d'uso. Le idee più vecchie stanno in [`13-idee-fut
 
 | ID | Tipo (base/incompleta/nuova) | Titolo | Perché | Valore | Costo | Stato | Data |
 |---|---|---|---|---|---|---|---|
-| I-01 | incompleta | Menu completo dei risultati online | Mancano preferito, vai all'album, dettagli, condividi, che i brani locali hanno | alto | M | scelta | 2026-11-28 |
-| I-02 | incompleta | Puntate podcast nel menu come i brani | Niente playlist, coda, preferiti, condividi dal menu della puntata | medio | M | scelta | 2026-11-28 |
-| I-03 | incompleta | Selezione multipla delle puntate | Niente «segna tutte ascoltate» o «scarica queste» | medio | M | scelta | 2026-11-28 |
-| I-04 | incompleta | Conferma o annulla sulla cancellazione del file di una puntata | Si cancella subito, senza conferma né annulla | medio | S | scelta | 2026-11-28 |
-| I-05 | incompleta | Annulla dopo l'eliminazione di una playlist (anche intelligente) | Solo conferma; le regole di una intelligente si perdono | medio | M | scelta | 2026-11-28 |
-| I-06 | incompleta | Rinomina ed elimina dal menu dell'elenco playlist | Oggi bisogna aprire la playlist | medio | S | scelta | 2026-11-28 |
-| I-07 | incompleta | Selezione multipla più ricca sui brani in streaming | Solo scarica o togli: niente preferiti né condivisione | medio | M | scelta | 2026-11-28 |
-| I-08 | incompleta | Ricerca e filtri nelle puntate | Feed lunghi senza ricerca né «non ascoltate» / «scaricate» | medio | M | scelta | 2026-11-28 |
+| I-01 | incompleta | Menu completo dei risultati online | Mancano preferito, vai all'album, dettagli, condividi, che i brani locali hanno | alto | M | in sviluppo | 2026-11-28 |
+| I-02 | incompleta | Puntate podcast nel menu come i brani | Niente playlist, coda, preferiti, condividi dal menu della puntata | medio | M | in sviluppo | 2026-11-28 |
+| I-03 | incompleta | Selezione multipla delle puntate | Niente «segna tutte ascoltate» o «scarica queste» | medio | M | in sviluppo | 2026-11-28 |
+| I-04 | incompleta | Conferma o annulla sulla cancellazione del file di una puntata | Si cancella subito, senza conferma né annulla | medio | S | in sviluppo | 2026-11-28 |
+| I-05 | incompleta | Annulla dopo l'eliminazione di una playlist (anche intelligente) | Solo conferma; le regole di una intelligente si perdono | medio | M | in sviluppo | 2026-11-28 |
+| I-06 | incompleta | Rinomina ed elimina dal menu dell'elenco playlist | Oggi bisogna aprire la playlist | medio | S | in sviluppo | 2026-11-28 |
+| I-07 | incompleta | Selezione multipla più ricca sui brani in streaming | Solo scarica o togli: niente preferiti né condivisione | medio | M | in sviluppo | 2026-11-28 |
+| I-08 | incompleta | Ricerca e filtri nelle puntate | Feed lunghi senza ricerca né «non ascoltate» / «scaricate» | medio | M | in sviluppo | 2026-11-28 |
 | I-09 | nuova | «Continua qui» fra dispositivi | Pausa sul telefono, ripresa sul PC dallo stesso punto | alto | M | in sviluppo | 2026-11-28 |
-| I-10 | nuova | Offline automatico | Preferiti, daylist e recenti scaricati da soli (Wi-Fi, in carica, tetto di spazio) | alto | M | scelta | 2026-11-28 |
-| I-11 | nuova | Ripresa all'aggancio di auto o cuffie | La musica riparte da dove era quando si collega il Bluetooth | alto | M | scelta | 2026-11-28 |
-| I-12 | nuova | Controllo della libreria | Copertine, testi, tag mancanti e file rotti, correzione in blocco | medio | M | scelta | 2026-11-28 |
-| I-13 | nuova | «Versione migliore» di un brano | Sostituisce un file di bassa qualità tenendo playlist e ascolti | medio | M | scelta | 2026-11-28 |
-| I-14 | nuova | Regole intelligenti «su questo dispositivo» | «Scaricato qui», «non ancora sul telefono» | medio | S | scelta | 2026-11-28 |
-| I-15 | nuova | Trasloco su un telefono nuovo via LAN | Libreria, impostazioni e download in un tocco, senza cloud | medio | M | scelta | 2026-11-28 |
-| I-16 | nuova | «Un anno fa oggi» | Brani ascoltati in questo periodo negli anni passati | basso | S | scelta | 2026-11-28 |
+| I-10 | nuova | Offline automatico | Preferiti, daylist e recenti scaricati da soli (Wi-Fi, in carica, tetto di spazio) | alto | M | in sviluppo | 2026-11-28 |
+| I-11 | nuova | Ripresa all'aggancio di auto o cuffie | La musica riparte da dove era quando si collega il Bluetooth | alto | M | in sviluppo | 2026-11-28 |
+| I-12 | nuova | Controllo della libreria | Copertine, testi, tag mancanti e file rotti, correzione in blocco | medio | M | in sviluppo | 2026-11-28 |
+| I-13 | nuova | «Versione migliore» di un brano | Sostituisce un file di bassa qualità tenendo playlist e ascolti | medio | M | in sviluppo | 2026-11-28 |
+| I-14 | nuova | Regole intelligenti «su questo dispositivo» | «Scaricato qui», «non ancora sul telefono» | medio | S | in sviluppo | 2026-11-28 |
+| I-15 | nuova | Trasloco su un telefono nuovo via LAN | Libreria, impostazioni e download in un tocco, senza cloud | medio | M | in sviluppo | 2026-11-28 |
+| I-16 | nuova | «Un anno fa oggi» | Brani ascoltati in questo periodo negli anni passati | basso | S | in sviluppo | 2026-11-28 |
 | I-17 | base | Voto a stelle e regola «voto» nelle playlist intelligenti | Ce l'hanno Namida e Symfonium | alto | S/M | proposta | 2026-11-28 |
 | I-18 | base | Cartelle escluse dalla scansione | Suonerie e audio di chat fuori dalla libreria (esclusione non trovata nel codice, da confermare) | medio | S | proposta | 2026-11-28 |
 | I-19 | base | EQ parametrico con profili AutoEQ per cuffie | Estende l'equalizzatore di oggi | medio | M | proposta | 2026-11-28 |
