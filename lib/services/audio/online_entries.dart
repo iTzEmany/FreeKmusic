@@ -46,6 +46,24 @@ class RadioEntry {
   final DateTime addedAt;
 }
 
+/// A track streamed from another device on the LAN («Continua qui»): plain HTTP plus a header.
+class LanSource {
+  const LanSource({
+    required this.uri,
+    this.headers = const {},
+    required this.title,
+    this.artist,
+    this.album,
+    this.durationMs = 0,
+  });
+
+  final Uri uri;
+  final Map<String, String> headers;
+  final String title;
+  final String? artist, album;
+  final int durationMs;
+}
+
 /// In-memory registry of the online entries of this session. Never written to
 /// the database; ids are never reused, even after [forget].
 class OnlineEntries {
@@ -55,7 +73,18 @@ class OnlineEntries {
   final Map<int, OnlineEntry> _entries = {};
   final Map<int, RadioEntry> _radios = {};
   final Map<String, int> _radioIds = {};
+  final Map<int, LanSource> _lans = {};
   int _last = 0;
+
+  int registerLan(LanSource s) {
+    final id = --_last;
+    _lans[id] = s;
+    return id;
+  }
+
+  LanSource? lanOf(int id) => _lans[id];
+
+  bool isLanId(int id) => _lans.containsKey(id);
 
   int register(YtResult result, {String? seedTitle, bool suggested = false}) {
     final id = --_last;
@@ -129,6 +158,7 @@ class OnlineEntries {
 
   void forget(int id) {
     _entries.remove(id);
+    _lans.remove(id);
     final radio = _radios.remove(id);
     if (radio != null) _radioIds.remove(radio.station.id);
   }
@@ -137,6 +167,8 @@ class OnlineEntries {
   Track? trackOf(int id) {
     final radio = _radios[id];
     if (radio != null) return _radioTrack(radio);
+    final lan = _lans[id];
+    if (lan != null) return _lanTrack(id, lan);
     final e = _entries[id];
     if (e == null) return null;
     final r = e.result;
@@ -163,6 +195,29 @@ class OnlineEntries {
       playCount: 0,
     );
   }
+
+  Track _lanTrack(int id, LanSource s) => Track(saved: false, coverSource: 0,
+        id: id,
+        path: 'lan:$id',
+        title: s.title,
+        artist: s.artist ?? '',
+        album: s.album ?? '',
+        albumKey: '',
+        durationMs: s.durationMs,
+        format: 'lan',
+        sizeBytes: 0,
+        mtimeMs: 0,
+        hasCover: false,
+        coverKey: null,
+        isFavorite: false,
+        enrichStatus: 0,
+        userEdited: false,
+        missing: false,
+        ignored: false,
+        kind: 0,
+        addedAt: _now().millisecondsSinceEpoch,
+        playCount: 0,
+      );
 
   Track _radioTrack(RadioEntry e) => Track(saved: false, coverSource: 0, 
         id: e.id,

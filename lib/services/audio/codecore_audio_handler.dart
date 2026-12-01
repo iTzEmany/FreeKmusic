@@ -236,6 +236,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Told (without waiting) when a SAVED stream row cannot play because YouTube no longer has the video.
   void Function(Track row)? onStreamGone;
 
+  /// A LAN entry («Continua qui») could not be loaded or broke while playing; called once per failure.
+  void Function(int id)? onLanFailed;
+
   /// The «Alta qualità» karaoke hook: the backing-track file to play instead of [track]'s own
   /// (null = the normal path). [streamKey] is the stream cache key for a streamed track.
   Future<String?> Function(Track track, String? streamKey)? karaokeSource;
@@ -592,6 +595,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final isOnline = isOnlineId(id);
     var entry = isOnline ? online?.entryOf(id) : null;
     final radio = isOnline ? online?.radioOf(id) : null;
+    final lan = isOnline ? online?.lanOf(id) : null;
     // Downloaded since it was queued (D-81): the library file plays, not a stream.
     final libId = entry == null ? null : await _downloadedId(entry.result);
     final libTrack = libId == null ? null : await _tracks.getById(libId);
@@ -659,7 +663,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     var ageGated = false; // age-restricted video with no audio-only substitute
     try {
       // A ready backing track plays instead of the file or the stream (after the «loading» state is out).
-      var karaoke = radio == null ? await karaokeSource?.call(track, streamKey) : null;
+      var karaoke = radio == null && lan == null ? await karaokeSource?.call(track, streamKey) : null;
       if (token != _loadToken) return;
       var baseLoaded = false;
       if (karaoke != null) {
@@ -678,6 +682,11 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         _radioBusy = true;
         if (play) _notifyRadioStart(radio.station);
         await _backend.loadUri(_streamUri(radio.station));
+      } else if (lan != null) {
+        // The old track stops now, not when the other device answers.
+        if (_state == BackendState.playing) await _backend.pause();
+        if (token != _loadToken) return;
+        await _backend.loadUri(lan.uri, headers: lan.headers);
       } else if (baseLoaded) {
         if (entry != null && streamKey != null && _shadowId == null) {
           await _bindShadow(streamKey, entry.id, token);
@@ -778,6 +787,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       }
       if (e.interrupted) _interruptedRetries = 0;
       AppLog.w('load failed: ${e.message}');
+      if (lan != null) onLanFailed?.call(id);
       if (radio != null) {
         _radioBusy = false;
         _radioRetries = 0;
@@ -1308,6 +1318,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
           _current != null &&
           _isRemoteEpisode(_current!)) {
         unawaited(_onStreamCut());
+      } else if (!_loadBusy && _current != null && online?.isLanId(_current!.id) == true) {
+        unawaited(_onLanCut());
       }
       return;
     }
@@ -1424,6 +1436,19 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       _loadToken,
       play: _playWhenReady,
     );
+  }
+
+  /// The other device went away while a LAN entry played: skip like an unreachable track.
+  Future<void> _onLanCut() async {
+    final cur = _current;
+    if (cur == null || _handlingCompleted) return;
+    _handlingCompleted = true;
+    try {
+      onLanFailed?.call(cur.id);
+      await _onLoadFailure(PlaybackFailureReason.onlineUnavailable, cur, _loadToken, play: _playWhenReady);
+    } finally {
+      _handlingCompleted = false;
+    }
   }
 
   /// The player failed on a streamed episode that was already playing.
