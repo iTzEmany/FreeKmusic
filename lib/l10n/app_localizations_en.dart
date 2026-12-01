@@ -8871,12 +8871,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String continueListeningResume(String name) {
-    return 'Listening on $name · Resume here';
+    return 'Listening on $name: Resume here';
   }
 
   @override
   String continueResumeTrack(String track) {
-    return 'Resume here · $track';
+    return 'Resume here: $track';
   }
 
   @override
@@ -8897,7 +8897,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String continueArrivedSkipped(String name, String skipped) {
-    return 'Continuing from $name · $skipped';
+    return 'Continuing from $name, $skipped';
   }
 
   @override

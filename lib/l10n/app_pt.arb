@@ -4615,7 +4615,7 @@
     }
   },
   "continueResume": "Retomar aqui",
-  "continueListeningResume": "A ouvir em {name} · Retomar aqui",
+  "continueListeningResume": "A ouvir em {name}: Retomar aqui",
   "@continueListeningResume": {
     "placeholders": {
       "name": {
@@ -4623,7 +4623,7 @@
       }
     }
   },
-  "continueResumeTrack": "Retomar aqui · {track}",
+  "continueResumeTrack": "Retomar aqui: {track}",
   "@continueResumeTrack": {
     "placeholders": {
       "track": {
@@ -4647,7 +4647,7 @@
       }
     }
   },
-  "continueArrivedSkipped": "A continuar de {name} · {skipped}",
+  "continueArrivedSkipped": "A continuar de {name}, {skipped}",
   "@continueArrivedSkipped": {
     "placeholders": {
       "name": {

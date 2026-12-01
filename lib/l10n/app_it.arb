@@ -5158,7 +5158,7 @@
     }
   },
   "continueResume": "Riprendi qui",
-  "continueListeningResume": "In ascolto su {name} · Riprendi qui",
+  "continueListeningResume": "In ascolto su {name}: Riprendi qui",
   "@continueListeningResume": {
     "placeholders": {
       "name": {
@@ -5166,7 +5166,7 @@
       }
     }
   },
-  "continueResumeTrack": "Riprendi qui · {track}",
+  "continueResumeTrack": "Riprendi qui: {track}",
   "@continueResumeTrack": {
     "placeholders": {
       "track": {
@@ -5190,7 +5190,7 @@
       }
     }
   },
-  "continueArrivedSkipped": "Continua da {name} · {skipped}",
+  "continueArrivedSkipped": "Continua da {name}, {skipped}",
   "@continueArrivedSkipped": {
     "placeholders": {
       "name": {

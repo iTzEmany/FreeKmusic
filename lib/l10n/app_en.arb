@@ -4429,7 +4429,7 @@
     }
   },
   "continueResume": "Resume here",
-  "continueListeningResume": "Listening on {name} · Resume here",
+  "continueListeningResume": "Listening on {name}: Resume here",
   "@continueListeningResume": {
     "placeholders": {
       "name": {
@@ -4437,7 +4437,7 @@
       }
     }
   },
-  "continueResumeTrack": "Resume here · {track}",
+  "continueResumeTrack": "Resume here: {track}",
   "@continueResumeTrack": {
     "placeholders": {
       "track": {
@@ -4461,7 +4461,7 @@
       }
     }
   },
-  "continueArrivedSkipped": "Continuing from {name} · {skipped}",
+  "continueArrivedSkipped": "Continuing from {name}, {skipped}",
   "@continueArrivedSkipped": {
     "placeholders": {
       "name": {

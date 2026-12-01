@@ -113,18 +113,18 @@ void main() {
 
   testWidgets('departure waiting: «Riprendi qui» resumes; failure is announced', (t) async {
     final (h, fake) = await open(t, listening: 'Pc');
-    await t.tap(find.text('In ascolto su Pc · Riprendi qui'));
+    await t.tap(find.text('In ascolto su Pc: Riprendi qui'));
     await t.pump();
     expect(fake.calls, ['resume']);
     await h.dispose(t);
   });
 
-  testWidgets('arrival: «Continua da Pc · 2 brani saltati», Annulla undoes', (t) async {
+  testWidgets('arrival: «Continua da Pc, 2 brani saltati», Annulla undoes', (t) async {
     final (h, fake) = await open(t);
     fake.arrivalsCtl.add(const ContinueOutcome(failure: null, skipped: 2, peerName: 'Pc'));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('Continua da Pc · 2 brani saltati'), findsOneWidget);
+    expect(find.text('Continua da Pc, 2 brani saltati'), findsOneWidget);
     // The test harness covers the snackbar's corner: call the action itself.
     t.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
     await t.pump();

@@ -8951,13 +8951,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get continueIdle => 'à l\'arrêt';
+  String get continueIdle => 'à l’arrêt';
 
   @override
   String get continueUnreachable => 'injoignable';
 
   @override
-  String get continueOutdated => 'Mets l\'app à jour pour reprendre ici';
+  String get continueOutdated => 'Mets l’app à jour pour reprendre ici';
 
   @override
   String get continueJamNote => 'Quitte la Jam pour reprendre ailleurs';
@@ -8972,12 +8972,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String continueListeningResume(String name) {
-    return 'Écoute sur $name · Reprendre ici';
+    return 'Écoute sur $name : reprendre ici';
   }
 
   @override
   String continueResumeTrack(String track) {
-    return 'Reprendre ici · $track';
+    return 'Reprendre ici : $track';
   }
 
   @override
@@ -8998,7 +8998,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String continueArrivedSkipped(String name, String skipped) {
-    return 'Suite depuis $name · $skipped';
+    return 'Suite depuis $name, $skipped';
   }
 
   @override
@@ -9018,7 +9018,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String continueFailTimeout(String name) {
-    return '$name n\'a pas répondu à temps';
+    return '$name n’a pas répondu à temps';
   }
 
   @override
@@ -9026,9 +9026,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String continueFailOutdated(String name) {
-    return 'Mets l\'app à jour sur $name pour reprendre';
+    return 'Mets l’app à jour sur $name pour reprendre';
   }
 
   @override
-  String get continueFailNothing => 'Rien n\'est en lecture';
+  String get continueFailNothing => 'Rien n’est en lecture';
 }

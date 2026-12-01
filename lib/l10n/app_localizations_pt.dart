@@ -8910,12 +8910,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String continueListeningResume(String name) {
-    return 'A ouvir em $name · Retomar aqui';
+    return 'A ouvir em $name: Retomar aqui';
   }
 
   @override
   String continueResumeTrack(String track) {
-    return 'Retomar aqui · $track';
+    return 'Retomar aqui: $track';
   }
 
   @override
@@ -8936,7 +8936,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String continueArrivedSkipped(String name, String skipped) {
-    return 'A continuar de $name · $skipped';
+    return 'A continuar de $name, $skipped';
   }
 
   @override

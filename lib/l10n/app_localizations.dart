@@ -13798,13 +13798,13 @@ abstract class AppLocalizations {
   /// No description provided for @continueListeningResume.
   ///
   /// In it, this message translates to:
-  /// **'In ascolto su {name} · Riprendi qui'**
+  /// **'In ascolto su {name}: Riprendi qui'**
   String continueListeningResume(String name);
 
   /// No description provided for @continueResumeTrack.
   ///
   /// In it, this message translates to:
-  /// **'Riprendi qui · {track}'**
+  /// **'Riprendi qui: {track}'**
   String continueResumeTrack(String track);
 
   /// No description provided for @continueArrived.
@@ -13822,7 +13822,7 @@ abstract class AppLocalizations {
   /// No description provided for @continueArrivedSkipped.
   ///
   /// In it, this message translates to:
-  /// **'Continua da {name} · {skipped}'**
+  /// **'Continua da {name}, {skipped}'**
   String continueArrivedSkipped(String name, String skipped);
 
   /// No description provided for @continueDone.
