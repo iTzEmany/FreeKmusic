@@ -2,7 +2,7 @@
 Aggiornato: 2026-11-28 · Stato: refactor «playlist-aggiungi-e-casuale» (fasi 162-164, #258 #259 #262), «invia-playlist-completa» (fasi 165-166, #260 #266) e «karaoke-casuale» (fasi 167-169, #261 #264 #265) **chiusi**; nessuna fase aperta; Flutter 3.47.9; schema DB invariato (v24).
 
 ## Prossima sessione
-Feature «Continua qui» (I-09, kickoff del 28/11): fasi scritte [`fasi/fase-171-continua-qui-manda-e-prendi.md`](storico/fasi/fase-171-continua-qui-manda-e-prendi.md) e [`fasi/fase-172-continua-qui-brani-mancanti-e-suggerimento.md`](fasi/fase-172-continua-qui-brani-mancanti-e-suggerimento.md); requisiti in [`feature/feature-continua-qui.md`](feature/feature-continua-qui.md). Prompt: `/pilot phase 171`.
+Feature «Continua qui» (I-09, kickoff del 28/11): fasi scritte [`fasi/fase-171-continua-qui-manda-e-prendi.md`](storico/fasi/fase-171-continua-qui-manda-e-prendi.md) e [`fasi/fase-172-continua-qui-brani-mancanti-e-suggerimento.md`](storico/fasi/fase-172-continua-qui-brani-mancanti-e-suggerimento.md); requisiti in [`feature/feature-continua-qui.md`](feature/feature-continua-qui.md). Prompt: `/pilot phase 171`.
 
 Dopo «Continua qui», le idee mancanti (kickoff del 30/11, cinque pacchetti, D-780…D-803 in `decisioni.md`), fasi scritte in `fasi/` nell'ordine:
 - 173 «Azioni complete» (I-01, I-07, I-06, I-05) · [`feature/feature-azioni-complete.md`](feature/feature-azioni-complete.md)
