@@ -1188,6 +1188,70 @@ void main() {
     expect(find.text('Scarico… 40%'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  group('online result menu (I-01)', () {
+    const plain = YtResult(id: 'abcdefghijk', title: 'Song', channel: 'Chan', artists: ['Band'], duration: Duration(seconds: 90));
+    const withAlbum = YtResult(
+      id: 'abcdefghijk', title: 'Song', channel: 'Chan', artists: ['Band'], album: 'Alb', albumId: 'MPREb_x', duration: Duration(seconds: 90));
+
+    Future<(Harness, FakeShare)> openOnline(WidgetTester tester, YtResult r) async {
+      _phone(tester);
+      final fake = FakeShare();
+      final h = await Harness.create(tester);
+      await h.pump(
+        tester,
+        Consumer(
+          builder: (c, ref, _) => Scaffold(
+            body: TextButton(onPressed: () => showOnlineActions(c, ref, r), child: const Text('open')),
+          ),
+        ),
+        extraOverrides: [externalShareProvider.overrideWithValue(fake)],
+      );
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      return (h, fake);
+    }
+
+    testWidgets('album entry only with an album (R-299); favourite, details and share are there', (tester) async {
+      var (h, _) = await openOnline(tester, plain);
+      expect(find.text('Vai all’album'), findsNothing);
+      for (final t in ['Preferito', 'Dettagli', 'Condividi']) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      await h.dispose(tester);
+      (h, _) = await openOnline(tester, withAlbum);
+      expect(find.text('Vai all’album'), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('«Preferito» saves the result as a streamed row with the heart (R-298)', (tester) async {
+      final (h, _) = await openOnline(tester, plain);
+      await tester.tap(find.text('Preferito'));
+      await _settle(tester);
+      final row = (await tester.runAsync(() => TrackRepository(h.db).byPath('stream:youtube:abcdefghijk')))!;
+      expect((row.kind, row.saved, row.isFavorite), (kStreamKind, true, true));
+      expect(find.text('Aggiunto ai preferiti'), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('«Dettagli» shows title, artist and duration (R-300)', (tester) async {
+      final (h, _) = await openOnline(tester, plain);
+      await tester.tap(find.text('Dettagli'));
+      await _settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Song')), findsOneWidget);
+      expect(find.text('1:30'), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('«Condividi» shares the link like the queue entry does (R-301)', (tester) async {
+      final (h, fake) = await openOnline(tester, plain);
+      await tester.tap(find.text('Condividi'));
+      await _settle(tester);
+      expect(fake.texts.single, contains('https://music.youtube.com/watch?v=abcdefghijk'));
+      await h.dispose(tester);
+    });
+  });
 }
 
 class _Downloads extends DownloadsNotifier {
