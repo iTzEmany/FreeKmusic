@@ -1,0 +1,583 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:codecore/providers/continue_providers.dart';
+import 'package:codecore/providers/player_providers.dart' show isPlayingProvider;
+import 'package:codecore/providers/share_hub.dart';
+import 'package:codecore/providers/share_providers.dart';
+import 'package:codecore/services/audio/play_queue.dart';
+import 'package:codecore/services/backup/track_resolver.dart';
+import 'package:codecore/services/backup/user_data.dart';
+import 'package:codecore/core/import_row.dart' show LibraryEntryLite;
+import 'package:codecore/services/share/continue_routes.dart';
+import 'package:codecore/services/share/continue_snapshot.dart';
+import 'package:codecore/services/share/discovery.dart' show Peer;
+import 'package:codecore/services/share/trusted_devices.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+TrackRef ref(String t, {int ms = 200000}) => TrackRef(title: t, folder: '/m', relPath: '$t.mp3', durationMs: ms);
+
+class _Hub extends ShareHubNotifier {
+  @override
+  ShareHubState build() => const ShareHubState(peers: [_peer]);
+
+  void setPeers(List<Peer> peers) => state = ShareHubState(peers: peers);
+}
+
+class _Trusted extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([
+        const TrustedDevice(id: 'b', name: 'B', fingerprint: 'fp-b', pairedAt: 1, mine: true),
+      ]);
+}
+
+const _peer = Peer(id: 'b', name: 'B', host: 'h', port: 1, platform: 'linux', tlsPort: 2);
+
+/// A player of ids; [have] says which titles exist here (title -> id).
+class FakePlayer implements ContinuePlayer {
+  FakePlayer(this.st, this.have, {this.network = true});
+
+  PlayerState st;
+  Future<void>? writeGate;
+  bool throwOnWrite = false, throwOnPause = false;
+  final Map<String, int> have;
+  bool network;
+  final refs = <int, TrackRef>{};
+  final log = <String>[];
+
+  @override
+  PlayerState read() => st;
+
+  @override
+  Future<Map<int, TrackRef>> refsOf(List<int> ids) async => {for (final i in ids) if (refs[i] != null) i: refs[i]!};
+
+  @override
+  Future<List<int?>> resolve(List<TrackRef> r) async => [
+        for (final t in r)
+          t.streamKey != null ? (network ? -100 - t.title.length : null) : have[t.title],
+      ];
+
+  @override
+  Future<void> write(PlayerState s, {required bool play}) async {
+    log.add('write');
+    if (throwOnWrite) {
+      throwOnWrite = false;
+      throw StateError('engine');
+    }
+    final gate = writeGate;
+    if (gate != null) {
+      writeGate = null;
+      await gate;
+    }
+    st = PlayerState(
+      ids: s.ids, index: s.index, position: s.position, playing: play, userAhead: s.userAhead,
+      shuffle: s.shuffle, repeat: s.repeat, context: s.context, volume: s.volume,
+    );
+  }
+
+  @override
+  Future<void> pause() async {
+    log.add('pause');
+    if (throwOnPause) throw StateError('engine');
+    st = PlayerState(
+      ids: st.ids, index: st.index, position: st.position, playing: false, userAhead: st.userAhead,
+      shuffle: st.shuffle, repeat: st.repeat, context: st.context, volume: st.volume,
+    );
+  }
+
+  @override
+  Future<void> play() async {
+    log.add('play');
+    st = PlayerState(
+      ids: st.ids, index: st.index, position: st.position, playing: true, userAhead: st.userAhead,
+      shuffle: st.shuffle, repeat: st.repeat, context: st.context, volume: st.volume,
+    );
+  }
+}
+
+class FakeClient implements ContinueClient {
+  ContinueSnapshot? remote;
+  ContinueFailure? fail; // for every call
+  ContinueFailure? failRelease;
+  Future<void>? takeGate, releaseGate;
+  bool capableAnswer = true;
+  Object? capableError;
+  final taken = <ContinueSnapshot>[];
+  final pins = <String?>[];
+  int released = 0;
+
+  void _check(ContinueFailure? f) {
+    if (f != null) throw ContinueException(f);
+  }
+
+  @override
+  Future<ContinueSnapshot?> state(Peer peer, {String? pin}) async {
+    pins.add(pin);
+    _check(fail);
+    return remote;
+  }
+
+  @override
+  Future<void> take(Peer peer, ContinueSnapshot s, {String? pin}) async {
+    pins.add(pin);
+    _check(fail);
+    await takeGate;
+    taken.add(s);
+  }
+
+  @override
+  Future<void> release(Peer peer, {String? pin}) async {
+    await releaseGate;
+    _check(failRelease ?? fail);
+    released++;
+  }
+
+  @override
+  Future<bool> capable(Peer peer) async {
+    if (capableError != null) throw capableError!;
+    return capableAnswer;
+  }
+}
+
+PlayerState own({List<int> ids = const [1, 2, 3], int index = 1, int ms = 30000, bool playing = true}) => PlayerState(
+      ids: ids, index: index, position: Duration(milliseconds: ms), playing: playing, userAhead: 0,
+      shuffle: false, repeat: PlayRepeat.off, context: null, volume: 0.5,
+    );
+
+void main() {
+  late FakePlayer player;
+  late FakeClient client;
+  late DateTime now;
+  late bool jam;
+  late ProviderContainer c;
+  late StreamController<bool> playing;
+
+  ContinueController ctl() => c.read(continueProvider.notifier);
+
+  setUp(() {
+    now = DateTime.utc(2026, 12, 1, 10);
+    jam = false;
+    playing = StreamController<bool>.broadcast();
+    addTearDown(playing.close);
+    client = FakeClient();
+    player = FakePlayer(own(), {'a': 11, 'b': 12, 'c': 13});
+    player.refs.addAll({1: ref('x'), 2: ref('y'), 3: ref('z')});
+    c = ProviderContainer(overrides: [
+      shareHubProvider.overrideWith(_Hub.new),
+      trustedDevicesProvider.overrideWith(_Trusted.new),
+      continuePlayerProvider.overrideWithValue(player),
+      continueClientProvider.overrideWithValue(client),
+      continueClockProvider.overrideWithValue(() => now),
+      continueJamActiveProvider.overrideWithValue(() => jam),
+      isPlayingProvider.overrideWith((ref) => playing.stream),
+      continueTimeoutProvider.overrideWithValue(const Duration(milliseconds: 200)),
+      continueApplyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 100)),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(continueProvider, (_, _) {}); // a provider nobody listens to is paused, with its own listeners
+  });
+
+  ContinueSnapshot remoteSnap({bool playing = true, int ms = 5000, List<String> titles = const ['a', 'b', 'c'], int index = 1}) =>
+      ContinueSnapshot(
+        tracks: [for (final t in titles) ref(t)], index: index, positionMs: ms, readAtMs: now.millisecondsSinceEpoch,
+        playing: playing, shuffle: true, repeat: PlayRepeat.all, contextKind: 3, contextName: 'Mix', volume: 0.7,
+      );
+
+  test('R-278 R-284 sendTo: the arrival gets the snapshot, then the departure pauses and keeps its queue', () async {
+    final out = await ctl().sendTo('b');
+    expect(out.ok, isTrue);
+    expect(client.taken.single.title, 'y');
+    expect(client.taken.single.positionMs, 30000);
+    expect(client.pins.single, 'fp-b');
+    expect(player.st.playing, isFalse);
+    expect(player.st.ids, [1, 2, 3]);
+    final s = c.read(continueProvider);
+    expect((s.listeningOnId, s.listeningOnName, s.busy), ('b', 'B', false));
+  });
+
+  test('R-284 an arrival that does not confirm leaves the departure playing (R-294: every failure, nothing changes)', () async {
+    for (final f in ContinueFailure.values.where((f) => f != ContinueFailure.nothingPlaying)) {
+      client.fail = f;
+      final out = await ctl().sendTo('b');
+      expect(out.failure, f);
+      expect(player.st.playing, isTrue);
+      expect(player.log, isEmpty);
+      expect(c.read(continueProvider).listeningOnId, isNull);
+    }
+  });
+
+  test('sendTo with nothing in the queue says nothingPlaying; with a Jam says jam without calling', () async {
+    player.st = own(ids: const []);
+    expect((await ctl().sendTo('b')).failure, ContinueFailure.nothingPlaying);
+    player.st = own();
+    jam = true; // R-293
+    expect((await ctl().sendTo('b')).failure, ContinueFailure.jam);
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.jam);
+    expect(client.taken, isEmpty);
+  });
+
+  test('R-279 R-283 takeFrom: queue, index, modes, context, volume and the position plus the elapsed time', () async {
+    client.remote = remoteSnap();
+    now = now.add(const Duration(milliseconds: 800));
+    final arrivals = <ContinueOutcome>[];
+    ctl().arrivals.listen(arrivals.add);
+    final out = await ctl().takeFrom('b');
+    expect(out.ok, isTrue);
+    expect(out.skipped, 0);
+    final s = player.st;
+    expect(s.ids, [11, 12, 13]);
+    expect(s.index, 1);
+    expect(s.position, const Duration(milliseconds: 5800));
+    expect((s.playing, s.shuffle, s.repeat, s.volume), (true, true, PlayRepeat.all, 0.7));
+    expect(s.context, (kind: 3, name: 'Mix'));
+    expect(client.released, 1);
+    await Future<void>.delayed(Duration.zero);
+    expect(arrivals, hasLength(1));
+  });
+
+  test('R-283 a paused departure gives the exact position and the arrival still plays', () async {
+    client.remote = remoteSnap(playing: false);
+    now = now.add(const Duration(seconds: 3));
+    await ctl().takeFrom('b');
+    expect(player.st.position, const Duration(milliseconds: 5000));
+    expect(player.st.playing, isTrue);
+  });
+
+  test('takeFrom with nothing playing there: nothingPlaying, no change', () async {
+    client.remote = null;
+    final out = await ctl().takeFrom('b');
+    expect(out.failure, ContinueFailure.nothingPlaying);
+    expect(player.log, isEmpty);
+  });
+
+  test('R-294 takeFrom failures leave both sides unchanged, also when the release is not confirmed', () async {
+    client.fail = ContinueFailure.unreachable;
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.unreachable);
+    expect(player.log, isEmpty);
+
+    client.fail = null;
+    client.remote = remoteSnap();
+    client.failRelease = ContinueFailure.timeout;
+    final before = player.st;
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.timeout);
+    expect(player.st.ids, before.ids);
+    expect(player.st.index, before.index);
+    expect(player.st.position, before.position);
+    expect(player.st.playing, before.playing);
+    expect(client.released, 0);
+  });
+
+  test('skipped: missing local tracks are counted, the rest plays; a missing current moves to the next', () async {
+    client.remote = remoteSnap(titles: const ['a', 'gone', 'c', 'd'], index: 1);
+    final out = await ctl().takeFrom('b');
+    expect(out.skipped, 2);
+    expect(player.st.ids, [11, 13]);
+    expect(player.st.index, 1); // the next that exists
+    expect(player.st.position, Duration.zero);
+  });
+
+  test('every track missing: nothingPlaying with all skipped, nothing changed', () async {
+    client.remote = remoteSnap(titles: const ['p', 'q']);
+    final out = await ctl().takeFrom('b');
+    expect((out.failure, out.skipped), (ContinueFailure.nothingPlaying, 2));
+    expect(player.log, isEmpty);
+  });
+
+  test('R-287 online tracks play with a network and are skipped without', () async {
+    final s = ContinueSnapshot(
+      tracks: [ref('a'), const TrackRef(title: 'on', streamKey: 'youtube:abcdefghijk')],
+      index: 0, positionMs: 0, readAtMs: now.millisecondsSinceEpoch,
+    );
+    client.remote = s;
+    expect((await ctl().takeFrom('b')).skipped, 0);
+    expect(player.st.ids, hasLength(2));
+    player.network = false;
+    final out = await ctl().takeFrom('b');
+    expect(out.skipped, 1);
+    expect(player.st.ids, [11]);
+  });
+
+  test('R-292 undo puts back queue, index, position and state within 10 s, not after', () async {
+    final before = player.st;
+    client.remote = remoteSnap();
+    await ctl().takeFrom('b');
+    now = now.add(const Duration(seconds: 9));
+    await ctl().undo();
+    expect(player.st.ids, before.ids);
+    expect((player.st.index, player.st.position, player.st.playing, player.st.volume),
+        (before.index, before.position, before.playing, before.volume));
+
+    await ctl().takeFrom('b');
+    now = now.add(const Duration(seconds: 11));
+    await ctl().undo();
+    expect(player.st.ids, [11, 12, 13]);
+  });
+
+  test('an incoming take is applied with an undo, an empty one is refused', () async {
+    final before = player.st;
+    expect(await ctl().acceptTake(remoteSnap()), isTrue);
+    expect(player.st.ids, [11, 12, 13]);
+    await ctl().undo();
+    expect(player.st.ids, before.ids);
+    expect(await ctl().acceptTake(remoteSnap(titles: const ['p'], index: 0)), isFalse);
+  });
+
+  test('acceptTake names the sender in the arrival notice (resolved from its fingerprint)', () async {
+    final seen = <ContinueOutcome>[];
+    final sub = ctl().arrivals.listen(seen.add);
+    addTearDown(sub.cancel);
+    await ctl().acceptTake(remoteSnap(), 'fp-b');
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.single.peerName, 'B');
+  });
+
+  test('the controller registers itself on the hub; the hub never imports the controller (provider cycle)', () {
+    expect(c.read(shareHubProvider.notifier).continueHost, same(ctl()));
+    expect(File('lib/providers/share_hub.dart').readAsStringSync(), isNot(contains('continue_providers.dart')));
+  });
+
+  test('R-292 the undo window starts when a slow player write ends, not before', () async {
+    client.remote = remoteSnap();
+    final gate = Completer<void>();
+    player.writeGate = gate.future;
+    final out = ctl().takeFrom('b');
+    await Future<void>.delayed(Duration.zero);
+    now = now.add(const Duration(seconds: 6));
+    gate.complete();
+    await out;
+    now = now.add(const Duration(seconds: 9));
+    await ctl().undo();
+    expect(player.st.ids, [1, 2, 3]);
+  });
+
+  test('R-285 release pauses and shows who listens; resumeHere takes back, or plays the own queue if unreachable', () async {
+    await ctl().handleRelease('fp-b');
+    expect(player.st.playing, isFalse);
+    expect(c.read(continueProvider).listeningOnName, 'B');
+
+    client.fail = ContinueFailure.unreachable;
+    final out = await ctl().resumeHere();
+    expect(out.ok, isTrue);
+    expect(player.st.playing, isTrue);
+    expect(player.st.ids, [1, 2, 3]);
+    expect(c.read(continueProvider).listeningOnId, isNull);
+
+    await ctl().handleRelease('fp-b');
+    client
+      ..fail = null
+      ..remote = remoteSnap();
+    now = now.add(const Duration(seconds: 2));
+    await ctl().resumeHere();
+    expect(player.st.ids, [11, 12, 13]);
+    expect(player.st.position, const Duration(milliseconds: 7000));
+    expect(c.read(continueProvider).listeningOnId, isNull);
+  });
+
+  _Hub hub() => c.read(shareHubProvider.notifier) as _Hub;
+
+  test('arrivals keep working after the peers change (rebuild of the controller)', () async {
+    final events = <ContinueOutcome>[];
+    c.read(continueProvider);
+    ctl().arrivals.listen(events.add);
+    hub().setPeers([_peer, const Peer(id: 'z', name: 'Z', host: 'h', port: 1, platform: 'linux', tlsPort: 2)]);
+    c.read(continueProvider);
+    client.remote = remoteSnap();
+    expect((await ctl().takeFrom('b')).ok, isTrue);
+    expect(await ctl().acceptTake(remoteSnap()), isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(events, hasLength(2));
+  });
+
+  test('R-285 the line «In ascolto su» goes when this device plays again, or when the other stops', () async {
+    c.read(continueProvider);
+    await ctl().sendTo('b');
+    expect(c.read(continueProvider).listeningOnId, 'b');
+    playing.add(false);
+    await pumpEventQueue();
+    expect(c.read(continueProvider).listeningOnId, 'b');
+    playing.add(true); // another track, or play
+    await pumpEventQueue();
+    expect(c.read(continueProvider).listeningOnId, isNull);
+
+    await ctl().sendTo('b');
+    client.remote = remoteSnap(playing: false); // the other one stopped
+    await ctl().refresh();
+    expect(c.read(continueProvider).listeningOnId, isNull);
+
+    await ctl().sendTo('b');
+    client.remote = remoteSnap();
+    await ctl().refresh(); // still playing there
+    expect(c.read(continueProvider).listeningOnId, 'b');
+    client.remote = null;
+    await ctl().refresh();
+    expect(c.read(continueProvider).listeningOnId, isNull);
+  });
+
+  test('refresh sets the flags: old version, unreachable, slow, playing', () async {
+    client.remote = remoteSnap();
+    await ctl().refresh();
+    var p = c.read(continueProvider).peers.single;
+    expect((p.capable, p.reachable, p.nowPlaying?.title), (true, true, 'b'));
+    client.capableAnswer = false;
+    await ctl().refresh();
+    p = c.read(continueProvider).peers.single;
+    expect((p.capable, p.reachable), (false, true)); // «Aggiorna l'app»
+    client.capableAnswer = true;
+    client.capableError = const ContinueException(ContinueFailure.unreachable);
+    await ctl().refresh();
+    p = c.read(continueProvider).peers.single;
+    expect((p.capable, p.reachable), (false, false)); // «non raggiungibile»
+    client.capableError = null;
+    client.fail = ContinueFailure.outdated;
+    await ctl().refresh();
+    expect(c.read(continueProvider).peers.single.capable, isFalse);
+    client.fail = ContinueFailure.unreachable;
+    await ctl().refresh();
+    expect(c.read(continueProvider).peers.single.reachable, isFalse);
+    client.fail = null;
+    client.takeGate = null;
+  });
+
+  test('a peer without a TLS port is outdated and nothing is called', () async {
+    hub().setPeers([const Peer(id: 'b', name: 'B', host: 'h', port: 1, platform: 'linux')]);
+    expect((await ctl().sendTo('b')).failure, ContinueFailure.outdated);
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.outdated);
+    expect(client.taken, isEmpty);
+    expect(client.pins, isEmpty);
+  });
+
+  test('a second tap while a handover runs answers busy and calls nothing twice', () async {
+    final gate = Completer<void>();
+    client.takeGate = gate.future;
+    final first = ctl().sendTo('b');
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(continueProvider).busy, isTrue);
+    expect((await ctl().sendTo('b')).failure, ContinueFailure.busy);
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.busy);
+    // a take from the other side that crosses ours is refused, and does not touch the undo
+    await expectLater(ctl().acceptTake(remoteSnap()), throwsA(isA<ContinueException>()));
+    await expectLater(ctl().handleRelease('fp-b'), throwsA(isA<ContinueException>()));
+    expect(player.log, isEmpty);
+    gate.complete();
+    expect((await first).ok, isTrue);
+    expect(client.taken, hasLength(1));
+  });
+
+  test('a Jam: resumeHere does not play the own queue', () async {
+    await ctl().handleRelease('fp-b');
+    jam = true;
+    player.log.clear();
+    expect((await ctl().resumeHere()).failure, ContinueFailure.jam);
+    expect(player.log, isEmpty);
+    expect(c.read(continueProvider).listeningOnId, 'b');
+  });
+
+  test('after a failed release, undo does nothing; and undo during a pending release does not crash takeFrom', () async {
+    client.remote = remoteSnap();
+    client.failRelease = ContinueFailure.timeout;
+    await ctl().takeFrom('b');
+    final back = player.st;
+    player.log.clear();
+    await ctl().undo();
+    expect(player.log, isEmpty);
+    expect(player.st.ids, back.ids);
+
+    final gate = Completer<void>();
+    client.failRelease = ContinueFailure.timeout;
+    client.releaseGate = gate.future;
+    final f = ctl().takeFrom('b');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await ctl().undo(); // takes the «Annulla» of the arrival that is still waiting for the release
+    gate.complete();
+    expect((await f).failure, ContinueFailure.timeout);
+    expect(player.st.ids, [1, 2, 3]);
+  });
+
+  test('every error of the player is an outcome, logged, and leaves things as they were', () async {
+    client.remote = remoteSnap();
+    player.throwOnWrite = true;
+    final out = await ctl().takeFrom('b');
+    expect(out.failure, ContinueFailure.unreachable);
+    expect(client.released, 0);
+    expect(player.st.ids, [1, 2, 3]);
+    expect(c.read(continueProvider).busy, isFalse);
+    // the pause after a confirmed send fails: the other plays, the line shows anyway
+    player.throwOnPause = true;
+    expect((await ctl().sendTo('b')).ok, isTrue);
+    expect(c.read(continueProvider).listeningOnId, 'b');
+  });
+
+  test('a slow peer is «timeout» and both sides stay; a slow own player is put back and refused', () async {
+    client.takeGate = Completer<void>().future;
+    expect((await ctl().sendTo('b')).failure, ContinueFailure.timeout);
+    expect(player.st.playing, isTrue);
+    expect(player.log, isEmpty);
+    client.takeGate = null;
+
+    final before = player.st;
+    player.writeGate = Completer<void>().future;
+    expect(await ctl().acceptTake(remoteSnap()), isFalse);
+    expect(player.st.ids, before.ids); // put back
+    expect(c.read(continueProvider).busy, isFalse);
+    await ctl().undo(); // nothing left to undo
+    expect(player.st.ids, before.ids);
+  });
+
+  test('undo works at exactly 10 s and not a millisecond later', () async {
+    client.remote = remoteSnap();
+    await ctl().takeFrom('b');
+    now = now.add(const Duration(seconds: 10));
+    await ctl().undo();
+    expect(player.st.ids, [1, 2, 3]);
+    await ctl().takeFrom('b');
+    now = now.add(const Duration(seconds: 10, milliseconds: 1));
+    await ctl().undo();
+    expect(player.st.ids, [11, 12, 13]);
+  });
+
+  test('«in coda» counts only the kept tracks and never passes the end', () async {
+    final s = ContinueSnapshot(
+      tracks: [ref('a'), ref('b'), ref('gone'), ref('c')], index: 0, positionMs: 0,
+      readAtMs: now.millisecondsSinceEpoch, userAhead: 3,
+    );
+    await ctl().acceptTake(s);
+    expect(player.st.userAhead, 2);
+    final tail = ContinueSnapshot(
+      tracks: [ref('a'), ref('gone'), ref('gone2')], index: 1, positionMs: 0, readAtMs: now.millisecondsSinceEpoch, userAhead: 1,
+    );
+    await ctl().acceptTake(tail); // the current is gone and nothing after it exists: the last kept plays
+    expect(player.st.ids, [11]);
+    expect((player.st.index, player.st.userAhead), (0, 0));
+  });
+
+  test('R95 boundary: 3000 ms apart is the same song, 3001 is not, unknown length matches', () async {
+    final resolver = TrackResolver(const [
+      LibraryEntryLite(id: 1, title: 'A', artist: 'x', durationMs: 203000, path: '/m/a.mp3'),
+      LibraryEntryLite(id: 2, title: 'B', artist: 'x', durationMs: 203001, path: '/m/b.mp3'),
+      LibraryEntryLite(id: 3, title: 'C', artist: 'x', durationMs: 0, path: '/m/c.mp3'),
+      LibraryEntryLite(id: 4, title: 'D', artist: 'x', durationMs: 5000, path: '/m/d.mp3'),
+    ], const {1: 'a.mp3', 2: 'b.mp3', 3: 'c.mp3', 4: 'd.mp3'});
+    final lens = {1: 203000, 2: 203001, 3: 0, 4: 5000};
+    final out = await resolveContinueRefs([
+      for (final n in ['a', 'b', 'c']) TrackRef(title: n, folder: '/m', relPath: '$n.mp3', durationMs: 200000),
+      const TrackRef(title: 'd', folder: '/m', relPath: 'd.mp3', durationMs: 0),
+    ], resolver, (ids) async => {for (final i in ids) i: lens[i]!});
+    expect(out, [1, null, 3, 4]);
+  });
+
+  test('R95 the same name with another length is not the same song', () async {
+    final resolver = TrackResolver(const [
+      LibraryEntryLite(id: 1, title: 'Song', artist: 'A', durationMs: 200000, path: '/m/a/song.mp3'),
+      LibraryEntryLite(id: 2, title: 'Other', artist: 'A', durationMs: 300000, path: '/m/a/other.mp3'),
+    ], const {1: 'a/song.mp3', 2: 'a/other.mp3'});
+    final lens = {1: 200000, 2: 300000};
+    Future<Map<int, int>> durationOf(Iterable<int> ids) async => {for (final i in ids) i: lens[i]!};
+    final out = await resolveContinueRefs([
+      const TrackRef(title: 'Song', artist: 'A', durationMs: 201500), // within 3 s
+      const TrackRef(title: 'Other', artist: 'A', relPath: 'a/other.mp3', durationMs: 120000), // same path, other length
+      const TrackRef(title: 'Nope', artist: 'A', durationMs: 1000),
+    ], resolver, durationOf);
+    expect(out, [1, null, null]);
+  });
+}

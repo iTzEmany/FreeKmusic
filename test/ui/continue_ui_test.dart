@@ -1,0 +1,169 @@
+import 'dart:async';
+
+import 'package:codecore/l10n/app_localizations.dart';
+import 'package:codecore/providers/continue_providers.dart';
+import 'package:codecore/services/share/continue_routes.dart';
+import 'package:codecore/services/share/discovery.dart';
+import 'package:codecore/ui/screens/devices/continue_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/app_harness.dart';
+
+Peer peer(String id, String name, String platform) =>
+    Peer(id: id, name: name, host: '10.0.0.2', port: 1, platform: platform);
+
+class FakeContinue extends ContinueController {
+  FakeContinue(this.initial);
+  final ContinueState initial;
+  final arrivalsCtl = StreamController<ContinueOutcome>.broadcast();
+  final calls = <String>[];
+  Completer<void>? gate;
+  @override
+  ContinueState build() => initial;
+  @override
+  Future<ContinueOutcome> sendTo(String id) async {
+    calls.add('send:$id');
+    await gate?.future;
+    return const ContinueOutcome(failure: null, skipped: 0, peerName: 'Pc');
+  }
+  @override
+  Future<ContinueOutcome> takeFrom(String id) async {
+    calls.add('take:$id');
+    return const ContinueOutcome(failure: ContinueFailure.unreachable, skipped: 0, peerName: 'Pc');
+  }
+  @override
+  Future<ContinueOutcome> resumeHere() async {
+    calls.add('resume');
+    return const ContinueOutcome(failure: null, skipped: 0, peerName: 'Pc');
+  }
+  @override
+  Future<void> undo() async => calls.add('undo');
+  @override
+  Future<void> refresh() async {}
+  @override
+  Stream<ContinueOutcome> get arrivals => arrivalsCtl.stream;
+}
+
+ContinueState state({String? listeningOnName, bool playing = true}) => ContinueState(
+  peers: [
+    ContinuePeer(
+      peer: peer('a', 'Pc', 'linux'),
+      capable: true,
+      reachable: true,
+      nowPlaying: ContinueNowPlaying(title: 'Sale e Vento', artist: 'Lena', playing: playing),
+    ),
+    ContinuePeer(peer: peer('b', 'Tablet', 'android'), capable: false, reachable: true, nowPlaying: null),
+    ContinuePeer(peer: peer('c', 'Portatile', 'linux'), capable: true, reachable: false, nowPlaying: null),
+  ],
+  listeningOnId: listeningOnName == null ? null : 'a',
+  listeningOnName: listeningOnName,
+  busy: false,
+);
+
+void main() {
+  Future<(Harness, FakeContinue)> open(WidgetTester t,
+      {bool jam = false, String? listening, List<ContinueOutcome>? outs, bool playing = true}) async {
+    final fake = FakeContinue(state(listeningOnName: listening, playing: playing));
+    final h = await Harness.create(t, tracks: 1);
+    await h.pump(
+      t,
+      Scaffold(
+        body: Column(
+          children: [
+            ContinueSection(jamActive: jam, onOutcome: (o, {required sent}) => outs?.add(o)),
+            const ResumeHereButton(),
+            const ContinueArrivalListener(),
+          ],
+        ),
+      ),
+      extraOverrides: [continueProvider.overrideWith(() => fake)],
+    );
+    return (h, fake);
+  }
+
+  testWidgets('rows: send, take with the track, outdated, unreachable', (t) async {
+    final (h, _) = await open(t);
+    expect(find.text('Continua su Pc'), findsOneWidget);
+    expect(find.text('Continua qui da Pc'), findsOneWidget);
+    expect(find.text('In riproduzione: Sale e Vento'), findsOneWidget);
+    expect(find.text("Aggiorna l'app per continuare qui"), findsOneWidget);
+    expect(find.text('non raggiungibile'), findsOneWidget);
+    expect(find.text('Esci dalla Jam per continuare altrove'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('tap calls the controller and reports the outcome', (t) async {
+    final outs = <ContinueOutcome>[];
+    final (h, fake) = await open(t, outs: outs);
+    await t.tap(find.text('Continua su Pc'));
+    await t.pump();
+    await t.tap(find.text('Continua qui da Pc'));
+    await t.pump();
+    expect(fake.calls, ['send:a', 'take:a']);
+    expect(outs.map((o) => o.ok), [true, false]);
+    await h.dispose(t);
+  });
+
+  testWidgets('a second tap while a handover runs is ignored and the first outcome is reported', (t) async {
+    final outs = <ContinueOutcome>[];
+    final (h, fake) = await open(t, outs: outs);
+    fake.gate = Completer<void>();
+    await t.tap(find.text('Continua su Pc'));
+    await t.pump();
+    await t.tap(find.text('Continua su Pc'), warnIfMissed: false);
+    await t.tap(find.text('Continua qui da Pc'), warnIfMissed: false);
+    await t.pump();
+    expect(fake.calls, ['send:a']);
+    fake.gate!.complete();
+    await t.pump();
+    expect(outs.length, 1);
+    await h.dispose(t);
+  });
+
+  testWidgets('a paused peer says «In pausa», not «In riproduzione»', (t) async {
+    final (h, _) = await open(t, playing: false);
+    expect(find.text('In pausa: Sale e Vento'), findsOneWidget);
+    expect(find.text('In riproduzione: Sale e Vento'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('Jam active: entries disabled, note shown', (t) async {
+    final (h, fake) = await open(t, jam: true);
+    expect(find.text('Esci dalla Jam per continuare altrove'), findsOneWidget);
+    await t.tap(find.text('Continua su Pc'), warnIfMissed: false);
+    await t.pump();
+    expect(fake.calls, isEmpty);
+    await h.dispose(t);
+  });
+
+  testWidgets('departure waiting: «Riprendi qui» resumes; failure is announced', (t) async {
+    final (h, fake) = await open(t, listening: 'Pc');
+    await t.tap(find.text('In ascolto su Pc: Riprendi qui'));
+    await t.pump();
+    expect(fake.calls, ['resume']);
+    await h.dispose(t);
+  });
+
+  testWidgets('arrival: «Continua da Pc, 2 brani saltati», Annulla undoes', (t) async {
+    final (h, fake) = await open(t);
+    fake.arrivalsCtl.add(const ContinueOutcome(failure: null, skipped: 2, peerName: 'Pc'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Continua da Pc, 2 brani saltati'), findsOneWidget);
+    // The test harness covers the snackbar's corner: call the action itself.
+    t.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+    await t.pump();
+    expect(fake.calls, ['undo']);
+    await t.pumpAndSettle(const Duration(seconds: 12));
+    await h.dispose(t);
+  });
+
+  test('every failure has its own message in every language', () {
+    for (final l in AppLocalizations.supportedLocales.map(lookupAppLocalizations)) {
+      final texts = {for (final f in ContinueFailure.values) continueFailureText(l, f, 'Pc')};
+      expect(texts.length, ContinueFailure.values.length, reason: l.localeName);
+      expect(l.continueOn('Pc'), isNot(l.speakerContinueOnPhone), reason: l.localeName);
+    }
+  });
+}

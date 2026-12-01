@@ -4390,5 +4390,136 @@
         "type": "String"
       }
     }
+  },
+  "continueSection": "Fortsetzen",
+  "continueOn": "Auf {name} fortsetzen",
+  "@continueOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFrom": "Hier von {name} fortsetzen",
+  "@continueFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continuePlayingThere": "Läuft: {title}",
+  "@continuePlayingThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "continueIdle": "pausiert",
+  "continueUnreachable": "nicht erreichbar",
+  "continueOutdated": "App aktualisieren, um hier fortzusetzen",
+  "continueJamNote": "Jam verlassen, um woanders fortzusetzen",
+  "continueListeningOn": "Hört auf {name}",
+  "@continueListeningOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResume": "Hier fortsetzen",
+  "continueListeningResume": "Hört auf {name}: Hier fortsetzen",
+  "@continueListeningResume": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResumeTrack": "Hier fortsetzen: {track}",
+  "@continueResumeTrack": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueArrived": "Weiter von {name}",
+  "@continueArrived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSkipped": "{count, plural, one{1 Titel übersprungen} other{{count} Titel übersprungen}}",
+  "@continueSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueArrivedSkipped": "Weiter von {name}, {skipped}",
+  "@continueArrivedSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "continueDone": "Fortsetzen auf {name}: erledigt",
+  "@continueDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailUnreachable": "{name} ist nicht erreichbar",
+  "@continueFailUnreachable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailRefused": "{name} hat abgelehnt",
+  "@continueFailRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailTimeout": "{name} hat nicht rechtzeitig geantwortet",
+  "@continueFailTimeout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailBusy": "Eine Übergabe läuft bereits",
+  "continueFailOutdated": "App auf {name} aktualisieren, um fortzusetzen",
+  "@continueFailOutdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailNothing": "Es läuft nichts",
+  "continuePausedThere": "Pausiert: {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

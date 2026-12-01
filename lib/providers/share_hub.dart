@@ -23,6 +23,7 @@ import '../services/share/received_playlist.dart';
 import '../services/share/received_meta.dart';
 import '../services/share/pairing.dart';
 import '../services/share/pairing_client.dart';
+import '../services/share/continue_routes.dart';
 import '../services/share/sync_client.dart';
 import '../services/share/sync_routes.dart';
 import '../services/share/playlist_sync.dart';
@@ -764,8 +765,20 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
         onWant: _offerWanted,
       ).call,
+      '/continue': buildContinueRouter(
+        isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
+        jamActive: () => continueHost?.jamActive ?? false,
+        snapshot: () async => continueHost?.currentSnapshot(),
+        onTake: (s, fp) => _host.acceptTake(s, fp),
+        onRelease: (fp) => _host.handleRelease(fp),
+      ),
     };
   }
+
+  /// «Continua qui» of this device, registered by its controller; null until that exists.
+  ContinueHost? continueHost;
+
+  ContinueHost get _host => continueHost ?? (throw const ContinueException(ContinueFailure.busy));
 
   /// The person here accepted (or refused) a pairing whose PIN was proven.
   bool acceptPairing(PairRequest r) => _pairing?.accept(r.id) ?? false;

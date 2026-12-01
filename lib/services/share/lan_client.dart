@@ -17,13 +17,16 @@ import 'request_signing.dart';
 import 'track_meta.dart';
 
 class RemoteInfo {
-  const RemoteInfo(this.name, {this.tlsPort, this.fingerprint});
+  const RemoteInfo(this.name, {this.tlsPort, this.fingerprint, this.continueHere = false});
 
   final String name;
 
   /// Set when the device answers over HTTPS too (version 3).
   final int? tlsPort;
   final String? fingerprint;
+
+  /// The device speaks «Continua qui» (`continue` key of `/hello`).
+  final bool continueHere;
 }
 
 class RemoteTrack {
@@ -227,6 +230,7 @@ class LanClient {
         '${data['name'] ?? host}',
         tlsPort: tls is int && tls > 0 && tls < 65536 ? tls : null,
         fingerprint: data['fingerprint'] is String ? data['fingerprint'] as String : null,
+        continueHere: data['continue'] == 1,
       );
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) rethrow;

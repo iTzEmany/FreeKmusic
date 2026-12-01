@@ -20,6 +20,7 @@ import '../../widgets/quality_tag.dart';
 import '../../widgets/seek_bar.dart';
 import '../../widgets/smooth_position.dart';
 import '../../widgets/speed_button.dart';
+import '../devices/continue_ui.dart';
 import '../devices/devices_sheet.dart';
 import '../../widgets/karaoke_sheet.dart';
 import 'queue_sheet.dart';
@@ -284,6 +285,7 @@ class NpBottomRow extends ConsumerWidget {
     final jam = ref.watch(jamProvider).active;
     return Column(
       children: [
+        const ResumeHereButton(),
         if (isDesktop && volume) const _VolumeRow(),
         Row(
           children: [

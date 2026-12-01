@@ -4611,5 +4611,136 @@
         "type": "String"
       }
     }
+  },
+  "continueSection": "Reprendre",
+  "continueOn": "Reprendre sur {name}",
+  "@continueOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFrom": "Reprendre ici depuis {name}",
+  "@continueFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continuePlayingThere": "En lecture : {title}",
+  "@continuePlayingThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "continueIdle": "à l’arrêt",
+  "continueUnreachable": "injoignable",
+  "continueOutdated": "Mets l’app à jour pour reprendre ici",
+  "continueJamNote": "Quitte la Jam pour reprendre ailleurs",
+  "continueListeningOn": "Écoute sur {name}",
+  "@continueListeningOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResume": "Reprendre ici",
+  "continueListeningResume": "Écoute sur {name} : reprendre ici",
+  "@continueListeningResume": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResumeTrack": "Reprendre ici : {track}",
+  "@continueResumeTrack": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueArrived": "Suite depuis {name}",
+  "@continueArrived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSkipped": "{count, plural, one{1 titre ignoré} other{{count} titres ignorés}}",
+  "@continueSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueArrivedSkipped": "Suite depuis {name}, {skipped}",
+  "@continueArrivedSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "continueDone": "Reprendre sur {name} : fait",
+  "@continueDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailUnreachable": "{name} est injoignable",
+  "@continueFailUnreachable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailRefused": "{name} a refusé",
+  "@continueFailRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailTimeout": "{name} n’a pas répondu à temps",
+  "@continueFailTimeout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailBusy": "Un transfert est déjà en cours",
+  "continueFailOutdated": "Mets l’app à jour sur {name} pour reprendre",
+  "@continueFailOutdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailNothing": "Rien n’est en lecture",
+  "continuePausedThere": "En pause : {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

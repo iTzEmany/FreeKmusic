@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart' show Track;
 import '../../l10n/l10n_ext.dart';
+import '../../providers/continue_providers.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/jam/jam_models.dart';
 import '../../services/radio/radio_station.dart' show RadioStation;
+import '../screens/devices/continue_ui.dart' show resumeHere;
 import '../screens/devices/devices_sheet.dart';
 import '../screens/jam/jam_screen.dart';
 import '../screens/now_playing/now_playing_screen.dart';
@@ -131,6 +135,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
         ref.watch(currentTrackProvider).value;
     final inJam = jam.active;
     final empty = !inJam && track == null;
+    // The departure waits in pause: «In ascolto su <nome>» / «Riprendi qui · brano» (R-285).
+    final listeningOn = inJam || track == null ? null : ref.watch(continueProvider.select((s) => s.listeningOnName));
 
     final l = context.l10n;
     final ctrl = ref.read(playerControllerProvider);
@@ -152,9 +158,11 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
     } else {
       final texts = radio == null ? null : radioTexts(l, radio, onAir);
       final t = track!;
-      title = texts?.title ?? t.title;
+      title = listeningOn == null ? texts?.title ?? t.title : l.continueListeningOn(listeningOn);
       final loading = ref.watch(streamLoadingProvider).value ?? false;
-      subtitle = loading
+      subtitle = listeningOn != null
+          ? l.continueResumeTrack(t.title)
+          : loading
           ? l.playerLoading
           : texts?.subtitle ?? t.artist ?? l.unknownArtist;
       playing = ref.watch(isPlayingProvider).value ?? false;
@@ -191,9 +199,9 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
               button: true,
               // The empty card is announced once when it appears (F-48).
               liveRegion: empty,
-              label: empty ? '$title. $subtitle' : l.nowPlaying,
+              label: empty || listeningOn != null ? '$title. $subtitle' : l.nowPlaying,
               child: InkWell(
-                onTap: inJam ? _openJam : _openNowPlaying,
+                onTap: inJam ? _openJam : listeningOn != null ? () => unawaited(resumeHere(context, ref)) : _openNowPlaying,
                 child: card,
               ),
             ),

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/continue_providers.dart';
 import '../../../providers/jam_nearby_providers.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/settings_providers.dart';
@@ -21,6 +22,7 @@ import '../jam/jam_screen.dart';
 import '../jam/speaker_notices.dart' show joinNearbyJam, nearbyJamText;
 import '../share/share_screen.dart';
 import '../share/track_picker_screen.dart';
+import 'continue_ui.dart';
 import 'peer_card.dart';
 import '../../widgets/show_msg.dart';
 
@@ -64,7 +66,9 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     unawaited(_hub.enter());
     // First use of the Bluetooth Jams: the explanation, once (R-138).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_askBle());
+      if (!mounted) return;
+      unawaited(ref.read(continueProvider.notifier).refresh()); // not in initState: it sets state
+      unawaited(_askBle());
     });
   }
 
@@ -100,6 +104,19 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     if (!mounted) return;
     showMsg(context, out.message(l, peer.name));
     nav.maybePop();
+  }
+
+  /// Closes the sheet and says how the handover went (a take is announced by the arrival listener).
+  void _continued(ContinueOutcome out, {required bool sent}) {
+    if (!mounted) return;
+    final l = context.l10n;
+    final nav = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
+    nav.pop();
+    final text = out.ok
+        ? (sent ? l.continueDone(out.peerName) : null)
+        : continueFailureText(l, out.failure!, out.peerName);
+    if (text != null) showMsgOn(messenger, text);
   }
 
   void _startJam(Peer peer) {
@@ -201,6 +218,7 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
                 subtitle: n.friendName == null ? null : Text(l.jamFriendBadge),
                 onTap: () => _startNearby(n),
               ),
+          ContinueSection(jamActive: jam.active, onOutcome: _continued),
           Text(
             l.nearbyDevices,
             style: theme.labelLarge?.copyWith(color: cc.textMuted),

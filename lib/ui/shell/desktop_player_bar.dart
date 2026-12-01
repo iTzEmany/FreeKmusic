@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../providers/continue_providers.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/player_providers.dart';
@@ -10,6 +13,7 @@ import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/audio/online_entries.dart' show isOnlineId;
 import '../../services/audio/play_queue.dart';
 import '../../services/jam/jam_models.dart';
+import '../screens/devices/continue_ui.dart' show resumeHere;
 import '../screens/devices/devices_sheet.dart';
 import '../screens/jam/jam_screen.dart';
 import '../screens/jam/speaker_notices.dart';
@@ -133,6 +137,7 @@ class _TrackInfo extends ConsumerWidget {
     final fav = isOnlineId(track.id) ? ref.watch(currentShadowRowProvider) : track;
     final onAir = radio == null ? null : ref.watch(onAirProvider).value;
     final texts = radio == null ? null : radioTexts(l, radio, onAir);
+    final listeningOn = ref.watch(continueProvider.select((s) => s.listeningOnName));
     void openPlayer() => Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(builder: (_) => const NowPlayingScreen()),
     );
@@ -167,7 +172,13 @@ class _TrackInfo extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               MarqueeText(texts?.title ?? track.title, style: theme.bodyLarge),
-              if (radio == null)
+              if (listeningOn != null)
+                TextButton(
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 36)),
+                  onPressed: () => unawaited(resumeHere(context, ref)),
+                  child: Text(l.continueListeningResume(listeningOn), maxLines: 1, overflow: TextOverflow.ellipsis),
+                )
+              else if (radio == null)
                 ArtistLinks(track, style: theme.bodyMedium, minHeight: 36)
               else
                 Text(

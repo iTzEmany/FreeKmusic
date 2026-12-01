@@ -55,6 +55,8 @@ class OfferNode {
             'v': identity == null ? 2 : 3,
             'tlsPort': ?tlsPort,
             'fingerprint': ?identity?.fingerprint,
+            // «Continua qui» lives on the HTTPS routes only.
+            'continue': ?(secureRoutes.containsKey('/continue') ? 1 : null),
           }),
           headers: {'content-type': 'application/json'},
         ));
