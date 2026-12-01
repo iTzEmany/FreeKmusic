@@ -292,6 +292,10 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   // Tap-to-first-sound timing of the load in flight (logged once, see _onPosition).
   _Timing? _timing;
   int _consecutiveErrors = 0;
+  // LAN failures do not stop the player at maxConsecutiveErrors (a gone device fails a whole run),
+  // only when the whole queue failed (repeat-all must not loop forever).
+  int _lanErrors = 0;
+  static const _lanConnectTimeout = Duration(seconds: 5);
 
   /// The token of a start-up restore load (D-679); -1 when the last load was not one.
   int _coldToken = -1;
@@ -541,7 +545,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// A track played, advanced by itself or was chosen: the run of failures starts over.
-  void _resetErrors() => _consecutiveErrors = _interruptedRetries = 0;
+  void _resetErrors() => _consecutiveErrors = _interruptedRetries = _lanErrors = 0;
 
   /// A track chosen by the user starts a new series of failures.
   Future<void> _loadChosen() {
@@ -686,7 +690,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         // The old track stops now, not when the other device answers.
         if (_state == BackendState.playing) await _backend.pause();
         if (token != _loadToken) return;
-        await _backend.loadUri(lan.uri, headers: lan.headers);
+        // A dead device must not hold the queue for the OS connect timeout on every entry.
+        try {
+          await _backend.loadUri(lan.uri, headers: lan.headers).timeout(_lanConnectTimeout);
+        } on TimeoutException {
+          throw const BackendException('lan device did not answer');
+        }
       } else if (baseLoaded) {
         if (entry != null && streamKey != null && _shadowId == null) {
           await _bindShadow(streamKey, entry.id, token);
@@ -1203,12 +1212,17 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         return;
       }
     }
-    _consecutiveErrors++;
+    final lanFail = track != null && online?.isLanId(track.id) == true;
+    if (lanFail) {
+      _lanErrors++;
+    } else {
+      _consecutiveErrors++;
+    }
     // What the failed track reports from here on (position 0, a seek never reached) is not a place
     // somebody listened to: its bookmark stays as it was until it plays again.
     _noSaveId = track?.id;
     onError(PlaybackFailure(track?.title, reason, _consecutiveErrors));
-    if (_consecutiveErrors >= maxConsecutiveErrors) {
+    if (_consecutiveErrors >= maxConsecutiveErrors || _lanErrors >= _queue.items.length) {
       await _goIdle();
       return;
     }
