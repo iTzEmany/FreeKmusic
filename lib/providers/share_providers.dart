@@ -120,6 +120,10 @@ Future<ShareEntries> buildShareEntriesCounted(Ref ref, List<Track> tracks, {bool
       unsupported++;
       continue;
     }
+    if (t.kind == kEpisodeKind && isRemoteEpisodePath(t.path)) {
+      unsupported++; // no file to serve: the receiver would get a 404
+      continue;
+    }
     final c = extra[t.id]!;
     entries.add(ShareEntry(
       id: t.id,

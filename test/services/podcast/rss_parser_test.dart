@@ -90,6 +90,16 @@ void main() {
       ));
       expect(f.episodes.map((e) => e.link), [null, null, null, null, 'https://x.org/e']);
     });
+
+    test('a degenerate link is dropped, and an empty first <link/> does not hide a later one', () {
+      final f = parseFeedSync(rss(
+        item('<title>A</title>$enc<guid>a</guid><link>http://</link>') +
+            item('<title>B</title>$enc<guid>b</guid><link>https://a.b/x y\nz</link>') +
+            item('<title>C</title>$enc<guid>c</guid><link>https://a.b/${'x' * 2100}</link>') +
+            item('<title>D</title>$enc<guid>d</guid><link/><link>https://x.org/d</link>'),
+      ));
+      expect(f.episodes.map((e) => e.link), [null, null, null, 'https://x.org/d']);
+    });
   });
 
   group('durations', () {

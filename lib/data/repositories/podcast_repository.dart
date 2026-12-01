@@ -503,12 +503,25 @@ class PodcastRepository {
   }
 
   /// [playableTrack] of every id in one transaction, in the order given; an id with no episode or
-  /// nothing to stream from is skipped.
+  /// nothing to stream from is skipped. Already linked episodes come from two queries per 500 ids;
+  /// only the others go through the per-id creation path.
   Future<List<Track>> playableTracks(List<int> episodeIds) {
     return _db.transaction(() async {
+      final linked = <int, Track>{}; // episode id -> its track
+      final ids = episodeIds.toSet().toList();
+      for (var i = 0; i < ids.length; i += 500) {
+        final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+        final eps = await (_db.select(_db.podcastEpisodes)..where((e) => e.id.isIn(chunk) & e.trackId.isNotNull())).get();
+        final tracks = {
+          for (final t in await (_db.select(_db.tracks)..where((t) => t.id.isIn([for (final e in eps) e.trackId!]))).get()) t.id: t,
+        };
+        for (final e in eps) {
+          if (tracks[e.trackId] case final t?) linked[e.id] = t;
+        }
+      }
       final out = <Track>[];
       for (final id in episodeIds) {
-        if (await playableTrack(id) case final t?) out.add(t);
+        if ((linked[id] ?? await playableTrack(id)) case final t?) out.add(t);
       }
       return out;
     });

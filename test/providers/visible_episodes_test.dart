@@ -134,6 +134,52 @@ void main() {
     expect(await titles(), hasLength(3));
   });
 
+  test('setNewestFirst saves the order with no listener on podcastProvider, and ignores an unknown id', () async {
+    await boot(_mk(2));
+    await c.read(episodeViewProvider(9999).notifier).setNewestFirst(false).timeout(const Duration(seconds: 5));
+    expect(c.read(settingsProvider).podcastEpisodeOrder, isEmpty);
+    await c.read(episodeViewProvider(id).notifier).setNewestFirst(false).timeout(const Duration(seconds: 5));
+    expect(c.read(settingsProvider).podcastEpisodeOrder, {_feed: 'oldest'});
+  });
+
+  test('same or no date: a deterministic order by id, in both orders; undated sort as oldest', () async {
+    await boot(PodcastFeed(title: 'S', episodes: [
+      for (var i = 0; i < 100; i++) PodcastEpisodeInfo(guid: 'u$i', title: 'U$i', audioUrl: 'https://c/u$i.mp3'),
+      for (var i = 0; i < 100; i++)
+        PodcastEpisodeInfo(guid: 'd$i', title: 'D$i', audioUrl: 'https://c/d$i.mp3', publishedAt: DateTime.utc(2024)),
+    ]));
+    final sub = c.listen(visibleEpisodesProvider(id), (_, _) {});
+    addTearDown(sub.close);
+    final ids = [for (final r in await c.read(visibleEpisodesProvider(id).future)) r.episode.id];
+    expect(ids, hasLength(200));
+    final dated = ids.sublist(0, 100), undated = ids.sublist(100);
+    expect(dated, [...dated]..sort((a, b) => b.compareTo(a)));
+    expect(undated, [...undated]..sort((a, b) => b.compareTo(a)));
+    expect((await titles()).first, startsWith('D'));
+    await c.read(episodeViewProvider(id).notifier).setNewestFirst(false);
+    final asc = [for (final r in await c.read(visibleEpisodesProvider(id).future)) r.episode.id];
+    expect(asc, ids.reversed.toList());
+    expect((await titles()).first, startsWith('U'));
+  });
+
+  test('a stored order that is not a map of newest/oldest reads back as empty', () async {
+    await boot(_mk(1)); // for the tearDown
+    for (final raw in ['{"f":"sideways"}', '[1]', 'not json']) {
+      SharedPreferences.setMockInitialValues({'podcastEpisodeOrder': raw});
+      expect((await SettingsStore.open()).readSettings().podcastEpisodeOrder, isEmpty, reason: raw);
+    }
+    SharedPreferences.setMockInitialValues({'podcastEpisodeOrder': 3});
+    expect((await SettingsStore.open()).readSettings().podcastEpisodeOrder, isEmpty);
+  });
+
+  test('a query spanning title and description does not match', () async {
+    await boot(_mk(1, title: (_) => 'Foo', desc: (_) => 'Bar baz'));
+    view((v) => v.copyWith(query: 'foo bar'));
+    expect(await titles(), isEmpty);
+    view((v) => v.copyWith(query: 'bar baz'));
+    expect(await titles(), ['Foo']);
+  });
+
   test('2000 episodes: filter + search under 100 ms once the texts are made', () async {
     await boot(_mk(2000, desc: (i) => 'Show notes of episode $i. ' * 20));
     view((v) => v.copyWith(query: 'episode 19', filters: {EpisodeFilter.unplayed}));

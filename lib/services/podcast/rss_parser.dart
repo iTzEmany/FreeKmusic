@@ -62,6 +62,9 @@ bool _isAudio(String url, String? type) {
   return dot >= 0 && _audioExtensions.contains(path.substring(dot + 1).toLowerCase());
 }
 
+bool _isPageLink(String l) =>
+    l.length <= 2048 && !RegExp(r'\s').hasMatch(l) && isHttpAddress(l) && (Uri.tryParse(l)?.host.isNotEmpty ?? false);
+
 PodcastEpisodeInfo? _episode(XmlElement item) {
   final enclosure = item.getElement('enclosure');
   final url = enclosure?.getAttribute('url')?.trim();
@@ -69,7 +72,8 @@ PodcastEpisodeInfo? _episode(XmlElement item) {
   final type = enclosure!.getAttribute('type')?.trim();
   if (!_isAudio(url, type)) return null;
   final guid = _text(item, 'guid') ?? url;
-  final link = _text(item, 'link');
+  // The first <link> that is a real page address (an empty one must not hide a later one).
+  final link = [for (final l in item.findElements('link')) l.innerText.trim()].where(_isPageLink).firstOrNull;
   return PodcastEpisodeInfo(
     guid: guid,
     title: _plain(_text(item, 'title')) ?? guid,
@@ -79,7 +83,7 @@ PodcastEpisodeInfo? _episode(XmlElement item) {
     mimeType: type == null || type.isEmpty ? null : type,
     sizeBytes: int.tryParse(enclosure.getAttribute('length')?.trim() ?? ''),
     description: _plain(_text(item, 'description') ?? _text(item, 'itunes:summary') ?? _text(item, 'content:encoded')),
-    link: link != null && isHttpAddress(link) ? link : null,
+    link: link,
   );
 }
 

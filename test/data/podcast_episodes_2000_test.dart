@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/services/podcast/podcast_models.dart';
-import 'package:drift/drift.dart' show Value;
+
 import 'package:drift/native.dart';
+import 'package:drift/drift.dart' show ApplyInterceptor, QueryExecutor, QueryInterceptor, Value;
 import 'package:flutter_test/flutter_test.dart';
 
 PodcastFeed feed(int n) => PodcastFeed(
@@ -25,9 +26,11 @@ void main() {
   final margin = int.tryParse(Platform.environment['CODECORE_PERF_MARGIN'] ?? '') ?? 2;
   late AppDatabase db;
   late PodcastRepository repo;
+  final counter = _Counter();
 
   setUp(() {
-    db = AppDatabase(NativeDatabase.memory());
+    counter.n = 0;
+    db = AppDatabase(NativeDatabase.memory().interceptWith(counter));
     repo = PodcastRepository(db);
   });
   tearDown(() => db.close());
@@ -51,7 +54,7 @@ void main() {
     expect(await repo.playableTracks(const []), isEmpty);
   });
 
-  test('playableTracks on 2 000 episodes is one batch and fast', () async {
+  test('playableTracks on 2 000 episodes: creation is per id, an already linked list is a few statements', () async {
     final id = await repo.subscribe('https://x/f', feed(2000), now: 1);
     final ids = [for (final r in await repo.watchEpisodes(id).first) r.episode.id];
     final sw = Stopwatch()..start();
@@ -61,10 +64,31 @@ void main() {
     print('playableTracks(2000): ${sw.elapsedMilliseconds} ms');
     expect(tracks, hasLength(2000));
     expect(sw.elapsedMilliseconds, lessThan(3000 * margin));
-    final again = Stopwatch()..start();
-    expect(await repo.playableTracks(ids), hasLength(2000));
-    expect(again.elapsedMilliseconds, lessThan(3000 * margin));
+    counter.n = 0;
+    expect([for (final t in await repo.playableTracks(ids)) t.id], [for (final t in tracks) t.id]);
+    expect(counter.n, lessThan(30), reason: '2 queries per 500 ids, not one per episode');
   });
+}
+
+class _Counter extends QueryInterceptor {
+  int n = 0;
+  @override
+  Future<List<Map<String, Object?>>> runSelect(QueryExecutor e, String s, List<Object?> a) {
+    n++;
+    return e.runSelect(s, a);
+  }
+
+  @override
+  Future<int> runInsert(QueryExecutor e, String s, List<Object?> a) {
+    n++;
+    return e.runInsert(s, a);
+  }
+
+  @override
+  Future<int> runUpdate(QueryExecutor e, String s, List<Object?> a) {
+    n++;
+    return e.runUpdate(s, a);
+  }
 }
 
 Future<String> _n(AppDatabase db, int episodeId) async =>

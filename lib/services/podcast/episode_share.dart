@@ -12,11 +12,11 @@ String episodeShareText({
   int source = 0,
   String? key,
 }) {
-  final id = key?.replaceFirst('youtube:', '');
+  final id = key?.startsWith('youtube:') == true ? key!.substring(8) : key;
   final where = source == 1 && id != null && ytIdRe.hasMatch(id)
       ? 'https://music.youtube.com/watch?v=$id'
       : link != null && isHttpAddress(link.trim())
       ? link.trim()
       : audioUrl;
-  return '$title · $podcast\n$where';
+  return '$title \u00B7 $podcast\n$where';
 }

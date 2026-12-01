@@ -177,6 +177,14 @@ void main() {
       expect((await repo.watchTracks(p).first).map((t) => t.id), [ids[0], s1, s2]);
     });
 
+    test('addAtTop takes an episode (kind 1) at position 0', () async {
+      await db.customStatement('UPDATE tracks SET kind = 1 WHERE id = ${ids[2]}');
+      final p = await repo.create('Mix');
+      await repo.addTracks(p, [ids[0]]);
+      expect(await repo.addAtTop(p, ids[2]), isTrue);
+      expect((await repo.watchTracks(p).first).map((t) => t.id), [ids[2], ids[0]]);
+    });
+
     test('an episode (kind 1) is accepted by addTracks, addStreamTracks and addAtTop, shown and counted (D-802)', () async {
       await db.customStatement('UPDATE tracks SET kind = 1, duration_ms = 500 WHERE id = ${ids[0]}');
       final p = await repo.create('Mix');

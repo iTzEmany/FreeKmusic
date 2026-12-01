@@ -1272,7 +1272,7 @@ class TrackRepository {
               (t) =>
                   t.missing.equals(true) &
                   t.ignored.equals(false) &
-                  t.kind.isNotValue(kStreamKind),
+                  t.kind.equals(kMusicKind), // a held episode with no address is not a lost file to «forget»
             )
             ..orderBy([(t) => OrderingTerm.asc(t.path)]))
           .watch();

@@ -36,7 +36,7 @@ String toM3u8(String name, List<Track> tracks, {String? relativeTo}) {
         ? t.title
         : '${t.artist} - ${t.title}');
     final path = url ??
-        (relativeTo == null
+        (relativeTo == null || (t.kind == kEpisodeKind && isRemoteEpisodePath(t.path))
             ? t.path
             : p.relative(t.path, from: relativeTo).replaceAll(r'\', '/'));
     b.write('#EXTINF:$secs,$label\n$path\n');
@@ -122,7 +122,7 @@ String renderPlaylist(
 }) =>
     switch (format) {
       ExportFormat.m3u8 => toM3u8(name, tracks,
-          relativeTo: relativePaths ? commonDirectory([for (final t in tracks) if (t.kind != kStreamKind) t]) : null),
+          relativeTo: relativePaths ? commonDirectory([for (final t in tracks) if (t.kind != kStreamKind && !(t.kind == kEpisodeKind && isRemoteEpisodePath(t.path))) t]) : null),
       ExportFormat.csv => toExportifyCsv(tracks, isrcByTrack),
       ExportFormat.json => toPlaylistJson(PlaylistData(
           name: name,

@@ -31,4 +31,10 @@ void main() {
     expect(share(source: 1, key: 'bad key', link: 'https://x.org/ep1'), 'Ep 1 · Show\nhttps://x.org/ep1');
     expect(share(source: 1), 'Ep 1 · Show\nhttps://cdn.x/a.mp3');
   });
+
+  test('the link is trimmed; youtube: is stripped only at the start; an empty key falls back', () {
+    expect(share(link: ' https://a.b/x '), 'Ep 1 · Show\nhttps://a.b/x');
+    expect(share(source: 1, key: 'AAAyoutube:BBBBBBBB'), 'Ep 1 · Show\nhttps://cdn.x/a.mp3');
+    expect(share(source: 1, key: ''), 'Ep 1 · Show\nhttps://cdn.x/a.mp3');
+  });
 }

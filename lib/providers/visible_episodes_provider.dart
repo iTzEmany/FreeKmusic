@@ -32,7 +32,7 @@ class EpisodeViewNotifier extends Notifier<EpisodeView> {
 
   /// Saves the order for this podcast's feed (kept across openings, D-788).
   Future<void> setNewestFirst(bool newest) async {
-    final feedUrl = (await ref.read(podcastProvider(podcastId).future))?.feedUrl;
+    final feedUrl = (await ref.read(podcastRepositoryProvider).byId(podcastId))?.feedUrl;
     if (feedUrl == null) return;
     ref.read(settingsProvider.notifier).update(
       (s) => s.copyWith(podcastEpisodeOrder: {...s.podcastEpisodeOrder, feedUrl: newest ? 'newest' : 'oldest'}),
@@ -45,12 +45,13 @@ final episodeViewProvider = NotifierProvider.autoDispose
 
 const _isolateAbove = 500;
 
-List<String> _foldAll(List<String> texts) => [for (final t in texts) searchFold(t)];
+// Title and description are folded apart and joined with a NUL a query cannot hold, so a match never spans both.
+List<String> _foldAll(List<(String, String)> texts) => [for (final t in texts) '${searchFold(t.$1)}\u0000${searchFold(t.$2)}'];
 
 /// Searchable text of each episode (title + description, folded), made once per list received.
 final _episodeTexts = FutureProvider.autoDispose.family<List<String>, int>((ref, id) async {
   final rows = await ref.watch(podcastEpisodesProvider(id).future);
-  final raw = [for (final r in rows) '${r.episode.title}\n${r.episode.description ?? ''}'];
+  final raw = [for (final r in rows) (r.episode.title, r.episode.description ?? '')];
   return raw.length > _isolateAbove ? Isolate.run(() => _foldAll(raw)) : _foldAll(raw);
 });
 
@@ -76,8 +77,12 @@ final visibleEpisodesProvider = FutureProvider.autoDispose.family<List<EpisodeRo
     }
     out.add(r);
   }
-  // The repository order is newest first; null dates sort as oldest.
+  // Null dates sort as oldest; the id breaks ties so the order is stable (List.sort is not).
   int date(EpisodeRow r) => r.episode.publishedAt ?? 0;
-  out.sort((a, b) => newestFirst ? date(b).compareTo(date(a)) : date(a).compareTo(date(b)));
+  int cmp(EpisodeRow a, EpisodeRow b) {
+    final d = date(a).compareTo(date(b));
+    return d != 0 ? d : a.episode.id.compareTo(b.episode.id);
+  }
+  out.sort((a, b) => newestFirst ? cmp(b, a) : cmp(a, b));
   return out;
 });

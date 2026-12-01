@@ -276,6 +276,44 @@ void main() {
     );
   });
 
+  group('unsubscribe of held episodes (kept as missing / already streaming)', () {
+    Future<(int, int)> held(String guid, String audio, String path) async {
+      final id = await repo.subscribe(feedUrl, feed([ep(guid, 'E', url: audio)]), now: 1);
+      final e = (await repo.watchEpisodes(id).first).single.episode;
+      final t = await trackFor(path);
+      await (db.update(db.podcastEpisodes)..where((x) => x.id.equals(e.id)))
+          .write(PodcastEpisodesCompanion(trackId: Value(t)));
+      final pl = await db.into(db.playlists).insert(PlaylistsCompanion.insert(name: 'L', createdAt: 1));
+      await db.into(db.playlistTracks).insert(PlaylistTracksCompanion.insert(playlistId: pl, trackId: t, position: 0));
+      return (id, t);
+    }
+
+    test('no address: the row stays, missing, in the playlist, and its file is handed back', () async {
+      final (id, t) = await held('a', 'relative.mp3', '/app/podcasts/1/a.mp3');
+      expect(await repo.unsubscribe(id), ['/app/podcasts/1/a.mp3']);
+      expect((await db.select(db.tracks).get()).single, isA<Track>().having((r) => (r.id, r.missing), 'id,missing', (t, true)));
+      expect(await db.select(db.playlistTracks).get(), hasLength(1));
+    });
+
+    test('already streaming: nothing to hand back, the row stays', () async {
+      final (id, t) = await held('a', 'https://x/a.mp3', 'https://x/a.mp3');
+      expect(await repo.unsubscribe(id), isEmpty);
+      expect((await db.select(db.tracks).get()).single.id, t);
+    });
+
+    test('a kind-0 row in a playlist is left alone and not handed back', () async {
+      final id = await repo.subscribe(feedUrl, feed([ep('a', 'E')]), now: 1);
+      final e = (await repo.watchEpisodes(id).first).single.episode;
+      final t = await trackFor('/music/a.mp3', kind: 0);
+      await (db.update(db.podcastEpisodes)..where((x) => x.id.equals(e.id)))
+          .write(PodcastEpisodesCompanion(trackId: Value(t)));
+      final pl = await db.into(db.playlists).insert(PlaylistsCompanion.insert(name: 'L', createdAt: 1));
+      await db.into(db.playlistTracks).insert(PlaylistTracksCompanion.insert(playlistId: pl, trackId: t, position: 0));
+      expect(await repo.unsubscribe(id), isEmpty);
+      expect((await db.select(db.tracks).get()).single, isA<Track>().having((r) => r.missing, 'missing', false));
+    });
+  });
+
   test(
     'played: set with its time, cleared with it, also through the track',
     () async {
