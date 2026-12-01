@@ -45,19 +45,28 @@ class PendingPlaylistDeletes extends Notifier<Set<PlaylistRef>> {
     return const {};
   }
 
+  bool isPending(PlaylistRef r) => _timers.containsKey(r);
+
   void request(PlaylistRef r) {
     if (_timers.containsKey(r)) return;
     state = {...state, r};
-    _timers[r] = Timer(ref.read(playlistDeleteDelayProvider), () => _commit(r));
+    _timers[r] = Timer(ref.read(playlistDeleteDelayProvider), () => commit(r));
   }
 
-  void undo(PlaylistRef r) {
-    _timers.remove(r)?.cancel();
+  /// False when [r] is not waiting any more (already deleted for good): nothing to bring back.
+  bool undo(PlaylistRef r) {
+    final t = _timers.remove(r);
+    if (t == null) return false;
+    t.cancel();
     state = {...state}..remove(r);
+    return true;
   }
 
-  Future<void> _commit(PlaylistRef r) async {
-    _timers.remove(r);
+  /// Deletes now instead of at the end of the wait (the «Annulla» notice went away). No-op unless pending.
+  Future<void> commit(PlaylistRef r) async {
+    final t = _timers.remove(r);
+    if (t == null) return;
+    t.cancel();
     try {
       final ops = ref.read(playlistOpsProvider);
       final settings = ref.read(settingsProvider.notifier);

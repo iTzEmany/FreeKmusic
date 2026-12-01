@@ -6,7 +6,7 @@ import '../../../core/text_utils.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
-import '../playlists/playlist_dialogs.dart' show deletePlaylistWithUndo;
+import '../playlists/playlist_dialogs.dart' show deletePlaylistWithUndo, leaveDeletedPlaylist;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,14 +63,17 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
   }
 
   void _delete(SmartPlaylist p) {
+    // The page leaves by itself when the playlist becomes pending (see build).
     deletePlaylistWithUndo(context, ref, PlaylistRef(PlaylistKind.smart, p.id));
-    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
+    ref.listen(pendingPlaylistDeletesProvider, (_, now) {
+      if (now.contains(PlaylistRef(PlaylistKind.smart, id))) leaveDeletedPlaylist(context);
+    });
     final p = ref.watch(smartPlaylistProvider(id)).value;
     final tracks = ref.watch(smartTracksProvider(id)).value ?? const <Track>[];
     final shown = filterByText(tracks, _query, trackSearchFields);

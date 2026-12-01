@@ -1,6 +1,6 @@
 import 'package:codecore/services/radio/radio_catalog.dart' show RadioList;
-import 'package:codecore/data/repositories/track_repository.dart'
-    show SortOption;
+import 'package:codecore/data/repositories/track_repository.dart' show SortOption, TrackRepository;
+import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
@@ -196,6 +196,23 @@ void main() {
       await h.dispose(tester);
     },
   );
+
+  testWidgets('the Playlist tile counts what the Playlist page lists: normal and smart', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 4);
+    await tester.runAsync(() async {
+      await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Rock', createdAt: 1));
+      await SmartPlaylistRepository(h.db, TrackRepository(h.db)).create(name: 'Via', rules: '', sort: SmartSort.title, limit: null);
+    });
+    final handle = tester.ensureSemantics();
+    await h.pump(tester, const HomeScreen());
+    await _settle(tester);
+    expect(find.bySemanticsLabel('Playlist, 2 playlist'), findsOneWidget);
+    await h.dispose(tester);
+    handle.dispose();
+  });
 
   testWidgets('each shortcut is one box with one spoken label', (tester) async {
     final handle = tester.ensureSemantics();

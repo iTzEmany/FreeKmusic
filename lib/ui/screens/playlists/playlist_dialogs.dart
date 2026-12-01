@@ -49,9 +49,39 @@ Future<String?> renamePlaylistDialog(BuildContext context, String current, Futur
 }
 
 /// Deletes without asking: the playlist leaves every list at once and comes
-/// back with «Annulla» within 10 s (D-784). Call before popping the page: the
-/// snackbar belongs to the root messenger and stays on the list below.
+/// back with «Annulla» within 10 s (D-784). The snackbar belongs to the root
+/// messenger and stays on the list below. It is tied to the pending delete:
+/// when it goes away for any reason but «Annulla» (another snackbar, a swipe)
+/// the delete is committed at once, and when the delete is committed the
+/// snackbar closes (it must not offer an «Annulla» that does nothing).
 void deletePlaylistWithUndo(BuildContext context, WidgetRef ref, PlaylistRef target) {
-  final pending = ref.read(pendingPlaylistDeletesProvider.notifier)..request(target);
-  showUndoSnack(context, context.l10n.playlistDeleted, () => pending.undo(target), duration: playlistDeleteDelay);
+  if (!context.mounted) return;
+  final pending = ref.read(pendingPlaylistDeletesProvider.notifier);
+  if (pending.isPending(target)) return;
+  final ctrl = showUndoSnack(context, context.l10n.playlistDeleted, () => pending.undo(target), duration: playlistDeleteDelay);
+  if (ctrl == null) return;
+  pending.request(target);
+  // The scope outlives the page that is about to pop (its own ref would be closed with it).
+  final container = ProviderScope.containerOf(context);
+  final sub = container.listen(pendingPlaylistDeletesProvider, (_, now) {
+    if (!now.contains(target)) ctrl.close();
+  });
+  ctrl.closed.then((reason) {
+    sub.close();
+    // hide (another snackbar cleared it), dismiss, swipe: gone without «Annulla». Not remove (teardown) or timeout (the timer).
+    if (reason == SnackBarClosedReason.hide || reason == SnackBarClosedReason.dismiss || reason == SnackBarClosedReason.swipe) {
+      pending.commit(target);
+    }
+  });
+}
+
+/// Leaves the page of a playlist that has just been deleted (from here or from a list).
+void leaveDeletedPlaylist(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route == null) return;
+  if (route.isCurrent) {
+    Navigator.of(context).pop();
+  } else {
+    Navigator.of(context).removeRoute(route);
+  }
 }

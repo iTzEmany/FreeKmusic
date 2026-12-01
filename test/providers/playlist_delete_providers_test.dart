@@ -124,4 +124,24 @@ void main() {
     expect(c.read(settingsProvider).smartMixOff, {id + 1});
     expect(c.read(settingsProvider).playlistShuffles, isEmpty);
   });
+
+  test('undo is a no-op (false) once the delete went through; true while pending', () async {
+    final a = await playlist('A');
+    final b = await playlist('B');
+    pending().request(PlaylistRef(PlaylistKind.normal, a));
+    pending().request(PlaylistRef(PlaylistKind.normal, b));
+    expect(pending().undo(PlaylistRef(PlaylistKind.normal, b)), isTrue);
+    await _wait();
+    expect(pending().undo(PlaylistRef(PlaylistKind.normal, a)), isFalse);
+    expect(await rows(), 1);
+  });
+
+  test('commit deletes at once, and only when pending', () async {
+    final a = await playlist('A');
+    await pending().commit(PlaylistRef(PlaylistKind.normal, a));
+    expect(await rows(), 1, reason: 'not pending: nothing happens');
+    pending().request(PlaylistRef(PlaylistKind.normal, a));
+    await pending().commit(PlaylistRef(PlaylistKind.normal, a));
+    expect(await rows(), 0);
+  });
 }

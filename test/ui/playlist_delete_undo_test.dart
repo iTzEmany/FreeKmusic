@@ -3,7 +3,9 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlist_dialogs.dart' show deletePlaylistWithUndo;
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
@@ -63,7 +65,6 @@ void main() {
     await _settle(tester);
     expect(find.text('Playlist eliminata'), findsNothing);
     expect(await tester.runAsync(() => h.db.select(h.db.playlists).get()), isEmpty);
-    expect(id, isPositive);
     await h.dispose(tester);
   });
 
@@ -96,7 +97,7 @@ void main() {
   testWidgets('smart playlist: delete from the page, «Annulla» keeps the same rules', (tester) async {
     final (h, _, _) = await setup(tester);
     final repo = SmartPlaylistRepository(h.db, TrackRepository(h.db));
-    final sid = (await tester.runAsync(() => repo.create(name: 'Via', rules: 'artist:Artist', sort: SmartSort.title, limit: 5)))!;
+    await tester.runAsync(() => repo.create(name: 'Via', rules: 'artist:Artist', sort: SmartSort.title, limit: 5));
     final before = (await tester.runAsync(() => repo.getAll()))!.single;
     await h.pump(tester, const PlaylistsScreen());
     await _settle(tester);
@@ -114,7 +115,71 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
     await _settle(tester);
     expect((await tester.runAsync(() => repo.getAll()))!.single, before);
-    expect(sid, before.id);
+    await h.dispose(tester);
+  });
+
+  Future<int> secondPlaylist(WidgetTester tester, Harness h) async => (await tester.runAsync(
+      () => h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Jazz', createdAt: 2))))!;
+
+  Future<void> deleteFromMenu(WidgetTester tester, String name) async {
+    await tester.longPress(find.text(name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Elimina'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('another snackbar wipes the «Annulla»: the first playlist is deleted at once, not silently later', (tester) async {
+    final (h, _, _) = await setup(tester);
+    await secondPlaylist(tester, h);
+    await h.pump(tester, const PlaylistsScreen());
+    await _settle(tester);
+    await deleteFromMenu(tester, 'Rock');
+    expect(await tester.runAsync(() => h.db.select(h.db.playlists).get()), hasLength(2));
+    await deleteFromMenu(tester, 'Jazz');
+    await _settle(tester);
+    final left = (await tester.runAsync(() => h.db.select(h.db.playlists).get()))!;
+    expect(left.map((p) => p.name), ['Jazz'], reason: 'Rock is gone for good, Jazz still waits');
+    expect(find.text('Playlist eliminata'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('when the delete is committed the notice closes (no dead «Annulla»)', (tester) async {
+    final (h, _, _) = await setup(tester);
+    await deleteFromMenu(tester, 'Rock');
+    expect(find.text('Annulla'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 11));
+    await _settle(tester);
+    expect(find.text('Annulla'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a page open on a playlist deleted from a list leaves at once', (tester) async {
+    final (h, id, _) = await setup(tester);
+    await tester.tap(find.text('Rock'));
+    await _settle(tester);
+    expect(find.byType(PlaylistDetailScreen), findsOneWidget);
+    final c = ProviderScope.containerOf(tester.element(find.byType(PlaylistDetailScreen)));
+    c.read(pendingPlaylistDeletesProvider.notifier).request(PlaylistRef(PlaylistKind.normal, id));
+    await _settle(tester);
+    expect(find.byType(PlaylistDetailScreen), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('deleting the same playlist twice shows one notice', (tester) async {
+    final (h, id, _) = await setup(tester);
+    await h.pump(tester, Consumer(builder: (context, wr, _) => Scaffold(body: TextButton(
+        onPressed: () {
+          final r = PlaylistRef(PlaylistKind.normal, id);
+          deletePlaylistWithUndo(context, wr, r);
+          deletePlaylistWithUndo(context, wr, r);
+        },
+        child: const Text('go')))));
+    await tester.tap(find.text('go'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Playlist eliminata'), findsOneWidget);
+    expect(find.text('Annulla'), findsOneWidget);
     await h.dispose(tester);
   });
 }

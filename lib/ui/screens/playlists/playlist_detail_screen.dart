@@ -37,7 +37,7 @@ import '../import/import_banner.dart';
 import '../library/album_detail_screen.dart' show collectionMeta;
 import 'add_tracks_screen.dart';
 import 'export_dialog.dart';
-import 'playlist_dialogs.dart' show deletePlaylistWithUndo, renamePlaylistDialog;
+import 'playlist_dialogs.dart' show deletePlaylistWithUndo, leaveDeletedPlaylist, renamePlaylistDialog;
 import 'playlist_order.dart';
 import '../../widgets/action_catalog.dart';
 
@@ -123,8 +123,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         final n = await renamePlaylistDialog(context, _name, (n) => ops.rename(id, n));
         if (n != null && mounted) setState(() => _name = n);
       case _PlaylistAction.delete:
+        // The page leaves by itself when the playlist becomes pending (see build).
         deletePlaylistWithUndo(context, ref, PlaylistRef(PlaylistKind.normal, id));
-        Navigator.of(context).pop();
     }
   }
 
@@ -234,6 +234,9 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final id = widget.playlist.id;
+    ref.listen(pendingPlaylistDeletesProvider, (_, now) {
+      if (now.contains(PlaylistRef(PlaylistKind.normal, id))) leaveDeletedPlaylist(context);
+    });
     final stored =
         ref.watch(playlistTracksProvider(id)).value ?? const <Track>[];
     final sortRaw = ref.watch(
