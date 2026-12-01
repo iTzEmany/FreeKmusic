@@ -48,3 +48,10 @@ scoperta (`lib/services/share/discovery.dart`), impostazioni (`lib/data/settings
 - 172.4 fatta; I-09 segnata «fatta» in `../ideas.md`.
 
 ## Deviazioni
+
+## Dalla revisione di architettura della fase 171 (da fare dentro questa fase)
+- `ContinuePlayer.resolve()` dà `List<int?>` e `PlayerState.ids` è `List<int>`: per i brani dalla LAN serve un esito sigillato (id locale / id online / uri LAN col gettone / saltato). Cambiarlo per primo, in 172.1.
+- `/continue/state` costruisce l'istantanea intera (fino a 5000 brani) solo per un titolo: aggiungere un `GET /continue/now` leggero (titolo, artista, in riproduzione) per `refresh()` e il suggerimento ogni 10 s; `capable()` in cache.
+- `refresh()` è seriale (15 s per dispositivo) e senza guardia di rientro: flag `_polling`, timer solo in primo piano (modello `AppLifecycleListener` in `jam_nearby_providers.dart`), spegnimento di «In ascolto su» separato dalla lettura.
+- Gettone, scadenza 12 h e file serviti in una classe pura `ContinueLeases` in `services/share/` tenuta da `share_hub.dart` (modello `jam_host`/`_ownedItem`), non dentro `ContinueController`; non aggiungere altri import fra `share_hub.dart` e `continue_providers.dart` (ciclo).
+- Costanti (10 s, 12 h, timeout) in un solo punto accanto a `continue_snapshot.dart`; `_exclusive(body)` per il pattern `_busy` di `acceptTake`/`handleRelease`.
