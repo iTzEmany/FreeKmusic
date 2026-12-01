@@ -259,7 +259,28 @@ void main() {
     await store.reconcile({}, atStart: true);
     expect(dead.existsSync(), isFalse);
   });
+
+  test('a leftover that cannot be deleted does not end the run: the next key is tried; ', () async {
+    var n = 0;
+    final r = make(dl: (res, dir, o) {
+      if (n++ == 0) {
+        dir.createSync(recursive: true);
+        Process.runSync('chmod', ['500', root.path]);
+        throw StateError('boom');
+      }
+      Process.runSync('chmod', ['700', root.path]);
+      return () async* {
+        dir.createSync(recursive: true);
+        yield DownloadProgress(path: (File(p.join(dir.path, '${res.id}.m4a'))..writeAsBytesSync([1])).path);
+      }();
+    });
+    await r.poke();
+    Process.runSync('chmod', ['700', root.path]);
+    expect(n, 2);
+    expect(await store.fileFor(k2), isNotNull);
+  });
 }
+
 
 class _FailPut extends OfflineStore {
   _FailPut(super.repo, super.root);

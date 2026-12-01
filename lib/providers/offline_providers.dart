@@ -26,7 +26,7 @@ import 'database_providers.dart';
 import 'player_providers.dart' show isPlayingProvider;
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
-import 'offline_ui_providers.dart' show offlineWantedProvider;
+import 'offline_ui_providers.dart' show offlineFetchingProvider, offlineWantedProvider;
 import 'smart_playlist_providers.dart';
 import 'youtube_providers.dart';
 
@@ -83,7 +83,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
   // Real size of a downloaded file that did not fit the cap: planned with it, so it is not fetched again this session.
   final known = <String, int>{};
 
-  Future<OfflineJob?> next(Set<String> skip) async {
+  Future<({OfflinePlan plan, Map<String, YtResult> results, bool ready})> planNow() async {
     final s = settings();
     final results = <String, YtResult>{};
     List<OfflineCandidate> own(Iterable<Track> rows, int source) =>
@@ -163,10 +163,17 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
     for (final r in rows) {
       if (wanted.contains(r.streamKey) && !plan.keep.contains(r.streamKey)) known[r.streamKey] = r.bytes;
     }
-    if (ready) {
-      await store.reconcile(plan.keep);
-      ref.read(offlineWantedProvider.notifier).set(plan.keep.length);
-    }
+    return (plan: plan, results: results, ready: ready);
+  }
+
+  Future<void> reconcilePlan(OfflinePlan plan) async {
+    await store.reconcile(plan.keep);
+    ref.read(offlineWantedProvider.notifier).set(plan.keep.length);
+  }
+
+  Future<OfflineJob?> next(Set<String> skip) async {
+    final (:plan, :results, :ready) = await planNow();
+    if (ready) await reconcilePlan(plan);
     for (final c in plan.toFetch) {
       final r = results[c.streamKey];
       if (r != null && !skip.contains(c.streamKey)) return (candidate: c, result: r);
@@ -174,6 +181,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
     return null;
   }
 
+  var gone = false;
   final runner = OfflineRunner(
     store: store,
     root: root,
@@ -191,13 +199,32 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
       return DownloadOptions(rateLimitKBps: s.downloadRateLimitKBps, format: s.downloadFormat, quality: s.downloadQuality);
     },
     gate: ref.read(offlineGateProvider),
+    onFetching: (b) {
+      if (!gone) ref.read(offlineFetchingProvider.notifier).set(b);
+    },
   );
 
   void poke() => unawaited(runner.poke());
+
+  // Unwanted files go whatever the network says (a heart removed in airplane mode); never under a download in flight.
+  // shortcut: with auto off the area is kept as is (only «Svuota» empties it), as before.
+  Future<void> tidy() async {
+    if (!settings().offlineAuto || store.inFlight > 0) return;
+    try {
+      final p = await planNow();
+      if (p.ready && settings().offlineAuto && store.inFlight == 0) await reconcilePlan(p.plan);
+    } on Object catch (e, st) {
+      AppLog.w('offline: cleanup failed', e, st);
+    }
+  }
+
   Timer? debounce;
   void later() {
     debounce?.cancel();
-    debounce = Timer(ref.read(offlineDebounceProvider), poke);
+    debounce = Timer(ref.read(offlineDebounceProvider), () {
+      unawaited(tidy());
+      poke();
+    });
   }
 
   ref.listen(settingsProvider.select((s) => [s.offlineAuto, s.offlineLists, s.offlineCapMb, s.offlinePlaylists].join('|')),
@@ -226,6 +253,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
       .tableUpdates(TableUpdateQuery.onAllTables([db.tracks, db.plays, db.playlistTracks, db.playlists, db.smartPlaylists]))
       .listen((_) => later());
   ref.onDispose(() {
+    gone = true;
     debounce?.cancel();
     daySub?.close();
     life.dispose();

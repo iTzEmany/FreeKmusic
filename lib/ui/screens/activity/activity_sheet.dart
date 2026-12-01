@@ -146,6 +146,7 @@ void _cancel(BuildContext context, WidgetRef ref, ActivityItem a) {
     case ActivityKind.playbackFailed:
     case ActivityKind.backup:
     case ActivityKind.vanished:
+    case ActivityKind.offline:
       break;
   }
 }
@@ -291,6 +292,7 @@ String activityTitle(AppLocalizations l, ActivityItem a) => switch (a.kind) {
   ActivityKind.secondOpinion => l.activitySecondOpinion(a.done, a.total),
   ActivityKind.podcastRefresh => l.activityPodcastRefresh,
   ActivityKind.radio => l.activityRadio,
+  ActivityKind.offline => l.offlineSection,
   ActivityKind.ytDlp => l.activityYtDlp,
   ActivityKind.playbackFailed => l.logPlayFailed,
   ActivityKind.backup => l.logBackup,

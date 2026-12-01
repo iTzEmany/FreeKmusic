@@ -6,6 +6,7 @@ import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/daylist_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/offline_providers.dart';
+import 'package:codecore/providers/offline_ui_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider, radioGateProvider;
@@ -107,11 +108,12 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
-  ProviderContainer make(_Net net, {bool auto = true, List<String> lists = const ['favorites'], int? capMb, dynamic daylist}) {
+  ProviderContainer make(_Net net, {Duration? debounce, bool auto = true, List<String> lists = const ['favorites'], int? capMb, dynamic daylist}) {
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       offlineRootProvider.overrideWithValue(() async => Directory(p.join(tmp.path, 'offline'))),
       offlineFreeBytesProvider.overrideWithValue((_) async => null),
+      if (debounce != null) offlineDebounceProvider.overrideWithValue(debounce),
       networkProbeProvider.overrideWithValue(net),
       youtubeServiceProvider.overrideWithValue(yt),
       downloadsProvider.overrideWith(_NoDownloads.new),
@@ -210,5 +212,24 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(daylistBuilds, 0);
     expect(identical(c.read(offlineGateProvider), c.read(radioGateProvider)), isFalse);
+  });
+
+  test('a heart removed with no network still removes the file (cleanup does not wait for the network)', () async {
+    final net = _Net(const NetworkKind());
+    final c = make(net, debounce: const Duration(milliseconds: 10));
+    await c.read(offlineRunnerProvider).poke();
+    expect(await c.read(offlineStoreProvider).fileFor(key), isNotNull);
+    net.kind = const NetworkKind(online: false);
+    await (db.update(db.tracks)).write(const TracksCompanion(isFavorite: Value(false)));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(await c.read(offlineStoreProvider).fileFor(key), isNull);
+  });
+
+  test('the Offline download shows as an activity while it runs', () async {
+    final c = make(_Net(const NetworkKind()));
+    final seen = <bool>[];
+    c.listen(offlineFetchingProvider, (_, v) => seen.add(v));
+    await c.read(offlineRunnerProvider).poke();
+    expect(seen, [true, false]);
   });
 }

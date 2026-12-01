@@ -45,6 +45,21 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('an Offline download alone shows the button and its sheet', (tester) async {
+    final h = await pump(
+      tester,
+      buildActivity(
+        scan: const ScanState(),
+        enrich: const EnrichJobState(),
+        downloads: const [],
+        outgoing: const [],
+        offline: true,
+      ),
+    );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('only waiting lines: the ring stands still, no frame is scheduled', (tester) async {
     final h = await pump(
       tester,

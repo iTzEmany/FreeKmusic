@@ -36,3 +36,13 @@ void toggleOfflineMark(WidgetRef ref, String mark) => ref.read(settingsProvider.
   l.contains(mark) ? l.remove(mark) : l.add(mark);
   return s.copyWith(offlinePlaylists: l);
 });
+
+/// True while the Offline runner downloads a file: it shows as a line of the Activity centre.
+class OfflineFetching extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool v) => state = v;
+}
+
+final offlineFetchingProvider = NotifierProvider<OfflineFetching, bool>(OfflineFetching.new);

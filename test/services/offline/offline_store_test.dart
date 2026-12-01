@@ -206,4 +206,13 @@ void main() {
     await other.reconcile({}, atStart: true);
     expect(sentinel.existsSync(), isTrue);
   });
+
+  test('start-up sweep also takes the link of a row dropped in the same call', () async {
+    await OfflineRepository(db).upsert(k1, fileName: 'youtube_aaaaaaaaaaa.m4a', bytes: 1, source: 0);
+    root.createSync(recursive: true);
+    final link = Link(p.join(root.path, 'youtube_aaaaaaaaaaa.m4a'))..createSync(sentinel.path);
+    await store.reconcile({k1}, atStart: true);
+    expect(FileSystemEntity.typeSync(link.path, followLinks: false), FileSystemEntityType.notFound);
+    expect(sentinel.existsSync(), isTrue);
+  });
 }

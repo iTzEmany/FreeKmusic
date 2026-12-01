@@ -7,6 +7,7 @@ import 'duplicate_providers.dart';
 import 'enrich_completer_providers.dart';
 import 'import_providers.dart';
 import 'library_providers.dart';
+import 'offline_ui_providers.dart';
 import 'online_providers.dart';
 import 'podcast_providers.dart';
 import 'radio_providers.dart' show radioCheckingProvider;
@@ -35,6 +36,7 @@ enum ActivityKind {
   playbackFailed,
   backup,
   vanished,
+  offline,
 }
 
 /// One line of the Activity centre. [progress] is 0..1, null = indeterminate.
@@ -133,6 +135,7 @@ ActivityState buildActivity({
   bool radio = false,
   double? ytDlp,
   EnrichBackgroundProgress? enrichBackground,
+  bool offline = false,
 }) {
   final running = <ActivityItem>[];
   final completed = <ActivityItem>[];
@@ -197,6 +200,9 @@ ActivityState buildActivity({
   }
   if (radio) {
     running.add(const ActivityItem(kind: ActivityKind.radio, key: 'radio', name: null));
+  }
+  if (offline) {
+    running.add(const ActivityItem(kind: ActivityKind.offline, key: 'offline', name: null));
   }
   if (ytDlp != null) {
     running.add(ActivityItem(
@@ -297,6 +303,7 @@ final activityProvider = Provider<ActivityState>((ref) {
     releases: ref.watch(manualReleaseCheckProvider),
     podcastRefresh: ref.watch(podcastRefreshingProvider),
     radio: ref.watch(radioCheckingProvider),
+    offline: ref.watch(offlineFetchingProvider),
     ytDlp: ref.watch(ytDlpUpdateProvider.select(
         (s) => s.phase == YtDlpUpdatePhase.working ? s.progress : null)),
     secondOpinion: ref.watch(

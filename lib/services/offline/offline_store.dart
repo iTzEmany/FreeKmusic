@@ -112,7 +112,7 @@ class OfflineStore {
     }
     final dir = await _root();
     if (!dir.existsSync() || !_sweepable(dir)) return;
-    final named = {for (final r in left) r.fileName};
+    final named = {for (final r in await _repo.all()) r.fileName}; // after the rows without a valid file went
     for (final e in dir.listSync(followLinks: false)) {
       final n = p.basename(e.path);
       if (!named.contains(n)) await _sweep(dir, n);

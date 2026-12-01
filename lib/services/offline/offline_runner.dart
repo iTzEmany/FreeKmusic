@@ -33,6 +33,7 @@ class OfflineRunner {
     required this.gate,
     RetryPolicy? retry,
     this.attemptTimeout = const Duration(minutes: 10),
+    this.onFetching,
   }) : _retry = retry ?? RetryPolicy();
 
   final OfflineStore store;
@@ -48,6 +49,10 @@ class OfflineRunner {
   final bool Function() active;
   final DownloadOptions Function() options;
   final RadioGate gate;
+
+  /// Told when a file starts and stops downloading (the Activity line).
+  final void Function(bool fetching)? onFetching;
+  final int _launch = DateTime.now().microsecondsSinceEpoch; // a leftover of an earlier launch never shares a name
   final RetryPolicy _retry;
   final Duration attemptTimeout;
 
@@ -112,16 +117,18 @@ class OfflineRunner {
     final dir = await root();
     await dir.create(recursive: true);
     store.inFlight++;
+    onFetching?.call(true);
     try {
       return await _attempts(job, key, name, dir);
     } finally {
       store.inFlight--;
+      onFetching?.call(false);
     }
   }
 
   Future<bool> _attempts(OfflineJob job, String key, String name, Directory dir) async {
     for (var attempt = 0; ; attempt++) {
-      final tmp = Directory(p.join(dir.path, '.dl-$name-${_seq++}'));
+      final tmp = Directory(p.join(dir.path, '.dl-$name-$_launch-${_seq++}'));
       final cancel = _cancel = CancelToken();
       _halted = false;
       try {
@@ -154,7 +161,11 @@ class OfflineRunner {
         return true;
       } finally {
         _cancel = null;
-        if (await tmp.exists()) await tmp.delete(recursive: true);
+        try {
+          if (await tmp.exists()) await tmp.delete(recursive: true);
+        } on Object catch (e, st) {
+          AppLog.w('offline: leftover ${tmp.path} not removed (swept at next start)', e, st);
+        }
       }
     }
   }
