@@ -7,9 +7,14 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
 import 'package:codecore/ui/screens/home/cover_fan.dart';
+
 import 'continue_ui_test.dart' show FakeContinue, state;
+
 import 'package:codecore/ui/screens/home/home_blocks.dart';
 import 'package:codecore/ui/screens/library/library_toolbar.dart';
+import 'package:codecore/data/repositories/podcast_repository.dart';
+import 'package:codecore/services/podcast/podcast_models.dart';
+import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
@@ -222,50 +227,127 @@ void main() {
     await h.pump(tester, const AppShell());
     final tab = find.semantics.byLabel('Libreria');
     expect(tab, findsOneWidget); // not «Libreria\nLibreria»
-    expect(tab.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    expect(
+      tab.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap),
+      isTrue,
+    );
     tester.semantics.tap(tab);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 600));
     expect(tab.evaluate().single.flagsCollection.isSelected, Tristate.isTrue);
     await h.dispose(tester);
   });
 
-  testWidgets('continue rows: one named, tappable node each; disabled ones say why', (tester) async {
-    phone(tester);
-    final h = await Harness.create(tester, tracks: 1);
-    await h.pump(
-      tester,
-      const Scaffold(body: ContinueSection(jamActive: false, onOutcome: _ignore)),
-      extraOverrides: [continueProvider.overrideWith(() => FakeContinue(state()))],
-    );
-    final send = tester.getSemantics(find.widgetWithText(ListTile, 'Continua su Pc'));
-    expect(send.label, contains('Continua su Pc'));
-    expect(send.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-    final off = tester.getSemantics(find.widgetWithText(ListTile, 'Tablet'));
-    expect(off.label, contains("Aggiorna l'app per continuare qui"));
-    expect(off.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
-    await h.dispose(tester);
-  });
-
-  testWidgets('continue pill: one button with name and track, plus a named dismiss', (tester) async {
-    phone(tester);
-    final h = await Harness.create(tester, tracks: 1);
-    await h.pump(
-      tester,
-      const Scaffold(body: ContinueSuggestionPill()),
-      extraOverrides: [
-        continueProvider.overrideWith(() => FakeContinue(state())),
-        continueSuggestionProvider.overrideWithValue(
-          const ContinueSuggestion(peerId: 'a', peerName: 'Pc', title: 'Sale e Vento', artist: '', trackKey: 'k'),
+  testWidgets(
+    'continue rows: one named, tappable node each; disabled ones say why',
+    (tester) async {
+      phone(tester);
+      final h = await Harness.create(tester, tracks: 1);
+      await h.pump(
+        tester,
+        const Scaffold(
+          body: ContinueSection(jamActive: false, onOutcome: _ignore),
         ),
-      ],
-    );
-    final pill = tester.getSemantics(find.bySemanticsLabel(RegExp('Su Pc sta suonando Sale e Vento')));
-    expect(pill.label, contains('Continua qui'));
-    expect(pill.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-    expect(find.byTooltip('Non ora'), findsOneWidget);
-    await h.dispose(tester);
-  });
+        extraOverrides: [
+          continueProvider.overrideWith(() => FakeContinue(state())),
+        ],
+      );
+      final send = tester.getSemantics(
+        find.widgetWithText(ListTile, 'Continua su Pc'),
+      );
+      expect(send.label, contains('Continua su Pc'));
+      expect(send.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      final off = tester.getSemantics(find.widgetWithText(ListTile, 'Tablet'));
+      expect(off.label, contains("Aggiorna l'app per continuare qui"));
+      expect(off.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'continue pill: one button with name and track, plus a named dismiss',
+    (tester) async {
+      phone(tester);
+      final h = await Harness.create(tester, tracks: 1);
+      await h.pump(
+        tester,
+        const Scaffold(body: ContinueSuggestionPill()),
+        extraOverrides: [
+          continueProvider.overrideWith(() => FakeContinue(state())),
+          continueSuggestionProvider.overrideWithValue(
+            const ContinueSuggestion(
+              peerId: 'a',
+              peerName: 'Pc',
+              title: 'Sale e Vento',
+              artist: '',
+              trackKey: 'k',
+            ),
+          ),
+        ],
+      );
+      final pill = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('Su Pc sta suonando Sale e Vento')),
+      );
+      expect(pill.label, contains('Continua qui'));
+      expect(pill.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(find.byTooltip('Non ora'), findsOneWidget);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'podcast page: named search, filters, order, episode menu, selection bar and result count',
+    (tester) async {
+      phone(tester);
+      final h = await Harness.create(tester, tracks: 1);
+      final pid = await PodcastRepository(h.db).subscribe(
+        'https://x/feed',
+        PodcastFeed(
+          title: 'Show',
+          episodes: [
+            for (final g in ['a', 'b'])
+              PodcastEpisodeInfo(
+                guid: g,
+                title: 'Episode $g',
+                audioUrl: 'https://x/$g.mp3',
+                publishedAt: DateTime.utc(2026, 10, g == 'a' ? 1 : 2),
+              ),
+          ],
+        ),
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
+      await h.pump(tester, PodcastDetailScreen(podcastId: pid));
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(find.bySemanticsLabel('Cerca negli episodi'), findsWidgets);
+      for (final f in ['Non ascoltate', 'Scaricate', 'Iniziate']) {
+        final chip = find.semantics.byLabel(f);
+        expect(chip, findsOneWidget);
+        expect(
+          chip.evaluate().single.flagsCollection.isSelected,
+          Tristate.isFalse,
+        );
+      }
+      expect(find.byTooltip('Mostra prima le più vecchie'), findsOneWidget);
+      expect(find.byTooltip('Altre azioni'), findsWidgets);
+      // A filter narrows the list and the count is announced as a live region.
+      await tester.tap(find.byKey(const ValueKey('filter-started')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.semantics.byLabel('0 risultati'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('filter-started')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.longPress(find.text('Episode a'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byTooltip('Azioni'), findsOneWidget);
+      await h.dispose(tester);
+    },
+  );
 }
 
 void _ignore(ContinueOutcome _, {required bool sent}) {}
