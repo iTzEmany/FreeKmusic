@@ -4567,6 +4567,15 @@
   "podcastFilterDownloaded": "Downloaded",
   "podcastFilterStarted": "Started",
   "podcastEpisodeSearchHint": "Search episodes",
-  "podcastOrderNewest": "Newest first",
-  "podcastOrderOldest": "Oldest first"
+  "podcastOrderNewest": "Show newest first",
+  "podcastOrderOldest": "Show oldest first",
+  "podcastFilesNotDeleted": "{count, plural, one{1 file not deleted} other{{count} files not deleted}}",
+  "@podcastFilesNotDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastActionFailed": "The action failed on some episodes"
 }

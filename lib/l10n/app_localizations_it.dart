@@ -9020,10 +9020,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastMarkNotHeardMany => 'Segna come da ascoltare';
 
   @override
-  String get podcastStateStarted => 'Iniziato';
+  String get podcastStateStarted => 'Iniziata';
 
   @override
-  String get podcastStateNotDownloaded => 'Non scaricato';
+  String get podcastStateNotDownloaded => 'Non scaricata';
 
   @override
   String get podcastNoDescription => 'Nessuna descrizione.';
@@ -9041,8 +9041,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastEpisodeSearchHint => 'Cerca negli episodi';
 
   @override
-  String get podcastOrderNewest => 'Dalle più recenti';
+  String get podcastOrderNewest => 'Mostra prima le più recenti';
 
   @override
-  String get podcastOrderOldest => 'Dalle più vecchie';
+  String get podcastOrderOldest => 'Mostra prima le più vecchie';
+
+  @override
+  String podcastFilesNotDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file non eliminati',
+      one: '1 file non eliminato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastActionFailed => 'Operazione non riuscita su alcune puntate';
 }

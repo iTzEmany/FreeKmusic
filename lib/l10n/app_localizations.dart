@@ -13960,13 +13960,13 @@ abstract class AppLocalizations {
   /// No description provided for @podcastStateStarted.
   ///
   /// In it, this message translates to:
-  /// **'Iniziato'**
+  /// **'Iniziata'**
   String get podcastStateStarted;
 
   /// No description provided for @podcastStateNotDownloaded.
   ///
   /// In it, this message translates to:
-  /// **'Non scaricato'**
+  /// **'Non scaricata'**
   String get podcastStateNotDownloaded;
 
   /// No description provided for @podcastNoDescription.
@@ -14002,14 +14002,26 @@ abstract class AppLocalizations {
   /// No description provided for @podcastOrderNewest.
   ///
   /// In it, this message translates to:
-  /// **'Dalle più recenti'**
+  /// **'Mostra prima le più recenti'**
   String get podcastOrderNewest;
 
   /// No description provided for @podcastOrderOldest.
   ///
   /// In it, this message translates to:
-  /// **'Dalle più vecchie'**
+  /// **'Mostra prima le più vecchie'**
   String get podcastOrderOldest;
+
+  /// No description provided for @podcastFilesNotDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file non eliminato} other{{count} file non eliminati}}'**
+  String podcastFilesNotDeleted(int count);
+
+  /// No description provided for @podcastActionFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Operazione non riuscita su alcune puntate'**
+  String get podcastActionFailed;
 }
 
 class _AppLocalizationsDelegate

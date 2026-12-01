@@ -9052,8 +9052,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get podcastEpisodeSearchHint => 'Pesquisar nos episódios';
 
   @override
-  String get podcastOrderNewest => 'Mais recentes primeiro';
+  String get podcastOrderNewest => 'Mostrar primeiro os mais recentes';
 
   @override
-  String get podcastOrderOldest => 'Mais antigos primeiro';
+  String get podcastOrderOldest => 'Mostrar primeiro os mais antigos';
+
+  @override
+  String podcastFilesNotDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ficheiros não eliminados',
+      one: '1 ficheiro não eliminado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastActionFailed => 'A ação falhou em alguns episódios';
 }

@@ -25,13 +25,14 @@ import '../../widgets/track_actions.dart';
 import '../playlists/playlist_dialogs.dart';
 
 /// «Elimina il file»: one confirmation (with the number when several), then the files go one by one
-/// and the episodes stay listed (D-787). True when it went ahead.
-Future<bool> confirmDeleteEpisodeFiles(
+/// and the episodes stay listed (D-787). Null when cancelled; else the ids whose file could not be deleted
+/// (the user is told how many).
+Future<List<int>?> confirmDeleteEpisodeFiles(
   BuildContext context,
   WidgetRef ref,
   List<int> episodeIds,
 ) async {
-  if (episodeIds.isEmpty) return false;
+  if (episodeIds.isEmpty) return null;
   final l = context.l10n;
   final many = episodeIds.length > 1;
   final ok = await showConfirm(
@@ -43,27 +44,36 @@ Future<bool> confirmDeleteEpisodeFiles(
     confirmLabel: l.delete,
     destructive: true,
   );
-  if (!ok) return false;
+  if (!ok) return null;
   final ops = ref.read(podcastOpsProvider);
+  final failed = <int>[];
   for (final id in episodeIds) {
     try {
       await ops.deleteEpisodeFile(id);
     } on Object catch (e, st) {
       AppLog.w('episode file not deleted: $id', e, st);
+      failed.add(id);
     }
   }
-  return true;
+  if (failed.isNotEmpty && context.mounted) {
+    showMsg(context, l.podcastFilesNotDeleted(failed.length));
+  }
+  return failed;
 }
 
-Future<void> queueEpisodes(
+/// True when something was queued.
+Future<bool> queueEpisodes(
   BuildContext context,
   WidgetRef ref,
   List<int> episodeIds,
 ) async {
   final l = context.l10n;
   final tracks = await ref.read(playableEpisodesProvider)(episodeIds);
-  if (!context.mounted) return;
-  if (tracks.isEmpty) return showMsg(context, l.podcastStreamUnavailable);
+  if (!context.mounted) return false;
+  if (tracks.isEmpty) {
+    showMsg(context, l.podcastStreamUnavailable);
+    return false;
+  }
   final ctrl = ref.read(playerControllerProvider);
   var added = 0, full = false;
   for (final t in tracks) {
@@ -84,6 +94,7 @@ Future<void> queueEpisodes(
           : l.addedToQueueMany(tracks.length),
     );
   }
+  return true;
 }
 
 /// True when the episodes went into a playlist.
@@ -274,7 +285,6 @@ Future<void> showEpisodeDetails(
                 style: theme.bodyMedium?.copyWith(color: sheet.cc.textMuted),
               ),
               const SizedBox(height: CcDims.gap8),
-              // shortcut: the description is shown as the feed gives it (HTML tags included); a parser if it bothers.
               Text(
                 (e.description?.trim().isEmpty ?? true)
                     ? l.podcastNoDescription

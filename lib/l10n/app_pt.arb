@@ -4753,6 +4753,15 @@
   "podcastFilterDownloaded": "Descarregados",
   "podcastFilterStarted": "Iniciados",
   "podcastEpisodeSearchHint": "Pesquisar nos episódios",
-  "podcastOrderNewest": "Mais recentes primeiro",
-  "podcastOrderOldest": "Mais antigos primeiro"
+  "podcastOrderNewest": "Mostrar primeiro os mais recentes",
+  "podcastOrderOldest": "Mostrar primeiro os mais antigos",
+  "podcastFilesNotDeleted": "{count, plural, one{1 ficheiro não eliminado} other{{count} ficheiros não eliminados}}",
+  "@podcastFilesNotDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastActionFailed": "A ação falhou em alguns episódios"
 }

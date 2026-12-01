@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/app_log.dart';
+import '../../widgets/show_msg.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/podcast_repository.dart';
@@ -47,10 +51,16 @@ class EpisodeSelectionBar extends ConsumerWidget {
     ];
 
     Future<void> markAll(bool heard) async {
-      for (final id in ids) {
-        await ops.markPlayed(id, heard);
+      try {
+        for (final id in ids) {
+          await ops.markPlayed(id, heard);
+        }
+      } on Object catch (e, st) {
+        AppLog.w('mark episodes failed', e, st);
+        if (context.mounted) showMsg(context, l.podcastActionFailed);
+        return;
       }
-      notifier.clear();
+      if (context.mounted) notifier.clear();
     }
 
     final groups = [
@@ -59,8 +69,9 @@ class EpisodeSelectionBar extends ConsumerWidget {
           CatalogAction.queue.icon,
           CatalogAction.queue.label(l),
           () async {
-            await queueEpisodes(context, ref, ids);
-            notifier.clear();
+            if (await queueEpisodes(context, ref, ids) && context.mounted) {
+              notifier.clear();
+            }
           },
         ),
       ]),
@@ -69,7 +80,8 @@ class EpisodeSelectionBar extends ConsumerWidget {
           CatalogAction.playlist.icon,
           CatalogAction.playlist.label(l),
           () async {
-            if (await addEpisodesToPlaylist(context, ref, ids)) {
+            if (await addEpisodesToPlaylist(context, ref, ids) &&
+                context.mounted) {
               notifier.clear();
             }
           },
@@ -101,8 +113,17 @@ class EpisodeSelectionBar extends ConsumerWidget {
             Icons.delete_outline_rounded,
             l.podcastDeleteFiles,
             () async {
-              if (await confirmDeleteEpisodeFiles(context, ref, onDevice)) {
+              final failed = await confirmDeleteEpisodeFiles(
+                context,
+                ref,
+                onDevice,
+              );
+              if (failed == null || !context.mounted) return;
+              // What could not be deleted stays picked.
+              if (failed.isEmpty) {
                 notifier.clear();
+              } else {
+                notifier.retainWhere({for (final id in failed) EpisodeId(id)});
               }
             },
             destructive: true,

@@ -35,6 +35,10 @@ import '../../widgets/track_row_selection.dart';
 import 'episode_actions.dart';
 import 'episode_selection_bar.dart';
 
+/// The most episodes a tap queues (the tapped one and the next ones shown): a long feed would else make a
+/// streaming row for each of its episodes on every tap.
+const kPodcastQueueMax = 200;
+
 /// One podcast: its header, and its episodes (newest first) with what each one
 /// is doing. Opening it refreshes the feed only if it is older than 6 hours.
 class PodcastDetailScreen extends ConsumerStatefulWidget {
@@ -104,7 +108,8 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
       return;
     }
     final rest = await playable([
-      for (final r in visible.skip(from + 1)) r.episode.id,
+      for (final r in visible.skip(from + 1).take(kPodcastQueueMax - 1))
+        r.episode.id,
     ]);
     if (!mounted) return;
     await ref
@@ -372,7 +377,8 @@ class _EpisodeFinder extends StatelessWidget {
       EpisodeFilter.downloaded: l.podcastFilterDownloaded,
       EpisodeFilter.started: l.podcastFilterStarted,
     };
-    final order = newestFirst ? l.podcastOrderNewest : l.podcastOrderOldest;
+    // Names what the button does, not the state.
+    final order = newestFirst ? l.podcastOrderOldest : l.podcastOrderNewest;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         CcDims.margin,

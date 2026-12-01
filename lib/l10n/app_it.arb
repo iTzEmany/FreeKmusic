@@ -5289,13 +5289,22 @@
   "podcastDeleteFiles": "Elimina i file",
   "podcastMarkHeardMany": "Segna come ascoltate",
   "podcastMarkNotHeardMany": "Segna come da ascoltare",
-  "podcastStateStarted": "Iniziato",
-  "podcastStateNotDownloaded": "Non scaricato",
+  "podcastStateStarted": "Iniziata",
+  "podcastStateNotDownloaded": "Non scaricata",
   "podcastNoDescription": "Nessuna descrizione.",
   "podcastFilterUnplayed": "Non ascoltate",
   "podcastFilterDownloaded": "Scaricate",
   "podcastFilterStarted": "Iniziate",
   "podcastEpisodeSearchHint": "Cerca negli episodi",
-  "podcastOrderNewest": "Dalle più recenti",
-  "podcastOrderOldest": "Dalle più vecchie"
+  "podcastOrderNewest": "Mostra prima le più recenti",
+  "podcastOrderOldest": "Mostra prima le più vecchie",
+  "podcastFilesNotDeleted": "{count, plural, one{1 file non eliminato} other{{count} file non eliminati}}",
+  "@podcastFilesNotDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastActionFailed": "Operazione non riuscita su alcune puntate"
 }

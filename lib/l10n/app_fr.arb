@@ -4788,6 +4788,15 @@
   "podcastFilterDownloaded": "Téléchargés",
   "podcastFilterStarted": "Commencés",
   "podcastEpisodeSearchHint": "Rechercher dans les épisodes",
-  "podcastOrderNewest": "Plus récents d'abord",
-  "podcastOrderOldest": "Plus anciens d'abord"
+  "podcastOrderNewest": "Afficher les plus récents d’abord",
+  "podcastOrderOldest": "Afficher les plus anciens d’abord",
+  "podcastFilesNotDeleted": "{count, plural, one{1 fichier non supprimé} other{{count} fichiers non supprimés}}",
+  "@podcastFilesNotDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastActionFailed": "L’action a échoué sur certains épisodes"
 }
