@@ -6,10 +6,11 @@ import '../core/app_log.dart';
 import '../core/constants.dart' show kEnableYoutube;
 import '../data/repositories/backup_queries.dart' show trackRefFor;
 import '../data/repositories/playlist_sync_repository.dart';
-import '../services/audio/online_entries.dart' show isOnlineId;
+import '../services/audio/online_entries.dart' show LanSource, isOnlineId;
 import '../services/audio/play_queue.dart' show PlayRepeat;
 import '../services/backup/track_resolver.dart';
 import '../services/backup/user_data.dart';
+import '../services/share/continue_limits.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/continue_snapshot.dart';
 import '../services/share/discovery.dart' show Peer;
@@ -21,15 +22,7 @@ import 'share_hub.dart';
 import 'share_providers.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 
-/// How long «Annulla» works on the arrival (D-777).
-const kContinueUndoWindow = Duration(seconds: 10);
-
-/// Longest wait for the other device.
-const kContinueTimeout = Duration(seconds: 15);
-
-/// Longest the arrival works on a queue sent to it: shorter than [kContinueTimeout], so the arrival has put
-/// itself back before the sender says «scaduto» (R-294).
-const kContinueApplyTimeout = Duration(seconds: 10);
+export '../services/share/continue_limits.dart' show kContinueApplyTimeout, kContinueTimeout, kContinueUndoWindow;
 
 /// Largest difference of length between a track and its copy for them to be the same song (R95).
 const kContinueDurationToleranceMs = 3000;
@@ -59,7 +52,7 @@ class ContinuePeer {
 }
 
 class ContinueState {
-  const ContinueState({this.peers = const [], this.listeningOnId, this.listeningOnName, this.busy = false});
+  const ContinueState({this.peers = const [], this.listeningOnId, this.listeningOnName, this.busy = false, this.lanFailed = 0});
 
   final List<ContinuePeer> peers;
 
@@ -67,6 +60,37 @@ class ContinueState {
   final String? listeningOnId;
   final String? listeningOnName;
   final bool busy;
+
+  /// Tracks of the last queue taken that failed over the LAN (skipped while playing).
+  final int lanFailed;
+}
+
+/// What a track of a received snapshot becomes on the arrival.
+sealed class ContinueTrack {
+  const ContinueTrack();
+}
+
+/// A track of this library (queue id of the database).
+class ContinueLocal extends ContinueTrack {
+  const ContinueLocal(this.id);
+  final int id;
+}
+
+/// An online track, already registered for streaming here (negative queue id).
+class ContinueOnline extends ContinueTrack {
+  const ContinueOnline(this.id);
+  final int id;
+}
+
+/// A track missing here, fetched from the departure over the LAN (D-779).
+class ContinueLan extends ContinueTrack {
+  const ContinueLan(this.source);
+  final LanSource source;
+}
+
+/// A track that cannot play here: counted in «N brani saltati».
+class ContinueSkipped extends ContinueTrack {
+  const ContinueSkipped();
 }
 
 class ContinueOutcome {
@@ -113,8 +137,18 @@ abstract class ContinuePlayer {
   /// Portable reference of each id of [ids] that has one.
   Future<Map<int, TrackRef>> refsOf(List<int> ids);
 
-  /// The queue id here of each of [refs], null where there is none (missing, or online and not playable now).
-  Future<List<int?>> resolve(List<TrackRef> refs);
+  /// Local path of each of [ids] that is a file of the library (what the LAN route serves).
+  Future<Map<int, String>> pathsOf(List<int> ids);
+
+  /// What each of [refs] is here: a library id, an online id, or [ContinueSkipped] (missing, or online and not
+  /// playable now). Never a [ContinueLan]: the controller chooses that for the skipped ones.
+  Future<List<ContinueTrack>> resolve(List<TrackRef> refs);
+
+  /// The queue id of a track fetched over the LAN.
+  int registerLan(LanSource s);
+
+  /// Called with the queue id of a LAN track that failed to play.
+  set onLanFailed(void Function(int id)? f);
 
   /// Replaces the queue and everything with it; plays if [play], else waits paused.
   Future<void> write(PlayerState s, {required bool play});
@@ -187,7 +221,18 @@ class _HandlerPlayer implements ContinuePlayer {
   }
 
   @override
-  Future<List<int?>> resolve(List<TrackRef> refs) async {
+  Future<Map<int, String>> pathsOf(List<int> ids) async => {
+        for (final t in await _ref.read(trackRepositoryProvider).getByIdsLight([for (final i in ids) if (!isOnlineId(i)) i])) t.id: t.path,
+      };
+
+  @override
+  int registerLan(LanSource s) => _ref.read(onlineEntriesProvider)!.registerLan(s);
+
+  @override
+  set onLanFailed(void Function(int id)? f) => _ref.read(audioHandlerProvider).onLanFailed = f;
+
+  @override
+  Future<List<ContinueTrack>> resolve(List<TrackRef> refs) async {
     final resolver = await PlaylistSyncRepository(_ref.read(databaseProvider)).resolver();
     final local = await resolveContinueRefs(refs, resolver, (ids) async => {
           for (final t in await _ref.read(trackRepositoryProvider).getByIdsLight(ids.toList())) t.id: t.durationMs,
@@ -198,10 +243,12 @@ class _HandlerPlayer implements ContinuePlayer {
     return [
       for (var i = 0; i < refs.length; i++)
         if (refs[i].streamKey case final key? when canStream && isStreamKey(key))
-          online.register(streamResultOf(key,
-              title: refs[i].title, artist: refs[i].artist, durationMs: refs[i].durationMs))
+          ContinueOnline(online.register(streamResultOf(key,
+              title: refs[i].title, artist: refs[i].artist, durationMs: refs[i].durationMs)))
+        else if (local[i] case final id?)
+          ContinueLocal(id)
         else
-          local[i],
+          const ContinueSkipped(),
     ];
   }
 
@@ -243,7 +290,9 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   DateTime? _undoAt;
   String? _listeningOnId, _listeningOnName;
   bool _busy = false;
+  int _lanFailed = 0;
 
+  ShareHubNotifier get _hub => ref.read(shareHubProvider.notifier);
   ContinuePlayer get _player => ref.read(continuePlayerProvider);
   ContinueClient get _client => ref.read(continueClientProvider);
   DateTime _now() => ref.read(continueClockProvider)();
@@ -254,9 +303,15 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     // arrivals stream is not closed in onDispose: that runs at every rebuild, and the stream lives as long as
     // the notifier.
     ref.listen(isPlayingProvider, (_, p) {
-      if (p.value == true && !_busy && _listeningOnId != null) _clearListening();
+      if (p.value != true || _busy) return;
+      _hub.leases.revokeAll(); // the departure plays again: the arrival gets no more files from it
+      if (_listeningOnId != null) _clearListening();
     });
-    ref.read(shareHubProvider.notifier).continueHost = this;
+    _hub.continueHost = this;
+    _player.onLanFailed = (id) {
+      _lanFailed++;
+      _publish();
+    };
     final peers = ref.watch(shareHubProvider.select((s) => s.peers));
     final mine = {for (final d in ref.watch(myDevicesProvider)) d.id};
     return _state([for (final p in peers) if (mine.contains(p.id)) p]);
@@ -272,6 +327,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         listeningOnId: _listeningOnId,
         listeningOnName: _listeningOnName,
         busy: _busy,
+        lanFailed: _lanFailed,
       );
 
   void _clearListening() {
@@ -370,9 +426,15 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
 
   /// «Continua su NOME»: [peerId] takes what plays here; this one pauses only when it confirms.
   Future<ContinueOutcome> sendTo(String peerId) => _guard(peerId, (peer) async {
-        final s = await _snapshot();
+        final pin = _pinOf(peerId);
+        final s = await _snapshot(leaseFor: pin);
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        await _client.take(peer, s, pin: _pinOf(peerId)).timeout(ref.read(continueTimeoutProvider));
+        try {
+          await _client.take(peer, s, pin: pin).timeout(ref.read(continueTimeoutProvider));
+        } on Object {
+          _hub.leases.revokePeer(pin!); // nothing took the queue: no one needs the files
+          rethrow;
+        }
         try {
           await _player.pause();
         } on Object catch (e, st) {
@@ -386,9 +448,9 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   /// «Continua qui da NOME»: this one plays what [peerId] plays, then tells it to pause.
   Future<ContinueOutcome> takeFrom(String peerId) => _guard(peerId, (peer) async {
         final pin = _pinOf(peerId);
-        final s = await _client.state(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
+        final s = await _client.state(peer, pin: pin, lan: true).timeout(ref.read(continueTimeoutProvider));
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        final applied = await _apply(s);
+        final applied = await _apply(s, peer.host);
         if (applied == null) {
           return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name, skipped: s.tracks.length);
         }
@@ -439,11 +501,13 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   // ---- what the routes of this device use ----
 
   /// What plays here, null when the queue is empty.
-  Future<ContinueSnapshot?> _snapshot() async {
+  /// [leaseFor]: fingerprint of the arrival that will fetch what it lacks; the snapshot then carries the lease.
+  Future<ContinueSnapshot?> _snapshot({String? leaseFor}) async {
     final s = _player.read();
     if (s.ids.isEmpty) return null;
     final refs = await _player.refsOf(s.ids);
-    return buildContinueSnapshot(
+    final paths = leaseFor == null || _hub.port == null ? const <int, String>{} : await _player.pathsOf(s.ids);
+    final snap = buildContinueSnapshot(
       ids: s.ids,
       index: s.index,
       position: s.position,
@@ -454,68 +518,93 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
       context: s.context,
       volume: s.volume,
       refOf: (id) => refs[id],
+      pathOf: (id) => paths[id],
       now: _now(),
     );
+    if (snap == null || leaseFor == null || !snap.paths.any((p) => p != null)) return snap;
+    final lease = _hub.leases.grant(paths: snap.paths, peerId: leaseFor);
+    return snap.withLan(ContinueLanInfo(port: _hub.port!, lease: lease.id, secret: lease.secret));
+  }
+
+  /// Runs [body] as the one handover under way here; a second one at the same time gets [ContinueFailure.busy].
+  Future<T> _exclusive<T>(Future<T> Function() body) async {
+    if (_busy) throw const ContinueException(ContinueFailure.busy);
+    _busy = true;
+    _publish();
+    try {
+      return await body();
+    } finally {
+      _busy = false;
+      _publish();
+    }
   }
 
   @override
   bool get jamActive => ref.read(continueJamActiveProvider)();
 
   @override
-  Future<ContinueSnapshot?> currentSnapshot() => _snapshot();
+  Future<ContinueSnapshot?> currentSnapshot({String? leaseFor}) => _snapshot(leaseFor: leaseFor);
 
   /// A device of mine sent its queue (`/continue/take`): plays it, true if there was anything to play.
   /// Refused with [ContinueFailure.busy] while this device has a handover of its own under way (one at a time).
   /// Takes at most [kContinueApplyTimeout]: then the player is put back and the sender is told it did not play.
   @override
-  Future<bool> acceptTake(ContinueSnapshot s, [String? callerFp]) async {
-    if (_busy) throw const ContinueException(ContinueFailure.busy);
-    _busy = true;
-    _publish();
-    try {
-      final before = _player.read();
-      final ({int skipped, PlayerState before})? applied;
-      try {
-        applied = await _apply(s).timeout(ref.read(continueApplyTimeoutProvider));
-      } on TimeoutException {
-        AppLog.w('continue: the queue took too long to start, put back');
-        _undo = _undoAt = null;
-        await _revert(before);
-        return false;
-      }
-      if (applied == null) return false;
-      _arrived(ContinueOutcome(
-          skipped: applied.skipped, peerName: ref.read(trustedDevicesProvider).byFingerprint(callerFp ?? '')?.name ?? ''));
-      return true;
-    } finally {
-      _busy = false;
-      _publish();
-    }
-  }
+  Future<bool> acceptTake(ContinueSnapshot s, [String? callerFp]) => _exclusive(() async {
+        final device = ref.read(trustedDevicesProvider).byFingerprint(callerFp ?? '');
+        final before = _player.read();
+        final ({int skipped, PlayerState before})? applied;
+        try {
+          applied = await _apply(s, _peer(device?.id ?? '')?.host).timeout(ref.read(continueApplyTimeoutProvider));
+        } on TimeoutException {
+          AppLog.w('continue: the queue took too long to start, put back');
+          _undo = _undoAt = null;
+          await _revert(before);
+          return false;
+        }
+        if (applied == null) return false;
+        _arrived(ContinueOutcome(skipped: applied.skipped, peerName: device?.name ?? ''));
+        return true;
+      });
 
   /// The arrival says it plays now (`/continue/release`): this one pauses and shows «In ascolto su».
   @override
-  Future<void> handleRelease(String callerFingerprint) async {
-    if (_busy) throw const ContinueException(ContinueFailure.busy);
-    _busy = true;
-    try {
-      await _player.pause();
-      final d = ref.read(trustedDevicesProvider).byFingerprint(callerFingerprint);
-      if (d == null) return;
-      _listeningOnId = d.id;
-      _listeningOnName = d.name;
-    } finally {
-      _busy = false;
-      _publish();
-    }
-  }
+  Future<void> handleRelease(String callerFingerprint) => _exclusive(() async {
+        await _player.pause();
+        final d = ref.read(trustedDevicesProvider).byFingerprint(callerFingerprint);
+        if (d == null) return;
+        _listeningOnId = d.id;
+        _listeningOnName = d.name;
+      });
 
   /// Puts [s] in the player keeping what is there for «Annulla»; returns how many tracks were left out, null
-  /// (and nothing changed) when none could play.
-  Future<({int skipped, PlayerState before})?> _apply(ContinueSnapshot s) async {
-    final ids = await _player.resolve(s.tracks);
-    final kept = [for (var i = 0; i < ids.length; i++) if (ids[i] != null) i];
+  /// (and nothing changed) when none could play. A track missing here (or a different cut, R95) comes from the
+  /// departure at [host] when the snapshot has a lease; without one it is skipped.
+  Future<({int skipped, PlayerState before})?> _apply(ContinueSnapshot s, String? host) async {
+    final found = await _player.resolve(s.tracks);
+    final lan = s.lan;
+    final plan = [
+      for (var i = 0; i < found.length; i++)
+        if (found[i] is ContinueSkipped && lan != null && host != null && s.tracks[i].streamKey == null)
+          ContinueLan(LanSource(
+              uri: lan.uriOf(host, i),
+              headers: lan.headers,
+              title: s.tracks[i].title,
+              artist: s.tracks[i].artist,
+              durationMs: s.tracks[i].durationMs))
+        else
+          found[i],
+    ];
+    final kept = [for (var i = 0; i < plan.length; i++) if (plan[i] is! ContinueSkipped) i];
     if (kept.isEmpty) return null;
+    _lanFailed = 0;
+    final ids = [
+      for (final t in plan)
+        switch (t) {
+          ContinueLocal(:final id) || ContinueOnline(:final id) => id,
+          ContinueLan(:final source) => _player.registerLan(source),
+          ContinueSkipped() => 0,
+        },
+    ];
     // The track that plays: the current one, or the next that exists.
     final start = kept.firstWhere((i) => i >= s.index, orElse: () => kept.last);
     final at = kept.indexOf(start);
@@ -525,7 +614,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     try {
       await _player.write(
         PlayerState(
-          ids: [for (final i in kept) ids[i]!],
+          ids: [for (final i in kept) ids[i]],
           index: at,
           position: start == s.index ? s.positionAt(now) : Duration.zero,
           playing: true,

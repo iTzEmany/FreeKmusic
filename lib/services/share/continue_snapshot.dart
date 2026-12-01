@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../audio/play_queue.dart' show PlayRepeat;
 import '../backup/user_data.dart';
+import 'continue_limits.dart' show continueFileHeader;
 import 'playlist_sync.dart' show RemotePlaylist;
 
 /// Most tracks an instant carries (D-775); more are cut from the start of the queue.
@@ -13,6 +14,33 @@ const kMaxContinueBytes = 900 * 1024;
 /// Longest position or age taken from the other device (24 h); beyond it the snapshot is not believed.
 const kMaxContinueMs = 24 * 3600 * 1000;
 const kMaxContinueName = 512;
+
+/// Where the departure serves the files the arrival lacks (D-779): its HTTP port (the host is the one the
+/// arrival reached it at), the lease and its secret (header `x-continue-file`).
+class ContinueLanInfo {
+  const ContinueLanInfo({required this.port, required this.lease, required this.secret});
+
+  final int port;
+  final String lease;
+  final String secret;
+
+  Map<String, Object?> toJson() => {'port': port, 'lease': lease, 'secret': secret};
+
+  /// Null for anything malformed.
+  static ContinueLanInfo? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final port = j['port'], lease = j['lease'], secret = j['secret'];
+    if (port is! int || port < 1 || port > 65535) return null;
+    if (lease is! String || lease.isEmpty || lease.length > 64) return null;
+    if (secret is! String || secret.isEmpty || secret.length > 128) return null;
+    return ContinueLanInfo(port: port, lease: lease, secret: secret);
+  }
+
+  /// Address of track [n] on [host], and the header that opens it.
+  Uri uriOf(String host, int n) => Uri(scheme: 'http', host: host, port: port, path: '/continue/$lease/file/$n');
+
+  Map<String, String> get headers => {continueFileHeader: secret};
+}
 
 /// What is playing on a device, as «Continua qui» moves it to another (R-278..R-283).
 class ContinueSnapshot {
@@ -28,6 +56,8 @@ class ContinueSnapshot {
     this.contextKind,
     this.contextName,
     this.volume = 1,
+    this.lan,
+    this.paths = const [],
   });
 
   final List<TrackRef> tracks;
@@ -46,6 +76,18 @@ class ContinueSnapshot {
 
   /// App volume, 0..1.
   final double volume;
+
+  /// Where the missing files can be fetched; null = nowhere (also from a version without it).
+  final ContinueLanInfo? lan;
+
+  /// File of each track by index, null where it cannot be served. Departure only: it never travels.
+  final List<String?> paths;
+
+  ContinueSnapshot withLan(ContinueLanInfo l) => ContinueSnapshot(
+        tracks: tracks, index: index, positionMs: positionMs, readAtMs: readAtMs, playing: playing,
+        userAhead: userAhead, shuffle: shuffle, repeat: repeat, contextKind: contextKind,
+        contextName: contextName, volume: volume, lan: l, paths: paths,
+      );
 
   TrackRef get current => tracks[index];
   String get title => current.title;
@@ -74,6 +116,7 @@ class ContinueSnapshot {
         'contextKind': contextKind,
         'contextName': contextName,
         'volume': volume,
+        'lan': ?lan?.toJson(),
       };
 
   /// Null for anything malformed or over the limits: what the other device sends is not trusted.
@@ -91,6 +134,8 @@ class ContinueSnapshot {
     if (name != null && (name is! String || name.length > kMaxContinueName)) return null;
     final repeat = PlayRepeat.values.where((r) => r.name == j['repeat']).firstOrNull;
     if (repeat == null) return null;
+    final lan = j['lan'] == null ? null : ContinueLanInfo.fromJson(j['lan']);
+    if (j['lan'] != null && lan == null) return null;
     try {
       return ContinueSnapshot(
         tracks: [for (final t in tracks) RemotePlaylist.parseTrackRef(t)],
@@ -104,6 +149,7 @@ class ContinueSnapshot {
         contextKind: kind as int?,
         contextName: name as String?,
         volume: vol.toDouble(),
+        lan: lan,
       );
     } on FormatException {
       return null;
@@ -124,9 +170,11 @@ ContinueSnapshot? buildContinueSnapshot({
   required ({int kind, String? name})? context,
   required double volume,
   required TrackRef? Function(int id) refOf,
+  String? Function(int id)? pathOf,
   required DateTime now,
 }) {
   var tracks = <TrackRef>[];
+  var paths = <String?>[];
   var at = 0; // kept tracks before [index]: the current one, or the next kept if it was left out
   var currentKept = false;
   for (var i = 0; i < ids.length; i++) {
@@ -135,6 +183,7 @@ ContinueSnapshot? buildContinueSnapshot({
     if (i < index) at++;
     if (i == index) currentKept = true;
     tracks.add(r);
+    paths.add(pathOf?.call(ids[i]));
   }
   if (tracks.isEmpty) return null;
   if (at >= tracks.length) at = tracks.length - 1;
@@ -151,6 +200,7 @@ ContinueSnapshot? buildContinueSnapshot({
       stop++;
     }
     tracks = tracks.sublist(at, stop);
+    paths = paths.sublist(at, stop);
     at = 0;
   }
   return ContinueSnapshot(
@@ -165,5 +215,6 @@ ContinueSnapshot? buildContinueSnapshot({
     contextKind: context?.kind,
     contextName: (context?.name?.length ?? 0) > kMaxContinueName ? null : context?.name,
     volume: volume.clamp(0.0, 1.0),
+    paths: paths,
   );
 }

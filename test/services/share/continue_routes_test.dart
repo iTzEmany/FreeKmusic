@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/backup/user_data.dart';
+import 'package:codecore/services/share/continue_leases.dart';
 import 'package:codecore/services/share/continue_routes.dart';
 import 'package:codecore/services/share/continue_snapshot.dart';
 import 'package:codecore/services/share/device_identity.dart';
@@ -11,6 +12,7 @@ import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:shelf/shelf.dart' show Handler, Request;
 
 const _snap = ContinueSnapshot(
   tracks: [TrackRef(title: 'x', folder: '/m', relPath: 'x.mp3')],
@@ -48,7 +50,7 @@ void main() {
           '/continue': buildContinueRouter(
             isMine: mine.contains,
             jamActive: () => jam,
-            snapshot: () async => _snap,
+            snapshot: ({leaseFor}) async => _snap,
             onTake: (s, fp) => onTake(s),
             onRelease: (fp) async => released.add(fp),
           ),
@@ -138,7 +140,7 @@ void main() {
         '/continue': buildContinueRouter(
           isMine: mine.contains,
           jamActive: () => false,
-          snapshot: () async => _snap,
+          snapshot: ({leaseFor}) async => _snap,
           onTake: (s, fp) => Completer<bool>().future,
           onRelease: (fp) async => released.add(fp),
           timeout: const Duration(milliseconds: 300),
@@ -162,7 +164,7 @@ void main() {
         '/continue': buildContinueRouter(
           isMine: mine.contains,
           jamActive: () => false,
-          snapshot: () async => throw StateError('db'),
+          snapshot: ({leaseFor}) async => throw StateError('db'),
           onTake: (s, fp) async => throw const ContinueException(ContinueFailure.busy),
           onRelease: (fp) async {},
         ),
@@ -203,4 +205,107 @@ void main() {
     final noTls = Peer(id: 'b', name: 'B', host: '127.0.0.1', port: 1, platform: 'linux');
     expect(await failure(client(idA).state(noTls)), ContinueFailure.outdated);
   });
+
+  group('file route', () {
+    late Directory dir;
+    late ContinueLeases leases;
+    late HttpServer http;
+    late DateTime now;
+    late String lease, secret;
+
+    setUp(() async {
+      now = DateTime.utc(2026, 12, 1);
+      dir = Directory.systemTemp.createTempSync('continue-files');
+      File(p.join(dir.path, 'a.bin')).writeAsBytesSync(List.generate(100, (i) => i));
+      leases = ContinueLeases(now: () => now);
+      final g = leases.grant(paths: [p.join(dir.path, 'a.bin'), null, p.join(dir.path, 'gone.bin')], peerId: 'x');
+      lease = g.id;
+      secret = g.secret;
+      final h = buildContinueFileRouter(leases);
+      http = await HttpServer.bind('127.0.0.1', 0);
+      http.listen((r) async => await _serve(h, r));
+    });
+    tearDown(() async {
+      await http.close(force: true);
+      dir.deleteSync(recursive: true);
+    });
+
+    Future<({int status, List<int> body})> get(String path, {String? token, String? range}) async {
+      final c = HttpClient();
+      try {
+        final rq = await c.getUrl(Uri.parse('http://127.0.0.1:${http.port}$path'));
+        if (token != null) rq.headers.set('x-continue-file', token);
+        if (range != null) rq.headers.set('range', range);
+        final rs = await rq.close();
+        return (status: rs.statusCode, body: [for (final b in await rs.toList()) ...b]);
+      } finally {
+        c.close();
+      }
+    }
+
+    test('serves the file, with Range, counting what is served', () async {
+      var served = 0;
+      leases.onServed = (_) => served++;
+      final all = await get('/$lease/file/0', token: secret);
+      expect((all.status, all.body.length), (200, 100));
+      final part = await get('/$lease/file/0', token: secret, range: 'bytes=10-19');
+      expect(part.status, 206);
+      expect(part.body, List.generate(10, (i) => i + 10));
+      expect((served, leases.servedCount), (2, 2));
+    });
+
+    test('wrong, missing, unknown or expired secret is 403', () async {
+      expect((await get('/$lease/file/0', token: 'nope')).status, 403);
+      expect((await get('/$lease/file/0')).status, 403);
+      expect((await get('/other/file/0', token: secret)).status, 403);
+      now = now.add(const Duration(hours: 12, seconds: 1));
+      expect((await get('/$lease/file/0', token: secret)).status, 403);
+    });
+
+    test('n out of range, not servable or gone is 404', () async {
+      for (final n in ['3', '-1', 'x', '1', '2']) {
+        expect((await get('/$lease/file/$n', token: secret)).status, 404, reason: n);
+      }
+    });
+
+    test('a state/lan call hands the caller fingerprint to the host; plain state does not', () async {
+      String? asked = 'unset';
+      final n = OfferNode(
+        OfferService(deviceId: 'b', deviceName: 'B', allowLoopback: true),
+        allowLoopback: true,
+        identity: idB,
+        secureRoutes: {
+          '/continue': buildContinueRouter(
+            isMine: mine.contains,
+            jamActive: () => false,
+            snapshot: ({leaseFor}) async {
+              asked = leaseFor;
+              return _snap;
+            },
+            onTake: (s, fp) async => true,
+            onRelease: (fp) async {},
+          ),
+        },
+      );
+      await n.start();
+      addTearDown(n.stop);
+      final pr = Peer(id: 'b', name: 'B', host: '127.0.0.1', port: n.port!, platform: 'linux', tlsPort: n.tlsPort);
+      await client(idA).state(pr, pin: idB.fingerprint);
+      expect(asked, isNull);
+      await client(idA).state(pr, pin: idB.fingerprint, lan: true);
+      expect(asked, idA.fingerprint);
+    });
+  });
+}
+
+Future<void> _serve(Handler h, HttpRequest r) async {
+  final headers = <String, String>{};
+  r.headers.forEach((k, v) => headers[k] = v.join(','));
+  final res = await h(Request(r.method, r.requestedUri, headers: headers));
+  r.response.statusCode = res.statusCode;
+  res.headers.forEach((k, v) {
+    if (k != 'content-length') r.response.headers.set(k, v);
+  });
+  await r.response.addStream(res.read());
+  await r.response.close();
 }

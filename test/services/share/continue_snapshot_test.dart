@@ -130,4 +130,29 @@ void main() {
       expect(ContinueSnapshot.fromJson(j), isNull, reason: '$j');
     }
   });
+
+  test('lan round trips, is absent for a peer without it, and a malformed one is refused', () {
+    final plain = ContinueSnapshot.fromJson(_build()!.toJson())!;
+    expect(plain.lan, isNull);
+    expect(plain.toJson().containsKey('lan'), isFalse);
+    final s = _build()!.withLan(const ContinueLanInfo(port: 4242, lease: 'l1', secret: 's1'));
+    final back = ContinueSnapshot.fromJson(s.toJson())!;
+    expect((back.lan!.port, back.lan!.lease, back.lan!.secret), (4242, 'l1', 's1'));
+    expect(back.lan!.uriOf('10.0.0.2', 3).toString(), 'http://10.0.0.2:4242/continue/l1/file/3');
+    expect(back.lan!.headers, {'x-continue-file': 's1'});
+    final j = s.toJson();
+    for (final bad in <Object?>[5, {'port': 0, 'lease': 'a', 'secret': 'b'}, {'port': 1, 'lease': '', 'secret': 'b'}, {'port': 1, 'lease': 'a'}]) {
+      expect(ContinueSnapshot.fromJson({...j, 'lan': bad}), isNull, reason: '$bad');
+    }
+  });
+
+  test('paths follow the tracks that are kept, including a cut', () {
+    final s = buildContinueSnapshot(
+      ids: [1, 2, 3], index: 0, position: Duration.zero, playing: true, userAhead: 0, shuffle: false,
+      repeat: PlayRepeat.off, context: null, volume: 1,
+      refOf: (i) => i == 2 ? null : _ref(i), pathOf: (i) => '/m/$i.mp3', now: DateTime.fromMillisecondsSinceEpoch(0),
+    )!;
+    expect(s.paths, ['/m/1.mp3', '/m/3.mp3']);
+    expect(s.toJson().containsKey('paths'), isFalse);
+  });
 }

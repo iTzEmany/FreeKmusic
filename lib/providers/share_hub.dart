@@ -23,6 +23,7 @@ import '../services/share/received_playlist.dart';
 import '../services/share/received_meta.dart';
 import '../services/share/pairing.dart';
 import '../services/share/pairing_client.dart';
+import '../services/share/continue_leases.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/sync_client.dart';
 import '../services/share/sync_routes.dart';
@@ -380,7 +381,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       _identity = identity;
       final node = OfferNode(
         service,
-        extraRoutes: {'/jam': jam.buildRouter().call},
+        extraRoutes: {'/jam': jam.buildRouter().call, '/continue': buildContinueFileRouter(leases)},
         identity: identity,
         secureRoutes: identity == null ? const {} : _secureRoutes(identity, service),
       );
@@ -456,6 +457,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   /// Stops sockets and timers; safe to call from `onDispose` (touches no state).
   Future<void> _teardown() async {
+    leases.revokeAll();
     _sweep?.cancel();
     _sweep = null;
     await _peerSub?.cancel();
@@ -768,7 +770,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       '/continue': buildContinueRouter(
         isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
         jamActive: () => continueHost?.jamActive ?? false,
-        snapshot: () async => continueHost?.currentSnapshot(),
+        snapshot: ({leaseFor}) async => continueHost?.currentSnapshot(leaseFor: leaseFor),
         onTake: (s, fp) => _host.acceptTake(s, fp),
         onRelease: (fp) => _host.handleRelease(fp),
       ),
@@ -777,6 +779,9 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   /// «Continua qui» of this device, registered by its controller; null until that exists.
   ContinueHost? continueHost;
+
+  /// Files this device lets an arrival fetch over the LAN (`/continue/<lease>/file/<n>`).
+  final leases = ContinueLeases();
 
   ContinueHost get _host => continueHost ?? (throw const ContinueException(ContinueFailure.busy));
 

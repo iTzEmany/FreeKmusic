@@ -5,6 +5,7 @@ import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/providers/player_providers.dart' show isPlayingProvider;
 import 'package:codecore/providers/share_hub.dart';
 import 'package:codecore/providers/share_providers.dart';
+import 'package:codecore/services/audio/online_entries.dart' show LanSource;
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/backup/track_resolver.dart';
 import 'package:codecore/services/backup/user_data.dart';
@@ -21,6 +22,9 @@ TrackRef ref(String t, {int ms = 200000}) => TrackRef(title: t, folder: '/m', re
 class _Hub extends ShareHubNotifier {
   @override
   ShareHubState build() => const ShareHubState(peers: [_peer]);
+
+  @override
+  int? get port => 4242;
 
   void setPeers(List<Peer> peers) => state = ShareHubState(peers: peers);
 }
@@ -52,10 +56,34 @@ class FakePlayer implements ContinuePlayer {
   @override
   Future<Map<int, TrackRef>> refsOf(List<int> ids) async => {for (final i in ids) if (refs[i] != null) i: refs[i]!};
 
+  final paths = <int, String>{};
+  final lans = <LanSource>[];
+  void Function(int id)? lanFailedCb;
+
+  /// [dur] gives the length here of a title (R95: off by more than 3 s = not the same song).
+  final dur = <String, int>{};
+
   @override
-  Future<List<int?>> resolve(List<TrackRef> r) async => [
+  Future<Map<int, String>> pathsOf(List<int> ids) async => {for (final i in ids) if (paths[i] != null) i: paths[i]!};
+
+  @override
+  int registerLan(LanSource s) {
+    lans.add(s);
+    return -1000 - lans.length;
+  }
+
+  @override
+  set onLanFailed(void Function(int id)? f) => lanFailedCb = f;
+
+  @override
+  Future<List<ContinueTrack>> resolve(List<TrackRef> r) async => [
         for (final t in r)
-          t.streamKey != null ? (network ? -100 - t.title.length : null) : have[t.title],
+          if (t.streamKey != null)
+            network ? ContinueOnline(-100 - t.title.length) : const ContinueSkipped()
+          else if (have[t.title] case final id? when (t.durationMs - (dur[t.title] ?? t.durationMs)).abs() <= kContinueDurationToleranceMs)
+            ContinueLocal(id)
+          else
+            const ContinueSkipped(),
       ];
 
   @override
@@ -105,6 +133,7 @@ class FakeClient implements ContinueClient {
   Object? capableError;
   final taken = <ContinueSnapshot>[];
   final pins = <String?>[];
+  final lanAsked = <bool>[];
   int released = 0;
 
   void _check(ContinueFailure? f) {
@@ -112,7 +141,8 @@ class FakeClient implements ContinueClient {
   }
 
   @override
-  Future<ContinueSnapshot?> state(Peer peer, {String? pin}) async {
+  Future<ContinueSnapshot?> state(Peer peer, {String? pin, bool lan = false}) async {
+    lanAsked.add(lan);
     pins.add(pin);
     _check(fail);
     return remote;
@@ -335,6 +365,103 @@ void main() {
   test('the controller registers itself on the hub; the hub never imports the controller (provider cycle)', () {
     expect(c.read(shareHubProvider.notifier).continueHost, same(ctl()));
     expect(File('lib/providers/share_hub.dart').readAsStringSync(), isNot(contains('continue_providers.dart')));
+  });
+
+  ContinueSnapshot lanSnap(List<String> titles, {int index = 0}) => ContinueSnapshot(
+        tracks: [for (final t in titles) ref(t)], index: index, positionMs: 0, readAtMs: now.millisecondsSinceEpoch,
+        lan: const ContinueLanInfo(port: 4545, lease: 'L', secret: 'S'),
+      );
+
+  test('172.1 a missing track comes from the departure over the LAN when the snapshot has a lease', () async {
+    client.remote = lanSnap(['a', 'gone', 'c']);
+    final out = await ctl().takeFrom('b');
+    expect(out.skipped, 0);
+    expect(player.st.ids, [11, -1001, 13]);
+    final src = player.lans.single;
+    expect(src.uri.toString(), 'http://h:4545/continue/L/file/1');
+    expect(src.headers, {'x-continue-file': 'S'});
+    expect(client.lanAsked.last, isTrue);
+  });
+
+  test('R95 a local match of another length is not used: LAN if there is a lease, else skipped', () async {
+    player.dur['a'] = 100000; // 200 s on the departure, 100 s here
+    client.remote = lanSnap(['a', 'b']);
+    expect((await ctl().takeFrom('b')).skipped, 0);
+    expect(player.st.ids, [-1001, 12]);
+    expect(player.lans.single.uri.path, '/continue/L/file/0');
+
+    final plain = ContinueSnapshot(tracks: [ref('a'), ref('b')], index: 0, positionMs: 0, readAtMs: now.millisecondsSinceEpoch);
+    client.remote = plain;
+    final out = await ctl().takeFrom('b');
+    expect(out.skipped, 1);
+    expect(player.st.ids, [12]);
+  });
+
+  test('an online track is never asked over the LAN: skipped without network', () async {
+    player.network = false;
+    client.remote = ContinueSnapshot(
+      tracks: [ref('a'), const TrackRef(title: 'on', streamKey: 'youtube:abcdefghijk')],
+      index: 0, positionMs: 0, readAtMs: now.millisecondsSinceEpoch,
+      lan: const ContinueLanInfo(port: 1, lease: 'L', secret: 'S'),
+    );
+    expect((await ctl().takeFrom('b')).skipped, 1);
+    expect(player.lans, isEmpty);
+  });
+
+  test('an incoming take (sendTo from the other side) reaches the departure at its discovered address', () async {
+    await ctl().acceptTake(lanSnap(['a', 'gone']), 'fp-b');
+    expect(player.lans.single.uri.host, 'h');
+  });
+
+  test('a LAN track that fails is counted; a new queue resets the count', () async {
+    client.remote = lanSnap(['gone', 'a']);
+    await ctl().takeFrom('b');
+    player.lanFailedCb!(-1001);
+    player.lanFailedCb!(-1002);
+    expect(c.read(continueProvider).lanFailed, 2);
+    await ctl().takeFrom('b');
+    expect(c.read(continueProvider).lanFailed, 0);
+  });
+
+  test('sendTo grants a lease for the arrival with the paths of the queue and puts it in the snapshot', () async {
+    player.paths.addAll({1: '/m/x.mp3', 2: '/m/y.mp3'}); // 3 is not servable
+    await ctl().sendTo('b');
+    final lan = client.taken.single.lan!;
+    expect(lan.port, 4242);
+    final hub = c.read(shareHubProvider.notifier);
+    expect(hub.leases.lookup(lan.lease, lan.secret, 1).path, '/m/y.mp3');
+    expect(hub.leases.lookup(lan.lease, lan.secret, 2).status, 404);
+  });
+
+  test('sendTo of nothing servable carries no lease; a take that fails revokes the lease', () async {
+    await ctl().sendTo('b');
+    expect(client.taken.single.lan, isNull);
+    player.paths[1] = '/m/x.mp3';
+    client.fail = ContinueFailure.unreachable;
+    await ctl().sendTo('b');
+    expect(c.read(shareHubProvider.notifier).leases.isEmpty, isTrue);
+  });
+
+  test('the departure revokes its leases when it plays again on its own, not while a handover is under way', () async {
+    final leases = c.read(shareHubProvider.notifier).leases;
+    leases.grant(paths: ['/a'], peerId: 'fp-b');
+    final gate = Completer<void>();
+    client.takeGate = gate.future;
+    final send = ctl().sendTo('b');
+    await Future<void>.delayed(Duration.zero);
+    playing.add(false);
+    await Future<void>.delayed(Duration.zero);
+    playing.add(true); // the handover is under way: not «on its own»
+    await Future<void>.delayed(Duration.zero);
+    expect(leases.isEmpty, isFalse);
+    gate.complete();
+    await send;
+    leases.grant(paths: ['/a'], peerId: 'fp-b');
+    playing.add(false);
+    await Future<void>.delayed(Duration.zero);
+    playing.add(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(leases.isEmpty, isTrue);
   });
 
   test('R-292 the undo window starts when a slow player write ends, not before', () async {
