@@ -23,9 +23,9 @@
 | perf sul Mi A3 | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 0d7ae9df206e --label <l> --playback` | 40m |
 
 ## Parallelismo
-- Implementer insieme: 3 · comandi pesanti con `sorveglia.sh --pesante` · passi in parallelo solo con disco libero ≥ 20 % (oggi 9 %: in sequenza)
+- Implementer insieme: 3 · comandi pesanti con `watch.sh --heavy` · passi in parallelo solo con disco libero ≥ 20 % (oggi 19 %: in sequenza)
 
-## Pulizia (solo con `pulizia.sh via`)
+## Pulizia (solo con `cleanup.sh via`)
 | Quando | Cosa |
 |---|---|
 | dopo ogni passo fuso | `scripts/pulizia-auto.sh` (cache di build sopra l'85 % di disco), poi: `build/coverage`, `build/app/outputs/apk`, `build/perf/*` già riportati in misure.md, log in scratchpad |
@@ -54,11 +54,11 @@
 - **Prompt degli implementer**: dai i simboli esatti da codegraph (file, nome, riga) e i test da scrivere, così l'agente non esplora da solo.
 
 ## Stime misurate
-- `sorveglia.sh` vuole l'unità (`6m`) e rifiuta un numero nudo; `pr-attendi.sh` accetta `15m` o `15` (minuti) (2026-11-09)
+- `watch.sh` vuole l'unità (`6m`) e rifiuta un numero nudo; `pr-wait.sh` accetta `15m` o `15` (minuti) (2026-11-09)
 - 54.8 (36 file di test mirati, 773 test) ~ 2m20 (2026-10-26)
 - `flutter test test/services/audio/ test/providers/` ~ 1m30 (2026-10-25)
 - Toccando `lib/ui`: lancia sempre anche `test/ui/architecture_test.dart` (la UI non usa repository né `databaseProvider`; CI rossa in #19)
-- `scripts/guardie.sh` si lancia direttamente, mai dentro `sorveglia.sh`: usa già il turno dei comandi pesanti e resterebbe in attesa di se stesso (fase 149, 2026-11-25)
+- `scripts/guardie.sh` si lancia direttamente, mai dentro `watch.sh`: usa già il turno dei comandi pesanti e resterebbe in attesa di se stesso (fase 149, 2026-11-25)
 - Fase 149 (4 task di codice + prova sul Mi A3, una PR): ~4h; scheggia fase sul telefono ~13 min (2026-11-25)
 - Refactor 150-161 (una notte, 25/11): fasi UI in worktree impilati (153, 154, 155 e 157a insieme dopo la 152; poi 156 e 157b) e pista piattaforma a parte; un integratore rimette in fila la pila, e dopo ogni squash `git rebase --onto origin/master <punta vecchia della fase precedente> <ramo>`; golden e PR solo dopo il merge a monte. CI «Analyze and test» ~30-35 min (suite ~18-21 min più i test JVM Android), timeout del job 45. Scheggia fase su Mi A3 + Xvfb per 6 fasi UI: ~50 min.
 - Le guardie bloccano i comandi con la parola dei privilegi di amministratore nel testo (anche in un heredoc) e le scritture in `.github/workflows/` da un worktree secondario: i workflow si modificano nel worktree principale con Edit. Il riavvio di un telefono via adb è bloccato: un telefono di test bloccato va in «Tocca a te».
