@@ -1,6 +1,9 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'dart:io' show Directory;
+
+import 'package:codecore/providers/external_share_actions.dart';
 import 'package:codecore/providers/external_share_provider.dart';
 import 'package:codecore/ui/widgets/bulk_actions.dart';
 import 'package:codecore/ui/widgets/track_actions.dart';
@@ -87,7 +90,11 @@ void main() {
   });
 
   testWidgets('share: one call with the four rows in pick order (R-303)', (tester) async {
-    await open(tester);
+    // The text path on every host: Windows and Android would share a card image instead.
+    await open(tester, extra: [
+      externalShareActionsProvider.overrideWith((ref) => ExternalShareActions(
+            ref.watch(externalShareProvider), () async => Directory.systemTemp, canShareFiles: false)),
+    ]);
     await act(tester, 'Condividi');
     final text = share.texts.single;
     final at = [for (final t in picked) text.indexOf(t.title)];
