@@ -8,6 +8,12 @@ import 'package:codecore/providers/radio_ops.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/tag_ops.dart';
 import 'package:codecore/providers/track_ops.dart';
+import 'package:codecore/providers/library_add_providers.dart';
+import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
+import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'dart:io';
+import 'package:path/path.dart' as p;
 import 'package:codecore/services/radio/radio_station.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:drift/native.dart';
@@ -15,12 +21,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _NegativeAdder extends LibraryAdder {
+  _NegativeAdder(super.ref);
+  @override
+  Future<int?> saveStreamNow(YtResult r) async => -5;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late ProviderContainer c;
+  late Directory tmp;
+  late DownloadIndex index;
 
   setUp(() async {
+    tmp = Directory.systemTemp.createTempSync('track_ops_test');
+    index = DownloadIndex(File(p.join(tmp.path, 'downloads.json')));
     db = AppDatabase(NativeDatabase.memory());
     for (var i = 0; i < 3; i++) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
@@ -29,10 +45,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
+      downloadIndexProvider.overrideWith((ref) async => index),
       settingsStoreProvider.overrideWithValue(await SettingsStore.open()),
     ]);
   });
   tearDown(() async {
+    tmp.deleteSync(recursive: true);
     c.dispose();
     await db.close();
   });
@@ -183,6 +201,48 @@ void main() {
       await undo();
       await settle();
       expect(c.read(savedRadioIdsProvider), isEmpty);
+    });
+  });
+
+  group('favoriteOnline (R-298)', () {
+    const r = YtResult(id: 'v1', title: 'Online', channel: 'Chan', duration: Duration(seconds: 60));
+
+    test('an unsaved result becomes a saved streamed row with the heart; again, only the heart goes', () async {
+      final first = await ops().favoriteOnline(r);
+      expect(first!.added, isTrue);
+      var row = (await rows()).last;
+      expect((row.kind, row.saved, row.isFavorite, row.path), (2, true, true, 'stream:youtube:v1'));
+      final second = await ops().favoriteOnline(r);
+      expect(second!.added, isFalse);
+      final all = await rows();
+      expect(all, hasLength(4), reason: 'one row only');
+      expect((all.last.saved, all.last.isFavorite), (true, false));
+      await second.undo();
+      expect((await rows()).last.isFavorite, isTrue);
+    });
+
+    test('a non-positive id from the adder never reaches the favourite flag (R104)', () async {
+      final c2 = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        downloadIndexProvider.overrideWith((ref) async => index),
+        settingsStoreProvider.overrideWithValue(await SettingsStore.open()),
+        libraryAdderProvider.overrideWith((ref) => _NegativeAdder(ref)),
+      ]);
+      expect(await c2.read(trackOpsProvider).favoriteOnline(r), isNull);
+      expect((await rows()).where((t) => t.isFavorite), isEmpty);
+      c2.dispose();
+    });
+
+    test('with the file already downloaded the heart goes to the file row, no second row', () async {
+      final file = File(p.join(tmp.path, 'v1.mp3'))..writeAsStringSync('x');
+      await index.add('v1', file.path);
+      await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: file.path, title: 'Online', albumKey: 'a', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
+      final res = await ops().favoriteOnline(r);
+      expect(res!.added, isTrue);
+      final all = await rows();
+      expect(all, hasLength(4));
+      expect((all.last.path, all.last.isFavorite), (file.path, true));
     });
   });
 }

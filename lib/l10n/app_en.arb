@@ -4544,5 +4544,6 @@
   "continueSuggestionAction": "Continue here",
   "continueSuggestionDismiss": "Not now",
   "continueSuggestSetting": "Suggest continuing here",
-  "continueSuggestSettingHint": "Shows a prompt when another of your devices is playing"
+  "continueSuggestSettingHint": "Shows a prompt when another of your devices is playing",
+  "playlistDeleted": "Playlist deleted"
 }

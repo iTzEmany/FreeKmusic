@@ -8986,4 +8986,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get continueSuggestSettingHint =>
       'Mostra un avviso quando un altro tuo dispositivo sta suonando';
+
+  @override
+  String get playlistDeleted => 'Playlist eliminata';
 }

@@ -9013,4 +9013,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get continueSuggestSettingHint =>
       'Muestra un aviso cuando otro de tus dispositivos está reproduciendo';
+
+  @override
+  String get playlistDeleted => 'Lista eliminada';
 }

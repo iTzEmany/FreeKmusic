@@ -94,6 +94,21 @@ jobs:
       # Covers lib, test, test/live, test_shots and integration_test.
       - if: steps.scope.outputs.docs != 'true'
         run: flutter analyze
+      - uses: actions/cache@v6
+        if: steps.scope.outputs.docs != 'true'
+        with:
+          path: .dart_tool/hooks_runner/shared
+          key: hooks-shared-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: hooks-shared-${{ runner.os }}-
+      # The sqlite3 hook downloads without retry (sqlite3 3.7.1: hook/assets.dart:126 dir, asset_hashes.dart:38 hash); pre-fetch it here.
+      - if: steps.scope.outputs.docs != 'true'
+        run: |
+          d=.dart_tool/hooks_runner/shared/sqlite3/build/download-1ff25026
+          h=1ff25026f7bcd7e740f98d5b852ae6e79d2400c076f046096295f91a5b60aeb8
+          echo "$h  $d/libsqlite3.so" | sha256sum -c - && exit 0
+          mkdir -p "$d"
+          curl -fL --retry 5 --retry-all-errors -o "$d/libsqlite3.so" https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.7.1/libsqlite3.x64.linux.so
+          echo "$h  $d/libsqlite3.so" | sha256sum -c -
       # Opt-in live tests skip themselves (they need CODECORE_LIVE=1).
       - if: steps.scope.outputs.docs != 'true'
         run: flutter test --reporter expanded
@@ -263,6 +278,20 @@ jobs:
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=dummy
           pactl set-default-sink dummy
+      - uses: actions/cache@v6
+        with:
+          path: .dart_tool/hooks_runner/shared
+          key: hooks-shared-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: hooks-shared-${{ runner.os }}-
+      # The sqlite3 hook downloads without retry (sqlite3 3.7.1: hook/assets.dart:126 dir, asset_hashes.dart:38 hash); pre-fetch it here.
+      - run: |
+          d=.dart_tool/hooks_runner/shared/sqlite3/build/download-1ff25026
+          h=1ff25026f7bcd7e740f98d5b852ae6e79d2400c076f046096295f91a5b60aeb8
+          echo "$h  $d/libsqlite3.so" | sha256sum -c - && exit 0
+          mkdir -p "$d"
+          curl -fL --retry 5 --retry-all-errors -o "$d/libsqlite3.so" https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.7.1/libsqlite3.x64.linux.so
+          echo "$h  $d/libsqlite3.so" | sha256sum -c -
+      # Opt-in live tests skip themselves (they need CODECORE_LIVE=1).
       - run: xvfb-run -a -s "-screen 0 1920x1080x24" flutter test --reporter expanded integration_test/desktop_flow_test.dart -d linux
         env:
           FREEKMUSIC_NON_UNIQUE: '1'

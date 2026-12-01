@@ -261,7 +261,7 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('deleting asks first, and only the rule goes', (tester) async {
+    testWidgets('deleting asks nothing, waits 10 s for «Annulla», and only the rule goes', (tester) async {
       h = await Harness.create(tester, tracks: 4);
       repo = SmartPlaylistRepository(h.db, TrackRepository(h.db));
       final id = await make(tester, 'Via', '');
@@ -276,16 +276,13 @@ void main() {
       await tester.tap(find.byTooltip('Altre azioni').first);
       await _settle(tester);
       await tester.tap(find.text('Elimina'));
-      await _settle(tester);
-      expect(find.text('Eliminare «Via»?'), findsOneWidget);
-      await tester.tap(find.text('Annulla'));
-      await _settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SmartPlaylistScreen), findsNothing);
+      expect(find.text('Playlist eliminata'), findsOneWidget);
       expect(await tester.runAsync(() => repo.get(id)), isNotNull);
-      await tester.tap(find.byTooltip('Altre azioni').first);
-      await _settle(tester);
-      await tester.tap(find.text('Elimina'));
-      await _settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Elimina'));
+      await tester.pump(const Duration(seconds: 11));
       await _settle(tester);
       expect(await tester.runAsync(() => repo.get(id)), isNull);
       expect((await tester.runAsync(() => h.db.select(h.db.tracks).get()))!, hasLength(4));

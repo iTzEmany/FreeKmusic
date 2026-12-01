@@ -18,6 +18,7 @@ import 'import_providers.dart' show searchCacheProvider;
 import 'ytm_catalog_providers.dart' show catalogCacheProvider;
 import 'jam_providers.dart';
 import 'library_providers.dart';
+import 'playlist_delete_providers.dart';
 import 'radio_providers.dart' show radioCatalogProvider;
 import 'shuffle_plus_providers.dart'
     show seedIndexProvider, suggestionLogProvider;
@@ -33,9 +34,23 @@ final memoryTotalsProvider = StreamProvider.autoDispose<SizeTotals>(
 
 /// Per playlist, format, folder…; read again on a refresh (the page
 /// invalidates it when its tab is opened and on pull-to-refresh).
-final memoryBreakdownProvider = FutureProvider.autoDispose<MemoryBreakdown>(
-  (ref) => ref.watch(memoryQueriesProvider).breakdown(),
-);
+final memoryBreakdownProvider = FutureProvider.autoDispose<MemoryBreakdown>((ref) async {
+  // Read again when a pending delete starts, is undone or commits (R102).
+  final pending = ref.watch(pendingPlaylistDeletesProvider);
+  final b = await ref.watch(memoryQueriesProvider).breakdown();
+  return MemoryBreakdown(
+    playlists: [
+      for (final g in b.playlists)
+        if (g.playlist == null || !pending.contains(PlaylistRef(PlaylistKind.normal, g.playlist!.id))) g,
+    ],
+    formats: b.formats,
+    folders: b.folders,
+    heaviestTracks: b.heaviestTracks,
+    heaviestAlbums: b.heaviestAlbums,
+    neverPlayed: b.neverPlayed,
+    podcastBytes: b.podcastBytes,
+  );
+});
 
 /// Size of the lyrics, curiosities and credits kept; read when the page opens.
 final enrichmentBytesProvider = FutureProvider.autoDispose<EnrichmentBytes>(

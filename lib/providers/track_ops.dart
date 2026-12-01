@@ -6,7 +6,10 @@ import '../core/import_row.dart' show LibraryEntryLite;
 import '../data/db/app_database.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../data/repositories/track_repository.dart';
+import '../services/online/youtube_service.dart' show YtResult;
 import '../services/stream/stream_key.dart' show keyOfStreamPath;
+import 'library_add_providers.dart' show libraryAdderProvider;
+import 'youtube_providers.dart' show downloadIndexProvider;
 import '../core/app_log.dart';
 import 'library_providers.dart' show readPlainList, searchTracks;
 import '../services/online/lrc_parser.dart' show lyricsFromText;
@@ -53,6 +56,27 @@ class TrackOps {
     final previous = fresh.isFavorite;
     await _repo.setFavorite(id, !previous);
     return (added: !previous, undo: () => _repo.setFavorite(id, previous));
+  }
+
+  /// «Preferito» of an online result (D-781): saves it as a streamed row without a file, then flips the
+  /// heart; with the file already on disk the heart goes to that row, no second row. Null when no row came out.
+  Future<({bool added, Future<void> Function() undo})?> favoriteOnline(YtResult r) async {
+    final idx = await _ref.read(downloadIndexProvider.future);
+    final id =
+        await _ref.read(libraryAdderProvider).saveStreamNow(r) ??
+        (await _repo.byPath(idx.pathForKey(r.indexKey) ?? ''))?.id;
+    // Online (negative) ids never reach the favourite flag (R104).
+    if (id == null || id <= 0) {
+      AppLog.w('favorite online: no library row for ${r.indexKey}');
+      return null;
+    }
+    return toggleFavorite(id);
+  }
+
+  /// Streamed and local rows into each playlist, in [ids] order; returns how many each took, for the picked order.
+  Future<List<int>> addToPlaylists(List<int> playlistIds, List<int> ids) async {
+    final repo = _ref.read(playlistRepositoryProvider);
+    return [for (final p in playlistIds) await repo.addStreamTracks(p, ids)];
   }
 
   /// Favourites for the ids that are not yet; returns how many changed.

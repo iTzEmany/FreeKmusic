@@ -54,6 +54,15 @@ void showMsgOn(
   SnackBarAction? action,
   bool persist = false,
   Duration? duration,
+}) => showSnackOn(messenger, text, action: action, persist: persist, duration: duration);
+
+/// [showMsgOn] that gives the controller back (to follow how the snackbar closes).
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnackOn(
+  ScaffoldMessengerState messenger,
+  String text, {
+  SnackBarAction? action,
+  bool persist = false,
+  Duration? duration,
 }) {
   final d =
       duration ??
@@ -63,7 +72,7 @@ void showMsgOn(
           ? CcTiming.msgLong
           : CcTiming.msgAction);
   messenger.clearSnackBars();
-  messenger.showSnackBar(
+  return messenger.showSnackBar(
     SnackBar(
       content: CcSnackContent(text, d),
       action: action,

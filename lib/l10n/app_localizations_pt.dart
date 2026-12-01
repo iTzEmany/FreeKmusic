@@ -8997,4 +8997,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get continueSuggestSettingHint =>
       'Mostra um aviso quando outro dos teus dispositivos está a reproduzir';
+
+  @override
+  String get playlistDeleted => 'Playlist eliminada';
 }

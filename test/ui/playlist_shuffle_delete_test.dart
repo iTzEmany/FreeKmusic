@@ -29,7 +29,8 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Elimina'));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Elimina'));
+    // No dialog any more: the settings go when the 10 s of «Annulla» end.
+    await tester.pump(const Duration(seconds: 11));
     await _settle(tester);
     expect(c.read(settingsProvider).playlistShuffles, {'smart:$id': 'shuffle'});
     await h.dispose(tester);
@@ -53,7 +54,8 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Elimina'));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Elimina'));
+    // No dialog any more: the settings go when the 10 s of «Annulla» end.
+    await tester.pump(const Duration(seconds: 11));
     await _settle(tester);
     expect(c.read(settingsProvider).playlistShuffles, {'$id': 'plus'});
     expect(c.read(settingsProvider).smartMixOff, {id + 1});

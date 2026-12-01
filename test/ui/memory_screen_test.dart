@@ -1,5 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/memory_providers.dart';
+import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/services/memory/disk_space.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,6 +87,32 @@ void main() {
     );
     expect(find.text('Non disponibile'), findsOneWidget);
     expect(find.text('Libero'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a playlist pending deletion has no row, committed or undone', (tester) async {
+    await open(tester, disk: memoryDisk);
+    final c = ProviderScope.containerOf(tester.element(find.byType(MemoryScreen)));
+    final id = (await tester.runAsync(() => c.read(memoryBreakdownProvider.future)))!.playlists.firstWhere((g) => g.playlist != null).playlist!.id;
+    final ref = PlaylistRef(PlaylistKind.normal, id);
+    final pending = c.read(pendingPlaylistDeletesProvider.notifier);
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    pending.request(ref);
+    await settle();
+    expect(find.text('Gym'), findsNothing);
+    pending.undo(ref);
+    await settle();
+    expect(find.text('Gym'), findsOneWidget);
+    pending.request(ref);
+    await tester.runAsync(() => pending.commit(ref));
+    await settle();
+    expect(find.text('Gym'), findsNothing);
     await h.dispose(tester);
   });
 

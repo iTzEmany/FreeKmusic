@@ -4544,5 +4544,6 @@
   "continueSuggestionAction": "Hier weiterhören",
   "continueSuggestionDismiss": "Nicht jetzt",
   "continueSuggestSetting": "Weiterhören hier vorschlagen",
-  "continueSuggestSettingHint": "Zeigt einen Hinweis, wenn eines deiner anderen Geräte spielt"
+  "continueSuggestSettingHint": "Zeigt einen Hinweis, wenn eines deiner anderen Geräte spielt",
+  "playlistDeleted": "Playlist gelöscht"
 }

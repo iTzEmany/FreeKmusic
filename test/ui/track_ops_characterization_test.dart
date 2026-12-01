@@ -132,7 +132,7 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('shadow rows (kind 2) in a playlist can be played, queued and removed, never tagged or favourited', (tester) async {
+    testWidgets('shadow rows (kind 2) in a playlist can be played, queued, removed, favourited and added to playlists (R-302, R-304)', (tester) async {
       final h = await Harness.create(tester, tracks: 2);
       final rows = await _all(tester, h);
       final shadow = rows[0].copyWith(kind: 2);
@@ -143,8 +143,7 @@ void main() {
           ];
       final only = labels([shadow]);
       expect(only, containsAll(['Riproduci', 'Aggiungi in coda', 'Rimuovi dalla playlist']));
-      expect(only, isNot(contains('Aggiungi ai preferiti')));
-      expect(only, isNot(contains('Aggiungi a playlist…')));
+      expect(only, containsAll(['Aggiungi ai preferiti', 'Aggiungi a playlist…']));
       final mixed = labels([shadow, rows[1]]);
       expect(mixed, containsAll(['Riproduci', 'Rimuovi dalla playlist']));
       await h.dispose(tester);

@@ -13908,6 +13908,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mostra un avviso quando un altro tuo dispositivo sta suonando'**
   String get continueSuggestSettingHint;
+
+  /// No description provided for @playlistDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Playlist eliminata'**
+  String get playlistDeleted;
 }
 
 class _AppLocalizationsDelegate

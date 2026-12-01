@@ -130,7 +130,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('rename dialog is titled «Rinomina playlist»; delete asks first',
+  testWidgets('rename dialog is titled «Rinomina playlist»; delete does not ask (D-784)',
       (tester) async {
     final h = await Harness.create(tester);
     final id = (await tester.runAsync(
@@ -150,10 +150,10 @@ void main() {
     await tester.tap(menuButton());
     await tester.pumpAndSettle();
     await tester.tap(find.text('Elimina'));
-    await tester.pumpAndSettle();
-    expect(find.text('Eliminare la playlist?'), findsOneWidget);
-    await tester.tap(find.text('Annulla'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Eliminare la playlist?'), findsNothing);
+    // The row goes only when the «Annulla» notice expires.
     final left = await tester.runAsync(() => h.db.select(h.db.playlists).get());
     expect(left, hasLength(1));
     await h.dispose(tester);

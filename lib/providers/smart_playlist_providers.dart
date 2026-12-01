@@ -4,14 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
 import 'database_providers.dart';
+import 'playlist_delete_providers.dart';
 
 /// One random order per run of the app: a «random» smart playlist keeps its
 /// order while something else changes, and reshuffles at the next start.
 final sessionSeed = Random().nextInt(1 << 30);
 
-final smartPlaylistsProvider = StreamProvider<List<SmartPlaylist>>(
-  (ref) => ref.watch(smartPlaylistRepositoryProvider).watchAll(),
-);
+final smartPlaylistsProvider = StreamProvider<List<SmartPlaylist>>((ref) {
+  final pending = ref.watch(pendingPlaylistDeletesProvider);
+  return ref.watch(smartPlaylistRepositoryProvider).watchAll().map((all) => [
+    for (final p in all)
+      if (!pending.contains(PlaylistRef(PlaylistKind.smart, p.id))) p,
+  ]);
+});
 
 final smartPlaylistProvider = StreamProvider.family<SmartPlaylist?, int>(
   (ref, id) => ref.watch(smartPlaylistRepositoryProvider).watch(id),

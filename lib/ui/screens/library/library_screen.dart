@@ -19,7 +19,9 @@ import '../../../data/repositories/smart_search.dart' show SearchIndex;
 import '../../../providers/selection_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/tag_providers.dart';
+import '../../../core/platform.dart' show isDesktop;
 import '../../shell/shell_nav.dart';
+import '../playlists/playlists_screen.dart' show showPlaylistMenu, showSmartPlaylistMenu;
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/artist_avatar.dart';
@@ -162,6 +164,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     ShellNav.open<void>(context, page);
   }
 
+  /// Playlist rows only: long press and ⋮ on a phone, right click on desktop (R-307).
+  void _menu(LibraryEntry e, Offset at) {
+    if (e.kind != LibraryKind.playlist) return;
+    final smart = e.smart;
+    if (smart != null) {
+      showSmartPlaylistMenu(context, ref, smart, at);
+    } else {
+      showPlaylistMenu(context, ref, e.playlist!.playlist, at);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -255,6 +268,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               topInset: inset,
               entries: entries,
               onOpen: _open,
+              onMenu: _menu,
               density: settings.libraryDensity,
             )
           : _LibraryList(
@@ -263,6 +277,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               topInset: inset,
               entries: entries,
               onOpen: _open,
+              onMenu: _menu,
               showLetters: sort == LibrarySort.alpha,
             );
     }
@@ -566,6 +581,7 @@ class _LibraryList extends StatelessWidget {
     required this.topInset,
     required this.entries,
     required this.onOpen,
+    required this.onMenu,
     required this.showLetters,
   });
 
@@ -573,6 +589,7 @@ class _LibraryList extends StatelessWidget {
   final double topInset;
   final List<LibraryEntry> entries;
   final void Function(LibraryEntry) onOpen;
+  final void Function(LibraryEntry, Offset) onMenu;
   final bool showLetters;
 
   @override
@@ -593,6 +610,8 @@ class _LibraryList extends StatelessWidget {
     }
     Widget entryRow(LibraryEntry e) => InkWell(
       onTap: () => onOpen(e),
+      onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
+      onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
       child: Stack(
         fit: StackFit.passthrough,
         children: [
@@ -629,7 +648,14 @@ class _LibraryList extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: CcDims.margin),
+              if (e.kind == LibraryKind.playlist && !isDesktop)
+                IconButton(
+                  tooltip: context.l10n.moreActions,
+                  icon: const Icon(Icons.more_vert),
+                  onPressed: () => onMenu(e, Offset.zero),
+                )
+              else
+                const SizedBox(width: CcDims.margin),
             ],
           ),
         ],
@@ -680,6 +706,7 @@ class _LibraryGrid extends StatelessWidget {
     required this.topInset,
     required this.entries,
     required this.onOpen,
+    required this.onMenu,
     required this.density,
   });
 
@@ -687,6 +714,7 @@ class _LibraryGrid extends StatelessWidget {
   final double topInset;
   final List<LibraryEntry> entries;
   final void Function(LibraryEntry) onOpen;
+  final void Function(LibraryEntry, Offset) onMenu;
   final int density;
 
   @override
@@ -696,6 +724,8 @@ class _LibraryGrid extends StatelessWidget {
       return PressScale(
         child: InkWell(
           onTap: () => onOpen(e),
+          onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
+          onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
           borderRadius: BorderRadius.circular(CcDims.rGrid),
           child: Padding(
             padding: const EdgeInsets.all(6),

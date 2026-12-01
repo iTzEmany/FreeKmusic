@@ -8958,4 +8958,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get continueSuggestSettingHint =>
       'Shows a prompt when another of your devices is playing';
+
+  @override
+  String get playlistDeleted => 'Playlist deleted';
 }

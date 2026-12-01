@@ -4765,5 +4765,6 @@
   "continueSuggestionAction": "Continuer ici",
   "continueSuggestionDismiss": "Pas maintenant",
   "continueSuggestSetting": "Suggérer de continuer ici",
-  "continueSuggestSettingHint": "Affiche une invite quand un autre de vos appareils joue de la musique"
+  "continueSuggestSettingHint": "Affiche une invite quand un autre de vos appareils joue de la musique",
+  "playlistDeleted": "Playlist supprimée"
 }

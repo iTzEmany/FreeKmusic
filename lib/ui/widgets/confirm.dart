@@ -42,9 +42,14 @@ Future<bool> showConfirm(
 
 /// One snackbar with an «Annulla» action (3 s; a snackbar with an action
 /// would otherwise never time out).
-void showUndoSnack(BuildContext context, String text, VoidCallback onUndo, {Duration? duration}) {
-  if (!context.mounted) return;
-  showMsgOn(
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showUndoSnack(
+  BuildContext context,
+  String text,
+  VoidCallback onUndo, {
+  Duration? duration,
+}) {
+  if (!context.mounted) return null;
+  return showSnackOn(
     ScaffoldMessenger.of(context),
     text,
     action: SnackBarAction(label: context.l10n.undo, onPressed: onUndo),

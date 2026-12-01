@@ -9059,4 +9059,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get continueSuggestSettingHint =>
       'Affiche une invite quand un autre de vos appareils joue de la musique';
+
+  @override
+  String get playlistDeleted => 'Playlist supprimée';
 }

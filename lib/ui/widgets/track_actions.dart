@@ -43,10 +43,11 @@ import '../screens/devices/devices_sheet.dart';
 import '../screens/track_edit_dialog.dart';
 import '../screens/library/album_detail_screen.dart';
 import '../screens/online/artist_picker_sheet.dart';
+import '../screens/online/online_album_screen.dart';
 import '../shell/shell_nav.dart';
 import '../../services/online/youtube_service.dart' show YtResult;
 import '../../services/stream/stream_key.dart'
-    show keyOfStreamPath, streamResultOfRow;
+    show displayArtist, keyOfStreamPath, streamPathOf, streamResultOfRow;
 import '../../data/repositories/track_kinds.dart';
 import '../../providers/library_providers.dart';
 import '../theme/tokens.dart';
@@ -771,6 +772,39 @@ Future<void> revealInFolder(String path) async {
   }
 }
 
+/// Details of a result not in the library: only what is known (no file, size or plays).
+class _OnlineDetailsDialog extends StatelessWidget {
+  const _OnlineDetailsDialog(this.r);
+
+  final YtResult r;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget row(String k, String v) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [SizedBox(width: 110, child: Text(k)), Expanded(child: SelectableText(v))],
+      ),
+    );
+    return AlertDialog(
+      title: Text(r.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            row(l.fieldArtist, displayArtist(r)),
+            if ((r.album ?? '').isNotEmpty) row(l.fieldAlbum, r.album!),
+            if (r.duration != null) row(l.detailDuration, formatDuration(r.duration!.inMilliseconds)),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.close))],
+    );
+  }
+}
+
 class _DetailsDialog extends StatelessWidget {
   const _DetailsDialog({required this.track});
 
@@ -829,6 +863,14 @@ List<TrackAction> onlineResultActions(
   final ctrl = ref.read(playerControllerProvider);
   bool inLibrary() => ref.read(libraryAdderProvider).alreadyThere(r.id, r.source);
   return [
+    // Saves the result as a streamed row (no download, D-781) and hearts it; again, only the heart goes.
+    TrackAction(Icons.favorite_border_rounded, l.favorite, () async {
+      final res = await ref.read(trackOpsProvider).favoriteOnline(r);
+      if (!outer.mounted) return;
+      if (res == null) return showMsg(outer, l.libraryAddFailed);
+      if (!ref.read(settingsProvider).showUndoSnackbar) return;
+      showUndoSnack(outer, res.added ? l.addedToFavorites : l.removedFromFavorites, res.undo);
+    }),
     TrackAction(CatalogAction.queue.icon, CatalogAction.queue.label(l), () async {
       final full = ctrl.jamQueueFull;
       await ctrl.enqueueOnline(r);
@@ -866,8 +908,44 @@ List<TrackAction> onlineResultActions(
       l.goToArtist,
       () => goToArtists(outer, ref, onlineArtists(r)),
     ),
+    if ((r.albumId ?? '').isNotEmpty)
+      TrackAction(
+        Icons.album_outlined,
+        l.goToAlbum,
+        () async => ShellNav.open<void>(outer, OnlineAlbumScreen(browseId: r.albumId!)),
+      ),
+    TrackAction(Icons.info_outline_rounded, l.details, () async {
+      showDialog<void>(context: outer, builder: (_) => _OnlineDetailsDialog(r));
+    }),
+    _shareAction(outer, ref, _streamTrackOf(r), null),
   ];
 }
+
+/// A throwaway streamed row of [r] for the details sheet and the share: never stored.
+Track _streamTrackOf(YtResult r) => Track(
+  saved: false,
+  coverSource: 0,
+  id: 0,
+  path: streamPathOf(r.indexKey),
+  title: r.title,
+  artist: displayArtist(r),
+  album: r.album,
+  albumKey: 'stream|${r.indexKey}',
+  durationMs: r.duration?.inMilliseconds ?? 0,
+  format: '',
+  sizeBytes: 0,
+  mtimeMs: 0,
+  hasCover: false,
+  coverKey: null,
+  isFavorite: false,
+  enrichStatus: 0,
+  userEdited: false,
+  missing: false,
+  ignored: false,
+  kind: kStreamKind,
+  addedAt: DateTime.now().millisecondsSinceEpoch,
+  playCount: 0,
+);
 
 Future<void> showOnlineActions(
   BuildContext context,

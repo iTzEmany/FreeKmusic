@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/providers/playlist_delete_providers.dart';
+import 'package:codecore/data/repositories/sync_tombstone_repository.dart';
+import 'package:codecore/data/db/tables.dart' show TombstoneKind;
 import 'package:codecore/providers/library_providers.dart' show coversDirProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
@@ -394,5 +397,29 @@ void main() {
       parts.wrote(p(1, 2, id: 'stranger1'), 99);
       expect(parts.playlistFor(p2), 7);
     });
+  });
+
+  test('sync: delete + «Annulla» leaves no tombstone; delete + the 10 s writes it (R-312)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      settingsStoreProvider.overrideWithValue(await SettingsStore.open()),
+      playlistDeleteDelayProvider.overrideWithValue(const Duration(milliseconds: 100)),
+    ]);
+    addTearDown(c.dispose);
+    final undone = await playlists.create('Undone');
+    final gone = await playlists.create('Gone');
+    final t = await addFile('/m/a.mp3');
+    await playlists.addTracks(undone, [t]);
+    await playlists.addTracks(gone, [t]);
+    final uUndone = await playlists.uuidOf(undone), uGone = await playlists.uuidOf(gone);
+    final n = c.read(pendingPlaylistDeletesProvider.notifier);
+    n.request(PlaylistRef(PlaylistKind.normal, undone));
+    n.request(PlaylistRef(PlaylistKind.normal, gone));
+    n.undo(PlaylistRef(PlaylistKind.normal, undone));
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final tomb = SyncTombstoneRepository(db);
+    expect(await tomb.deletedAt(TombstoneKind.playlist, uUndone!), isNull);
+    expect(await tomb.deletedAt(TombstoneKind.playlist, uGone!), isNotNull);
   });
 }

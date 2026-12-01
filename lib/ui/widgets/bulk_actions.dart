@@ -1,5 +1,7 @@
 import 'track_kind.dart';
 import 'package:flutter/material.dart';
+
+import '../../core/app_log.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
@@ -9,12 +11,15 @@ import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/playlist_ops.dart';
 import '../../providers/track_ops.dart';
+import '../../services/share/share_fragment.dart' show SharedKind;
 import '../../services/audio/online_entries.dart' show isOnlineId;
 import '../screens/cleanup/move_to_album_dialog.dart';
 import '../screens/playlists/playlist_dialogs.dart';
 import '../screens/tags/tags_sheet.dart';
 import 'confirm.dart';
 import 'delete_tracks.dart';
+import 'share_collection.dart';
+import '../screens/playlists/playlist_picker.dart';
 import 'keep_offline_action.dart';
 import 'track_actions.dart';
 import 'show_msg.dart';
@@ -58,17 +63,45 @@ List<TrackActionGroup> bulkActions(
 
   void snack(String text) => showMsg(outer, text);
 
-  final allFavorite = tracks.isNotEmpty && tracks.every((t) => t.isFavorite);
+  // Favourites, playlist, share and queue take streamed rows too (D-782); the rest only `tracks`.
+  final allFavorite = playable.every((t) => t.isFavorite);
   final allMissing = tracks.isNotEmpty && tracks.every((t) => t.missing);
 
   Future<void> favorites() async {
-    final r = await ref.read(trackOpsProvider).toggleFavorites(tracks);
+    final r = await ref.read(trackOpsProvider).toggleFavorites(playable);
     if (!outer.mounted) return;
     showUndoSnack(
       outer,
       r.added ? l.favoritesAdded(r.count) : l.favoritesRemoved(r.count),
       r.undo,
     );
+    done();
+  }
+
+  Future<void> addToPlaylist() async {
+    // Nothing streamed: the sheet of today, untouched.
+    if (tracks.length == playable.length) {
+      if (await showAddToPlaylistSheet(outer, ref, tracks)) done();
+      return;
+    }
+    final chosen = await pickPlaylist(outer, ref);
+    if (chosen.isEmpty) return;
+    try {
+      final added = await ref.read(trackOpsProvider).addToPlaylists(
+        [for (final p in chosen) p.id],
+        [for (final t in playable) t.id],
+      );
+      if (!outer.mounted) return;
+      snack(
+        chosen.length == 1
+            ? addedToPlaylistText(l, total: n, added: added.first, name: chosen.first.name)
+            : l.addedToNPlaylists(chosen.length),
+      );
+    } on Object catch (e, st) {
+      AppLog.w('bulk add streamed rows to playlist failed', e, st);
+      if (outer.mounted) snack(l.playlistAddFailed);
+      return;
+    }
     done();
   }
 
@@ -161,15 +194,22 @@ List<TrackActionGroup> bulkActions(
         }),
     ]),
     TrackActionGroup(l.groupCollection, [
-      if (tracks.isNotEmpty) ...[
       TrackAction(
         allFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
         allFavorite ? l.bulkRemoveFromFavorites : l.bulkAddToFavorites,
         favorites,
       ),
-      TrackAction(CatalogAction.playlist.icon, CatalogAction.playlist.label(l), () async {
-        if (await showAddToPlaylistSheet(outer, ref, tracks)) done();
-      }),
+      TrackAction(CatalogAction.playlist.icon, CatalogAction.playlist.label(l), addToPlaylist),
+      // New for streamed rows only: a local-only selection keeps its menu (R100, D-782).
+      if (playable.length != tracks.length) TrackAction(
+        CatalogAction.share.icon,
+        CatalogAction.share.label(l),
+        () async {
+          await shareTracks(outer, ref, SharedKind.playlist, l.selectedCount(n), playable);
+          done();
+        },
+      ),
+      if (tracks.isNotEmpty) ...[
       TrackAction(Icons.label_outline_rounded, l.tagAddToSelection, () async {
         await pickTagFor(outer, ref, tracks, remove: false, done: done);
       }),
