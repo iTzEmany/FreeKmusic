@@ -13,9 +13,9 @@ if git diff --name-only "$base"...HEAD -- lib/ui | grep -q .; then
 fi
 python3 scripts/check_perf_labels.py
 log=build/guardie.log
-sorveglia=~/.claude/skills/obiettivo/scripts/sorveglia.sh
+sorveglia=~/.claude/scripts/watch.sh
 if [ -x "$sorveglia" ]; then
-  "$sorveglia" --pesante 5m "$log" -- flutter test "${tests[@]}" || {
+  "$sorveglia" --heavy 5m "$log" -- flutter test "${tests[@]}" || {
     echo "guardie rosse: dettagli in $log" >&2
     exit 1
   }
