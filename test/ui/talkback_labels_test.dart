@@ -5,7 +5,12 @@ import 'dart:ui' show SemanticsAction, Tristate;
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/continue_providers.dart';
+import 'package:codecore/ui/screens/activity/offline_section.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
+import 'package:codecore/ui/screens/settings/offline_tiles.dart';
+import 'package:codecore/ui/widgets/cc_sheet.dart';
+import 'package:codecore/ui/widgets/offline_action.dart';
+import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/home/cover_fan.dart';
 
 import 'continue_ui_test.dart' show FakeContinue, state;
@@ -348,6 +353,74 @@ void main() {
       await h.dispose(tester);
     },
   );
+
+  testWidgets(
+    'Offline settings: switch, list toggles, cap slider, «Scarica ora» and «Svuota» are named controls',
+    (tester) async {
+      phone(tester);
+      final h = await Harness.create(tester);
+      await h.pump(
+        tester,
+        const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
+      );
+      final sw = tester.getSemantics(find.bySemanticsLabel(RegExp('Offline automatico')).first);
+      expect(sw.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      tester.semantics.tap(find.semantics.byLabel(RegExp('Offline automatico')).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      for (final l in ['Preferiti', 'Daylist del momento', 'Ultimi 50 ascoltati']) {
+        final n = tester.getSemantics(find.bySemanticsLabel(l));
+        expect(n.getSemanticsData().hasAction(SemanticsAction.tap), isTrue, reason: l);
+        expect(n.flagsCollection.isChecked, isNot(Tristate.none), reason: l);
+      }
+      expect(find.semantics.byValue(RegExp("^Spazio per l'Offline: ")), findsOneWidget);
+      final now = tester.getSemantics(find.bySemanticsLabel('Scarica ora'));
+      expect(now.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      final clear = tester.getSemantics(find.bySemanticsLabel('Svuota'));
+      expect(clear.flagsCollection.isButton, isTrue);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets('Offline section in Activity: one node with name, progress and space', (
+    tester,
+  ) async {
+    phone(tester);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const Scaffold(body: OfflineSection()));
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(offlineAuto: true));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.bySemanticsLabel(RegExp('^Offline: 0 di 0 brani, ')), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('playlist menu «Offline» row says its state aloud, not only with a check', (
+    tester,
+  ) async {
+    phone(tester);
+    final h = await Harness.create(tester);
+    await h.pump(
+      tester,
+      Builder(
+        builder: (c) => Scaffold(
+          body: TextButton(
+            onPressed: () => showCcActionSheet<int>(
+              context: c,
+              groups: [
+                [offlineMenuAction(AppLocalizations.of(c), true, 1)],
+              ],
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.bySemanticsLabel('Offline, attivo'), findsOneWidget);
+    await h.dispose(tester);
+  });
 }
 
 void _ignore(ContinueOutcome _, {required bool sent}) {}
