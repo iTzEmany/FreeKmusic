@@ -52,9 +52,7 @@ class EpisodeSelectionBar extends ConsumerWidget {
 
     Future<void> markAll(bool heard) async {
       try {
-        for (final id in ids) {
-          await ops.markPlayed(id, heard);
-        }
+        await ops.markPlayedMany(ids, heard);
       } on Object catch (e, st) {
         AppLog.w('mark episodes failed', e, st);
         if (context.mounted) showMsg(context, l.podcastActionFailed);

@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:drift/drift.dart';
 
 import '../../services/podcast/podcast_models.dart';
@@ -139,9 +141,45 @@ class PodcastRepository {
       }
       if (fresh.isNotEmpty) {
         await _db.batch((b) => b.insertAll(_db.podcastEpisodes, fresh));
+        await _relinkOrphanRows(podcastId);
       }
       return fresh.length;
     });
+  }
+
+  /// A streaming row kept by a playlist or the heart when the show was removed has no episode
+  /// any more: a new episode on the same address takes it back (heart, bookmark) and its album.
+  Future<void> _relinkOrphanRows(int podcastId) async {
+    final podcast = await byId(podcastId);
+    if (podcast == null) return;
+    final eps = await (_db.select(_db.podcastEpisodes)
+          ..where((e) => e.podcastId.equals(podcastId) & e.trackId.isNull()))
+        .get();
+    final byPath = <String, PodcastEpisode>{};
+    for (final e in eps) {
+      final base = remotePathOf(podcast, e);
+      if (base != null) byPath.putIfAbsent(base, () => e);
+    }
+    if (byPath.isEmpty) return;
+    final t = _db.tracks;
+    final orphans = await (_db.select(t)
+          ..where(
+            (r) =>
+                r.kind.equals(kEpisodeKind) &
+                r.path.isIn(byPath.keys) &
+                r.id.isNotInQuery(
+                  _db.selectOnly(_db.podcastEpisodes)
+                    ..addColumns([_db.podcastEpisodes.trackId])
+                    ..where(_db.podcastEpisodes.trackId.isNotNull()),
+                ),
+          ))
+        .get();
+    for (final row in orphans) {
+      await setTrackId(byPath[row.path]!.id, row.id);
+      await (_db.update(t)..where((r) => r.id.equals(row.id))).write(
+        TracksCompanion(albumKey: Value(podcastAlbumKeyOf(podcastId))),
+      );
+    }
   }
 
   /// The `guid` of every episode the podcast has.
@@ -358,6 +396,25 @@ class PodcastRepository {
           playedAt: Value(played ? now : null),
         ),
       );
+
+  /// [markPlayed] for many episodes in one transaction (one write, one re-emit of the watches).
+  Future<void> markPlayedMany(
+    List<int> episodeIds,
+    bool played, {
+    required int now,
+  }) => _db.transaction(() async {
+    for (var i = 0; i < episodeIds.length; i += 500) {
+      await (_db.update(_db.podcastEpisodes)..where(
+            (e) => e.id.isIn(episodeIds.sublist(i, min(i + 500, episodeIds.length))),
+          ))
+          .write(
+            PodcastEpisodesCompanion(
+              played: Value(played),
+              playedAt: Value(played ? now : null),
+            ),
+          );
+    }
+  });
 
   /// For the player: marks the episode that this track is.
   Future<void> markPlayedByTrack(

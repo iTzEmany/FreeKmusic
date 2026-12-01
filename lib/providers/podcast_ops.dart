@@ -195,6 +195,20 @@ class PodcastOps {
       handler.episodeUnheardByHand(trackId);
     }
   }
+
+  /// [markPlayed] for many episodes: one transaction, then the player is told for the downloaded ones.
+  Future<void> markPlayedMany(List<int> ids, bool played) async {
+    final repo = _ref.read(podcastRepositoryProvider);
+    await repo.markPlayedMany(ids, played, now: nowMs());
+    final handler = _ref.read(audioHandlerProvider);
+    for (final id in ids) {
+      final trackId = (await repo.episodeById(id))?.trackId;
+      if (trackId == null) continue;
+      played
+          ? handler.episodeHeardByHand(trackId)
+          : handler.episodeUnheardByHand(trackId);
+    }
+  }
 }
 
 final podcastOpsProvider = Provider<PodcastOps>(PodcastOps.new);

@@ -276,6 +276,22 @@ void main() {
     );
   });
 
+  test('resubscribing re-links the held, hearted streaming row to the new episode and show', () async {
+    final id = await repo.subscribe(feedUrl, feed([ep('a', 'A')]), now: 1);
+    final e = (await repo.watchEpisodes(id).first).single.episode;
+    final track = (await repo.playableTrack(e.id))!;
+    await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(const TracksCompanion(isFavorite: Value(true)));
+    await repo.unsubscribe(id);
+    expect(await db.select(db.podcastEpisodes).get(), isEmpty);
+
+    final id2 = await repo.subscribe(feedUrl, feed([ep('a', 'A')]), now: 2);
+    final e2 = (await repo.watchEpisodes(id2).first).single;
+    expect(e2.track?.id, track.id);
+    expect(e2.track?.isFavorite, isTrue);
+    expect(e2.track?.albumKey, podcastAlbumKeyOf(id2));
+    expect(await db.select(db.tracks).get(), hasLength(1));
+  });
+
   group('unsubscribe of held episodes (kept as missing / already streaming)', () {
     Future<(int, int)> held(String guid, String audio, String path) async {
       final id = await repo.subscribe(feedUrl, feed([ep(guid, 'E', url: audio)]), now: 1);

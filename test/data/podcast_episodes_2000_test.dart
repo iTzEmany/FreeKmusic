@@ -54,6 +54,20 @@ void main() {
     expect(await repo.playableTracks(const []), isEmpty);
   });
 
+  test('markPlayedMany on 2 000 episodes: a few statements, same result as markPlayed', () async {
+    final id = await repo.subscribe('https://x/f', feed(2000), now: 1);
+    final ids = [for (final r in await repo.watchEpisodes(id).first) r.episode.id];
+    counter.n = 0;
+    await repo.markPlayedMany(ids, true, now: 7);
+    expect(counter.n, lessThan(10));
+    final all = await db.select(db.podcastEpisodes).get();
+    expect(all.every((e) => e.played && e.playedAt == 7), isTrue);
+    await repo.markPlayed(ids[0], false, now: 9);
+    await repo.markPlayedMany([ids[1]], false, now: 9);
+    final a = await repo.episodeById(ids[0]), b = await repo.episodeById(ids[1]);
+    expect((b!.played, b.playedAt), (a!.played, a.playedAt));
+  });
+
   test('playableTracks on 2 000 episodes: creation is per id, an already linked list is a few statements', () async {
     final id = await repo.subscribe('https://x/f', feed(2000), now: 1);
     final ids = [for (final r in await repo.watchEpisodes(id).first) r.episode.id];
