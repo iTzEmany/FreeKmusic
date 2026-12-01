@@ -8895,4 +8895,104 @@ class AppLocalizationsDe extends AppLocalizations {
   String incomingPlaylist(String name) {
     return 'Playlist „$name“';
   }
+
+  @override
+  String get continueSection => 'Fortsetzen';
+
+  @override
+  String continueOn(String name) {
+    return 'Auf $name fortsetzen';
+  }
+
+  @override
+  String continueFrom(String name) {
+    return 'Hier von $name fortsetzen';
+  }
+
+  @override
+  String continuePlayingThere(String title) {
+    return 'Läuft: $title';
+  }
+
+  @override
+  String get continueIdle => 'pausiert';
+
+  @override
+  String get continueUnreachable => 'nicht erreichbar';
+
+  @override
+  String get continueOutdated => 'App aktualisieren, um hier fortzusetzen';
+
+  @override
+  String get continueJamNote => 'Jam verlassen, um woanders fortzusetzen';
+
+  @override
+  String continueListeningOn(String name) {
+    return 'Hört auf $name';
+  }
+
+  @override
+  String get continueResume => 'Hier fortsetzen';
+
+  @override
+  String continueListeningResume(String name) {
+    return 'Hört auf $name · Hier fortsetzen';
+  }
+
+  @override
+  String continueResumeTrack(String track) {
+    return 'Hier fortsetzen · $track';
+  }
+
+  @override
+  String continueArrived(String name) {
+    return 'Weiter von $name';
+  }
+
+  @override
+  String continueSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel übersprungen',
+      one: '1 Titel übersprungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String continueArrivedSkipped(String name, String skipped) {
+    return 'Weiter von $name · $skipped';
+  }
+
+  @override
+  String continueDone(String name) {
+    return 'Fortsetzen auf $name: erledigt';
+  }
+
+  @override
+  String continueFailUnreachable(String name) {
+    return '$name ist nicht erreichbar';
+  }
+
+  @override
+  String continueFailRefused(String name) {
+    return '$name hat abgelehnt';
+  }
+
+  @override
+  String continueFailTimeout(String name) {
+    return '$name hat nicht rechtzeitig geantwortet';
+  }
+
+  @override
+  String get continueFailBusy => 'Eine Übergabe läuft bereits';
+
+  @override
+  String continueFailOutdated(String name) {
+    return 'App auf $name aktualisieren, um fortzusetzen';
+  }
+
+  @override
+  String get continueFailNothing => 'Es läuft nichts';
 }

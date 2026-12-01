@@ -4390,5 +4390,128 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSection": "Continue",
+  "continueOn": "Continue on {name}",
+  "@continueOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFrom": "Continue here from {name}",
+  "@continueFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continuePlayingThere": "Playing: {title}",
+  "@continuePlayingThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "continueIdle": "idle",
+  "continueUnreachable": "unreachable",
+  "continueOutdated": "Update the app to continue here",
+  "continueJamNote": "Leave the Jam to continue elsewhere",
+  "continueListeningOn": "Listening on {name}",
+  "@continueListeningOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResume": "Resume here",
+  "continueListeningResume": "Listening on {name} · Resume here",
+  "@continueListeningResume": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResumeTrack": "Resume here · {track}",
+  "@continueResumeTrack": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueArrived": "Continuing from {name}",
+  "@continueArrived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSkipped": "{count, plural, one{1 track skipped} other{{count} tracks skipped}}",
+  "@continueSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueArrivedSkipped": "Continuing from {name} · {skipped}",
+  "@continueArrivedSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "continueDone": "Continue on {name}: done",
+  "@continueDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailUnreachable": "{name} is unreachable",
+  "@continueFailUnreachable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailRefused": "{name} did not accept",
+  "@continueFailRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailTimeout": "{name} did not answer in time",
+  "@continueFailTimeout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailBusy": "A handover is already in progress",
+  "continueFailOutdated": "Update the app on {name} to continue",
+  "@continueFailOutdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailNothing": "Nothing is playing"
 }

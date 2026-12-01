@@ -4576,5 +4576,128 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSection": "Continuar",
+  "continueOn": "Continuar em {name}",
+  "@continueOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFrom": "Continuar aqui de {name}",
+  "@continueFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continuePlayingThere": "A tocar: {title}",
+  "@continuePlayingThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "continueIdle": "parado",
+  "continueUnreachable": "inacessível",
+  "continueOutdated": "Atualiza a app para continuar aqui",
+  "continueJamNote": "Sai da Jam para continuar noutro sítio",
+  "continueListeningOn": "A ouvir em {name}",
+  "@continueListeningOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResume": "Retomar aqui",
+  "continueListeningResume": "A ouvir em {name} · Retomar aqui",
+  "@continueListeningResume": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueResumeTrack": "Retomar aqui · {track}",
+  "@continueResumeTrack": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueArrived": "A continuar de {name}",
+  "@continueArrived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSkipped": "{count, plural, one{1 faixa ignorada} other{{count} faixas ignoradas}}",
+  "@continueSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueArrivedSkipped": "A continuar de {name} · {skipped}",
+  "@continueArrivedSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "continueDone": "Continuar em {name}: feito",
+  "@continueDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailUnreachable": "{name} está inacessível",
+  "@continueFailUnreachable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailRefused": "{name} não aceitou",
+  "@continueFailRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailTimeout": "{name} não respondeu a tempo",
+  "@continueFailTimeout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailBusy": "Já há uma passagem em curso",
+  "continueFailOutdated": "Atualiza a app em {name} para continuar",
+  "@continueFailOutdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueFailNothing": "Não há nada a tocar"
 }

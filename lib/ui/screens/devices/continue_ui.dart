@@ -1,0 +1,184 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/l10n_ext.dart';
+import '../../../providers/continue_providers.dart';
+import '../../../services/share/continue_routes.dart' show ContinueFailure;
+import '../../theme/tokens.dart';
+import '../../widgets/show_msg.dart';
+import 'peer_card.dart';
+
+/// The undo window of «Continua da nome» (D-777).
+const kContinueUndoFor = Duration(seconds: 10);
+
+/// The message of a failed handover.
+String continueFailureText(AppLocalizations l, ContinueFailure f, String name) => switch (f) {
+  ContinueFailure.unreachable => l.continueFailUnreachable(name),
+  ContinueFailure.refused => l.continueFailRefused(name),
+  ContinueFailure.timeout => l.continueFailTimeout(name),
+  ContinueFailure.jam => l.continueJamNote,
+  ContinueFailure.busy => l.continueFailBusy,
+  ContinueFailure.outdated => l.continueFailOutdated(name),
+  ContinueFailure.nothingPlaying => l.continueFailNothing,
+};
+
+/// «Continua» at the top of the devices sheet (mockup A). [onOutcome] runs after an outcome
+/// (the sheet closes); `sent` says it was a send (a take is announced by the arrival listener).
+class ContinueSection extends ConsumerWidget {
+  const ContinueSection({super.key, required this.jamActive, required this.onOutcome});
+
+  final bool jamActive;
+  final void Function(ContinueOutcome outcome, {required bool sent}) onOutcome;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final peers = ref.watch(continueProvider.select((s) => s.peers));
+    if (peers.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    final cc = context.cc;
+    final ctrl = ref.read(continueProvider.notifier);
+    Future<void> go(Future<ContinueOutcome> Function() run, {required bool sent}) async =>
+        onOutcome(await run(), sent: sent);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.continueSection, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cc.textMuted)),
+        const SizedBox(height: 4),
+        for (final p in peers) ...[
+          if (!p.capable || !p.reachable)
+            _Row(
+              peer: p,
+              title: p.name,
+              subtitle: p.capable ? l.continueUnreachable : l.continueOutdated,
+            )
+          else ...[
+            _Row(
+              peer: p,
+              title: l.continueOn(p.name),
+              subtitle: p.nowPlaying == null ? l.continueIdle : null,
+              onTap: jamActive ? null : () => go(() => ctrl.sendTo(p.id), sent: true),
+            ),
+            if (p.nowPlaying != null)
+              _Row(
+                peer: p,
+                title: l.continueFrom(p.name),
+                subtitle: l.continuePlayingThere(p.nowPlaying!.title),
+                onTap: jamActive ? null : () => go(() => ctrl.takeFrom(p.id), sent: false),
+              ),
+          ],
+        ],
+        if (jamActive)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 18, color: cc.textMuted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l.continueJamNote, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cc.textMuted)),
+                ),
+              ],
+            ),
+          ),
+        const Divider(height: 24),
+      ],
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.peer, required this.title, this.subtitle, this.onTap});
+
+  final ContinuePeer peer;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cc = context.cc;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      enabled: onTap != null,
+      leading: Icon(PeerCard.platformIcon(peer.peer.platform), color: onTap == null ? cc.textMuted : cc.accent),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: subtitle == null ? null : Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: onTap == null ? null : const Icon(Icons.arrow_forward_rounded),
+      onTap: onTap,
+    );
+  }
+}
+
+/// «In ascolto su nome · Riprendi qui»: shown on the departure while it waits (R-285).
+class ResumeHereButton extends ConsumerWidget {
+  const ResumeHereButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(continueProvider.select((s) => s.listeningOnName));
+    if (name == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final cc = context.cc;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: CcDims.gap8),
+      child: ActionChip(
+        avatar: Icon(Icons.devices_rounded, size: 18, color: cc.accent),
+        label: Text(l.continueListeningResume(name), maxLines: 1, overflow: TextOverflow.ellipsis),
+        onPressed: () => unawaited(resumeHere(context, ref)),
+      ),
+    );
+  }
+}
+
+/// «Riprendi qui»: pulls back from the arrival or resumes the own queue; says how it went.
+Future<void> resumeHere(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l = context.l10n;
+  final out = await ref.read(continueProvider.notifier).resumeHere();
+  if (!out.ok) showMsgOn(messenger, continueFailureText(l, out.failure!, out.peerName));
+}
+
+/// App-wide: when this device becomes the arrival, «Continua da nome · Annulla» (~10 s),
+/// with «N brani saltati» in the same line.
+class ContinueArrivalListener extends ConsumerStatefulWidget {
+  const ContinueArrivalListener({super.key});
+
+  @override
+  ConsumerState<ContinueArrivalListener> createState() => _ContinueArrivalListenerState();
+}
+
+class _ContinueArrivalListenerState extends ConsumerState<ContinueArrivalListener> {
+  StreamSubscription<ContinueOutcome>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = ref.read(continueProvider.notifier).arrivals.listen(_show);
+  }
+
+  void _show(ContinueOutcome o) {
+    if (!mounted || !o.ok) return;
+    final l = context.l10n;
+    final text = o.skipped > 0
+        ? l.continueArrivedSkipped(o.peerName, l.continueSkipped(o.skipped))
+        : l.continueArrived(o.peerName);
+    showMsgOn(
+      ScaffoldMessenger.of(context),
+      text,
+      duration: kContinueUndoFor,
+      action: SnackBarAction(label: l.undo, onPressed: () => unawaited(ref.read(continueProvider.notifier).undo())),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_sub?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}

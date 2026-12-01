@@ -13734,6 +13734,138 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Playlist «{name}»'**
   String incomingPlaylist(String name);
+
+  /// No description provided for @continueSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua'**
+  String get continueSection;
+
+  /// No description provided for @continueOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua su {name}'**
+  String continueOn(String name);
+
+  /// No description provided for @continueFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua qui da {name}'**
+  String continueFrom(String name);
+
+  /// No description provided for @continuePlayingThere.
+  ///
+  /// In it, this message translates to:
+  /// **'In riproduzione: {title}'**
+  String continuePlayingThere(String title);
+
+  /// No description provided for @continueIdle.
+  ///
+  /// In it, this message translates to:
+  /// **'fermo'**
+  String get continueIdle;
+
+  /// No description provided for @continueUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'non raggiungibile'**
+  String get continueUnreachable;
+
+  /// No description provided for @continueOutdated.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna l\'app per continuare qui'**
+  String get continueOutdated;
+
+  /// No description provided for @continueJamNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci dalla Jam per continuare altrove'**
+  String get continueJamNote;
+
+  /// No description provided for @continueListeningOn.
+  ///
+  /// In it, this message translates to:
+  /// **'In ascolto su {name}'**
+  String continueListeningOn(String name);
+
+  /// No description provided for @continueResume.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi qui'**
+  String get continueResume;
+
+  /// No description provided for @continueListeningResume.
+  ///
+  /// In it, this message translates to:
+  /// **'In ascolto su {name} · Riprendi qui'**
+  String continueListeningResume(String name);
+
+  /// No description provided for @continueResumeTrack.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi qui · {track}'**
+  String continueResumeTrack(String track);
+
+  /// No description provided for @continueArrived.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua da {name}'**
+  String continueArrived(String name);
+
+  /// No description provided for @continueSkipped.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano saltato} other{{count} brani saltati}}'**
+  String continueSkipped(int count);
+
+  /// No description provided for @continueArrivedSkipped.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua da {name} · {skipped}'**
+  String continueArrivedSkipped(String name, String skipped);
+
+  /// No description provided for @continueDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua su {name}: fatto'**
+  String continueDone(String name);
+
+  /// No description provided for @continueFailUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non è raggiungibile'**
+  String continueFailUnreachable(String name);
+
+  /// No description provided for @continueFailRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non ha accettato'**
+  String continueFailRefused(String name);
+
+  /// No description provided for @continueFailTimeout.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non ha risposto in tempo'**
+  String continueFailTimeout(String name);
+
+  /// No description provided for @continueFailBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Un passaggio è già in corso'**
+  String get continueFailBusy;
+
+  /// No description provided for @continueFailOutdated.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna l\'app su {name} per continuare'**
+  String continueFailOutdated(String name);
+
+  /// No description provided for @continueFailNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è niente in riproduzione'**
+  String get continueFailNothing;
 }
 
 class _AppLocalizationsDelegate

@@ -49,6 +49,7 @@ import 'shell_nav.dart';
 import 'shortcuts_overlay.dart' show showShortcutsOverlay;
 import '../../l10n/l10n_ext.dart';
 import '../theme/tokens.dart';
+import '../screens/devices/continue_ui.dart';
 import '../widgets/enrich_result_listener.dart';
 import '../widgets/import_event_listener.dart';
 import 'bottom_bar.dart';
@@ -269,6 +270,7 @@ class AppShell extends ConsumerWidget {
                   children: [
                     Expanded(child: body),
                     const EnrichResultListener(),
+                    const ContinueArrivalListener(),
                     const ImportEventListener(),
                   ],
                 ),
@@ -527,6 +529,7 @@ class _WideShell extends ConsumerWidget {
                         children: [
                           Expanded(child: body),
                           const EnrichResultListener(),
+                    const ContinueArrivalListener(),
                           const ImportEventListener(),
                         ],
                       ),
