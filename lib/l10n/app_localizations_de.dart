@@ -8995,4 +8995,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Es läuft nichts';
+
+  @override
+  String continuePausedThere(String title) {
+    return 'Pausiert: $title';
+  }
 }

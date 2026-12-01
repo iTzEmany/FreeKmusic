@@ -12,7 +12,6 @@ import '../core/app_log.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/jam/jam_host.dart';
-import 'continue_providers.dart';
 import 'jam_gate_providers.dart';
 import '../services/share/device_identity.dart';
 import '../services/share/discovery.dart';
@@ -768,13 +767,18 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       ).call,
       '/continue': buildContinueRouter(
         isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
-        jamActive: () => ref.read(continueJamActiveProvider)(),
-        snapshot: () => ref.read(continueProvider.notifier).currentSnapshot(),
-        onTake: (s, fp) => ref.read(continueProvider.notifier).acceptTake(s),
-        onRelease: (fp) => ref.read(continueProvider.notifier).handleRelease(fp),
+        jamActive: () => continueHost?.jamActive ?? false,
+        snapshot: () async => continueHost?.currentSnapshot(),
+        onTake: (s, fp) => _host.acceptTake(s, fp),
+        onRelease: (fp) => _host.handleRelease(fp),
       ),
     };
   }
+
+  /// «Continua qui» of this device, registered by its controller; null until that exists.
+  ContinueHost? continueHost;
+
+  ContinueHost get _host => continueHost ?? (throw const ContinueException(ContinueFailure.busy));
 
   /// The person here accepted (or refused) a pairing whose PIN was proven.
   bool acceptPairing(PairRequest r) => _pairing?.accept(r.id) ?? false;

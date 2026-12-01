@@ -4513,5 +4513,13 @@
       }
     }
   },
-  "continueFailNothing": "No hay nada sonando"
+  "continueFailNothing": "No hay nada sonando",
+  "continuePausedThere": "En pausa: {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4513,5 +4513,13 @@
       }
     }
   },
-  "continueFailNothing": "Es läuft nichts"
+  "continueFailNothing": "Es läuft nichts",
+  "continuePausedThere": "Pausiert: {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

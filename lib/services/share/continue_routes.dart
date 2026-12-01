@@ -24,6 +24,17 @@ class ContinueException implements Exception {
 /// never keeps the device «busy» for good.
 const kContinueServeTimeout = Duration(seconds: 20);
 
+/// What the hub asks of the device when a `/continue` call comes in. The controller registers itself on the hub
+/// (not the other way round: the hub reading the controller would be a provider cycle).
+abstract class ContinueHost {
+  bool get jamActive;
+  Future<ContinueSnapshot?> currentSnapshot();
+
+  /// [callerFp] is the fingerprint of the sender, to name it in the arrival notice.
+  Future<bool> acceptTake(ContinueSnapshot s, String callerFp);
+  Future<void> handleRelease(String callerFp);
+}
+
 /// Key of `/hello` that says a device speaks «Continua qui»; absent on older versions.
 const kContinueCapability = 'continue';
 

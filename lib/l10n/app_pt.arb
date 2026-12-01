@@ -4699,5 +4699,13 @@
       }
     }
   },
-  "continueFailNothing": "Não há nada a tocar"
+  "continueFailNothing": "Não há nada a tocar",
+  "continuePausedThere": "Em pausa: {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

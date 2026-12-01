@@ -18,11 +18,13 @@ class FakeContinue extends ContinueController {
   final ContinueState initial;
   final arrivalsCtl = StreamController<ContinueOutcome>.broadcast();
   final calls = <String>[];
+  Completer<void>? gate;
   @override
   ContinueState build() => initial;
   @override
   Future<ContinueOutcome> sendTo(String id) async {
     calls.add('send:$id');
+    await gate?.future;
     return const ContinueOutcome(failure: null, skipped: 0, peerName: 'Pc');
   }
   @override
@@ -43,13 +45,13 @@ class FakeContinue extends ContinueController {
   Stream<ContinueOutcome> get arrivals => arrivalsCtl.stream;
 }
 
-ContinueState state({String? listeningOnName}) => ContinueState(
+ContinueState state({String? listeningOnName, bool playing = true}) => ContinueState(
   peers: [
     ContinuePeer(
       peer: peer('a', 'Pc', 'linux'),
       capable: true,
       reachable: true,
-      nowPlaying: const ContinueNowPlaying(title: 'Sale e Vento', artist: 'Lena', playing: true),
+      nowPlaying: ContinueNowPlaying(title: 'Sale e Vento', artist: 'Lena', playing: playing),
     ),
     ContinuePeer(peer: peer('b', 'Tablet', 'android'), capable: false, reachable: true, nowPlaying: null),
     ContinuePeer(peer: peer('c', 'Portatile', 'linux'), capable: true, reachable: false, nowPlaying: null),
@@ -60,8 +62,9 @@ ContinueState state({String? listeningOnName}) => ContinueState(
 );
 
 void main() {
-  Future<(Harness, FakeContinue)> open(WidgetTester t, {bool jam = false, String? listening, List<ContinueOutcome>? outs}) async {
-    final fake = FakeContinue(state(listeningOnName: listening));
+  Future<(Harness, FakeContinue)> open(WidgetTester t,
+      {bool jam = false, String? listening, List<ContinueOutcome>? outs, bool playing = true}) async {
+    final fake = FakeContinue(state(listeningOnName: listening, playing: playing));
     final h = await Harness.create(t, tracks: 1);
     await h.pump(
       t,
@@ -99,6 +102,29 @@ void main() {
     await t.pump();
     expect(fake.calls, ['send:a', 'take:a']);
     expect(outs.map((o) => o.ok), [true, false]);
+    await h.dispose(t);
+  });
+
+  testWidgets('a second tap while a handover runs is ignored and the first outcome is reported', (t) async {
+    final outs = <ContinueOutcome>[];
+    final (h, fake) = await open(t, outs: outs);
+    fake.gate = Completer<void>();
+    await t.tap(find.text('Continua su Pc'));
+    await t.pump();
+    await t.tap(find.text('Continua su Pc'), warnIfMissed: false);
+    await t.tap(find.text('Continua qui da Pc'), warnIfMissed: false);
+    await t.pump();
+    expect(fake.calls, ['send:a']);
+    fake.gate!.complete();
+    await t.pump();
+    expect(outs.length, 1);
+    await h.dispose(t);
+  });
+
+  testWidgets('a paused peer says «In pausa», not «In riproduzione»', (t) async {
+    final (h, _) = await open(t, playing: false);
+    expect(find.text('In pausa: Sale e Vento'), findsOneWidget);
+    expect(find.text('In riproduzione: Sale e Vento'), findsNothing);
     await h.dispose(t);
   });
 

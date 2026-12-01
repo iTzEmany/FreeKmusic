@@ -142,11 +142,11 @@ Requisiti R-278…R-297 in [`feature/feature-continua-qui.md`](../feature/featur
 
 **Dove va il codice.** Protocollo e istantanea in `lib/services/share/continue_*.dart` (puro Dart, testabile con due nodi in memoria); stato e azioni in `lib/providers/continue_providers.dart`; UI nella sezione «Continua» in cima a `devices_sheet.dart`, pillola sopra mini player e barra del desktop, scritta «In ascolto su» in `now_playing_controls.dart` e `desktop_player_bar.dart` (i pulsanti Dispositivi ci sono già, D-732).
 
-**Trasporto.** Rotte fidate HTTPS `/continue` in `_secureRoutes` (`share_hub.dart`), con lo stesso controllo del chiamante di `/sync` (`trustedCaller`) più `isMine`; client `LanClient.secureGet`/`securePost`:
+**Trasporto.** Rotte fidate HTTPS `/continue` in `_secureRoutes` (`share_hub.dart`), con il chiamante letto da `callerFingerprint` (come `/sync`) e verificato con `isMine`; il router (`buildContinueRouter`) parla con il controller solo tramite `ContinueHost`, registrato sull'hub (`shareHub.continueHost`: l'hub che legge il controller sarebbe un ciclo di provider); client `LanClient.secureGet`/`securePost`:
 - `GET /continue/state` → istantanea corrente (o «niente in riproduzione»). La usa «Prendi» e, ogni 10 s con l'app in primo piano, il suggerimento (solo verso i dispositivi miei visti dalla scoperta; nulla nel beacon UDP, D-191).
 - `POST /continue/take` (manda) → l'arrivo applica l'istantanea e risponde solo quando suona; allora la partenza va in pausa (R-284).
 - `POST /continue/release` (prendi) → l'arrivo, dopo aver iniziato a suonare, chiede alla partenza la pausa e la scritta «In ascolto su <nome>».
-Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, presente solo se il nodo monta `/continue`; `RemoteInfo.continueHere`); errori HTTP: 403 non mio, 409 `jam`/`busy`, 422 `take` non riuscito, 404 → «versione vecchia»; limiti: 5000 brani, stringhe 512 (percorsi 4096); assente → «Aggiorna l'app per continuare qui» (D-07). Con `jamProvider.active` su uno dei due le rotte rispondono «Jam attiva» e le voci sono spente.
+Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, presente solo se il nodo monta `/continue`; `RemoteInfo.continueHere`); errori HTTP: 403 non mio, 409 `jam`/`busy`, 422 `take` non riuscito (il mittente lo mostra come «rifiutato», D-807), 404 → «versione vecchia»; limiti: 5000 brani, stringhe 512 (percorsi 4096), istantanea di al più 900 KiB (`kMaxContinueBytes`; oltre: rifiutata); l'istantanea viaggia con `ageMs` (età della posizione), non con un'ora assoluta; assente → «Aggiorna l'app per continuare qui» (D-07). Con `jamProvider.active` su uno dei due le rotte rispondono «Jam attiva» e le voci sono spente.
 
 **Istantanea.** Lista di `TrackRef` (`services/backup/user_data.dart`: cartella+relPath, titolo, artista, durata, sha256, `streamKey` per gli online), indice, posizione, blocco utente (`userAhead`), casuale, ripeti, contesto (`playContext`), volume dell'app; più l'ora locale di lettura della posizione, così l'arrivo aggiunge il tempo trascorso (R-283). Limiti validati in ingresso (numero di brani, lunghezze) come per le richieste di `/sync`.
 
@@ -174,7 +174,7 @@ Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, prese
 - Le formule, le etichette e le dimensioni del protocollo remoto seguono [`feature-jam-distanza.md`](../storico/feature/feature-jam-distanza.md) alla lettera. Un cambio è una nuova decisione (K-JD-03). `JamWire.version` vale 1.
 - Il PIN non viaggia mai in chiaro: solo la prova HMAC. Confronti sui segreti con `constantTimeEquals`.
 - Un'impronta mostrata durante l'abbinamento è quella salvata, non quella dichiarata (`PairedPeer.fingerprint`).
-- Le rotte `/pair` e `/sync` esistono solo su HTTPS; `/jam` solo su HTTP.
+- Le rotte `/pair`, `/sync` e `/continue` esistono solo su HTTPS; `/jam` solo su HTTP.
 - Il sync cancella solo per D-668: righe e flag (playlist, preferiti, `saved`/cuore di righe in streaming) per tombstone di un dispositivo «mio»; mai file, mai righe locali. Anche impostazioni, testi, ascolti e tag viaggiano, ma solo fra dispositivi «miei» (146.6).
 - I segreti della Jam (`JamSecretStore`, chiavi amici, gate) restano fuori da ogni backup. Aggiungere una chiave legata al dispositivo vuol dire aggiungerla a `kDeviceBoundKeys`.
 - `lastSeenVersionKey` (pagina «Aggiornata alla X») è legata al dispositivo (`kDeviceBoundKeys`) e il ripristino la scrive con la versione corrente: un ripristino non è un aggiornamento.
@@ -182,7 +182,7 @@ Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, prese
 - Nessun `catch (_) {}` muto: `AppLog`. Il ponte conta gli scarti con `JamDropLog` (un messaggio al minuto).
 
 ## Come si estende
-- **Nuova rotta fidata**: aggiungila in `buildSyncRouter` (`sync_routes.dart`), verifica `callerFingerprint(r)` contro `TrustedDevices`, aggiungi il metodo a `SyncClient` e un test con un `WebClient` finto. Non montarla su HTTP.
+- **Nuova rotta fidata**: aggiungila in `buildSyncRouter` (`sync_routes.dart`) oppure, se ha un dominio suo, come router e client separati come `/continue` (`buildContinueRouter`/`ContinueClient`, montati in `_secureRoutes`); verifica `callerFingerprint(r)` contro `TrustedDevices`, aggiungi il metodo a `SyncClient` e un test con un `WebClient` finto. Non montarla su HTTP.
 - **Nuovo dato nel sync**: estendi `RemotePlaylist` e `planSync` o `planCollections` (puri, testali lì), poi `PlaylistSyncRepository.export` e `apply`; una rotta nuova ha il suo limite di voci e un parser che scarta. Se il brano può essere una riga ombra, decidi cosa succede in `replace` (D-537).
 - **Nuovo comando di Jam**: aggiungilo a `JamState`/`applyCommand` con i permessi; se passa dal ponte, serve anche un tipo in `JamMsg` e il limite di dimensione in `JamWire`. Aggiorna [`feature-jam-distanza.md`](../storico/feature/feature-jam-distanza.md).
 - **Nuovo broker predefinito**: in fondo a `kDefaultJamBrokers` (l'indice è scritto nei QR e nei codici, mai riordinare), certificato verificato col nome dell'host.

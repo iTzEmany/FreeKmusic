@@ -4513,5 +4513,13 @@
       }
     }
   },
-  "continueFailNothing": "Nothing is playing"
+  "continueFailNothing": "Nothing is playing",
+  "continuePausedThere": "Paused: {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

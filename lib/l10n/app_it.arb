@@ -5242,5 +5242,13 @@
       }
     }
   },
-  "continueFailNothing": "Non c'è niente in riproduzione"
+  "continueFailNothing": "Non c'è niente in riproduzione",
+  "continuePausedThere": "In pausa: {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

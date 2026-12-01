@@ -8930,4 +8930,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Nothing is playing';
+
+  @override
+  String continuePausedThere(String title) {
+    return 'Paused: $title';
+  }
 }

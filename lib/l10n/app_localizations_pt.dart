@@ -8969,4 +8969,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Não há nada a tocar';
+
+  @override
+  String continuePausedThere(String title) {
+    return 'Em pausa: $title';
+  }
 }

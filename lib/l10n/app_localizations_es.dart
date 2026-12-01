@@ -8985,4 +8985,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'No hay nada sonando';
+
+  @override
+  String continuePausedThere(String title) {
+    return 'En pausa: $title';
+  }
 }

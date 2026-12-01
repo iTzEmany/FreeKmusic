@@ -13866,6 +13866,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non c\'è niente in riproduzione'**
   String get continueFailNothing;
+
+  /// No description provided for @continuePausedThere.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa: {title}'**
+  String continuePausedThere(String title);
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/providers/player_providers.dart' show isPlayingProvider;
@@ -320,6 +321,34 @@ void main() {
     await ctl().undo();
     expect(player.st.ids, before.ids);
     expect(await ctl().acceptTake(remoteSnap(titles: const ['p'], index: 0)), isFalse);
+  });
+
+  test('acceptTake names the sender in the arrival notice (resolved from its fingerprint)', () async {
+    final seen = <ContinueOutcome>[];
+    final sub = ctl().arrivals.listen(seen.add);
+    addTearDown(sub.cancel);
+    await ctl().acceptTake(remoteSnap(), 'fp-b');
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.single.peerName, 'B');
+  });
+
+  test('the controller registers itself on the hub; the hub never imports the controller (provider cycle)', () {
+    expect(c.read(shareHubProvider.notifier).continueHost, same(ctl()));
+    expect(File('lib/providers/share_hub.dart').readAsStringSync(), isNot(contains('continue_providers.dart')));
+  });
+
+  test('R-292 the undo window starts when a slow player write ends, not before', () async {
+    client.remote = remoteSnap();
+    final gate = Completer<void>();
+    player.writeGate = gate.future;
+    final out = ctl().takeFrom('b');
+    await Future<void>.delayed(Duration.zero);
+    now = now.add(const Duration(seconds: 6));
+    gate.complete();
+    await out;
+    now = now.add(const Duration(seconds: 9));
+    await ctl().undo();
+    expect(player.st.ids, [1, 2, 3]);
   });
 
   test('R-285 release pauses and shows who listens; resumeHere takes back, or plays the own queue if unreachable', () async {

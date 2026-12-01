@@ -9031,4 +9031,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Rien n’est en lecture';
+
+  @override
+  String continuePausedThere(String title) {
+    return 'En pause : $title';
+  }
 }

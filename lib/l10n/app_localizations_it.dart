@@ -8958,4 +8958,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Non c\'è niente in riproduzione';
+
+  @override
+  String continuePausedThere(String title) {
+    return 'In pausa: $title';
+  }
 }

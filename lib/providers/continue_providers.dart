@@ -213,6 +213,7 @@ class _HandlerPlayer implements ContinuePlayer {
     _ref.read(playbackPersistenceProvider)?.setVolume(s.volume);
     h.setShuffleAndRepeat(shuffle: s.shuffle, repeat: s.repeat);
     h.setPlayContext(s.context?.kind, s.context?.name);
+    h.forgetPlayOnRestore(); // a play() from before the start-up restore must not fire here
     await h.restore(s.ids, s.index, s.position, userAhead: s.userAhead);
     if (play) await h.play();
   }
@@ -235,7 +236,7 @@ final continueClockProvider = Provider<DateTime Function()>((ref) => DateTime.no
 
 final continueProvider = NotifierProvider<ContinueController, ContinueState>(ContinueController.new);
 
-class ContinueController extends Notifier<ContinueState> {
+class ContinueController extends Notifier<ContinueState> implements ContinueHost {
   final _arrivals = StreamController<ContinueOutcome>.broadcast();
   final _info = <String, ContinuePeer>{};
   PlayerState? _undo;
@@ -255,6 +256,7 @@ class ContinueController extends Notifier<ContinueState> {
     ref.listen(isPlayingProvider, (_, p) {
       if (p.value == true && !_busy && _listeningOnId != null) _clearListening();
     });
+    ref.read(shareHubProvider.notifier).continueHost = this;
     final peers = ref.watch(shareHubProvider.select((s) => s.peers));
     final mine = {for (final d in ref.watch(myDevicesProvider)) d.id};
     return _state([for (final p in peers) if (mine.contains(p.id)) p]);
@@ -456,12 +458,17 @@ class ContinueController extends Notifier<ContinueState> {
     );
   }
 
+  @override
+  bool get jamActive => ref.read(continueJamActiveProvider)();
+
+  @override
   Future<ContinueSnapshot?> currentSnapshot() => _snapshot();
 
   /// A device of mine sent its queue (`/continue/take`): plays it, true if there was anything to play.
   /// Refused with [ContinueFailure.busy] while this device has a handover of its own under way (one at a time).
   /// Takes at most [kContinueApplyTimeout]: then the player is put back and the sender is told it did not play.
-  Future<bool> acceptTake(ContinueSnapshot s) async {
+  @override
+  Future<bool> acceptTake(ContinueSnapshot s, [String? callerFp]) async {
     if (_busy) throw const ContinueException(ContinueFailure.busy);
     _busy = true;
     _publish();
@@ -477,7 +484,8 @@ class ContinueController extends Notifier<ContinueState> {
         return false;
       }
       if (applied == null) return false;
-      _arrived(ContinueOutcome(skipped: applied.skipped));
+      _arrived(ContinueOutcome(
+          skipped: applied.skipped, peerName: ref.read(trustedDevicesProvider).byFingerprint(callerFp ?? '')?.name ?? ''));
       return true;
     } finally {
       _busy = false;
@@ -486,6 +494,7 @@ class ContinueController extends Notifier<ContinueState> {
   }
 
   /// The arrival says it plays now (`/continue/release`): this one pauses and shows «In ascolto su».
+  @override
   Future<void> handleRelease(String callerFingerprint) async {
     if (_busy) throw const ContinueException(ContinueFailure.busy);
     _busy = true;
@@ -533,7 +542,7 @@ class ContinueController extends Notifier<ContinueState> {
       rethrow;
     }
     _undo = before;
-    _undoAt = now;
+    _undoAt = _now(); // after the write: the window is the whole snackbar, however slow the player was
     return (skipped: s.tracks.length - kept.length, before: before);
   }
 }

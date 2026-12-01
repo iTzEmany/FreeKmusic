@@ -4734,5 +4734,13 @@
       }
     }
   },
-  "continueFailNothing": "Rien n’est en lecture"
+  "continueFailNothing": "Rien n’est en lecture",
+  "continuePausedThere": "En pause : {title}",
+  "@continuePausedThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

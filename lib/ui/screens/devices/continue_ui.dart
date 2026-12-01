@@ -8,11 +8,9 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/continue_providers.dart';
 import '../../../services/share/continue_routes.dart' show ContinueFailure;
 import '../../theme/tokens.dart';
+import '../../widgets/confirm.dart' show showUndoSnack;
 import '../../widgets/show_msg.dart';
 import 'peer_card.dart';
-
-/// The undo window of «Continua da nome» (D-777).
-const kContinueUndoFor = Duration(seconds: 10);
 
 /// The message of a failed handover.
 String continueFailureText(AppLocalizations l, ContinueFailure f, String name) => switch (f) {
@@ -27,21 +25,39 @@ String continueFailureText(AppLocalizations l, ContinueFailure f, String name) =
 
 /// «Continua» at the top of the devices sheet (mockup A). [onOutcome] runs after an outcome
 /// (the sheet closes); `sent` says it was a send (a take is announced by the arrival listener).
-class ContinueSection extends ConsumerWidget {
+class ContinueSection extends ConsumerStatefulWidget {
   const ContinueSection({super.key, required this.jamActive, required this.onOutcome});
 
   final bool jamActive;
   final void Function(ContinueOutcome outcome, {required bool sent}) onOutcome;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ContinueSection> createState() => _ContinueSectionState();
+}
+
+class _ContinueSectionState extends ConsumerState<ContinueSection> {
+  bool _pending = false; // a tap is under way: another would only get «busy» and close the sheet
+
+  @override
+  Widget build(BuildContext context) {
     final peers = ref.watch(continueProvider.select((s) => s.peers));
+    final locked = _pending || ref.watch(continueProvider.select((s) => s.busy));
+    final jamActive = widget.jamActive;
     if (peers.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
     final cc = context.cc;
     final ctrl = ref.read(continueProvider.notifier);
-    Future<void> go(Future<ContinueOutcome> Function() run, {required bool sent}) async =>
-        onOutcome(await run(), sent: sent);
+    Future<void> go(Future<ContinueOutcome> Function() run, {required bool sent}) async {
+      if (_pending) return;
+      setState(() => _pending = true);
+      final ContinueOutcome out;
+      try {
+        out = await run();
+      } finally {
+        if (mounted) setState(() => _pending = false);
+      }
+      widget.onOutcome(out, sent: sent);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -59,14 +75,16 @@ class ContinueSection extends ConsumerWidget {
               peer: p,
               title: l.continueOn(p.name),
               subtitle: p.nowPlaying == null ? l.continueIdle : null,
-              onTap: jamActive ? null : () => go(() => ctrl.sendTo(p.id), sent: true),
+              onTap: jamActive || locked ? null : () => go(() => ctrl.sendTo(p.id), sent: true),
             ),
             if (p.nowPlaying != null)
               _Row(
                 peer: p,
                 title: l.continueFrom(p.name),
-                subtitle: l.continuePlayingThere(p.nowPlaying!.title),
-                onTap: jamActive ? null : () => go(() => ctrl.takeFrom(p.id), sent: false),
+                subtitle: p.nowPlaying!.playing
+                    ? l.continuePlayingThere(p.nowPlaying!.title)
+                    : l.continuePausedThere(p.nowPlaying!.title),
+                onTap: jamActive || locked ? null : () => go(() => ctrl.takeFrom(p.id), sent: false),
               ),
           ],
         ],
@@ -165,12 +183,8 @@ class _ContinueArrivalListenerState extends ConsumerState<ContinueArrivalListene
     final text = o.skipped > 0
         ? l.continueArrivedSkipped(o.peerName, l.continueSkipped(o.skipped))
         : l.continueArrived(o.peerName);
-    showMsgOn(
-      ScaffoldMessenger.of(context),
-      text,
-      duration: kContinueUndoFor,
-      action: SnackBarAction(label: l.undo, onPressed: () => unawaited(ref.read(continueProvider.notifier).undo())),
-    );
+    showUndoSnack(context, text, () => unawaited(ref.read(continueProvider.notifier).undo()),
+        duration: kContinueUndoWindow);
   }
 
   @override
