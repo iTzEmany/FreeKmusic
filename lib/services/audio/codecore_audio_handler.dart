@@ -295,6 +295,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   // LAN failures do not stop the player at maxConsecutiveErrors (a gone device fails a whole run),
   // only when the whole queue failed (repeat-all must not loop forever).
   int _lanErrors = 0;
+
+  /// Hosts (uri authority) that failed a LAN load in this queue: their entries fail at once from then on.
+  final _deadLanHosts = <String>{};
   static const _lanConnectTimeout = Duration(seconds: 5);
 
   /// The token of a start-up restore load (D-679); -1 when the last load was not one.
@@ -452,6 +455,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> playQueue(List<int> ids, int index) async {
     _leaveRadioMode();
     _source = List.of(ids);
+    _deadLanHosts.clear();
     _queue.setItems(ids, startIndex: index, keepUser: true);
     _queueController.add(null);
     await _loadChosen();
@@ -468,6 +472,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _queue.shuffle = false;
     _queue.repeat = PlayRepeat.off;
     _source = List.of(ids);
+    _deadLanHosts.clear();
     _queue.setItems(ids, startIndex: index);
     _queueController.add(null);
     await _loadChosen();
@@ -557,6 +562,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> restore(List<int> ids, int index, Duration position, {int userAhead = 0}) async {
     _leaveRadioMode();
     _source = List.of(ids);
+    _deadLanHosts.clear();
     _queue.setItems(ids, startIndex: index, alreadyShuffled: true, userAhead: userAhead);
     _queueController.add(null);
     // A play() that came first (a media key woke a killed process) is answered now.
@@ -692,6 +698,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         if (token != _loadToken) return;
         // A dead device must not hold the queue for the OS connect timeout on every entry.
         try {
+          if (_deadLanHosts.contains(lan.uri.authority)) throw const BackendException('lan device is gone');
           await _backend.loadUri(lan.uri, headers: lan.headers).timeout(_lanConnectTimeout);
         } on TimeoutException {
           throw const BackendException('lan device did not answer');
@@ -796,7 +803,10 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       }
       if (e.interrupted) _interruptedRetries = 0;
       AppLog.w('load failed: ${e.message}');
-      if (lan != null) onLanFailed?.call(id);
+      if (lan != null) {
+        _deadLanHosts.add(lan.uri.authority);
+        onLanFailed?.call(id);
+      }
       if (radio != null) {
         _radioBusy = false;
         _radioRetries = 0;
@@ -1222,7 +1232,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     // somebody listened to: its bookmark stays as it was until it plays again.
     _noSaveId = track?.id;
     onError(PlaybackFailure(track?.title, reason, _consecutiveErrors));
-    if (_consecutiveErrors >= maxConsecutiveErrors || _lanErrors >= _queue.items.length) {
+    // Idle when nothing can play any more; the count is only a bound so a repeat loop cannot spin forever.
+    final allDead = _queue.items.every((i) {
+      final l = online?.lanOf(i);
+      return l != null && _deadLanHosts.contains(l.uri.authority);
+    });
+    if (_consecutiveErrors >= maxConsecutiveErrors || allDead || _lanErrors > _queue.items.length * 2) {
       await _goIdle();
       return;
     }
@@ -1458,6 +1473,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     if (cur == null || _handlingCompleted) return;
     _handlingCompleted = true;
     try {
+      final lan = online?.lanOf(cur.id);
+      if (lan != null) _deadLanHosts.add(lan.uri.authority);
       onLanFailed?.call(cur.id);
       await _onLoadFailure(PlaybackFailureReason.onlineUnavailable, cur, _loadToken, play: _playWhenReady);
     } finally {

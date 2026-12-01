@@ -13,6 +13,7 @@ import '../../support/fake_backend.dart';
 
 class _LogBackend extends FakeBackend {
   final log = <String>[];
+  int failedUris = 0;
   @override
   Future<void> pause() {
     log.add('pause');
@@ -22,6 +23,7 @@ class _LogBackend extends FakeBackend {
   @override
   Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}}) {
     log.add('loadUri');
+    if (failing.contains(uri.toString())) failedUris++;
     return super.loadUri(uri, headers: headers);
   }
 }
@@ -34,6 +36,7 @@ void main() {
   late List<PlaybackFailure> failures;
   late List<int> lanFailed;
   late int libraryId;
+  late PlayQueue queue;
 
   LanSource src(String n) => LanSource(
         uri: Uri.parse('http://192.168.1.5:8080/t/$n'),
@@ -52,7 +55,8 @@ void main() {
     online = OnlineEntries();
     failures = [];
     lanFailed = [];
-    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+    queue = PlayQueue();
+    handler = CodecoreAudioHandler(backend, queue, TrackRepository(db),
         onError: failures.add, online: online)
       ..onLanFailed = lanFailed.add;
   });
@@ -127,5 +131,58 @@ void main() {
     final id = online.registerLan(src('1'));
     await handler.playQueue([id], 0);
     expect(backend.log.take(2), ['pause', 'loadUri']);
+  });
+
+  group('a dead LAN device', () {
+    late int local2;
+    setUp(() async {
+      await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: '/m/b.mp3', title: 'b', albumKey: 'k', format: 'mp3',
+          sizeBytes: 1, mtimeMs: 1, addedAt: 1, durationMs: const Value(200000)));
+      local2 = (await db.select(db.tracks).get()).firstWhere((t) => t.path == '/m/b.mp3').id;
+    });
+
+    Future<List<int>> lans(int n) async {
+      final ids = [for (var i = 0; i < n; i++) online.registerLan(src('x$i'))];
+      for (var i = 0; i < n; i++) {
+        backend.failing.add(src('x$i').uri.toString());
+      }
+      return ids;
+    }
+
+    test('a local entry plays and the host is tried once', () async {
+      final l = await lans(3);
+      await handler.playQueue([l[0], l[1], l[2], libraryId, local2], 0);
+      expect(backend.loaded, ['/m/a.mp3']);
+      expect(backend.failedUris, 1);
+      expect(lanFailed, l);
+    });
+
+    test('same with shuffle on and duplicate local ids, repeat all', () async {
+      final l = await lans(3);
+      queue.shuffle = true;
+      queue.repeat = PlayRepeat.all;
+      await handler.playQueue([libraryId, l[0], libraryId, l[1], l[2], libraryId], 1);
+      expect(backend.loaded, ['/m/a.mp3']);
+      expect(backend.playing, isTrue);
+      expect(backend.failedUris, 1);
+    });
+
+    test('an all-dead queue goes idle', () async {
+      final l = await lans(3);
+      await handler.playQueue(l, 0);
+      expect(backend.loaded, isEmpty);
+      expect(handler.mediaItem.value, isNull);
+      expect(backend.failedUris, 1);
+    });
+
+    test('manual Next from a failed entry kept paused moves on', () async {
+      final l = await lans(2);
+      await handler.playQueue([libraryId, l[0], l[1], local2], 1);
+      await handler.pause();
+      await handler.skipToNext();
+      expect(backend.loaded.last, '/m/b.mp3');
+      expect(backend.failedUris, 1);
+    });
   });
 }
