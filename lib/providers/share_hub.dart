@@ -12,6 +12,7 @@ import '../core/app_log.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/jam/jam_host.dart';
+import 'continue_providers.dart';
 import 'jam_gate_providers.dart';
 import '../services/share/device_identity.dart';
 import '../services/share/discovery.dart';
@@ -765,13 +766,12 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
         onWant: _offerWanted,
       ).call,
-      // The controller of «Continua qui» replaces these (fase 171.3).
       '/continue': buildContinueRouter(
         isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
-        jamActive: () => false,
-        snapshot: () async => null,
-        onTake: (s, fp) async => false,
-        onRelease: (fp) async {},
+        jamActive: () => ref.read(continueJamActiveProvider)(),
+        snapshot: () => ref.read(continueProvider.notifier).currentSnapshot(),
+        onTake: (s, fp) => ref.read(continueProvider.notifier).acceptTake(s),
+        onRelease: (fp) => ref.read(continueProvider.notifier).handleRelease(fp),
       ),
     };
   }
