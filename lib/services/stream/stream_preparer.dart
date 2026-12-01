@@ -125,9 +125,10 @@ class StreamPreparer {
   final YoutubeService youtube;
   final Future<bool> Function() isMetered;
 
-  /// False when there is no connectivity: the load then fails at once instead of waiting on yt-dlp's DNS retries.
   /// The Offline area's file of a key (175.4): played before the cache's, never evicted or pinned.
   final Future<File?> Function(String key)? offlineFile;
+
+  /// False when there is no connectivity: the load then fails at once instead of waiting on yt-dlp's DNS retries.
   final Future<bool> Function() hasNetwork;
   final int maxParallel;
 
@@ -284,9 +285,19 @@ class StreamPreparer {
   /// The cached file of [key] (with its shadow row), or null: no download starts.
   Future<File?> cachedFile(String key, YtResult r) => _cached(key, r);
 
+  /// The Offline file of [key]; a failing lookup logs and counts as none (the cache is still tried).
+  Future<File?> _offlineOf(String key) async {
+    try {
+      return await offlineFile?.call(key);
+    } on Object catch (e, st) {
+      AppLog.w('stream preparer: offline lookup failed', e, st);
+      return null;
+    }
+  }
+
   /// The cached file of [key] (touched, with its shadow row), or null.
   Future<File?> _cached(String key, YtResult r) async {
-    final file = await offlineFile?.call(key) ?? await cache.fileFor(key);
+    final file = await _offlineOf(key) ?? await cache.fileFor(key);
     if (file == null) return null;
     await cache.touch(key);
     // A file cached by an earlier session may have lost its row: plays need it.
@@ -440,7 +451,7 @@ class StreamPreparer {
       if (_jobs.containsKey(i.key) || phases.value[i.key] == StreamPhase.ready) continue;
       var cached = false;
       try {
-        cached = await offlineFile?.call(i.key) != null || await cache.fileFor(i.key) != null;
+        cached = await _offlineOf(i.key) != null || await cache.fileFor(i.key) != null;
       } on Object catch (e, st) {
         AppLog.w('stream preparer: cache lookup failed', e, st);
       }

@@ -219,6 +219,30 @@ void main() {
     expect((await tracks.getById(shadowId))!.path, dest);
   });
 
+  StreamPromoter withOffline(Future<File?> Function(String) off) => StreamPromoter(
+        cache: cache,
+        tracks: tracks,
+        covers: covers,
+        offlineFile: off,
+        downloadFolder: () async => (Directory(p.join(root.path, 'Music')), folder),
+        index: () async => index,
+        scan: (f, path) async {},
+        tag: (id) async {},
+      );
+  File promoted() => File(p.join(root.path, 'Music', '${downloadBaseName(_r)}.m4a'));
+
+  test('175.4: in the cache and in Offline, the Offline file is the one promoted (R114)', () async {
+    final store = OfflineStore(OfflineRepository(db), () async => Directory(p.join(root.path, 'offline')));
+    await store.put(_key, File(p.join(root.path, 'o.m4a.part'))..writeAsBytesSync([9, 9, 9]), source: 0);
+    expect(await withOffline(store.fileFor).promote(_r), isTrue);
+    expect(promoted().readAsBytesSync(), [9, 9, 9]);
+  });
+
+  test('175.4: a failing Offline lookup falls back to the cache file', () async {
+    expect(await withOffline((_) => throw StateError('db')).promote(_r), isTrue);
+    expect(promoted().readAsBytesSync(), [1, 2, 3, 4]);
+  });
+
   test('the cover of the shadow row follows the new album key', () async {
     final key = await covers.saveFromBytes('stream|$_key', [9, 9], 'image/jpeg');
     await tracks.setCoverForAlbum('stream|$_key', true, key);

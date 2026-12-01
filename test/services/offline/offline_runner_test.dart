@@ -30,11 +30,13 @@ void main() {
   Object? failWith;
   var calls = 0;
   late CancelToken tok;
+  Future<void> Function()? inNext;
+  OfflineStore? useStore;
 
   YtResult res(String k) => YtResult(id: k.split(':').last, title: k, channel: 'c', duration: Duration.zero);
 
   OfflineRunner make({Stream<DownloadProgress> Function(YtResult, Directory, DownloadOptions)? dl}) => OfflineRunner(
-        store: store,
+        store: useStore ?? store,
         root: () async => root,
         download: (r, dir, cancel, o) {
           tok = cancel;
@@ -49,6 +51,7 @@ void main() {
           }();
         },
         next: (skip) async {
+          await inNext?.call();
           for (final k in todo) {
             if (skip.contains(k) || await store.fileFor(k) != null) continue;
             return (candidate: OfflineCandidate(streamKey: k, estBytes: 3, source: 0), result: res(k));
@@ -76,6 +79,8 @@ void main() {
     todo..clear()..addAll([k1, k2]);
     failWith = null;
     calls = 0;
+    inNext = null;
+    useStore = null;
   });
   tearDown(() async {
     await db.close();
@@ -165,4 +170,76 @@ void main() {
     expect(await store.fileFor(k1), isNull);
     expect(root.listSync().where((e) => e.path.endsWith('.part')), isEmpty);
   });
+
+  test('a poke while next() runs stops the run before the download (metered, user busy)', () async {
+    final r = make();
+    inNext = () async {
+      net = const NetworkKind(metered: true);
+      unawaited(r.poke());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      inNext = null;
+    };
+    await r.poke();
+    expect(calls, 0, reason: 'a download started on a metered network');
+    net = const NetworkKind();
+    inNext = () async {
+      userBusy = true;
+      unawaited(r.poke());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      inNext = null;
+    };
+    await r.poke();
+    expect(calls, 0, reason: 'a download started while the user downloads');
+  });
+
+  test('the network turning metered during the retry backoff stops the run', () async {
+    final r = make(dl: (rr, dir, o) {
+      net = const NetworkKind(metered: true);
+      return Stream.error(const YtException(YtErrorKind.network));
+    });
+    await r.poke();
+    expect(calls, 1);
+  });
+
+  test('a poke in the last turn of the loop gets one more pass', () async {
+    var nexts = 0;
+    todo.clear();
+    final r = make();
+    inNext = () async {
+      if (nexts++ == 0) unawaited(r.poke());
+    };
+    await r.poke();
+    expect(nexts, 2);
+  });
+
+  test('a failed key is tried again once the network comes back', () async {
+    failWith = const YtException(YtErrorKind.network);
+    final r = make();
+    await r.poke();
+    final c1 = calls;
+    failWith = null;
+    await r.poke();
+    expect(calls, c1, reason: 'not before the network changed');
+    net = const NetworkKind(online: false);
+    await r.poke();
+    net = const NetworkKind();
+    await r.poke();
+    expect(calls, greaterThan(c1));
+    expect(await store.fileFor(k1), isNotNull);
+  });
+
+  test('a failing put leaves no .part behind, and a sweep at start/Svuota reclaims a dead download', () async {
+    useStore = _FailPut(OfflineRepository(db), () async => root);
+    await make().poke();
+    expect(root.listSync(), isEmpty, reason: 'the .part of the failed put');
+    final dead = File(p.join(root.path, 'youtube_ddddddddddd.m4a.part'))..writeAsBytesSync([1]);
+    await store.reconcile({}, atStart: true);
+    expect(dead.existsSync(), isFalse);
+  });
+}
+
+class _FailPut extends OfflineStore {
+  _FailPut(super.repo, super.root);
+  @override
+  Future<void> put(String streamKey, File part, {required int source}) => throw const FileSystemException('disk full');
 }

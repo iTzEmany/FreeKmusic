@@ -21,6 +21,16 @@ class _NoRename extends Fake implements File {
   Future<FileSystemEntity> delete({bool recursive = false}) => _f.delete();
 }
 
+/// Its upsert is slow: a sweep that is not locked out runs in that gap.
+class _SlowRepo extends OfflineRepository {
+  _SlowRepo(super.db);
+  @override
+  Future<void> upsert(String key, {required String fileName, required int bytes, required int source}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    return super.upsert(key, fileName: fileName, bytes: bytes, source: source);
+  }
+}
+
 const k1 = 'youtube:aaaaaaaaaaa', k2 = 'youtube:bbbbbbbbbbb';
 
 void main() {
@@ -141,15 +151,38 @@ void main() {
     expect(await store.usedBytes(), 10);
   });
 
-  test('the sweeps leave a download in progress (.part, .dl-*) alone', () async {
+  test('the sweeps leave a download in flight alone, and reclaim a dead one (R-340)', () async {
     await put(k1);
     final part = File(p.join(root.path, 'youtube_bbbbbbbbbbb.m4a.part'))..writeAsStringSync('x');
-    final dl = File(p.join(root.path, '.dl-1'))..writeAsStringSync('x');
+    final dl = Directory(p.join(root.path, '.dl-youtube_ccccccccccc-0'))..createSync();
+    File(p.join(dl.path, 'x.m4a')).writeAsStringSync('x');
+    store.inFlight = 1;
     await store.reconcile({k1}, atStart: true);
-    expect(part.existsSync() && dl.existsSync(), isTrue);
     await store.clear();
     expect(part.existsSync() && dl.existsSync(), isTrue);
     expect(await store.fileFor(k1), isNull);
+    store.inFlight = 0;
+    await store.reconcile({}, atStart: true);
+    expect(part.existsSync() || dl.existsSync(), isFalse, reason: 'start-up sweep');
+    part.writeAsStringSync('x');
+    dl.createSync();
+    await store.clear();
+    expect(part.existsSync() || dl.existsSync(), isFalse, reason: 'Svuota');
+    expect(sentinel.existsSync(), isTrue);
+  });
+
+  test('the lock: a slow put and a start-up reconcile do not interleave', () async {
+    final slow = _SlowRepo(db);
+    final s = OfflineStore(slow, () async => root);
+    final part = File(p.join(tmp.path, 'dl.m4a.part'))..writeAsBytesSync(List.filled(10, 1));
+    await Future.wait([s.put(k1, part, source: 0), s.reconcile({k1}, atStart: true)]);
+    expect(await s.fileFor(k1), isNotNull, reason: 'the sweep saw the file before its row');
+  });
+
+  test('a row named ../music.mp3 has no file', () async {
+    await OfflineRepository(db).upsert(k1, fileName: '../music.mp3', bytes: 7, source: 0);
+    expect(await store.fileFor(k1), isNull);
+    expect(sentinel.readAsStringSync(), 'keep me');
   });
 
   test('a put overlapping a reconcile at start keeps the new file and its row', () async {

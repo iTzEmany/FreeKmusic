@@ -18,13 +18,15 @@ import '../services/memory/disk_space.dart';
 import '../services/offline/offline_plan.dart';
 import '../services/offline/offline_runner.dart';
 import '../services/offline/offline_store.dart';
+import '../services/shuffle_plus/radio_gate.dart';
 import '../services/online/youtube_service.dart';
 import '../services/stream/stream_key.dart';
 import 'daylist_providers.dart';
 import 'database_providers.dart';
 import 'player_providers.dart' show isPlayingProvider;
 import 'settings_providers.dart';
-import 'shuffle_plus_providers.dart' show networkProbeProvider, radioGateProvider;
+import 'shuffle_plus_providers.dart' show networkProbeProvider;
+import 'offline_ui_providers.dart' show offlineWantedProvider;
 import 'smart_playlist_providers.dart';
 import 'youtube_providers.dart';
 
@@ -48,6 +50,9 @@ final offlineRootProvider = Provider<Future<Directory> Function()>(
 final offlineStoreProvider = Provider<OfflineStore>(
   (ref) => OfflineStore(ref.watch(offlineRepositoryProvider), ref.watch(offlineRootProvider)),
 );
+
+/// Offline's own 429 pause: it must not pause the radio, nor be paused by it.
+final offlineGateProvider = Provider<RadioGate>((_) => RadioGate());
 
 bool _foreground(AppLifecycleState? s) =>
     s == null || (s != AppLifecycleState.paused && s != AppLifecycleState.hidden && s != AppLifecycleState.detached);
@@ -75,6 +80,8 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
   final probe = ref.watch(networkProbeProvider);
   final root = ref.watch(offlineRootProvider);
   AppSettings settings() => ref.read(settingsProvider);
+  // Real size of a downloaded file that did not fit the cap: planned with it, so it is not fetched again this session.
+  final known = <String, int>{};
 
   Future<OfflineJob?> next(Set<String> skip) async {
     final s = settings();
@@ -91,9 +98,9 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
     final day = <OfflineCandidate>[];
     if (lists.contains('daylist')) {
       final d = ref.read(daylistProvider);
-      ready = !d.isLoading;
+      ready = d.value != null && !d.isLoading; // error or off: not known, its files stay
       final index = await ref.read(downloadIndexProvider.future);
-      for (final it in d.value?.result.items ?? const <DaylistItem>[]) {
+      for (final it in ref.read(daylistVisibleProvider)?.result.items ?? const <DaylistItem>[]) {
         final t = it.track;
         if (t != null) {
           if (_isStreamRow(t)) day.addAll(own([t], 1));
@@ -131,20 +138,35 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
 
     final dir = await root();
     final cap = s.offlineCapMb << 20;
-    final free = await ref.read(offlineFreeBytesProvider)(dir.path) ?? (1 << 50);
-    final present = {for (final r in await repo.all()) r.streamKey: r.bytes};
+    // The folder is made by the first file: measure its parent until then.
+    final free = await ref.read(offlineFreeBytesProvider)(dir.existsSync() ? dir.path : dir.parent.path) ?? (1 << 50);
+    final rows = await repo.all();
+    final present = {for (final r in rows) r.streamKey: r.bytes};
+    List<OfflineCandidate> real(List<OfflineCandidate> l) => [
+      for (final c in l)
+        known[c.streamKey] == null
+            ? c
+            : OfflineCandidate(streamKey: c.streamKey, estBytes: known[c.streamKey]!, source: c.source),
+    ];
     final plan = planOffline(
-      favorites: fav,
-      daylist: day,
-      recent: recent,
-      playlists: play,
+      favorites: real(fav),
+      daylist: real(day),
+      recent: real(recent),
+      playlists: real(play),
       present: present,
       capBytes: cap,
       freeBytes: free,
       marginBytes: _margin,
     );
     // A list not loaded yet must not make its files look unwanted.
-    if (ready) await store.reconcile(plan.keep);
+    final wanted = {for (final c in [...fav, ...day, ...recent, ...play]) c.streamKey};
+    for (final r in rows) {
+      if (wanted.contains(r.streamKey) && !plan.keep.contains(r.streamKey)) known[r.streamKey] = r.bytes;
+    }
+    if (ready) {
+      await store.reconcile(plan.keep);
+      ref.read(offlineWantedProvider.notifier).set(plan.keep.length);
+    }
     for (final c in plan.toFetch) {
       final r = results[c.streamKey];
       if (r != null && !skip.contains(c.streamKey)) return (candidate: c, result: r);
@@ -168,7 +190,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
       final s = settings();
       return DownloadOptions(rateLimitKBps: s.downloadRateLimitKBps, format: s.downloadFormat, quality: s.downloadQuality);
     },
-    gate: ref.read(radioGateProvider),
+    gate: ref.read(offlineGateProvider),
   );
 
   void poke() => unawaited(runner.poke());
@@ -183,7 +205,21 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
   ref.listen(downloadsProvider.select((l) => l.any((i) => i.status == DownloadStatus.queued || i.status == DownloadStatus.downloading)),
       (_, _) => poke());
   ref.listen(isPlayingProvider, (_, _) => poke());
-  ref.listen(daylistProvider, (_, _) => later());
+  // The daylist is built (and asks the radio) only while Offline wants it.
+  ProviderSubscription<Object?>? daySub;
+  void watchDaylist() {
+    final s = settings();
+    final want = s.offlineAuto && s.offlineLists.contains('daylist');
+    if (want && daySub == null) {
+      daySub = ref.listen(daylistProvider, (_, _) => later());
+    } else if (!want) {
+      daySub?.close();
+      daySub = null;
+    }
+  }
+
+  watchDaylist();
+  ref.listen(settingsProvider.select((s) => s.offlineAuto && s.offlineLists.contains('daylist')), (_, _) => watchDaylist());
   final life = AppLifecycleListener(onStateChange: (_) => poke());
   final net = probe.changes.listen((_) => poke());
   final rows = db
@@ -191,6 +227,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
       .listen((_) => later());
   ref.onDispose(() {
     debounce?.cancel();
+    daySub?.close();
     life.dispose();
     unawaited(net.cancel());
     unawaited(rows.cancel());

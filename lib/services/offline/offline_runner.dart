@@ -54,7 +54,7 @@ class OfflineRunner {
   Future<void>? _loop;
   CancelToken? _cancel;
   Timer? _wake;
-  var _force = false, _disposed = false, _halted = false, _seq = 0;
+  var _force = false, _disposed = false, _halted = false, _again = false, _seq = 0;
   final _failed = <String>{};
 
   bool get running => _loop != null;
@@ -70,6 +70,7 @@ class OfflineRunner {
     }
     final running = _loop;
     if (running != null) {
+      _again = true; // a poke in the loop's last turn still gets a pass
       if (!await _allowed()) _halt('not allowed');
       return running;
     }
@@ -79,16 +80,20 @@ class OfflineRunner {
   Future<bool> _allowed() async {
     if (_disposed || !active() || userBusy() || gate.rateLimited) return false;
     final n = await network();
+    if (!n.online) _failed.clear(); // the network is back: failed keys get another go
     return n.online && (_force || !n.metered);
   }
 
   Future<void> _run() async {
     try {
-      while (await _allowed()) {
-        final job = await next(_failed);
-        if (job == null || _disposed) break;
-        if (!await _fetch(job)) break;
-      }
+      do {
+        _again = false;
+        while (await _allowed()) {
+          final job = await next(_failed);
+          if (job == null || _disposed) break;
+          if (!await _fetch(job)) break;
+        }
+      } while (_again && !_disposed);
     } on Object catch (e, st) {
       AppLog.w('offline runner stopped', e, st);
     } finally {
@@ -106,14 +111,30 @@ class OfflineRunner {
     final key = job.candidate.streamKey, name = streamFileName(key);
     final dir = await root();
     await dir.create(recursive: true);
+    store.inFlight++;
+    try {
+      return await _attempts(job, key, name, dir);
+    } finally {
+      store.inFlight--;
+    }
+  }
+
+  Future<bool> _attempts(OfflineJob job, String key, String name, Directory dir) async {
     for (var attempt = 0;; attempt++) {
       final tmp = Directory(p.join(dir.path, '.dl-$name-${_seq++}'));
       final cancel = _cancel = CancelToken();
       _halted = false;
       try {
+        // A poke while next() ran had nothing to cancel: look again right before the download.
+        if (!await _allowed()) return false;
         final path = await _download(job.result, tmp, cancel);
         final part = await File(path).rename(p.join(dir.path, '$name${p.extension(path)}.part'));
-        await store.put(key, part, source: job.candidate.source);
+        try {
+          await store.put(key, part, source: job.candidate.source);
+        } on Object {
+          if (await part.exists()) await part.delete();
+          rethrow;
+        }
         return true;
       } on Object catch (e, st) {
         if (_halted || _disposed) return false; // stopped on purpose
@@ -126,8 +147,7 @@ class OfflineRunner {
           final wait = _retry.nextDelay(attempt, e.kind);
           if (wait != null) {
             await Future<void>.delayed(wait);
-            if (!await _allowed()) return false;
-            continue;
+            continue; // _allowed() is checked again at the top
           }
         }
         _failed.add(key);

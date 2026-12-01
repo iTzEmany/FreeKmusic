@@ -87,4 +87,10 @@ void main() {
     final r = plan(fav: [c('aaaaaaaaaaa', 0, size: 90)], rec: [c('bbbbbbbbbbb', 2, size: 10)], cap: 85);
     expect(keys(r), ['youtube:bbbbbbbbbbb']);
   });
+
+  test('a present file over the cap by its real bytes is dropped although its estimate fits', () {
+    final q = plan(fav: [c('aaaaaaaaaaa', 0, size: 10)], present: {'youtube:aaaaaaaaaaa': 120 * mb}, cap: 100);
+    expect(q.keep, isEmpty);
+    expect(q.toFetch, isEmpty);
+  });
 }

@@ -8,10 +8,11 @@ import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/offline_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
+import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider, radioGateProvider;
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
+import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/download_queue.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
@@ -49,6 +50,21 @@ class _NoDaylist extends DaylistNotifier {
   Future<DaylistState?> build() async => null;
 }
 
+class _ErrDaylist extends DaylistNotifier {
+  @override
+  Future<DaylistState?> build() async => throw StateError('radio failed');
+}
+
+int daylistBuilds = 0;
+
+class _CountDaylist extends DaylistNotifier {
+  @override
+  Future<DaylistState?> build() async {
+    daylistBuilds++;
+    return null;
+  }
+}
+
 class _Handler implements CodecoreAudioHandler {
   @override
   Future<int?> Function(YtResult)? libraryIdOf;
@@ -58,11 +74,12 @@ class _Handler implements CodecoreAudioHandler {
 
 class _Yt implements YoutubeService {
   final seen = <DownloadOptions>[];
+  int size = 2;
   @override
   Stream<DownloadProgress> download(YtResult r, Directory outDir, {CancelToken? cancel, DownloadOptions options = const DownloadOptions()}) async* {
     seen.add(options);
     outDir.createSync(recursive: true);
-    yield DownloadProgress(path: (File(p.join(outDir.path, '${r.id}.m4a'))..writeAsBytesSync([1, 2])).path);
+    yield DownloadProgress(path: (File(p.join(outDir.path, '${r.id}.m4a'))..writeAsBytesSync(List.filled(size, 1))).path);
   }
 
   @override
@@ -90,7 +107,7 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
-  ProviderContainer make(_Net net, {bool auto = true}) {
+  ProviderContainer make(_Net net, {bool auto = true, List<String> lists = const ['favorites'], int? capMb, dynamic daylist}) {
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       offlineRootProvider.overrideWithValue(() async => Directory(p.join(tmp.path, 'offline'))),
@@ -98,11 +115,13 @@ void main() {
       networkProbeProvider.overrideWithValue(net),
       youtubeServiceProvider.overrideWithValue(yt),
       downloadsProvider.overrideWith(_NoDownloads.new),
-      daylistProvider.overrideWith(_NoDaylist.new),
+      downloadIndexProvider.overrideWith((_) async => DownloadIndex(File(p.join(tmp.path, 'idx.json')))),
+      daylist ?? daylistProvider.overrideWith(_NoDaylist.new),
       isPlayingProvider.overrideWith((_) => Stream.value(false)),
       settingsProvider.overrideWith(() => _Settings(AppSettings(
             offlineAuto: auto,
-            offlineLists: const ['favorites'],
+            offlineLists: lists,
+            offlineCapMb: capMb ?? 1024,
             downloadFormat: DownloadFormat.mp3High,
           ))),
     ]);
@@ -160,5 +179,36 @@ void main() {
     c.listen(networkOnlineProvider, (_, _) {});
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(await c.read(queueOfflineOutProvider.future), {b});
+  });
+
+  test('a file over the cap once downloaded is not fetched again in the session', () async {
+    yt.size = 2 << 20;
+    await (db.update(db.tracks)).write(const TracksCompanion(durationMs: Value(1000)));
+    final c = make(_Net(const NetworkKind()), capMb: 1);
+    final r = c.read(offlineRunnerProvider);
+    for (var i = 0; i < 4; i++) {
+      await r.poke();
+    }
+    expect(yt.seen.length, 1);
+    expect(await c.read(offlineStoreProvider).fileFor(key), isNull);
+  });
+
+  test('a daylist in error keeps the files kept for it', () async {
+    final c = make(_Net(const NetworkKind()),
+        lists: const ['favorites', 'daylist'], daylist: daylistProvider.overrideWith(_ErrDaylist.new));
+    final store = c.read(offlineStoreProvider);
+    const other = 'youtube:bbbbbbbbbbb';
+    await store.put(other, File(p.join(tmp.path, 'x.m4a.part'))..writeAsBytesSync([1, 2, 3]), source: 1);
+    await c.read(offlineRunnerProvider).poke();
+    expect(await store.fileFor(other), isNotNull);
+  });
+
+  test('the daylist is not built when Offline does not ask for it; Offline has its own gate', () async {
+    daylistBuilds = 0;
+    final c = make(_Net(const NetworkKind()), daylist: daylistProvider.overrideWith(_CountDaylist.new));
+    await c.read(offlineRunnerProvider).poke();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(daylistBuilds, 0);
+    expect(identical(c.read(offlineGateProvider), c.read(radioGateProvider)), isFalse);
   });
 }

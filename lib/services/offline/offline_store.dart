@@ -16,6 +16,9 @@ class OfflineStore {
   final Future<Directory> Function() _root;
   Future<void> _tail = Future.value();
 
+  /// Downloads of the runner in progress: while one runs its `.dl-*`/`.part` are not leftovers (set by the runner).
+  int inFlight = 0;
+
   /// One operation at a time: a sweep never sees a file whose row is not written yet.
   Future<T> _locked<T>(Future<T> Function() op) {
     final r = _tail.then((_) => op());
@@ -23,7 +26,7 @@ class OfflineStore {
     return r;
   }
 
-  /// The runner's partial downloads (`.dl-*`, `<name>.part`): never swept, they belong to a download in progress.
+  /// The runner's partial downloads (`.dl-*`, `<name>.part`): swept only when no download is in flight ([inFlight]).
   static bool _inProgress(String name) => name.endsWith('.part') || name.startsWith('.dl-');
 
   /// True when [dir] is a real directory named `offline` (not a link, not the app-support folder): the only one swept.
@@ -90,7 +93,7 @@ class OfflineStore {
     if (!dir.existsSync() || !_sweepable(dir)) return;
     for (final e in dir.listSync(followLinks: false)) {
       final n = p.basename(e.path);
-      if (!_inProgress(n)) await _unlink(dir, n);
+      await _sweep(dir, n);
     }
   });
 
@@ -112,9 +115,22 @@ class OfflineStore {
     final named = {for (final r in left) r.fileName};
     for (final e in dir.listSync(followLinks: false)) {
       final n = p.basename(e.path);
-      if (!named.contains(n) && !_inProgress(n)) await _unlink(dir, n);
+      if (!named.contains(n)) await _sweep(dir, n);
     }
   });
+
+  /// [_unlink], except that a runner leftover is kept while a download is in flight and a `.dl-*` folder goes whole.
+  Future<void> _sweep(Directory dir, String name) async {
+    if (!_inProgress(name)) return _unlink(dir, name);
+    if (inFlight > 0 || !_plain(name)) return;
+    final path = p.join(dir.path, name);
+    if (FileSystemEntity.typeSync(path, followLinks: false) != FileSystemEntityType.directory) return _unlink(dir, name);
+    try {
+      await Directory(path).delete(recursive: true);
+    } on FileSystemException catch (e, st) {
+      AppLog.w('offline: could not delete $path', e, st);
+    }
+  }
 
   /// Deletes [name] inside [dir] when it is a regular file or a link (the link, not what it points to).
   Future<void> _unlink(Directory dir, String name) async {

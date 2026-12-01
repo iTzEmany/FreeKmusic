@@ -62,7 +62,13 @@ class StreamPromoter {
   /// Throws [StreamPromoteException] when the move fails (the cache file stays).
   Future<bool> promote(YtResult r) async {
     final key = r.indexKey;
-    final file = await offlineFile?.call(key) ?? await cache.fileFor(key);
+    File? off;
+    try {
+      off = await offlineFile?.call(key);
+    } on Object catch (e, st) {
+      AppLog.w('stream promoter: offline lookup failed', e, st); // the cache is still tried
+    }
+    final file = off ?? await cache.fileFor(key);
     if (file == null || await tracks.streamRow(key) == null) return false;
     final target = await downloadFolder();
     if (target == null) return false;
