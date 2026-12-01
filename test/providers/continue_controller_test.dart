@@ -27,8 +27,10 @@ class _Hub extends ShareHubNotifier {
   @override
   ShareHubState build() => const ShareHubState(peers: [_peer]);
 
+  static bool portUp = true;
+
   @override
-  int? get port => 4242;
+  int? get port => portUp ? 4242 : null;
 
   void setPeers(List<Peer> peers) => state = ShareHubState(peers: peers);
 }
@@ -62,6 +64,10 @@ class FakePlayer implements ContinuePlayer {
 
   final paths = <int, String>{};
   final lans = <LanSource>[];
+  final forgotten = <int>[];
+
+  @override
+  void forgetLan(int id) => forgotten.add(id);
   void Function(int id)? lanFailedCb;
 
   /// [dur] gives the length here of a title (R95: off by more than 3 s = not the same song).
@@ -134,22 +140,24 @@ class FakeClient implements ContinueClient {
   ContinueFailure? failRelease;
   Future<void>? takeGate, releaseGate;
   bool capableAnswer = true;
-  Object? capableError;
+  Object? capableError, nowError;
   final taken = <ContinueSnapshot>[];
   final pins = <String?>[];
   final lanAsked = <bool>[];
   int released = 0, nowCalls = 0, capableCalls = 0;
   Future<void>? nowGate;
+  String? keyOverride;
 
   @override
   Future<ContinueNow?> now(Peer peer, {String? pin}) async {
     nowCalls++;
     await nowGate;
+    if (nowError != null) throw nowError!;
     _check(fail);
     final r = remote;
     return r == null
         ? null
-        : ContinueNow(playing: r.playing, title: r.title, artist: r.artist ?? '', key: continueTrackKey(r.title, r.artist, null));
+        : ContinueNow(playing: r.playing, title: r.title, artist: r.artist ?? '', key: keyOverride ?? continueTrackKey(r.title, r.artist, null));
   }
 
   void _check(ContinueFailure? f) {
@@ -204,6 +212,7 @@ void main() {
   ContinueController ctl() => c.read(continueProvider.notifier);
 
   setUp(() async {
+    _Hub.portUp = true;
     SharedPreferences.setMockInitialValues({});
     final store = SettingsStore(await SharedPreferences.getInstance());
     now = DateTime.utc(2026, 12, 1, 10);
@@ -391,7 +400,7 @@ void main() {
 
   ContinueSnapshot lanSnap(List<String> titles, {int index = 0}) => ContinueSnapshot(
         tracks: [for (final t in titles) ref(t)], index: index, positionMs: 0, readAtMs: now.millisecondsSinceEpoch,
-        lan: const ContinueLanInfo(port: 4545, lease: 'L', secret: 'S'),
+        lan: const ContinueLanInfo(port: 4545, lease: _lease, secret: _secret),
       );
 
   test('172.1 a missing track comes from the departure over the LAN when the snapshot has a lease', () async {
@@ -400,8 +409,8 @@ void main() {
     expect(out.skipped, 0);
     expect(player.st.ids, [11, -1001, 13]);
     final src = player.lans.single;
-    expect(src.uri.toString(), 'http://h:4545/continue/L/file/1');
-    expect(src.headers, {'x-continue-file': 'S'});
+    expect(src.uri.toString(), 'http://h:4545/continue/$_lease/file/1');
+    expect(src.headers, {'x-continue-file': _secret});
     expect(client.lanAsked.last, isTrue);
   });
 
@@ -410,7 +419,7 @@ void main() {
     client.remote = lanSnap(['a', 'b']);
     expect((await ctl().takeFrom('b')).skipped, 0);
     expect(player.st.ids, [-1001, 12]);
-    expect(player.lans.single.uri.path, '/continue/L/file/0');
+    expect(player.lans.single.uri.path, '/continue/$_lease/file/0');
 
     final plain = ContinueSnapshot(tracks: [ref('a'), ref('b')], index: 0, positionMs: 0, readAtMs: now.millisecondsSinceEpoch);
     client.remote = plain;
@@ -424,7 +433,7 @@ void main() {
     client.remote = ContinueSnapshot(
       tracks: [ref('a'), const TrackRef(title: 'on', streamKey: 'youtube:abcdefghijk')],
       index: 0, positionMs: 0, readAtMs: now.millisecondsSinceEpoch,
-      lan: const ContinueLanInfo(port: 1, lease: 'L', secret: 'S'),
+      lan: const ContinueLanInfo(port: 1, lease: _lease, secret: _secret),
     );
     expect((await ctl().takeFrom('b')).skipped, 1);
     expect(player.lans, isEmpty);
@@ -762,7 +771,7 @@ void main() {
       expect(client.nowCalls, 0);
       expect(c.read(continueSuggestionProvider), isNull);
       lifecycle(AppLifecycleState.resumed);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await pumpEventQueue(); // before the first tick: the read is at once
       expect(client.nowCalls, greaterThan(0));
       lifecycle(AppLifecycleState.paused);
       await pumpEventQueue();
@@ -856,4 +865,130 @@ void main() {
       expect((n.playing, n.title, n.key), (true, 'y', continueTrackKey('y', null, null)));
     });
   });
+
+  group('fix round 1', () {
+    test('a peer that answers 409 jam or 403 after /hello is still capable (not «Aggiorna l\'app»)', () async {
+      client.remote = remoteSnap();
+      await ctl().refresh();
+      for (final f in [ContinueFailure.jam, ContinueFailure.refused, ContinueFailure.busy]) {
+        client.fail = f;
+        await ctl().refresh(poll: true);
+        final p = c.read(continueProvider).peers.single;
+        expect((p.capable, p.reachable), (true, f != ContinueFailure.unreachable), reason: '$f');
+      }
+      client.fail = ContinueFailure.outdated;
+      await ctl().refresh(poll: true);
+      expect(c.read(continueProvider).peers.single.capable, isFalse);
+    });
+
+    test('an exception of the client other than ContinueException is logged and keeps capable', () async {
+      client.remote = remoteSnap();
+      await ctl().refresh();
+      client.nowError = StateError('boom');
+      await ctl().refresh(poll: true);
+      final p = c.read(continueProvider).peers.single;
+      expect((p.capable, p.reachable), (true, false));
+    });
+
+    test('the sheet waits for a poll under way, then reads afresh with the capability cache cleared', () async {
+      client.remote = remoteSnap();
+      await ctl().refresh(poll: true);
+      expect(client.capableCalls, 1);
+      final gate = Completer<void>();
+      client.nowGate = gate.future;
+      final poll = ctl().refresh(poll: true);
+      await pumpEventQueue();
+      var done = false;
+      final sheet = ctl().refresh().then((_) => done = true);
+      await pumpEventQueue();
+      expect(done, isFalse); // joined, not dropped
+      client.nowGate = null;
+      gate.complete();
+      await Future.wait([poll, sheet]);
+      expect(client.capableCalls, 2); // the cache was cleared
+      expect(done, isTrue);
+    });
+
+    test('a read that throws does not block the next one', () async {
+      client.remote = remoteSnap();
+      player.st = own(playing: true);
+      player.refs.clear(); // refsOf gives nothing: handled
+      await ctl().refresh();
+      await ctl().refresh();
+      expect(client.nowCalls, 2);
+    });
+
+    test('the poll is skipped while a handover is under way', () async {
+      client.remote = remoteSnap();
+      final gate = Completer<void>();
+      client.takeGate = gate.future;
+      final send = ctl().sendTo('b');
+      await pumpEventQueue();
+      final before = client.nowCalls;
+      await ctl().refresh(poll: true);
+      expect(client.nowCalls, before);
+      gate.complete();
+      await send;
+    });
+
+    test('a key that is empty is never offered', () async {
+      client.remote = remoteSnap();
+      client.keyOverride = '';
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNull);
+    });
+
+    test('a device that plays again by taking, accepting or resuming ends what it lent', () async {
+      final leases = c.read(shareHubProvider.notifier).leases;
+      client.remote = remoteSnap();
+      leases.grant(paths: ['/a'], peerId: 'fp-b');
+      await ctl().takeFrom('b');
+      expect(leases.isEmpty, isTrue);
+      leases.grant(paths: ['/a'], peerId: 'fp-b');
+      expect(await ctl().acceptTake(remoteSnap(), 'fp-b'), isTrue);
+      expect(leases.isEmpty, isTrue);
+      leases.grant(paths: ['/a'], peerId: 'fp-b');
+      await ctl().resumeHere(); // nobody to take from: plays the own queue
+      expect(leases.isEmpty, isTrue);
+    });
+
+    test('a refused or timed out take keeps the lease for the departure that is still playing', () async {
+      final leases = c.read(shareHubProvider.notifier).leases;
+      leases.grant(paths: ['/a'], peerId: 'fp-b');
+      expect(await ctl().acceptTake(remoteSnap(titles: const ['p'], index: 0), 'fp-b'), isFalse);
+      expect(leases.isEmpty, isFalse);
+    });
+
+    test('without an HTTP port there is no lease to give', () async {
+      _Hub.portUp = false;
+      player.paths[1] = '/m/x.mp3';
+      await ctl().sendTo('b');
+      expect(client.taken.single.lan, isNull);
+      expect(c.read(shareHubProvider.notifier).leases.isEmpty, isTrue);
+    });
+
+    test('a take from a device not discovered yet fetches from the address it called from', () async {
+      hub().setPeers(const []);
+      expect(await ctl().acceptTake(lanSnap(['a', 'gone']), 'fp-b', '10.0.0.9'), isTrue);
+      expect(player.lans.single.uri.host, '10.0.0.9');
+    });
+
+    test('LAN failures count distinct tracks', () async {
+      c.read(continueProvider);
+      player.lanFailedCb!(-1001);
+      player.lanFailedCb!(-1001);
+      player.lanFailedCb!(-1002);
+      expect(c.read(continueProvider).lanFailed, 2);
+    });
+
+    test('LAN entries that never got in the queue are forgotten when the write fails', () async {
+      client.remote = lanSnap(['a', 'gone']);
+      player.throwOnWrite = true;
+      expect((await ctl().takeFrom('b')).failure, ContinueFailure.unreachable);
+      expect(player.forgotten, [-1001]);
+    });
+  });
 }
+
+const _lease = '0123456789abcdef';
+const _secret = '0123456789abcdef0123456789abcdef0123456789abcdef';

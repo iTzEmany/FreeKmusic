@@ -38,6 +38,27 @@ void main() {
     expect(leases.isEmpty, isTrue);
   });
 
+  test('an expired lease is dropped by the count alone, and exactly 12 h is expired', () {
+    leases.grant(paths: ['/a']);
+    now = now.add(const Duration(hours: 12) - const Duration(milliseconds: 1));
+    expect(leases.active, 1);
+    now = now.add(const Duration(milliseconds: 1));
+    expect(leases.isEmpty, isTrue); // no lookup needed
+    expect(leases.active, 0);
+  });
+
+  test('peerOf, onGranted and onRevoked', () {
+    var granted = 0, revoked = 0;
+    leases.onGranted = () => granted++;
+    leases.onRevoked = () => revoked++;
+    final a = leases.grant(paths: ['/a'], peerId: 'x');
+    expect((leases.peerOf(a.id), leases.peerOf('nope'), granted), ('x', null, 1));
+    leases.revoke(a.id);
+    leases.revokePeer('x');
+    leases.revokeAll();
+    expect(revoked, 3);
+  });
+
   test('a new grant for the same peer replaces the old one', () {
     final a = leases.grant(paths: ['/a'], peerId: 'x');
     final b = leases.grant(paths: ['/b'], peerId: 'x');

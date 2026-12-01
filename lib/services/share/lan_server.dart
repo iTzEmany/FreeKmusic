@@ -231,14 +231,17 @@ RangeResult parseRange(String? header, int size) {
   final a = m.group(1)!, b = m.group(2)!;
   if (a.isEmpty && b.isEmpty) return RangeResult.invalid;
   int start, end;
+  // A number too long for an int is not a range (416), never a crash.
+  final pa = int.tryParse(a), pb = int.tryParse(b);
+  if ((a.isNotEmpty && pa == null) || (b.isNotEmpty && pb == null)) return RangeResult.invalid;
   if (a.isEmpty) {
-    final n = int.parse(b); // suffix: last n bytes
+    final n = pb!; // suffix: last n bytes
     if (n == 0) return RangeResult.invalid;
     start = n >= size ? 0 : size - n;
     end = size - 1;
   } else {
-    start = int.parse(a);
-    end = b.isEmpty ? size - 1 : int.parse(b);
+    start = pa!;
+    end = b.isEmpty ? size - 1 : pb!;
     if (end >= size) end = size - 1;
   }
   if (start > end || start >= size) return RangeResult.invalid;

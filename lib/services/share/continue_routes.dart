@@ -35,7 +35,7 @@ abstract class ContinueHost {
   Future<ContinueNow?> nowPlaying();
 
   /// [callerFp] is the fingerprint of the sender, to name it in the arrival notice.
-  Future<bool> acceptTake(ContinueSnapshot s, String callerFp);
+  Future<bool> acceptTake(ContinueSnapshot s, String callerFp, [String? callerHost]);
   Future<void> handleRelease(String callerFp);
 }
 
@@ -80,7 +80,8 @@ Handler buildContinueRouter({
   required bool Function() jamActive,
   required Future<ContinueSnapshot?> Function({String? leaseFor}) snapshot,
   Future<ContinueNow?> Function() now = _noNow,
-  required Future<bool> Function(ContinueSnapshot s, String callerFp) onTake,
+  /// [callerHost]: the address the sender called from, to fetch its files when it is not discovered yet.
+  required Future<bool> Function(ContinueSnapshot s, String callerFp, String? callerHost) onTake,
   required Future<void> Function(String callerFp) onRelease,
   Duration timeout = kContinueServeTimeout,
 }) {
@@ -131,7 +132,9 @@ Handler buildContinueRouter({
         }
         final s = ContinueSnapshot.fromJson(body is Map ? body['snapshot'] : null);
         if (s == null) return json(400, {'error': 'bad request'});
-        return await onTake(s, fp) ? json(200, {'ok': true}) : json(422, {'error': 'not playing'});
+        final info = r.context['shelf.io.connection_info'];
+        final host = info is HttpConnectionInfo ? info.remoteAddress.address : null;
+        return await onTake(s, fp, host) ? json(200, {'ok': true}) : json(422, {'error': 'not playing'});
       }));
   router.post('/release', (Request r) => guarded(exclusive: true, r, (fp) async {
         await onRelease(fp);
@@ -143,10 +146,12 @@ Handler buildContinueRouter({
 /// `GET /<lease>/file/<n>` on the plain HTTP node (the file stream is in clear like the Jam's, D-779): the file
 /// of track `n` of the snapshot the lease was granted for, with `Range`. Wrong, expired or unknown lease 403;
 /// `n` out of range, not servable or gone 404.
+final _canonicalN = RegExp(r'^(0|[1-9]\d{0,5})$');
+
 Handler buildContinueFileRouter(ContinueLeases leases) {
   final router = Router();
   router.get('/<lease>/file/<n>', (Request r, String lease, String n) async {
-    final i = int.tryParse(n);
+    final i = _canonicalN.hasMatch(n) ? int.parse(n) : null; // no 0x0, +0, 00, -0
     final found = leases.lookup(lease, r.headers[continueFileHeader], i ?? -1);
     final path = found.path;
     if (path == null) return Response(found.status, body: found.status == 403 ? 'forbidden' : 'not found');

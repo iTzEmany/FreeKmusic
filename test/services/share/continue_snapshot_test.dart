@@ -135,14 +135,30 @@ void main() {
     final plain = ContinueSnapshot.fromJson(_build()!.toJson())!;
     expect(plain.lan, isNull);
     expect(plain.toJson().containsKey('lan'), isFalse);
-    final s = _build()!.withLan(const ContinueLanInfo(port: 4242, lease: 'l1', secret: 's1'));
+    final s = _build()!.withLan(const ContinueLanInfo(port: 4242, lease: _lease, secret: _secret));
     final back = ContinueSnapshot.fromJson(s.toJson())!;
-    expect((back.lan!.port, back.lan!.lease, back.lan!.secret), (4242, 'l1', 's1'));
-    expect(back.lan!.uriOf('10.0.0.2', 3).toString(), 'http://10.0.0.2:4242/continue/l1/file/3');
-    expect(back.lan!.headers, {'x-continue-file': 's1'});
+    expect((back.lan!.port, back.lan!.lease, back.lan!.secret), (4242, _lease, _secret));
+    expect(back.lan!.uriOf('10.0.0.2', 3).toString(), 'http://10.0.0.2:4242/continue/$_lease/file/3');
+    expect(back.lan!.headers, {'x-continue-file': _secret});
     final j = s.toJson();
-    for (final bad in <Object?>[5, {'port': 0, 'lease': 'a', 'secret': 'b'}, {'port': 1, 'lease': '', 'secret': 'b'}, {'port': 1, 'lease': 'a'}]) {
+    Map<String, Object> lan({int port = 1, String lease = _lease, String secret = _secret}) =>
+        {'port': port, 'lease': lease, 'secret': secret};
+    for (final bad in <Object?>[
+      5,
+      lan(port: 0),
+      lan(port: 65536),
+      lan(lease: ''),
+      lan(lease: '../../x0123456789a'),
+      lan(lease: '${_lease.substring(1)}\u0000'),
+      lan(lease: 'ABCDEF0123456789'), // upper case: not what the departure makes
+      lan(secret: '${_secret.substring(2)}\r\n'),
+      lan(secret: _secret.substring(1)),
+      {'port': 1, 'lease': _lease},
+    ]) {
       expect(ContinueSnapshot.fromJson({...j, 'lan': bad}), isNull, reason: '$bad');
+    }
+    for (final port in [1, 65535]) {
+      expect(ContinueSnapshot.fromJson({...j, 'lan': lan(port: port)})!.lan!.port, port);
     }
   });
 
@@ -156,3 +172,6 @@ void main() {
     expect(s.toJson().containsKey('paths'), isFalse);
   });
 }
+
+const _lease = '0123456789abcdef';
+const _secret = '0123456789abcdef0123456789abcdef0123456789abcdef';

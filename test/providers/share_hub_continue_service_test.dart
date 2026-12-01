@@ -8,11 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _Hub extends ShareHubNotifier {
-  @override
-  ShareHubState build() => const ShareHubState();
-}
-
 class _Trusted extends TrustedDevicesNotifier {
   @override
   TrustedDevices build() => TrustedDevices([
@@ -22,13 +17,14 @@ class _Trusted extends TrustedDevicesNotifier {
 
 class _Service extends NoopShareNotifier {
   final log = <String>[];
+  bool fail = false;
 
   @override
   Future<void> startService({required String title, required String text, required String disable}) async =>
-      log.add('start:$title');
+      fail ? throw StateError('channel') : log.add('start:$title');
 
   @override
-  Future<void> stopService() async => log.add('stop');
+  Future<void> stopService() async => fail ? throw StateError('channel') : log.add('stop');
 }
 
 void main() {
@@ -41,7 +37,6 @@ void main() {
     svc = _Service();
     c = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
-      shareHubProvider.overrideWith(_Hub.new),
       shareNotifierProvider.overrideWithValue(svc),
       trustedDevicesProvider.overrideWith(_Trusted.new),
     ]);
@@ -89,5 +84,53 @@ void main() {
     await pumpEventQueue();
     expect(svc.log.single, startsWith('start:'));
     expect(svc.log.single, isNot(contains('Tablet')));
+  });
+
+  test('a sharing notice with an unknown name shows no empty «with ...» text', () async {
+    final id = hub.leases.grant(paths: ['/a'], peerId: 'fp-gone').id;
+    svc.log.clear();
+    hub.leases.served(id);
+    await pumpEventQueue();
+    expect(svc.log.where((l) => l.startsWith('start:')), isEmpty);
+  });
+
+  test('Stop on the sharing notice revokes every lease and leaves the receive setting alone', () async {
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(receiveFromLan: true));
+    final id = grant();
+    hub.leases.served(id);
+    await pumpEventQueue();
+    svc.onDisableReceive!();
+    await pumpEventQueue();
+    expect(hub.leases.isEmpty, isTrue);
+    expect(c.read(settingsProvider).receiveFromLan, isTrue);
+  });
+
+  test('a platform error on the service does not escape, and later calls still run in order', () async {
+    final id = grant();
+    svc.fail = true;
+    hub.leases.served(id);
+    await pumpEventQueue();
+    svc.fail = false;
+    hub.leases.revokeAll();
+    await pumpEventQueue();
+    expect(svc.log.last, 'stop');
+  });
+
+  test('disposing the hub revokes the leases without touching the notification', () async {
+    final id = grant();
+    hub.leases.served(id);
+    await pumpEventQueue();
+    final n = svc.log.length;
+    c.dispose();
+    await pumpEventQueue();
+    expect(hub.leases.isEmpty, isTrue);
+    expect(svc.log.length, n);
+  });
+
+  test('suggestContinueHere is on by default and survives a save and a read', () async {
+    final store = c.read(settingsStoreProvider);
+    expect(store.readSettings().suggestContinueHere, isTrue);
+    await store.writeSettings(const AppSettings(suggestContinueHere: false));
+    expect(store.readSettings().suggestContinueHere, isFalse);
   });
 }

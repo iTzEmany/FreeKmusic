@@ -21,6 +21,7 @@ class ContinueLeases {
     if (peerId != null) _byId.removeWhere((_, l) => l.peerId == peerId);
     final id = _token(8), secret = _token(24);
     _byId[id] = _Lease(peerId, secret, List.unmodifiable(paths), _now().add(ttl));
+    onGranted?.call();
     return (id: id, secret: secret);
   }
 
@@ -40,6 +41,9 @@ class ContinueLeases {
     servedCount++;
     onServed?.call(id);
   }
+
+  /// Called after a lease was granted (the hub starts looking for expiry).
+  void Function()? onGranted;
 
   /// Called after a lease was revoked (172.2 stops the Android notice when none is left).
   void Function()? onRevoked;

@@ -17,6 +17,9 @@ const kMaxContinueName = 512;
 
 /// Where the departure serves the files the arrival lacks (D-779): its HTTP port (the host is the one the
 /// arrival reached it at), the lease and its secret (header `x-continue-file`).
+final _leaseRe = RegExp(r'^[0-9a-f]{16}$');
+final _secretRe = RegExp(r'^[0-9a-f]{48}$');
+
 class ContinueLanInfo {
   const ContinueLanInfo({required this.port, required this.lease, required this.secret});
 
@@ -31,8 +34,9 @@ class ContinueLanInfo {
     if (j is! Map) return null;
     final port = j['port'], lease = j['lease'], secret = j['secret'];
     if (port is! int || port < 1 || port > 65535) return null;
-    if (lease is! String || lease.isEmpty || lease.length > 64) return null;
-    if (secret is! String || secret.isEmpty || secret.length > 128) return null;
+    // Exactly what ContinueLeases generates: it goes raw into a URL path and a header.
+    if (lease is! String || !_leaseRe.hasMatch(lease)) return null;
+    if (secret is! String || !_secretRe.hasMatch(secret)) return null;
     return ContinueLanInfo(port: port, lease: lease, secret: secret);
   }
 

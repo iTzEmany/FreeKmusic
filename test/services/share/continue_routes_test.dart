@@ -52,7 +52,7 @@ void main() {
             jamActive: () => jam,
             snapshot: ({leaseFor}) async => _snap,
             now: () async => const ContinueNow(playing: true, title: 'x', artist: 'A', key: 'k1'),
-            onTake: (s, fp) => onTake(s),
+            onTake: (s, fp, _) => onTake(s),
             onRelease: (fp) async => released.add(fp),
           ),
       },
@@ -108,6 +108,32 @@ void main() {
     expect(await failure(client(idA).now(peer, pin: idB.fingerprint)), ContinueFailure.jam);
   });
 
+  test('a take hands the host the address it came from', () async {
+    String? host;
+    final n = OfferNode(
+      OfferService(deviceId: 'b', deviceName: 'B', allowLoopback: true),
+      allowLoopback: true,
+      identity: idB,
+      secureRoutes: {
+        '/continue': buildContinueRouter(
+          isMine: mine.contains,
+          jamActive: () => false,
+          snapshot: ({leaseFor}) async => _snap,
+          onTake: (s, fp, h) async {
+            host = h;
+            return true;
+          },
+          onRelease: (fp) async {},
+        ),
+      },
+    );
+    await n.start();
+    addTearDown(n.stop);
+    final pr = Peer(id: 'b', name: 'B', host: '127.0.0.1', port: n.port!, platform: 'linux', tlsPort: n.tlsPort);
+    await client(idA).take(pr, _snap, pin: idB.fingerprint);
+    expect(host, '127.0.0.1');
+  });
+
   test('a Jam here answers jam to every route', () async {
     jam = true;
     final c = client(idA);
@@ -150,7 +176,7 @@ void main() {
           isMine: mine.contains,
           jamActive: () => false,
           snapshot: ({leaseFor}) async => _snap,
-          onTake: (s, fp) => Completer<bool>().future,
+          onTake: (s, fp, _) => Completer<bool>().future,
           onRelease: (fp) async => released.add(fp),
           timeout: const Duration(milliseconds: 300),
         ),
@@ -174,7 +200,7 @@ void main() {
           isMine: mine.contains,
           jamActive: () => false,
           snapshot: ({leaseFor}) async => throw StateError('db'),
-          onTake: (s, fp) async => throw const ContinueException(ContinueFailure.busy),
+          onTake: (s, fp, _) async => throw const ContinueException(ContinueFailure.busy),
           onRelease: (fp) async {},
         ),
       },
@@ -245,14 +271,14 @@ void main() {
       dir.deleteSync(recursive: true);
     });
 
-    Future<({int status, List<int> body})> get(String path, {String? token, String? range}) async {
+    Future<({int status, List<int> body, HttpHeaders headers})> get(String path, {String? token, String? range}) async {
       final c = HttpClient();
       try {
         final rq = await c.getUrl(Uri.parse('http://127.0.0.1:${http.port}$path'));
         if (token != null) rq.headers.set('x-continue-file', token);
         if (range != null) rq.headers.set('range', range);
         final rs = await rq.close();
-        return (status: rs.statusCode, body: [for (final b in await rs.toList()) ...b]);
+        return (status: rs.statusCode, body: [for (final b in await rs.toList()) ...b], headers: rs.headers);
       } finally {
         c.close();
       }
@@ -266,6 +292,7 @@ void main() {
       final part = await get('/$lease/file/0', token: secret, range: 'bytes=10-19');
       expect(part.status, 206);
       expect(part.body, List.generate(10, (i) => i + 10));
+      expect(part.headers.value('content-range'), 'bytes 10-19/100');
       expect((served, leases.servedCount), (2, 2));
     });
 
@@ -275,6 +302,23 @@ void main() {
       expect((await get('/other/file/0', token: secret)).status, 403);
       now = now.add(const Duration(hours: 12, seconds: 1));
       expect((await get('/$lease/file/0', token: secret)).status, 403);
+    });
+
+    test('an unsatisfiable or absurd Range is 416 and is not counted as served', () async {
+      final before = leases.servedCount;
+      for (final r in ['bytes=100-', 'bytes=5-1', 'bytes=0-99999999999999999999999', 'bytes=99999999999999999999-']) {
+        final res = await get('/$lease/file/0', token: secret, range: r);
+        expect(res.status, 416, reason: r);
+        expect(res.headers.value('content-range'), 'bytes */100');
+      }
+      expect(leases.servedCount, before);
+    });
+
+    test('n is a plain decimal: 0x0, +0, 00, -0 and 1000000 do not alias a track', () async {
+      for (final n in ['0x0', '+0', '00', '-0', '0000000', '1000000']) {
+        expect((await get('/$lease/file/$n', token: secret)).status, 404, reason: n);
+      }
+      expect((await get('/$lease/file/0', token: secret)).status, 200);
     });
 
     test('n out of range, not servable or gone is 404', () async {
@@ -297,7 +341,7 @@ void main() {
               asked = leaseFor;
               return _snap;
             },
-            onTake: (s, fp) async => true,
+            onTake: (s, fp, _) async => true,
             onRelease: (fp) async {},
           ),
         },
