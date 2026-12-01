@@ -4831,5 +4831,7 @@
   },
   "offlineMenuOn": "Hors ligne, activé",
   "offlineMenuOff": "Hors ligne, désactivé",
-  "offlineClearFailed": "Impossible de vider la zone hors ligne"
+  "offlineClearFailed": "Impossible de vider la zone hors ligne",
+  "offlineClearAsk": "Vider la zone Hors ligne ? Les titres repassent en streaming.",
+  "offlineNoNetwork": "Pas de connexion : téléchargement impossible"
 }

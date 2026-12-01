@@ -4796,5 +4796,7 @@
   },
   "offlineMenuOn": "Offline, ativo",
   "offlineMenuOff": "Offline, desativado",
-  "offlineClearFailed": "Não foi possível esvaziar a área Offline"
+  "offlineClearFailed": "Não foi possível esvaziar a área Offline",
+  "offlineClearAsk": "Esvaziar a área Offline? As músicas voltam ao streaming.",
+  "offlineNoNetwork": "Sem ligação: não é possível transferir agora"
 }

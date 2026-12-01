@@ -14118,6 +14118,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impossibile svuotare l\'area Offline'**
   String get offlineClearFailed;
+
+  /// No description provided for @offlineClearAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuotare l\'area Offline? I brani torneranno in streaming.'**
+  String get offlineClearAsk;
+
+  /// No description provided for @offlineNoNetwork.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna connessione: impossibile scaricare ora'**
+  String get offlineNoNetwork;
 }
 
 class _AppLocalizationsDelegate

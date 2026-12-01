@@ -20,7 +20,10 @@ final offlineStatsProvider = StreamProvider.autoDispose<OfflineStats>((ref) {
 /// How many songs the last plan wanted offline (the «M» of «N di M»); null: no plan yet.
 class OfflineWanted extends Notifier<int?> {
   @override
-  int? build() => null;
+  int? build() {
+    ref.watch(settingsProvider.select((s) => s.offlineAuto)); // switching auto off (or on) drops the stale plan
+    return null;
+  }
 
   void set(int? v) => state = v;
 }

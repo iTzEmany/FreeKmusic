@@ -9124,4 +9124,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get offlineClearFailed => 'Não foi possível esvaziar a área Offline';
+
+  @override
+  String get offlineClearAsk =>
+      'Esvaziar a área Offline? As músicas voltam ao streaming.';
+
+  @override
+  String get offlineNoNetwork => 'Sem ligação: não é possível transferir agora';
 }

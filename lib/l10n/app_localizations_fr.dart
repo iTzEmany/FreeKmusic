@@ -9188,4 +9188,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get offlineClearFailed => 'Impossible de vider la zone hors ligne';
+
+  @override
+  String get offlineClearAsk =>
+      'Vider la zone Hors ligne ? Les titres repassent en streaming.';
+
+  @override
+  String get offlineNoNetwork => 'Pas de connexion : téléchargement impossible';
 }

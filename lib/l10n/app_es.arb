@@ -4610,5 +4610,7 @@
   },
   "offlineMenuOn": "Offline, activo",
   "offlineMenuOff": "Offline, desactivado",
-  "offlineClearFailed": "No se pudo vaciar el área Offline"
+  "offlineClearFailed": "No se pudo vaciar el área Offline",
+  "offlineClearAsk": "¿Vaciar el área Offline? Las canciones volverán al streaming.",
+  "offlineNoNetwork": "Sin conexión: no se puede descargar ahora"
 }

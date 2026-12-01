@@ -9152,4 +9152,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get offlineClearFailed =>
       'Der Offline-Bereich konnte nicht geleert werden';
+
+  @override
+  String get offlineClearAsk =>
+      'Offline-Bereich leeren? Die Titel werden wieder gestreamt.';
+
+  @override
+  String get offlineNoNetwork =>
+      'Keine Verbindung: Download jetzt nicht möglich';
 }

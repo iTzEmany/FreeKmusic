@@ -9113,4 +9113,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get offlineClearFailed => 'Impossibile svuotare l\'area Offline';
+
+  @override
+  String get offlineClearAsk =>
+      'Svuotare l\'area Offline? I brani torneranno in streaming.';
+
+  @override
+  String get offlineNoNetwork =>
+      'Nessuna connessione: impossibile scaricare ora';
 }

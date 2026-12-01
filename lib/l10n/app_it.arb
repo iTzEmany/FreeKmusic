@@ -5339,5 +5339,7 @@
   },
   "offlineMenuOn": "Offline, attivo",
   "offlineMenuOff": "Offline, spento",
-  "offlineClearFailed": "Impossibile svuotare l'area Offline"
+  "offlineClearFailed": "Impossibile svuotare l'area Offline",
+  "offlineClearAsk": "Svuotare l'area Offline? I brani torneranno in streaming.",
+  "offlineNoNetwork": "Nessuna connessione: impossibile scaricare ora"
 }

@@ -7,6 +7,7 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/offline_providers.dart';
+import 'package:codecore/services/offline/offline_runner.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/ui/screens/activity/offline_section.dart';
@@ -24,8 +25,18 @@ import '../support/app_harness.dart';
 class _Net extends NetworkProbe {
   _Net(this.metered) : super(android: false);
   final bool metered;
+  bool Function() onlineNow = () => true;
   @override
-  Future<NetworkKind> current() async => NetworkKind(metered: metered);
+  Future<NetworkKind> current() async => NetworkKind(metered: metered, online: onlineNow());
+}
+
+class _FakeRunner extends Fake implements OfflineRunner {
+  _FakeRunner(this.order);
+  final List<String> order;
+  @override
+  Future<void> halt() async => order.add('halt');
+  @override
+  Future<void> poke({bool force = false}) async {}
 }
 
 const k1 = 'youtube:aaaaaaaaaaa', k2 = 'youtube:bbbbbbbbbbb';
@@ -60,10 +71,16 @@ void main() {
   ProviderContainer cont(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
   List<Override> roots() => [offlineRootProvider.overrideWithValue(() async => Directory(p.join(tmp.path, 'offline')))];
 
-  testWidgets('the switch and the list toggles are saved; the cap slider is shown only when on (R-329)', (tester) async {
+  testWidgets('the switch and the list toggles are saved; the cap slider is shown only when on (R-329)', (
+    tester,
+  ) async {
     phone(tester);
     final h = await Harness.create(tester);
-    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: OfflineTiles())), extraOverrides: roots());
+    await h.pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
+      extraOverrides: roots(),
+    );
     await settle(tester);
     expect(find.byType(Slider), findsNothing);
     await tester.tap(find.text('Offline automatico'));
@@ -85,7 +102,11 @@ void main() {
   testWidgets('the battery notice comes on the first switch-on only (R-331)', (tester) async {
     phone(tester);
     final h = await Harness.create(tester);
-    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: OfflineTiles())), extraOverrides: roots());
+    await h.pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
+      extraOverrides: roots(),
+    );
     await settle(tester);
     await tester.tap(find.text('Offline automatico'));
     await tester.pump();
@@ -105,10 +126,17 @@ void main() {
     phone(tester);
     final h = await Harness.create(tester);
     await seed(tester, h);
-    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: OfflineTiles())), extraOverrides: roots());
+    await h.pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
+      extraOverrides: roots(),
+    );
     await settle(tester);
     expect(find.textContaining('Offline:'), findsOneWidget);
     await tester.tap(find.text('Svuota'));
+    await tester.pump();
+    expect(find.text("Svuotare l'area Offline? I brani torneranno in streaming."), findsOneWidget);
+    await tester.tap(find.text('Svuota').last);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await settle(tester);
     expect(await tester.runAsync(() => OfflineRepository(h.db).all()), isEmpty);
@@ -117,16 +145,72 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('«Svuota» stops the download in flight before clearing (R-336)', (tester) async {
+    phone(tester);
+    final h = await Harness.create(tester);
+    await seed(tester, h);
+    final order = <String>[];
+    await h.pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
+      extraOverrides: [...roots(), offlineRunnerProvider.overrideWithValue(_FakeRunner(order))],
+    );
+    await settle(tester);
+    await tester.tap(find.text('Svuota'));
+    await tester.pump();
+    await tester.tap(find.text('Svuota').last);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await settle(tester);
+    expect(order, ['halt']);
+    expect(await tester.runAsync(() => OfflineRepository(h.db).all()), isEmpty);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Scarica ora» offline shows a message; a double tap starts one run', (tester) async {
+    phone(tester);
+    final h = await Harness.create(tester);
+    var calls = 0;
+    var online = false;
+    final net = _Net(false)..onlineNow = () => online;
+    await h.store.writeSettings(h.store.readSettings().copyWith(offlineAuto: true));
+    await h.pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
+      extraOverrides: [
+        ...roots(),
+        networkProbeProvider.overrideWithValue(net),
+        offlineDownloadNowProvider.overrideWithValue(() async {
+          calls++;
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }),
+      ],
+    );
+    await settle(tester);
+    await tester.tap(find.text('Scarica ora'));
+    await settle(tester);
+    expect(find.text('Nessuna connessione: impossibile scaricare ora'), findsOneWidget);
+    expect(calls, 0);
+    online = true;
+    await tester.tap(find.text('Scarica ora'));
+    await tester.tap(find.text('Scarica ora'));
+    await settle(tester);
+    expect(calls, 1);
+    await h.dispose(tester);
+  });
+
   testWidgets('«Scarica ora» on mobile data asks first; unmetered goes straight (R-332)', (tester) async {
     phone(tester);
     final h = await Harness.create(tester);
     var calls = 0;
-    Future<void> pumpWith(bool metered) => h.pump(tester, const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
-        extraOverrides: [
-          ...roots(),
-          networkProbeProvider.overrideWithValue(_Net(metered)),
-          offlineDownloadNowProvider.overrideWithValue(() async => calls++),
-        ]);
+    Future<void> pumpWith(bool metered) => h.pump(
+      tester,
+      const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
+      extraOverrides: [
+        ...roots(),
+        networkProbeProvider.overrideWithValue(_Net(metered)),
+        offlineDownloadNowProvider.overrideWithValue(() async => calls++),
+      ],
+    );
     await h.store.writeSettings(h.store.readSettings().copyWith(offlineAuto: true));
     await pumpWith(true);
     await settle(tester);
@@ -177,6 +261,7 @@ void main() {
       await tester.tap(find.text('Offline'));
       await tester.pumpAndSettle();
     }
+
     await toggle();
     expect(cont(tester).read(settingsProvider).offlinePlaylists, ['p:${pl.uuid}']);
     await toggle();

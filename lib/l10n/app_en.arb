@@ -4610,5 +4610,7 @@
   },
   "offlineMenuOn": "Offline, on",
   "offlineMenuOff": "Offline, off",
-  "offlineClearFailed": "Could not empty the Offline area"
+  "offlineClearFailed": "Could not empty the Offline area",
+  "offlineClearAsk": "Empty the Offline area? Songs go back to streaming.",
+  "offlineNoNetwork": "No connection: can't download now"
 }

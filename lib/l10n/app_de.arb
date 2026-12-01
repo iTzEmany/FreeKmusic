@@ -4610,5 +4610,7 @@
   },
   "offlineMenuOn": "Offline, an",
   "offlineMenuOff": "Offline, aus",
-  "offlineClearFailed": "Der Offline-Bereich konnte nicht geleert werden"
+  "offlineClearFailed": "Der Offline-Bereich konnte nicht geleert werden",
+  "offlineClearAsk": "Offline-Bereich leeren? Die Titel werden wieder gestreamt.",
+  "offlineNoNetwork": "Keine Verbindung: Download jetzt nicht möglich"
 }

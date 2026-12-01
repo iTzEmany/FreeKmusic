@@ -120,7 +120,7 @@ class OfflineRunner {
   }
 
   Future<bool> _attempts(OfflineJob job, String key, String name, Directory dir) async {
-    for (var attempt = 0;; attempt++) {
+    for (var attempt = 0; ; attempt++) {
       final tmp = Directory(p.join(dir.path, '.dl-$name-${_seq++}'));
       final cancel = _cancel = CancelToken();
       _halted = false;
@@ -165,11 +165,20 @@ class OfflineRunner {
       await for (final e in download(r, tmp, cancel, options())) {
         found = e.path ?? found;
       }
-    })().timeout(attemptTimeout, onTimeout: () {
-      cancel.cancel('attempt timed out');
-      throw const YtException(YtErrorKind.network, 'offline download timed out');
-    });
+    })().timeout(
+      attemptTimeout,
+      onTimeout: () {
+        cancel.cancel('attempt timed out');
+        throw const YtException(YtErrorKind.network, 'offline download timed out');
+      },
+    );
     return found ?? (throw StateError('download ended without a file'));
+  }
+
+  /// Cancels the download in flight and waits for the run to end (nothing is stored); «Svuota» calls it before clearing.
+  Future<void> halt() async {
+    _halt('halted');
+    await _loop;
   }
 
   void dispose() {

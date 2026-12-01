@@ -24,7 +24,7 @@ class OfflineTiles extends ConsumerStatefulWidget {
 
 class _OfflineTilesState extends ConsumerState<OfflineTiles> {
   double? _drag;
-  bool _busy = false;
+  bool _busy = false, _starting = false;
 
   void _update(AppSettings Function(AppSettings) f) => ref.read(settingsProvider.notifier).update(f);
 
@@ -41,8 +41,12 @@ class _OfflineTilesState extends ConsumerState<OfflineTiles> {
 
   Future<void> _clear() async {
     final l = context.l10n;
+    if (!await showConfirm(context, title: l.offlineClearAsk, confirmLabel: l.streamCacheClear, destructive: true)) {
+      return;
+    }
     setState(() => _busy = true);
     try {
+      await ref.read(offlineRunnerProvider).halt(); // a download in flight would land after the clear
       await ref.read(offlineStoreProvider).clear();
       if (mounted) showMsg(context, l.offlineCleared);
     } catch (e, st) {
@@ -55,10 +59,19 @@ class _OfflineTilesState extends ConsumerState<OfflineTiles> {
 
   Future<void> _now() async {
     final l = context.l10n;
-    final net = await ref.read(networkProbeProvider).current();
-    if (!mounted) return;
-    if (net.metered && !await showConfirm(context, title: l.offlineMeteredAsk, confirmLabel: l.offlineDownloadNow)) return;
-    await ref.read(offlineDownloadNowProvider)();
+    if (_starting) return;
+    _starting = true;
+    try {
+      final net = await ref.read(networkProbeProvider).current();
+      if (!mounted) return;
+      if (!net.online) return showMsg(context, l.offlineNoNetwork);
+      if (net.metered && !await showConfirm(context, title: l.offlineMeteredAsk, confirmLabel: l.offlineDownloadNow)) {
+        return;
+      }
+      await ref.read(offlineDownloadNowProvider)();
+    } finally {
+      _starting = false;
+    }
   }
 
   @override
@@ -89,7 +102,10 @@ class _OfflineTilesState extends ConsumerState<OfflineTiles> {
               value: s.offlineLists.contains(name),
               onChanged: (v) => _list(name, v ?? false),
             ),
-          ListTile(title: Text(l.offlineCapTitle), subtitle: Text(l.streamCacheUsage(formatBytes(used, locale), size(shown)))),
+          ListTile(
+            title: Text(l.offlineCapTitle),
+            subtitle: Text(l.streamCacheUsage(formatBytes(used, locale), size(shown))),
+          ),
           Slider(
             value: shown.clamp(_minMb, _maxMb).toDouble(),
             min: _minMb.toDouble(),
@@ -103,11 +119,7 @@ class _OfflineTilesState extends ConsumerState<OfflineTiles> {
               _update((c) => c.copyWith(offlineCapMb: v.round()));
             },
           ),
-          ListTile(
-            leading: const Icon(Icons.download_rounded),
-            title: Text(l.offlineDownloadNow),
-            onTap: _now,
-          ),
+          ListTile(leading: const Icon(Icons.download_rounded), title: Text(l.offlineDownloadNow), onTap: _now),
         ],
         ListTile(
           leading: const Icon(Icons.folder_zip_outlined),
