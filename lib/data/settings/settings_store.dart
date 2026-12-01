@@ -67,6 +67,7 @@ class AppSettings {
     this.librarySort = 'recent',
     this.librarySortAscending,
     this.playlistSorts = const {},
+    this.podcastEpisodeOrder = const {},
     this.playlistShuffles = const {},
     this.smartMixOff = const {},
     this.libraryGrid,
@@ -169,6 +170,9 @@ class AppSettings {
   /// Each playlist's own order, by playlist id: «criterion:asc|desc» (D-424).
   /// A missing id means the personal order.
   final Map<String, String> playlistSorts;
+
+  /// Episode order of each podcast by feed address: `newest` (default) or `oldest` (D-788).
+  final Map<String, String> podcastEpisodeOrder;
 
   /// The «Casuale» mode of each playlist (`off|shuffle|plus`): key `'<id>'`, or `'smart:<id>'` for a smart one.
   final Map<String, String> playlistShuffles;
@@ -303,6 +307,7 @@ class AppSettings {
     String? librarySort,
     bool? librarySortAscending,
     Map<String, String>? playlistSorts,
+    Map<String, String>? podcastEpisodeOrder,
     Map<String, String>? playlistShuffles,
     Set<int>? smartMixOff,
     bool? libraryGrid,
@@ -373,6 +378,7 @@ class AppSettings {
     librarySort: librarySort ?? this.librarySort,
     librarySortAscending: librarySortAscending ?? this.librarySortAscending,
     playlistSorts: playlistSorts ?? this.playlistSorts,
+    podcastEpisodeOrder: podcastEpisodeOrder ?? this.podcastEpisodeOrder,
     playlistShuffles: playlistShuffles ?? this.playlistShuffles,
     smartMixOff: smartMixOff ?? this.smartMixOff,
     libraryGrid: libraryGrid ?? this.libraryGrid,
@@ -566,6 +572,27 @@ class SettingsStore {
     return const {};
   }
 
+  Map<String, String> _readPodcastEpisodeOrder() {
+    final raw = _prefs.get('podcastEpisodeOrder');
+    if (raw == null) return const {};
+    if (raw is! String) {
+      AppLog.w('podcastEpisodeOrder has type ${raw.runtimeType}, back to newest');
+      return const {};
+    }
+    try {
+      final m = jsonDecode(raw);
+      if (m is Map) {
+        return {
+          for (final e in m.entries)
+            if (e.value == 'newest' || e.value == 'oldest') '${e.key}': '${e.value}',
+        };
+      }
+    } on FormatException catch (e) {
+      AppLog.w('podcastEpisodeOrder unreadable, back to newest', e);
+    }
+    return const {};
+  }
+
   bool? _readSortAscending() {
     final v = _prefs.get('librarySortAscending');
     if (v is bool?) return v;
@@ -602,6 +629,7 @@ class SettingsStore {
     librarySort: _prefs.getString('librarySort') ?? 'recent',
     librarySortAscending: _readSortAscending(),
     playlistSorts: _readPlaylistSorts(),
+    podcastEpisodeOrder: _readPodcastEpisodeOrder(),
     playlistShuffles: _readPlaylistShuffles(),
     smartMixOff: _readSmartMixOff(),
     // Older versions always saved the key, so only a saved choice counts.
@@ -721,6 +749,7 @@ class SettingsStore {
       await _prefs.setBool('librarySortAscending', asc);
     }
     await _prefs.setString('playlistSorts', jsonEncode(s.playlistSorts));
+    await _prefs.setString('podcastEpisodeOrder', jsonEncode(s.podcastEpisodeOrder));
     await _prefs.setString('playlistShuffles', jsonEncode(s.playlistShuffles));
     await _prefs.setStringList('smartMixOff', [for (final i in s.smartMixOff.toList()..sort()) '$i']);
     final grid = s.libraryGrid;
