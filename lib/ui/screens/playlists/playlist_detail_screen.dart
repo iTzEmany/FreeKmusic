@@ -8,6 +8,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/database_providers.dart';
 import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/library_providers.dart';
+import '../../../providers/offline_ui_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
@@ -24,6 +25,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/cover_picker_sheet.dart';
+import '../../widgets/offline_action.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/selection_bar.dart';
@@ -111,6 +113,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         await ops.setCover(id, null);
       case _PlaylistAction.sendToDevice:
         DevicesSheet.show(context, trackIds: [for (final t in tracks) t.id], playlistName: _name);
+      case _PlaylistAction.offline:
+        toggleOfflineMark(ref, 'p:${widget.playlist.uuid}');
       case _PlaylistAction.export:
         await exportPlaylistFlow(
           context,
@@ -208,6 +212,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
           ),
         if (tracks.isNotEmpty)
           CcAction(icon: Icons.devices_rounded, label: l.sendToDeviceMenu, value: _PlaylistAction.sendToDevice),
+        if (widget.playlist.uuid != null) offlineMenuAction(l, ref.read(settingsProvider).offlinePlaylists.contains('p:${widget.playlist.uuid}'), _PlaylistAction.offline),
         CcAction(
           icon: CatalogAction.export.icon,
           label: CatalogAction.export.label(l),
@@ -450,7 +455,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   }
 }
 
-enum _PlaylistAction { sort, edit, add, cover, clearCover, sendToDevice, export, rename, delete }
+enum _PlaylistAction { sort, edit, add, cover, clearCover, sendToDevice, offline, export, rename, delete }
 
 class _EditRow extends StatelessWidget {
   const _EditRow({

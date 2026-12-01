@@ -9070,4 +9070,58 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get podcastActionFailed => 'A ação falhou em alguns episódios';
+
+  @override
+  String get offlineAutoTitle => 'Offline automático';
+
+  @override
+  String get offlineAutoSub =>
+      'Baixa sozinho as músicas das listas escolhidas, numa rede sem tarifa por uso';
+
+  @override
+  String get offlineBatteryNotice => 'Baixar automaticamente consome bateria';
+
+  @override
+  String get offlineListFavorites => 'Favoritos';
+
+  @override
+  String get offlineListDaylist => 'Daylist do momento';
+
+  @override
+  String get offlineListRecent => 'Últimas 50 ouvidas';
+
+  @override
+  String get offlineCapTitle => 'Espaço para o Offline';
+
+  @override
+  String offlineRowTitle(String size) {
+    return 'Offline: $size';
+  }
+
+  @override
+  String get offlineCleared => 'Área Offline esvaziada';
+
+  @override
+  String get offlineDownloadNow => 'Baixar agora';
+
+  @override
+  String get offlineMeteredAsk =>
+      'Você está usando dados móveis. Baixar mesmo assim?';
+
+  @override
+  String get offlineSection => 'Offline';
+
+  @override
+  String offlineProgress(int done, int total) {
+    return '$done de $total músicas';
+  }
+
+  @override
+  String get offlineMenuOn => 'Offline, ativo';
+
+  @override
+  String get offlineMenuOff => 'Offline, desativado';
+
+  @override
+  String get offlineClearFailed => 'Não foi possível esvaziar a área Offline';
 }

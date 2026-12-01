@@ -4763,5 +4763,38 @@
       }
     }
   },
-  "podcastActionFailed": "A ação falhou em alguns episódios"
+  "podcastActionFailed": "A ação falhou em alguns episódios",
+  "offlineAutoTitle": "Offline automático",
+  "offlineAutoSub": "Baixa sozinho as músicas das listas escolhidas, numa rede sem tarifa por uso",
+  "offlineBatteryNotice": "Baixar automaticamente consome bateria",
+  "offlineListFavorites": "Favoritos",
+  "offlineListDaylist": "Daylist do momento",
+  "offlineListRecent": "Últimas 50 ouvidas",
+  "offlineCapTitle": "Espaço para o Offline",
+  "offlineRowTitle": "Offline: {size}",
+  "@offlineRowTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineCleared": "Área Offline esvaziada",
+  "offlineDownloadNow": "Baixar agora",
+  "offlineMeteredAsk": "Você está usando dados móveis. Baixar mesmo assim?",
+  "offlineSection": "Offline",
+  "offlineProgress": "{done} de {total} músicas",
+  "@offlineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineMenuOn": "Offline, ativo",
+  "offlineMenuOff": "Offline, desativado",
+  "offlineClearFailed": "Não foi possível esvaziar a área Offline"
 }

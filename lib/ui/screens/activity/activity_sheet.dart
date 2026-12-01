@@ -24,6 +24,7 @@ import '../../widgets/yt_dlp_outdated_banner.dart';
 import '../import/import_detail_screen.dart';
 import '../library/second_opinion_log_screen.dart';
 import 'activity_log_screen.dart';
+import 'offline_section.dart';
 
 /// Everything that runs in the background, with Cancel where it exists.
 class ActivitySheet extends ConsumerWidget {
@@ -64,6 +65,7 @@ class ActivitySheet extends ConsumerWidget {
               child: Text(l.activityTitle, style: theme.titleMedium),
             ),
             const YtDlpOutdatedBanner(),
+            const OfflineSection(),
             if (state.running.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(CcDims.margin),

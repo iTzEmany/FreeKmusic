@@ -14022,6 +14022,102 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Operazione non riuscita su alcune puntate'**
   String get podcastActionFailed;
+
+  /// No description provided for @offlineAutoTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Offline automatico'**
+  String get offlineAutoTitle;
+
+  /// No description provided for @offlineAutoSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica da solo i brani delle liste scelte, su una rete non a consumo'**
+  String get offlineAutoSub;
+
+  /// No description provided for @offlineBatteryNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricare in automatico consuma batteria'**
+  String get offlineBatteryNotice;
+
+  /// No description provided for @offlineListFavorites.
+  ///
+  /// In it, this message translates to:
+  /// **'Preferiti'**
+  String get offlineListFavorites;
+
+  /// No description provided for @offlineListDaylist.
+  ///
+  /// In it, this message translates to:
+  /// **'Daylist del momento'**
+  String get offlineListDaylist;
+
+  /// No description provided for @offlineListRecent.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimi 50 ascoltati'**
+  String get offlineListRecent;
+
+  /// No description provided for @offlineCapTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Spazio per l\'Offline'**
+  String get offlineCapTitle;
+
+  /// No description provided for @offlineRowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Offline: {size}'**
+  String offlineRowTitle(String size);
+
+  /// No description provided for @offlineCleared.
+  ///
+  /// In it, this message translates to:
+  /// **'Area Offline svuotata'**
+  String get offlineCleared;
+
+  /// No description provided for @offlineDownloadNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica ora'**
+  String get offlineDownloadNow;
+
+  /// No description provided for @offlineMeteredAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Stai usando dati mobili. Scaricare ora comunque?'**
+  String get offlineMeteredAsk;
+
+  /// No description provided for @offlineSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Offline'**
+  String get offlineSection;
+
+  /// No description provided for @offlineProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} brani'**
+  String offlineProgress(int done, int total);
+
+  /// No description provided for @offlineMenuOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Offline, attivo'**
+  String get offlineMenuOn;
+
+  /// No description provided for @offlineMenuOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Offline, spento'**
+  String get offlineMenuOff;
+
+  /// No description provided for @offlineClearFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile svuotare l\'area Offline'**
+  String get offlineClearFailed;
 }
 
 class _AppLocalizationsDelegate

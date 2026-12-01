@@ -5306,5 +5306,38 @@
       }
     }
   },
-  "podcastActionFailed": "Operazione non riuscita su alcune puntate"
+  "podcastActionFailed": "Operazione non riuscita su alcune puntate",
+  "offlineAutoTitle": "Offline automatico",
+  "offlineAutoSub": "Scarica da solo i brani delle liste scelte, su una rete non a consumo",
+  "offlineBatteryNotice": "Scaricare in automatico consuma batteria",
+  "offlineListFavorites": "Preferiti",
+  "offlineListDaylist": "Daylist del momento",
+  "offlineListRecent": "Ultimi 50 ascoltati",
+  "offlineCapTitle": "Spazio per l'Offline",
+  "offlineRowTitle": "Offline: {size}",
+  "@offlineRowTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineCleared": "Area Offline svuotata",
+  "offlineDownloadNow": "Scarica ora",
+  "offlineMeteredAsk": "Stai usando dati mobili. Scaricare ora comunque?",
+  "offlineSection": "Offline",
+  "offlineProgress": "{done} di {total} brani",
+  "@offlineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineMenuOn": "Offline, attivo",
+  "offlineMenuOff": "Offline, spento",
+  "offlineClearFailed": "Impossibile svuotare l'area Offline"
 }

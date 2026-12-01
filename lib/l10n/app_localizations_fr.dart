@@ -9133,4 +9133,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get podcastActionFailed => 'L’action a échoué sur certains épisodes';
+
+  @override
+  String get offlineAutoTitle => 'Hors ligne automatique';
+
+  @override
+  String get offlineAutoSub =>
+      'Télécharge seul les titres des listes choisies, sur un réseau non facturé à l’usage';
+
+  @override
+  String get offlineBatteryNotice =>
+      'Le téléchargement automatique consomme de la batterie';
+
+  @override
+  String get offlineListFavorites => 'Favoris';
+
+  @override
+  String get offlineListDaylist => 'Daylist du moment';
+
+  @override
+  String get offlineListRecent => '50 derniers écoutés';
+
+  @override
+  String get offlineCapTitle => 'Espace pour le hors ligne';
+
+  @override
+  String offlineRowTitle(String size) {
+    return 'Hors ligne : $size';
+  }
+
+  @override
+  String get offlineCleared => 'Zone hors ligne vidée';
+
+  @override
+  String get offlineDownloadNow => 'Télécharger maintenant';
+
+  @override
+  String get offlineMeteredAsk =>
+      'Vous utilisez les données mobiles. Télécharger quand même ?';
+
+  @override
+  String get offlineSection => 'Hors ligne';
+
+  @override
+  String offlineProgress(int done, int total) {
+    return '$done titres sur $total';
+  }
+
+  @override
+  String get offlineMenuOn => 'Hors ligne, activé';
+
+  @override
+  String get offlineMenuOff => 'Hors ligne, désactivé';
+
+  @override
+  String get offlineClearFailed => 'Impossible de vider la zone hors ligne';
 }

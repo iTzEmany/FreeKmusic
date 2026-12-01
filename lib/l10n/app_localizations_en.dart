@@ -9031,4 +9031,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get podcastActionFailed => 'The action failed on some episodes';
+
+  @override
+  String get offlineAutoTitle => 'Automatic offline';
+
+  @override
+  String get offlineAutoSub =>
+      'Downloads the songs of the chosen lists by itself, on an unmetered network';
+
+  @override
+  String get offlineBatteryNotice => 'Downloading automatically uses battery';
+
+  @override
+  String get offlineListFavorites => 'Favourites';
+
+  @override
+  String get offlineListDaylist => 'Current daylist';
+
+  @override
+  String get offlineListRecent => 'Last 50 played';
+
+  @override
+  String get offlineCapTitle => 'Space for Offline';
+
+  @override
+  String offlineRowTitle(String size) {
+    return 'Offline: $size';
+  }
+
+  @override
+  String get offlineCleared => 'Offline area emptied';
+
+  @override
+  String get offlineDownloadNow => 'Download now';
+
+  @override
+  String get offlineMeteredAsk => 'You are using mobile data. Download anyway?';
+
+  @override
+  String get offlineSection => 'Offline';
+
+  @override
+  String offlineProgress(int done, int total) {
+    return '$done of $total songs';
+  }
+
+  @override
+  String get offlineMenuOn => 'Offline, on';
+
+  @override
+  String get offlineMenuOff => 'Offline, off';
+
+  @override
+  String get offlineClearFailed => 'Could not empty the Offline area';
 }
