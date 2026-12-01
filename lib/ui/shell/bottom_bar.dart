@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
 import '../../providers/nav_providers.dart';
+import '../screens/devices/continue_ui.dart' show ContinueSuggestionPill;
 import '../widgets/blurred_chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/mini_player.dart';
@@ -55,6 +56,7 @@ class ShellDock extends ConsumerWidget {
           children: [
             // The mini player stays with nothing playing (D-364): the dock does not jump.
             if (showPlayer) ...[
+              const ContinueSuggestionPill(),
               const MiniPlayer(),
               // 1 dp rule between the two layers of the dock.
               Divider(

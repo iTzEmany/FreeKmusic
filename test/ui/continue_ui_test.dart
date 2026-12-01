@@ -4,8 +4,11 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/services/share/continue_routes.dart';
 import 'package:codecore/services/share/discovery.dart';
+import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
+import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -40,7 +43,9 @@ class FakeContinue extends ContinueController {
   @override
   Future<void> undo() async => calls.add('undo');
   @override
-  Future<void> refresh() async {}
+  void dismissSuggestion(String trackKey) => calls.add('dismiss:$trackKey');
+  @override
+  Future<void> refresh({bool poll = false}) async {}
   @override
   Stream<ContinueOutcome> get arrivals => arrivalsCtl.stream;
 }
@@ -156,6 +161,68 @@ void main() {
     await t.pump();
     expect(fake.calls, ['undo']);
     await t.pumpAndSettle(const Duration(seconds: 12));
+    await h.dispose(t);
+  });
+
+  const suggestion = ContinueSuggestion(
+    peerId: 'a',
+    peerName: 'Pc',
+    title: 'Sale e Vento',
+    artist: 'Lena',
+    trackKey: 'k1',
+  );
+
+  Future<(Harness, FakeContinue)> openPill(WidgetTester t, ContinueSuggestion? s, {String? listening}) async {
+    final fake = FakeContinue(state(listeningOnName: listening));
+    final h = await Harness.create(t, tracks: 1);
+    await h.pump(
+      t,
+      const Scaffold(body: ContinueSuggestionPill()),
+      extraOverrides: [
+        continueProvider.overrideWith(() => fake),
+        continueSuggestionProvider.overrideWithValue(s),
+      ],
+    );
+    return (h, fake);
+  }
+
+  testWidgets('pill: shown with name and track, hidden without a suggestion', (t) async {
+    var (h, _) = await openPill(t, suggestion);
+    expect(find.text('Su Pc sta suonando Sale e Vento - Lena'), findsOneWidget);
+    expect(find.text('Continua qui'), findsOneWidget);
+    await h.dispose(t);
+    (h, _) = await openPill(t, null);
+    expect(find.text('Continua qui'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('pill: never next to «Riprendi qui»', (t) async {
+    final (h, _) = await openPill(t, suggestion, listening: 'Pc');
+    expect(find.text('Continua qui'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('pill: X dismisses the track, tap takes from the peer and a failure is said', (t) async {
+    final (h, fake) = await openPill(t, suggestion);
+    await t.tap(find.byTooltip('Non ora'));
+    await t.pump();
+    await t.tap(find.text('Continua qui'));
+    await t.pump();
+    expect(fake.calls, ['dismiss:k1', 'take:a']);
+    expect(find.text('Pc non è raggiungibile'), findsOneWidget);
+    await t.pumpAndSettle(const Duration(seconds: 6));
+    await h.dispose(t);
+  });
+
+  testWidgets('settings: the suggestion row toggles the setting', (t) async {
+    final h = await Harness.create(t, tracks: 1);
+    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.network)));
+    final row = find.widgetWithText(SwitchListTile, 'Suggerisci di continuare qui');
+    await t.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    expect(t.widget<SwitchListTile>(row).value, isTrue);
+    await t.tap(row);
+    await t.pump();
+    expect(ProviderScope.containerOf(t.element(find.byType(SettingsScreen))).read(settingsProvider).suggestContinueHere, isFalse);
     await h.dispose(t);
   });
 

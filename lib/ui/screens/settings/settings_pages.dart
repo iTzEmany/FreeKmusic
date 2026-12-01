@@ -564,6 +564,12 @@ List<SettingsGroup> _network(BuildContext context, WidgetRef ref) {
           onChanged: (v) =>
               notifier.update((c) => c.copyWith(receiveFromLan: v)),
         ),
+        SwitchListTile(
+          title: Text(l.continueSuggestSetting),
+          subtitle: Text(l.continueSuggestSettingHint),
+          value: s.suggestContinueHere,
+          onChanged: notifier.setSuggestContinueHere,
+        ),
         ListTile(
           leading: const Icon(Icons.public),
           title: Text(l.jamRemoteTitle),

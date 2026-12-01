@@ -58,6 +58,7 @@ class _ContinueSectionState extends ConsumerState<ContinueSection> {
       }
       widget.onOutcome(out, sent: sent);
     }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -65,11 +66,7 @@ class _ContinueSectionState extends ConsumerState<ContinueSection> {
         const SizedBox(height: 4),
         for (final p in peers) ...[
           if (!p.capable || !p.reachable)
-            _Row(
-              peer: p,
-              title: p.name,
-              subtitle: p.capable ? l.continueUnreachable : l.continueOutdated,
-            )
+            _Row(peer: p, title: p.name, subtitle: p.capable ? l.continueUnreachable : l.continueOutdated)
           else ...[
             _Row(
               peer: p,
@@ -96,7 +93,10 @@ class _ContinueSectionState extends ConsumerState<ContinueSection> {
                 Icon(Icons.info_outline_rounded, size: 18, color: cc.textMuted),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(l.continueJamNote, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cc.textMuted)),
+                  child: Text(
+                    l.continueJamNote,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cc.textMuted),
+                  ),
                 ),
               ],
             ),
@@ -183,8 +183,12 @@ class _ContinueArrivalListenerState extends ConsumerState<ContinueArrivalListene
     final text = o.skipped > 0
         ? l.continueArrivedSkipped(o.peerName, l.continueSkipped(o.skipped))
         : l.continueArrived(o.peerName);
-    showUndoSnack(context, text, () => unawaited(ref.read(continueProvider.notifier).undo()),
-        duration: kContinueUndoWindow);
+    showUndoSnack(
+      context,
+      text,
+      () => unawaited(ref.read(continueProvider.notifier).undo()),
+      duration: kContinueUndoWindow,
+    );
   }
 
   @override
@@ -195,4 +199,89 @@ class _ContinueArrivalListenerState extends ConsumerState<ContinueArrivalListene
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// «Su nome sta suonando brano · Continua qui · X» above the mini player and the desktop bar.
+/// Never next to the «Riprendi qui» row: a paused departure has no pill.
+class ContinueSuggestionPill extends ConsumerStatefulWidget {
+  const ContinueSuggestionPill({super.key});
+
+  @override
+  ConsumerState<ContinueSuggestionPill> createState() => _ContinueSuggestionPillState();
+}
+
+class _ContinueSuggestionPillState extends ConsumerState<ContinueSuggestionPill> {
+  bool _pending = false; // a second tap would only get «busy»
+
+  Future<void> _take(ContinueSuggestion s) async {
+    if (_pending) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    setState(() => _pending = true);
+    final ContinueOutcome out;
+    try {
+      out = await ref.read(continueProvider.notifier).takeFrom(s.peerId);
+    } finally {
+      if (mounted) setState(() => _pending = false);
+    }
+    // A successful take is announced by ContinueArrivalListener.
+    if (!out.ok) showMsgOn(messenger, continueFailureText(l, out.failure!, out.peerName));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(continueSuggestionProvider);
+    final resumeRow = ref.watch(continueProvider.select((c) => c.listeningOnName)) != null;
+    if (s == null || resumeRow) return const SizedBox.shrink();
+    final l = context.l10n;
+    final cc = context.cc;
+    final track = s.artist.isEmpty ? s.title : '${s.title} - ${s.artist}';
+    final text = l.continueSuggestion(s.peerName, track);
+    final style = Theme.of(context).textTheme.bodyMedium;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: CcDims.gap4),
+      child: Material(
+        color: cc.surface2,
+        shape: const StadiumBorder(),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: '$text. ${l.continueSuggestionAction}',
+                excludeSemantics: true,
+                onTap: _pending ? null : () => unawaited(_take(s)),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: _pending ? null : () => unawaited(_take(s)),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.devices_rounded, size: 18, color: cc.accent),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          l.continueSuggestionAction,
+                          style: style?.copyWith(color: cc.accent, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: l.continueSuggestionDismiss,
+              icon: const Icon(Icons.close_rounded, size: 18),
+              onPressed: () => ref.read(continueProvider.notifier).dismissSuggestion(s.trackKey),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
