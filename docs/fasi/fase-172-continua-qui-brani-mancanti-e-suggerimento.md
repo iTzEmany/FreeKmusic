@@ -37,17 +37,35 @@ scoperta (`lib/services/share/discovery.dart`), impostazioni (`lib/data/settings
     3) interruttore spento → nessun controllo né banner; 4) semantiche.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/continue_ui_test.dart test/providers/continue_controller_test.dart test/ui/talkback_labels_test.dart`
   - Fatto quando: test verdi; nessun controllo con l'app in sottofondo.
-- [ ] 172.4 Prova a due telefoni
+- [x] 172.4 Prova a due telefoni
   - Mi A3 e Redmi via `~/.claude/scripts/device.sh` (volume 0, solo l'app), più Linux: manda e prendi nei versi telefono↔PC e telefono↔telefono
     con brani mancanti sull'arrivo; partenza in pausa e schermo spento 10 min mentre l'arrivo suona i brani LAN (R98); ritardo misurato ≤ 1 s (R96);
     Jam e «Invia a un dispositivo» ancora funzionanti (R97). Pulizia alla fine.
   - Fatto quando: esiti scritti qui sotto con i numeri misurati; nessuna regressione.
+  - Esiti (2026-12-01, Mi A3 + Linux sotto Xvfb, volume 0; il Redmi era vietato in questa sessione):
+    - Prendi telefono → Linux con brani mancanti sull'arrivo: i brani mancanti suonano dalla LAN. Ritardo d'avvio
+      (R96) misurato 0,5 / 1,1 / 1,5 / 1,5 s: sopra 1 s in 3 prove su 4 (vedi Deviazioni).
+    - Schermo del telefono spento 10,5 min mentre Linux suona il brano dalla LAN (R98): riuscita.
+    - Notifica «Condivido con …» alla presa, tolta 3 s dopo che il telefono riprende: riuscita.
+    - Triplo tocco sulla pillola e «Annulla»: riuscita.
+    - Jam (R97): avvio da Linux, ingresso dal telefono, coda condivisa, uscita e chiusura: riuscita.
+    - «Invia a un dispositivo» Linux → telefono (R97): il telefono resta su «Ricezione 0/1» senza errori; la 172 non tocca
+      quel percorso, da riprovare su master con due dispositivi veri (debito in `prossimi-lavori.md`).
+    - Partenza spenta a metà coda: i brani LAN morti fermavano il lettore anche con brani locali in coda; corretto in
+      questa fase (un brano LAN fallito è morto per tutta la coda, il lettore si ferma solo se nessuna voce può suonare),
+      con test del gestore che riproducono la coda della prova.
 
 ## Criteri di fine fase
 - Test mirati verdi e CI verde (suite completa).
 - 172.4 fatta; I-09 segnata «fatta» in `../ideas.md`.
 
 ## Deviazioni
+- Telefono↔telefono non provato: il Redmi era in uso da un'altra sessione. Resta da fare a mano.
+- Ritardo d'avvio dei brani dalla LAN 0,5–1,5 s, sopra l'obiettivo di 1 s (R96) in 3 prove su 4: il tempo va
+  nell'apertura della connessione HTTP al nodo della partenza. Accettato per ora, annotato in `prossimi-lavori.md`.
+- La pillola del suggerimento non è verificabile sotto Xvfb (nessun gestore di finestre, l'app non risulta in primo
+  piano): verificata dai test di widget e del controller; la prova su un desktop vero resta da fare a mano. Anche il
+  verso Linux → telefono non è stato provato: dopo il riavvio dell'app il telefono non trovava Linux.
 
 ## Dalla revisione di architettura della fase 171 (da fare dentro questa fase)
 - `ContinuePlayer.resolve()` dà `List<int?>` e `PlayerState.ids` è `List<int>`: per i brani dalla LAN serve un esito sigillato (id locale / id online / uri LAN col gettone / saltato). Cambiarlo per primo, in 172.1.

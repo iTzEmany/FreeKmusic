@@ -194,3 +194,6 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - `lib/services/share/continue_routes.dart:161-173`: blocco Range/206/416 duplicato da `jam_media.dart:688-706`, `offers.dart:663` e `lan_server.dart:166`; estrarre `rangedFile` in un refactor, non nella Jam ora.
 - `lib/services/share/continue_leases.dart:8-18`: tre callback pubbliche (`onServed`, `onGranted`, `onRevoked`) al posto di un solo `onChange`.
 - `lib/services/audio/codecore_audio_handler.dart:795-800, 1215-1226`: controlli `isLanId` in quattro punti; con un terzo tipo di sorgente, un `PlaySource` risolto in `_loadId`.
+- Ritardo d'avvio dei brani dalla LAN 0,5–1,5 s contro l'obiettivo di 1 s (R96, prova 172.4): misurare dove va il tempo (connessione, primo byte, `loadUri`) e valutare una connessione aperta in anticipo.
+- «Invia a un dispositivo» Linux → Mi A3 restava su «Ricezione 0/1» senza errori né log (prova 172.4): riprovare su master; un download senza corpo deve finire come fallito con una riga in `AppLog` (`share_hub.dart`, `_fetch` in `lan_client.dart`).
+- Dopo il riavvio dell'app il telefono non trovava più Linux («Nessun dispositivo trovato», prova 172.4).
