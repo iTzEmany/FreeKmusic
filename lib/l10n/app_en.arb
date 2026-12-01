@@ -4545,5 +4545,28 @@
   "continueSuggestionDismiss": "Not now",
   "continueSuggestSetting": "Suggest continuing here",
   "continueSuggestSettingHint": "Shows a prompt when another of your devices is playing",
-  "playlistDeleted": "Playlist deleted"
+  "playlistDeleted": "Playlist deleted",
+  "podcastDeleteFileTitle": "Delete the file?",
+  "podcastDeleteFileBody": "You can download it again.",
+  "podcastDeleteFilesTitle": "{count, plural, one{Delete 1 file?} other{Delete {count} files?}}",
+  "@podcastDeleteFilesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastDeleteFilesBody": "You can download them again.",
+  "podcastDeleteFiles": "Delete the files",
+  "podcastMarkHeardMany": "Mark as heard",
+  "podcastMarkNotHeardMany": "Mark as not heard",
+  "podcastStateStarted": "Started",
+  "podcastStateNotDownloaded": "Not downloaded",
+  "podcastNoDescription": "No description.",
+  "podcastFilterUnplayed": "Not heard",
+  "podcastFilterDownloaded": "Downloaded",
+  "podcastFilterStarted": "Started",
+  "podcastEpisodeSearchHint": "Search episodes",
+  "podcastOrderNewest": "Newest first",
+  "podcastOrderOldest": "Oldest first"
 }

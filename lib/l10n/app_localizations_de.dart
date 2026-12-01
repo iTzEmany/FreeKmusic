@@ -9026,4 +9026,60 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get playlistDeleted => 'Playlist gelöscht';
+
+  @override
+  String get podcastDeleteFileTitle => 'Datei löschen?';
+
+  @override
+  String get podcastDeleteFileBody => 'Du kannst sie erneut herunterladen.';
+
+  @override
+  String podcastDeleteFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien löschen?',
+      one: '1 Datei löschen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastDeleteFilesBody => 'Du kannst sie erneut herunterladen.';
+
+  @override
+  String get podcastDeleteFiles => 'Dateien löschen';
+
+  @override
+  String get podcastMarkHeardMany => 'Als gehört markieren';
+
+  @override
+  String get podcastMarkNotHeardMany => 'Als nicht gehört markieren';
+
+  @override
+  String get podcastStateStarted => 'Begonnen';
+
+  @override
+  String get podcastStateNotDownloaded => 'Nicht heruntergeladen';
+
+  @override
+  String get podcastNoDescription => 'Keine Beschreibung.';
+
+  @override
+  String get podcastFilterUnplayed => 'Nicht gehört';
+
+  @override
+  String get podcastFilterDownloaded => 'Heruntergeladen';
+
+  @override
+  String get podcastFilterStarted => 'Begonnen';
+
+  @override
+  String get podcastEpisodeSearchHint => 'Folgen durchsuchen';
+
+  @override
+  String get podcastOrderNewest => 'Neueste zuerst';
+
+  @override
+  String get podcastOrderOldest => 'Älteste zuerst';
 }

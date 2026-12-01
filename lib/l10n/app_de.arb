@@ -4545,5 +4545,28 @@
   "continueSuggestionDismiss": "Nicht jetzt",
   "continueSuggestSetting": "Weiterhören hier vorschlagen",
   "continueSuggestSettingHint": "Zeigt einen Hinweis, wenn eines deiner anderen Geräte spielt",
-  "playlistDeleted": "Playlist gelöscht"
+  "playlistDeleted": "Playlist gelöscht",
+  "podcastDeleteFileTitle": "Datei löschen?",
+  "podcastDeleteFileBody": "Du kannst sie erneut herunterladen.",
+  "podcastDeleteFilesTitle": "{count, plural, one{1 Datei löschen?} other{{count} Dateien löschen?}}",
+  "@podcastDeleteFilesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastDeleteFilesBody": "Du kannst sie erneut herunterladen.",
+  "podcastDeleteFiles": "Dateien löschen",
+  "podcastMarkHeardMany": "Als gehört markieren",
+  "podcastMarkNotHeardMany": "Als nicht gehört markieren",
+  "podcastStateStarted": "Begonnen",
+  "podcastStateNotDownloaded": "Nicht heruntergeladen",
+  "podcastNoDescription": "Keine Beschreibung.",
+  "podcastFilterUnplayed": "Nicht gehört",
+  "podcastFilterDownloaded": "Heruntergeladen",
+  "podcastFilterStarted": "Begonnen",
+  "podcastEpisodeSearchHint": "Folgen durchsuchen",
+  "podcastOrderNewest": "Neueste zuerst",
+  "podcastOrderOldest": "Älteste zuerst"
 }

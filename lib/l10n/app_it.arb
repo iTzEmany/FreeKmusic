@@ -5274,5 +5274,28 @@
   "continueSuggestionDismiss": "Non ora",
   "continueSuggestSetting": "Suggerisci di continuare qui",
   "continueSuggestSettingHint": "Mostra un avviso quando un altro tuo dispositivo sta suonando",
-  "playlistDeleted": "Playlist eliminata"
+  "playlistDeleted": "Playlist eliminata",
+  "podcastDeleteFileTitle": "Eliminare il file?",
+  "podcastDeleteFileBody": "Potrai riscaricarla.",
+  "podcastDeleteFilesTitle": "{count, plural, one{Eliminare 1 file?} other{Eliminare {count} file?}}",
+  "@podcastDeleteFilesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastDeleteFilesBody": "Potrai riscaricarle.",
+  "podcastDeleteFiles": "Elimina i file",
+  "podcastMarkHeardMany": "Segna come ascoltate",
+  "podcastMarkNotHeardMany": "Segna come da ascoltare",
+  "podcastStateStarted": "Iniziato",
+  "podcastStateNotDownloaded": "Non scaricato",
+  "podcastNoDescription": "Nessuna descrizione.",
+  "podcastFilterUnplayed": "Non ascoltate",
+  "podcastFilterDownloaded": "Scaricate",
+  "podcastFilterStarted": "Iniziate",
+  "podcastEpisodeSearchHint": "Cerca negli episodi",
+  "podcastOrderNewest": "Dalle più recenti",
+  "podcastOrderOldest": "Dalle più vecchie"
 }

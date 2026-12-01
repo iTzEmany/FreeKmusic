@@ -17,6 +17,7 @@ import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -623,7 +624,7 @@ void main() {
     });
 
     testWidgets(
-      '«play» queues the downloaded episodes oldest first, from the tapped one, in the podcast\'s name',
+      '«play» queues the shown episodes from the tapped one, in the podcast\'s name',
       (tester) async {
         await openDetail(
           tester,
@@ -644,7 +645,8 @@ void main() {
               (await TrackRepository(h.db).getById(id))!.title,
           ],
         );
-        expect(titles, ['Oldest episode', 'Middle episode', 'Newest episode']);
+        // The queue is what is shown (newest first) from the tapped one on (D-788).
+        expect(titles, ['Middle episode', 'Oldest episode']);
         final ctx = ProviderScope.containerOf(
           tester.element(find.byType(PodcastDetailScreen)),
         ).read(playContextProvider);
@@ -680,6 +682,20 @@ void main() {
         await _settle(tester);
         expect(find.text('Segna come da ascoltare'), findsOneWidget);
         await tester.tap(find.text('Elimina il file'));
+        await _settle(tester);
+        expect(find.text('Eliminare il file?'), findsOneWidget);
+        await tester.tap(find.text('Annulla'));
+        await _settle(tester);
+        expect(
+          File(path).existsSync(),
+          isTrue,
+          reason: '«Annulla» touches nothing',
+        );
+        await tester.tap(find.byKey(ValueKey('menu-$epId')));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina il file'));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina'));
         for (var i = 0; i < 10 && File(path).existsSync(); i++) {
           await _settle(tester);
         }
@@ -692,6 +708,160 @@ void main() {
           reason: 'still listed',
         );
         expect(find.byKey(ValueKey('play-$epId')), findsNothing);
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets(
+      'the menu follows the episode: downloaded gets «Elimina il file», not downloaded «Scarica»; a right click opens it; details show the values',
+      (tester) async {
+        await openDetail(
+          tester,
+          seed: () async {
+            await download(pid, 'mid');
+          },
+        );
+        await tester.tap(find.byKey(ValueKey('menu-${ids['mid']}')));
+        await _settle(tester);
+        for (final t in [
+          'Aggiungi in coda',
+          'Aggiungi a playlist…',
+          'Condividi',
+          'Dettagli',
+          'Elimina il file',
+        ]) {
+          expect(find.text(t), findsOneWidget, reason: t);
+        }
+        expect(find.text('Scarica'), findsNothing);
+        await tester.tapAt(const Offset(2, 2));
+        await _settle(tester);
+
+        await tester.tap(find.byKey(ValueKey('menu-${ids['new']}')));
+        await _settle(tester);
+        expect(find.text('Scarica'), findsOneWidget);
+        expect(find.text('Elimina il file'), findsNothing);
+        await tester.tap(find.text('Dettagli'));
+        await _settle(tester);
+        final d = find.byKey(const ValueKey('episode-details'));
+        expect(
+          find.descendant(of: d, matching: find.text('Newest episode')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: d, matching: find.textContaining('Show')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: d, matching: find.text('Non scaricato')),
+          findsOneWidget,
+        );
+        await tester.tapAt(const Offset(2, 2));
+        await _settle(tester);
+
+        await tester.tap(
+          find.text('Middle episode'),
+          buttons: kSecondaryButton,
+        );
+        await _settle(tester);
+        expect(
+          find.text('Elimina il file'),
+          findsOneWidget,
+          reason: 'same menu from the right click',
+        );
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets(
+      'filters and order narrow the list and the queue is the shown list from the tapped episode',
+      (tester) async {
+        await openDetail(
+          tester,
+          seed: () async {
+            await download(pid, 'old');
+            await download(pid, 'mid');
+            await download(pid, 'new');
+            await repo.markPlayed(ids['new']!, true, now: 1);
+          },
+        );
+        await tester.tap(find.byKey(const ValueKey('filter-unplayed')));
+        await _settle(tester);
+        expect(find.text('Newest episode'), findsNothing);
+        await tester.tap(find.byKey(ValueKey('play-${ids['mid']}')));
+        await _settle(tester);
+        final titles = await tester.runAsync(
+          () async => [
+            for (final id in h.handler.queueIds)
+              (await TrackRepository(h.db).getById(id))!.title,
+          ],
+        );
+        expect(titles, ['Middle episode', 'Oldest episode']);
+
+        await tester.tap(find.byKey(const ValueKey('filter-unplayed')));
+        await tester.tap(find.byKey(const ValueKey('episode-order')));
+        await _settle(tester);
+        expect(
+          tester.getTopLeft(find.text('Oldest episode')).dy,
+          lessThan(tester.getTopLeft(find.text('Newest episode')).dy),
+        );
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets(
+      'a long press picks, a second tap adds, «Esci» leaves; the actions follow the mix and one dialog counts the files',
+      (tester) async {
+        await openDetail(
+          tester,
+          seed: () async {
+            await download(pid, 'mid');
+            await download(pid, 'old');
+          },
+        );
+        await tester.longPress(find.text('Newest episode'));
+        await _settle(tester);
+        expect(find.text('1 selezionato'), findsOneWidget);
+        await tester.tap(find.text('Middle episode'));
+        await _settle(tester);
+        expect(find.text('2 selezionati'), findsOneWidget);
+        await tester.tap(find.byTooltip('Esci dalla selezione'));
+        await _settle(tester);
+        expect(find.textContaining('selezionat'), findsNothing);
+
+        await tester.longPress(find.text('Newest episode'));
+        await tester.tap(find.text('Middle episode'));
+        await tester.tap(find.text('Oldest episode'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Scarica'));
+        await _settle(tester);
+        expect(downloads.added, [
+          ids['new'],
+        ], reason: 'only the one not downloaded');
+
+        await tester.longPress(find.text('Middle episode'));
+        await tester.tap(find.text('Oldest episode'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina i file'));
+        await _settle(tester);
+        expect(find.text('Eliminare 2 file?'), findsOneWidget);
+        await tester.tap(find.text('Annulla'));
+        await _settle(tester);
+
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Segna come ascoltate'));
+        await _settle(tester);
+        final played = await tester.runAsync(
+          () async => [
+            for (final k in ['mid', 'old'])
+              (await repo.episodeById(ids[k]!))!.played,
+          ],
+        );
+        expect(played, [true, true]);
         await h.dispose(tester);
       },
     );
