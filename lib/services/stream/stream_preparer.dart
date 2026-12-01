@@ -89,6 +89,7 @@ class StreamPreparer {
     required this.tracks,
     required this.youtube,
     required this.isMetered,
+    this.offlineFile,
     this.hasNetwork = _dnsReachable,
     this.maxParallel = 2,
     this.ahead = 3,
@@ -125,6 +126,8 @@ class StreamPreparer {
   final Future<bool> Function() isMetered;
 
   /// False when there is no connectivity: the load then fails at once instead of waiting on yt-dlp's DNS retries.
+  /// The Offline area's file of a key (175.4): played before the cache's, never evicted or pinned.
+  final Future<File?> Function(String key)? offlineFile;
   final Future<bool> Function() hasNetwork;
   final int maxParallel;
 
@@ -283,7 +286,7 @@ class StreamPreparer {
 
   /// The cached file of [key] (touched, with its shadow row), or null.
   Future<File?> _cached(String key, YtResult r) async {
-    final file = await cache.fileFor(key);
+    final file = await offlineFile?.call(key) ?? await cache.fileFor(key);
     if (file == null) return null;
     await cache.touch(key);
     // A file cached by an earlier session may have lost its row: plays need it.
@@ -437,7 +440,7 @@ class StreamPreparer {
       if (_jobs.containsKey(i.key) || phases.value[i.key] == StreamPhase.ready) continue;
       var cached = false;
       try {
-        cached = await cache.fileFor(i.key) != null;
+        cached = await offlineFile?.call(i.key) != null || await cache.fileFor(i.key) != null;
       } on Object catch (e, st) {
         AppLog.w('stream preparer: cache lookup failed', e, st);
       }
