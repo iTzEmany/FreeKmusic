@@ -66,6 +66,7 @@ class LanSource {
 
 /// In-memory registry of the online entries of this session. Never written to
 /// the database; ids are never reused, even after [forget].
+/// Negative ids also hold radio stations and LAN sources (another device's file, «Continua qui»).
 class OnlineEntries {
   OnlineEntries({DateTime Function()? now}) : _now = now ?? DateTime.now;
 

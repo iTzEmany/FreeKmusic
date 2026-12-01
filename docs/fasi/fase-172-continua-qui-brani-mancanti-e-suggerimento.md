@@ -15,7 +15,7 @@ Codice: `/jam/<sid>/file/<n>` e `_ownedItem` (`lib/services/jam/jam_host.dart:68
 scoperta (`lib/services/share/discovery.dart`), impostazioni (`lib/data/settings/settings_store.dart`).
 
 ## Task
-- [ ] 172.1 Flusso LAN dei brani mancanti
+- [x] 172.1 Flusso LAN dei brani mancanti
   - File: `continue_routes.dart` (rotta HTTP `GET /continue/<gettone>/file/<n>` sul nodo HTTP, gettone casuale per passaggio e arrivo
     nell'intestazione; vale solo per i brani dell'istantanea; scade quando la partenza riprende a suonare o dopo 12 h), istantanea con
     l'indirizzo e il gettone, `continue_providers.dart` (mancanti → `loadUri` con l'intestazione; errore di rete sul brano → saltato e contato),
@@ -24,13 +24,13 @@ scoperta (`lib/services/share/discovery.dart`), impostazioni (`lib/data/settings
     locali e online suonano; 4) gettone sbagliato o scaduto → 403.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/share/continue_routes_test.dart test/providers/continue_controller_test.dart test/services/jam`
   - Fatto quando: test verdi; i test della Jam verdi senza modifiche.
-- [ ] 172.2 Notifica Android della partenza
+- [x] 172.2 Notifica Android della partenza
   - File: `continue_providers.dart` (avvio e arresto di `ReceiveService` con «Condivido brani con <nome>» finché il gettone vale e l'arrivo ha brani
     suoi), ARB, test del canale con un `MethodChannel` finto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/providers/continue_controller_test.dart`
-  - Fatto quando: test verdi (avvio al primo brano servito, arresto alla scadenza o a coda finita); nessuna modifica a `ReceiveService.kt`.
-- [ ] 172.3 Suggerimento
-  - File: `continue_providers.dart` (con l'app in primo piano, ogni 10 s `GET /continue/state` ai dispositivi miei visti dalla scoperta; fermo in
+  - Fatto quando: test verdi (avvio al primo brano servito, arresto alla revoca o alla scadenza); nessuna modifica a `ReceiveService.kt`.
+- [x] 172.3 Suggerimento
+  - File: `continue_providers.dart` (con l'app in primo piano, ogni 10 s `GET /continue/now` ai dispositivi miei visti dalla scoperta; fermo in
     sottofondo), pillola sopra mini player e barra del desktop, chiave «Suggerisci di continuare qui» (accesa di base) in `settings_store.dart` e
     voce nelle impostazioni, ARB, test widget in `continue_ui_test.dart`.
   - Passi: 1) controllo periodico con orologio finto; 2) banner solo se suona ora; X → non torna per lo stesso brano, torna per il successivo;
