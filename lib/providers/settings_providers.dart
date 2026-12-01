@@ -36,6 +36,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
     _debounce = Timer(const Duration(milliseconds: 400), _save);
   }
 
+  void setSuggestContinueHere(bool v) => update((s) => s.copyWith(suggestContinueHere: v));
+
   /// Writes a pending change now instead of waiting for the debounce.
   void flush() {
     if (_debounce?.isActive != true) return;

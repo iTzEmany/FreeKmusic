@@ -9000,4 +9000,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String continuePausedThere(String title) {
     return 'Pausiert: $title';
   }
+
+  @override
+  String continueSharingWith(String name) {
+    return 'Ich teile Titel mit $name';
+  }
+
+  @override
+  String continueSuggestion(String name, String track) {
+    return 'Auf $name läuft $track';
+  }
+
+  @override
+  String get continueSuggestionAction => 'Hier weiterhören';
+
+  @override
+  String get continueSuggestionDismiss => 'Nicht jetzt';
+
+  @override
+  String get continueSuggestSetting => 'Weiterhören hier vorschlagen';
+
+  @override
+  String get continueSuggestSettingHint =>
+      'Zeigt einen Hinweis, wenn eines deiner anderen Geräte spielt';
 }

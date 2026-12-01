@@ -184,3 +184,16 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **`StreamCache`**: default del costruttore 500 MB contro impostazione 1024 MB (vale l'impostazione): allineare.
 - **Test di poco valore** in `settings_store_test` («blurred dock off by default and kept»): da togliere.
 - **Karaoke: ~20 s senza testo** fra il 100 % del download del modello e lo 0 % della separazione (decodifica e caricamento dei modelli): mostrare «Preparo…» (prova sul Redmi, fase 130).
+
+## Debito da «Continua qui» (fase 172)
+
+- `lib/providers/share_hub.dart:150-205, 507-520, 839-845`: il ciclo lease → notifica (`_sharingWith`, `_leaseSweep`, `_revokingAll`, `_onLease*`) sta nell'hub; spostarlo accanto a `ContinueLeases` quando si tocca la notifica.
+- `lib/providers/continue_providers.dart` (805 righe): modelli, porta `ContinuePlayer` e controller in un file solo; dividere (`continue_player.dart`, poll e suggerimento in un notifier proprio) quando si tocca.
+- `lib/providers/continue_providers.dart:373` e `:715-731`: `leases.revokeAll()` in tre punti; con un quarto, un `revokeSharing()` sull'hub.
+- `lib/services/audio/online_entries.dart:76-87`: i brani LAN usano `isOnlineId` come le radio; manca un test di menu e badge per una riga LAN (`track_kind.dart:11`, `track_actions.dart:269`).
+- `lib/services/share/continue_routes.dart:161-173`: blocco Range/206/416 duplicato da `jam_media.dart:688-706`, `offers.dart:663` e `lan_server.dart:166`; estrarre `rangedFile` in un refactor, non nella Jam ora.
+- `lib/services/share/continue_leases.dart:8-18`: tre callback pubbliche (`onServed`, `onGranted`, `onRevoked`) al posto di un solo `onChange`.
+- `lib/services/audio/codecore_audio_handler.dart:795-800, 1215-1226`: controlli `isLanId` in quattro punti; con un terzo tipo di sorgente, un `PlaySource` risolto in `_loadId`.
+- Ritardo d'avvio dei brani dalla LAN 0,5–1,5 s contro l'obiettivo di 1 s (R96, prova 172.4): misurare dove va il tempo (connessione, primo byte, `loadUri`) e valutare una connessione aperta in anticipo.
+- «Invia a un dispositivo» Linux → Mi A3 restava su «Ricezione 0/1» senza errori né log (prova 172.4): riprovare su master; un download senza corpo deve finire come fallito con una riga in `AppLog` (`share_hub.dart`, `_fetch` in `lan_client.dart`).
+- Dopo il riavvio dell'app il telefono non trovava più Linux («Nessun dispositivo trovato», prova 172.4).

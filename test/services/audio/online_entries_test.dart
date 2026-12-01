@@ -58,4 +58,23 @@ void main() {
       expect([e[a]!.trackId, e[b]!.trackId, e[c]!.trackId], [20, 20, 11]);
     },
   );
+
+  test('LAN entries share the negative id space and forget removes them', () {
+    final e = OnlineEntries();
+    final a = e.register(result('a'));
+    final s = LanSource(uri: Uri.parse('http://192.168.1.5:8080/t/1'), title: 'T', artist: 'Ar', durationMs: 5000);
+    final l1 = e.registerLan(s);
+    final l2 = e.registerLan(s);
+    expect({a, l1, l2}.length, 3);
+    expect(isOnlineId(l1), isTrue);
+    expect(e.isLanId(l1), isTrue);
+    expect(e.isLanId(a), isFalse);
+    expect(e.lanOf(l1), same(s));
+    final t = e.trackOf(l1)!;
+    expect((t.path, t.format, t.title, t.artist, t.album, t.durationMs), ('lan:$l1', 'lan', 'T', 'Ar', '', 5000));
+    e.forget(l1);
+    expect(e.lanOf(l1), isNull);
+    expect(e.trackOf(l1), isNull);
+    expect(e.registerLan(s), lessThan(l2));
+  });
 }

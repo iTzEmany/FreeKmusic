@@ -4742,5 +4742,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSharingWith": "Partage de titres avec {name}",
+  "@continueSharingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestion": "{name} joue {track}",
+  "@continueSuggestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestionAction": "Continuer ici",
+  "continueSuggestionDismiss": "Pas maintenant",
+  "continueSuggestSetting": "Suggérer de continuer ici",
+  "continueSuggestSettingHint": "Affiche une invite quand un autre de vos appareils joue de la musique"
 }

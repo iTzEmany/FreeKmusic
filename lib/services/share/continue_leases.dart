@@ -1,0 +1,123 @@
+import 'dart:math';
+
+import 'continue_limits.dart';
+
+/// The files of a queue the departure lets one arrival fetch over the LAN (D-779): a lease per arrival peer,
+/// with a random secret, valid for the paths of one snapshot until it expires or is revoked.
+class ContinueLeases {
+  ContinueLeases({DateTime Function()? now, this.ttl = kContinueLeaseTtl}) : _now = now ?? DateTime.now;
+
+  final DateTime Function() _now;
+  final Duration ttl;
+  final _rng = Random.secure();
+  final _byId = <String, _Lease>{};
+
+  /// Called with the lease id at each file served (172.2 starts the Android notice at the first one).
+  void Function(String leaseId)? onServed;
+
+  /// A lease for the arrival [peerId] (it replaces that peer's earlier one). [paths]: file of each snapshot
+  /// track by index, null where it cannot be served (online, missing).
+  ({String id, String secret}) grant({required List<String?> paths, String? peerId}) {
+    if (peerId != null) _byId.removeWhere((_, l) => l.peerId == peerId);
+    final id = _token(8), secret = _token(24);
+    _byId[id] = _Lease(peerId, secret, List.unmodifiable(paths), _now().add(ttl));
+    onGranted?.call();
+    return (id: id, secret: secret);
+  }
+
+  /// The file of track [n] if [id] is live and [secret] is its secret. [LeaseDenied] says why not.
+  LeaseLookup lookup(String id, String? secret, int n) {
+    final l = _live(id);
+    if (l == null || !_same(l.secret, secret)) return LeaseLookup.denied;
+    if (n < 0 || n >= l.paths.length || l.paths[n] == null) return LeaseLookup.notFound;
+    return LeaseLookup.file(l.paths[n]!);
+  }
+
+  /// Files served so far.
+  int servedCount = 0;
+
+  /// Counts a served file of [id].
+  void served(String id) {
+    servedCount++;
+    onServed?.call(id);
+  }
+
+  /// Called after a lease was granted (the hub starts looking for expiry).
+  void Function()? onGranted;
+
+  /// Called after a lease was revoked (172.2 stops the Android notice when none is left).
+  void Function()? onRevoked;
+
+  /// The arrival peer [id] was granted to, null when unknown or expired.
+  String? peerOf(String id) => _live(id)?.peerId;
+
+  void revoke(String id) {
+    _byId.remove(id);
+    onRevoked?.call();
+  }
+
+  void revokePeer(String peerId) {
+    _byId.removeWhere((_, l) => l.peerId == peerId);
+    onRevoked?.call();
+  }
+
+  void revokeAll() {
+    _byId.clear();
+    onRevoked?.call();
+  }
+
+  /// Live leases; 0 means nothing is being served.
+  int get active {
+    _byId.removeWhere((_, l) => !_now().isBefore(l.expires));
+    return _byId.length;
+  }
+
+  bool get isEmpty => active == 0;
+
+  _Lease? _live(String id) {
+    final l = _byId[id];
+    if (l == null) return null;
+    if (!_now().isBefore(l.expires)) {
+      _byId.remove(id);
+      return null;
+    }
+    return l;
+  }
+
+  String _token(int bytes) => [for (var i = 0; i < bytes; i++) _rng.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+
+  /// Constant time on the length of the secret; an empty one never matches.
+  static bool _same(String expected, String? given) {
+    if (given == null || given.length != expected.length || expected.isEmpty) return false;
+    var diff = 0;
+    for (var i = 0; i < expected.length; i++) {
+      diff |= expected.codeUnitAt(i) ^ given.codeUnitAt(i);
+    }
+    return diff == 0;
+  }
+}
+
+class _Lease {
+  _Lease(this.peerId, this.secret, this.paths, this.expires);
+
+  final String? peerId;
+  final String secret;
+  final List<String?> paths;
+  final DateTime expires;
+}
+
+/// Answer of [ContinueLeases.lookup]: a file, or why there is none.
+class LeaseLookup {
+  const LeaseLookup._(this.path, this.status);
+
+  const LeaseLookup.file(String path) : this._(path, 200);
+
+  /// Wrong, expired or unknown lease: 403.
+  static const denied = LeaseLookup._(null, 403);
+
+  /// Out of range or not servable: 404.
+  static const notFound = LeaseLookup._(null, 404);
+
+  final String? path;
+  final int status;
+}

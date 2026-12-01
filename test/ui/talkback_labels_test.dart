@@ -246,6 +246,26 @@ void main() {
     expect(off.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
     await h.dispose(tester);
   });
+
+  testWidgets('continue pill: one button with name and track, plus a named dismiss', (tester) async {
+    phone(tester);
+    final h = await Harness.create(tester, tracks: 1);
+    await h.pump(
+      tester,
+      const Scaffold(body: ContinueSuggestionPill()),
+      extraOverrides: [
+        continueProvider.overrideWith(() => FakeContinue(state())),
+        continueSuggestionProvider.overrideWithValue(
+          const ContinueSuggestion(peerId: 'a', peerName: 'Pc', title: 'Sale e Vento', artist: '', trackKey: 'k'),
+        ),
+      ],
+    );
+    final pill = tester.getSemantics(find.bySemanticsLabel(RegExp('Su Pc sta suonando Sale e Vento')));
+    expect(pill.label, contains('Continua qui'));
+    expect(pill.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    expect(find.byTooltip('Non ora'), findsOneWidget);
+    await h.dispose(tester);
+  });
 }
 
 void _ignore(ContinueOutcome _, {required bool sent}) {}

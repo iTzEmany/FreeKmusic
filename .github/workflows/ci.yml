@@ -104,10 +104,21 @@ jobs:
           distribution: temurin
           java-version: '17'
       - if: steps.scope.outputs.docs != 'true'
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-jvm-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-jvm-${{ runner.os }}-
+      - if: steps.scope.outputs.docs != 'true'
         name: Android JVM tests
+        # Maven Central / Gradle plugin portal answer 429 now and then: resolving the build (not the tests) is retried once.
         run: |
           flutter build apk --config-only --debug  # generates the git-ignored Gradle wrapper
-          cd android && ./gradlew :app:testDebugUnitTest
+          cd android
+          ./gradlew help -q || { sleep 60; ./gradlew help -q; }
+          ./gradlew :app:testDebugUnitTest
       # A golden that differs leaves its images here: download them to see why.
       - uses: actions/upload-artifact@v7
         if: failure() && steps.scope.outputs.docs != 'true'

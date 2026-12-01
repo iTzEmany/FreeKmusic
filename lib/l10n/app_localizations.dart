@@ -13872,6 +13872,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'In pausa: {title}'**
   String continuePausedThere(String title);
+
+  /// No description provided for @continueSharingWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Condivido brani con {name}'**
+  String continueSharingWith(String name);
+
+  /// No description provided for @continueSuggestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Su {name} sta suonando {track}'**
+  String continueSuggestion(String name, String track);
+
+  /// No description provided for @continueSuggestionAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua qui'**
+  String get continueSuggestionAction;
+
+  /// No description provided for @continueSuggestionDismiss.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ora'**
+  String get continueSuggestionDismiss;
+
+  /// No description provided for @continueSuggestSetting.
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerisci di continuare qui'**
+  String get continueSuggestSetting;
+
+  /// No description provided for @continueSuggestSettingHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra un avviso quando un altro tuo dispositivo sta suonando'**
+  String get continueSuggestSettingHint;
 }
 
 class _AppLocalizationsDelegate

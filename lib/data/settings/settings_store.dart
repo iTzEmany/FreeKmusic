@@ -75,6 +75,7 @@ class AppSettings {
     this.ytNoticeSeen = false,
     this.onboardingDone = false,
     this.recordHistory = true,
+    this.suggestContinueHere = true,
     this.downloadParallel = 2,
     this.downloadRateLimitKBps = 0,
     this.downloadFormat = DownloadFormat.m4a,
@@ -118,6 +119,9 @@ class AppSettings {
 
   /// Keep the listening history (`plays`); local only.
   final bool recordHistory;
+
+  /// Offer «Continua qui da NOME» when another device of mine plays (D-807); local only.
+  final bool suggestContinueHere;
 
   /// One of the eight accent names (`CcAccent`); unknown ones mean violet.
   final String accent;
@@ -307,6 +311,7 @@ class AppSettings {
     bool? ytNoticeSeen,
     bool? onboardingDone,
     bool? recordHistory,
+    bool? suggestContinueHere,
     int? downloadParallel,
     int? downloadRateLimitKBps,
     DownloadFormat? downloadFormat,
@@ -376,6 +381,7 @@ class AppSettings {
     ytNoticeSeen: ytNoticeSeen ?? this.ytNoticeSeen,
     onboardingDone: onboardingDone ?? this.onboardingDone,
     recordHistory: recordHistory ?? this.recordHistory,
+    suggestContinueHere: suggestContinueHere ?? this.suggestContinueHere,
     downloadParallel: downloadParallel ?? this.downloadParallel,
     downloadRateLimitKBps: downloadRateLimitKBps ?? this.downloadRateLimitKBps,
     downloadFormat: downloadFormat ?? this.downloadFormat,
@@ -605,6 +611,7 @@ class SettingsStore {
     ytNoticeSeen: _prefs.getBool('ytNoticeSeen') ?? false,
     onboardingDone: _prefs.getBool('onboardingFinished') ?? false,
     recordHistory: _prefs.getBool('recordHistory') ?? true,
+    suggestContinueHere: _prefs.getBool('suggestContinueHere') ?? true,
     downloadParallel: (_prefs.getInt('downloadParallel') ?? 2).clamp(1, 3),
     downloadRateLimitKBps: _prefs.getInt('downloadRateLimitKBps') ?? 0,
     streamCacheMb: (_prefs.getInt('streamCacheMb') ?? 1024).clamp(256, 8192),
@@ -726,6 +733,7 @@ class SettingsStore {
     await _prefs.setBool('ytNoticeSeen', s.ytNoticeSeen);
     await _prefs.setBool('onboardingFinished', s.onboardingDone);
     await _prefs.setBool('recordHistory', s.recordHistory);
+    await _prefs.setBool('suggestContinueHere', s.suggestContinueHere);
     await _prefs.setInt('downloadParallel', s.downloadParallel);
     await _prefs.setInt('downloadRateLimitKBps', s.downloadRateLimitKBps);
     await _prefs.setString('downloadFormat', s.downloadFormat.name);

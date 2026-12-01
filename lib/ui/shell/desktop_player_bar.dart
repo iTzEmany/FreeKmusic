@@ -13,7 +13,8 @@ import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/audio/online_entries.dart' show isOnlineId;
 import '../../services/audio/play_queue.dart';
 import '../../services/jam/jam_models.dart';
-import '../screens/devices/continue_ui.dart' show resumeHere;
+import '../screens/devices/continue_ui.dart'
+    show ContinueSuggestionPill, resumeHere;
 import '../screens/devices/devices_sheet.dart';
 import '../screens/jam/jam_screen.dart';
 import '../screens/jam/speaker_notices.dart';
@@ -55,34 +56,41 @@ class DesktopPlayerBar extends ConsumerWidget {
     final inJam = jam.active;
     return Material(
       color: cc.surface1,
-      child: Container(
-        height: CcDims.desktopPlayerBarHeight,
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: cc.surface3)),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: inJam
-                  ? _JamInfo(state: jam)
-                  : (track == null
-                        ? const _EmptyInfo()
-                        : _TrackInfo(track: track)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const ContinueSuggestionPill(),
+          Container(
+            height: CcDims.desktopPlayerBarHeight,
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: cc.surface3)),
             ),
-            Expanded(
-              flex: 4,
-              child: inJam
-                  ? const _JamControls()
-                  : _Center(
-                      track: track,
-                      live: track != null && radioOfTrack(ref, track) != null,
-                    ),
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: inJam
+                      ? _JamInfo(state: jam)
+                      : (track == null
+                            ? const _EmptyInfo()
+                            : _TrackInfo(track: track)),
+                ),
+                Expanded(
+                  flex: 4,
+                  child: inJam
+                      ? const _JamControls()
+                      : _Center(
+                          track: track,
+                          live:
+                              track != null && radioOfTrack(ref, track) != null,
+                        ),
+                ),
+                const Expanded(flex: 3, child: _Right()),
+              ],
             ),
-            const Expanded(flex: 3, child: _Right()),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -97,7 +105,10 @@ class _EmptyInfo extends ConsumerWidget {
     final cc = context.cc;
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
-    final subtitle = emptyPlayerSubtitle(context, ref.watch(lastQueueProvider).value);
+    final subtitle = emptyPlayerSubtitle(
+      context,
+      ref.watch(lastQueueProvider).value,
+    );
     return Semantics(
       liveRegion: true,
       container: true,
@@ -112,8 +123,18 @@ class _EmptyInfo extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.playerEmptyTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyLarge?.copyWith(color: cc.textMuted)),
-                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyMedium),
+                Text(
+                  l.playerEmptyTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.bodyLarge?.copyWith(color: cc.textMuted),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.bodyMedium,
+                ),
               ],
             ),
           ),
@@ -134,13 +155,18 @@ class _TrackInfo extends ConsumerWidget {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
     final radio = radioOfTrack(ref, track);
-    final fav = isOnlineId(track.id) ? ref.watch(currentShadowRowProvider) : track;
+    final fav = isOnlineId(track.id)
+        ? ref.watch(currentShadowRowProvider)
+        : track;
     final onAir = radio == null ? null : ref.watch(onAirProvider).value;
     final texts = radio == null ? null : radioTexts(l, radio, onAir);
-    final listeningOn = ref.watch(continueProvider.select((s) => s.listeningOnName));
-    void openPlayer() => Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(builder: (_) => const NowPlayingScreen()),
+    final listeningOn = ref.watch(
+      continueProvider.select((s) => s.listeningOnName),
     );
+    void openPlayer() => Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(MaterialPageRoute<void>(builder: (_) => const NowPlayingScreen()));
     return Row(
       children: [
         MouseRegion(
@@ -174,9 +200,16 @@ class _TrackInfo extends ConsumerWidget {
               MarqueeText(texts?.title ?? track.title, style: theme.bodyLarge),
               if (listeningOn != null)
                 TextButton(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 36)),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 36),
+                  ),
                   onPressed: () => unawaited(resumeHere(context, ref)),
-                  child: Text(l.continueListeningResume(listeningOn), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    l.continueListeningResume(listeningOn),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 )
               else if (radio == null)
                 ArtistLinks(track, style: theme.bodyMedium, minHeight: 36)
@@ -194,9 +227,13 @@ class _TrackInfo extends ConsumerWidget {
           RadioStarButton(station: radio, color: cc.textMuted)
         else
           IconButton(
-            tooltip: fav?.isFavorite ?? false ? l.removeFromFavorites : l.bulkAddToFavorites,
+            tooltip: fav?.isFavorite ?? false
+                ? l.removeFromFavorites
+                : l.bulkAddToFavorites,
             // Disabled until a stream is bound to its library row.
-            onPressed: fav == null ? null : () => toggleFavorite(context, ref, fav),
+            onPressed: fav == null
+                ? null
+                : () => toggleFavorite(context, ref, fav),
             icon: HeartIcon(
               favorite: fav?.isFavorite ?? false,
               color: fav?.isFavorite ?? false ? cc.accent : cc.textMuted,
@@ -242,7 +279,10 @@ class _JamInfo extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MarqueeText(cur?.title ?? l.jamNothingPlaying, style: theme.bodyLarge),
+                MarqueeText(
+                  cur?.title ?? l.jamNothingPlaying,
+                  style: theme.bodyLarge,
+                ),
                 Row(
                   children: [
                     Icon(Icons.circle, size: 8, color: cc.accent),
@@ -334,7 +374,9 @@ class _Center extends ConsumerWidget {
                 tooltip: hasTrack
                     ? null
                     : emptyPlayerAction(l, ref.watch(lastQueueProvider).value),
-                onPressed: hasTrack ? ctrl.togglePlayPause : ref.read(trackOpsProvider).playWhenEmpty,
+                onPressed: hasTrack
+                    ? ctrl.togglePlayPause
+                    : ref.read(trackOpsProvider).playWhenEmpty,
               ),
               IconButton(
                 tooltip: l.nextTrack,

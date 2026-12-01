@@ -9036,4 +9036,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String continuePausedThere(String title) {
     return 'En pause : $title';
   }
+
+  @override
+  String continueSharingWith(String name) {
+    return 'Partage de titres avec $name';
+  }
+
+  @override
+  String continueSuggestion(String name, String track) {
+    return '$name joue $track';
+  }
+
+  @override
+  String get continueSuggestionAction => 'Continuer ici';
+
+  @override
+  String get continueSuggestionDismiss => 'Pas maintenant';
+
+  @override
+  String get continueSuggestSetting => 'Suggérer de continuer ici';
+
+  @override
+  String get continueSuggestSettingHint =>
+      'Affiche une invite quand un autre de vos appareils joue de la musique';
 }
