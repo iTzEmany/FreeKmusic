@@ -17,14 +17,14 @@ class OfflinePlan {
 }
 
 /// Pure (R-329…R-333). Lists are walked favourites → daylist → recent → playlists, a key once (first list wins).
-/// [present] = keys that already have their file (kept, and they count against [capBytes] with their estimate);
+/// [present] = key → real stored bytes of the files already there (kept, and they count against [capBytes] with those bytes);
 /// a missing one is fetched while it fits both under the cap and under [freeBytes] − [marginBytes] (D-84).
 OfflinePlan planOffline({
   required List<OfflineCandidate> favorites,
   required List<OfflineCandidate> daylist,
   required List<OfflineCandidate> recent,
   required List<OfflineCandidate> playlists,
-  required Set<String> present,
+  required Map<String, int> present,
   required int capBytes,
   required int freeBytes,
   int marginBytes = 500 << 20,
@@ -35,9 +35,10 @@ OfflinePlan planOffline({
   final room = freeBytes - marginBytes;
   for (final c in [...favorites, ...daylist, ...recent, ...playlists]) {
     if (!seen.add(c.streamKey)) continue;
-    if (used + c.estBytes > capBytes) continue; // greedy: a smaller one further down may still fit
-    if (present.contains(c.streamKey)) {
-      used += c.estBytes;
+    final have = present[c.streamKey];
+    if (used + (have ?? c.estBytes) > capBytes) continue; // greedy: a smaller one further down may still fit
+    if (have != null) {
+      used += have;
       keep.add(c.streamKey);
     } else if (newBytes + c.estBytes <= room) {
       used += c.estBytes;

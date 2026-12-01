@@ -10,7 +10,7 @@ OfflinePlan plan({
   List<OfflineCandidate> day = const [],
   List<OfflineCandidate> rec = const [],
   List<OfflineCandidate> pl = const [],
-  Set<String> present = const {},
+  Map<String, int> present = const {},
   int cap = 1000,
   int free = 100000,
 }) => planOffline(
@@ -32,7 +32,7 @@ void main() {
       day: [c('aaaaaaaaaaa', 1), c('bbbbbbbbbbb', 1)],
       rec: [c('ccccccccccc', 2)],
       pl: [c('bbbbbbbbbbb', 3), c('ddddddddddd', 3)],
-      present: {'youtube:ccccccccccc'},
+      present: {'youtube:ccccccccccc': 50 * mb},
     );
     expect(keys(p), ['youtube:aaaaaaaaaaa', 'youtube:bbbbbbbbbbb', 'youtube:ddddddddddd']);
     expect(p.toFetch.first.source, 0);
@@ -46,25 +46,45 @@ void main() {
   });
 
   test('cap 100 MB with 150 MB of lists: favourites first, then the rest up to the cap', () {
-    final p = plan(
-      fav: [c('aaaaaaaaaaa', 0)],
-      day: [c('bbbbbbbbbbb', 1)],
-      pl: [c('ddddddddddd', 3)],
-      cap: 100,
-    );
+    final p = plan(fav: [c('aaaaaaaaaaa', 0)], day: [c('bbbbbbbbbbb', 1)], pl: [c('ddddddddddd', 3)], cap: 100);
     expect(keys(p), ['youtube:aaaaaaaaaaa', 'youtube:bbbbbbbbbbb']);
     expect(p.keep, isNot(contains('youtube:ddddddddddd')));
   });
 
   test('present files count against the cap; over it they are not kept', () {
-    final p = plan(fav: [c('aaaaaaaaaaa', 0), c('bbbbbbbbbbb', 0)], present: {'youtube:aaaaaaaaaaa', 'youtube:bbbbbbbbbbb'}, cap: 60);
+    final p = plan(
+      fav: [c('aaaaaaaaaaa', 0), c('bbbbbbbbbbb', 0)],
+      present: {'youtube:aaaaaaaaaaa': 50 * mb, 'youtube:bbbbbbbbbbb': 50 * mb},
+      cap: 60,
+    );
     expect(p.keep, {'youtube:aaaaaaaaaaa'});
     expect(p.toFetch, isEmpty);
   });
 
   test('free space under the margin: nothing to fetch, present files stay', () {
-    final p = plan(fav: [c('aaaaaaaaaaa', 0), c('bbbbbbbbbbb', 0)], present: {'youtube:aaaaaaaaaaa'}, free: 520);
+    final p = plan(
+      fav: [c('aaaaaaaaaaa', 0), c('bbbbbbbbbbb', 0)],
+      present: {'youtube:aaaaaaaaaaa': 50 * mb},
+      free: 520,
+    );
     expect(p.toFetch, isEmpty); // 20 MB of room is not enough for 50 MB
     expect(p.keep, {'youtube:aaaaaaaaaaa'});
+  });
+
+  test('present files count with their real bytes, not the estimate', () {
+    final p = plan(
+      fav: [c('aaaaaaaaaaa', 0), c('bbbbbbbbbbb', 0)],
+      present: {'youtube:aaaaaaaaaaa': 70 * mb},
+      cap: 100,
+    );
+    expect(p.keep, {'youtube:aaaaaaaaaaa'}); // 70 + 50 > 100
+    expect(p.toFetch, isEmpty);
+  });
+
+  test('greedy: a later smaller candidate still fits after one that does not', () {
+    final q = plan(fav: [c('aaaaaaaaaaa', 0, size: 80)], rec: [c('bbbbbbbbbbb', 2, size: 10)], cap: 85);
+    expect(q.keep, {'youtube:aaaaaaaaaaa'});
+    final r = plan(fav: [c('aaaaaaaaaaa', 0, size: 90)], rec: [c('bbbbbbbbbbb', 2, size: 10)], cap: 85);
+    expect(keys(r), ['youtube:bbbbbbbbbbb']);
   });
 }

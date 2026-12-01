@@ -1095,6 +1095,12 @@ void main() {
       expect(prefs.getString('lastListKey'), 'mine');
     });
 
+    test('«Unisci» keeps the p: marks of offlinePlaylists and drops the s: ones; mine s: stay', () async {
+      await prefs.setStringList('offlinePlaylists', ['s:9']);
+      await merge(await makeBackup(['x'], extraPrefs: {'offlinePlaylists': ['p:abc', 's:3']}));
+      expect(prefs.getStringList('offlinePlaylists'), ['p:abc', 's:9']);
+    });
+
     test('themes are united by id and the backup wins on the same id; the picture lands in themeDir', () async {
       await merge(
         await themedBackup([

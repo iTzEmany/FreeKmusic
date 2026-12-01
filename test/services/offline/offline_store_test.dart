@@ -7,6 +7,20 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+/// A part whose rename fails (another volume): the store falls back to copy + delete.
+class _NoRename extends Fake implements File {
+  _NoRename(this._f);
+  final File _f;
+  @override
+  String get path => _f.path;
+  @override
+  Future<File> rename(String newPath) => throw const FileSystemException('cross-device');
+  @override
+  Future<File> copy(String newPath) => _f.copy(newPath);
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) => _f.delete();
+}
+
 const k1 = 'youtube:aaaaaaaaaaa', k2 = 'youtube:bbbbbbbbbbb';
 
 void main() {
@@ -110,5 +124,53 @@ void main() {
     await store.clear();
     expect(await store.usedBytes(), 0);
     expect(root.listSync(), isEmpty);
+  });
+
+  test('put falls back to copy when rename fails; the part is gone, the row is there', () async {
+    final part = File(p.join(tmp.path, 'dl.m4a.part'))..writeAsBytesSync([1, 2, 3]);
+    await store.put(k1, _NoRename(part), source: 0);
+    expect(part.existsSync(), isFalse);
+    expect(await store.fileFor(k1), isNotNull);
+    expect(await store.usedBytes(), 3);
+  });
+
+  test('a re-download in another format deletes the old file', () async {
+    await put(k1, ext: 'webm');
+    await put(k1, ext: 'm4a');
+    expect(root.listSync().map((e) => p.basename(e.path)), ['youtube_aaaaaaaaaaa.m4a']);
+    expect(await store.usedBytes(), 10);
+  });
+
+  test('the sweeps leave a download in progress (.part, .dl-*) alone', () async {
+    await put(k1);
+    final part = File(p.join(root.path, 'youtube_bbbbbbbbbbb.m4a.part'))..writeAsStringSync('x');
+    final dl = File(p.join(root.path, '.dl-1'))..writeAsStringSync('x');
+    await store.reconcile({k1}, atStart: true);
+    expect(part.existsSync() && dl.existsSync(), isTrue);
+    await store.clear();
+    expect(part.existsSync() && dl.existsSync(), isTrue);
+    expect(await store.fileFor(k1), isNull);
+  });
+
+  test('a put overlapping a reconcile at start keeps the new file and its row', () async {
+    final part = File(p.join(tmp.path, 'dl.m4a.part'))..writeAsBytesSync(List.filled(10, 1));
+    final a = store.put(k1, part, source: 0);
+    final b = store.reconcile({k1}, atStart: true);
+    await Future.wait([a, b]);
+    expect(await store.fileFor(k1), isNotNull);
+    expect(await store.usedBytes(), 10);
+  });
+
+  test('a root that is a symlink, or not named offline, is not swept', () async {
+    final real = Directory(p.join(tmp.path, 'real'))..createSync();
+    final inside = File(p.join(real.path, 'a.m4a'))..writeAsStringSync('x');
+    Link(root.path).createSync(real.path);
+    await store.clear();
+    await store.reconcile({}, atStart: true);
+    expect(inside.existsSync(), isTrue);
+    final other = OfflineStore(OfflineRepository(db), () async => tmp);
+    await other.clear();
+    await other.reconcile({}, atStart: true);
+    expect(sentinel.existsSync(), isTrue);
   });
 }
