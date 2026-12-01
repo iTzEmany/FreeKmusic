@@ -1,9 +1,17 @@
+import 'dart:convert';
+
 import '../audio/play_queue.dart' show PlayRepeat;
 import '../backup/user_data.dart';
 import 'playlist_sync.dart' show RemotePlaylist;
 
 /// Most tracks an instant carries (D-775); more are cut from the start of the queue.
 const kMaxContinueTracks = 5000;
+
+/// Encoded size of the tracks a snapshot carries: the signed request limit is 1 MiB (offer_node.dart), keep room.
+const kMaxContinueBytes = 900 * 1024;
+
+/// Longest position or age taken from the other device (24 h); beyond it the snapshot is not believed.
+const kMaxContinueMs = 24 * 3600 * 1000;
 const kMaxContinueName = 512;
 
 /// What is playing on a device, as «Continua qui» moves it to another (R-278..R-283).
@@ -26,7 +34,8 @@ class ContinueSnapshot {
   final int index;
   final int positionMs;
 
-  /// Local clock (ms since epoch) when [positionMs] was read.
+  /// Local clock (ms since epoch) when [positionMs] was read. It never travels: [toJson] sends the age and
+  /// [fromJson] counts it back on the clock of the receiver, so the two clocks need not agree.
   final int readAtMs;
   final bool playing;
   final int userAhead;
@@ -42,17 +51,22 @@ class ContinueSnapshot {
   String get title => current.title;
   String? get artist => current.artist;
 
-  /// Where the track is at [now]: the position plus the time since it was read, if it was playing.
+  /// Where the track is at [now]: the position plus the time since it was read, if it was playing; never past
+  /// the end of the track.
   Duration positionAt(DateTime now) {
-    final elapsed = playing ? now.millisecondsSinceEpoch - readAtMs : 0;
-    return Duration(milliseconds: positionMs + (elapsed > 0 ? elapsed : 0));
+    final elapsed = playing ? (now.millisecondsSinceEpoch - readAtMs).clamp(0, kMaxContinueMs) : 0;
+    var ms = positionMs + elapsed;
+    final end = current.durationMs;
+    if (end > 0 && ms > end) ms = end;
+    return Duration(milliseconds: ms);
   }
 
-  Map<String, Object?> toJson() => {
+  /// [now]: the clock of the one that sends (the age of the reading is measured on it).
+  Map<String, Object?> toJson({DateTime? now}) => {
         'tracks': [for (final t in tracks) t.toJson()],
         'index': index,
         'positionMs': positionMs,
-        'readAtMs': readAtMs,
+        'ageMs': ((now ?? DateTime.now()).millisecondsSinceEpoch - readAtMs).clamp(0, kMaxContinueMs),
         'playing': playing,
         'userAhead': userAhead,
         'shuffle': shuffle,
@@ -63,13 +77,13 @@ class ContinueSnapshot {
       };
 
   /// Null for anything malformed or over the limits: what the other device sends is not trusted.
-  static ContinueSnapshot? fromJson(Object? j) {
+  static ContinueSnapshot? fromJson(Object? j, {DateTime? now}) {
     if (j is! Map) return null;
-    final tracks = j['tracks'], index = j['index'], pos = j['positionMs'], read = j['readAtMs'];
+    final tracks = j['tracks'], index = j['index'], pos = j['positionMs'], age = j['ageMs'];
     final ahead = j['userAhead'], vol = j['volume'], kind = j['contextKind'], name = j['contextName'];
     if (tracks is! List || tracks.isEmpty || tracks.length > kMaxContinueTracks) return null;
     if (index is! int || index < 0 || index >= tracks.length) return null;
-    if (pos is! int || pos < 0 || read is! int) return null;
+    if (pos is! int || pos < 0 || pos > kMaxContinueMs || age is! int || age < 0 || age > kMaxContinueMs) return null;
     if (ahead is! int || ahead < 0 || ahead >= tracks.length) return null;
     if (vol is! num || !vol.isFinite || vol < 0 || vol > 1) return null;
     if (j['playing'] is! bool || j['shuffle'] is! bool) return null;
@@ -82,7 +96,7 @@ class ContinueSnapshot {
         tracks: [for (final t in tracks) RemotePlaylist.parseTrackRef(t)],
         index: index,
         positionMs: pos,
-        readAtMs: read,
+        readAtMs: (now ?? DateTime.now()).millisecondsSinceEpoch - age,
         playing: j['playing'] as bool,
         userAhead: ahead,
         shuffle: j['shuffle'] as bool,
@@ -124,8 +138,19 @@ ContinueSnapshot? buildContinueSnapshot({
   }
   if (tracks.isEmpty) return null;
   if (at >= tracks.length) at = tracks.length - 1;
-  if (tracks.length > kMaxContinueTracks) {
-    tracks = tracks.sublist(at, at + kMaxContinueTracks > tracks.length ? tracks.length : at + kMaxContinueTracks);
+  // Too many or too big for the request limit: keep from the current track on (what is behind it is dropped).
+  var total = 0;
+  for (final t in tracks) {
+    total += jsonEncode(t.toJson()).length + 1;
+  }
+  if (tracks.length > kMaxContinueTracks || total > kMaxContinueBytes) {
+    var used = 0, stop = at;
+    while (stop < tracks.length && stop - at < kMaxContinueTracks) {
+      used += jsonEncode(tracks[stop].toJson()).length + 1;
+      if (used > kMaxContinueBytes && stop > at) break;
+      stop++;
+    }
+    tracks = tracks.sublist(at, stop);
     at = 0;
   }
   return ContinueSnapshot(

@@ -529,7 +529,7 @@ class _WideShell extends ConsumerWidget {
                         children: [
                           Expanded(child: body),
                           const EnrichResultListener(),
-                    const ContinueArrivalListener(),
+                          const ContinueArrivalListener(),
                           const ImportEventListener(),
                         ],
                       ),

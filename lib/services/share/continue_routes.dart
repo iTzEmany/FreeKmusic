@@ -20,6 +20,10 @@ class ContinueException implements Exception {
   String toString() => 'ContinueException($failure)';
 }
 
+/// Longest a route works for its caller; then the lock is freed and the answer is an error, so a hung player
+/// never keeps the device «busy» for good.
+const kContinueServeTimeout = Duration(seconds: 20);
+
 /// Key of `/hello` that says a device speaks «Continua qui»; absent on older versions.
 const kContinueCapability = 'continue';
 
@@ -37,6 +41,7 @@ Handler buildContinueRouter({
   required Future<ContinueSnapshot?> Function() snapshot,
   required Future<bool> Function(ContinueSnapshot s, String callerFp) onTake,
   required Future<void> Function(String callerFp) onRelease,
+  Duration timeout = kContinueServeTimeout,
 }) {
   Response json(int code, Object body) =>
       Response(code, body: jsonEncode(body), headers: {'content-type': 'application/json'});
@@ -48,22 +53,29 @@ Handler buildContinueRouter({
     final fp = callerFingerprint(r);
     if (fp == null || !isMine(fp)) return json(403, {'error': 'not mine'});
     if (jamActive()) return json(409, {'error': 'jam'});
-    if (!exclusive) return body(fp);
-    if (busy) return json(409, {'error': 'busy'});
-    busy = true;
+    if (busy && exclusive) return json(409, {'error': 'busy'});
+    if (exclusive) busy = true;
     try {
-      return await body(fp);
+      return await body(fp).timeout(timeout);
+    } on ContinueException catch (e) {
+      return json(409, {'error': e.failure == ContinueFailure.jam ? 'jam' : 'busy'});
     } catch (e, st) {
       AppLog.w('continue: handover failed', e, st);
       return json(500, {'error': 'failed'});
     } finally {
-      busy = false;
+      if (exclusive) busy = false;
     }
   }
 
   final router = Router();
   router.get('/state', (Request r) => guarded(r, (fp) async {
-        final s = await snapshot();
+        final ContinueSnapshot? s;
+        try {
+          s = await snapshot();
+        } catch (e, st) {
+          AppLog.w('continue: could not read what plays', e, st);
+          return json(500, {'error': 'failed'});
+        }
         return json(200, {'snapshot': s?.toJson()});
       }));
   router.post('/take', (Request r) => guarded(exclusive: true, r, (fp) async {
@@ -106,7 +118,7 @@ class ContinueClient {
     switch (r.status) {
       case 200:
         if (j != null) return j;
-      case 403:
+      case 403 || 413 || 422:
         throw const ContinueException(ContinueFailure.refused);
       case 404:
         throw const ContinueException(ContinueFailure.outdated);
@@ -129,12 +141,13 @@ class ContinueClient {
 
   Future<void> release(Peer peer, {String? pin}) => _call(peer, pin, 'POST', '/release');
 
-  /// Whether [peer] announces «Continua qui» in `/hello`; false when it is unreachable.
+  /// Whether [peer] announces «Continua qui» in `/hello`.
+  /// Throws [ContinueFailure.unreachable] when it does not answer (not the same as an old version).
   Future<bool> capable(Peer peer) async {
     try {
       return (await _client.hello(peer.host, peer.port)).continueHere;
     } on LanException {
-      return false;
+      throw const ContinueException(ContinueFailure.unreachable);
     }
   }
 }

@@ -27,6 +27,10 @@ const kContinueUndoWindow = Duration(seconds: 10);
 /// Longest wait for the other device.
 const kContinueTimeout = Duration(seconds: 15);
 
+/// Longest the arrival works on a queue sent to it: shorter than [kContinueTimeout], so the arrival has put
+/// itself back before the sender says «scaduto» (R-294).
+const kContinueApplyTimeout = Duration(seconds: 10);
+
 /// Largest difference of length between a track and its copy for them to be the same song (R95).
 const kContinueDurationToleranceMs = 3000;
 
@@ -224,6 +228,9 @@ final continuePlayerProvider = Provider<ContinuePlayer>(_HandlerPlayer.new);
 final continueClientProvider = Provider<ContinueClient>((ref) => ContinueClient(ref.read(lanClientProvider)));
 /// Whether a Jam runs here (a test replaces it).
 final continueJamActiveProvider = Provider<bool Function()>((ref) => () => ref.read(jamProvider).active);
+/// How long to wait for the other device, and for the own player to start a queue (a test shortens them).
+final continueTimeoutProvider = Provider<Duration>((ref) => kContinueTimeout);
+final continueApplyTimeoutProvider = Provider<Duration>((ref) => kContinueApplyTimeout);
 final continueClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final continueProvider = NotifierProvider<ContinueController, ContinueState>(ContinueController.new);
@@ -242,7 +249,12 @@ class ContinueController extends Notifier<ContinueState> {
 
   @override
   ContinueState build() {
-    ref.onDispose(_arrivals.close);
+    // The device plays on its own again (another track, play): it is no more «In ascolto su» (R-285). The
+    // arrivals stream is not closed in onDispose: that runs at every rebuild, and the stream lives as long as
+    // the notifier.
+    ref.listen(isPlayingProvider, (_, p) {
+      if (p.value == true && !_busy && _listeningOnId != null) _clearListening();
+    });
     final peers = ref.watch(shareHubProvider.select((s) => s.peers));
     final mine = {for (final d in ref.watch(myDevicesProvider)) d.id};
     return _state([for (final p in peers) if (mine.contains(p.id)) p]);
@@ -260,6 +272,15 @@ class ContinueController extends Notifier<ContinueState> {
         busy: _busy,
       );
 
+  void _clearListening() {
+    _listeningOnId = _listeningOnName = null;
+    _publish();
+  }
+
+  void _arrived(ContinueOutcome o) {
+    if (!_arrivals.isClosed) _arrivals.add(o);
+  }
+
   void _publish() => state = _state([for (final p in state.peers) p.peer]);
 
   Stream<ContinueOutcome> get arrivals => _arrivals.stream;
@@ -269,13 +290,17 @@ class ContinueController extends Notifier<ContinueState> {
     for (final p in state.peers) {
       final pin = _pinOf(p.id);
       var info = ContinuePeer(peer: p.peer);
+      if (pin == null) {
+        _info[p.id] = info; // no saved fingerprint (removed meanwhile): nothing to talk to
+        continue;
+      }
       try {
         if (!await _client.capable(p.peer)) {
           _info[p.id] = info;
           continue;
         }
         info = ContinuePeer(peer: p.peer, capable: true);
-        final s = await _client.state(p.peer, pin: pin).timeout(kContinueTimeout);
+        final s = await _client.state(p.peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
         info = ContinuePeer(
             peer: p.peer,
             capable: true,
@@ -289,8 +314,17 @@ class ContinueController extends Notifier<ContinueState> {
             reachable: e.failure != ContinueFailure.unreachable);
       } on TimeoutException {
         info = ContinuePeer(peer: p.peer, capable: true, reachable: false);
+      } on Object catch (e, st) {
+        AppLog.w('continue: could not ask ${p.name}', e, st);
+        info = ContinuePeer(peer: p.peer, capable: info.capable, reachable: false);
       }
       _info[p.id] = info;
+    }
+    // The other device stopped or has nothing left: the line «In ascolto su» goes (R-285).
+    final on = _listeningOnId;
+    final i = on == null ? null : _info[on];
+    if (i != null && i.reachable && i.capable && !(i.nowPlaying?.playing ?? false)) {
+      _listeningOnId = _listeningOnName = null;
     }
     _publish();
   }
@@ -305,6 +339,8 @@ class ContinueController extends Notifier<ContinueState> {
     final peer = _peer(peerId);
     if (peer == null) return ContinueFailure.unreachable;
     if (peer.tlsPort == null) return ContinueFailure.outdated;
+    // No saved fingerprint (the device was removed): never talk to it unpinned.
+    if (_pinOf(peerId) == null) return ContinueFailure.refused;
     return null;
   }
 
@@ -321,6 +357,9 @@ class ContinueController extends Notifier<ContinueState> {
       return ContinueOutcome(failure: e.failure, peerName: name);
     } on TimeoutException {
       return ContinueOutcome(failure: ContinueFailure.timeout, peerName: name);
+    } on Object catch (e, st) {
+      AppLog.w('continue: handover failed', e, st);
+      return ContinueOutcome(failure: ContinueFailure.unreachable, peerName: name);
     } finally {
       _busy = false;
       _publish();
@@ -331,8 +370,12 @@ class ContinueController extends Notifier<ContinueState> {
   Future<ContinueOutcome> sendTo(String peerId) => _guard(peerId, (peer) async {
         final s = await _snapshot();
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        await _client.take(peer, s, pin: _pinOf(peerId)).timeout(kContinueTimeout);
-        await _player.pause();
+        await _client.take(peer, s, pin: _pinOf(peerId)).timeout(ref.read(continueTimeoutProvider));
+        try {
+          await _player.pause();
+        } on Object catch (e, st) {
+          AppLog.w('continue: could not pause after the handover', e, st); // the other plays: show it anyway
+        }
         _listeningOnId = peerId;
         _listeningOnName = peer.name;
         return ContinueOutcome(peerName: peer.name);
@@ -341,24 +384,23 @@ class ContinueController extends Notifier<ContinueState> {
   /// «Continua qui da NOME»: this one plays what [peerId] plays, then tells it to pause.
   Future<ContinueOutcome> takeFrom(String peerId) => _guard(peerId, (peer) async {
         final pin = _pinOf(peerId);
-        final s = await _client.state(peer, pin: pin).timeout(kContinueTimeout);
+        final s = await _client.state(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        final skipped = await _apply(s);
-        if (skipped == null) {
+        final applied = await _apply(s);
+        if (applied == null) {
           return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name, skipped: s.tracks.length);
         }
         try {
-          await _client.release(peer, pin: pin).timeout(kContinueTimeout);
+          await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
         } on Object {
           // The other side did not confirm: both stay as they were.
-          final before = _undo!;
-          _undo = _undoAt = null;
-          await _revert(before);
+          if (identical(_undo, applied.before)) _undo = _undoAt = null;
+          await _revert(applied.before);
           rethrow;
         }
         if (_listeningOnId == peerId) _listeningOnId = _listeningOnName = null;
-        final out = ContinueOutcome(peerName: peer.name, skipped: skipped);
-        _arrivals.add(out);
+        final out = ContinueOutcome(peerName: peer.name, skipped: applied.skipped);
+        _arrived(out);
         return out;
       });
 
@@ -417,26 +459,51 @@ class ContinueController extends Notifier<ContinueState> {
   Future<ContinueSnapshot?> currentSnapshot() => _snapshot();
 
   /// A device of mine sent its queue (`/continue/take`): plays it, true if there was anything to play.
+  /// Refused with [ContinueFailure.busy] while this device has a handover of its own under way (one at a time).
+  /// Takes at most [kContinueApplyTimeout]: then the player is put back and the sender is told it did not play.
   Future<bool> acceptTake(ContinueSnapshot s) async {
-    final skipped = await _apply(s);
-    if (skipped == null) return false;
-    _arrivals.add(ContinueOutcome(skipped: skipped));
-    return true;
+    if (_busy) throw const ContinueException(ContinueFailure.busy);
+    _busy = true;
+    _publish();
+    try {
+      final before = _player.read();
+      final ({int skipped, PlayerState before})? applied;
+      try {
+        applied = await _apply(s).timeout(ref.read(continueApplyTimeoutProvider));
+      } on TimeoutException {
+        AppLog.w('continue: the queue took too long to start, put back');
+        _undo = _undoAt = null;
+        await _revert(before);
+        return false;
+      }
+      if (applied == null) return false;
+      _arrived(ContinueOutcome(skipped: applied.skipped));
+      return true;
+    } finally {
+      _busy = false;
+      _publish();
+    }
   }
 
   /// The arrival says it plays now (`/continue/release`): this one pauses and shows «In ascolto su».
   Future<void> handleRelease(String callerFingerprint) async {
-    await _player.pause();
-    final d = ref.read(trustedDevicesProvider).byFingerprint(callerFingerprint);
-    if (d == null) return;
-    _listeningOnId = d.id;
-    _listeningOnName = d.name;
-    _publish();
+    if (_busy) throw const ContinueException(ContinueFailure.busy);
+    _busy = true;
+    try {
+      await _player.pause();
+      final d = ref.read(trustedDevicesProvider).byFingerprint(callerFingerprint);
+      if (d == null) return;
+      _listeningOnId = d.id;
+      _listeningOnName = d.name;
+    } finally {
+      _busy = false;
+      _publish();
+    }
   }
 
   /// Puts [s] in the player keeping what is there for «Annulla»; returns how many tracks were left out, null
   /// (and nothing changed) when none could play.
-  Future<int?> _apply(ContinueSnapshot s) async {
+  Future<({int skipped, PlayerState before})?> _apply(ContinueSnapshot s) async {
     final ids = await _player.resolve(s.tracks);
     final kept = [for (var i = 0; i < ids.length; i++) if (ids[i] != null) i];
     if (kept.isEmpty) return null;
@@ -445,22 +512,28 @@ class ContinueController extends Notifier<ContinueState> {
     final at = kept.indexOf(start);
     final ahead = [for (final i in kept) if (i > start && i <= s.index + s.userAhead) i].length;
     final before = _player.read();
-    await _player.write(
-      PlayerState(
-        ids: [for (final i in kept) ids[i]!],
-        index: at,
-        position: start == s.index ? s.positionAt(_now()) : Duration.zero,
-        playing: true,
-        userAhead: ahead.clamp(0, kept.length - 1 - at),
-        shuffle: s.shuffle,
-        repeat: s.repeat,
-        context: s.contextKind == null ? null : (kind: s.contextKind!, name: s.contextName),
-        volume: s.volume,
-      ),
-      play: true, // the arrival plays even if the departure was paused (R-283)
-    );
+    final now = _now();
+    try {
+      await _player.write(
+        PlayerState(
+          ids: [for (final i in kept) ids[i]!],
+          index: at,
+          position: start == s.index ? s.positionAt(now) : Duration.zero,
+          playing: true,
+          userAhead: ahead.clamp(0, kept.length - 1 - at),
+          shuffle: s.shuffle,
+          repeat: s.repeat,
+          context: s.contextKind == null ? null : (kind: s.contextKind!, name: s.contextName),
+          volume: s.volume,
+        ),
+        play: true, // the arrival plays even if the departure was paused (R-283)
+      );
+    } on Object {
+      await _revert(before); // a half written queue: put back what was there
+      rethrow;
+    }
     _undo = before;
-    _undoAt = _now();
-    return s.tracks.length - kept.length;
+    _undoAt = now;
+    return (skipped: s.tracks.length - kept.length, before: before);
   }
 }

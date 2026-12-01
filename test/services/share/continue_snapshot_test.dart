@@ -1,11 +1,13 @@
+import 'dart:convert';
+
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/backup/user_data.dart';
 import 'package:codecore/services/share/continue_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 TrackRef _ref(int i) => i.isOdd
-    ? TrackRef(streamKey: 'youtube:id$i', title: 'T$i', artist: 'A', durationMs: 1000 * i)
-    : TrackRef(folder: '/m', relPath: 'a/$i.mp3', title: 'T$i', artist: 'A', durationMs: 1000 * i, sha256: 'ab$i');
+    ? TrackRef(streamKey: 'youtube:id$i', title: 'T$i', artist: 'A', durationMs: 300000 + i)
+    : TrackRef(folder: '/m', relPath: 'a/$i.mp3', title: 'T$i', artist: 'A', durationMs: 300000 + i, sha256: 'ab$i');
 
 ContinueSnapshot? _build({int n = 30, int index = 4, bool playing = true, TrackRef? Function(int)? refOf, DateTime? now}) =>
     buildContinueSnapshot(
@@ -25,7 +27,8 @@ ContinueSnapshot? _build({int n = 30, int index = 4, bool playing = true, TrackR
 void main() {
   test('30 tracks, 3 up next, shuffle, repeat one, volume 40% survive the round trip', () {
     final s = _build()!;
-    final b = ContinueSnapshot.fromJson(s.toJson())!;
+    final t = DateTime.fromMillisecondsSinceEpoch(1000000);
+    final b = ContinueSnapshot.fromJson(s.toJson(now: t), now: t)!;
     expect(b.tracks.length, 30);
     expect(b.tracks[3].streamKey, 'youtube:id3');
     expect(b.tracks[4].sha256, 'ab4');
@@ -53,6 +56,61 @@ void main() {
     expect((s.tracks.length, s.index, s.title), (5000, 0, 'T100'));
   });
 
+  test('the age, not the clock of the sender, moves the position: a skew of minutes changes nothing', () {
+    final sender = DateTime.fromMillisecondsSinceEpoch(1000000);
+    final json = _build()!.toJson(now: sender.add(const Duration(milliseconds: 300))); // read 300 ms before sending
+    expect(json['ageMs'], 300);
+    // the receiver's clock is 5 minutes ahead of the sender's
+    final received = DateTime.fromMillisecondsSinceEpoch(1000000 + 300000);
+    final s = ContinueSnapshot.fromJson(json, now: received)!;
+    expect(s.positionAt(received.add(const Duration(milliseconds: 500))), const Duration(milliseconds: 12800));
+  });
+
+  test('the position never passes the end of the track nor overflows', () {
+    final short = ContinueSnapshot(
+        tracks: [const TrackRef(title: 'x', durationMs: 10000)], index: 0, positionMs: 9000, readAtMs: 0);
+    expect(short.positionAt(DateTime.fromMillisecondsSinceEpoch(5000)), const Duration(seconds: 10));
+    final late = ContinueSnapshot(
+        tracks: [const TrackRef(title: 'x', durationMs: 0)], index: 0, positionMs: kMaxContinueMs, readAtMs: 0);
+    expect(late.positionAt(DateTime.fromMillisecondsSinceEpoch(8640000000000000)), const Duration(milliseconds: 2 * kMaxContinueMs));
+  });
+
+  test('5000 tracks are accepted, 5001 refused', () {
+    final good = _build()!.toJson();
+    Map<String, Object?> many(int n) => {...good, 'index': 0, 'userAhead': 0, 'tracks': List.filled(n, {'title': 'x'})};
+    expect(ContinueSnapshot.fromJson(many(5000)), isNotNull);
+    expect(ContinueSnapshot.fromJson(many(5001)), isNull);
+  });
+
+  test('a queue of 5000 realistic tracks is cut to fit the 1 MiB request, from the current track', () {
+    final s = buildContinueSnapshot(
+      ids: [for (var i = 0; i < 5000; i++) i],
+      index: 10,
+      position: Duration.zero,
+      playing: true,
+      userAhead: 0,
+      shuffle: false,
+      repeat: PlayRepeat.off,
+      context: null,
+      volume: 1,
+      refOf: (i) => TrackRef(
+          folder: '/home/user/Music', relPath: 'Artist Name/Album Title/${i.toString().padLeft(2, '0')} - A track title.mp3',
+          title: 'A track title $i', artist: 'Artist Name', durationMs: 200000, sha256: 'a' * 64),
+      now: DateTime.fromMillisecondsSinceEpoch(0),
+    )!;
+    expect(s.tracks.length, lessThan(5000));
+    expect((s.index, s.title), (0, 'A track title 10'));
+    expect(jsonEncode({'snapshot': s.toJson()}).length, lessThan(1024 * 1024));
+  });
+
+  test('userAhead larger than the queue is clamped; an index past the ids too', () {
+    final s = buildContinueSnapshot(
+      ids: [1, 2], index: 9, position: Duration.zero, playing: true, userAhead: 50, shuffle: false,
+      repeat: PlayRepeat.off, context: null, volume: 1, refOf: _ref, now: DateTime.fromMillisecondsSinceEpoch(0),
+    )!;
+    expect((s.index, s.userAhead), (1, 1)); // at most the tracks there are
+  });
+
   test('malformed or over-limit JSON gives null, never throws', () {
     final good = _build()!.toJson();
     Map<String, Object?> with_(String k, Object? v) => {...good, k: v};
@@ -60,8 +118,10 @@ void main() {
       null, 'x', 5, <String, Object?>{},
       with_('tracks', []), with_('tracks', 'no'), with_('tracks', List.filled(5001, {'title': 'x'})),
       with_('tracks', [5]), with_('tracks', [{'title': 'x' * 5000}]),
+      // a valid index, so the track entry itself is what is wrong
+      with_('tracks', [...(good['tracks']! as List), 5]), with_('tracks', [...(good['tracks']! as List), {'title': 'x' * 5000}]),
       with_('index', 30), with_('index', -1), with_('index', '4'),
-      with_('positionMs', -1), with_('readAtMs', 1.5), with_('userAhead', 30),
+      with_('positionMs', -1), with_('ageMs', 1.5), with_('ageMs', -1), with_('ageMs', kMaxContinueMs + 1), with_('positionMs', 9200000000000000000), with_('positionMs', kMaxContinueMs + 1), with_('userAhead', 30),
       with_('volume', 1.5), with_('volume', double.nan), with_('volume', 'x'),
       with_('repeat', 'sometimes'), with_('shuffle', 1), with_('playing', null),
       with_('contextKind', 'x'), with_('contextName', 'n' * 600),

@@ -121,7 +121,70 @@ void main() {
 
   test('a take that did not start playing is an error, nothing is claimed', () async {
     takeResult = false;
-    expect(await failure(client(idA).take(peer, _snap)), ContinueFailure.unreachable);
+    expect(await failure(client(idA).take(peer, _snap)), ContinueFailure.refused); // 422
+  });
+
+  test('an invalid JSON body is 400, not 500', () async {
+    final r = await LanClient(identity: idA).securePost('127.0.0.1', node.tlsPort!, '/continue/take', {'snapshot': 'not a map'});
+    expect(r.status, 400);
+  });
+
+  test('a take that hangs frees the lock after the timeout', () async {
+    final n = OfferNode(
+      OfferService(deviceId: 'b', deviceName: 'B', allowLoopback: true),
+      allowLoopback: true,
+      identity: idB,
+      secureRoutes: {
+        '/continue': buildContinueRouter(
+          isMine: mine.contains,
+          jamActive: () => false,
+          snapshot: () async => _snap,
+          onTake: (s, fp) => Completer<bool>().future,
+          onRelease: (fp) async => released.add(fp),
+          timeout: const Duration(milliseconds: 300),
+        ),
+      },
+    );
+    await n.start();
+    addTearDown(n.stop);
+    final p = Peer(id: 'b', name: 'B', host: '127.0.0.1', port: n.port!, platform: 'linux', tlsPort: n.tlsPort);
+    expect(await failure(client(idA).take(p, _snap, pin: idB.fingerprint)), ContinueFailure.unreachable); // 500
+    await client(idA).release(p, pin: idB.fingerprint); // not 409 busy
+    expect(released, [idA.fingerprint]);
+  });
+
+  test('a throwing state answers an error and a throwing take frees the lock', () async {
+    final n = OfferNode(
+      OfferService(deviceId: 'b', deviceName: 'B', allowLoopback: true),
+      allowLoopback: true,
+      identity: idB,
+      secureRoutes: {
+        '/continue': buildContinueRouter(
+          isMine: mine.contains,
+          jamActive: () => false,
+          snapshot: () async => throw StateError('db'),
+          onTake: (s, fp) async => throw const ContinueException(ContinueFailure.busy),
+          onRelease: (fp) async {},
+        ),
+      },
+    );
+    await n.start();
+    addTearDown(n.stop);
+    final p = Peer(id: 'b', name: 'B', host: '127.0.0.1', port: n.port!, platform: 'linux', tlsPort: n.tlsPort);
+    expect(await failure(client(idA).state(p, pin: idB.fingerprint)), ContinueFailure.unreachable);
+    expect(await failure(client(idA).take(p, _snap, pin: idB.fingerprint)), ContinueFailure.busy);
+    await client(idA).release(p, pin: idB.fingerprint);
+  });
+
+  test('a snapshot of 3000 realistic tracks goes through the real node (413 limit)', () async {
+    final big = buildContinueSnapshot(
+      ids: [for (var i = 0; i < 5000; i++) i], index: 0, position: Duration.zero, playing: true, userAhead: 0,
+      shuffle: false, repeat: PlayRepeat.off, context: null, volume: 1,
+      refOf: (i) => TrackRef(folder: '/home/user/Music', relPath: 'Artist Name/Album Title/$i - A track title.mp3',
+          title: 'A track title $i', artist: 'Artist Name', durationMs: 200000, sha256: 'a' * 64),
+      now: DateTime.now(),
+    )!;
+    await client(idA).take(peer, big, pin: idB.fingerprint);
   });
 
   test('a bad snapshot body is rejected with 400', () async {
@@ -136,7 +199,7 @@ void main() {
     expect(await client(idA).capable(peer), isFalse);
     expect(await failure(client(idA).state(peer, pin: idB.fingerprint)), ContinueFailure.outdated); // 404
     await old.stop();
-    expect(await client(idA).capable(peer), isFalse);
+    expect(await failure(client(idA).capable(peer)), ContinueFailure.unreachable);
     final noTls = Peer(id: 'b', name: 'B', host: '127.0.0.1', port: 1, platform: 'linux');
     expect(await failure(client(idA).state(noTls)), ContinueFailure.outdated);
   });
