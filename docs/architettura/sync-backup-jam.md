@@ -146,7 +146,7 @@ Requisiti R-278…R-297 in [`feature/feature-continua-qui.md`](../feature/featur
 - `GET /continue/state` → istantanea corrente (o «niente in riproduzione»). La usa «Prendi» e, ogni 10 s con l'app in primo piano, il suggerimento (solo verso i dispositivi miei visti dalla scoperta; nulla nel beacon UDP, D-191).
 - `POST /continue/take` (manda) → l'arrivo applica l'istantanea e risponde solo quando suona; allora la partenza va in pausa (R-284).
 - `POST /continue/release` (prendi) → l'arrivo, dopo aver iniziato a suonare, chiede alla partenza la pausa e la scritta «In ascolto su <nome>».
-Capacità: chiave nuova nel JSON di `/hello` (`offer_node.dart`); assente → «Aggiorna l'app per continuare qui» (D-07). Con `jamProvider.active` su uno dei due le rotte rispondono «Jam attiva» e le voci sono spente.
+Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, presente solo se il nodo monta `/continue`; `RemoteInfo.continueHere`); errori HTTP: 403 non mio, 409 `jam`/`busy`, 422 `take` non riuscito, 404 → «versione vecchia»; limiti: 5000 brani, stringhe 512 (percorsi 4096); assente → «Aggiorna l'app per continuare qui» (D-07). Con `jamProvider.active` su uno dei due le rotte rispondono «Jam attiva» e le voci sono spente.
 
 **Istantanea.** Lista di `TrackRef` (`services/backup/user_data.dart`: cartella+relPath, titolo, artista, durata, sha256, `streamKey` per gli online), indice, posizione, blocco utente (`userAhead`), casuale, ripeti, contesto (`playContext`), volume dell'app; più l'ora locale di lettura della posizione, così l'arrivo aggiunge il tempo trascorso (R-283). Limiti validati in ingresso (numero di brani, lunghezze) come per le richieste di `/sync`.
 
