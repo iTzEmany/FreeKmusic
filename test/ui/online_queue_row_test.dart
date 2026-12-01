@@ -3,6 +3,7 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/providers/stream_providers.dart';
+import 'package:codecore/providers/offline_lookup_provider.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart' show QueueOfflineBanner;
 import 'dart:io';
@@ -53,6 +54,7 @@ void main() {
     ProviderContainer make(bool up) => ProviderContainer(overrides: [
           networkProbeProvider.overrideWithValue(_Net(NetworkKind(online: up))),
           streamCacheProvider.overrideWithValue(cache),
+          offlineStoreLookupProvider.overrideWithValue(null),
           onlineEntriesProvider.overrideWithValue(online),
           audioHandlerProvider.overrideWithValue(_Handler((r) async => r.id == 'dl' ? 7 : null)),
           queueProvider.overrideWith((ref) => Stream.value([online.trackOf(hit)!, online.trackOf(miss)!, online.trackOf(dl)!])),
@@ -77,6 +79,7 @@ void main() {
     await cache.open();
     final c = ProviderContainer(overrides: [
       streamCacheProvider.overrideWithValue(cache),
+      offlineStoreLookupProvider.overrideWithValue(null),
       audioHandlerProvider.overrideWithValue(_Handler((r) async => null)),
       networkProbeProvider.overrideWithValue(net),
       onlineEntriesProvider.overrideWithValue(OnlineEntries()),
