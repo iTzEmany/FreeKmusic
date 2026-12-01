@@ -95,6 +95,7 @@ void main() {
   });
   tearDown(() async {
     c.dispose();
+    await settle(30); // lets a round already in flight end before the DB closes
     await netChanges.close();
     await db.close();
   });

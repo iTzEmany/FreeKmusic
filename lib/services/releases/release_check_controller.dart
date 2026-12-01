@@ -100,10 +100,12 @@ class ReleaseCheckController {
   Future<CheckOutcome?> _round({required bool force}) async {
     if (_disposed || running.value) return null;
     final net = await network();
+    if (_disposed) return null;
     final now = _now();
     DateTime? at(int? ms) => ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
     final topArtists = store.releasesTopArtists;
     final hasArtists = topArtists || (await follows.toCheck(limit: 1)).isNotEmpty;
+    if (_disposed) return null;
     final due = isCheckDue(
       lastRunAt: at(store.releasesLastRunAt),
       retryAt: at(store.releasesRetryAt),
