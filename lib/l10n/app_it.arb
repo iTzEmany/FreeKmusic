@@ -5273,5 +5273,6 @@
   "continueSuggestionAction": "Continua qui",
   "continueSuggestionDismiss": "Non ora",
   "continueSuggestSetting": "Suggerisci di continuare qui",
-  "continueSuggestSettingHint": "Mostra un avviso quando un altro tuo dispositivo sta suonando"
+  "continueSuggestSettingHint": "Mostra un avviso quando un altro tuo dispositivo sta suonando",
+  "playlistDeleted": "Playlist eliminata"
 }

@@ -9,6 +9,7 @@ import '../../../providers/database_providers.dart';
 import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/settings_providers.dart';
@@ -25,7 +26,6 @@ import '../../widgets/confirm.dart';
 import '../../widgets/cover_picker_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/playlist_cover.dart';
-import '../../widgets/prompt_name.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/share_collection.dart';
 import '../../widgets/sort_sheet.dart';
@@ -37,6 +37,7 @@ import '../import/import_banner.dart';
 import '../library/album_detail_screen.dart' show collectionMeta;
 import 'add_tracks_screen.dart';
 import 'export_dialog.dart';
+import 'playlist_dialogs.dart' show deletePlaylistWithUndo, renamePlaylistDialog;
 import 'playlist_order.dart';
 import '../../widgets/action_catalog.dart';
 
@@ -90,7 +91,6 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     String key,
     List<Track> tracks,
   ) async {
-    final l = context.l10n;
     final ops = ref.read(playlistOpsProvider);
     switch (v) {
       case _PlaylistAction.sort:
@@ -120,33 +120,11 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
           tracks: tracks,
         );
       case _PlaylistAction.rename:
-        final n = await promptName(
-          context,
-          initial: _name,
-          confirmLabel: l.save,
-          title: l.renamePlaylist,
-          hint: l.playlistName,
-        );
-        if (n == null) return;
-        await ops.rename(id, n);
-        if (mounted) setState(() => _name = n);
+        final n = await renamePlaylistDialog(context, _name, (n) => ops.rename(id, n));
+        if (n != null && mounted) setState(() => _name = n);
       case _PlaylistAction.delete:
-        final ok = await showConfirm(
-          context,
-          title: l.confirmDeletePlaylistTitle,
-          body: l.confirmDeletePlaylistBody(_name),
-          confirmLabel: l.delete,
-          destructive: true,
-        );
-        if (!ok) return;
-        await ops.delete(id);
-        ref.read(settingsProvider.notifier).update(
-          (s) => s.copyWith(
-            playlistSorts: {...s.playlistSorts}..remove('$id'),
-            playlistShuffles: {...s.playlistShuffles}..remove('$id'),
-          ),
-        );
-        if (mounted) Navigator.of(context).pop();
+        deletePlaylistWithUndo(context, ref, PlaylistRef(PlaylistKind.normal, id));
+        Navigator.of(context).pop();
     }
   }
 

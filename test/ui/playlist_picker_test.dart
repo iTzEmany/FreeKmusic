@@ -1,5 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/library_add_providers.dart';
+import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/ui/screens/playlists/playlist_picker.dart';
 import 'package:codecore/ui/widgets/action_catalog.dart';
@@ -59,6 +60,26 @@ void main() {
     expect(got!.map((p) => p.name).toSet(), {'Rock', 'Jazz'});
     expect(await h.db.select(h.db.playlistTracks).get(), isEmpty);
 
+    await h.dispose(tester);
+  });
+
+  testWidgets('a playlist waiting for its «Annulla» is not in the sheet (R102)', (tester) async {
+    late WidgetRef r;
+    final h = await open(tester, (c, ref) async {
+      r = ref;
+      await pickPlaylist(c, ref);
+    });
+    expect(find.text('Rock'), findsOneWidget);
+    final rock = (await tester.runAsync(() => h.db.select(h.db.playlists).get()))!.firstWhere((p) => p.name == 'Rock');
+    r.read(pendingPlaylistDeletesProvider.notifier).request(PlaylistRef(PlaylistKind.normal, rock.id));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Rock'), findsNothing);
+    expect(find.text('Jazz'), findsOneWidget);
+    r.read(pendingPlaylistDeletesProvider.notifier).undo(PlaylistRef(PlaylistKind.normal, rock.id));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Rock'), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -9023,4 +9023,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get continueSuggestSettingHint =>
       'Zeigt einen Hinweis, wenn eines deiner anderen Geräte spielt';
+
+  @override
+  String get playlistDeleted => 'Playlist gelöscht';
 }

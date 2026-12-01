@@ -1,0 +1,86 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/app_log.dart';
+import 'playlist_ops.dart';
+import 'settings_providers.dart';
+
+enum PlaylistKind { normal, smart }
+
+/// A playlist by kind and id (plain and smart ids overlap).
+class PlaylistRef {
+  const PlaylistRef(this.kind, this.id);
+
+  final PlaylistKind kind;
+  final int id;
+
+  @override
+  bool operator ==(Object other) => other is PlaylistRef && other.kind == kind && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(kind, id);
+}
+
+/// How long «Annulla» works after a playlist is deleted (D-784).
+const playlistDeleteDelay = Duration(seconds: 10);
+
+/// Injectable so tests need not wait 10 s of real time (the database is real).
+final playlistDeleteDelayProvider = Provider<Duration>((_) => playlistDeleteDelay);
+
+/// Playlists deleted but not yet removed from the database. Nothing is written
+/// until the timer ends (no tombstone before, R101); closing the app keeps the
+/// playlist (D-785, R105). The lists filter these out.
+class PendingPlaylistDeletes extends Notifier<Set<PlaylistRef>> {
+  final _timers = <PlaylistRef, Timer>{};
+
+  @override
+  Set<PlaylistRef> build() {
+    ref.onDispose(() {
+      for (final t in _timers.values) {
+        t.cancel();
+      }
+      _timers.clear();
+    });
+    return const {};
+  }
+
+  void request(PlaylistRef r) {
+    if (_timers.containsKey(r)) return;
+    state = {...state, r};
+    _timers[r] = Timer(ref.read(playlistDeleteDelayProvider), () => _commit(r));
+  }
+
+  void undo(PlaylistRef r) {
+    _timers.remove(r)?.cancel();
+    state = {...state}..remove(r);
+  }
+
+  Future<void> _commit(PlaylistRef r) async {
+    _timers.remove(r);
+    try {
+      final ops = ref.read(playlistOpsProvider);
+      final settings = ref.read(settingsProvider.notifier);
+      if (r.kind == PlaylistKind.normal) {
+        await ops.delete(r.id);
+        settings.update((s) => s.copyWith(
+          playlistSorts: {...s.playlistSorts}..remove('${r.id}'),
+          playlistShuffles: {...s.playlistShuffles}..remove('${r.id}'),
+        ));
+      } else {
+        await ops.deleteSmart(r.id);
+        settings.update((s) => s.copyWith(
+          playlistShuffles: {...s.playlistShuffles}..remove('smart:${r.id}'),
+          smartMixOff: {...s.smartMixOff}..remove(r.id),
+        ));
+      }
+    } catch (e, s) {
+      AppLog.e('playlist delete failed', e, s);
+    }
+    state = {...state}..remove(r);
+  }
+}
+
+final pendingPlaylistDeletesProvider = NotifierProvider<PendingPlaylistDeletes, Set<PlaylistRef>>(
+  PendingPlaylistDeletes.new,
+);

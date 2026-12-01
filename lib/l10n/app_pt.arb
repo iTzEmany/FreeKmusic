@@ -4730,5 +4730,6 @@
   "continueSuggestionAction": "Continuar aqui",
   "continueSuggestionDismiss": "Agora não",
   "continueSuggestSetting": "Sugerir continuar aqui",
-  "continueSuggestSettingHint": "Mostra um aviso quando outro dos teus dispositivos está a reproduzir"
+  "continueSuggestSettingHint": "Mostra um aviso quando outro dos teus dispositivos está a reproduzir",
+  "playlistDeleted": "Playlist eliminada"
 }

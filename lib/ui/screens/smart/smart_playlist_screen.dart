@@ -4,7 +4,9 @@ import '../../../core/app_log.dart';
 import '../../../providers/library_providers.dart';
 import '../../../core/text_utils.dart';
 import '../../../providers/selection_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
+import '../playlists/playlist_dialogs.dart' show deletePlaylistWithUndo;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +19,6 @@ import '../../../providers/smart_playlist_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/collection_header.dart';
-import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/smart_cover.dart';
 import '../../widgets/selection_bar.dart';
@@ -61,24 +62,9 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
     showMsg(context, context.l10n.smartConverted(p.name));
   }
 
-  Future<void> _delete(SmartPlaylist p) async {
-    final l = context.l10n;
-    final ok = await showConfirm(
-      context,
-      title: l.smartDeleteTitle(p.name),
-      body: l.smartDeleteBody,
-      confirmLabel: l.delete,
-      destructive: true,
-    );
-    if (!ok) return;
-    await ref.read(playlistOpsProvider).deleteSmart(p.id);
-    ref.read(settingsProvider.notifier).update(
-      (s) => s.copyWith(
-        playlistShuffles: {...s.playlistShuffles}..remove('smart:${p.id}'),
-        smartMixOff: {...s.smartMixOff}..remove(p.id),
-      ),
-    );
-    if (mounted) Navigator.of(context).pop();
+  void _delete(SmartPlaylist p) {
+    deletePlaylistWithUndo(context, ref, PlaylistRef(PlaylistKind.smart, p.id));
+    Navigator.of(context).pop();
   }
 
   @override
@@ -161,7 +147,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
               case _SmartAction.convert:
                 await _convert(p, tracks);
               case _SmartAction.delete:
-                await _delete(p);
+                _delete(p);
             }
           },
         ),
