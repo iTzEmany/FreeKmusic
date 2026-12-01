@@ -8,6 +8,7 @@ import 'package:codecore/providers/radio_ops.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/tag_ops.dart';
 import 'package:codecore/providers/track_ops.dart';
+import 'package:codecore/providers/library_add_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/youtube_service.dart' show YtResult;
@@ -19,6 +20,12 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _NegativeAdder extends LibraryAdder {
+  _NegativeAdder(super.ref);
+  @override
+  Future<int?> saveStreamNow(YtResult r) async => -5;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -212,6 +219,18 @@ void main() {
       expect((all.last.saved, all.last.isFavorite), (true, false));
       await second.undo();
       expect((await rows()).last.isFavorite, isTrue);
+    });
+
+    test('a non-positive id from the adder never reaches the favourite flag (R104)', () async {
+      final c2 = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        downloadIndexProvider.overrideWith((ref) async => index),
+        settingsStoreProvider.overrideWithValue(await SettingsStore.open()),
+        libraryAdderProvider.overrideWith((ref) => _NegativeAdder(ref)),
+      ]);
+      expect(await c2.read(trackOpsProvider).favoriteOnline(r), isNull);
+      expect((await rows()).where((t) => t.isFavorite), isEmpty);
+      c2.dispose();
     });
 
     test('with the file already downloaded the heart goes to the file row, no second row', () async {

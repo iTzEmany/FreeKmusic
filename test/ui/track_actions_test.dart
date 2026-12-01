@@ -1241,6 +1241,10 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Song')), findsOneWidget);
       expect(find.text('1:30'), findsOneWidget);
+      expect(find.text('Band'), findsOneWidget);
+      for (final junk in ['Dimensione', 'Riproduzioni', 'Aggiunto il', 'Formato', 'Percorso']) {
+        expect(find.text(junk), findsNothing, reason: junk);
+      }
       await h.dispose(tester);
     });
 

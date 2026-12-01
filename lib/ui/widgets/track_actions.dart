@@ -772,6 +772,39 @@ Future<void> revealInFolder(String path) async {
   }
 }
 
+/// Details of a result not in the library: only what is known (no file, size or plays).
+class _OnlineDetailsDialog extends StatelessWidget {
+  const _OnlineDetailsDialog(this.r);
+
+  final YtResult r;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget row(String k, String v) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [SizedBox(width: 110, child: Text(k)), Expanded(child: SelectableText(v))],
+      ),
+    );
+    return AlertDialog(
+      title: Text(r.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            row(l.fieldArtist, displayArtist(r)),
+            if ((r.album ?? '').isNotEmpty) row(l.fieldAlbum, r.album!),
+            if (r.duration != null) row(l.detailDuration, formatDuration(r.duration!.inMilliseconds)),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.close))],
+    );
+  }
+}
+
 class _DetailsDialog extends StatelessWidget {
   const _DetailsDialog({required this.track});
 
@@ -882,7 +915,7 @@ List<TrackAction> onlineResultActions(
         () async => ShellNav.open<void>(outer, OnlineAlbumScreen(browseId: r.albumId!)),
       ),
     TrackAction(Icons.info_outline_rounded, l.details, () async {
-      showDialog<void>(context: outer, builder: (_) => _DetailsDialog(track: _streamTrackOf(r)));
+      showDialog<void>(context: outer, builder: (_) => _OnlineDetailsDialog(r));
     }),
     _shareAction(outer, ref, _streamTrackOf(r), null),
   ];

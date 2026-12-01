@@ -200,7 +200,8 @@ List<TrackActionGroup> bulkActions(
         favorites,
       ),
       TrackAction(CatalogAction.playlist.icon, CatalogAction.playlist.label(l), addToPlaylist),
-      TrackAction(
+      // New for streamed rows only: a local-only selection keeps its menu (R100, D-782).
+      if (playable.length != tracks.length) TrackAction(
         CatalogAction.share.icon,
         CatalogAction.share.label(l),
         () async {
