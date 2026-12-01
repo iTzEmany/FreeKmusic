@@ -89,6 +89,7 @@ const kMergeSkippedKeys = {
   'exportifyLastSyncAt',
   'exportifyOpenedAt',
   'exportifySnoozeUntil',
+  'offlinePlaylists', // `s:<smart playlist id>` entries are ids of this database (D-790)
 };
 
 /// Copies the `theme/` pictures of [archive] into [themeDir] (existing files win).

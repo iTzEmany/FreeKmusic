@@ -592,3 +592,21 @@ class ActivityLogRows extends Table {
   IntColumn get failed => integer().withDefault(const Constant(0))();
   TextColumn get detail => text().nullable()();
 }
+
+/// Files of the automatic Offline area (`<appSupportDir>/offline`, v27, D-802): one row per streamed track kept there.
+@DataClassName('OfflineFile')
+class OfflineFiles extends Table {
+  @override
+  String get tableName => 'offline_files';
+
+  TextColumn get streamKey => text()();
+  TextColumn get fileName => text()();
+  IntColumn get bytes => integer()();
+
+  /// Which list asked for it: 0 favourite, 1 daylist, 2 recent, 3 playlist.
+  IntColumn get source => integer()();
+  IntColumn get addedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {streamKey};
+}

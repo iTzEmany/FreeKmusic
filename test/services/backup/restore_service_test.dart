@@ -246,6 +246,23 @@ void main() {
       expect(staging.existsSync(), isFalse);
     });
 
+    test('a backup made at schema 26 is restored and migrates to 27: empty offline_files, data stays', () async {
+      final zip = await makeBackup(
+        ['n1'],
+        seed: (db) async {
+          await db.customStatement('DROP TABLE offline_files');
+          await db.customStatement('PRAGMA user_version = 26');
+        },
+      );
+      await stageFullRestore(zip, staging);
+      expect(await apply(), isTrue);
+      final db = AppDatabase(NativeDatabase(dbFile));
+      expect(await db.select(db.offlineFiles).get(), isEmpty);
+      expect((await db.select(db.tracks).get()).length, 1);
+      expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
+      await db.close();
+    });
+
     test('a backup made at schema 25 is restored and migrates to 26: episodes stay, link is null (R113)', () async {
       final zip = await makeBackup(
         ['n1'],

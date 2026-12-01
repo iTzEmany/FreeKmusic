@@ -9,7 +9,7 @@ import 'tables.dart';
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 26;
+const kSchemaVersion = 27;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
@@ -42,6 +42,7 @@ const kTombstoneKeep = Duration(days: 180);
     ArtistNotSame,
     FavoriteCollections,
     SyncTombstones,
+    OfflineFiles,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -286,6 +287,8 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(podcastEpisodes, podcastEpisodes.link);
         }
       }
+      // Additive and empty (D-802); createTable is IF NOT EXISTS, so a table from a newer fixture is fine.
+      if (from < 27) await m.createTable(offlineFiles);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

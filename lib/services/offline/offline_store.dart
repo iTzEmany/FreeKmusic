@@ -1,0 +1,111 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import '../../core/app_log.dart';
+import '../../data/repositories/offline_repository.dart';
+import '../stream/stream_key.dart';
+
+/// The Offline area, `<appSupportDir>/offline` (D-790, D-802): never under the music nor under `stream_cache`.
+/// Every delete is for a plain file (or a link itself, never its target) directly inside [root]; a stream key
+/// is checked with [isStreamKey] before it names anything (R115).
+class OfflineStore {
+  OfflineStore(this._repo, this._root);
+
+  final OfflineRepository _repo;
+  final Future<Directory> Function() _root;
+
+  Future<Directory> _dir() async {
+    final d = await _root();
+    await d.create(recursive: true);
+    return d;
+  }
+
+  /// Plain name, directly inside the area: the only shape a row or a leftover may have to be touched.
+  static bool _plain(String name) => name.isNotEmpty && name == p.basename(name) && name != '.' && name != '..';
+
+  /// The file of [key], or null (no row, bad key, missing, or not a regular file).
+  Future<File?> fileFor(String streamKey) async {
+    if (!isStreamKey(streamKey)) return null;
+    final row = await _repo.byKey(streamKey);
+    if (row == null || !_plain(row.fileName)) return null;
+    final path = p.join((await _root()).path, row.fileName);
+    return FileSystemEntity.typeSync(path, followLinks: false) == FileSystemEntityType.file ? File(path) : null;
+  }
+
+  /// Moves the finished download [part] into the area and records it. A bad key leaves everything alone.
+  Future<void> put(String streamKey, File part, {required int source}) async {
+    if (!isStreamKey(streamKey)) throw ArgumentError.value(streamKey, 'streamKey', 'not a stream key');
+    final dir = await _dir();
+    final base = part.path.endsWith('.part') ? part.path.substring(0, part.path.length - 5) : part.path;
+    final ext = p.extension(base);
+    final name = '${streamFileName(streamKey)}${ext.isEmpty ? '.audio' : ext}';
+    final dest = p.join(dir.path, name);
+    final old = await _repo.byKey(streamKey);
+    try {
+      await part.rename(dest);
+    } on FileSystemException {
+      await part.copy(dest); // another volume
+      await part.delete();
+    }
+    await _repo.upsert(streamKey, fileName: name, bytes: File(dest).lengthSync(), source: source);
+    if (old != null && old.fileName != name) await _unlink(dir, old.fileName);
+  }
+
+  Future<void> remove(String streamKey) async {
+    final row = await _repo.byKey(streamKey);
+    if (row == null) return;
+    if (isStreamKey(streamKey)) await _unlink(await _root(), row.fileName);
+    await _repo.delete(streamKey);
+  }
+
+  /// Empties the area: rows and every direct file of the folder.
+  Future<void> clear() async {
+    await _repo.deleteAll();
+    final dir = await _root();
+    if (!dir.existsSync()) return;
+    for (final e in dir.listSync(followLinks: false)) {
+      await _unlink(dir, p.basename(e.path));
+    }
+  }
+
+  Future<int> usedBytes() => _repo.totalBytes();
+
+  /// Drops rows and files of keys not in [keep]. [atStart] also drops rows without file and files without row.
+  Future<void> reconcile(Set<String> keep, {bool atStart = false}) async {
+    final rows = await _repo.all();
+    for (final r in rows) {
+      if (!keep.contains(r.streamKey)) await remove(r.streamKey);
+    }
+    if (!atStart) return;
+    final left = await _repo.all();
+    for (final r in left) {
+      if (await fileFor(r.streamKey) == null) await _repo.delete(r.streamKey);
+    }
+    final dir = await _root();
+    if (!dir.existsSync()) return;
+    final named = {for (final r in left) r.fileName};
+    for (final e in dir.listSync(followLinks: false)) {
+      final n = p.basename(e.path);
+      if (!named.contains(n)) await _unlink(dir, n);
+    }
+  }
+
+  /// Deletes [name] inside [dir] when it is a regular file or a link (the link, not what it points to).
+  Future<void> _unlink(Directory dir, String name) async {
+    if (!_plain(name)) return AppLog.w('offline: refused to delete "$name"');
+    final path = p.join(dir.path, name);
+    if (!p.isWithin(dir.path, path)) return AppLog.w('offline: refused to delete "$path"');
+    try {
+      switch (FileSystemEntity.typeSync(path, followLinks: false)) {
+        case FileSystemEntityType.file:
+          await File(path).delete();
+        case FileSystemEntityType.link:
+          await Link(path).delete();
+        default: // missing or a folder: left alone
+      }
+    } on FileSystemException catch (e, st) {
+      AppLog.w('offline: could not delete $path', e, st);
+    }
+  }
+}
