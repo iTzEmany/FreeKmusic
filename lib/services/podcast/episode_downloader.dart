@@ -327,7 +327,8 @@ class EpisodeDownloader {
         );
       }
       if (await repo.backToRemote(episodeId)) return;
-      await tracks.deleteTrack(trackId);
+      // No address to stream from: a row a playlist or the heart holds stays (missing), never deleted.
+      if (!await repo.keepAsMissing(trackId)) await tracks.deleteTrack(trackId);
     }
     await repo.setTrackId(episodeId, null);
   }

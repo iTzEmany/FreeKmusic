@@ -5,6 +5,7 @@ import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
+import 'package:codecore/providers/podcast_ops.dart';
 import 'package:codecore/providers/podcast_providers.dart';
 import 'package:codecore/services/online/http_client.dart';
 import 'package:codecore/services/online/youtube_service.dart' show YtErrorKind;
@@ -17,8 +18,10 @@ import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -60,6 +63,17 @@ class _NoTags implements TagReader {
   @override
   Future<TagInfo> read(String path, {bool withCover = true}) async =>
       const TagInfo();
+}
+
+/// `deleteEpisodeFile` fails for [failing]; the rest is the real thing.
+class _FailingOps extends PodcastOps {
+  _FailingOps(super.ref, this.failing);
+  final Set<int> failing;
+  @override
+  Future<void> deleteEpisodeFile(int episodeId) async {
+    if (failing.contains(episodeId)) throw StateError('disk says no');
+    return super.deleteEpisodeFile(episodeId);
+  }
 }
 
 class _Downloads extends PodcastDownloadsNotifier {
@@ -131,6 +145,9 @@ void main() {
     );
   }
 
+  // Set by a test that needs other providers (before it opens the screen).
+  var extraOverrides = <Override>[];
+
   Future<void> show(WidgetTester tester, Widget screen) async {
     await h.pump(
       tester,
@@ -149,6 +166,7 @@ void main() {
         ),
         podcastDownloadsProvider.overrideWith(() => downloads),
         ..._noDiscover,
+        ...extraOverrides,
       ],
     );
     await _settle(tester);
@@ -623,7 +641,7 @@ void main() {
     });
 
     testWidgets(
-      '«play» queues the downloaded episodes oldest first, from the tapped one, in the podcast\'s name',
+      '«play» queues the shown episodes from the tapped one, in the podcast\'s name',
       (tester) async {
         await openDetail(
           tester,
@@ -644,7 +662,8 @@ void main() {
               (await TrackRepository(h.db).getById(id))!.title,
           ],
         );
-        expect(titles, ['Oldest episode', 'Middle episode', 'Newest episode']);
+        // The queue is what is shown (newest first) from the tapped one on (D-788).
+        expect(titles, ['Middle episode', 'Oldest episode']);
         final ctx = ProviderScope.containerOf(
           tester.element(find.byType(PodcastDetailScreen)),
         ).read(playContextProvider);
@@ -680,6 +699,20 @@ void main() {
         await _settle(tester);
         expect(find.text('Segna come da ascoltare'), findsOneWidget);
         await tester.tap(find.text('Elimina il file'));
+        await _settle(tester);
+        expect(find.text('Eliminare il file?'), findsOneWidget);
+        await tester.tap(find.text('Annulla'));
+        await _settle(tester);
+        expect(
+          File(path).existsSync(),
+          isTrue,
+          reason: '«Annulla» touches nothing',
+        );
+        await tester.tap(find.byKey(ValueKey('menu-$epId')));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina il file'));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina'));
         for (var i = 0; i < 10 && File(path).existsSync(); i++) {
           await _settle(tester);
         }
@@ -695,6 +728,268 @@ void main() {
         await h.dispose(tester);
       },
     );
+
+    testWidgets(
+      'the menu follows the episode: downloaded gets «Elimina il file», not downloaded «Scarica»; a right click opens it; details show the values',
+      (tester) async {
+        await openDetail(
+          tester,
+          seed: () async {
+            await download(pid, 'mid');
+          },
+        );
+        await tester.tap(find.byKey(ValueKey('menu-${ids['mid']}')));
+        await _settle(tester);
+        for (final t in [
+          'Aggiungi in coda',
+          'Aggiungi a playlist…',
+          'Condividi',
+          'Dettagli',
+          'Elimina il file',
+        ]) {
+          expect(find.text(t), findsOneWidget, reason: t);
+        }
+        expect(find.text('Scarica'), findsNothing);
+        await tester.tapAt(const Offset(2, 2));
+        await _settle(tester);
+
+        await tester.tap(find.byKey(ValueKey('menu-${ids['new']}')));
+        await _settle(tester);
+        expect(find.text('Scarica'), findsOneWidget);
+        expect(find.text('Elimina il file'), findsNothing);
+        await tester.tap(find.text('Dettagli'));
+        await _settle(tester);
+        final d = find.byKey(const ValueKey('episode-details'));
+        expect(
+          find.descendant(of: d, matching: find.text('Newest episode')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: d, matching: find.textContaining('Show')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: d, matching: find.text('Non scaricata')),
+          findsOneWidget,
+        );
+        await tester.tapAt(const Offset(2, 2));
+        await _settle(tester);
+
+        await tester.tap(
+          find.text('Middle episode'),
+          buttons: kSecondaryButton,
+        );
+        await _settle(tester);
+        expect(
+          find.text('Elimina il file'),
+          findsOneWidget,
+          reason: 'same menu from the right click',
+        );
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets(
+      'filters and order narrow the list and the queue is the shown list from the tapped episode',
+      (tester) async {
+        await openDetail(
+          tester,
+          seed: () async {
+            await download(pid, 'old');
+            await download(pid, 'mid');
+            await download(pid, 'new');
+            await repo.markPlayed(ids['new']!, true, now: 1);
+          },
+        );
+        await tester.tap(find.byKey(const ValueKey('filter-unplayed')));
+        await _settle(tester);
+        expect(find.text('Newest episode'), findsNothing);
+        await tester.tap(find.byKey(ValueKey('play-${ids['mid']}')));
+        await _settle(tester);
+        final titles = await tester.runAsync(
+          () async => [
+            for (final id in h.handler.queueIds)
+              (await TrackRepository(h.db).getById(id))!.title,
+          ],
+        );
+        expect(titles, ['Middle episode', 'Oldest episode']);
+
+        await tester.tap(find.byKey(const ValueKey('filter-unplayed')));
+        await tester.tap(find.byKey(const ValueKey('episode-order')));
+        await _settle(tester);
+        expect(
+          tester.getTopLeft(find.text('Oldest episode')).dy,
+          lessThan(tester.getTopLeft(find.text('Newest episode')).dy),
+        );
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets(
+      'a long press picks, a second tap adds, «Esci» leaves; the actions follow the mix and one dialog counts the files',
+      (tester) async {
+        await openDetail(
+          tester,
+          seed: () async {
+            await download(pid, 'mid');
+            await download(pid, 'old');
+          },
+        );
+        await tester.longPress(find.text('Newest episode'));
+        await _settle(tester);
+        expect(find.text('1 selezionato'), findsOneWidget);
+        await tester.tap(find.text('Middle episode'));
+        await _settle(tester);
+        expect(find.text('2 selezionati'), findsOneWidget);
+        await tester.tap(find.byTooltip('Esci dalla selezione'));
+        await _settle(tester);
+        expect(find.textContaining('selezionat'), findsNothing);
+
+        await tester.longPress(find.text('Newest episode'));
+        await tester.tap(find.text('Middle episode'));
+        await tester.tap(find.text('Oldest episode'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Scarica'));
+        await _settle(tester);
+        expect(downloads.added, [
+          ids['new'],
+        ], reason: 'only the one not downloaded');
+
+        await tester.longPress(find.text('Middle episode'));
+        await tester.tap(find.text('Oldest episode'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina i file'));
+        await _settle(tester);
+        expect(find.text('Eliminare 2 file?'), findsOneWidget);
+        await tester.tap(find.text('Annulla'));
+        await _settle(tester);
+
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Segna come ascoltate'));
+        await _settle(tester);
+        final played = await tester.runAsync(
+          () async => [
+            for (final k in ['mid', 'old'])
+              (await repo.episodeById(ids[k]!))!.played,
+          ],
+        );
+        expect(played, [true, true]);
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets(
+      'a bulk «Annulla» leaves the files; a failed delete is told and stays picked; a filter prunes the selection; the bulk queue follows the shown order',
+      (tester) async {
+        late String pathMid, pathOld;
+        await openDetail(
+          tester,
+          seed: () async {
+            pathMid = (await download(pid, 'mid')).$2;
+            pathOld = (await download(pid, 'old')).$2;
+            extraOverrides = [
+              podcastOpsProvider.overrideWith(
+                (ref) => _FailingOps(ref, {ids['old']!}),
+              ),
+            ];
+          },
+        );
+        // Picked old first, then mid: the queue still follows the list (mid, old).
+        await tester.longPress(find.text('Oldest episode'));
+        await tester.tap(find.text('Middle episode'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina i file'));
+        await _settle(tester);
+        await tester.tap(find.text('Annulla'));
+        await _settle(tester);
+        expect(
+          File(pathMid).existsSync() && File(pathOld).existsSync(),
+          isTrue,
+        );
+        expect(find.text('2 selezionati'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Aggiungi in coda'));
+        await _settle(tester);
+        final queued = await tester.runAsync(
+          () async => [
+            for (final id in h.handler.queueIds)
+              (await TrackRepository(h.db).getById(id))!.title,
+          ],
+        );
+        expect(queued, ['Middle episode', 'Oldest episode']);
+
+        await tester.longPress(find.text('Oldest episode'));
+        await tester.tap(find.text('Middle episode'));
+        await _settle(tester);
+        await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina i file'));
+        await _settle(tester);
+        await tester.tap(find.text('Elimina'));
+        await _settle(tester);
+        await _settle(tester);
+        expect(File(pathMid).existsSync(), isFalse);
+        expect(find.text('1 file non eliminato'), findsOneWidget);
+        expect(
+          find.text('1 selezionato'),
+          findsOneWidget,
+          reason: 'the failed one stays picked',
+        );
+        extraOverrides = [];
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets(
+      'a filter that hides a picked episode drops it from the selection',
+      (tester) async {
+        await openDetail(
+          tester,
+          seed: () async {
+            await download(pid, 'mid');
+          },
+        );
+        await tester.longPress(find.text('Newest episode'));
+        await tester.tap(find.text('Middle episode'));
+        await _settle(tester);
+        expect(find.text('2 selezionati'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('filter-downloaded')));
+        await _settle(tester);
+        await _settle(tester);
+        expect(find.text('1 selezionato'), findsOneWidget);
+        await h.dispose(tester);
+      },
+    );
+
+    testWidgets('a tap queues at most 200 episodes of a long feed', (
+      tester,
+    ) async {
+      await openDetail(
+        tester,
+        episodes: [
+          for (var i = 0; i < 250; i++)
+            _ep(
+              'e$i',
+              'Episode $i',
+              at: DateTime.utc(2020).add(Duration(days: i)),
+            ),
+        ],
+      );
+      await tester.tap(find.text('Episode 249'));
+      await _settle(tester);
+      await _settle(tester);
+      expect(h.handler.queueIds.length, 200);
+      await h.dispose(tester);
+    });
 
     testWidgets('the cleaning setting is saved per podcast', (tester) async {
       await openDetail(tester);

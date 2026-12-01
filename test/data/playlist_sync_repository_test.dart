@@ -253,6 +253,25 @@ void main() {
     });
   });
 
+  test('replace keeps local episodes (kind 1), after the synced tracks, and export skips them', () async {
+    await pc.sync.apply(await pc.planFrom(phone));
+    final list = (await pc.sync.local()).single.id;
+    final ep = await pc.db.into(pc.db.tracks).insert(TracksCompanion.insert(
+        path: 'https://cdn/e1.mp3', title: 'EP1', albumKey: 'podcast|1', format: 'mp3',
+        sizeBytes: 0, mtimeMs: 0, addedAt: 1, kind: const Value(1)));
+    await pc.playlists.addTracks(list, [ep]);
+    await pc.setStamp('Road', 1000);
+    // The pc has no file for «c»; the phone's newer list puts «b» first.
+    await phone.playlists.reorder((await phone.sync.local()).single.id, 1, 0);
+    await phone.setStamp('Road', 2000);
+    expect((await pc.sync.export()).single.items.map((t) => t.title), ['a', 'b']);
+    expect((await pc.sync.local()).single.trackIds, isNot(contains(ep)));
+    final plan = await pc.planFrom(phone);
+    expect(plan.toReplace, hasLength(1));
+    await pc.sync.apply(plan);
+    expect(await pc.titlesOf('Road'), ['b', 'a', 'EP1']);
+  });
+
   group('deletions, favourites and streamed tracks between two devices (D-668)', () {
     const keyA = 'youtube:aaaaaaaaaaa', keyB = 'youtube:bbbbbbbbbbb';
     var clock = 0;

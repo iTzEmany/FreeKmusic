@@ -246,6 +246,25 @@ void main() {
       expect(staging.existsSync(), isFalse);
     });
 
+    test('a backup made at schema 25 is restored and migrates to 26: episodes stay, link is null (R113)', () async {
+      final zip = await makeBackup(
+        ['n1'],
+        seed: (db) async {
+          final id = await db.into(db.podcasts).insert(PodcastsCompanion.insert(feedUrl: 'https://x/f', title: 'Show', addedAt: 1));
+          await db.into(db.podcastEpisodes).insert(PodcastEpisodesCompanion.insert(podcastId: id, guid: 'g', title: 'E', audioUrl: 'https://x/a.mp3'));
+          await db.customStatement('ALTER TABLE podcast_episodes DROP COLUMN link');
+          await db.customStatement('PRAGMA user_version = 25');
+        },
+      );
+      await stageFullRestore(zip, staging);
+      expect(await apply(), isTrue);
+      final db = AppDatabase(NativeDatabase(dbFile));
+      final eps = await db.select(db.podcastEpisodes).get();
+      expect([for (final e in eps) (e.guid, e.link)], [('g', null)]);
+      expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
+      await db.close();
+    });
+
     test('a hot -journal next to the database moves with the old one, none stays next to the new one', () async {
       File('${dbFile.path}-journal').writeAsBytesSync([1]);
       await stageFullRestore(await makeBackup(['n1']), staging);

@@ -469,7 +469,7 @@ void main() {
   );
 
   testWidgets(
-    'podcast page «podcast-menu» and the episode menus: unsubscribe; heard (+ delete once downloaded)',
+    'podcast page «podcast-menu» and the episode menus: unsubscribe; the full episode menu, download or delete file',
     (tester) async {
       _phone(tester);
       final h = await Harness.create(tester, tracks: 1);
@@ -555,14 +555,17 @@ void main() {
         () => h.db.select(h.db.podcastEpisodes).get(),
       );
       final by = {for (final e in eps!) e.guid: e.id};
+      // The full episode menu of phase 174 (D-786, D-820).
+      const common = ['Aggiungi in coda', 'Aggiungi a playlist…', 'Aggiungi ai preferiti', 'Condividi', 'Dettagli', 'Segna come ascoltato'];
       expect(await _open(tester, find.byKey(ValueKey('menu-${by['1']}'))), [
-        'heard',
+        ...common,
+        'Scarica',
       ], reason: 'not downloaded');
       await tester.tapAt(const Offset(5, 5));
       await _settle(tester);
       expect(await _open(tester, find.byKey(ValueKey('menu-${by['2']}'))), [
-        'heard',
-        'delete',
+        ...common,
+        'Elimina il file',
       ], reason: 'downloaded');
       await h.dispose(tester);
     },

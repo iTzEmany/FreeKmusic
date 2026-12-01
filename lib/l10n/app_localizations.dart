@@ -13914,6 +13914,114 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Playlist eliminata'**
   String get playlistDeleted;
+
+  /// No description provided for @podcastDeleteFileTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il file?'**
+  String get podcastDeleteFileTitle;
+
+  /// No description provided for @podcastDeleteFileBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Potrai riscaricarla.'**
+  String get podcastDeleteFileBody;
+
+  /// No description provided for @podcastDeleteFilesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Eliminare 1 file?} other{Eliminare {count} file?}}'**
+  String podcastDeleteFilesTitle(int count);
+
+  /// No description provided for @podcastDeleteFilesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Potrai riscaricarle.'**
+  String get podcastDeleteFilesBody;
+
+  /// No description provided for @podcastDeleteFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina i file'**
+  String get podcastDeleteFiles;
+
+  /// No description provided for @podcastMarkHeardMany.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna come ascoltate'**
+  String get podcastMarkHeardMany;
+
+  /// No description provided for @podcastMarkNotHeardMany.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna come da ascoltare'**
+  String get podcastMarkNotHeardMany;
+
+  /// No description provided for @podcastStateStarted.
+  ///
+  /// In it, this message translates to:
+  /// **'Iniziata'**
+  String get podcastStateStarted;
+
+  /// No description provided for @podcastStateNotDownloaded.
+  ///
+  /// In it, this message translates to:
+  /// **'Non scaricata'**
+  String get podcastStateNotDownloaded;
+
+  /// No description provided for @podcastNoDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna descrizione.'**
+  String get podcastNoDescription;
+
+  /// No description provided for @podcastFilterUnplayed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ascoltate'**
+  String get podcastFilterUnplayed;
+
+  /// No description provided for @podcastFilterDownloaded.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricate'**
+  String get podcastFilterDownloaded;
+
+  /// No description provided for @podcastFilterStarted.
+  ///
+  /// In it, this message translates to:
+  /// **'Iniziate'**
+  String get podcastFilterStarted;
+
+  /// No description provided for @podcastEpisodeSearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca negli episodi'**
+  String get podcastEpisodeSearchHint;
+
+  /// No description provided for @podcastOrderNewest.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra prima le più recenti'**
+  String get podcastOrderNewest;
+
+  /// No description provided for @podcastOrderOldest.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra prima le più vecchie'**
+  String get podcastOrderOldest;
+
+  /// No description provided for @podcastFilesNotDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file non eliminato} other{{count} file non eliminati}}'**
+  String podcastFilesNotDeleted(int count);
+
+  /// No description provided for @podcastActionFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Operazione non riuscita su alcune puntate'**
+  String get podcastActionFailed;
 }
 
 class _AppLocalizationsDelegate

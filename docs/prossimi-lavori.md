@@ -185,6 +185,14 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **Test di poco valore** in `settings_store_test` («blurred dock off by default and kept»): da togliere.
 - **Karaoke: ~20 s senza testo** fra il 100 % del download del modello e lo 0 % della separazione (decodifica e caricamento dei modelli): mostrare «Preparo…» (prova sul Redmi, fase 130).
 
+## Debito da «Podcast» (fase 174)
+- «Riproduci dopo» per brani e puntate: l'app ha solo «in coda» in fondo (D-786 → D-820).
+- Un nuovo download di una puntata con un'altra estensione lascia nella playlist una voce nascosta che punta al vecchio file.
+- `isIn` delle query sulle puntate non è a blocchi (oltre ~32 000 id SQLite rifiuta la query).
+- Il menu generico dei brani su una puntata in streaming offre «Invia a dispositivo» e «Mostra nella cartella».
+- Telefono a 360 dp: intestazione, eliminazione automatica, ricerca e filtri occupano la prima schermata; con la tastiera aperta il numero di risultati e l'elenco restano nascosti fino a Invio (prova 174).
+- Su questo PC `flutter build apk --debug` senza `--target-platform` fallisce sull'hash di `libsqlite3.x64.android.so` (hook di sqlite3); con `--target-platform android-arm64` va.
+
 ## Debito da «Azioni complete» (fase 173)
 
 - L'avviso «Playlist eliminata · Annulla» copre per 10 s la barra del lettore sul desktop (trasporto, coda, volume): valutare un margine per gli avvisi sopra la barra (`show_msg.dart`, inset degli avvisi nella shell).

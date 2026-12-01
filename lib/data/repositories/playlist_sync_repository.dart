@@ -31,12 +31,12 @@ class PlaylistSyncRepository {
 
   Future<Set<int>> _shadowIds() async => (await (_db.selectOnly(_db.tracks)
             ..addColumns([_db.tracks.id])
-            ..where(_db.tracks.kind.equals(kStreamKind)))
+            ..where(_db.tracks.kind.isIn([kStreamKind, kEpisodeKind])))
           .map((r) => r.read(_db.tracks.id)!)
           .get())
       .toSet();
 
-  /// Track ids in playlist order. Shadow rows (streamed tracks, D-524) are left out: they are
+  /// Track ids in playlist order. Shadow rows (streamed tracks, D-524) and episode rows (D-802, they never resolve elsewhere) are left out: they are
   /// not synced, so neither the plan nor the export sees them.
   Future<Map<int, List<int>>> _trackIdsByPlaylist() async {
     final links = await (_db.select(_db.playlistTracks)

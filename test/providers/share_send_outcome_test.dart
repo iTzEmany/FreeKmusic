@@ -39,12 +39,13 @@ void main() {
       await add('stream:youtube:abcdefghijk', kind: kStreamKind),
       await add('stream:soundcloud:123', kind: kStreamKind),
       await add('stream:youtube:shadowshado', kind: kStreamKind, saved: false),
+      await add('https://cdn/e.mp3', kind: kEpisodeKind),
     ];
     final rows = await (db.select(db.tracks)..where((t) => t.id.isIn(ids))).get();
     rows.sort((a, b) => a.id.compareTo(b.id));
     final r = await buildShareEntriesCounted(c.read(_refProvider), rows);
     expect(r.entries.map((e) => e.id), [ids[0], ids[2]]);
-    expect((r.missing, r.unsupported, r.shadow), (1, 1, 1));
+    expect((r.missing, r.unsupported, r.shadow), (1, 2, 1)); // the remote episode has no file to send
   });
 
   group('SendOutcome.message', () {

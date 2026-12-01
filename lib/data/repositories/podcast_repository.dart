@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:drift/drift.dart';
 
 import '../../services/podcast/podcast_models.dart';
@@ -114,6 +116,7 @@ class PodcastRepository {
               mimeType: Value(info.mimeType),
               sizeBytes: Value(info.sizeBytes),
               description: Value(info.description),
+              link: Value(info.link),
             ),
           );
         } else if (_changed(old, info)) {
@@ -128,6 +131,7 @@ class PodcastRepository {
               mimeType: Value(info.mimeType),
               sizeBytes: Value(info.sizeBytes),
               description: Value(info.description),
+              link: Value(info.link),
             ),
           );
           if (old.trackId != null && old.audioUrl != info.audioUrl) {
@@ -137,9 +141,45 @@ class PodcastRepository {
       }
       if (fresh.isNotEmpty) {
         await _db.batch((b) => b.insertAll(_db.podcastEpisodes, fresh));
+        await _relinkOrphanRows(podcastId);
       }
       return fresh.length;
     });
+  }
+
+  /// A streaming row kept by a playlist or the heart when the show was removed has no episode
+  /// any more: a new episode on the same address takes it back (heart, bookmark) and its album.
+  Future<void> _relinkOrphanRows(int podcastId) async {
+    final podcast = await byId(podcastId);
+    if (podcast == null) return;
+    final eps = await (_db.select(_db.podcastEpisodes)
+          ..where((e) => e.podcastId.equals(podcastId) & e.trackId.isNull()))
+        .get();
+    final byPath = <String, PodcastEpisode>{};
+    for (final e in eps) {
+      final base = remotePathOf(podcast, e);
+      if (base != null) byPath.putIfAbsent(base, () => e);
+    }
+    if (byPath.isEmpty) return;
+    final t = _db.tracks;
+    final orphans = await (_db.select(t)
+          ..where(
+            (r) =>
+                r.kind.equals(kEpisodeKind) &
+                r.path.isIn(byPath.keys) &
+                r.id.isNotInQuery(
+                  _db.selectOnly(_db.podcastEpisodes)
+                    ..addColumns([_db.podcastEpisodes.trackId])
+                    ..where(_db.podcastEpisodes.trackId.isNotNull()),
+                ),
+          ))
+        .get();
+    for (final row in orphans) {
+      await setTrackId(byPath[row.path]!.id, row.id);
+      await (_db.update(t)..where((r) => r.id.equals(row.id))).write(
+        TracksCompanion(albumKey: Value(podcastAlbumKeyOf(podcastId))),
+      );
+    }
   }
 
   /// The `guid` of every episode the podcast has.
@@ -157,31 +197,77 @@ class PodcastRepository {
       e.durationMs != i.duration?.inMilliseconds ||
       e.mimeType != i.mimeType ||
       e.sizeBytes != i.sizeBytes ||
-      e.description != i.description;
+      e.description != i.description ||
+      e.link != i.link;
+
+  /// Which of [trackIds] a playlist holds or the heart marks: those rows outlive the file (R107).
+  Future<Set<int>> _held(Iterable<int> trackIds) async {
+    final t = _db.tracks;
+    final rows =
+        await (_db.selectOnly(t)
+              ..addColumns([t.id])
+              ..where(
+                t.id.isIn(trackIds) &
+                    (t.isFavorite.equals(true) |
+                        t.id.isInQuery(
+                          _db.selectOnly(_db.playlistTracks)
+                            ..addColumns([_db.playlistTracks.trackId]),
+                        )),
+              ))
+            .get();
+    return {for (final r in rows) r.read(t.id)!};
+  }
+
+  /// The file of [trackId] is gone and the row cannot stream (no address): when a playlist or the
+  /// heart holds it, the row stays, marked missing, and this is true; else the caller drops it.
+  Future<bool> keepAsMissing(int trackId) async {
+    if ((await _held([trackId])).isEmpty) return false;
+    await (_db.update(_db.tracks)..where((t) => t.id.equals(trackId))).write(
+      const TracksCompanion(missing: Value(true)),
+    );
+    return true;
+  }
 
   /// Removes the podcast, its episodes and the library rows of the ones that
-  /// were downloaded. Returns those episodes' file paths: the caller deletes
-  /// them (and only from the app's own folder).
+  /// were downloaded, except the rows a playlist holds or the heart marks: those go back
+  /// to streaming (or stay missing). Returns the file paths to delete: the caller
+  /// deletes them (and only from the app's own folder).
   Future<List<String>> unsubscribe(int podcastId) {
     return _db.transaction(() async {
+      final episodes = await (_db.select(
+        _db.podcastEpisodes,
+      )..where((e) => e.podcastId.equals(podcastId))).get();
       final trackIds = [
-        for (final e in await (_db.select(
-          _db.podcastEpisodes,
-        )..where((e) => e.podcastId.equals(podcastId))).get())
+        for (final e in episodes)
           if (e.trackId != null) e.trackId!,
       ];
       final paths = <String>[];
       if (trackIds.isNotEmpty) {
+        final held = await _held(trackIds);
+        final drop = <int>[];
+        for (final e in episodes) {
+          final id = e.trackId;
+          if (id == null) continue;
+          if (!held.contains(id)) {
+            drop.add(id);
+            continue;
+          }
+          final row = await _trackById(id);
+          if (row == null || row.kind != kEpisodeKind) continue;
+          if (isRemoteEpisodePath(row.path)) continue; // already streaming
+          paths.add(row.path);
+          if (!await backToRemote(e.id)) await keepAsMissing(id);
+        }
+        // A streaming row has an address, not a file: nothing to delete.
         final rows = await (_db.select(
           _db.tracks,
-        )..where((t) => t.id.isIn(trackIds) & t.kind.equals(1))).get();
-        // A streaming row has an address, not a file: nothing to delete.
+        )..where((t) => t.id.isIn(drop) & t.kind.equals(1))).get();
         paths.addAll(
           rows.map((t) => t.path).where((p) => !isRemoteEpisodePath(p)),
         );
         await (_db.delete(
           _db.tracks,
-        )..where((t) => t.id.isIn(trackIds) & t.kind.equals(1))).go();
+        )..where((t) => t.id.isIn(drop) & t.kind.equals(1))).go();
       }
       await (_db.delete(
         _db.podcasts,
@@ -190,7 +276,7 @@ class PodcastRepository {
     });
   }
 
-  /// Podcast tracks (kind 1) that no episode points to.
+  /// Podcast tracks (kind 1) that no episode points to and no playlist holds nor the heart marks.
   Future<List<Track>> orphanEpisodeTracks() async {
     final linked = {
       for (final e in await _db.select(_db.podcastEpisodes).get())
@@ -199,9 +285,14 @@ class PodcastRepository {
     final rows = await (_db.select(
       _db.tracks,
     )..where((t) => t.kind.equals(1))).get();
-    return [
+    final loose = [
       for (final t in rows)
         if (!linked.contains(t.id)) t,
+    ];
+    final held = await _held([for (final t in loose) t.id]);
+    return [
+      for (final t in loose)
+        if (!held.contains(t.id)) t,
     ];
   }
 
@@ -305,6 +396,25 @@ class PodcastRepository {
           playedAt: Value(played ? now : null),
         ),
       );
+
+  /// [markPlayed] for many episodes in one transaction (one write, one re-emit of the watches).
+  Future<void> markPlayedMany(
+    List<int> episodeIds,
+    bool played, {
+    required int now,
+  }) => _db.transaction(() async {
+    for (var i = 0; i < episodeIds.length; i += 500) {
+      await (_db.update(_db.podcastEpisodes)..where(
+            (e) => e.id.isIn(episodeIds.sublist(i, min(i + 500, episodeIds.length))),
+          ))
+          .write(
+            PodcastEpisodesCompanion(
+              played: Value(played),
+              playedAt: Value(played ? now : null),
+            ),
+          );
+    }
+  });
 
   /// For the player: marks the episode that this track is.
   Future<void> markPlayedByTrack(
@@ -446,6 +556,31 @@ class PodcastRepository {
       }
       await setTrackId(episodeId, row!.id);
       return row;
+    });
+  }
+
+  /// [playableTrack] of every id in one transaction, in the order given; an id with no episode or
+  /// nothing to stream from is skipped. Already linked episodes come from two queries per 500 ids;
+  /// only the others go through the per-id creation path.
+  Future<List<Track>> playableTracks(List<int> episodeIds) {
+    return _db.transaction(() async {
+      final linked = <int, Track>{}; // episode id -> its track
+      final ids = episodeIds.toSet().toList();
+      for (var i = 0; i < ids.length; i += 500) {
+        final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+        final eps = await (_db.select(_db.podcastEpisodes)..where((e) => e.id.isIn(chunk) & e.trackId.isNotNull())).get();
+        final tracks = {
+          for (final t in await (_db.select(_db.tracks)..where((t) => t.id.isIn([for (final e in eps) e.trackId!]))).get()) t.id: t,
+        };
+        for (final e in eps) {
+          if (tracks[e.trackId] case final t?) linked[e.id] = t;
+        }
+      }
+      final out = <Track>[];
+      for (final id in episodeIds) {
+        if ((linked[id] ?? await playableTrack(id)) case final t?) out.add(t);
+      }
+      return out;
     });
   }
 

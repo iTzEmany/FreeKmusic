@@ -135,6 +135,7 @@ void main() {
     'jamLatencyMs',
     'receiveFromLan',
     'playlistSorts',
+    'podcastEpisodeOrder', // feed addresses, no sync spec for maps
     'playlistShuffles',
     'smartMixOff',
     'libraryGrid',

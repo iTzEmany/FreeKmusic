@@ -127,6 +127,15 @@ void renderTests() {
       expect(commonDirectory(const []), '');
     });
 
+    test('a remote episode stays out of the common directory and is written as-is', () {
+      final ep = t(3, 'https://cdn/e.mp3', 'Ep', null, 1000).copyWith(kind: 1);
+      final all = [...tracks, ep];
+      expect(commonDirectory([for (final x in all) if (x.kind != 1) x]), p.join('/music', 'a'));
+      final m = renderPlaylist(ExportFormat.m3u8, name: 'Mix', createdAt: 1, tracks: all, relativePaths: true);
+      expect(m, contains('\nx/one.mp3\n'));
+      expect(m, contains('\nhttps://cdn/e.mp3\n'));
+    });
+
     test('JSON keeps the folder and relative path of each track', () {
       final j = renderPlaylist(ExportFormat.json,
           name: 'Mix',

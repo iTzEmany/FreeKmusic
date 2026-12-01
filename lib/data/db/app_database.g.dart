@@ -6968,6 +6968,15 @@ class $PodcastEpisodesTable extends PodcastEpisodes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _linkMeta = const VerificationMeta('link');
+  @override
+  late final GeneratedColumn<String> link = GeneratedColumn<String>(
+    'link',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _trackIdMeta = const VerificationMeta(
     'trackId',
   );
@@ -7018,6 +7027,7 @@ class $PodcastEpisodesTable extends PodcastEpisodes
     mimeType,
     sizeBytes,
     description,
+    link,
     trackId,
     played,
     playedAt,
@@ -7105,6 +7115,12 @@ class $PodcastEpisodesTable extends PodcastEpisodes
         ),
       );
     }
+    if (data.containsKey('link')) {
+      context.handle(
+        _linkMeta,
+        link.isAcceptableOrUnknown(data['link']!, _linkMeta),
+      );
+    }
     if (data.containsKey('track_id')) {
       context.handle(
         _trackIdMeta,
@@ -7176,6 +7192,10 @@ class $PodcastEpisodesTable extends PodcastEpisodes
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       ),
+      link: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link'],
+      ),
       trackId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}track_id'],
@@ -7208,6 +7228,9 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
   final String? mimeType;
   final int? sizeBytes;
   final String? description;
+
+  /// The episode's web page (`<link>` of the feed item), for sharing; null when the feed has none.
+  final String? link;
   final int? trackId;
   final bool played;
   final int? playedAt;
@@ -7222,6 +7245,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
     this.mimeType,
     this.sizeBytes,
     this.description,
+    this.link,
     this.trackId,
     required this.played,
     this.playedAt,
@@ -7248,6 +7272,9 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
     }
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || link != null) {
+      map['link'] = Variable<String>(link);
     }
     if (!nullToAbsent || trackId != null) {
       map['track_id'] = Variable<int>(trackId);
@@ -7281,6 +7308,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
+      link: link == null && nullToAbsent ? const Value.absent() : Value(link),
       trackId: trackId == null && nullToAbsent
           ? const Value.absent()
           : Value(trackId),
@@ -7307,6 +7335,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
       mimeType: serializer.fromJson<String?>(json['mimeType']),
       sizeBytes: serializer.fromJson<int?>(json['sizeBytes']),
       description: serializer.fromJson<String?>(json['description']),
+      link: serializer.fromJson<String?>(json['link']),
       trackId: serializer.fromJson<int?>(json['trackId']),
       played: serializer.fromJson<bool>(json['played']),
       playedAt: serializer.fromJson<int?>(json['playedAt']),
@@ -7326,6 +7355,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
       'mimeType': serializer.toJson<String?>(mimeType),
       'sizeBytes': serializer.toJson<int?>(sizeBytes),
       'description': serializer.toJson<String?>(description),
+      'link': serializer.toJson<String?>(link),
       'trackId': serializer.toJson<int?>(trackId),
       'played': serializer.toJson<bool>(played),
       'playedAt': serializer.toJson<int?>(playedAt),
@@ -7343,6 +7373,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
     Value<String?> mimeType = const Value.absent(),
     Value<int?> sizeBytes = const Value.absent(),
     Value<String?> description = const Value.absent(),
+    Value<String?> link = const Value.absent(),
     Value<int?> trackId = const Value.absent(),
     bool? played,
     Value<int?> playedAt = const Value.absent(),
@@ -7357,6 +7388,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
     mimeType: mimeType.present ? mimeType.value : this.mimeType,
     sizeBytes: sizeBytes.present ? sizeBytes.value : this.sizeBytes,
     description: description.present ? description.value : this.description,
+    link: link.present ? link.value : this.link,
     trackId: trackId.present ? trackId.value : this.trackId,
     played: played ?? this.played,
     playedAt: playedAt.present ? playedAt.value : this.playedAt,
@@ -7379,6 +7411,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
       description: data.description.present
           ? data.description.value
           : this.description,
+      link: data.link.present ? data.link.value : this.link,
       trackId: data.trackId.present ? data.trackId.value : this.trackId,
       played: data.played.present ? data.played.value : this.played,
       playedAt: data.playedAt.present ? data.playedAt.value : this.playedAt,
@@ -7398,6 +7431,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
           ..write('mimeType: $mimeType, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('description: $description, ')
+          ..write('link: $link, ')
           ..write('trackId: $trackId, ')
           ..write('played: $played, ')
           ..write('playedAt: $playedAt')
@@ -7417,6 +7451,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
     mimeType,
     sizeBytes,
     description,
+    link,
     trackId,
     played,
     playedAt,
@@ -7435,6 +7470,7 @@ class PodcastEpisode extends DataClass implements Insertable<PodcastEpisode> {
           other.mimeType == this.mimeType &&
           other.sizeBytes == this.sizeBytes &&
           other.description == this.description &&
+          other.link == this.link &&
           other.trackId == this.trackId &&
           other.played == this.played &&
           other.playedAt == this.playedAt);
@@ -7451,6 +7487,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
   final Value<String?> mimeType;
   final Value<int?> sizeBytes;
   final Value<String?> description;
+  final Value<String?> link;
   final Value<int?> trackId;
   final Value<bool> played;
   final Value<int?> playedAt;
@@ -7465,6 +7502,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
     this.mimeType = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.description = const Value.absent(),
+    this.link = const Value.absent(),
     this.trackId = const Value.absent(),
     this.played = const Value.absent(),
     this.playedAt = const Value.absent(),
@@ -7480,6 +7518,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
     this.mimeType = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.description = const Value.absent(),
+    this.link = const Value.absent(),
     this.trackId = const Value.absent(),
     this.played = const Value.absent(),
     this.playedAt = const Value.absent(),
@@ -7498,6 +7537,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
     Expression<String>? mimeType,
     Expression<int>? sizeBytes,
     Expression<String>? description,
+    Expression<String>? link,
     Expression<int>? trackId,
     Expression<bool>? played,
     Expression<int>? playedAt,
@@ -7513,6 +7553,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
       if (mimeType != null) 'mime_type': mimeType,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (description != null) 'description': description,
+      if (link != null) 'link': link,
       if (trackId != null) 'track_id': trackId,
       if (played != null) 'played': played,
       if (playedAt != null) 'played_at': playedAt,
@@ -7530,6 +7571,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
     Value<String?>? mimeType,
     Value<int?>? sizeBytes,
     Value<String?>? description,
+    Value<String?>? link,
     Value<int?>? trackId,
     Value<bool>? played,
     Value<int?>? playedAt,
@@ -7545,6 +7587,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
       mimeType: mimeType ?? this.mimeType,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       description: description ?? this.description,
+      link: link ?? this.link,
       trackId: trackId ?? this.trackId,
       played: played ?? this.played,
       playedAt: playedAt ?? this.playedAt,
@@ -7584,6 +7627,9 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
+    if (link.present) {
+      map['link'] = Variable<String>(link.value);
+    }
     if (trackId.present) {
       map['track_id'] = Variable<int>(trackId.value);
     }
@@ -7609,6 +7655,7 @@ class PodcastEpisodesCompanion extends UpdateCompanion<PodcastEpisode> {
           ..write('mimeType: $mimeType, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('description: $description, ')
+          ..write('link: $link, ')
           ..write('trackId: $trackId, ')
           ..write('played: $played, ')
           ..write('playedAt: $playedAt')
@@ -19435,6 +19482,7 @@ typedef $$PodcastEpisodesTableCreateCompanionBuilder =
       Value<String?> mimeType,
       Value<int?> sizeBytes,
       Value<String?> description,
+      Value<String?> link,
       Value<int?> trackId,
       Value<bool> played,
       Value<int?> playedAt,
@@ -19451,6 +19499,7 @@ typedef $$PodcastEpisodesTableUpdateCompanionBuilder =
       Value<String?> mimeType,
       Value<int?> sizeBytes,
       Value<String?> description,
+      Value<String?> link,
       Value<int?> trackId,
       Value<bool> played,
       Value<int?> playedAt,
@@ -19551,6 +19600,11 @@ class $$PodcastEpisodesTableFilterComposer
 
   ColumnFilters<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get link => $composableBuilder(
+    column: $table.link,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19665,6 +19719,11 @@ class $$PodcastEpisodesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get played => $composableBuilder(
     column: $table.played,
     builder: (column) => ColumnOrderings(column),
@@ -19764,6 +19823,9 @@ class $$PodcastEpisodesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get link =>
+      $composableBuilder(column: $table.link, builder: (column) => column);
+
   GeneratedColumn<bool> get played =>
       $composableBuilder(column: $table.played, builder: (column) => column);
 
@@ -19857,6 +19919,7 @@ class $$PodcastEpisodesTableTableManager
                 Value<String?> mimeType = const Value.absent(),
                 Value<int?> sizeBytes = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 Value<int?> trackId = const Value.absent(),
                 Value<bool> played = const Value.absent(),
                 Value<int?> playedAt = const Value.absent(),
@@ -19871,6 +19934,7 @@ class $$PodcastEpisodesTableTableManager
                 mimeType: mimeType,
                 sizeBytes: sizeBytes,
                 description: description,
+                link: link,
                 trackId: trackId,
                 played: played,
                 playedAt: playedAt,
@@ -19887,6 +19951,7 @@ class $$PodcastEpisodesTableTableManager
                 Value<String?> mimeType = const Value.absent(),
                 Value<int?> sizeBytes = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 Value<int?> trackId = const Value.absent(),
                 Value<bool> played = const Value.absent(),
                 Value<int?> playedAt = const Value.absent(),
@@ -19901,6 +19966,7 @@ class $$PodcastEpisodesTableTableManager
                 mimeType: mimeType,
                 sizeBytes: sizeBytes,
                 description: description,
+                link: link,
                 trackId: trackId,
                 played: played,
                 playedAt: playedAt,

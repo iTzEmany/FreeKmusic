@@ -1119,6 +1119,27 @@ void main() {
     await db.close();
   });
 
+  test('a v25 database gets podcast_episodes.link (NULL), existing rows unchanged', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(
+            'CREATE TABLE podcast_episodes (id INTEGER PRIMARY KEY AUTOINCREMENT, podcast_id INTEGER NOT NULL, '
+            'guid TEXT NOT NULL, title TEXT NOT NULL, audio_url TEXT NOT NULL, played INTEGER NOT NULL DEFAULT 0)',
+          );
+          raw.execute("INSERT INTO podcast_episodes (id, podcast_id, guid, title, audio_url) VALUES (1, 1, 'g', 'E', 'https://x/a.mp3')");
+          raw.userVersion = 25;
+        },
+      ),
+    );
+    final rows = await db.customSelect('SELECT id, guid, title, audio_url, link FROM podcast_episodes').get();
+    expect([for (final r in rows) r.data.values.toList()], [
+      [1, 'g', 'E', 'https://x/a.mp3', null],
+    ]);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
+    await db.close();
+  });
+
   test('a v24 database gets tracks.video_id (NULL), existing rows unchanged', () async {
     final db = AppDatabase(
       NativeDatabase.memory(

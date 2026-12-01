@@ -9000,4 +9000,74 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get playlistDeleted => 'Playlist eliminada';
+
+  @override
+  String get podcastDeleteFileTitle => 'Eliminar o ficheiro?';
+
+  @override
+  String get podcastDeleteFileBody => 'Poderá descarregá-lo de novo.';
+
+  @override
+  String podcastDeleteFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminar $count ficheiros?',
+      one: 'Eliminar 1 ficheiro?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastDeleteFilesBody => 'Poderá descarregá-los de novo.';
+
+  @override
+  String get podcastDeleteFiles => 'Eliminar os ficheiros';
+
+  @override
+  String get podcastMarkHeardMany => 'Marcar como ouvidos';
+
+  @override
+  String get podcastMarkNotHeardMany => 'Marcar como não ouvidos';
+
+  @override
+  String get podcastStateStarted => 'Iniciado';
+
+  @override
+  String get podcastStateNotDownloaded => 'Não descarregado';
+
+  @override
+  String get podcastNoDescription => 'Sem descrição.';
+
+  @override
+  String get podcastFilterUnplayed => 'Não ouvidos';
+
+  @override
+  String get podcastFilterDownloaded => 'Descarregados';
+
+  @override
+  String get podcastFilterStarted => 'Iniciados';
+
+  @override
+  String get podcastEpisodeSearchHint => 'Pesquisar nos episódios';
+
+  @override
+  String get podcastOrderNewest => 'Mostrar primeiro os mais recentes';
+
+  @override
+  String get podcastOrderOldest => 'Mostrar primeiro os mais antigos';
+
+  @override
+  String podcastFilesNotDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ficheiros não eliminados',
+      one: '1 ficheiro não eliminado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastActionFailed => 'A ação falhou em alguns episódios';
 }

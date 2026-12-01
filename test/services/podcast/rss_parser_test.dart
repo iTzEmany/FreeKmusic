@@ -73,6 +73,35 @@ void main() {
     });
   });
 
+  group('episode link', () {
+    test('the real feeds give the page of the episode (also http)', () async {
+      expect((await parseFeed(feed('it_morning'))).episodes.first.link,
+          'https://www.spreaker.com/episode/non-il-centesimo-episodio-e-le-altre-storie-di-oggi--47008027');
+      expect((await parseFeed(feed('bbc_inourtime'))).episodes.first.link, 'http://www.bbc.co.uk/programmes/m0031jz3');
+    });
+
+    test('no <link>, an empty one or a non http(s) one: null', () {
+      final f = parseFeedSync(rss(
+        item('<title>A</title>$enc') +
+            item('<title>B</title>$enc<guid>b</guid><link>  </link>') +
+            item('<title>C</title>$enc<guid>c</guid><link>javascript:alert(1)</link>') +
+            item('<title>D</title>$enc<guid>d</guid><link>/relative/page</link>') +
+            item('<title>E</title>$enc<guid>e</guid><link> https://x.org/e </link>'),
+      ));
+      expect(f.episodes.map((e) => e.link), [null, null, null, null, 'https://x.org/e']);
+    });
+
+    test('a degenerate link is dropped, and an empty first <link/> does not hide a later one', () {
+      final f = parseFeedSync(rss(
+        item('<title>A</title>$enc<guid>a</guid><link>http://</link>') +
+            item('<title>B</title>$enc<guid>b</guid><link>https://a.b/x y\nz</link>') +
+            item('<title>C</title>$enc<guid>c</guid><link>https://a.b/${'x' * 2100}</link>') +
+            item('<title>D</title>$enc<guid>d</guid><link/><link>https://x.org/d</link>'),
+      ));
+      expect(f.episodes.map((e) => e.link), [null, null, null, 'https://x.org/d']);
+    });
+  });
+
   group('durations', () {
     test('seconds, mm:ss, hh:mm:ss, fractions; junk is null', () {
       expect(parseItunesDuration('3600'), const Duration(hours: 1));

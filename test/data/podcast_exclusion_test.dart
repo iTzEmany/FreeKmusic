@@ -81,20 +81,20 @@ void main() {
     expect((await DuplicateRepository(db).entries()).map((e) => e.id), [songId]);
   });
 
-  test('a playlist does not take an episode; the music in the same request goes in', () async {
+  test('a playlist takes an episode (R-318) and shows it, in the order added; no duplicates', () async {
     final playlists = PlaylistRepository(db);
     final list = await playlists.create('Mix');
-    expect(await playlists.addTracks(list, [episodeId, songId]), 1);
-    expect((await playlists.watchTracks(list).first).map((t) => t.id), [songId]);
+    expect(await playlists.addTracks(list, [episodeId, songId]), 2);
+    expect((await playlists.watchTracks(list).first).map((t) => t.id), [episodeId, songId]);
     expect(await playlists.addTracks(list, [episodeId]), 0);
   });
 
-  test('an episode that got into a playlist some other way is not shown there or in the history', () async {
+  test('an episode in a playlist is shown there, but not in the history', () async {
     final playlists = PlaylistRepository(db);
     final list = await playlists.create('Mix');
     await db.into(db.playlistTracks).insert(
         PlaylistTracksCompanion.insert(playlistId: list, trackId: episodeId, position: 0));
-    expect(await playlists.watchTracks(list).first, isEmpty);
+    expect((await playlists.watchTracks(list).first).map((t) => t.id), [episodeId]);
 
     final history = PlayHistoryRepository(db);
     await history.start(episodeId, 1000);
