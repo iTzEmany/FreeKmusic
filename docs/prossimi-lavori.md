@@ -185,6 +185,13 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **Test di poco valore** in `settings_store_test` («blurred dock off by default and kept»): da togliere.
 - **Karaoke: ~20 s senza testo** fra il 100 % del download del modello e lo 0 % della separazione (decodifica e caricamento dei modelli): mostrare «Preparo…» (prova sul Redmi, fase 130).
 
+## Debito da «Azioni complete» (fase 173)
+
+- L'avviso «Playlist eliminata · Annulla» copre per 10 s la barra del lettore sul desktop (trasporto, coda, volume): valutare un margine per gli avvisi sopra la barra (`show_msg.dart`, inset degli avvisi nella shell).
+- Un'eliminazione di playlist che fallisce allo scadere si limita a scrivere nel log e la playlist ricompare senza messaggio (`playlist_delete_providers.dart`, `commit`).
+- «Dettagli» di un brano in streaming già salvato mostra «Percorso stream:youtube:…», formato vuoto, «0.0 MB» e niente artista (`_DetailsDialog` in `track_actions.dart`; c'era già prima della 173): usare lo stesso foglio dei risultati online.
+- Nei risultati online il tasto destro non apre il menu (solo ⋮), mentre nelle righe della pagina album sì.
+
 ## Debito da «Continua qui» (fase 172)
 
 - `lib/providers/share_hub.dart:150-205, 507-520, 839-845`: il ciclo lease → notifica (`_sharingWith`, `_leaseSweep`, `_revokingAll`, `_onLease*`) sta nell'hub; spostarlo accanto a `ContinueLeases` quando si tocca la notifica.
