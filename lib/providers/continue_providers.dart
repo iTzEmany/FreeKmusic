@@ -377,8 +377,11 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
       _lanFailedIds.add(id);
       if (ref.mounted) _publish();
     };
-    final peers = ref.watch(shareHubProvider.select((s) => s.peers));
-    final mine = {for (final d in ref.watch(myDevicesProvider)) d.id};
+    // Peers are only listened to: discovery republishes them often, and a rebuild would restart the poll timer
+    // before its first tick.
+    ref.listen(shareHubProvider.select((s) => s.peers), (_, peers) {
+      if (ref.mounted) state = _state(_mine(peers));
+    });
     // Polls the other devices only with the app on screen and the setting on (RNF-16).
     final suggest = ref.watch(_suggestOnProvider);
     _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
@@ -386,13 +389,19 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
       _foreground = _isForeground(s);
       _syncTimer(suggest, refreshNow: true);
     });
+    ref.watch(myDevicesProvider); // a rare change: rebuild to refilter
     ref.onDispose(() {
       life.dispose();
       _timer?.cancel();
       _timer = null;
     });
     _syncTimer(suggest);
-    return _state([for (final p in peers) if (mine.contains(p.id)) p]);
+    return _state(_mine(ref.read(shareHubProvider).peers));
+  }
+
+  List<Peer> _mine(List<Peer> peers) {
+    final mine = {for (final d in ref.read(myDevicesProvider)) d.id};
+    return [for (final p in peers) if (mine.contains(p.id)) p];
   }
 
   // Like the nearby Jams: inactive (a window without focus) still counts as on screen.

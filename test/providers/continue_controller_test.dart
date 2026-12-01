@@ -763,6 +763,20 @@ void main() {
       expect((s.peerId, s.peerName, s.title, s.artist.isEmpty), ('b', 'B', 'b', true));
     });
 
+    test('the poll survives peer updates that come faster than its period (real devices: discovery republishes)', () async {
+      client.remote = remoteSnap();
+      c.read(continueProvider);
+      final hub = c.read(shareHubProvider.notifier) as _Hub;
+      final ticker = Timer.periodic(const Duration(milliseconds: 15), (_) => hub.setPeers([_peer]));
+      addTearDown(ticker.cancel);
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(client.nowCalls, greaterThanOrEqualTo(2));
+      expect(c.read(continueSuggestionProvider), isNotNull);
+      client.remote = remoteSnap(playing: false);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(c.read(continueSuggestionProvider), isNull);
+    });
+
     test('no polling in the background; it resumes when the app comes back', () async {
       client.remote = remoteSnap();
       lifecycle(AppLifecycleState.paused);
