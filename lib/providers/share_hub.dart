@@ -145,14 +145,40 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   Future<void> releaseJam({bool remote = false}) async {
     if (_jamHolds > 0) _jamHolds--;
     if (remote && _remoteHolds > 0) _remoteHolds--;
-    if (_jamHolds > 0) {
-      await _startJamService(); // the text may change
-    } else if (ref.read(settingsProvider).receiveFromLan) {
-      await _startReceiveService(); // back to the receiving texts
-    } else {
-      await _platform.stopService();
-    }
+    await _restoreService(); // Jam text may change, or back to sharing / receiving
     await leave();
+  }
+
+  /// The one Android service shows, by priority: Jam, sharing files with another device of mine, receiving.
+  Future<void> _restoreService() {
+    if (_jamHolds > 0) return _startJamService();
+    final to = _sharingWith;
+    if (to != null) {
+      final t = _l10n.continueSharingWith(to);
+      return _platform.startService(title: t, text: t, disable: _l10n.receiveServiceDisable);
+    }
+    if (ref.read(settingsProvider).receiveFromLan) return _startReceiveService();
+    return _platform.stopService();
+  }
+
+  /// Name of the device fetching files from this one (172.2), null when none does.
+  String? _sharingWith;
+  Timer? _leaseSweep;
+
+  void _onLeaseServed(String id) {
+    if (!ref.mounted || _sharingWith != null) return;
+    final fp = leases.peerOf(id);
+    _sharingWith = (fp == null ? null : ref.read(trustedDevicesProvider).byFingerprint(fp)?.name) ?? '';
+    _leaseSweep ??= Timer.periodic(const Duration(minutes: 1), (_) => _onLeasesRevoked()); // expiry has no event
+    unawaited(_restoreService());
+  }
+
+  void _onLeasesRevoked() {
+    if (!ref.mounted || _sharingWith == null || !leases.isEmpty) return;
+    _sharingWith = null;
+    _leaseSweep?.cancel();
+    _leaseSweep = null;
+    unawaited(_restoreService().whenComplete(_maybeStop));
   }
 
   Future<void> _startReceiveService() {
@@ -198,6 +224,10 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         onJamEnd?.call();
         return;
       }
+      if (_sharingWith != null) {
+        leases.revokeAll(); // «Stop» on the sharing notice ends the sharing, not the receiving
+        return;
+      }
       ref
           .read(settingsProvider.notifier)
           .update((s) => s.copyWith(receiveFromLan: false));
@@ -232,9 +262,9 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         }
       }
       await _ensureRunning();
-      await _startReceiveService();
+      await _restoreService();
     } else {
-      await _platform.stopService();
+      await _restoreService();
       _maybeStop();
     }
   }
@@ -440,7 +470,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   bool get _busy {
     final s = _service;
     if (s == null) return false;
-    return s.hasOpenOutgoing || _cancels.isNotEmpty || (_jam?.hosting ?? false);
+    return s.hasOpenOutgoing || _cancels.isNotEmpty || (_jam?.hosting ?? false) || !leases.isEmpty;
   }
 
   void _maybeStop() {
@@ -457,6 +487,8 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   /// Stops sockets and timers; safe to call from `onDispose` (touches no state).
   Future<void> _teardown() async {
+    _leaseSweep?.cancel();
+    _leaseSweep = null;
     leases.revokeAll();
     _sweep?.cancel();
     _sweep = null;
@@ -771,6 +803,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
         jamActive: () => continueHost?.jamActive ?? false,
         snapshot: ({leaseFor}) async => continueHost?.currentSnapshot(leaseFor: leaseFor),
+        now: () async => continueHost?.nowPlaying(),
         onTake: (s, fp) => _host.acceptTake(s, fp),
         onRelease: (fp) => _host.handleRelease(fp),
       ),
@@ -781,7 +814,9 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   ContinueHost? continueHost;
 
   /// Files this device lets an arrival fetch over the LAN (`/continue/<lease>/file/<n>`).
-  final leases = ContinueLeases();
+  late final leases = ContinueLeases()
+    ..onServed = _onLeaseServed
+    ..onRevoked = _onLeasesRevoked;
 
   ContinueHost get _host => continueHost ?? (throw const ContinueException(ContinueFailure.busy));
 

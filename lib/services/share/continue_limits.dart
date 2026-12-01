@@ -1,7 +1,10 @@
 // Times of «Continua qui» in one place (D-777, D-779, D-807).
 
-/// How long «Annulla» works on the arrival; also the period of the suggestion poll (172.3).
+/// How long «Annulla» works on the arrival.
 const kContinueUndoWindow = Duration(seconds: 10);
+
+/// How often the arrival asks the other devices what they play (foreground only, 172.3).
+const kContinuePollPeriod = Duration(seconds: 10);
 
 /// Longest wait for the other device.
 const kContinueTimeout = Duration(seconds: 15);

@@ -41,11 +41,26 @@ class ContinueLeases {
     onServed?.call(id);
   }
 
-  void revoke(String id) => _byId.remove(id);
+  /// Called after a lease was revoked (172.2 stops the Android notice when none is left).
+  void Function()? onRevoked;
 
-  void revokePeer(String peerId) => _byId.removeWhere((_, l) => l.peerId == peerId);
+  /// The arrival peer [id] was granted to, null when unknown or expired.
+  String? peerOf(String id) => _live(id)?.peerId;
 
-  void revokeAll() => _byId.clear();
+  void revoke(String id) {
+    _byId.remove(id);
+    onRevoked?.call();
+  }
+
+  void revokePeer(String peerId) {
+    _byId.removeWhere((_, l) => l.peerId == peerId);
+    onRevoked?.call();
+  }
+
+  void revokeAll() {
+    _byId.clear();
+    onRevoked?.call();
+  }
 
   /// Live leases; 0 means nothing is being served.
   int get active {

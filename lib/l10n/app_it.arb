@@ -5250,5 +5250,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSharingWith": "Condivido brani con {name}",
+  "@continueSharingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestion": "Su {name} sta suonando {track}",
+  "@continueSuggestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestionAction": "Continua qui",
+  "continueSuggestionDismiss": "Non ora",
+  "continueSuggestSetting": "Suggerisci di continuare qui",
+  "continueSuggestSettingHint": "Mostra un avviso quando un altro tuo dispositivo sta suonando"
 }

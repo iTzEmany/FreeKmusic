@@ -4521,5 +4521,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSharingWith": "Ich teile Titel mit {name}",
+  "@continueSharingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestion": "Auf {name} läuft {track}",
+  "@continueSuggestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestionAction": "Hier weiterhören",
+  "continueSuggestionDismiss": "Nicht jetzt",
+  "continueSuggestSetting": "Weiterhören hier vorschlagen",
+  "continueSuggestSettingHint": "Zeigt einen Hinweis, wenn eines deiner anderen Geräte spielt"
 }

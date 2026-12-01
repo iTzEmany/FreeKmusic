@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
@@ -18,21 +19,48 @@ import '../services/stream/stream_key.dart' show displayArtist, isStreamKey, str
 import 'database_providers.dart';
 import 'jam_providers.dart';
 import 'player_providers.dart';
+import 'settings_providers.dart' show settingsProvider;
 import 'share_hub.dart';
 import 'share_providers.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 
-export '../services/share/continue_limits.dart' show kContinueApplyTimeout, kContinueTimeout, kContinueUndoWindow;
+export '../services/share/continue_limits.dart'
+    show kContinueApplyTimeout, kContinuePollPeriod, kContinueTimeout, kContinueUndoWindow;
 
 /// Largest difference of length between a track and its copy for them to be the same song (R95).
 const kContinueDurationToleranceMs = 3000;
 
 class ContinueNowPlaying {
-  const ContinueNowPlaying({required this.title, required this.artist, required this.playing});
+  const ContinueNowPlaying({required this.title, required this.artist, required this.playing, this.key = ''});
 
   final String title;
   final String artist;
   final bool playing;
+
+  /// Same song, same key on every device (see [continueTrackKey]).
+  final String key;
+}
+
+/// «Continua qui da NOME»: a device of mine plays now and this one does not play the same thing (172.3).
+/// The pill calls `ContinueController.takeFrom(peerId)`; its X calls `dismissSuggestion(trackKey)`.
+class ContinueSuggestion {
+  const ContinueSuggestion({
+    required this.peerId,
+    required this.peerName,
+    required this.title,
+    required this.artist,
+    required this.trackKey,
+  });
+
+  /// [artist] is '' when unknown.
+  final String peerId, peerName, title, artist, trackKey;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ContinueSuggestion && other.peerId == peerId && other.trackKey == trackKey && other.title == title;
+
+  @override
+  int get hashCode => Object.hash(peerId, trackKey, title);
 }
 
 class ContinuePeer {
@@ -52,7 +80,17 @@ class ContinuePeer {
 }
 
 class ContinueState {
-  const ContinueState({this.peers = const [], this.listeningOnId, this.listeningOnName, this.busy = false, this.lanFailed = 0});
+  const ContinueState({
+    this.peers = const [],
+    this.listeningOnId,
+    this.listeningOnName,
+    this.busy = false,
+    this.lanFailed = 0,
+    this.suggestion,
+  });
+
+  /// See [continueSuggestionProvider].
+  final ContinueSuggestion? suggestion;
 
   final List<ContinuePeer> peers;
 
@@ -280,6 +318,14 @@ final continueJamActiveProvider = Provider<bool Function()>((ref) => () => ref.r
 final continueTimeoutProvider = Provider<Duration>((ref) => kContinueTimeout);
 final continueApplyTimeoutProvider = Provider<Duration>((ref) => kContinueApplyTimeout);
 final continueClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+/// Period of the suggestion poll (a test shortens it).
+final continuePollPeriodProvider = Provider<Duration>((ref) => kContinuePollPeriod);
+final _suggestOnProvider = Provider<bool>((ref) => ref.watch(settingsProvider.select((s) => s.suggestContinueHere)));
+
+/// The pill «Continua qui da NOME»; null when there is nothing to offer (setting off, Jam, nothing plays on my
+/// other devices, the same track plays here, or it was dismissed).
+final continueSuggestionProvider =
+    Provider<ContinueSuggestion?>((ref) => ref.watch(continueProvider.select((s) => s.suggestion)));
 
 final continueProvider = NotifierProvider<ContinueController, ContinueState>(ContinueController.new);
 
@@ -291,6 +337,11 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   String? _listeningOnId, _listeningOnName;
   bool _busy = false;
   int _lanFailed = 0;
+  bool _polling = false, _foreground = true;
+  Timer? _timer;
+  String? _ownKey; // what plays here now, as [continueTrackKey]
+  final _dismissed = <String>{};
+  final _capable = <String, bool>{}; // by peer id and address: «Continua qui» does not change until it restarts
 
   ShareHubNotifier get _hub => ref.read(shareHubProvider.notifier);
   ContinuePlayer get _player => ref.read(continuePlayerProvider);
@@ -314,21 +365,74 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     };
     final peers = ref.watch(shareHubProvider.select((s) => s.peers));
     final mine = {for (final d in ref.watch(myDevicesProvider)) d.id};
+    // Polls the other devices only with the app on screen and the setting on (RNF-16).
+    final suggest = ref.watch(_suggestOnProvider);
+    _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
+    final life = AppLifecycleListener(onStateChange: (s) {
+      _foreground = _isForeground(s);
+      _syncTimer(suggest, refreshNow: true);
+    });
+    ref.onDispose(() {
+      life.dispose();
+      _timer?.cancel();
+      _timer = null;
+    });
+    _syncTimer(suggest);
     return _state([for (final p in peers) if (mine.contains(p.id)) p]);
   }
 
-  ContinueState _state(List<Peer> peers) => ContinueState(
-        peers: [for (final p in peers) ContinuePeer(
+  // Like the nearby Jams: inactive (a window without focus) still counts as on screen.
+  static bool _isForeground(AppLifecycleState? s) =>
+      s == null || (s != AppLifecycleState.paused && s != AppLifecycleState.hidden && s != AppLifecycleState.detached);
+
+  void _syncTimer(bool suggest, {bool refreshNow = false}) {
+    final want = suggest && _foreground;
+    if (!want) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    if (_timer != null) return;
+    _timer = Timer.periodic(ref.read(continuePollPeriodProvider), (_) => unawaited(refresh(poll: true)));
+    if (refreshNow) unawaited(refresh(poll: true));
+  }
+
+  ContinueSuggestion? _suggestion(List<ContinuePeer> peers) {
+    if (!ref.read(_suggestOnProvider) || ref.read(continueJamActiveProvider)()) return null;
+    for (final p in peers) {
+      final n = p.nowPlaying;
+      if (n == null || !n.playing || !p.capable || !p.reachable || n.key.isEmpty) continue;
+      if (n.key == _ownKey || _dismissed.contains(n.key)) continue;
+      return ContinueSuggestion(peerId: p.id, peerName: p.name, title: n.title, artist: n.artist, trackKey: n.key);
+    }
+    return null;
+  }
+
+  /// X on the pill: this track is not offered again; the next one is.
+  void dismissSuggestion(String trackKey) {
+    _dismissed.add(trackKey);
+    _publish();
+  }
+
+  ContinueState _state(List<Peer> peers) {
+    final ps = [
+      for (final p in peers)
+        ContinuePeer(
           peer: p,
           capable: _info[p.id]?.capable ?? p.tlsPort != null,
           reachable: _info[p.id]?.reachable ?? true,
           nowPlaying: _info[p.id]?.nowPlaying,
-        )],
-        listeningOnId: _listeningOnId,
-        listeningOnName: _listeningOnName,
-        busy: _busy,
-        lanFailed: _lanFailed,
-      );
+        ),
+    ];
+    return ContinueState(
+      peers: ps,
+      listeningOnId: _listeningOnId,
+      listeningOnName: _listeningOnName,
+      busy: _busy,
+      lanFailed: _lanFailed,
+      suggestion: _suggestion(ps),
+    );
+  }
 
   void _clearListening() {
     _listeningOnId = _listeningOnName = null;
@@ -343,48 +447,74 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
 
   Stream<ContinueOutcome> get arrivals => _arrivals.stream;
 
-  /// Lets the screen know the peers must be re-read (the sheet opens).
-  Future<void> refresh() async {
-    for (final p in state.peers) {
-      final pin = _pinOf(p.id);
-      var info = ContinuePeer(peer: p.peer);
-      if (pin == null) {
-        _info[p.id] = info; // no saved fingerprint (removed meanwhile): nothing to talk to
-        continue;
+  /// Re-reads what the other devices play (`/continue/now`, all at once). The sheet calls it (and forgets what
+  /// it knew of «Continua qui»); the poll [poll]s it, one at a time and with what it already knows.
+  Future<void> refresh({bool poll = false}) async {
+    if (_polling) return;
+    if (poll && (_busy || ref.read(continueJamActiveProvider)())) return;
+    _polling = true;
+    try {
+      if (!poll) _capable.clear();
+      final peers = [for (final p in state.peers) p.peer];
+      final infos = await Future.wait([for (final p in peers) _ask(p)]);
+      for (var i = 0; i < peers.length; i++) {
+        _info[peers[i].id] = infos[i];
       }
-      try {
-        if (!await _client.capable(p.peer)) {
-          _info[p.id] = info;
-          continue;
-        }
-        info = ContinuePeer(peer: p.peer, capable: true);
-        final s = await _client.state(p.peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
-        info = ContinuePeer(
-            peer: p.peer,
-            capable: true,
-            nowPlaying: s == null
-                ? null
-                : ContinueNowPlaying(title: s.title, artist: s.artist ?? '', playing: s.playing));
-      } on ContinueException catch (e) {
-        info = ContinuePeer(
-            peer: p.peer,
-            capable: e.failure != ContinueFailure.outdated && info.capable,
-            reachable: e.failure != ContinueFailure.unreachable);
-      } on TimeoutException {
-        info = ContinuePeer(peer: p.peer, capable: true, reachable: false);
-      } on Object catch (e, st) {
-        AppLog.w('continue: could not ask ${p.name}', e, st);
-        info = ContinuePeer(peer: p.peer, capable: info.capable, reachable: false);
-      }
-      _info[p.id] = info;
+      if (infos.any((i) => i.nowPlaying?.playing ?? false)) await _readOwnKey();
+      _checkListening();
+      if (ref.mounted) _publish();
+    } finally {
+      _polling = false;
     }
-    // The other device stopped or has nothing left: the line «In ascolto su» goes (R-285).
+  }
+
+  Future<void> _readOwnKey() async {
+    try {
+      final s = _player.read();
+      if (!s.playing || s.ids.isEmpty) return _ownKey = null;
+      final r = (await _player.refsOf([s.ids[s.index.clamp(0, s.ids.length - 1)]])).values.firstOrNull;
+      _ownKey = r == null ? null : continueTrackKey(r.title, r.artist, r.streamKey);
+    } on Object catch (e, st) {
+      AppLog.w('continue: could not read what plays here', e, st);
+    }
+  }
+
+  Future<ContinuePeer> _ask(Peer p) async {
+    var info = ContinuePeer(peer: p);
+    if (_pinOf(p.id) == null) return info; // no saved fingerprint (removed meanwhile): nothing to talk to
+    try {
+      return await _askNow(p, info).timeout(ref.read(continueTimeoutProvider));
+    } on ContinueException catch (e) {
+      return ContinuePeer(
+          peer: p,
+          capable: e.failure != ContinueFailure.outdated && info.capable,
+          reachable: e.failure != ContinueFailure.unreachable);
+    } on TimeoutException {
+      return ContinuePeer(peer: p, capable: true, reachable: false);
+    } on Object catch (e, st) {
+      AppLog.w('continue: could not ask ${p.name}', e, st);
+      return ContinuePeer(peer: p, capable: info.capable, reachable: false);
+    }
+  }
+
+  Future<ContinuePeer> _askNow(Peer p, ContinuePeer info) async {
+    final addr = '${p.id}@${p.host}:${p.port}/${p.tlsPort}';
+    final capable = _capable[addr] ??= await _client.capable(p);
+    if (!capable) return info;
+    final n = await _client.now(p, pin: _pinOf(p.id));
+    return ContinuePeer(
+        peer: p,
+        capable: true,
+        nowPlaying: n == null ? null : ContinueNowPlaying(title: n.title, artist: n.artist, playing: n.playing, key: n.key));
+  }
+
+  /// The other device stopped or has nothing left: the line «In ascolto su» goes (R-285).
+  void _checkListening() {
     final on = _listeningOnId;
     final i = on == null ? null : _info[on];
     if (i != null && i.reachable && i.capable && !(i.nowPlaying?.playing ?? false)) {
       _listeningOnId = _listeningOnName = null;
     }
-    _publish();
   }
 
   String? _pinOf(String id) => ref.read(trustedDevicesProvider).byId(id)?.fingerprint;
@@ -463,6 +593,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
           rethrow;
         }
         if (_listeningOnId == peerId) _listeningOnId = _listeningOnName = null;
+        _info[peerId] = ContinuePeer(peer: peer, capable: true); // it paused: no pill until the next read
         final out = ContinueOutcome(peerName: peer.name, skipped: applied.skipped);
         _arrived(out);
         return out;
@@ -541,6 +672,14 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
 
   @override
   bool get jamActive => ref.read(continueJamActiveProvider)();
+
+  @override
+  Future<ContinueNow?> nowPlaying() async {
+    final s = _player.read();
+    if (s.ids.isEmpty) return null;
+    final r = (await _player.refsOf([s.ids[s.index.clamp(0, s.ids.length - 1)]])).values.firstOrNull;
+    return r == null ? null : ContinueNow(playing: s.playing, title: r.title, artist: r.artist ?? '', key: continueTrackKey(r.title, r.artist, r.streamKey));
+  }
 
   @override
   Future<ContinueSnapshot?> currentSnapshot({String? leaseFor}) => _snapshot(leaseFor: leaseFor);

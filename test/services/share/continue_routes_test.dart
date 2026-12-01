@@ -51,6 +51,7 @@ void main() {
             isMine: mine.contains,
             jamActive: () => jam,
             snapshot: ({leaseFor}) async => _snap,
+            now: () async => const ContinueNow(playing: true, title: 'x', artist: 'A', key: 'k1'),
             onTake: (s, fp) => onTake(s),
             onRelease: (fp) async => released.add(fp),
           ),
@@ -97,6 +98,14 @@ void main() {
       expect(await failure(c.release(peer)), ContinueFailure.refused);
     }
     expect(released, isEmpty);
+  });
+
+  test('172.3 /continue/now: four light fields for my device; not mine is refused, a Jam answers jam', () async {
+    final n = await client(idA).now(peer, pin: idB.fingerprint);
+    expect((n!.playing, n.title, n.artist, n.key), (true, 'x', 'A', 'k1'));
+    expect(await failure(client(idC).now(peer)), ContinueFailure.refused); // 403
+    jam = true;
+    expect(await failure(client(idA).now(peer, pin: idB.fingerprint)), ContinueFailure.jam);
   });
 
   test('a Jam here answers jam to every route', () async {
@@ -204,6 +213,12 @@ void main() {
     expect(await failure(client(idA).capable(peer)), ContinueFailure.unreachable);
     final noTls = Peer(id: 'b', name: 'B', host: '127.0.0.1', port: 1, platform: 'linux');
     expect(await failure(client(idA).state(noTls)), ContinueFailure.outdated);
+  });
+
+  test('the same song has the same key on any device, a stream by its stream key', () {
+    expect(continueTrackKey('t', 'a', null), continueTrackKey('t', 'a', null));
+    expect(continueTrackKey('t', 'a', null), isNot(continueTrackKey('t', 'b', null)));
+    expect(continueTrackKey('t', 'a', 'yt:1'), 'yt:1');
   });
 
   group('file route', () {

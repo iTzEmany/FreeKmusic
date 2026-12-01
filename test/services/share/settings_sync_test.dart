@@ -128,6 +128,7 @@ void main() {
     'deviceName',
     'acoustId', // sends audio fingerprints to an outside service: each device decides
     'pauseOnZeroVolume',
+    'suggestContinueHere', // a device's own choice
     'blurredChrome',
     'closeToTray', // a PC without a tray must not be hidden by another's choice (D-729)
     'enrichOnMetered',

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/providers/player_providers.dart' show isPlayingProvider;
+import 'package:codecore/data/settings/settings_store.dart';
+import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
 import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart' show LanSource;
@@ -15,7 +17,9 @@ import 'package:codecore/services/share/continue_snapshot.dart';
 import 'package:codecore/services/share/discovery.dart' show Peer;
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 TrackRef ref(String t, {int ms = 200000}) => TrackRef(title: t, folder: '/m', relPath: '$t.mp3', durationMs: ms);
 
@@ -134,7 +138,19 @@ class FakeClient implements ContinueClient {
   final taken = <ContinueSnapshot>[];
   final pins = <String?>[];
   final lanAsked = <bool>[];
-  int released = 0;
+  int released = 0, nowCalls = 0, capableCalls = 0;
+  Future<void>? nowGate;
+
+  @override
+  Future<ContinueNow?> now(Peer peer, {String? pin}) async {
+    nowCalls++;
+    await nowGate;
+    _check(fail);
+    final r = remote;
+    return r == null
+        ? null
+        : ContinueNow(playing: r.playing, title: r.title, artist: r.artist ?? '', key: continueTrackKey(r.title, r.artist, null));
+  }
 
   void _check(ContinueFailure? f) {
     if (f != null) throw ContinueException(f);
@@ -165,6 +181,7 @@ class FakeClient implements ContinueClient {
 
   @override
   Future<bool> capable(Peer peer) async {
+    capableCalls++;
     if (capableError != null) throw capableError!;
     return capableAnswer;
   }
@@ -176,6 +193,7 @@ PlayerState own({List<int> ids = const [1, 2, 3], int index = 1, int ms = 30000,
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late FakePlayer player;
   late FakeClient client;
   late DateTime now;
@@ -185,7 +203,9 @@ void main() {
 
   ContinueController ctl() => c.read(continueProvider.notifier);
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    final store = SettingsStore(await SharedPreferences.getInstance());
     now = DateTime.utc(2026, 12, 1, 10);
     jam = false;
     playing = StreamController<bool>.broadcast();
@@ -194,6 +214,8 @@ void main() {
     player = FakePlayer(own(), {'a': 11, 'b': 12, 'c': 13});
     player.refs.addAll({1: ref('x'), 2: ref('y'), 3: ref('z')});
     c = ProviderContainer(overrides: [
+      settingsStoreProvider.overrideWithValue(store),
+      continuePollPeriodProvider.overrideWithValue(const Duration(milliseconds: 50)),
       shareHubProvider.overrideWith(_Hub.new),
       trustedDevicesProvider.overrideWith(_Trusted.new),
       continuePlayerProvider.overrideWithValue(player),
@@ -706,5 +728,132 @@ void main() {
       const TrackRef(title: 'Nope', artist: 'A', durationMs: 1000),
     ], resolver, durationOf);
     expect(out, [1, null, null]);
+  });
+
+  group('172.3 suggestion', () {
+    // The listener asserts valid transitions: resumed - inactive - hidden - paused.
+    void lifecycle(AppLifecycleState st) {
+      const order = [AppLifecycleState.resumed, AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused];
+      final b = TestWidgetsFlutterBinding.instance;
+      var i = order.indexOf(b.lifecycleState ?? AppLifecycleState.resumed);
+      final to = order.indexOf(st);
+      while (i != to) {
+        i += to > i ? 1 : -1;
+        b.handleAppLifecycleStateChanged(order[i]);
+      }
+    }
+
+    tearDown(() => lifecycle(AppLifecycleState.resumed));
+
+    test('polls /continue/now on a period while in the foreground; the first poll shows the pill', () async {
+      client.remote = remoteSnap();
+      c.read(continueProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(client.nowCalls, greaterThanOrEqualTo(3));
+      final s = c.read(continueSuggestionProvider)!;
+      expect((s.peerId, s.peerName, s.title, s.artist.isEmpty), ('b', 'B', 'b', true));
+    });
+
+    test('no polling in the background; it resumes when the app comes back', () async {
+      client.remote = remoteSnap();
+      lifecycle(AppLifecycleState.paused);
+      c.read(continueProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(client.nowCalls, 0);
+      expect(c.read(continueSuggestionProvider), isNull);
+      lifecycle(AppLifecycleState.resumed);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(client.nowCalls, greaterThan(0));
+      lifecycle(AppLifecycleState.paused);
+      await pumpEventQueue();
+      final n = client.nowCalls;
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(client.nowCalls, n);
+    });
+
+    test('setting off: no polling and no suggestion; back on, it works', () async {
+      c.read(settingsProvider.notifier).setSuggestContinueHere(false);
+      client.remote = remoteSnap();
+      c.read(continueProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(client.nowCalls, 0);
+      expect(c.read(continueSuggestionProvider), isNull);
+      c.read(settingsProvider.notifier).setSuggestContinueHere(true);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(c.read(continueSuggestionProvider), isNotNull);
+    });
+
+    test('a slow refresh is not overlapped by the next tick', () async {
+      client.remote = remoteSnap();
+      final gate = Completer<void>();
+      client.nowGate = gate.future;
+      c.read(continueProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(client.nowCalls, 1);
+      gate.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(client.nowCalls, greaterThan(1));
+    });
+
+    test('only a peer that plays gives a pill; nothing when it is paused or nothing plays', () async {
+      client.remote = remoteSnap(playing: false);
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNull);
+      client.remote = null;
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNull);
+      client.remote = remoteSnap();
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNotNull);
+    });
+
+    test('not offered when this device plays the same track, or a Jam runs', () async {
+      client.remote = remoteSnap(); // plays 'b' there
+      player.st = own(ids: [1], index: 0);
+      player.refs[1] = TrackRef(title: 'b', durationMs: 1);
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNull);
+      player.refs[1] = ref('other');
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNotNull);
+      jam = true;
+      await ctl().refresh(); // the poll is skipped with a Jam; the read of the sheet publishes the state
+      expect(c.read(continueSuggestionProvider), isNull);
+    });
+
+    test('dismiss hides that track for good; the next track shows again', () async {
+      client.remote = remoteSnap();
+      await ctl().refresh();
+      final first = c.read(continueSuggestionProvider)!;
+      ctl().dismissSuggestion(first.trackKey);
+      expect(c.read(continueSuggestionProvider), isNull);
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNull);
+      client.remote = remoteSnap(index: 2);
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider)!.title, 'c');
+    });
+
+    test('takeFrom clears the pill at once', () async {
+      client.remote = remoteSnap();
+      await ctl().refresh();
+      expect(c.read(continueSuggestionProvider), isNotNull);
+      await ctl().takeFrom('b');
+      expect(c.read(continueSuggestionProvider), isNull);
+    });
+
+    test('capable is asked once per peer for the polls; the sheet asks again', () async {
+      client.remote = remoteSnap();
+      await ctl().refresh(poll: true);
+      await ctl().refresh(poll: true);
+      expect(client.capableCalls, 1);
+      await ctl().refresh();
+      expect(client.capableCalls, 2);
+    });
+
+    test('/continue/now of this device: the current track, light', () async {
+      final n = (await ctl().nowPlaying())!;
+      expect((n.playing, n.title, n.key), (true, 'y', continueTrackKey('y', null, null)));
+    });
   });
 }

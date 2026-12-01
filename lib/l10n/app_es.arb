@@ -4521,5 +4521,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSharingWith": "Compartiendo canciones con {name}",
+  "@continueSharingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestion": "En {name} suena {track}",
+  "@continueSuggestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestionAction": "Continuar aquí",
+  "continueSuggestionDismiss": "Ahora no",
+  "continueSuggestSetting": "Sugerir continuar aquí",
+  "continueSuggestSettingHint": "Muestra un aviso cuando otro de tus dispositivos está reproduciendo"
 }

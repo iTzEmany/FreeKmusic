@@ -31,10 +31,36 @@ abstract class ContinueHost {
   /// [leaseFor]: fingerprint of the arrival that will fetch the missing files; the snapshot then carries a lease.
   Future<ContinueSnapshot?> currentSnapshot({String? leaseFor});
 
+  /// What plays here, light (no refs, no lease); null when nothing does.
+  Future<ContinueNow?> nowPlaying();
+
   /// [callerFp] is the fingerprint of the sender, to name it in the arrival notice.
   Future<bool> acceptTake(ContinueSnapshot s, String callerFp);
   Future<void> handleRelease(String callerFp);
 }
+
+/// `GET /continue/now`: what a device plays, in four fields. [key] is the same for the same song on any device.
+class ContinueNow {
+  const ContinueNow({required this.playing, required this.title, required this.artist, required this.key});
+
+  final bool playing;
+  final String title, artist, key;
+
+  Map<String, Object> toJson() => {'playing': playing, 'title': title, 'artist': artist, 'trackKey': key};
+
+  static ContinueNow? fromJson(Object? j) => j is Map && j['title'] is String && j['trackKey'] is String
+      ? ContinueNow(
+          playing: j['playing'] == true,
+          title: j['title'] as String,
+          artist: j['artist'] is String ? j['artist'] as String : '',
+          key: j['trackKey'] as String)
+      : null;
+}
+
+/// Identity of a track across devices: the stream key, else title and artist.
+String continueTrackKey(String title, String? artist, String? streamKey) => streamKey ?? '$title\u0000${artist ?? ''}';
+
+Future<ContinueNow?> _noNow() async => null;
 
 /// Key of `/hello` that says a device speaks «Continua qui»; absent on older versions.
 const kContinueCapability = 'continue';
@@ -44,6 +70,7 @@ const kContinueCapability = 'continue';
 ///
 /// * `GET /state` — `{snapshot}`: what plays here, `null` when nothing does.
 /// * `GET /state/lan` — the same, with a lease for the caller to fetch the files it lacks (`lan`).
+/// * `GET /now` — `{now}`: `{playing, title, artist, trackKey}` of the current track, `null` when nothing plays.
 /// * `POST /take` — the snapshot to continue here; answers only when [onTake] said it plays (true) or not (422).
 /// * `POST /release` — «I play it now»: [onRelease] pauses here.
 ///
@@ -52,6 +79,7 @@ Handler buildContinueRouter({
   required bool Function(String fp) isMine,
   required bool Function() jamActive,
   required Future<ContinueSnapshot?> Function({String? leaseFor}) snapshot,
+  Future<ContinueNow?> Function() now = _noNow,
   required Future<bool> Function(ContinueSnapshot s, String callerFp) onTake,
   required Future<void> Function(String callerFp) onRelease,
   Duration timeout = kContinueServeTimeout,
@@ -93,6 +121,7 @@ Handler buildContinueRouter({
       });
   router.get('/state', (Request r) => state(r, lan: false));
   router.get('/state/lan', (Request r) => state(r, lan: true));
+  router.get('/now', (Request r) => guarded(r, (fp) async => json(200, {'now': (await now())?.toJson()})));
   router.post('/take', (Request r) => guarded(exclusive: true, r, (fp) async {
         final Object? body;
         try {
@@ -176,6 +205,9 @@ class ContinueClient {
     if (j['snapshot'] == null) return null;
     return ContinueSnapshot.fromJson(j['snapshot']) ?? (throw const ContinueException(ContinueFailure.unreachable));
   }
+
+  /// What [peer] plays, or null when nothing does (light: the poll of the suggestion).
+  Future<ContinueNow?> now(Peer peer, {String? pin}) async => ContinueNow.fromJson((await _call(peer, pin, 'GET', '/now'))['now']);
 
   /// Returns when [peer] plays [s].
   Future<void> take(Peer peer, ContinueSnapshot s, {String? pin}) =>

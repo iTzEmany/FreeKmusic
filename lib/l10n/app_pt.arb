@@ -4707,5 +4707,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSharingWith": "A partilhar faixas com {name}",
+  "@continueSharingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestion": "No {name} está a tocar {track}",
+  "@continueSuggestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestionAction": "Continuar aqui",
+  "continueSuggestionDismiss": "Agora não",
+  "continueSuggestSetting": "Sugerir continuar aqui",
+  "continueSuggestSettingHint": "Mostra um aviso quando outro dos teus dispositivos está a reproduzir"
 }

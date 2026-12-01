@@ -4521,5 +4521,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "continueSharingWith": "Sharing tracks with {name}",
+  "@continueSharingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestion": "{name} is playing {track}",
+  "@continueSuggestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "continueSuggestionAction": "Continue here",
+  "continueSuggestionDismiss": "Not now",
+  "continueSuggestSetting": "Suggest continuing here",
+  "continueSuggestSettingHint": "Shows a prompt when another of your devices is playing"
 }
