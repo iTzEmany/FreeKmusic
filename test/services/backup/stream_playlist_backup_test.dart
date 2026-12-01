@@ -147,6 +147,26 @@ void main() {
     expect([for (final t in await here.select(here.tracks).get()) t.path], ['stream:youtube:eeeeeeeeee1']);
   });
 
+  test('an episode (kind 1) in a playlist travels as a path reference; on a device without it the entry is skipped and counted (D-546)', () async {
+    final src = AppDatabase(NativeDatabase.memory());
+    addTearDown(src.close);
+    await addLibrary(src, 'a');
+    final ep = await src.into(src.tracks).insert(TracksCompanion.insert(
+        path: 'https://cdn.x/e1.mp3', title: 'Ep', albumKey: 'podcast|1', format: 'mp3', sizeBytes: 0, mtimeMs: 0, addedAt: 1, kind: const Value(kEpisodeKind)));
+    final pl = PlaylistRepository(src);
+    final id = await pl.create('Mixed');
+    await pl.addTracks(id, [await idOf(src, 'a'), ep]);
+    final data = UserData.fromJson(jsonDecode(jsonEncode((await collectUserData(src)).toJson())) as Map<String, dynamic>);
+    expect(data.playlists.single.items, hasLength(2));
+
+    final here = AppDatabase(NativeDatabase.memory());
+    addTearDown(here.close);
+    await addLibrary(here, 'a');
+    final report = await mergeUserData(here, data, await PlaylistSyncRepository(here).resolver());
+    expect(report.playlistItemsSkipped, 1);
+    expect((await playlist(here, 'Mixed')).map((r) => r.$3), ['a']);
+  });
+
   // D-607: a streamed track the user saved is library content and travels with its user data.
   group('saved stream rows (D-607)', () {
     Future<AppDatabase> savedSource() async {

@@ -292,6 +292,9 @@ class PodcastEpisodes extends Table {
   TextColumn get mimeType => text().nullable()();
   IntColumn get sizeBytes => integer().nullable()();
   TextColumn get description => text().nullable()();
+
+  /// The episode's web page (`<link>` of the feed item), for sharing; null when the feed has none.
+  TextColumn get link => text().nullable()();
   IntColumn get trackId => integer().nullable().references(
     Tracks,
     #id,

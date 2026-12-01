@@ -13,6 +13,7 @@ class PodcastEpisodeInfo {
     this.mimeType,
     this.sizeBytes,
     this.description,
+    this.link,
   });
 
   /// The feed's own id for the episode (the enclosure address when it has none).
@@ -26,6 +27,9 @@ class PodcastEpisodeInfo {
 
   /// Plain text: tags stripped, entities decoded.
   final String? description;
+
+  /// The episode's web page (`<link>`), only when it is an http(s) address.
+  final String? link;
 }
 
 /// What a feed says about the show and its episodes.

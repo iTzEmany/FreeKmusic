@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'package:xml/xml.dart';
 
 import '../../core/text_utils.dart';
+import '../../data/repositories/track_kinds.dart' show isHttpAddress;
 import 'podcast_models.dart';
 
 /// Reads an RSS 2.0 podcast feed (with the `itunes:` tags) off the main
@@ -68,6 +69,7 @@ PodcastEpisodeInfo? _episode(XmlElement item) {
   final type = enclosure!.getAttribute('type')?.trim();
   if (!_isAudio(url, type)) return null;
   final guid = _text(item, 'guid') ?? url;
+  final link = _text(item, 'link');
   return PodcastEpisodeInfo(
     guid: guid,
     title: _plain(_text(item, 'title')) ?? guid,
@@ -77,6 +79,7 @@ PodcastEpisodeInfo? _episode(XmlElement item) {
     mimeType: type == null || type.isEmpty ? null : type,
     sizeBytes: int.tryParse(enclosure.getAttribute('length')?.trim() ?? ''),
     description: _plain(_text(item, 'description') ?? _text(item, 'itunes:summary') ?? _text(item, 'content:encoded')),
+    link: link != null && isHttpAddress(link) ? link : null,
   );
 }
 

@@ -131,6 +131,18 @@ void main() {
     expect(await write(plOf([it(3)]), items: [item(3)]), isNull);
   });
 
+  test('an episode already here (kind 1) is found and put in the playlist; one that is not here is skipped (D-802)', () async {
+    await addFile('/r/a.mp3');
+    await db.into(db.tracks).insert(TracksCompanion.insert(
+        path: '/p/ep.mp3', title: 'Ep', albumKey: 'podcast|1', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1, kind: const Value(1)));
+    final id = await write(
+      plOf([it(1), it(2), it(3)]),
+      items: [item(1), item(2), item(3)],
+      paths: {1: '/r/a.mp3', 2: '/p/ep.mp3'},
+    );
+    expect(await pathsOf(id!), ['/r/a.mp3', '/p/ep.mp3']);
+  });
+
   test('an offer without playlist writes nothing (no playlist object, as today)', () async {
     expect(IncomingOffer(offerId: 'o', fromId: 'f', fromName: 'n', fromHost: 'h', fromPort: 1, token: 't', items: [item(1)]).playlist, isNull);
     expect(await db.visiblePlaylists(), isEmpty);

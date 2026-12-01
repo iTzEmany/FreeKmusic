@@ -9,7 +9,7 @@ import 'tables.dart';
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 25;
+const kSchemaVersion = 26;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
@@ -274,6 +274,16 @@ class AppDatabase extends _$AppDatabase {
         };
         if (cols.isNotEmpty && !cols.contains('video_id')) {
           await m.addColumn(tracks, tracks.videoId);
+        }
+      }
+      if (from < 26) {
+        // Nullable, filled by the next feed refresh; same guard as v24.
+        final cols = {
+          for (final c in await customSelect('PRAGMA table_info(podcast_episodes)').get())
+            c.read<String>('name'),
+        };
+        if (cols.isNotEmpty && !cols.contains('link')) {
+          await m.addColumn(podcastEpisodes, podcastEpisodes.link);
         }
       }
     },

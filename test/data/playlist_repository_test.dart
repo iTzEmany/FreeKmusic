@@ -177,10 +177,15 @@ void main() {
       expect((await repo.watchTracks(p).first).map((t) => t.id), [ids[0], s1, s2]);
     });
 
-    test('addStreamTracks refuses an episode', () async {
+    test('an episode (kind 1) is accepted by addTracks, addStreamTracks and addAtTop, shown and counted (D-802)', () async {
+      await db.customStatement('UPDATE tracks SET kind = 1, duration_ms = 500 WHERE id = ${ids[0]}');
       final p = await repo.create('Mix');
-      await db.customStatement("UPDATE tracks SET kind = 1 WHERE id = ${ids[0]}");
-      expect(await repo.addStreamTracks(p, [ids[0]]), 0);
+      expect(await repo.addTracks(p, [ids[0]]), 1);
+      expect(await repo.addStreamTracks(p, [ids[0], ids[1]]), 1);
+      expect(await repo.addAtTop(p, ids[2]), isTrue);
+      expect((await repo.watchTracks(p).first).map((t) => t.id), [ids[2], ids[0], ids[1]]);
+      final s = (await repo.watchAll().first).single;
+      expect((s.trackCount, s.durationMs), (3, 500));
     });
 
     test('watchAll counts and sums the shadow rows', () async {
@@ -208,11 +213,12 @@ void main() {
       expect((await repo.watchTracks(p).first).map((t) => t.id), ids);
     });
 
-    test('addAtTop refuses an episode', () async {
+    test('a playlist of only songs counts and sums as before', () async {
+      await db.customStatement('UPDATE tracks SET duration_ms = 100, play_count = 1');
       final p = await repo.create('Mix');
-      await db.customStatement('UPDATE tracks SET kind = 1 WHERE id = ${ids[0]}');
-      expect(await repo.addAtTop(p, ids[0]), isFalse);
-      expect(await repo.watchTracks(p).first, isEmpty);
+      await repo.addTracks(p, ids);
+      final s = (await repo.watchAll().first).single;
+      expect((s.trackCount, s.durationMs, s.playCount), (3, 300, 3));
     });
 
     test('nameTaken folds non-ASCII letters and ignores the hidden «Scarica album» playlist', () async {
