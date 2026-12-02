@@ -14146,7 +14146,7 @@ abstract class AppLocalizations {
   /// No description provided for @resumeNoDevices.
   ///
   /// In it, this message translates to:
-  /// **'Nessun dispositivo Bluetooth collegato: collegane uno per sceglierlo'**
+  /// **'Nessun dispositivo Bluetooth abbinato: abbinane uno dalle impostazioni di Android'**
   String get resumeNoDevices;
 
   /// No description provided for @resumePermission.
@@ -14154,6 +14154,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Serve il permesso Bluetooth per vedere i dispositivi'**
   String get resumePermission;
+
+  /// No description provided for @resumePermissionDenied.
+  ///
+  /// In it, this message translates to:
+  /// **'Permesso negato: abilitalo dalle impostazioni dell\'app'**
+  String get resumePermissionDenied;
+
+  /// No description provided for @resumeReadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile leggere i dispositivi Bluetooth'**
+  String get resumeReadFailed;
 
   /// No description provided for @resumeAuto.
   ///

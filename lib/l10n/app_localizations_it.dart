@@ -9131,11 +9131,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get resumeNoDevices =>
-      'Nessun dispositivo Bluetooth collegato: collegane uno per sceglierlo';
+      'Nessun dispositivo Bluetooth abbinato: abbinane uno dalle impostazioni di Android';
 
   @override
   String get resumePermission =>
       'Serve il permesso Bluetooth per vedere i dispositivi';
+
+  @override
+  String get resumePermissionDenied =>
+      'Permesso negato: abilitalo dalle impostazioni dell\'app';
+
+  @override
+  String get resumeReadFailed => 'Impossibile leggere i dispositivi Bluetooth';
 
   @override
   String get resumeAuto => 'Riprendi da solo';

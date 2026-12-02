@@ -25,7 +25,9 @@ class ResumeReceiver : BroadcastReceiver() {
         val device = device(intent) ?: return
         // R121: anything not chosen is dropped before any work.
         if (device.address.uppercase() !in chosen(ctx)) return
-        val skip = if (CompanionResume.handles(ctx, device.address)) "companion" else if (!queueSaved(ctx)) "no queue" else null
+        // The notification always comes (D-802); the companion path only makes it unneeded: if it
+        // started the music, isMusicActive is true when the delay is over.
+        val skip = if (blocked(ctx)) "Jam or remote session" else if (!queueSaved(ctx)) "no queue" else null
         android.util.Log.i("Codecore", "resume: chosen device connected, ${skip ?: "notification in ${DELAY_MS} ms"}")
         if (skip != null) return
         val app = ctx.applicationContext
@@ -91,6 +93,15 @@ class ResumeReceiver : BroadcastReceiver() {
         private const val CHANNEL_ID = "resume"
         private const val NOTIFICATION_ID = 4202
         private const val DELAY_MS = 6000L
+        private const val BLOCKED = "blocked"
+
+        /** Dart: a Jam or remote session owns playback, so nothing may start or notify. */
+        fun setBlocked(ctx: Context, on: Boolean) {
+            ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(BLOCKED, on).apply()
+        }
+
+        fun blocked(ctx: Context): Boolean =
+            ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(BLOCKED, false)
 
         fun chosen(ctx: Context): Set<String> =
             ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getStringSet(KEY, emptySet())!!

@@ -97,14 +97,18 @@ bool handleBluetoothCall(String method, [Object? args]) {
   return false;
 }
 
-Future<BluetoothSnapshot> fetchBluetoothOutputs() async {
+Future<BluetoothSnapshot> fetchBluetoothOutputs() =>
+    _fetch('bluetoothOutputs');
+
+/// Paired audio devices, connected or not (the chooser of «Riprendi»).
+Future<BluetoothSnapshot> fetchBondedBluetooth() => _fetch('bluetoothBonded');
+
+Future<BluetoothSnapshot> _fetch(String method) async {
   if (!_android) return BluetoothSnapshot.empty;
   try {
-    return BluetoothSnapshot.parse(
-      await _channel.invokeMethod<Object>('bluetoothOutputs'),
-    );
+    return BluetoothSnapshot.parse(await _channel.invokeMethod<Object>(method));
   } catch (e, st) {
-    AppLog.w('bluetooth outputs unavailable', e, st);
+    AppLog.w('$method unavailable', e, st);
     return const BluetoothSnapshot(ok: false);
   }
 }
@@ -135,6 +139,16 @@ Future<void> setResumeDevices(List<String> addresses) async {
     await _channel.invokeMethod<void>('setResumeDevices', addresses);
   } catch (e, st) {
     AppLog.w('resume devices not saved natively', e, st);
+  }
+}
+
+/// While true (a Jam runs) the closed-app paths neither start the queue nor notify.
+Future<void> setResumeBlocked(bool blocked) async {
+  if (!_android) return;
+  try {
+    await _channel.invokeMethod<void>('setResumeBlocked', blocked);
+  } catch (e, st) {
+    AppLog.w('resume block not saved natively', e, st);
   }
 }
 

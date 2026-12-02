@@ -9205,11 +9205,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get resumeNoDevices =>
-      'Aucun appareil Bluetooth connecté : connecte-en un pour le choisir';
+      'Aucun appareil Bluetooth associé : associe-en un dans les réglages d’Android';
 
   @override
   String get resumePermission =>
       'L’autorisation Bluetooth est nécessaire pour voir les appareils';
+
+  @override
+  String get resumePermissionDenied =>
+      'Autorisation refusée : active-la dans les réglages de l’app';
+
+  @override
+  String get resumeReadFailed => 'Impossible de lire les appareils Bluetooth';
 
   @override
   String get resumeAuto => 'Reprendre tout seul';

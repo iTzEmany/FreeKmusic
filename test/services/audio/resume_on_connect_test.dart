@@ -7,16 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late StreamController<BluetoothOutput> events;
   late int plays;
-  var active = true, may = true;
-  var chosen = {'AA'};
+  var active = true, busy = false, ready = true;
+  var chosen = {'AA'}, throwOnPlay = false;
 
   ResumeOnConnect make({Duration timeout = const Duration(milliseconds: 40)}) =>
       ResumeOnConnect(
         connected: events.stream,
         chosen: () => chosen,
         bluetoothActive: () async => active,
-        mayPlay: () => may,
-        play: () async => plays++,
+        busy: () => busy,
+        queueReady: () => ready,
+        play: () async {
+          if (throwOnPlay) throw StateError('no audio focus');
+          plays++;
+        },
         timeout: timeout,
         launchTimeout: const Duration(milliseconds: 60),
         poll: const Duration(milliseconds: 5),
@@ -31,7 +35,9 @@ void main() {
     events = StreamController.broadcast();
     plays = 0;
     active = true;
-    may = true;
+    busy = false;
+    ready = true;
+    throwOnPlay = false;
     chosen = {'AA'};
   });
 
@@ -49,12 +55,102 @@ void main() {
     r.dispose();
   });
 
-  test('already playing, Jam on or empty queue: no play (R-342)', () async {
+  test('already playing or Jam on: no play (R-342)', () async {
     final r = make();
-    may = false;
+    busy = true;
     await connect('AA');
     expect(plays, 0);
     r.dispose();
+  });
+
+  test('an empty queue never restored: no play, bounded wait', () async {
+    final r = make();
+    ready = false;
+    await connect('AA');
+    expect(plays, 0);
+    r.dispose();
+  });
+
+  test('the queue is restored after the event: plays', () async {
+    final r = make();
+    ready = false;
+    events.add(const BluetoothOutput(name: 'x', address: 'AA'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    ready = true;
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(plays, 1);
+    r.dispose();
+  });
+
+  test('the user starts playing during the wait: no play', () async {
+    active = false;
+    final r = make(timeout: const Duration(milliseconds: 200));
+    events.add(const BluetoothOutput(name: 'x', address: 'AA'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    busy = true;
+    active = true;
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(plays, 0);
+    r.dispose();
+  });
+
+  test('the device is un-chosen during the wait: no play', () async {
+    active = false;
+    final r = make(timeout: const Duration(milliseconds: 200));
+    events.add(const BluetoothOutput(name: 'x', address: 'AA'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    chosen = {};
+    active = true;
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(plays, 0);
+    r.dispose();
+  });
+
+  test('a storm of events plays once (guard and cooldown)', () async {
+    final r = make();
+    for (var i = 0; i < 5; i++) {
+      events.add(const BluetoothOutput(name: 'x', address: 'AA'));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    events.add(const BluetoothOutput(name: 'x', address: 'AA'));
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(plays, 1);
+    r.dispose();
+  });
+
+  test('a tap and a connection together play once', () async {
+    final r = make();
+    events.add(const BluetoothOutput(name: 'x', address: 'AA'));
+    await r.resumeNow();
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(plays, 1);
+    r.dispose();
+  });
+
+  test('play throwing is logged and the next event plays', () async {
+    final r = make();
+    throwOnPlay = true;
+    await connect('AA');
+    expect(plays, 0);
+    throwOnPlay = false;
+    await connect('AA');
+    expect(plays, 1);
+    r.dispose();
+  });
+
+  test('dispose during the wait: neither path plays', () async {
+    active = false;
+    ready = false;
+    final r = make(timeout: const Duration(milliseconds: 200));
+    events.add(const BluetoothOutput(name: 'x', address: 'AA'));
+    final f = r.resumeNow();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    r.dispose();
+    active = true;
+    ready = true;
+    await f;
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(plays, 0);
   });
 
   test(
@@ -80,22 +176,26 @@ void main() {
   });
 
   test('the notification tap plays once the queue is back (R-341)', () async {
-    may = false;
+    ready = false;
     final r = make();
     final f = r.resumeNow();
     await Future<void>.delayed(const Duration(milliseconds: 20));
-    may = true;
+    ready = true;
     await f;
     expect(plays, 1);
     r.dispose();
   });
 
   test(
-    'the notification tap with something already playing: no play',
+    'the tap with something playing: no play, even if it stops later',
     () async {
-      may = false;
+      busy = true;
       final r = make();
-      await r.resumeNow();
+      final f = r.resumeNow();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      busy = false;
+      await f;
+      await Future<void>.delayed(const Duration(milliseconds: 40));
       expect(plays, 0);
       r.dispose();
     },

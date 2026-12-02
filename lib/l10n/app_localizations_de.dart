@@ -9170,11 +9170,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get resumeNoDevices =>
-      'Kein Bluetooth-Gerät verbunden: verbinde eines, um es zu wählen';
+      'Kein gekoppeltes Bluetooth-Gerät: koppele eines in den Android-Einstellungen';
 
   @override
   String get resumePermission =>
       'Für die Geräteliste ist die Bluetooth-Berechtigung nötig';
+
+  @override
+  String get resumePermissionDenied =>
+      'Berechtigung verweigert: aktiviere sie in den App-Einstellungen';
+
+  @override
+  String get resumeReadFailed =>
+      'Die Bluetooth-Geräte konnten nicht gelesen werden';
 
   @override
   String get resumeAuto => 'Von selbst fortsetzen';

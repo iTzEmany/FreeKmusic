@@ -19,16 +19,19 @@ void main() {
     Map<String, Object?> reply, [
     List<String>? calls,
     bool companion = false,
+    List<String> associated = const [],
   ]) => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(channel, (c) async {
         calls?.add(
           '${c.method}${c.arguments is String ? ' ${c.arguments}' : ''}',
         );
         return switch (c.method) {
-          'bluetoothOutputs' => reply,
+          'bluetoothBonded' => reply,
           'companionSupported' => companion,
-          'companionAssociations' => <String>[],
+          'companionAssociations' => associated,
+          'requestBluetoothPermission' => false,
           'companionAssociate' => true,
+          'companionDisassociate' => true,
           _ => null,
         };
       });
@@ -127,6 +130,80 @@ void main() {
     await t.tap(find.text('Riprendi da solo'));
     await t.pumpAndSettle();
     expect(calls, contains('companionAssociate AA:01'));
+    await h.dispose(t);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a failed read says so, not «no devices»', (t) async {
+    fake({'permission': true, 'outputs': [], 'ok': false});
+    final (h, _) = await pump(t);
+    expect(find.text('Impossibile leggere i dispositivi Bluetooth'), findsOneWidget);
+    expect(find.textContaining('Nessun dispositivo Bluetooth'), findsNothing);
+    await h.dispose(t);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a denied permission shows a hint', (t) async {
+    fake({'permission': false, 'outputs': []});
+    final (h, _) = await pump(t);
+    await t.tap(find.text('Serve il permesso Bluetooth per vedere i dispositivi'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Permesso negato'), findsOneWidget);
+    await h.dispose(t);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a chosen device no longer listed stays, to be switched off', (t) async {
+    fake({'permission': true, 'outputs': []});
+    final (h, c) = await pump(t);
+    c
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(resumeDevices: ['ZZ:09']));
+    await t.pumpAndSettle();
+    expect(find.text('ZZ:09'), findsOneWidget);
+    await h.dispose(t);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('«Riprendi da solo» is on only when every chosen device has it', (t) async {
+    fake(
+      {
+        'permission': true,
+        'outputs': [
+          {'name': 'A', 'address': 'AA:01'},
+          {'name': 'B', 'address': 'BB:02'},
+        ],
+      },
+      null,
+      true,
+      ['AA:01'],
+    );
+    final (h, c) = await pump(t);
+    c
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(resumeDevices: ['AA:01', 'BB:02']));
+    await t.pumpAndSettle();
+    final auto = find.ancestor(
+      of: find.text('Riprendi da solo'),
+      matching: find.byType(SwitchListTile),
+    );
+    expect(t.widget<SwitchListTile>(auto).value, isFalse);
+    await h.dispose(t);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('un-choosing an associated device drops its association', (t) async {
+    final calls = <String>[];
+    fake(one, calls, true, ['AA:01']);
+    final (h, c) = await pump(t);
+    c
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(resumeDevices: ['AA:01']));
+    await t.pumpAndSettle();
+    await t.tap(find.text('JBL Flip'));
+    await t.pumpAndSettle();
+    expect(c.read(settingsProvider).resumeDevices, isEmpty);
+    expect(calls, contains('companionDisassociate AA:01'));
     await h.dispose(t);
     debugDefaultTargetPlatformOverride = null;
   });

@@ -21,21 +21,37 @@ final resumeOnConnectProvider = Provider<void>((ref) {
     connected: bluetoothConnected,
     chosen: () => ref.read(settingsProvider).resumeDevices.toSet(),
     bluetoothActive: bluetoothOutputActive,
-    mayPlay: () {
+    busy: () {
       final jam = ref.read(jamProvider).phase;
-      return !handler.isPlaying &&
-          !handler.wantsPlay &&
-          !handler.hasRemote &&
-          jam != JamPhase.requesting &&
-          jam != JamPhase.active &&
-          handler.queueIds.isNotEmpty;
+      return handler.isPlaying ||
+          handler.wantsPlay ||
+          handler.hasRemote ||
+          jam == JamPhase.requesting ||
+          jam == JamPhase.active;
     },
-    play: handler.play,
+    queueReady: () => handler.queueIds.isNotEmpty,
+    play: () async {
+      try {
+        await handler.play();
+      } catch (_) {
+        // play() already asked for playback: undo it, or wantsPlay blocks every later resume.
+        await handler.pause();
+        rethrow;
+      }
+    },
   );
   // The «Riprendi» notification opens the app with this target (R-341).
   ref.listen(launchTargetProvider, (_, t) {
-    if (t.value == kResumeLaunchTarget) unawaited(r.resumeNow());
+    if (t.value?.name == kResumeLaunchTarget) unawaited(r.resumeNow());
   });
+  // The closed-app paths must not start or notify during a Jam (they cannot ask the player).
+  ref.listen(
+    jamProvider.select(
+      (j) => j.phase == JamPhase.requesting || j.phase == JamPhase.active,
+    ),
+    (_, blocked) => unawaited(setResumeBlocked(blocked)),
+    fireImmediately: true,
+  );
   // The closed-app receiver needs the addresses and is on only when there are some (R121).
   ref.listen(
     settingsProvider.select((s) => s.resumeDevices),
@@ -45,12 +61,12 @@ final resumeOnConnectProvider = Provider<void>((ref) {
   ref.onDispose(r.dispose);
 });
 
-/// Bluetooth devices connected now, read again on every change.
+/// Paired Bluetooth audio devices (connected or not), read again on every change.
 final resumeDevicesSeenProvider = FutureProvider.autoDispose<BluetoothSnapshot>(
   (ref) {
     final sub = bluetoothChanged.listen((_) => ref.invalidateSelf());
     ref.onDispose(sub.cancel);
-    return fetchBluetoothOutputs();
+    return fetchBondedBluetooth();
   },
 );
 

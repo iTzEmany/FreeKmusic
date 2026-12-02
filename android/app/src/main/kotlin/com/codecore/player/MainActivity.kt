@@ -88,6 +88,11 @@ class MainActivity : AudioServiceActivity() {
                 "outputRoute" -> result.success(currentOutputRoute())
                 "bluetoothOutputs" -> bluetoothOutputs(result)
                 "netPrefix" -> netPrefix(result)
+                "bluetoothBonded" -> result.success(bluetoothBonded())
+                "setResumeBlocked" -> {
+                    ResumeReceiver.setBlocked(applicationContext, call.arguments<Boolean>() ?: false)
+                    result.success(null)
+                }
                 "bluetoothOutputActive" -> result.success(bluetoothOutputActive())
                 "bluetoothPermission" -> result.success(hasBluetoothPermission())
                 "requestBluetoothPermission" -> requestBluetoothPermission(result)
@@ -187,6 +192,7 @@ class MainActivity : AudioServiceActivity() {
         deviceCallback = null
         unregisterBluetoothReceiver()
         answerPermissionRequests()
+        CompanionResume.cancelPending()
         ShareBridge.channel = null
         ImportBridge.channel = null
         NotifyBridge.detach()
@@ -316,6 +322,21 @@ class MainActivity : AudioServiceActivity() {
             }
             main.post { result.success(out) }
         }.start()
+    }
+
+    /** Paired audio devices, connected or not, in the shape of [bluetoothOutputs]; never throws. */
+    private fun bluetoothBonded(): Map<String, Any?> {
+        if (!hasBluetoothPermission()) return mapOf("permission" to false, "outputs" to emptyList<Any>(), "ok" to true)
+        return try {
+            val adapter = (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+            val devices = adapter?.bondedDevices.orEmpty()
+                .filter { it.bluetoothClass?.majorDeviceClass == android.bluetooth.BluetoothClass.Device.Major.AUDIO_VIDEO }
+                .map { mapOf("name" to it.name, "address" to it.address, "deviceClass" to it.bluetoothClass?.deviceClass) }
+            mapOf("permission" to true, "outputs" to devices, "ok" to true)
+        } catch (e: Exception) {
+            android.util.Log.w("Codecore", "bluetooth bonded failed", e)
+            mapOf("permission" to hasBluetoothPermission(), "outputs" to emptyList<Any>(), "ok" to false)
+        }
     }
 
     /** `{permission, outputs: [{name, address, deviceClass}]}`; never throws, answers once. */

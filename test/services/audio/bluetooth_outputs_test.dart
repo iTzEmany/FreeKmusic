@@ -97,4 +97,72 @@ void main() {
     await a.cancel();
     await b.cancel();
   });
+
+  Future<void> push(String m, Object? args) => messenger.handlePlatformMessage(
+      'codecore/audio', channel.codec.encodeMethodCall(MethodCall(m, args)), (_) {});
+
+  test('bluetoothConnected reaches the stream; a bad payload is ignored', () async {
+    mock((_) async => null);
+    final got = <BluetoothOutput>[];
+    final sub = bluetoothConnected.listen(got.add);
+    await push('bluetoothConnected', {'address': 'AA', 'name': 'Cassa'});
+    await push('bluetoothConnected', null);
+    await push('bluetoothConnected', 'junk');
+    await push('bluetoothConnected', {'name': 'no address'});
+    await Future<void>.delayed(Duration.zero);
+    expect(got.map((o) => [o.address, o.name]), [
+      ['AA', 'Cassa'],
+    ]);
+    await sub.cancel();
+  });
+
+  test('bonded devices use their own method; setters send their payload', () async {
+    final seen = <String, Object?>{};
+    mock((c) async {
+      seen[c.method] = c.arguments;
+      return c.method == 'bluetoothBonded'
+          ? {'permission': true, 'outputs': [{'name': 'Auto', 'address': 'CC'}]}
+          : null;
+    });
+    expect((await fetchBondedBluetooth()).outputs.single.address, 'CC');
+    await setResumeDevices(['AA', 'BB']);
+    await setResumeBlocked(true);
+    expect(seen['setResumeDevices'], ['AA', 'BB']);
+    expect(seen['setResumeBlocked'], true);
+    mock((_) async => throw PlatformException(code: 'x'));
+    expect((await fetchBondedBluetooth()).ok, isFalse);
+    await setResumeDevices(['x']); // never throws
+  });
+
+  test('companion calls: associations keep only strings, address is sent', () async {
+    final seen = <String, Object?>{};
+    mock((c) async {
+      seen[c.method] = c.arguments;
+      return switch (c.method) {
+        'companionAssociations' => ['AA', 3, null, 'BB'],
+        'companionAssociate' || 'companionDisassociate' => true,
+        _ => null,
+      };
+    });
+    expect(await companionAssociations(), {'AA', 'BB'});
+    expect(await companionAssociate('AA'), isTrue);
+    expect(await companionDisassociate('BB'), isTrue);
+    expect(seen['companionAssociate'], 'AA');
+    expect(seen['companionDisassociate'], 'BB');
+  });
+
+  test('resume setters and companion calls never touch the channel off Android', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    var called = false;
+    mock((_) async {
+      called = true;
+      return true;
+    });
+    await setResumeDevices(['AA']);
+    await setResumeBlocked(true);
+    expect(await companionAssociations(), isEmpty);
+    expect(await companionAssociate('AA'), isFalse);
+    expect((await fetchBondedBluetooth()).outputs, isEmpty);
+    expect(called, isFalse);
+  });
 }
