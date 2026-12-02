@@ -878,7 +878,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     tempDir: () => Directory.systemTemp.createTemp('codecore-move'),
     appVersion: kAppVersion,
     flavor: kEnableYoutube ? 'full' : 'lite',
-    schemaVersion: ref.read(databaseProvider).schemaVersion,
+    schemaVersion: kSchemaVersion, // the constant: building the node must not open the database
   )..onEnded = () => onMoveEnd?.call();
 
   /// «Continua qui» of this device, registered by its controller; null until that exists.
