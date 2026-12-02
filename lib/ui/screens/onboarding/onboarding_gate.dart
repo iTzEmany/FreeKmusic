@@ -16,7 +16,13 @@ import 'onboarding_screen.dart';
 /// empty library and the guide was never finished. Whoever already has music
 /// (an update, a restored backup) never sees it, and is not asked later.
 class OnboardingGate extends ConsumerStatefulWidget {
-  const OnboardingGate({super.key, required this.child, this.ensureFolder, this.env, this.offerMove = false});
+  const OnboardingGate({
+    super.key,
+    required this.child,
+    this.ensureFolder,
+    this.env,
+    this.offerMove = false,
+  });
 
   final Widget child;
 
@@ -45,7 +51,12 @@ class _OnboardingGateState extends ConsumerState<OnboardingGate> {
   void _noticeOnce() {
     if (_noticed) return;
     final store = ref.read(settingsStoreProvider);
-    if (!flatpakNoticeDue(env: widget.env ?? Platform.environment, libraryEmpty: true, shown: store.flatpakNoticeShown)) return;
+    if (!flatpakNoticeDue(
+      env: widget.env ?? Platform.environment,
+      libraryEmpty: true,
+      shown: store.flatpakNoticeShown,
+    ))
+      return;
     _noticed = true;
     store.markFlatpakNoticeShown();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -56,7 +67,9 @@ class _OnboardingGateState extends ConsumerState<OnboardingGate> {
   void _ensureOnce() {
     if (_ensured || widget.ensureFolder == null) return;
     _ensured = true;
-    widget.ensureFolder!().catchError((Object e) => AppLog.w('default folder: $e'));
+    widget.ensureFolder!().catchError(
+      (Object e) => AppLog.w('default folder: $e'),
+    );
   }
 
   @override
@@ -88,16 +101,21 @@ class _OnboardingGateState extends ConsumerState<OnboardingGate> {
       _noticeOnce();
       final store = ref.read(settingsStoreProvider);
       if (widget.offerMove && !_offerOver && !store.moveOfferSeen) {
-        void over() {
-          store.markMoveOfferSeen();
-          setState(() => _offerOver = true);
+        Future<void> over() async {
+          await store.markMoveOfferSeen();
+          if (mounted) setState(() => _offerOver = true);
         }
 
         return MoveOfferScreen(
           onSkip: over,
-          onReceive: () {
-            over();
-            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MoveReceiveScreen()));
+          onReceive: () async {
+            await over();
+            if (!context.mounted) return;
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MoveReceiveScreen(),
+              ),
+            );
           },
         );
       }

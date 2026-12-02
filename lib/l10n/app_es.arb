@@ -4985,5 +4985,14 @@
   "moveSendWaitBody": "Inicia el traslado en el nuevo: aquí aparecerá la pregunta.",
   "moveSending": "Enviando la biblioteca",
   "moveSendingBody": "Ningún archivo ni dato de este dispositivo se toca.",
-  "moveProgressLabel": "Progreso del traslado"
+  "moveProgressLabel": "Progreso del traslado",
+  "movePinFrom": "Solicitud de {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "No copiados o renombrados"
 }

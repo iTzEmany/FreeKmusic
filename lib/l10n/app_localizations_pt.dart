@@ -9726,4 +9726,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveProgressLabel => 'Progresso da mudança';
+
+  @override
+  String movePinFrom(String name) {
+    return 'Pedido de $name';
+  }
+
+  @override
+  String get moveIssuesTitle => 'Não copiados ou renomeados';
 }

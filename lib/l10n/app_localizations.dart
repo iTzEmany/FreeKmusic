@@ -15000,6 +15000,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Avanzamento del trasloco'**
   String get moveProgressLabel;
+
+  /// No description provided for @movePinFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Richiesta da {name}'**
+  String movePinFrom(String name);
+
+  /// No description provided for @moveIssuesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non copiati o rinominati'**
+  String get moveIssuesTitle;
 }
 
 class _AppLocalizationsDelegate

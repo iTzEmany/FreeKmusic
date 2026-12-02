@@ -4985,5 +4985,14 @@
   "moveSendWaitBody": "Starte den Umzug auf dem neuen Gerät: Die Frage erscheint hier.",
   "moveSending": "Sende die Bibliothek",
   "moveSendingBody": "Keine Datei und keine Daten dieses Geräts werden angetastet.",
-  "moveProgressLabel": "Fortschritt des Umzugs"
+  "moveProgressLabel": "Fortschritt des Umzugs",
+  "movePinFrom": "Anfrage von {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "Nicht kopiert oder umbenannt"
 }

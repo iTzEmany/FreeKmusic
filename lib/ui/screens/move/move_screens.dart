@@ -15,7 +15,15 @@ import 'move_confirm_dialog.dart';
 /// One step of the procedure (mockup A): the four-segment phase bar, the content, the buttons at the bottom.
 /// On a wide window it is a central panel.
 class _MoveStep extends StatelessWidget {
-  const _MoveStep({this.step, required this.title, required this.children, this.primary, this.onPrimary, this.secondary, this.onSecondary});
+  const _MoveStep({
+    this.step,
+    required this.title,
+    required this.children,
+    this.primary,
+    this.onPrimary,
+    this.secondary,
+    this.onSecondary,
+  });
 
   /// 0..3 = the segment that is on; null hides the bar (offer, roles).
   final int? step;
@@ -27,7 +35,12 @@ class _MoveStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n, cc = context.cc;
-    final names = [l.movePhasePair, l.movePhaseCheck, l.movePhaseCopy, l.movePhaseDone];
+    final names = [
+      l.movePhasePair,
+      l.movePhaseCheck,
+      l.movePhaseCopy,
+      l.movePhaseDone,
+    ];
     final content = Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -36,25 +49,44 @@ class _MoveStep extends StatelessWidget {
           if (step != null) ...[
             Semantics(
               label: names[step!],
-              child: Row(children: [
-                for (var i = 0; i < 4; i++)
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      margin: EdgeInsets.only(right: i < 3 ? 6 : 0),
-                      decoration: BoxDecoration(color: i <= step! ? cc.accent : cc.surface3, borderRadius: BorderRadius.circular(2)),
+              child: Row(
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Expanded(
+                      child: Container(
+                        height: 4,
+                        margin: EdgeInsets.only(right: i < 3 ? 6 : 0),
+                        decoration: BoxDecoration(
+                          color: i <= step! ? cc.accent : cc.surface3,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                  ),
-              ]),
+                ],
+              ),
             ),
             const SizedBox(height: 8),
             Text(names[step!], style: TextStyle(color: cc.textMuted)),
             const SizedBox(height: 8),
           ],
-          Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.headlineSmall)),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
           const SizedBox(height: 16),
-          Expanded(child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))),
-          if (primary != null) FilledButton(onPressed: onPrimary, child: Text(primary!)),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ),
+          if (primary != null)
+            FilledButton(onPressed: onPrimary, child: Text(primary!)),
           if (secondary != null) ...[
             const SizedBox(height: 8),
             OutlinedButton(onPressed: onSecondary, child: Text(secondary!)),
@@ -71,7 +103,10 @@ class _MoveStep extends StatelessWidget {
             child: MediaQuery.sizeOf(context).width >= 840
                 ? Container(
                     height: 560,
-                    decoration: BoxDecoration(color: cc.surface1, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(
+                      color: cc.surface1,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: content,
                   )
                 : content,
@@ -82,12 +117,18 @@ class _MoveStep extends StatelessWidget {
   }
 }
 
-Widget _note(BuildContext context, String text) =>
-    Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(text, style: TextStyle(color: context.cc.textMuted)));
+Widget _note(BuildContext context, String text) => Padding(
+  padding: const EdgeInsets.only(bottom: 12),
+  child: Text(text, style: TextStyle(color: context.cc.textMuted)),
+);
 
 /// First-run offer (R-367): skippable.
 class MoveOfferScreen extends StatelessWidget {
-  const MoveOfferScreen({super.key, required this.onReceive, required this.onSkip});
+  const MoveOfferScreen({
+    super.key,
+    required this.onReceive,
+    required this.onSkip,
+  });
 
   final VoidCallback onReceive, onSkip;
 
@@ -100,7 +141,10 @@ class MoveOfferScreen extends StatelessWidget {
       onPrimary: onReceive,
       secondary: l.moveSkip,
       onSecondary: onSkip,
-      children: [_note(context, l.moveOfferBody), _note(context, l.moveOfferNote)],
+      children: [
+        _note(context, l.moveOfferBody),
+        _note(context, l.moveOfferNote),
+      ],
     );
   }
 }
@@ -112,23 +156,47 @@ class MoveRolesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    void open(Widget s) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => s));
+    void open(Widget s) =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => s));
     return _MoveStep(
       title: l.moveSection,
       secondary: l.close,
       onSecondary: () => Navigator.of(context).maybePop(),
       children: [
         _note(context, l.moveSectionHint),
-        _role(context, Icons.upload_outlined, l.moveSend, l.moveSendHint, () => open(const MoveSendScreen())),
-        _role(context, Icons.download_outlined, l.moveReceive, l.moveReceiveHint, () => open(const MoveReceiveScreen())),
+        _role(
+          context,
+          Icons.upload_outlined,
+          l.moveSend,
+          l.moveSendHint,
+          () => open(const MoveSendScreen()),
+        ),
+        _role(
+          context,
+          Icons.download_outlined,
+          l.moveReceive,
+          l.moveReceiveHint,
+          () => open(const MoveReceiveScreen()),
+        ),
       ],
     );
   }
 
-  Widget _role(BuildContext context, IconData icon, String title, String hint, VoidCallback onTap) => Card(
-        color: context.cc.surface2,
-        child: ListTile(leading: Icon(icon), title: Text(title), subtitle: Text(hint), onTap: onTap),
-      );
+  Widget _role(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String hint,
+    VoidCallback onTap,
+  ) => Card(
+    color: context.cc.surface2,
+    child: ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(hint),
+      onTap: onTap,
+    ),
+  );
 }
 
 /// «Manda da qui» (the old device): pick the new one, pair, answer «Mandare tutto a …?».
@@ -164,8 +232,10 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
   }
 
   Future<void> _pick(Peer peer) async {
-    if (ref.read(trustedDevicesProvider).byId(peer.id) == null) await pairFlow(context, ref, peer);
-    if (mounted && ref.read(trustedDevicesProvider).byId(peer.id) != null) setState(() => _waiting = true);
+    if (ref.read(trustedDevicesProvider).byId(peer.id) == null)
+      await pairFlow(context, ref, peer);
+    if (mounted && ref.read(trustedDevicesProvider).byId(peer.id) != null)
+      setState(() => _waiting = true);
   }
 
   @override
@@ -173,12 +243,27 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
     final l = context.l10n;
     void close() => Navigator.of(context).maybePop();
     if (_sending) {
-      return _MoveStep(step: 2, title: l.moveSending, secondary: l.close, onSecondary: close, children: [_note(context, l.moveSendingBody)]);
+      return _MoveStep(
+        step: 2,
+        title: l.moveSending,
+        secondary: l.close,
+        onSecondary: close,
+        children: [_note(context, l.moveSendingBody)],
+      );
     }
     if (_waiting) {
-      return _MoveStep(step: 1, title: l.moveSendWait, secondary: l.close, onSecondary: close, children: [_note(context, l.moveSendWaitBody)]);
+      return _MoveStep(
+        step: 1,
+        title: l.moveSendWait,
+        secondary: l.close,
+        onSecondary: close,
+        children: [_note(context, l.moveSendWaitBody)],
+      );
     }
-    final peers = [for (final p in ref.watch(shareHubProvider.select((s) => s.peers))) if (p.tlsPort != null) p];
+    final peers = [
+      for (final p in ref.watch(shareHubProvider.select((s) => s.peers)))
+        if (p.tlsPort != null) p,
+    ];
     return _MoveStep(
       step: 0,
       title: l.movePickTitle,
@@ -189,7 +274,11 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
         for (final p in peers)
           Card(
             color: context.cc.surface2,
-            child: ListTile(leading: const Icon(Icons.devices_outlined), title: Text(p.name), onTap: () => _pick(p)),
+            child: ListTile(
+              leading: const Icon(Icons.devices_outlined),
+              title: Text(p.name),
+              onTap: () => _pick(p),
+            ),
           ),
       ],
     );
@@ -228,8 +317,16 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n, cc = context.cc;
     final s = ref.watch(moveProvider);
+    // Back is blocked while the library is being put in place: it cannot be stopped half way.
+    return PopScope(
+      canPop: s.phase != MovePhase.applying,
+      child: _body(context, s),
+    );
+  }
+
+  Widget _body(BuildContext context, MoveState s) {
+    final l = context.l10n, cc = context.cc;
     switch (s.phase) {
       case MovePhase.idle:
       case MovePhase.pairing:
@@ -240,12 +337,17 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           onSecondary: _close,
           children: [
             _note(context, l.movePinBody),
+            if (s.peerName != null) _note(context, l.movePinFrom(s.peerName!)),
             if (s.pin != null)
               Semantics(
                 label: '${l.movePinTitle} ${s.pin!.split('').join(' ')}',
                 excludeSemantics: true,
                 child: Center(
-                  child: Text(s.pin!, style: Theme.of(context).textTheme.displayMedium?.copyWith(letterSpacing: 8, color: cc.accentSoft)),
+                  child: Text(
+                    s.pin!,
+                    style: Theme.of(context).textTheme.displayMedium
+                        ?.copyWith(letterSpacing: 8, color: cc.accentSoft),
+                  ),
                 ),
               ),
             const SizedBox(height: 16),
@@ -261,22 +363,37 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           title: asking ? l.moveAskingOld : l.moveChecking,
           secondary: l.cancel,
           onSecondary: _close,
-          children: [if (asking) _note(context, l.moveAskingOldBody), const LinearProgressIndicator()],
+          children: [
+            if (asking) _note(context, l.moveAskingOldBody),
+            const LinearProgressIndicator(),
+          ],
         );
       case MovePhase.choosing:
         return _MoveStep(
           step: 1,
           title: l.moveExistsTitle,
+          secondary: l.cancel,
+          onSecondary: _close,
           children: [
             _note(context, l.moveExistsBody),
-            _choice(l.moveReplace, l.moveReplaceHint, () => _move.choose(MoveMode.replace)),
-            _choice(l.moveMerge, l.moveMergeHint, () => _move.choose(MoveMode.merge)),
+            _choice(
+              l.moveReplace,
+              l.moveReplaceHint,
+              () => _move.choose(MoveMode.replace),
+            ),
+            _choice(
+              l.moveMerge,
+              l.moveMergeHint,
+              () => _move.choose(MoveMode.merge),
+            ),
           ],
         );
       case MovePhase.copying:
       case MovePhase.applying:
         final copying = s.phase == MovePhase.copying;
-        final value = s.totalBytes == 0 ? null : (s.doneBytes / s.totalBytes).clamp(0.0, 1.0);
+        final value = s.totalBytes == 0
+            ? null
+            : (s.doneBytes / s.totalBytes).clamp(0.0, 1.0);
         return _MoveStep(
           step: 2,
           title: copying ? l.moveCopying : l.moveApplying,
@@ -289,8 +406,15 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
               child: LinearProgressIndicator(value: copying ? value : null),
             ),
             const SizedBox(height: 12),
-            if (copying) Text(l.moveProgress(formatBytes(s.doneBytes), formatBytes(s.totalBytes))),
-            if (copying && s.current != null) _note(context, l.moveCurrent(s.current!)),
+            if (copying)
+              Text(
+                l.moveProgress(
+                  formatBytes(s.doneBytes),
+                  formatBytes(s.totalBytes),
+                ),
+              ),
+            if (copying && s.current != null)
+              _note(context, l.moveCurrent(s.current!)),
           ],
         );
       case MovePhase.done:
@@ -299,25 +423,51 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           title: l.moveDoneTitle,
           primary: l.close,
           onPrimary: _close,
-          children: [_note(context, l.moveDoneBody(s.copied, s.skipped))],
+          children: [
+            _note(context, l.moveDoneBody(s.copied, s.skipped)),
+            if (s.issues.isNotEmpty) ...[
+              Text(
+                l.moveIssuesTitle,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              for (final i in s.issues)
+                Text(i, style: TextStyle(color: cc.textMuted)),
+            ],
+          ],
         );
       case MovePhase.error:
         final (title, body) = switch (s.problem) {
           MoveProblem.needsUpdate => (l.moveNeedsUpdate, l.moveNeedsUpdateBody),
-          MoveProblem.updateThisDevice => (l.moveUpdateThis, l.moveUpdateThisBody),
-          MoveProblem.insufficientSpace => (l.moveSpaceTitle, l.moveSpaceBody(formatBytes(s.needed ?? 0), formatBytes(s.free ?? 0))),
+          MoveProblem.updateThisDevice => (
+            l.moveUpdateThis,
+            l.moveUpdateThisBody,
+          ),
+          MoveProblem.insufficientSpace => (
+            l.moveSpaceTitle,
+            l.moveSpaceBody(
+              formatBytes(s.needed ?? 0),
+              formatBytes(s.free ?? 0),
+            ),
+          ),
           MoveProblem.declined => (l.moveSection, l.moveDeclined),
           MoveProblem.refused => (l.moveSection, l.moveRefused),
           MoveProblem.busy => (l.moveSection, l.moveBusy),
           MoveProblem.unreachable => (l.moveSection, l.moveUnreachable),
           _ => (l.moveSection, l.moveFailed),
         };
-        return _MoveStep(step: 1, title: title, primary: l.close, onPrimary: _close, children: [_note(context, body)]);
+        return _MoveStep(
+          step: 1,
+          title: title,
+          primary: l.close,
+          onPrimary: _close,
+          children: [_note(context, body)],
+        );
     }
   }
 
   Widget _choice(String title, String hint, VoidCallback onTap) => Card(
-        color: context.cc.surface2,
-        child: ListTile(title: Text(title), subtitle: Text(hint), onTap: onTap),
-      );
+    color: context.cc.surface2,
+    child: ListTile(title: Text(title), subtitle: Text(hint), onTap: onTap),
+  );
 }

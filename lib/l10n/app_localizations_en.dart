@@ -9684,4 +9684,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveProgressLabel => 'Move progress';
+
+  @override
+  String movePinFrom(String name) {
+    return 'Request from $name';
+  }
+
+  @override
+  String get moveIssuesTitle => 'Not copied or renamed';
 }

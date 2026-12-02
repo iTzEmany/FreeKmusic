@@ -5714,5 +5714,14 @@
   "moveSendWaitBody": "Sul nuovo avvia il trasloco: qui comparirà la domanda.",
   "moveSending": "Sto mandando la libreria",
   "moveSendingBody": "Nessun file o dato di questo dispositivo viene toccato.",
-  "moveProgressLabel": "Avanzamento del trasloco"
+  "moveProgressLabel": "Avanzamento del trasloco",
+  "movePinFrom": "Richiesta da {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "Non copiati o rinominati"
 }

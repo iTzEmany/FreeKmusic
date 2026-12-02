@@ -4985,5 +4985,14 @@
   "moveSendWaitBody": "Start the move on the new one: the question appears here.",
   "moveSending": "Sending the library",
   "moveSendingBody": "No file or data on this device is touched.",
-  "moveProgressLabel": "Move progress"
+  "moveProgressLabel": "Move progress",
+  "movePinFrom": "Request from {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "Not copied or renamed"
 }

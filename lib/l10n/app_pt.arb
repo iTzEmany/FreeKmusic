@@ -5171,5 +5171,14 @@
   "moveSendWaitBody": "Inicia a mudança no novo: a pergunta aparece aqui.",
   "moveSending": "A enviar a biblioteca",
   "moveSendingBody": "Nenhum ficheiro ou dado deste dispositivo é tocado.",
-  "moveProgressLabel": "Progresso da mudança"
+  "moveProgressLabel": "Progresso da mudança",
+  "movePinFrom": "Pedido de {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "Não copiados ou renomeados"
 }

@@ -5206,5 +5206,14 @@
   "moveSendWaitBody": "Lance le déménagement sur le nouveau : la question s’affichera ici.",
   "moveSending": "Envoi de la bibliothèque",
   "moveSendingBody": "Aucun fichier ni donnée de cet appareil n’est touché.",
-  "moveProgressLabel": "Progression du déménagement"
+  "moveProgressLabel": "Progression du déménagement",
+  "movePinFrom": "Demande de {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "Non copiés ou renommés"
 }

@@ -12,6 +12,7 @@ import '../services/online/media_publisher.dart';
 import '../services/share/move_apply.dart';
 import '../services/share/move_client.dart';
 import '../services/share/move_copy.dart';
+import '../services/share/move_manifest.dart';
 import '../services/share/discovery.dart';
 import '../services/share/pairing.dart';
 import '../services/share/trusted_devices.dart';
@@ -25,10 +26,29 @@ import 'share_providers.dart';
 import 'youtube_providers.dart';
 
 /// Where the move is, on the new device (the old one only answers [ShareHubNotifier.onMoveConfirm]).
-enum MovePhase { idle, pairing, checking, confirming, copying, choosing, applying, done, error }
+enum MovePhase {
+  idle,
+  pairing,
+  checking,
+  confirming,
+  copying,
+  choosing,
+  applying,
+  done,
+  error,
+}
 
 /// Why the move stopped: «needsUpdate» and «updateThisDevice» are answers, not errors (R-379, R132).
-enum MoveProblem { needsUpdate, updateThisDevice, declined, refused, busy, failed, unreachable, insufficientSpace }
+enum MoveProblem {
+  needsUpdate,
+  updateThisDevice,
+  declined,
+  refused,
+  busy,
+  failed,
+  unreachable,
+  insufficientSpace,
+}
 
 class MoveState {
   const MoveState({
@@ -43,6 +63,7 @@ class MoveState {
     this.free,
     this.copied = 0,
     this.skipped = 0,
+    this.issues = const [],
   });
 
   final MovePhase phase;
@@ -51,6 +72,9 @@ class MoveState {
   final String? pin;
   final String? peerName, current;
   final int doneBytes, totalBytes, copied, skipped;
+
+  /// Files not copied or renamed, one line each (name and why), for the done page.
+  final List<String> issues;
   final MoveProblem? problem;
   final int? needed, free;
 
@@ -66,43 +90,48 @@ class MoveState {
     int? free,
     int? copied,
     int? skipped,
-  }) =>
-      MoveState(
-        phase: phase ?? this.phase,
-        pin: pin ?? this.pin,
-        peerName: peerName ?? this.peerName,
-        doneBytes: doneBytes ?? this.doneBytes,
-        totalBytes: totalBytes ?? this.totalBytes,
-        current: current ?? this.current,
-        problem: problem ?? this.problem,
-        needed: needed ?? this.needed,
-        free: free ?? this.free,
-        copied: copied ?? this.copied,
-        skipped: skipped ?? this.skipped,
-      );
+    List<String>? issues,
+  }) => MoveState(
+    phase: phase ?? this.phase,
+    pin: pin ?? this.pin,
+    peerName: peerName ?? this.peerName,
+    doneBytes: doneBytes ?? this.doneBytes,
+    totalBytes: totalBytes ?? this.totalBytes,
+    current: current ?? this.current,
+    problem: problem ?? this.problem,
+    needed: needed ?? this.needed,
+    free: free ?? this.free,
+    copied: copied ?? this.copied,
+    skipped: skipped ?? this.skipped,
+    issues: issues ?? this.issues,
+  );
 }
 
 /// The three services of the move, as providers so tests can fake them.
-final moveClientFactoryProvider = Provider<MoveClient Function(Peer, TrustedDevice)>(
-  (ref) => (peer, device) => MoveClient(
-        Uri(scheme: 'http', host: peer.host, port: peer.port),
-        ref.read(lanClientProvider),
-        tlsPort: peer.tlsPort!,
-        pin: device.fingerprint,
-      ),
-);
+final moveClientFactoryProvider =
+    Provider<MoveClient Function(Peer, TrustedDevice)>(
+      (ref) =>
+          (peer, device) => MoveClient(
+            Uri(scheme: 'http', host: peer.host, port: peer.port),
+            ref.read(lanClientProvider),
+            tlsPort: peer.tlsPort!,
+            pin: device.fingerprint,
+          ),
+    );
 
-final moveCopyFactoryProvider = Provider<Future<MoveCopy> Function(MoveClient)>((ref) => (client) async {
-      final through = isAndroid && await publishesToMediaStore();
-      return MoveCopy(
-        sha: client.sha,
-        openFile: client.openFile,
-        musicRoot: (await resolveDefaultFolders()).library,
-        podcastsDir: await ref.read(podcastsDirProvider.future),
-        publishAs: through ? ref.read(mediaPublisherProvider).publishAs : null,
-        workDir: through ? (await downloadWorkDir()).path : null,
-      );
-    });
+final moveCopyFactoryProvider = Provider<Future<MoveCopy> Function(MoveClient)>(
+  (ref) => (client) async {
+    final through = isAndroid && await publishesToMediaStore();
+    return MoveCopy(
+      sha: client.sha,
+      openFile: client.openFile,
+      musicRoot: (await resolveDefaultFolders()).library,
+      podcastsDir: await ref.read(podcastsDirProvider.future),
+      publishAs: through ? ref.read(mediaPublisherProvider).publishAs : null,
+      workDir: through ? (await downloadWorkDir()).path : null,
+    );
+  },
+);
 
 final moveApplyProvider = FutureProvider<MoveApply>((ref) async {
   final scanner = ref.read(libraryScannerProvider);
@@ -117,12 +146,18 @@ final moveApplyProvider = FutureProvider<MoveApply>((ref) async {
   );
 }, retry: (_, _) => null);
 
-final moveRestartProvider = Provider<Future<bool> Function()>((ref) => ref.read(backupOpsProvider).restartAfterRestore);
+final moveRestartProvider = Provider<Future<bool> Function()>(
+  (ref) => ref.read(backupOpsProvider).restartAfterRestore,
+);
 
 class MoveController extends Notifier<MoveState> {
   MoveClient? _client;
-  final _cancel = MoveCancel();
+  MoveCancel _cancel = MoveCancel();
   Completer<MoveMode>? _choice;
+  Completer<TrustedDevice?>? _pairedC;
+
+  /// The one request whose PIN is on screen: later ones are refused, not shown.
+  PairRequest? _shown;
   bool _live = false;
 
   @override
@@ -131,103 +166,198 @@ class MoveController extends Notifier<MoveState> {
     return const MoveState();
   }
 
+  bool get _stop => !_live || _cancel.cancelled;
+
+  void _put(MoveState s) {
+    if (_live && ref.mounted) state = s;
+  }
+
   /// «Ricevi qui»: shows the PIN, waits for the old device to type it, then runs the move.
   Future<void> receive() async {
     if (_live) return;
     _begin();
-    final paired = _pairedC = Completer();
+    final paired = _pairedC = Completer<TrustedDevice?>();
     state = const MoveState(phase: MovePhase.pairing);
     final hub = ref.read(shareHubProvider.notifier);
     await hub.enter();
-    final sub = hub.pairRequests.listen((r) {
-      if (state.phase == MovePhase.pairing) state = state.copyWith(pin: r.pin, peerName: r.name);
-      unawaited(_pair(r));
-    });
+    final sub = hub.pairRequests.listen(_onRequest);
     try {
       final device = await paired.future;
-      if (device != null) await startWith(device);
+      if (device != null && _live) await startWith(device);
     } finally {
       await sub.cancel();
       await hub.leave();
     }
   }
 
-  Completer<TrustedDevice?>? _pairedC;
+  void _onRequest(PairRequest r) {
+    if (!_live || state.phase != MovePhase.pairing) return;
+    if (_shown != null) {
+      ref
+          .read(shareHubProvider.notifier)
+          .rejectPairing(r); // the PIN on screen stays the one to type
+      return;
+    }
+    _shown = r;
+    _put(MoveState(phase: MovePhase.pairing, pin: r.pin, peerName: r.name));
+    unawaited(_pair(r));
+  }
 
+  /// Follows the shown request only: our own accept after the PIN, then done once it is paired.
   Future<void> _pair(PairRequest r) async {
     final hub = ref.read(shareHubProvider.notifier);
-    while (_live && state.phase == MovePhase.pairing) {
+    while (_live && state.phase == MovePhase.pairing && identical(_shown, r)) {
       if (r.state == PairState.pinOk) hub.acceptPairing(r);
-      final d = ref.read(trustedDevicesProvider).byFingerprint(r.fingerprint);
-      if (d != null) return _pairedC?.complete(d);
-      if (r.state == PairState.rejected || r.state == PairState.expired || r.state == PairState.blocked) {
-        _fail(MoveProblem.refused);
-        return _pairedC?.complete(null);
+      if (r.state == PairState.accepted) {
+        final d = ref.read(trustedDevicesProvider).byFingerprint(r.fingerprint);
+        if (d != null) return _pairedC?.complete(d);
+      }
+      if (r.state == PairState.rejected ||
+          r.state == PairState.expired ||
+          r.state == PairState.blocked) {
+        _shown = null; // a later request may take its place; the move goes on waiting
+        _put(const MoveState(phase: MovePhase.pairing));
+        return;
       }
       await Future<void>.delayed(const Duration(milliseconds: 300));
     }
-    if (_pairedC?.isCompleted == false) _pairedC!.complete(null);
+    if (!_live && _pairedC?.isCompleted == false) _pairedC!.complete(null);
   }
 
   void _begin() {
     _live = true;
-    _cancel.cancelled = false;
+    _cancel = MoveCancel();
   }
 
   void _fail(MoveProblem p) {
-    if (_live) state = state.copyWith(phase: MovePhase.error, problem: p);
+    _put(state.copyWith(phase: MovePhase.error, problem: p));
     _live = false;
   }
 
-  /// The move with an already paired old device [device]: marks it `mine`, checks, asks, copies, applies.
+  Future<void> _endQuietly(MoveClient c) async {
+    try {
+      await c.end();
+    } on Object catch (e, st) {
+      AppLog.w('move: end failed', e, st);
+    }
+  }
+
+  /// The old device may not be listed yet right after pairing: look for a few seconds.
+  Future<Peer?> _findPeer(String id) async {
+    for (var i = 0; i < 10; i++) {
+      final peer = ref
+          .read(shareHubProvider)
+          .peers
+          .where((x) => x.id == id && x.tlsPort != null)
+          .firstOrNull;
+      if (peer != null) return peer;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (_stop) return null;
+    }
+    return null;
+  }
+
+  /// The move with an already paired old device [device]: checks, asks, copies, applies; it is marked `mine` only once the old one confirmed.
   Future<void> startWith(TrustedDevice device) async {
-    _begin();
-    ref.read(trustedDevicesProvider.notifier).setMine(device.id, true);
-    final peer = ref.read(shareHubProvider).peers.where((x) => x.id == device.id).firstOrNull;
-    if (peer?.tlsPort == null) return _fail(MoveProblem.unreachable);
-    final client = _client = ref.read(moveClientFactoryProvider)(peer!, device);
+    if (!_live) _begin();
+    final peer = await _findPeer(device.id);
+    if (_stop) return;
+    if (peer == null) return _fail(MoveProblem.unreachable);
+    final client = _client = ref.read(moveClientFactoryProvider)(peer, device);
     Directory? tmp;
     try {
-      state = MoveState(phase: MovePhase.checking, peerName: device.name);
-      if (!await client.capable()) return _fail(MoveProblem.needsUpdate);
-      state = state.copyWith(phase: MovePhase.confirming);
+      _put(MoveState(phase: MovePhase.checking, peerName: device.name));
+      final capable = await client.capable();
+      if (_stop) return;
+      if (!capable) return _fail(MoveProblem.needsUpdate);
+      _put(state.copyWith(phase: MovePhase.confirming));
       await client.start(ownSchemaVersion: ref.read(schemaVersionProvider));
+      if (_stop) {
+        // Cancelled while the old device was answering: its token exists now, end it.
+        if (!identical(_client, client)) await _endQuietly(client);
+        return;
+      }
+      await ref.read(trustedDevicesProvider.notifier).setMine(device.id, true);
       final manifest = await client.manifest();
+      if (_stop) return;
       final copy = await ref.read(moveCopyFactoryProvider)(client);
-      state = state.copyWith(phase: MovePhase.copying, totalBytes: manifest.totalBytes);
+      if (_stop) return;
+      _put(
+        state.copyWith(
+          phase: MovePhase.copying,
+          totalBytes: manifest.totalBytes,
+        ),
+      );
+      final tick = Stopwatch()..start();
       final res = await copy.run(
         manifest,
         cancel: _cancel,
         onProgress: (done, total, cur) {
-          if (_live) state = state.copyWith(doneBytes: done, totalBytes: total, current: p.basename(cur.relPath));
+          if (tick.elapsedMilliseconds < 250 && done < total) return;
+          tick.reset();
+          _put(
+            state.copyWith(
+              doneBytes: done,
+              totalBytes: total,
+              current: p.basename(cur.relPath),
+            ),
+          );
         },
       );
+      if (_stop) return;
       if (res.insufficientSpace) {
-        state = state.copyWith(phase: MovePhase.error, problem: MoveProblem.insufficientSpace, needed: res.needed, free: res.free);
+        _put(
+          state.copyWith(
+            phase: MovePhase.error,
+            problem: MoveProblem.insufficientSpace,
+            needed: res.needed,
+            free: res.free,
+          ),
+        );
         _live = false;
         return;
       }
-      if (res.cancelled || _cancel.cancelled) return;
+      // Nothing arrived (revoked token, unreadable files): replacing the library would leave it without files.
+      if (manifest.files.isNotEmpty && res.copied.isEmpty)
+        return _fail(MoveProblem.failed);
       final apply = await ref.read(moveApplyProvider.future);
+      if (_stop) return;
       tmp = await Directory.systemTemp.createTemp('freekmusic-move');
       final zip = File(p.join(tmp.path, 'backup.zip'));
       await client.downloadBackup(zip);
+      if (_stop) return;
       var mode = MoveMode.replace;
-      if (!await apply.isEmptyLibrary()) {
-        state = state.copyWith(phase: MovePhase.choosing);
+      final empty = await apply.isEmptyLibrary();
+      if (_stop) return;
+      if (!empty) {
+        _put(state.copyWith(phase: MovePhase.choosing));
         mode = await (_choice = Completer()).future;
+        if (_stop) return;
       }
-      state = state.copyWith(phase: MovePhase.applying);
+      _put(state.copyWith(phase: MovePhase.applying));
       await apply.apply(
         backupZip: zip,
-        folderMap: MoveCopy.plan(manifest, musicRoot: copy.musicRoot, podcastsDir: copy.podcastsDir),
+        folderMap: MoveCopy.plan(
+          manifest,
+          musicRoot: copy.musicRoot,
+          podcastsDir: copy.podcastsDir,
+        ),
+        fileMap: _fileMap(manifest, res),
         podcastsDir: copy.podcastsDir,
         mode: mode,
       );
-      state = state.copyWith(phase: MovePhase.done, copied: res.copied.length, skipped: res.skipped.length);
+      if (_stop) return;
+      _put(
+        state.copyWith(
+          phase: MovePhase.done,
+          copied: res.copied.length,
+          skipped: res.skipped.length,
+          issues: _issues(manifest, res),
+        ),
+      );
       _live = false;
       _client = null;
-      await client.end();
+      await _endQuietly(client);
       if (mode == MoveMode.replace) await ref.read(moveRestartProvider)();
     } on MoveException catch (e) {
       _fail(switch (e.failure) {
@@ -243,26 +373,69 @@ class MoveController extends Notifier<MoveState> {
       AppLog.e('move failed', e, st);
       _fail(MoveProblem.failed);
     } finally {
+      // Any way out but success and cancel: the old device's token stops here, not at the next close.
+      if (identical(_client, client)) {
+        _client = null;
+        await _endQuietly(client);
+      }
       if (tmp != null) {
-        unawaited(tmp.delete(recursive: true).then<void>((_) {}, onError: (Object e) => AppLog.w('move: temp folder not deleted', e)));
+        unawaited(
+          tmp
+              .delete(recursive: true)
+              .then<void>(
+                (_) {},
+                onError: (Object e) =>
+                    AppLog.w('move: temp folder not deleted', e),
+              ),
+        );
       }
     }
+  }
+
+  /// Old absolute path to the path the copy really wrote, for the files that arrived.
+  static Map<String, String> _fileMap(MoveManifest m, MoveCopyResult res) {
+    final byN = {for (final f in m.files) f.n: f};
+    final map = <String, String>{};
+    for (final r in res.copied) {
+      final f = byN[r.n];
+      if (f == null ||
+          r.dest == null ||
+          f.folder < 0 ||
+          f.folder >= m.folders.length)
+        continue;
+      map[oldPathOf(m.folders[f.folder], f.relPath)] = r.dest!;
+    }
+    return map;
+  }
+
+  /// Skipped or renamed files, with the copy's reason; the first 50.
+  static List<String> _issues(MoveManifest m, MoveCopyResult res) {
+    final byN = {for (final f in m.files) f.n: f};
+    return [
+      for (final r in res.files)
+        if (r.skip != null || r.note != null)
+          '${p.basename(byN[r.n]?.relPath ?? '#${r.n}')}: ${r.note ?? r.skip!.name}',
+    ].take(50).toList();
   }
 
   /// The answer to «Sostituisci» / «Unisci».
   void choose(MoveMode mode) => _choice?.complete(mode);
 
-  /// Cancel at any step: the old device's token stops working.
+  /// Cancel at any step: the old device's token stops working and nothing more is applied.
   Future<void> cancel() async {
     _live = false;
     _cancel.cancelled = true;
+    _shown = null;
     if (_pairedC?.isCompleted == false) _pairedC!.complete(null);
-    if (_choice?.isCompleted == false) _choice!.completeError(const MoveException(MoveFailure.failed));
+    if (_choice?.isCompleted == false)
+      _choice!.completeError(const MoveException(MoveFailure.failed));
     final c = _client;
     _client = null;
     if (ref.mounted) state = const MoveState();
-    await c?.end();
+    if (c != null) await _endQuietly(c);
   }
 }
 
-final moveProvider = NotifierProvider<MoveController, MoveState>(MoveController.new);
+final moveProvider = NotifierProvider<MoveController, MoveState>(
+  MoveController.new,
+);
