@@ -9195,4 +9195,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get offlineNoNetwork => 'Pas de connexion : téléchargement impossible';
+
+  @override
+  String get resumeSection => 'Reprendre à la connexion';
+
+  @override
+  String get resumeHint =>
+      'La file reprend où elle était quand l’appareil choisi se connecte';
+
+  @override
+  String get resumeNoDevices =>
+      'Aucun appareil Bluetooth connecté : connecte-en un pour le choisir';
+
+  @override
+  String get resumePermission =>
+      'L’autorisation Bluetooth est nécessaire pour voir les appareils';
+
+  @override
+  String resumeDevice(String name) {
+    return 'Reprendre avec $name';
+  }
 }

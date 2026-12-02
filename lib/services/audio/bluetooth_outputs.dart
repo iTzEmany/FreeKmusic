@@ -52,6 +52,7 @@ bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
 final _changed = StreamController<void>.broadcast();
 final _seen = StreamController<void>.broadcast();
+final _connected = StreamController<BluetoothOutput>.broadcast();
 
 /// A Bluetooth A2DP connection changed (the list may be different now).
 Stream<void> get bluetoothChanged => _changed.stream;
@@ -59,15 +60,22 @@ Stream<void> get bluetoothChanged => _changed.stream;
 /// A Bluetooth output showed up (needs no permission).
 Stream<void> get bluetoothOutputSeen => _seen.stream;
 
+/// A Bluetooth A2DP device just connected (`bluetoothConnected {address, name}`).
+Stream<BluetoothOutput> get bluetoothConnected => _connected.stream;
+
 /// Called by the single `codecore/audio` handler (see output_route.dart).
 /// Returns true when the call was a Bluetooth event.
-bool handleBluetoothCall(String method) {
+bool handleBluetoothCall(String method, [Object? args]) {
   switch (method) {
     case 'bluetoothChanged':
       _changed.add(null);
       return true;
     case 'bluetoothOutputSeen':
       _seen.add(null);
+      return true;
+    case 'bluetoothConnected':
+      final o = BluetoothSnapshot.parse({'outputs': [args]}).outputs;
+      if (o.isNotEmpty) _connected.add(o.first);
       return true;
   }
   return false;

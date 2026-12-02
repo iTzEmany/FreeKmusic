@@ -9121,4 +9121,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get offlineNoNetwork =>
       'Nessuna connessione: impossibile scaricare ora';
+
+  @override
+  String get resumeSection => 'Riprendi quando si collega';
+
+  @override
+  String get resumeHint =>
+      'La coda riparte da dove era quando si collega il dispositivo scelto';
+
+  @override
+  String get resumeNoDevices =>
+      'Nessun dispositivo Bluetooth collegato: collegane uno per sceglierlo';
+
+  @override
+  String get resumePermission =>
+      'Serve il permesso Bluetooth per vedere i dispositivi';
+
+  @override
+  String resumeDevice(String name) {
+    return 'Riprendi con $name';
+  }
 }

@@ -2,6 +2,7 @@ package com.codecore.player
 
 import android.Manifest
 import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
@@ -248,6 +249,7 @@ class MainActivity : AudioServiceActivity() {
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) {
                 audio.invokeMethod("bluetoothChanged", null)
+                connectedEvent(i)?.let { audio.invokeMethod("bluetoothConnected", it) }
             }
         }
         btReceiver = r
@@ -260,6 +262,21 @@ class MainActivity : AudioServiceActivity() {
         } catch (e: Exception) {
             android.util.Log.w("Codecore", "bluetooth receiver failed", e)
             btReceiver = null
+        }
+    }
+
+    /** `{address, name}` when [i] says an A2DP device just connected (name needs the permission). */
+    private fun connectedEvent(i: Intent?): Map<String, String>? {
+        if (i?.getIntExtra(BluetoothProfile.EXTRA_STATE, -1) != BluetoothProfile.STATE_CONNECTED) return null
+        return try {
+            val d = if (Build.VERSION.SDK_INT >= 33)
+                i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+            else @Suppress("DEPRECATION") i.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
+            d ?: return null
+            mapOf("address" to d.address, "name" to ((if (hasBluetoothPermission()) d.name else null) ?: d.address))
+        } catch (e: Exception) {
+            android.util.Log.w("Codecore", "bluetooth connected event failed", e)
+            null
         }
     }
 

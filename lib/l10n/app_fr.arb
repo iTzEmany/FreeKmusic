@@ -4833,5 +4833,17 @@
   "offlineMenuOff": "Hors ligne, désactivé",
   "offlineClearFailed": "Impossible de vider la zone hors ligne",
   "offlineClearAsk": "Vider la zone Hors ligne ? Les titres repassent en streaming.",
-  "offlineNoNetwork": "Pas de connexion : téléchargement impossible"
+  "offlineNoNetwork": "Pas de connexion : téléchargement impossible",
+  "resumeSection": "Reprendre à la connexion",
+  "resumeHint": "La file reprend où elle était quand l’appareil choisi se connecte",
+  "resumeNoDevices": "Aucun appareil Bluetooth connecté : connecte-en un pour le choisir",
+  "resumePermission": "L’autorisation Bluetooth est nécessaire pour voir les appareils",
+  "resumeDevice": "Reprendre avec {name}",
+  "@resumeDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

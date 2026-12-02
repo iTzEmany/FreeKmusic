@@ -87,6 +87,7 @@ class AppSettings {
     this.offlineLists = const ['favorites', 'daylist', 'recent'],
     this.offlineCapMb = 2048,
     this.offlinePlaylists = const [],
+    this.resumeDevices = const [],
     this.offlineBatteryNoticeSeen = false,
     this.downloadLocation = '',
     this.autoBackup = false,
@@ -216,6 +217,9 @@ class AppSettings {
   /// the playlists marked Offline (`p:<uuid>` / `s:<smart id>`, never synced) and the one-time battery notice.
   final bool offlineAuto, offlineBatteryNoticeSeen;
   final List<String> offlineLists, offlinePlaylists;
+
+  /// Bluetooth addresses that resume the queue when they connect (Android; device-bound).
+  final List<String> resumeDevices;
   final int offlineCapMb;
 
   /// D-579: Android = app folder of the SD volume, desktop = chosen download folder; empty = default.
@@ -338,6 +342,7 @@ class AppSettings {
     List<String>? offlineLists,
     int? offlineCapMb,
     List<String>? offlinePlaylists,
+    List<String>? resumeDevices,
     bool? offlineBatteryNoticeSeen,
     String? downloadLocation,
     bool? autoBackup,
@@ -414,6 +419,7 @@ class AppSettings {
     offlineLists: offlineLists ?? this.offlineLists,
     offlineCapMb: offlineCapMb ?? this.offlineCapMb,
     offlinePlaylists: offlinePlaylists ?? this.offlinePlaylists,
+    resumeDevices: resumeDevices ?? this.resumeDevices,
     offlineBatteryNoticeSeen: offlineBatteryNoticeSeen ?? this.offlineBatteryNoticeSeen,
     downloadLocation: downloadLocation ?? this.downloadLocation,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -668,6 +674,7 @@ class SettingsStore {
     offlineLists: _prefs.getStringList('offlineLists') ?? const ['favorites', 'daylist', 'recent'],
     offlineCapMb: (_prefs.getInt('offlineCapMb') ?? 2048).clamp(256, 32768),
     offlinePlaylists: _prefs.getStringList('offlinePlaylists') ?? const [],
+    resumeDevices: _prefs.getStringList('resumeDevices') ?? const [],
     offlineBatteryNoticeSeen: _prefs.getBool('offlineBatteryNoticeSeen') ?? false,
     downloadLocation: _prefs.getString('downloadLocation') ?? '',
     autoBackup: _prefs.getBool('autoBackup') ?? false,
@@ -799,6 +806,7 @@ class SettingsStore {
     await _prefs.setStringList('offlineLists', s.offlineLists);
     await _prefs.setInt('offlineCapMb', s.offlineCapMb);
     await _prefs.setStringList('offlinePlaylists', s.offlinePlaylists);
+    await _prefs.setStringList('resumeDevices', s.resumeDevices);
     await _prefs.setBool('offlineBatteryNoticeSeen', s.offlineBatteryNoticeSeen);
     await _prefs.setString('downloadLocation', s.downloadLocation);
     await _prefs.setBool('autoBackup', s.autoBackup);

@@ -9131,4 +9131,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get offlineNoNetwork => 'Sem ligação: não é possível transferir agora';
+
+  @override
+  String get resumeSection => 'Retomar ao conectar';
+
+  @override
+  String get resumeHint =>
+      'A fila continua de onde parou quando o dispositivo escolhido se conecta';
+
+  @override
+  String get resumeNoDevices =>
+      'Nenhum dispositivo Bluetooth conectado: conecte um para escolhê-lo';
+
+  @override
+  String get resumePermission =>
+      'A permissão de Bluetooth é necessária para ver os dispositivos';
+
+  @override
+  String resumeDevice(String name) {
+    return 'Retomar com $name';
+  }
 }

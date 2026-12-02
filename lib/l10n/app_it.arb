@@ -5341,5 +5341,17 @@
   "offlineMenuOff": "Offline, spento",
   "offlineClearFailed": "Impossibile svuotare l'area Offline",
   "offlineClearAsk": "Svuotare l'area Offline? I brani torneranno in streaming.",
-  "offlineNoNetwork": "Nessuna connessione: impossibile scaricare ora"
+  "offlineNoNetwork": "Nessuna connessione: impossibile scaricare ora",
+  "resumeSection": "Riprendi quando si collega",
+  "resumeHint": "La coda riparte da dove era quando si collega il dispositivo scelto",
+  "resumeNoDevices": "Nessun dispositivo Bluetooth collegato: collegane uno per sceglierlo",
+  "resumePermission": "Serve il permesso Bluetooth per vedere i dispositivi",
+  "resumeDevice": "Riprendi con {name}",
+  "@resumeDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

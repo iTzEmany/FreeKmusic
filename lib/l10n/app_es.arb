@@ -4612,5 +4612,17 @@
   "offlineMenuOff": "Offline, desactivado",
   "offlineClearFailed": "No se pudo vaciar el área Offline",
   "offlineClearAsk": "¿Vaciar el área Offline? Las canciones volverán al streaming.",
-  "offlineNoNetwork": "Sin conexión: no se puede descargar ahora"
+  "offlineNoNetwork": "Sin conexión: no se puede descargar ahora",
+  "resumeSection": "Reanudar al conectar",
+  "resumeHint": "La cola sigue donde estaba cuando se conecta el dispositivo elegido",
+  "resumeNoDevices": "Ningún dispositivo Bluetooth conectado: conecta uno para elegirlo",
+  "resumePermission": "Hace falta el permiso de Bluetooth para ver los dispositivos",
+  "resumeDevice": "Reanudar con {name}",
+  "@resumeDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
