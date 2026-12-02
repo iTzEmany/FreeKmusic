@@ -4887,5 +4887,132 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveSection": "Move",
+  "moveSectionHint": "Move everything to another device on the same network. This one stays as it is.",
+  "moveSend": "Send from here",
+  "moveSendHint": "This is the old one: data and files leave from here.",
+  "moveReceive": "Receive here",
+  "moveReceiveHint": "This is the new one: it waits for another device.",
+  "moveOfferTitle": "Coming from another device?",
+  "moveOfferBody": "Bring your library, playlists, podcasts and audio files from your old phone or PC. The same Wi-Fi network is enough.",
+  "moveOfferNote": "The old device loses nothing. You can find this later in Settings, under Move.",
+  "moveSkip": "Skip",
+  "movePhasePair": "Pair",
+  "movePhaseCheck": "Check",
+  "movePhaseCopy": "Transfer",
+  "movePhaseDone": "Done",
+  "movePinTitle": "Type this PIN on the old one",
+  "movePinBody": "On the old one open Settings, Move, Send from here and pick this device.",
+  "moveWaitingPin": "Waiting for the old device",
+  "movePickTitle": "Pick the new device",
+  "movePickBody": "You find the PIN on the device that receives.",
+  "moveNoPeers": "No device found on the same network.",
+  "moveChecking": "Checking the two devices",
+  "moveAskingOld": "Answer on the old device",
+  "moveAskingOldBody": "The old one shows the question “Send everything here?”.",
+  "moveConfirmTitle": "Send everything to {name}?",
+  "@moveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveConfirmBody": "Library, playlists, podcasts and audio files are copied there. This device stays as it is.",
+  "moveConfirmSend": "Send",
+  "moveSpaceTitle": "Not enough space",
+  "moveSpaceBody": "{needed} needed, {free} free. Free some space on the new one and retry: nothing was copied.",
+  "@moveSpaceBody": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "moveExistsTitle": "There are already tracks here",
+  "moveExistsBody": "What should I do with them?",
+  "moveReplace": "Replace",
+  "moveReplaceHint": "The new one becomes the same as the old one. What is here now is deleted and the app restarts.",
+  "moveMerge": "Merge",
+  "moveMergeHint": "What is missing is added, nothing is deleted.",
+  "moveCopying": "Copying the audio files",
+  "moveProgress": "{done} of {total}",
+  "@moveProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCurrent": "Now: {name}",
+  "@moveCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveApplying": "Setting up library and data",
+  "moveDoneTitle": "Move finished",
+  "moveDoneBody": "{copied} files copied, {skipped} skipped.",
+  "@moveDoneBody": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "moveNeedsUpdate": "Update the app for the move",
+  "moveNeedsUpdateBody": "The other device has an app version without the move. Update it and retry.",
+  "moveUpdateThis": "Update the app on this device",
+  "moveUpdateThisBody": "The other device’s data is newer than this app. Update and retry.",
+  "moveDeclined": "The old device said no.",
+  "moveRefused": "These two devices are not paired.",
+  "moveBusy": "Another move is already running.",
+  "moveFailed": "Something went wrong: try again.",
+  "moveUnreachable": "The other device does not answer. Check the network.",
+  "moveSendWait": "Waiting for the new one",
+  "moveSendWaitBody": "Start the move on the new one: the question appears here.",
+  "moveSending": "Sending the library",
+  "moveSendingBody": "No file or data on this device is touched.",
+  "moveProgressLabel": "Move progress",
+  "movePinFrom": "Request from {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "Not copied or renamed",
+  "moveIssueLine": "{name}: {reason}",
+  "@moveIssueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moveReasonRenamedExists": "renamed: the name already existed",
+  "moveReasonRenamedRefused": "renamed: the file system refused the name",
+  "moveReasonUnreadable": "not read from the old device",
+  "moveReasonHashMismatch": "content differs after the transfer",
+  "moveReasonNoSpace": "no space left",
+  "moveReasonWriteFailed": "could not be written",
+  "moveReasonCancelled": "cancelled",
+  "moveSendEnded": "The move is over",
+  "moveSendEndedBody": "The new device closed the move (finished or cancelled). You can close this page."
 }

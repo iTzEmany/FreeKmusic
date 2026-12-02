@@ -17,7 +17,7 @@ import 'request_signing.dart';
 import 'track_meta.dart';
 
 class RemoteInfo {
-  const RemoteInfo(this.name, {this.tlsPort, this.fingerprint, this.continueHere = false});
+  const RemoteInfo(this.name, {this.tlsPort, this.fingerprint, this.continueHere = false, this.moveHere = false});
 
   final String name;
 
@@ -27,6 +27,9 @@ class RemoteInfo {
 
   /// The device speaks «Continua qui» (`continue` key of `/hello`).
   final bool continueHere;
+
+  /// The device speaks the move (`move` key of `/hello`).
+  final bool moveHere;
 }
 
 class RemoteTrack {
@@ -122,8 +125,55 @@ class LanClient {
   /// server showed. Used by pairing, where the first call has no pin yet, and
   /// by the sync.
   Future<SecureReply> securePost(String host, int tlsPort, String path, Map<String, Object?> body,
-          {String? pin}) =>
-      _secureCall('POST', host, tlsPort, path, body: body, pin: pin);
+          {String? pin, Duration? receiveTimeout}) =>
+      _secureCall('POST', host, tlsPort, path, body: body, pin: pin, receiveTimeout: receiveTimeout);
+
+  /// A signed GET over HTTPS pinned to [pin] whose body goes to [dest] (a big file). Returns the status;
+  /// [dest] holds the body only for 200 (otherwise it is removed).
+  Future<int> secureDownload(String host, int tlsPort, String path, File dest, {required String pin}) async {
+    final dio = Dio(_dio.options.copyWith(receiveTimeout: const Duration(minutes: 10)));
+    dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () => HttpClient()
+        ..badCertificateCallback = (cert, h, p) => DeviceIdentity.fingerprintOfDer(cert.der) == pin,
+    );
+    final id = identity;
+    try {
+      final r = await dio.get<ResponseBody>(
+        'https://$host:$tlsPort$path',
+        options: Options(responseType: ResponseType.stream, headers: {if (id != null) ...signRequest(id, 'GET', path, const [])}),
+      );
+      if (r.statusCode != 200) {
+        await _deleteQuiet(dest);
+        return r.statusCode ?? 0;
+      }
+      final sink = dest.openWrite();
+      try {
+        await sink.addStream(r.data!.stream);
+      } finally {
+        await sink.close();
+      }
+      return 200;
+    } on DioException catch (e) {
+      await _deleteQuiet(dest);
+      if (_isCertificateRefusal(e)) throw const LanException(LanError.identityChanged);
+      throw const LanException(LanError.unreachable);
+    } on Object {
+      await _deleteQuiet(dest);
+      rethrow;
+    } finally {
+      dio.close(force: true);
+    }
+  }
+
+  /// A plain HTTP GET as a byte stream (the audio files of the move); [status] is the answer's code.
+  Future<({int status, Stream<List<int>> body})> getStream(Uri url, {Map<String, String> headers = const {}}) async {
+    try {
+      final r = await _dio.getUri<ResponseBody>(url, options: Options(headers: headers, responseType: ResponseType.stream));
+      return (status: r.statusCode ?? 0, body: r.data!.stream);
+    } on DioException {
+      throw const LanException(LanError.unreachable);
+    }
+  }
 
   /// [receiveTimeout] overrides the default one for a big answer.
   Future<SecureReply> secureGet(String host, int tlsPort, String path, {String? pin, Duration? receiveTimeout}) =>
@@ -231,6 +281,7 @@ class LanClient {
         tlsPort: tls is int && tls > 0 && tls < 65536 ? tls : null,
         fingerprint: data['fingerprint'] is String ? data['fingerprint'] as String : null,
         continueHere: data['continue'] == 1,
+        moveHere: data['move'] == 1,
       );
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) rethrow;

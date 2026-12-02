@@ -203,8 +203,9 @@ Future<RestorePlan> inspectBackup(
 
 /// Extracts only the things a full restore needs into [staging]; the
 /// `ready` marker is written last so a half-extracted folder is never applied.
-/// Entry names are checked: nothing can leave [staging].
-Future<void> stageFullRestore(File zip, Directory staging) async {
+/// Entry names are checked: nothing can leave [staging]. [beforeReady] may edit the
+/// staged database (the Trasloco remaps paths); if it throws, nothing stays staged.
+Future<void> stageFullRestore(File zip, Directory staging, {Future<void> Function(File stagedDb)? beforeReady}) async {
   if (staging.existsSync()) staging.deleteSync(recursive: true);
   staging.createSync(recursive: true);
   final zipPath = zip.path, dest = staging.path;
@@ -236,6 +237,14 @@ Future<void> stageFullRestore(File zip, Directory staging) async {
   if (!File(p.join(dest, _stagedDb)).existsSync()) {
     staging.deleteSync(recursive: true);
     throw const RestoreException('the backup has no database');
+  }
+  if (beforeReady != null) {
+    try {
+      await beforeReady(File(p.join(dest, _stagedDb)));
+    } on Object {
+      _quietDelete(staging);
+      rethrow;
+    }
   }
   File(p.join(dest, _readyMarker)).writeAsStringSync('1');
 }

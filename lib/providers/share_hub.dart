@@ -27,7 +27,13 @@ import '../services/share/pairing.dart';
 import '../services/share/pairing_client.dart';
 import '../services/share/continue_leases.dart';
 import '../services/share/continue_routes.dart';
+import '../services/share/move_manifest.dart';
+import '../services/share/move_routes.dart';
 import '../services/share/sync_client.dart';
+import '../core/app_info.dart';
+import '../core/constants.dart' show kEnableYoutube;
+import 'backup_providers.dart';
+import 'podcast_providers.dart' show podcastsDirProvider;
 import '../services/share/sync_routes.dart';
 import '../services/share/playlist_sync.dart';
 import '../services/share/settings_sync.dart';
@@ -433,7 +439,11 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       _identity = identity;
       final node = OfferNode(
         service,
-        extraRoutes: {'/jam': jam.buildRouter().call, '/continue': buildContinueFileRouter(leases)},
+        extraRoutes: {
+          '/jam': jam.buildRouter().call,
+          '/continue': buildContinueFileRouter(leases),
+          '/move': moveServer.fileRouter,
+        },
         identity: identity,
         secureRoutes: identity == null ? const {} : _secureRoutes(identity, service),
       );
@@ -525,6 +535,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     _peerSub = _changeSub = null;
     await _discovery?.dispose();
     await _node?.stop();
+    _moveServer?.end(); // the move's token does not outlive the node; never built here (ref may be gone)
     _service?.dispose();
     _parts.dispose();
     _jam?.dispose();
@@ -836,8 +847,39 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         onTake: (s, fp, host) => _host.acceptTake(s, fp, host),
         onRelease: (fp) => _host.handleRelease(fp),
       ),
+      '/move': moveServer.secureRouter,
     };
   }
+
+  /// The person here answers «Mandare tutto a NAME?» (set by the move screens); without it the move is declined.
+  Future<bool> Function(String deviceName)? onMoveConfirm;
+
+  /// The started move ended on the new device's side (set by the sending screen).
+  void Function()? onMoveEnd;
+
+  /// The old device's side of the move (I-15): trusted caller that is mine, a token for the files in clear.
+  MoveServer? _moveServer;
+  MoveServer get moveServer => _moveServer ??= MoveServer(
+    isTrusted: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp) != null,
+    isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
+    markMine: (fp) {
+      final d = ref.read(trustedDevicesProvider).byFingerprint(fp);
+      if (d != null) ref.read(trustedDevicesProvider.notifier).setMine(d.id, true);
+    },
+    nameOf: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.name ?? '',
+    confirm: (name) async => await onMoveConfirm?.call(name) ?? false,
+    snapshot: () async => buildMoveSnapshot(
+      ref.read(databaseProvider),
+      podcastsDir: await ref.read(podcastsDirProvider.future),
+      appVersion: kAppVersion,
+      flavor: kEnableYoutube ? 'full' : 'lite',
+    ),
+    backup: (out) async => (await ref.read(backupServiceProvider.future)).createBackup(out),
+    tempDir: () => Directory.systemTemp.createTemp('codecore-move'),
+    appVersion: kAppVersion,
+    flavor: kEnableYoutube ? 'full' : 'lite',
+    schemaVersion: kSchemaVersion, // the constant: building the node must not open the database
+  )..onEnded = () => onMoveEnd?.call();
 
   /// «Continua qui» of this device, registered by its controller; null until that exists.
   ContinueHost? continueHost;

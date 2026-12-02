@@ -57,6 +57,8 @@ class OfferNode {
             'fingerprint': ?identity?.fingerprint,
             // «Continua qui» lives on the HTTPS routes only.
             'continue': ?(secureRoutes.containsKey('/continue') ? 1 : null),
+            // The move (I-15) lives under `/move` on both servers.
+            'move': ?(secureRoutes.containsKey('/move') ? 1 : null),
           }),
           headers: {'content-type': 'application/json'},
         ));

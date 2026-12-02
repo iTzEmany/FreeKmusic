@@ -9541,4 +9541,232 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moveSection => 'Mudança';
+
+  @override
+  String get moveSectionHint =>
+      'Passa tudo para outro dispositivo na mesma rede. Este fica como está.';
+
+  @override
+  String get moveSend => 'Enviar daqui';
+
+  @override
+  String get moveSendHint =>
+      'Este é o antigo: os dados e os ficheiros saem daqui.';
+
+  @override
+  String get moveReceive => 'Receber aqui';
+
+  @override
+  String get moveReceiveHint => 'Este é o novo: espera por outro dispositivo.';
+
+  @override
+  String get moveOfferTitle => 'Vens de outro dispositivo?';
+
+  @override
+  String get moveOfferBody =>
+      'Traz para aqui a biblioteca, as playlists, os podcasts e os ficheiros de áudio do telemóvel ou PC antigo. Basta a mesma rede Wi-Fi.';
+
+  @override
+  String get moveOfferNote =>
+      'O dispositivo antigo não perde nada. Encontras isto depois em Definições, em Mudança.';
+
+  @override
+  String get moveSkip => 'Saltar';
+
+  @override
+  String get movePhasePair => 'Emparelhar';
+
+  @override
+  String get movePhaseCheck => 'Verificar';
+
+  @override
+  String get movePhaseCopy => 'Transferir';
+
+  @override
+  String get movePhaseDone => 'Concluído';
+
+  @override
+  String get movePinTitle => 'Escreve este PIN no antigo';
+
+  @override
+  String get movePinBody =>
+      'No antigo abre Definições, Mudança, Enviar daqui e escolhe este dispositivo.';
+
+  @override
+  String get moveWaitingPin => 'À espera do dispositivo antigo';
+
+  @override
+  String get movePickTitle => 'Escolhe o novo dispositivo';
+
+  @override
+  String get movePickBody => 'O PIN está no dispositivo que recebe.';
+
+  @override
+  String get moveNoPeers => 'Nenhum dispositivo encontrado na mesma rede.';
+
+  @override
+  String get moveChecking => 'A verificar os dois dispositivos';
+
+  @override
+  String get moveAskingOld => 'Responde no dispositivo antigo';
+
+  @override
+  String get moveAskingOldBody =>
+      'No antigo aparece a pergunta «Enviar tudo para aqui?».';
+
+  @override
+  String moveConfirmTitle(String name) {
+    return 'Enviar tudo para $name?';
+  }
+
+  @override
+  String get moveConfirmBody =>
+      'Biblioteca, playlists, podcasts e ficheiros de áudio são copiados para lá. Este dispositivo fica como está.';
+
+  @override
+  String get moveConfirmSend => 'Enviar';
+
+  @override
+  String get moveSpaceTitle => 'Espaço insuficiente';
+
+  @override
+  String moveSpaceBody(String needed, String free) {
+    return 'São precisos $needed, há $free livres. Liberta espaço no novo e tenta de novo: nada foi copiado.';
+  }
+
+  @override
+  String get moveExistsTitle => 'Já há faixas aqui';
+
+  @override
+  String get moveExistsBody => 'O que faço com elas?';
+
+  @override
+  String get moveReplace => 'Substituir';
+
+  @override
+  String get moveReplaceHint =>
+      'O novo fica igual ao antigo. O que existe agora é apagado e a app reinicia.';
+
+  @override
+  String get moveMerge => 'Juntar';
+
+  @override
+  String get moveMergeHint => 'Acrescenta-se o que falta, sem apagar nada.';
+
+  @override
+  String get moveCopying => 'A copiar os ficheiros de áudio';
+
+  @override
+  String moveProgress(String done, String total) {
+    return '$done de $total';
+  }
+
+  @override
+  String moveCurrent(String name) {
+    return 'Agora: $name';
+  }
+
+  @override
+  String get moveApplying => 'A organizar biblioteca e dados';
+
+  @override
+  String get moveDoneTitle => 'Mudança concluída';
+
+  @override
+  String moveDoneBody(int copied, int skipped) {
+    return '$copied ficheiros copiados, $skipped ignorados.';
+  }
+
+  @override
+  String get moveNeedsUpdate => 'Atualiza a app para a mudança';
+
+  @override
+  String get moveNeedsUpdateBody =>
+      'O outro dispositivo tem uma versão da app sem a mudança. Atualiza-a e tenta de novo.';
+
+  @override
+  String get moveUpdateThis => 'Atualiza a app neste dispositivo';
+
+  @override
+  String get moveUpdateThisBody =>
+      'Os dados do outro dispositivo são mais recentes do que esta app. Atualiza e tenta de novo.';
+
+  @override
+  String get moveDeclined => 'O dispositivo antigo disse que não.';
+
+  @override
+  String get moveRefused => 'Estes dois dispositivos não estão emparelhados.';
+
+  @override
+  String get moveBusy => 'Já há outra mudança em curso.';
+
+  @override
+  String get moveFailed => 'Algo correu mal: tenta de novo.';
+
+  @override
+  String get moveUnreachable =>
+      'O outro dispositivo não responde. Verifica a rede.';
+
+  @override
+  String get moveSendWait => 'À espera do novo';
+
+  @override
+  String get moveSendWaitBody =>
+      'Inicia a mudança no novo: a pergunta aparece aqui.';
+
+  @override
+  String get moveSending => 'A enviar a biblioteca';
+
+  @override
+  String get moveSendingBody =>
+      'Nenhum ficheiro ou dado deste dispositivo é tocado.';
+
+  @override
+  String get moveProgressLabel => 'Progresso da mudança';
+
+  @override
+  String movePinFrom(String name) {
+    return 'Pedido de $name';
+  }
+
+  @override
+  String get moveIssuesTitle => 'Não copiados ou renomeados';
+
+  @override
+  String moveIssueLine(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String get moveReasonRenamedExists => 'renomeado: o nome já existia';
+
+  @override
+  String get moveReasonRenamedRefused =>
+      'renomeado: o sistema de ficheiros recusou o nome';
+
+  @override
+  String get moveReasonUnreadable => 'não lido do dispositivo antigo';
+
+  @override
+  String get moveReasonHashMismatch =>
+      'conteúdo diferente após a transferência';
+
+  @override
+  String get moveReasonNoSpace => 'sem espaço';
+
+  @override
+  String get moveReasonWriteFailed => 'não foi possível escrever';
+
+  @override
+  String get moveReasonCancelled => 'cancelado';
+
+  @override
+  String get moveSendEnded => 'A mudança terminou';
+
+  @override
+  String get moveSendEndedBody =>
+      'O novo dispositivo encerrou a mudança (concluída ou cancelada). Podes fechar esta página.';
 }

@@ -9570,4 +9570,234 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moveSection => 'Umzug';
+
+  @override
+  String get moveSectionHint =>
+      'Bringe alles auf ein anderes Gerät im selben Netzwerk. Dieses bleibt, wie es ist.';
+
+  @override
+  String get moveSend => 'Von hier senden';
+
+  @override
+  String get moveSendHint =>
+      'Das ist das alte Gerät: Daten und Dateien gehen von hier aus.';
+
+  @override
+  String get moveReceive => 'Hier empfangen';
+
+  @override
+  String get moveReceiveHint =>
+      'Das ist das neue Gerät: Es wartet auf ein anderes.';
+
+  @override
+  String get moveOfferTitle => 'Kommst du von einem anderen Gerät?';
+
+  @override
+  String get moveOfferBody =>
+      'Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder PC hierher. Dasselbe WLAN genügt.';
+
+  @override
+  String get moveOfferNote =>
+      'Das alte Gerät verliert nichts. Du findest das später in den Einstellungen unter Umzug.';
+
+  @override
+  String get moveSkip => 'Überspringen';
+
+  @override
+  String get movePhasePair => 'Koppeln';
+
+  @override
+  String get movePhaseCheck => 'Prüfen';
+
+  @override
+  String get movePhaseCopy => 'Übertragen';
+
+  @override
+  String get movePhaseDone => 'Fertig';
+
+  @override
+  String get movePinTitle => 'Gib diese PIN auf dem alten Gerät ein';
+
+  @override
+  String get movePinBody =>
+      'Öffne auf dem alten Gerät Einstellungen, Umzug, Von hier senden und wähle dieses Gerät.';
+
+  @override
+  String get moveWaitingPin => 'Warte auf das alte Gerät';
+
+  @override
+  String get movePickTitle => 'Wähle das neue Gerät';
+
+  @override
+  String get movePickBody => 'Die PIN findest du auf dem empfangenden Gerät.';
+
+  @override
+  String get moveNoPeers => 'Kein Gerät im selben Netzwerk gefunden.';
+
+  @override
+  String get moveChecking => 'Prüfe die beiden Geräte';
+
+  @override
+  String get moveAskingOld => 'Antworte auf dem alten Gerät';
+
+  @override
+  String get moveAskingOldBody =>
+      'Auf dem alten Gerät erscheint die Frage „Alles hierher senden?“.';
+
+  @override
+  String moveConfirmTitle(String name) {
+    return 'Alles an $name senden?';
+  }
+
+  @override
+  String get moveConfirmBody =>
+      'Bibliothek, Playlists, Podcasts und Audiodateien werden dorthin kopiert. Dieses Gerät bleibt, wie es ist.';
+
+  @override
+  String get moveConfirmSend => 'Senden';
+
+  @override
+  String get moveSpaceTitle => 'Nicht genug Speicherplatz';
+
+  @override
+  String moveSpaceBody(String needed, String free) {
+    return '$needed nötig, $free frei. Schaffe auf dem neuen Gerät Platz und versuche es erneut: Es wurde nichts kopiert.';
+  }
+
+  @override
+  String get moveExistsTitle => 'Hier sind schon Titel';
+
+  @override
+  String get moveExistsBody => 'Was soll damit passieren?';
+
+  @override
+  String get moveReplace => 'Ersetzen';
+
+  @override
+  String get moveReplaceHint =>
+      'Das neue Gerät wird wie das alte. Was jetzt hier ist, wird gelöscht und die App startet neu.';
+
+  @override
+  String get moveMerge => 'Zusammenführen';
+
+  @override
+  String get moveMergeHint =>
+      'Es wird ergänzt, was fehlt, ohne etwas zu löschen.';
+
+  @override
+  String get moveCopying => 'Kopiere die Audiodateien';
+
+  @override
+  String moveProgress(String done, String total) {
+    return '$done von $total';
+  }
+
+  @override
+  String moveCurrent(String name) {
+    return 'Jetzt: $name';
+  }
+
+  @override
+  String get moveApplying => 'Richte Bibliothek und Daten ein';
+
+  @override
+  String get moveDoneTitle => 'Umzug abgeschlossen';
+
+  @override
+  String moveDoneBody(int copied, int skipped) {
+    return '$copied Dateien kopiert, $skipped übersprungen.';
+  }
+
+  @override
+  String get moveNeedsUpdate => 'Aktualisiere die App für den Umzug';
+
+  @override
+  String get moveNeedsUpdateBody =>
+      'Das andere Gerät hat eine App-Version ohne Umzug. Aktualisiere sie und versuche es erneut.';
+
+  @override
+  String get moveUpdateThis => 'Aktualisiere die App auf diesem Gerät';
+
+  @override
+  String get moveUpdateThisBody =>
+      'Die Daten des anderen Geräts sind neuer als diese App. Aktualisiere und versuche es erneut.';
+
+  @override
+  String get moveDeclined => 'Das alte Gerät hat abgelehnt.';
+
+  @override
+  String get moveRefused => 'Diese beiden Geräte sind nicht gekoppelt.';
+
+  @override
+  String get moveBusy => 'Ein anderer Umzug läuft bereits.';
+
+  @override
+  String get moveFailed => 'Etwas ist schiefgelaufen: Versuche es erneut.';
+
+  @override
+  String get moveUnreachable =>
+      'Das andere Gerät antwortet nicht. Prüfe das Netzwerk.';
+
+  @override
+  String get moveSendWait => 'Warte auf das neue Gerät';
+
+  @override
+  String get moveSendWaitBody =>
+      'Starte den Umzug auf dem neuen Gerät: Die Frage erscheint hier.';
+
+  @override
+  String get moveSending => 'Sende die Bibliothek';
+
+  @override
+  String get moveSendingBody =>
+      'Keine Datei und keine Daten dieses Geräts werden angetastet.';
+
+  @override
+  String get moveProgressLabel => 'Fortschritt des Umzugs';
+
+  @override
+  String movePinFrom(String name) {
+    return 'Anfrage von $name';
+  }
+
+  @override
+  String get moveIssuesTitle => 'Nicht kopiert oder umbenannt';
+
+  @override
+  String moveIssueLine(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String get moveReasonRenamedExists =>
+      'umbenannt: der Name existierte bereits';
+
+  @override
+  String get moveReasonRenamedRefused =>
+      'umbenannt: das Dateisystem lehnte den Namen ab';
+
+  @override
+  String get moveReasonUnreadable => 'vom alten Gerät nicht gelesen';
+
+  @override
+  String get moveReasonHashMismatch => 'Inhalt nach der Übertragung abweichend';
+
+  @override
+  String get moveReasonNoSpace => 'kein Speicherplatz mehr';
+
+  @override
+  String get moveReasonWriteFailed => 'Schreiben fehlgeschlagen';
+
+  @override
+  String get moveReasonCancelled => 'abgebrochen';
+
+  @override
+  String get moveSendEnded => 'Der Umzug ist beendet';
+
+  @override
+  String get moveSendEndedBody =>
+      'Das neue Gerät hat den Umzug beendet (fertig oder abgebrochen). Du kannst diese Seite schließen.';
 }

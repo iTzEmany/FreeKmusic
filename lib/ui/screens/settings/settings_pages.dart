@@ -34,6 +34,7 @@ import 'icon_follow_tile.dart';
 import 'theme_tiles.dart';
 import 'cleanup_tiles.dart';
 import 'advanced_section.dart';
+import '../move/move_screens.dart';
 import 'backup_section.dart';
 import 'download_settings_tiles.dart';
 import 'offline_tiles.dart';
@@ -597,6 +598,14 @@ List<SettingsGroup> _backup(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   return [
     SettingsGroup(title: l.backupSection, children: backupTiles(context, ref)),
+    SettingsGroup(title: l.moveSection, children: [
+      ListTile(
+        leading: const Icon(Icons.swap_horiz_rounded),
+        title: Text(l.moveSection),
+        subtitle: Text(l.moveSectionHint),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MoveRolesScreen())),
+      ),
+    ]),
   ];
 }
 

@@ -203,6 +203,7 @@ class CodecoreApp extends ConsumerWidget {
       home: TrackMenuHost(
         child: AppIconSync(
           child: OnboardingGate(
+            offerMove: true,
             ensureFolder: () => ensureDefaultFolder(
               ref.read(folderRepositoryProvider),
               () => scanWithPermission(ref),

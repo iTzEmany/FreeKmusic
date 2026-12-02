@@ -14676,6 +14676,402 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{Riproduci i brani di 1 anno fa} other{Riproduci i brani di {count} anni fa}}'**
   String homeYearsAgoPlay(int count);
+
+  /// No description provided for @moveSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Trasloco'**
+  String get moveSection;
+
+  /// No description provided for @moveSectionHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta tutto su un altro dispositivo, nella stessa rete. Questo resta com’è.'**
+  String get moveSectionHint;
+
+  /// No description provided for @moveSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Manda da qui'**
+  String get moveSend;
+
+  /// No description provided for @moveSendHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è il vecchio: i dati e i file partono da qui.'**
+  String get moveSendHint;
+
+  /// No description provided for @moveReceive.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricevi qui'**
+  String get moveReceive;
+
+  /// No description provided for @moveReceiveHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo è il nuovo: aspetta da un altro dispositivo.'**
+  String get moveReceiveHint;
+
+  /// No description provided for @moveOfferTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Vieni da un altro dispositivo?'**
+  String get moveOfferTitle;
+
+  /// No description provided for @moveOfferBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta qui libreria, playlist, podcast e file audio dal vecchio telefono o dal PC. Basta la stessa rete Wi-Fi.'**
+  String get moveOfferBody;
+
+  /// No description provided for @moveOfferNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il vecchio dispositivo non perde nulla. Lo trovi anche dopo in Impostazioni, alla voce Trasloco.'**
+  String get moveOfferNote;
+
+  /// No description provided for @moveSkip.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta'**
+  String get moveSkip;
+
+  /// No description provided for @movePhasePair.
+  ///
+  /// In it, this message translates to:
+  /// **'Abbina'**
+  String get movePhasePair;
+
+  /// No description provided for @movePhaseCheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla'**
+  String get movePhaseCheck;
+
+  /// No description provided for @movePhaseCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Trasferisci'**
+  String get movePhaseCopy;
+
+  /// No description provided for @movePhaseDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get movePhaseDone;
+
+  /// No description provided for @movePinTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi questo PIN sul vecchio'**
+  String get movePinTitle;
+
+  /// No description provided for @movePinBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul vecchio apri Impostazioni, Trasloco, Manda da qui e scegli questo dispositivo.'**
+  String get movePinBody;
+
+  /// No description provided for @moveWaitingPin.
+  ///
+  /// In it, this message translates to:
+  /// **'In attesa del vecchio dispositivo'**
+  String get moveWaitingPin;
+
+  /// No description provided for @movePickTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il nuovo dispositivo'**
+  String get movePickTitle;
+
+  /// No description provided for @movePickBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il PIN lo trovi sul dispositivo che riceve.'**
+  String get movePickBody;
+
+  /// No description provided for @moveNoPeers.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dispositivo trovato sulla stessa rete.'**
+  String get moveNoPeers;
+
+  /// No description provided for @moveChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo i due dispositivi'**
+  String get moveChecking;
+
+  /// No description provided for @moveAskingOld.
+  ///
+  /// In it, this message translates to:
+  /// **'Rispondi sul vecchio dispositivo'**
+  String get moveAskingOld;
+
+  /// No description provided for @moveAskingOldBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul vecchio compare la domanda «Mandare tutto qui?».'**
+  String get moveAskingOldBody;
+
+  /// No description provided for @moveConfirmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Mandare tutto a {name}?'**
+  String moveConfirmTitle(String name);
+
+  /// No description provided for @moveConfirmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Libreria, playlist, podcast e file audio vengono copiati lì. Questo dispositivo resta com’è.'**
+  String get moveConfirmBody;
+
+  /// No description provided for @moveConfirmSend.
+  ///
+  /// In it, this message translates to:
+  /// **'Manda'**
+  String get moveConfirmSend;
+
+  /// No description provided for @moveSpaceTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Spazio non sufficiente'**
+  String get moveSpaceTitle;
+
+  /// No description provided for @moveSpaceBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Servono {needed}, liberi {free}. Libera spazio sul nuovo e riprova: nulla è stato copiato.'**
+  String moveSpaceBody(String needed, String free);
+
+  /// No description provided for @moveExistsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui ci sono già dei brani'**
+  String get moveExistsTitle;
+
+  /// No description provided for @moveExistsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Come li tratto?'**
+  String get moveExistsBody;
+
+  /// No description provided for @moveReplace.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisci'**
+  String get moveReplace;
+
+  /// No description provided for @moveReplaceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene cancellato e l’app si riavvia.'**
+  String get moveReplaceHint;
+
+  /// No description provided for @moveMerge.
+  ///
+  /// In it, this message translates to:
+  /// **'Unisci'**
+  String get moveMerge;
+
+  /// No description provided for @moveMergeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Si aggiunge quello che manca, senza cancellare nulla.'**
+  String get moveMergeHint;
+
+  /// No description provided for @moveCopying.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto copiando i file audio'**
+  String get moveCopying;
+
+  /// No description provided for @moveProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total}'**
+  String moveProgress(String done, String total);
+
+  /// No description provided for @moveCurrent.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora: {name}'**
+  String moveCurrent(String name);
+
+  /// No description provided for @moveApplying.
+  ///
+  /// In it, this message translates to:
+  /// **'Metto a posto libreria e dati'**
+  String get moveApplying;
+
+  /// No description provided for @moveDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Trasloco finito'**
+  String get moveDoneTitle;
+
+  /// No description provided for @moveDoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{copied} file copiati, {skipped} saltati.'**
+  String moveDoneBody(int copied, int skipped);
+
+  /// No description provided for @moveNeedsUpdate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna l’app per il trasloco'**
+  String get moveNeedsUpdate;
+
+  /// No description provided for @moveNeedsUpdateBody.
+  ///
+  /// In it, this message translates to:
+  /// **'L’altro dispositivo ha una versione dell’app senza il trasloco. Aggiornala e riprova.'**
+  String get moveNeedsUpdateBody;
+
+  /// No description provided for @moveUpdateThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna l’app su questo dispositivo'**
+  String get moveUpdateThis;
+
+  /// No description provided for @moveUpdateThisBody.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati dell’altro dispositivo sono più nuovi di questa app. Aggiorna e riprova.'**
+  String get moveUpdateThisBody;
+
+  /// No description provided for @moveDeclined.
+  ///
+  /// In it, this message translates to:
+  /// **'Il vecchio dispositivo ha detto di no.'**
+  String get moveDeclined;
+
+  /// No description provided for @moveRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Questi due dispositivi non sono abbinati.'**
+  String get moveRefused;
+
+  /// No description provided for @moveBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro trasloco è già in corso.'**
+  String get moveBusy;
+
+  /// No description provided for @moveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualcosa è andato storto: riprova.'**
+  String get moveFailed;
+
+  /// No description provided for @moveUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'L’altro dispositivo non risponde. Controlla la rete.'**
+  String get moveUnreachable;
+
+  /// No description provided for @moveSendWait.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto il nuovo'**
+  String get moveSendWait;
+
+  /// No description provided for @moveSendWaitBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sul nuovo avvia il trasloco: qui comparirà la domanda.'**
+  String get moveSendWaitBody;
+
+  /// No description provided for @moveSending.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto mandando la libreria'**
+  String get moveSending;
+
+  /// No description provided for @moveSendingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun file o dato di questo dispositivo viene toccato.'**
+  String get moveSendingBody;
+
+  /// No description provided for @moveProgressLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Avanzamento del trasloco'**
+  String get moveProgressLabel;
+
+  /// No description provided for @movePinFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Richiesta da {name}'**
+  String movePinFrom(String name);
+
+  /// No description provided for @moveIssuesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non copiati o rinominati'**
+  String get moveIssuesTitle;
+
+  /// No description provided for @moveIssueLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {reason}'**
+  String moveIssueLine(String name, String reason);
+
+  /// No description provided for @moveReasonRenamedExists.
+  ///
+  /// In it, this message translates to:
+  /// **'rinominato: il nome esisteva già'**
+  String get moveReasonRenamedExists;
+
+  /// No description provided for @moveReasonRenamedRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'rinominato: il file system rifiutava il nome'**
+  String get moveReasonRenamedRefused;
+
+  /// No description provided for @moveReasonUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'non letto dal vecchio dispositivo'**
+  String get moveReasonUnreadable;
+
+  /// No description provided for @moveReasonHashMismatch.
+  ///
+  /// In it, this message translates to:
+  /// **'contenuto diverso dopo il trasferimento'**
+  String get moveReasonHashMismatch;
+
+  /// No description provided for @moveReasonNoSpace.
+  ///
+  /// In it, this message translates to:
+  /// **'spazio esaurito'**
+  String get moveReasonNoSpace;
+
+  /// No description provided for @moveReasonWriteFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'scrittura non riuscita'**
+  String get moveReasonWriteFailed;
+
+  /// No description provided for @moveReasonCancelled.
+  ///
+  /// In it, this message translates to:
+  /// **'annullato'**
+  String get moveReasonCancelled;
+
+  /// No description provided for @moveSendEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'Il trasloco è finito'**
+  String get moveSendEnded;
+
+  /// No description provided for @moveSendEndedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nuovo dispositivo ha chiuso il trasloco (finito o annullato). Puoi chiudere questa pagina.'**
+  String get moveSendEndedBody;
 }
 
 class _AppLocalizationsDelegate

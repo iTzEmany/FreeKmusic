@@ -9531,4 +9531,234 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moveSection => 'Trasloco';
+
+  @override
+  String get moveSectionHint =>
+      'Sposta tutto su un altro dispositivo, nella stessa rete. Questo resta com’è.';
+
+  @override
+  String get moveSend => 'Manda da qui';
+
+  @override
+  String get moveSendHint =>
+      'Questo è il vecchio: i dati e i file partono da qui.';
+
+  @override
+  String get moveReceive => 'Ricevi qui';
+
+  @override
+  String get moveReceiveHint =>
+      'Questo è il nuovo: aspetta da un altro dispositivo.';
+
+  @override
+  String get moveOfferTitle => 'Vieni da un altro dispositivo?';
+
+  @override
+  String get moveOfferBody =>
+      'Porta qui libreria, playlist, podcast e file audio dal vecchio telefono o dal PC. Basta la stessa rete Wi-Fi.';
+
+  @override
+  String get moveOfferNote =>
+      'Il vecchio dispositivo non perde nulla. Lo trovi anche dopo in Impostazioni, alla voce Trasloco.';
+
+  @override
+  String get moveSkip => 'Salta';
+
+  @override
+  String get movePhasePair => 'Abbina';
+
+  @override
+  String get movePhaseCheck => 'Controlla';
+
+  @override
+  String get movePhaseCopy => 'Trasferisci';
+
+  @override
+  String get movePhaseDone => 'Fatto';
+
+  @override
+  String get movePinTitle => 'Scrivi questo PIN sul vecchio';
+
+  @override
+  String get movePinBody =>
+      'Sul vecchio apri Impostazioni, Trasloco, Manda da qui e scegli questo dispositivo.';
+
+  @override
+  String get moveWaitingPin => 'In attesa del vecchio dispositivo';
+
+  @override
+  String get movePickTitle => 'Scegli il nuovo dispositivo';
+
+  @override
+  String get movePickBody => 'Il PIN lo trovi sul dispositivo che riceve.';
+
+  @override
+  String get moveNoPeers => 'Nessun dispositivo trovato sulla stessa rete.';
+
+  @override
+  String get moveChecking => 'Controllo i due dispositivi';
+
+  @override
+  String get moveAskingOld => 'Rispondi sul vecchio dispositivo';
+
+  @override
+  String get moveAskingOldBody =>
+      'Sul vecchio compare la domanda «Mandare tutto qui?».';
+
+  @override
+  String moveConfirmTitle(String name) {
+    return 'Mandare tutto a $name?';
+  }
+
+  @override
+  String get moveConfirmBody =>
+      'Libreria, playlist, podcast e file audio vengono copiati lì. Questo dispositivo resta com’è.';
+
+  @override
+  String get moveConfirmSend => 'Manda';
+
+  @override
+  String get moveSpaceTitle => 'Spazio non sufficiente';
+
+  @override
+  String moveSpaceBody(String needed, String free) {
+    return 'Servono $needed, liberi $free. Libera spazio sul nuovo e riprova: nulla è stato copiato.';
+  }
+
+  @override
+  String get moveExistsTitle => 'Qui ci sono già dei brani';
+
+  @override
+  String get moveExistsBody => 'Come li tratto?';
+
+  @override
+  String get moveReplace => 'Sostituisci';
+
+  @override
+  String get moveReplaceHint =>
+      'Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene cancellato e l’app si riavvia.';
+
+  @override
+  String get moveMerge => 'Unisci';
+
+  @override
+  String get moveMergeHint =>
+      'Si aggiunge quello che manca, senza cancellare nulla.';
+
+  @override
+  String get moveCopying => 'Sto copiando i file audio';
+
+  @override
+  String moveProgress(String done, String total) {
+    return '$done di $total';
+  }
+
+  @override
+  String moveCurrent(String name) {
+    return 'Ora: $name';
+  }
+
+  @override
+  String get moveApplying => 'Metto a posto libreria e dati';
+
+  @override
+  String get moveDoneTitle => 'Trasloco finito';
+
+  @override
+  String moveDoneBody(int copied, int skipped) {
+    return '$copied file copiati, $skipped saltati.';
+  }
+
+  @override
+  String get moveNeedsUpdate => 'Aggiorna l’app per il trasloco';
+
+  @override
+  String get moveNeedsUpdateBody =>
+      'L’altro dispositivo ha una versione dell’app senza il trasloco. Aggiornala e riprova.';
+
+  @override
+  String get moveUpdateThis => 'Aggiorna l’app su questo dispositivo';
+
+  @override
+  String get moveUpdateThisBody =>
+      'I dati dell’altro dispositivo sono più nuovi di questa app. Aggiorna e riprova.';
+
+  @override
+  String get moveDeclined => 'Il vecchio dispositivo ha detto di no.';
+
+  @override
+  String get moveRefused => 'Questi due dispositivi non sono abbinati.';
+
+  @override
+  String get moveBusy => 'Un altro trasloco è già in corso.';
+
+  @override
+  String get moveFailed => 'Qualcosa è andato storto: riprova.';
+
+  @override
+  String get moveUnreachable =>
+      'L’altro dispositivo non risponde. Controlla la rete.';
+
+  @override
+  String get moveSendWait => 'Aspetto il nuovo';
+
+  @override
+  String get moveSendWaitBody =>
+      'Sul nuovo avvia il trasloco: qui comparirà la domanda.';
+
+  @override
+  String get moveSending => 'Sto mandando la libreria';
+
+  @override
+  String get moveSendingBody =>
+      'Nessun file o dato di questo dispositivo viene toccato.';
+
+  @override
+  String get moveProgressLabel => 'Avanzamento del trasloco';
+
+  @override
+  String movePinFrom(String name) {
+    return 'Richiesta da $name';
+  }
+
+  @override
+  String get moveIssuesTitle => 'Non copiati o rinominati';
+
+  @override
+  String moveIssueLine(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String get moveReasonRenamedExists => 'rinominato: il nome esisteva già';
+
+  @override
+  String get moveReasonRenamedRefused =>
+      'rinominato: il file system rifiutava il nome';
+
+  @override
+  String get moveReasonUnreadable => 'non letto dal vecchio dispositivo';
+
+  @override
+  String get moveReasonHashMismatch =>
+      'contenuto diverso dopo il trasferimento';
+
+  @override
+  String get moveReasonNoSpace => 'spazio esaurito';
+
+  @override
+  String get moveReasonWriteFailed => 'scrittura non riuscita';
+
+  @override
+  String get moveReasonCancelled => 'annullato';
+
+  @override
+  String get moveSendEnded => 'Il trasloco è finito';
+
+  @override
+  String get moveSendEndedBody =>
+      'Il nuovo dispositivo ha chiuso il trasloco (finito o annullato). Puoi chiudere questa pagina.';
 }

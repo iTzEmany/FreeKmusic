@@ -4887,5 +4887,132 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveSection": "Umzug",
+  "moveSectionHint": "Bringe alles auf ein anderes Gerät im selben Netzwerk. Dieses bleibt, wie es ist.",
+  "moveSend": "Von hier senden",
+  "moveSendHint": "Das ist das alte Gerät: Daten und Dateien gehen von hier aus.",
+  "moveReceive": "Hier empfangen",
+  "moveReceiveHint": "Das ist das neue Gerät: Es wartet auf ein anderes.",
+  "moveOfferTitle": "Kommst du von einem anderen Gerät?",
+  "moveOfferBody": "Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder PC hierher. Dasselbe WLAN genügt.",
+  "moveOfferNote": "Das alte Gerät verliert nichts. Du findest das später in den Einstellungen unter Umzug.",
+  "moveSkip": "Überspringen",
+  "movePhasePair": "Koppeln",
+  "movePhaseCheck": "Prüfen",
+  "movePhaseCopy": "Übertragen",
+  "movePhaseDone": "Fertig",
+  "movePinTitle": "Gib diese PIN auf dem alten Gerät ein",
+  "movePinBody": "Öffne auf dem alten Gerät Einstellungen, Umzug, Von hier senden und wähle dieses Gerät.",
+  "moveWaitingPin": "Warte auf das alte Gerät",
+  "movePickTitle": "Wähle das neue Gerät",
+  "movePickBody": "Die PIN findest du auf dem empfangenden Gerät.",
+  "moveNoPeers": "Kein Gerät im selben Netzwerk gefunden.",
+  "moveChecking": "Prüfe die beiden Geräte",
+  "moveAskingOld": "Antworte auf dem alten Gerät",
+  "moveAskingOldBody": "Auf dem alten Gerät erscheint die Frage „Alles hierher senden?“.",
+  "moveConfirmTitle": "Alles an {name} senden?",
+  "@moveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveConfirmBody": "Bibliothek, Playlists, Podcasts und Audiodateien werden dorthin kopiert. Dieses Gerät bleibt, wie es ist.",
+  "moveConfirmSend": "Senden",
+  "moveSpaceTitle": "Nicht genug Speicherplatz",
+  "moveSpaceBody": "{needed} nötig, {free} frei. Schaffe auf dem neuen Gerät Platz und versuche es erneut: Es wurde nichts kopiert.",
+  "@moveSpaceBody": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "moveExistsTitle": "Hier sind schon Titel",
+  "moveExistsBody": "Was soll damit passieren?",
+  "moveReplace": "Ersetzen",
+  "moveReplaceHint": "Das neue Gerät wird wie das alte. Was jetzt hier ist, wird gelöscht und die App startet neu.",
+  "moveMerge": "Zusammenführen",
+  "moveMergeHint": "Es wird ergänzt, was fehlt, ohne etwas zu löschen.",
+  "moveCopying": "Kopiere die Audiodateien",
+  "moveProgress": "{done} von {total}",
+  "@moveProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCurrent": "Jetzt: {name}",
+  "@moveCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveApplying": "Richte Bibliothek und Daten ein",
+  "moveDoneTitle": "Umzug abgeschlossen",
+  "moveDoneBody": "{copied} Dateien kopiert, {skipped} übersprungen.",
+  "@moveDoneBody": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "moveNeedsUpdate": "Aktualisiere die App für den Umzug",
+  "moveNeedsUpdateBody": "Das andere Gerät hat eine App-Version ohne Umzug. Aktualisiere sie und versuche es erneut.",
+  "moveUpdateThis": "Aktualisiere die App auf diesem Gerät",
+  "moveUpdateThisBody": "Die Daten des anderen Geräts sind neuer als diese App. Aktualisiere und versuche es erneut.",
+  "moveDeclined": "Das alte Gerät hat abgelehnt.",
+  "moveRefused": "Diese beiden Geräte sind nicht gekoppelt.",
+  "moveBusy": "Ein anderer Umzug läuft bereits.",
+  "moveFailed": "Etwas ist schiefgelaufen: Versuche es erneut.",
+  "moveUnreachable": "Das andere Gerät antwortet nicht. Prüfe das Netzwerk.",
+  "moveSendWait": "Warte auf das neue Gerät",
+  "moveSendWaitBody": "Starte den Umzug auf dem neuen Gerät: Die Frage erscheint hier.",
+  "moveSending": "Sende die Bibliothek",
+  "moveSendingBody": "Keine Datei und keine Daten dieses Geräts werden angetastet.",
+  "moveProgressLabel": "Fortschritt des Umzugs",
+  "movePinFrom": "Anfrage von {name}",
+  "@movePinFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveIssuesTitle": "Nicht kopiert oder umbenannt",
+  "moveIssueLine": "{name}: {reason}",
+  "@moveIssueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moveReasonRenamedExists": "umbenannt: der Name existierte bereits",
+  "moveReasonRenamedRefused": "umbenannt: das Dateisystem lehnte den Namen ab",
+  "moveReasonUnreadable": "vom alten Gerät nicht gelesen",
+  "moveReasonHashMismatch": "Inhalt nach der Übertragung abweichend",
+  "moveReasonNoSpace": "kein Speicherplatz mehr",
+  "moveReasonWriteFailed": "Schreiben fehlgeschlagen",
+  "moveReasonCancelled": "abgebrochen",
+  "moveSendEnded": "Der Umzug ist beendet",
+  "moveSendEndedBody": "Das neue Gerät hat den Umzug beendet (fertig oder abgebrochen). Du kannst diese Seite schließen."
 }
