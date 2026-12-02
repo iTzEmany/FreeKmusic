@@ -250,4 +250,142 @@ void main() {
     ).run(m);
     expect(r.files.single.skip, MoveSkip.unreadable);
   });
+
+  List<String> parts() => [
+    for (final e in tmp.listSync(recursive: true))
+      if (e.path.endsWith('.part')) e.path,
+  ];
+
+  test('a relPath with .., absolute, empty, or a folder named .. never leaves the roots', () async {
+    final rels = ['../escape.mp3', 'a/../../x.mp3', '/abs/x.mp3', 'C:/x.mp3', ''];
+    final m = MoveManifest(
+      schemaVersion: 1,
+      appVersion: '1',
+      flavor: 'x',
+      folders: ['/old/..', '/old/Other'],
+      files: [
+        for (var i = 0; i < rels.length; i++) MoveFile(n: i, folder: 1, relPath: rels[i], size: 1),
+        MoveFile(n: rels.length, folder: 0, relPath: 'a.mp3', size: 1),
+      ],
+    );
+    for (var i = 0; i <= rels.length; i++) {
+      data[i] = [1];
+    }
+    final r = await copy().run(m);
+    expect(r.files.where((f) => f.skip == null).length, 1, reason: 'only the file of the ".." folder, renamed');
+    expect(r.files.take(rels.length).every((f) => f.skip == MoveSkip.writeFailed && f.note == 'unsafe path'), isTrue);
+    for (final e in tmp.listSync(recursive: true).whereType<File>()) {
+      expect(p.isWithin(music, e.path) || p.isWithin(pod, e.path), isTrue, reason: e.path);
+    }
+    expect(File(p.join(tmp.path, 'escape.mp3')).existsSync(), isFalse);
+    expect(r.copied.single.dest, startsWith(p.join(music, 'track')));
+  });
+
+  test('plan: folder names that are drives, reserved or ".." become safe names', () {
+    final m = MoveManifest(
+      schemaVersion: 1,
+      appVersion: '1',
+      flavor: 'x',
+      folders: [r'C:\', '/x/..', '/x/CON', '/x/a:b'],
+      files: [for (var i = 0; i < 4; i++) MoveFile(n: i, folder: i, relPath: 'a', size: 1)],
+    );
+    for (final v in MoveCopy.plan(m, musicRoot: music, podcastsDir: pod).values) {
+      expect(p.dirname(v), music);
+      expect(p.basename(v), isNot(anyOf('..', contains(':'))));
+    }
+  });
+
+  test('an existing file is never overwritten: the copy takes " (2)" and says so', () async {
+    final m = manifest([(0, 'a.mp3', [1, 2, 3])], ['/old']);
+    Directory(music).createSync(recursive: true);
+    File(p.join(music, 'a.mp3')).writeAsBytesSync([9]);
+    File(p.join(music, 'a (2).mp3')).writeAsBytesSync([8]);
+    final r = await copy().run(m);
+    expect(File(p.join(music, 'a.mp3')).readAsBytesSync(), [9]);
+    expect(File(p.join(music, 'a (2).mp3')).readAsBytesSync(), [8]);
+    expect(r.files.single.dest, p.join(music, 'a (3).mp3'));
+    expect(r.files.single.note, contains('already existed'));
+    expect(parts(), isEmpty);
+  });
+
+  test('collision where the free name is a directory and a failed rename leave no .part', () async {
+    final m = manifest([(0, 'a.mp3', [1, 2])], ['/old']);
+    Directory(p.join(music, 'a.mp3')).createSync(recursive: true);
+    final r = await copy().run(m);
+    expect(r.files.single.dest, p.join(music, 'a (2).mp3'));
+    expect(parts(), isEmpty);
+    // The hash fails after a name was claimed: nothing stays behind.
+    lie = {0};
+    File(p.join(music, 'a (2).mp3')).deleteSync();
+    expect((await copy().run(m)).files.single.skip, MoveSkip.hashMismatch);
+    expect(parts(), isEmpty);
+    expect(File(p.join(music, 'a (2).mp3')).existsSync(), isFalse);
+  });
+
+  test('a refused name: sanitized with a note; a second failure is writeFailed with no .part', () async {
+    final m = manifest([(0, 'x' * 300, [1])], ['/old']);
+    expect((await copy().run(m)).files.single.note, contains('renamed'));
+    // Dest parent is a file: every attempt fails.
+    Directory(music).createSync(recursive: true);
+    File(p.join(music, 'blocked')).writeAsStringSync('f');
+    final m2 = manifest([(0, 'blocked/a.mp3', [1])], ['/old']);
+    final r = await copy().run(m2);
+    expect(r.files.single.skip, MoveSkip.writeFailed);
+    expect(parts(), isEmpty);
+  });
+
+  test('a 252-byte name keeps its extension: the temp name is short', () async {
+    final name = '${'x' * 248}.mp3';
+    final m = manifest([(0, name, [1, 2])], ['/old']);
+    final r = await copy().run(m);
+    expect(r.files.single.skip, isNull);
+    expect(p.basename(r.files.single.dest!), name);
+    expect(r.files.single.note, isNull);
+  });
+
+  test('space: exactly total+margin passes, one byte less does not; podcasts check their own dir', () async {
+    final m = manifest([(0, 'a.mp3', [1, 2, 3, 4])], ['/old']);
+    MoveCopy withFree(Future<int?> Function(String) fn) => MoveCopy(
+      sha: (n) async => sha256.convert(data[n]!).toString(),
+      openFile: (n) => Stream.value(data[n]!),
+      musicRoot: music,
+      podcastsDir: pod,
+      freeSpace: fn,
+      margin: 10,
+    );
+    expect((await withFree((_) async => 14).run(m)).insufficientSpace, isFalse);
+    final r = await withFree((_) async => 13).run(manifest([(0, 'b.mp3', [1, 2, 3, 4])], ['/old']));
+    expect((r.insufficientSpace, r.needed, r.free), (true, 14, 13));
+    // Music has room, the podcasts dir has not: only the episode stops.
+    final pm = MoveManifest(
+      schemaVersion: 1,
+      appVersion: '1',
+      flavor: 'x',
+      folders: ['/m', '/p'],
+      files: const [
+        MoveFile(n: 0, folder: 0, relPath: 'a.mp3', size: 1),
+        MoveFile(n: 1, folder: 1, relPath: 'e.mp3', size: 1, podcast: true),
+      ],
+    );
+    data[0] = [1];
+    data[1] = [2];
+    final r2 = await withFree((d) async => d == pod ? 5 : 1000).run(pm);
+    expect(r2.files[0].skip, isNull);
+    expect(r2.files[1].skip, MoveSkip.noSpace);
+  });
+
+  test('progress is throttled to about 10 per second but ends at the total', () async {
+    final m = manifest([(0, 'a.mp3', List.filled(2000, 1))], ['/old']);
+    final ticks = <int>[];
+    await MoveCopy(
+      sha: (n) async => sha256.convert(data[n]!).toString(),
+      openFile: (n) => Stream.fromIterable([for (var i = 0; i < 2000; i++) [1]]),
+      musicRoot: music,
+      podcastsDir: pod,
+      freeSpace: (_) async => null,
+    ).run(m, onProgress: (d, t, f) => ticks.add(d));
+    expect(ticks.length, lessThan(50));
+    expect(ticks.last, 2000);
+  });
 }
+

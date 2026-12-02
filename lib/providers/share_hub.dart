@@ -535,6 +535,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     _peerSub = _changeSub = null;
     await _discovery?.dispose();
     await _node?.stop();
+    moveServer.end(); // the move's token does not outlive the node
     _service?.dispose();
     _parts.dispose();
     _jam?.dispose();

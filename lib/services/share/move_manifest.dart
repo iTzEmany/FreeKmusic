@@ -9,6 +9,15 @@ import '../../data/db/app_database.dart';
 /// First path segments that never travel: caches, offline copies, the trash and «better version» files.
 const kMoveExcludedDirs = {'stream_cache', 'offline', 'trash', 'better'};
 
+/// Whether [rel] (a manifest relPath) stays inside the folder it is joined to: not empty, not absolute,
+/// no drive letter, no NUL and no `..` segment (checked with both separators).
+bool isSafeRelPath(String rel) {
+  if (rel.isEmpty || rel.contains('\u0000')) return false;
+  if (rel.startsWith('/') || rel.startsWith('\\') || RegExp(r'^[A-Za-z]:').hasMatch(rel)) return false;
+  final segs = rel.split(RegExp(r'[\\/]'));
+  return !segs.contains('..') && segs.any((s) => s.isNotEmpty && s != '.');
+}
+
 /// One file of the move: [n] is its index, [folder] an index into [MoveManifest.folders].
 class MoveFile {
   const MoveFile({
@@ -40,6 +49,7 @@ class MoveFile {
     if (j is! Map) return null;
     final n = j['n'], folder = j['folder'], rel = j['relPath'], size = j['size'];
     if (n is! int || folder is! int || rel is! String || size is! int) return null;
+    if (n < 0 || size < 0 || !isSafeRelPath(rel)) return null;
     return MoveFile(
       n: n,
       folder: folder,
@@ -81,7 +91,9 @@ class MoveManifest {
     final folders = j['folders'], files = j['files'];
     if (schema is! int || app is! String || flavor is! String || folders is! List || files is! List) return null;
     final parsed = [for (final f in files) ?MoveFile.fromJson(f)];
-    if (parsed.length != files.length || folders.any((f) => f is! String)) return null;
+    if (parsed.length != files.length || folders.any((f) => f is! String || f.isEmpty || f.contains('\u0000'))) return null;
+    if (parsed.any((f) => f.folder < 0 || f.folder >= folders.length)) return null;
+    if (folders.any((f) => (f as String).split(RegExp(r'[\\/]')).contains('..'))) return null;
     return MoveManifest(
       schemaVersion: schema,
       appVersion: app,

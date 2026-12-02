@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -104,7 +105,8 @@ class MoveCopy {
       final segs = m.folders[i]
           .split(RegExp(r'[\\/]'))
           .where((s) => s.isNotEmpty);
-      final base = segs.isEmpty ? 'Music' : segs.last;
+      // Never '..', a drive ('C:') or a name the file system refuses.
+      final base = segs.isEmpty ? 'Music' : sanitizeFileName(segs.last);
       var name = base;
       for (var k = 2; !used.add(name.toLowerCase()); k++) {
         name = '$base ($k)';
@@ -132,6 +134,14 @@ class MoveCopy {
     final out = <MoveFileResult>[];
     var done = 0;
     var stop = false;
+    final clock = Stopwatch()..start();
+    var lastTick = -1000;
+    void tick(int bytes, MoveFile f, {bool force = false}) {
+      if (!force && clock.elapsedMilliseconds - lastTick < 100) return;
+      lastTick = clock.elapsedMilliseconds;
+      onProgress?.call(bytes, total, f);
+    }
+
     var stopSkip = MoveSkip.cancelled;
     for (final f in m.files) {
       if (!stop && cancel?.cancelled == true) stop = true;
@@ -152,15 +162,15 @@ class MoveCopy {
         );
         continue;
       }
-      final dir = map[m.folders[f.folder]]!;
-      final r = await _copyOne(
-        f,
-        dir,
-        (b) => onProgress?.call(done + b, total, f),
-        cancel,
-      );
+      final dir = f.folder >= 0 && f.folder < m.folders.length ? map[m.folders[f.folder]] : null;
+      if (dir == null) {
+        out.add(MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path'));
+        continue;
+      }
+      final r = await _copyOne(f, dir, (b) => tick(done + b, f), cancel);
       if (r.skip == MoveSkip.cancelled) stop = true;
       done += f.size;
+      tick(done, f, force: true);
       out.add(r);
     }
     return MoveCopyResult(files: out, cancelled: cancel?.cancelled == true);
@@ -172,12 +182,19 @@ class MoveCopy {
     void Function(int) progress,
     MoveCancel? cancel,
   ) async {
+    if (!isSafeRelPath(f.relPath)) {
+      return MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path');
+    }
     final segs = p.posix.split(f.relPath);
     var dest = p.joinAll([dir, ...segs]);
     String? note;
     for (var attempt = 0; attempt < 2; attempt++) {
+      if (!p.isWithin(dir, dest)) {
+        return MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path');
+      }
       final through = publishAs != null && workDir != null;
-      final part = through ? p.join(workDir!, '${f.n}.part') : '$dest.part';
+      final part = through ? p.join(workDir!, '${f.n}.part') : _partOf(dest, f.n);
+      String? claimed; // the empty placeholder of a free name, ours to remove on failure
       try {
         await File(part).parent.create(recursive: true);
         final sink = File(part).openWrite();
@@ -206,20 +223,27 @@ class MoveCopy {
             note: 'hash differs after the transfer',
           );
         }
-        if (await File(dest).exists()) dest = _free(dest);
+        await File(dest).parent.create(recursive: true);
+        final free = await (through ? _freeName(dest) : _claim(dest));
+        if (!through) claimed = free;
+        if (free != dest) {
+          note = '${note == null ? '' : '$note; '}renamed: the name already existed';
+          dest = free;
+        }
         final published = through ? await publishAs!(part, dest) : null;
         if (published != null) {
           await _drop(part);
           return MoveFileResult(f.n, dest: published, note: note);
         }
-        await File(dest).parent.create(recursive: true);
         await File(part).rename(dest);
         return MoveFileResult(f.n, dest: dest, note: note);
       } on _Cancelled {
-        await _drop(through ? p.join(workDir!, '${f.n}.part') : '$dest.part');
+        await _drop(part);
+        if (claimed != null) await _drop(claimed);
         return MoveFileResult(f.n, skip: MoveSkip.cancelled, note: 'cancelled');
       } on FileSystemException catch (e, st) {
-        await _drop(through ? p.join(workDir!, '${f.n}.part') : '$dest.part');
+        await _drop(part);
+        if (claimed != null) await _drop(claimed);
         final clean = p.joinAll([dir, ...segs.map(sanitizeFileName)]);
         if (attempt == 0 && clean != dest) {
           // R11, R135: the name is changed only because the file system refused it.
@@ -234,7 +258,8 @@ class MoveCopy {
         }
         return MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: e.message);
       } on Object catch (e, st) {
-        await _drop(through ? p.join(workDir!, '${f.n}.part') : '$dest.part');
+        await _drop(part);
+        if (claimed != null) await _drop(claimed);
         AppLog.w('move: ${f.relPath} not read from the old device', e, st);
         return MoveFileResult(f.n, skip: MoveSkip.unreadable, note: '$e');
       }
@@ -242,11 +267,32 @@ class MoveCopy {
     return MoveFileResult(f.n, skip: MoveSkip.writeFailed);
   }
 
-  static String _free(String path) {
-    final stem = p.withoutExtension(path), ext = p.extension(path);
-    for (var k = 2; ; k++) {
-      final c = '$stem ($k)$ext';
-      if (!File(c).existsSync()) return c;
+  /// `<name>.part` next to [dest]; a shorter `.<n>.part` when that would pass the 255-byte name limit.
+  static String _partOf(String dest, int n) {
+    final name = '${p.basename(dest)}.part';
+    return p.join(p.dirname(dest), utf8.encode(name).length > 255 ? '.$n.part' : name);
+  }
+
+  /// Takes [path] or its first free « (k)» sibling by creating it exclusively (never overwrites).
+  static Future<String> _claim(String path) async {
+    for (var k = 1; ; k++) {
+      final c = k == 1 ? path : _suffixed(path, k);
+      try {
+        await File(c).create(exclusive: true);
+        return c;
+      } on FileSystemException {
+        if (!await File(c).exists() && !await Directory(c).exists()) rethrow;
+      }
+    }
+  }
+
+  static String _suffixed(String path, int k) => '${p.withoutExtension(path)} ($k)${p.extension(path)}';
+
+  /// Check-only variant for publishing through MediaStore, which owns the final name.
+  static Future<String> _freeName(String path) async {
+    for (var k = 1; ; k++) {
+      final c = k == 1 ? path : _suffixed(path, k);
+      if (!await File(c).exists() && !await Directory(c).exists()) return c;
     }
   }
 

@@ -33,6 +33,7 @@ class MoveRig {
   final asked = <String>[];
   DateTime clock = DateTime(2026, 12, 2, 12);
   var _confirmOk = true;
+  Future<bool> Function(String)? confirmWith;
 
   static Future<MoveRig> create({bool withMove = true, int? schema, DeviceIdentity? a, DeviceIdentity? b}) async {
     final r = MoveRig._();
@@ -107,7 +108,7 @@ class MoveRig {
       nameOf: (_) => 'New phone',
       confirm: (name) async {
         r.asked.add(name);
-        return r._confirmOk;
+        return r.confirmWith != null ? r.confirmWith!(name) : r._confirmOk;
       },
       snapshot: () => buildMoveSnapshot(r.db, podcastsDir: r.podcasts, appVersion: '1.0.0', flavor: 'full'),
       backup: (out) async {

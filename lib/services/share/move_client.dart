@@ -127,7 +127,8 @@ class MoveClient {
     try {
       final r = await http.getStream(baseUri.replace(path: '/move/$token/file/$n'),
           headers: {if (from > 0) 'range': 'bytes=$from-'});
-      if (r.status != 200 && r.status != 206) {
+      // A 200 to a ranged request is the whole file: appending it after the partial bytes would corrupt it.
+      if (r.status != (from > 0 ? 206 : 200)) {
         throw MoveException(r.status == 403 ? MoveFailure.refused : MoveFailure.failed);
       }
       yield* r.body;

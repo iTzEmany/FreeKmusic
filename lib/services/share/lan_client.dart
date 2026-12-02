@@ -142,7 +142,10 @@ class LanClient {
         'https://$host:$tlsPort$path',
         options: Options(responseType: ResponseType.stream, headers: {if (id != null) ...signRequest(id, 'GET', path, const [])}),
       );
-      if (r.statusCode != 200) return r.statusCode ?? 0;
+      if (r.statusCode != 200) {
+        await _deleteQuiet(dest);
+        return r.statusCode ?? 0;
+      }
       final sink = dest.openWrite();
       try {
         await sink.addStream(r.data!.stream);

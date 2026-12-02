@@ -26,7 +26,13 @@ final _canonicalN = RegExp(r'^(0|[1-9]\d{0,6})$');
 
 /// The one secret of the move under way: random, gone on [revoke] (cancel, end of the move) or after [ttl].
 class MoveTokens {
-  MoveTokens({this.ttl = kMoveTokenTtl, DateTime Function()? now}) : _now = now ?? DateTime.now;
+  MoveTokens({this.ttl = kMoveTokenTtl, DateTime Function()? now}) : _now = now ?? _monotonic();
+
+  // A wall-clock jump back must not revive an expired token: time runs on a Stopwatch.
+  static DateTime Function() _monotonic() {
+    final base = DateTime.now(), sw = Stopwatch()..start();
+    return () => base.add(sw.elapsed);
+  }
 
   final Duration ttl;
   final DateTime Function() _now;
@@ -94,16 +100,20 @@ class MoveServer {
   final MoveTokens tokens;
 
   MoveSnapshot? _snap;
+  String? _owner; // fingerprint of the device that started the move under way
+  final _backupDirs = <Directory>{};
   bool _asking = false;
   final _shaCache = <int, ({int size, int mtime, String sha})>{};
 
   Response _json(int code, Object body) =>
       Response(code, body: jsonEncode(body), headers: {'content-type': 'application/json'});
 
-  /// 403 unless the caller is a trusted device that is mine.
+  /// 403 unless the caller is a trusted device that is mine and, while a move is under way, the one that started it.
   Response? _deny(Request r) {
     final fp = callerFingerprint(r);
-    if (fp == null || !isTrusted(fp) || !isMine(fp)) return _json(403, {'error': 'not mine'});
+    if (fp == null || !isTrusted(fp) || !isMine(fp) || (_owner != null && fp != _owner)) {
+      return _json(403, {'error': 'not mine'});
+    }
     return null;
   }
 
@@ -112,7 +122,7 @@ class MoveServer {
     router.post('/start', (Request r) async {
       final fp = callerFingerprint(r);
       if (fp == null || !isTrusted(fp)) return _json(403, {'error': 'not trusted'});
-      if (_asking) return _json(409, {'error': 'busy'});
+      if (_asking || tokens.active) return _json(409, {'error': 'busy'});
       _asking = true;
       final bool ok;
       try {
@@ -124,8 +134,16 @@ class MoveServer {
         _asking = false;
       }
       if (!ok) return _json(403, {'error': 'declined'});
+      // The listing is fixed here: its numbers are the ones /sha and /file use for the whole move.
+      try {
+        _snap = await snapshot();
+      } catch (e, st) {
+        AppLog.w('move: listing failed', e, st);
+        return _json(500, {'error': 'failed'});
+      }
       markMine(fp);
-      _snap = null;
+      _owner = fp;
+      _shaCache.clear();
       return _json(200, {
         'token': tokens.grant(),
         'schemaVersion': schemaVersion,
@@ -143,14 +161,8 @@ class MoveServer {
       final denied = _deny(r);
       if (denied != null) return denied;
       if (!tokens.active) return _json(403, {'error': 'no move'});
-      try {
-        final s = _snap = await snapshot();
-        _shaCache.clear();
-        return _json(200, s.manifest.toJson());
-      } catch (e, st) {
-        AppLog.w('move: manifest failed', e, st);
-        return _json(500, {'error': 'failed'});
-      }
+      final s = _snap;
+      return s == null ? _json(403, {'error': 'no move'}) : _json(200, s.manifest.toJson());
     });
     router.get('/backup', (Request r) async {
       final denied = _deny(r);
@@ -158,7 +170,9 @@ class MoveServer {
       if (!tokens.active) return _json(403, {'error': 'no move'});
       Directory? dir;
       try {
+        await _dropBackups();
         dir = await tempDir();
+        _backupDirs.add(dir);
         final zip = File(p.join(dir.path, 'move-backup.zip'));
         await backup(zip.path);
         final size = await zip.length();
@@ -181,6 +195,7 @@ class MoveServer {
     router.get('/sha/<n>', (Request r, String n) async {
       final denied = _deny(r);
       if (denied != null) return denied;
+      if (!tokens.active) return _json(403, {'error': 'no move'});
       final file = _fileOf(n);
       if (file == null) return _json(404, {'error': 'not found'});
       try {
@@ -219,7 +234,17 @@ class MoveServer {
   void end() {
     tokens.revoke();
     _snap = null;
+    _owner = null;
     _shaCache.clear();
+    unawaited(_dropBackups());
+  }
+
+  Future<void> _dropBackups() async {
+    final all = _backupDirs.toList();
+    _backupDirs.clear();
+    for (final d in all) {
+      await _drop(d);
+    }
   }
 
   File? _fileOf(String n) {
@@ -239,8 +264,9 @@ class MoveServer {
   }
 
   Future<void> _drop(Directory d) async {
+    _backupDirs.remove(d);
     try {
-      await d.delete(recursive: true);
+      if (d.existsSync()) await d.delete(recursive: true);
     } on FileSystemException catch (e) {
       AppLog.w('move: temp folder not removed', e);
     }
