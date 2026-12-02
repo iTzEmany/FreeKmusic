@@ -9450,4 +9450,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String healthKeepThisLabel(String detail) {
     return 'Keep this one: $detail';
   }
+
+  @override
+  String homeYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '1 year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartFlagDownloadedHere => 'Downloaded here';
+
+  @override
+  String get smartFlagStreamOnly => 'Streaming only';
+
+  @override
+  String get smartFlagOffline => 'Available offline';
+
+  @override
+  String get smartFieldDevice => 'On device';
+
+  @override
+  String smartDeviceUpdated(String date) {
+    return 'updated on $date';
+  }
+
+  @override
+  String get smartDeviceNeverSynced => 'not synced yet';
+
+  @override
+  String get smartDeviceUnknown => 'unknown device';
+
+  @override
+  String get smartDeviceNone =>
+      'No device of yours: mark a trusted device as yours in Settings.';
+
+  @override
+  String homeYearsAgoPlay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Play the tracks from $count years ago',
+      one: 'Play the tracks from 1 year ago',
+    );
+    return '$_temp0';
+  }
 }

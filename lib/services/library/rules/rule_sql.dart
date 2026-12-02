@@ -37,6 +37,17 @@ RuleSql toSql(
 
 // Every leaf is wrapped so that a NULL column reads as «no» instead of
 // «unknown»: that way a negated term keeps the tracks without that tag.
+/// A shadow row's path is `stream:<key>` (`streamPathOf`); a `#` suffix only on episodes (kind 1).
+/// «On device X»: NULL (not 0) while X never synced, so neither `su:X` nor `-su:X` gives tracks.
+/// Deliberately not wrapped in [_leaf].
+String _onDevice(String id, List<Variable> vars) {
+  vars..add(Variable<String>(id))..add(Variable<String>(id));
+  return 'CASE WHEN EXISTS(SELECT 1 FROM device_inventories WHERE device_id = ?) '
+      'THEN EXISTS(SELECT 1 FROM device_tracks d WHERE d.device_id = ? AND d.track_id = tracks.id) ELSE NULL END';
+}
+
+const _inOffline = "EXISTS (SELECT 1 FROM offline_files o WHERE 'stream:' || o.stream_key = path)";
+
 String _leaf(String predicate) => 'COALESCE(($predicate), 0)';
 
 String _expr(RuleExpr e, int now, List<Variable> vars, Map<String, List<String>> ca) {
@@ -63,6 +74,9 @@ String _expr(RuleExpr e, int now, List<Variable> vars, Map<String, List<String>>
         RuleFlagKind.neverPlayed => 'play_count = 0',
         RuleFlagKind.hasLyrics =>
           "COALESCE(lyrics_plain, '') <> '' OR COALESCE(lyrics_synced, '') <> ''",
+        RuleFlagKind.downloadedHere => 'kind = 0 AND missing = 0',
+        RuleFlagKind.streamOnly => "kind = 2 AND NOT $_inOffline",
+        RuleFlagKind.offline => 'kind = 2 AND $_inOffline',
       };
     case RuleContains():
       return _contains(e, vars, ca);
@@ -114,6 +128,8 @@ String? _joinedGenres(String s) {
 String _in(RuleIn e, List<Variable> vars, Map<String, List<String>> ca) {
   final values = e.values;
   switch (e.field) {
+    case RuleField.device:
+      return values.map((v) => '(${_onDevice(v, vars)})').join(' OR ');
     case RuleField.country:
       final artists = {for (final v in values) ...?ca[v.toUpperCase()]}.toList();
       return _leaf('artist IN ${_jsonList(artists, vars)}');
@@ -153,6 +169,8 @@ String _in(RuleIn e, List<Variable> vars, Map<String, List<String>> ca) {
 
 String _contains(RuleContains e, List<Variable> vars, Map<String, List<String>> ca) {
   switch (e.field) {
+    case RuleField.device:
+      return _onDevice(e.value, vars);
     case RuleField.country:
       return _leaf(_countrySql(e.value, vars, ca));
     case RuleField.recordLabel:

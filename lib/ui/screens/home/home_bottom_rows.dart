@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/clock.dart';
 import '../../../core/constants.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -35,6 +37,7 @@ class HomeBottomRows extends ConsumerWidget {
     final rediscover = ref.watch(rediscoverAlbumsProvider);
     final month = [
       const _MonthBlock(),
+      const _YearAgoBlock(),
       if (kEnableYoutube) const TopArtistsCard(),
     ];
     final topRows = [
@@ -128,6 +131,82 @@ class _MonthBlock extends ConsumerWidget {
             title: a.name ?? l.unknownArtist,
             subtitle: l.statsPlays(a.plays),
             onTap: open,
+          ),
+      ],
+    );
+  }
+}
+
+/// «1 anno fa», «2 anni fa»…: what was played around today in past years.
+/// Shows only when there is a group; the header action plays it in order.
+class _YearAgoBlock extends ConsumerStatefulWidget {
+  const _YearAgoBlock();
+
+  @override
+  ConsumerState<_YearAgoBlock> createState() => _YearAgoBlockState();
+}
+
+class _YearAgoBlockState extends ConsumerState<_YearAgoBlock> {
+  Timer? _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    _arm();
+  }
+
+  /// Rebuilds at the next local midnight so the day (the provider key) renews on a Home left open.
+  void _arm() {
+    final today = yearAgoToday();
+    _midnight = Timer(DateTime(today.year, today.month, today.day + 1).difference(DateTime.fromMillisecondsSinceEpoch(nowMs())), () {
+      if (!mounted) return;
+      setState(() {});
+      _arm();
+    });
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final groups = ref.watch(yearAgoProvider(yearAgoToday())).value;
+    if (groups == null || groups.isEmpty) return const SizedBox.shrink();
+    final ctrl = ref.read(playerControllerProvider);
+    return Column(
+      children: [
+        for (final g in groups)
+          HomeBlock(
+            header: SectionHeader(
+              l.homeYearsAgo(g.yearsAgo),
+              actionLabel: l.play,
+              actionSemantics: l.homeYearsAgoPlay(g.yearsAgo),
+              onAction: () => ctrl.playFromList(
+                g.tracks,
+                0,
+                context: const PlayContext(PlayContextKind.library),
+              ),
+            ),
+            children: [
+              for (var i = 0; i < math.min(3, g.tracks.length); i++)
+                HomeRow(
+                  cover: CoverImage(
+                    coverKey: g.tracks[i].coverKey,
+                    size: kHomeCover,
+                  ),
+                  title: g.tracks[i].title,
+                  subtitle: g.tracks[i].artist ?? l.unknownArtist,
+                  onTap: () => ctrl.playFromList(
+                    g.tracks,
+                    i,
+                    context: const PlayContext(PlayContextKind.library),
+                  ),
+                ),
+            ],
           ),
       ],
     );

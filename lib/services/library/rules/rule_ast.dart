@@ -20,7 +20,8 @@ enum RuleField {
   country,
   recordLabel,
   bpm,
-  bitrate;
+  bitrate,
+  device;
 
   /// The canonical (Italian) name used when a rule is printed.
   String get label => switch (this) {
@@ -40,6 +41,7 @@ enum RuleField {
         RuleField.recordLabel => 'etichetta',
         RuleField.bpm => 'bpm',
         RuleField.bitrate => 'bitrate',
+        RuleField.device => 'su', // `su:<deviceId>`: on that device of mine (D-796)
       };
 
   bool get isNumeric =>
@@ -55,7 +57,14 @@ enum RuleField {
   bool get isAge => this == added || this == lastPlayed;
 }
 
-enum RuleFlagKind { favorites, neverPlayed, hasLyrics }
+enum RuleFlagKind {
+  favorites,
+  neverPlayed,
+  hasLyrics,
+  downloadedHere,
+  streamOnly,
+  offline,
+}
 
 enum NumOp { eq, gt, ge, lt, le, range }
 
@@ -114,10 +123,11 @@ final class RuleText extends RuleExpr {
   final String text;
 
   @override
-  String get canonical => quoteIfNeeded(text);
+  String get canonical => kRuleFlags.containsKey(text.toLowerCase()) ? '"$text"' : quoteIfNeeded(text);
 }
 
-/// `preferiti`, `mai-ascoltati`, `con-testo`.
+/// `preferiti`, `mai-ascoltati`, `con-testo`, `scaricato-qui`, `solo-streaming`, `in-offline`
+/// (hyphenated on purpose: a bare `offline` was a text search before and must stay one).
 final class RuleFlag extends RuleExpr {
   const RuleFlag(this.kind);
 
@@ -128,6 +138,9 @@ final class RuleFlag extends RuleExpr {
         RuleFlagKind.favorites => 'preferiti',
         RuleFlagKind.neverPlayed => 'mai-ascoltati',
         RuleFlagKind.hasLyrics => 'con-testo',
+        RuleFlagKind.downloadedHere => 'scaricato-qui',
+        RuleFlagKind.streamOnly => 'solo-streaming',
+        RuleFlagKind.offline => 'in-offline',
       };
 }
 
@@ -212,3 +225,19 @@ String cleanRuleText(String s) => s.replaceAll('"', '').trim();
 
 /// A number a rule can hold: finite, not negative, below a sane maximum.
 bool isValidRuleNumber(double n) => n.isFinite && n >= 0 && n <= 1e9;
+
+/// The words that are flags (lower case); a text equal to one is quoted to stay text.
+const kRuleFlags = <String, RuleFlagKind>{
+  'preferiti': RuleFlagKind.favorites,
+  'favorites': RuleFlagKind.favorites,
+  'mai-ascoltati': RuleFlagKind.neverPlayed,
+  'never-played': RuleFlagKind.neverPlayed,
+  'con-testo': RuleFlagKind.hasLyrics,
+  'has-lyrics': RuleFlagKind.hasLyrics,
+  'scaricato-qui': RuleFlagKind.downloadedHere,
+  'downloaded-here': RuleFlagKind.downloadedHere,
+  'solo-streaming': RuleFlagKind.streamOnly,
+  'stream-only': RuleFlagKind.streamOnly,
+  'in-offline': RuleFlagKind.offline,
+  'offline-copy': RuleFlagKind.offline,
+};

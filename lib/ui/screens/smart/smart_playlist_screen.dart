@@ -8,6 +8,8 @@ import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
 import '../playlists/playlist_dialogs.dart' show deletePlaylistWithUndo, leaveDeletedPlaylist;
 import 'package:flutter/material.dart';
+import '../../../providers/device_inventory_providers.dart';
+import '../../../providers/share_providers.dart' show trustedDevicesProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
@@ -89,6 +91,15 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
     int whole(Track t) => tracks.indexWhere((x) => x.id == t.id);
     if (p == null) return const Scaffold();
     final compact = ref.watch(settingsProvider).compactMode;
+    // `su:<id>` shows the device name; a device never synced gives no tracks, and the page says why.
+    final trusted = ref.watch(trustedDevicesProvider);
+    final inventories = {for (final d in ref.watch(deviceInventoriesProvider).value ?? const []) d.deviceId: d};
+    final deviceIds = [for (final m in _deviceRef.allMatches(p.rules)) m.group(1)!];
+    final rulesText = p.rules.replaceAllMapped(
+      _deviceRef,
+      (m) => 'su:${trusted.byId(m.group(1)!)?.name ?? inventories[m.group(1)!]?.name ?? l.smartDeviceUnknown}',
+    );
+    final neverSynced = tracks.isEmpty && deviceIds.any((d) => !inventories.containsKey(d));
     final ctrl = ref.read(playerControllerProvider);
     final playCtx = PlayContext(PlayContextKind.playlist, p.name);
     final key = SelectionKey.smartOf(id);
@@ -107,7 +118,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
         name: p.name,
         cover: (s) => SmartCover(size: s, radius: CcDims.rGrid),
         subtitle: Text(
-          p.rules.isEmpty ? l.smartNoRules : p.rules,
+          p.rules.isEmpty ? l.smartNoRules : rulesText,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cc.textMuted),
         ),
         meta: collectionMeta(
@@ -188,6 +199,10 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
                 ),
               ),
             ),
+          if (neverSynced)
+            SliverToBoxAdapter(
+              child: EmptyState(icon: Icons.sync_disabled_rounded, message: l.smartDeviceNeverSynced),
+            ),
           if (tracks.isNotEmpty && shown.isEmpty)
             SliverToBoxAdapter(
               child: EmptyState(icon: Icons.search_off_rounded, message: l.noResults),
@@ -211,5 +226,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
     );
   }
 }
+
+final _deviceRef = RegExp(r'su:"?([^\s")]+)');
 
 enum _SmartAction { edit, convert, offline, delete }

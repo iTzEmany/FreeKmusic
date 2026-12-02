@@ -33,7 +33,9 @@ class _DeviceTile extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true) ref.read(trustedDevicesProvider.notifier).revoke(device.id);
+    if (ok == true) {
+      await ref.read(trustedDevicesProvider.notifier).revokeAndForget(device.id);
+    }
   }
 
   @override

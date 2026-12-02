@@ -85,3 +85,12 @@ Set<RuleField> fieldsOf(RuleExpr e) => switch (e) {
   RuleNumber(:final field) => {field},
   _ => const {},
 };
+
+/// True when a rule reads `offline_files` (`solo-streaming`, `in-offline`).
+bool usesOfflineFlag(RuleExpr e) => switch (e) {
+  RuleAnd(:final terms) => terms.any(usesOfflineFlag),
+  RuleOr(:final left, :final right) => usesOfflineFlag(left) || usesOfflineFlag(right),
+  RuleNot(:final inner) => usesOfflineFlag(inner),
+  RuleFlag(:final kind) => kind == RuleFlagKind.streamOnly || kind == RuleFlagKind.offline,
+  _ => false,
+};

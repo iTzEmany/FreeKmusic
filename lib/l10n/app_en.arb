@@ -4856,5 +4856,36 @@
         "type": "String"
       }
     }
+  },
+  "homeYearsAgo": "{count, plural, one{1 year ago} other{{count} years ago}}",
+  "@homeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartFlagDownloadedHere": "Downloaded here",
+  "smartFlagStreamOnly": "Streaming only",
+  "smartFlagOffline": "Available offline",
+  "smartFieldDevice": "On device",
+  "smartDeviceUpdated": "updated on {date}",
+  "@smartDeviceUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "smartDeviceNeverSynced": "not synced yet",
+  "smartDeviceUnknown": "unknown device",
+  "smartDeviceNone": "No device of yours: mark a trusted device as yours in Settings.",
+  "homeYearsAgoPlay": "{count, plural, one{Play the tracks from 1 year ago} other{Play the tracks from {count} years ago}}",
+  "@homeYearsAgoPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

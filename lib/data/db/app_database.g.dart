@@ -14164,6 +14164,537 @@ class OfflineFilesCompanion extends UpdateCompanion<OfflineFile> {
   }
 }
 
+class $DeviceInventoriesTable extends DeviceInventories
+    with TableInfo<$DeviceInventoriesTable, DeviceInventory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceInventoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalMeta = const VerificationMeta('total');
+  @override
+  late final GeneratedColumn<int> total = GeneratedColumn<int>(
+    'total',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [deviceId, name, updatedAt, total];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_inventories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceInventory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('total')) {
+      context.handle(
+        _totalMeta,
+        total.isAcceptableOrUnknown(data['total']!, _totalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deviceId};
+  @override
+  DeviceInventory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceInventory(
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      total: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total'],
+      )!,
+    );
+  }
+
+  @override
+  $DeviceInventoriesTable createAlias(String alias) {
+    return $DeviceInventoriesTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceInventory extends DataClass implements Insertable<DeviceInventory> {
+  final String deviceId;
+  final String name;
+  final int updatedAt;
+  final int total;
+  const DeviceInventory({
+    required this.deviceId,
+    required this.name,
+    required this.updatedAt,
+    required this.total,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['device_id'] = Variable<String>(deviceId);
+    map['name'] = Variable<String>(name);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['total'] = Variable<int>(total);
+    return map;
+  }
+
+  DeviceInventoriesCompanion toCompanion(bool nullToAbsent) {
+    return DeviceInventoriesCompanion(
+      deviceId: Value(deviceId),
+      name: Value(name),
+      updatedAt: Value(updatedAt),
+      total: Value(total),
+    );
+  }
+
+  factory DeviceInventory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceInventory(
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      name: serializer.fromJson<String>(json['name']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      total: serializer.fromJson<int>(json['total']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deviceId': serializer.toJson<String>(deviceId),
+      'name': serializer.toJson<String>(name),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'total': serializer.toJson<int>(total),
+    };
+  }
+
+  DeviceInventory copyWith({
+    String? deviceId,
+    String? name,
+    int? updatedAt,
+    int? total,
+  }) => DeviceInventory(
+    deviceId: deviceId ?? this.deviceId,
+    name: name ?? this.name,
+    updatedAt: updatedAt ?? this.updatedAt,
+    total: total ?? this.total,
+  );
+  DeviceInventory copyWithCompanion(DeviceInventoriesCompanion data) {
+    return DeviceInventory(
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      name: data.name.present ? data.name.value : this.name,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      total: data.total.present ? data.total.value : this.total,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceInventory(')
+          ..write('deviceId: $deviceId, ')
+          ..write('name: $name, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('total: $total')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(deviceId, name, updatedAt, total);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceInventory &&
+          other.deviceId == this.deviceId &&
+          other.name == this.name &&
+          other.updatedAt == this.updatedAt &&
+          other.total == this.total);
+}
+
+class DeviceInventoriesCompanion extends UpdateCompanion<DeviceInventory> {
+  final Value<String> deviceId;
+  final Value<String> name;
+  final Value<int> updatedAt;
+  final Value<int> total;
+  final Value<int> rowid;
+  const DeviceInventoriesCompanion({
+    this.deviceId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.total = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeviceInventoriesCompanion.insert({
+    required String deviceId,
+    required String name,
+    required int updatedAt,
+    required int total,
+    this.rowid = const Value.absent(),
+  }) : deviceId = Value(deviceId),
+       name = Value(name),
+       updatedAt = Value(updatedAt),
+       total = Value(total);
+  static Insertable<DeviceInventory> custom({
+    Expression<String>? deviceId,
+    Expression<String>? name,
+    Expression<int>? updatedAt,
+    Expression<int>? total,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deviceId != null) 'device_id': deviceId,
+      if (name != null) 'name': name,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (total != null) 'total': total,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeviceInventoriesCompanion copyWith({
+    Value<String>? deviceId,
+    Value<String>? name,
+    Value<int>? updatedAt,
+    Value<int>? total,
+    Value<int>? rowid,
+  }) {
+    return DeviceInventoriesCompanion(
+      deviceId: deviceId ?? this.deviceId,
+      name: name ?? this.name,
+      updatedAt: updatedAt ?? this.updatedAt,
+      total: total ?? this.total,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (total.present) {
+      map['total'] = Variable<int>(total.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceInventoriesCompanion(')
+          ..write('deviceId: $deviceId, ')
+          ..write('name: $name, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('total: $total, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DeviceTracksTable extends DeviceTracks
+    with TableInfo<$DeviceTracksTable, DeviceTrack> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceTracksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [deviceId, trackId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_tracks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceTrack> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deviceId, trackId};
+  @override
+  DeviceTrack map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceTrack(
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}track_id'],
+      )!,
+    );
+  }
+
+  @override
+  $DeviceTracksTable createAlias(String alias) {
+    return $DeviceTracksTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceTrack extends DataClass implements Insertable<DeviceTrack> {
+  final String deviceId;
+  final int trackId;
+  const DeviceTrack({required this.deviceId, required this.trackId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['device_id'] = Variable<String>(deviceId);
+    map['track_id'] = Variable<int>(trackId);
+    return map;
+  }
+
+  DeviceTracksCompanion toCompanion(bool nullToAbsent) {
+    return DeviceTracksCompanion(
+      deviceId: Value(deviceId),
+      trackId: Value(trackId),
+    );
+  }
+
+  factory DeviceTrack.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceTrack(
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      trackId: serializer.fromJson<int>(json['trackId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deviceId': serializer.toJson<String>(deviceId),
+      'trackId': serializer.toJson<int>(trackId),
+    };
+  }
+
+  DeviceTrack copyWith({String? deviceId, int? trackId}) => DeviceTrack(
+    deviceId: deviceId ?? this.deviceId,
+    trackId: trackId ?? this.trackId,
+  );
+  DeviceTrack copyWithCompanion(DeviceTracksCompanion data) {
+    return DeviceTrack(
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceTrack(')
+          ..write('deviceId: $deviceId, ')
+          ..write('trackId: $trackId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(deviceId, trackId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceTrack &&
+          other.deviceId == this.deviceId &&
+          other.trackId == this.trackId);
+}
+
+class DeviceTracksCompanion extends UpdateCompanion<DeviceTrack> {
+  final Value<String> deviceId;
+  final Value<int> trackId;
+  final Value<int> rowid;
+  const DeviceTracksCompanion({
+    this.deviceId = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeviceTracksCompanion.insert({
+    required String deviceId,
+    required int trackId,
+    this.rowid = const Value.absent(),
+  }) : deviceId = Value(deviceId),
+       trackId = Value(trackId);
+  static Insertable<DeviceTrack> custom({
+    Expression<String>? deviceId,
+    Expression<int>? trackId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deviceId != null) 'device_id': deviceId,
+      if (trackId != null) 'track_id': trackId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeviceTracksCompanion copyWith({
+    Value<String>? deviceId,
+    Value<int>? trackId,
+    Value<int>? rowid,
+  }) {
+    return DeviceTracksCompanion(
+      deviceId: deviceId ?? this.deviceId,
+      trackId: trackId ?? this.trackId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<int>(trackId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceTracksCompanion(')
+          ..write('deviceId: $deviceId, ')
+          ..write('trackId: $trackId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14206,6 +14737,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $FavoriteCollectionsTable(this);
   late final $SyncTombstonesTable syncTombstones = $SyncTombstonesTable(this);
   late final $OfflineFilesTable offlineFiles = $OfflineFilesTable(this);
+  late final $DeviceInventoriesTable deviceInventories =
+      $DeviceInventoriesTable(this);
+  late final $DeviceTracksTable deviceTracks = $DeviceTracksTable(this);
   late final Index tracksAlbumKey = Index(
     'tracks_album_key',
     'CREATE INDEX tracks_album_key ON tracks (album_key)',
@@ -14266,6 +14800,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'track_genres_genre',
     'CREATE INDEX track_genres_genre ON track_genres (genre)',
   );
+  late final Index deviceTracksTrack = Index(
+    'device_tracks_track',
+    'CREATE INDEX device_tracks_track ON device_tracks (track_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14298,6 +14836,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     favoriteCollections,
     syncTombstones,
     offlineFiles,
+    deviceInventories,
+    deviceTracks,
     tracksAlbumKey,
     tracksArtist,
     tracksFavorite,
@@ -14313,6 +14853,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     trackCreditsNameKey,
     activityLogAt,
     trackGenresGenre,
+    deviceTracksTrack,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -14413,6 +14954,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('track_genres', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('device_tracks', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -14660,6 +15208,24 @@ final class $$TracksTableReferences
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_trackGenresRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$DeviceTracksTable, List<DeviceTrack>>
+  _deviceTracksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.deviceTracks,
+    aliasName: 'tracks__id__device_tracks__track_id',
+  );
+
+  $$DeviceTracksTableProcessedTableManager get deviceTracksRefs {
+    final manager = $$DeviceTracksTableTableManager(
+      $_db,
+      $_db.deviceTracks,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_deviceTracksRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -15081,6 +15647,31 @@ class $$TracksTableFilterComposer
           }) => $$TrackGenresTableFilterComposer(
             $db: $db,
             $table: $db.trackGenres,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> deviceTracksRefs(
+    Expression<bool> Function($$DeviceTracksTableFilterComposer f) f,
+  ) {
+    final $$DeviceTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.deviceTracks,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeviceTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.deviceTracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -15690,6 +16281,31 @@ class $$TracksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> deviceTracksRefs<T extends Object>(
+    Expression<T> Function($$DeviceTracksTableAnnotationComposer a) f,
+  ) {
+    final $$DeviceTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.deviceTracks,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeviceTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.deviceTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TracksTableTableManager
@@ -15714,6 +16330,7 @@ class $$TracksTableTableManager
             bool trackCreditsRefs,
             bool trackEnrichRefs,
             bool trackGenresRefs,
+            bool deviceTracksRefs,
           })
         > {
   $$TracksTableTableManager(_$AppDatabase db, $TracksTable table)
@@ -15925,6 +16542,7 @@ class $$TracksTableTableManager
                 trackCreditsRefs = false,
                 trackEnrichRefs = false,
                 trackGenresRefs = false,
+                deviceTracksRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -15937,6 +16555,7 @@ class $$TracksTableTableManager
                     if (trackCreditsRefs) db.trackCredits,
                     if (trackEnrichRefs) db.trackEnrich,
                     if (trackGenresRefs) db.trackGenres,
+                    if (deviceTracksRefs) db.deviceTracks,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -16101,6 +16720,27 @@ class $$TracksTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (deviceTracksRefs)
+                        await $_getPrefetchedData<
+                          Track,
+                          $TracksTable,
+                          DeviceTrack
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TracksTableReferences
+                              ._deviceTracksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deviceTracksRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.trackId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -16130,6 +16770,7 @@ typedef $$TracksTableProcessedTableManager =
         bool trackCreditsRefs,
         bool trackEnrichRefs,
         bool trackGenresRefs,
+        bool deviceTracksRefs,
       })
     >;
 typedef $$FoldersTableCreateCompanionBuilder = FoldersCompanion Function({
@@ -24532,6 +25173,463 @@ typedef $$OfflineFilesTableProcessedTableManager =
       OfflineFile,
       PrefetchHooks Function()
     >;
+typedef $$DeviceInventoriesTableCreateCompanionBuilder =
+    DeviceInventoriesCompanion Function({
+      required String deviceId,
+      required String name,
+      required int updatedAt,
+      required int total,
+      Value<int> rowid,
+    });
+typedef $$DeviceInventoriesTableUpdateCompanionBuilder =
+    DeviceInventoriesCompanion Function({
+      Value<String> deviceId,
+      Value<String> name,
+      Value<int> updatedAt,
+      Value<int> total,
+      Value<int> rowid,
+    });
+
+class $$DeviceInventoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $DeviceInventoriesTable> {
+  $$DeviceInventoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DeviceInventoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeviceInventoriesTable> {
+  $$DeviceInventoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeviceInventoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeviceInventoriesTable> {
+  $$DeviceInventoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get total =>
+      $composableBuilder(column: $table.total, builder: (column) => column);
+}
+
+class $$DeviceInventoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeviceInventoriesTable,
+          DeviceInventory,
+          $$DeviceInventoriesTableFilterComposer,
+          $$DeviceInventoriesTableOrderingComposer,
+          $$DeviceInventoriesTableAnnotationComposer,
+          $$DeviceInventoriesTableCreateCompanionBuilder,
+          $$DeviceInventoriesTableUpdateCompanionBuilder,
+          (
+            DeviceInventory,
+            BaseReferences<
+              _$AppDatabase,
+              $DeviceInventoriesTable,
+              DeviceInventory
+            >,
+          ),
+          DeviceInventory,
+          PrefetchHooks Function()
+        > {
+  $$DeviceInventoriesTableTableManager(
+    _$AppDatabase db,
+    $DeviceInventoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceInventoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceInventoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceInventoriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> deviceId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> total = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceInventoriesCompanion(
+                deviceId: deviceId,
+                name: name,
+                updatedAt: updatedAt,
+                total: total,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String deviceId,
+                required String name,
+                required int updatedAt,
+                required int total,
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceInventoriesCompanion.insert(
+                deviceId: deviceId,
+                name: name,
+                updatedAt: updatedAt,
+                total: total,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeviceInventoriesTable, DeviceInventory>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DeviceInventoriesTable,
+                    DeviceInventory
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeviceInventoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeviceInventoriesTable,
+      DeviceInventory,
+      $$DeviceInventoriesTableFilterComposer,
+      $$DeviceInventoriesTableOrderingComposer,
+      $$DeviceInventoriesTableAnnotationComposer,
+      $$DeviceInventoriesTableCreateCompanionBuilder,
+      $$DeviceInventoriesTableUpdateCompanionBuilder,
+      (
+        DeviceInventory,
+        BaseReferences<_$AppDatabase, $DeviceInventoriesTable, DeviceInventory>,
+      ),
+      DeviceInventory,
+      PrefetchHooks Function()
+    >;
+typedef $$DeviceTracksTableCreateCompanionBuilder =
+    DeviceTracksCompanion Function({
+      required String deviceId,
+      required int trackId,
+      Value<int> rowid,
+    });
+typedef $$DeviceTracksTableUpdateCompanionBuilder =
+    DeviceTracksCompanion Function({
+      Value<String> deviceId,
+      Value<int> trackId,
+      Value<int> rowid,
+    });
+
+final class $$DeviceTracksTableReferences
+    extends BaseReferences<_$AppDatabase, $DeviceTracksTable, DeviceTrack> {
+  $$DeviceTracksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TracksTable _trackIdTable(_$AppDatabase db) =>
+      db.tracks.createAlias('device_tracks__track_id__tracks__id');
+
+  $$TracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<int>('track_id')!;
+
+    final manager = $$TracksTableTableManager(
+      $_db,
+      $_db.tracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DeviceTracksTableFilterComposer
+    extends Composer<_$AppDatabase, $DeviceTracksTable> {
+  $$DeviceTracksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TracksTableFilterComposer get trackId {
+    final $$TracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableFilterComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeviceTracksTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeviceTracksTable> {
+  $$DeviceTracksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TracksTableOrderingComposer get trackId {
+    final $$TracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeviceTracksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeviceTracksTable> {
+  $$DeviceTracksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  $$TracksTableAnnotationComposer get trackId {
+    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeviceTracksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeviceTracksTable,
+          DeviceTrack,
+          $$DeviceTracksTableFilterComposer,
+          $$DeviceTracksTableOrderingComposer,
+          $$DeviceTracksTableAnnotationComposer,
+          $$DeviceTracksTableCreateCompanionBuilder,
+          $$DeviceTracksTableUpdateCompanionBuilder,
+          (DeviceTrack, $$DeviceTracksTableReferences),
+          DeviceTrack,
+          PrefetchHooks Function({bool trackId})
+        > {
+  $$DeviceTracksTableTableManager(_$AppDatabase db, $DeviceTracksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceTracksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceTracksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceTracksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> deviceId = const Value.absent(),
+                Value<int> trackId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceTracksCompanion(
+                deviceId: deviceId,
+                trackId: trackId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String deviceId,
+                required int trackId,
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceTracksCompanion.insert(
+                deviceId: deviceId,
+                trackId: trackId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeviceTracksTable, DeviceTrack>(table),
+                  $$DeviceTracksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackId,
+                        referencedTable: $$DeviceTracksTableReferences
+                            ._trackIdTable(db),
+                        referencedColumn: $$DeviceTracksTableReferences
+                            ._trackIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DeviceTracksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeviceTracksTable,
+      DeviceTrack,
+      $$DeviceTracksTableFilterComposer,
+      $$DeviceTracksTableOrderingComposer,
+      $$DeviceTracksTableAnnotationComposer,
+      $$DeviceTracksTableCreateCompanionBuilder,
+      $$DeviceTracksTableUpdateCompanionBuilder,
+      (DeviceTrack, $$DeviceTracksTableReferences),
+      DeviceTrack,
+      PrefetchHooks Function({bool trackId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -24590,4 +25688,8 @@ class $AppDatabaseManager {
       $$SyncTombstonesTableTableManager(_db, _db.syncTombstones);
   $$OfflineFilesTableTableManager get offlineFiles =>
       $$OfflineFilesTableTableManager(_db, _db.offlineFiles);
+  $$DeviceInventoriesTableTableManager get deviceInventories =>
+      $$DeviceInventoriesTableTableManager(_db, _db.deviceInventories);
+  $$DeviceTracksTableTableManager get deviceTracks =>
+      $$DeviceTracksTableTableManager(_db, _db.deviceTracks);
 }

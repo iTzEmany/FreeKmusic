@@ -1218,4 +1218,42 @@ void main() {
     expect((await db.select(db.syncTombstones).get()).single.key, 'new');
     await db.close();
   });
+
+  test('a v27 database gets empty device_inventories and device_tracks, existing rows unchanged', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('CREATE TABLE playlists (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, uuid TEXT)');
+          raw.execute("INSERT INTO playlists (name, uuid) VALUES ('P', 'u-1')");
+          raw.userVersion = 27;
+        },
+      ),
+    );
+    expect(await db.select(db.deviceInventories).get(), isEmpty);
+    expect(await db.select(db.deviceTracks).get(), isEmpty);
+    Future<Set<String>> cols(String t) async =>
+        {for (final c in await db.customSelect('PRAGMA table_info($t)').get()) c.read<String>('name')};
+    expect(await cols('device_inventories'), {'device_id', 'name', 'updated_at', 'total'});
+    expect(await cols('device_tracks'), {'device_id', 'track_id'});
+    Future<List<String>> indexes() async => [
+      for (final r in await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'device_tracks'").get())
+        r.read<String>('name'),
+    ];
+    expect(await indexes(), contains('device_tracks_track'), reason: 'the FK cascade from tracks must not scan it');
+    expect([for (final r in await db.customSelect('SELECT name, uuid FROM playlists').get()) r.data.values.toList()], [
+      ['P', 'u-1'],
+    ]);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
+    await db.close();
+  });
+
+  test('a fresh database has the device_tracks index on track_id', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    final names = [
+      for (final r in await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'device_tracks'").get())
+        r.read<String>('name'),
+    ];
+    expect(names, contains('device_tracks_track'));
+    await db.close();
+  });
 }

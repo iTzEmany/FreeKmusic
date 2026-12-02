@@ -18,6 +18,10 @@ import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
 import 'package:codecore/ui/widgets/smart_cover.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'dart:io';
+import 'package:codecore/data/repositories/device_inventory_repository.dart';
+import 'package:codecore/providers/share_providers.dart';
+import 'package:codecore/services/backup/track_resolver.dart';
+import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/online/download_index.dart';
@@ -39,6 +43,15 @@ Future<void> _settle(WidgetTester tester) async {
 
 Finder _row(String title) =>
     find.descendant(of: find.byType(TrackRow), matching: find.text(title));
+
+class _Trusted extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([
+        const TrustedDevice(id: 'a', name: 'Tablet', fingerprint: 'AAAA', pairedAt: 1, mine: true),
+        const TrustedDevice(id: 'b', name: 'Telefono', fingerprint: 'BBBB', pairedAt: 1, mine: true),
+        const TrustedDevice(id: 'c', name: 'Portatile', fingerprint: 'CCCC', pairedAt: 1),
+      ]);
+}
 
 void main() {
   late Harness h;
@@ -71,6 +84,25 @@ void main() {
       expect(find.byType(ReorderableDragStartListener), findsNothing);
       await h.dispose(tester);
     });
+
+    for (final (rules, shown) in [('su:a', 'su:Tablet'), ('-su:gone', '-su:dispositivo sconosciuto')]) {
+      testWidgets('a su: rule «$rules» shows the device name and says «non ancora sincronizzato»', (tester) async {
+        h = await Harness.create(tester, tracks: 2);
+        repo = SmartPlaylistRepository(h.db, TrackRepository(h.db));
+        final id = await make(tester, 'Su dispositivo', rules);
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await h.pump(tester, SmartPlaylistScreen(id: id), extraOverrides: [
+          trustedDevicesProvider.overrideWith(() => _Trusted()),
+        ]);
+        await _settle(tester);
+        expect(find.text(shown), findsOneWidget);
+        expect(find.text('non ancora sincronizzato'), findsOneWidget);
+        expect(_row('Song 0'), findsNothing);
+        await h.dispose(tester);
+      });
+    }
 
     testWidgets('only library tracks: an unsaved stream row matching the rule is not shown', (tester) async {
       h = await Harness.create(tester, tracks: 2);
@@ -366,6 +398,41 @@ void main() {
       await _settle(tester);
       await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Mix');
       expect(await savedRules(tester), 'artista:"Artist", OR -preferiti');
+      await h.dispose(tester);
+    });
+
+    testWidgets('the local flags are in the list and save their canonical text', (tester) async {
+      await openEditor(tester);
+      await addFilter(tester, 'Solo in streaming');
+      await addFilter(tester, 'Scaricato qui');
+      await addFilter(tester, 'Disponibile offline');
+      await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Locali');
+      expect(await savedRules(tester), 'solo-streaming scaricato-qui in-offline');
+      await h.dispose(tester);
+    });
+
+    testWidgets('«Presente su» lists my devices with their sync state and saves the id', (tester) async {
+      await openEditor(tester, overrides: [trustedDevicesProvider.overrideWith(_Trusted.new)]);
+      await tester.runAsync(() => DeviceInventoryRepository(h.db).replace('b', 'Vecchio nome', const [], TrackResolver(const [], const {})));
+      await addFilter(tester, 'Presente su');
+      await _settle(tester);
+      expect(find.text('Tablet'), findsOneWidget);
+      expect(find.text('Telefono'), findsOneWidget);
+      expect(find.text('Portatile'), findsNothing, reason: 'not mine');
+      expect(find.text('non ancora sincronizzato'), findsOneWidget, reason: 'Tablet has no inventory');
+      expect(find.textContaining('aggiornato il'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('device:b')));
+      await _settle(tester);
+      await tester.tap(find.text('Escludi').last);
+      await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Altrove');
+      expect(await savedRules(tester), '-su:b');
+      await h.dispose(tester);
+    });
+
+    testWidgets('a saved rule on a device no longer trusted opens and says «dispositivo sconosciuto»', (tester) async {
+      await openEditor(tester, rules: 'su:gone', overrides: [trustedDevicesProvider.overrideWith(_Trusted.new)]);
+      expect(find.text('dispositivo sconosciuto'), findsOneWidget);
+      expect(find.text('non ancora sincronizzato'), findsWidgets);
       await h.dispose(tester);
     });
 

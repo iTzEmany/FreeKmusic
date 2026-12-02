@@ -5077,5 +5077,36 @@
         "type": "String"
       }
     }
+  },
+  "homeYearsAgo": "{count, plural, one{Il y a 1 an} other{Il y a {count} ans}}",
+  "@homeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartFlagDownloadedHere": "Téléchargé ici",
+  "smartFlagStreamOnly": "Streaming uniquement",
+  "smartFlagOffline": "Disponible hors ligne",
+  "smartFieldDevice": "Sur l’appareil",
+  "smartDeviceUpdated": "mis à jour le {date}",
+  "@smartDeviceUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "smartDeviceNeverSynced": "pas encore synchronisé",
+  "smartDeviceUnknown": "appareil inconnu",
+  "smartDeviceNone": "Aucun appareil à vous : marquez un appareil de confiance comme le vôtre dans les réglages.",
+  "homeYearsAgoPlay": "{count, plural, one{Lire les titres d’il y a 1 an} other{Lire les titres d’il y a {count} ans}}",
+  "@homeYearsAgoPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

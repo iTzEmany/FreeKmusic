@@ -59,6 +59,24 @@ void main() {
       expect(p('mai-ascoltati'), const RuleFlag(RuleFlagKind.neverPlayed));
       expect(p('never-played'), const RuleFlag(RuleFlagKind.neverPlayed));
     });
+
+    test('the local flags: canonical names, English aliases, round trip', () {
+      const names = {
+        'scaricato-qui': RuleFlagKind.downloadedHere,
+        'downloaded-here': RuleFlagKind.downloadedHere,
+        'solo-streaming': RuleFlagKind.streamOnly,
+        'stream-only': RuleFlagKind.streamOnly,
+        'in-offline': RuleFlagKind.offline,
+        'offline-copy': RuleFlagKind.offline,
+      };
+      names.forEach((text, kind) => expect(p(text), RuleFlag(kind), reason: text));
+      for (final kind in RuleFlagKind.values) {
+        expect(p(RuleFlag(kind).canonical), RuleFlag(kind));
+      }
+      expect(p('-solo-streaming artista:x OR in-offline').canonical, '-solo-streaming artista:x OR in-offline');
+      expect(p('offline'), const RuleText('offline'), reason: 'a bare word is still a search');
+      expect(w('scaricato-qui'), isEmpty);
+    });
   });
 
   group('numbers', () {

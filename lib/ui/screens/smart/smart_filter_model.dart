@@ -1,7 +1,7 @@
 import '../../../services/library/rules/rule_ast.dart';
 
 /// How a card is edited.
-enum FilterKind { list, text, number, age, flag }
+enum FilterKind { list, text, number, age, flag, device }
 
 /// One field (or flag) the «Aggiungi filtro» sheet can add.
 class FilterSpec {
@@ -17,7 +17,9 @@ class FilterSpec {
 
   FilterKind get kind => flag != null
       ? FilterKind.flag
-      : field!.isAge
+      : field == RuleField.device
+          ? FilterKind.device
+          : field!.isAge
           ? FilterKind.age
           : field == RuleField.folder
               ? FilterKind.text
@@ -53,6 +55,10 @@ const filterGroups = <FilterGroup, List<FilterSpec>>{
     FilterSpec.field(RuleField.format),
     FilterSpec.field(RuleField.folder),
     FilterSpec.flag(RuleFlagKind.hasLyrics),
+    FilterSpec.flag(RuleFlagKind.downloadedHere),
+    FilterSpec.flag(RuleFlagKind.streamOnly),
+    FilterSpec.flag(RuleFlagKind.offline),
+    FilterSpec.field(RuleField.device),
   ],
   FilterGroup.tags: [FilterSpec.field(RuleField.tag)],
 };
@@ -87,7 +93,7 @@ class FilterCard {
   bool exclude;
   List<String> values;
 
-  /// [FilterKind.text]: the substring.
+  /// [FilterKind.text]: the substring; [FilterKind.device]: the device id.
   String text;
 
   /// [FilterKind.number]: the two ends; [FilterKind.age]: [from] holds the days.
@@ -133,6 +139,7 @@ class FilterCard {
     final RuleExpr? e = switch (kind) {
       FilterKind.flag => RuleFlag(flag!),
       FilterKind.list => values.isEmpty ? null : RuleIn(field!, List.of(values)),
+      FilterKind.device => text.trim().isEmpty ? null : RuleContains(field!, text.trim()),
       FilterKind.text => _cleanText.isEmpty ? null : RuleContains(field!, text.trim()),
       FilterKind.age => () {
           final n = int.tryParse(from.trim());
@@ -174,6 +181,9 @@ class FilterCard {
     final exclude = x is RuleNot;
     if (x is RuleNot) x = x.inner;
     final c = switch (x) {
+      RuleIn(field: RuleField.device) => null, // several devices in one term: not an editor card
+      RuleContains(:final field, :final value) when field == RuleField.device =>
+        FilterCard(FilterKind.device, field: field, text: value),
       RuleIn(:final field, :final values) => FilterCard(FilterKind.list, field: field, values: List.of(values)),
       RuleContains(:final field, :final value) => FilterCard(FilterKind.text, field: field, text: value),
       RuleFlag(:final kind) => FilterCard(FilterKind.flag, flag: kind),

@@ -14616,6 +14616,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tieni questo: {detail}'**
   String healthKeepThisLabel(String detail);
+
+  /// No description provided for @homeYearsAgo.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 anno fa} other{{count} anni fa}}'**
+  String homeYearsAgo(int count);
+
+  /// No description provided for @smartFlagDownloadedHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricato qui'**
+  String get smartFlagDownloadedHere;
+
+  /// No description provided for @smartFlagStreamOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo in streaming'**
+  String get smartFlagStreamOnly;
+
+  /// No description provided for @smartFlagOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Disponibile offline'**
+  String get smartFlagOffline;
+
+  /// No description provided for @smartFieldDevice.
+  ///
+  /// In it, this message translates to:
+  /// **'Presente su'**
+  String get smartFieldDevice;
+
+  /// No description provided for @smartDeviceUpdated.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiornato il {date}'**
+  String smartDeviceUpdated(String date);
+
+  /// No description provided for @smartDeviceNeverSynced.
+  ///
+  /// In it, this message translates to:
+  /// **'non ancora sincronizzato'**
+  String get smartDeviceNeverSynced;
+
+  /// No description provided for @smartDeviceUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'dispositivo sconosciuto'**
+  String get smartDeviceUnknown;
+
+  /// No description provided for @smartDeviceNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo fidato come tuo.'**
+  String get smartDeviceNone;
+
+  /// No description provided for @homeYearsAgoPlay.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Riproduci i brani di 1 anno fa} other{Riproduci i brani di {count} anni fa}}'**
+  String homeYearsAgoPlay(int count);
 }
 
 class _AppLocalizationsDelegate

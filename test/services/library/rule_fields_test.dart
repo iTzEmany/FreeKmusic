@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/library/rules/rule_ast.dart';
+import 'package:codecore/services/library/rules/rule_country.dart' show usesOfflineFlag;
 import 'package:codecore/services/library/rules/rule_parser.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -379,6 +382,159 @@ void main() {
           )
           .first;
       expect(r.length, 2);
+    });
+  });
+  group('local flags (178.2)', () {
+    // Tracks 1-5 are files here (kind 0). 10 is missing, 11 streamed (saved), 12 streamed
+    // and in the Offline area, 13 streamed but not saved (never in the library).
+    Future<void> shadow(int id, {bool saved = true, bool missing = false, int kind = 2}) =>
+        db.into(db.tracks).insert(TracksCompanion.insert(
+          id: Value(id),
+          path: kind == 2 ? 'stream:youtube:abcdefghij$id' : '/m/$id.mp3',
+          title: 't$id',
+          albumKey: 'k$id',
+          format: 'mp3',
+          sizeBytes: 1,
+          mtimeMs: 1,
+          addedAt: 1,
+          kind: Value(kind),
+          saved: Value(saved),
+          missing: Value(missing),
+        ));
+
+    setUp(() async {
+      await shadow(10, kind: 0, missing: true);
+      await shadow(11);
+      await shadow(12);
+      await shadow(13, saved: false);
+      for (final id in [12, 13]) {
+        await db.into(db.offlineFiles).insert(OfflineFilesCompanion.insert(
+          streamKey: 'youtube:abcdefghij$id',
+          fileName: 'f$id',
+          bytes: 1,
+          source: 0,
+          addedAt: 1,
+        ));
+      }
+    });
+
+    test('each flag gives the right tracks', () async {
+      expect(await run('scaricato-qui'), {1, 2, 3, 4, 5});
+      expect(await run('solo-streaming'), {11});
+      expect(await run('in-offline'), {12});
+      expect(await run('-solo-streaming -in-offline'), {1, 2, 3, 4, 5});
+      expect(await run('downloaded-here'), await run('scaricato-qui'));
+      expect(await run('stream-only'), {11});
+      expect(await run('offline-copy'), {12});
+    });
+
+    test('rules saved before read the same: a bare «offline» is still text', () async {
+      expect(parseRules('offline').expr, const RuleText('offline'));
+      expect(parseRules('scaricato').expr, const RuleText('scaricato'));
+      for (final r in [
+        'preferiti', 'mai-ascoltati', 'con-testo', 'artista:queen -con-testo',
+        'bitrate>=256 OR preferiti', 'floyd', 'ascolti>0',
+      ]) {
+        expect(parseRules(parseRules(r).expr.canonical).expr, parseRules(r).expr, reason: r);
+      }
+      expect(parseRules('artista:queen preferiti').expr.canonical, 'artista:queen preferiti');
+      expect(await run('con-testo'), {1, 2});
+    });
+
+    test('the list follows a change in offline_files', () async {
+      final it = StreamIterator(repo.watchByRules(parseRules('in-offline').expr, now: now).map((l) => l.length));
+      addTearDown(it.cancel);
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 1);
+      await (db.delete(db.offlineFiles)..where((t) => t.streamKey.equals('youtube:abcdefghij12'))).go();
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 0);
+    });
+  });
+
+  group('«su» a device of mine (178.4)', () {
+    Future<void> inventory(String id, Iterable<int> tracks) async {
+      await db.into(db.deviceInventories).insert(
+        DeviceInventoriesCompanion.insert(deviceId: id, name: 'B', updatedAt: 1, total: tracks.length),
+      );
+      for (final t in tracks) {
+        await db.into(db.deviceTracks).insert(DeviceTracksCompanion.insert(deviceId: id, trackId: t));
+      }
+    }
+
+    test('the canonical text round-trips, quoting ids with special characters', () {
+      for (final id in ['b', 'a b', 'id:1']) {
+        final e = RuleContains(RuleField.device, id);
+        expect(parseRules(e.canonical).expr, e, reason: id);
+        expect(parseRules(RuleNot(e).canonical).expr, RuleNot(e), reason: id);
+      }
+      expect(const RuleContains(RuleField.device, 'b').canonical, 'su:b');
+      expect(parseRules('-su:b').expr, const RuleNot(RuleContains(RuleField.device, 'b')));
+    });
+
+    test('the other tracks are «-su:B»; a never-synced or unknown device gives none', () async {
+      await inventory('b', [1, 4]);
+      expect(await run('su:b'), {1, 4});
+      expect(await run('-su:b'), {2, 3, 5});
+      expect(await run('su:b OR artista:queen'), {1, 2, 4});
+      for (final r in ['su:nope', '-su:nope', 'su:"x y"', '-su:"x y"']) {
+        expect(await run(r), isEmpty, reason: r);
+      }
+    });
+
+    test('the list follows a new inventory', () async {
+      final it = StreamIterator(repo.watchByRules(parseRules('-su:b').expr, now: now).map((l) => l.length));
+      addTearDown(it.cancel);
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 0, reason: 'never synced');
+      await inventory('b', [1, 2]);
+      while (await it.moveNext()) {
+        if (it.current == 3) break;
+      }
+      expect(it.current, 3);
+    });
+    test('a list of devices is an OR over all of them; an unsynced one is unknown (NULL), never false', () async {
+      await inventory('b', [1, 4]);
+      await inventory('c', [2]);
+      expect(await run('su:"b","c"'), {1, 2, 4});
+      expect(await run('-su:"b","c"'), {3, 5});
+      expect(await run('su:"b","nope"'), {1, 4}, reason: 'true OR unknown is true, the rest unknown');
+      expect(await run('-su:"b","nope"'), isEmpty, reason: 'NOT unknown is unknown: no rows');
+    });
+
+    test('the first inventory of a device, even an empty one, refreshes «-su:b»', () async {
+      final it = StreamIterator(repo.watchByRules(parseRules('-su:b').expr, now: now).map((l) => l.length));
+      addTearDown(it.cancel);
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 0, reason: 'never synced');
+      await db.into(db.deviceInventories).insert(
+        DeviceInventoriesCompanion.insert(deviceId: 'b', name: 'B', updatedAt: 1, total: 0),
+      );
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 5, reason: 'synced and empty: every track is missing there');
+    });
+
+    test('a rule saved before as «su:xyz» (free text) is now the device filter (D-796)', () {
+      expect(parseRules('su:xyz').expr, const RuleContains(RuleField.device, 'xyz'));
+    });
+  });
+
+  group('flag words', () {
+    test('usesOfflineFlag sees solo-streaming and in-offline anywhere in the tree', () {
+      for (final r in ['solo-streaming', 'in-offline', '-in-offline', 'preferiti OR in-offline', 'preferiti solo-streaming', 'preferiti -in-offline']) {
+        expect(usesOfflineFlag(parseRules(r).expr), isTrue, reason: r);
+      }
+      for (final r in ['preferiti', 'scaricato-qui', 'artista:queen -preferiti', 'preferiti OR con-testo']) {
+        expect(usesOfflineFlag(parseRules(r).expr), isFalse, reason: r);
+      }
+    });
+
+    test('a quoted flag word stays a text through a save and a reload', () {
+      for (final w in ['in-offline', 'scaricato-qui', 'solo-streaming', 'preferiti', 'OFFLINE-COPY']) {
+        final e = parseRules('"$w"').expr;
+        expect(e, RuleText(w), reason: w);
+        expect(parseRules(e.canonical).expr, e, reason: w);
+      }
     });
   });
 }

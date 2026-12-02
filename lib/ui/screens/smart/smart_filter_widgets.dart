@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../data/repositories/filter_counts_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/device_inventory_providers.dart';
 import '../../../providers/filter_counts_providers.dart';
+import '../../../providers/share_providers.dart';
 import '../../../services/library/rules/rule_ast.dart';
 import '../../../services/radio/country_names.dart';
 import '../../theme/tokens.dart';
@@ -31,6 +34,7 @@ String filterFieldLabel(AppLocalizations l, RuleField f) => switch (f) {
       RuleField.format => l.detailFormat,
       RuleField.folder => l.smartFieldFolder,
       RuleField.tag => l.smartFieldTag,
+      RuleField.device => l.smartFieldDevice,
     };
 
 String filterSpecLabel(AppLocalizations l, FilterSpec s) => s.field != null
@@ -39,6 +43,9 @@ String filterSpecLabel(AppLocalizations l, FilterSpec s) => s.field != null
         RuleFlagKind.favorites => l.navFavorites,
         RuleFlagKind.neverPlayed => l.smartTplNever,
         RuleFlagKind.hasLyrics => l.smartFlagLyrics,
+        RuleFlagKind.downloadedHere => l.smartFlagDownloadedHere,
+        RuleFlagKind.streamOnly => l.smartFlagStreamOnly,
+        RuleFlagKind.offline => l.smartFlagOffline,
       };
 
 String _groupLabel(AppLocalizations l, FilterGroup g) => switch (g) {
@@ -296,6 +303,7 @@ class FilterCardView extends StatelessWidget {
                 FilterKind.text => _textField(title, card.exact ? l.smartIs : l.smartContains, card.text, (v) => card.text = v),
                 FilterKind.number => _numbers(context, title),
                 FilterKind.age => _age(context, title),
+                FilterKind.device => _DevicePicker(card: card, onChanged: onChanged),
                 FilterKind.flag => const SizedBox.shrink(),
               },
             ),
@@ -424,6 +432,56 @@ class FilterCardView extends StatelessWidget {
         ),
         const SizedBox(height: CcDims.gap8),
         _textField(title, l.smartDays, card.from, (v) => card.from = v, number: true, digitsOnly: true),
+      ],
+    );
+  }
+}
+
+/// The devices of mine to pick for `su:<id>`: the rule keeps the id, the row shows the name and
+/// when its inventory was last read. An id no longer known stays selectable as «dispositivo sconosciuto».
+class _DevicePicker extends ConsumerWidget {
+  const _DevicePicker({required this.card, required this.onChanged});
+
+  final FilterCard card;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final trusted = ref.watch(trustedDevicesProvider);
+    final inventories = {for (final d in ref.watch(deviceInventoriesProvider).value ?? const []) d.deviceId: d};
+    final ids = [
+      for (final d in ref.watch(myDevicesProvider)) d.id,
+      if (card.text.isNotEmpty && !ref.watch(myDevicesProvider).any((d) => d.id == card.text)) card.text,
+    ];
+    if (ids.isEmpty) return Text(l.smartDeviceNone);
+    final locale = Localizations.localeOf(context).toString();
+    return Column(
+      children: [
+        for (final id in ids)
+          Builder(builder: (_) {
+            final inv = inventories[id];
+            final name = trusted.byId(id)?.name ?? inv?.name ?? l.smartDeviceUnknown;
+            final sel = card.text == id;
+            return ListTile(
+              key: ValueKey('device:$id'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(sel ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+              title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(
+                inv == null
+                    ? l.smartDeviceNeverSynced
+                    : l.smartDeviceUpdated(
+                        DateFormat.yMMMd(locale).format(DateTime.fromMillisecondsSinceEpoch(inv.updatedAt)),
+                      ),
+              ),
+              selected: sel,
+              onTap: () {
+                card.text = id;
+                onChanged();
+              },
+            );
+          }),
       ],
     );
   }

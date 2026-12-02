@@ -16,6 +16,7 @@ import '../services/share/track_meta.dart';
 import '../services/stream/stream_key.dart' show keyOfStreamPath;
 import '../services/share/trusted_devices.dart';
 import 'database_providers.dart';
+import 'device_inventory_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart' show creditsRepositoryProvider;
 import 'settings_providers.dart';
@@ -197,9 +198,27 @@ class TrustedDevicesNotifier extends Notifier<TrustedDevices> {
 
   void revoke(String id) => _set(state.revoke(id));
 
+  /// [revoke], and forgets what the device held (its inventory is a cache of a trusted device).
+  Future<void> revokeAndForget(String id) {
+    revoke(id);
+    return _forget(id);
+  }
+
+  Future<void> _forget(String id) async {
+    try {
+      await ref.read(deviceInventoryRepositoryProvider).remove(id);
+    } on Object catch (e, st) {
+      AppLog.w('could not forget the inventory of $id', e, st);
+    }
+  }
+
   void setAutoAccept(String id, bool value) => _set(state.setAutoAccept(id, value));
 
-  void setMine(String id, bool value) => _set(state.setMine(id, value));
+  /// Un-marking also forgets the inventory: a device that is not mine any more is not read, so it would only go stale.
+  Future<void> setMine(String id, bool value) {
+    _set(state.setMine(id, value));
+    return value ? Future.value() : _forget(id);
+  }
 }
 
 final trustedDevicesProvider =
