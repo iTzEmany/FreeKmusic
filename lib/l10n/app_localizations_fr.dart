@@ -9212,6 +9212,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’autorisation Bluetooth est nécessaire pour voir les appareils';
 
   @override
+  String get resumeAuto => 'Reprendre tout seul';
+
+  @override
+  String get resumeAutoHint =>
+      'Android demande de confirmer chaque appareil, une seule fois';
+
+  @override
   String resumeDevice(String name) {
     return 'Reprendre avec $name';
   }

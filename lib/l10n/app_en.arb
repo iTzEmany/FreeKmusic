@@ -4617,6 +4617,8 @@
   "resumeHint": "The queue picks up where it was when the chosen device connects",
   "resumeNoDevices": "No Bluetooth device connected: connect one to choose it",
   "resumePermission": "Bluetooth permission is needed to see the devices",
+  "resumeAuto": "Resume on its own",
+  "resumeAutoHint": "Android asks to confirm each device, once",
   "resumeDevice": "Resume with {name}",
   "@resumeDevice": {
     "placeholders": {

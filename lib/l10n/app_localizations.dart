@@ -14155,6 +14155,18 @@ abstract class AppLocalizations {
   /// **'Serve il permesso Bluetooth per vedere i dispositivi'**
   String get resumePermission;
 
+  /// No description provided for @resumeAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi da solo'**
+  String get resumeAuto;
+
+  /// No description provided for @resumeAutoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Android chiede una conferma per ogni dispositivo, una volta sola'**
+  String get resumeAutoHint;
+
   /// No description provided for @resumeDevice.
   ///
   /// In it, this message translates to:

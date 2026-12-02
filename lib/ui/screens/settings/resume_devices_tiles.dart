@@ -33,6 +33,19 @@ class ResumeDevicesTiles extends ConsumerWidget {
             ],
           ),
         );
+    final assoc = ref.watch(companionAssociationsProvider).value;
+    // «Riprendi da solo»: the system association of every chosen device (R-341).
+    Future<void> setAuto(bool on) async {
+      for (final a in chosen) {
+        if (on) {
+          await companionAssociate(a);
+        } else {
+          await companionDisassociate(a);
+        }
+      }
+      ref.invalidate(companionAssociationsProvider);
+    }
+
     return Column(
       children: [
         ListTile(dense: true, title: Text(l.resumeHint)),
@@ -57,6 +70,14 @@ class ResumeDevicesTiles extends ConsumerWidget {
               value: chosen.contains(o.address),
               onChanged: (v) => set(o.address, v),
             ),
+          ),
+        if (assoc != null && chosen.isNotEmpty)
+          SwitchListTile(
+            secondary: const Icon(Icons.play_circle_outline_rounded),
+            title: Text(l.resumeAuto),
+            subtitle: Text(l.resumeAutoHint),
+            value: chosen.every(assoc.contains),
+            onChanged: setAuto,
           ),
       ],
     );

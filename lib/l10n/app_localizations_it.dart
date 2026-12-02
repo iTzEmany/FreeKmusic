@@ -9138,6 +9138,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Serve il permesso Bluetooth per vedere i dispositivi';
 
   @override
+  String get resumeAuto => 'Riprendi da solo';
+
+  @override
+  String get resumeAutoHint =>
+      'Android chiede una conferma per ogni dispositivo, una volta sola';
+
+  @override
   String resumeDevice(String name) {
     return 'Riprendi con $name';
   }

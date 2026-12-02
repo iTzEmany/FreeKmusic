@@ -7,4 +7,7 @@
     <string name="widget_next">Siguiente</string>
     <string name="widget_description">Controla FreeKmusic desde la pantalla de inicio</string>
     <string name="tile_label">FreeKmusic</string>
+    <string name="resume_channel">Reanudar</string>
+    <string name="resume_title">%1$s conectado</string>
+    <string name="resume_text">Toca para reanudar la música</string>
 </resources>

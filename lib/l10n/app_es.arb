@@ -4617,6 +4617,8 @@
   "resumeHint": "La cola sigue donde estaba cuando se conecta el dispositivo elegido",
   "resumeNoDevices": "Ningún dispositivo Bluetooth conectado: conecta uno para elegirlo",
   "resumePermission": "Hace falta el permiso de Bluetooth para ver los dispositivos",
+  "resumeAuto": "Reanudar solo",
+  "resumeAutoHint": "Android pide confirmar cada dispositivo, una sola vez",
   "resumeDevice": "Reanudar con {name}",
   "@resumeDevice": {
     "placeholders": {

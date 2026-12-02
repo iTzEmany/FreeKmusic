@@ -15,12 +15,23 @@ import '../support/app_harness.dart';
 void main() {
   const channel = MethodChannel('codecore/audio');
 
-  void fake(Map<String, Object?> reply, [List<String>? calls]) =>
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (c) async {
-            calls?.add(c.method);
-            return c.method == 'bluetoothOutputs' ? reply : null;
-          });
+  void fake(
+    Map<String, Object?> reply, [
+    List<String>? calls,
+    bool companion = false,
+  ]) => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (c) async {
+        calls?.add(
+          '${c.method}${c.arguments is String ? ' ${c.arguments}' : ''}',
+        );
+        return switch (c.method) {
+          'bluetoothOutputs' => reply,
+          'companionSupported' => companion,
+          'companionAssociations' => <String>[],
+          'companionAssociate' => true,
+          _ => null,
+        };
+      });
 
   setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.android);
   tearDown(() {
@@ -83,6 +94,41 @@ void main() {
     await h.dispose(t);
     debugDefaultTargetPlatformOverride =
         null; // before the framework checks its variables
+  });
+
+  final one = {
+    'permission': true,
+    'outputs': [
+      {'name': 'JBL Flip', 'address': 'AA:01'},
+    ],
+  };
+
+  testWidgets('«Riprendi da solo» is hidden before Android 12', (t) async {
+    fake(one);
+    final (h, c) = await pump(t);
+    c
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(resumeDevices: ['AA:01']));
+    await t.pumpAndSettle();
+    expect(find.text('Riprendi da solo'), findsNothing);
+    await h.dispose(t);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('«Riprendi da solo» associates every chosen device', (t) async {
+    final calls = <String>[];
+    fake(one, calls, true);
+    final (h, c) = await pump(t);
+    expect(find.text('Riprendi da solo'), findsNothing); // nothing chosen yet
+    c
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(resumeDevices: ['AA:01']));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Riprendi da solo'));
+    await t.pumpAndSettle();
+    expect(calls, contains('companionAssociate AA:01'));
+    await h.dispose(t);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   test('resumeDevices stays out of the backup', () async {

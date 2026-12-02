@@ -4803,6 +4803,8 @@
   "resumeHint": "A fila continua de onde parou quando o dispositivo escolhido se conecta",
   "resumeNoDevices": "Nenhum dispositivo Bluetooth conectado: conecte um para escolhê-lo",
   "resumePermission": "A permissão de Bluetooth é necessária para ver os dispositivos",
+  "resumeAuto": "Retomar sozinho",
+  "resumeAutoHint": "O Android pede para confirmar cada dispositivo, uma só vez",
   "resumeDevice": "Retomar com {name}",
   "@resumeDevice": {
     "placeholders": {

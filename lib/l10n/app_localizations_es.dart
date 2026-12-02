@@ -9165,6 +9165,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hace falta el permiso de Bluetooth para ver los dispositivos';
 
   @override
+  String get resumeAuto => 'Reanudar solo';
+
+  @override
+  String get resumeAutoHint =>
+      'Android pide confirmar cada dispositivo, una sola vez';
+
+  @override
   String resumeDevice(String name) {
     return 'Reanudar con $name';
   }

@@ -7,4 +7,7 @@
     <string name="widget_next">Next</string>
     <string name="widget_description">Control FreeKmusic from the home screen</string>
     <string name="tile_label">FreeKmusic</string>
+    <string name="resume_channel">Resume</string>
+    <string name="resume_title">%1$s connected</string>
+    <string name="resume_text">Tap to resume the music</string>
 </resources>

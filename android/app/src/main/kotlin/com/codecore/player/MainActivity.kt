@@ -91,6 +91,14 @@ class MainActivity : AudioServiceActivity() {
                 "bluetoothOutputActive" -> result.success(bluetoothOutputActive())
                 "bluetoothPermission" -> result.success(hasBluetoothPermission())
                 "requestBluetoothPermission" -> requestBluetoothPermission(result)
+                "setResumeDevices" -> {
+                    ResumeReceiver.configure(applicationContext, call.arguments<List<String>>() ?: emptyList())
+                    result.success(null)
+                }
+                "companionSupported" -> result.success(CompanionResume.supported(this))
+                "companionAssociations" -> result.success(CompanionResume.associations(this))
+                "companionAssociate" -> CompanionResume.associate(this, call.arguments<String>()!!, result)
+                "companionDisassociate" -> result.success(CompanionResume.disassociate(this, call.arguments<String>()!!))
                 else -> result.notImplemented()
             }
         }
@@ -193,6 +201,7 @@ class MainActivity : AudioServiceActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         if (MediaDeleteBridge.onActivityResult(requestCode, resultCode)) return
         if (SaveFileBridge.onActivityResult(this, requestCode, resultCode, data)) return
+        if (CompanionResume.onActivityResult(this, requestCode, resultCode)) return
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }

@@ -4617,6 +4617,8 @@
   "resumeHint": "Die Warteschlange läuft weiter, sobald das gewählte Gerät verbunden ist",
   "resumeNoDevices": "Kein Bluetooth-Gerät verbunden: verbinde eines, um es zu wählen",
   "resumePermission": "Für die Geräteliste ist die Bluetooth-Berechtigung nötig",
+  "resumeAuto": "Von selbst fortsetzen",
+  "resumeAutoHint": "Android fragt einmal pro Gerät nach einer Bestätigung",
   "resumeDevice": "Mit {name} fortsetzen",
   "@resumeDevice": {
     "placeholders": {

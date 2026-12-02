@@ -9177,6 +9177,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Für die Geräteliste ist die Bluetooth-Berechtigung nötig';
 
   @override
+  String get resumeAuto => 'Von selbst fortsetzen';
+
+  @override
+  String get resumeAutoHint =>
+      'Android fragt einmal pro Gerät nach einer Bestätigung';
+
+  @override
   String resumeDevice(String name) {
     return 'Mit $name fortsetzen';
   }

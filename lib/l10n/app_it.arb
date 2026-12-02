@@ -5346,6 +5346,8 @@
   "resumeHint": "La coda riparte da dove era quando si collega il dispositivo scelto",
   "resumeNoDevices": "Nessun dispositivo Bluetooth collegato: collegane uno per sceglierlo",
   "resumePermission": "Serve il permesso Bluetooth per vedere i dispositivi",
+  "resumeAuto": "Riprendi da solo",
+  "resumeAutoHint": "Android chiede una conferma per ogni dispositivo, una volta sola",
   "resumeDevice": "Riprendi con {name}",
   "@resumeDevice": {
     "placeholders": {

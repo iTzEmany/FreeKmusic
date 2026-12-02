@@ -14,13 +14,14 @@ class ResumeOnConnect {
     required this.mayPlay,
     required this.play,
     this.timeout = const Duration(seconds: 5),
+    this.launchTimeout = const Duration(seconds: 20),
     this.poll = const Duration(milliseconds: 250),
   }) : _active = bluetoothActive {
     _sub = connected.listen((o) => unawaited(_onConnected(o)));
   }
 
   /// R118: the output may not be Bluetooth yet when the event arrives.
-  final Duration timeout, poll;
+  final Duration timeout, launchTimeout, poll;
   final Set<String> Function() chosen;
   final bool Function() mayPlay;
   final Future<void> Function() play;
@@ -45,6 +46,21 @@ class ResumeOnConnect {
       AppLog.w('resume on connect failed', e, st);
     } finally {
       _waiting = false;
+    }
+  }
+
+  /// A tap on the «Riprendi» notification (the app was closed): the queue may
+  /// not be restored yet, so it waits for it, then plays like a connection would.
+  Future<void> resumeNow() async {
+    try {
+      final end = DateTime.now().add(launchTimeout);
+      while (!mayPlay()) {
+        if (_disposed || !DateTime.now().isBefore(end)) return;
+        await Future<void>.delayed(poll);
+      }
+      await play();
+    } on Object catch (e, st) {
+      AppLog.w('resume from notification failed', e, st);
     }
   }
 

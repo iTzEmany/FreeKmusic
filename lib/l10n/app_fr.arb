@@ -4838,6 +4838,8 @@
   "resumeHint": "La file reprend où elle était quand l’appareil choisi se connecte",
   "resumeNoDevices": "Aucun appareil Bluetooth connecté : connecte-en un pour le choisir",
   "resumePermission": "L’autorisation Bluetooth est nécessaire pour voir les appareils",
+  "resumeAuto": "Reprendre tout seul",
+  "resumeAutoHint": "Android demande de confirmer chaque appareil, une seule fois",
   "resumeDevice": "Reprendre avec {name}",
   "@resumeDevice": {
     "placeholders": {

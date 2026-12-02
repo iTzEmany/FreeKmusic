@@ -9108,6 +9108,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bluetooth permission is needed to see the devices';
 
   @override
+  String get resumeAuto => 'Resume on its own';
+
+  @override
+  String get resumeAutoHint => 'Android asks to confirm each device, once';
+
+  @override
   String resumeDevice(String name) {
     return 'Resume with $name';
   }

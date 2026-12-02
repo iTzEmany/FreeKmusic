@@ -17,7 +17,7 @@ import io.flutter.plugin.common.MethodChannel
  */
 object NotifyBridge {
     private const val CHANNEL_ID = "new_releases"
-    private const val EXTRA_TARGET = "codecore.target"
+    const val EXTRA_TARGET = "codecore.target"
     private const val NOTIFICATION_ID = 4201
     private var channel: MethodChannel? = null
 

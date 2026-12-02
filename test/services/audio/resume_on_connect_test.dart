@@ -18,6 +18,7 @@ void main() {
         mayPlay: () => may,
         play: () async => plays++,
         timeout: timeout,
+        launchTimeout: const Duration(milliseconds: 60),
         poll: const Duration(milliseconds: 5),
       );
 
@@ -77,4 +78,26 @@ void main() {
     expect(plays, 1);
     r.dispose();
   });
+
+  test('the notification tap plays once the queue is back (R-341)', () async {
+    may = false;
+    final r = make();
+    final f = r.resumeNow();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    may = true;
+    await f;
+    expect(plays, 1);
+    r.dispose();
+  });
+
+  test(
+    'the notification tap with something already playing: no play',
+    () async {
+      may = false;
+      final r = make();
+      await r.resumeNow();
+      expect(plays, 0);
+      r.dispose();
+    },
+  );
 }
