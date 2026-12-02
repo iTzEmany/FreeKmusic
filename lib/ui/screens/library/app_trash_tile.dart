@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/better_version_providers.dart';
+import '../../../providers/library_health_ops.dart';
 import '../../../services/library/app_trash.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
@@ -31,18 +32,30 @@ class AppTrashTile extends ConsumerWidget {
   }
 }
 
-class _TrashList extends ConsumerWidget {
+class _TrashList extends ConsumerStatefulWidget {
   const _TrashList();
 
-  Future<void> _restore(BuildContext context, WidgetRef ref, AppTrashEntry e) async {
+  @override
+  ConsumerState<_TrashList> createState() => _TrashListState();
+}
+
+class _TrashListState extends ConsumerState<_TrashList> {
+  final _running = <String>{}; // entry folders being restored: one writer each
+
+  Future<void> _restore(AppTrashEntry e) async {
+    if (!_running.add(e.dir)) return;
+    setState(() {});
     final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final ops = ref.read(libraryHealthOpsProvider);
     final r = await ref.read(appTrashProvider).restore(e);
-    ref.invalidate(appTrashEntriesProvider);
-    if (context.mounted) showMsg(context, r.ok ? l.trashRestored : l.trashRestoreFailed);
+    ops.refresh(); // the row's values changed: counts, lists and this list follow
+    if (mounted) setState(() => _running.remove(e.dir));
+    showMsgOn(messenger, r.ok ? l.trashRestored : l.trashRestoreFailed);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
     final entries = ref.watch(appTrashEntriesProvider).value ?? const <AppTrashEntry>[];
@@ -66,7 +79,7 @@ class _TrashList extends ConsumerWidget {
                     trailing: TextButton.icon(
                       icon: const Icon(Icons.restore_rounded, size: 18),
                       label: Text(l.trashRestore),
-                      onPressed: () => _restore(context, ref, e),
+                      onPressed: _running.contains(e.dir) ? null : () => _restore(e),
                     ),
                   ),
               ],

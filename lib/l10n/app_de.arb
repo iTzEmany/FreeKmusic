@@ -4650,7 +4650,7 @@
     }
   },
   "betterTrashNote": "Die alte Datei liegt 30 Tage im Papierkorb der App und lässt sich dort wiederherstellen. Playlists, Wiedergaben, Favorit und Texte bleiben beim Titel. Tags werden nur in die neue Datei geschrieben, wenn das Schreiben der Tags aktiv ist.",
-  "betterListenFirst": "Höre vor dem Ersetzen mindestens eine der beiden Versionen an.",
+  "betterListenFirst": "Höre die gefundene Version vor dem Ersetzen an.",
   "betterReplace": "Ersetzen",
   "betterDiscard": "Verwerfen",
   "betterReplaced": "Datei ersetzt. Die alte liegt im Papierkorb der App.",
@@ -4723,11 +4723,12 @@
   "healthCatLowQuality": "Niedrige Qualität",
   "healthCatUnavailable": "Online nicht mehr verfügbar",
   "healthCatDuplicates": "Duplikate",
-  "healthTracksUnit": "{count, plural, one{ Titel} other{ Titel}}",
+  "healthTracksUnit": "{count, plural, one{{count} Titel} other{{count} Titel}}",
   "@healthTracksUnit": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

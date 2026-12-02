@@ -47,8 +47,25 @@ const kTrashDays = 30;
 /// Deletes [path] only when it is a plain entry inside one of [roots] (never a
 /// root itself, never through a link): the guard of every deletion of this file (R115).
 Future<bool> deleteInside(Iterable<String> roots, String path) async {
-  final n = p.normalize(p.absolute(path));
-  if (!roots.any((r) => p.isWithin(p.normalize(p.absolute(r)), n))) {
+  var n = p.normalize(p.absolute(path));
+  try {
+    // A linked folder inside a root must not lead outside it: resolve the parent, keep the last name.
+    final parent = Directory(p.dirname(n));
+    if (parent.existsSync()) n = p.join(parent.resolveSymbolicLinksSync(), p.basename(n));
+  } on Object catch (e) {
+    AppLog.w('cannot resolve $path: $e');
+  }
+  final inside = roots.any((r) {
+    var root = p.normalize(p.absolute(r));
+    try {
+      if (Directory(root).existsSync()) root = Directory(root).resolveSymbolicLinksSync();
+    } on Object catch (_) {
+      // shortcut: an unresolvable root is compared as written
+      root = p.normalize(p.absolute(r));
+    }
+    return p.isWithin(root, n);
+  });
+  if (!inside) {
     AppLog.w('refused to delete outside the app folders: $path');
     return false;
   }
@@ -69,11 +86,41 @@ Future<bool> deleteInside(Iterable<String> roots, String path) async {
   }
 }
 
+/// Deletes the music file [path] the way a replacement does: plain delete first, then the system dialog
+/// ([deleteOld], Android). True when the file is gone.
+Future<bool> deleteMusicFile(
+  String path, {
+  Future<void> Function(String path)? deleteFile,
+  Future<List<String>> Function(List<String> paths)? deleteOld,
+}) async {
+  try {
+    await (deleteFile?.call(path) ?? File(path).delete());
+  } on Object catch (e) {
+    AppLog.w('old file not deleted directly: $e');
+    try {
+      await deleteOld?.call([path]);
+    } on Object catch (e2, st) {
+      AppLog.w('system delete failed', e2, st);
+    }
+  }
+  return !await File(path).exists();
+}
+
 /// `<appSupportDir>/trash/<trackId>-<ms>/` holds the file a replacement removed
 /// plus `meta.json` (written last, so a folder without it is an unfinished copy).
 class AppTrash {
-  AppTrash({required this.supportDir, required this.db, DateTime Function()? clock})
-    : clock = clock ?? DateTime.now;
+  AppTrash({
+    required this.supportDir,
+    required this.db,
+    DateTime Function()? clock,
+    this.deleteFile,
+    this.deleteOld,
+  }) : clock = clock ?? DateTime.now;
+
+  /// The delete path of a music file (same as the replacement's): [deleteFile] replaceable in tests,
+  /// [deleteOld] the Android system dialog.
+  final Future<void> Function(String path)? deleteFile;
+  final Future<List<String>> Function(List<String> paths)? deleteOld;
 
   final Future<String> Function() supportDir;
   final AppDatabase db;
@@ -86,7 +133,10 @@ class AppTrash {
   Future<AppTrashEntry> put(Track t) async {
     final root = trashOf(await supportDir());
     final now = clock();
-    final dir = p.join(root, '${t.id}-${now.millisecondsSinceEpoch}');
+    var dir = p.join(root, '${t.id}-${now.millisecondsSinceEpoch}');
+    for (var i = 1; await Directory(dir).exists(); i++) {
+      dir = p.join(root, '${t.id}-${now.millisecondsSinceEpoch}-$i'); // same ms: never share a folder
+    }
     try {
       await Directory(dir).create(recursive: true);
       final copy = await File(t.path).copy(p.join(dir, p.basename(t.path)));
@@ -152,54 +202,63 @@ class AppTrash {
       deleteInside([trashOf(await supportDir())], e.dir);
 
   /// Puts the old file back at its place and the old values in the same row,
-  /// then drops the new file (the one the app made) and the entry.
+  /// after dropping the new file (the one the app made) and before dropping the entry.
+  /// The new file goes first through the replacement's delete path: a refusal leaves everything as it was.
   Future<ReplaceResult> restore(AppTrashEntry e) async {
+    final dest = e.originalPath;
+    final part = File('$dest.restore');
     try {
       final row = await (db.select(db.tracks)..where((t) => t.id.equals(e.trackId))).getSingleOrNull();
       final m = e.meta;
       final cur = row?.path;
-      final dest = e.originalPath;
       // A file that is not the replaced one stays untouched.
       if (cur != dest && await File(dest).exists()) {
         return ReplaceResult.error(ReplaceCause.io, 'exists');
       }
-      final part = File('$dest.restore');
+      if (cur != dest && await (db.select(db.tracks)..where((t) => t.path.equals(dest))).getSingleOrNull() != null) {
+        return ReplaceResult.error(ReplaceCause.io, 'path taken');
+      }
       await File(e.file).copy(part.path);
       if (await part.length() != await File(e.file).length()) {
-        await part.delete();
         return const ReplaceResult.error(ReplaceCause.io, 'size');
+      }
+      // The new file: same folder and name, another extension (never anything else).
+      if (row != null &&
+          cur != dest &&
+          p.dirname(cur!) == p.dirname(dest) &&
+          p.basenameWithoutExtension(cur) == p.basenameWithoutExtension(dest) &&
+          await File(cur).exists() &&
+          !await deleteMusicFile(cur, deleteFile: deleteFile, deleteOld: deleteOld)) {
+        return const ReplaceResult.error(ReplaceCause.deleteRefused);
       }
       await part.rename(dest);
       if (row != null) {
-        await db.transaction(() async {
-          await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(
-            TracksCompanion(
-              path: Value(dest),
-              format: Value(m['format'] as String? ?? row.format),
-              bitrateKbps: Value(m['bitrateKbps'] as int?),
-              sizeBytes: Value(m['sizeBytes'] as int? ?? row.sizeBytes),
-              mtimeMs: Value(m['mtimeMs'] as int? ?? row.mtimeMs),
-              durationMs: Value(m['durationMs'] as int? ?? row.durationMs),
-              sha256: Value(m['sha256'] as String?),
-              sampleRateHz: Value(m['sampleRateHz'] as int?),
-              bitDepth: Value(m['bitDepth'] as int?),
-              channels: Value(m['channels'] as int?),
-            ),
-          );
-        });
-        // The new file: same folder and name, another extension (never anything else).
-        if (cur != null &&
-            cur != dest &&
-            p.dirname(cur) == p.dirname(dest) &&
-            p.basenameWithoutExtension(cur) == p.basenameWithoutExtension(dest)) {
-          await File(cur).delete();
-        }
+        await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(
+          TracksCompanion(
+            path: Value(dest),
+            format: Value(m['format'] as String? ?? row.format),
+            bitrateKbps: Value(m['bitrateKbps'] as int?),
+            sizeBytes: Value(m['sizeBytes'] as int? ?? row.sizeBytes),
+            mtimeMs: Value(m['mtimeMs'] as int? ?? row.mtimeMs),
+            durationMs: Value(m['durationMs'] as int? ?? row.durationMs),
+            sha256: Value(m['sha256'] as String?),
+            sampleRateHz: Value(m['sampleRateHz'] as int?),
+            bitDepth: Value(m['bitDepth'] as int?),
+            channels: Value(m['channels'] as int?),
+          ),
+        );
       }
       await remove(e);
       return const ReplaceResult.ok();
     } on Object catch (err, st) {
       AppLog.w('trash restore failed', err, st);
       return ReplaceResult.error(ReplaceCause.io, '$err');
+    } finally {
+      try {
+        if (await part.exists()) await part.delete(); // a failed copy leaves no partial file
+      } on Object catch (e2) {
+        AppLog.w('cannot remove ${part.path}: $e2');
+      }
     }
   }
 
@@ -220,11 +279,16 @@ class AppTrash {
           if (r == roots.first && x is Directory) {
             final m = jsonDecode(await File(p.join(x.path, 'meta.json')).readAsString());
             final ms = m is Map ? m['deletedAtMs'] : null;
-            if (ms is int) when = DateTime.fromMillisecondsSinceEpoch(ms);
+            // A wrong clock must not destroy a fresh file: the later of the two dates counts.
+            if (ms is int) {
+              final d = DateTime.fromMillisecondsSinceEpoch(ms);
+              if (d.isAfter(when) && !d.isAfter(now)) when = d; // a future date is ignored
+            }
           }
         } on Object {
           when = (await x.stat()).modified; // no meta.json: an unfinished copy ages by its folder
         }
+        if (when.isAfter(now)) when = now; // never trust a future date
         if (now.difference(when).inDays >= kTrashDays && await deleteInside([r], x.path)) n++;
       }
     }

@@ -4650,7 +4650,7 @@
     }
   },
   "betterTrashNote": "The old file goes to the app's Trash for 30 days: you can restore it from there. Playlists, plays, favorite and lyrics stay with the song. Tags are written to the new file only if tag writing is on.",
-  "betterListenFirst": "Listen to at least one of the two versions before replacing.",
+  "betterListenFirst": "Listen to the found version before replacing.",
   "betterReplace": "Replace",
   "betterDiscard": "Discard",
   "betterReplaced": "File replaced. The old one is in the app's Trash.",
@@ -4723,11 +4723,12 @@
   "healthCatLowQuality": "Low quality",
   "healthCatUnavailable": "No longer available online",
   "healthCatDuplicates": "Duplicates",
-  "healthTracksUnit": "{count, plural, one{ track} other{ tracks}}",
+  "healthTracksUnit": "{count, plural, one{{count} track} other{{count} tracks}}",
   "@healthTracksUnit": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

@@ -9204,7 +9204,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get betterListenFirst =>
-      'Ascolta almeno una delle due versioni prima di sostituire.';
+      'Ascolta la versione trovata prima di sostituire.';
 
   @override
   String get betterReplace => 'Sostituisci';
@@ -9323,11 +9323,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String healthTracksUnit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: ' brani',
-      one: ' brano',
+      other: '$countString brani',
+      one: '$countString brano',
     );
     return '$_temp0';
   }

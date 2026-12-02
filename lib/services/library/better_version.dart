@@ -82,10 +82,18 @@ class BetterVersionService {
   /// Replaceable in tests to force a refused delete.
   final Future<void> Function(String path)? deleteFile;
 
+  /// A fresh folder of its own in `better/`: a failed or cancelled download is dropped with it.
   Future<Directory> _betterDir() async {
-    final d = Directory(AppTrash.betterOf(await supportDir()));
-    await d.create(recursive: true);
-    return d;
+    final root = Directory(AppTrash.betterOf(await supportDir()));
+    await root.create(recursive: true);
+    return root.createTemp('dl-');
+  }
+
+  /// Drops a downloaded temp file (and its own folder), only inside `better/`.
+  Future<void> _dropTemp(String tempPath) async {
+    final bdir = AppTrash.betterOf(await supportDir());
+    final parent = p.dirname(tempPath);
+    await deleteInside([bdir], p.equals(p.normalize(parent), p.normalize(bdir)) ? tempPath : parent);
   }
 
   /// Finds the online version with the smart-search matcher, downloads the best
@@ -121,7 +129,13 @@ class BetterVersionService {
     CancelToken? cancel,
     void Function(DownloadProgress)? onProgress,
   }) async {
-    final dir = await _betterDir();
+    final Directory dir;
+    try {
+      dir = await _betterDir();
+    } on Object catch (e, st) {
+      AppLog.w('better version: cannot prepare better/', e, st);
+      throw BetterVersionException(ReplaceCause.io, '$e');
+    }
     String? path;
     try {
       await for (final e in youtube.download(
@@ -135,19 +149,22 @@ class BetterVersionService {
       }
     } on Object catch (e, st) {
       AppLog.w('better version: download failed', e, st);
+      await deleteInside([p.dirname(dir.path)], dir.path); // no partial file stays
       throw BetterVersionException(ReplaceCause.network, '$e');
     }
     if (path == null || !await File(path).exists()) {
+      await deleteInside([p.dirname(dir.path)], dir.path);
       throw const BetterVersionException(ReplaceCause.network, 'no file');
     }
     if (!p.isWithin(p.normalize(dir.path), p.normalize(path))) {
+      await deleteInside([p.dirname(dir.path)], dir.path);
       throw const BetterVersionException(ReplaceCause.io, 'outside better/');
     }
     final TagInfo info;
     try {
       info = await reader.read(path, withCover: false);
     } on Object catch (e, st) {
-      await deleteInside([dir.path], path);
+      await deleteInside([p.dirname(dir.path)], dir.path);
       AppLog.w('better version: downloaded file unreadable', e, st);
       throw BetterVersionException(ReplaceCause.io, '$e');
     }
@@ -164,8 +181,7 @@ class BetterVersionService {
   }
 
   /// «Scarta»: only the temporary file, only inside `better/`.
-  Future<void> discard(BetterVersionCandidate c) async =>
-      deleteInside([AppTrash.betterOf(await supportDir())], c.tempPath);
+  Future<void> discard(BetterVersionCandidate c) => _dropTemp(c.tempPath);
 
   /// Order (R123): old file to the trash (size checked, meta last) -> new file
   /// next to the old -> the same row updated in one transaction -> old file
@@ -183,7 +199,8 @@ class BetterVersionService {
     final oldPath = t.path;
     final ext = p.extension(c.tempPath);
     final newPath = p.setExtension(oldPath, ext.isEmpty ? p.extension(oldPath) : ext);
-    final samePath = newPath == oldPath;
+    // A case-insensitive file system (Windows) sees Song.MP3 and Song.mp3 as one file.
+    final samePath = newPath == oldPath || (Platform.isWindows && newPath.toLowerCase() == oldPath.toLowerCase());
     if (!samePath && (await File(newPath).exists() || await _rowAt(newPath) != null)) {
       return const ReplaceResult.error(ReplaceCause.io, 'target exists');
     }
@@ -226,7 +243,7 @@ class BetterVersionService {
       }
       return ReplaceResult.error(ReplaceCause.io, '$e');
     }
-    await deleteInside([bdir], c.tempPath);
+    await _dropTemp(c.tempPath);
     await _writeTags(t.id, newPath);
     return const ReplaceResult.ok();
   }
@@ -234,14 +251,8 @@ class BetterVersionService {
   Future<Track?> _rowAt(String path) =>
       (db.select(db.tracks)..where((x) => x.path.equals(path))).getSingleOrNull();
 
-  Future<bool> _deleteOld(String path) async {
-    try {
-      await (deleteFile?.call(path) ?? File(path).delete());
-    } on Object catch (e) {
-      AppLog.w('old file not deleted directly: $e');
-      await deleteOld?.call([path]);
-    }
-    return !await File(path).exists();
+  Future<bool> _deleteOld(String path) {
+    return deleteMusicFile(path, deleteFile: deleteFile, deleteOld: deleteOld);
   }
 
   /// Back to the start: the old row values, the old file (from the trash when

@@ -1,57 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
-import '../data/repositories/library_health_repository.dart' show HealthCategory, kLowQualityKbps;
+import '../data/repositories/library_health_repository.dart' show HealthCategory, HealthSummary;
 import '../data/repositories/track_kinds.dart';
 import '../services/library/track_file_sync.dart';
 import '../services/tags/tag_writer.dart';
-import 'database_providers.dart';
+import 'better_version_providers.dart' show appTrashEntriesProvider;
 import 'duplicate_providers.dart';
 import 'library_health_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart';
 import 'track_ops.dart';
 
-/// What the «Controllo della libreria» header shows: the SQL categories (no duplicate search, so it is
-/// quick), the library's size and how many tracks are in at least one of them.
-class HealthSummary {
-  const HealthSummary(this.counts, {required this.library, required this.withProblem});
+export '../data/repositories/library_health_repository.dart' show HealthSummary;
 
-  final Map<HealthCategory, int> counts;
-  final int library, withProblem;
-
-  int get inOrder => library - withProblem;
-}
-
-// shortcut: these conditions repeat the ones of LibraryHealthRepository (private there); merge them if a category changes.
-const _problem = <HealthCategory, String>{
-  HealthCategory.noCover: 'missing = 0 AND has_cover = 0',
-  HealthCategory.noLyrics: "missing = 0 AND COALESCE(lyrics_plain, '') = '' AND COALESCE(lyrics_synced, '') = ''",
-  HealthCategory.missingTags: "missing = 0 AND (COALESCE(artist, '') = '' OR COALESCE(album, '') = '')",
-  HealthCategory.missing: 'missing = 1',
-  HealthCategory.broken: 'missing = 0 AND (duration_ms <= 0 OR size_bytes <= 0)',
-  HealthCategory.lowQuality: 'missing = 0 AND bitrate_kbps > 0 AND bitrate_kbps < $kLowQualityKbps',
-};
-
-final healthSummaryProvider = FutureProvider<HealthSummary>((ref) async {
-  final db = ref.watch(databaseProvider);
-  final cols = [
-    for (final e in _problem.entries) 'COALESCE(SUM(CASE WHEN ${e.value} THEN 1 END), 0) AS ${e.key.name}',
-    'COUNT(*) AS n_all',
-    'COALESCE(SUM(CASE WHEN ${_problem.values.map((w) => '($w)').join(' OR ')} THEN 1 END), 0) AS n_bad',
-  ];
-  final row = await db
-      .customSelect(
-        'SELECT ${cols.join(', ')} FROM tracks WHERE kind = $kMusicKind AND ignored = 0',
-        readsFrom: {db.tracks},
-      )
-      .getSingle();
-  return HealthSummary(
-    {for (final c in _problem.keys) c: row.data[c.name]! as int},
-    library: row.data['n_all']! as int,
-    withProblem: row.data['n_bad']! as int,
-  );
-});
+final healthSummaryProvider = FutureProvider<HealthSummary>(
+  (ref) => ref.watch(libraryHealthRepositoryProvider).summary(),
+);
 
 /// The rows of one category as the page lists them. A streamed row that was already taken off the library
 /// (`saved` off) is no longer a problem, so it drops out of `unavailable` at once.
@@ -71,7 +36,8 @@ class LibraryHealthOps {
 
   /// «Arricchisci»: the manual enrichment job; what the user typed or picked (D-117, D-121) is never replaced.
   /// False when another job runs.
-  bool enrich(List<int> ids) => _ref.read(enrichJobProvider.notifier).start(ids);
+  bool enrich(List<int> ids, {void Function()? onFinished}) =>
+      _ref.read(enrichJobProvider.notifier).start(ids, onFinished: onFinished);
 
   /// Hidden (`ignored = 1`): the rows stay, «Brani nascosti» brings them back.
   Future<void> hide(Set<int> ids) => _ref.read(trackOpsProvider).setIgnored(ids, true);
@@ -108,6 +74,7 @@ class LibraryHealthOps {
     _ref.invalidate(libraryHealthCountsProvider);
     _ref.invalidate(libraryHealthTracksProvider);
     _ref.invalidate(libraryHealthDuplicatesProvider);
+    _ref.invalidate(appTrashEntriesProvider);
   }
 }
 

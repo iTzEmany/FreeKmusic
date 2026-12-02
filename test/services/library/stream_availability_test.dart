@@ -47,4 +47,31 @@ void main() {
     expect(r.unavailable, [1]);
     expect(r.stoppedByLimit, isTrue);
   });
+
+  test('a 429 ends the loop: no later id is asked, progress stops there', () async {
+    final asked = <int>[];
+    final progress = <int>[];
+    final a = StreamAvailability(
+      resolve: (id) async {
+        asked.add(id);
+        if (id == 2) throw const YtException(YtErrorKind.rateLimited);
+      },
+      sleep: (_) async {},
+    );
+    await a.check([1, 2, 3, 4], onProgress: (d, t) => progress.add(d));
+    expect(asked, [1, 2]);
+    expect(progress, [1]);
+  });
+
+  test('cancel before check is honoured; cancel in the gap makes no further request', () async {
+    final asked = <int>[];
+    final before = StreamAvailability(resolve: (id) async => asked.add(id), sleep: (_) async {})..cancel();
+    await before.check([1, 2]);
+    expect(asked, isEmpty);
+    late StreamAvailability gap;
+    gap = StreamAvailability(resolve: (id) async => asked.add(id), sleep: (_) async => gap.cancel());
+    final r = await gap.check([1, 2, 3]);
+    expect(asked, [1]);
+    expect(r.unavailable, isEmpty);
+  });
 }

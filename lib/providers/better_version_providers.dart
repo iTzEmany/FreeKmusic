@@ -16,7 +16,11 @@ import 'youtube_providers.dart' show youtubeServiceProvider;
 final betterVersionAvailableProvider = Provider<bool>((ref) => kEnableYoutube);
 
 final appTrashProvider = Provider<AppTrash>(
-  (ref) => AppTrash(supportDir: appSupportDir, db: ref.watch(databaseProvider)),
+  (ref) => AppTrash(
+    supportDir: appSupportDir,
+    db: ref.watch(databaseProvider),
+    deleteOld: deleteWithSystemDialog, // the same delete path as a replacement
+  ),
 );
 
 /// The files waiting in the trash; invalidate after a restore.

@@ -4871,7 +4871,7 @@
     }
   },
   "betterTrashNote": "L’ancien fichier va dans la corbeille de l’app pendant 30 jours : vous pouvez l’y restaurer. Playlists, écoutes, favori et paroles restent avec le titre. Les tags ne sont écrits dans le nouveau fichier que si l’écriture des tags est activée.",
-  "betterListenFirst": "Écoutez au moins une des deux versions avant de remplacer.",
+  "betterListenFirst": "Écoutez la version trouvée avant de remplacer.",
   "betterReplace": "Remplacer",
   "betterDiscard": "Écarter",
   "betterReplaced": "Fichier remplacé. L’ancien est dans la corbeille de l’app.",
@@ -4944,11 +4944,12 @@
   "healthCatLowQuality": "Basse qualité",
   "healthCatUnavailable": "Plus disponibles en ligne",
   "healthCatDuplicates": "Doublons",
-  "healthTracksUnit": "{count, plural, one{ titre} other{ titres}}",
+  "healthTracksUnit": "{count, plural, one{{count} titre} other{{count} titres}}",
   "@healthTracksUnit": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

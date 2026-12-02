@@ -26,12 +26,15 @@ final libraryHealthCountsProvider = FutureProvider<LibraryHealthCounts>((
 ) async {
   final base = await ref.watch(libraryHealthRepositoryProvider).counts();
   final av = ref.watch(streamAvailabilityProvider);
-  return av.status == AvailabilityStatus.done
-      ? LibraryHealthCounts({
-          ...base.counts,
-          HealthCategory.unavailable: av.unavailable.length,
-        })
-      : base;
+  if (av.status != AvailabilityStatus.done) return base;
+  // Same rows as the list: a hidden or removed one is no longer a problem (R-350).
+  final live = await ref.watch(
+    libraryHealthTracksProvider(HealthCategory.unavailable).future,
+  );
+  return LibraryHealthCounts({
+    ...base.counts,
+    HealthCategory.unavailable: live.length,
+  });
 });
 
 /// The tracks of one category; `unavailable` comes from the online check.
@@ -40,7 +43,10 @@ final libraryHealthTracksProvider =
       if (c == HealthCategory.unavailable) {
         final ids = ref.watch(streamAvailabilityProvider).unavailable;
         final repo = ref.watch(trackRepositoryProvider);
-        return [for (final id in ids) ?await repo.getById(id)];
+        return [
+          for (final id in ids)
+            if (await repo.getById(id) case final t? when t.saved && !t.ignored) t,
+        ];
       }
       return ref.watch(libraryHealthRepositoryProvider).tracks(c);
     });
@@ -97,12 +103,23 @@ final streamResolverProvider = Provider<Future<void> Function(int id)>((ref) {
 });
 
 class StreamAvailabilityNotifier extends Notifier<AvailabilityState> {
+  StreamAvailability? _run;
+  bool _cancelled = false;
+
   @override
   AvailabilityState build() => const AvailabilityState();
+
+  /// Stops the running check after the current request; the page goes back to «not checked».
+  void cancel() {
+    _cancelled = true;
+    _run?.cancel();
+  }
 
   /// «Controlla»: the saved streamed tracks, in series, 1 s apart; the result stays in memory.
   Future<void> check() async {
     if (state.status == AvailabilityStatus.checking) return;
+    _cancelled = false;
+    state = const AvailabilityState(status: AvailabilityStatus.checking); // before any await: no double start
     final rows = await ref
         .read(databaseProvider)
         .customSelect(
@@ -115,8 +132,13 @@ class StreamAvailabilityNotifier extends Notifier<AvailabilityState> {
       status: AvailabilityStatus.checking,
       total: ids.length,
     );
+    if (_cancelled) {
+      state = const AvailabilityState();
+      return;
+    }
+    final run = _run = StreamAvailability(resolve: ref.read(streamResolverProvider));
     final res =
-        await StreamAvailability(resolve: ref.read(streamResolverProvider))
+        await run
             .check(
               ids,
               onProgress: (d, t) => state = AvailabilityState(
@@ -125,6 +147,11 @@ class StreamAvailabilityNotifier extends Notifier<AvailabilityState> {
                 total: t,
               ),
             );
+    _run = null;
+    if (_cancelled) {
+      state = const AvailabilityState();
+      return;
+    }
     state = AvailabilityState(
       status: AvailabilityStatus.done,
       done: ids.length,

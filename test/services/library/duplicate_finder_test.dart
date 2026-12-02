@@ -45,6 +45,11 @@ List<List<int>> ids(List<DuplicateGroup> gs) => [
 
 void main() {
   group('findDuplicates', () {
+    test('tolerance: a gap of exactly 3000 ms joins, 3001 ms does not (R-351)', () {
+      expect(findDuplicates([entry(1, 'Song', 'Band'), entry(2, 'Song', 'Band', durationMs: 203000)]), hasLength(1));
+      expect(findDuplicates([entry(1, 'Song', 'Band'), entry(2, 'Song', 'Band', durationMs: 203001)]), isEmpty);
+    });
+
     test('the same song as mp3 128 k and flac is a probable group, the flac proposed', () {
       final mp3 = entry(1, 'Bohemian Rhapsody', 'Queen', durationMs: 354000, size: 5000);
       final flac = entry(2, 'Bohemian Rhapsody', 'Queen',

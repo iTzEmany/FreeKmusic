@@ -103,8 +103,8 @@ void main() {
     final c = await service(yt, FakeReader({'m4a': const TagInfo(bitrateKbps: 256, durationMs: 200000)}))
         .search(track);
     expect(c, isNotNull);
-    expect(p.dirname(c!.tempPath), p.join(support, 'better'));
-    expect(yt.dirs.single, p.join(support, 'better'));
+    expect(p.dirname(p.dirname(c!.tempPath)), p.join(support, 'better')); // its own folder in better/
+    expect(p.dirname(yt.dirs.single), p.join(support, 'better'));
     expect((c.kbps, c.format, c.truncated, c.oldKbps), (256, 'm4a', false, 96));
     expect(await File(track.path).readAsString(), 'old-bytes');
     expect(await Directory(music).list().length, 1);
@@ -115,6 +115,30 @@ void main() {
     final r = FakeReader({'m4a': const TagInfo(bitrateKbps: 256, durationMs: 215000)});
     expect((await service(FakeYt([hit(215)]), r).search(track))!.truncated, isTrue);
     expect((await service(FakeYt([hit(205)]), r).search(track))!.truncated, isFalse);
+  });
+
+  test('truncated exactly at the 10 s gap: 10 s is not, 10.001 s is', () async {
+    final r = FakeReader({'m4a': const TagInfo(bitrateKbps: 256)});
+    final at10 = ytmSong('v1', 'Song', artist: 'Band', seconds: 210);
+    expect((await service(FakeYt([at10]), r).search(track))!.truncated, isFalse);
+    final over = track.copyWith(durationMs: 199999);
+    expect((await service(FakeYt([at10]), r).search(over))!.truncated, isTrue);
+  });
+
+  test('a failed download leaves nothing in better/', () async {
+    await expectLater(
+      service(FakeYt([hit(200)], fail: true), FakeReader({})).search(track),
+      throwsA(isA<BetterVersionException>()),
+    );
+    expect(Directory(p.join(support, 'better')).listSync(), isEmpty);
+  });
+
+  test('better/ that cannot be created is an io error, not a crash', () async {
+    File(support).createSync(recursive: true); // "support" is a file: no folder can go under it
+    await expectLater(
+      service(FakeYt([hit(200)]), FakeReader({})).search(track),
+      throwsA(isA<BetterVersionException>().having((e) => e.cause, 'cause', ReplaceCause.io)),
+    );
   });
 
   test('no match, and a network failure', () async {

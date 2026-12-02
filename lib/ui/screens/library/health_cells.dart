@@ -141,6 +141,11 @@ class _Unavailable extends ConsumerWidget {
             LinearProgressIndicator(value: av.total == 0 ? null : av.done / av.total),
             const SizedBox(height: CcDims.gap4),
             Text(l.healthCatUnavailable, style: small),
+            TextButton(
+              key: const ValueKey('health-check-cancel'),
+              onPressed: ref.read(streamAvailabilityProvider.notifier).cancel,
+              child: Text(l.cancel),
+            ),
           ],
         ),
       );

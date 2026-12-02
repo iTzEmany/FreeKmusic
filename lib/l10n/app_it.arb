@@ -5379,7 +5379,7 @@
     }
   },
   "betterTrashNote": "Il vecchio file va nel Cestino dell'app per 30 giorni: puoi ripristinarlo da lì. Playlist, ascolti, preferito e testi restano al brano. I tag si scrivono nel nuovo file solo se la scrittura dei tag è accesa.",
-  "betterListenFirst": "Ascolta almeno una delle due versioni prima di sostituire.",
+  "betterListenFirst": "Ascolta la versione trovata prima di sostituire.",
   "betterReplace": "Sostituisci",
   "betterDiscard": "Scarta",
   "betterReplaced": "File sostituito. Il vecchio è nel Cestino dell'app.",
@@ -5452,11 +5452,12 @@
   "healthCatLowQuality": "Bassa qualità",
   "healthCatUnavailable": "Non più disponibili online",
   "healthCatDuplicates": "Doppioni",
-  "healthTracksUnit": "{count, plural, one{ brano} other{ brani}}",
+  "healthTracksUnit": "{count, plural, one{{count} brano} other{{count} brani}}",
   "@healthTracksUnit": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

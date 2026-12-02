@@ -4836,7 +4836,7 @@
     }
   },
   "betterTrashNote": "O ficheiro antigo vai para o Lixo da app durante 30 dias: pode restaurá-lo de lá. Listas, reproduções, favorito e letras ficam com a música. As etiquetas só são escritas no novo ficheiro se a escrita de etiquetas estiver ativa.",
-  "betterListenFirst": "Ouça pelo menos uma das duas versões antes de substituir.",
+  "betterListenFirst": "Ouça a versão encontrada antes de substituir.",
   "betterReplace": "Substituir",
   "betterDiscard": "Descartar",
   "betterReplaced": "Ficheiro substituído. O antigo está no Lixo da app.",
@@ -4909,11 +4909,12 @@
   "healthCatLowQuality": "Baixa qualidade",
   "healthCatUnavailable": "Não mais disponíveis online",
   "healthCatDuplicates": "Duplicados",
-  "healthTracksUnit": "{count, plural, one{ faixa} other{ faixas}}",
+  "healthTracksUnit": "{count, plural, one{{count} faixa} other{{count} faixas}}",
   "@healthTracksUnit": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

@@ -60,6 +60,7 @@ Future<Harness> _open(WidgetTester t, {List<Override> extra = const [], Future<v
   addTearDown(t.view.reset);
   final h = await Harness.create(t, tracks: 5);
   await t.runAsync(() async {
+    await h.db.customUpdate("UPDATE tracks SET year = 2000, genre = 'Rock'");
     await h.db.customUpdate("UPDATE tracks SET has_cover = 1, cover_key = 'manual', cover_source = 2, lyrics_plain = 'x' WHERE title = 'Song 3'");
     await h.db.customUpdate("UPDATE tracks SET has_cover = 1, lyrics_plain = 'la la' WHERE title = 'Song 4'");
     await seed?.call(h);
@@ -89,6 +90,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final h = await Harness.create(t, tracks: 4);
+    await t.runAsync(() => h.db.customUpdate("UPDATE tracks SET year = 2000, genre = 'Rock'"));
     await h.pump(t, const LibraryScreen());
     await _settle(t);
     await t.tap(find.byTooltip('Altre azioni'));
@@ -178,10 +180,10 @@ void main() {
   testWidgets('hiding 2 tracks lowers their category by 2 (R-350)', (t) async {
     final h = await _open(t);
     await _pick(t, 'noCover', ['Song 0', 'Song 1']);
-    expect(_text(t, find.byKey(const ValueKey('health-list-count'))), '3');
+    expect(_text(t, find.byKey(const ValueKey('health-list-count'))), startsWith('3 '));
     await t.tap(find.byKey(const ValueKey('health-hide')));
     await _settle(t);
-    expect(_text(t, find.byKey(const ValueKey('health-list-count'))), '1');
+    expect(_text(t, find.byKey(const ValueKey('health-list-count'))), startsWith('1 '));
     final hidden = await t.runAsync(() => (h.db.select(h.db.tracks)..where((x) => x.ignored.equals(true))).get());
     expect(hidden, hasLength(2));
     await t.tap(find.byTooltip('Indietro'));

@@ -8,6 +8,7 @@ import '../../../data/db/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/better_version_providers.dart';
+import '../../../providers/library_health_ops.dart';
 import '../../../providers/preview_providers.dart';
 import '../../../services/library/better_version.dart';
 import '../../../services/online/youtube_service.dart' show DownloadProgress;
@@ -88,7 +89,7 @@ class _BetterVersionBodyState extends ConsumerState<_BetterVersionBody> {
     _cancel.cancel();
     unawaited(_preview.stop());
     final c = _cand;
-    if (c != null && !_replaced) unawaited(_service.discard(c)); // dismissed: the temp file never stays
+    if (c != null && !_replaced && !_busy) unawaited(_service.discard(c)); // dismissed: the temp file never stays (a running replace drops it itself)
     super.dispose();
   }
 
@@ -99,7 +100,7 @@ class _BetterVersionBodyState extends ConsumerState<_BetterVersionBody> {
 
   Future<void> _toggle(Track t) async {
     if (ref.read(previewProvider).trackId == t.id) return _preview.stop();
-    setState(() => _listened = true);
+    if (t.id == _newId) setState(() => _listened = true); // «Sostituisci» needs the NEW file heard
     await _preview.start(t);
   }
 
@@ -113,6 +114,7 @@ class _BetterVersionBodyState extends ConsumerState<_BetterVersionBody> {
     if (!mounted) return;
     if (r.ok) {
       _replaced = true;
+      ref.read(libraryHealthOpsProvider).refresh(); // counts, lists and the trash row follow
       widget.messenger.hideCurrentSnackBar();
       showMsgOn(widget.messenger, context.l10n.betterReplaced);
       Navigator.pop(context);

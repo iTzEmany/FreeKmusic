@@ -61,12 +61,10 @@ class _HealthCategoryScreenState extends ConsumerState<HealthCategoryScreen> {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
-                    healthNum(context, list.length),
+                    l.healthTracksUnit(list.length),
                     key: const ValueKey('health-list-count'),
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(width: CcDims.gap8),
-                  Text(l.healthTracksUnit(list.length).trim(), style: small),
                   if (picked.isNotEmpty) ...[const SizedBox(width: CcDims.gap12), Flexible(child: Text(l.selectedCount(picked.length), style: small, overflow: TextOverflow.ellipsis))],
                 ],
               ),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/better_version_providers.dart';
+import 'package:codecore/providers/library_health_ops.dart';
 import 'package:codecore/providers/preview_providers.dart';
 import 'package:codecore/services/audio/preview_player.dart' show PreviewState;
 import 'package:codecore/services/library/app_trash.dart';
@@ -91,12 +92,12 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('better_sheet'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  Future<_FakeService> open(WidgetTester tester, {bool truncated = true}) async {
+  Future<_FakeService> open(WidgetTester tester, {bool truncated = true, List<Override> extra = const []}) async {
     final svc = _FakeService(Completer());
     final temp = File('${dir.path}/new.opus')..writeAsStringSync('x');
     await tester.pumpWidget(
       _app(
-        [betterVersionServiceProvider.overrideWithValue(svc)],
+        [betterVersionServiceProvider.overrideWithValue(svc), ...extra],
         Builder(builder: (c) => TextButton(onPressed: () => showBetterVersionSheet(c, _track), child: const Text('go'))),
       ),
     );
@@ -149,6 +150,9 @@ void main() {
     expect(find.text('opus'), findsOneWidget);
     expect(find.textContaining('è troncato'), findsOneWidget);
     expect(replaceBtn(tester).onPressed, isNull, reason: 'no preview yet');
+    await tester.tap(find.byTooltip('Ascolta il file attuale'));
+    await tester.pump();
+    expect(replaceBtn(tester).onPressed, isNull, reason: 'the OLD file heard is not enough');
 
     await tester.tap(find.byTooltip('Ascolta la versione trovata'));
     await tester.pump();
@@ -170,10 +174,33 @@ void main() {
     expect(svc.replaced, 0);
   });
 
+  testWidgets('a good replace refreshes the health counts (a stale label or list is a bug)', (tester) async {
+    var builds = 0;
+    final svc = await open(
+      tester,
+      extra: [
+        healthSummaryProvider.overrideWith((ref) async {
+          builds++;
+          return const HealthSummary({}, library: 0, withProblem: 0);
+        }),
+      ],
+    );
+    final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+    await c.read(healthSummaryProvider.future);
+    expect(builds, 1);
+    await tester.tap(find.byTooltip('Ascolta la versione trovata'));
+    await tester.pump();
+    await tester.tap(find.text('Sostituisci'));
+    await tester.pumpAndSettle();
+    expect(svc.replaced, 1);
+    await c.read(healthSummaryProvider.future);
+    expect(builds, 2);
+  });
+
   testWidgets('a refused delete is shown with its cause and the sheet stays', (tester) async {
     final svc = await open(tester);
     svc.result = const ReplaceResult.error(ReplaceCause.deleteRefused);
-    await tester.tap(find.byTooltip('Ascolta il file attuale'));
+    await tester.tap(find.byTooltip('Ascolta la versione trovata'));
     await tester.pump();
     await tester.tap(find.text('Sostituisci'));
     await tester.pumpAndSettle();

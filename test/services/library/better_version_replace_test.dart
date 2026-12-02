@@ -20,6 +20,11 @@ class _Reader implements TagReader {
       const TagInfo(bitrateKbps: 256, durationMs: 201000, sampleRateHz: 44100);
 }
 
+class _FailingReader implements TagReader {
+  @override
+  Future<TagInfo> read(String path, {bool withCover = true}) async => throw StateError('unreadable');
+}
+
 class _Unused implements YoutubeService {
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
@@ -197,5 +202,36 @@ void main() {
     expect(await File(p.join(music, 'Song.m4a')).readAsString(), 'someone else');
     expect((await row()).bitrateKbps, 96);
     expect(await AppTrash(supportDir: () async => support, db: db).list(), isEmpty);
+  });
+
+  test('same extension: a failure after the new file took the place puts the old file back', () async {
+    final s = BetterVersionService(
+      db: db,
+      youtube: _Unused(),
+      reader: _FailingReader(),
+      trash: AppTrash(supportDir: () async => support, db: db),
+      supportDir: () async => support,
+      writeTagsEnabled: () => false,
+      writeTags: (_, _) async => const FileStamp(1, 1),
+    );
+    final r = await s.replace(await candidate(ext: 'mp3'));
+    expect(r.ok, isFalse);
+    expect(File(p.join(music, 'Song.mp3')).readAsStringSync(), 'old-bytes');
+    expect((await row()).bitrateKbps, 96);
+    expect(Directory(p.join(support, 'trash')).listSync(), isEmpty);
+  });
+
+  test('a temp file in its own folder: the folder goes too after a replace and after a discard', () async {
+    Future<BetterVersionCandidate> nested() async {
+      final f = File(p.join(support, 'better', 'dl-1', 'v1.m4a'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('new-audio-bytes');
+      return BetterVersionCandidate(track: track, tempPath: f.path, truncated: false);
+    }
+
+    await svc().discard(await nested());
+    expect(Directory(p.join(support, 'better')).listSync(), isEmpty);
+    expect((await svc().replace(await nested())).ok, isTrue);
+    expect(Directory(p.join(support, 'better')).listSync(), isEmpty);
   });
 }

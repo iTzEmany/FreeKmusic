@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -13,10 +14,10 @@ void main() {
   late AppDatabase db;
   late String support, music;
   late Track track;
-  var now = DateTime(2026, 1, 1);
+  var now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch);
 
   setUp(() async {
-    now = DateTime(2026, 1, 1);
+    now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch);
     tmp = await Directory.systemTemp.createTemp('trash');
     support = p.join(tmp.path, 'support');
     music = p.join(tmp.path, 'music');
@@ -78,6 +79,47 @@ void main() {
     expect(File(track.path).existsSync(), isTrue);
   });
 
+  test('sweep: day 30 goes (boundary), a minute before day 30 stays', () async {
+    final e = await trash().put(track);
+    final edge = now.add(const Duration(days: 30));
+    expect(await trash().sweep(edge.subtract(const Duration(minutes: 5))), 0);
+    expect(Directory(e.dir).existsSync(), isTrue);
+    expect(await trash().sweep(edge.add(const Duration(minutes: 5))), 1);
+  });
+
+  test('sweep: a wrong clock in meta.json never destroys a fresh entry; a future date is ignored (the folder age counts)', () async {
+    final e = await trash().put(track);
+    final meta = File(p.join(e.dir, 'meta.json'));
+    Future<void> stamp(Object ms) async {
+      final m = jsonDecode(meta.readAsStringSync()) as Map<String, dynamic>;
+      m['deletedAtMs'] = ms;
+      meta.writeAsStringSync(jsonEncode(m));
+    }
+
+    await stamp(DateTime(2000).millisecondsSinceEpoch); // folder is fresh
+    expect(await trash().sweep(now), 0);
+    await stamp(now.add(const Duration(days: 400)).millisecondsSinceEpoch); // future
+    expect(await trash().sweep(now.add(const Duration(days: 10))), 0);
+    expect(await trash().sweep(now.add(const Duration(days: 31))), 1); // aged by its folder, not kept forever
+  });
+
+  test('two puts in the same millisecond keep two folders', () async {
+    final a = await trash().put(track);
+    final b = await trash().put(track);
+    expect(a.dir, isNot(b.dir));
+    expect(await trash().list(), hasLength(2));
+  });
+
+  test('deleteInside refuses a path through a linked folder that leads outside', () async {
+    final root = p.join(support, 'trash');
+    Directory(root).createSync(recursive: true);
+    final outside = Directory(p.join(tmp.path, 'outside'))..createSync();
+    final victim = File(p.join(outside.path, 'victim.mp3'))..writeAsStringSync('x');
+    Link(p.join(root, 'lnk')).createSync(outside.path);
+    expect(await deleteInside([root], p.join(root, 'lnk', 'victim.mp3')), isFalse);
+    expect(victim.existsSync(), isTrue);
+  });
+
   test('deleteInside refuses the root itself, outside paths and ..', () async {
     final root = p.join(support, 'trash');
     Directory(root).createSync(recursive: true);
@@ -116,6 +158,59 @@ void main() {
     final r = await trash().restore(e);
     expect(r.ok, isFalse);
     expect(await File(track.path).readAsString(), 'old-bytes');
+    expect(await trash().list(), hasLength(1));
+  });
+
+  test('restore: the new file goes through the injected delete; a refusal changes nothing', () async {
+    final e = await trash().put(track);
+    File(track.path).deleteSync();
+    final nu = File(p.join(music, 'Song.m4a'))..writeAsStringSync('new');
+    await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(
+      TracksCompanion(path: Value(nu.path), format: const Value('m4a'), bitrateKbps: const Value(256)),
+    );
+    final refusing = AppTrash(
+      supportDir: () async => support,
+      db: db,
+      deleteFile: (_) async => throw const FileSystemException('refused'),
+      deleteOld: (_) async => const [],
+    );
+    final r = await refusing.restore(e);
+    expect(r.cause, ReplaceCause.deleteRefused);
+    expect(nu.existsSync(), isTrue);
+    expect(File(track.path).existsSync(), isFalse); // the old file did not come back beside the new one
+    expect(File('${track.path}.restore').existsSync(), isFalse);
+    expect((await db.select(db.tracks).get()).single.path, nu.path);
+    expect(await trash().list(), hasLength(1));
+    final asked = <String>[];
+    final viaDialog = AppTrash(
+      supportDir: () async => support,
+      db: db,
+      deleteFile: (_) async => throw const FileSystemException('refused'),
+      deleteOld: (paths) async {
+        asked.addAll(paths);
+        for (final x in paths) {
+          File(x).deleteSync();
+        }
+        return paths;
+      },
+    );
+    expect((await viaDialog.restore(e)).ok, isTrue);
+    expect(asked, [nu.path]);
+    expect((await db.select(db.tracks).get()).single.path, track.path);
+  });
+
+  test('restore when another row owns the old path: refused, no partial file', () async {
+    final e = await trash().put(track);
+    File(track.path).deleteSync();
+    await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(
+      TracksCompanion(path: Value(p.join(music, 'Song.m4a'))),
+    );
+    await TrackRepository(db).upsertBatch([
+      TracksCompanion.insert(path: track.path, title: 'X', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1),
+    ]);
+    final r = await trash().restore(e);
+    expect(r.ok, isFalse);
+    expect(File('${track.path}.restore').existsSync(), isFalse);
     expect(await trash().list(), hasLength(1));
   });
 }

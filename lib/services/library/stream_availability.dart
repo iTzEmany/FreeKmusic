@@ -21,7 +21,7 @@ class StreamAvailability {
 
   bool _stop = false;
 
-  /// Ends the run after the current check.
+  /// Ends the run after the current check; honoured also before [check] starts. One run per instance.
   void cancel() => _stop = true;
 
   /// Checks [ids] in series with [gap] between two. [onProgress] gets (done, total). Returns the ids found gone;
@@ -30,12 +30,14 @@ class StreamAvailability {
     List<int> ids, {
     void Function(int done, int total)? onProgress,
   }) async {
-    _stop = false;
     final gone = <int>[];
     var done = 0, checked = 0, limited = false;
     for (final id in ids) {
       if (_stop) break;
-      if (checked++ > 0) await _sleep(gap);
+      if (checked++ > 0) {
+        await _sleep(gap);
+        if (_stop) break; // cancelled during the gap: no further request
+      }
       try {
         await resolve(id);
       } on Object catch (e, st) {

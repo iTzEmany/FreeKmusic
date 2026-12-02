@@ -32,7 +32,8 @@ class HealthActionBar extends ConsumerWidget {
 
   Future<void> _enrich(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final started = ref.read(libraryHealthOpsProvider).enrich([for (final t in picked) t.id]);
+    final ops = ref.read(libraryHealthOpsProvider);
+    final started = ops.enrich([for (final t in picked) t.id], onFinished: ops.refresh);
     showMsg(context, started ? l.reviewRetryStarted(picked.length) : l.enrichBusy);
     if (started) onDone();
   }

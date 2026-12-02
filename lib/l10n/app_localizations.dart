@@ -14272,7 +14272,7 @@ abstract class AppLocalizations {
   /// No description provided for @betterListenFirst.
   ///
   /// In it, this message translates to:
-  /// **'Ascolta almeno una delle due versioni prima di sostituire.'**
+  /// **'Ascolta la versione trovata prima di sostituire.'**
   String get betterListenFirst;
 
   /// No description provided for @betterReplace.
@@ -14440,7 +14440,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthTracksUnit.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{ brano} other{ brani}}'**
+  /// **'{count, plural, one{{count} brano} other{{count} brani}}'**
   String healthTracksUnit(int count);
 
   /// No description provided for @healthDupUnit.

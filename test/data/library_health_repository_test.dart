@@ -16,15 +16,20 @@ TracksCompanion _t(
   int size = 1000,
   int? kbps = 192,
   int kind = 0,
+  int? year = 2000,
+  String? genre = 'Rock',
+  String format = 'mp3',
 }) => TracksCompanion.insert(
   path: '/m/$name.mp3',
   title: name,
   albumKey: 'k',
-  format: 'mp3',
+  format: format,
   sizeBytes: size,
   mtimeMs: 1,
   addedAt: 1,
   artist: Value(artist),
+  year: Value(year),
+  genre: Value(genre),
   album: Value(album),
   hasCover: Value(cover),
   lyricsPlain: Value(lyrics),
@@ -51,6 +56,8 @@ void main() {
         _t('nocover', cover: false),
         _t('nolyrics', lyrics: null),
         _t('notags', artist: null),
+        _t('noyear', year: null, album: 'A2'),
+        _t('nogenre', genre: '', album: 'A3'),
         _t('gone', missing: true),
         _t('broken', duration: 0),
         _t('low', kbps: 96),
@@ -63,7 +70,7 @@ void main() {
     final c = (await repo.counts()).counts;
     expect(c[HealthCategory.noCover], 1);
     expect(c[HealthCategory.noLyrics], 1);
-    expect(c[HealthCategory.missingTags], 1);
+    expect(c[HealthCategory.missingTags], 3);
     expect(c[HealthCategory.missing], 1);
     expect(c[HealthCategory.broken], 1);
     expect(c[HealthCategory.lowQuality], 1);
@@ -72,7 +79,6 @@ void main() {
     for (final (cat, name) in [
       (HealthCategory.noCover, 'nocover'),
       (HealthCategory.noLyrics, 'nolyrics'),
-      (HealthCategory.missingTags, 'notags'),
       (HealthCategory.missing, 'gone'),
       (HealthCategory.broken, 'broken'),
       (HealthCategory.lowQuality, 'low'),
@@ -85,6 +91,47 @@ void main() {
       (await repo.duplicateGroups()).single.map((t) => t.title.toLowerCase()),
       ['dup', 'dup'],
     );
+  });
+
+  test('missing tags: artist, album, year and genre each count (R-347)', () async {
+    await db.batch(
+      (b) => b.insertAll(db.tracks, [
+        _t('ok'),
+        _t('a', artist: null),
+        _t('b', album: null),
+        _t('c', year: null),
+        _t('d', genre: null),
+      ]),
+    );
+    expect((await repo.tracks(HealthCategory.missingTags)).map((t) => t.title).toSet(), {'a', 'b', 'c', 'd'});
+  });
+
+  test('bitrate boundaries: 0 and 127/128 (R-353); lossless files never count as low quality', () async {
+    await db.batch(
+      (b) => b.insertAll(db.tracks, [
+        _t('zero', kbps: 0),
+        _t('b127', kbps: 127),
+        _t('b128', kbps: 128),
+        _t('flacLow', kbps: 90, format: 'flac'),
+        _t('wavLow', kbps: 90, format: 'wav'),
+      ]),
+    );
+    expect((await repo.tracks(HealthCategory.lowQuality)).map((t) => t.title), ['b127']);
+  });
+
+  test('a missing file only counts as missing, never in the other categories; summary adds the totals', () async {
+    await db.batch(
+      (b) => b.insertAll(db.tracks, [
+        _t('gone', missing: true, cover: false, lyrics: null, artist: null, duration: 0, size: 0, kbps: 96),
+        _t('fine'),
+      ]),
+    );
+    final s = await repo.summary();
+    expect(s.counts[HealthCategory.missing], 1);
+    for (final c in HealthCategory.values.where((c) => c != HealthCategory.missing && s.counts.containsKey(c))) {
+      expect(s.counts[c], 0, reason: '$c');
+    }
+    expect((s.library, s.withProblem, s.inOrder), (2, 1, 1));
   });
 
   test('96 kbps is low quality, 192 and no bitrate are not (R-353)', () async {

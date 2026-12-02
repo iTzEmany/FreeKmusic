@@ -9243,7 +9243,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get betterListenFirst =>
-      'Höre vor dem Ersetzen mindestens eine der beiden Versionen an.';
+      'Höre die gefundene Version vor dem Ersetzen an.';
 
   @override
   String get betterReplace => 'Ersetzen';
@@ -9362,11 +9362,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthTracksUnit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: ' Titel',
-      one: ' Titel',
+      other: '$countString Titel',
+      one: '$countString Titel',
     );
     return '$_temp0';
   }

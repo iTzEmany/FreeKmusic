@@ -4650,7 +4650,7 @@
     }
   },
   "betterTrashNote": "El archivo antiguo va a la Papelera de la app durante 30 días: puedes restaurarlo desde ahí. Listas, reproducciones, favorito y letras se quedan con la canción. Las etiquetas se escriben en el archivo nuevo solo si la escritura de etiquetas está activada.",
-  "betterListenFirst": "Escucha al menos una de las dos versiones antes de reemplazar.",
+  "betterListenFirst": "Escucha la versión encontrada antes de reemplazar.",
   "betterReplace": "Reemplazar",
   "betterDiscard": "Descartar",
   "betterReplaced": "Archivo reemplazado. El antiguo está en la Papelera de la app.",
@@ -4723,11 +4723,12 @@
   "healthCatLowQuality": "Baja calidad",
   "healthCatUnavailable": "Ya no disponibles en línea",
   "healthCatDuplicates": "Duplicados",
-  "healthTracksUnit": "{count, plural, one{ canción} other{ canciones}}",
+  "healthTracksUnit": "{count, plural, one{{count} canción} other{{count} canciones}}",
   "@healthTracksUnit": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
