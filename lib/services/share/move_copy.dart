@@ -90,6 +90,12 @@ class MoveCopy {
   final String? workDir;
   final int margin;
 
+  /// Bytes of the last [run] taken from files already copied and verified (they travelled no network).
+  int verifiedBytes = 0;
+
+  bool _inRoots(String path) =>
+      p.isWithin(musicRoot, path) || p.isWithin(podcastsDir, path);
+
   static Future<int?> _freeOf(String dir) async =>
       (await diskSpaceOf(dir))?.freeBytes;
 
@@ -147,9 +153,8 @@ class MoveCopy {
     if (free != null && free < todo + margin) {
       return MoveCopyResult(needed: todo + margin, free: free);
     }
-    journal
-      ?..phase = 'copying'
-      ..manifestHash = MoveJournal.hashOf(m);
+    journal?.phase = 'copying';
+    verifiedBytes = 0;
     final out = <MoveFileResult>[];
     var done = 0;
     var stop = false;
@@ -162,94 +167,125 @@ class MoveCopy {
     }
 
     var stopSkip = MoveSkip.cancelled;
-    for (final f in m.files) {
-      if (!stop && cancel?.cancelled == true) stop = true;
-      final key = f.folder >= 0 && f.folder < m.folders.length
-          ? MoveJournal.keyOf(m, f)
-          : null;
-      final old = key == null ? null : journal?.entries[key];
-      if (!stop && old != null && old.done && old.size == f.size) {
-        final r = await _verifyDone(f, old);
-        if (r != null) {
-          done += f.size;
-          tick(done, f, force: true);
-          out.add(r);
+    try {
+      for (final f in m.files) {
+        if (!stop && cancel?.cancelled == true) stop = true;
+        final key = f.folder >= 0 && f.folder < m.folders.length
+            ? MoveJournal.keyOf(m, f)
+            : null;
+        final old = key == null ? null : journal?.entries[key];
+        final wasDone = old != null && old.done;
+        if (wasDone && old.size == f.size) {
+          final v = await _verifyDone(f, old);
+          if (v.ok != null) {
+            done += f.size;
+            verifiedBytes += f.size;
+            tick(done, f, force: true);
+            out.add(v.ok!);
+            continue;
+          }
+          // Only a copy that is ours (same local hash) but stale on the old device is replaced.
+          if (v.stale && !stop) await _drop(old.dest!);
+        } else if (wasDone && !stop && await _isOurs(old)) {
+          await _drop(old.dest!);
+        }
+        if (!stop) {
+          final room = await freeSpace(f.podcast ? podcastsDir : musicRoot);
+          if (room != null && room < f.size + margin) {
+            stop = true;
+            stopSkip = MoveSkip.noSpace;
+          }
+        }
+        if (stop) {
+          out.add(
+            MoveFileResult(
+              f.n,
+              skip: stopSkip,
+              note: stopSkip == MoveSkip.noSpace
+                  ? 'no space left'
+                  : 'cancelled',
+            ),
+          );
           continue;
         }
-        // Changed or gone: the old copy is ours, replace it instead of making a « (2)» next to it.
-        if (old.dest != null) await _drop(old.dest!);
-      } else if (old != null && old.done && old.dest != null && !stop) {
-        await _drop(old.dest!);
-      }
-      if (!stop) {
-        final room = await freeSpace(f.podcast ? podcastsDir : musicRoot);
-        if (room != null && room < f.size + margin) {
-          stop = true;
-          stopSkip = MoveSkip.noSpace;
+        final dir = f.folder >= 0 && f.folder < m.folders.length
+            ? map[m.folders[f.folder]]
+            : null;
+        if (dir == null) {
+          out.add(
+            MoveFileResult(
+              f.n,
+              skip: MoveSkip.writeFailed,
+              note: 'unsafe path',
+            ),
+          );
+          continue;
+        }
+        final r = await _copyOne(f, dir, (b) => tick(done + b, f), cancel);
+        if (r.skip == MoveSkip.cancelled) stop = true;
+        done += f.size;
+        tick(done, f, force: true);
+        out.add(r);
+        // A failed retry never erases the record of a copy that may still be intact.
+        if (journal != null &&
+            key != null &&
+            r.skip != MoveSkip.cancelled &&
+            !(wasDone && r.skip != null)) {
+          journal.entries[key] = MoveJournalEntry(
+            done: r.skip == null,
+            size: f.size,
+            sha256: r.sha,
+            dest: r.dest,
+            reason: r.skip?.name,
+            note: r.skip == null ? r.note : null,
+          );
+          await journal.saveThrottled();
         }
       }
-      if (stop) {
-        out.add(
-          MoveFileResult(
-            f.n,
-            skip: stopSkip,
-            note: stopSkip == MoveSkip.noSpace ? 'no space left' : 'cancelled',
-          ),
-        );
-        continue;
-      }
-      final dir = f.folder >= 0 && f.folder < m.folders.length
-          ? map[m.folders[f.folder]]
-          : null;
-      if (dir == null) {
-        out.add(
-          MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path'),
-        );
-        continue;
-      }
-      final r = await _copyOne(f, dir, (b) => tick(done + b, f), cancel);
-      if (r.skip == MoveSkip.cancelled) stop = true;
-      done += f.size;
-      tick(done, f, force: true);
-      out.add(r);
-      if (journal != null && key != null && r.skip != MoveSkip.cancelled) {
-        journal.entries[key] = MoveJournalEntry(
-          done: r.skip == null,
-          size: f.size,
-          sha256: r.sha,
-          dest: r.dest,
-          reason: r.skip?.name,
-        );
+    } finally {
+      if (journal != null) {
+        if (!stop) journal.phase = 'copied';
         await journal.save();
       }
-    }
-    if (journal != null) {
-      if (!stop) journal.phase = 'copied';
-      await journal.save();
     }
     return MoveCopyResult(files: out, cancelled: cancel?.cancelled == true);
   }
 
-  /// The journal's copy of [f] if it is still there and intact (size, then the hash the old device serves now
-  /// and the file's own hash); null = copy it again.
-  Future<MoveFileResult?> _verifyDone(MoveFile f, MoveJournalEntry e) async {
+  /// A journal copy is ours when it lies under the roots and its own hash is the recorded one.
+  Future<bool> _isOurs(MoveJournalEntry e) async {
     final dest = e.dest, want = e.sha256;
-    if (dest == null || want == null) return null;
+    if (dest == null || want == null || !_inRoots(dest)) return false;
     try {
       final file = File(dest);
-      if (!await file.exists() || await file.length() != f.size) return null;
-      if ((await sha(f.n)).toLowerCase() != want.toLowerCase()) return null;
-      if ((await sha256.bind(file.openRead()).first).toString() != want) {
-        return null;
-      }
-      return MoveFileResult(f.n, dest: dest, sha: want);
+      return await file.exists() &&
+          await file.length() == e.size &&
+          (await sha256.bind(file.openRead()).first).toString() == want;
     } on Object catch (err, st) {
-      AppLog.w(
-        'move: ${f.relPath} could not be verified, copying again',
-        err,
-        st,
+      AppLog.w('move: $dest could not be checked', err, st);
+      return false;
+    }
+  }
+
+  /// The journal's copy of [f]: `ok` if it is still there and intact; `stale` if it is ours but the old device's
+  /// file changed (replace it). Anything else (missing, another file, old device unreachable) leaves it alone.
+  Future<({MoveFileResult? ok, bool stale})> _verifyDone(
+    MoveFile f,
+    MoveJournalEntry e,
+  ) async {
+    const no = (ok: null, stale: false);
+    if (!await _isOurs(e)) return no;
+    final want = e.sha256!;
+    try {
+      if ((await sha(f.n)).toLowerCase() != want.toLowerCase()) {
+        return (ok: null, stale: true);
+      }
+      return (
+        ok: MoveFileResult(f.n, dest: e.dest, sha: want, note: e.note),
+        stale: false,
       );
-      return null;
+    } on Object catch (err, st) {
+      AppLog.w('move: ${f.relPath} could not be verified now', err, st);
+      return no;
     }
   }
 

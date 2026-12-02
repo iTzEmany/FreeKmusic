@@ -147,6 +147,7 @@ class MoveServer {
   }
 
   MoveSnapshot? _snap;
+  int _gen = 0; // bumped by end(): a /start that began before it is void
   String? _owner; // fingerprint of the device that started the move under way
   final _backupDirs = <Directory>{};
   bool _asking = false;
@@ -171,6 +172,7 @@ class MoveServer {
       if (fp == null || !isTrusted(fp)) return _json(403, {'error': 'not trusted'});
       // The device that owns the move may start again (a resume after its own crash); another one gets 409.
       final resume = tokens.active && fp == _owner;
+      final gen = _gen;
       if (_asking || (tokens.active && !resume)) return _json(409, {'error': 'busy'});
       _asking = true;
       final bool ok;
@@ -182,14 +184,18 @@ class MoveServer {
       } finally {
         _asking = false;
       }
-      if (!ok) return _json(403, {'error': 'declined'});
+      if (!ok || gen != _gen) return _json(403, {'error': 'declined'});
       // The listing is fixed here: its numbers are the ones /sha and /file use for the whole move.
+      final MoveSnapshot snap;
       try {
-        _snap = await snapshot();
+        snap = await snapshot();
       } catch (e, st) {
         AppLog.w('move: listing failed', e, st);
         return _json(500, {'error': 'failed'});
       }
+      // end() while the listing was being made: the move was cancelled, it must not come back.
+      if (gen != _gen) return _json(403, {'error': 'declined'});
+      _snap = snap;
       markMine(fp);
       _owner = fp;
       _shaCache.clear();
@@ -296,6 +302,7 @@ class MoveServer {
 
   /// The move is over or was cancelled: the token stops working and the listing is forgotten.
   void end() {
+    _gen++;
     final was = _owner != null || tokens.active;
     tokens.revoke();
     _snap = null;

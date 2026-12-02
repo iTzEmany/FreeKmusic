@@ -488,6 +488,7 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
               fileNo: s.fileNo,
               totalFiles: s.totalFiles,
               current: s.current,
+              verifiedBytes: s.verifiedBytes,
             ),
           ],
         );

@@ -27,4 +27,25 @@ void main() {
     eta.add(5);
     expect(eta.secondsLeft(100), isNull);
   });
+
+  test('a stall drops the estimate (the clock counts, not only the samples)', () {
+    var t = Duration.zero;
+    final eta = MoveEta(window: const Duration(seconds: 10), clock: () => t)
+      ..add(0);
+    t = const Duration(seconds: 1);
+    eta.add(100);
+    expect(eta.secondsLeft(1000), 9);
+    t = const Duration(seconds: 5); // nothing arrived for 4 s: slower
+    expect(eta.secondsLeft(1000), greaterThan(9));
+    t = const Duration(seconds: 12);
+    expect(eta.secondsLeft(1000), isNull);
+  });
+
+  test('an absurd estimate (over 99 h) is not shown', () {
+    var t = Duration.zero;
+    final eta = MoveEta(clock: () => t)..add(0);
+    t = const Duration(seconds: 1);
+    eta.add(1);
+    expect(eta.secondsLeft(10 << 30), isNull);
+  });
 }

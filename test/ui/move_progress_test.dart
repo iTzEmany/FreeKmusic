@@ -9,12 +9,14 @@ import 'package:codecore/services/share/move_apply.dart';
 import 'package:codecore/services/share/move_client.dart';
 import 'package:codecore/services/share/move_copy.dart';
 import 'package:codecore/services/share/move_journal.dart';
+import 'package:codecore/services/share/move_keepalive.dart';
 import 'package:codecore/services/share/move_manifest.dart';
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/ui/screens/move/move_progress.dart';
 import 'package:codecore/ui/screens/move/move_screens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -53,9 +55,11 @@ class _Paired extends TrustedDevicesNotifier {
   TrustedDevices build() => TrustedDevices([_old]);
 }
 
+var _peers = const [_peer];
+
 class _Hub extends ShareHubNotifier {
   @override
-  ShareHubState build() => const ShareHubState(peers: [_peer]);
+  ShareHubState build() => ShareHubState(peers: _peers);
   @override
   Future<void> enter() async {}
   @override
@@ -94,6 +98,11 @@ class _Copy implements MoveCopy {
   final Completer<void> gate;
   int runs = 0;
   MoveJournal? seen;
+
+  /// Files the fake "copied" (real, so a test can see whether they survive).
+  List<String> dests = const [];
+  @override
+  int verifiedBytes = 0;
   @override
   String get musicRoot => '/m';
   @override
@@ -116,7 +125,10 @@ class _Copy implements MoveCopy {
           ? const []
           : [
               for (final f in m.files)
-                MoveFileResult(f.n, dest: '/m/${f.relPath}'),
+                MoveFileResult(
+                  f.n,
+                  dest: dests.isEmpty ? '/m/${f.relPath}' : dests[f.n],
+                ),
             ],
       cancelled: cancel?.cancelled == true,
     );
@@ -128,6 +140,7 @@ class _Copy implements MoveCopy {
 
 class _Apply implements MoveApply {
   int applies = 0;
+  bool fails = false;
   @override
   Future<bool> isEmptyLibrary() async => true;
   @override
@@ -139,6 +152,7 @@ class _Apply implements MoveApply {
     required MoveMode mode,
   }) async {
     applies++;
+    if (fails) throw StateError('apply failed');
     return null;
   }
 
@@ -155,6 +169,7 @@ class _Rig {
   final apply = _Apply();
   final dir = Directory.systemTemp.createTempSync('move-progress');
   File get journalFile => File('${dir.path}/move/journal.json');
+  final keep = MoveKeepAlive(isAndroid: true);
 
   List<Override> get overrides => [
     trustedDevicesProvider.overrideWith(_Paired.new),
@@ -165,6 +180,10 @@ class _Rig {
     moveJournalFileProvider.overrideWithValue(() async => journalFile),
     moveIsLiteProvider.overrideWithValue(lite),
     moveRestartProvider.overrideWithValue(() async => true),
+    moveKeepAliveProvider.overrideWithValue(keep),
+    moveRootsProvider.overrideWithValue(
+      () async => (music: '${dir.path}/m', podcasts: '${dir.path}/p'),
+    ),
   ];
 }
 
@@ -199,8 +218,24 @@ Future<ProviderContainer> _start(
 }
 
 void main() {
-  setUp(() => moveProgressInterval = Duration.zero);
-  tearDown(() => moveProgressInterval = const Duration(milliseconds: 250));
+  final calls = <String>[];
+  setUp(() {
+    moveProgressInterval = Duration.zero;
+    _peers = const [_peer];
+    calls.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('codecore/share'), (
+          c,
+        ) async {
+          calls.add(c.method);
+          return null;
+        });
+  });
+  tearDown(() {
+    moveProgressInterval = const Duration(milliseconds: 250);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('codecore/share'), null);
+  });
 
   testWidgets(
     'progress: stage, percent, N of M, bytes and the file now follow the transfer; no lite warning on full (R-375, R-374)',
@@ -285,7 +320,7 @@ void main() {
       rig.journalFile.parent.createSync(recursive: true);
       rig.journalFile.writeAsStringSync(
         '{"phase":"copying","manifestHash":"x","peerId":"old","peerName":"Redmi",'
-        '"entries":{"/old/Music|a.mp3":{"outcome":"done","size":40,"sha256":"ab","dest":"/m/a.mp3"}}}',
+        '"entries":{"[\\"/old/Music\\",\\"a.mp3\\"]":{"outcome":"done","size":40,"sha256":"ab","dest":"/m/a.mp3"}}}',
       );
       await _start(tester, h, rig, receive: true);
       await _wait(tester);
@@ -293,7 +328,7 @@ void main() {
       await tester.tap(find.text('Riprendi'));
       await _wait(tester, 600);
       expect(rig.client.starts, 1, reason: 'a new token from the same device');
-      expect(rig.copy.seen!.entries.keys, ['/old/Music|a.mp3']);
+      expect(rig.copy.seen!.entries.keys, ['["/old/Music","a.mp3"]']);
       rig.copy.gate.complete();
       await _wait(tester, 300);
       expect(
@@ -318,6 +353,113 @@ void main() {
     await _wait(tester);
     expect(rig.journalFile.existsSync(), isFalse);
     expect(c.read(moveProvider).phase, MovePhase.pairing);
+    await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
+    await h.dispose(tester);
+  });
+
+  testWidgets('keep-alive: started with the move, stopped when it finishes', (
+    tester,
+  ) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig();
+    await _start(tester, h, rig);
+    expect(calls, ['startMove']);
+    rig.copy.gate.complete();
+    await _wait(tester, 300);
+    expect(calls, ['startMove', 'stopMove']);
+    await h.dispose(tester);
+  });
+
+  testWidgets('keep-alive: Annulla stops it', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig(steps: [(40, 0)]);
+    await _start(tester, h, rig);
+    await tester.tap(find.text('Annulla'));
+    await _wait(tester);
+    expect(calls, ['startMove', 'stopMove']);
+    rig.copy.gate.complete();
+    await _wait(tester, 300);
+    await h.dispose(tester);
+  });
+
+  testWidgets(
+    'keep-alive: an old device that never shows up does not leave it on',
+    (tester) async {
+      final h = await Harness.create(tester);
+      _peers = const [];
+      final rig = _Rig();
+      final c = await _start(tester, h, rig);
+      await tester.pump(const Duration(seconds: 6));
+      await _wait(tester);
+      expect(c.read(moveProvider).problem, MoveProblem.unreachable);
+      expect(calls, ['startMove', 'stopMove']);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'a failure after the copy keeps the copied files (the journal counts them)',
+    (tester) async {
+      final h = await Harness.create(tester);
+      final rig = _Rig();
+      rig.apply.fails = true;
+      final files = [
+        for (final n in ['a', 'b', 'c']) File('${rig.dir.path}/m/$n.mp3'),
+      ];
+      rig.copy.dests = [for (final f in files) f.path];
+      for (final f in files) {
+        f.createSync(recursive: true);
+      }
+      rig.copy.gate.complete();
+      final c = await _start(tester, h, rig);
+      await _wait(tester, 300);
+      expect(c.read(moveProvider).problem, MoveProblem.failed);
+      expect(files.every((f) => f.existsSync()), isTrue);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets('Riprendi or Continua pressed twice does not throw', (
+    tester,
+  ) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig();
+    rig.journalFile.parent.createSync(recursive: true);
+    rig.journalFile.writeAsStringSync(
+      '{"phase":"copying","peerId":"old","entries":{"k":{"outcome":"done","size":1}}}',
+    );
+    final c = await _start(tester, h, rig, receive: true);
+    await _wait(tester);
+    final n = c.read(moveProvider.notifier);
+    n
+      ..resume(true)
+      ..resume(true)
+      ..acknowledge()
+      ..acknowledge();
+    await _wait(tester, 300);
+    rig.copy.gate.complete();
+    await _wait(tester, 300);
+    await h.dispose(tester);
+  });
+
+  testWidgets('Ricomincia da capo deletes the copies the journal records', (
+    tester,
+  ) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig();
+    final f = File('${rig.dir.path}/m/a.mp3')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([1]);
+    rig.journalFile.parent.createSync(recursive: true);
+    rig.journalFile.writeAsStringSync(
+      '{"phase":"copying","peerId":"old","entries":{"k":{"outcome":"done","size":1,"sha256":"x","dest":"${f.path}"}}}',
+    );
+    final c = await _start(tester, h, rig, receive: true);
+    await _wait(tester);
+    await tester.tap(find.text('Ricomincia da capo'));
+    await _wait(tester);
+    expect(f.existsSync(), isFalse);
+    expect(rig.journalFile.existsSync(), isFalse);
     await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
     await h.dispose(tester);
   });

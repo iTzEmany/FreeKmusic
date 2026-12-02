@@ -35,6 +35,9 @@ class MoveRig {
   var _confirmOk = true;
   Future<bool> Function(String)? confirmWith;
 
+  /// When set, the listing of /start waits for it.
+  Future<void>? snapshotGate;
+
   static Future<MoveRig> create({bool withMove = true, int? schema, DeviceIdentity? a, DeviceIdentity? b}) async {
     final r = MoveRig._();
     r.dir = Directory.systemTemp.createTempSync('move-rig');
@@ -110,7 +113,10 @@ class MoveRig {
         r.asked.add(name);
         return r.confirmWith != null ? r.confirmWith!(name) : r._confirmOk;
       },
-      snapshot: () => buildMoveSnapshot(r.db, podcastsDir: r.podcasts, appVersion: '1.0.0', flavor: 'full'),
+      snapshot: () async {
+        await r.snapshotGate;
+        return buildMoveSnapshot(r.db, podcastsDir: r.podcasts, appVersion: '1.0.0', flavor: 'full');
+      },
       backup: (out) async {
         await service.createBackup(out);
       },

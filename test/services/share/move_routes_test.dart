@@ -369,6 +369,19 @@ void main() {
     );
   });
 
+  test('end() while the listing is being made leaves no active token and no listing', () async {
+    await rig.pair();
+    final gate = Completer<void>();
+    rig.snapshotGate = gate.future;
+    final first = rig.client.start();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    rig.server.end();
+    gate.complete();
+    expect(await failure(first), MoveFailure.declined);
+    expect(rig.tokens.active, isFalse);
+    expect(await failure(rig.client.manifest()), isNotNull);
+  });
+
   test('a start while the person is still being asked is 409; no answer means declined', () async {
     await rig.pair();
     final gate = Completer<bool>();

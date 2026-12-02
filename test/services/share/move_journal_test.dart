@@ -208,4 +208,127 @@ void main() {
     await copy(m).run(m, journal: await MoveJournal.load(jf));
     expect(data, before);
   });
+
+  test(
+    'folders whose names hold the separator do not share a journal key',
+    () async {
+      data
+        ..clear()
+        ..['c'] = List.filled(10, 1)
+        ..['b|c'] = List.filled(20, 2);
+      final m = MoveManifest(
+        schemaVersion: 1,
+        appVersion: '1',
+        flavor: 'full',
+        folders: ['/old/a|b', '/old/a'],
+        files: const [
+          MoveFile(n: 0, folder: 0, relPath: 'c', size: 10),
+          MoveFile(n: 1, folder: 1, relPath: 'b|c', size: 20),
+        ],
+      );
+      final r = await copy(m).run(m, journal: await MoveJournal.load(jf));
+      expect(r.copied.length, 2);
+      for (final f in r.copied) {
+        expect(File(f.dest!).existsSync(), isTrue, reason: f.dest);
+      }
+      expect((await MoveJournal.load(jf)).entries, hasLength(2));
+    },
+  );
+
+  test('after the space ends, journal-done files still count as copied', () async {
+    final m = manifest(['f0.mp3', 'f1.mp3', 'f2.mp3']);
+    await copy(m).run(m, journal: await MoveJournal.load(jf));
+    // The journal knows f1 and f2 only; f0 is gone and there is no room for it.
+    final j = await MoveJournal.load(jf);
+    File(p.join(music, 'f0.mp3')).deleteSync();
+    j.entries.remove(MoveJournal.keyOf(m, m.files[0]));
+    var asked = 0;
+    final c = copy(m, space: (_) async => ++asked == 1 ? 1 << 30 : 10);
+    final r = await c.run(m, journal: j);
+    expect(r.copied.map((f) => f.n), [1, 2]);
+    expect(r.files.firstWhere((f) => f.n == 0).skip, MoveSkip.noSpace);
+    expect(c.verifiedBytes, 101 + 102);
+  });
+
+  test('a different same-size file at the old dest is never deleted: the copy gets another name', () async {
+    var m = manifest(['f0.mp3']);
+    await copy(m).run(m, journal: await MoveJournal.load(jf));
+    final dest = File(p.join(music, 'f0.mp3'))
+      ..writeAsBytesSync(List.filled(100, 5));
+    m = manifest(['f0.mp3']);
+    final r = await copy(m).run(m, journal: await MoveJournal.load(jf));
+    expect(
+      dest.readAsBytesSync(),
+      List.filled(100, 5),
+      reason: 'the other file stays',
+    );
+    expect(r.copied.single.dest, p.join(music, 'f0 (2).mp3'));
+    expect(r.copied.single.note, kNoteRenamedExists);
+  });
+
+  test(
+    'the old device unreachable at the resume: the good copies are kept',
+    () async {
+      final m = manifest(['f0.mp3', 'f1.mp3']);
+      await copy(m).run(m, journal: await MoveJournal.load(jf));
+      final down = MoveCopy(
+        sha: (_) => Future.error(const SocketException('down')),
+        openFile: (_) => Stream.error(const SocketException('down')),
+        musicRoot: music,
+        podcastsDir: pod,
+        freeSpace: (_) async => null,
+        margin: 0,
+      );
+      final j = await MoveJournal.load(jf);
+      final r = await down.run(m, journal: j);
+      expect(r.copied, isEmpty);
+      expectAllEqual({'f0.mp3', 'f1.mp3'});
+      expect(File(p.join(music, 'f0 (2).mp3')).existsSync(), isFalse);
+      expect(
+        (await MoveJournal.load(jf)).entries.values.every((e) => e.done),
+        isTrue,
+        reason: 'the record of the copies survives the failed retry',
+      );
+    },
+  );
+
+  test('a journal dest outside the music and podcasts folders is ignored, never deleted', () async {
+    final m = manifest(['f0.mp3']);
+    final outside = File(p.join(tmp.path, 'precious.mp3'))
+      ..writeAsBytesSync(data['f0.mp3']!);
+    final j = MoveJournal(jf)
+      ..entries[MoveJournal.keyOf(m, m.files[0])] = MoveJournalEntry(
+        done: true,
+        size: 100,
+        sha256: sha256.convert(data['f0.mp3']!).toString(),
+        dest: outside.path,
+      );
+    final r = await copy(m).run(m, journal: j);
+    expect(outside.existsSync(), isTrue);
+    expect(r.copied.single.dest, p.join(music, 'f0.mp3'));
+  });
+
+  test('the rename note survives a resume (R135)', () async {
+    final m = manifest(['f0.mp3']);
+    Directory(music).createSync(recursive: true);
+    File(p.join(music, 'f0.mp3')).writeAsBytesSync([1]);
+    final r1 = await copy(m).run(m, journal: await MoveJournal.load(jf));
+    expect(r1.copied.single.note, kNoteRenamedExists);
+    final r2 = await copy(m).run(m, journal: await MoveJournal.load(jf));
+    expect(r2.copied.single.dest, r1.copied.single.dest);
+    expect(r2.copied.single.note, kNoteRenamedExists);
+  });
+
+  test('deleteJournalCopies removes only done copies under the roots with the recorded size', () async {
+    final m = manifest(['f0.mp3', 'f1.mp3']);
+    await copy(m).run(m, journal: await MoveJournal.load(jf));
+    final outside = File(p.join(tmp.path, 'keep.mp3'))
+      ..writeAsBytesSync([1, 2]);
+    final j = await MoveJournal.load(jf);
+    j.entries['x'] = MoveJournalEntry(done: true, size: 2, dest: outside.path);
+    await deleteJournalCopies(j, [music]);
+    expect(File(p.join(music, 'f0.mp3')).existsSync(), isFalse);
+    expect(File(p.join(music, 'f1.mp3')).existsSync(), isFalse);
+    expect(outside.existsSync(), isTrue);
+  });
 }

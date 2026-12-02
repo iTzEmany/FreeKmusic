@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
@@ -15,11 +14,15 @@ class MoveJournalEntry {
     this.sha256,
     this.dest,
     this.reason,
+    this.note,
   });
 
   final bool done;
   final int size;
   final String? sha256, dest, reason;
+
+  /// The copy's rename note (`renamedExists`…), kept so a resume still lists it in the summary (R135).
+  final String? note;
 
   Map<String, Object?> toJson() => {
     'outcome': done ? 'done' : 'skipped',
@@ -27,6 +30,7 @@ class MoveJournalEntry {
     'sha256': ?sha256,
     'dest': ?dest,
     'reason': ?reason,
+    'note': ?note,
   };
 
   static MoveJournalEntry? fromJson(Object? j) {
@@ -40,12 +44,13 @@ class MoveJournalEntry {
       sha256: s('sha256'),
       dest: s('dest'),
       reason: s('reason'),
+      note: s('note'),
     );
   }
 }
 
 /// Resume journal of a move, `<appSupportDir>/move/journal.json` on the new device (outside the backup, R-376).
-/// Entries are keyed by `folder path|relPath`, not by the manifest index, so a changed manifest still matches.
+/// Entries are keyed by the folder path and relPath (see [keyOf]), not by the manifest index, so a changed manifest still matches.
 class MoveJournal {
   MoveJournal(this.file);
 
@@ -54,7 +59,6 @@ class MoveJournal {
 
   /// `copying` while files are being copied, `copied` when the series ended without a stop.
   String phase = 'copying';
-  String manifestHash = '';
 
   /// The old device this journal belongs to: a resume is offered only for the same one.
   String peerId = '', peerName = '';
@@ -63,18 +67,9 @@ class MoveJournal {
   static File fileIn(String appSupportDir) =>
       File(p.join(appSupportDir, 'move', 'journal.json'));
 
+  /// Unambiguous: a folder or file name may contain any separator.
   static String keyOf(MoveManifest m, MoveFile f) =>
-      '${m.folders[f.folder]}|${f.relPath}';
-
-  /// Fingerprint of what the manifest lists (keys and sizes): a different one means the old device changed.
-  static String hashOf(MoveManifest m) => sha256
-      .convert(
-        utf8.encode(
-          (m.files.map((f) => '${keyOf(m, f)}|${f.size}').toList()..sort())
-              .join('\n'),
-        ),
-      )
-      .toString();
+      jsonEncode([m.folders[f.folder], f.relPath]);
 
   /// A missing, unreadable or corrupted file gives an empty journal (the files are then verified one by one).
   static Future<MoveJournal> load(File file) async {
@@ -90,9 +85,6 @@ class MoveJournal {
         if (e.key is String && v != null) j.entries[e.key as String] = v;
       }
       j.phase = d['phase'] is String ? d['phase'] as String : 'copying';
-      j.manifestHash = d['manifestHash'] is String
-          ? d['manifestHash'] as String
-          : '';
       j.peerId = d['peerId'] is String ? d['peerId'] as String : '';
       j.peerName = d['peerName'] is String ? d['peerName'] as String : '';
     } on Object catch (e, st) {
@@ -102,15 +94,26 @@ class MoveJournal {
     return j;
   }
 
+  final _clock = Stopwatch()..start();
+  int _lastSaveMs = -1 << 30, _unsaved = 0;
+
+  /// [save] at most every 2 s or 50 changes (the whole JSON is rewritten each time); the end of a run saves for real.
+  Future<void> saveThrottled() async {
+    _unsaved++;
+    final recent = _clock.elapsedMilliseconds - _lastSaveMs < 2000;
+    if (_unsaved >= 50 || !recent) await save();
+  }
+
   /// Write-to-temp then atomic rename; a failure is logged (the copy goes on, the next save retries).
   Future<void> save() async {
+    _unsaved = 0;
+    _lastSaveMs = _clock.elapsedMilliseconds;
     try {
       await file.parent.create(recursive: true);
       final tmp = File('${file.path}.tmp');
       await tmp.writeAsString(
         jsonEncode({
           'phase': phase,
-          'manifestHash': manifestHash,
           'peerId': peerId,
           'peerName': peerName,
           'entries': {for (final e in entries.entries) e.key: e.value.toJson()},
@@ -120,6 +123,21 @@ class MoveJournal {
       await tmp.rename(file.path);
     } on FileSystemException catch (e, st) {
       AppLog.w('move: journal not saved', e, st);
+    }
+  }
+}
+
+/// Deletes the files a journal records as copied that still lie under [roots] and have the recorded size.
+/// Used when a move is started over: they are ours and nothing else refers to them.
+Future<void> deleteJournalCopies(MoveJournal j, Iterable<String> roots) async {
+  for (final e in j.entries.values) {
+    final d = e.dest;
+    if (!e.done || d == null || !roots.any((r) => p.isWithin(r, d))) continue;
+    try {
+      final f = File(d);
+      if (await f.exists() && await f.length() == e.size) await f.delete();
+    } on FileSystemException catch (err, st) {
+      AppLog.w('move: copied file not removed: $d', err, st);
     }
   }
 }

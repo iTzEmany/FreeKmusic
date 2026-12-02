@@ -622,7 +622,7 @@ void main() {
   });
 
   testWidgets(
-    'cancel at «Sostituisci / Unisci» deletes exactly the files this move copied',
+    'cancel at «Sostituisci / Unisci» keeps the copied files (the journal lists them for a resume)',
     (tester) async {
       final h = await Harness.create(tester, tracks: 5);
       final dir = Directory.systemTemp.createTempSync('move-clean');
@@ -638,8 +638,8 @@ void main() {
       expect(c.read(moveProvider).phase, MovePhase.choosing);
       await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
       await _settle(tester);
-      expect(mine.existsSync(), isFalse);
-      expect(other.existsSync(), isTrue, reason: 'only what the move created');
+      expect(mine.existsSync(), isTrue);
+      expect(other.existsSync(), isTrue);
       await h.dispose(tester);
     },
   );

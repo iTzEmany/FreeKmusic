@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -17,9 +19,13 @@ class MoveProgressView extends StatefulWidget {
     required this.totalFiles,
     this.files = true,
     this.current,
+    this.verifiedBytes = 0,
   });
 
   final int doneBytes, totalBytes, fileNo, totalFiles;
+
+  /// Part of [doneBytes] that was only checked, not transferred: left out of the speed.
+  final int verifiedBytes;
 
   /// True while the audio files travel, false in the «Dati» stage (backup and library).
   final bool files;
@@ -32,6 +38,7 @@ class MoveProgressView extends StatefulWidget {
 class _MoveProgressViewState extends State<MoveProgressView> {
   final _eta = MoveEta();
   int _announced = 0;
+  Timer? _tick;
 
   double? get _value => widget.totalBytes <= 0
       ? null
@@ -40,13 +47,23 @@ class _MoveProgressViewState extends State<MoveProgressView> {
   @override
   void initState() {
     super.initState();
-    _eta.add(widget.doneBytes);
+    _eta.add(widget.doneBytes - widget.verifiedBytes);
+    // A stall sends no update: look again so the old estimate goes away.
+    _tick = Timer.periodic(const Duration(seconds: 3), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(MoveProgressView old) {
     super.didUpdateWidget(old);
-    if (widget.doneBytes != old.doneBytes) _eta.add(widget.doneBytes);
+    if (widget.doneBytes != old.doneBytes) {
+      _eta.add(widget.doneBytes - widget.verifiedBytes);
+    }
     final v = _value;
     if (!widget.files || v == null) return;
     final step = (v * 100).floor() ~/ 25;
@@ -64,7 +81,7 @@ class _MoveProgressViewState extends State<MoveProgressView> {
   Widget build(BuildContext context) {
     final l = context.l10n, cc = context.cc;
     final v = _value, pct = v == null ? null : (v * 100).round();
-    final secs = _eta.secondsLeft(widget.totalBytes);
+    final secs = _eta.secondsLeft(widget.totalBytes - widget.verifiedBytes);
     Widget stage(String text, bool on) => Expanded(
       child: Semantics(
         selected: on,

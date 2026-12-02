@@ -29,19 +29,26 @@ class ReceiveService : Service() {
         } else {
             startForeground(ShareNotifications.SERVICE_ID, n)
         }
+        foregrounded = true
+        // A stop asked before this start command ran (a move that failed at once) is carried out now (Android 8+).
+        if (stopPending) {
+            stopPending = false
+            if (!receiving && moveStrings == null) stopSelf()
+        }
         // Not sticky: a restarted process would have no Dart side to serve.
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        foregrounded = false
         endMove()
         receiving = false
         super.onDestroy()
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        endMove()
-        stopSelf()
+        // A running receive or move outlives the swiped task; the process may only go when nothing needs it.
+        if (!receiving && moveStrings == null) stopSelf()
         super.onTaskRemoved(rootIntent)
     }
 
@@ -49,6 +56,9 @@ class ReceiveService : Service() {
         // The service stays up while either a receive or a move holds it (R130).
         @Volatile private var receiving = false
         @Volatile private var moveStrings: Triple<String, String, String>? = null
+        @Volatile private var receiveStrings: Triple<String, String, String>? = null
+        @Volatile private var foregrounded = false
+        @Volatile private var stopPending = false
         private var wifiLock: WifiManager.WifiLock? = null
 
         @Synchronized private fun endMove() {
@@ -74,20 +84,30 @@ class ReceiveService : Service() {
 
         fun stopMove(ctx: Context) {
             endMove()
-            if (!receiving) ctx.stopService(Intent(ctx, ReceiveService::class.java))
+            val r = receiveStrings
+            if (!receiving) stopService(ctx)
+            else if (r != null) launch(ctx, r.first, r.second, r.third) // the receive text comes back
+        }
+
+        // stopService before onStartCommand called startForeground would crash on Android 8+: wait for it.
+        private fun stopService(ctx: Context) {
+            if (foregrounded) ctx.stopService(Intent(ctx, ReceiveService::class.java))
+            else stopPending = true
         }
 
         fun start(ctx: Context, title: String, text: String, disable: String) {
             receiving = true
+            receiveStrings = Triple(title, text, disable)
             launch(ctx, title, text, disable)
         }
 
         fun stop(ctx: Context) {
             receiving = false
-            if (moveStrings == null) ctx.stopService(Intent(ctx, ReceiveService::class.java))
+            if (moveStrings == null) stopService(ctx)
         }
 
         private fun launch(ctx: Context, title: String, text: String, disable: String) {
+            stopPending = false
             val i = Intent(ctx, ReceiveService::class.java)
                 .putExtra("title", title).putExtra("text", text).putExtra("disable", disable)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i)

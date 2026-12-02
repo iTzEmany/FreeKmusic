@@ -78,6 +78,7 @@ class MoveState {
     this.pin,
     this.peerName,
     this.doneBytes = 0,
+    this.verifiedBytes = 0,
     this.totalBytes = 0,
     this.current,
     this.problem,
@@ -99,6 +100,9 @@ class MoveState {
   final String? peerName, current;
   final int doneBytes, totalBytes, copied, skipped;
 
+  /// Part of [doneBytes] that was only verified (copied before an interruption), not transferred.
+  final int verifiedBytes;
+
   /// The file being copied (1-based) of [totalFiles]; [tracks] and [playlists] of the old library, for the summary.
   final int fileNo, totalFiles, tracks, playlists;
 
@@ -112,6 +116,7 @@ class MoveState {
     String? pin,
     String? peerName,
     int? doneBytes,
+    int? verifiedBytes,
     int? totalBytes,
     String? current,
     MoveProblem? problem,
@@ -129,6 +134,7 @@ class MoveState {
     pin: pin ?? this.pin,
     peerName: peerName ?? this.peerName,
     doneBytes: doneBytes ?? this.doneBytes,
+    verifiedBytes: verifiedBytes ?? this.verifiedBytes,
     totalBytes: totalBytes ?? this.totalBytes,
     current: current ?? this.current,
     problem: problem ?? this.problem,
@@ -156,14 +162,25 @@ final moveClientFactoryProvider =
           ),
     );
 
+/// Where a move puts the music and the podcasts.
+final moveRootsProvider =
+    Provider<Future<({String music, String podcasts})> Function()>(
+      (ref) =>
+          () async => (
+            music: (await resolveDefaultFolders()).library,
+            podcasts: await ref.read(podcastsDirProvider.future),
+          ),
+    );
+
 final moveCopyFactoryProvider = Provider<Future<MoveCopy> Function(MoveClient)>(
   (ref) => (client) async {
     final through = isAndroid && await publishesToMediaStore();
+    final roots = await ref.read(moveRootsProvider)();
     return MoveCopy(
       sha: client.sha,
       openFile: client.openFile,
-      musicRoot: (await resolveDefaultFolders()).library,
-      podcastsDir: await ref.read(podcastsDirProvider.future),
+      musicRoot: roots.music,
+      podcastsDir: roots.podcasts,
       publishAs: through ? ref.read(mediaPublisherProvider).publishAs : null,
       workDir: through ? (await downloadWorkDir()).path : null,
     );
@@ -206,9 +223,6 @@ class MoveController extends Notifier<MoveState> {
   /// The one request whose PIN is on screen: later ones are refused, not shown.
   PairRequest? _shown;
   bool _live = false;
-
-  /// Files this move wrote and the library does not know yet: deleted if the move stops before the apply.
-  List<String> _created = [];
 
   @override
   MoveState build() {
@@ -256,6 +270,9 @@ class MoveController extends Notifier<MoveState> {
     final yes = await (_resumeC = Completer<bool>()).future;
     if (_stop) return null;
     if (yes) return dev;
+    // Starting over: the copies the journal records are ours, they would only become « (2)» duplicates.
+    final roots = await ref.read(moveRootsProvider)();
+    await deleteJournalCopies(j, [roots.music, roots.podcasts]);
     await _dropJournal();
     return null;
   }
@@ -270,10 +287,14 @@ class MoveController extends Notifier<MoveState> {
   }
 
   /// The answer to «Riprendi» (true) or «Ricomincia» (false).
-  void resume(bool again) => _resumeC?.complete(again);
+  void resume(bool again) {
+    if (_resumeC?.isCompleted == false) _resumeC!.complete(again);
+  }
 
   /// «Continua» at the lite warning.
-  void acknowledge() => _ackC?.complete(true);
+  void acknowledge() {
+    if (_ackC?.isCompleted == false) _ackC!.complete(true);
+  }
 
   void _onRequest(PairRequest r) {
     if (!_live || state.phase != MovePhase.pairing) return;
@@ -317,6 +338,11 @@ class MoveController extends Notifier<MoveState> {
   void _fail(MoveProblem p) {
     _put(state.copyWith(phase: MovePhase.error, problem: p));
     _live = false;
+    _stopAwake();
+  }
+
+  void _stopAwake() {
+    if (ref.mounted) unawaited(ref.read(moveKeepAliveProvider).stop());
   }
 
   Future<void> _endQuietly(MoveClient c) async {
@@ -357,19 +383,6 @@ class MoveController extends Notifier<MoveState> {
       }
       await Future<void>.delayed(moveStartRetryDelay);
       if (_stop) return;
-    }
-  }
-
-  Future<void> _deleteCreated() async {
-    final all = _created;
-    _created = [];
-    for (final f in all) {
-      try {
-        final file = File(f);
-        if (await file.exists()) await file.delete();
-      } on Object catch (e, st) {
-        AppLog.w('move: copied file not removed: $f', e, st);
-      }
     }
   }
 
@@ -425,13 +438,13 @@ class MoveController extends Notifier<MoveState> {
               doneBytes: done,
               totalBytes: total,
               current: p.basename(cur.relPath),
+              verifiedBytes: copy.verifiedBytes,
               fileNo: cur.n + 1,
             ),
           );
         },
       );
-      // A cancelled copy keeps its files: the journal lets a resume skip them.
-      _created = res.cancelled ? [] : [for (final r in res.copied) ?r.dest];
+      // Whatever the copy wrote stays: the journal records it and a resume skips it, whatever stops the move later.
       if (_stop) return;
       if (res.insufficientSpace) {
         _put(
@@ -464,7 +477,6 @@ class MoveController extends Notifier<MoveState> {
         if (_stop) return;
       }
       _put(state.copyWith(phase: MovePhase.applying));
-      _created = []; // from here the library may refer to them
       await apply.apply(
         backupZip: zip,
         folderMap: MoveCopy.plan(
@@ -506,8 +518,7 @@ class MoveController extends Notifier<MoveState> {
       AppLog.e('move failed', e, st);
       _fail(MoveProblem.failed);
     } finally {
-      if (ref.mounted) unawaited(ref.read(moveKeepAliveProvider).stop());
-      await _deleteCreated();
+      _stopAwake();
       // Any way out but success and cancel: the old device's token stops here, not at the next close.
       if (identical(_client, client)) {
         _client = null;
@@ -595,7 +606,7 @@ class MoveController extends Notifier<MoveState> {
     if (_pairedC?.isCompleted == false) _pairedC!.complete(null);
     if (_resumeC?.isCompleted == false) _resumeC!.complete(false);
     if (_ackC?.isCompleted == false) _ackC!.complete(false);
-    if (ref.mounted) unawaited(ref.read(moveKeepAliveProvider).stop());
+    _stopAwake();
     if (_choice?.isCompleted == false) {
       _choice!.completeError(const MoveException(MoveFailure.failed));
     }
