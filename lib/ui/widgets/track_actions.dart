@@ -42,6 +42,8 @@ import '../screens/settings/equalizer_screen.dart';
 import '../screens/devices/devices_sheet.dart';
 import '../screens/track_edit_dialog.dart';
 import '../screens/library/album_detail_screen.dart';
+import '../screens/library/better_version_sheet.dart';
+import '../../providers/better_version_providers.dart' show betterVersionAvailableProvider;
 import '../screens/online/artist_picker_sheet.dart';
 import '../screens/online/online_album_screen.dart';
 import '../shell/shell_nav.dart';
@@ -436,6 +438,9 @@ List<TrackActionGroup> trackActions(
         l.searchWeb,
         () async => showEnrichPreview(outer, track),
       ),
+      // A file the app holds; the download needs yt-dlp (full flavor only, D-794).
+      if (track.kind == kMusicKind && !track.missing && ref.read(betterVersionAvailableProvider))
+        TrackAction(Icons.high_quality_outlined, l.betterMenu, () async => showBetterVersionSheet(outer, track)),
     ]),
     TrackActionGroup(l.groupOther, [
       // A saved stream leaves the library only: it stays in its playlists and the history (D-524).

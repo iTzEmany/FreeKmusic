@@ -14184,6 +14184,426 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riprendi con {name}'**
   String resumeDevice(String name);
+
+  /// No description provided for @betterMenu.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca una versione migliore'**
+  String get betterMenu;
+
+  /// No description provided for @betterTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione migliore'**
+  String get betterTitle;
+
+  /// No description provided for @betterSearching.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco online…'**
+  String get betterSearching;
+
+  /// No description provided for @betterDownloading.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarico la versione trovata…'**
+  String get betterDownloading;
+
+  /// No description provided for @betterNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Online non c\'è una versione migliore di questa.'**
+  String get betterNotFound;
+
+  /// No description provided for @betterNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora'**
+  String get betterNow;
+
+  /// No description provided for @betterFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Trovata online'**
+  String get betterFound;
+
+  /// No description provided for @betterQuality.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualità'**
+  String get betterQuality;
+
+  /// No description provided for @betterDuration.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata'**
+  String get betterDuration;
+
+  /// No description provided for @betterFormat.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato'**
+  String get betterFormat;
+
+  /// No description provided for @betterListenNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta il file attuale'**
+  String get betterListenNow;
+
+  /// No description provided for @betterListenFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta la versione trovata'**
+  String get betterListenFound;
+
+  /// No description provided for @betterTruncated.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file che hai finisce {seconds} s prima della versione trovata: è troncato.'**
+  String betterTruncated(int seconds);
+
+  /// No description provided for @betterTrashNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il vecchio file va nel Cestino dell\'app per 30 giorni: puoi ripristinarlo da lì. Playlist, ascolti, preferito e testi restano al brano. I tag si scrivono nel nuovo file solo se la scrittura dei tag è accesa.'**
+  String get betterTrashNote;
+
+  /// No description provided for @betterListenFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta almeno una delle due versioni prima di sostituire.'**
+  String get betterListenFirst;
+
+  /// No description provided for @betterReplace.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisci'**
+  String get betterReplace;
+
+  /// No description provided for @betterDiscard.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarta'**
+  String get betterDiscard;
+
+  /// No description provided for @betterReplaced.
+  ///
+  /// In it, this message translates to:
+  /// **'File sostituito. Il vecchio è nel Cestino dell\'app.'**
+  String get betterReplaced;
+
+  /// No description provided for @betterErrNetwork.
+  ///
+  /// In it, this message translates to:
+  /// **'Rete o download non riusciti: il brano è rimasto com\'è.'**
+  String get betterErrNetwork;
+
+  /// No description provided for @betterErrDeleteRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com\'è.'**
+  String get betterErrDeleteRefused;
+
+  /// No description provided for @betterErrIo.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore sul file: il brano è rimasto com\'è.'**
+  String get betterErrIo;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cestino dell\'app'**
+  String get trashTitle;
+
+  /// No description provided for @trashSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Vuoto} one{1 file, restano 30 giorni} other{{count} file, restano 30 giorni}}'**
+  String trashSubtitle(int count);
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Il Cestino è vuoto.'**
+  String get trashEmpty;
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina'**
+  String get trashRestore;
+
+  /// No description provided for @trashRestoreLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina {title}'**
+  String trashRestoreLabel(String title);
+
+  /// No description provided for @trashDaysLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'{days, plural, one{Scade tra 1 giorno} other{Scade tra {days} giorni}}'**
+  String trashDaysLeft(int days);
+
+  /// No description provided for @trashRestored.
+  ///
+  /// In it, this message translates to:
+  /// **'File ripristinato.'**
+  String get trashRestored;
+
+  /// No description provided for @trashRestoreFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristino non riuscito.'**
+  String get trashRestoreFailed;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo della libreria'**
+  String get healthTitle;
+
+  /// No description provided for @healthMenuEntry.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo della libreria ({count})'**
+  String healthMenuEntry(String count);
+
+  /// No description provided for @healthInOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani in ordine'**
+  String get healthInOrder;
+
+  /// No description provided for @healthOutOf.
+  ///
+  /// In it, this message translates to:
+  /// **'di {total}'**
+  String healthOutOf(String total);
+
+  /// No description provided for @healthSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano ha} other{{count} brani hanno}} almeno un problema ({percent} in ordine). Un brano può comparire in più categorie.'**
+  String healthSummary(int count, String percent);
+
+  /// No description provided for @healthCatNoCover.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza copertina'**
+  String get healthCatNoCover;
+
+  /// No description provided for @healthCatNoLyrics.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza testo'**
+  String get healthCatNoLyrics;
+
+  /// No description provided for @healthCatMissingTags.
+  ///
+  /// In it, this message translates to:
+  /// **'Tag mancanti'**
+  String get healthCatMissingTags;
+
+  /// No description provided for @healthCatMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'File spariti'**
+  String get healthCatMissing;
+
+  /// No description provided for @healthCatBroken.
+  ///
+  /// In it, this message translates to:
+  /// **'File rotti'**
+  String get healthCatBroken;
+
+  /// No description provided for @healthCatLowQuality.
+  ///
+  /// In it, this message translates to:
+  /// **'Bassa qualità'**
+  String get healthCatLowQuality;
+
+  /// No description provided for @healthCatUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non più disponibili online'**
+  String get healthCatUnavailable;
+
+  /// No description provided for @healthCatDuplicates.
+  ///
+  /// In it, this message translates to:
+  /// **'Doppioni'**
+  String get healthCatDuplicates;
+
+  /// No description provided for @healthTracksUnit.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{ brano} other{ brani}}'**
+  String healthTracksUnit(int count);
+
+  /// No description provided for @healthDupUnit.
+  ///
+  /// In it, this message translates to:
+  /// **'gruppi di brani'**
+  String get healthDupUnit;
+
+  /// No description provided for @healthNotChecked.
+  ///
+  /// In it, this message translates to:
+  /// **'Non controllata'**
+  String get healthNotChecked;
+
+  /// No description provided for @healthCheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla'**
+  String get healthCheck;
+
+  /// No description provided for @healthChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total}'**
+  String healthChecking(int done, int total);
+
+  /// No description provided for @healthCheckPartial.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo interrotto: YouTube ha chiesto di rallentare. Il risultato è parziale.'**
+  String get healthCheckPartial;
+
+  /// No description provided for @healthEnrich.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Arricchisci 1 brano} other{Arricchisci {count} brani}}'**
+  String healthEnrich(int count);
+
+  /// No description provided for @healthCoverSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca copertina'**
+  String get healthCoverSearch;
+
+  /// No description provided for @healthHide.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi'**
+  String get healthHide;
+
+  /// No description provided for @healthWriteTags.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi i tag nei file'**
+  String get healthWriteTags;
+
+  /// No description provided for @healthSelectAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i {count}'**
+  String healthSelectAll(String count);
+
+  /// No description provided for @healthBarNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Arricchisci non tocca la copertina messa a mano. I tag vanno nei file solo se la scrittura è accesa.'**
+  String get healthBarNote;
+
+  /// No description provided for @healthRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Togliere 1 brano dalla libreria?} other{Togliere {count} brani dalla libreria?}}'**
+  String healthRemoveTitle(int count);
+
+  /// No description provided for @healthRemoveBodyFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'I file non ci sono più. Perdi preferiti e playlist di questi brani.'**
+  String get healthRemoveBodyFiles;
+
+  /// No description provided for @healthRemoveBodyStreams.
+  ///
+  /// In it, this message translates to:
+  /// **'Restano nelle playlist e nella cronologia; escono solo dalla libreria.'**
+  String get healthRemoveBodyStreams;
+
+  /// No description provided for @healthRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano tolto dalla libreria} other{{count} brani tolti dalla libreria}}'**
+  String healthRemoved(int count);
+
+  /// No description provided for @healthHidden.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano nascosto} other{{count} brani nascosti}}'**
+  String healthHidden(int count);
+
+  /// No description provided for @healthTagsWritten.
+  ///
+  /// In it, this message translates to:
+  /// **'Tag scritti: {done} su {total}'**
+  String healthTagsWritten(int done, int total);
+
+  /// No description provided for @healthEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente da sistemare qui'**
+  String get healthEmpty;
+
+  /// No description provided for @healthBetterVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione migliore'**
+  String get healthBetterVersion;
+
+  /// No description provided for @healthKeepThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni questo'**
+  String get healthKeepThis;
+
+  /// No description provided for @healthDupGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Gruppo {index} di {total}'**
+  String healthDupGroup(int index, int total);
+
+  /// No description provided for @healthDupHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Stessa canzone, durata entro 3 s. Scegli quale tenere.'**
+  String get healthDupHint;
+
+  /// No description provided for @healthDupNote.
+  ///
+  /// In it, this message translates to:
+  /// **'L’altra copia si nasconde, il suo file resta. Playlist, ascolti, preferito e testi passano alla copia tenuta.'**
+  String get healthDupNote;
+
+  /// No description provided for @healthCopies.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} copie'**
+  String healthCopies(int count);
+
+  /// No description provided for @healthPlays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 ascolto} other{{count} ascolti}}'**
+  String healthPlays(int count);
+
+  /// No description provided for @healthCompare.
+  ///
+  /// In it, this message translates to:
+  /// **'Confronta'**
+  String get healthCompare;
+
+  /// No description provided for @healthOtherGroups.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri gruppi'**
+  String get healthOtherGroups;
 }
 
 class _AppLocalizationsDelegate

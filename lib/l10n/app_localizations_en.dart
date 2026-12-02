@@ -9124,4 +9124,316 @@ class AppLocalizationsEn extends AppLocalizations {
   String resumeDevice(String name) {
     return 'Resume with $name';
   }
+
+  @override
+  String get betterMenu => 'Find a better version';
+
+  @override
+  String get betterTitle => 'Better version';
+
+  @override
+  String get betterSearching => 'Searching online…';
+
+  @override
+  String get betterDownloading => 'Downloading the version found…';
+
+  @override
+  String get betterNotFound => 'There is no better version of this online.';
+
+  @override
+  String get betterNow => 'Now';
+
+  @override
+  String get betterFound => 'Found online';
+
+  @override
+  String get betterQuality => 'Quality';
+
+  @override
+  String get betterDuration => 'Duration';
+
+  @override
+  String get betterFormat => 'Format';
+
+  @override
+  String get betterListenNow => 'Listen to the current file';
+
+  @override
+  String get betterListenFound => 'Listen to the version found';
+
+  @override
+  String betterTruncated(int seconds) {
+    return 'Your file ends $seconds s before the version found: it is truncated.';
+  }
+
+  @override
+  String get betterTrashNote =>
+      'The old file goes to the app\'s Trash for 30 days: you can restore it from there. Playlists, plays, favorite and lyrics stay with the song. Tags are written to the new file only if tag writing is on.';
+
+  @override
+  String get betterListenFirst =>
+      'Listen to at least one of the two versions before replacing.';
+
+  @override
+  String get betterReplace => 'Replace';
+
+  @override
+  String get betterDiscard => 'Discard';
+
+  @override
+  String get betterReplaced =>
+      'File replaced. The old one is in the app\'s Trash.';
+
+  @override
+  String get betterErrNetwork =>
+      'Network or download failed: the song is unchanged.';
+
+  @override
+  String get betterErrDeleteRefused =>
+      'The system refused to delete the old file: the song is unchanged.';
+
+  @override
+  String get betterErrIo => 'File error: the song is unchanged.';
+
+  @override
+  String get trashTitle => 'App Trash';
+
+  @override
+  String trashSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files, kept 30 days',
+      one: '1 file, kept 30 days',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashEmpty => 'The Trash is empty.';
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String trashRestoreLabel(String title) {
+    return 'Restore $title';
+  }
+
+  @override
+  String trashDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expires in $days days',
+      one: 'Expires in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashRestored => 'File restored.';
+
+  @override
+  String get trashRestoreFailed => 'Restore failed.';
+
+  @override
+  String get healthTitle => 'Library check';
+
+  @override
+  String healthMenuEntry(String count) {
+    return 'Library check ($count)';
+  }
+
+  @override
+  String get healthInOrder => 'Tracks in order';
+
+  @override
+  String healthOutOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String healthSummary(int count, String percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks have',
+      one: '1 track has',
+    );
+    return '$_temp0 at least one problem ($percent in order). A track can be in more than one category.';
+  }
+
+  @override
+  String get healthCatNoCover => 'No cover';
+
+  @override
+  String get healthCatNoLyrics => 'No lyrics';
+
+  @override
+  String get healthCatMissingTags => 'Missing tags';
+
+  @override
+  String get healthCatMissing => 'Missing files';
+
+  @override
+  String get healthCatBroken => 'Broken files';
+
+  @override
+  String get healthCatLowQuality => 'Low quality';
+
+  @override
+  String get healthCatUnavailable => 'No longer available online';
+
+  @override
+  String get healthCatDuplicates => 'Duplicates';
+
+  @override
+  String healthTracksUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' tracks',
+      one: ' track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDupUnit => 'groups of tracks';
+
+  @override
+  String get healthNotChecked => 'Not checked';
+
+  @override
+  String get healthCheck => 'Check';
+
+  @override
+  String healthChecking(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get healthCheckPartial =>
+      'Check stopped: YouTube asked to slow down. The result is partial.';
+
+  @override
+  String healthEnrich(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enrich $count tracks',
+      one: 'Enrich 1 track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthCoverSearch => 'Find cover';
+
+  @override
+  String get healthHide => 'Hide';
+
+  @override
+  String get healthWriteTags => 'Write tags to files';
+
+  @override
+  String healthSelectAll(String count) {
+    return 'All $count';
+  }
+
+  @override
+  String get healthBarNote =>
+      'Enrich leaves a cover you set by hand alone. Tags go into the files only if writing is on.';
+
+  @override
+  String healthRemoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count tracks from the library?',
+      one: 'Remove 1 track from the library?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthRemoveBodyFiles =>
+      'The files are gone. You lose favourites and playlists of these tracks.';
+
+  @override
+  String get healthRemoveBodyStreams =>
+      'They stay in playlists and history; they only leave the library.';
+
+  @override
+  String healthRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks removed from the library',
+      one: '1 track removed from the library',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks hidden',
+      one: '1 track hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthTagsWritten(int done, int total) {
+    return 'Tags written: $done of $total';
+  }
+
+  @override
+  String get healthEmpty => 'Nothing to fix here';
+
+  @override
+  String get healthBetterVersion => 'Better version';
+
+  @override
+  String get healthKeepThis => 'Keep this one';
+
+  @override
+  String healthDupGroup(int index, int total) {
+    return 'Group $index of $total';
+  }
+
+  @override
+  String get healthDupHint =>
+      'Same song, length within 3 s. Pick which to keep.';
+
+  @override
+  String get healthDupNote =>
+      'The other copy is hidden, its file stays. Playlists, plays, favourite and lyrics move to the copy you keep.';
+
+  @override
+  String healthCopies(int count) {
+    return '$count copies';
+  }
+
+  @override
+  String healthPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthCompare => 'Compare';
+
+  @override
+  String get healthOtherGroups => 'Other groups';
 }

@@ -251,6 +251,7 @@ const _contextMenu = [
   'Cambia copertina',
   'Modifica info',
   'Cerca info sul web',
+  'Cerca una versione migliore',
   'Condividi',
   'Invia a un dispositivo',
   'Dettagli',
@@ -347,6 +348,7 @@ void main() {
         'scan',
         'share',
         'exportAll',
+        'health',
       ]);
       await tester.tap(find.text('Cartelle musicali'));
       await _settle(tester);
