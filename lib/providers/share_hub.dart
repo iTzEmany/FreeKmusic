@@ -16,7 +16,7 @@ import '../services/jam/jam_host.dart';
 import 'jam_gate_providers.dart';
 import '../services/share/device_identity.dart';
 import '../services/share/discovery.dart';
-import '../services/backup/track_resolver.dart';
+import '../services/backup/user_data.dart' show TrackRef;
 import '../services/share/lan_client.dart';
 import '../l10n/app_localizations.dart';
 import '../services/share/offers.dart';
@@ -905,10 +905,10 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       mine: device.mine,
       keepTexts: (page) => repo.newTexts(page, resolver),
     );
-    if (device.mine) await _saveInventory(client, device, peer, resolver);
+    final inventory = device.mine ? await _fetchInventory(client, device, peer) : null;
     final settings = ref.read(settingsProvider);
     final index = await ref.read(downloadIndexProvider.future);
-    return repo.plan(
+    final plan = await repo.plan(
       remote,
       side,
       resolver: resolver,
@@ -917,18 +917,31 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       history: settings.recordHistory,
       hasFile: (k) => index.pathForKey(k) != null,
     );
+    // Saved only when the user applies this plan: «Annulla» leaves the old copy.
+    if (inventory != null) _pendingInventory = (plan: plan, device: device, refs: inventory);
+    return plan;
   }
 
-  /// Keeps what [device] holds for the rules «non presente su…» (D-796); a failure only leaves the old copy.
-  Future<void> _saveInventory(SyncClient client, TrustedDevice device, Peer peer, TrackResolver resolver) async {
+  ({SyncPlan plan, TrustedDevice device, List<TrackRef> refs})? _pendingInventory;
+
+  /// What [device] holds, for the rules «non presente su…» (D-796); null on a failure.
+  Future<List<TrackRef>?> _fetchInventory(SyncClient client, TrustedDevice device, Peer peer) async {
     try {
-      final refs = await client.inventory(peer.host, peer.tlsPort!, pin: device.fingerprint);
-      // A revoke (or un-mark) while the fetch was in flight must not be undone by this late save.
-      if (refs != null && ref.read(trustedDevicesProvider).byId(device.id)?.mine == true) {
-        await ref.read(deviceInventoryRepositoryProvider).replace(device.id, device.name, refs, resolver);
-      }
+      return await client.inventory(peer.host, peer.tlsPort!, pin: device.fingerprint);
     } on Object catch (e, st) {
-      AppLog.w('sync: the inventory of ${device.name} was not saved', e, st);
+      AppLog.w('sync: the inventory of ${device.name} was not read', e, st);
+      return null;
+    }
+  }
+
+  Future<void> _saveInventory(({SyncPlan plan, TrustedDevice device, List<TrackRef> refs}) p) async {
+    try {
+      // A revoke (or un-mark) since the fetch must not be undone by this late save.
+      if (ref.read(trustedDevicesProvider).byId(p.device.id)?.mine != true) return;
+      final resolver = await PlaylistSyncRepository(ref.read(databaseProvider)).resolver(caseInsensitive: Platform.isWindows);
+      await ref.read(deviceInventoryRepositoryProvider).replace(p.device.id, p.device.name, p.refs, resolver);
+    } on Object catch (e, st) {
+      AppLog.w('sync: the inventory of ${p.device.name} was not saved', e, st);
     }
   }
 
@@ -940,12 +953,18 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   }) async {
     final index = await ref.read(downloadIndexProvider.future);
     final repo = PlaylistSyncRepository(ref.read(databaseProvider));
-    return repo.apply(
+    final written = await repo.apply(
       plan,
       applyCollections: collections,
       hasFile: (k) => index.pathForKey(k) != null,
       resolver: collections ? await repo.resolver(caseInsensitive: Platform.isWindows) : null,
     );
+    final pending = _pendingInventory;
+    if (pending != null && identical(pending.plan, plan)) {
+      _pendingInventory = null;
+      await _saveInventory(pending);
+    }
+    return written;
   }
 
   /// Applies the settings of [plan] whose keys the user picked ([keys]): they have no date, so none is applied by itself.

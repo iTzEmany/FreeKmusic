@@ -93,10 +93,13 @@ void main() {
     {'title': 'a', 'artist': 'Art a', 'durationMs': 180000},
   ];
 
-  test('a peer of mine: its inventory is saved while planning', () async {
+  test('a peer of mine: its inventory is saved when the plan is applied, not before', () async {
     await setUpHub();
     client.inventory = () => _inv(good);
-    await c.read(shareHubProvider.notifier).planPlaylistSync(device());
+    final hub = c.read(shareHubProvider.notifier);
+    final plan = await hub.planPlaylistSync(device());
+    expect(await db.select(db.deviceInventories).get(), isEmpty, reason: 'cancelling the preview saves nothing');
+    await hub.applyPlaylistSync(plan);
     expect(await saved(), 1);
     expect((await db.select(db.deviceInventories).get()).single.deviceId, 'b');
   });
@@ -116,7 +119,9 @@ void main() {
     client.inventory = () => _inv([
           {'title': 5},
         ]);
-    final plan = await c.read(shareHubProvider.notifier).planPlaylistSync(device());
+    final hub = c.read(shareHubProvider.notifier);
+    final plan = await hub.planPlaylistSync(device());
+    await hub.applyPlaylistSync(plan);
     expect(plan.toAdd, isEmpty);
     expect(await db.select(db.deviceInventories).get(), isEmpty);
   });
@@ -125,7 +130,9 @@ void main() {
     await setUpHub();
     client.inventory = () => _inv(good);
     client.duringInventory = () => c.read(trustedDevicesProvider.notifier).revoke('b');
-    await c.read(shareHubProvider.notifier).planPlaylistSync(const TrustedDevice(id: 'b', name: 'B', fingerprint: 'fp-b', pairedAt: 1, mine: true));
+    final hub = c.read(shareHubProvider.notifier);
+    final plan = await hub.planPlaylistSync(const TrustedDevice(id: 'b', name: 'B', fingerprint: 'fp-b', pairedAt: 1, mine: true));
+    await hub.applyPlaylistSync(plan);
     expect(await db.select(db.deviceInventories).get(), isEmpty);
   });
 
@@ -133,7 +140,8 @@ void main() {
     await setUpHub();
     client.inventory = () => _inv(good);
     final n = c.read(trustedDevicesProvider.notifier);
-    await c.read(shareHubProvider.notifier).planPlaylistSync(device());
+    final hub = c.read(shareHubProvider.notifier);
+    await hub.applyPlaylistSync(await hub.planPlaylistSync(device()));
     await n.setMine('b', true);
     expect(await saved(), 1);
     await n.setMine('b', false);

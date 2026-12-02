@@ -85,6 +85,25 @@ void main() {
       await h.dispose(tester);
     });
 
+    for (final (rules, shown) in [('su:a', 'su:Tablet'), ('-su:gone', '-su:dispositivo sconosciuto')]) {
+      testWidgets('a su: rule «$rules» shows the device name and says «non ancora sincronizzato»', (tester) async {
+        h = await Harness.create(tester, tracks: 2);
+        repo = SmartPlaylistRepository(h.db, TrackRepository(h.db));
+        final id = await make(tester, 'Su dispositivo', rules);
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await h.pump(tester, SmartPlaylistScreen(id: id), extraOverrides: [
+          trustedDevicesProvider.overrideWith(() => _Trusted()),
+        ]);
+        await _settle(tester);
+        expect(find.text(shown), findsOneWidget);
+        expect(find.text('non ancora sincronizzato'), findsOneWidget);
+        expect(_row('Song 0'), findsNothing);
+        await h.dispose(tester);
+      });
+    }
+
     testWidgets('only library tracks: an unsaved stream row matching the rule is not shown', (tester) async {
       h = await Harness.create(tester, tracks: 2);
       repo = SmartPlaylistRepository(h.db, TrackRepository(h.db));
