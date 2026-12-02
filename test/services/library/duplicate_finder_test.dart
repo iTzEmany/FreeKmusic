@@ -65,12 +65,24 @@ void main() {
       expect(ids(groups), [[1, 2, 3]]);
     });
 
-    test('same title and artist but lengths further apart than 2 s are two songs', () {
+    test('same title and artist but lengths further apart than 3 s are two songs', () {
       final groups = findDuplicates([
         entry(1, 'Intro', 'Band', durationMs: 60000),
         entry(2, 'Intro', 'Band', durationMs: 75000),
       ]);
       expect(groups, isEmpty);
+    });
+
+    test('«Perché» / «perche» of the same artist, 200 s and 202 s: one group; 205 s: none (R-351)', () {
+      expect(ids(findDuplicates([
+        entry(1, 'Perché', 'Band', durationMs: 200000),
+        entry(2, 'perche', 'Band', durationMs: 202000),
+      ])), [[1, 2]]);
+      expect(findDuplicates([
+        entry(1, 'Perché', 'Band', durationMs: 200000),
+        entry(2, 'perche', 'Band', durationMs: 205000),
+      ]), isEmpty);
+      expect(duplicateDurationToleranceMs, 3000);
     });
 
     test('lengths are chained: 100.0, 101.9 and 103.8 s are one group', () {
