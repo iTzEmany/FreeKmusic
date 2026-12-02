@@ -403,7 +403,7 @@ class AppShell extends ConsumerWidget {
     });
     // A tap on the «Nuove uscite» notification opens that page.
     ref.listen(launchTargetProvider, (_, next) {
-      if (next.value != 'releases') return;
+      if (next.value?.name != 'releases') return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
           ShellNav.openInHome(context, ref, const NewReleasesScreen());

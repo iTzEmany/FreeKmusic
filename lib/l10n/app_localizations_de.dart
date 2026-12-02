@@ -9160,4 +9160,39 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get offlineNoNetwork =>
       'Keine Verbindung: Download jetzt nicht möglich';
+
+  @override
+  String get resumeSection => 'Fortsetzen beim Verbinden';
+
+  @override
+  String get resumeHint =>
+      'Die Warteschlange läuft weiter, sobald das gewählte Gerät verbunden ist';
+
+  @override
+  String get resumeNoDevices =>
+      'Kein gekoppeltes Bluetooth-Gerät: koppele eines in den Android-Einstellungen';
+
+  @override
+  String get resumePermission =>
+      'Für die Geräteliste ist die Bluetooth-Berechtigung nötig';
+
+  @override
+  String get resumePermissionDenied =>
+      'Berechtigung verweigert: aktiviere sie in den App-Einstellungen';
+
+  @override
+  String get resumeReadFailed =>
+      'Die Bluetooth-Geräte konnten nicht gelesen werden';
+
+  @override
+  String get resumeAuto => 'Von selbst fortsetzen';
+
+  @override
+  String get resumeAutoHint =>
+      'Android fragt einmal pro Gerät nach einer Bestätigung';
+
+  @override
+  String resumeDevice(String name) {
+    return 'Mit $name fortsetzen';
+  }
 }

@@ -8,6 +8,7 @@ import 'core/platform.dart' show isDesktop;
 import 'l10n/app_localizations.dart';
 import 'providers/database_providers.dart' show folderRepositoryProvider;
 import 'providers/equalizer_providers.dart';
+import 'providers/resume_on_connect_providers.dart' show resumeOnConnectProvider;
 import 'providers/karaoke_providers.dart';
 import 'providers/folder_actions.dart' show ensureDefaultFolder, scanWithPermission;
 import 'providers/jam_providers.dart' show jamOnlineFailuresProvider;
@@ -64,6 +65,8 @@ class CodecoreApp extends ConsumerWidget {
     // Enriches a streamed track as soon as it has its row (D-351).
     ref.listen(streamEnrichTriggerProvider, (_, _) {});
     ref.watch(outputRouteSyncProvider);
+    // A chosen Bluetooth device connects: the queue plays on (Android, R-340).
+    ref.watch(resumeOnConnectProvider);
     ref.listen(volumeZeroPauseProvider, (_, _) {});
     ref.listen(settingsFlushOnPauseProvider, (_, _) {});
     ref.watch(importNotificationProvider);

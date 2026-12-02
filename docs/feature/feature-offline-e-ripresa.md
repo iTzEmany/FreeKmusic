@@ -41,7 +41,7 @@ Priorità: **I** indispensabile · **U** utile · **R** rimandabile.
 ### Testi, accessibilità, compatibilità
 | ID | Requisito | Priorità | Criterio di accettazione | Fase |
 |---|---|---|---|---|
-| R-344 | Testi nei sei ARB; etichette per TalkBack e lettori di schermo su impostazioni, interruttori e notifica | I | Test: chiavi presenti in it/en/de/es/fr/pt; test widget delle semantiche | 175, 176 |
+| R-344 | Testi nei sei ARB; etichette per TalkBack e lettori di schermo su impostazioni, interruttori e notifica | I | Test: chiavi presenti in it/en/de/es/fr/pt; test widget delle semantiche | 175, 176 (completo) |
 | R-345 | Cache dello streaming, prefetch della coda (D-78), «Scarica» e «Libera spazio» restano come oggi; backup senza l'area Offline | I | Test di oggi verdi; test: backup creato non contiene la cartella Offline | 175 |
 
 ## Fuori perimetro

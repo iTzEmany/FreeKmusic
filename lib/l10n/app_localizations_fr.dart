@@ -9195,4 +9195,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get offlineNoNetwork => 'Pas de connexion : téléchargement impossible';
+
+  @override
+  String get resumeSection => 'Reprendre à la connexion';
+
+  @override
+  String get resumeHint =>
+      'La file reprend où elle était quand l’appareil choisi se connecte';
+
+  @override
+  String get resumeNoDevices =>
+      'Aucun appareil Bluetooth associé : associe-en un dans les réglages d’Android';
+
+  @override
+  String get resumePermission =>
+      'L’autorisation Bluetooth est nécessaire pour voir les appareils';
+
+  @override
+  String get resumePermissionDenied =>
+      'Autorisation refusée : active-la dans les réglages de l’app';
+
+  @override
+  String get resumeReadFailed => 'Impossible de lire les appareils Bluetooth';
+
+  @override
+  String get resumeAuto => 'Reprendre tout seul';
+
+  @override
+  String get resumeAutoHint =>
+      'Android demande de confirmer chaque appareil, une seule fois';
+
+  @override
+  String resumeDevice(String name) {
+    return 'Reprendre avec $name';
+  }
 }

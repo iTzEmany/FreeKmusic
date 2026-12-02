@@ -65,6 +65,8 @@ const kDeviceBoundKeys = {
   'libraryGridChosen',
   'libraryDensity',
   'sidePanel',
+  // Bluetooth addresses of this phone's own devices (R-339).
+  'resumeDevices',
 };
 
 bool _staysOnDevice(String k) => kDeviceBoundKeys.contains(k) || k.startsWith(importDownloadTooPrefix) || k.startsWith(savedOnlinePlaylistPrefix);

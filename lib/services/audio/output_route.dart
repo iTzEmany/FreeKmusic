@@ -15,7 +15,7 @@ MethodChannel watchOutputRoute(void Function(bool headphones) onRoute) {
     if (call.method == 'outputRoute') {
       onRoute(isHeadphonesRoute(call.arguments));
     } else {
-      handleBluetoothCall(call.method);
+      handleBluetoothCall(call.method, call.arguments);
     }
     return null;
   });

@@ -153,6 +153,7 @@ void main() {
     'offlineCapMb',
     'offlinePlaylists', // `s:` ids are local; the `p:` ones are left out too
     'offlineBatteryNoticeSeen',
+    'resumeDevices',
     'downloadLocation',
     'autoBackup',
     'backupFolder',

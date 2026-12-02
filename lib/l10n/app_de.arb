@@ -4612,5 +4612,21 @@
   "offlineMenuOff": "Offline, aus",
   "offlineClearFailed": "Der Offline-Bereich konnte nicht geleert werden",
   "offlineClearAsk": "Offline-Bereich leeren? Die Titel werden wieder gestreamt.",
-  "offlineNoNetwork": "Keine Verbindung: Download jetzt nicht möglich"
+  "offlineNoNetwork": "Keine Verbindung: Download jetzt nicht möglich",
+  "resumeSection": "Fortsetzen beim Verbinden",
+  "resumeHint": "Die Warteschlange läuft weiter, sobald das gewählte Gerät verbunden ist",
+  "resumeNoDevices": "Kein gekoppeltes Bluetooth-Gerät: koppele eines in den Android-Einstellungen",
+  "resumePermission": "Für die Geräteliste ist die Bluetooth-Berechtigung nötig",
+  "resumePermissionDenied": "Berechtigung verweigert: aktiviere sie in den App-Einstellungen",
+  "resumeReadFailed": "Die Bluetooth-Geräte konnten nicht gelesen werden",
+  "resumeAuto": "Von selbst fortsetzen",
+  "resumeAutoHint": "Android fragt einmal pro Gerät nach einer Bestätigung",
+  "resumeDevice": "Mit {name} fortsetzen",
+  "@resumeDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

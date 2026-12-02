@@ -9121,4 +9121,38 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get offlineNoNetwork =>
       'Nessuna connessione: impossibile scaricare ora';
+
+  @override
+  String get resumeSection => 'Riprendi quando si collega';
+
+  @override
+  String get resumeHint =>
+      'La coda riparte da dove era quando si collega il dispositivo scelto';
+
+  @override
+  String get resumeNoDevices =>
+      'Nessun dispositivo Bluetooth abbinato: abbinane uno dalle impostazioni di Android';
+
+  @override
+  String get resumePermission =>
+      'Serve il permesso Bluetooth per vedere i dispositivi';
+
+  @override
+  String get resumePermissionDenied =>
+      'Permesso negato: abilitalo dalle impostazioni dell\'app';
+
+  @override
+  String get resumeReadFailed => 'Impossibile leggere i dispositivi Bluetooth';
+
+  @override
+  String get resumeAuto => 'Riprendi da solo';
+
+  @override
+  String get resumeAutoHint =>
+      'Android chiede una conferma per ogni dispositivo, una volta sola';
+
+  @override
+  String resumeDevice(String name) {
+    return 'Riprendi con $name';
+  }
 }

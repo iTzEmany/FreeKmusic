@@ -48,6 +48,7 @@ import 'log_export_tile.dart';
 import 'report_issue_tile.dart';
 import 'missing_tracks_screen.dart';
 import 'transition_settings_tiles.dart';
+import 'resume_devices_tiles.dart';
 import 'speaker_jam_tiles.dart';
 import '../../../providers/jam_gate_providers.dart';
 import 'jam_gate_tiles.dart';
@@ -735,6 +736,10 @@ List<SettingsGroup> _speakerGroup(BuildContext context) {
     SettingsGroup(
       title: context.l10n.speakerJamSection,
       children: const [SpeakerJamTiles()],
+    ),
+    SettingsGroup(
+      title: context.l10n.resumeSection,
+      children: const [ResumeDevicesTiles()],
     ),
   ];
 }

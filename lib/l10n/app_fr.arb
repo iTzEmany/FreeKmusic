@@ -4833,5 +4833,21 @@
   "offlineMenuOff": "Hors ligne, désactivé",
   "offlineClearFailed": "Impossible de vider la zone hors ligne",
   "offlineClearAsk": "Vider la zone Hors ligne ? Les titres repassent en streaming.",
-  "offlineNoNetwork": "Pas de connexion : téléchargement impossible"
+  "offlineNoNetwork": "Pas de connexion : téléchargement impossible",
+  "resumeSection": "Reprendre à la connexion",
+  "resumeHint": "La file reprend où elle était quand l’appareil choisi se connecte",
+  "resumeNoDevices": "Aucun appareil Bluetooth associé : associe-en un dans les réglages d’Android",
+  "resumePermission": "L’autorisation Bluetooth est nécessaire pour voir les appareils",
+  "resumePermissionDenied": "Autorisation refusée : active-la dans les réglages de l’app",
+  "resumeReadFailed": "Impossible de lire les appareils Bluetooth",
+  "resumeAuto": "Reprendre tout seul",
+  "resumeAutoHint": "Android demande de confirmer chaque appareil, une seule fois",
+  "resumeDevice": "Reprendre avec {name}",
+  "@resumeDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

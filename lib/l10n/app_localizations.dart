@@ -14130,6 +14130,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna connessione: impossibile scaricare ora'**
   String get offlineNoNetwork;
+
+  /// No description provided for @resumeSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi quando si collega'**
+  String get resumeSection;
+
+  /// No description provided for @resumeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'La coda riparte da dove era quando si collega il dispositivo scelto'**
+  String get resumeHint;
+
+  /// No description provided for @resumeNoDevices.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dispositivo Bluetooth abbinato: abbinane uno dalle impostazioni di Android'**
+  String get resumeNoDevices;
+
+  /// No description provided for @resumePermission.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve il permesso Bluetooth per vedere i dispositivi'**
+  String get resumePermission;
+
+  /// No description provided for @resumePermissionDenied.
+  ///
+  /// In it, this message translates to:
+  /// **'Permesso negato: abilitalo dalle impostazioni dell\'app'**
+  String get resumePermissionDenied;
+
+  /// No description provided for @resumeReadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile leggere i dispositivi Bluetooth'**
+  String get resumeReadFailed;
+
+  /// No description provided for @resumeAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi da solo'**
+  String get resumeAuto;
+
+  /// No description provided for @resumeAutoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Android chiede una conferma per ogni dispositivo, una volta sola'**
+  String get resumeAutoHint;
+
+  /// No description provided for @resumeDevice.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi con {name}'**
+  String resumeDevice(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -4612,5 +4612,21 @@
   "offlineMenuOff": "Offline, desactivado",
   "offlineClearFailed": "No se pudo vaciar el área Offline",
   "offlineClearAsk": "¿Vaciar el área Offline? Las canciones volverán al streaming.",
-  "offlineNoNetwork": "Sin conexión: no se puede descargar ahora"
+  "offlineNoNetwork": "Sin conexión: no se puede descargar ahora",
+  "resumeSection": "Reanudar al conectar",
+  "resumeHint": "La cola sigue donde estaba cuando se conecta el dispositivo elegido",
+  "resumeNoDevices": "Ningún dispositivo Bluetooth emparejado: empareja uno en los ajustes de Android",
+  "resumePermission": "Hace falta el permiso de Bluetooth para ver los dispositivos",
+  "resumePermissionDenied": "Permiso denegado: actívalo en los ajustes de la app",
+  "resumeReadFailed": "No se pudieron leer los dispositivos Bluetooth",
+  "resumeAuto": "Reanudar solo",
+  "resumeAutoHint": "Android pide confirmar cada dispositivo, una sola vez",
+  "resumeDevice": "Reanudar con {name}",
+  "@resumeDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -2,6 +2,7 @@ package com.codecore.player
 
 import android.Manifest
 import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
@@ -87,9 +88,26 @@ class MainActivity : AudioServiceActivity() {
                 "outputRoute" -> result.success(currentOutputRoute())
                 "bluetoothOutputs" -> bluetoothOutputs(result)
                 "netPrefix" -> netPrefix(result)
+                "bluetoothBonded" -> result.success(bluetoothBonded())
+                "setResumeBlocked" -> {
+                    ResumeReceiver.setBlocked(applicationContext, call.arguments<Boolean>() ?: false)
+                    result.success(null)
+                }
+                "cancelResumeNotification" -> {
+                    ResumeReceiver.cancelNotification(applicationContext)
+                    result.success(null)
+                }
                 "bluetoothOutputActive" -> result.success(bluetoothOutputActive())
                 "bluetoothPermission" -> result.success(hasBluetoothPermission())
                 "requestBluetoothPermission" -> requestBluetoothPermission(result)
+                "setResumeDevices" -> {
+                    ResumeReceiver.configure(applicationContext, call.arguments<List<String>>() ?: emptyList())
+                    result.success(null)
+                }
+                "companionSupported" -> result.success(CompanionResume.supported(this))
+                "companionAssociations" -> result.success(CompanionResume.associations(this))
+                "companionAssociate" -> CompanionResume.associate(this, call.arguments<String>()!!, result)
+                "companionDisassociate" -> result.success(CompanionResume.disassociate(this, call.arguments<String>()!!))
                 else -> result.notImplemented()
             }
         }
@@ -178,6 +196,7 @@ class MainActivity : AudioServiceActivity() {
         deviceCallback = null
         unregisterBluetoothReceiver()
         answerPermissionRequests()
+        CompanionResume.cancelPending()
         ShareBridge.channel = null
         ImportBridge.channel = null
         NotifyBridge.detach()
@@ -192,6 +211,7 @@ class MainActivity : AudioServiceActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         if (MediaDeleteBridge.onActivityResult(requestCode, resultCode)) return
         if (SaveFileBridge.onActivityResult(this, requestCode, resultCode, data)) return
+        if (CompanionResume.onActivityResult(this, requestCode, resultCode)) return
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }
@@ -248,6 +268,7 @@ class MainActivity : AudioServiceActivity() {
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) {
                 audio.invokeMethod("bluetoothChanged", null)
+                connectedEvent(i)?.let { audio.invokeMethod("bluetoothConnected", it) }
             }
         }
         btReceiver = r
@@ -260,6 +281,21 @@ class MainActivity : AudioServiceActivity() {
         } catch (e: Exception) {
             android.util.Log.w("Codecore", "bluetooth receiver failed", e)
             btReceiver = null
+        }
+    }
+
+    /** `{address, name}` when [i] says an A2DP device just connected (name needs the permission). */
+    private fun connectedEvent(i: Intent?): Map<String, String>? {
+        if (i?.getIntExtra(BluetoothProfile.EXTRA_STATE, -1) != BluetoothProfile.STATE_CONNECTED) return null
+        return try {
+            val d = if (Build.VERSION.SDK_INT >= 33)
+                i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+            else @Suppress("DEPRECATION") i.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
+            d ?: return null
+            mapOf("address" to d.address, "name" to ((if (hasBluetoothPermission()) d.name else null) ?: d.address))
+        } catch (e: Exception) {
+            android.util.Log.w("Codecore", "bluetooth connected event failed", e)
+            null
         }
     }
 
@@ -290,6 +326,21 @@ class MainActivity : AudioServiceActivity() {
             }
             main.post { result.success(out) }
         }.start()
+    }
+
+    /** Paired audio devices, connected or not, in the shape of [bluetoothOutputs]; never throws. */
+    private fun bluetoothBonded(): Map<String, Any?> {
+        if (!hasBluetoothPermission()) return mapOf("permission" to false, "outputs" to emptyList<Any>(), "ok" to true)
+        return try {
+            val adapter = (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+            val devices = adapter?.bondedDevices.orEmpty()
+                .filter { it.bluetoothClass?.majorDeviceClass == android.bluetooth.BluetoothClass.Device.Major.AUDIO_VIDEO }
+                .map { mapOf("name" to it.name, "address" to it.address, "deviceClass" to it.bluetoothClass?.deviceClass) }
+            mapOf("permission" to true, "outputs" to devices, "ok" to true)
+        } catch (e: Exception) {
+            android.util.Log.w("Codecore", "bluetooth bonded failed", e)
+            mapOf("permission" to hasBluetoothPermission(), "outputs" to emptyList<Any>(), "ok" to false)
+        }
     }
 
     /** `{permission, outputs: [{name, address, deviceClass}]}`; never throws, answers once. */

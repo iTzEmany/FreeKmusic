@@ -9091,4 +9091,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineNoNetwork => 'No connection: can\'t download now';
+
+  @override
+  String get resumeSection => 'Resume when it connects';
+
+  @override
+  String get resumeHint =>
+      'The queue picks up where it was when the chosen device connects';
+
+  @override
+  String get resumeNoDevices =>
+      'No paired Bluetooth device: pair one in Android settings';
+
+  @override
+  String get resumePermission =>
+      'Bluetooth permission is needed to see the devices';
+
+  @override
+  String get resumePermissionDenied =>
+      'Permission denied: enable it in the app settings';
+
+  @override
+  String get resumeReadFailed => 'The Bluetooth devices could not be read';
+
+  @override
+  String get resumeAuto => 'Resume on its own';
+
+  @override
+  String get resumeAutoHint => 'Android asks to confirm each device, once';
+
+  @override
+  String resumeDevice(String name) {
+    return 'Resume with $name';
+  }
 }

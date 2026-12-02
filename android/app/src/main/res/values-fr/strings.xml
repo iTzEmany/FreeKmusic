@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resume_channel">Reprendre</string>
+    <string name="resume_title">%1$s connecté</string>
+    <string name="resume_text">Touchez pour reprendre la musique</string>
+</resources>

@@ -15,6 +15,8 @@ class CodecoreApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // A Jam cannot outlive its process: a flag left by a crash would silence the receiver.
+        ResumeReceiver.setBlocked(this, false)
         WidgetStore.processStartMs = System.currentTimeMillis()
         getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(listener)

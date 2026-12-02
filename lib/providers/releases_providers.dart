@@ -88,11 +88,20 @@ final releaseNotifyHookProvider = Provider<ReleaseNotifyHook>((ref) {
 
 /// Where a tap on the notification wants the app to go (`releases`), from the
 /// start and from the background. Never emits off Android.
-final launchTargetProvider = StreamProvider<String>(
+///
+/// Each tap is its own [LaunchTarget] object: Riverpod drops equal values, and
+/// two taps on the same notification must both be heard.
+final launchTargetProvider = StreamProvider<LaunchTarget>(
   (ref) => isAndroid
-      ? ref.watch(releaseNotifierProvider).targets()
-      : const Stream<String>.empty(),
+      ? ref.watch(releaseNotifierProvider).targets().map(LaunchTarget.new)
+      : const Stream<LaunchTarget>.empty(),
 );
+
+/// One tap's target; equality is by identity on purpose (see above).
+class LaunchTarget {
+  LaunchTarget(this.name);
+  final String name;
+}
 
 /// True while «Controlla ora» runs: it shows in the Activity centre.
 class ManualReleaseCheck extends Notifier<bool> {
