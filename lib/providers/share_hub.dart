@@ -535,7 +535,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     _peerSub = _changeSub = null;
     await _discovery?.dispose();
     await _node?.stop();
-    moveServer.end(); // the move's token does not outlive the node
+    _moveServer?.end(); // the move's token does not outlive the node; never built here (ref may be gone)
     _service?.dispose();
     _parts.dispose();
     _jam?.dispose();
@@ -855,7 +855,8 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   Future<bool> Function(String deviceName)? onMoveConfirm;
 
   /// The old device's side of the move (I-15): trusted caller that is mine, a token for the files in clear.
-  late final moveServer = MoveServer(
+  MoveServer? _moveServer;
+  MoveServer get moveServer => _moveServer ??= MoveServer(
     isTrusted: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp) != null,
     isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
     markMine: (fp) {
