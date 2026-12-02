@@ -5014,5 +5014,85 @@
   "moveReasonWriteFailed": "could not be written",
   "moveReasonCancelled": "cancelled",
   "moveSendEnded": "The move is over",
-  "moveSendEndedBody": "The new device closed the move (finished or cancelled). You can close this page."
+  "moveSendEndedBody": "The new device closed the move (finished or cancelled). You can close this page.",
+  "moveKeepTitle": "Move in progress",
+  "moveKeepText": "FreeKmusic is moving the library.",
+  "moveKeepStop": "Stop",
+  "moveStageData": "Data",
+  "moveStageFiles": "Files",
+  "moveFilesCount": "{done} of {total} files",
+  "@moveFilesCount": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveEtaLabel": "Time left",
+  "moveEta": "{minutes, plural, =0{less than a minute} one{about 1 minute} other{about {minutes} minutes}}",
+  "@moveEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "moveKeepHint": "You can turn the screen off: if the network drops, it resumes where it was.",
+  "moveAnnounce": "Move: {percent}%",
+  "@moveAnnounce": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moveLiteTitle": "Lite version",
+  "moveLiteBody": "Streaming tracks will not play on this version.",
+  "moveLiteContinue": "Continue",
+  "moveResumeTitle": "Resume the move?",
+  "moveResumeBody": "The move from {name} was interrupted. Files already copied and checked are not copied again.",
+  "@moveResumeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveResume": "Resume",
+  "moveRestart": "Start over",
+  "moveSumTracks": "{count, plural, one{1 track} other{{count} tracks}}",
+  "@moveSumTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumPlaylists": "{count, plural, one{1 playlist} other{{count} playlists}}",
+  "@moveSumPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumCopied": "{count, plural, one{1 file copied} other{{count} files copied}}",
+  "@moveSumCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumSkipped": "{count, plural, one{1 file skipped} other{{count} files skipped}}",
+  "@moveSumSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

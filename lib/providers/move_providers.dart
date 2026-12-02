@@ -1,17 +1,22 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_log.dart';
+import '../core/constants.dart' show kEnableYoutube;
 import '../core/paths.dart';
+import '../l10n/app_localizations.dart' show lookupAppLocalizations;
 import '../core/platform.dart' show isAndroid, resolveDefaultFolders;
 import '../services/online/media_publisher.dart';
 import '../services/share/move_apply.dart';
 import '../services/share/move_client.dart';
 import '../services/share/move_copy.dart';
+import '../services/share/move_journal.dart';
+import '../services/share/move_keepalive.dart';
 import '../services/share/move_manifest.dart';
 import '../services/share/discovery.dart';
 import '../services/share/pairing.dart';
@@ -21,6 +26,7 @@ import 'database_providers.dart';
 import 'dislike_store_provider.dart';
 import 'library_providers.dart';
 import 'podcast_providers.dart';
+import 'settings_providers.dart';
 import 'share_hub.dart';
 import 'share_providers.dart';
 import 'youtube_providers.dart';
@@ -28,9 +34,15 @@ import 'youtube_providers.dart';
 /// Where the move is, on the new device (the old one only answers [ShareHubNotifier.onMoveConfirm]).
 enum MovePhase {
   idle,
+
+  /// A journal of an interrupted move with a known old device: «Riprendi» or start over.
+  resumable,
   pairing,
   checking,
   confirming,
+
+  /// This device is the lite flavor: streaming tracks will not play here (R-374).
+  warning,
   copying,
   choosing,
   applying,
@@ -55,6 +67,9 @@ typedef MoveIssue = ({String name, String code});
 
 /// The old device may still be storing the new one as trusted right after pairing: «start» is retried this long.
 Duration moveStartRetryDelay = const Duration(seconds: 1);
+
+/// The progress shown at most this often (tests set it to zero).
+Duration moveProgressInterval = const Duration(milliseconds: 250);
 const kMoveStartRetryWindow = Duration(seconds: 10);
 
 class MoveState {
@@ -70,6 +85,10 @@ class MoveState {
     this.free,
     this.copied = 0,
     this.skipped = 0,
+    this.fileNo = 0,
+    this.totalFiles = 0,
+    this.tracks = 0,
+    this.playlists = 0,
     this.issues = const [],
   });
 
@@ -79,6 +98,9 @@ class MoveState {
   final String? pin;
   final String? peerName, current;
   final int doneBytes, totalBytes, copied, skipped;
+
+  /// The file being copied (1-based) of [totalFiles]; [tracks] and [playlists] of the old library, for the summary.
+  final int fileNo, totalFiles, tracks, playlists;
 
   /// Files not copied or renamed, one line each (name and why), for the done page.
   final List<MoveIssue> issues;
@@ -97,6 +119,10 @@ class MoveState {
     int? free,
     int? copied,
     int? skipped,
+    int? fileNo,
+    int? totalFiles,
+    int? tracks,
+    int? playlists,
     List<MoveIssue>? issues,
   }) => MoveState(
     phase: phase ?? this.phase,
@@ -110,6 +136,10 @@ class MoveState {
     free: free ?? this.free,
     copied: copied ?? this.copied,
     skipped: skipped ?? this.skipped,
+    fileNo: fileNo ?? this.fileNo,
+    totalFiles: totalFiles ?? this.totalFiles,
+    tracks: tracks ?? this.tracks,
+    playlists: playlists ?? this.playlists,
     issues: issues ?? this.issues,
   );
 }
@@ -153,6 +183,15 @@ final moveApplyProvider = FutureProvider<MoveApply>((ref) async {
   );
 }, retry: (_, _) => null);
 
+/// Whether this build is the lite flavor (no YouTube): tests override it.
+final moveIsLiteProvider = Provider<bool>((_) => !kEnableYoutube);
+
+/// `<appSupportDir>/move/journal.json`, outside the backup.
+final moveJournalFileProvider = Provider<Future<File> Function()>(
+  (_) =>
+      () async => MoveJournal.fileIn(await appSupportDir()),
+);
+
 final moveRestartProvider = Provider<Future<bool> Function()>(
   (ref) => ref.read(backupOpsProvider).restartAfterRestore,
 );
@@ -162,6 +201,7 @@ class MoveController extends Notifier<MoveState> {
   MoveCancel _cancel = MoveCancel();
   Completer<MoveMode>? _choice;
   Completer<TrustedDevice?>? _pairedC;
+  Completer<bool>? _resumeC, _ackC;
 
   /// The one request whose PIN is on screen: later ones are refused, not shown.
   PairRequest? _shown;
@@ -186,19 +226,54 @@ class MoveController extends Notifier<MoveState> {
   Future<void> receive() async {
     if (_live) return;
     _begin();
-    final paired = _pairedC = Completer<TrustedDevice?>();
     state = const MoveState(phase: MovePhase.pairing);
+    final again = await _offerResume();
+    if (_stop) return;
+    final paired = _pairedC = Completer<TrustedDevice?>();
+    if (state.phase == MovePhase.resumable) {
+      state = const MoveState(phase: MovePhase.pairing);
+    }
     final hub = ref.read(shareHubProvider.notifier);
     await hub.enter();
-    final sub = hub.pairRequests.listen(_onRequest);
+    final sub = again == null ? hub.pairRequests.listen(_onRequest) : null;
     try {
-      final device = await paired.future;
+      final device = again ?? await paired.future;
       if (device != null && _live) await startWith(device);
     } finally {
-      await sub.cancel();
+      await sub?.cancel();
       await hub.leave();
     }
   }
+
+  /// An interrupted move of a device still paired: asks «Riprendi» or start over; the device to resume with, or null.
+  Future<TrustedDevice?> _offerResume() async {
+    final j = await MoveJournal.load(await ref.read(moveJournalFileProvider)());
+    final dev = j.peerId.isEmpty
+        ? null
+        : ref.read(trustedDevicesProvider).byId(j.peerId);
+    if (_stop || dev == null || j.entries.isEmpty) return null;
+    _put(MoveState(phase: MovePhase.resumable, peerName: dev.name));
+    final yes = await (_resumeC = Completer<bool>()).future;
+    if (_stop) return null;
+    if (yes) return dev;
+    await _dropJournal();
+    return null;
+  }
+
+  Future<void> _dropJournal() async {
+    try {
+      final f = await ref.read(moveJournalFileProvider)();
+      if (await f.exists()) await f.delete();
+    } on Object catch (e, st) {
+      AppLog.w('move: journal not removed', e, st);
+    }
+  }
+
+  /// The answer to «Riprendi» (true) or «Ricomincia» (false).
+  void resume(bool again) => _resumeC?.complete(again);
+
+  /// «Continua» at the lite warning.
+  void acknowledge() => _ackC?.complete(true);
 
   void _onRequest(PairRequest r) {
     if (!_live || state.phase != MovePhase.pairing) return;
@@ -301,6 +376,7 @@ class MoveController extends Notifier<MoveState> {
   /// The move with an already paired old device [device]: checks, asks, copies, applies; it is marked `mine` only once the old one confirmed.
   Future<void> startWith(TrustedDevice device) async {
     if (!_live) _begin();
+    unawaited(_keepAwake());
     final peer = await _findPeer(device.id);
     if (_stop) return;
     if (peer == null) return _fail(MoveProblem.unreachable);
@@ -321,31 +397,41 @@ class MoveController extends Notifier<MoveState> {
       await ref.read(trustedDevicesProvider.notifier).setMine(device.id, true);
       final manifest = await client.manifest();
       if (_stop) return;
+      if (ref.read(moveIsLiteProvider)) {
+        _put(state.copyWith(phase: MovePhase.warning));
+        await (_ackC = Completer<bool>()).future;
+        if (_stop) return;
+      }
       final copy = await ref.read(moveCopyFactoryProvider)(client);
       if (_stop) return;
+      final journal = await _journalFor(device);
       _put(
         state.copyWith(
           phase: MovePhase.copying,
           totalBytes: manifest.totalBytes,
+          totalFiles: manifest.files.length,
         ),
       );
       final tick = Stopwatch()..start();
       final res = await copy.run(
         manifest,
         cancel: _cancel,
+        journal: journal,
         onProgress: (done, total, cur) {
-          if (tick.elapsedMilliseconds < 250 && done < total) return;
+          if (tick.elapsed < moveProgressInterval && done < total) return;
           tick.reset();
           _put(
             state.copyWith(
               doneBytes: done,
               totalBytes: total,
               current: p.basename(cur.relPath),
+              fileNo: cur.n + 1,
             ),
           );
         },
       );
-      _created = [for (final r in res.copied) ?r.dest];
+      // A cancelled copy keeps its files: the journal lets a resume skip them.
+      _created = res.cancelled ? [] : [for (final r in res.copied) ?r.dest];
       if (_stop) return;
       if (res.insufficientSpace) {
         _put(
@@ -396,9 +482,12 @@ class MoveController extends Notifier<MoveState> {
           phase: MovePhase.done,
           copied: res.copied.length,
           skipped: res.skipped.length,
+          tracks: manifest.files.where((f) => !f.podcast).length,
+          playlists: manifest.playlists,
           issues: _issues(manifest, res),
         ),
       );
+      await _dropJournal();
       _live = false;
       _client = null;
       await _endQuietly(client);
@@ -417,6 +506,7 @@ class MoveController extends Notifier<MoveState> {
       AppLog.e('move failed', e, st);
       _fail(MoveProblem.failed);
     } finally {
+      if (ref.mounted) unawaited(ref.read(moveKeepAliveProvider).stop());
       await _deleteCreated();
       // Any way out but success and cancel: the old device's token stops here, not at the next close.
       if (identical(_client, client)) {
@@ -435,6 +525,29 @@ class MoveController extends Notifier<MoveState> {
         );
       }
     }
+  }
+
+  /// «Trasloco in corso» in the notification, in the language of the app (R-376).
+  Future<void> _keepAwake() {
+    final l = lookupAppLocalizations(
+      Locale(ref.read(settingsProvider).language),
+    );
+    return ref
+        .read(moveKeepAliveProvider)
+        .start(
+          title: l.moveKeepTitle,
+          text: l.moveKeepText,
+          disable: l.moveKeepStop,
+        );
+  }
+
+  /// The journal of this old device: the file's entries on a resume, empty for another device (R-376).
+  Future<MoveJournal> _journalFor(TrustedDevice device) async {
+    final j = await MoveJournal.load(await ref.read(moveJournalFileProvider)());
+    if (j.peerId != device.id) j.entries.clear();
+    j.peerId = device.id;
+    j.peerName = device.name;
+    return j;
   }
 
   /// Old absolute path to the path the copy really wrote, for the files that arrived.
@@ -480,6 +593,9 @@ class MoveController extends Notifier<MoveState> {
     _cancel.cancelled = true;
     _shown = null;
     if (_pairedC?.isCompleted == false) _pairedC!.complete(null);
+    if (_resumeC?.isCompleted == false) _resumeC!.complete(false);
+    if (_ackC?.isCompleted == false) _ackC!.complete(false);
+    if (ref.mounted) unawaited(ref.read(moveKeepAliveProvider).stop());
     if (_choice?.isCompleted == false) {
       _choice!.completeError(const MoveException(MoveFailure.failed));
     }

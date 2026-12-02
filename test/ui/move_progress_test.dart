@@ -1,0 +1,349 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:codecore/data/repositories/backup_merge.dart' show MergeReport;
+import 'package:codecore/providers/move_providers.dart';
+import 'package:codecore/providers/share_hub.dart';
+import 'package:codecore/services/share/discovery.dart';
+import 'package:codecore/services/share/move_apply.dart';
+import 'package:codecore/services/share/move_client.dart';
+import 'package:codecore/services/share/move_copy.dart';
+import 'package:codecore/services/share/move_journal.dart';
+import 'package:codecore/services/share/move_manifest.dart';
+import 'package:codecore/services/share/trusted_devices.dart';
+import 'package:codecore/providers/share_providers.dart';
+import 'package:codecore/ui/screens/move/move_progress.dart';
+import 'package:codecore/ui/screens/move/move_screens.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/app_harness.dart';
+
+const _old = TrustedDevice(
+  id: 'old',
+  name: 'Redmi',
+  fingerprint: 'a1f309bc77d24e10ffee0011',
+  pairedAt: 1,
+);
+const _peer = Peer(
+  id: 'old',
+  name: 'Redmi',
+  host: '10.0.0.2',
+  port: 5000,
+  platform: 'android',
+  tlsPort: 5001,
+);
+
+const _manifest = MoveManifest(
+  schemaVersion: 1,
+  appVersion: '1',
+  flavor: 'full',
+  folders: ['/old/Music'],
+  files: [
+    MoveFile(n: 0, folder: 0, relPath: 'a.mp3', size: 40),
+    MoveFile(n: 1, folder: 0, relPath: 'b.mp3', size: 30),
+    MoveFile(n: 2, folder: 0, relPath: 'c.mp3', size: 30),
+  ],
+);
+
+class _Paired extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([_old]);
+}
+
+class _Hub extends ShareHubNotifier {
+  @override
+  ShareHubState build() => const ShareHubState(peers: [_peer]);
+  @override
+  Future<void> enter() async {}
+  @override
+  Future<void> leave() async {}
+}
+
+class _Client implements MoveClient {
+  int starts = 0, ends = 0;
+  @override
+  Future<bool> capable() async => true;
+  @override
+  Future<MoveSession> start({int? ownSchemaVersion}) async {
+    starts++;
+    return const MoveSession(
+      token: 't',
+      schemaVersion: 1,
+      appVersion: '1',
+      flavor: 'full',
+    );
+  }
+
+  @override
+  Future<MoveManifest> manifest() async => _manifest;
+  @override
+  Future<void> downloadBackup(File dest) async {}
+  @override
+  Future<void> end() async => ends++;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+/// Reports [steps] (done bytes, file n), then waits for [gate] and returns what [cancel] says.
+class _Copy implements MoveCopy {
+  _Copy(this.steps, this.gate);
+  final List<(int, int)> steps;
+  final Completer<void> gate;
+  int runs = 0;
+  MoveJournal? seen;
+  @override
+  String get musicRoot => '/m';
+  @override
+  String get podcastsDir => '/p';
+  @override
+  Future<MoveCopyResult> run(
+    MoveManifest m, {
+    MoveProgress? onProgress,
+    MoveCancel? cancel,
+    MoveJournal? journal,
+  }) async {
+    runs++;
+    seen = journal;
+    for (final (done, n) in steps) {
+      onProgress?.call(done, m.totalBytes, m.files[n]);
+    }
+    await gate.future;
+    return MoveCopyResult(
+      files: cancel?.cancelled == true
+          ? const []
+          : [
+              for (final f in m.files)
+                MoveFileResult(f.n, dest: '/m/${f.relPath}'),
+            ],
+      cancelled: cancel?.cancelled == true,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _Apply implements MoveApply {
+  int applies = 0;
+  @override
+  Future<bool> isEmptyLibrary() async => true;
+  @override
+  Future<MergeReport?> apply({
+    required File backupZip,
+    required Map<String, String> folderMap,
+    Map<String, String> fileMap = const {},
+    required String podcastsDir,
+    required MoveMode mode,
+  }) async {
+    applies++;
+    return null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _Rig {
+  _Rig({this.lite = false, List<(int, int)> steps = const []})
+    : copy = _Copy(steps, Completer());
+  final bool lite;
+  final client = _Client();
+  final _Copy copy;
+  final apply = _Apply();
+  final dir = Directory.systemTemp.createTempSync('move-progress');
+  File get journalFile => File('${dir.path}/move/journal.json');
+
+  List<Override> get overrides => [
+    trustedDevicesProvider.overrideWith(_Paired.new),
+    shareHubProvider.overrideWith(_Hub.new),
+    moveClientFactoryProvider.overrideWithValue((_, _) => client),
+    moveCopyFactoryProvider.overrideWithValue((_) async => copy),
+    moveApplyProvider.overrideWith((_) async => apply),
+    moveJournalFileProvider.overrideWithValue(() async => journalFile),
+    moveIsLiteProvider.overrideWithValue(lite),
+    moveRestartProvider.overrideWithValue(() async => true),
+  ];
+}
+
+Future<void> _wait(WidgetTester tester, [int ms = 150]) async {
+  // Real file reads finish outside the fake clock: each needs a real wait and a pump.
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(Duration(milliseconds: ms ~/ 6)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<ProviderContainer> _start(
+  WidgetTester tester,
+  Harness h,
+  _Rig rig, {
+  bool receive = false,
+}) async {
+  addTearDown(() => rig.dir.deleteSync(recursive: true));
+  await h.pump(
+    tester,
+    const MoveReceiveScreen(),
+    extraOverrides: rig.overrides,
+  );
+  final c = ProviderScope.containerOf(
+    tester.element(find.byType(MoveReceiveScreen)),
+  );
+  if (!receive) unawaited(c.read(moveProvider.notifier).startWith(_old));
+  await _wait(tester);
+  return c;
+}
+
+void main() {
+  setUp(() => moveProgressInterval = Duration.zero);
+  tearDown(() => moveProgressInterval = const Duration(milliseconds: 250));
+
+  testWidgets(
+    'progress: stage, percent, N of M, bytes and the file now follow the transfer; no lite warning on full (R-375, R-374)',
+    (tester) async {
+      final h = await Harness.create(tester);
+      final rig = _Rig(steps: [(40, 0), (50, 1)]);
+      await _start(tester, h, rig);
+      expect(find.text('Versione lite'), findsNothing);
+      expect(find.text('50%'), findsOneWidget);
+      expect(find.text('2 di 3 file'), findsOneWidget);
+      expect(find.text('Ora: b.mp3'), findsOneWidget);
+      expect(find.text('Dati'), findsOneWidget);
+      expect(find.text('Annulla'), findsOneWidget);
+      rig.copy.gate.complete();
+      await _wait(tester, 300);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'Annulla: the transfer stops, the journal stays, the token ends, nothing is applied (R-375)',
+    (tester) async {
+      final h = await Harness.create(tester);
+      final rig = _Rig(steps: [(40, 0)]);
+      rig.journalFile.parent.createSync(recursive: true);
+      rig.journalFile.writeAsStringSync(
+        '{"phase":"copying","manifestHash":"x","entries":{}}',
+      );
+      final c = await _start(tester, h, rig);
+      await _wait(tester, 400);
+      await tester.tap(find.text('Annulla'));
+      await _wait(tester);
+      rig.copy.gate.complete();
+      await _wait(tester, 300);
+      expect(rig.client.ends, greaterThanOrEqualTo(1));
+      expect(c.read(moveProvider).phase, MovePhase.idle);
+      expect(rig.apply.applies, 0);
+      expect(rig.journalFile.existsSync(), isTrue, reason: 'a resume needs it');
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'lite: the warning comes before copying and Continua starts it (R-374)',
+    (tester) async {
+      final h = await Harness.create(tester);
+      final rig = _Rig(lite: true);
+      await _start(tester, h, rig);
+      expect(find.text('Versione lite'), findsOneWidget);
+      expect(
+        find.text('I brani in streaming non suoneranno su questa versione.'),
+        findsOneWidget,
+      );
+      expect(rig.copy.runs, 0);
+      await tester.tap(find.text('Continua'));
+      await _wait(tester);
+      expect(rig.copy.runs, 1);
+      expect(find.text('Versione lite'), findsNothing);
+      rig.copy.gate.complete();
+      await _wait(tester, 300);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets('lite: Indietro ends the move before any copy', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig(lite: true);
+    final c = await _start(tester, h, rig);
+    await tester.tap(find.text('Indietro'));
+    await _wait(tester);
+    expect(rig.copy.runs, 0);
+    expect(rig.client.ends, greaterThanOrEqualTo(1));
+    expect(c.read(moveProvider).phase, MovePhase.idle);
+    await h.dispose(tester);
+  });
+
+  testWidgets(
+    'resume: an interrupted move of a paired device offers Riprendi and continues with the journal',
+    (tester) async {
+      final h = await Harness.create(tester);
+      final rig = _Rig();
+      rig.journalFile.parent.createSync(recursive: true);
+      rig.journalFile.writeAsStringSync(
+        '{"phase":"copying","manifestHash":"x","peerId":"old","peerName":"Redmi",'
+        '"entries":{"/old/Music|a.mp3":{"outcome":"done","size":40,"sha256":"ab","dest":"/m/a.mp3"}}}',
+      );
+      await _start(tester, h, rig, receive: true);
+      await _wait(tester);
+      expect(find.text('Riprendere il trasloco?'), findsOneWidget);
+      await tester.tap(find.text('Riprendi'));
+      await _wait(tester, 600);
+      expect(rig.client.starts, 1, reason: 'a new token from the same device');
+      expect(rig.copy.seen!.entries.keys, ['/old/Music|a.mp3']);
+      rig.copy.gate.complete();
+      await _wait(tester, 300);
+      expect(
+        rig.journalFile.existsSync(),
+        isFalse,
+        reason: 'a finished move leaves no journal',
+      );
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets('resume: Ricomincia da capo drops the journal', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig();
+    rig.journalFile.parent.createSync(recursive: true);
+    rig.journalFile.writeAsStringSync(
+      '{"phase":"copying","manifestHash":"x","peerId":"old","entries":{"k":{"outcome":"done","size":1}}}',
+    );
+    final c = await _start(tester, h, rig, receive: true);
+    await _wait(tester);
+    await tester.tap(find.text('Ricomincia da capo'));
+    await _wait(tester);
+    expect(rig.journalFile.existsSync(), isFalse);
+    expect(c.read(moveProvider).phase, MovePhase.pairing);
+    await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
+    await h.dispose(tester);
+  });
+
+  testWidgets(
+    'announcements every 25%: 25, 50, 75 and 100, each once (R-380)',
+    (tester) async {
+      final h = await Harness.create(tester);
+      Widget at(int done) => Scaffold(
+        body: MoveProgressView(
+          doneBytes: done,
+          totalBytes: 100,
+          fileNo: 1,
+          totalFiles: 4,
+        ),
+      );
+      await h.pump(tester, at(0));
+      tester.takeAnnouncements();
+      for (final d in [10, 24, 25, 30, 49, 50, 80, 100, 100]) {
+        await h.pump(tester, at(d));
+      }
+      expect(
+        [for (final a in tester.takeAnnouncements()) a.message],
+        ['Trasloco: 25%', 'Trasloco: 50%', 'Trasloco: 75%', 'Trasloco: 100%'],
+      );
+      await h.dispose(tester);
+    },
+  );
+}

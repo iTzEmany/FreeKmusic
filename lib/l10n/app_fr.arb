@@ -5235,5 +5235,85 @@
   "moveReasonWriteFailed": "écriture impossible",
   "moveReasonCancelled": "annulé",
   "moveSendEnded": "Le déménagement est terminé",
-  "moveSendEndedBody": "Le nouvel appareil a clos le déménagement (terminé ou annulé). Tu peux fermer cette page."
+  "moveSendEndedBody": "Le nouvel appareil a clos le déménagement (terminé ou annulé). Tu peux fermer cette page.",
+  "moveKeepTitle": "Transfert en cours",
+  "moveKeepText": "FreeKmusic transfère la bibliothèque.",
+  "moveKeepStop": "Arrêter",
+  "moveStageData": "Données",
+  "moveStageFiles": "Fichiers",
+  "moveFilesCount": "{done} sur {total} fichiers",
+  "@moveFilesCount": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveEtaLabel": "Temps estimé",
+  "moveEta": "{minutes, plural, =0{moins d’une minute} one{environ 1 minute} other{environ {minutes} minutes}}",
+  "@moveEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "moveKeepHint": "Tu peux éteindre l’écran : si le réseau tombe, ça reprend là où c’était.",
+  "moveAnnounce": "Transfert : {percent} %",
+  "@moveAnnounce": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moveLiteTitle": "Version lite",
+  "moveLiteBody": "Les titres en streaming ne seront pas lus dans cette version.",
+  "moveLiteContinue": "Continuer",
+  "moveResumeTitle": "Reprendre le transfert ?",
+  "moveResumeBody": "Le transfert depuis {name} a été interrompu. Les fichiers déjà copiés et vérifiés ne sont pas copiés à nouveau.",
+  "@moveResumeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveResume": "Reprendre",
+  "moveRestart": "Recommencer",
+  "moveSumTracks": "{count, plural, one{1 titre} other{{count} titres}}",
+  "@moveSumTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumPlaylists": "{count, plural, one{1 playlist} other{{count} playlists}}",
+  "@moveSumPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumCopied": "{count, plural, one{1 fichier copié} other{{count} fichiers copiés}}",
+  "@moveSumCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumSkipped": "{count, plural, one{1 fichier ignoré} other{{count} fichiers ignorés}}",
+  "@moveSumSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

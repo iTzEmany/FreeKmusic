@@ -9787,4 +9787,116 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get moveSendEndedBody =>
       'El dispositivo nuevo cerró la mudanza (terminada o cancelada). Puedes cerrar esta página.';
+
+  @override
+  String get moveKeepTitle => 'Traslado en curso';
+
+  @override
+  String get moveKeepText => 'FreeKmusic está moviendo la biblioteca.';
+
+  @override
+  String get moveKeepStop => 'Detener';
+
+  @override
+  String get moveStageData => 'Datos';
+
+  @override
+  String get moveStageFiles => 'Archivos';
+
+  @override
+  String moveFilesCount(String done, String total) {
+    return '$done de $total archivos';
+  }
+
+  @override
+  String get moveEtaLabel => 'Tiempo estimado';
+
+  @override
+  String moveEta(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'cerca de $minutes minutos',
+      one: 'cerca de 1 minuto',
+      zero: 'menos de un minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moveKeepHint =>
+      'Puedes apagar la pantalla: si la red se cae, continúa donde se quedó.';
+
+  @override
+  String moveAnnounce(int percent) {
+    return 'Traslado: $percent %';
+  }
+
+  @override
+  String get moveLiteTitle => 'Versión lite';
+
+  @override
+  String get moveLiteBody =>
+      'Las canciones en streaming no sonarán en esta versión.';
+
+  @override
+  String get moveLiteContinue => 'Continuar';
+
+  @override
+  String get moveResumeTitle => '¿Reanudar el traslado?';
+
+  @override
+  String moveResumeBody(String name) {
+    return 'El traslado desde $name se interrumpió. Los archivos ya copiados y comprobados no se copian de nuevo.';
+  }
+
+  @override
+  String get moveResume => 'Reanudar';
+
+  @override
+  String get moveRestart => 'Empezar de nuevo';
+
+  @override
+  String moveSumTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moveSumPlaylists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listas',
+      one: '1 lista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moveSumCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos copiados',
+      one: '1 archivo copiado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moveSumSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos omitidos',
+      one: '1 archivo omitido',
+    );
+    return '$_temp0';
+  }
 }

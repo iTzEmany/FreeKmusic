@@ -196,6 +196,10 @@ class _Rig {
     moveClientFactoryProvider.overrideWithValue((_, _) => client),
     moveCopyFactoryProvider.overrideWithValue((_) async => _Copy(copy)),
     moveApplyProvider.overrideWith((_) async => apply),
+    moveJournalFileProvider.overrideWithValue(
+      () async =>
+          File('${Directory.systemTemp.path}/move-ui-none/journal.json'),
+    ),
     moveRestartProvider.overrideWithValue(() async {
       restarts++;
       return true;
@@ -204,11 +208,14 @@ class _Rig {
 }
 
 Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 150)),
-  );
-  await tester.pump(const Duration(milliseconds: 300));
-  await tester.pump(const Duration(milliseconds: 300));
+  // The journal is a real file: each read finishes outside the fake clock and needs a pump.
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 Future<ProviderContainer> _runMove(

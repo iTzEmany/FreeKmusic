@@ -56,6 +56,9 @@ class MoveJournal {
   String phase = 'copying';
   String manifestHash = '';
 
+  /// The old device this journal belongs to: a resume is offered only for the same one.
+  String peerId = '', peerName = '';
+
   /// Where the journal lives under the app support folder.
   static File fileIn(String appSupportDir) =>
       File(p.join(appSupportDir, 'move', 'journal.json'));
@@ -90,6 +93,8 @@ class MoveJournal {
       j.manifestHash = d['manifestHash'] is String
           ? d['manifestHash'] as String
           : '';
+      j.peerId = d['peerId'] is String ? d['peerId'] as String : '';
+      j.peerName = d['peerName'] is String ? d['peerName'] as String : '';
     } on Object catch (e, st) {
       AppLog.w('move: journal unreadable, starting from an empty one', e, st);
       j.entries.clear();
@@ -106,6 +111,8 @@ class MoveJournal {
         jsonEncode({
           'phase': phase,
           'manifestHash': manifestHash,
+          'peerId': peerId,
+          'peerName': peerName,
           'entries': {for (final e in entries.entries) e.key: e.value.toJson()},
         }),
         flush: true,
