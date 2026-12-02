@@ -23,6 +23,7 @@ import 'providers/genre_reread_providers.dart';
 import 'providers/artist_country_providers.dart';
 import 'providers/startup_providers.dart'
     show enrichCompleterStartProvider, mp3LengthFixStartProvider, permissionRescanProvider, autoBackupStartProvider;
+import 'providers/better_version_providers.dart' show trashSweepStartProvider;
 import 'providers/stream_providers.dart' show streamEnrichTriggerProvider;
 import 'providers/theme_providers.dart';
 import 'providers/update_providers.dart';
@@ -81,6 +82,7 @@ class CodecoreApp extends ConsumerWidget {
     ref.watch(permissionRescanProvider);
     ref.listen(audioPermissionProvider, (_, _) {});
     ref.watch(autoBackupStartProvider);
+    ref.watch(trashSweepStartProvider);
     ref.watch(podcastOrphansStartProvider);
     // Fills the Offline area while the app is open or playing (only with «Offline automatico» on).
     ref.watch(offlineStartProvider);

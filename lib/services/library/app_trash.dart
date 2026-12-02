@@ -1,0 +1,233 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
+
+import '../../core/app_log.dart';
+import '../../data/db/app_database.dart';
+
+enum ReplaceCause { network, deleteRefused, io }
+
+/// Outcome of a replacement or a restore: [cause] is null when it went well.
+class ReplaceResult {
+  const ReplaceResult.ok() : cause = null, detail = null;
+  const ReplaceResult.error(ReplaceCause this.cause, [this.detail]);
+
+  final ReplaceCause? cause;
+  final String? detail;
+  bool get ok => cause == null;
+}
+
+/// One replaced file waiting in the trash.
+class AppTrashEntry {
+  const AppTrashEntry({
+    required this.dir,
+    required this.trackId,
+    required this.title,
+    required this.deletedAt,
+    required this.originalPath,
+    required this.meta,
+  });
+
+  final String dir;
+  final int trackId;
+  final String title;
+  final DateTime deletedAt;
+  final String originalPath;
+
+  /// The old column values as written in `meta.json`.
+  final Map<String, Object?> meta;
+
+  String get file => p.join(dir, p.basename(originalPath));
+}
+
+const kTrashDays = 30;
+
+/// Deletes [path] only when it is a plain entry inside one of [roots] (never a
+/// root itself, never through a link): the guard of every deletion of this file (R115).
+Future<bool> deleteInside(Iterable<String> roots, String path) async {
+  final n = p.normalize(p.absolute(path));
+  if (!roots.any((r) => p.isWithin(p.normalize(p.absolute(r)), n))) {
+    AppLog.w('refused to delete outside the app folders: $path');
+    return false;
+  }
+  try {
+    final type = await FileSystemEntity.type(n, followLinks: false);
+    if (type == FileSystemEntityType.notFound) return true;
+    if (type == FileSystemEntityType.link) {
+      await Link(n).delete();
+    } else if (type == FileSystemEntityType.directory) {
+      await Directory(n).delete(recursive: true);
+    } else {
+      await File(n).delete();
+    }
+    return true;
+  } on Object catch (e, st) {
+    AppLog.w('cannot delete $path', e, st);
+    return false;
+  }
+}
+
+/// `<appSupportDir>/trash/<trackId>-<ms>/` holds the file a replacement removed
+/// plus `meta.json` (written last, so a folder without it is an unfinished copy).
+class AppTrash {
+  AppTrash({required this.supportDir, required this.db, DateTime Function()? clock})
+    : clock = clock ?? DateTime.now;
+
+  final Future<String> Function() supportDir;
+  final AppDatabase db;
+  final DateTime Function() clock;
+
+  static String trashOf(String support) => p.join(support, 'trash');
+  static String betterOf(String support) => p.join(support, 'better');
+
+  /// Copies [t]'s file in, checks the size, then writes `meta.json`.
+  Future<AppTrashEntry> put(Track t) async {
+    final root = trashOf(await supportDir());
+    final now = clock();
+    final dir = p.join(root, '${t.id}-${now.millisecondsSinceEpoch}');
+    try {
+      await Directory(dir).create(recursive: true);
+      final copy = await File(t.path).copy(p.join(dir, p.basename(t.path)));
+      if (await copy.length() != await File(t.path).length()) {
+        throw const FileSystemException('trash copy has another size');
+      }
+      final meta = <String, Object?>{
+        'trackId': t.id,
+        'title': t.title,
+        'deletedAtMs': now.millisecondsSinceEpoch,
+        'path': t.path,
+        'format': t.format,
+        'bitrateKbps': t.bitrateKbps,
+        'sizeBytes': t.sizeBytes,
+        'mtimeMs': t.mtimeMs,
+        'durationMs': t.durationMs,
+        'sha256': t.sha256,
+        'sampleRateHz': t.sampleRateHz,
+        'bitDepth': t.bitDepth,
+        'channels': t.channels,
+      };
+      await File(p.join(dir, 'meta.json')).writeAsString(jsonEncode(meta), flush: true);
+      return _parse(dir, meta)!;
+    } on Object {
+      await deleteInside([root], dir);
+      rethrow;
+    }
+  }
+
+  AppTrashEntry? _parse(String dir, Map<String, Object?> m) {
+    final id = m['trackId'], ms = m['deletedAtMs'], path = m['path'];
+    if (id is! int || ms is! int || path is! String) return null;
+    return AppTrashEntry(
+      dir: dir,
+      trackId: id,
+      title: (m['title'] as String?) ?? '',
+      deletedAt: DateTime.fromMillisecondsSinceEpoch(ms),
+      originalPath: path,
+      meta: m,
+    );
+  }
+
+  /// The finished entries, newest first.
+  Future<List<AppTrashEntry>> list() async {
+    final root = Directory(trashOf(await supportDir()));
+    final out = <AppTrashEntry>[];
+    if (!await root.exists()) return out;
+    await for (final d in root.list(followLinks: false)) {
+      if (d is! Directory) continue;
+      try {
+        final m = jsonDecode(await File(p.join(d.path, 'meta.json')).readAsString());
+        final e = m is Map<String, Object?> ? _parse(d.path, m) : null;
+        if (e != null && await File(e.file).exists()) out.add(e);
+      } on Object catch (e, st) {
+        AppLog.w('trash entry ${d.path} unreadable', e, st);
+      }
+    }
+    out.sort((a, b) => b.deletedAt.compareTo(a.deletedAt));
+    return out;
+  }
+
+  Future<void> remove(AppTrashEntry e) async =>
+      deleteInside([trashOf(await supportDir())], e.dir);
+
+  /// Puts the old file back at its place and the old values in the same row,
+  /// then drops the new file (the one the app made) and the entry.
+  Future<ReplaceResult> restore(AppTrashEntry e) async {
+    try {
+      final row = await (db.select(db.tracks)..where((t) => t.id.equals(e.trackId))).getSingleOrNull();
+      final m = e.meta;
+      final cur = row?.path;
+      final dest = e.originalPath;
+      // A file that is not the replaced one stays untouched.
+      if (cur != dest && await File(dest).exists()) {
+        return ReplaceResult.error(ReplaceCause.io, 'exists');
+      }
+      final part = File('$dest.restore');
+      await File(e.file).copy(part.path);
+      if (await part.length() != await File(e.file).length()) {
+        await part.delete();
+        return const ReplaceResult.error(ReplaceCause.io, 'size');
+      }
+      await part.rename(dest);
+      if (row != null) {
+        await db.transaction(() async {
+          await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(
+            TracksCompanion(
+              path: Value(dest),
+              format: Value(m['format'] as String? ?? row.format),
+              bitrateKbps: Value(m['bitrateKbps'] as int?),
+              sizeBytes: Value(m['sizeBytes'] as int? ?? row.sizeBytes),
+              mtimeMs: Value(m['mtimeMs'] as int? ?? row.mtimeMs),
+              durationMs: Value(m['durationMs'] as int? ?? row.durationMs),
+              sha256: Value(m['sha256'] as String?),
+              sampleRateHz: Value(m['sampleRateHz'] as int?),
+              bitDepth: Value(m['bitDepth'] as int?),
+              channels: Value(m['channels'] as int?),
+            ),
+          );
+        });
+        // The new file: same folder and name, another extension (never anything else).
+        if (cur != null &&
+            cur != dest &&
+            p.dirname(cur) == p.dirname(dest) &&
+            p.basenameWithoutExtension(cur) == p.basenameWithoutExtension(dest)) {
+          await File(cur).delete();
+        }
+      }
+      await remove(e);
+      return const ReplaceResult.ok();
+    } on Object catch (err, st) {
+      AppLog.w('trash restore failed', err, st);
+      return ReplaceResult.error(ReplaceCause.io, '$err');
+    }
+  }
+
+  /// Deletes what is older than [kTrashDays] days: entries of `trash/` and
+  /// leftover downloads of `better/`, nothing else. Returns how many.
+  Future<int> sweep([DateTime? at]) async {
+    final now = at ?? clock();
+    final support = await supportDir();
+    final roots = [trashOf(support), betterOf(support)];
+    var n = 0;
+    for (final r in roots) {
+      final dir = Directory(r);
+      if (!await dir.exists()) continue;
+      await for (final x in dir.list(followLinks: false)) {
+        DateTime when;
+        try {
+          when = (await x.stat()).modified;
+          if (r == roots.first && x is Directory) {
+            final m = jsonDecode(await File(p.join(x.path, 'meta.json')).readAsString());
+            final ms = m is Map ? m['deletedAtMs'] : null;
+            if (ms is int) when = DateTime.fromMillisecondsSinceEpoch(ms);
+          }
+        } on Object {
+          when = (await x.stat()).modified; // no meta.json: an unfinished copy ages by its folder
+        }
+        if (now.difference(when).inDays >= kTrashDays && await deleteInside([r], x.path)) n++;
+      }
+    }
+    return n;
+  }
+}
