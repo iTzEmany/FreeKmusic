@@ -232,10 +232,12 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
   }
 
   Future<void> _pick(Peer peer) async {
-    if (ref.read(trustedDevicesProvider).byId(peer.id) == null)
+    if (ref.read(trustedDevicesProvider).byId(peer.id) == null) {
       await pairFlow(context, ref, peer);
-    if (mounted && ref.read(trustedDevicesProvider).byId(peer.id) != null)
+    }
+    if (mounted && ref.read(trustedDevicesProvider).byId(peer.id) != null) {
       setState(() => _waiting = true);
+    }
   }
 
   @override

@@ -55,8 +55,9 @@ class _OnboardingGateState extends ConsumerState<OnboardingGate> {
       env: widget.env ?? Platform.environment,
       libraryEmpty: true,
       shown: store.flatpakNoticeShown,
-    ))
+    )) {
       return;
+    }
     _noticed = true;
     store.markFlatpakNoticeShown();
     WidgetsBinding.instance.addPostFrameCallback((_) {

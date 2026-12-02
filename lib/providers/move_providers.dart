@@ -318,8 +318,9 @@ class MoveController extends Notifier<MoveState> {
         return;
       }
       // Nothing arrived (revoked token, unreadable files): replacing the library would leave it without files.
-      if (manifest.files.isNotEmpty && res.copied.isEmpty)
+      if (manifest.files.isNotEmpty && res.copied.isEmpty) {
         return _fail(MoveProblem.failed);
+      }
       final apply = await ref.read(moveApplyProvider.future);
       if (_stop) return;
       tmp = await Directory.systemTemp.createTemp('freekmusic-move');
@@ -401,8 +402,9 @@ class MoveController extends Notifier<MoveState> {
       if (f == null ||
           r.dest == null ||
           f.folder < 0 ||
-          f.folder >= m.folders.length)
+          f.folder >= m.folders.length) {
         continue;
+      }
       map[oldPathOf(m.folders[f.folder], f.relPath)] = r.dest!;
     }
     return map;
@@ -427,8 +429,9 @@ class MoveController extends Notifier<MoveState> {
     _cancel.cancelled = true;
     _shown = null;
     if (_pairedC?.isCompleted == false) _pairedC!.complete(null);
-    if (_choice?.isCompleted == false)
+    if (_choice?.isCompleted == false) {
       _choice!.completeError(const MoveException(MoveFailure.failed));
+    }
     final c = _client;
     _client = null;
     if (ref.mounted) state = const MoveState();

@@ -55,8 +55,9 @@ String? remapPath(String path, String old, String neu) {
   final o = _segments(old, windows), q = _segments(path, windows);
   if (q.length < o.length) return null;
   for (var i = 0; i < o.length; i++) {
-    if (windows ? o[i].toLowerCase() != q[i].toLowerCase() : o[i] != q[i])
+    if (windows ? o[i].toLowerCase() != q[i].toLowerCase() : o[i] != q[i]) {
       return null;
+    }
   }
   return _under(neu, q.sublist(o.length));
 }
@@ -212,8 +213,9 @@ class MoveApply {
       for (final f in await db.select(db.folders).get()) f.path: f,
     };
     for (final path in folderMap.values.toSet()) {
-      if (_under(podcastsDir, const []) == _under(path, const []))
+      if (_under(podcastsDir, const []) == _under(path, const [])) {
         continue; // episodes are not music
+      }
       var folder = known[path];
       if (folder == null) {
         final id = await db
