@@ -182,6 +182,14 @@ void main() {
     },
   );
 
+  test('playing removes the «Riprendi» notification', () async {
+    await start();
+    calls.clear();
+    await handler.play();
+    await wait(20);
+    expect(calls.any((m) => m.method == 'cancelResumeNotification'), isTrue);
+  });
+
   test('a chosen device connecting plays the restored queue', () async {
     await start(chosen: ['AA']);
     await connect('AA');

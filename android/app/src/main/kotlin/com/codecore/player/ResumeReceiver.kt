@@ -100,6 +100,9 @@ class ResumeReceiver : BroadcastReceiver() {
             ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(BLOCKED, on).apply()
         }
 
+        fun cancelNotification(ctx: Context) =
+            ctx.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+
         fun blocked(ctx: Context): Boolean =
             ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(BLOCKED, false)
 

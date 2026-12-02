@@ -93,6 +93,10 @@ class MainActivity : AudioServiceActivity() {
                     ResumeReceiver.setBlocked(applicationContext, call.arguments<Boolean>() ?: false)
                     result.success(null)
                 }
+                "cancelResumeNotification" -> {
+                    ResumeReceiver.cancelNotification(applicationContext)
+                    result.success(null)
+                }
                 "bluetoothOutputActive" -> result.success(bluetoothOutputActive())
                 "bluetoothPermission" -> result.success(hasBluetoothPermission())
                 "requestBluetoothPermission" -> requestBluetoothPermission(result)

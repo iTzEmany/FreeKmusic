@@ -152,6 +152,16 @@ Future<void> setResumeBlocked(bool blocked) async {
   }
 }
 
+/// Removes the «Riprendi» notification once playback runs or its tap is consumed.
+Future<void> cancelResumeNotification() async {
+  if (!_android) return;
+  try {
+    await _channel.invokeMethod<void>('cancelResumeNotification');
+  } catch (e, st) {
+    AppLog.w('resume notification not cancelled', e, st);
+  }
+}
+
 /// CompanionDeviceManager presence needs Android 12 (API 31) or later.
 Future<bool> companionSupported() => _bool('companionSupported');
 

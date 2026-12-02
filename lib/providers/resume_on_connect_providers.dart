@@ -42,8 +42,18 @@ final resumeOnConnectProvider = Provider<void>((ref) {
   );
   // The «Riprendi» notification opens the app with this target (R-341).
   ref.listen(launchTargetProvider, (_, t) {
-    if (t.value?.name == kResumeLaunchTarget) unawaited(r.resumeNow());
+    if (t.value?.name == kResumeLaunchTarget) {
+      unawaited(cancelResumeNotification());
+      unawaited(r.resumeNow());
+    }
   });
+  // Playing by any route (the app opened by hand) makes the notification stale.
+  final playing = handler.playbackState
+      .map((s) => s.playing)
+      .distinct()
+      .where((p) => p)
+      .listen((_) => unawaited(cancelResumeNotification()));
+  ref.onDispose(playing.cancel);
   // The closed-app paths must not start or notify during a Jam (they cannot ask the player).
   ref.listen(
     jamProvider.select(
