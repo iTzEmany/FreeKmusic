@@ -7,6 +7,10 @@ import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 
+/// Android: writes a copy of [src] at [dest] through MediaStore (the app cannot create files in the
+/// music folders). Returns the real path; null = not applicable here, write with dart:io.
+typedef PublishAs = Future<String?> Function(String src, String dest);
+
 enum ReplaceCause { network, deleteRefused, io }
 
 /// Outcome of a replacement or a restore: [cause] is null when it went well.
@@ -115,12 +119,14 @@ class AppTrash {
     DateTime Function()? clock,
     this.deleteFile,
     this.deleteOld,
+    this.publishAs,
   }) : clock = clock ?? DateTime.now;
 
   /// The delete path of a music file (same as the replacement's): [deleteFile] replaceable in tests,
   /// [deleteOld] the Android system dialog.
   final Future<void> Function(String path)? deleteFile;
   final Future<List<String>> Function(List<String> paths)? deleteOld;
+  final PublishAs? publishAs;
 
   final Future<String> Function() supportDir;
   final AppDatabase db;
@@ -209,8 +215,10 @@ class AppTrash {
     final part = File('$dest.restore');
     try {
       final row = await (db.select(db.tracks)..where((t) => t.id.equals(e.trackId))).getSingleOrNull();
+      // The track left the library meanwhile: a file with no row would be silent and orphaned.
+      if (row == null) return const ReplaceResult.error(ReplaceCause.io, 'no track');
       final m = e.meta;
-      final cur = row?.path;
+      final cur = row.path;
       // A file that is not the replaced one stays untouched.
       if (cur != dest && await File(dest).exists()) {
         return ReplaceResult.error(ReplaceCause.io, 'exists');
@@ -218,36 +226,50 @@ class AppTrash {
       if (cur != dest && await (db.select(db.tracks)..where((t) => t.path.equals(dest))).getSingleOrNull() != null) {
         return ReplaceResult.error(ReplaceCause.io, 'path taken');
       }
-      await File(e.file).copy(part.path);
-      if (await part.length() != await File(e.file).length()) {
-        return const ReplaceResult.error(ReplaceCause.io, 'size');
-      }
       // The new file: same folder and name, another extension (never anything else).
-      if (row != null &&
-          cur != dest &&
-          p.dirname(cur!) == p.dirname(dest) &&
+      final newFile = cur != dest &&
+          p.dirname(cur) == p.dirname(dest) &&
           p.basenameWithoutExtension(cur) == p.basenameWithoutExtension(dest) &&
-          await File(cur).exists() &&
-          !await deleteMusicFile(cur, deleteFile: deleteFile, deleteOld: deleteOld)) {
-        return const ReplaceResult.error(ReplaceCause.deleteRefused);
+          await File(cur).exists();
+      Future<bool> dropNew() async => !newFile || await deleteMusicFile(cur, deleteFile: deleteFile, deleteOld: deleteOld);
+      String? published;
+      if (publishAs != null) {
+        // Old file first at its place (another extension: no clash), then the new one goes; a refusal removes it again.
+        if (cur == dest && await File(dest).exists() && !await deleteMusicFile(dest, deleteFile: deleteFile, deleteOld: deleteOld)) {
+          return const ReplaceResult.error(ReplaceCause.deleteRefused);
+        }
+        published = await publishAs!(e.file, dest);
+        if (published != null && published != dest) {
+          await deleteMusicFile(published, deleteFile: deleteFile, deleteOld: deleteOld);
+          return const ReplaceResult.error(ReplaceCause.io, 'name taken');
+        }
+        if (published != null && !await dropNew()) {
+          await deleteMusicFile(dest, deleteFile: deleteFile, deleteOld: deleteOld);
+          return const ReplaceResult.error(ReplaceCause.deleteRefused);
+        }
       }
-      await part.rename(dest);
-      if (row != null) {
-        await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(
-          TracksCompanion(
-            path: Value(dest),
-            format: Value(m['format'] as String? ?? row.format),
-            bitrateKbps: Value(m['bitrateKbps'] as int?),
-            sizeBytes: Value(m['sizeBytes'] as int? ?? row.sizeBytes),
-            mtimeMs: Value(m['mtimeMs'] as int? ?? row.mtimeMs),
-            durationMs: Value(m['durationMs'] as int? ?? row.durationMs),
-            sha256: Value(m['sha256'] as String?),
-            sampleRateHz: Value(m['sampleRateHz'] as int?),
-            bitDepth: Value(m['bitDepth'] as int?),
-            channels: Value(m['channels'] as int?),
-          ),
-        );
+      if (published == null) {
+        await File(e.file).copy(part.path);
+        if (await part.length() != await File(e.file).length()) {
+          return const ReplaceResult.error(ReplaceCause.io, 'size');
+        }
+        if (!await dropNew()) return const ReplaceResult.error(ReplaceCause.deleteRefused);
+        await part.rename(dest);
       }
+      await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(
+        TracksCompanion(
+          path: Value(dest),
+          format: Value(m['format'] as String? ?? row.format),
+          bitrateKbps: Value(m['bitrateKbps'] as int?),
+          sizeBytes: Value(m['sizeBytes'] as int? ?? row.sizeBytes),
+          mtimeMs: Value(m['mtimeMs'] as int? ?? row.mtimeMs),
+          durationMs: Value(m['durationMs'] as int? ?? row.durationMs),
+          sha256: Value(m['sha256'] as String?),
+          sampleRateHz: Value(m['sampleRateHz'] as int?),
+          bitDepth: Value(m['bitDepth'] as int?),
+          channels: Value(m['channels'] as int?),
+        ),
+      );
       await remove(e);
       return const ReplaceResult.ok();
     } on Object catch (err, st) {

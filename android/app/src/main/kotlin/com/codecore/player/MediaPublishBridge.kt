@@ -32,7 +32,7 @@ object MediaPublishBridge {
                 result.success(Build.VERSION.SDK_INT)
                 return@setMethodCallHandler
             }
-            if (call.method != "publish" && call.method != "replace") {
+            if (call.method != "publish" && call.method != "replace" && call.method != "publishAt") {
                 result.notImplemented()
                 return@setMethodCallHandler
             }
@@ -59,7 +59,15 @@ object MediaPublishBridge {
             }
             Thread {
                 try {
-                    val out = publish(context, File(path), call.argument<String>("subdir") ?: "", call.argument<String>("volume") ?: MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                    val vol = call.argument<String>("volume") ?: MediaStore.VOLUME_EXTERNAL_PRIMARY
+                    // publishAt: `rel` is the folder inside Music and `name` the file name, both exactly as given.
+                    val out = if (call.method == "publishAt") {
+                        val rel = call.argument<String>("rel") ?: ""
+                        publishIn(context, File(path), cleanRel(rel), call.argument<String>("name") ?: File(path).name, vol)
+                    } else {
+                        val sub = cleanRel(call.argument<String>("subdir") ?: "")
+                        publishIn(context, File(path), if (sub.isEmpty()) DIR else "$DIR/$sub", File(path).name, vol)
+                    }
                     main.post { result.success(out) }
                 } catch (e: Exception) {
                     main.post { result.error("publish", e.message, null) }
@@ -104,22 +112,23 @@ object MediaPublishBridge {
         resolver.delete(
             pending,
             "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND ${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.IS_PENDING} = 1",
-            arrayOf("${Environment.DIRECTORY_MUSIC}/$rel/", name),
+            arrayOf(if (rel.isEmpty()) "${Environment.DIRECTORY_MUSIC}/" else "${Environment.DIRECTORY_MUSIC}/$rel/", name),
         )
     }
 
-    private fun publish(context: Context, src: File, subdir: String, volume: String): String {
-        val sub = subdir.split('/').filter { it.isNotEmpty() && it != "." && it != ".." }.joinToString("/")
-        val rel = if (sub.isEmpty()) DIR else "$DIR/$sub"
-        val mime = audioMime(src.extension)
+    private fun cleanRel(s: String) = s.split('/').filter { it.isNotEmpty() && it != "." && it != ".." }.joinToString("/")
+
+    /** [rel] is the folder inside Music ("" = Music itself); a clash is renamed by MediaStore, the real path returned. */
+    private fun publishIn(context: Context, src: File, rel: String, name: String, volume: String): String {
+        val mime = audioMime(File(name).extension)
         val values = ContentValues().apply {
-            put(MediaStore.Audio.Media.DISPLAY_NAME, src.name)
+            put(MediaStore.Audio.Media.DISPLAY_NAME, name)
             put(MediaStore.Audio.Media.MIME_TYPE, mime)
-            put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/$rel")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, if (rel.isEmpty()) Environment.DIRECTORY_MUSIC else "${Environment.DIRECTORY_MUSIC}/$rel")
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         val resolver = context.contentResolver
-        dropOrphans(resolver, rel, src.name, volume)
+        dropOrphans(resolver, rel, name, volume)
         val uri = resolver.insert(MediaStore.Audio.Media.getContentUri(volume), values)
             ?: throw IllegalStateException("MediaStore refused the insert")
         try {
@@ -135,6 +144,6 @@ object MediaPublishBridge {
         }
         // No DATA column: the primary Music folder, or fail (a guessed SD path would be wrong).
         if (volume != MediaStore.VOLUME_EXTERNAL_PRIMARY) throw IllegalStateException("MediaStore gave no path")
-        return File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "$rel/${src.name}").path
+        return File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "$rel/$name").path
     }
 }

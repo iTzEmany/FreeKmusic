@@ -117,6 +117,15 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('the unavailable cell says its label once for TalkBack', (t) async {
+    final sem = t.ensureSemantics();
+    final h = await _open(t);
+    final label = t.getSemantics(find.bySemanticsLabel(RegExp('Non più disponibili online')).first).label;
+    expect('Non più disponibili online'.allMatches(label), hasLength(1), reason: label);
+    sem.dispose();
+    await h.dispose(t);
+  });
+
   testWidgets('Arricchisci asks for the 3 listed tracks and leaves the hand-picked cover alone (D-117, D-121)', (t) async {
     final job = _FakeEnrich();
     final h = await _open(t, extra: [enrichJobProvider.overrideWith(() => job)]);

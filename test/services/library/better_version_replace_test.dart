@@ -234,4 +234,85 @@ void main() {
     expect((await svc().replace(await nested())).ok, isTrue);
     expect(Directory(p.join(support, 'better')).listSync(), isEmpty);
   });
+
+  group('publishAs (Android MediaStore)', () {
+    BetterVersionService withPub(PublishAs pub, {Future<void> Function(String)? del, Future<List<String>> Function(List<String>)? dlg}) =>
+        BetterVersionService(
+          db: db,
+          youtube: _Unused(),
+          reader: _Reader(),
+          trash: AppTrash(supportDir: () async => support, db: db),
+          supportDir: () async => support,
+          writeTagsEnabled: () => false,
+          writeTags: (_, _) async => const FileStamp(1, 1),
+          deleteOld: dlg,
+          deleteFile: del,
+          publishAs: pub,
+        );
+
+    Future<String?> okPub(String src, String dest) async {
+      File(dest).writeAsStringSync(File(src).readAsStringSync());
+      return dest;
+    }
+
+    test('published at the old folder and name, then the old file is deleted', () async {
+      final calls = <String>[];
+      final r = await withPub((s, d) {
+        calls.add(p.basename(d));
+        return okPub(s, d);
+      }).replace(await candidate());
+      expect(r.ok, isTrue);
+      expect(calls, ['Song.m4a']);
+      expect((await row()).path, p.join(music, 'Song.m4a'));
+      expect(File(p.join(music, 'Song.mp3')).existsSync(), isFalse);
+      expect(File('$music/Song.m4a.part').existsSync(), isFalse);
+    });
+
+    test('publish refused: nothing changed, trash empty', () async {
+      final r = await withPub((_, _) async => throw const FileSystemException('MediaStore refused')).replace(await candidate());
+      expect(r.cause, ReplaceCause.io);
+      expect(File(p.join(music, 'Song.mp3')).readAsStringSync(), 'old-bytes');
+      expect((await row()).path, p.join(music, 'Song.mp3'));
+      expect(await AppTrash(supportDir: () async => support, db: db).list(), isEmpty);
+    });
+
+    test('delete of the old file refused after the publish: the published file is removed, row back', () async {
+      final r = await withPub(okPub,
+          del: (x) async {
+            if (x.endsWith('.mp3')) throw const FileSystemException('refused');
+            File(x).deleteSync();
+          },
+          dlg: (_) async => const []).replace(await candidate());
+      expect(r.cause, ReplaceCause.deleteRefused);
+      expect(File(p.join(music, 'Song.m4a')).existsSync(), isFalse);
+      expect(File(p.join(music, 'Song.mp3')).readAsStringSync(), 'old-bytes');
+      expect((await row()).path, p.join(music, 'Song.mp3'));
+      expect(await AppTrash(supportDir: () async => support, db: db).list(), isEmpty);
+    });
+
+    test('same extension: old deleted first, then published; a publish failure writes the old back', () async {
+      final back = <String>[];
+      var n = 0;
+      final r = await withPub((s, d) async {
+        if (n++ == 0) throw const FileSystemException('refused');
+        back.add(File(s).readAsStringSync());
+        return okPub(s, d);
+      }).replace(await candidate(ext: 'mp3'));
+      expect(r.cause, ReplaceCause.io);
+      expect(back, ['old-bytes']);
+      expect(File(p.join(music, 'Song.mp3')).readAsStringSync(), 'old-bytes');
+      expect(await AppTrash(supportDir: () async => support, db: db).list(), isEmpty);
+    });
+
+    test('a renamed result («Song (1).m4a») is removed and the replace fails', () async {
+      final r = await withPub((s, d) async {
+        final other = p.join(p.dirname(d), 'Song (1).m4a');
+        File(other).writeAsStringSync('x');
+        return other;
+      }).replace(await candidate());
+      expect(r.ok, isFalse);
+      expect(File(p.join(music, 'Song (1).m4a')).existsSync(), isFalse);
+      expect((await row()).path, p.join(music, 'Song.mp3'));
+    });
+  });
 }

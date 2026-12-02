@@ -171,7 +171,7 @@ class _Unavailable extends ConsumerWidget {
               ),
             ),
           ),
-          Text(l.healthCatUnavailable, style: small),
+          ExcludeSemantics(child: Text(l.healthCatUnavailable, style: small)), // the cell's label already says it
           if (!done) Text(l.healthNotChecked, style: small),
           if (done && av.stoppedByLimit) Text(l.healthCheckPartial, style: small),
           check,

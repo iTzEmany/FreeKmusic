@@ -199,6 +199,50 @@ void main() {
     expect((await db.select(db.tracks).get()).single.path, track.path);
   });
 
+  test('restore with no row (track deleted meanwhile): refused, no file written, entry kept', () async {
+    final e = await trash().put(track);
+    File(track.path).deleteSync();
+    await db.delete(db.tracks).go();
+    final r = await trash().restore(e);
+    expect(r.cause, ReplaceCause.io);
+    expect(File(track.path).existsSync(), isFalse);
+    expect(await trash().list(), hasLength(1));
+  });
+
+  test('restore through publishAs: old file published first, then the new one deleted; a refusal removes the old again', () async {
+    final e = await trash().put(track);
+    File(track.path).deleteSync();
+    final nu = File(p.join(music, 'Song.m4a'))..writeAsStringSync('new');
+    await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(TracksCompanion(path: Value(nu.path)));
+    final log = <String>[];
+    Future<String?> pub(String src, String dest) async {
+      log.add('publish ${p.basename(dest)}');
+      File(dest).writeAsStringSync(File(src).readAsStringSync());
+      return dest;
+    }
+
+    final refusing = AppTrash(
+      supportDir: () async => support,
+      db: db,
+      publishAs: pub,
+      deleteFile: (x) async => throw const FileSystemException('refused'),
+      deleteOld: (_) async => const [],
+    );
+    expect((await refusing.restore(e)).cause, ReplaceCause.deleteRefused);
+    expect(nu.existsSync(), isTrue);
+    expect(File(track.path).existsSync(), isTrue); // the dialog also refused for the published copy ...
+    // ... so only the new file is the one still referenced by the row
+    expect((await db.select(db.tracks).get()).single.path, nu.path);
+    File(track.path).deleteSync();
+    log.clear();
+    final ok = AppTrash(supportDir: () async => support, db: db, publishAs: pub);
+    expect((await ok.restore(e)).ok, isTrue);
+    expect(log, ['publish Song.mp3']);
+    expect(await File(track.path).readAsString(), 'old-bytes');
+    expect(nu.existsSync(), isFalse);
+    expect((await db.select(db.tracks).get()).single.path, track.path);
+  });
+
   test('restore when another row owns the old path: refused, no partial file', () async {
     final e = await trash().put(track);
     File(track.path).deleteSync();

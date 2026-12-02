@@ -10,7 +10,7 @@ import 'database_providers.dart';
 import 'library_providers.dart';
 import 'settings_providers.dart';
 import 'startup_providers.dart' show startupSettledProvider;
-import 'youtube_providers.dart' show youtubeServiceProvider;
+import 'youtube_providers.dart' show mediaPublisherProvider, youtubeServiceProvider;
 
 /// «Cerca una versione migliore» needs yt-dlp: full flavor only.
 final betterVersionAvailableProvider = Provider<bool>((ref) => kEnableYoutube);
@@ -20,6 +20,7 @@ final appTrashProvider = Provider<AppTrash>(
     supportDir: appSupportDir,
     db: ref.watch(databaseProvider),
     deleteOld: deleteWithSystemDialog, // the same delete path as a replacement
+    publishAs: ref.watch(mediaPublisherProvider).publishAs,
   ),
 );
 
@@ -41,6 +42,7 @@ final betterVersionServiceProvider = Provider<BetterVersionService>((ref) {
     },
     writeTags: (path, changes) async => (await ref.read(safeTagWriterProvider.future)).write(path, changes),
     deleteOld: deleteWithSystemDialog,
+    publishAs: ref.watch(mediaPublisherProvider).publishAs,
   );
 });
 

@@ -64,6 +64,7 @@ class BetterVersionService {
     required this.writeTags,
     this.deleteOld,
     this.deleteFile,
+    this.publishAs,
   });
 
   final AppDatabase db;
@@ -81,6 +82,9 @@ class BetterVersionService {
 
   /// Replaceable in tests to force a refused delete.
   final Future<void> Function(String path)? deleteFile;
+
+  /// Android: the new file is written through MediaStore (see [PublishAs]); null in tests and on desktop.
+  final PublishAs? publishAs;
 
   /// A fresh folder of its own in `better/`: a failed or cancelled download is dropped with it.
   Future<Directory> _betterDir() async {
@@ -208,13 +212,31 @@ class BetterVersionService {
     AppTrashEntry? entry;
     var rowChanged = false;
     var newWritten = false;
+    var oldGone = false;
     try {
       entry = await trash.put(t);
-      final part = File('$newPath.part');
-      await temp.copy(part.path);
-      if (await part.length() != await temp.length()) throw const FileSystemException('size');
-      await part.rename(newPath); // same path: replaces the old file, which is in the trash
-      newWritten = true;
+      // Through MediaStore a file cannot be overwritten (it would be renamed «(1)»): the old one goes first.
+      if (publishAs != null && samePath && await File(newPath).exists()) {
+        if (!await _deleteOld(oldPath)) {
+          await _undo(t, entry, newPath, samePath, false, newWritten: false);
+          return const ReplaceResult.error(ReplaceCause.deleteRefused);
+        }
+        oldGone = true;
+      }
+      final published = await publishAs?.call(c.tempPath, newPath);
+      if (published != null) {
+        if (published != newPath) {
+          await deleteMusicFile(published, deleteOld: deleteOld); // the clash copy is ours: it goes
+          throw FileSystemException('MediaStore renamed the new file to $published', newPath);
+        }
+        newWritten = true;
+      } else {
+        final part = File('$newPath.part');
+        await temp.copy(part.path);
+        if (await part.length() != await temp.length()) throw const FileSystemException('size');
+        await part.rename(newPath); // same path: replaces the old file, which is in the trash
+        newWritten = true;
+      }
       final info = await reader.read(newPath, withCover: false);
       final stat = await File(newPath).stat();
       await db.transaction(() async {
@@ -239,7 +261,7 @@ class BetterVersionService {
     } on Object catch (e, st) {
       AppLog.w('replace failed, undoing', e, st);
       if (entry != null) {
-        await _undo(t, entry, newPath, samePath, rowChanged, newWritten: newWritten);
+        await _undo(t, entry, newPath, samePath, rowChanged, newWritten: newWritten, oldGone: oldGone);
       }
       return ReplaceResult.error(ReplaceCause.io, '$e');
     }
@@ -258,7 +280,7 @@ class BetterVersionService {
   /// Back to the start: the old row values, the old file (from the trash when
   /// the new one took its place), no new file, no trash entry.
   Future<void> _undo(Track t, AppTrashEntry entry, String newPath, bool samePath, bool rowChanged,
-      {bool newWritten = true}) async {
+      {bool newWritten = true, bool oldGone = false}) async {
     try {
       if (rowChanged) {
         await (db.update(db.tracks)..where((x) => x.id.equals(t.id))).write(TracksCompanion(
@@ -275,11 +297,18 @@ class BetterVersionService {
         ));
       }
       if (samePath) {
-        if (newWritten) await File(entry.file).copy(t.path);
+        if (publishAs != null) {
+          // The new file goes, the old one is written back from the trash (no overwrite through MediaStore).
+          if (newWritten && await File(newPath).exists()) await deleteMusicFile(newPath, deleteOld: deleteOld);
+          if ((newWritten || oldGone) && !await File(t.path).exists()) await publishAs!(entry.file, t.path);
+        } else if (newWritten) {
+          await File(entry.file).copy(t.path);
+        }
       } else {
-        // Only the file this run made, next to the old one.
-        final f = File(newPath);
-        if (newWritten && await f.exists()) await f.delete();
+        // Only the file this run made, next to the old one (a published one is the app's: plain delete, else the dialog).
+        if (newWritten && await File(newPath).exists() && !await deleteMusicFile(newPath, deleteOld: deleteOld)) {
+          AppLog.e('replace undo: the new file stays at $newPath');
+        }
       }
       final part = File('$newPath.part');
       if (await part.exists()) await part.delete();
