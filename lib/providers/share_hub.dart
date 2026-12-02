@@ -10,11 +10,13 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../core/app_log.dart';
 import '../data/db/app_database.dart';
+import '../data/repositories/device_inventory_repository.dart';
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/jam/jam_host.dart';
 import 'jam_gate_providers.dart';
 import '../services/share/device_identity.dart';
 import '../services/share/discovery.dart';
+import '../services/backup/track_resolver.dart';
 import '../services/share/lan_client.dart';
 import '../l10n/app_localizations.dart';
 import '../services/share/offers.dart';
@@ -813,6 +815,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       '/pair': pairing.buildRouter().call,
       '/sync': buildSyncRouter(
         export: sync.export,
+        exportInventory: sync.inventory,
         exportFavorites: sync.favorites,
         exportStreams: sync.streams,
         exportTombstones: sync.tombstones,
@@ -902,6 +905,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       mine: device.mine,
       keepTexts: (page) => repo.newTexts(page, resolver),
     );
+    if (device.mine) await _saveInventory(client, device, peer, resolver);
     final settings = ref.read(settingsProvider);
     final index = await ref.read(downloadIndexProvider.future);
     return repo.plan(
@@ -913,6 +917,18 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       history: settings.recordHistory,
       hasFile: (k) => index.pathForKey(k) != null,
     );
+  }
+
+  /// Keeps what [device] holds for the rules «non presente su…» (D-796); a failure only leaves the old copy.
+  Future<void> _saveInventory(SyncClient client, TrustedDevice device, Peer peer, TrackResolver resolver) async {
+    try {
+      final refs = await client.inventory(peer.host, peer.tlsPort!, pin: device.fingerprint);
+      if (refs != null) {
+        await DeviceInventoryRepository(ref.read(databaseProvider)).replace(device.id, device.name, refs, resolver);
+      }
+    } on Object catch (e, st) {
+      AppLog.w('sync: the inventory of ${device.name} was not saved', e, st);
+    }
   }
 
   /// Writes the playlists of [plan]; its collections only when [collections] (the user confirmed them). Returns

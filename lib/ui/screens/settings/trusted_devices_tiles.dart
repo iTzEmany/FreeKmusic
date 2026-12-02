@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../data/repositories/device_inventory_repository.dart';
+import '../../../providers/database_providers.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/share_providers.dart';
 import '../../../services/share/trusted_devices.dart';
@@ -33,7 +35,10 @@ class _DeviceTile extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true) ref.read(trustedDevicesProvider.notifier).revoke(device.id);
+    if (ok == true) {
+      ref.read(trustedDevicesProvider.notifier).revoke(device.id);
+      await DeviceInventoryRepository(ref.read(databaseProvider)).remove(device.id);
+    }
   }
 
   @override

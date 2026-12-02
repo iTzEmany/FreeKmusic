@@ -9,7 +9,7 @@ import 'tables.dart';
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 27;
+const kSchemaVersion = 28;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
@@ -43,6 +43,8 @@ const kTombstoneKeep = Duration(days: 180);
     FavoriteCollections,
     SyncTombstones,
     OfflineFiles,
+    DeviceInventories,
+    DeviceTracks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -289,6 +291,11 @@ class AppDatabase extends _$AppDatabase {
       }
       // Additive and empty (D-802); createTable is IF NOT EXISTS, so a table from a newer fixture is fine.
       if (from < 27) await m.createTable(offlineFiles);
+      // Additive and empty (D-796): the inventories of my other devices, filled at the next sync.
+      if (from < 28) {
+        await m.createTable(deviceInventories);
+        await m.createTable(deviceTracks);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

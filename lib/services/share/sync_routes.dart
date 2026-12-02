@@ -35,11 +35,14 @@ const kMaxWantedTracks = 500;
 ///   saved or hearted (`StreamEntry`, with dates), deletions (`{kind, key, deletedAt}`), the settings that do not
 ///   depend on the device ([syncedSettings]), the latest listens, the tags and the tags of each track. Any other
 ///   trusted caller gets every list empty (and the server reads nothing), so nothing is deleted there.
+/// * `GET /inventory` — the music this device holds (`{v: 1, at, tracks}`, at most [kMaxSyncItems]), mine only (403 to
+///   any other trusted caller).
 /// * `POST /texts` `{after}` — lyrics and curiosities of the library tracks with an id above `after`, one page
 ///   ([kTextsPerPage]) with the id to continue from (`next`, null at the end), mine only (empty to anyone else).
 /// * `POST /want` — «send me these tracks»: answered by an offer in the other direction.
 Router buildSyncRouter({
   required Future<List<RemotePlaylist>> Function() export,
+  Future<List<TrackRef>> Function()? exportInventory,
   required Future<List<FavoriteCollectionData>> Function() exportFavorites,
   required Future<List<StreamEntry>> Function() exportStreams,
   required Future<List<TombstoneData>> Function() exportTombstones,
@@ -87,6 +90,19 @@ Router buildSyncRouter({
     // Several MB of JSON: encoded in an isolate so the server's own thread (the UI's) does not stall.
     return Response(200, body: await _encodeOffThread(body), headers: {'content-type': 'application/json'});
   });
+
+  if (exportInventory != null) {
+    router.get('/inventory', (Request r) async {
+      final fp = trustedCaller(r);
+      if (fp == null || !isMine(fp)) return json(403, {'error': 'not trusted'});
+      final body = {
+        'v': 1,
+        'at': DateTime.now().millisecondsSinceEpoch,
+        'tracks': [for (final t in await exportInventory()) t.toJson()],
+      };
+      return Response(200, body: await _encodeOffThread(body), headers: {'content-type': 'application/json'});
+    });
+  }
 
   router.post('/texts', (Request r) async {
     final fp = trustedCaller(r);

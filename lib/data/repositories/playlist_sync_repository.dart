@@ -72,6 +72,17 @@ class PlaylistSyncRepository {
     ];
   }
 
+  /// What `GET /sync/inventory` sends (D-796): the music (kind 0) present and not hidden, at most [kMaxSyncItems].
+  Future<List<TrackRef>> inventory() async {
+    final folders = {for (final f in await _db.select(_db.folders).get()) f.id: f.path};
+    final rows = await (_db.select(_db.tracks)
+          ..where((t) => t.kind.equals(0) & t.missing.equals(false) & t.ignored.equals(false))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)])
+          ..limit(kMaxSyncItems))
+        .get();
+    return [for (final t in rows) trackRefFor(t, folders)];
+  }
+
   /// What `GET /sync/playlists` sends: every playlist with portable tracks.
   Future<List<RemotePlaylist>> export() {
     return _db.transaction(() async {

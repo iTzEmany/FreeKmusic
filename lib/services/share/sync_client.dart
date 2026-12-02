@@ -115,6 +115,28 @@ class SyncClient {
     );
   }
 
+  /// The music the other device holds (`GET /sync/inventory`, D-796), at most [kMaxSyncItems] refs; null when it has no
+  /// such route (404, an older version) or does not take this device for one of its own (403): the sync goes on without.
+  Future<List<TrackRef>?> inventory(String host, int tlsPort, {required String pin}) async {
+    final Map<String, dynamic> body;
+    try {
+      body = await _reply(
+        () => _client.secureGet(host, tlsPort, '/sync/inventory', pin: pin, receiveTimeout: kCollectionsTimeout),
+        missingOk: true,
+      );
+    } on _NoCollectionRoutes {
+      return null;
+    } on SyncException catch (e) {
+      if (e.error == SyncError.notTrusted) return null;
+      rethrow;
+    }
+    if (body['v'] != 1) return null;
+    return [
+      for (final t in _list(body, 'tracks'))
+        if (t is Map<String, dynamic>) TrackRef.fromJson(t),
+    ];
+  }
+
   /// The texts page by page, only the ones [keep] lets through (the news, so the rest is never held in memory),
   /// until the other device has no more. Bounded: at most [kMaxSyncItems] rows read (the first ones by track id,
   /// empty pages included), [maxChars] characters kept; a page that does not move forward ends the reading.

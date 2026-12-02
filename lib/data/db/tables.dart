@@ -610,3 +610,32 @@ class OfflineFiles extends Table {
   @override
   Set<Column> get primaryKey => {streamKey};
 }
+
+/// What another device of mine holds (v28, D-796): the last inventory received at sync, a local cache never backed up
+/// nor synced. One row per device.
+@DataClassName('DeviceInventory')
+class DeviceInventories extends Table {
+  @override
+  String get tableName => 'device_inventories';
+
+  TextColumn get deviceId => text()();
+  TextColumn get name => text()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get total => integer()();
+
+  @override
+  Set<Column> get primaryKey => {deviceId};
+}
+
+/// The tracks of this library that the device [deviceId] also has (resolved here at sync); gone with the track.
+@DataClassName('DeviceTrack')
+class DeviceTracks extends Table {
+  @override
+  String get tableName => 'device_tracks';
+
+  TextColumn get deviceId => text()();
+  IntColumn get trackId => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {deviceId, trackId};
+}
