@@ -36,6 +36,7 @@ import 'cleanup_tiles.dart';
 import 'advanced_section.dart';
 import 'backup_section.dart';
 import 'download_settings_tiles.dart';
+import 'offline_tiles.dart';
 import 'stream_cache_tile.dart';
 import 'quality_tiles.dart';
 import 'auto_backup_tile.dart';
@@ -415,6 +416,7 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
           ),
         const DownloadLocationTile(),
         const StreamCacheTile(),
+        const OfflineTiles(),
         const QualityTile(stream: false),
         const QualityTile(stream: true),
         const AutoBackupTile(),

@@ -13799,6 +13799,371 @@ class SyncTombstonesCompanion extends UpdateCompanion<SyncTombstone> {
   }
 }
 
+class $OfflineFilesTable extends OfflineFiles
+    with TableInfo<$OfflineFilesTable, OfflineFile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OfflineFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _streamKeyMeta = const VerificationMeta(
+    'streamKey',
+  );
+  @override
+  late final GeneratedColumn<String> streamKey = GeneratedColumn<String>(
+    'stream_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta(
+    'fileName',
+  );
+  @override
+  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
+    'file_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<int> bytes = GeneratedColumn<int>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<int> addedAt = GeneratedColumn<int>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    streamKey,
+    fileName,
+    bytes,
+    source,
+    addedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'offline_files';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OfflineFile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('stream_key')) {
+      context.handle(
+        _streamKeyMeta,
+        streamKey.isAcceptableOrUnknown(data['stream_key']!, _streamKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_streamKeyMeta);
+    }
+    if (data.containsKey('file_name')) {
+      context.handle(
+        _fileNameMeta,
+        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileNameMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {streamKey};
+  @override
+  OfflineFile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OfflineFile(
+      streamKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stream_key'],
+      )!,
+      fileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_name'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bytes'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}added_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OfflineFilesTable createAlias(String alias) {
+    return $OfflineFilesTable(attachedDatabase, alias);
+  }
+}
+
+class OfflineFile extends DataClass implements Insertable<OfflineFile> {
+  final String streamKey;
+  final String fileName;
+  final int bytes;
+
+  /// Which list asked for it: 0 favourite, 1 daylist, 2 recent, 3 playlist.
+  final int source;
+  final int addedAt;
+  const OfflineFile({
+    required this.streamKey,
+    required this.fileName,
+    required this.bytes,
+    required this.source,
+    required this.addedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['stream_key'] = Variable<String>(streamKey);
+    map['file_name'] = Variable<String>(fileName);
+    map['bytes'] = Variable<int>(bytes);
+    map['source'] = Variable<int>(source);
+    map['added_at'] = Variable<int>(addedAt);
+    return map;
+  }
+
+  OfflineFilesCompanion toCompanion(bool nullToAbsent) {
+    return OfflineFilesCompanion(
+      streamKey: Value(streamKey),
+      fileName: Value(fileName),
+      bytes: Value(bytes),
+      source: Value(source),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory OfflineFile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OfflineFile(
+      streamKey: serializer.fromJson<String>(json['streamKey']),
+      fileName: serializer.fromJson<String>(json['fileName']),
+      bytes: serializer.fromJson<int>(json['bytes']),
+      source: serializer.fromJson<int>(json['source']),
+      addedAt: serializer.fromJson<int>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'streamKey': serializer.toJson<String>(streamKey),
+      'fileName': serializer.toJson<String>(fileName),
+      'bytes': serializer.toJson<int>(bytes),
+      'source': serializer.toJson<int>(source),
+      'addedAt': serializer.toJson<int>(addedAt),
+    };
+  }
+
+  OfflineFile copyWith({
+    String? streamKey,
+    String? fileName,
+    int? bytes,
+    int? source,
+    int? addedAt,
+  }) => OfflineFile(
+    streamKey: streamKey ?? this.streamKey,
+    fileName: fileName ?? this.fileName,
+    bytes: bytes ?? this.bytes,
+    source: source ?? this.source,
+    addedAt: addedAt ?? this.addedAt,
+  );
+  OfflineFile copyWithCompanion(OfflineFilesCompanion data) {
+    return OfflineFile(
+      streamKey: data.streamKey.present ? data.streamKey.value : this.streamKey,
+      fileName: data.fileName.present ? data.fileName.value : this.fileName,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      source: data.source.present ? data.source.value : this.source,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OfflineFile(')
+          ..write('streamKey: $streamKey, ')
+          ..write('fileName: $fileName, ')
+          ..write('bytes: $bytes, ')
+          ..write('source: $source, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(streamKey, fileName, bytes, source, addedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OfflineFile &&
+          other.streamKey == this.streamKey &&
+          other.fileName == this.fileName &&
+          other.bytes == this.bytes &&
+          other.source == this.source &&
+          other.addedAt == this.addedAt);
+}
+
+class OfflineFilesCompanion extends UpdateCompanion<OfflineFile> {
+  final Value<String> streamKey;
+  final Value<String> fileName;
+  final Value<int> bytes;
+  final Value<int> source;
+  final Value<int> addedAt;
+  final Value<int> rowid;
+  const OfflineFilesCompanion({
+    this.streamKey = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.source = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OfflineFilesCompanion.insert({
+    required String streamKey,
+    required String fileName,
+    required int bytes,
+    required int source,
+    required int addedAt,
+    this.rowid = const Value.absent(),
+  }) : streamKey = Value(streamKey),
+       fileName = Value(fileName),
+       bytes = Value(bytes),
+       source = Value(source),
+       addedAt = Value(addedAt);
+  static Insertable<OfflineFile> custom({
+    Expression<String>? streamKey,
+    Expression<String>? fileName,
+    Expression<int>? bytes,
+    Expression<int>? source,
+    Expression<int>? addedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (streamKey != null) 'stream_key': streamKey,
+      if (fileName != null) 'file_name': fileName,
+      if (bytes != null) 'bytes': bytes,
+      if (source != null) 'source': source,
+      if (addedAt != null) 'added_at': addedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OfflineFilesCompanion copyWith({
+    Value<String>? streamKey,
+    Value<String>? fileName,
+    Value<int>? bytes,
+    Value<int>? source,
+    Value<int>? addedAt,
+    Value<int>? rowid,
+  }) {
+    return OfflineFilesCompanion(
+      streamKey: streamKey ?? this.streamKey,
+      fileName: fileName ?? this.fileName,
+      bytes: bytes ?? this.bytes,
+      source: source ?? this.source,
+      addedAt: addedAt ?? this.addedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (streamKey.present) {
+      map['stream_key'] = Variable<String>(streamKey.value);
+    }
+    if (fileName.present) {
+      map['file_name'] = Variable<String>(fileName.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<int>(bytes.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<int>(addedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OfflineFilesCompanion(')
+          ..write('streamKey: $streamKey, ')
+          ..write('fileName: $fileName, ')
+          ..write('bytes: $bytes, ')
+          ..write('source: $source, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13840,6 +14205,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FavoriteCollectionsTable favoriteCollections =
       $FavoriteCollectionsTable(this);
   late final $SyncTombstonesTable syncTombstones = $SyncTombstonesTable(this);
+  late final $OfflineFilesTable offlineFiles = $OfflineFilesTable(this);
   late final Index tracksAlbumKey = Index(
     'tracks_album_key',
     'CREATE INDEX tracks_album_key ON tracks (album_key)',
@@ -13931,6 +14297,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     artistNotSame,
     favoriteCollections,
     syncTombstones,
+    offlineFiles,
     tracksAlbumKey,
     tracksArtist,
     tracksFavorite,
@@ -23956,6 +24323,215 @@ typedef $$SyncTombstonesTableProcessedTableManager =
       SyncTombstone,
       PrefetchHooks Function()
     >;
+typedef $$OfflineFilesTableCreateCompanionBuilder =
+    OfflineFilesCompanion Function({
+      required String streamKey,
+      required String fileName,
+      required int bytes,
+      required int source,
+      required int addedAt,
+      Value<int> rowid,
+    });
+typedef $$OfflineFilesTableUpdateCompanionBuilder =
+    OfflineFilesCompanion Function({
+      Value<String> streamKey,
+      Value<String> fileName,
+      Value<int> bytes,
+      Value<int> source,
+      Value<int> addedAt,
+      Value<int> rowid,
+    });
+
+class $$OfflineFilesTableFilterComposer
+    extends Composer<_$AppDatabase, $OfflineFilesTable> {
+  $$OfflineFilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get streamKey => $composableBuilder(
+    column: $table.streamKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OfflineFilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $OfflineFilesTable> {
+  $$OfflineFilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get streamKey => $composableBuilder(
+    column: $table.streamKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OfflineFilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OfflineFilesTable> {
+  $$OfflineFilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get streamKey =>
+      $composableBuilder(column: $table.streamKey, builder: (column) => column);
+
+  GeneratedColumn<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => column);
+
+  GeneratedColumn<int> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+}
+
+class $$OfflineFilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OfflineFilesTable,
+          OfflineFile,
+          $$OfflineFilesTableFilterComposer,
+          $$OfflineFilesTableOrderingComposer,
+          $$OfflineFilesTableAnnotationComposer,
+          $$OfflineFilesTableCreateCompanionBuilder,
+          $$OfflineFilesTableUpdateCompanionBuilder,
+          (
+            OfflineFile,
+            BaseReferences<_$AppDatabase, $OfflineFilesTable, OfflineFile>,
+          ),
+          OfflineFile,
+          PrefetchHooks Function()
+        > {
+  $$OfflineFilesTableTableManager(_$AppDatabase db, $OfflineFilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OfflineFilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OfflineFilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OfflineFilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> streamKey = const Value.absent(),
+                Value<String> fileName = const Value.absent(),
+                Value<int> bytes = const Value.absent(),
+                Value<int> source = const Value.absent(),
+                Value<int> addedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OfflineFilesCompanion(
+                streamKey: streamKey,
+                fileName: fileName,
+                bytes: bytes,
+                source: source,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String streamKey,
+                required String fileName,
+                required int bytes,
+                required int source,
+                required int addedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OfflineFilesCompanion.insert(
+                streamKey: streamKey,
+                fileName: fileName,
+                bytes: bytes,
+                source: source,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OfflineFilesTable, OfflineFile>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OfflineFilesTable,
+                    OfflineFile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OfflineFilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OfflineFilesTable,
+      OfflineFile,
+      $$OfflineFilesTableFilterComposer,
+      $$OfflineFilesTableOrderingComposer,
+      $$OfflineFilesTableAnnotationComposer,
+      $$OfflineFilesTableCreateCompanionBuilder,
+      $$OfflineFilesTableUpdateCompanionBuilder,
+      (
+        OfflineFile,
+        BaseReferences<_$AppDatabase, $OfflineFilesTable, OfflineFile>,
+      ),
+      OfflineFile,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -24012,4 +24588,6 @@ class $AppDatabaseManager {
       $$FavoriteCollectionsTableTableManager(_db, _db.favoriteCollections);
   $$SyncTombstonesTableTableManager get syncTombstones =>
       $$SyncTombstonesTableTableManager(_db, _db.syncTombstones);
+  $$OfflineFilesTableTableManager get offlineFiles =>
+      $$OfflineFilesTableTableManager(_db, _db.offlineFiles);
 }

@@ -4577,5 +4577,40 @@
       }
     }
   },
-  "podcastActionFailed": "The action failed on some episodes"
+  "podcastActionFailed": "The action failed on some episodes",
+  "offlineAutoTitle": "Automatic offline",
+  "offlineAutoSub": "Downloads the songs of the chosen lists by itself, on an unmetered network",
+  "offlineBatteryNotice": "Downloading automatically uses battery",
+  "offlineListFavorites": "Favourites",
+  "offlineListDaylist": "Current daylist",
+  "offlineListRecent": "Last 50 played",
+  "offlineCapTitle": "Space for Offline",
+  "offlineRowTitle": "Offline: {size}",
+  "@offlineRowTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineCleared": "Offline area emptied",
+  "offlineDownloadNow": "Download now",
+  "offlineMeteredAsk": "You are using mobile data. Download anyway?",
+  "offlineSection": "Offline",
+  "offlineProgress": "{done} of {total} songs",
+  "@offlineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineMenuOn": "Offline, on",
+  "offlineMenuOff": "Offline, off",
+  "offlineClearFailed": "Could not empty the Offline area",
+  "offlineClearAsk": "Empty the Offline area? Songs go back to streaming.",
+  "offlineNoNetwork": "No connection: can't download now"
 }

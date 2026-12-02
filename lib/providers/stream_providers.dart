@@ -21,6 +21,7 @@ import 'settings_providers.dart';
 import 'online_providers.dart';
 import 'player_providers.dart' show audioHandlerProvider, currentShadowRowProvider, currentTrackProvider, onlineEntriesProvider, queueProvider;
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
+import 'offline_lookup_provider.dart';
 import 'youtube_providers.dart';
 
 /// Opened once in main (45.4); the limit follows the settings from 45.6.
@@ -61,6 +62,7 @@ final streamPreparerProvider = Provider<StreamPreparer>((ref) {
     cache: ref.watch(streamCacheProvider),
     tracks: ref.watch(trackRepositoryProvider),
     youtube: ref.watch(youtubeServiceProvider),
+    offlineFile: ref.watch(offlineStoreLookupProvider)?.fileFor,
     isMetered: () async => (await ref.read(networkProbeProvider).current()).metered,
     prefetchOnMetered: () => ref.read(settingsProvider).prefetchOnMobile,
     quality: () => ref.read(settingsProvider).streamQuality,
@@ -112,6 +114,8 @@ final streamPromoterProvider = Provider<StreamPromoter>((ref) => StreamPromoter(
       cache: ref.watch(streamCacheProvider),
       tracks: ref.watch(trackRepositoryProvider),
       covers: ref.watch(coverStoreProvider),
+      offlineFile: ref.watch(offlineStoreLookupProvider)?.fileFor,
+      offlineRemove: ref.watch(offlineStoreLookupProvider)?.remove,
       downloadFolder: () => resolveDownloadFolder(ref.read(folderRepositoryProvider), location: ref.read(settingsProvider).downloadLocation),
       index: () => ref.read(downloadIndexProvider.future),
       scan: (folder, path) async {
@@ -144,6 +148,7 @@ final queueOfflineOutProvider = FutureProvider.autoDispose<Set<int>?>((ref) asyn
   final queue = await ref.watch(queueProvider.future);
   final online = ref.watch(onlineEntriesProvider);
   final cache = ref.watch(streamCacheProvider);
+  final offline = ref.watch(offlineStoreLookupProvider);
   final handler = ref.read(audioHandlerProvider);
   final out = <int>{};
   for (final t in queue) {
@@ -155,7 +160,7 @@ final queueOfflineOutProvider = FutureProvider.autoDispose<Set<int>?>((ref) asyn
         : t.kind == kStreamKind
             ? keyOfStreamPath(t.path)
             : null;
-    if (key != null && await cache.fileFor(key) == null) out.add(t.id);
+    if (key != null && await offline?.fileFor(key) == null && await cache.fileFor(key) == null) out.add(t.id);
   }
   return out;
 });

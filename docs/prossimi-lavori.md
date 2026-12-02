@@ -185,6 +185,12 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **Test di poco valore** in `settings_store_test` («blurred dock off by default and kept»): da togliere.
 - **Karaoke: ~20 s senza testo** fra il 100 % del download del modello e lo 0 % della separazione (decodifica e caricamento dei modelli): mostrare «Preparo…» (prova sul Redmi, fase 130).
 
+## Debito da «Offline automatico» (fase 175)
+- Un preferito già nella cache dello streaming si scarica di nuovo nell'area Offline (doppia copia; prova 175: 4,1 MB due volte): spostarlo dalla cache invece di riscaricarlo.
+- Un video non più disponibile si ritenta 4 volte a ogni giro e a ogni avvio, senza traccia nell'interfaccia: ricordare il fallimento definitivo e mostrarlo nella sezione Offline.
+- Una riga che punta a un link simbolico resta all'avvio (il bersaglio non si tocca mai).
+- Non provati sul telefono (prova 175): tetto pieno (il minimo è 256 MB), conferma sui dati mobili, «Scarica» da un file Offline, lista «recenti», segni delle playlist intelligenti, TalkBack, backup e ripristino con l'area piena; su Linux il controllo di rete risulta sempre in linea.
+
 ## Debito da «Podcast» (fase 174)
 - «Riproduci dopo» per brani e puntate: l'app ha solo «in coda» in fondo (D-786 → D-820).
 - Un nuovo download di una puntata con un'altra estensione lascia nella playlist una voce nascosta che punta al vecchio file.

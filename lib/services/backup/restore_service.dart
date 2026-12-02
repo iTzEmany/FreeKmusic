@@ -125,11 +125,7 @@ Future<void> _relinkThemeImages(SharedPreferences prefs, Directory themeDir, {Se
 /// «Unisci» settings: the backup wins except for device-bound and id-bound keys;
 /// custom themes are united by id (the backup's wins on the same id). Returns how many
 /// themes did not fit (the list is full); a `theme` setting naming one of them is not applied.
-Future<int> _applyMergedSettings(
-  SharedPreferences prefs,
-  Map<String, dynamic> json,
-  Directory? themeDir,
-) async {
+Future<int> _applyMergedSettings(SharedPreferences prefs, Map<String, dynamic> json, Directory? themeDir) async {
   final rest = {...json}..removeWhere((k, _) => kMergeSkippedKeys.contains(k));
   var dropped = 0;
   final fromBackup = <String>{};
@@ -146,6 +142,15 @@ Future<int> _applyMergedSettings(
     final sel = rest['theme'];
     final id = sel is Map && sel['v'] is String ? customThemeIdOf(sel['v'] as String) : null;
     if (id != null && themes.byId(id) == null) rest.remove('theme');
+  }
+  final marks = rest['offlinePlaylists']; // `p:<uuid>` merge by uuid; `s:<id>` are ids of the other database (D-790)
+  if (marks is Map && marks['v'] is List) {
+    final mineS = prefs.getStringList('offlinePlaylists')?.where((e) => e.startsWith('s:')) ?? const <String>[];
+    final theirs = (marks['v'] as List).map((e) => '$e').where((e) => !e.startsWith('s:'));
+    rest['offlinePlaylists'] = {
+      't': 'list',
+      'v': [...theirs, ...mineS],
+    };
   }
   await applySettingsJson(prefs, rest);
   if (themeDir != null) await _relinkThemeImages(prefs, themeDir, ids: fromBackup);
@@ -166,9 +171,7 @@ Future<RestorePlan> inspectBackup(
     try {
       final entry = ZipDecoder().decodeStream(input).findFile('manifest.json');
       if (entry == null) throw const RestoreException('manifest.json missing');
-      m = jsonDecode(
-        utf8.decode(entry.content as List<int>),
-      ) as Map<String, dynamic>;
+      m = jsonDecode(utf8.decode(entry.content as List<int>)) as Map<String, dynamic>;
     } finally {
       await input.close();
     }
@@ -194,9 +197,7 @@ Future<RestorePlan> inspectBackup(
     schemaVersion: schema,
     trackCount: (m['trackCount'] as num?)?.toInt() ?? 0,
     playlistCount: (m['playlistCount'] as num?)?.toInt() ?? 0,
-    sameDevice:
-        m['deviceId'] == deviceId ||
-        (folders.isNotEmpty && folders.every(exists)),
+    sameDevice: m['deviceId'] == deviceId || (folders.isNotEmpty && folders.every(exists)),
   );
 }
 
@@ -217,9 +218,7 @@ Future<void> stageFullRestore(File zip, Directory staging) async {
         final theme = zipLeaf(f.name, 'theme/'), cover = zipLeaf(f.name, 'covers/');
         if (theme != null) {
           target = p.join(dest, 'theme', theme);
-        } else if (f.name == _stagedDb ||
-            f.name == 'settings.json' ||
-            f.name == _stagedDislikes) {
+        } else if (f.name == _stagedDb || f.name == 'settings.json' || f.name == _stagedDislikes) {
           target = p.join(dest, f.name);
         } else if (cover != null) {
           target = p.join(dest, 'covers', cover);
@@ -258,8 +257,7 @@ Future<bool> applyPendingRestore({
   File? romanizationCacheFile,
 }) async {
   final stagedDb = File(p.join(staging.path, _stagedDb));
-  if (!File(p.join(staging.path, _readyMarker)).existsSync() ||
-      !stagedDb.existsSync()) {
+  if (!File(p.join(staging.path, _readyMarker)).existsSync() || !stagedDb.existsSync()) {
     if (staging.existsSync()) _quietDelete(staging); // half-extracted leftovers
     return false;
   }
@@ -305,10 +303,7 @@ Future<bool> applyPendingRestore({
 
     final settings = File(p.join(staging.path, 'settings.json'));
     if (settings.existsSync()) {
-      await applySettingsJson(
-        prefs,
-        jsonDecode(settings.readAsStringSync()) as Map<String, dynamic>,
-      );
+      await applySettingsJson(prefs, jsonDecode(settings.readAsStringSync()) as Map<String, dynamic>);
     }
     // «Non mi piace» choices replace the current ones; a backup without the
     // file (older than fase 101) leaves them as they are, like downloads.json.

@@ -127,6 +127,7 @@ LogText logText(AppLocalizations l, LogEntry e) {
     ActivityKind.releases => plain(l.logReleases, l.logReleasesSub),
     ActivityKind.podcastRefresh => plain(l.logPodcasts, ''),
     ActivityKind.radio => plain(l.logRadio, ''),
+    ActivityKind.offline => plain(l.offlineSection, ''),
     ActivityKind.ytDlp => plain(l.activityYtDlp, ''),
     ActivityKind.backup =>
       e.failed ? LogText(l.logBackupFailed, '${e.detail?['error'] ?? ''}') : LogText(l.logBackup, l.logBackupSub),

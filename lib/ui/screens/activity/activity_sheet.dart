@@ -24,6 +24,7 @@ import '../../widgets/yt_dlp_outdated_banner.dart';
 import '../import/import_detail_screen.dart';
 import '../library/second_opinion_log_screen.dart';
 import 'activity_log_screen.dart';
+import 'offline_section.dart';
 
 /// Everything that runs in the background, with Cancel where it exists.
 class ActivitySheet extends ConsumerWidget {
@@ -64,6 +65,7 @@ class ActivitySheet extends ConsumerWidget {
               child: Text(l.activityTitle, style: theme.titleMedium),
             ),
             const YtDlpOutdatedBanner(),
+            const OfflineSection(),
             if (state.running.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(CcDims.margin),
@@ -144,6 +146,7 @@ void _cancel(BuildContext context, WidgetRef ref, ActivityItem a) {
     case ActivityKind.playbackFailed:
     case ActivityKind.backup:
     case ActivityKind.vanished:
+    case ActivityKind.offline:
       break;
   }
 }
@@ -289,6 +292,7 @@ String activityTitle(AppLocalizations l, ActivityItem a) => switch (a.kind) {
   ActivityKind.secondOpinion => l.activitySecondOpinion(a.done, a.total),
   ActivityKind.podcastRefresh => l.activityPodcastRefresh,
   ActivityKind.radio => l.activityRadio,
+  ActivityKind.offline => l.offlineSection,
   ActivityKind.ytDlp => l.activityYtDlp,
   ActivityKind.playbackFailed => l.logPlayFailed,
   ActivityKind.backup => l.logBackup,

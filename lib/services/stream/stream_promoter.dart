@@ -30,6 +30,8 @@ class StreamPromoter {
     required this.index,
     required this.scan,
     required this.tag,
+    this.offlineFile,
+    this.offlineRemove,
     this.onShadowMerged,
     this.publish,
     this.workDir,
@@ -41,6 +43,9 @@ class StreamPromoter {
   final StreamCache cache;
   final TrackRepository tracks;
   final CoverStore covers;
+  /// Offline area (175.4): its file is promoted first, then its row goes.
+  final Future<File?> Function(String key)? offlineFile;
+  final Future<void> Function(String key)? offlineRemove;
   final Future<(Directory, Folder)?> Function() downloadFolder;
   final Future<DownloadIndex> Function() index;
   final Future<void> Function(Folder folder, String path) scan;
@@ -57,7 +62,13 @@ class StreamPromoter {
   /// Throws [StreamPromoteException] when the move fails (the cache file stays).
   Future<bool> promote(YtResult r) async {
     final key = r.indexKey;
-    final file = await cache.fileFor(key);
+    File? off;
+    try {
+      off = await offlineFile?.call(key);
+    } on Object catch (e, st) {
+      AppLog.w('stream promoter: offline lookup failed', e, st); // the cache is still tried
+    }
+    final file = off ?? await cache.fileFor(key);
     if (file == null || await tracks.streamRow(key) == null) return false;
     final target = await downloadFolder();
     if (target == null) return false;
@@ -81,6 +92,7 @@ class StreamPromoter {
       }
     }
     cache.forget(key);
+    await _step(key, 'offline', () async => offlineRemove?.call(key));
     // The file is in the downloads now: from here on nothing may lead to a second download.
     // Each step is logged on its own so one failure never skips the others.
     Track? row;

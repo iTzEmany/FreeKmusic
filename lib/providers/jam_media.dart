@@ -33,6 +33,7 @@ import 'online_providers.dart'
         curiosityServiceProvider,
         lyricsChainProvider;
 import 'settings_providers.dart';
+import 'offline_lookup_provider.dart';
 import 'stream_providers.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
 
@@ -236,6 +237,7 @@ class JamMedia {
     _ref().read(streamCacheProvider),
     _ref().read(trackRepositoryProvider),
     index: await _ref().read(downloadIndexProvider.future),
+    offlineFile: _ref().read(offlineStoreLookupProvider)?.fileFor,
   );
 
   /// Our own online items still to play (current and upcoming) stay in the cache (D-81).

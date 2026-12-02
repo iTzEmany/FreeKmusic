@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/repositories/offline_repository.dart';
+import 'package:codecore/services/offline/offline_store.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/services/stream/stream_preparer.dart';
@@ -188,6 +190,57 @@ void main() {
     await _until(() => prep.phases.value.length == 4 && prep.phases.value.values.every((v) => v == StreamPhase.ready));
     expect(yt.started, ['a', 'b', 'c', 'd']);
     expect(yt.maxOpen, 2);
+  });
+
+  test('175.4: network off, the Offline file plays and nothing is downloaded', () async {
+    final offDir = Directory(p.join(root.path, 'offline'));
+    final store = OfflineStore(OfflineRepository(db), () async => offDir);
+    await store.put('youtube:abcdefghijk', File(p.join(root.path, 'x.m4a.part'))..writeAsBytesSync([1, 2]), source: 0);
+    online = false;
+    prep.dispose();
+    prep = StreamPreparer(
+      cache: cache,
+      tracks: tracks,
+      youtube: yt,
+      isMetered: () async => false,
+      offlineFile: store.fileFor,
+      hasNetwork: () async => online,
+    );
+    final f = await prep.cachedFile('youtube:abcdefghijk', _r('abcdefghijk'));
+    expect(f?.path, p.join(offDir.path, 'youtube_abcdefghijk.m4a'));
+    expect((await prep.ready('youtube:abcdefghijk', _r('abcdefghijk'))).path, f!.path);
+    expect(yt.started, isEmpty);
+    expect(await cache.fileFor('youtube:abcdefghijk'), isNull, reason: 'the cache is not filled');
+    expect(await prep.cachedFile('youtube:b', _r('b')), isNull);
+  });
+
+  Future<(OfflineStore, Directory)> offlineWith(String id, List<int> bytes) async {
+    final offDir = Directory(p.join(root.path, 'offline'));
+    final store = OfflineStore(OfflineRepository(db), () async => offDir);
+    await store.put('youtube:$id', File(p.join(root.path, 'o.m4a.part'))..writeAsBytesSync(bytes), source: 0);
+    return (store, offDir);
+  }
+
+  test('175.4: a key in the cache and in Offline plays from Offline (R114); a failing lookup falls back to the cache', () async {
+    final (store, offDir) = await offlineWith('abcdefghijk', [1, 2]);
+    await cache.put('youtube:abcdefghijk', File(p.join(root.path, 'c.m4a.part'))..writeAsBytesSync([3, 4, 5]));
+    prep.dispose();
+    prep = StreamPreparer(cache: cache, tracks: tracks, youtube: yt, isMetered: () async => false, offlineFile: store.fileFor);
+    expect((await prep.cachedFile('youtube:abcdefghijk', _r('abcdefghijk')))?.path, startsWith(offDir.path));
+    prep.dispose();
+    prep = StreamPreparer(
+        cache: cache, tracks: tracks, youtube: yt, isMetered: () async => false, offlineFile: (_) => throw StateError('db'));
+    expect((await prep.cachedFile('youtube:abcdefghijk', _r('abcdefghijk')))?.path, startsWith(cache.dir.path));
+  });
+
+  test('175.4: an Offline file stops the prefetch of its key', () async {
+    final (store, _) = await offlineWith('aaaaaaaaaaa', [1]);
+    prep.dispose();
+    prep = StreamPreparer(cache: cache, tracks: tracks, youtube: yt, isMetered: () async => false, offlineFile: store.fileFor);
+    prep.setQueue([_i('aaaaaaaaaaa'), _i('b')]);
+    await _until(() => yt.started.contains('b'));
+    await _quiet();
+    expect(yt.started, ['b'], reason: 'aaaaaaaaaaa is in Offline');
   });
 
   test('online: a download never asks for the network', () async {

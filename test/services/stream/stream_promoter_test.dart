@@ -7,6 +7,8 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/providers/pending_playlist_adds.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/covers/cover_store.dart';
+import 'package:codecore/data/repositories/offline_repository.dart';
+import 'package:codecore/services/offline/offline_store.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/data/settings/settings_store.dart';
@@ -189,6 +191,56 @@ void main() {
     expect(scanSkipped, isTrue, reason: 'no second row after the scan');
     expect(await db.select(db.tracks).get(), hasLength(1));
     expect(row.videoId, 'abcdefghijk', reason: 'the video id stays on the local row (D-713)');
+  });
+
+  test('175.4: an Offline file goes to the library and the Offline area loses it (R-335)', () async {
+    final offDir = Directory(p.join(root.path, 'offline'));
+    final store = OfflineStore(OfflineRepository(db), () async => offDir);
+    cache.forget(_key);
+    await File(p.join(cache.dir.path, 'youtube_abcdefghijk.m4a')).delete();
+    await store.put(_key, File(p.join(root.path, 'o.m4a.part'))..writeAsBytesSync([9, 9, 9]), source: 0);
+    final off = StreamPromoter(
+      cache: cache,
+      tracks: tracks,
+      covers: covers,
+      offlineFile: store.fileFor,
+      offlineRemove: store.remove,
+      downloadFolder: () async => (Directory(p.join(root.path, 'Music')), folder),
+      index: () async => index,
+      scan: (f, path) async {},
+      tag: (id) async {},
+    );
+    expect(await off.promote(_r), isTrue);
+    final dest = p.join(root.path, 'Music', '${downloadBaseName(_r)}.m4a');
+    expect(File(dest).readAsBytesSync(), [9, 9, 9]);
+    expect(await store.fileFor(_key), isNull);
+    expect(await OfflineRepository(db).all(), isEmpty);
+    expect(offDir.listSync(), isEmpty);
+    expect((await tracks.getById(shadowId))!.path, dest);
+  });
+
+  StreamPromoter withOffline(Future<File?> Function(String) off) => StreamPromoter(
+        cache: cache,
+        tracks: tracks,
+        covers: covers,
+        offlineFile: off,
+        downloadFolder: () async => (Directory(p.join(root.path, 'Music')), folder),
+        index: () async => index,
+        scan: (f, path) async {},
+        tag: (id) async {},
+      );
+  File promoted() => File(p.join(root.path, 'Music', '${downloadBaseName(_r)}.m4a'));
+
+  test('175.4: in the cache and in Offline, the Offline file is the one promoted (R114)', () async {
+    final store = OfflineStore(OfflineRepository(db), () async => Directory(p.join(root.path, 'offline')));
+    await store.put(_key, File(p.join(root.path, 'o.m4a.part'))..writeAsBytesSync([9, 9, 9]), source: 0);
+    expect(await withOffline(store.fileFor).promote(_r), isTrue);
+    expect(promoted().readAsBytesSync(), [9, 9, 9]);
+  });
+
+  test('175.4: a failing Offline lookup falls back to the cache file', () async {
+    expect(await withOffline((_) => throw StateError('db')).promote(_r), isTrue);
+    expect(promoted().readAsBytesSync(), [1, 2, 3, 4]);
   });
 
   test('the cover of the shadow row follows the new album key', () async {

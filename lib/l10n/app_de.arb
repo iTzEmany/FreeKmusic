@@ -4577,5 +4577,40 @@
       }
     }
   },
-  "podcastActionFailed": "Aktion bei einigen Folgen fehlgeschlagen"
+  "podcastActionFailed": "Aktion bei einigen Folgen fehlgeschlagen",
+  "offlineAutoTitle": "Automatisch offline",
+  "offlineAutoSub": "Lädt die Titel der gewählten Listen selbst herunter, in einem Netz ohne Datenlimit",
+  "offlineBatteryNotice": "Automatisches Herunterladen verbraucht Akku",
+  "offlineListFavorites": "Favoriten",
+  "offlineListDaylist": "Aktuelle Daylist",
+  "offlineListRecent": "Zuletzt gespielte 50",
+  "offlineCapTitle": "Platz für Offline",
+  "offlineRowTitle": "Offline: {size}",
+  "@offlineRowTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineCleared": "Offline-Bereich geleert",
+  "offlineDownloadNow": "Jetzt herunterladen",
+  "offlineMeteredAsk": "Du nutzt mobile Daten. Trotzdem jetzt herunterladen?",
+  "offlineSection": "Offline",
+  "offlineProgress": "{done} von {total} Titeln",
+  "@offlineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineMenuOn": "Offline, an",
+  "offlineMenuOff": "Offline, aus",
+  "offlineClearFailed": "Der Offline-Bereich konnte nicht geleert werden",
+  "offlineClearAsk": "Offline-Bereich leeren? Die Titel werden wieder gestreamt.",
+  "offlineNoNetwork": "Keine Verbindung: Download jetzt nicht möglich"
 }

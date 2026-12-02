@@ -9086,4 +9086,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get podcastActionFailed => 'La acción falló en algunos episodios';
+
+  @override
+  String get offlineAutoTitle => 'Sin conexión automático';
+
+  @override
+  String get offlineAutoSub =>
+      'Descarga solo las canciones de las listas elegidas, en una red sin tarifa por uso';
+
+  @override
+  String get offlineBatteryNotice =>
+      'Descargar automáticamente consume batería';
+
+  @override
+  String get offlineListFavorites => 'Favoritos';
+
+  @override
+  String get offlineListDaylist => 'Daylist actual';
+
+  @override
+  String get offlineListRecent => 'Últimas 50 escuchadas';
+
+  @override
+  String get offlineCapTitle => 'Espacio para Offline';
+
+  @override
+  String offlineRowTitle(String size) {
+    return 'Offline: $size';
+  }
+
+  @override
+  String get offlineCleared => 'Área Offline vaciada';
+
+  @override
+  String get offlineDownloadNow => 'Descargar ahora';
+
+  @override
+  String get offlineMeteredAsk =>
+      'Estás usando datos móviles. ¿Descargar de todos modos?';
+
+  @override
+  String get offlineSection => 'Offline';
+
+  @override
+  String offlineProgress(int done, int total) {
+    return '$done de $total canciones';
+  }
+
+  @override
+  String get offlineMenuOn => 'Offline, activo';
+
+  @override
+  String get offlineMenuOff => 'Offline, desactivado';
+
+  @override
+  String get offlineClearFailed => 'No se pudo vaciar el área Offline';
+
+  @override
+  String get offlineClearAsk =>
+      '¿Vaciar el área Offline? Las canciones volverán al streaming.';
+
+  @override
+  String get offlineNoNetwork => 'Sin conexión: no se puede descargar ahora';
 }

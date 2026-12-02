@@ -4798,5 +4798,40 @@
       }
     }
   },
-  "podcastActionFailed": "L’action a échoué sur certains épisodes"
+  "podcastActionFailed": "L’action a échoué sur certains épisodes",
+  "offlineAutoTitle": "Hors ligne automatique",
+  "offlineAutoSub": "Télécharge seul les titres des listes choisies, sur un réseau non facturé à l’usage",
+  "offlineBatteryNotice": "Le téléchargement automatique consomme de la batterie",
+  "offlineListFavorites": "Favoris",
+  "offlineListDaylist": "Daylist du moment",
+  "offlineListRecent": "50 derniers écoutés",
+  "offlineCapTitle": "Espace pour le hors ligne",
+  "offlineRowTitle": "Hors ligne : {size}",
+  "@offlineRowTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineCleared": "Zone hors ligne vidée",
+  "offlineDownloadNow": "Télécharger maintenant",
+  "offlineMeteredAsk": "Vous utilisez les données mobiles. Télécharger quand même ?",
+  "offlineSection": "Hors ligne",
+  "offlineProgress": "{done} titres sur {total}",
+  "@offlineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineMenuOn": "Hors ligne, activé",
+  "offlineMenuOff": "Hors ligne, désactivé",
+  "offlineClearFailed": "Impossible de vider la zone hors ligne",
+  "offlineClearAsk": "Vider la zone Hors ligne ? Les titres repassent en streaming.",
+  "offlineNoNetwork": "Pas de connexion : téléchargement impossible"
 }

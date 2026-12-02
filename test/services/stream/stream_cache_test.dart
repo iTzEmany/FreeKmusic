@@ -38,6 +38,19 @@ void main() {
     await f.setLastModified(DateTime(2026, 1, 1).add(Duration(minutes: age)));
   }
 
+  test('175.4: eviction and clear never touch a sibling offline/ folder', () async {
+    final off = File(p.join(root.path, 'offline', 'youtube_o.m4a'))..createSync(recursive: true);
+    off.writeAsBytesSync(List.filled(6 * _mb, 1));
+    final c = cache(limit: 3 * _mb);
+    await c.open();
+    await add(c, 'youtube:a', 2, 1);
+    await add(c, 'youtube:b', 2, 2);
+    await c.evict();
+    await c.clear();
+    expect(off.existsSync(), isTrue);
+    expect(c.usedBytes, 0, reason: 'the Offline file does not count in the cache');
+  });
+
   test('4 files of 4 MB at a 10 MB limit: oldest goes, pinned stays', () async {
     final c = cache();
     await c.open();

@@ -356,7 +356,7 @@ void main() {
   );
 
   testWidgets(
-    'playlist page: edit, add, cover, export, rename, delete («clear» only with a custom cover); «rename» renames',
+    'playlist page: edit, add, cover, offline, export, rename, delete («clear» only with a custom cover); «rename» renames',
     (tester) async {
       _phone(tester);
       final h = await Harness.create(tester, tracks: 2);
@@ -374,6 +374,7 @@ void main() {
         'add',
         'cover',
         'sendToDevice',
+        'offline',
         'export',
         'rename',
         'delete',
@@ -438,6 +439,7 @@ void main() {
     expect(await _open(tester, find.byTooltip('Altre azioni').first), [
       'edit',
       'convert',
+      'offline',
       'delete',
     ]);
     await h.dispose(tester);

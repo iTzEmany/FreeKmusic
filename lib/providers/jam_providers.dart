@@ -222,9 +222,9 @@ String? jamCacheKey(JamItem i) {
 /// (K-07); anything else has none. A `yt:` file that left the cache (downloaded into
 /// the library meanwhile) is found through [index].
 Future<String?> jamLocalFile(JamItem item, StreamCache cache, TrackRepository tracks,
-    {DownloadIndex? index}) async {
+    {DownloadIndex? index, Future<File?> Function(String key)? offlineFile}) async {
   final key = jamCacheKey(item);
-  if (key != null) return (await cache.fileFor(key))?.path ?? await index?.existingPathForKey(key);
+  if (key != null) return (await offlineFile?.call(key))?.path ?? (await cache.fileFor(key))?.path ?? await index?.existingPathForKey(key);
   final id = int.tryParse(item.ref ?? '');
   return id == null ? null : (await tracks.getById(id))?.path;
 }

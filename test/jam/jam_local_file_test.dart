@@ -71,4 +71,12 @@ void main() {
     await cache.evict();
     expect(await cache.fileFor('youtube:abc'), isNull);
   });
+
+  test('an Offline file comes before the cache file', () async {
+    await cache.open();
+    await cache.put('youtube:abc', File(p.join(cache.dir.path, 'x.mp3.part'))..writeAsStringSync('abc'));
+    final off = File(p.join(tmp.path, 'off.mp3'))..writeAsStringSync('o');
+    expect(await jamLocalFile(item('yt:youtube:abc'), cache, tracks, offlineFile: (k) async => off), off.path);
+    expect(await jamLocalFile(item('yt:youtube:abc'), cache, tracks, offlineFile: (k) async => null), isNot(off.path));
+  });
 }

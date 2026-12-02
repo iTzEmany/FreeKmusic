@@ -15,6 +15,7 @@ import 'providers/open_files_providers.dart';
 import 'providers/player_providers.dart';
 import 'providers/volume_zero_pause_provider.dart';
 import 'providers/podcast_providers.dart' show podcastOrphansStartProvider;
+import 'providers/offline_providers.dart' show offlineStartProvider;
 import 'providers/settings_providers.dart';
 import 'providers/share_hub.dart';
 import 'providers/genre_reread_providers.dart';
@@ -78,6 +79,8 @@ class CodecoreApp extends ConsumerWidget {
     ref.listen(audioPermissionProvider, (_, _) {});
     ref.watch(autoBackupStartProvider);
     ref.watch(podcastOrphansStartProvider);
+    // Fills the Offline area while the app is open or playing (only with «Offline automatico» on).
+    ref.watch(offlineStartProvider);
     // Reads the genres of the existing library again, in the background (starts once settled).
     ref.watch(genreRereadStartProvider);
     // Looks up where the library's artists come from, only with the enrichment on (starts once settled).

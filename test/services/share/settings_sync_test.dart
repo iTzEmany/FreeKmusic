@@ -148,6 +148,11 @@ void main() {
     'downloadParallel',
     'downloadRateLimitKBps',
     'streamCacheMb',
+    'offlineAuto', // storage and battery: each device decides (D-790)
+    'offlineLists',
+    'offlineCapMb',
+    'offlinePlaylists', // `s:` ids are local; the `p:` ones are left out too
+    'offlineBatteryNoticeSeen',
     'downloadLocation',
     'autoBackup',
     'backupFolder',

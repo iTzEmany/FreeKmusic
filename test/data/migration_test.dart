@@ -1119,6 +1119,26 @@ void main() {
     await db.close();
   });
 
+  test('a v26 database gets an empty offline_files, existing rows unchanged', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('CREATE TABLE playlists (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, uuid TEXT)');
+          raw.execute("INSERT INTO playlists (name, uuid) VALUES ('P', 'u-1')");
+          raw.userVersion = 26;
+        },
+      ),
+    );
+    expect(await db.select(db.offlineFiles).get(), isEmpty);
+    final cols = {for (final c in await db.customSelect('PRAGMA table_info(offline_files)').get()) c.read<String>('name')};
+    expect(cols, {'stream_key', 'file_name', 'bytes', 'source', 'added_at'});
+    expect([for (final r in await db.customSelect('SELECT name, uuid FROM playlists').get()) r.data.values.toList()], [
+      ['P', 'u-1'],
+    ]);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
+    await db.close();
+  });
+
   test('a v25 database gets podcast_episodes.link (NULL), existing rows unchanged', () async {
     final db = AppDatabase(
       NativeDatabase.memory(

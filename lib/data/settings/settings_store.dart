@@ -83,6 +83,11 @@ class AppSettings {
     this.downloadQuality = AudioQuality.high,
     this.streamQuality = AudioQuality.high,
     this.streamCacheMb = 1024,
+    this.offlineAuto = false,
+    this.offlineLists = const ['favorites', 'daylist', 'recent'],
+    this.offlineCapMb = 2048,
+    this.offlinePlaylists = const [],
+    this.offlineBatteryNoticeSeen = false,
     this.downloadLocation = '',
     this.autoBackup = false,
     this.backupFolder = '',
@@ -207,6 +212,12 @@ class AppSettings {
   /// Disk space for the streaming cache, in MB (256–8192).
   final int streamCacheMb;
 
+  /// Offline automatico (D-790): on/off, the active lists (`favorites`, `daylist`, `recent`), the space cap,
+  /// the playlists marked Offline (`p:<uuid>` / `s:<smart id>`, never synced) and the one-time battery notice.
+  final bool offlineAuto, offlineBatteryNoticeSeen;
+  final List<String> offlineLists, offlinePlaylists;
+  final int offlineCapMb;
+
   /// D-579: Android = app folder of the SD volume, desktop = chosen download folder; empty = default.
   final String downloadLocation;
 
@@ -323,6 +334,11 @@ class AppSettings {
     AudioQuality? downloadQuality,
     AudioQuality? streamQuality,
     int? streamCacheMb,
+    bool? offlineAuto,
+    List<String>? offlineLists,
+    int? offlineCapMb,
+    List<String>? offlinePlaylists,
+    bool? offlineBatteryNoticeSeen,
     String? downloadLocation,
     bool? autoBackup,
     String? backupFolder,
@@ -394,6 +410,11 @@ class AppSettings {
     downloadQuality: downloadQuality ?? this.downloadQuality,
     streamQuality: streamQuality ?? this.streamQuality,
     streamCacheMb: streamCacheMb ?? this.streamCacheMb,
+    offlineAuto: offlineAuto ?? this.offlineAuto,
+    offlineLists: offlineLists ?? this.offlineLists,
+    offlineCapMb: offlineCapMb ?? this.offlineCapMb,
+    offlinePlaylists: offlinePlaylists ?? this.offlinePlaylists,
+    offlineBatteryNoticeSeen: offlineBatteryNoticeSeen ?? this.offlineBatteryNoticeSeen,
     downloadLocation: downloadLocation ?? this.downloadLocation,
     autoBackup: autoBackup ?? this.autoBackup,
     backupFolder: backupFolder ?? this.backupFolder,
@@ -643,6 +664,11 @@ class SettingsStore {
     downloadParallel: (_prefs.getInt('downloadParallel') ?? 2).clamp(1, 3),
     downloadRateLimitKBps: _prefs.getInt('downloadRateLimitKBps') ?? 0,
     streamCacheMb: (_prefs.getInt('streamCacheMb') ?? 1024).clamp(256, 8192),
+    offlineAuto: _prefs.getBool('offlineAuto') ?? false,
+    offlineLists: _prefs.getStringList('offlineLists') ?? const ['favorites', 'daylist', 'recent'],
+    offlineCapMb: (_prefs.getInt('offlineCapMb') ?? 2048).clamp(256, 32768),
+    offlinePlaylists: _prefs.getStringList('offlinePlaylists') ?? const [],
+    offlineBatteryNoticeSeen: _prefs.getBool('offlineBatteryNoticeSeen') ?? false,
     downloadLocation: _prefs.getString('downloadLocation') ?? '',
     autoBackup: _prefs.getBool('autoBackup') ?? false,
     backupFolder: _prefs.getString('backupFolder') ?? '',
@@ -769,6 +795,11 @@ class SettingsStore {
     await _prefs.setString('downloadQuality', s.downloadQuality.name);
     await _prefs.setString('streamQuality', s.streamQuality.name);
     await _prefs.setInt('streamCacheMb', s.streamCacheMb);
+    await _prefs.setBool('offlineAuto', s.offlineAuto);
+    await _prefs.setStringList('offlineLists', s.offlineLists);
+    await _prefs.setInt('offlineCapMb', s.offlineCapMb);
+    await _prefs.setStringList('offlinePlaylists', s.offlinePlaylists);
+    await _prefs.setBool('offlineBatteryNoticeSeen', s.offlineBatteryNoticeSeen);
     await _prefs.setString('downloadLocation', s.downloadLocation);
     await _prefs.setBool('autoBackup', s.autoBackup);
     await _prefs.setString('backupFolder', s.backupFolder);

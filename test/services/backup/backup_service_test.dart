@@ -4,7 +4,9 @@ import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/services/backup/backup_service.dart';
+import 'package:codecore/services/offline/offline_store.dart';
 import 'package:codecore/services/backup/restore_service.dart' show mergeBackup;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -126,6 +128,31 @@ void main() {
       now: () => DateTime(2026, 10, 19, 12),
     );
   }
+
+  test('the Offline folder never travels; after a restore reconcile(atStart) drops the rows left without a file (R-345)', () async {
+    final off = Directory(p.join(dir.path, 'offline'))..createSync();
+    final repo = OfflineRepository(db);
+    for (final k in ['youtube:aaaaaaaaaaa', 'youtube:bbbbbbbbbbb']) {
+      final name = k.replaceAll(':', '_');
+      File(p.join(off.path, '$name.m4a')).writeAsBytesSync(List.filled(100, 1));
+      await repo.upsert(k, fileName: '$name.m4a', bytes: 100, source: 0);
+    }
+    final out = p.join(dir.path, 'off.zip');
+    await service().createBackup(out);
+    final zip = ZipDecoder().decodeBytes(File(out).readAsBytesSync());
+    expect(zip.files.where((f) => f.name.contains('offline') && f.name != 'codecore.sqlite'), isEmpty);
+
+    // The restored database keeps the rows; the new device's Offline folder is empty.
+    final copy = File(p.join(dir.path, 'off.sqlite'))
+      ..writeAsBytesSync(zip.findFile('codecore.sqlite')!.content as List<int>);
+    final db2 = AppDatabase(NativeDatabase(copy));
+    addTearDown(db2.close);
+    final repo2 = OfflineRepository(db2);
+    expect(await repo2.all(), hasLength(2));
+    final empty = Directory(p.join(dir.path, 'restored', 'offline'))..createSync(recursive: true);
+    await OfflineStore(repo2, () async => empty).reconcile({'youtube:aaaaaaaaaaa', 'youtube:bbbbbbbbbbb'}, atStart: true);
+    expect(await repo2.all(), isEmpty);
+  });
 
   test('the playlists travel inside the zip, with their tracks in order', () async {
     final out = p.join(dir.path, 'pl.zip');
