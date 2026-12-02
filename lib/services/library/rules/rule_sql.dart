@@ -37,6 +37,9 @@ RuleSql toSql(
 
 // Every leaf is wrapped so that a NULL column reads as «no» instead of
 // «unknown»: that way a negated term keeps the tracks without that tag.
+/// A shadow row's path is `stream:<key>` (`streamPathOf`); a `#` suffix only on episodes (kind 1).
+const _inOffline = "EXISTS (SELECT 1 FROM offline_files o WHERE 'stream:' || o.stream_key = path)";
+
 String _leaf(String predicate) => 'COALESCE(($predicate), 0)';
 
 String _expr(RuleExpr e, int now, List<Variable> vars, Map<String, List<String>> ca) {
@@ -63,6 +66,9 @@ String _expr(RuleExpr e, int now, List<Variable> vars, Map<String, List<String>>
         RuleFlagKind.neverPlayed => 'play_count = 0',
         RuleFlagKind.hasLyrics =>
           "COALESCE(lyrics_plain, '') <> '' OR COALESCE(lyrics_synced, '') <> ''",
+        RuleFlagKind.downloadedHere => 'kind = 0 AND missing = 0',
+        RuleFlagKind.streamOnly => "kind = 2 AND NOT $_inOffline",
+        RuleFlagKind.offline => 'kind = 2 AND $_inOffline',
       };
     case RuleContains():
       return _contains(e, vars, ca);

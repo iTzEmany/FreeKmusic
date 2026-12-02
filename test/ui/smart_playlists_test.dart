@@ -369,6 +369,16 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('the local flags are in the list and save their canonical text', (tester) async {
+      await openEditor(tester);
+      await addFilter(tester, 'Solo in streaming');
+      await addFilter(tester, 'Scaricato qui');
+      await addFilter(tester, 'Disponibile offline');
+      await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Locali');
+      expect(await savedRules(tester), 'solo-streaming scaricato-qui in-offline');
+      await h.dispose(tester);
+    });
+
     testWidgets('dates and numbers: «Negli ultimi N giorni», «Da più di N giorni», da…a', (tester) async {
       await openEditor(tester);
       await addFilter(tester, 'Aggiunto');

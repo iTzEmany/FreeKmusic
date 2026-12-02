@@ -247,4 +247,11 @@ void main() {
     expect(await counts.moveNext(), isTrue);
     expect(counts.current, 1);
   });
+
+  test('the offline flags only read offline_files in their SQL', () {
+    expect(toSql(parseRules('preferiti').expr, nowMs: 0).where.contains('offline_files'), isFalse);
+    expect(toSql(parseRules('in-offline').expr, nowMs: 0).where, contains('offline_files'));
+    expect(toSql(parseRules('solo-streaming').expr, nowMs: 0).where, contains('NOT'));
+    expect(toSql(parseRules('scaricato-qui').expr, nowMs: 0).where, contains('kind = 0 AND missing = 0'));
+  });
 }

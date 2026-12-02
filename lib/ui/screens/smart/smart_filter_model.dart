@@ -53,6 +53,9 @@ const filterGroups = <FilterGroup, List<FilterSpec>>{
     FilterSpec.field(RuleField.format),
     FilterSpec.field(RuleField.folder),
     FilterSpec.flag(RuleFlagKind.hasLyrics),
+    FilterSpec.flag(RuleFlagKind.downloadedHere),
+    FilterSpec.flag(RuleFlagKind.streamOnly),
+    FilterSpec.flag(RuleFlagKind.offline),
   ],
   FilterGroup.tags: [FilterSpec.field(RuleField.tag)],
 };

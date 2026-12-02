@@ -55,6 +55,12 @@ const _flags = <String, RuleFlagKind>{
   'never-played': RuleFlagKind.neverPlayed,
   'con-testo': RuleFlagKind.hasLyrics,
   'has-lyrics': RuleFlagKind.hasLyrics,
+  'scaricato-qui': RuleFlagKind.downloadedHere,
+  'downloaded-here': RuleFlagKind.downloadedHere,
+  'solo-streaming': RuleFlagKind.streamOnly,
+  'stream-only': RuleFlagKind.streamOnly,
+  'in-offline': RuleFlagKind.offline,
+  'offline-copy': RuleFlagKind.offline,
 };
 
 /// Splits on spaces, keeping what is inside double quotes together (an

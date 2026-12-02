@@ -55,7 +55,14 @@ enum RuleField {
   bool get isAge => this == added || this == lastPlayed;
 }
 
-enum RuleFlagKind { favorites, neverPlayed, hasLyrics }
+enum RuleFlagKind {
+  favorites,
+  neverPlayed,
+  hasLyrics,
+  downloadedHere,
+  streamOnly,
+  offline,
+}
 
 enum NumOp { eq, gt, ge, lt, le, range }
 
@@ -117,7 +124,8 @@ final class RuleText extends RuleExpr {
   String get canonical => quoteIfNeeded(text);
 }
 
-/// `preferiti`, `mai-ascoltati`, `con-testo`.
+/// `preferiti`, `mai-ascoltati`, `con-testo`, `scaricato-qui`, `solo-streaming`, `in-offline`
+/// (hyphenated on purpose: a bare `offline` was a text search before and must stay one).
 final class RuleFlag extends RuleExpr {
   const RuleFlag(this.kind);
 
@@ -128,6 +136,9 @@ final class RuleFlag extends RuleExpr {
         RuleFlagKind.favorites => 'preferiti',
         RuleFlagKind.neverPlayed => 'mai-ascoltati',
         RuleFlagKind.hasLyrics => 'con-testo',
+        RuleFlagKind.downloadedHere => 'scaricato-qui',
+        RuleFlagKind.streamOnly => 'solo-streaming',
+        RuleFlagKind.offline => 'in-offline',
       };
 }
 

@@ -39,6 +39,9 @@ String filterSpecLabel(AppLocalizations l, FilterSpec s) => s.field != null
         RuleFlagKind.favorites => l.navFavorites,
         RuleFlagKind.neverPlayed => l.smartTplNever,
         RuleFlagKind.hasLyrics => l.smartFlagLyrics,
+        RuleFlagKind.downloadedHere => l.smartFlagDownloadedHere,
+        RuleFlagKind.streamOnly => l.smartFlagStreamOnly,
+        RuleFlagKind.offline => l.smartFlagOffline,
       };
 
 String _groupLabel(AppLocalizations l, FilterGroup g) => switch (g) {

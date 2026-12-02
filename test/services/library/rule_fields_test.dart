@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/library/rules/rule_ast.dart';
@@ -379,6 +381,73 @@ void main() {
           )
           .first;
       expect(r.length, 2);
+    });
+  });
+  group('local flags (178.2)', () {
+    // Tracks 1-5 are files here (kind 0). 10 is missing, 11 streamed (saved), 12 streamed
+    // and in the Offline area, 13 streamed but not saved (never in the library).
+    Future<void> shadow(int id, {bool saved = true, bool missing = false, int kind = 2}) =>
+        db.into(db.tracks).insert(TracksCompanion.insert(
+          id: Value(id),
+          path: kind == 2 ? 'stream:youtube:abcdefghij$id' : '/m/$id.mp3',
+          title: 't$id',
+          albumKey: 'k$id',
+          format: 'mp3',
+          sizeBytes: 1,
+          mtimeMs: 1,
+          addedAt: 1,
+          kind: Value(kind),
+          saved: Value(saved),
+          missing: Value(missing),
+        ));
+
+    setUp(() async {
+      await shadow(10, kind: 0, missing: true);
+      await shadow(11);
+      await shadow(12);
+      await shadow(13, saved: false);
+      for (final id in [12, 13]) {
+        await db.into(db.offlineFiles).insert(OfflineFilesCompanion.insert(
+          streamKey: 'youtube:abcdefghij$id',
+          fileName: 'f$id',
+          bytes: 1,
+          source: 0,
+          addedAt: 1,
+        ));
+      }
+    });
+
+    test('each flag gives the right tracks', () async {
+      expect(await run('scaricato-qui'), {1, 2, 3, 4, 5});
+      expect(await run('solo-streaming'), {11});
+      expect(await run('in-offline'), {12});
+      expect(await run('-solo-streaming -in-offline'), {1, 2, 3, 4, 5});
+      expect(await run('downloaded-here'), await run('scaricato-qui'));
+      expect(await run('stream-only'), {11});
+      expect(await run('offline-copy'), {12});
+    });
+
+    test('rules saved before read the same: a bare «offline» is still text', () async {
+      expect(parseRules('offline').expr, const RuleText('offline'));
+      expect(parseRules('scaricato').expr, const RuleText('scaricato'));
+      for (final r in [
+        'preferiti', 'mai-ascoltati', 'con-testo', 'artista:queen -con-testo',
+        'bitrate>=256 OR preferiti', 'floyd', 'ascolti>0',
+      ]) {
+        expect(parseRules(parseRules(r).expr.canonical).expr, parseRules(r).expr, reason: r);
+      }
+      expect(parseRules('artista:queen preferiti').expr.canonical, 'artista:queen preferiti');
+      expect(await run('con-testo'), {1, 2});
+    });
+
+    test('the list follows a change in offline_files', () async {
+      final it = StreamIterator(repo.watchByRules(parseRules('in-offline').expr, now: now).map((l) => l.length));
+      addTearDown(it.cancel);
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 1);
+      await (db.delete(db.offlineFiles)..where((t) => t.streamKey.equals('youtube:abcdefghij12'))).go();
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 0);
     });
   });
 }
