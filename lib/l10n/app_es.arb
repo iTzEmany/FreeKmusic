@@ -4856,5 +4856,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeYearsAgo": "{count, plural, one{Hace 1 año} other{Hace {count} años}}",
+  "@homeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartFlagDownloadedHere": "Descargado aquí",
+  "smartFlagStreamOnly": "Solo en streaming",
+  "smartFlagOffline": "Disponible sin conexión"
 }

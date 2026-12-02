@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/play_history_repository.dart';
+import '../core/clock.dart';
 import '../data/repositories/stats_queries.dart';
 import 'database_providers.dart';
 
@@ -29,3 +30,15 @@ final monthPlaysProvider = StreamProvider.autoDispose<int>((ref) {
       .watch(statsQueriesProvider)
       .watchPlaysIn(StatsPeriod.month(now.year, now.month));
 });
+
+/// «Un anno fa oggi», keyed by the local date so it renews at midnight.
+final yearAgoProvider = FutureProvider.autoDispose
+    .family<List<YearAgoGroup>, DateTime>(
+      (ref, day) => ref.watch(playHistoryRepositoryProvider).yearAgo(day),
+    );
+
+/// Today's local date (the key of [yearAgoProvider]).
+DateTime yearAgoToday() {
+  final n = DateTime.fromMillisecondsSinceEpoch(nowMs());
+  return DateTime(n.year, n.month, n.day);
+}

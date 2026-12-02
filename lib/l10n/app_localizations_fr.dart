@@ -9555,4 +9555,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String healthKeepThisLabel(String detail) {
     return 'Garder celui-ci : $detail';
   }
+
+  @override
+  String homeYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Il y a $count ans',
+      one: 'Il y a 1 an',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartFlagDownloadedHere => 'Téléchargé ici';
+
+  @override
+  String get smartFlagStreamOnly => 'Streaming uniquement';
+
+  @override
+  String get smartFlagOffline => 'Disponible hors ligne';
 }

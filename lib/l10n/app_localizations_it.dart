@@ -9482,4 +9482,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String healthKeepThisLabel(String detail) {
     return 'Tieni questo: $detail';
   }
+
+  @override
+  String homeYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni fa',
+      one: '1 anno fa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartFlagDownloadedHere => 'Scaricato qui';
+
+  @override
+  String get smartFlagStreamOnly => 'Solo in streaming';
+
+  @override
+  String get smartFlagOffline => 'Disponibile offline';
 }

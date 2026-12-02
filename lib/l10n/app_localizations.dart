@@ -14616,6 +14616,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tieni questo: {detail}'**
   String healthKeepThisLabel(String detail);
+
+  /// No description provided for @homeYearsAgo.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 anno fa} other{{count} anni fa}}'**
+  String homeYearsAgo(int count);
+
+  /// No description provided for @smartFlagDownloadedHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricato qui'**
+  String get smartFlagDownloadedHere;
+
+  /// No description provided for @smartFlagStreamOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo in streaming'**
+  String get smartFlagStreamOnly;
+
+  /// No description provided for @smartFlagOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Disponibile offline'**
+  String get smartFlagOffline;
 }
 
 class _AppLocalizationsDelegate

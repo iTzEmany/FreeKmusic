@@ -35,6 +35,7 @@ class HomeBottomRows extends ConsumerWidget {
     final rediscover = ref.watch(rediscoverAlbumsProvider);
     final month = [
       const _MonthBlock(),
+      const _YearAgoBlock(),
       if (kEnableYoutube) const TopArtistsCard(),
     ];
     final topRows = [
@@ -128,6 +129,52 @@ class _MonthBlock extends ConsumerWidget {
             title: a.name ?? l.unknownArtist,
             subtitle: l.statsPlays(a.plays),
             onTap: open,
+          ),
+      ],
+    );
+  }
+}
+
+/// «1 anno fa», «2 anni fa»…: what was played around today in past years.
+/// Shows only when there is a group; the header action plays it in order.
+class _YearAgoBlock extends ConsumerWidget {
+  const _YearAgoBlock();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final groups = ref.watch(yearAgoProvider(yearAgoToday())).value;
+    if (groups == null || groups.isEmpty) return const SizedBox.shrink();
+    final ctrl = ref.read(playerControllerProvider);
+    return Column(
+      children: [
+        for (final g in groups)
+          HomeBlock(
+            header: SectionHeader(
+              l.homeYearsAgo(g.yearsAgo),
+              actionLabel: l.play,
+              onAction: () => ctrl.playFromList(
+                g.tracks,
+                0,
+                context: const PlayContext(PlayContextKind.library),
+              ),
+            ),
+            children: [
+              for (var i = 0; i < math.min(3, g.tracks.length); i++)
+                HomeRow(
+                  cover: CoverImage(
+                    coverKey: g.tracks[i].coverKey,
+                    size: kHomeCover,
+                  ),
+                  title: g.tracks[i].title,
+                  subtitle: g.tracks[i].artist ?? l.unknownArtist,
+                  onTap: () => ctrl.playFromList(
+                    g.tracks,
+                    i,
+                    context: const PlayContext(PlayContextKind.library),
+                  ),
+                ),
+            ],
           ),
       ],
     );
