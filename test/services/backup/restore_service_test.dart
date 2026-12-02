@@ -246,6 +246,30 @@ void main() {
       expect(staging.existsSync(), isFalse);
     });
 
+    test('a beforeReady hook edits the staged database before the marker; a failing hook leaves nothing staged', () async {
+      await stageFullRestore(
+        await makeBackup(['n1'], folders: const ['/m']),
+        staging,
+        beforeReady: (f) async {
+          expect(File(p.join(staging.path, 'ready')).existsSync(), isFalse, reason: 'marker is written last');
+          final raw = sqlite3.open(f.path);
+          raw.execute("UPDATE tracks SET path = '/new/n1.mp3'");
+          raw.close();
+        },
+      );
+      expect(await apply(), isTrue);
+      final db = AppDatabase(NativeDatabase(dbFile));
+      expect([for (final t in await db.select(db.tracks).get()) t.path], ['/new/n1.mp3']);
+      await db.close();
+      expect(await titles(File('${dbFile.path}.before-restore')), ['old'], reason: 'R24');
+
+      await expectLater(
+        stageFullRestore(await makeBackup(['n2']), staging, beforeReady: (_) async => throw StateError('x')),
+        throwsStateError,
+      );
+      expect(staging.existsSync(), isFalse);
+    });
+
     test('a backup made at schema 27 is restored and migrates to 28: empty device tables, data stays', () async {
       final zip = await makeBackup(
         ['n1'],
