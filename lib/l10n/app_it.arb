@@ -5608,5 +5608,13 @@
   },
   "smartDeviceNeverSynced": "non ancora sincronizzato",
   "smartDeviceUnknown": "dispositivo sconosciuto",
-  "smartDeviceNone": "Nessun tuo dispositivo: in Impostazioni segna un dispositivo fidato come tuo."
+  "smartDeviceNone": "Nessun tuo dispositivo: in Impostazioni segna un dispositivo fidato come tuo.",
+  "homeYearsAgoPlay": "{count, plural, one{Riproduci i brani di 1 anno fa} other{Riproduci i brani di {count} anni fa}}",
+  "@homeYearsAgoPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

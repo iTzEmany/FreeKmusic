@@ -2,6 +2,11 @@
 
 Solo ciò che è ancora aperto, per area (le stesse di [`architettura/`](architettura/00-panoramica.md)). Le voci fatte o chiuse sono nella storia (`storico/`, `storico/PROGRESS.md`). Una voce che diventa lavoro vero diventa una fase in `docs/fasi/`.
 
+## Debito da «Regole su dispositivo» (fase 178)
+
+- `device_inventories` e `device_tracks` finiscono nel backup con la copia completa del DB (`VACUUM INTO`) come `offline_files`: escluderle o svuotarle nella copia (e per `offline_files`).
+- Il confronto di 20000 `TrackRef` dell'inventario gira sul thread UI (≈ 0,8 s su desktop): spostarlo in un isolate se sul telefono si sente.
+
 ## Dopo il refactor «desktop-e-coerenza» (chiuso il 25/11, D-748)
 - **RSS della griglia**: dopo il giro della libreria (2263 album) 778 MB contro la soglia di 680 (partenza 618). Dalla 156 la Libreria desktop parte in griglia: limitare `imageCache` sul desktop o decodificare le copertine della griglia a dimensione ridotta (`cacheWidth`), poi rimisurare (161.1).
 - **Menu al clic destro più ricco**: il mockup ha «Riproduci ora», «Riproduci dopo», le scorciatoie a destra e il sottomenu di «Aggiungi a playlist»; oggi il menu ha le voci del foglio (155). Album e playlist hanno menu minimi.

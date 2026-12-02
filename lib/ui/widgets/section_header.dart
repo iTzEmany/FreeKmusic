@@ -10,6 +10,7 @@ class SectionHeader extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.count,
+    this.actionSemantics,
   });
 
   final String title;
@@ -17,6 +18,9 @@ class SectionHeader extends StatelessWidget {
   /// Small muted text at the end of the line («12 brani»).
   final String? count;
   final String? actionLabel;
+
+  /// Spoken name of the action when the visible word alone is ambiguous («Riproduci» on several blocks).
+  final String? actionSemantics;
   final VoidCallback? onAction;
 
   @override
@@ -44,7 +48,12 @@ class SectionHeader extends StatelessWidget {
               ),
             ),
           if (actionLabel != null)
-            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            TextButton(
+              onPressed: onAction,
+              child: actionSemantics == null
+                  ? Text(actionLabel!)
+                  : Semantics(label: actionSemantics, excludeSemantics: true, child: Text(actionLabel!)),
+            ),
         ],
       ),
       ),

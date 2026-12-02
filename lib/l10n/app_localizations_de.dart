@@ -9559,4 +9559,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get smartDeviceNone =>
       'Kein eigenes Gerät: Markiere in den Einstellungen ein vertrauenswürdiges Gerät als deins.';
+
+  @override
+  String homeYearsAgoPlay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Titel von vor $count Jahren abspielen',
+      one: 'Titel von vor 1 Jahr abspielen',
+    );
+    return '$_temp0';
+  }
 }

@@ -5065,5 +5065,13 @@
   },
   "smartDeviceNeverSynced": "ainda não sincronizado",
   "smartDeviceUnknown": "dispositivo desconhecido",
-  "smartDeviceNone": "Nenhum dispositivo seu: marque um dispositivo confiável como seu nas configurações."
+  "smartDeviceNone": "Nenhum dispositivo seu: marque um dispositivo confiável como seu nas configurações.",
+  "homeYearsAgoPlay": "{count, plural, one{Reproduzir as faixas de há 1 ano} other{Reproduzir as faixas de há {count} anos}}",
+  "@homeYearsAgoPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

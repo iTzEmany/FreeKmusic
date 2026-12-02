@@ -13,6 +13,16 @@ import 'package:codecore/ui/widgets/cc_sheet.dart';
 import 'package:codecore/ui/widgets/offline_action.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/home/cover_fan.dart';
+import 'package:codecore/data/repositories/device_inventory_repository.dart';
+import 'package:codecore/data/repositories/play_history_repository.dart';
+import 'package:codecore/providers/history_providers.dart';
+import 'package:codecore/providers/share_providers.dart';
+import 'package:codecore/services/backup/track_resolver.dart';
+import 'package:codecore/services/library/rules/rule_ast.dart';
+import 'package:codecore/services/share/trusted_devices.dart';
+import 'package:codecore/ui/screens/home/home_bottom_rows.dart';
+import 'package:codecore/ui/screens/smart/smart_filter_model.dart';
+import 'package:codecore/ui/screens/smart/smart_filter_widgets.dart';
 
 import 'continue_ui_test.dart' show FakeContinue, state;
 
@@ -533,6 +543,82 @@ void main() {
       await h.dispose(t);
     });
   });
+
+  group('rules on device and «Un anno fa oggi» (phase 178)', () {
+    testWidgets('flag card: its name is a header; «Presente su» rows say device and sync state, the picked one is selected', (t) async {
+      t.view.physicalSize = const Size(400, 1400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final h = await Harness.create(t);
+      await t.runAsync(() => DeviceInventoryRepository(h.db).replace('b', 'Vecchio', const [], TrackResolver(const [], const {})));
+      final flag = FilterCard(FilterKind.flag, flag: RuleFlagKind.streamOnly);
+      final dev = FilterCard(FilterKind.device, field: RuleField.device, text: 'b');
+      await h.pump(
+        t,
+        Scaffold(body: SingleChildScrollView(child: Column(children: [
+          FilterCardView(card: flag, onChanged: () {}, onRemove: () {}),
+          FilterCardView(card: dev, onChanged: () {}, onRemove: () {}),
+        ]))),
+        extraOverrides: [trustedDevicesProvider.overrideWith(_Mine.new)],
+      );
+      await t.pump(const Duration(milliseconds: 300));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(t.getSemantics(find.text('Solo in streaming')).flagsCollection.isHeader, isTrue);
+      final b = t.getSemantics(find.byKey(const ValueKey('device:b')));
+      expect(b.label, matches(r'^Telefono\naggiornato il '));
+      expect(b.flagsCollection.isSelected, Tristate.isTrue);
+      expect(b.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      final a = t.getSemantics(find.byKey(const ValueKey('device:a')));
+      expect(a.label, 'Tablet\nnon ancora sincronizzato');
+      expect(a.flagsCollection.isSelected, isNot(Tristate.isTrue));
+      await h.dispose(t);
+    });
+
+    testWidgets('a saved device that is gone is read as «dispositivo sconosciuto»', (t) async {
+      final h = await Harness.create(t);
+      final dev = FilterCard(FilterKind.device, field: RuleField.device, text: 'gone');
+      await h.pump(
+        t,
+        Scaffold(body: SingleChildScrollView(child: FilterCardView(card: dev, onChanged: () {}, onRemove: () {}))),
+        extraOverrides: [trustedDevicesProvider.overrideWith(_Mine.new)],
+      );
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.bySemanticsLabel(RegExp('^dispositivo sconosciuto\\nnon ancora sincronizzato')), findsOneWidget);
+      await h.dispose(t);
+    });
+
+    testWidgets('Home «N anni fa»: header is read as text, the play button says which period it plays', (t) async {
+      t.view.physicalSize = const Size(400, 1400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final h = await Harness.create(t, tracks: 5);
+      final tracks = await t.runAsync(() => h.db.select(h.db.tracks).get());
+      await h.pump(
+        t,
+        const SingleChildScrollView(child: HomeBottomRows()),
+        extraOverrides: [
+          yearAgoProvider.overrideWith((ref, day) async => [YearAgoGroup(1, tracks!), YearAgoGroup(3, tracks)]),
+        ],
+      );
+      await t.pump();
+      await t.pump();
+      expect(find.bySemanticsLabel('3 anni fa'), findsOneWidget);
+      for (final n in ['Riproduci i brani di 1 anno fa', 'Riproduci i brani di 3 anni fa']) {
+        final s = t.getSemantics(find.bySemanticsLabel(n));
+        expect(s.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      }
+      await h.dispose(t);
+    });
+  });
 }
 
 void _ignore(ContinueOutcome _, {required bool sent}) {}
+
+class _Mine extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([
+        const TrustedDevice(id: 'a', name: 'Tablet', fingerprint: 'AAAA', pairedAt: 1, mine: true),
+        const TrustedDevice(id: 'b', name: 'Telefono', fingerprint: 'BBBB', pairedAt: 1, mine: true),
+      ]);
+}

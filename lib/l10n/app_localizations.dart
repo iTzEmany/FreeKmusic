@@ -14670,6 +14670,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo fidato come tuo.'**
   String get smartDeviceNone;
+
+  /// No description provided for @homeYearsAgoPlay.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Riproduci i brani di 1 anno fa} other{Riproduci i brani di {count} anni fa}}'**
+  String homeYearsAgoPlay(int count);
 }
 
 class _AppLocalizationsDelegate

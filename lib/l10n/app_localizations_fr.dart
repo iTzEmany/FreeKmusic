@@ -9593,4 +9593,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get smartDeviceNone =>
       'Aucun appareil à vous : marquez un appareil de confiance comme le vôtre dans les réglages.';
+
+  @override
+  String homeYearsAgoPlay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lire les titres d’il y a $count ans',
+      one: 'Lire les titres d’il y a 1 an',
+    );
+    return '$_temp0';
+  }
 }

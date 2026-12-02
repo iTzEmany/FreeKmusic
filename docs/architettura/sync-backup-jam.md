@@ -242,7 +242,7 @@ Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, prese
 
 ## Rimandi dal kickoff del 30/11
 - **Eliminazione di una playlist con «Annulla» (I-05)**: la cancellazione resta in memoria 10 s e solo allo scadere `PlaylistRepository.delete` scrive il tombstone; durante l'attesa `/sync` esporta ancora la playlist (è viva). Progetto in [`ui-e-design.md`](ui-e-design.md), sezione «Azioni complete».
-- **Inventario dei brani (I-14)**: rotta fidata nuova `GET /sync/inventory` (solo `mine`, limite `kMaxSyncItems`), chiesta alla fine del sync; un nodo vecchio risponde 404 e il sync riesce lo stesso (D-07). Nessuna modifica a `/sync/playlists`, `/sync/collections`, `/sync/texts`, `/sync/want`. Progetto in [`libreria-e-dati.md`](libreria-e-dati.md), sezione «Libreria e regole».
+- **Inventario dei brani (I-14)**: rotta fidata `GET /sync/inventory` **costruita (fase 178)**: solo `mine` (403 per gli altri), limite `kMaxSyncItems`, chiesta alla fine del sync; 404 sui nodi vecchi (sync riuscita, nessun inventario), risposta non leggibile → resta la copia vecchia; un nodo vecchio risponde 404 e il sync riesce lo stesso (D-07). Nessuna modifica a `/sync/playlists`, `/sync/collections`, `/sync/texts`, `/sync/want`. Progetto in [`libreria-e-dati.md`](libreria-e-dati.md), sezione «Libreria e regole».
 - **Ascolti nel sync**: confermato dal codice (30/11) che gli ascolti viaggiano fra i `mine` dentro `GET /sync/collections` (ultimi 20000, solo con `recordHistory`).
 
 ## «Trasloco» (I-15) — progetto

@@ -184,6 +184,7 @@ class _YearAgoBlockState extends ConsumerState<_YearAgoBlock> {
             header: SectionHeader(
               l.homeYearsAgo(g.yearsAgo),
               actionLabel: l.play,
+              actionSemantics: l.homeYearsAgoPlay(g.yearsAgo),
               onAction: () => ctrl.playFromList(
                 g.tracks,
                 0,

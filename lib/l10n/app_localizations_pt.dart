@@ -9530,4 +9530,15 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get smartDeviceNone =>
       'Nenhum dispositivo seu: marque um dispositivo confiável como seu nas configurações.';
+
+  @override
+  String homeYearsAgoPlay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reproduzir as faixas de há $count anos',
+      one: 'Reproduzir as faixas de há 1 ano',
+    );
+    return '$_temp0';
+  }
 }

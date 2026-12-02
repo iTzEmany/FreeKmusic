@@ -4879,5 +4879,13 @@
   },
   "smartDeviceNeverSynced": "noch nicht synchronisiert",
   "smartDeviceUnknown": "unbekanntes Gerät",
-  "smartDeviceNone": "Kein eigenes Gerät: Markiere in den Einstellungen ein vertrauenswürdiges Gerät als deins."
+  "smartDeviceNone": "Kein eigenes Gerät: Markiere in den Einstellungen ein vertrauenswürdiges Gerät als deins.",
+  "homeYearsAgoPlay": "{count, plural, one{Titel von vor 1 Jahr abspielen} other{Titel von vor {count} Jahren abspielen}}",
+  "@homeYearsAgoPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
