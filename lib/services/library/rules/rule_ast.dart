@@ -20,7 +20,8 @@ enum RuleField {
   country,
   recordLabel,
   bpm,
-  bitrate;
+  bitrate,
+  device;
 
   /// The canonical (Italian) name used when a rule is printed.
   String get label => switch (this) {
@@ -40,6 +41,7 @@ enum RuleField {
         RuleField.recordLabel => 'etichetta',
         RuleField.bpm => 'bpm',
         RuleField.bitrate => 'bitrate',
+        RuleField.device => 'su', // `su:<deviceId>`: on that device of mine (D-796)
       };
 
   bool get isNumeric =>

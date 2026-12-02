@@ -9575,4 +9575,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get smartFlagOffline => 'Disponible hors ligne';
+
+  @override
+  String get smartFieldDevice => 'Sur l’appareil';
+
+  @override
+  String smartDeviceUpdated(String date) {
+    return 'mis à jour le $date';
+  }
+
+  @override
+  String get smartDeviceNeverSynced => 'pas encore synchronisé';
+
+  @override
+  String get smartDeviceUnknown => 'appareil inconnu';
+
+  @override
+  String get smartDeviceNone =>
+      'Aucun appareil à vous : marquez un appareil de confiance comme le vôtre dans les réglages.';
 }

@@ -16,6 +16,7 @@ import '../services/share/track_meta.dart';
 import '../services/stream/stream_key.dart' show keyOfStreamPath;
 import '../services/share/trusted_devices.dart';
 import 'database_providers.dart';
+import 'device_inventory_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart' show creditsRepositoryProvider;
 import 'settings_providers.dart';
@@ -196,6 +197,12 @@ class TrustedDevicesNotifier extends Notifier<TrustedDevices> {
   void add(TrustedDevice device) => _set(state.add(device));
 
   void revoke(String id) => _set(state.revoke(id));
+
+  /// [revoke], and forgets what the device held (its inventory is a cache of a trusted device).
+  Future<void> revokeAndForget(String id) {
+    revoke(id);
+    return ref.read(deviceInventoryRepositoryProvider).remove(id);
+  }
 
   void setAutoAccept(String id, bool value) => _set(state.setAutoAccept(id, value));
 

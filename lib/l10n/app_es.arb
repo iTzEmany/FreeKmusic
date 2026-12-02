@@ -4867,5 +4867,17 @@
   },
   "smartFlagDownloadedHere": "Descargado aquí",
   "smartFlagStreamOnly": "Solo en streaming",
-  "smartFlagOffline": "Disponible sin conexión"
+  "smartFlagOffline": "Disponible sin conexión",
+  "smartFieldDevice": "En el dispositivo",
+  "smartDeviceUpdated": "actualizado el {date}",
+  "@smartDeviceUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "smartDeviceNeverSynced": "aún no sincronizado",
+  "smartDeviceUnknown": "dispositivo desconocido",
+  "smartDeviceNone": "Ningún dispositivo tuyo: marca un dispositivo de confianza como tuyo en Ajustes."
 }

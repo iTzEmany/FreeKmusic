@@ -10,7 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../core/app_log.dart';
 import '../data/db/app_database.dart';
-import '../data/repositories/device_inventory_repository.dart';
+import 'device_inventory_providers.dart';
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/jam/jam_host.dart';
 import 'jam_gate_providers.dart';
@@ -924,7 +924,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     try {
       final refs = await client.inventory(peer.host, peer.tlsPort!, pin: device.fingerprint);
       if (refs != null) {
-        await DeviceInventoryRepository(ref.read(databaseProvider)).replace(device.id, device.name, refs, resolver);
+        await ref.read(deviceInventoryRepositoryProvider).replace(device.id, device.name, refs, resolver);
       }
     } on Object catch (e, st) {
       AppLog.w('sync: the inventory of ${device.name} was not saved', e, st);

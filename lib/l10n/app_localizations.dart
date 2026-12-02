@@ -14640,6 +14640,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Disponibile offline'**
   String get smartFlagOffline;
+
+  /// No description provided for @smartFieldDevice.
+  ///
+  /// In it, this message translates to:
+  /// **'Presente su'**
+  String get smartFieldDevice;
+
+  /// No description provided for @smartDeviceUpdated.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiornato il {date}'**
+  String smartDeviceUpdated(String date);
+
+  /// No description provided for @smartDeviceNeverSynced.
+  ///
+  /// In it, this message translates to:
+  /// **'non ancora sincronizzato'**
+  String get smartDeviceNeverSynced;
+
+  /// No description provided for @smartDeviceUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'dispositivo sconosciuto'**
+  String get smartDeviceUnknown;
+
+  /// No description provided for @smartDeviceNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo fidato come tuo.'**
+  String get smartDeviceNone;
 }
 
 class _AppLocalizationsDelegate

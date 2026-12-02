@@ -450,4 +450,47 @@ void main() {
       expect(it.current, 0);
     });
   });
+
+  group('«su» a device of mine (178.4)', () {
+    Future<void> inventory(String id, Iterable<int> tracks) async {
+      await db.into(db.deviceInventories).insert(
+        DeviceInventoriesCompanion.insert(deviceId: id, name: 'B', updatedAt: 1, total: tracks.length),
+      );
+      for (final t in tracks) {
+        await db.into(db.deviceTracks).insert(DeviceTracksCompanion.insert(deviceId: id, trackId: t));
+      }
+    }
+
+    test('the canonical text round-trips, quoting ids with special characters', () {
+      for (final id in ['b', 'a b', 'id:1']) {
+        final e = RuleContains(RuleField.device, id);
+        expect(parseRules(e.canonical).expr, e, reason: id);
+        expect(parseRules(RuleNot(e).canonical).expr, RuleNot(e), reason: id);
+      }
+      expect(const RuleContains(RuleField.device, 'b').canonical, 'su:b');
+      expect(parseRules('-su:b').expr, const RuleNot(RuleContains(RuleField.device, 'b')));
+    });
+
+    test('the other tracks are «-su:B»; a never-synced or unknown device gives none', () async {
+      await inventory('b', [1, 4]);
+      expect(await run('su:b'), {1, 4});
+      expect(await run('-su:b'), {2, 3, 5});
+      expect(await run('su:b OR artista:queen'), {1, 2, 4});
+      for (final r in ['su:nope', '-su:nope', 'su:"x y"', '-su:"x y"']) {
+        expect(await run(r), isEmpty, reason: r);
+      }
+    });
+
+    test('the list follows a new inventory', () async {
+      final it = StreamIterator(repo.watchByRules(parseRules('-su:b').expr, now: now).map((l) => l.length));
+      addTearDown(it.cancel);
+      expect(await it.moveNext(), isTrue);
+      expect(it.current, 0, reason: 'never synced');
+      await inventory('b', [1, 2]);
+      while (await it.moveNext()) {
+        if (it.current == 3) break;
+      }
+      expect(it.current, 3);
+    });
+  });
 }

@@ -9529,4 +9529,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get smartFlagOffline => 'Disponible sin conexión';
+
+  @override
+  String get smartFieldDevice => 'En el dispositivo';
+
+  @override
+  String smartDeviceUpdated(String date) {
+    return 'actualizado el $date';
+  }
+
+  @override
+  String get smartDeviceNeverSynced => 'aún no sincronizado';
+
+  @override
+  String get smartDeviceUnknown => 'dispositivo desconocido';
+
+  @override
+  String get smartDeviceNone =>
+      'Ningún dispositivo tuyo: marca un dispositivo de confianza como tuyo en Ajustes.';
 }

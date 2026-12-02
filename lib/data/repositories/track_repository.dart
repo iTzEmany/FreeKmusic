@@ -966,6 +966,7 @@ class TrackRepository {
         _db.trackEnrich,
       if (f.contains(RuleField.country)) _db.artistCountries,
       if (usesOfflineFlag(rules)) _db.offlineFiles,
+      if (f.contains(RuleField.device)) ...[_db.deviceInventories, _db.deviceTracks],
     };
   }
 

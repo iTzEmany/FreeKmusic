@@ -9541,4 +9541,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get smartFlagOffline => 'Offline verfügbar';
+
+  @override
+  String get smartFieldDevice => 'Auf Gerät';
+
+  @override
+  String smartDeviceUpdated(String date) {
+    return 'aktualisiert am $date';
+  }
+
+  @override
+  String get smartDeviceNeverSynced => 'noch nicht synchronisiert';
+
+  @override
+  String get smartDeviceUnknown => 'unbekanntes Gerät';
+
+  @override
+  String get smartDeviceNone =>
+      'Kein eigenes Gerät: Markiere in den Einstellungen ein vertrauenswürdiges Gerät als deins.';
 }

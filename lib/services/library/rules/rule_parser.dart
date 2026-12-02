@@ -46,6 +46,7 @@ const _fields = <String, RuleField>{
   'label': RuleField.recordLabel,
   'bpm': RuleField.bpm,
   'bitrate': RuleField.bitrate,
+  'su': RuleField.device,
 };
 
 const _flags = <String, RuleFlagKind>{
