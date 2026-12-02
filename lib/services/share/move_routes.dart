@@ -99,6 +99,9 @@ class MoveServer {
   final int schemaVersion;
   final MoveTokens tokens;
 
+  /// Called when a started move ends (new side done, cancelled, failed, or the node going down).
+  void Function()? onEnded;
+
   MoveSnapshot? _snap;
   String? _owner; // fingerprint of the device that started the move under way
   final _backupDirs = <Directory>{};
@@ -232,11 +235,13 @@ class MoveServer {
 
   /// The move is over or was cancelled: the token stops working and the listing is forgotten.
   void end() {
+    final was = _owner != null || tokens.active;
     tokens.revoke();
     _snap = null;
     _owner = null;
     _shaCache.clear();
     unawaited(_dropBackups());
+    if (was) onEnded?.call();
   }
 
   Future<void> _dropBackups() async {

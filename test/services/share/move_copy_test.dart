@@ -304,7 +304,7 @@ void main() {
     expect(File(p.join(music, 'a.mp3')).readAsBytesSync(), [9]);
     expect(File(p.join(music, 'a (2).mp3')).readAsBytesSync(), [8]);
     expect(r.files.single.dest, p.join(music, 'a (3).mp3'));
-    expect(r.files.single.note, contains('already existed'));
+    expect(r.files.single.note, contains('renamedExists'));
     expect(parts(), isEmpty);
   });
 

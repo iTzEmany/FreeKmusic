@@ -4994,5 +4994,25 @@
       }
     }
   },
-  "moveIssuesTitle": "Nicht kopiert oder umbenannt"
+  "moveIssuesTitle": "Nicht kopiert oder umbenannt",
+  "moveIssueLine": "{name}: {reason}",
+  "@moveIssueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moveReasonRenamedExists": "umbenannt: der Name existierte bereits",
+  "moveReasonRenamedRefused": "umbenannt: das Dateisystem lehnte den Namen ab",
+  "moveReasonUnreadable": "vom alten Gerät nicht gelesen",
+  "moveReasonHashMismatch": "Inhalt nach der Übertragung abweichend",
+  "moveReasonNoSpace": "kein Speicherplatz mehr",
+  "moveReasonWriteFailed": "Schreiben fehlgeschlagen",
+  "moveReasonCancelled": "abgebrochen",
+  "moveSendEnded": "Der Umzug ist beendet",
+  "moveSendEndedBody": "Das neue Gerät hat den Umzug beendet (fertig oder abgebrochen). Du kannst diese Seite schließen."
 }

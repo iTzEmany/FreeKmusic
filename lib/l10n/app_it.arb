@@ -5723,5 +5723,25 @@
       }
     }
   },
-  "moveIssuesTitle": "Non copiati o rinominati"
+  "moveIssuesTitle": "Non copiati o rinominati",
+  "moveIssueLine": "{name}: {reason}",
+  "@moveIssueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moveReasonRenamedExists": "rinominato: il nome esisteva già",
+  "moveReasonRenamedRefused": "rinominato: il file system rifiutava il nome",
+  "moveReasonUnreadable": "non letto dal vecchio dispositivo",
+  "moveReasonHashMismatch": "contenuto diverso dopo il trasferimento",
+  "moveReasonNoSpace": "spazio esaurito",
+  "moveReasonWriteFailed": "scrittura non riuscita",
+  "moveReasonCancelled": "annullato",
+  "moveSendEnded": "Il trasloco è finito",
+  "moveSendEndedBody": "Il nuovo dispositivo ha chiuso il trasloco (finito o annullato). Puoi chiudere questa pagina."
 }

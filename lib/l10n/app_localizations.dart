@@ -15012,6 +15012,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non copiati o rinominati'**
   String get moveIssuesTitle;
+
+  /// No description provided for @moveIssueLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {reason}'**
+  String moveIssueLine(String name, String reason);
+
+  /// No description provided for @moveReasonRenamedExists.
+  ///
+  /// In it, this message translates to:
+  /// **'rinominato: il nome esisteva già'**
+  String get moveReasonRenamedExists;
+
+  /// No description provided for @moveReasonRenamedRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'rinominato: il file system rifiutava il nome'**
+  String get moveReasonRenamedRefused;
+
+  /// No description provided for @moveReasonUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'non letto dal vecchio dispositivo'**
+  String get moveReasonUnreadable;
+
+  /// No description provided for @moveReasonHashMismatch.
+  ///
+  /// In it, this message translates to:
+  /// **'contenuto diverso dopo il trasferimento'**
+  String get moveReasonHashMismatch;
+
+  /// No description provided for @moveReasonNoSpace.
+  ///
+  /// In it, this message translates to:
+  /// **'spazio esaurito'**
+  String get moveReasonNoSpace;
+
+  /// No description provided for @moveReasonWriteFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'scrittura non riuscita'**
+  String get moveReasonWriteFailed;
+
+  /// No description provided for @moveReasonCancelled.
+  ///
+  /// In it, this message translates to:
+  /// **'annullato'**
+  String get moveReasonCancelled;
+
+  /// No description provided for @moveSendEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'Il trasloco è finito'**
+  String get moveSendEnded;
+
+  /// No description provided for @moveSendEndedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nuovo dispositivo ha chiuso il trasloco (finito o annullato). Puoi chiudere questa pagina.'**
+  String get moveSendEndedBody;
 }
 
 class _AppLocalizationsDelegate

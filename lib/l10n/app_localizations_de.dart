@@ -9765,4 +9765,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveIssuesTitle => 'Nicht kopiert oder umbenannt';
+
+  @override
+  String moveIssueLine(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String get moveReasonRenamedExists =>
+      'umbenannt: der Name existierte bereits';
+
+  @override
+  String get moveReasonRenamedRefused =>
+      'umbenannt: das Dateisystem lehnte den Namen ab';
+
+  @override
+  String get moveReasonUnreadable => 'vom alten Gerät nicht gelesen';
+
+  @override
+  String get moveReasonHashMismatch => 'Inhalt nach der Übertragung abweichend';
+
+  @override
+  String get moveReasonNoSpace => 'kein Speicherplatz mehr';
+
+  @override
+  String get moveReasonWriteFailed => 'Schreiben fehlgeschlagen';
+
+  @override
+  String get moveReasonCancelled => 'abgebrochen';
+
+  @override
+  String get moveSendEnded => 'Der Umzug ist beendet';
+
+  @override
+  String get moveSendEndedBody =>
+      'Das neue Gerät hat den Umzug beendet (fertig oder abgebrochen). Du kannst diese Seite schließen.';
 }

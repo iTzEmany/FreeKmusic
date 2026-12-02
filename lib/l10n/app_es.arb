@@ -4994,5 +4994,25 @@
       }
     }
   },
-  "moveIssuesTitle": "No copiados o renombrados"
+  "moveIssuesTitle": "No copiados o renombrados",
+  "moveIssueLine": "{name}: {reason}",
+  "@moveIssueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moveReasonRenamedExists": "renombrado: el nombre ya existía",
+  "moveReasonRenamedRefused": "renombrado: el sistema de archivos rechazó el nombre",
+  "moveReasonUnreadable": "no leído del dispositivo antiguo",
+  "moveReasonHashMismatch": "el contenido difiere tras la transferencia",
+  "moveReasonNoSpace": "sin espacio",
+  "moveReasonWriteFailed": "no se pudo escribir",
+  "moveReasonCancelled": "cancelado",
+  "moveSendEnded": "La mudanza ha terminado",
+  "moveSendEndedBody": "El dispositivo nuevo cerró la mudanza (terminada o cancelada). Puedes cerrar esta página."
 }

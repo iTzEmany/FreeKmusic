@@ -854,6 +854,9 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   /// The person here answers «Mandare tutto a NAME?» (set by the move screens); without it the move is declined.
   Future<bool> Function(String deviceName)? onMoveConfirm;
 
+  /// The started move ended on the new device's side (set by the sending screen).
+  void Function()? onMoveEnd;
+
   /// The old device's side of the move (I-15): trusted caller that is mine, a token for the files in clear.
   MoveServer? _moveServer;
   MoveServer get moveServer => _moveServer ??= MoveServer(
@@ -876,7 +879,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     appVersion: kAppVersion,
     flavor: kEnableYoutube ? 'full' : 'lite',
     schemaVersion: ref.read(databaseProvider).schemaVersion,
-  );
+  )..onEnded = () => onMoveEnd?.call();
 
   /// «Continua qui» of this device, registered by its controller; null until that exists.
   ContinueHost? continueHost;

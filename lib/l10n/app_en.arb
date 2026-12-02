@@ -4994,5 +4994,25 @@
       }
     }
   },
-  "moveIssuesTitle": "Not copied or renamed"
+  "moveIssuesTitle": "Not copied or renamed",
+  "moveIssueLine": "{name}: {reason}",
+  "@moveIssueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moveReasonRenamedExists": "renamed: the name already existed",
+  "moveReasonRenamedRefused": "renamed: the file system refused the name",
+  "moveReasonUnreadable": "not read from the old device",
+  "moveReasonHashMismatch": "content differs after the transfer",
+  "moveReasonNoSpace": "no space left",
+  "moveReasonWriteFailed": "could not be written",
+  "moveReasonCancelled": "cancelled",
+  "moveSendEnded": "The move is over",
+  "moveSendEndedBody": "The new device closed the move (finished or cancelled). You can close this page."
 }

@@ -50,6 +50,13 @@ enum MoveProblem {
   insufficientSpace,
 }
 
+/// A file not copied or renamed: [code] is a skip name or a rename note code of the copy.
+typedef MoveIssue = ({String name, String code});
+
+/// The old device may still be storing the new one as trusted right after pairing: «start» is retried this long.
+Duration moveStartRetryDelay = const Duration(seconds: 1);
+const kMoveStartRetryWindow = Duration(seconds: 10);
+
 class MoveState {
   const MoveState({
     this.phase = MovePhase.idle,
@@ -74,7 +81,7 @@ class MoveState {
   final int doneBytes, totalBytes, copied, skipped;
 
   /// Files not copied or renamed, one line each (name and why), for the done page.
-  final List<String> issues;
+  final List<MoveIssue> issues;
   final MoveProblem? problem;
   final int? needed, free;
 
@@ -90,7 +97,7 @@ class MoveState {
     int? free,
     int? copied,
     int? skipped,
-    List<String>? issues,
+    List<MoveIssue>? issues,
   }) => MoveState(
     phase: phase ?? this.phase,
     pin: pin ?? this.pin,
@@ -159,6 +166,9 @@ class MoveController extends Notifier<MoveState> {
   /// The one request whose PIN is on screen: later ones are refused, not shown.
   PairRequest? _shown;
   bool _live = false;
+
+  /// Files this move wrote and the library does not know yet: deleted if the move stops before the apply.
+  List<String> _created = [];
 
   @override
   MoveState build() {
@@ -257,6 +267,37 @@ class MoveController extends Notifier<MoveState> {
     return null;
   }
 
+  /// Right after pairing the old device may answer «not trusted» (403) or not be reachable yet: try again for a while.
+  Future<void> _startRetrying(MoveClient client) async {
+    final until = DateTime.now().add(kMoveStartRetryWindow);
+    while (true) {
+      try {
+        await client.start(ownSchemaVersion: ref.read(schemaVersionProvider));
+        return;
+      } on MoveException catch (e) {
+        final transient =
+            e.failure == MoveFailure.refused ||
+            e.failure == MoveFailure.unreachable;
+        if (!transient || _stop || DateTime.now().isAfter(until)) rethrow;
+      }
+      await Future<void>.delayed(moveStartRetryDelay);
+      if (_stop) return;
+    }
+  }
+
+  Future<void> _deleteCreated() async {
+    final all = _created;
+    _created = [];
+    for (final f in all) {
+      try {
+        final file = File(f);
+        if (await file.exists()) await file.delete();
+      } on Object catch (e, st) {
+        AppLog.w('move: copied file not removed: $f', e, st);
+      }
+    }
+  }
+
   /// The move with an already paired old device [device]: checks, asks, copies, applies; it is marked `mine` only once the old one confirmed.
   Future<void> startWith(TrustedDevice device) async {
     if (!_live) _begin();
@@ -271,7 +312,7 @@ class MoveController extends Notifier<MoveState> {
       if (_stop) return;
       if (!capable) return _fail(MoveProblem.needsUpdate);
       _put(state.copyWith(phase: MovePhase.confirming));
-      await client.start(ownSchemaVersion: ref.read(schemaVersionProvider));
+      await _startRetrying(client);
       if (_stop) {
         // Cancelled while the old device was answering: its token exists now, end it.
         if (!identical(_client, client)) await _endQuietly(client);
@@ -304,6 +345,7 @@ class MoveController extends Notifier<MoveState> {
           );
         },
       );
+      _created = [for (final r in res.copied) ?r.dest];
       if (_stop) return;
       if (res.insufficientSpace) {
         _put(
@@ -336,6 +378,7 @@ class MoveController extends Notifier<MoveState> {
         if (_stop) return;
       }
       _put(state.copyWith(phase: MovePhase.applying));
+      _created = []; // from here the library may refer to them
       await apply.apply(
         backupZip: zip,
         folderMap: MoveCopy.plan(
@@ -374,6 +417,7 @@ class MoveController extends Notifier<MoveState> {
       AppLog.e('move failed', e, st);
       _fail(MoveProblem.failed);
     } finally {
+      await _deleteCreated();
       // Any way out but success and cancel: the old device's token stops here, not at the next close.
       if (identical(_client, client)) {
         _client = null;
@@ -411,12 +455,19 @@ class MoveController extends Notifier<MoveState> {
   }
 
   /// Skipped or renamed files, with the copy's reason; the first 50.
-  static List<String> _issues(MoveManifest m, MoveCopyResult res) {
+  static List<MoveIssue> _issues(MoveManifest m, MoveCopyResult res) {
     final byN = {for (final f in m.files) f.n: f};
     return [
       for (final r in res.files)
         if (r.skip != null || r.note != null)
-          '${p.basename(byN[r.n]?.relPath ?? '#${r.n}')}: ${r.note ?? r.skip!.name}',
+          (
+            name: p.basename(byN[r.n]?.relPath ?? '#${r.n}'),
+            code: (r.note ?? '').contains(kNoteRenamedExists)
+                ? kNoteRenamedExists
+                : (r.note ?? '').contains(kNoteRenamedRefused)
+                ? kNoteRenamedRefused
+                : r.skip?.name ?? 'writeFailed',
+          ),
     ].take(50).toList();
   }
 

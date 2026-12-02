@@ -5180,5 +5180,25 @@
       }
     }
   },
-  "moveIssuesTitle": "Não copiados ou renomeados"
+  "moveIssuesTitle": "Não copiados ou renomeados",
+  "moveIssueLine": "{name}: {reason}",
+  "@moveIssueLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moveReasonRenamedExists": "renomeado: o nome já existia",
+  "moveReasonRenamedRefused": "renomeado: o sistema de ficheiros recusou o nome",
+  "moveReasonUnreadable": "não lido do dispositivo antigo",
+  "moveReasonHashMismatch": "conteúdo diferente após a transferência",
+  "moveReasonNoSpace": "sem espaço",
+  "moveReasonWriteFailed": "não foi possível escrever",
+  "moveReasonCancelled": "cancelado",
+  "moveSendEnded": "A mudança terminou",
+  "moveSendEndedBody": "O novo dispositivo encerrou a mudança (concluída ou cancelada). Podes fechar esta página."
 }

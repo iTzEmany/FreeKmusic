@@ -11,6 +11,7 @@ import 'package:codecore/services/share/move_client.dart';
 import 'package:codecore/services/share/move_copy.dart';
 import 'package:codecore/services/share/move_manifest.dart';
 import 'package:codecore/services/share/pairing.dart';
+import 'package:codecore/services/share/pairing_client.dart' show PairedPeer;
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/move/move_screens.dart';
 import 'package:codecore/ui/screens/onboarding/onboarding_gate.dart';
@@ -51,6 +52,16 @@ class _Hub extends ShareHubNotifier {
 
   @override
   void rejectPairing(PairRequest r) => rejected.add(r);
+  int pairCalls = 0;
+  @override
+  Future<PairedPeer> pairWith(
+    Peer peer,
+    Future<String?> Function(String, int?) askPin,
+  ) async {
+    pairCalls++;
+    return PairedPeer(id: peer.id, name: peer.name, fingerprint: 'fp');
+  }
+
   @override
   ShareHubState build() => const ShareHubState(peers: [_peer]);
   @override
@@ -65,7 +76,10 @@ class _Client implements MoveClient {
     this.manifest_,
     this.startGate,
     this.downloadGate,
+    this.startFails = 0,
   });
+  int startFails;
+  int starts = 0;
   final bool capable_;
   final MoveManifest? manifest_;
   final Completer<void>? startGate, downloadGate;
@@ -76,6 +90,11 @@ class _Client implements MoveClient {
   @override
   Future<MoveSession> start({int? ownSchemaVersion}) async {
     await startGate?.future;
+    starts++;
+    if (startFails > 0) {
+      startFails--;
+      throw const MoveException(MoveFailure.refused);
+    }
     return const MoveSession(
       token: 't',
       schemaVersion: 1,
@@ -154,7 +173,9 @@ class _Rig {
     Completer<void>? startGate,
     Completer<void>? downloadGate,
     Completer<void>? applyGate,
+    int startFails = 0,
   }) : client = _Client(
+         startFails: startFails,
          capable_: capable,
          manifest_: manifest,
          startGate: startGate,
@@ -385,7 +406,9 @@ void main() {
       final rig = _Rig(
         manifest: _oneFile,
         copy: const MoveCopyResult(
-          files: [MoveFileResult(0, dest: '/m/a (2).mp3', note: 'renamed')],
+          files: [
+            MoveFileResult(0, dest: '/m/a (2).mp3', note: 'renamedExists'),
+          ],
         ),
       );
       await _runMove(tester, h, rig);
@@ -393,7 +416,7 @@ void main() {
         {'/old/Music/a.mp3': '/m/a (2).mp3'},
       ]);
       expect(
-        find.textContaining('a.mp3: renamed'),
+        find.textContaining('a.mp3: rinominato: il nome esisteva già'),
         findsOneWidget,
         reason: 'the done page lists what changed',
       );
@@ -553,6 +576,108 @@ void main() {
       await _settle(tester);
       expect(rig.apply.modes, [MoveMode.replace]);
       expect(c.read(trustedDevicesProvider).byId('old')!.mine, isTrue);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets(
+    'right after pairing: «not trusted» is retried, then the move goes on',
+    (tester) async {
+      moveStartRetryDelay = const Duration(milliseconds: 20);
+      addTearDown(() => moveStartRetryDelay = const Duration(seconds: 1));
+      final h = await Harness.create(tester);
+      final rig = _Rig(startFails: 2);
+      await _runMove(tester, h, rig);
+      expect(rig.client.starts, 3);
+      expect(rig.apply.modes, [MoveMode.replace]);
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets('a start that keeps being refused: cancel stops the retries', (
+    tester,
+  ) async {
+    moveStartRetryDelay = const Duration(milliseconds: 20);
+    addTearDown(() => moveStartRetryDelay = const Duration(seconds: 1));
+    final h = await Harness.create(tester);
+    final rig = _Rig(startFails: 1000);
+    final c = await _runMove(tester, h, rig);
+    await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
+    await _settle(tester);
+    final n = rig.client.starts;
+    expect(n, greaterThan(1));
+    await _settle(tester);
+    expect(rig.client.starts, n);
+    expect(rig.apply.modes, isEmpty);
+    await h.dispose(tester);
+  });
+
+  testWidgets(
+    'cancel at «Sostituisci / Unisci» deletes exactly the files this move copied',
+    (tester) async {
+      final h = await Harness.create(tester, tracks: 5);
+      final dir = Directory.systemTemp.createTempSync('move-clean');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final mine = File('${dir.path}/a (2).mp3')..writeAsBytesSync([1]);
+      final other = File('${dir.path}/a.mp3')..writeAsBytesSync([2]);
+      final rig = _Rig(
+        empty: false,
+        manifest: _oneFile,
+        copy: MoveCopyResult(files: [MoveFileResult(0, dest: mine.path)]),
+      );
+      final c = await _runMove(tester, h, rig);
+      expect(c.read(moveProvider).phase, MovePhase.choosing);
+      await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
+      await _settle(tester);
+      expect(mine.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue, reason: 'only what the move created');
+      await h.dispose(tester);
+    },
+  );
+
+  testWidgets('a move that completes keeps the copied files', (tester) async {
+    final h = await Harness.create(tester);
+    final dir = Directory.systemTemp.createTempSync('move-keep');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final mine = File('${dir.path}/a.mp3')..writeAsBytesSync([1]);
+    final rig = _Rig(
+      manifest: _oneFile,
+      copy: MoveCopyResult(files: [MoveFileResult(0, dest: mine.path)]),
+    );
+    await _runMove(tester, h, rig);
+    expect(rig.apply.modes, [MoveMode.replace]);
+    expect(mine.existsSync(), isTrue);
+    await h.dispose(tester);
+  });
+
+  testWidgets(
+    'the old device: a paired new device is paired again; the end of the move is shown',
+    (tester) async {
+      final h = await Harness.create(tester);
+      await h.pump(
+        tester,
+        const MoveSendScreen(),
+        extraOverrides: [shareHubProvider.overrideWith(_Hub.new)],
+      );
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MoveSendScreen)),
+      );
+      c.read(trustedDevicesProvider.notifier).add(_old);
+      final hub = c.read(shareHubProvider.notifier) as _Hub;
+      await tester.tap(find.text('Redmi'));
+      await _settle(tester);
+      expect(hub.pairCalls, 1, reason: 'the new side waits for a pair request');
+
+      final answer = hub.onMoveConfirm!('Redmi');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manda'));
+      await tester.pumpAndSettle();
+      expect(await answer, isTrue);
+      expect(find.text('Sto mandando la libreria'), findsOneWidget);
+      hub.onMoveEnd!();
+      await tester.pumpAndSettle();
+      expect(find.text('Il trasloco è finito'), findsOneWidget);
+      expect(find.text('Chiudi'), findsOneWidget);
       await h.dispose(tester);
     },
   );

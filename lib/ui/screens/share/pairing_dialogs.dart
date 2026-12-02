@@ -195,7 +195,8 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
 }
 
 /// Pairs with [peer], asking for the PIN; reports the outcome in a snackbar.
-Future<void> pairFlow(BuildContext context, WidgetRef ref, Peer peer) async {
+/// True when the pairing went through.
+Future<bool> pairFlow(BuildContext context, WidgetRef ref, Peer peer) async {
   final l = context.l10n;
   String msg;
   try {
@@ -205,10 +206,11 @@ Future<void> pairFlow(BuildContext context, WidgetRef ref, Peer peer) async {
           peer,
           (fp, left) => askPairingPin(context, peer.name, fp, left),
         );
-    msg = l.pairDone(paired.name);
+    if (context.mounted) showMsg(context, l.pairDone(paired.name));
+    return true;
   } on PairingException catch (e) {
     AppLog.w('pairing failed', e);
-    if (e.error == PairingError.cancelled) return;
+    if (e.error == PairingError.cancelled) return false;
     msg = switch (e.error) {
       PairingError.blocked => l.pairBlocked,
       PairingError.rejected => l.pairRejected,
@@ -217,6 +219,7 @@ Future<void> pairFlow(BuildContext context, WidgetRef ref, Peer peer) async {
       _ => l.pairFailed,
     };
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
   showMsg(context, msg);
+  return false;
 }

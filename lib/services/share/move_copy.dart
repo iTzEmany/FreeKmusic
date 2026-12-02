@@ -11,6 +11,10 @@ import '../memory/disk_space.dart';
 import '../stream/stream_cache.dart' show StreamCache;
 import 'move_manifest.dart';
 
+/// Codes of [MoveFileResult.note] for a renamed file (the UI maps them to text).
+const kNoteRenamedExists = 'renamedExists',
+    kNoteRenamedRefused = 'renamedRefused';
+
 enum MoveSkip { unreadable, hashMismatch, noSpace, writeFailed, cancelled }
 
 /// One file's outcome: [skip] null = copied to [dest] (the real path, after any publishing).
@@ -162,9 +166,13 @@ class MoveCopy {
         );
         continue;
       }
-      final dir = f.folder >= 0 && f.folder < m.folders.length ? map[m.folders[f.folder]] : null;
+      final dir = f.folder >= 0 && f.folder < m.folders.length
+          ? map[m.folders[f.folder]]
+          : null;
       if (dir == null) {
-        out.add(MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path'));
+        out.add(
+          MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path'),
+        );
         continue;
       }
       final r = await _copyOne(f, dir, (b) => tick(done + b, f), cancel);
@@ -183,17 +191,27 @@ class MoveCopy {
     MoveCancel? cancel,
   ) async {
     if (!isSafeRelPath(f.relPath)) {
-      return MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path');
+      return MoveFileResult(
+        f.n,
+        skip: MoveSkip.writeFailed,
+        note: 'unsafe path',
+      );
     }
     final segs = p.posix.split(f.relPath);
     var dest = p.joinAll([dir, ...segs]);
     String? note;
     for (var attempt = 0; attempt < 2; attempt++) {
       if (!p.isWithin(dir, dest)) {
-        return MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: 'unsafe path');
+        return MoveFileResult(
+          f.n,
+          skip: MoveSkip.writeFailed,
+          note: 'unsafe path',
+        );
       }
       final through = publishAs != null && workDir != null;
-      final part = through ? p.join(workDir!, '${f.n}.part') : _partOf(dest, f.n);
+      final part = through
+          ? p.join(workDir!, '${f.n}.part')
+          : _partOf(dest, f.n);
       String? claimed; // the empty placeholder of a free name, ours to remove on failure
       try {
         await File(part).parent.create(recursive: true);
@@ -227,7 +245,7 @@ class MoveCopy {
         final free = await (through ? _freeName(dest) : _claim(dest));
         if (!through) claimed = free;
         if (free != dest) {
-          note = '${note == null ? '' : '$note; '}renamed: the name already existed';
+          note = '${note == null ? '' : '$note; '}$kNoteRenamedExists';
           dest = free;
         }
         final published = through ? await publishAs!(part, dest) : null;
@@ -252,7 +270,7 @@ class MoveCopy {
             e,
             st,
           );
-          note = 'renamed: the file system refused the name';
+          note = kNoteRenamedRefused;
           dest = clean;
           continue;
         }
@@ -270,7 +288,10 @@ class MoveCopy {
   /// `<name>.part` next to [dest]; a shorter `.<n>.part` when that would pass the 255-byte name limit.
   static String _partOf(String dest, int n) {
     final name = '${p.basename(dest)}.part';
-    return p.join(p.dirname(dest), utf8.encode(name).length > 255 ? '.$n.part' : name);
+    return p.join(
+      p.dirname(dest),
+      utf8.encode(name).length > 255 ? '.$n.part' : name,
+    );
   }
 
   /// Takes [path] or its first free « (k)» sibling by creating it exclusively (never overwrites).
@@ -286,7 +307,8 @@ class MoveCopy {
     }
   }
 
-  static String _suffixed(String path, int k) => '${p.withoutExtension(path)} ($k)${p.extension(path)}';
+  static String _suffixed(String path, int k) =>
+      '${p.withoutExtension(path)} ($k)${p.extension(path)}';
 
   /// Check-only variant for publishing through MediaStore, which owns the final name.
   static Future<String> _freeName(String path) async {

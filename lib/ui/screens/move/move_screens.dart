@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/move_providers.dart';
 import '../../../providers/share_hub.dart';
-import '../../../providers/share_providers.dart';
 import '../../../services/share/discovery.dart';
 import '../../../services/share/move_apply.dart' show MoveMode;
+import '../../../services/share/move_copy.dart'
+    show kNoteRenamedExists, kNoteRenamedRefused;
 import '../../theme/tokens.dart';
 import '../../widgets/format_utils.dart';
 import '../share/pairing_dialogs.dart';
@@ -209,12 +211,15 @@ class MoveSendScreen extends ConsumerStatefulWidget {
 
 class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
   late final ShareHubNotifier _hub = ref.read(shareHubProvider.notifier);
-  bool _waiting = false, _sending = false;
+  bool _waiting = false, _sending = false, _ended = false;
 
   @override
   void initState() {
     super.initState();
     _hub.enter();
+    _hub.onMoveEnd = () {
+      if (mounted && _sending) setState(() => _ended = true);
+    };
     _hub.onMoveConfirm = (name) async {
       if (!mounted) return false;
       final ok = await showMoveConfirmDialog(context, name);
@@ -227,15 +232,14 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
   void dispose() {
     _hub
       ..onMoveConfirm = null
+      ..onMoveEnd = null
       ..leave();
     super.dispose();
   }
 
   Future<void> _pick(Peer peer) async {
-    if (ref.read(trustedDevicesProvider).byId(peer.id) == null) {
-      await pairFlow(context, ref, peer);
-    }
-    if (mounted && ref.read(trustedDevicesProvider).byId(peer.id) != null) {
+    // Always pair, even a known device: the new side only starts after a pairing request (re-pairing keeps the flags).
+    if (await pairFlow(context, ref, peer) && mounted) {
       setState(() => _waiting = true);
     }
   }
@@ -244,6 +248,15 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     void close() => Navigator.of(context).maybePop();
+    if (_sending && _ended) {
+      return _MoveStep(
+        step: 3,
+        title: l.moveSendEnded,
+        primary: l.close,
+        onPrimary: close,
+        children: [_note(context, l.moveSendEndedBody)],
+      );
+    }
     if (_sending) {
       return _MoveStep(
         step: 2,
@@ -434,7 +447,10 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
               ),
               const SizedBox(height: 4),
               for (final i in s.issues)
-                Text(i, style: TextStyle(color: cc.textMuted)),
+                Text(
+                  l.moveIssueLine(i.name, _reason(l, i.code)),
+                  style: TextStyle(color: cc.textMuted),
+                ),
             ],
           ],
         );
@@ -467,6 +483,16 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
         );
     }
   }
+
+  static String _reason(AppLocalizations l, String code) => switch (code) {
+    kNoteRenamedExists => l.moveReasonRenamedExists,
+    kNoteRenamedRefused => l.moveReasonRenamedRefused,
+    'unreadable' => l.moveReasonUnreadable,
+    'hashMismatch' => l.moveReasonHashMismatch,
+    'noSpace' => l.moveReasonNoSpace,
+    'cancelled' => l.moveReasonCancelled,
+    _ => l.moveReasonWriteFailed,
+  };
 
   Widget _choice(String title, String hint, VoidCallback onTap) => Card(
     color: context.cc.surface2,
