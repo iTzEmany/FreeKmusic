@@ -14800,6 +14800,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'track_genres_genre',
     'CREATE INDEX track_genres_genre ON track_genres (genre)',
   );
+  late final Index deviceTracksTrack = Index(
+    'device_tracks_track',
+    'CREATE INDEX device_tracks_track ON device_tracks (track_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14849,6 +14853,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     trackCreditsNameKey,
     activityLogAt,
     trackGenresGenre,
+    deviceTracksTrack,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

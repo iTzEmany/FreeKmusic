@@ -123,7 +123,7 @@ final class RuleText extends RuleExpr {
   final String text;
 
   @override
-  String get canonical => quoteIfNeeded(text);
+  String get canonical => kRuleFlags.containsKey(text.toLowerCase()) ? '"$text"' : quoteIfNeeded(text);
 }
 
 /// `preferiti`, `mai-ascoltati`, `con-testo`, `scaricato-qui`, `solo-streaming`, `in-offline`
@@ -225,3 +225,19 @@ String cleanRuleText(String s) => s.replaceAll('"', '').trim();
 
 /// A number a rule can hold: finite, not negative, below a sane maximum.
 bool isValidRuleNumber(double n) => n.isFinite && n >= 0 && n <= 1e9;
+
+/// The words that are flags (lower case); a text equal to one is quoted to stay text.
+const kRuleFlags = <String, RuleFlagKind>{
+  'preferiti': RuleFlagKind.favorites,
+  'favorites': RuleFlagKind.favorites,
+  'mai-ascoltati': RuleFlagKind.neverPlayed,
+  'never-played': RuleFlagKind.neverPlayed,
+  'con-testo': RuleFlagKind.hasLyrics,
+  'has-lyrics': RuleFlagKind.hasLyrics,
+  'scaricato-qui': RuleFlagKind.downloadedHere,
+  'downloaded-here': RuleFlagKind.downloadedHere,
+  'solo-streaming': RuleFlagKind.streamOnly,
+  'stream-only': RuleFlagKind.streamOnly,
+  'in-offline': RuleFlagKind.offline,
+  'offline-copy': RuleFlagKind.offline,
+};

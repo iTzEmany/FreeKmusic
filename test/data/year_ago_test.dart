@@ -85,4 +85,63 @@ void main() {
     await listen(5, _ms(2027, 3, 2));
     expect((await history.yearAgo(DateTime(2028, 2, 29))).length, 1);
   });
+
+  int at(DateTime d) => d.millisecondsSinceEpoch;
+
+  /// 5 tracks, one play each at [d]; true when yearAgo(now) shows them.
+  Future<bool> shows(DateTime d, DateTime now) async {
+    await db.delete(db.plays).go();
+    await listen(5, at(d));
+    return (await history.yearAgo(now)).isNotEmpty;
+  }
+
+  test('the edges are exact: start inclusive, end exclusive, to the millisecond', () async {
+    final now = DateTime(2026, 12, 2);
+    expect(await shows(DateTime(2025, 11, 29), now), isTrue, reason: 'day - 3 00:00:00.000');
+    expect(await shows(DateTime(2025, 11, 28, 23, 59, 59, 999), now), isFalse);
+    expect(await shows(DateTime(2025, 12, 5, 23, 59, 59, 999), now), isTrue, reason: 'last ms of day + 3');
+    expect(await shows(DateTime(2025, 12, 6), now), isFalse, reason: 'day + 4 00:00:00.000 is out');
+  });
+
+  test('29 February: in a year without it the window is Feb 26 to Mar 4', () async {
+    final now = DateTime(2028, 2, 29);
+    expect(await shows(DateTime(2027, 2, 26), now), isTrue);
+    expect(await shows(DateTime(2027, 2, 25, 23, 59), now), isFalse);
+    expect(await shows(DateTime(2027, 3, 4, 23, 59), now), isTrue);
+    expect(await shows(DateTime(2027, 3, 5), now), isFalse);
+  });
+
+  test('around a daylight-saving change the window still spans whole local days', () async {
+    final now = DateTime(2026, 3, 30); // Europe/Rome springs forward on 29 March
+    expect(await shows(DateTime(2025, 3, 27), now), isTrue);
+    expect(await shows(DateTime(2025, 3, 26, 23, 59), now), isFalse);
+    expect(await shows(DateTime(2025, 4, 2, 23, 59), now), isTrue);
+    expect(await shows(DateTime(2025, 4, 3), now), isFalse);
+  });
+
+  test('the first listens in early January are found when today is at the end of December', () async {
+    await listen(5, at(DateTime(2025, 1, 2, 12)));
+    final g = await history.yearAgo(DateTime(2026, 12, 30));
+    expect(g.single.yearsAgo, 2);
+    expect(g.single.tracks, hasLength(5));
+  });
+
+  test('listens of this year are never a group; a first listen this year gives nothing and does not throw', () async {
+    await listen(5, at(DateTime(2026, 12, 1, 12)));
+    expect(await history.yearAgo(DateTime(2026, 12, 2)), isEmpty);
+  });
+
+  test('hidden and missing tracks do not count', () async {
+    final ids = await listen(5, _ms(2025, 12, 2));
+    await (db.update(db.tracks)..where((t) => t.id.equals(ids[0]))).write(const TracksCompanion(ignored: Value(true)));
+    expect(await history.yearAgo(DateTime(2026, 12, 2)), isEmpty);
+    await (db.update(db.tracks)..where((t) => t.id.equals(ids[0]))).write(const TracksCompanion(ignored: Value(false), missing: Value(true)));
+    expect(await history.yearAgo(DateTime(2026, 12, 2)), isEmpty);
+  });
+
+  test('equal plays: the older track id first', () async {
+    final ids = await listen(5, _ms(2025, 12, 2));
+    final g = await history.yearAgo(DateTime(2026, 12, 2));
+    expect([for (final t in g.single.tracks) t.id], ids);
+  });
 }

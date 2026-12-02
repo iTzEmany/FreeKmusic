@@ -628,6 +628,7 @@ class DeviceInventories extends Table {
 }
 
 /// The tracks of this library that the device [deviceId] also has (resolved here at sync); gone with the track.
+@TableIndex(name: 'device_tracks_track', columns: {#trackId})
 @DataClassName('DeviceTrack')
 class DeviceTracks extends Table {
   @override

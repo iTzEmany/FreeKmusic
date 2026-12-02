@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
@@ -15,13 +17,14 @@ class DeviceInventoryRepository {
   final AppDatabase _db;
 
   /// Replaces what is known of [deviceId] in one transaction: [refs] are resolved here (a tie is none, as for «Continua
-  /// qui»), the ones that match no track are dropped; [total] keeps the count the device sent. Returns the matches.
+  /// qui»), the ones that match no track are dropped; [total] is how many distinct refs it sent (the
+  /// client keeps at most [kMaxSyncItems], so a bigger library shows 20000). Returns the matches.
   Future<int> replace(String deviceId, String name, List<TrackRef> refs, TrackResolver resolver) {
     final ids = {for (final r in refs) ?resolver.resolve(r)};
     return _db.transaction(() async {
       await (_db.delete(_db.deviceTracks)..where((t) => t.deviceId.equals(deviceId))).go();
       await _db.into(_db.deviceInventories).insertOnConflictUpdate(
-            DeviceInventoriesCompanion.insert(deviceId: deviceId, name: name, updatedAt: nowMs(), total: refs.length),
+            DeviceInventoriesCompanion.insert(deviceId: deviceId, name: name, updatedAt: nowMs(), total: {for (final r in refs) jsonEncode(r.toJson())}.length),
           );
       await _db.batch((b) => b.insertAll(
             _db.deviceTracks,

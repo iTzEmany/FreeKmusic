@@ -923,7 +923,8 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   Future<void> _saveInventory(SyncClient client, TrustedDevice device, Peer peer, TrackResolver resolver) async {
     try {
       final refs = await client.inventory(peer.host, peer.tlsPort!, pin: device.fingerprint);
-      if (refs != null) {
+      // A revoke (or un-mark) while the fetch was in flight must not be undone by this late save.
+      if (refs != null && ref.read(trustedDevicesProvider).byId(device.id)?.mine == true) {
         await ref.read(deviceInventoryRepositoryProvider).replace(device.id, device.name, refs, resolver);
       }
     } on Object catch (e, st) {

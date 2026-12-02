@@ -295,6 +295,8 @@ class AppDatabase extends _$AppDatabase {
       if (from < 28) {
         await m.createTable(deviceInventories);
         await m.createTable(deviceTracks);
+        // IF NOT EXISTS: a database copied from a newer fixture may have it; without it the FK cascade from tracks scans the table.
+        await customStatement('CREATE INDEX IF NOT EXISTS device_tracks_track ON device_tracks (track_id)');
       }
     },
     beforeOpen: (details) async {

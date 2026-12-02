@@ -131,10 +131,15 @@ class SyncClient {
       rethrow;
     }
     if (body['v'] != 1) return null;
-    return [
-      for (final t in _list(body, 'tracks'))
-        if (t is Map<String, dynamic>) TrackRef.fromJson(t),
-    ];
+    try {
+      return [
+        for (final t in _list(body, 'tracks'))
+          if (t is Map<String, dynamic>) TrackRef.fromJson(t),
+      ];
+    } on Object catch (e) {
+      AppLog.w('sync: malformed inventory from the other device: $e');
+      throw const SyncException(SyncError.failed);
+    }
   }
 
   /// The texts page by page, only the ones [keep] lets through (the news, so the rest is never held in memory),

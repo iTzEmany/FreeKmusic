@@ -4,6 +4,7 @@ import '../data/repositories/play_history_repository.dart';
 import '../core/clock.dart';
 import '../data/repositories/stats_queries.dart';
 import 'database_providers.dart';
+import 'library_providers.dart';
 
 /// The newest [limit] listens with their tracks (argument: how many).
 final historyProvider =
@@ -33,9 +34,10 @@ final monthPlaysProvider = StreamProvider.autoDispose<int>((ref) {
 
 /// «Un anno fa oggi», keyed by the local date so it renews at midnight.
 final yearAgoProvider = FutureProvider.autoDispose
-    .family<List<YearAgoGroup>, DateTime>(
-      (ref, day) => ref.watch(playHistoryRepositoryProvider).yearAgo(day),
-    );
+    .family<List<YearAgoGroup>, DateTime>((ref, day) {
+      ref.watch(albumsProvider); // redone when tracks come, go missing or are hidden
+      return ref.watch(playHistoryRepositoryProvider).yearAgo(day);
+    });
 
 /// Today's local date (the key of [yearAgoProvider]).
 DateTime yearAgoToday() {

@@ -1235,10 +1235,25 @@ void main() {
         {for (final c in await db.customSelect('PRAGMA table_info($t)').get()) c.read<String>('name')};
     expect(await cols('device_inventories'), {'device_id', 'name', 'updated_at', 'total'});
     expect(await cols('device_tracks'), {'device_id', 'track_id'});
+    Future<List<String>> indexes() async => [
+      for (final r in await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'device_tracks'").get())
+        r.read<String>('name'),
+    ];
+    expect(await indexes(), contains('device_tracks_track'), reason: 'the FK cascade from tracks must not scan it');
     expect([for (final r in await db.customSelect('SELECT name, uuid FROM playlists').get()) r.data.values.toList()], [
       ['P', 'u-1'],
     ]);
     expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
+    await db.close();
+  });
+
+  test('a fresh database has the device_tracks index on track_id', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    final names = [
+      for (final r in await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'device_tracks'").get())
+        r.read<String>('name'),
+    ];
+    expect(names, contains('device_tracks_track'));
     await db.close();
   });
 }

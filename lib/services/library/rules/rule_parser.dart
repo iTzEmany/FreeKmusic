@@ -49,20 +49,6 @@ const _fields = <String, RuleField>{
   'su': RuleField.device,
 };
 
-const _flags = <String, RuleFlagKind>{
-  'preferiti': RuleFlagKind.favorites,
-  'favorites': RuleFlagKind.favorites,
-  'mai-ascoltati': RuleFlagKind.neverPlayed,
-  'never-played': RuleFlagKind.neverPlayed,
-  'con-testo': RuleFlagKind.hasLyrics,
-  'has-lyrics': RuleFlagKind.hasLyrics,
-  'scaricato-qui': RuleFlagKind.downloadedHere,
-  'downloaded-here': RuleFlagKind.downloadedHere,
-  'solo-streaming': RuleFlagKind.streamOnly,
-  'stream-only': RuleFlagKind.streamOnly,
-  'in-offline': RuleFlagKind.offline,
-  'offline-copy': RuleFlagKind.offline,
-};
 
 /// Splits on spaces, keeping what is inside double quotes together (an
 /// unterminated quote runs to the end: the user is still typing).
@@ -235,7 +221,7 @@ RuleExpr? _term(String body, List<RuleWarning> warnings) {
     }
     return _fieldTerm(body, field, m[2]!, _unquote(m[3]!), warnings);
   }
-  final flag = _flags[body.toLowerCase()];
+  final flag = kRuleFlags[body.toLowerCase()];
   if (flag != null) return RuleFlag(flag);
   final text = _unquote(body);
   return text.isEmpty ? null : RuleText(text);

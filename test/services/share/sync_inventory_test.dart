@@ -130,4 +130,38 @@ void main() {
     final r = await LanClient(identity: stranger).secureGet('127.0.0.1', node!.tlsPort!, '/sync/inventory', pin: idB.fingerprint);
     expect(r.status, 403);
   });
+
+  Future<Object?> bad(Map<String, dynamic> body) async {
+    try {
+      return await SyncClient(_Fixed(body)).inventory('h', 1, pin: 'fp');
+    } on Object catch (e) {
+      return e;
+    }
+  }
+
+  test('a wrong version is no inventory; a malformed entry is a SyncException, never a TypeError', () async {
+    expect(await bad({'v': 2, 'tracks': []}), isNull);
+    expect(await bad({'tracks': []}), isNull);
+    for (final t in [
+      {'title': 5},
+      {'folder': 5},
+      {'durationMs': 'x'},
+    ]) {
+      final e = await bad({'v': 1, 'tracks': [t]});
+      expect(e, isA<SyncException>(), reason: '$t');
+    }
+    final r = await bad({'v': 1, 'tracks': ['junk', {'title': 'ok'}]});
+    expect((r! as List).length, 1, reason: 'a non-map entry is skipped');
+  });
+}
+
+/// A peer that answers every GET with [body].
+class _Fixed extends LanClient {
+  _Fixed(this.body);
+
+  final Map<String, dynamic> body;
+
+  @override
+  Future<SecureReply> secureGet(String host, int tlsPort, String path, {String? pin, Duration? receiveTimeout}) async =>
+      SecureReply(200, body, null);
 }
