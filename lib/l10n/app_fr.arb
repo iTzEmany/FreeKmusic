@@ -5108,5 +5108,103 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveSection": "Déménagement",
+  "moveSectionHint": "Déplace tout vers un autre appareil du même réseau. Celui-ci reste tel quel.",
+  "moveSend": "Envoyer d’ici",
+  "moveSendHint": "C’est l’ancien : les données et les fichiers partent d’ici.",
+  "moveReceive": "Recevoir ici",
+  "moveReceiveHint": "C’est le nouveau : il attend un autre appareil.",
+  "moveOfferTitle": "Tu viens d’un autre appareil ?",
+  "moveOfferBody": "Apporte ici ta bibliothèque, tes playlists, podcasts et fichiers audio depuis l’ancien téléphone ou PC. Le même Wi-Fi suffit.",
+  "moveOfferNote": "L’ancien appareil ne perd rien. Tu le retrouves plus tard dans Réglages, sous Déménagement.",
+  "moveSkip": "Passer",
+  "movePhasePair": "Associer",
+  "movePhaseCheck": "Vérifier",
+  "movePhaseCopy": "Transférer",
+  "movePhaseDone": "Terminé",
+  "movePinTitle": "Saisis ce code PIN sur l’ancien",
+  "movePinBody": "Sur l’ancien, ouvre Réglages, Déménagement, Envoyer d’ici et choisis cet appareil.",
+  "moveWaitingPin": "En attente de l’ancien appareil",
+  "movePickTitle": "Choisis le nouvel appareil",
+  "movePickBody": "Le code PIN s’affiche sur l’appareil qui reçoit.",
+  "moveNoPeers": "Aucun appareil trouvé sur le même réseau.",
+  "moveChecking": "Vérification des deux appareils",
+  "moveAskingOld": "Réponds sur l’ancien appareil",
+  "moveAskingOldBody": "L’ancien affiche la question « Tout envoyer ici ? ».",
+  "moveConfirmTitle": "Tout envoyer à {name} ?",
+  "@moveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveConfirmBody": "Bibliothèque, playlists, podcasts et fichiers audio y sont copiés. Cet appareil reste tel quel.",
+  "moveConfirmSend": "Envoyer",
+  "moveSpaceTitle": "Espace insuffisant",
+  "moveSpaceBody": "Il faut {needed}, {free} libres. Libère de la place sur le nouveau et réessaie : rien n’a été copié.",
+  "@moveSpaceBody": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "moveExistsTitle": "Il y a déjà des titres ici",
+  "moveExistsBody": "Que dois-je en faire ?",
+  "moveReplace": "Remplacer",
+  "moveReplaceHint": "Le nouveau devient identique à l’ancien. Ce qui s’y trouve est supprimé et l’app redémarre.",
+  "moveMerge": "Fusionner",
+  "moveMergeHint": "Ce qui manque est ajouté, sans rien supprimer.",
+  "moveCopying": "Copie des fichiers audio",
+  "moveProgress": "{done} sur {total}",
+  "@moveProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCurrent": "En cours : {name}",
+  "@moveCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveApplying": "Mise en place de la bibliothèque et des données",
+  "moveDoneTitle": "Déménagement terminé",
+  "moveDoneBody": "{copied} fichiers copiés, {skipped} ignorés.",
+  "@moveDoneBody": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "moveNeedsUpdate": "Mets l’app à jour pour le déménagement",
+  "moveNeedsUpdateBody": "L’autre appareil a une version de l’app sans le déménagement. Mets-la à jour et réessaie.",
+  "moveUpdateThis": "Mets l’app à jour sur cet appareil",
+  "moveUpdateThisBody": "Les données de l’autre appareil sont plus récentes que cette app. Mets à jour et réessaie.",
+  "moveDeclined": "L’ancien appareil a refusé.",
+  "moveRefused": "Ces deux appareils ne sont pas associés.",
+  "moveBusy": "Un autre déménagement est déjà en cours.",
+  "moveFailed": "Un problème est survenu : réessaie.",
+  "moveUnreachable": "L’autre appareil ne répond pas. Vérifie le réseau.",
+  "moveSendWait": "En attente du nouveau",
+  "moveSendWaitBody": "Lance le déménagement sur le nouveau : la question s’affichera ici.",
+  "moveSending": "Envoi de la bibliothèque",
+  "moveSendingBody": "Aucun fichier ni donnée de cet appareil n’est touché.",
+  "moveProgressLabel": "Progression du déménagement"
 }

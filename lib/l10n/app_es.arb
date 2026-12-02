@@ -4887,5 +4887,103 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveSection": "Traslado",
+  "moveSectionHint": "Pasa todo a otro dispositivo de la misma red. Este se queda como está.",
+  "moveSend": "Enviar desde aquí",
+  "moveSendHint": "Este es el antiguo: los datos y archivos salen de aquí.",
+  "moveReceive": "Recibir aquí",
+  "moveReceiveHint": "Este es el nuevo: espera a otro dispositivo.",
+  "moveOfferTitle": "¿Vienes de otro dispositivo?",
+  "moveOfferBody": "Trae aquí tu biblioteca, listas, pódcasts y archivos de audio del móvil o PC antiguo. Basta la misma red Wi-Fi.",
+  "moveOfferNote": "El dispositivo antiguo no pierde nada. Lo encuentras luego en Ajustes, en Traslado.",
+  "moveSkip": "Omitir",
+  "movePhasePair": "Vincular",
+  "movePhaseCheck": "Comprobar",
+  "movePhaseCopy": "Transferir",
+  "movePhaseDone": "Hecho",
+  "movePinTitle": "Escribe este PIN en el antiguo",
+  "movePinBody": "En el antiguo abre Ajustes, Traslado, Enviar desde aquí y elige este dispositivo.",
+  "moveWaitingPin": "Esperando al dispositivo antiguo",
+  "movePickTitle": "Elige el dispositivo nuevo",
+  "movePickBody": "El PIN está en el dispositivo que recibe.",
+  "moveNoPeers": "No se encontró ningún dispositivo en la misma red.",
+  "moveChecking": "Comprobando los dos dispositivos",
+  "moveAskingOld": "Responde en el dispositivo antiguo",
+  "moveAskingOldBody": "En el antiguo aparece la pregunta «¿Enviar todo aquí?».",
+  "moveConfirmTitle": "¿Enviar todo a {name}?",
+  "@moveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveConfirmBody": "Biblioteca, listas, pódcasts y archivos de audio se copian allí. Este dispositivo se queda como está.",
+  "moveConfirmSend": "Enviar",
+  "moveSpaceTitle": "Espacio insuficiente",
+  "moveSpaceBody": "Hacen falta {needed}, hay {free} libres. Libera espacio en el nuevo y reintenta: no se copió nada.",
+  "@moveSpaceBody": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "moveExistsTitle": "Aquí ya hay canciones",
+  "moveExistsBody": "¿Qué hago con ellas?",
+  "moveReplace": "Reemplazar",
+  "moveReplaceHint": "El nuevo queda igual que el antiguo. Lo que hay ahora se borra y la app se reinicia.",
+  "moveMerge": "Combinar",
+  "moveMergeHint": "Se añade lo que falta, sin borrar nada.",
+  "moveCopying": "Copiando los archivos de audio",
+  "moveProgress": "{done} de {total}",
+  "@moveProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCurrent": "Ahora: {name}",
+  "@moveCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveApplying": "Colocando biblioteca y datos",
+  "moveDoneTitle": "Traslado terminado",
+  "moveDoneBody": "{copied} archivos copiados, {skipped} omitidos.",
+  "@moveDoneBody": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "moveNeedsUpdate": "Actualiza la app para el traslado",
+  "moveNeedsUpdateBody": "El otro dispositivo tiene una versión de la app sin el traslado. Actualízala y reintenta.",
+  "moveUpdateThis": "Actualiza la app en este dispositivo",
+  "moveUpdateThisBody": "Los datos del otro dispositivo son más nuevos que esta app. Actualiza y reintenta.",
+  "moveDeclined": "El dispositivo antiguo dijo que no.",
+  "moveRefused": "Estos dos dispositivos no están vinculados.",
+  "moveBusy": "Ya hay otro traslado en curso.",
+  "moveFailed": "Algo salió mal: reintenta.",
+  "moveUnreachable": "El otro dispositivo no responde. Revisa la red.",
+  "moveSendWait": "Esperando al nuevo",
+  "moveSendWaitBody": "Inicia el traslado en el nuevo: aquí aparecerá la pregunta.",
+  "moveSending": "Enviando la biblioteca",
+  "moveSendingBody": "Ningún archivo ni dato de este dispositivo se toca.",
+  "moveProgressLabel": "Progreso del traslado"
 }

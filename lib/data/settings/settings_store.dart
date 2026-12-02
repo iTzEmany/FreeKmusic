@@ -525,6 +525,9 @@ const lastSeenVersionKey = 'lastSeenVersion';
 /// F-214: the flatpak data-folder notice was shown. Device-bound: a restore must not repeat or hide it.
 const flatpakNoticeShownKey = 'flatpakNoticeShown';
 
+/// «Vieni da un altro dispositivo?» was shown or skipped on this device (device-bound, R-367).
+const moveOfferSeenKey = 'moveOfferSeen';
+
 /// `savedOnlinePlaylist.<sourceUrl>` → uuid of the library playlist an online page was saved as (its heart).
 /// Device-bound: outside the backup, and checked against the playlists before use.
 const savedOnlinePlaylistPrefix = 'savedOnlinePlaylist.';
@@ -914,6 +917,10 @@ class SettingsStore {
   bool get flatpakNoticeShown => _prefs.getBool(flatpakNoticeShownKey) ?? false;
 
   Future<void> markFlatpakNoticeShown() => _prefs.setBool(flatpakNoticeShownKey, true);
+
+  bool get moveOfferSeen => _prefs.getBool(moveOfferSeenKey) ?? false;
+
+  Future<void> markMoveOfferSeen() => _prefs.setBool(moveOfferSeenKey, true);
 
   String? readWindowBounds() => _prefs.getString(windowBoundsKey);
 

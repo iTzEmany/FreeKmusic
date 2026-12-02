@@ -5073,5 +5073,103 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveSection": "Mudança",
+  "moveSectionHint": "Passa tudo para outro dispositivo na mesma rede. Este fica como está.",
+  "moveSend": "Enviar daqui",
+  "moveSendHint": "Este é o antigo: os dados e os ficheiros saem daqui.",
+  "moveReceive": "Receber aqui",
+  "moveReceiveHint": "Este é o novo: espera por outro dispositivo.",
+  "moveOfferTitle": "Vens de outro dispositivo?",
+  "moveOfferBody": "Traz para aqui a biblioteca, as playlists, os podcasts e os ficheiros de áudio do telemóvel ou PC antigo. Basta a mesma rede Wi-Fi.",
+  "moveOfferNote": "O dispositivo antigo não perde nada. Encontras isto depois em Definições, em Mudança.",
+  "moveSkip": "Saltar",
+  "movePhasePair": "Emparelhar",
+  "movePhaseCheck": "Verificar",
+  "movePhaseCopy": "Transferir",
+  "movePhaseDone": "Concluído",
+  "movePinTitle": "Escreve este PIN no antigo",
+  "movePinBody": "No antigo abre Definições, Mudança, Enviar daqui e escolhe este dispositivo.",
+  "moveWaitingPin": "À espera do dispositivo antigo",
+  "movePickTitle": "Escolhe o novo dispositivo",
+  "movePickBody": "O PIN está no dispositivo que recebe.",
+  "moveNoPeers": "Nenhum dispositivo encontrado na mesma rede.",
+  "moveChecking": "A verificar os dois dispositivos",
+  "moveAskingOld": "Responde no dispositivo antigo",
+  "moveAskingOldBody": "No antigo aparece a pergunta «Enviar tudo para aqui?».",
+  "moveConfirmTitle": "Enviar tudo para {name}?",
+  "@moveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveConfirmBody": "Biblioteca, playlists, podcasts e ficheiros de áudio são copiados para lá. Este dispositivo fica como está.",
+  "moveConfirmSend": "Enviar",
+  "moveSpaceTitle": "Espaço insuficiente",
+  "moveSpaceBody": "São precisos {needed}, há {free} livres. Liberta espaço no novo e tenta de novo: nada foi copiado.",
+  "@moveSpaceBody": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "moveExistsTitle": "Já há faixas aqui",
+  "moveExistsBody": "O que faço com elas?",
+  "moveReplace": "Substituir",
+  "moveReplaceHint": "O novo fica igual ao antigo. O que existe agora é apagado e a app reinicia.",
+  "moveMerge": "Juntar",
+  "moveMergeHint": "Acrescenta-se o que falta, sem apagar nada.",
+  "moveCopying": "A copiar os ficheiros de áudio",
+  "moveProgress": "{done} de {total}",
+  "@moveProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCurrent": "Agora: {name}",
+  "@moveCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveApplying": "A organizar biblioteca e dados",
+  "moveDoneTitle": "Mudança concluída",
+  "moveDoneBody": "{copied} ficheiros copiados, {skipped} ignorados.",
+  "@moveDoneBody": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "moveNeedsUpdate": "Atualiza a app para a mudança",
+  "moveNeedsUpdateBody": "O outro dispositivo tem uma versão da app sem a mudança. Atualiza-a e tenta de novo.",
+  "moveUpdateThis": "Atualiza a app neste dispositivo",
+  "moveUpdateThisBody": "Os dados do outro dispositivo são mais recentes do que esta app. Atualiza e tenta de novo.",
+  "moveDeclined": "O dispositivo antigo disse que não.",
+  "moveRefused": "Estes dois dispositivos não estão emparelhados.",
+  "moveBusy": "Já há outra mudança em curso.",
+  "moveFailed": "Algo correu mal: tenta de novo.",
+  "moveUnreachable": "O outro dispositivo não responde. Verifica a rede.",
+  "moveSendWait": "À espera do novo",
+  "moveSendWaitBody": "Inicia a mudança no novo: a pergunta aparece aqui.",
+  "moveSending": "A enviar a biblioteca",
+  "moveSendingBody": "Nenhum ficheiro ou dado deste dispositivo é tocado.",
+  "moveProgressLabel": "Progresso da mudança"
 }

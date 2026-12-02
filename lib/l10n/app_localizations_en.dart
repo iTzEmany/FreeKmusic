@@ -9499,4 +9499,189 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moveSection => 'Move';
+
+  @override
+  String get moveSectionHint =>
+      'Move everything to another device on the same network. This one stays as it is.';
+
+  @override
+  String get moveSend => 'Send from here';
+
+  @override
+  String get moveSendHint =>
+      'This is the old one: data and files leave from here.';
+
+  @override
+  String get moveReceive => 'Receive here';
+
+  @override
+  String get moveReceiveHint =>
+      'This is the new one: it waits for another device.';
+
+  @override
+  String get moveOfferTitle => 'Coming from another device?';
+
+  @override
+  String get moveOfferBody =>
+      'Bring your library, playlists, podcasts and audio files from your old phone or PC. The same Wi-Fi network is enough.';
+
+  @override
+  String get moveOfferNote =>
+      'The old device loses nothing. You can find this later in Settings, under Move.';
+
+  @override
+  String get moveSkip => 'Skip';
+
+  @override
+  String get movePhasePair => 'Pair';
+
+  @override
+  String get movePhaseCheck => 'Check';
+
+  @override
+  String get movePhaseCopy => 'Transfer';
+
+  @override
+  String get movePhaseDone => 'Done';
+
+  @override
+  String get movePinTitle => 'Type this PIN on the old one';
+
+  @override
+  String get movePinBody =>
+      'On the old one open Settings, Move, Send from here and pick this device.';
+
+  @override
+  String get moveWaitingPin => 'Waiting for the old device';
+
+  @override
+  String get movePickTitle => 'Pick the new device';
+
+  @override
+  String get movePickBody => 'You find the PIN on the device that receives.';
+
+  @override
+  String get moveNoPeers => 'No device found on the same network.';
+
+  @override
+  String get moveChecking => 'Checking the two devices';
+
+  @override
+  String get moveAskingOld => 'Answer on the old device';
+
+  @override
+  String get moveAskingOldBody =>
+      'The old one shows the question “Send everything here?”.';
+
+  @override
+  String moveConfirmTitle(String name) {
+    return 'Send everything to $name?';
+  }
+
+  @override
+  String get moveConfirmBody =>
+      'Library, playlists, podcasts and audio files are copied there. This device stays as it is.';
+
+  @override
+  String get moveConfirmSend => 'Send';
+
+  @override
+  String get moveSpaceTitle => 'Not enough space';
+
+  @override
+  String moveSpaceBody(String needed, String free) {
+    return '$needed needed, $free free. Free some space on the new one and retry: nothing was copied.';
+  }
+
+  @override
+  String get moveExistsTitle => 'There are already tracks here';
+
+  @override
+  String get moveExistsBody => 'What should I do with them?';
+
+  @override
+  String get moveReplace => 'Replace';
+
+  @override
+  String get moveReplaceHint =>
+      'The new one becomes the same as the old one. What is here now is deleted and the app restarts.';
+
+  @override
+  String get moveMerge => 'Merge';
+
+  @override
+  String get moveMergeHint => 'What is missing is added, nothing is deleted.';
+
+  @override
+  String get moveCopying => 'Copying the audio files';
+
+  @override
+  String moveProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String moveCurrent(String name) {
+    return 'Now: $name';
+  }
+
+  @override
+  String get moveApplying => 'Setting up library and data';
+
+  @override
+  String get moveDoneTitle => 'Move finished';
+
+  @override
+  String moveDoneBody(int copied, int skipped) {
+    return '$copied files copied, $skipped skipped.';
+  }
+
+  @override
+  String get moveNeedsUpdate => 'Update the app for the move';
+
+  @override
+  String get moveNeedsUpdateBody =>
+      'The other device has an app version without the move. Update it and retry.';
+
+  @override
+  String get moveUpdateThis => 'Update the app on this device';
+
+  @override
+  String get moveUpdateThisBody =>
+      'The other device’s data is newer than this app. Update and retry.';
+
+  @override
+  String get moveDeclined => 'The old device said no.';
+
+  @override
+  String get moveRefused => 'These two devices are not paired.';
+
+  @override
+  String get moveBusy => 'Another move is already running.';
+
+  @override
+  String get moveFailed => 'Something went wrong: try again.';
+
+  @override
+  String get moveUnreachable =>
+      'The other device does not answer. Check the network.';
+
+  @override
+  String get moveSendWait => 'Waiting for the new one';
+
+  @override
+  String get moveSendWaitBody =>
+      'Start the move on the new one: the question appears here.';
+
+  @override
+  String get moveSending => 'Sending the library';
+
+  @override
+  String get moveSendingBody => 'No file or data on this device is touched.';
+
+  @override
+  String get moveProgressLabel => 'Move progress';
 }

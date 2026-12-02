@@ -5616,5 +5616,103 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveSection": "Trasloco",
+  "moveSectionHint": "Sposta tutto su un altro dispositivo, nella stessa rete. Questo resta com’è.",
+  "moveSend": "Manda da qui",
+  "moveSendHint": "Questo è il vecchio: i dati e i file partono da qui.",
+  "moveReceive": "Ricevi qui",
+  "moveReceiveHint": "Questo è il nuovo: aspetta da un altro dispositivo.",
+  "moveOfferTitle": "Vieni da un altro dispositivo?",
+  "moveOfferBody": "Porta qui libreria, playlist, podcast e file audio dal vecchio telefono o dal PC. Basta la stessa rete Wi-Fi.",
+  "moveOfferNote": "Il vecchio dispositivo non perde nulla. Lo trovi anche dopo in Impostazioni, alla voce Trasloco.",
+  "moveSkip": "Salta",
+  "movePhasePair": "Abbina",
+  "movePhaseCheck": "Controlla",
+  "movePhaseCopy": "Trasferisci",
+  "movePhaseDone": "Fatto",
+  "movePinTitle": "Scrivi questo PIN sul vecchio",
+  "movePinBody": "Sul vecchio apri Impostazioni, Trasloco, Manda da qui e scegli questo dispositivo.",
+  "moveWaitingPin": "In attesa del vecchio dispositivo",
+  "movePickTitle": "Scegli il nuovo dispositivo",
+  "movePickBody": "Il PIN lo trovi sul dispositivo che riceve.",
+  "moveNoPeers": "Nessun dispositivo trovato sulla stessa rete.",
+  "moveChecking": "Controllo i due dispositivi",
+  "moveAskingOld": "Rispondi sul vecchio dispositivo",
+  "moveAskingOldBody": "Sul vecchio compare la domanda «Mandare tutto qui?».",
+  "moveConfirmTitle": "Mandare tutto a {name}?",
+  "@moveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveConfirmBody": "Libreria, playlist, podcast e file audio vengono copiati lì. Questo dispositivo resta com’è.",
+  "moveConfirmSend": "Manda",
+  "moveSpaceTitle": "Spazio non sufficiente",
+  "moveSpaceBody": "Servono {needed}, liberi {free}. Libera spazio sul nuovo e riprova: nulla è stato copiato.",
+  "@moveSpaceBody": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "moveExistsTitle": "Qui ci sono già dei brani",
+  "moveExistsBody": "Come li tratto?",
+  "moveReplace": "Sostituisci",
+  "moveReplaceHint": "Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene cancellato e l’app si riavvia.",
+  "moveMerge": "Unisci",
+  "moveMergeHint": "Si aggiunge quello che manca, senza cancellare nulla.",
+  "moveCopying": "Sto copiando i file audio",
+  "moveProgress": "{done} di {total}",
+  "@moveProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCurrent": "Ora: {name}",
+  "@moveCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveApplying": "Metto a posto libreria e dati",
+  "moveDoneTitle": "Trasloco finito",
+  "moveDoneBody": "{copied} file copiati, {skipped} saltati.",
+  "@moveDoneBody": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "moveNeedsUpdate": "Aggiorna l’app per il trasloco",
+  "moveNeedsUpdateBody": "L’altro dispositivo ha una versione dell’app senza il trasloco. Aggiornala e riprova.",
+  "moveUpdateThis": "Aggiorna l’app su questo dispositivo",
+  "moveUpdateThisBody": "I dati dell’altro dispositivo sono più nuovi di questa app. Aggiorna e riprova.",
+  "moveDeclined": "Il vecchio dispositivo ha detto di no.",
+  "moveRefused": "Questi due dispositivi non sono abbinati.",
+  "moveBusy": "Un altro trasloco è già in corso.",
+  "moveFailed": "Qualcosa è andato storto: riprova.",
+  "moveUnreachable": "L’altro dispositivo non risponde. Controlla la rete.",
+  "moveSendWait": "Aspetto il nuovo",
+  "moveSendWaitBody": "Sul nuovo avvia il trasloco: qui comparirà la domanda.",
+  "moveSending": "Sto mandando la libreria",
+  "moveSendingBody": "Nessun file o dato di questo dispositivo viene toccato.",
+  "moveProgressLabel": "Avanzamento del trasloco"
 }

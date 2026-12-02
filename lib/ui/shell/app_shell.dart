@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_log.dart';
 import '../../core/constants.dart' show kEnableYoutube;
 import '../../core/platform.dart';
+import '../../providers/move_providers.dart' show moveProvider, MovePhase;
 import '../../providers/library_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/karaoke_providers.dart' show karaokeReminderProvider, setKaraokeOn;
@@ -456,6 +457,7 @@ class AppShell extends ConsumerWidget {
     ref.listen(pairRequestsProvider, (_, next) {
       final r = next.value;
       if (r == null) return;
+      if (ref.read(moveProvider).phase == MovePhase.pairing) return; // the move screen shows this PIN
       showDialog<void>(
         context: context,
         barrierDismissible: false,
