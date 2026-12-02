@@ -5566,5 +5566,24 @@
     }
   },
   "healthCompare": "Confronta",
-  "healthOtherGroups": "Altri gruppi"
+  "healthOtherGroups": "Altri gruppi",
+  "healthHeaderSentence": "{inOrder} di {total} brani in ordine",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Tieni questo: {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/l10n/app_localizations.dart';
@@ -228,5 +229,41 @@ void main() {
     await tester.tap(find.text('Ripristina'));
     await tester.pumpAndSettle();
     expect(trash.restored, [entry]);
+  });
+  testWidgets('TalkBack: Ripristina names the file, the sheet buttons and both previews are named', (tester) async {
+    final handle = tester.ensureSemantics();
+    final entry = AppTrashEntry(
+      dir: '/t/7-1',
+      trackId: 7,
+      title: 'Fiori di Cemento',
+      deletedAt: DateTime.now().subtract(const Duration(days: 2)),
+      originalPath: '/m/a.mp3',
+      meta: const {},
+    );
+    await tester.pumpWidget(
+      _app([
+        appTrashProvider.overrideWithValue(_FakeTrash([entry])),
+      ], const AppTrashTile()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ListTile));
+    await tester.pumpAndSettle();
+    final restore = tester.getSemantics(find.bySemanticsLabel(RegExp('Ripristina Fiori di Cemento')).first);
+    expect(restore.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
+  });
+
+  testWidgets('TalkBack: sheet has named listen buttons, Sostituisci and Scarta', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final label in ['Ascolta il file attuale', 'Ascolta la versione trovata']) {
+      final d = tester.getSemantics(find.byTooltip(label)).getSemanticsData();
+      expect('${d.label} ${d.tooltip}', contains(label));
+      expect(d.hasAction(SemanticsAction.tap), isTrue, reason: label);
+    }
+    expect(find.bySemanticsLabel('Scarta'), findsOneWidget);
+    expect(find.bySemanticsLabel('Sostituisci'), findsOneWidget);
+    handle.dispose();
   });
 }

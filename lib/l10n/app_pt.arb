@@ -5023,5 +5023,24 @@
     }
   },
   "healthCompare": "Comparar",
-  "healthOtherGroups": "Outros grupos"
+  "healthOtherGroups": "Outros grupos",
+  "healthHeaderSentence": "{inOrder} de {total} faixas em ordem",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Manter este: {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

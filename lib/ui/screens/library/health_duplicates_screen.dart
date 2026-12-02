@@ -34,7 +34,10 @@ class _HealthDuplicatesScreenState extends ConsumerState<HealthDuplicatesScreen>
     final l = context.l10n;
     final ops = ref.read(libraryHealthOpsProvider);
     try {
-      await ops.keepOne(keep.id, [for (final t in group) if (t.id != keep.id) t.id]);
+      await ops.keepOne(keep.id, [
+        for (final t in group)
+          if (t.id != keep.id) t.id,
+      ]);
       ops.refresh();
       if (mounted) showMsg(context, l.duplicatesMerged(group.length - 1));
     } finally {
@@ -73,7 +76,9 @@ class _HealthDuplicatesScreenState extends ConsumerState<HealthDuplicatesScreen>
                       const SizedBox(width: CcDims.gap8),
                       Text(l.healthDupUnit, style: small),
                       const SizedBox(width: CcDims.gap12),
-                      Flexible(child: Text(l.healthDupGroup(i + 1, groups.length), style: small, overflow: TextOverflow.ellipsis)),
+                      Flexible(
+                        child: Text(l.healthDupGroup(i + 1, groups.length), style: small, overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                   ),
                   const SizedBox(height: CcDims.gap12),
@@ -88,7 +93,13 @@ class _HealthDuplicatesScreenState extends ConsumerState<HealthDuplicatesScreen>
                       return Wrap(
                         spacing: CcDims.gap8,
                         runSpacing: CcDims.gap8,
-                        children: [for (final t in group) SizedBox(width: w, child: _Copy(track: t, busy: _busy, onKeep: () => _keep(group, t)))],
+                        children: [
+                          for (final t in group)
+                            SizedBox(
+                              width: w,
+                              child: _Copy(track: t, busy: _busy, onKeep: () => _keep(group, t)),
+                            ),
+                        ],
                       );
                     },
                   ),
@@ -142,11 +153,17 @@ class _Copy extends StatelessWidget {
           Text(p.basename(p.dirname(track.path)), style: small, maxLines: 2, overflow: TextOverflow.ellipsis),
           Text(l.healthPlays(track.playCount), style: small),
           const SizedBox(height: CcDims.gap12),
-          OutlinedButton(
-            key: ValueKey('health-keep-${track.id}'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-            onPressed: busy ? null : onKeep,
-            child: Text(l.healthKeepThis),
+          Semantics(
+            label: l.healthKeepThisLabel('${formatDuration(track.durationMs)}, ${qualityLabel(track)}'),
+            excludeSemantics: true,
+            button: true,
+            onTap: busy ? null : onKeep,
+            child: OutlinedButton(
+              key: ValueKey('health-keep-${track.id}'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+              onPressed: busy ? null : onKeep,
+              child: Text(l.healthKeepThis),
+            ),
           ),
         ],
       ),

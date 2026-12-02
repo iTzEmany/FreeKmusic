@@ -102,6 +102,7 @@ class _Frame extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: onTap != null,
     label: label,
+    onTap: onTap,
     excludeSemantics: merge,
     child: InkWell(
       onTap: onTap,

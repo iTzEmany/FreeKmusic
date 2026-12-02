@@ -4837,5 +4837,24 @@
     }
   },
   "healthCompare": "Comparar",
-  "healthOtherGroups": "Otros grupos"
+  "healthOtherGroups": "Otros grupos",
+  "healthHeaderSentence": "{inOrder} de {total} canciones en orden",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Conservar este: {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -54,8 +54,8 @@ Priorità: **I** indispensabile · **U** utile · **R** rimandabile. Tutto vale 
 ### Testi, accessibilità, compatibilità
 | ID | Requisito | Priorità | Criterio di accettazione | Fase |
 |---|---|---|---|---|
-| R-365 | Testi nei sei ARB; etichette per TalkBack e lettori di schermo su pagina, categorie, foglio di confronto, campi delle regole e riga della Home | I | Test: chiavi presenti in it/en/de/es/fr/pt; test widget delle semantiche | 177, 178 |
-| R-366 | Brani spariti, brani nascosti, arricchimento automatico, regole di oggi e blocchi della Home restano come oggi | I | Test di oggi verdi senza modifiche ai casi esistenti | 177, 178 |
+| R-365 | Testi nei sei ARB; etichette per TalkBack e lettori di schermo su pagina, categorie, foglio di confronto, campi delle regole e riga della Home | I | Test: chiavi presenti in it/en/de/es/fr/pt; test widget delle semantiche | 177 (parte), 178 |
+| R-366 | Brani spariti, brani nascosti, arricchimento automatico, regole di oggi e blocchi della Home restano come oggi | I | Test di oggi verdi senza modifiche ai casi esistenti | 177 (parte), 178 |
 
 ## Fuori perimetro
 - Notifiche dei problemi della libreria.

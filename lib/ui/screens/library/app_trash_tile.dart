@@ -22,12 +22,7 @@ class AppTrashTile extends ConsumerWidget {
       title: Text(l.trashTitle),
       subtitle: Text(l.trashSubtitle(n)),
       trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => showCcSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        barrierLabel: l.close,
-        builder: (_) => const _TrashList(),
-      ),
+      onTap: () => showCcSheet<void>(context: context, isScrollControlled: true, barrierLabel: l.close, builder: (_) => const _TrashList()),
     );
   }
 }
@@ -76,10 +71,16 @@ class _TrashListState extends ConsumerState<_TrashList> {
                       l.trashDaysLeft((kTrashDays - now.difference(e.deletedAt).inDays).clamp(0, kTrashDays)),
                       style: TextStyle(color: cc.textMuted),
                     ),
-                    trailing: TextButton.icon(
-                      icon: const Icon(Icons.restore_rounded, size: 18),
-                      label: Text(l.trashRestore),
-                      onPressed: _running.contains(e.dir) ? null : () => _restore(e),
+                    trailing: Semantics(
+                      label: l.trashRestoreLabel(e.title),
+                      button: true,
+                      onTap: _running.contains(e.dir) ? null : () => _restore(e),
+                      excludeSemantics: true,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.restore_rounded, size: 18),
+                        label: Text(l.trashRestore),
+                        onPressed: _running.contains(e.dir) ? null : () => _restore(e),
+                      ),
                     ),
                   ),
               ],

@@ -14604,6 +14604,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Altri gruppi'**
   String get healthOtherGroups;
+
+  /// No description provided for @healthHeaderSentence.
+  ///
+  /// In it, this message translates to:
+  /// **'{inOrder} di {total} brani in ordine'**
+  String healthHeaderSentence(String inOrder, String total);
+
+  /// No description provided for @healthKeepThisLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni questo: {detail}'**
+  String healthKeepThisLabel(String detail);
 }
 
 class _AppLocalizationsDelegate

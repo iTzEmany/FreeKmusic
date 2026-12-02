@@ -9511,4 +9511,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthOtherGroups => 'Weitere Gruppen';
+
+  @override
+  String healthHeaderSentence(String inOrder, String total) {
+    return '$inOrder von $total Titeln in Ordnung';
+  }
+
+  @override
+  String healthKeepThisLabel(String detail) {
+    return 'Diesen behalten: $detail';
+  }
 }

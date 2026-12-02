@@ -5058,5 +5058,24 @@
     }
   },
   "healthCompare": "Comparer",
-  "healthOtherGroups": "Autres groupes"
+  "healthOtherGroups": "Autres groupes",
+  "healthHeaderSentence": "{inOrder} titres sur {total} en ordre",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Garder celui-ci : {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -9499,4 +9499,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthOtherGroups => 'Otros grupos';
+
+  @override
+  String healthHeaderSentence(String inOrder, String total) {
+    return '$inOrder de $total canciones en orden';
+  }
+
+  @override
+  String healthKeepThisLabel(String detail) {
+    return 'Conservar este: $detail';
+  }
 }
