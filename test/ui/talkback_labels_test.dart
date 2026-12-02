@@ -8,6 +8,7 @@ import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/ui/screens/activity/offline_section.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
 import 'package:codecore/ui/screens/settings/offline_tiles.dart';
+import 'package:codecore/ui/screens/settings/resume_devices_tiles.dart';
 import 'package:codecore/ui/widgets/cc_sheet.dart';
 import 'package:codecore/ui/widgets/offline_action.dart';
 import 'package:codecore/providers/settings_providers.dart';
@@ -28,7 +29,9 @@ import 'package:codecore/ui/widgets/cc_search_field.dart';
 import 'package:codecore/ui/screens/library/library_shortcuts.dart';
 import 'package:codecore/ui/widgets/shuffle_button.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -420,6 +423,74 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.bySemanticsLabel('Offline, attivo'), findsOneWidget);
     await h.dispose(tester);
+  });
+
+  group('«Riprendi quando si collega» (R-344)', () {
+    const channel = MethodChannel('codecore/audio');
+    void fake(Map<String, Object?> reply, {bool companion = false}) =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (c) async => switch (c.method) {
+              'bluetoothBonded' => reply,
+              'companionSupported' => companion,
+              'companionAssociations' => <String>[],
+              'requestBluetoothPermission' => false,
+              _ => null,
+            });
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    Future<Harness> open(WidgetTester tester) async {
+      phone(tester);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final h = await Harness.create(tester);
+      await h.pump(
+        tester,
+        const Scaffold(body: SingleChildScrollView(child: ResumeDevicesTiles())),
+      );
+      await tester.pumpAndSettle();
+      return h;
+    }
+
+    testWidgets('device switches and «Riprendi da solo» are named controls', (
+      tester,
+    ) async {
+      fake({
+        'permission': true,
+        'outputs': [
+          {'name': 'JBL Flip', 'address': 'AA:01'},
+        ],
+      }, companion: true);
+      final h = await open(tester);
+      expect(find.bySemanticsLabel(RegExp('La coda riparte da dove era')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Riprendi con JBL Flip')), findsWidgets);
+      final sw = tester.getSemantics(find.byType(Switch).first);
+      expect(sw.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      ProviderScope.containerOf(tester.element(find.byType(ResumeDevicesTiles)))
+          .read(settingsProvider.notifier)
+          .update((s) => s.copyWith(resumeDevices: ['AA:01']));
+      await tester.pumpAndSettle();
+      final auto = tester.getSemantics(find.byType(Switch).last);
+      expect(auto.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(find.bySemanticsLabel(RegExp('Riprendi da solo')), findsWidgets);
+      await h.dispose(tester);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    for (final (name, reply, text) in [
+      ('empty', {'permission': true, 'outputs': []}, 'Nessun dispositivo Bluetooth abbinato'),
+      ('failed', {'permission': true, 'outputs': [], 'ok': false}, 'Impossibile leggere i dispositivi Bluetooth'),
+      ('permission', {'permission': false, 'outputs': []}, 'Serve il permesso Bluetooth per vedere i dispositivi'),
+    ]) {
+      testWidgets('$name message is read by TalkBack', (tester) async {
+        fake(reply);
+        final h = await open(tester);
+        expect(find.bySemanticsLabel(RegExp(text)), findsOneWidget);
+        await h.dispose(tester);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
   });
 }
 
