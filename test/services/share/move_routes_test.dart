@@ -433,21 +433,10 @@ void main() {
   test('a backup that is never read is removed on end', () async {
     await rig.pair();
     await rig.client.start();
-    final before = Directory.systemTemp
-        .listSync()
-        .where((d) => p.basename(d.path).startsWith('move-tmp'))
-        .length;
-    final c = HttpClient()..badCertificateCallback = (_, _, _) => true;
-    addTearDown(() => c.close(force: true));
-    expect(before, 0);
+    final root = Directory(p.join(rig.dir.path, 'tmp'));
     rig.server.end();
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(
-      Directory.systemTemp.listSync().where(
-        (d) => p.basename(d.path).startsWith('move-tmp'),
-      ),
-      isEmpty,
-    );
+    expect(!root.existsSync() || root.listSync().isEmpty, isTrue);
   });
 
   test('MoveTokens: valid until exactly the TTL, a wall-clock jump back does not revive nothing (monotonic default)', () {

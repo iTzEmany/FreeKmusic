@@ -114,7 +114,7 @@ class MoveRig {
       backup: (out) async {
         await service.createBackup(out);
       },
-      tempDir: () => Directory.systemTemp.createTemp('move-tmp'),
+      tempDir: () => Directory(p.join(r.dir.path, 'tmp')).create().then((d) => d.createTemp('move-tmp')),
       appVersion: '1.0.0',
       flavor: 'full',
       schemaVersion: schema ?? r.db.schemaVersion,

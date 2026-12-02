@@ -74,7 +74,8 @@ void main() {
     expect(utf8.decode(got['settings.json']!), isNot(contains('jamFriends')));
     // The temporary copy on the old device is gone once served.
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(Directory.systemTemp.listSync().where((d) => p.basename(d.path).startsWith('move-tmp')), isEmpty);
+    final root = Directory(p.join(rig.dir.path, 'tmp'));
+    expect(!root.existsSync() || root.listSync().isEmpty, isTrue);
   });
 
   test('files travel in clear with the token; sha256 of the file equals the served one', () async {

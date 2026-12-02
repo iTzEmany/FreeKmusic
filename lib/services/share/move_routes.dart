@@ -270,10 +270,15 @@ class MoveServer {
 
   Future<void> _drop(Directory d) async {
     _backupDirs.remove(d);
-    try {
-      if (d.existsSync()) await d.delete(recursive: true);
-    } on FileSystemException catch (e) {
-      AppLog.w('move: temp folder not removed', e);
+    // Windows refuses to delete a file a closing stream still holds: retry once.
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        if (d.existsSync()) await d.delete(recursive: true);
+        return;
+      } on FileSystemException catch (e) {
+        AppLog.w('move: temp folder not removed (attempt ${attempt + 1})', e);
+        if (attempt == 0) await Future<void>.delayed(const Duration(milliseconds: 200));
+      }
     }
   }
 }
