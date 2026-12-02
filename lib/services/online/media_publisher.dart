@@ -59,6 +59,29 @@ class MediaPublisher {
     return out;
   }
 
+  /// Writes a copy of [src] at [dest] (same folder in Music, same name) through MediaStore:
+  /// the app cannot create files in the music folders itself. Null: not applicable (below
+  /// Android 11, or [dest] outside Music), so the caller writes with dart:io. A clash or a
+  /// failure is a [FileSystemException]; the file is then not there.
+  Future<String?> publishAs(String src, String dest) async {
+    if (!await publishesToMediaStore(channel: _channel) || !_inMusic(dest)) return null;
+    final sd = sdRootOf(dest);
+    final music = p.join(sd ?? kAndroidPrimaryRoot, 'Music');
+    final rel = p.relative(p.dirname(dest), from: music);
+    try {
+      final out = await _channel.invokeMethod<String>('publishAt', {
+        'path': src,
+        'rel': rel == '.' ? '' : rel,
+        'name': p.basename(dest),
+        'volume': ?mediaVolumeOf(dest),
+      });
+      if (out == null) throw FileSystemException('publish returned no path', dest);
+      return out;
+    } on PlatformException catch (e) {
+      throw FileSystemException('MediaStore publish failed: ${e.message}', dest);
+    }
+  }
+
   /// Rewrites the public file [dest] with [src] through MediaStore (a rename
   /// is refused there). False: [dest] is not an entry of this app, so the
   /// caller must use a plain rename. A failure is a [FileSystemException].

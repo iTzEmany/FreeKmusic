@@ -17,6 +17,7 @@ import 'package:codecore/ui/screens/home/cover_fan.dart';
 import 'continue_ui_test.dart' show FakeContinue, state;
 
 import 'package:codecore/ui/screens/home/home_blocks.dart';
+import 'package:codecore/ui/screens/library/library_health_screen.dart';
 import 'package:codecore/ui/screens/library/library_toolbar.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/services/podcast/podcast_models.dart';
@@ -491,6 +492,46 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       });
     }
+  });
+  group('library health page (phase 177)', () {
+    Future<void> settle(WidgetTester t) async {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 300));
+    }
+
+    Future<Harness> open(WidgetTester t, {bool dup = false}) async {
+      t.view.physicalSize = const Size(400, 1400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final h = await Harness.create(t, tracks: 3);
+      await t.runAsync(() async {
+        await h.db.customUpdate("UPDATE tracks SET year = 2000, genre = 'Rock'");
+        if (dup) await h.db.customUpdate("UPDATE tracks SET title = 'Same', artist = 'A' WHERE title IN ('Song 0', 'Song 1')");
+      });
+      await h.pump(t, const LibraryHealthScreen());
+      await settle(t);
+      return h;
+    }
+
+    testWidgets('header is one sentence, counts are buttons named by category and number, Controlla is a button', (t) async {
+      final h = await open(t);
+      expect(find.bySemanticsLabel(RegExp(r'^0 di 3 brani in ordine')), findsOneWidget);
+      final cell = t.getSemantics(find.bySemanticsLabel(RegExp('^Senza copertina: 3')));
+      expect(cell.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      final check = t.getSemantics(find.byKey(const ValueKey('health-check')));
+      expect(check.label, 'Controlla');
+      expect(check.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      await h.dispose(t);
+    });
+
+    testWidgets('«Tieni questo» names the copy it keeps', (t) async {
+      final h = await open(t, dup: true);
+      await t.tap(find.byKey(const ValueKey('health-count-duplicates')));
+      await settle(t);
+      expect(find.bySemanticsLabel(RegExp('^Tieni questo: ')), findsNWidgets(2));
+      await h.dispose(t);
+    });
   });
 }
 

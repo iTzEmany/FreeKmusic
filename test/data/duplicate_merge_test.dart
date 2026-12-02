@@ -159,6 +159,21 @@ void main() {
     }
   });
 
+  test('keep A, B in a playlist with 5 plays: A takes its place and the plays, B hidden, rows kept (R-352)', () async {
+    await build();
+    final b = await tracks.upsertBatch([_row('/solo-b.mp3', title: 'SoloB')]).then((_) => tracks.idForPath('/solo-b.mp3'));
+    final a = (await tracks.idForPath('/other.mp3'))!;
+    final pl = await playlists.create('Solo');
+    await playlists.addTracks(pl, [b!]);
+    for (var i = 0; i < 5; i++) {
+      await db.into(db.plays).insert(PlaysCompanion.insert(trackId: b, playedAt: 1000 + i));
+    }
+    await repo.merge(a, [b]);
+    expect(await listOf(pl), [a]);
+    expect((await db.select(db.plays).get()).where((p) => p.trackId == a), hasLength(5));
+    expect((await tracks.getById(b))!.ignored, isTrue);
+  });
+
   test('listens, tags and import rows move to the kept track', () async {
     await build();
     await repo.merge(keep, [dupA, dupB]);

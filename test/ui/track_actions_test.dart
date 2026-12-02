@@ -14,6 +14,7 @@ import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/providers/player_providers.dart'
     show onlineEntriesProvider;
 import 'package:codecore/providers/youtube_providers.dart';
+import 'package:codecore/providers/better_version_providers.dart' show betterVersionAvailableProvider;
 import 'package:codecore/providers/library_add_providers.dart'
     show trackRowLookupProvider;
 import 'package:codecore/services/audio/online_entries.dart';
@@ -703,6 +704,22 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('«Cerca una versione migliore»: a local file in full, never in lite or on a stream row', (tester) async {
+    var h = await openSheet(tester, (t) => t, extra: [betterVersionAvailableProvider.overrideWithValue(true)]);
+    expect(find.text('Cerca una versione migliore', skipOffstage: false), findsOneWidget);
+    await h.dispose(tester);
+    h = await openSheet(tester, (t) => t, extra: [betterVersionAvailableProvider.overrideWithValue(false)]);
+    expect(find.text('Cerca una versione migliore', skipOffstage: false), findsNothing, reason: 'lite');
+    await h.dispose(tester);
+    h = await openSheet(
+      tester,
+      (t) => t.copyWith(kind: kStreamKind, path: 'stream:youtube:abc', saved: true),
+      extra: [betterVersionAvailableProvider.overrideWithValue(true)],
+    );
+    expect(find.text('Cerca una versione migliore', skipOffstage: false), findsNothing, reason: 'no local file');
+    await h.dispose(tester);
+  });
+
   testWidgets('«Libera spazio» only for a file the app downloaded (it is in the download index)', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
     addTearDown(() => dir.deleteSync(recursive: true));
@@ -1107,6 +1124,7 @@ void main() {
   testWidgets('«Condividi» in the track menu shares through ExternalShare with the row rectangle', (tester) async {
     final fake = FakeShare();
     final h = await openSheet(tester, (t) => t, extra: [externalShareProvider.overrideWithValue(fake)]);
+    await tester.ensureVisible(find.text('Condividi', skipOffstage: false));
     await tester.tap(find.text('Condividi', skipOffstage: false));
     await _settle(tester);
     expect(fake.texts.single, startsWith('Artist - Song 0'));
@@ -1121,6 +1139,7 @@ void main() {
       (t) => t.copyWith(kind: kStreamKind, path: 'stream:youtube:abcdefghijk', saved: true),
       extra: [externalShareProvider.overrideWithValue(fake)],
     );
+    await tester.ensureVisible(find.text('Condividi', skipOffstage: false));
     await tester.tap(find.text('Condividi', skipOffstage: false));
     await _settle(tester);
     expect(fake.texts.single, contains('https://music.youtube.com/watch?v=abcdefghijk'));
@@ -1136,6 +1155,7 @@ void main() {
       (_) => online.trackOf(id)!,
       extra: [externalShareProvider.overrideWithValue(fake), onlineEntriesProvider.overrideWithValue(online)],
     );
+    await tester.ensureVisible(find.text('Condividi', skipOffstage: false));
     await tester.tap(find.text('Condividi', skipOffstage: false));
     await _settle(tester);
     expect(fake.texts.single, contains('https://music.youtube.com/watch?v=abcdefghijk'));
@@ -1152,6 +1172,7 @@ void main() {
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     final h = await openSheet(tester, (t) => t, extra: [externalShareProvider.overrideWithValue(fake)]);
+    await tester.ensureVisible(find.text('Condividi', skipOffstage: false));
     await tester.tap(find.text('Condividi', skipOffstage: false));
     await _settle(tester);
     expect(copied.single, startsWith('Artist - Song 0'));

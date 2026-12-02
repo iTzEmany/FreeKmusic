@@ -19,6 +19,7 @@ import '../devices/devices_sheet.dart';
 import '../playlists/export_dialog.dart';
 import '../smart/smart_playlist_editor.dart';
 import 'folders_sheet.dart';
+import 'library_health_screen.dart';
 import 'library_toolbar.dart';
 import 'scan_status.dart';
 import '../../widgets/action_catalog.dart';
@@ -361,6 +362,8 @@ class _TitleRow extends ConsumerWidget {
 
   Future<void> _menu(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
+    final health = await LibraryHealthScreen.menuLabel(context, ref);
+    if (!context.mounted) return;
     final v = await showCcActionSheet<_LibraryMenuAction>(
       context: context,
       groups: [
@@ -385,6 +388,11 @@ class _TitleRow extends ConsumerWidget {
             label: l.exportAllPlaylists,
             value: _LibraryMenuAction.exportAll,
           ),
+          CcAction(
+            icon: Icons.fact_check_outlined,
+            label: health,
+            value: _LibraryMenuAction.health,
+          ),
         ],
       ],
     );
@@ -401,11 +409,13 @@ class _TitleRow extends ConsumerWidget {
         DevicesSheet.show(context);
       case _LibraryMenuAction.exportAll:
         exportAllPlaylistsFlow(context, ref);
+      case _LibraryMenuAction.health:
+        LibraryHealthScreen.open(context, ref);
     }
   }
 }
 
-enum _LibraryMenuAction { folders, scan, share, exportAll }
+enum _LibraryMenuAction { folders, scan, share, exportAll, health }
 
 class _KindTabs extends StatelessWidget {
   const _KindTabs({required this.selected, required this.onChanged});

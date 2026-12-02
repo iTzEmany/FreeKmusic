@@ -4628,5 +4628,233 @@
         "type": "String"
       }
     }
+  },
+  "betterMenu": "Bessere Version suchen",
+  "betterTitle": "Bessere Version",
+  "betterSearching": "Suche online …",
+  "betterDownloading": "Gefundene Version wird geladen …",
+  "betterNotFound": "Online gibt es keine bessere Version davon.",
+  "betterNow": "Jetzt",
+  "betterFound": "Online gefunden",
+  "betterQuality": "Qualität",
+  "betterDuration": "Dauer",
+  "betterFormat": "Format",
+  "betterListenNow": "Aktuelle Datei anhören",
+  "betterListenFound": "Gefundene Version anhören",
+  "betterTruncated": "Deine Datei endet {seconds} s vor der gefundenen Version: sie ist abgeschnitten.",
+  "@betterTruncated": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "betterTrashNote": "Die alte Datei liegt 30 Tage im Papierkorb der App und lässt sich dort wiederherstellen. Playlists, Wiedergaben, Favorit und Texte bleiben beim Titel. Tags werden nur in die neue Datei geschrieben, wenn das Schreiben der Tags aktiv ist.",
+  "betterListenFirst": "Höre die gefundene Version vor dem Ersetzen an.",
+  "betterReplace": "Ersetzen",
+  "betterDiscard": "Verwerfen",
+  "betterReplaced": "Datei ersetzt. Die alte liegt im Papierkorb der App.",
+  "betterErrNetwork": "Netzwerk oder Download fehlgeschlagen: der Titel ist unverändert.",
+  "betterErrDeleteRefused": "Das System hat das Löschen der alten Datei verweigert: der Titel ist unverändert.",
+  "betterErrIo": "Dateifehler: der Titel ist unverändert.",
+  "trashTitle": "Papierkorb der App",
+  "trashSubtitle": "{count, plural, =0{Leer} one{1 Datei, 30 Tage aufbewahrt} other{{count} Dateien, 30 Tage aufbewahrt}}",
+  "@trashSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmpty": "Der Papierkorb ist leer.",
+  "trashRestore": "Wiederherstellen",
+  "trashRestoreLabel": "{title} wiederherstellen",
+  "@trashRestoreLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trashDaysLeft": "{days, plural, one{Läuft in 1 Tag ab} other{Läuft in {days} Tagen ab}}",
+  "@trashDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRestored": "Datei wiederhergestellt.",
+  "trashRestoreFailed": "Wiederherstellung fehlgeschlagen.",
+  "healthTitle": "Bibliotheksprüfung",
+  "healthMenuEntry": "Bibliotheksprüfung ({count})",
+  "@healthMenuEntry": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInOrder": "Titel in Ordnung",
+  "healthOutOf": "von {total}",
+  "@healthOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSummary": "{count, plural, one{1 Titel hat} other{{count} Titel haben}} mindestens ein Problem ({percent} in Ordnung). Ein Titel kann in mehreren Kategorien stehen.",
+  "@healthSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCatNoCover": "Ohne Cover",
+  "healthCatNoLyrics": "Ohne Text",
+  "healthCatMissingTags": "Fehlende Tags",
+  "healthCatMissing": "Fehlende Dateien",
+  "healthCatBroken": "Defekte Dateien",
+  "healthCatLowQuality": "Niedrige Qualität",
+  "healthCatUnavailable": "Online nicht mehr verfügbar",
+  "healthCatDuplicates": "Duplikate",
+  "healthTracksUnit": "{count, plural, one{{count} Titel} other{{count} Titel}}",
+  "@healthTracksUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "healthDupUnit": "Titelgruppen",
+  "healthNotChecked": "Nicht geprüft",
+  "healthCheck": "Prüfen",
+  "healthChecking": "{done} von {total}",
+  "@healthChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCheckPartial": "Prüfung abgebrochen: YouTube verlangt langsameres Vorgehen. Das Ergebnis ist unvollständig.",
+  "healthEnrich": "{count, plural, one{1 Titel anreichern} other{{count} Titel anreichern}}",
+  "@healthEnrich": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCoverSearch": "Cover suchen",
+  "healthHide": "Ausblenden",
+  "healthWriteTags": "Tags in Dateien schreiben",
+  "healthSelectAll": "Alle {count}",
+  "@healthSelectAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBarNote": "Anreichern lässt ein von Hand gesetztes Cover unberührt. Tags landen nur in den Dateien, wenn das Schreiben aktiv ist.",
+  "healthRemoveTitle": "{count, plural, one{1 Titel aus der Bibliothek entfernen?} other{{count} Titel aus der Bibliothek entfernen?}}",
+  "@healthRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthRemoveBodyFiles": "Die Dateien sind nicht mehr da. Favoriten und Playlists dieser Titel gehen verloren.",
+  "healthRemoveBodyStreams": "Sie bleiben in Playlists und Verlauf; nur die Bibliothek verlassen sie.",
+  "healthRemoved": "{count, plural, one{1 Titel aus der Bibliothek entfernt} other{{count} Titel aus der Bibliothek entfernt}}",
+  "@healthRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthHidden": "{count, plural, one{1 Titel ausgeblendet} other{{count} Titel ausgeblendet}}",
+  "@healthHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTagsWritten": "Tags geschrieben: {done} von {total}",
+  "@healthTagsWritten": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthEmpty": "Hier gibt es nichts zu beheben",
+  "healthBetterVersion": "Bessere Version",
+  "healthKeepThis": "Diesen behalten",
+  "healthDupGroup": "Gruppe {index} von {total}",
+  "@healthDupGroup": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDupHint": "Gleicher Song, Länge innerhalb von 3 s. Wähle, welcher bleibt.",
+  "healthDupNote": "Die andere Kopie wird ausgeblendet, ihre Datei bleibt. Playlists, Wiedergaben, Favorit und Texte gehen an die behaltene Kopie.",
+  "healthCopies": "{count} Kopien",
+  "@healthCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthPlays": "{count, plural, one{1 Wiedergabe} other{{count} Wiedergaben}}",
+  "@healthPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCompare": "Vergleichen",
+  "healthOtherGroups": "Weitere Gruppen",
+  "healthHeaderSentence": "{inOrder} von {total} Titeln in Ordnung",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Diesen behalten: {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
   }
 }

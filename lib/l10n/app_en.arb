@@ -4628,5 +4628,233 @@
         "type": "String"
       }
     }
+  },
+  "betterMenu": "Find a better version",
+  "betterTitle": "Better version",
+  "betterSearching": "Searching online…",
+  "betterDownloading": "Downloading the version found…",
+  "betterNotFound": "There is no better version of this online.",
+  "betterNow": "Now",
+  "betterFound": "Found online",
+  "betterQuality": "Quality",
+  "betterDuration": "Duration",
+  "betterFormat": "Format",
+  "betterListenNow": "Listen to the current file",
+  "betterListenFound": "Listen to the version found",
+  "betterTruncated": "Your file ends {seconds} s before the version found: it is truncated.",
+  "@betterTruncated": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "betterTrashNote": "The old file goes to the app's Trash for 30 days: you can restore it from there. Playlists, plays, favorite and lyrics stay with the song. Tags are written to the new file only if tag writing is on.",
+  "betterListenFirst": "Listen to the found version before replacing.",
+  "betterReplace": "Replace",
+  "betterDiscard": "Discard",
+  "betterReplaced": "File replaced. The old one is in the app's Trash.",
+  "betterErrNetwork": "Network or download failed: the song is unchanged.",
+  "betterErrDeleteRefused": "The system refused to delete the old file: the song is unchanged.",
+  "betterErrIo": "File error: the song is unchanged.",
+  "trashTitle": "App Trash",
+  "trashSubtitle": "{count, plural, =0{Empty} one{1 file, kept 30 days} other{{count} files, kept 30 days}}",
+  "@trashSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmpty": "The Trash is empty.",
+  "trashRestore": "Restore",
+  "trashRestoreLabel": "Restore {title}",
+  "@trashRestoreLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trashDaysLeft": "{days, plural, one{Expires in 1 day} other{Expires in {days} days}}",
+  "@trashDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRestored": "File restored.",
+  "trashRestoreFailed": "Restore failed.",
+  "healthTitle": "Library check",
+  "healthMenuEntry": "Library check ({count})",
+  "@healthMenuEntry": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInOrder": "Tracks in order",
+  "healthOutOf": "of {total}",
+  "@healthOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSummary": "{count, plural, one{1 track has} other{{count} tracks have}} at least one problem ({percent} in order). A track can be in more than one category.",
+  "@healthSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCatNoCover": "No cover",
+  "healthCatNoLyrics": "No lyrics",
+  "healthCatMissingTags": "Missing tags",
+  "healthCatMissing": "Missing files",
+  "healthCatBroken": "Broken files",
+  "healthCatLowQuality": "Low quality",
+  "healthCatUnavailable": "No longer available online",
+  "healthCatDuplicates": "Duplicates",
+  "healthTracksUnit": "{count, plural, one{{count} track} other{{count} tracks}}",
+  "@healthTracksUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "healthDupUnit": "groups of tracks",
+  "healthNotChecked": "Not checked",
+  "healthCheck": "Check",
+  "healthChecking": "{done} of {total}",
+  "@healthChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCheckPartial": "Check stopped: YouTube asked to slow down. The result is partial.",
+  "healthEnrich": "{count, plural, one{Enrich 1 track} other{Enrich {count} tracks}}",
+  "@healthEnrich": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCoverSearch": "Find cover",
+  "healthHide": "Hide",
+  "healthWriteTags": "Write tags to files",
+  "healthSelectAll": "All {count}",
+  "@healthSelectAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBarNote": "Enrich leaves a cover you set by hand alone. Tags go into the files only if writing is on.",
+  "healthRemoveTitle": "{count, plural, one{Remove 1 track from the library?} other{Remove {count} tracks from the library?}}",
+  "@healthRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthRemoveBodyFiles": "The files are gone. You lose favourites and playlists of these tracks.",
+  "healthRemoveBodyStreams": "They stay in playlists and history; they only leave the library.",
+  "healthRemoved": "{count, plural, one{1 track removed from the library} other{{count} tracks removed from the library}}",
+  "@healthRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthHidden": "{count, plural, one{1 track hidden} other{{count} tracks hidden}}",
+  "@healthHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTagsWritten": "Tags written: {done} of {total}",
+  "@healthTagsWritten": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthEmpty": "Nothing to fix here",
+  "healthBetterVersion": "Better version",
+  "healthKeepThis": "Keep this one",
+  "healthDupGroup": "Group {index} of {total}",
+  "@healthDupGroup": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDupHint": "Same song, length within 3 s. Pick which to keep.",
+  "healthDupNote": "The other copy is hidden, its file stays. Playlists, plays, favourite and lyrics move to the copy you keep.",
+  "healthCopies": "{count} copies",
+  "@healthCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthPlays": "{count, plural, one{1 play} other{{count} plays}}",
+  "@healthPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCompare": "Compare",
+  "healthOtherGroups": "Other groups",
+  "healthHeaderSentence": "{inOrder} of {total} tracks in order",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Keep this one: {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -2,8 +2,8 @@ import '../../core/audio_format.dart';
 import '../import/track_matcher.dart';
 import '../../core/artist_key.dart';
 
-/// Two durations this close (ms) are the same recording.
-const duplicateDurationToleranceMs = 2000;
+/// Two durations this close (ms; 3 s, one value for the finder and the library check) are the same recording.
+const duplicateDurationToleranceMs = 3000;
 
 /// What the finder needs to know about one library track: loaded in one light
 /// query, plain data so it can cross an isolate.

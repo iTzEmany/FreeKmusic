@@ -4628,5 +4628,233 @@
         "type": "String"
       }
     }
+  },
+  "betterMenu": "Buscar una versión mejor",
+  "betterTitle": "Versión mejor",
+  "betterSearching": "Buscando en línea…",
+  "betterDownloading": "Descargando la versión encontrada…",
+  "betterNotFound": "En línea no hay una versión mejor de esta.",
+  "betterNow": "Ahora",
+  "betterFound": "Encontrada en línea",
+  "betterQuality": "Calidad",
+  "betterDuration": "Duración",
+  "betterFormat": "Tipo de archivo",
+  "betterListenNow": "Escuchar el archivo actual",
+  "betterListenFound": "Escuchar la versión encontrada",
+  "betterTruncated": "Tu archivo termina {seconds} s antes que la versión encontrada: está cortado.",
+  "@betterTruncated": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "betterTrashNote": "El archivo antiguo va a la Papelera de la app durante 30 días: puedes restaurarlo desde ahí. Listas, reproducciones, favorito y letras se quedan con la canción. Las etiquetas se escriben en el archivo nuevo solo si la escritura de etiquetas está activada.",
+  "betterListenFirst": "Escucha la versión encontrada antes de reemplazar.",
+  "betterReplace": "Reemplazar",
+  "betterDiscard": "Descartar",
+  "betterReplaced": "Archivo reemplazado. El antiguo está en la Papelera de la app.",
+  "betterErrNetwork": "Falló la red o la descarga: la canción no ha cambiado.",
+  "betterErrDeleteRefused": "El sistema rechazó borrar el archivo antiguo: la canción no ha cambiado.",
+  "betterErrIo": "Error de archivo: la canción no ha cambiado.",
+  "trashTitle": "Papelera de la app",
+  "trashSubtitle": "{count, plural, =0{Vacía} one{1 archivo, se guarda 30 días} other{{count} archivos, se guardan 30 días}}",
+  "@trashSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmpty": "La Papelera está vacía.",
+  "trashRestore": "Restaurar",
+  "trashRestoreLabel": "Restaurar {title}",
+  "@trashRestoreLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trashDaysLeft": "{days, plural, one{Caduca en 1 día} other{Caduca en {days} días}}",
+  "@trashDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRestored": "Archivo restaurado.",
+  "trashRestoreFailed": "No se pudo restaurar.",
+  "healthTitle": "Revisión de la biblioteca",
+  "healthMenuEntry": "Revisión de la biblioteca ({count})",
+  "@healthMenuEntry": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInOrder": "Canciones en orden",
+  "healthOutOf": "de {total}",
+  "@healthOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSummary": "{count, plural, one{1 canción tiene} other{{count} canciones tienen}} al menos un problema ({percent} en orden). Una canción puede estar en varias categorías.",
+  "@healthSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCatNoCover": "Sin carátula",
+  "healthCatNoLyrics": "Sin letra",
+  "healthCatMissingTags": "Etiquetas que faltan",
+  "healthCatMissing": "Archivos desaparecidos",
+  "healthCatBroken": "Archivos dañados",
+  "healthCatLowQuality": "Baja calidad",
+  "healthCatUnavailable": "Ya no disponibles en línea",
+  "healthCatDuplicates": "Duplicados",
+  "healthTracksUnit": "{count, plural, one{{count} canción} other{{count} canciones}}",
+  "@healthTracksUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "healthDupUnit": "grupos de canciones",
+  "healthNotChecked": "Sin comprobar",
+  "healthCheck": "Comprobar",
+  "healthChecking": "{done} de {total}",
+  "@healthChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCheckPartial": "Revisión interrumpida: YouTube pidió ir más despacio. El resultado es parcial.",
+  "healthEnrich": "{count, plural, one{Enriquecer 1 canción} other{Enriquecer {count} canciones}}",
+  "@healthEnrich": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCoverSearch": "Buscar carátula",
+  "healthHide": "Ocultar",
+  "healthWriteTags": "Escribir etiquetas en los archivos",
+  "healthSelectAll": "Todas las {count}",
+  "@healthSelectAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBarNote": "Enriquecer no toca la carátula puesta a mano. Las etiquetas van a los archivos solo si la escritura está activada.",
+  "healthRemoveTitle": "{count, plural, one{¿Quitar 1 canción de la biblioteca?} other{¿Quitar {count} canciones de la biblioteca?}}",
+  "@healthRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthRemoveBodyFiles": "Los archivos ya no están. Pierdes favoritos y listas de estas canciones.",
+  "healthRemoveBodyStreams": "Siguen en las listas y el historial; solo salen de la biblioteca.",
+  "healthRemoved": "{count, plural, one{1 canción quitada de la biblioteca} other{{count} canciones quitadas de la biblioteca}}",
+  "@healthRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthHidden": "{count, plural, one{1 canción oculta} other{{count} canciones ocultas}}",
+  "@healthHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTagsWritten": "Etiquetas escritas: {done} de {total}",
+  "@healthTagsWritten": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthEmpty": "Nada que arreglar aquí",
+  "healthBetterVersion": "Mejor versión",
+  "healthKeepThis": "Quedarme con esta",
+  "healthDupGroup": "Grupo {index} de {total}",
+  "@healthDupGroup": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDupHint": "Misma canción, duración dentro de 3 s. Elige cuál conservar.",
+  "healthDupNote": "La otra copia se oculta, su archivo se queda. Listas, reproducciones, favorito y letras pasan a la copia que conservas.",
+  "healthCopies": "{count} copias",
+  "@healthCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthPlays": "{count, plural, one{1 reproducción} other{{count} reproducciones}}",
+  "@healthPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCompare": "Comparar",
+  "healthOtherGroups": "Otros grupos",
+  "healthHeaderSentence": "{inOrder} de {total} canciones en orden",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Conservar este: {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
   }
 }

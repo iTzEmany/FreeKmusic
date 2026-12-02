@@ -9229,4 +9229,330 @@ class AppLocalizationsFr extends AppLocalizations {
   String resumeDevice(String name) {
     return 'Reprendre avec $name';
   }
+
+  @override
+  String get betterMenu => 'Chercher une meilleure version';
+
+  @override
+  String get betterTitle => 'Meilleure version';
+
+  @override
+  String get betterSearching => 'Recherche en ligne…';
+
+  @override
+  String get betterDownloading => 'Téléchargement de la version trouvée…';
+
+  @override
+  String get betterNotFound => 'Il n’y a pas de meilleure version en ligne.';
+
+  @override
+  String get betterNow => 'Actuel';
+
+  @override
+  String get betterFound => 'Trouvée en ligne';
+
+  @override
+  String get betterQuality => 'Qualité';
+
+  @override
+  String get betterDuration => 'Durée';
+
+  @override
+  String get betterFormat => 'Format';
+
+  @override
+  String get betterListenNow => 'Écouter le fichier actuel';
+
+  @override
+  String get betterListenFound => 'Écouter la version trouvée';
+
+  @override
+  String betterTruncated(int seconds) {
+    return 'Votre fichier se termine $seconds s avant la version trouvée : il est tronqué.';
+  }
+
+  @override
+  String get betterTrashNote =>
+      'L’ancien fichier va dans la corbeille de l’app pendant 30 jours : vous pouvez l’y restaurer. Playlists, écoutes, favori et paroles restent avec le titre. Les tags ne sont écrits dans le nouveau fichier que si l’écriture des tags est activée.';
+
+  @override
+  String get betterListenFirst =>
+      'Écoutez la version trouvée avant de remplacer.';
+
+  @override
+  String get betterReplace => 'Remplacer';
+
+  @override
+  String get betterDiscard => 'Écarter';
+
+  @override
+  String get betterReplaced =>
+      'Fichier remplacé. L’ancien est dans la corbeille de l’app.';
+
+  @override
+  String get betterErrNetwork =>
+      'Réseau ou téléchargement en échec : le titre est inchangé.';
+
+  @override
+  String get betterErrDeleteRefused =>
+      'Le système a refusé de supprimer l’ancien fichier : le titre est inchangé.';
+
+  @override
+  String get betterErrIo => 'Erreur de fichier : le titre est inchangé.';
+
+  @override
+  String get trashTitle => 'Corbeille de l’app';
+
+  @override
+  String trashSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers, conservés 30 jours',
+      one: '1 fichier, conservé 30 jours',
+      zero: 'Vide',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashEmpty => 'La corbeille est vide.';
+
+  @override
+  String get trashRestore => 'Restaurer';
+
+  @override
+  String trashRestoreLabel(String title) {
+    return 'Restaurer $title';
+  }
+
+  @override
+  String trashDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expire dans $days jours',
+      one: 'Expire dans 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashRestored => 'Fichier restauré.';
+
+  @override
+  String get trashRestoreFailed => 'Échec de la restauration.';
+
+  @override
+  String get healthTitle => 'Contrôle de la bibliothèque';
+
+  @override
+  String healthMenuEntry(String count) {
+    return 'Contrôle de la bibliothèque ($count)';
+  }
+
+  @override
+  String get healthInOrder => 'Titres en ordre';
+
+  @override
+  String healthOutOf(String total) {
+    return 'sur $total';
+  }
+
+  @override
+  String healthSummary(int count, String percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres ont',
+      one: '1 titre a',
+    );
+    return '$_temp0 au moins un problème ($percent en ordre). Un titre peut figurer dans plusieurs catégories.';
+  }
+
+  @override
+  String get healthCatNoCover => 'Sans pochette';
+
+  @override
+  String get healthCatNoLyrics => 'Sans paroles';
+
+  @override
+  String get healthCatMissingTags => 'Tags manquants';
+
+  @override
+  String get healthCatMissing => 'Fichiers disparus';
+
+  @override
+  String get healthCatBroken => 'Fichiers corrompus';
+
+  @override
+  String get healthCatLowQuality => 'Basse qualité';
+
+  @override
+  String get healthCatUnavailable => 'Plus disponibles en ligne';
+
+  @override
+  String get healthCatDuplicates => 'Doublons';
+
+  @override
+  String healthTracksUnit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titres',
+      one: '$countString titre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthDupUnit => 'groupes de titres';
+
+  @override
+  String get healthNotChecked => 'Non vérifié';
+
+  @override
+  String get healthCheck => 'Vérifier';
+
+  @override
+  String healthChecking(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String get healthCheckPartial =>
+      'Vérification interrompue : YouTube a demandé de ralentir. Le résultat est partiel.';
+
+  @override
+  String healthEnrich(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enrichir $count titres',
+      one: 'Enrichir 1 titre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthCoverSearch => 'Chercher la pochette';
+
+  @override
+  String get healthHide => 'Masquer';
+
+  @override
+  String get healthWriteTags => 'Écrire les tags dans les fichiers';
+
+  @override
+  String healthSelectAll(String count) {
+    return 'Tous les $count';
+  }
+
+  @override
+  String get healthBarNote =>
+      'Enrichir ne touche pas la pochette choisie à la main. Les tags vont dans les fichiers seulement si l’écriture est activée.';
+
+  @override
+  String healthRemoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer $count titres de la bibliothèque ?',
+      one: 'Retirer 1 titre de la bibliothèque ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthRemoveBodyFiles =>
+      'Les fichiers n’existent plus. Vous perdez les favoris et les playlists de ces titres.';
+
+  @override
+  String get healthRemoveBodyStreams =>
+      'Ils restent dans les playlists et l’historique ; ils quittent seulement la bibliothèque.';
+
+  @override
+  String healthRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres retirés de la bibliothèque',
+      one: '1 titre retiré de la bibliothèque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres masqués',
+      one: '1 titre masqué',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthTagsWritten(int done, int total) {
+    return 'Tags écrits : $done sur $total';
+  }
+
+  @override
+  String get healthEmpty => 'Rien à corriger ici';
+
+  @override
+  String get healthBetterVersion => 'Meilleure version';
+
+  @override
+  String get healthKeepThis => 'Garder celui-ci';
+
+  @override
+  String healthDupGroup(int index, int total) {
+    return 'Groupe $index sur $total';
+  }
+
+  @override
+  String get healthDupHint =>
+      'Même chanson, durée à 3 s près. Choisissez laquelle garder.';
+
+  @override
+  String get healthDupNote =>
+      'L’autre copie est masquée, son fichier reste. Playlists, écoutes, favori et paroles passent à la copie gardée.';
+
+  @override
+  String healthCopies(int count) {
+    return '$count copies';
+  }
+
+  @override
+  String healthPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count écoutes',
+      one: '1 écoute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthCompare => 'Comparer';
+
+  @override
+  String get healthOtherGroups => 'Autres groupes';
+
+  @override
+  String healthHeaderSentence(String inOrder, String total) {
+    return '$inOrder titres sur $total en ordre';
+  }
+
+  @override
+  String healthKeepThisLabel(String detail) {
+    return 'Garder celui-ci : $detail';
+  }
 }

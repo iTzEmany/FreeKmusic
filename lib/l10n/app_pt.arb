@@ -4814,5 +4814,233 @@
         "type": "String"
       }
     }
+  },
+  "betterMenu": "Procurar uma versão melhor",
+  "betterTitle": "Versão melhor",
+  "betterSearching": "A procurar online…",
+  "betterDownloading": "A transferir a versão encontrada…",
+  "betterNotFound": "Não há uma versão melhor online.",
+  "betterNow": "Atual",
+  "betterFound": "Encontrada online",
+  "betterQuality": "Qualidade",
+  "betterDuration": "Duração",
+  "betterFormat": "Tipo de ficheiro",
+  "betterListenNow": "Ouvir o ficheiro atual",
+  "betterListenFound": "Ouvir a versão encontrada",
+  "betterTruncated": "O seu ficheiro termina {seconds} s antes da versão encontrada: está cortado.",
+  "@betterTruncated": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "betterTrashNote": "O ficheiro antigo vai para o Lixo da app durante 30 dias: pode restaurá-lo de lá. Listas, reproduções, favorito e letras ficam com a música. As etiquetas só são escritas no novo ficheiro se a escrita de etiquetas estiver ativa.",
+  "betterListenFirst": "Ouça a versão encontrada antes de substituir.",
+  "betterReplace": "Substituir",
+  "betterDiscard": "Descartar",
+  "betterReplaced": "Ficheiro substituído. O antigo está no Lixo da app.",
+  "betterErrNetwork": "Falha de rede ou de transferência: a música não mudou.",
+  "betterErrDeleteRefused": "O sistema recusou apagar o ficheiro antigo: a música não mudou.",
+  "betterErrIo": "Erro de ficheiro: a música não mudou.",
+  "trashTitle": "Lixo da app",
+  "trashSubtitle": "{count, plural, =0{Vazio} one{1 ficheiro, guardado 30 dias} other{{count} ficheiros, guardados 30 dias}}",
+  "@trashSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmpty": "O Lixo está vazio.",
+  "trashRestore": "Restaurar",
+  "trashRestoreLabel": "Restaurar {title}",
+  "@trashRestoreLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trashDaysLeft": "{days, plural, one{Expira em 1 dia} other{Expira em {days} dias}}",
+  "@trashDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRestored": "Ficheiro restaurado.",
+  "trashRestoreFailed": "Falha ao restaurar.",
+  "healthTitle": "Verificação da biblioteca",
+  "healthMenuEntry": "Verificação da biblioteca ({count})",
+  "@healthMenuEntry": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInOrder": "Faixas em ordem",
+  "healthOutOf": "de {total}",
+  "@healthOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSummary": "{count, plural, one{1 faixa tem} other{{count} faixas têm}} pelo menos um problema ({percent} em ordem). Uma faixa pode estar em mais de uma categoria.",
+  "@healthSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCatNoCover": "Sem capa",
+  "healthCatNoLyrics": "Sem letra",
+  "healthCatMissingTags": "Tags em falta",
+  "healthCatMissing": "Arquivos sumidos",
+  "healthCatBroken": "Arquivos corrompidos",
+  "healthCatLowQuality": "Baixa qualidade",
+  "healthCatUnavailable": "Não mais disponíveis online",
+  "healthCatDuplicates": "Duplicados",
+  "healthTracksUnit": "{count, plural, one{{count} faixa} other{{count} faixas}}",
+  "@healthTracksUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "healthDupUnit": "grupos de faixas",
+  "healthNotChecked": "Não verificada",
+  "healthCheck": "Verificar",
+  "healthChecking": "{done} de {total}",
+  "@healthChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCheckPartial": "Verificação interrompida: o YouTube pediu para ir mais devagar. O resultado é parcial.",
+  "healthEnrich": "{count, plural, one{Enriquecer 1 faixa} other{Enriquecer {count} faixas}}",
+  "@healthEnrich": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCoverSearch": "Procurar capa",
+  "healthHide": "Ocultar",
+  "healthWriteTags": "Gravar tags nos arquivos",
+  "healthSelectAll": "Todas as {count}",
+  "@healthSelectAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBarNote": "Enriquecer não mexe na capa escolhida à mão. As tags vão para os arquivos só se a gravação estiver ativada.",
+  "healthRemoveTitle": "{count, plural, one{Tirar 1 faixa da biblioteca?} other{Tirar {count} faixas da biblioteca?}}",
+  "@healthRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthRemoveBodyFiles": "Os arquivos não existem mais. Você perde favoritos e playlists dessas faixas.",
+  "healthRemoveBodyStreams": "Continuam nas playlists e no histórico; saem só da biblioteca.",
+  "healthRemoved": "{count, plural, one{1 faixa tirada da biblioteca} other{{count} faixas tiradas da biblioteca}}",
+  "@healthRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthHidden": "{count, plural, one{1 faixa oculta} other{{count} faixas ocultas}}",
+  "@healthHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTagsWritten": "Tags gravadas: {done} de {total}",
+  "@healthTagsWritten": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthEmpty": "Nada para ajeitar aqui",
+  "healthBetterVersion": "Versão melhor",
+  "healthKeepThis": "Manter esta",
+  "healthDupGroup": "Grupo {index} de {total}",
+  "@healthDupGroup": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDupHint": "Mesma música, duração em até 3 s. Escolha qual manter.",
+  "healthDupNote": "A outra cópia fica oculta, o arquivo dela permanece. Playlists, reproduções, favorito e letras passam para a cópia mantida.",
+  "healthCopies": "{count} cópias",
+  "@healthCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthPlays": "{count, plural, one{1 reprodução} other{{count} reproduções}}",
+  "@healthPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCompare": "Comparar",
+  "healthOtherGroups": "Outros grupos",
+  "healthHeaderSentence": "{inOrder} de {total} faixas em ordem",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Manter este: {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
   }
 }

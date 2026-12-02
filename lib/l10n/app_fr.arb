@@ -4849,5 +4849,233 @@
         "type": "String"
       }
     }
+  },
+  "betterMenu": "Chercher une meilleure version",
+  "betterTitle": "Meilleure version",
+  "betterSearching": "Recherche en ligne…",
+  "betterDownloading": "Téléchargement de la version trouvée…",
+  "betterNotFound": "Il n’y a pas de meilleure version en ligne.",
+  "betterNow": "Actuel",
+  "betterFound": "Trouvée en ligne",
+  "betterQuality": "Qualité",
+  "betterDuration": "Durée",
+  "betterFormat": "Format",
+  "betterListenNow": "Écouter le fichier actuel",
+  "betterListenFound": "Écouter la version trouvée",
+  "betterTruncated": "Votre fichier se termine {seconds} s avant la version trouvée : il est tronqué.",
+  "@betterTruncated": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "betterTrashNote": "L’ancien fichier va dans la corbeille de l’app pendant 30 jours : vous pouvez l’y restaurer. Playlists, écoutes, favori et paroles restent avec le titre. Les tags ne sont écrits dans le nouveau fichier que si l’écriture des tags est activée.",
+  "betterListenFirst": "Écoutez la version trouvée avant de remplacer.",
+  "betterReplace": "Remplacer",
+  "betterDiscard": "Écarter",
+  "betterReplaced": "Fichier remplacé. L’ancien est dans la corbeille de l’app.",
+  "betterErrNetwork": "Réseau ou téléchargement en échec : le titre est inchangé.",
+  "betterErrDeleteRefused": "Le système a refusé de supprimer l’ancien fichier : le titre est inchangé.",
+  "betterErrIo": "Erreur de fichier : le titre est inchangé.",
+  "trashTitle": "Corbeille de l’app",
+  "trashSubtitle": "{count, plural, =0{Vide} one{1 fichier, conservé 30 jours} other{{count} fichiers, conservés 30 jours}}",
+  "@trashSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmpty": "La corbeille est vide.",
+  "trashRestore": "Restaurer",
+  "trashRestoreLabel": "Restaurer {title}",
+  "@trashRestoreLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trashDaysLeft": "{days, plural, one{Expire dans 1 jour} other{Expire dans {days} jours}}",
+  "@trashDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRestored": "Fichier restauré.",
+  "trashRestoreFailed": "Échec de la restauration.",
+  "healthTitle": "Contrôle de la bibliothèque",
+  "healthMenuEntry": "Contrôle de la bibliothèque ({count})",
+  "@healthMenuEntry": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInOrder": "Titres en ordre",
+  "healthOutOf": "sur {total}",
+  "@healthOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSummary": "{count, plural, one{1 titre a} other{{count} titres ont}} au moins un problème ({percent} en ordre). Un titre peut figurer dans plusieurs catégories.",
+  "@healthSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCatNoCover": "Sans pochette",
+  "healthCatNoLyrics": "Sans paroles",
+  "healthCatMissingTags": "Tags manquants",
+  "healthCatMissing": "Fichiers disparus",
+  "healthCatBroken": "Fichiers corrompus",
+  "healthCatLowQuality": "Basse qualité",
+  "healthCatUnavailable": "Plus disponibles en ligne",
+  "healthCatDuplicates": "Doublons",
+  "healthTracksUnit": "{count, plural, one{{count} titre} other{{count} titres}}",
+  "@healthTracksUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "healthDupUnit": "groupes de titres",
+  "healthNotChecked": "Non vérifié",
+  "healthCheck": "Vérifier",
+  "healthChecking": "{done} sur {total}",
+  "@healthChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCheckPartial": "Vérification interrompue : YouTube a demandé de ralentir. Le résultat est partiel.",
+  "healthEnrich": "{count, plural, one{Enrichir 1 titre} other{Enrichir {count} titres}}",
+  "@healthEnrich": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCoverSearch": "Chercher la pochette",
+  "healthHide": "Masquer",
+  "healthWriteTags": "Écrire les tags dans les fichiers",
+  "healthSelectAll": "Tous les {count}",
+  "@healthSelectAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBarNote": "Enrichir ne touche pas la pochette choisie à la main. Les tags vont dans les fichiers seulement si l’écriture est activée.",
+  "healthRemoveTitle": "{count, plural, one{Retirer 1 titre de la bibliothèque ?} other{Retirer {count} titres de la bibliothèque ?}}",
+  "@healthRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthRemoveBodyFiles": "Les fichiers n’existent plus. Vous perdez les favoris et les playlists de ces titres.",
+  "healthRemoveBodyStreams": "Ils restent dans les playlists et l’historique ; ils quittent seulement la bibliothèque.",
+  "healthRemoved": "{count, plural, one{1 titre retiré de la bibliothèque} other{{count} titres retirés de la bibliothèque}}",
+  "@healthRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthHidden": "{count, plural, one{1 titre masqué} other{{count} titres masqués}}",
+  "@healthHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTagsWritten": "Tags écrits : {done} sur {total}",
+  "@healthTagsWritten": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthEmpty": "Rien à corriger ici",
+  "healthBetterVersion": "Meilleure version",
+  "healthKeepThis": "Garder celui-ci",
+  "healthDupGroup": "Groupe {index} sur {total}",
+  "@healthDupGroup": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDupHint": "Même chanson, durée à 3 s près. Choisissez laquelle garder.",
+  "healthDupNote": "L’autre copie est masquée, son fichier reste. Playlists, écoutes, favori et paroles passent à la copie gardée.",
+  "healthCopies": "{count} copies",
+  "@healthCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthPlays": "{count, plural, one{1 écoute} other{{count} écoutes}}",
+  "@healthPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCompare": "Comparer",
+  "healthOtherGroups": "Autres groupes",
+  "healthHeaderSentence": "{inOrder} titres sur {total} en ordre",
+  "@healthHeaderSentence": {
+    "placeholders": {
+      "inOrder": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKeepThisLabel": "Garder celui-ci : {detail}",
+  "@healthKeepThisLabel": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
   }
 }
