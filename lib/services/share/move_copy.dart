@@ -9,6 +9,7 @@ import '../../core/text_utils.dart';
 import '../library/app_trash.dart' show PublishAs;
 import '../memory/disk_space.dart';
 import '../stream/stream_cache.dart' show StreamCache;
+import 'move_journal.dart';
 import 'move_manifest.dart';
 
 /// Codes of [MoveFileResult.note] for a renamed file (the UI maps them to text).
@@ -19,10 +20,10 @@ enum MoveSkip { unreadable, hashMismatch, noSpace, writeFailed, cancelled }
 
 /// One file's outcome: [skip] null = copied to [dest] (the real path, after any publishing).
 class MoveFileResult {
-  const MoveFileResult(this.n, {this.dest, this.skip, this.note});
+  const MoveFileResult(this.n, {this.dest, this.skip, this.note, this.sha});
 
   final int n;
-  final String? dest;
+  final String? dest, sha;
   final MoveSkip? skip;
 
   /// Why it was skipped, or that its name was changed (R11, R135).
@@ -46,6 +47,11 @@ class MoveCopyResult {
   bool get insufficientSpace => needed != null;
   Iterable<MoveFileResult> get copied => files.where((f) => f.skip == null);
   Iterable<MoveFileResult> get skipped => files.where((f) => f.skip != null);
+
+  /// Files not tried because the space ran out or the move was cancelled: a resume copies them.
+  int get missing => files
+      .where((f) => f.skip == MoveSkip.noSpace || f.skip == MoveSkip.cancelled)
+      .length;
 }
 
 class MoveCancel {
@@ -59,7 +65,7 @@ typedef MoveProgress = void Function(
 );
 
 /// Series copy of a move's files from the old device (the transport is passed as functions, see
-/// `MoveClient.sha` and `MoveClient.openFile`). No resume journal here (phase 180).
+/// `MoveClient.sha` and `MoveClient.openFile`). With a [MoveJournal] a second run copies only what is missing.
 class MoveCopy {
   MoveCopy({
     required this.sha,
@@ -128,13 +134,22 @@ class MoveCopy {
     MoveManifest m, {
     MoveProgress? onProgress,
     MoveCancel? cancel,
+    MoveJournal? journal,
   }) async {
     final map = plan(m, musicRoot: musicRoot, podcastsDir: podcastsDir);
     final total = m.totalBytes;
+    // On a resume the files already copied (same size) need no room.
+    final todo = m.files.fold<int>(0, (a, f) {
+      final e = journal?.entries[MoveJournal.keyOf(m, f)];
+      return a + (e != null && e.done && e.size == f.size ? 0 : f.size);
+    });
     final free = await freeSpace(musicRoot);
-    if (free != null && free < total + margin) {
-      return MoveCopyResult(needed: total + margin, free: free);
+    if (free != null && free < todo + margin) {
+      return MoveCopyResult(needed: todo + margin, free: free);
     }
+    journal
+      ?..phase = 'copying'
+      ..manifestHash = MoveJournal.hashOf(m);
     final out = <MoveFileResult>[];
     var done = 0;
     var stop = false;
@@ -149,6 +164,23 @@ class MoveCopy {
     var stopSkip = MoveSkip.cancelled;
     for (final f in m.files) {
       if (!stop && cancel?.cancelled == true) stop = true;
+      final key = f.folder >= 0 && f.folder < m.folders.length
+          ? MoveJournal.keyOf(m, f)
+          : null;
+      final old = key == null ? null : journal?.entries[key];
+      if (!stop && old != null && old.done && old.size == f.size) {
+        final r = await _verifyDone(f, old);
+        if (r != null) {
+          done += f.size;
+          tick(done, f, force: true);
+          out.add(r);
+          continue;
+        }
+        // Changed or gone: the old copy is ours, replace it instead of making a « (2)» next to it.
+        if (old.dest != null) await _drop(old.dest!);
+      } else if (old != null && old.done && old.dest != null && !stop) {
+        await _drop(old.dest!);
+      }
       if (!stop) {
         final room = await freeSpace(f.podcast ? podcastsDir : musicRoot);
         if (room != null && room < f.size + margin) {
@@ -180,8 +212,45 @@ class MoveCopy {
       done += f.size;
       tick(done, f, force: true);
       out.add(r);
+      if (journal != null && key != null && r.skip != MoveSkip.cancelled) {
+        journal.entries[key] = MoveJournalEntry(
+          done: r.skip == null,
+          size: f.size,
+          sha256: r.sha,
+          dest: r.dest,
+          reason: r.skip?.name,
+        );
+        await journal.save();
+      }
+    }
+    if (journal != null) {
+      if (!stop) journal.phase = 'copied';
+      await journal.save();
     }
     return MoveCopyResult(files: out, cancelled: cancel?.cancelled == true);
+  }
+
+  /// The journal's copy of [f] if it is still there and intact (size, then the hash the old device serves now
+  /// and the file's own hash); null = copy it again.
+  Future<MoveFileResult?> _verifyDone(MoveFile f, MoveJournalEntry e) async {
+    final dest = e.dest, want = e.sha256;
+    if (dest == null || want == null) return null;
+    try {
+      final file = File(dest);
+      if (!await file.exists() || await file.length() != f.size) return null;
+      if ((await sha(f.n)).toLowerCase() != want.toLowerCase()) return null;
+      if ((await sha256.bind(file.openRead()).first).toString() != want) {
+        return null;
+      }
+      return MoveFileResult(f.n, dest: dest, sha: want);
+    } on Object catch (err, st) {
+      AppLog.w(
+        'move: ${f.relPath} could not be verified, copying again',
+        err,
+        st,
+      );
+      return null;
+    }
   }
 
   Future<MoveFileResult> _copyOne(
@@ -251,10 +320,20 @@ class MoveCopy {
         final published = through ? await publishAs!(part, dest) : null;
         if (published != null) {
           await _drop(part);
-          return MoveFileResult(f.n, dest: published, note: note);
+          return MoveFileResult(
+            f.n,
+            dest: published,
+            note: note,
+            sha: digest.value.toString(),
+          );
         }
         await File(part).rename(dest);
-        return MoveFileResult(f.n, dest: dest, note: note);
+        return MoveFileResult(
+          f.n,
+          dest: dest,
+          note: note,
+          sha: digest.value.toString(),
+        );
       } on _Cancelled {
         await _drop(part);
         if (claimed != null) await _drop(claimed);

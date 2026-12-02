@@ -352,15 +352,19 @@ void main() {
     },
   );
 
-  test('a second /start while a move is active is 409 and does not cut the first off', () async {
+  test('the owner starting again replaces its own session without a new question (resume); others get 409', () async {
     await rig.pair();
     final first = await rig.client.start();
-    expect(await failure(rig.client.start()), MoveFailure.busy);
-    expect(rig.tokens.valid(first.token), isTrue);
+    final asked = rig.asked.length;
+    final second = await rig.client.start();
+    expect(second.token, isNot(first.token));
+    expect(rig.tokens.valid(first.token), isFalse);
+    expect(rig.tokens.valid(second.token), isTrue);
+    expect(rig.asked.length, asked);
     await rig.client.end();
     expect(
       (await rig.client.start()).token,
-      isNot(first.token),
+      isNot(second.token),
       reason: 'after the end a new move can start',
     );
   });

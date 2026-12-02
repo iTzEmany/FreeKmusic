@@ -125,11 +125,13 @@ class MoveServer {
     router.post('/start', (Request r) async {
       final fp = callerFingerprint(r);
       if (fp == null || !isTrusted(fp)) return _json(403, {'error': 'not trusted'});
-      if (_asking || tokens.active) return _json(409, {'error': 'busy'});
+      // The device that owns the move may start again (a resume after its own crash); another one gets 409.
+      final resume = tokens.active && fp == _owner;
+      if (_asking || (tokens.active && !resume)) return _json(409, {'error': 'busy'});
       _asking = true;
       final bool ok;
       try {
-        ok = await confirm(nameOf(fp)).timeout(kMoveConfirmTimeout, onTimeout: () => false);
+        ok = resume || await confirm(nameOf(fp)).timeout(kMoveConfirmTimeout, onTimeout: () => false);
       } catch (e, st) {
         AppLog.w('move: the question failed', e, st);
         return _json(500, {'error': 'failed'});

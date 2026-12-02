@@ -9,6 +9,7 @@ import 'package:codecore/services/share/discovery.dart';
 import 'package:codecore/services/share/move_apply.dart';
 import 'package:codecore/services/share/move_client.dart';
 import 'package:codecore/services/share/move_copy.dart';
+import 'package:codecore/services/share/move_journal.dart';
 import 'package:codecore/services/share/move_manifest.dart';
 import 'package:codecore/services/share/pairing.dart';
 import 'package:codecore/services/share/pairing_client.dart' show PairedPeer;
@@ -133,6 +134,7 @@ class _Copy implements MoveCopy {
     MoveManifest m, {
     MoveProgress? onProgress,
     MoveCancel? cancel,
+    MoveJournal? journal,
   }) async => result;
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
