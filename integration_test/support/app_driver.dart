@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:codecore/app.dart';
+import 'package:codecore/core/app_info.dart' show kAppVersion;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -93,7 +94,10 @@ class AppUnderTest {
     // main.dart opens the cache before runApp; the separation service watches it on start.
     final cache = StreamCache(Directory(p.join(dir.path, 'stream_cache')));
     await cache.open();
-    return AppUnderTest._(dir, db, handler, await SettingsStore.open(), music, covers, cache);
+    final store = await SettingsStore.open();
+    // A library already full looks like an update: «Novità» would cover the screen mid-test.
+    await store.writeLastSeenVersion(kAppVersion);
+    return AppUnderTest._(dir, db, handler, store, music, covers, cache);
   }
 
   List<Override> get overrides => [
