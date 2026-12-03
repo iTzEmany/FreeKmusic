@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/repositories/backup_merge.dart' show MergeReport;
@@ -514,7 +515,13 @@ void main() {
       ..writeAsBytesSync([1]);
     rig.journalFile.parent.createSync(recursive: true);
     rig.journalFile.writeAsStringSync(
-      '{"phase":"copying","peerId":"old","entries":{"k":{"outcome":"done","size":1,"sha256":"x","dest":"${f.path}"}}}',
+      jsonEncode({
+        'phase': 'copying',
+        'peerId': 'old',
+        'entries': {
+          'k': {'outcome': 'done', 'size': 1, 'sha256': 'x', 'dest': f.path},
+        },
+      }),
     );
     final c = await _start(tester, h, rig, receive: true);
     await _wait(tester);
