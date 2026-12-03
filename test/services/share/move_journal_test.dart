@@ -331,4 +331,19 @@ void main() {
     expect(File(p.join(music, 'f1.mp3')).existsSync(), isFalse);
     expect(outside.existsSync(), isTrue);
   });
+
+  test('deleteJournalCopies removes the folders it emptied, never the root or a folder with other files', () async {
+    final sub = Directory(p.join(music, 'A', 'B'))..createSync(recursive: true);
+    final mine = File(p.join(sub.path, 'x.mp3'))..writeAsBytesSync([1, 2]);
+    final busy = Directory(p.join(music, 'C'))..createSync();
+    final mine2 = File(p.join(busy.path, 'y.mp3'))..writeAsBytesSync([1, 2]);
+    File(p.join(busy.path, 'other.mp3')).writeAsBytesSync([9]);
+    final j = MoveJournal(jf);
+    j.entries['x'] = MoveJournalEntry(done: true, size: 2, dest: mine.path);
+    j.entries['y'] = MoveJournalEntry(done: true, size: 2, dest: mine2.path);
+    await deleteJournalCopies(j, [music]);
+    expect(Directory(p.join(music, 'A')).existsSync(), isFalse);
+    expect(busy.existsSync(), isTrue);
+    expect(Directory(music).existsSync(), isTrue);
+  });
 }

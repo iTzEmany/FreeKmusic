@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:codecore/services/share/move_client.dart';
 import 'package:codecore/services/share/move_copy.dart';
+import 'package:codecore/services/share/move_journal.dart';
 import 'package:codecore/services/share/move_manifest.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -249,6 +251,63 @@ void main() {
       freeSpace: (_) async => null,
     ).run(m);
     expect(r.files.single.skip, MoveSkip.unreadable);
+  });
+
+  for (final c in [
+    (MoveFailure.refused, MoveFailure.stopped),
+    (MoveFailure.unreachable, MoveFailure.unreachable),
+  ]) {
+    test(
+      'old answers ${c.$1.name} mid-copy: the run stops as ${c.$2.name}, the rest stays pending in the journal',
+      () async {
+        final m = manifest(
+          [
+            (0, 'a.mp3', [1, 2]),
+            (0, 'b.mp3', [3, 4]),
+            (0, 'c.mp3', [5, 6]),
+          ],
+          ['/old'],
+        );
+        final jf = File(p.join(tmp.path, 'j', 'journal.json'));
+        final j = MoveJournal(jf);
+        final run = MoveCopy(
+          sha: (n) async => sha256.convert(data[n]!).toString(),
+          openFile: (n) => n == 1
+              ? Stream.error(MoveException(c.$1))
+              : Stream.value(data[n]!),
+          musicRoot: music,
+          podcastsDir: pod,
+          freeSpace: (_) async => null,
+        ).run(m, journal: j);
+        await expectLater(
+          run,
+          throwsA(
+            isA<MoveException>().having((e) => e.failure, 'failure', c.$2),
+          ),
+        );
+        final back = await MoveJournal.load(jf);
+        expect(back.entries.length, 1); // only a.mp3
+        expect(back.entries.values.single.done, isTrue);
+        expect(back.phase, 'copying');
+      },
+    );
+  }
+
+  test('stale <n>.part files in the work folder are removed at the start', () async {
+    final work = Directory(p.join(tmp.path, 'work'))..createSync();
+    final stale = File(p.join(work.path, '7.part'))..writeAsBytesSync([1]);
+    final other = File(p.join(work.path, 'song.part'))..writeAsBytesSync([1]);
+    final m = manifest([(0, 'a.mp3', [1, 2])], ['/old']);
+    await MoveCopy(
+      sha: (n) async => sha256.convert(data[n]!).toString(),
+      openFile: (n) => Stream.value(data[n]!),
+      musicRoot: music,
+      podcastsDir: pod,
+      freeSpace: (_) async => null,
+      workDir: work.path,
+    ).run(m);
+    expect(stale.existsSync(), isFalse);
+    expect(other.existsSync(), isTrue);
   });
 
   List<String> parts() => [

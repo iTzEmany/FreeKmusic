@@ -5280,5 +5280,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveWaitOldBody": "No outro dispositivo abre «Enviar daqui»: espero que esteja pronto.",
+  "moveStoppedByOld": "O outro dispositivo parou a mudança. O que já chegou fica: podes retomar mais tarde."
 }

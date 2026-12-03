@@ -98,6 +98,8 @@ class _Copy implements MoveCopy {
   final Completer<void> gate;
   int runs = 0;
   MoveJournal? seen;
+  MoveFailure? fails;
+  int? skipN;
 
   /// Files the fake "copied" (real, so a test can see whether they survive).
   List<String> dests = const [];
@@ -120,15 +122,19 @@ class _Copy implements MoveCopy {
       onProgress?.call(done, m.totalBytes, m.files[n]);
     }
     await gate.future;
+    if (fails != null) throw MoveException(fails!);
     return MoveCopyResult(
       files: cancel?.cancelled == true
           ? const []
           : [
               for (final f in m.files)
-                MoveFileResult(
-                  f.n,
-                  dest: dests.isEmpty ? '/m/${f.relPath}' : dests[f.n],
-                ),
+                if (f.n == skipN)
+                  MoveFileResult(f.n, skip: MoveSkip.unreadable)
+                else
+                  MoveFileResult(
+                    f.n,
+                    dest: dests.isEmpty ? '/m/${f.relPath}' : dests[f.n],
+                  ),
             ],
       cancelled: cancel?.cancelled == true,
     );
@@ -140,9 +146,9 @@ class _Copy implements MoveCopy {
 
 class _Apply implements MoveApply {
   int applies = 0;
-  bool fails = false;
+  bool fails = false, empty = true;
   @override
-  Future<bool> isEmptyLibrary() async => true;
+  Future<bool> isEmptyLibrary() async => empty;
   @override
   Future<MergeReport?> apply({
     required File backupZip,
@@ -367,6 +373,62 @@ void main() {
     rig.copy.gate.complete();
     await _wait(tester, 300);
     expect(calls, ['startMove', 'stopMove']);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the old device ended the move mid-copy: its own message, not «non abbinati»', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig()..copy.fails = MoveFailure.stopped;
+    rig.copy.gate.complete();
+    final c = await _start(tester, h, rig);
+    await _wait(tester, 300);
+    expect(c.read(moveProvider).problem, MoveProblem.stopped);
+    expect(find.text('Questi due dispositivi non sono abbinati.'), findsNothing);
+    expect(find.textContaining('ha fermato il trasloco'), findsOneWidget);
+    expect(rig.apply.applies, 0);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the summary counts the tracks that arrived, not the old library', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig()..copy.skipN = 1;
+    rig.copy.gate.complete();
+    final c = await _start(tester, h, rig);
+    await _wait(tester, 300);
+    expect(c.read(moveProvider).phase, MovePhase.done);
+    expect(c.read(moveProvider).tracks, 2);
+    await h.dispose(tester);
+  });
+
+  testWidgets('keep-alive is released while waiting at Sostituisci/Unisci and taken again after', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig();
+    rig.apply.empty = false;
+    rig.copy.gate.complete();
+    final c = await _start(tester, h, rig);
+    await _wait(tester, 300);
+    expect(c.read(moveProvider).phase, MovePhase.choosing);
+    expect(calls, ['startMove', 'stopMove']);
+    c.read(moveProvider.notifier).choose(MoveMode.merge);
+    await _wait(tester, 300);
+    expect(calls.where((e) => e == 'startMove').length, 2);
+    expect(calls.last, 'stopMove');
+    await h.dispose(tester);
+  });
+
+  testWidgets('Riprendi before the old is ready: waits with a hint instead of failing at once', (tester) async {
+    final h = await Harness.create(tester);
+    _peers = const [];
+    final rig = _Rig();
+    final c = await _start(tester, h, rig, receive: true);
+    unawaited(c.read(moveProvider.notifier).startWith(_old, resuming: true));
+    await tester.pump(const Duration(seconds: 12));
+    await _wait(tester);
+    expect(c.read(moveProvider).phase, MovePhase.confirming);
+    expect(c.read(moveProvider).waiting, isTrue);
+    expect(find.textContaining('apri «Manda da qui»'), findsOneWidget);
+    await c.read(moveProvider.notifier).cancel();
+    await _wait(tester);
     await h.dispose(tester);
   });
 

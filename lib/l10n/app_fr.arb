@@ -5315,5 +5315,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveWaitOldBody": "Sur l’autre appareil, ouvre « Envoyer d’ici » : j’attends qu’il soit prêt.",
+  "moveStoppedByOld": "L’autre appareil a arrêté le déménagement. Ce qui est déjà arrivé reste : tu peux reprendre plus tard."
 }

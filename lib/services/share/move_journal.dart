@@ -136,8 +136,20 @@ Future<void> deleteJournalCopies(MoveJournal j, Iterable<String> roots) async {
     try {
       final f = File(d);
       if (await f.exists() && await f.length() == e.size) await f.delete();
+      await _dropEmptyParents(d, roots);
     } on FileSystemException catch (err, st) {
       AppLog.w('move: copied file not removed: $d', err, st);
     }
+  }
+}
+
+/// Removes the folders [path] left empty, up to (never including) a root.
+Future<void> _dropEmptyParents(String path, Iterable<String> roots) async {
+  var dir = Directory(p.dirname(path));
+  while (roots.any((r) => p.isWithin(r, dir.path)) &&
+      await dir.exists() &&
+      await dir.list().isEmpty) {
+    await dir.delete();
+    dir = dir.parent;
   }
 }

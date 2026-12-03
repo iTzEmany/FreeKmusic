@@ -9,6 +9,7 @@ import '../../core/text_utils.dart';
 import '../library/app_trash.dart' show PublishAs;
 import '../memory/disk_space.dart';
 import '../stream/stream_cache.dart' show StreamCache;
+import 'move_client.dart' show MoveException, MoveFailure;
 import 'move_journal.dart';
 import 'move_manifest.dart';
 
@@ -167,6 +168,8 @@ class MoveCopy {
     }
 
     var stopSkip = MoveSkip.cancelled;
+    var finished = false;
+    await _dropStaleParts();
     try {
       for (final f in m.files) {
         if (!stop && cancel?.cancelled == true) stop = true;
@@ -242,13 +245,30 @@ class MoveCopy {
           await journal.saveThrottled();
         }
       }
+      finished = true;
     } finally {
       if (journal != null) {
-        if (!stop) journal.phase = 'copied';
+        // A copy cut short by the old device or the network stays «copying»: the rest is pending, not skipped.
+        if (finished && !stop) journal.phase = 'copied';
         await journal.save();
       }
     }
     return MoveCopyResult(files: out, cancelled: cancel?.cancelled == true);
+  }
+
+  /// `<n>.part` files a killed move left in the work folder.
+  Future<void> _dropStaleParts() async {
+    final dir = workDir;
+    if (dir == null || !Directory(dir).existsSync()) return;
+    try {
+      await for (final e in Directory(dir).list()) {
+        if (e is File && RegExp(r'^\d+\.part$').hasMatch(p.basename(e.path))) {
+          await _drop(e.path);
+        }
+      }
+    } on FileSystemException catch (e, st) {
+      AppLog.w('move: stale parts not listed in $dir', e, st);
+    }
   }
 
   /// A journal copy is ours when it lies under the roots and its own hash is the recorded one.
@@ -390,6 +410,16 @@ class MoveCopy {
           continue;
         }
         return MoveFileResult(f.n, skip: MoveSkip.writeFailed, note: e.message);
+      } on MoveException catch (e, st) {
+        await _drop(part);
+        if (claimed != null) await _drop(claimed);
+        // The old device refused (it ended the move) or is gone: stop, never journal the rest as skipped.
+        if (e.failure == MoveFailure.refused) {
+          throw const MoveException(MoveFailure.stopped);
+        }
+        if (e.failure == MoveFailure.unreachable) rethrow;
+        AppLog.w('move: ${f.relPath} not read from the old device', e, st);
+        return MoveFileResult(f.n, skip: MoveSkip.unreadable, note: '$e');
       } on Object catch (e, st) {
         await _drop(part);
         if (claimed != null) await _drop(claimed);

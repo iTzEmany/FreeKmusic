@@ -451,7 +451,11 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           secondary: l.cancel,
           onSecondary: _close,
           children: [
-            if (asking) _note(context, l.moveAskingOldBody),
+            if (asking)
+              _note(
+                context,
+                s.waiting ? l.moveWaitOldBody : l.moveAskingOldBody,
+              ),
             const LinearProgressIndicator(),
           ],
         );
@@ -537,6 +541,7 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           MoveProblem.refused => (l.moveSection, l.moveRefused),
           MoveProblem.busy => (l.moveSection, l.moveBusy),
           MoveProblem.unreachable => (l.moveSection, l.moveUnreachable),
+          MoveProblem.stopped => (l.moveSection, l.moveStoppedByOld),
           _ => (l.moveSection, l.moveFailed),
         };
         return _MoveStep(

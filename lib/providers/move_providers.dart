@@ -60,6 +60,9 @@ enum MoveProblem {
   failed,
   unreachable,
   insufficientSpace,
+
+  /// The old device ended the move (Annulla there) while the files were arriving.
+  stopped,
 }
 
 /// A file not copied or renamed: [code] is a skip name or a rename note code of the copy.
@@ -71,6 +74,9 @@ Duration moveStartRetryDelay = const Duration(seconds: 1);
 /// The progress shown at most this often (tests set it to zero).
 Duration moveProgressInterval = const Duration(milliseconds: 250);
 const kMoveStartRetryWindow = Duration(seconds: 10);
+
+/// «Riprendi» before the old device is on «Manda da qui»: wait this long for it.
+const kMoveResumeWaitWindow = Duration(minutes: 2);
 
 class MoveState {
   const MoveState({
@@ -91,9 +97,13 @@ class MoveState {
     this.tracks = 0,
     this.playlists = 0,
     this.issues = const [],
+    this.waiting = false,
   });
 
   final MovePhase phase;
+
+  /// Resuming and the old device is not ready yet: «open «Manda da qui» there».
+  final bool waiting;
 
   /// The PIN the old device types (pairing).
   final String? pin;
@@ -129,6 +139,7 @@ class MoveState {
     int? tracks,
     int? playlists,
     List<MoveIssue>? issues,
+    bool? waiting,
   }) => MoveState(
     phase: phase ?? this.phase,
     pin: pin ?? this.pin,
@@ -147,6 +158,7 @@ class MoveState {
     tracks: tracks ?? this.tracks,
     playlists: playlists ?? this.playlists,
     issues: issues ?? this.issues,
+    waiting: waiting ?? this.waiting,
   );
 }
 
@@ -252,7 +264,7 @@ class MoveController extends Notifier<MoveState> {
     final sub = again == null ? hub.pairRequests.listen(_onRequest) : null;
     try {
       final device = again ?? await paired.future;
-      if (device != null && _live) await startWith(device);
+      if (device != null && _live) await startWith(device, resuming: again != null);
     } finally {
       await sub?.cancel();
       await hub.leave();
@@ -354,8 +366,8 @@ class MoveController extends Notifier<MoveState> {
   }
 
   /// The old device may not be listed yet right after pairing: look for a few seconds.
-  Future<Peer?> _findPeer(String id) async {
-    for (var i = 0; i < 10; i++) {
+  Future<Peer?> _findPeer(String id, Duration window) async {
+    for (var i = 0; i < window.inMilliseconds ~/ 500; i++) {
       final peer = ref
           .read(shareHubProvider)
           .peers
@@ -369,8 +381,8 @@ class MoveController extends Notifier<MoveState> {
   }
 
   /// Right after pairing the old device may answer «not trusted» (403) or not be reachable yet: try again for a while.
-  Future<void> _startRetrying(MoveClient client) async {
-    final until = DateTime.now().add(kMoveStartRetryWindow);
+  Future<void> _startRetrying(MoveClient client, Duration window) async {
+    final until = DateTime.now().add(window);
     while (true) {
       try {
         await client.start(ownSchemaVersion: ref.read(schemaVersionProvider));
@@ -387,10 +399,23 @@ class MoveController extends Notifier<MoveState> {
   }
 
   /// The move with an already paired old device [device]: checks, asks, copies, applies; it is marked `mine` only once the old one confirmed.
-  Future<void> startWith(TrustedDevice device) async {
+  Future<void> startWith(TrustedDevice device, {bool resuming = false}) async {
     if (!_live) _begin();
     unawaited(_keepAwake());
-    final peer = await _findPeer(device.id);
+    final window = resuming ? kMoveResumeWaitWindow : kMoveStartRetryWindow;
+    if (resuming) {
+      _put(
+        MoveState(
+          phase: MovePhase.confirming,
+          peerName: device.name,
+          waiting: true,
+        ),
+      );
+    }
+    final peer = await _findPeer(
+      device.id,
+      resuming ? window : const Duration(seconds: 5),
+    );
     if (_stop) return;
     if (peer == null) return _fail(MoveProblem.unreachable);
     final client = _client = ref.read(moveClientFactoryProvider)(peer, device);
@@ -400,8 +425,9 @@ class MoveController extends Notifier<MoveState> {
       final capable = await client.capable();
       if (_stop) return;
       if (!capable) return _fail(MoveProblem.needsUpdate);
-      _put(state.copyWith(phase: MovePhase.confirming));
-      await _startRetrying(client);
+      _put(state.copyWith(phase: MovePhase.confirming, waiting: resuming));
+      await _startRetrying(client, window);
+      _put(state.copyWith(waiting: false));
       if (_stop) {
         // Cancelled while the old device was answering: its token exists now, end it.
         if (!identical(_client, client)) await _endQuietly(client);
@@ -473,8 +499,10 @@ class MoveController extends Notifier<MoveState> {
       if (_stop) return;
       if (!empty) {
         _put(state.copyWith(phase: MovePhase.choosing));
+        _stopAwake(); // waiting for a person: no wake lock without a timeout
         mode = await (_choice = Completer()).future;
         if (_stop) return;
+        unawaited(_keepAwake());
       }
       _put(state.copyWith(phase: MovePhase.applying));
       await apply.apply(
@@ -494,7 +522,7 @@ class MoveController extends Notifier<MoveState> {
           phase: MovePhase.done,
           copied: res.copied.length,
           skipped: res.skipped.length,
-          tracks: manifest.files.where((f) => !f.podcast).length,
+          tracks: _arrivedTracks(manifest, res),
           playlists: manifest.playlists,
           issues: _issues(manifest, res),
         ),
@@ -513,6 +541,7 @@ class MoveController extends Notifier<MoveState> {
         MoveFailure.busy => MoveProblem.busy,
         MoveFailure.unreachable => MoveProblem.unreachable,
         MoveFailure.failed => MoveProblem.failed,
+        MoveFailure.stopped => MoveProblem.stopped,
       });
     } on Object catch (e, st) {
       AppLog.e('move failed', e, st);
@@ -576,6 +605,12 @@ class MoveController extends Notifier<MoveState> {
       map[oldPathOf(m.folders[f.folder], f.relPath)] = r.dest!;
     }
     return map;
+  }
+
+  /// Music files that really arrived (not the old library's count: a skipped one is not there).
+  static int _arrivedTracks(MoveManifest m, MoveCopyResult res) {
+    final ok = {for (final r in res.copied) r.n};
+    return m.files.where((f) => !f.podcast && ok.contains(f.n)).length;
   }
 
   /// Skipped or renamed files, with the copy's reason; the first 50.

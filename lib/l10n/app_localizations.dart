@@ -15198,6 +15198,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 file saltato} other{{count} file saltati}}'**
   String moveSumSkipped(int count);
+
+  /// No description provided for @moveWaitOldBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sull’altro dispositivo apri «Manda da qui»: aspetto che sia pronto.'**
+  String get moveWaitOldBody;
+
+  /// No description provided for @moveStoppedByOld.
+  ///
+  /// In it, this message translates to:
+  /// **'L’altro dispositivo ha fermato il trasloco. Quello che è già arrivato resta: puoi riprendere più tardi.'**
+  String get moveStoppedByOld;
 }
 
 class _AppLocalizationsDelegate

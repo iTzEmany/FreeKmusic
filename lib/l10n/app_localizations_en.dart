@@ -9837,4 +9837,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moveWaitOldBody =>
+      'On the other device open “Send from here”: waiting for it to be ready.';
+
+  @override
+  String get moveStoppedByOld =>
+      'The other device stopped the move. What already arrived stays: you can resume later.';
 }

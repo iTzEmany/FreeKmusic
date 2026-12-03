@@ -21,6 +21,9 @@ enum MoveFailure {
   declined,
   busy,
   failed,
+
+  /// The old device ended the move on purpose (Annulla there) while files were being copied.
+  stopped,
 }
 
 class MoveException implements Exception {
@@ -134,6 +137,8 @@ class MoveClient {
       yield* r.body;
     } on LanException {
       throw const MoveException(MoveFailure.unreachable);
+    } on IOException {
+      throw const MoveException(MoveFailure.unreachable); // the connection dropped mid-file
     }
   }
 

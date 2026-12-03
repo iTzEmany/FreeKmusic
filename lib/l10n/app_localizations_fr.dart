@@ -9944,4 +9944,12 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moveWaitOldBody =>
+      'Sur l’autre appareil, ouvre « Envoyer d’ici » : j’attends qu’il soit prêt.';
+
+  @override
+  String get moveStoppedByOld =>
+      'L’autre appareil a arrêté le déménagement. Ce qui est déjà arrivé reste : tu peux reprendre plus tard.';
 }

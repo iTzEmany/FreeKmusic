@@ -5823,5 +5823,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moveWaitOldBody": "Sull’altro dispositivo apri «Manda da qui»: aspetto che sia pronto.",
+  "moveStoppedByOld": "L’altro dispositivo ha fermato il trasloco. Quello che è già arrivato resta: puoi riprendere più tardi."
 }

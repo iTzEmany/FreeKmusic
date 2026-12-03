@@ -9899,4 +9899,12 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get moveWaitOldBody =>
+      'En el otro dispositivo abre «Enviar desde aquí»: espero a que esté listo.';
+
+  @override
+  String get moveStoppedByOld =>
+      'El otro dispositivo detuvo la mudanza. Lo que ya llegó se queda: puedes reanudar más tarde.';
 }
