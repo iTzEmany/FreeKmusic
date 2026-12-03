@@ -12,11 +12,13 @@ import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/stream_providers.dart' show streamCacheProvider;
 import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/crossfade_engine.dart';
 import 'package:codecore/services/audio/just_audio_backend.dart';
 import 'package:codecore/services/audio/play_queue.dart';
+import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,7 +60,8 @@ Uint8List sineWav(double seconds, {double hz = 440, int rate = 22050}) {
 /// The real app (real audio backend, real scanner) on a database and a music
 /// folder in a temporary directory: nothing of the user's is touched.
 class AppUnderTest {
-  AppUnderTest._(this.dir, this.db, this.handler, this.store, this.musicDir, this.coversDir);
+  AppUnderTest._(this.dir, this.db, this.handler, this.store, this.musicDir, this.coversDir, this.streamCache);
+  final StreamCache streamCache;
 
   final Directory dir, musicDir, coversDir;
   final AppDatabase db;
@@ -87,7 +90,10 @@ class AppUnderTest {
       onError: (_) {},
       history: PlayHistoryRepository(db),
     );
-    return AppUnderTest._(dir, db, handler, await SettingsStore.open(), music, covers);
+    // main.dart opens the cache before runApp; the separation service watches it on start.
+    final cache = StreamCache(Directory(p.join(dir.path, 'stream_cache')));
+    await cache.open();
+    return AppUnderTest._(dir, db, handler, await SettingsStore.open(), music, covers, cache);
   }
 
   List<Override> get overrides => [
@@ -97,6 +103,7 @@ class AppUnderTest {
         audioHandlerProvider.overrideWithValue(handler),
         playerErrorsProvider.overrideWithValue(const Stream.empty()),
         coversDirProvider.overrideWithValue(coversDir),
+        streamCacheProvider.overrideWithValue(streamCache),
       ];
 
   Widget get app => ProviderScope(overrides: overrides, child: const CodecoreApp());
