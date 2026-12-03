@@ -115,6 +115,15 @@ Future<ProviderContainer> _notifierWith(StreamPromoter promoter,
   return c;
 }
 
+/// Polls [done] instead of a fixed sleep: slow runners finish the async work later.
+Future<void> _until(FutureOr<bool> Function() done) async {
+  final end = DateTime.now().add(const Duration(seconds: 10));
+  while (!await done()) {
+    if (DateTime.now().isAfter(end)) fail('condition not met within 10s');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
 void main() {
   late Directory root;
   late AppDatabase db;
@@ -479,7 +488,7 @@ void main() {
       downloadIndexProvider.overrideWith((ref) async => index),
     ]);
     c.read(downloadsProvider.notifier).add(_r, tag: 'import:1:2');
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await _until(() => spy.merged.isNotEmpty);
     expect(spy.merged, [_key]);
   });
 
@@ -525,9 +534,12 @@ void main() {
     test('moves the file (no download) and the row joins the playlist', () async {
       final (c, pl) = await setup(promoter);
       c.read(downloadsProvider.notifier).add(_r, tag: addToPlaylistTag([pl]));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      // The row joining the playlist is the last step of the promote: waiting on it keeps tearDown from closing the DB mid-promote.
+      Future<List<PlaylistTrack>> load() =>
+          (db.select(db.playlistTracks)..where((t) => t.playlistId.equals(pl))).get();
+      await _until(() async => (await load()).isNotEmpty);
       expect(c.read(downloadsProvider), isEmpty);
-      final rows = await (db.select(db.playlistTracks)..where((t) => t.playlistId.equals(pl))).get();
+      final rows = await load();
       expect(rows.map((e) => e.trackId), [shadowId]);
     });
 
@@ -535,7 +547,7 @@ void main() {
       cache.forget(_key);
       final (c, pl) = await setup(promoter);
       c.read(downloadsProvider.notifier).add(_r, tag: addToPlaylistTag([pl]));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await _until(() => c.read(downloadsProvider).isNotEmpty);
       expect(c.read(downloadsProvider).single.tag, addToPlaylistTag([pl]));
     });
   });
