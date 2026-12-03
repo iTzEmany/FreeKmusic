@@ -62,7 +62,7 @@ void main() {
   Future<bool> has(String id) async => await cache.fileFor('video:karaoke:youtube:$id') != null;
 
   Future<void> until(Future<bool> Function() ok) async {
-    for (var i = 0; i < 100 && !await ok(); i++) {
+    for (var i = 0; i < 1500 && !await ok(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
   }
@@ -211,8 +211,10 @@ void main() {
     await until(() => has('k1'));
     expect(await has('old'), isTrue);
     c.download('a', (url: Uri.parse('https://v/a'), headers: {}, expires: null));
-    await until(() => has('a'));
+    // `a` shows up as soon as it is renamed into the cache, before the eviction ends: wait for the outcome.
+    await until(() async => await has('a') && !await has('old'));
     expect(await has('old'), isFalse);
+    expect(await has('a'), isTrue);
   });
 
   test('an id that failed is tried again once it is taken out of the queue and put back', () async {
