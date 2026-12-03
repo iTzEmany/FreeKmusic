@@ -2,9 +2,25 @@
 
 #include <flutter/standard_method_codec.h>
 
+#include <commctrl.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+// shortcut: engine AXTree crash on Flutter 3.47.9 Windows (hover with a UIA client); remove when the engine is fixed / after a Flutter bump verified on Windows.
+LRESULT CALLBACK DropGetObject(HWND hwnd, UINT msg, WPARAM wparam,
+                               LPARAM lparam, UINT_PTR, DWORD_PTR) {
+  if (msg == WM_GETOBJECT) {
+    BOOL screen_reader = FALSE;
+    ::SystemParametersInfo(SPI_GETSCREENREADER, 0, &screen_reader, 0);
+    if (!screen_reader) return 0;
+  }
+  return ::DefSubclassProc(hwnd, msg, wparam, lparam);
+}
+constexpr UINT_PTR kGetObjectSubclassId = 1;
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -58,6 +74,8 @@ bool FlutterWindow::OnCreate() {
           result->NotImplemented();
         }
       });
+  ::SetWindowSubclass(flutter_controller_->view()->GetNativeWindow(),
+                      DropGetObject, kGetObjectSubclassId, 0);
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -77,6 +95,8 @@ bool FlutterWindow::OnCreate() {
 void FlutterWindow::OnDestroy() {
   channel_ = nullptr;
   if (flutter_controller_) {
+    ::RemoveWindowSubclass(flutter_controller_->view()->GetNativeWindow(),
+                           DropGetObject, kGetObjectSubclassId);
     flutter_controller_ = nullptr;
   }
 

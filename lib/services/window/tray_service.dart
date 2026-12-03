@@ -102,7 +102,9 @@ class NativeTrayAdapter implements TrayAdapter {
       _items.add(item); // held: a collected item would stop answering
     }
     // Windows: a click on the icon shows or hides the window; on Linux the menu is all there is.
+    // The native trigger defaults to none there (cnativeapi tray_icon_windows.cpp:402): without it a right click never opens the menu.
     if (!Platform.isLinux) {
+      icon.setContextMenuTrigger(tray.ContextMenuTrigger.rightClicked);
       icon.addListener((e) {
         if (e is tray.TrayIconClickedEvent) onCommand(TrayCommand.toggleWindow);
       });
