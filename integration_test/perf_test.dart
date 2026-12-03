@@ -84,11 +84,22 @@ Future<void> _tour(WidgetTester tester) async {
     }
 
     Future<void> flings() async {
+      await waitFor(
+        tester,
+        () => find.byType(Scrollable).evaluate().isNotEmpty,
+        reason: 'no Scrollable to fling',
+      );
       for (final dy in const <double>[-1200, -1200, -1200, 1200, 1200, 1200]) {
         await tester.fling(find.byType(Scrollable).last, Offset(0, dy), 3000);
         await settle(tester, by: const Duration(milliseconds: 900));
       }
     }
+
+    // Library tabs (the library is on the Album tab here).
+    Finder block(String label) => find.descendant(
+      of: find.byKey(const ValueKey('library-tabs')),
+      matching: find.text(label),
+    );
 
     // The tab icon exists in both the phone dock and the desktop sidebar (the label does not).
     await tester.tap(find.byIcon(Icons.library_music_outlined).last);
@@ -110,15 +121,15 @@ Future<void> _tour(WidgetTester tester) async {
     );
     await tester.tap(find.byType(BackButton).last);
     await settle(tester);
-    await tester.tap(find.text('Album').first);
+    await waitFor(
+      tester,
+      () => block('Album').evaluate().isNotEmpty,
+      reason: 'no library tabs after back',
+    );
+    await tester.tap(block('Album'));
     await settle(tester);
     await measure('Album', flings);
 
-    // Library tab switches (the library is on the Album tab here): the cost of rebuilding the list.
-    Finder block(String label) => find.descendant(
-      of: find.byKey(const ValueKey('library-tabs')),
-      matching: find.text(label),
-    );
     await measure('Libreria Tutto→Playlist→Album→Artisti', () async {
       for (var round = 0; round < 3; round++) {
         for (final label in const ['Tutto', 'Playlist', 'Album', 'Artisti']) {
