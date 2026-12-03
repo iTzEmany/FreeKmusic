@@ -5743,5 +5743,87 @@
   "moveReasonWriteFailed": "scrittura non riuscita",
   "moveReasonCancelled": "annullato",
   "moveSendEnded": "Il trasloco è finito",
-  "moveSendEndedBody": "Il nuovo dispositivo ha chiuso il trasloco (finito o annullato). Puoi chiudere questa pagina."
+  "moveSendEndedBody": "Il nuovo dispositivo ha chiuso il trasloco (finito o annullato). Puoi chiudere questa pagina.",
+  "moveKeepTitle": "Trasloco in corso",
+  "moveKeepText": "FreeKmusic sta spostando la libreria.",
+  "moveKeepStop": "Ferma",
+  "moveStageData": "Dati",
+  "moveStageFiles": "File",
+  "moveFilesCount": "{done} di {total} file",
+  "@moveFilesCount": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveEtaLabel": "Tempo stimato",
+  "moveEta": "{minutes, plural, =0{meno di un minuto} one{circa 1 minuto} other{circa {minutes} minuti}}",
+  "@moveEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "moveKeepHint": "Puoi spegnere lo schermo: se la rete cade, riprende da dove era.",
+  "moveAnnounce": "Trasloco: {percent}%",
+  "@moveAnnounce": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moveLiteTitle": "Versione lite",
+  "moveLiteBody": "I brani in streaming non suoneranno su questa versione.",
+  "moveLiteContinue": "Continua",
+  "moveResumeTitle": "Riprendere il trasloco?",
+  "moveResumeBody": "Il trasloco da {name} si era interrotto. I file già copiati e controllati non si copiano di nuovo.",
+  "@moveResumeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveResume": "Riprendi",
+  "moveRestart": "Ricomincia da capo",
+  "moveSumTracks": "{count, plural, one{1 brano} other{{count} brani}}",
+  "@moveSumTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumPlaylists": "{count, plural, one{1 playlist} other{{count} playlist}}",
+  "@moveSumPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumCopied": "{count, plural, one{1 file copiato} other{{count} file copiati}}",
+  "@moveSumCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumSkipped": "{count, plural, one{1 file saltato} other{{count} file saltati}}",
+  "@moveSumSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveWaitOldBody": "Sull’altro dispositivo apri «Manda da qui»: aspetto che sia pronto.",
+  "moveStoppedByOld": "L’altro dispositivo ha fermato il trasloco. Quello che è già arrivato resta: puoi riprendere più tardi."
 }

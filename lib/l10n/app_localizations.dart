@@ -15072,6 +15072,144 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il nuovo dispositivo ha chiuso il trasloco (finito o annullato). Puoi chiudere questa pagina.'**
   String get moveSendEndedBody;
+
+  /// No description provided for @moveKeepTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Trasloco in corso'**
+  String get moveKeepTitle;
+
+  /// No description provided for @moveKeepText.
+  ///
+  /// In it, this message translates to:
+  /// **'FreeKmusic sta spostando la libreria.'**
+  String get moveKeepText;
+
+  /// No description provided for @moveKeepStop.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma'**
+  String get moveKeepStop;
+
+  /// No description provided for @moveStageData.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati'**
+  String get moveStageData;
+
+  /// No description provided for @moveStageFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'File'**
+  String get moveStageFiles;
+
+  /// No description provided for @moveFilesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} file'**
+  String moveFilesCount(String done, String total);
+
+  /// No description provided for @moveEtaLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo stimato'**
+  String get moveEtaLabel;
+
+  /// No description provided for @moveEta.
+  ///
+  /// In it, this message translates to:
+  /// **'{minutes, plural, =0{meno di un minuto} one{circa 1 minuto} other{circa {minutes} minuti}}'**
+  String moveEta(int minutes);
+
+  /// No description provided for @moveKeepHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi spegnere lo schermo: se la rete cade, riprende da dove era.'**
+  String get moveKeepHint;
+
+  /// No description provided for @moveAnnounce.
+  ///
+  /// In it, this message translates to:
+  /// **'Trasloco: {percent}%'**
+  String moveAnnounce(int percent);
+
+  /// No description provided for @moveLiteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione lite'**
+  String get moveLiteTitle;
+
+  /// No description provided for @moveLiteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'I brani in streaming non suoneranno su questa versione.'**
+  String get moveLiteBody;
+
+  /// No description provided for @moveLiteContinue.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua'**
+  String get moveLiteContinue;
+
+  /// No description provided for @moveResumeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendere il trasloco?'**
+  String get moveResumeTitle;
+
+  /// No description provided for @moveResumeBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il trasloco da {name} si era interrotto. I file già copiati e controllati non si copiano di nuovo.'**
+  String moveResumeBody(String name);
+
+  /// No description provided for @moveResume.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi'**
+  String get moveResume;
+
+  /// No description provided for @moveRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricomincia da capo'**
+  String get moveRestart;
+
+  /// No description provided for @moveSumTracks.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano} other{{count} brani}}'**
+  String moveSumTracks(int count);
+
+  /// No description provided for @moveSumPlaylists.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 playlist} other{{count} playlist}}'**
+  String moveSumPlaylists(int count);
+
+  /// No description provided for @moveSumCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file copiato} other{{count} file copiati}}'**
+  String moveSumCopied(int count);
+
+  /// No description provided for @moveSumSkipped.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file saltato} other{{count} file saltati}}'**
+  String moveSumSkipped(int count);
+
+  /// No description provided for @moveWaitOldBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sull’altro dispositivo apri «Manda da qui»: aspetto che sia pronto.'**
+  String get moveWaitOldBody;
+
+  /// No description provided for @moveStoppedByOld.
+  ///
+  /// In it, this message translates to:
+  /// **'L’altro dispositivo ha fermato il trasloco. Quello che è già arrivato resta: puoi riprendere più tardi.'**
+  String get moveStoppedByOld;
 }
 
 class _AppLocalizationsDelegate

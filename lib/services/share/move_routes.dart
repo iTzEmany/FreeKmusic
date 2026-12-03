@@ -24,6 +24,15 @@ const kMoveConfirmTimeout = Duration(minutes: 3);
 
 final _canonicalN = RegExp(r'^(0|[1-9]\d{0,6})$');
 
+/// What the old device has served so far, for its progress screen (R-375): [files] is the index of the file
+/// being sent plus one, [bytes] the high-water mark of each file served; [backup] once the data zip is asked for.
+class MoveServed {
+  const MoveServed({this.files = 0, this.totalFiles = 0, this.bytes = 0, this.totalBytes = 0, this.backup = false});
+
+  final int files, totalFiles, bytes, totalBytes;
+  final bool backup;
+}
+
 /// The one secret of the move under way: random, gone on [revoke] (cancel, end of the move) or after [ttl].
 class MoveTokens {
   MoveTokens({this.ttl = kMoveTokenTtl, DateTime Function()? now}) : _now = now ?? _monotonic();
@@ -102,7 +111,43 @@ class MoveServer {
   /// Called when a started move ends (new side done, cancelled, failed, or the node going down).
   void Function()? onEnded;
 
+  /// Called (at most every 250 ms) with the bytes served so far; no new route, the old device sees what it sends.
+  void Function(MoveServed)? onServed;
+  final _served = <int, int>{};
+  int _servedBytes = 0, _servedFiles = 0;
+  final _tick = Stopwatch()..start();
+
+  void _serve(int n, int upTo, {bool force = false}) {
+    final s = _snap;
+    if (s == null) return;
+    final prev = _served[n] ?? 0;
+    if (upTo > prev) {
+      _servedBytes += upTo - prev;
+      _served[n] = upTo;
+    }
+    if (n + 1 > _servedFiles) _servedFiles = n + 1;
+    if (!force && _tick.elapsedMilliseconds < 250) return;
+    _tick.reset();
+    onServed?.call(MoveServed(
+      files: _servedFiles,
+      totalFiles: s.manifest.files.length,
+      bytes: _servedBytes,
+      totalBytes: s.manifest.totalBytes,
+    ));
+  }
+
+  Stream<List<int>> _counted(int n, int from, Stream<List<int>> body) async* {
+    var at = from;
+    await for (final c in body) {
+      at += c.length;
+      _serve(n, at);
+      yield c;
+    }
+    _serve(n, at, force: true);
+  }
+
   MoveSnapshot? _snap;
+  int _gen = 0; // bumped by end(): a /start that began before it is void
   String? _owner; // fingerprint of the device that started the move under way
   final _backupDirs = <Directory>{};
   bool _asking = false;
@@ -125,28 +170,39 @@ class MoveServer {
     router.post('/start', (Request r) async {
       final fp = callerFingerprint(r);
       if (fp == null || !isTrusted(fp)) return _json(403, {'error': 'not trusted'});
-      if (_asking || tokens.active) return _json(409, {'error': 'busy'});
+      // The device that owns the move may start again (a resume after its own crash); another one gets 409.
+      final resume = tokens.active && fp == _owner;
+      final gen = _gen;
+      if (_asking || (tokens.active && !resume)) return _json(409, {'error': 'busy'});
       _asking = true;
       final bool ok;
       try {
-        ok = await confirm(nameOf(fp)).timeout(kMoveConfirmTimeout, onTimeout: () => false);
+        ok = resume || await confirm(nameOf(fp)).timeout(kMoveConfirmTimeout, onTimeout: () => false);
       } catch (e, st) {
         AppLog.w('move: the question failed', e, st);
         return _json(500, {'error': 'failed'});
       } finally {
         _asking = false;
       }
-      if (!ok) return _json(403, {'error': 'declined'});
+      if (!ok || gen != _gen) return _json(403, {'error': 'declined'});
       // The listing is fixed here: its numbers are the ones /sha and /file use for the whole move.
+      final MoveSnapshot snap;
       try {
-        _snap = await snapshot();
+        snap = await snapshot();
       } catch (e, st) {
         AppLog.w('move: listing failed', e, st);
         return _json(500, {'error': 'failed'});
       }
+      // end() while the listing was being made: the move was cancelled, it must not come back.
+      if (gen != _gen) return _json(403, {'error': 'declined'});
+      _snap = snap;
       markMine(fp);
       _owner = fp;
       _shaCache.clear();
+      if (!resume) {
+        _served.clear();
+        _servedBytes = _servedFiles = 0;
+      }
       return _json(200, {
         'token': tokens.grant(),
         'schemaVersion': schemaVersion,
@@ -180,6 +236,16 @@ class MoveServer {
         await backup(zip.path);
         final size = await zip.length();
         final d = dir;
+        final sn = _snap;
+        if (sn != null) {
+          onServed?.call(MoveServed(
+            files: sn.manifest.files.length,
+            totalFiles: sn.manifest.files.length,
+            bytes: sn.manifest.totalBytes,
+            totalBytes: sn.manifest.totalBytes,
+            backup: true,
+          ));
+        }
         Stream<List<int>> body() async* {
           try {
             yield* zip.openRead();
@@ -223,8 +289,9 @@ class MoveServer {
       final range = parseRange(r.headers['range'], size);
       if (identical(range, RangeResult.invalid)) return Response(416, headers: {'content-range': 'bytes */$size'});
       final base = {'content-type': 'application/octet-stream', 'accept-ranges': 'bytes'};
-      if (range.isFull) return Response.ok(file.openRead(), headers: {...base, 'content-length': '$size'});
-      return Response(206, body: file.openRead(range.start, range.end + 1), headers: {
+      final idx = int.parse(n);
+      if (range.isFull) return Response.ok(_counted(idx, 0, file.openRead()), headers: {...base, 'content-length': '$size'});
+      return Response(206, body: _counted(idx, range.start, file.openRead(range.start, range.end + 1)), headers: {
         ...base,
         'content-length': '${range.end - range.start + 1}',
         'content-range': 'bytes ${range.start}-${range.end}/$size',
@@ -235,6 +302,7 @@ class MoveServer {
 
   /// The move is over or was cancelled: the token stops working and the listing is forgotten.
   void end() {
+    _gen++;
     final was = _owner != null || tokens.active;
     tokens.revoke();
     _snap = null;

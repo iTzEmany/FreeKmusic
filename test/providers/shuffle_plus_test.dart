@@ -412,7 +412,7 @@ void main() {
       expect(host.queueIds, library);
       host.isPlaying = true;
       controller.poke();
-      await settle();
+      await until(() => adapter.sent.isNotEmpty);
       expect(adapter.sent, hasLength(1), reason: 'all conditions met');
     },
   );

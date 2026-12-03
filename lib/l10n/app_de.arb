@@ -5014,5 +5014,87 @@
   "moveReasonWriteFailed": "Schreiben fehlgeschlagen",
   "moveReasonCancelled": "abgebrochen",
   "moveSendEnded": "Der Umzug ist beendet",
-  "moveSendEndedBody": "Das neue Gerät hat den Umzug beendet (fertig oder abgebrochen). Du kannst diese Seite schließen."
+  "moveSendEndedBody": "Das neue Gerät hat den Umzug beendet (fertig oder abgebrochen). Du kannst diese Seite schließen.",
+  "moveKeepTitle": "Umzug läuft",
+  "moveKeepText": "FreeKmusic überträgt die Mediathek.",
+  "moveKeepStop": "Stopp",
+  "moveStageData": "Daten",
+  "moveStageFiles": "Dateien",
+  "moveFilesCount": "{done} von {total} Dateien",
+  "@moveFilesCount": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveEtaLabel": "Geschätzte Dauer",
+  "moveEta": "{minutes, plural, =0{weniger als eine Minute} one{etwa 1 Minute} other{etwa {minutes} Minuten}}",
+  "@moveEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "moveKeepHint": "Du kannst den Bildschirm ausschalten: Fällt das Netz aus, geht es dort weiter, wo es war.",
+  "moveAnnounce": "Umzug: {percent} %",
+  "@moveAnnounce": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moveLiteTitle": "Lite-Version",
+  "moveLiteBody": "Streaming-Titel werden in dieser Version nicht abgespielt.",
+  "moveLiteContinue": "Weiter",
+  "moveResumeTitle": "Umzug fortsetzen?",
+  "moveResumeBody": "Der Umzug von {name} wurde unterbrochen. Bereits kopierte und geprüfte Dateien werden nicht erneut kopiert.",
+  "@moveResumeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveResume": "Fortsetzen",
+  "moveRestart": "Von vorn beginnen",
+  "moveSumTracks": "{count, plural, one{1 Titel} other{{count} Titel}}",
+  "@moveSumTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumPlaylists": "{count, plural, one{1 Playlist} other{{count} Playlists}}",
+  "@moveSumPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumCopied": "{count, plural, one{1 Datei kopiert} other{{count} Dateien kopiert}}",
+  "@moveSumCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumSkipped": "{count, plural, one{1 Datei übersprungen} other{{count} Dateien übersprungen}}",
+  "@moveSumSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveWaitOldBody": "Öffne auf dem anderen Gerät „Von hier senden“: ich warte, bis es bereit ist.",
+  "moveStoppedByOld": "Das andere Gerät hat den Umzug gestoppt. Was schon angekommen ist, bleibt: du kannst später fortsetzen."
 }

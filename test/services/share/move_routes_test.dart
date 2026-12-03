@@ -352,17 +352,34 @@ void main() {
     },
   );
 
-  test('a second /start while a move is active is 409 and does not cut the first off', () async {
+  test('the owner starting again replaces its own session without a new question (resume); others get 409', () async {
     await rig.pair();
     final first = await rig.client.start();
-    expect(await failure(rig.client.start()), MoveFailure.busy);
-    expect(rig.tokens.valid(first.token), isTrue);
+    final asked = rig.asked.length;
+    final second = await rig.client.start();
+    expect(second.token, isNot(first.token));
+    expect(rig.tokens.valid(first.token), isFalse);
+    expect(rig.tokens.valid(second.token), isTrue);
+    expect(rig.asked.length, asked);
     await rig.client.end();
     expect(
       (await rig.client.start()).token,
-      isNot(first.token),
+      isNot(second.token),
       reason: 'after the end a new move can start',
     );
+  });
+
+  test('end() while the listing is being made leaves no active token and no listing', () async {
+    await rig.pair();
+    final gate = Completer<void>();
+    rig.snapshotGate = gate.future;
+    final first = rig.client.start();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    rig.server.end();
+    gate.complete();
+    expect(await failure(first), MoveFailure.declined);
+    expect(rig.tokens.active, isFalse);
+    expect(await failure(rig.client.manifest()), isNotNull);
   });
 
   test('a start while the person is still being asked is 409; no answer means declined', () async {

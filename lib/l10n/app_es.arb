@@ -5014,5 +5014,87 @@
   "moveReasonWriteFailed": "no se pudo escribir",
   "moveReasonCancelled": "cancelado",
   "moveSendEnded": "La mudanza ha terminado",
-  "moveSendEndedBody": "El dispositivo nuevo cerró la mudanza (terminada o cancelada). Puedes cerrar esta página."
+  "moveSendEndedBody": "El dispositivo nuevo cerró la mudanza (terminada o cancelada). Puedes cerrar esta página.",
+  "moveKeepTitle": "Traslado en curso",
+  "moveKeepText": "FreeKmusic está moviendo la biblioteca.",
+  "moveKeepStop": "Detener",
+  "moveStageData": "Datos",
+  "moveStageFiles": "Archivos",
+  "moveFilesCount": "{done} de {total} archivos",
+  "@moveFilesCount": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveEtaLabel": "Tiempo estimado",
+  "moveEta": "{minutes, plural, =0{menos de un minuto} one{cerca de 1 minuto} other{cerca de {minutes} minutos}}",
+  "@moveEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "moveKeepHint": "Puedes apagar la pantalla: si la red se cae, continúa donde se quedó.",
+  "moveAnnounce": "Traslado: {percent} %",
+  "@moveAnnounce": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moveLiteTitle": "Versión lite",
+  "moveLiteBody": "Las canciones en streaming no sonarán en esta versión.",
+  "moveLiteContinue": "Continuar",
+  "moveResumeTitle": "¿Reanudar el traslado?",
+  "moveResumeBody": "El traslado desde {name} se interrumpió. Los archivos ya copiados y comprobados no se copian de nuevo.",
+  "@moveResumeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveResume": "Reanudar",
+  "moveRestart": "Empezar de nuevo",
+  "moveSumTracks": "{count, plural, one{1 canción} other{{count} canciones}}",
+  "@moveSumTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumPlaylists": "{count, plural, one{1 lista} other{{count} listas}}",
+  "@moveSumPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumCopied": "{count, plural, one{1 archivo copiado} other{{count} archivos copiados}}",
+  "@moveSumCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSumSkipped": "{count, plural, one{1 archivo omitido} other{{count} archivos omitidos}}",
+  "@moveSumSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveWaitOldBody": "En el otro dispositivo abre «Enviar desde aquí»: espero a que esté listo.",
+  "moveStoppedByOld": "El otro dispositivo detuvo la mudanza. Lo que ya llegó se queda: puedes reanudar más tarde."
 }

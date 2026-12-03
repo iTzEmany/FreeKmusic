@@ -155,6 +155,19 @@ class MainActivity : AudioServiceActivity() {
                     ReceiveService.stop(ctx)
                     result.success(null)
                 }
+                "startMove" -> {
+                    ReceiveService.startMove(
+                        ctx,
+                        call.argument<String>("title") ?: "FreeKmusic",
+                        call.argument<String>("text") ?: "",
+                        call.argument<String>("disable") ?: "Stop",
+                    )
+                    result.success(null)
+                }
+                "stopMove" -> {
+                    ReceiveService.stopMove(ctx)
+                    result.success(null)
+                }
                 "showOffer" -> {
                     ShareNotifications.showOffer(
                         ctx,

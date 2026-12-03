@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Locale;
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -859,6 +860,9 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   /// The old device's side of the move (I-15): trusted caller that is mine, a token for the files in clear.
   MoveServer? _moveServer;
+
+  /// What the old device has sent so far, for the sending screen.
+  final moveServed = ValueNotifier<MoveServed>(const MoveServed());
   MoveServer get moveServer => _moveServer ??= MoveServer(
     isTrusted: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp) != null,
     isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
@@ -879,7 +883,9 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     appVersion: kAppVersion,
     flavor: kEnableYoutube ? 'full' : 'lite',
     schemaVersion: kSchemaVersion, // the constant: building the node must not open the database
-  )..onEnded = () => onMoveEnd?.call();
+  )
+    ..onServed = ((s) => moveServed.value = s)
+    ..onEnded = () => onMoveEnd?.call();
 
   /// «Continua qui» of this device, registered by its controller; null until that exists.
   ContinueHost? continueHost;

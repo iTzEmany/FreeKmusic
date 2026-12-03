@@ -9,6 +9,7 @@ import 'package:codecore/services/share/discovery.dart';
 import 'package:codecore/services/share/move_apply.dart';
 import 'package:codecore/services/share/move_client.dart';
 import 'package:codecore/services/share/move_copy.dart';
+import 'package:codecore/services/share/move_journal.dart';
 import 'package:codecore/services/share/move_manifest.dart';
 import 'package:codecore/services/share/pairing.dart';
 import 'package:codecore/services/share/pairing_client.dart' show PairedPeer;
@@ -133,6 +134,7 @@ class _Copy implements MoveCopy {
     MoveManifest m, {
     MoveProgress? onProgress,
     MoveCancel? cancel,
+    MoveJournal? journal,
   }) async => result;
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
@@ -194,6 +196,10 @@ class _Rig {
     moveClientFactoryProvider.overrideWithValue((_, _) => client),
     moveCopyFactoryProvider.overrideWithValue((_) async => _Copy(copy)),
     moveApplyProvider.overrideWith((_) async => apply),
+    moveJournalFileProvider.overrideWithValue(
+      () async =>
+          File('${Directory.systemTemp.path}/move-ui-none/journal.json'),
+    ),
     moveRestartProvider.overrideWithValue(() async {
       restarts++;
       return true;
@@ -202,11 +208,14 @@ class _Rig {
 }
 
 Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 150)),
-  );
-  await tester.pump(const Duration(milliseconds: 300));
-  await tester.pump(const Duration(milliseconds: 300));
+  // The journal is a real file: each read finishes outside the fake clock and needs a pump.
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 Future<ProviderContainer> _runMove(
@@ -613,7 +622,7 @@ void main() {
   });
 
   testWidgets(
-    'cancel at «Sostituisci / Unisci» deletes exactly the files this move copied',
+    'cancel at «Sostituisci / Unisci» keeps the copied files (the journal lists them for a resume)',
     (tester) async {
       final h = await Harness.create(tester, tracks: 5);
       final dir = Directory.systemTemp.createTempSync('move-clean');
@@ -629,8 +638,8 @@ void main() {
       expect(c.read(moveProvider).phase, MovePhase.choosing);
       await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
       await _settle(tester);
-      expect(mine.existsSync(), isFalse);
-      expect(other.existsSync(), isTrue, reason: 'only what the move created');
+      expect(mine.existsSync(), isTrue);
+      expect(other.existsSync(), isTrue);
       await h.dispose(tester);
     },
   );

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/move_providers.dart';
 import '../../../providers/share_hub.dart';
 import '../../../services/share/discovery.dart';
 import '../../../services/share/move_apply.dart' show MoveMode;
-import '../../../services/share/move_copy.dart'
-    show kNoteRenamedExists, kNoteRenamedRefused;
+import '../../../services/share/move_keepalive.dart';
+import '../../../services/share/move_routes.dart' show MoveServed;
 import '../../theme/tokens.dart';
 import '../../widgets/format_utils.dart';
 import '../share/pairing_dialogs.dart';
 import 'move_confirm_dialog.dart';
+import 'move_progress.dart';
+import 'move_summary.dart';
 
 /// One step of the procedure (mockup A): the four-segment phase bar, the content, the buttons at the bottom.
 /// On a wide window it is a central panel.
@@ -144,8 +145,18 @@ class MoveOfferScreen extends StatelessWidget {
       secondary: l.moveSkip,
       onSecondary: onSkip,
       children: [
-        _note(context, l.moveOfferBody),
-        _note(context, l.moveOfferNote),
+        Semantics(
+          container: true,
+          label: '${l.moveOfferBody} ${l.moveOfferNote}',
+          excludeSemantics: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _note(context, l.moveOfferBody),
+              _note(context, l.moveOfferNote),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -190,13 +201,19 @@ class MoveRolesScreen extends StatelessWidget {
     String title,
     String hint,
     VoidCallback onTap,
-  ) => Card(
-    color: context.cc.surface2,
-    child: ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(hint),
-      onTap: onTap,
+  ) => Semantics(
+    button: true,
+    label: '$title. $hint',
+    onTap: onTap,
+    excludeSemantics: true,
+    child: Card(
+      color: context.cc.surface2,
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(hint),
+        onTap: onTap,
+      ),
     ),
   );
 }
@@ -211,6 +228,7 @@ class MoveSendScreen extends ConsumerStatefulWidget {
 
 class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
   late final ShareHubNotifier _hub = ref.read(shareHubProvider.notifier);
+  late final MoveKeepAlive _keep = ref.read(moveKeepAliveProvider);
   bool _waiting = false, _sending = false, _ended = false;
 
   @override
@@ -219,17 +237,39 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
     _hub.enter();
     _hub.onMoveEnd = () {
       if (mounted && _sending) setState(() => _ended = true);
+      _keep.stop();
     };
     _hub.onMoveConfirm = (name) async {
       if (!mounted) return false;
       final ok = await showMoveConfirmDialog(context, name);
-      if (ok && mounted) setState(() => _sending = true);
+      if (ok && mounted) {
+        _hub.moveServed.value = const MoveServed();
+        _keepAwake();
+        setState(() => _sending = true);
+      }
       return ok;
     };
   }
 
+  void _keepAwake() {
+    final l = context.l10n;
+    _keep.start(
+      title: l.moveKeepTitle,
+      text: l.moveKeepText,
+      disable: l.moveKeepStop,
+    );
+  }
+
+  /// «Annulla» on the old device: the token ends, the new one stops; nothing here was changed.
+  void _stopSending() {
+    _hub.moveServer.end();
+    _keep.stop();
+    setState(() => _ended = true);
+  }
+
   @override
   void dispose() {
+    _keep.stop();
     _hub
       ..onMoveConfirm = null
       ..onMoveEnd = null
@@ -261,9 +301,22 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
       return _MoveStep(
         step: 2,
         title: l.moveSending,
-        secondary: l.close,
-        onSecondary: close,
-        children: [_note(context, l.moveSendingBody)],
+        secondary: l.cancel,
+        onSecondary: _stopSending,
+        children: [
+          ValueListenableBuilder<MoveServed>(
+            valueListenable: _hub.moveServed,
+            builder: (_, v, _) => MoveProgressView(
+              doneBytes: v.bytes,
+              totalBytes: v.totalBytes,
+              fileNo: v.files,
+              totalFiles: v.totalFiles,
+              files: !v.backup,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _note(context, l.moveSendingBody),
+        ],
       );
     }
     if (_waiting) {
@@ -343,6 +396,25 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
   Widget _body(BuildContext context, MoveState s) {
     final l = context.l10n, cc = context.cc;
     switch (s.phase) {
+      case MovePhase.resumable:
+        return _MoveStep(
+          title: l.moveResumeTitle,
+          primary: l.moveResume,
+          onPrimary: () => _move.resume(true),
+          secondary: l.moveRestart,
+          onSecondary: () => _move.resume(false),
+          children: [_note(context, l.moveResumeBody(s.peerName ?? ''))],
+        );
+      case MovePhase.warning:
+        return _MoveStep(
+          step: 1,
+          title: l.moveLiteTitle,
+          primary: l.moveLiteContinue,
+          onPrimary: _move.acknowledge,
+          secondary: l.back,
+          onSecondary: _close,
+          children: [_note(context, l.moveLiteBody)],
+        );
       case MovePhase.idle:
       case MovePhase.pairing:
         return _MoveStep(
@@ -379,7 +451,11 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           secondary: l.cancel,
           onSecondary: _close,
           children: [
-            if (asking) _note(context, l.moveAskingOldBody),
+            if (asking)
+              _note(
+                context,
+                s.waiting ? l.moveWaitOldBody : l.moveAskingOldBody,
+              ),
             const LinearProgressIndicator(),
           ],
         );
@@ -404,32 +480,31 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           ],
         );
       case MovePhase.copying:
-      case MovePhase.applying:
-        final copying = s.phase == MovePhase.copying;
-        final value = s.totalBytes == 0
-            ? null
-            : (s.doneBytes / s.totalBytes).clamp(0.0, 1.0);
         return _MoveStep(
           step: 2,
-          title: copying ? l.moveCopying : l.moveApplying,
-          secondary: copying ? l.cancel : null,
+          title: l.moveCopying,
+          secondary: l.cancel,
           onSecondary: _close,
+          children: [
+            MoveProgressView(
+              doneBytes: s.doneBytes,
+              totalBytes: s.totalBytes,
+              fileNo: s.fileNo,
+              totalFiles: s.totalFiles,
+              current: s.current,
+              verifiedBytes: s.verifiedBytes,
+            ),
+          ],
+        );
+      case MovePhase.applying:
+        return _MoveStep(
+          step: 2,
+          title: l.moveApplying,
           children: [
             Semantics(
               label: l.moveProgressLabel,
-              value: value == null ? null : '${(value * 100).round()}%',
-              child: LinearProgressIndicator(value: copying ? value : null),
+              child: const LinearProgressIndicator(),
             ),
-            const SizedBox(height: 12),
-            if (copying)
-              Text(
-                l.moveProgress(
-                  formatBytes(s.doneBytes),
-                  formatBytes(s.totalBytes),
-                ),
-              ),
-            if (copying && s.current != null)
-              _note(context, l.moveCurrent(s.current!)),
           ],
         );
       case MovePhase.done:
@@ -439,19 +514,13 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           primary: l.close,
           onPrimary: _close,
           children: [
-            _note(context, l.moveDoneBody(s.copied, s.skipped)),
-            if (s.issues.isNotEmpty) ...[
-              Text(
-                l.moveIssuesTitle,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              for (final i in s.issues)
-                Text(
-                  l.moveIssueLine(i.name, _reason(l, i.code)),
-                  style: TextStyle(color: cc.textMuted),
-                ),
-            ],
+            MoveSummaryView(
+              tracks: s.tracks,
+              playlists: s.playlists,
+              copied: s.copied,
+              skipped: s.skipped,
+              issues: s.issues,
+            ),
           ],
         );
       case MovePhase.error:
@@ -472,6 +541,7 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
           MoveProblem.refused => (l.moveSection, l.moveRefused),
           MoveProblem.busy => (l.moveSection, l.moveBusy),
           MoveProblem.unreachable => (l.moveSection, l.moveUnreachable),
+          MoveProblem.stopped => (l.moveSection, l.moveStoppedByOld),
           _ => (l.moveSection, l.moveFailed),
         };
         return _MoveStep(
@@ -483,16 +553,6 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
         );
     }
   }
-
-  static String _reason(AppLocalizations l, String code) => switch (code) {
-    kNoteRenamedExists => l.moveReasonRenamedExists,
-    kNoteRenamedRefused => l.moveReasonRenamedRefused,
-    'unreadable' => l.moveReasonUnreadable,
-    'hashMismatch' => l.moveReasonHashMismatch,
-    'noSpace' => l.moveReasonNoSpace,
-    'cancelled' => l.moveReasonCancelled,
-    _ => l.moveReasonWriteFailed,
-  };
 
   Widget _choice(String title, String hint, VoidCallback onTap) => Card(
     color: context.cc.surface2,

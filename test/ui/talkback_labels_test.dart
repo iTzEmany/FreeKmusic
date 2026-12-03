@@ -21,6 +21,9 @@ import 'package:codecore/services/backup/track_resolver.dart';
 import 'package:codecore/services/library/rules/rule_ast.dart';
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/home/home_bottom_rows.dart';
+import 'package:codecore/ui/screens/move/move_progress.dart';
+import 'package:codecore/ui/screens/move/move_screens.dart';
+import 'package:codecore/ui/screens/move/move_summary.dart';
 import 'package:codecore/ui/screens/smart/smart_filter_model.dart';
 import 'package:codecore/ui/screens/smart/smart_filter_widgets.dart';
 
@@ -585,6 +588,25 @@ void main() {
       );
       await t.pump(const Duration(milliseconds: 300));
       expect(find.bySemanticsLabel(RegExp('^dispositivo sconosciuto\\nnon ancora sincronizzato')), findsOneWidget);
+      await h.dispose(t);
+    });
+
+    testWidgets('Trasloco: roles are buttons with their hint, progress and summary are read as one node', (t) async {
+      t.view.physicalSize = const Size(400, 1000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final h = await Harness.create(t);
+      await h.pump(t, const MoveRolesScreen());
+      for (final n in ['Manda da qui. Questo è il vecchio: i dati e i file partono da qui.', 'Ricevi qui. Questo è il nuovo: aspetta da un altro dispositivo.']) {
+        final s = t.getSemantics(find.bySemanticsLabel(n));
+        expect(s.flagsCollection.isButton, isTrue, reason: n);
+        expect(s.getSemanticsData().hasAction(SemanticsAction.tap), isTrue, reason: n);
+      }
+      await h.pump(t, const Scaffold(body: MoveProgressView(doneBytes: 25, totalBytes: 100, fileNo: 2, totalFiles: 4)));
+      final p = t.getSemantics(find.bySemanticsLabel('Avanzamento del trasloco'));
+      expect(p.value, '25%');
+      await h.pump(t, const Scaffold(body: MoveSummaryView(tracks: 3, playlists: 1, copied: 3, skipped: 0, issues: [])));
+      expect(find.bySemanticsLabel('3 brani, 1 playlist, 3 file copiati, 0 file saltati'), findsOneWidget);
       await h.dispose(t);
     });
 

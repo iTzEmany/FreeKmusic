@@ -9726,4 +9726,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moveSendEndedBody =>
       'The new device closed the move (finished or cancelled). You can close this page.';
+
+  @override
+  String get moveKeepTitle => 'Move in progress';
+
+  @override
+  String get moveKeepText => 'FreeKmusic is moving the library.';
+
+  @override
+  String get moveKeepStop => 'Stop';
+
+  @override
+  String get moveStageData => 'Data';
+
+  @override
+  String get moveStageFiles => 'Files';
+
+  @override
+  String moveFilesCount(String done, String total) {
+    return '$done of $total files';
+  }
+
+  @override
+  String get moveEtaLabel => 'Time left';
+
+  @override
+  String moveEta(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'about $minutes minutes',
+      one: 'about 1 minute',
+      zero: 'less than a minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moveKeepHint =>
+      'You can turn the screen off: if the network drops, it resumes where it was.';
+
+  @override
+  String moveAnnounce(int percent) {
+    return 'Move: $percent%';
+  }
+
+  @override
+  String get moveLiteTitle => 'Lite version';
+
+  @override
+  String get moveLiteBody => 'Streaming tracks will not play on this version.';
+
+  @override
+  String get moveLiteContinue => 'Continue';
+
+  @override
+  String get moveResumeTitle => 'Resume the move?';
+
+  @override
+  String moveResumeBody(String name) {
+    return 'The move from $name was interrupted. Files already copied and checked are not copied again.';
+  }
+
+  @override
+  String get moveResume => 'Resume';
+
+  @override
+  String get moveRestart => 'Start over';
+
+  @override
+  String moveSumTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moveSumPlaylists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists',
+      one: '1 playlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moveSumCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files copied',
+      one: '1 file copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moveSumSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files skipped',
+      one: '1 file skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moveWaitOldBody =>
+      'On the other device open “Send from here”: waiting for it to be ready.';
+
+  @override
+  String get moveStoppedByOld =>
+      'The other device stopped the move. What already arrived stays: you can resume later.';
 }

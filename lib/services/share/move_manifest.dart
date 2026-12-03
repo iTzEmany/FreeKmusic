@@ -68,10 +68,14 @@ class MoveManifest {
     required this.flavor,
     required this.folders,
     required this.files,
+    this.playlists = 0,
   });
 
   final int schemaVersion;
   final String appVersion, flavor;
+
+  /// Playlists of the old library, for the summary only.
+  final int playlists;
   final List<String> folders;
   final List<MoveFile> files;
 
@@ -83,6 +87,7 @@ class MoveManifest {
         'flavor': flavor,
         'folders': folders,
         'files': [for (final f in files) f.toJson()],
+        if (playlists > 0) 'playlists': playlists,
       };
 
   static MoveManifest? fromJson(Object? j) {
@@ -100,6 +105,7 @@ class MoveManifest {
       flavor: flavor,
       folders: [for (final f in folders) f as String],
       files: parsed,
+      playlists: j['playlists'] is int ? j['playlists'] as int : 0,
     );
   }
 }
@@ -171,6 +177,7 @@ Future<MoveSnapshot> buildMoveSnapshot(
       // The podcasts folder is listed only when an episode file travels.
       folders: files.any((f) => f.podcast) ? roots : folders,
       files: files,
+      playlists: (await db.select(db.playlists).get()).length,
     ),
     paths,
   );
