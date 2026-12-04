@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dispositivi · mockup</title><style>
+@font-face{font-family:Figtree;src:url(../../../assets/fonts/Figtree-Variable.ttf);font-weight:300 900}
+@font-face{font-family:Unbounded;src:url(../../../assets/fonts/Unbounded-Variable.ttf);font-weight:200 900}
+:root{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--acc:#C0262D;--acc-soft:#9A1E24;--on:#fff;--text:#1B1427;--muted:#5C5170;--line:#8A7FA0;
+--d-bg:#FBE9E9;--d-fg:#8E1B1B;--d-bd:#B04040;--ok:#1F6B3A}
+*{box-sizing:border-box}
+body{margin:0;background:#EDEAF2;font:400 13px/1.4 Figtree,system-ui,sans-serif;color:var(--text);padding:32px 24px 64px}
+.page{max-width:1080px;margin:0 auto}
+h1{font:700 22px Figtree;margin:0 0 4px}h2{font:700 16px Figtree;margin:40px 0 4px}
+.lead{color:var(--muted);margin:0 0 8px;max-width:70ch}
+.pair{display:grid;grid-template-columns:360px 360px 1fr;gap:24px;align-items:start;margin-top:16px}
+.col>b{display:block;font:700 12px Figtree;letter-spacing:.04em;text-transform:uppercase;color:#4a3f5e;margin-bottom:8px}
+.before img{width:360px;display:block;border:1px solid var(--s3);border-radius:12px}
+.before.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:360px}.before.grid img{width:176px}
+.notes{font-size:12px;color:#3d3350;margin:0;padding:0;list-style:none}
+.notes li{margin:0 0 8px;padding-left:0}
+.f{display:inline-block;font:700 11px Figtree;background:#1B1427;color:#fff;border-radius:4px;padding:1px 5px;margin-right:4px;font-variant-numeric:tabular-nums}
+/* app */
+.app{width:360px;background:var(--bg);border:1px solid var(--s3);border-radius:12px;overflow:hidden;color:var(--text)}
+.bar{display:flex;align-items:center;height:56px;padding:0 8px 0 4px}
+.bar .t{font:700 18px Figtree;flex:1;margin-left:4px}
+.ib{width:48px;height:48px;display:grid;place-items:center;border:0;background:none;color:var(--text);border-radius:999px;font:inherit;flex:none}
+.tb{min-height:48px;padding:0 12px;border:0;background:none;color:var(--acc-soft);font:700 14px Figtree;border-radius:8px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.m{color:var(--muted)}.sm{font-size:13px}.xs{font-size:12px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--text);font:700 14px Figtree;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn.dang{background:var(--d-bg);border-color:var(--d-bd);color:var(--d-fg)}
+.btn.sm2{padding:0 14px;min-width:48px}
+.sect{display:flex;align-items:center;min-height:48px;padding:0 16px;font:700 14px Figtree}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-top:1px solid var(--s2)}
+.row .x{flex:1;min-width:0}.row .a{font:600 15px Figtree;display:block}.row .b{font-size:13px;color:var(--muted);display:block}
+.cnt{font:700 15px Figtree;font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.cnt.zero{color:var(--muted);font-weight:600}
+.ico-d{color:var(--d-fg)}
+.cov{width:48px;height:48px;border-radius:4px;display:grid;place-items:center;font:700 14px Figtree;color:#fff;flex:none}
+.card{margin:0 16px;background:var(--s1);border-radius:12px}
+.pill{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;background:var(--s2);color:var(--muted);font:600 12px Figtree}
+.pill.ok{color:var(--ok)}.pill.d{background:var(--d-bg);color:var(--d-fg);border:1px solid var(--d-bd)}
+.field{margin:0 16px 12px}.field label{display:block;font:600 13px Figtree;margin-bottom:4px}
+.field .in{height:48px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);display:flex;align-items:center;padding:0 12px;font:500 15px Figtree;font-variant-numeric:tabular-nums}
+.field .h{font-size:12px;color:var(--muted);margin-top:4px}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--acc);position:relative;flex:none}
+.sw:after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff}
+.hit{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.sheet{background:var(--s1);border-radius:16px 16px 0 0;padding-bottom:16px}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px;position:relative;top:10px}
+.scrim{height:56px;background:rgba(27,20,39,.55)}
+.sheet .row{border-top:1px solid var(--s3)}
+.tag{font:700 11px Figtree;text-transform:none}
+.desk{width:1000px;background:var(--bg);border:1px solid var(--s3);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:240px 1fr}
+.side{background:var(--s1);padding:16px 8px;border-right:1px solid var(--s2)}
+.side .n{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:8px;font:600 15px Figtree}
+.side .n.on{background:var(--s3);font-weight:700}
+.side .logo{font:700 16px Unbounded;padding:8px 12px 16px}
+@media(max-width:1000px){.pair{grid-template-columns:1fr}}
+</style></head><body><div class="page"><h1>Dispositivi · mockup</h1><p class="lead">Il foglio «Dispositivi» come unico posto per tutto ciò che si fa con un altro dispositivo. Stile attuale (Chiaro + Rosso), solo difetti corretti.</p><div class="pair"><div class="col before"><b>Prima</b><img src="prima/dispositivi.png" alt="Schermata attuale: dispositivi" loading="lazy"></div><div class="col"><b>Dopo · 360 px</b><div class="app"><div style="background:#7a5f66;height:70px;display:flex;align-items:flex-end;padding:0 16px 8px;color:#fff;font:700 13px Figtree;opacity:.95">Player (in ombra)</div><div class="sheet"><div class="grab"></div><div style="font:700 20px Figtree;padding:24px 16px 4px">Dispositivi</div>
+<div class="m sm" style="padding:0 16px 8px" role="status">Cerco sulla rete locale… 3 trovati</div>
+<div class="sect" style="padding-top:8px">Vicini e associati</div>
+<div style="border-top:1px solid var(--s3)"><div class="row" style="border:0;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="x"><span class="a">Redmi Note 12 <span class="pill ok">Associato</span></span><span class="b">Android · online ora</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px 52px"><button class="btn pri" style="flex:1 1 45%;padding:0 10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Invia brani</button><button class="btn" style="flex:1 1 45%;padding:0 10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Continua qui</button><button class="btn" style="flex:1 1 45%;padding:0 10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 00-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0015 6.7L21 16M21 21v-5h-5"/></svg>Sincronizza</button></div></div>
+<div style="border-top:1px solid var(--s3)"><div class="row" style="border:0;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="x"><span class="a">Mi A3 <span class="pill ok">Associato</span></span><span class="b">Android · visto ora · 192.168.1.22</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div style="border-top:1px solid var(--s3)"><div class="row" style="border:0;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="x"><span class="a">Mi A3 <span class="pill">Vecchio</span></span><span class="b">Android · visto 12 giorni fa · 192.168.1.41</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div class="row" style="background:var(--s2)"><span class="x"><span class="a" style="font-size:13px">2 dispositivi si chiamano «Mi A3»</span><span class="b">Distinti dall'ultima volta che li ho visti.</span><button class="btn sm2" style="margin-top:8px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Rimuovi i vecchi (1)</button></span></div>
+<div class="sect" style="padding-top:8px">Jam</div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0118 0M7 12a5 5 0 0110 0"/><circle cx="12" cy="12" r="1"/></svg><span class="x"><span class="a">Avvia una Jam</span><span class="b">Ascoltate insieme, vicini o a distanza</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span class="x"><span class="a">Entra con un codice</span><span class="b">Codice o QR di una Jam</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-4"/></svg><span class="x"><span class="a">Invita chi è vicino</span><span class="b">Mostra il QR sul tuo telefono</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M12 6h.01"/></svg><span class="x"><span class="a">Fai suonare un altro telefono</span><span class="b">Usalo come cassa: un solo modo, anche per le uscite Jam</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="sect" style="padding-top:8px">Sincronizza</div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 00-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0015 6.7L21 16M21 21v-5h-5"/></svg><span class="x"><span class="a">Sincronizza libreria e preferiti</span><span class="b">Ultima volta ieri alle 21:40 con Redmi Note 12</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="sect" style="padding-top:8px">Altro</div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="x"><span class="a">Trasloco</span><span class="b">Sposta tutto su un nuovo telefono</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><span class="x"><span class="a">Collegamento manuale</span><span class="b">IP e PIN, e «Ricevi dalla rete locale»</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+</div></div></div><div class="col"><b>Cosa cambia</b><ul class="notes">
+<li>Il foglio è l'unico posto per tutto ciò che si fa con un altro dispositivo: vicini/associati, Invia, Continua qui, Jam, Sincronizza, Trasloco.</li>
+<li>«Cassa» e le uscite Jam sono fuse in un'unica riga della sezione Jam, <i>Fai suonare un altro telefono</i>: un solo modo; la scheda del dispositivo ha solo Invia brani, Continua qui, Sincronizza.</li>
+<li><span class="f">F-720</span>due «Mi A3» si distinguono dall'ultimo avvistamento e dall'IP; «Rimuovi i vecchi» toglie solo quelli non visti da tempo.</li>
+<li><span class="f">F-704</span>righe e pulsanti alti 48 dp; prima c'erano solo righe di testo.</li>
+<li><span class="f">F-404</span>stato «visto 12 giorni fa» in grigio-viola scuro, contrasto ≥ 4,5:1 su s1; nessun testo chiaro su s3.</li>
+<li><span class="f">F-708</span>nessun rosso di pericolo: «Rimuovi i vecchi» è un'azione neutra con conferma, non rossa. Il rosso scuro di pericolo #8E1B1B (7,7:1 su #FBE9E9) è riservato alle azioni distruttive vere, distinto dall'accento #C0262D.</li></ul></div></div><h2>2 · Collegamento manuale (ex Condivisione)</h2><div class="pair"><div class="col before"><b>Prima</b><img src="prima/condivisione.png" alt="Schermata attuale: condivisione" loading="lazy"></div><div class="col"><b>Dopo · 360 px</b><div class="app"><div class="bar"><button class="ib" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="t">Collegamento manuale</span></div>
+<div style="margin:0 16px 12px"><span class="pill d" style="min-height:28px">Nome provvisorio: da confermare</span></div>
+<div class="m sm" style="padding:0 16px 12px">Per quando i dispositivi non si trovano da soli. Invia, Continua qui, Jam e Sincronizza sono in Dispositivi.</div>
+<div style="padding:0 16px 16px"><button class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Apri Dispositivi</button></div>
+<div class="sect">Collegati con IP e PIN</div>
+<div class="field"><label for="x">Indirizzo IP dell'altro dispositivo</label><div class="in">192.168.1.22</div><div class="h">Lo vedi nel suo «Collegamento manuale».</div></div>
+<div class="field"><label for="x">PIN a 6 cifre</label><div class="in">4 8 1 0 3 7</div><div class="h">Cambia a ogni richiesta.</div></div>
+<div style="padding:0 16px 16px"><button class="btn pri">Collega</button></div>
+<div class="sect" style="border-top:1px solid var(--s2)">Ricevi</div>
+<div class="row" style="border:0"><span class="x"><span class="a">Ricevi dalla rete locale</span><span class="b">Rende visibile il dispositivo e riceve anche in background. Su Android tiene una notifica fissa, da cui puoi spegnerlo.</span></span><span class="hit" style="width:60px"><span class="sw" role="switch" aria-checked="true" aria-label="Ricevi dalla rete locale"></span></span></div>
+<div class="row"><span class="x"><span class="a">Impronta di questo dispositivo</span><span class="b" style="font-variant-numeric:tabular-nums">8BCB-0716-EADB-5F12-6940</span></span></div>
+<div style="height:16px"></div></div></div><div class="col"><b>Cosa cambia</b><ul class="notes">
+<li>Resta solo il collegamento manuale e la ricezione. Le schede Invia/Ricevi e «Dispositivi vicini» sono nel foglio.</li>
+<li>Nome «Collegamento manuale»: <b>da confermare</b>, per questo c'è la nota.</li>
+<li>campi con etichetta visibile e aiuto, non solo un segnaposto.</li>
+<li>Un solo nome, «Ricevi dalla rete locale»; il sottotitolo dice che tiene una notifica fissa su Android.</li></ul></div></div><h2>3 · Impostazioni › Rete</h2><div class="pair"><div class="col before"><b>Prima</b><img src="prima/impostazioni-rete.png" alt="Schermata attuale: impostazioni-rete" loading="lazy"><div style="height:8px"></div><img src="prima/jam-uscite.png" alt="Schermata attuale: jam-uscite" loading="lazy"></div><div class="col"><b>Dopo · 360 px</b><div class="app"><div class="bar"><button class="ib" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="t">Rete e dispositivi</span></div>
+<div class="sect" style="font-size:18px">Altri dispositivi</div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="x"><span class="a">Dispositivi</span><span class="b">Invia, Continua qui, Jam, Sincronizza: tutto da lì</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><span class="x"><span class="a">Collegamento manuale</span><span class="b">Ricevi dalla rete locale: attivo</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="row"><span class="x"><span class="a">Suggerisci di continuare qui</span><span class="b">Un avviso quando un altro tuo dispositivo sta suonando.</span></span><span class="hit" style="width:60px"><span class="sw" role="switch" aria-checked="true" aria-label="Suggerisci di continuare qui"></span></span></div>
+<div class="sect" style="font-size:18px;margin-top:8px">Questo dispositivo</div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h3M6 17c.5-2 5.5-2 6 0"/></svg><span class="x"><span class="a">Nome dispositivo</span><span class="b">Mi A3</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0118 0M7 12a5 5 0 0110 0"/><circle cx="12" cy="12" r="1"/></svg><span class="x"><span class="a">Jam a distanza</span><span class="b">Server (broker), Jam vicine, amici</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+<div style="height:16px"></div></div></div><div class="col"><b>Cosa cambia</b><ul class="notes">
+<li>Sincronizza non è più solo qui: si fa dal foglio; qui resta un rimando.</li>
+<li>Ricezione e interruttore stanno in Collegamento manuale; qui un rimando che dice lo stato. Nessun interruttore doppio con nomi diversi.</li>
+<li>Broker, Jam vicine e amici della Jam restano nella schermata «Jam a distanza» (a destra non cambia).</li></ul></div></div><h2>Desktop · circa 1000 px</h2><p class="lead">Finestra di dialogo larga 560 px (sheetMaxWidth), stesse sezioni, azioni in riga.</p><div style="margin-top:12px"><div style="width:1000px;padding:32px 0;background:#7a5f66;border-radius:12px;display:grid;place-items:center;position:relative;overflow:hidden"><div style="position:absolute;inset:0;background:rgba(27,20,39,.5)"></div>
+<div style="width:560px;background:var(--s1);border-radius:16px;position:relative;padding-bottom:16px">
+<div style="display:flex;align-items:center;padding:12px 8px 0 24px"><span style="font:700 22px Figtree;flex:1">Dispositivi</span><button class="ib" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="sect" style="padding-top:8px">Vicini e associati</div>
+<div style="border-top:1px solid var(--s3)"><div class="row" style="border:0;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="x"><span class="a">Redmi Note 12 <span class="pill ok">Associato</span></span><span class="b">online ora</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px 52px"><button class="btn pri" style="flex:1 1 45%;padding:0 10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Invia brani</button><button class="btn" style="flex:1 1 45%;padding:0 10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Continua qui</button><button class="btn" style="flex:1 1 45%;padding:0 10px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 00-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0015 6.7L21 16M21 21v-5h-5"/></svg>Sincronizza</button></div></div>
+<div style="border-top:1px solid var(--s3)"><div class="row" style="border:0;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="x"><span class="a">Mi A3 <span class="pill ok">Associato</span></span><span class="b">visto ora · 192.168.1.22</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div style="border-top:1px solid var(--s3)"><div class="row" style="border:0;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="x"><span class="a">Mi A3 <span class="pill">Vecchio</span></span><span class="b">visto 12 giorni fa · 192.168.1.41</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div class="row" style="background:var(--s2)"><span class="x"><span class="a" style="font-size:13px">2 dispositivi si chiamano «Mi A3»</span></span><button class="btn sm2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Rimuovi i vecchi (1)</button></div>
+<div class="sect" style="padding-top:8px">Jam e altro</div>
+<div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0118 0M7 12a5 5 0 0110 0"/><circle cx="12" cy="12" r="1"/></svg><span class="x"><span class="a">Avvia una Jam</span><span class="b">Vicini o a distanza</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M12 6h.01"/></svg><span class="x"><span class="a">Fai suonare un altro telefono</span><span class="b">Usalo come cassa</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 00-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0015 6.7L21 16M21 21v-5h-5"/></svg><span class="x"><span class="a">Sincronizza libreria e preferiti</span><span class="b">Ultima volta ieri alle 21:40</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="x"><span class="a">Trasloco</span><span class="b">Sposta tutto su un nuovo telefono</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><span class="x"><span class="a">Collegamento manuale</span><span class="b">IP, PIN e ricezione</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
+</div></div></div></div></body></html>

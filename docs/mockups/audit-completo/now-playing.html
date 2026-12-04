@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Now Playing - prima e dopo</title><style>
+:root{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--tx:#1B1427;--mu:#5C5170;--ac:#C0262D;--acd:#8E1820;--ok:#1E6B3A;
+--np:#EBB0B6;--np2:#4A3F5E;--trk:#6E5260}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,"Segoe UI",Roboto,system-ui,sans-serif;background:#ECE8F2;color:var(--tx);padding:28px 24px 60px;font-size:16px;line-height:1.35}
+h1{font-size:26px;margin-bottom:4px}h2{font-size:19px;margin:34px 0 4px}h3{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#4A3F5E;margin:0 0 8px}
+.lead{max-width:760px;color:#3B3150;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:14px}
+.col{width:360px}
+.col h3 b{color:var(--acd)}
+.cap{font-size:13px;color:#3B3150;margin-top:8px;max-width:360px}
+.cap ul{padding-left:16px;margin-top:4px}.cap li{margin:3px 0}
+.fid{display:inline-block;background:#fff;border:1px solid #B9AED0;border-radius:6px;padding:0 5px;font-weight:700;font-size:12px;color:#5B2BBE;white-space:nowrap}
+.before img{display:block;width:360px;height:auto;border:1px solid #B9AED0}
+.phone{position:relative;width:360px;height:780px;overflow:hidden;border:1px solid #B9AED0;background:var(--bg)}
+.sb{height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;font-weight:600}
+.sb i{display:inline-block;vertical-align:middle;margin-left:5px}
+.sb .tri{width:0;height:0;border-left:6px solid transparent;border-bottom:9px solid currentColor}
+.sb .bat{width:7px;height:11px;border:1.5px solid currentColor;border-radius:2px}
+.bar{display:flex;align-items:center;height:56px;padding:0 4px}
+.bar .t{font-size:20px;font-weight:700;margin-left:8px}
+.ib{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:24px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.i .f,svg.f{fill:currentColor;stroke:none}
+.hit{outline:1.5px dashed #5B2BBE;outline-offset:0}
+.hitlbl{position:absolute;font-size:10px;font-weight:700;color:#5B2BBE;background:#fff;border-radius:4px;padding:0 3px}
+.np{background:var(--np)}
+.np .mu,.mu{color:var(--np2)}
+.ring{position:relative;margin:0 auto}
+.ring svg{position:absolute;inset:0}
+.cover{position:absolute;border-radius:50%;background:#000;display:grid;place-items:center;color:#E0001B;font-weight:900;font-style:italic;font-size:44px;line-height:.9;text-align:center;letter-spacing:-2px;padding-top:12px}
+.cover small{display:block;font-size:9px;font-style:normal;font-weight:400;color:#bbb;letter-spacing:.5px;margin-top:10px}
+.ttl{display:flex;align-items:center;padding:0 4px 0 20px}.ttl .x{flex:1;min-width:0}
+.ttl b{display:block;font-size:24px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{display:flex;align-items:center;gap:8px;padding:0 20px;font-size:13px;font-weight:500;height:40px;position:relative}
+.seek .tr{position:relative;flex:1;height:6px;border-radius:3px;background:var(--trk)}
+.seek .pl{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acd)}
+.seek .th{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--tx);border:3px solid #fff;box-shadow:0 0 0 1px rgba(27,20,39,.5)}
+.chips{display:flex;justify-content:center;align-items:center;gap:6px;height:48px}
+.chip{font-size:13px;font-weight:600;border-radius:6px;padding:5px 10px}
+.chip.q{background:#F7DDE0;color:#6E0F16}
+.chip.sp{min-width:48px;height:48px;display:grid;place-items:center;border-radius:24px;padding:0}
+.chip.sp span{background:#F0ECF8;border-radius:16px;padding:6px 14px;font-size:14px;font-weight:700;color:var(--tx)}
+.ctl{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:76px}
+.ctl .play{width:64px;height:64px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center}
+.ctl .play svg{width:32px;height:32px}
+.bot{display:flex;justify-content:space-around;padding:0 6px;height:64px}
+.bot a{min-width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--np2);border-radius:12px}
+.bot.old a{flex-direction:row;gap:8px;font-size:15px;font-weight:700}
+.peek{margin:6px 16px 0;background:rgba(255,255,255,.62);border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;min-height:56px}
+.peek .l{flex:1;min-width:0}.peek small{font-size:11px;font-weight:700;color:var(--np2);letter-spacing:.04em;text-transform:uppercase}
+.peek b{display:block;font-size:16px}.peek span{display:block;font-size:13px;color:#4A3F5E}
+.lc{position:absolute;left:12px;right:12px;top:604px;bottom:0;background:rgba(255,255,255,.7);border-radius:24px 24px 0 0;padding:8px 16px}.lc .gp{display:block;width:32px;height:4px;border-radius:2px;background:#6E5260;margin:0 auto 6px}.lc small{font-size:12px;font-weight:700;color:#4A3F5E;letter-spacing:.04em;text-transform:uppercase}.lc b{display:block;font-size:18px}.lc span:not(.ib){display:block;font-size:15px;color:#4A3F5E}
+.lyr{padding:8px 24px;font-size:30px;font-weight:800;line-height:1.5}
+.lyr p{color:#4A3F5E}.lyr p.c{color:var(--tx)}
+.strip{margin-top:10px;max-width:360px;border:1px solid #B9AED0;border-radius:8px;overflow:hidden;background:#FAF8FD}
+.strip .sb{color:#fff}.strip small{display:block;font-size:12px;padding:4px 8px;background:#fff;color:#3B3150}
+.card{margin:0 16px;background:var(--s1);border-radius:24px;overflow:hidden}
+.li{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px}
+.li .tx{flex:1;min-width:0}.li b{display:block;font-size:16px;font-weight:700}.li span.s{display:block;font-size:14px;color:var(--mu)}
+.li .lead{width:24px;flex:none;color:var(--mu)}
+.sec{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);padding:20px 24px 6px}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--ac);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff}
+.sw.off{background:var(--s3);border:2px solid #6D6280}.sw.off::after{right:auto;left:4px;top:2px;background:#6D6280;width:20px;height:20px}
+.sw.dis{opacity:.5}
+.dock{position:absolute;left:8px;right:8px;bottom:8px;background:var(--s2);border-radius:28px;height:140px;box-shadow:0 2px 10px rgba(27,20,39,.15)}
+.dock .mp{display:flex;align-items:center;gap:12px;padding:10px 14px;height:68px}
+.dock .nav{display:flex;justify-content:space-around;font-size:13px;font-weight:600;color:var(--mu)}
+.dock .nav a{width:80px;height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.thumb{width:46px;height:46px;border-radius:50%;background:#000;color:#E0001B;font-weight:900;font-size:11px;display:grid;place-items:center;font-style:italic;flex:none}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:24px;font-weight:700;font-size:15px;border:0;font-family:inherit;color:var(--tx)}
+.btn.fill{background:var(--ac);color:#fff}.btn.out{background:transparent;border:1.5px solid #6D6280}.btn.txt{background:none;color:var(--acd)}
+.desk{width:1000px;border:1px solid #B9AED0;position:relative;overflow:hidden;background:var(--bg)}
+</style></head><body><h1>Now Playing</h1>
+<p class="lead">Stile invariato (tema Chiaro, accento Rosso, sfondo tinto dalla copertina). Cambiano solo i difetti noti. Le linee tratteggiate viola sono le aree di tocco (48 dp).</p>
+<h2>1. Primo schermo del player</h2>
+<div class="row">
+ <div class="col before"><h3>Prima</h3><img src="prima/now-playing.png" alt="Now Playing oggi">
+  <div class="cap"><ul><li>Nessun ingresso ai testi <span class="fid">F-710</span></li><li>Traccia non riprodotta lavanda su rosa 1,3:1, cursore poco visibile <span class="fid">F-707</span> <span class="fid">F-1415</span></li><li>Testo secondario 4,0:1 <span class="fid">F-1415</span></li><li>Chip «1×» 36x24 dp <span class="fid">F-704</span></li></ul></div></div>
+ <div class="col"><h3>Dopo</h3><div class="phone np"><div class="sb" style="color:#1B1427"><span>22:08</span><span><i class="tri"></i><i class="bat"></i> 100%</span></div><div class="bar"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><div style="flex:1;text-align:center"><div class="mu" style="font-size:13px">In riproduzione da</div><b style="font-size:15px">Tutti i brani</b></div><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" class="f"/><circle cx="12" cy="12" r="1.6" class="f"/><circle cx="12" cy="19" r="1.6" class="f"/></svg></span></div><div class="ring" style="width:232px;height:232px"><svg width="232" height="232" viewBox="0 0 232 232" aria-hidden="true">
+<circle cx="116.0" cy="116.0" r="110.0" fill="none" stroke="#6E5260" stroke-width="7"/>
+<circle cx="116.0" cy="116.0" r="110.0" fill="none" stroke="#8E1820" stroke-width="7" stroke-linecap="round" stroke-dasharray="335.2 691.2" transform="rotate(-90 116.0 116.0)"/>
+<circle cx="126.4" cy="225.5" r="10" fill="#1B1427" stroke="#fff" stroke-width="3"/></svg>
+<div class="cover" style="inset:21px">daft<br>punk<small>MUSIQUE VOL. I &nbsp;1993 - 2005</small></div></div><div style="height:6px"></div><div class="ttl"><div class="x"><b>Around the World (Radio Edit)</b><div class="mu" style="font-size:17px;font-weight:600;margin-top:2px">Daft Punk</div></div><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg></span></div><div class="seek"><span class="mu">1:57</span><div class="tr"><div class="pl" style="width:48.5%"></div><div class="th" style="left:48.5%"></div></div><span class="mu">4:01</span></div><div class="chips"><span class="chip q">MP3, 256 kbps</span><span class="chip sp hit" role="button" aria-label="Velocità di riproduzione: 1×"><span>1×</span></span></div><div class="ctl"><span class="ib mu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l10 12h4M3 18h4l3-3.6M14 8.6L17 6h4M19 4l2 2-2 2M19 16l2 2-2 2"/></svg></span><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5L9 12l10 7z" class="f"/></svg></span><span class="play"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" class="f"/></svg></span><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5l10 7L5 19z" class="f"/></svg></span><span class="ib mu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/></svg></span></div><div style="height:2px"></div><div class="bot old"><a><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="10" rx="1.5"/><path d="M1 19h12"/><rect x="17" y="8" width="5" height="11" rx="1.2"/></svg>Dispositivi</a><a style="min-width:48px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a><a style="min-width:48px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></a><a><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h14M3 11h14M3 16h8"/><path d="M17 20V12l4 1"/></svg>Coda</a></div><div class="lc hit" role="button" aria-label="Apri il testo: Around the world"><i class="gp"></i><div style="display:flex;align-items:center;justify-content:space-between"><small>Testo</small><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></div><b>Around the world</b><span>Around the world</span><span>Around the world</span></div><div style="position:absolute;left:0;right:0;bottom:0;height:48px;background:#000"></div></div>
+  <div class="cap"><ul><li>Copertina più piccola, scheda Testo che si intravede (D: scelta dell'utente): intestazione e prime righe sopra la piega, tocco o scorrimento verso l'alto aprono i testi <span class="fid">F-710</span>.</li><li>Traccia non riprodotta #6E5260 (3,8:1), riprodotta #8E1820 (5,0:1), cursore scuro con bordo bianco 20 dp <span class="fid">F-707</span> <span class="fid">F-1415</span></li><li>Testo secondario #4A3F5E su rosa 5,3:1 (era 4,0:1); chip qualità scuro <span class="fid">F-1415</span></li><li>Chip velocità: area di tocco 48x48 dp, pillola visiva invariata <span class="fid">F-704</span></li><li>Barra di stato con icone scure <span class="fid">F-701</span></li></ul></div></div>
+</div>
+<h2>2. Schermata Testo (tema chiaro)</h2>
+<div class="row">
+ <div class="col before"><h3>Prima</h3><img src="prima/now-playing-2.png" alt="Card Testo sotto la piega">
+  <div class="cap"><ul><li>Testo in una card sotto la piega, dopo uno scorrimento <span class="fid">F-710</span></li><li>L'area della barra di avanzamento per TalkBack copre tutta la copertina (328x349 dp) <span class="fid">F-1407</span></li></ul></div></div>
+ <div class="col"><h3>Dopo</h3><div class="phone np"><div class="sb" style="color:#1B1427"><span>22:08</span><span><i class="tri"></i><i class="bat"></i> 100%</span></div><div class="bar"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span><div style="flex:1"><b style="font-size:17px;display:block">Testo</b><span class="mu" style="font-size:13px">Around the World · Daft Punk</span></div></div><div class="lyr"><p class="">Around the world</p><p class="">Around the world</p><p class="">Around the world</p><p class="c">Around the world</p><p class="">Around the world</p><p class="">Around the world</p><p class="">Around the world</p><p class="">Around the world</p></div><div style="position:absolute;left:0;right:0;bottom:0;height:48px;background:#000"></div></div>
+  <div class="cap"><ul><li>Si apre dal tocco o dallo scorrimento verso l'alto sulla scheda Testo. Riga corrente #1B1427, le altre #4A3F5E (5,3:1).</li><li>Icone della barra di stato scure sul tema chiaro, ripristinate all'uscita dal player <span class="fid">F-701</span> <span class="fid">F-1401</span></li></ul>
+  <div class="strip"><div class="sb" style="background:#FAF8FD"><span>22:12</span><span><i class="tri"></i><i class="bat"></i> 100%</span></div><small>Oggi dopo il player: icone bianche su fondo chiaro, illeggibili.</small></div></div></div>
+ <div class="col"><h3>Nota di sviluppo</h3><div class="cap"><ul><li><span class="fid">F-1407</span>: il nodo semantico del SeekBar («1:57 / 4:01, Posizione nel brano») va limitato alla sola barra (328x40 dp), non alla copertina. Non cambia l'aspetto, solo l'albero di accessibilità.</li><li>Traccia derivata dal colore del testo al 60% invece di un colore fisso: segue anche le copertine scure o gialle <span class="fid">F-1415</span>.</li></ul></div></div>
+</div>
+<h2>3. Variante desktop (~1000 px)</h2>
+<p class="lead">Su desktop il testo è già un pannello laterale; il pulsante «Testo» è nella stessa riga e resta evidenziato quando il pannello è aperto. Stessi contrasti e stesso chip velocità a 48 dp.</p>
+<div class="row"><div><div class="desk np" style="background:var(--np);height:600px;display:flex">
+<div style="width:520px;padding:24px 40px;display:flex;flex-direction:column;align-items:stretch">
+ <div style="text-align:center;margin-bottom:10px"><div class="mu" style="font-size:13px">In riproduzione da</div><b>Tutti i brani</b></div>
+ <div class="ring" style="width:250px;height:250px"><svg width="250" height="250" viewBox="0 0 250 250" aria-hidden="true">
+<circle cx="125.0" cy="125.0" r="119.0" fill="none" stroke="#6E5260" stroke-width="7"/>
+<circle cx="125.0" cy="125.0" r="119.0" fill="none" stroke="#8E1820" stroke-width="7" stroke-linecap="round" stroke-dasharray="362.6 747.7" transform="rotate(-90 125.0 125.0)"/>
+<circle cx="136.2" cy="243.5" r="10" fill="#1B1427" stroke="#fff" stroke-width="3"/></svg>
+<div class="cover" style="inset:22px">daft<br>punk<small>MUSIQUE VOL. I &nbsp;1993 - 2005</small></div></div><div style="height:8px"></div>
+ <div class="ttl"><div class="x"><b>Around the World (Radio Edit)</b><div class="mu" style="font-size:17px;font-weight:600;margin-top:2px">Daft Punk</div></div><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg></span></div>
+ <div class="seek"><span class="mu">1:57</span><div class="tr"><div class="pl" style="width:48.5%"></div><div class="th" style="left:48.5%"></div></div><span class="mu">4:01</span></div>
+ <div class="ctl"><span class="ib mu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l10 12h4M3 18h4l3-3.6M14 8.6L17 6h4M19 4l2 2-2 2M19 16l2 2-2 2"/></svg></span><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5L9 12l10 7z" class="f"/></svg></span><span class="play"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" class="f"/></svg></span><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5l10 7L5 19z" class="f"/></svg></span><span class="ib mu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/></svg></span></div>
+ <div class="bot"><a class=""><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="10" rx="1.5"/><path d="M1 19h12"/><rect x="17" y="8" width="5" height="11" rx="1.2"/></svg><span>Dispositivi</span></a><a class="hit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h16M4 20h8"/></svg><span>Testo</span></a><a class=""><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Karaoke</span></a><a class=""><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>Timer</span></a><a class=""><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h14M3 11h14M3 16h8"/><path d="M17 20V12l4 1"/></svg><span>Coda</span></a></div>
+</div>
+<div style="flex:1;background:rgba(255,255,255,.5);margin:24px 24px 24px 0;border-radius:24px;padding:20px 28px;overflow:hidden">
+ <div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:20px">Testo</b><span class="chip q" style="font-size:12px">Sincronizzato</span></div>
+ <div class="lyr" style="padding:12px 0;font-size:28px"><p style="color:#4A3F5E">Around the world</p><p style="color:#4A3F5E">Around the world</p><p style="color:#4A3F5E">Around the world</p><p style="color:#1B1427">Around the world</p><p style="color:#4A3F5E">Around the world</p><p style="color:#4A3F5E">Around the world</p><p style="color:#4A3F5E">Around the world</p><p style="color:#4A3F5E">Around the world</p></div></div>
+<span class="hitlbl" style="left:268px;top:536px">Testo attivo: pannello aperto</span></div></div></div></body></html>

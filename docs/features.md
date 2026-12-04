@@ -1,0 +1,442 @@
+# Inventario delle funzioni
+
+Commit: f168bf2f
+Data: 2026-12-04
+
+Come aggiornarlo: `git diff --stat <commit sopra>..HEAD -- lib android linux windows` e per ogni schermata, chiave di `settings_store.dart` o job nuovo/tolto aggiungere/togliere la riga; gli ID FE-NN non si riusano mai (una funzione tolta resta come «rimossa in <commit>»); poi riscrivere Commit e Data.
+
+Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata; il resto è il primo commit che ha creato il file d'ingresso (`git log --diff-filter=A`), quindi dà la data di nascita del file, non sempre della funzione (file spostati o rinominati perdono la storia). Le righe senza D-NN non hanno una decisione nota. La colonna «Impostazioni» elenca le chiavi di `shared_preferences` che cambiano la funzione.
+
+## Libreria
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-001 | Libreria (tab) con lenti brani/album/artisti/playlist/generi/tag | `lib/ui/screens/library/library_screen.dart:65 (LibraryScreen)` | Elenco della musica locale e salvata, con ricerca, lenti e scorciatoie (Preferiti, Cronologia, Radio, Podcast, Tag, Revisione, Nuove uscite) | D-28 · fase 3 dda28df1 2026-10-14 | librarySort, librarySortAscending, libraryGrid, libraryGridChosen, libraryDensity |
+| FE-002 | Ordina, griglia/lista e densità | `lib/ui/screens/library/library_toolbar.dart:92` | Menu di ordinamento (recenti, titolo, artista, durata, anno, più ascoltati), vista a griglia o lista, tre densità | anello 6d1e8894 2026-10-22 | librarySort, librarySortAscending, libraryGrid, libraryDensity |
+| FE-003 | Isola della Libreria (menu ⋮ e cartelle) | `lib/ui/screens/library/library_island.dart:29 (LibraryIsland)` | Barra con Cartelle, Registro, Condividi, «Esporta tutte le playlist», «Aggiorna libreria» | fase 90 3a22efc7 2026-11-06 |  |
+| FE-004 | Tutti i brani | `lib/ui/screens/library/all_tracks_screen.dart:119 (AllTracksScreen)` | Tabella/elenco di ogni brano con filtri e azioni di gruppo | fase 11 c1afb307 2026-10-15 |  |
+| FE-005 | Preferiti | `lib/ui/screens/library/favorites_screen.dart:38 (FavoritesScreen)` | Raccolta dei brani col cuore (anche online salvati) | fase 11 56e47a4b 2026-10-15 |  |
+| FE-006 | Pagina album | `lib/ui/screens/library/album_detail_screen.dart:72 (AlbumDetailScreen)` | Brani dell'album, riproduzione, download dell'album mancante da YouTube Music (non nella build lite) | fase 3 dda28df1 2026-10-14 |  |
+| FE-007 | Pagina artista | `lib/ui/screens/library/artist_screen.dart:39 (ArtistDetailScreen)` | Album e brani dell'artista, segui, link a YouTube Music | fase 11 7af6d93b 2026-10-16 |  |
+| FE-008 | Generi della libreria | `lib/ui/screens/library/library_genres_screen.dart:15 (LibraryGenresScreen)` | Elenco dei generi con i loro brani | 124 3bbbb1fc 2026-11-16 |  |
+| FE-009 | Risultati di ricerca in libreria | `lib/ui/screens/library/library_results.dart:117 (SearchTracksScreen)` | Ricerca nel testo sui brani, album, artisti; sezioni «mostra tutto» | D-399 · (storia non rintracciabile per questo file) |  |
+| FE-010 | Sezione dei risultati | `lib/ui/screens/library/search_section_screen.dart:188 (SearchSectionScreen)` | Pagina intera di una sezione dei risultati (album, artisti, playlist) | (storia non rintracciabile per questo file) |  |
+| FE-011 | Cartelle musicali (aggiungi, rimuovi, riscansiona) | `lib/ui/screens/library/folders_sheet.dart:28 (FoldersSheet)` | Gestione delle cartelle scansionate; da Impostazioni > Libreria e dall'onboarding | D-12 · fase 3 dda28df1 2026-10-14 |  |
+| FE-012 | Scansione incrementale e stato | `lib/ui/screens/library/scan_status.dart` | Scanner che legge i tag, mostra l'avanzamento e il motivo di un fallimento | fase 1 c223e936 2026-10-14 | scan_needs_permission |
+| FE-013 | Nuova scansione dopo il permesso audio (job) | `lib/providers/startup_providers.dart:85` | Android: ripete la scansione saltata quando il permesso arriva | 535a8d38 2026-10-20 | scan_needs_permission |
+| FE-014 | Banner permesso audio | `lib/ui/screens/home/audio_permission_banner.dart` | Spiega e apre le impostazioni di sistema | PR #210 a3b35eef 2026-11-22 |  |
+| FE-015 | Revisione (brani da controllare) | `lib/ui/screens/library/review_screen.dart:29 (ReviewScreen)` | Coda di brani con dati dubbi: accetta, scarta, spunta | libreria a40496fd 2026-10-21 | reviewDismissed, reviewChecked |
+| FE-016 | Salute della libreria | `lib/ui/screens/library/library_health_screen.dart:21 (LibraryHealthScreen)` | Cruscotto di problemi (tag mancanti, copertine, duplicati...) con correzioni di gruppo | 177 a5196a40 2026-12-02 |  |
+| FE-017 | Categoria di salute e duplicati di salute | `lib/ui/screens/library/health_category_screen.dart:21 (HealthCategoryScreen)` | Dettaglio di una categoria e, in HealthDuplicatesScreen, dei duplicati con barra di azione | 177 a5196a40 2026-12-02 |  |
+| FE-018 | Registro della seconda opinione | `lib/ui/screens/library/second_opinion_log_screen.dart:16 (SecondOpinionLogScreen)` | Cosa ha cambiato la seconda lettura dei dati e come annullare | fase 35 16514029 2026-10-22 |  |
+| FE-019 | Cestino dell'app | `lib/ui/screens/library/app_trash_tile.dart` | File eliminati tenuti in un cestino proprio, ripristino e svuotamento | D-831 · 177 a5196a40 2026-12-02 |  |
+| FE-020 | Svuotamento automatico del cestino (job) | `lib/providers/better_version_providers.dart:50` | All'avvio toglie dal cestino i file scaduti | D-831 · 177 a5196a40 2026-12-02 |  |
+| FE-021 | Brani mancanti | `lib/ui/screens/settings/missing_tracks_screen.dart:14 (MissingTracksScreen)` | Brani il cui file non c'è più: rimuovi uno o tutti | fase 4 452a445a 2026-10-14 |  |
+| FE-022 | Brani nascosti | `lib/ui/screens/cleanup/hidden_tracks_screen.dart:20 (HiddenTracksScreen)` | Elenco dei brani nascosti dal Registro/pulizia, per mostrarli di nuovo | fase 21 a03ef1e3 2026-10-17 |  |
+| FE-023 | Duplicati | `lib/ui/screens/cleanup/duplicates_screen.dart:18 (DuplicatesScreen)` | Gruppi di duplicati, tieni uno, unisci album, elimina file | fase 21 a03ef1e3 2026-10-17 | notDuplicates |
+| FE-024 | Libera spazio | `lib/ui/screens/memory/free_space_screen.dart:17 (FreeSpaceScreen)` | Elimina i file scaricati che sono anche in streaming | D-615 · 126 76a16eef 2026-11-17 |  |
+| FE-025 | Mai ascoltati | `lib/ui/screens/memory/never_played_screen.dart:22 (NeverPlayedScreen)` | Brani mai riprodotti, per decidere cosa togliere | memoria 3645d5eb 2026-10-22 |  |
+| FE-026 | Cronologia ascolti | `lib/ui/screens/history/history_screen.dart:31 (HistoryScreen)` | Elenco per giorno di ciò che si è ascoltato, svuota | D-68 · fase 20 97ffb2f1 2026-10-16 | recordHistory |
+| FE-027 | Versione migliore | `lib/ui/screens/library/better_version_sheet.dart` | Propone una versione di qualità migliore di un brano di libreria | 177 a5196a40 2026-12-02 |  |
+| FE-028 | Rilettura dei generi (job) | `lib/providers/genre_reread_providers.dart:27` | In background rilegge i generi della libreria esistente | fase 93 a4854033 2026-11-06 | genreRereadAfter, genreRereadDone |
+| FE-029 | Correzione lunghezze mp3 (job una tantum) | `lib/providers/startup_providers.dart:65` | Una sola volta corregge le durate lette male | 70 773c4705 2026-11-02 | mp3DurationFix1 |
+| FE-030 | Correzione copertine condivise (una tantum) | `lib/services/scanner/shared_cover_fix.dart` | Separa le copertine condivise per errore da brani diversi | PR #185 9364c42a 2026-11-12 | sharedUnknownCoverFix1 |
+| FE-031 | Miniature delle copertine e potatura tombstone (dopo l'avvio) | `lib/main.dart:394` | 5 s dopo il primo frame crea le miniature mancanti e pota i segni di cancellazione della sync | 0991bb45 2026-10-20 |  |
+| FE-032 | Scelta/ripristino copertina | `lib/ui/widgets/cover_picker_sheet.dart` | Cambia la copertina di un brano o album, torna all'originale | D-114 · fase 54 b5a728ff 2026-10-26 |  |
+| FE-033 | Pulisci la cache delle copertine | `lib/ui/screens/settings/settings_pages.dart:375` | Impostazioni > Libreria: svuota le copertine in cache | anello 5ef79b00 2026-10-22 |  |
+| FE-034 | Elimina dal dispositivo | `lib/ui/widgets/delete_tracks.dart` | Conferma ed elimina i file (anche da selezione) | libreria ba1cc555 2026-10-21 |  |
+| FE-035 | Azioni di gruppo su selezione | `lib/ui/widgets/bulk_actions.dart` | Barra di selezione: in coda, playlist, preferiti, scarica, condividi, elimina | fase 19 72ec5a06 2026-10-16 |  |
+| FE-036 | Menu azioni di un brano | `lib/ui/widgets/track_actions.dart:95 (TrackActionGroup)` | Un solo menu (foglio su telefono, menu contestuale su PC) con Raccolta, Vai a, Modifica, Coda, Altro | fase 11 94e69f20 2026-10-16 |  |
+| FE-037 | Tabella brani con colonne (PC) | `lib/ui/widgets/track_table.dart` | Tabella ordinabile con selezione e trascinamento | 156 84e849c9 2026-11-25 |  |
+| FE-038 | Scorciatoie della Libreria | `lib/ui/screens/library/library_shortcuts.dart` | Righe di accesso rapido sotto la ricerca | D-28 · anello 6d1e8894 2026-10-22 |  |
+
+## Riproduzione e coda
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-039 | Coda di riproduzione | `lib/ui/screens/now_playing/queue_sheet.dart:27 (QueueSheet)` | Brano ora, blocco dell'utente, poi il resto; riordina, rimuovi, svuota, ricostruisci | fase 3 dda28df1 2026-10-14 |  |
+| FE-040 | Aggiungi in coda / dopo | `lib/ui/widgets/track_actions.dart:329` | Voce di menu con conferma «Messo in coda» | fase 2 2e15ef3c 2026-10-14 |  |
+| FE-041 | Casuale e ripeti | `lib/ui/widgets/shuffle_button.dart` | Casuale (anche per lista: playlistShuffles) e ripeti off/tutto/uno | D-534, D-749 · 31 d91b3316 2026-10-22 | playlistShuffles, shuffle, repeat |
+| FE-042 | Shuffle+ (casuale con suggerimenti) | `lib/ui/screens/now_playing/shuffle_plus_sheet.dart` | Inserisce brani simili ogni N brani, solo su rete non a consumo se scelto | D-137 · 31 be08a78b 2026-10-22 | shufflePlus, shufflePlusEvery, shufflePlusUnmeteredOnly |
+| FE-043 | Impostazioni Shuffle+ | `lib/ui/screens/settings/shuffle_plus_tiles.dart` | Interruttore, frequenza, dati, solo su Wi-Fi | D-137 · 31 d91b3316 2026-10-22 | shufflePlus, shufflePlusEvery, shufflePlusUnmeteredOnly |
+| FE-044 | Brani suggeriti | `lib/ui/screens/now_playing/suggestions_screen.dart:47 (SuggestionsScreen)` | Cronologia dei suggerimenti e come sono andati (ascoltato, saltato, scaricato) | D-436 · 31 ffd3a787 2026-10-22 |  |
+| FE-045 | Scheda «suggerito» e proposte di riconoscimento | `lib/ui/screens/now_playing/proposal_card.dart` | Nel player: accetta/scarta una proposta di identità del brano | 69e 820016bd 2026-11-02 |  |
+| FE-046 | Non mi piace (brano o artista) | `lib/ui/widgets/dislike_sheet.dart` | Foglio per bloccare brano/artista dai suggerimenti | D-436 · fase 101 6b5c0a32 2026-11-09 |  |
+| FE-047 | Elenco dei «Non mi piace» | `lib/ui/screens/settings/dislikes_screen.dart:16 (DislikesScreen)` | Brani e artisti bloccati, per toglierli | D-468 · fase 101 6b5c0a32 2026-11-09 |  |
+| FE-048 | Transizione: normale, gapless, dissolvenza | `lib/ui/screens/settings/transition_settings_tiles.dart` | Sceglie il tipo, la durata (2-12 s) e se saltare la dissolvenza dentro un album | fase 18 f2e9c1ca 2026-10-16 | transition, crossfadeSeconds, crossfadePlainInAlbum |
+| FE-049 | Equalizzatore (altoparlante/cuffie) | `lib/ui/screens/settings/equalizer_screen.dart:18 (EqualizerScreen)` | Preset e bande proprie per uscita; scelta automatica dell'uscita | fase 17 40dc5aeb 2026-10-16 | eqEnabled, eqPreset.speaker, eqPreset.headphones, eqGains.speaker, eqGains.headphones |
+| FE-050 | Velocità di riproduzione | `lib/ui/widgets/speed_button.dart` | Da 0,5x a 2x, ricordata | fase 17 2bbe2bff 2026-10-16 | playbackSpeed |
+| FE-051 | Normalizza il volume | `lib/ui/screens/settings/settings_pages.dart:315` | Interruttore Impostazioni > Riproduzione | anello 5ef79b00 2026-10-22 | normalizeVolume |
+| FE-052 | Pausa a volume zero | `lib/providers/volume_zero_pause_provider.dart` | Mette in pausa quando il volume di sistema va a zero | 111 045364f0 2026-11-10 | pauseOnZeroVolume |
+| FE-053 | Timer di spegnimento | `lib/providers/sleep_timer_provider.dart` | Pausa dopo N minuti o a fine brano con dissolvenza di 5 s; chip nel player | fase 7 0c65d9a7 2026-10-14 |  |
+| FE-054 | Ripristino della coda al riavvio | `lib/services/audio/playback_persistence.dart` | Salva coda, posizione, volume, casuale, ripeti e contesto; ripristina dopo il primo frame | D-342 · fase 2 766b3748 2026-10-14 | lastQueueIds, lastQueueUser, lastIndex, lastPositionMs, volume, shuffle, repeat, lastContextKind, lastContextName, lastListKey |
+| FE-055 | Preascolto di un brano (PC) | `lib/ui/widgets/track_actions.dart:314` | Ascolto breve senza toccare la coda; solo desktop | fase 17 11c43f26 2026-10-16 |  |
+| FE-056 | Ripresa dopo il collegamento Bluetooth (Android) | `lib/services/audio/resume_on_connect.dart` | Un dispositivo scelto si collega e la coda riprende | 176 d7df1c7a 2026-12-02 | resumeDevices |
+| FE-057 | Scelta dispositivi per la ripresa | `lib/ui/screens/settings/resume_devices_tiles.dart` | Elenco di uscite Bluetooth e associazione col servizio companion | 176 d7df1c7a 2026-12-02 | resumeDevices |
+| FE-058 | Uscite audio e rilevamento cuffie | `lib/services/audio/output_route.dart` | Aggiorna l'equalizzatore e il profilo secondo l'uscita | fase 17 40dc5aeb 2026-10-16 |  |
+| FE-059 | Casuale su tutto (Home) | `lib/ui/screens/home/home_blocks.dart:61` | Una tessera della Home che mescola tutta la libreria | D-767 · anello ba68cd70 2026-10-22 |  |
+| FE-060 | Ripresa dalla posizione (episodi, brani lunghi) | `lib/services/audio/resume_point.dart` | Ricorda dove eri nei brani lunghi e negli episodi | fase 17 b8a3ba25 2026-10-16 |  |
+
+## Player
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-061 | Player a schermo intero | `lib/ui/screens/now_playing/now_playing_screen.dart:76 (NowPlayingScreen)` | Copertina, controlli, coda, testi, crediti, curiosità, dispositivi, modalità auto | fase 3 dda28df1 2026-10-14 | spinCover |
+| FE-062 | Controlli e barra di avanzamento | `lib/ui/screens/now_playing/now_playing_controls.dart` | Play, avanti, indietro, casuale, ripeti, preferito, velocità | D-156 · fase 11 08e6cd03 2026-10-15 |  |
+| FE-063 | Schede del player (crediti, curiosità, testi) | `lib/ui/screens/now_playing/now_playing_cards.dart` | Schede espandibili sotto la copertina | fase 11 08e6cd03 2026-10-15 | creditsDetails, autoCuriosities |
+| FE-064 | Crediti del brano | `lib/ui/screens/now_playing/credits_card.dart` | Autori, produttori, ruoli e BPM da Deezer/MusicBrainz | 51 f59bb5ec 2026-10-26 | creditsDetails |
+| FE-065 | Mini player | `lib/ui/widgets/mini_player.dart` | Barra in basso con brano corrente e controlli | fase 3 dda28df1 2026-10-14 |  |
+| FE-066 | Barra del player e pannello laterale (PC) | `lib/ui/shell/desktop_player_bar.dart` | Barra completa; pannello coda/testi/info scelto e ricordato | fase 11 56e47a4b 2026-10-15 | sidePanel |
+| FE-067 | Modalità in auto | `lib/ui/screens/car/car_mode_screen.dart:22 (CarModeScreen)` | Pulsanti da 96 dp, foglio playlist, schermo acceso opzionale | fase 25 9aac377c 2026-10-17 |  |
+| FE-068 | Video karaoke a schermo intero | `lib/ui/screens/now_playing/karaoke_video_fullscreen.dart` | Video karaoke del brano, base audio del video | D-632 · 131 4949ba53 2026-11-19 |  |
+| FE-069 | Copertina che ruota | `lib/ui/screens/settings/settings_pages.dart:251` | Opzione, spenta di default, ferma con «riduci animazioni» | D-11 · anello 5ef79b00 2026-10-22 | spinCover |
+| FE-070 | Titoli che scorrono | `lib/ui/widgets/marquee_text.dart` | Testo lungo che scorre nelle righe | 109 1dd929a0 2026-11-10 |  |
+| FE-071 | Titolo della finestra con il brano (PC) | `lib/services/platform/window_title.dart` | Barra del titolo mostra «artista - titolo» mentre suona | 158 975f2e3b 2026-11-25 |  |
+
+## Playlist
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-072 | Playlist | `lib/ui/screens/playlists/playlists_screen.dart:100 (PlaylistsScreen)` | Elenco, crea, rinomina, elimina (con annulla) | fase 4 452a445a 2026-10-14 |  |
+| FE-073 | Dettaglio playlist | `lib/ui/screens/playlists/playlist_detail_screen.dart:46 (PlaylistDetailScreen)` | Ordina, modifica ordine, casuale proprio, copertina, esporta, condividi | D-749 · fase 4 452a445a 2026-10-14 | playlistSorts, playlistShuffles |
+| FE-074 | Aggiungi brani alla playlist | `lib/ui/screens/playlists/add_tracks_screen.dart:21 (AddTracksScreen)` | Ricerca e selezione multipla | D-751 · 1851cf15 2026-10-14 |  |
+| FE-075 | Foglio «Aggiungi alla playlist» | `lib/ui/screens/playlists/playlist_picker.dart` | Scelta multipla di playlist e creazione al volo | D-751, D-752, D-755 · 31 d91b3316 2026-10-22 |  |
+| FE-076 | Esporta playlist (M3U, CSV, JSON) | `lib/ui/screens/playlists/export_dialog.dart` | Salva file con percorsi relativi opzionali | fase 13 4f2a250b 2026-10-16 |  |
+| FE-077 | Playlist intelligenti (regole) | `lib/ui/screens/smart/smart_playlist_editor.dart` | Filtri su artista, genere, anno, ascolti, tag, cartella, dispositivo...; modelli; limite | fase 20 b91ccb88 2026-10-16 | smartMixOff |
+| FE-078 | Playlist intelligente (pagina) | `lib/ui/screens/smart/smart_playlist_screen.dart:40 (SmartPlaylistScreen)` | Mostra i brani, rinnova, converti in playlist normale | fase 20 b91ccb88 2026-10-16 | smartMixOff |
+| FE-079 | Importa playlist da file (CSV, M3U, XSPF, Exportify) | `lib/ui/screens/import/import_flow.dart` | Intro, anteprima, piano, abbinamento con soglie, revisione | fase 12 9a001d32 2026-10-16 | importSureThreshold, importReviewThreshold, importDownloadToo.* |
+| FE-080 | Piano e dettaglio dell'import | `lib/ui/screens/import/import_plan_screen.dart:18 (ImportPlanScreen)` | Cosa verrà scaricato/abbinato, pausa e ripresa, notifica | fase 15 b142a91d 2026-10-16 |  |
+| FE-081 | Revisione dell'import | `lib/ui/screens/import/import_review_screen.dart:26 (ImportReviewScreen)` | Conferma i dubbi, cerca a mano | fase 12 9a001d32 2026-10-16 |  |
+| FE-082 | Sincronizza Exportify | `lib/ui/screens/import/exportify_sync_screen.dart:42 (ExportifySyncScreen)` | Rilegge lo ZIP di Exportify e aggiorna le playlist importate | 1764cd05 2026-10-23 | exportifyLastSyncAt, exportifyOpenedAt, exportifySnoozeUntil |
+| FE-083 | Promemoria Exportify | `lib/ui/screens/import/exportify_remind_choice.dart` | Scegli ogni quanti giorni ricordare la sincronizzazione; carta nella Home | 65d3ce57 2026-10-23 | exportifyRemindDays, exportifySnoozeUntil |
+| FE-084 | Soglie di abbinamento dell'import | `lib/ui/screens/settings/advanced_section.dart:9 (AdvancedSettingsTiles)` | Cursori «sicuro» e «da rivedere» con ripristino | fase 15 70e5a8e4 2026-10-16 | importSureThreshold, importReviewThreshold |
+| FE-085 | Playlist online salvata (cuore) | `lib/ui/screens/online/online_playlist_screen.dart:42 (OnlinePlaylistScreen)` | Il cuore salva la pagina come playlist di libreria | 112 25fad548 2026-11-10 | savedOnlinePlaylist.* |
+| FE-086 | Dettaglio di un import | `lib/ui/screens/import/import_detail_screen.dart:28 (ImportDetailScreen)` | Righe di un import con esito per riga e riprova | import 4ba5adb1 2026-10-21 |  |
+
+## Ricerca
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-087 | Cerca (tab, build full) | `lib/ui/screens/search/search_screen.dart:26 (SearchScreen)` | Campo unico: libreria e YouTube/YouTube Music, ricerche recenti, griglia dei generi, link incollati | D-399, D-430 · fase 11 d4ca85f0 2026-10-16 | recentSearches |
+| FE-088 | Ricerche recenti | `lib/ui/screens/search/search_screen.dart:86` | Elenco con rimozione di una voce; nelle impostazioni sincronizzabili | fase 11 d4ca85f0 2026-10-16 | recentSearches |
+| FE-089 | Pagina di un genere (classifiche e mix) | `lib/ui/screens/search/genre_screen.dart:96 (GenreScreen)` | Classifica del genere per paese e «Mix del genere» che parte come coda | fase 11 d4ca85f0 2026-10-16 | chartCountry |
+| FE-090 | Incolla un link (Ctrl+L, PC) | `lib/ui/shell/shell_keys.dart:175` | Apre la ricerca con il link dagli appunti | D-718 · b82cec8f 2026-10-21 |  |
+| FE-091 | Ricerca intelligente e cache delle ricerche | `lib/services/online/smart_search.dart` | Abbina query a brano/artista/album, con cache locale delle risposte | 32 bdff42cc 2026-10-22 |  |
+
+## Online, YouTube e streaming
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-092 | Risultati online | `lib/ui/screens/youtube/online_results.dart:57 (OnlineResults)` | Brani, album, artisti, playlist da YouTube Music/YouTube con filtro e «già in libreria» | D-61 · 32 684f6b46 2026-10-22 | ytNoticeSeen |
+| FE-093 | Playlist da link (foglio) | `lib/ui/screens/youtube/playlist_source_sheet.dart` | Apre una playlist online incollata e propone di salvarla | D-510 · fase 22 0144bc9f 2026-10-17 |  |
+| FE-094 | Pagina artista online | `lib/ui/screens/online/artist_page_screen.dart:44 (ArtistPageScreen)` | Canzoni, album, singoli, profili uniti, scarica tutto | 30 8fd92441 2026-10-22 |  |
+| FE-095 | Tutte le canzoni dell'artista | `lib/ui/screens/online/artist_songs_screen.dart:16 (ArtistSongsScreen)` | Elenco completo dei brani di un artista online | 30 8fd92441 2026-10-22 |  |
+| FE-096 | Discografia | `lib/ui/screens/online/discography_screen.dart:14 (DiscographyScreen)` | Album e singoli dell'artista | 30 8fd92441 2026-10-22 |  |
+| FE-097 | Album online | `lib/ui/screens/online/online_album_screen.dart:41 (OnlineAlbumScreen)` | Brani, salva in libreria, scarica l'album | 30 8fd92441 2026-10-22 |  |
+| FE-098 | Scegli il profilo artista | `lib/ui/screens/online/artist_picker_sheet.dart:110 (MergePickerSheet)` | Unisce o separa profili dello stesso artista | 30 8fd92441 2026-10-22 |  |
+| FE-099 | Artisti uniti (impostazioni) | `lib/ui/screens/settings/merged_artists_screen.dart:19 (MergedArtistsScreen)` | Elenco delle unioni fatte, per separarle | fase 95 bdc60cb0 2026-11-06 |  |
+| FE-100 | Paese delle classifiche | `lib/ui/screens/settings/chart_country_tile.dart` | Sceglie il paese per le classifiche (automatico o fisso) | 124 3bbbb1fc 2026-11-16 | chartCountry |
+| FE-101 | Link Spotify/Deezer e raccolte condivise | `lib/ui/shell/shared_collection_import.dart` | Un link a album/playlist apre l'abbinamento e il salvataggio; non nella build lite | 112 25fad548 2026-11-10 |  |
+| FE-102 | Brani da Shazam | `lib/ui/shell/shazam_share.dart` | «Condividi» da Shazam salva il brano in una playlist e può scaricarlo | D-515 · 116 1fdfb083 2026-11-10 | shazamAutoDownload, shazamPlaylistUuid |
+| FE-103 | Avviso legale di YouTube | `lib/ui/screens/youtube/online_results.dart:374` | Nota mostrata la prima volta e icona di informazione | 32 684f6b46 2026-10-22 | ytNoticeSeen |
+| FE-104 | Aggiornamento di yt-dlp (banner e pulsante) | `lib/ui/widgets/yt_dlp_update_button.dart` | Quando lo strumento è vecchio propone l'aggiornamento | fase 14 ab42017d 2026-10-16 |  |
+| FE-105 | Catalogo e cache del catalogo | `lib/services/online/catalog_cache.dart` | Risposte di InnerTube tenute in cache | 30 e4981ec4 2026-10-22 |  |
+| FE-106 | Dove tieni la musica (dispositivo o streaming) | `lib/ui/screens/settings/settings_pages.dart:396` | Brani salvati in streaming oppure file sul dispositivo; streaming di default | D-575, D-665 · anello 5ef79b00 2026-10-22 | storageMode, storageModeD665 |
+| FE-107 | Qualità di streaming | `lib/ui/screens/settings/quality_tiles.dart:18 (QualityTile)` | Bassa, media, alta | 126 76a16eef 2026-11-17 | streamQuality |
+| FE-108 | Cache di streaming | `lib/ui/screens/settings/stream_cache_tile.dart` | Limite in MB e svuota; la cache del volume precedente viene tolta all'avvio | 45 1c5348a5 2026-10-25 | streamCacheMb, streamCacheVolume |
+| FE-109 | Prepara i brani in streaming (pre-caricamento) | `lib/services/stream/stream_preparer.dart` | Porta in cache i brani in streaming prima o durante l'ascolto | D-63 · 45 1c5348a5 2026-10-25 | prefetchOnMobile |
+| FE-110 | Pre-caricamento su rete mobile | `lib/ui/screens/settings/settings_pages.dart:428` | Interruttore, solo telefono | anello 5ef79b00 2026-10-22 | prefetchOnMobile |
+| FE-111 | Brano sparito da YouTube e sostituzione | `lib/services/library/stream_availability.dart` | Cerca un sostituto di un salvato non più disponibile | 126 76a16eef 2026-11-17 |  |
+| FE-112 | Nuove uscite degli artisti seguiti | `lib/ui/screens/releases/new_releases_screen.dart:26 (NewReleasesScreen)` | Album e singoli recenti con «Controlla ora» | 34 8a48ee1c 2026-10-22 |  |
+| FE-113 | Artisti seguiti | `lib/ui/screens/releases/followed_artists_screen.dart:30 (FollowedArtistsScreen)` | Elenco, silenzia, smetti di seguire | 34 8a48ee1c 2026-10-22 |  |
+| FE-114 | Segui artista (pulsante) | `lib/ui/screens/releases/follow_button.dart` | Cuore/segui su pagine artista e risultati | 34 8a48ee1c 2026-10-22 |  |
+| FE-115 | Carta «artisti più ascoltati» | `lib/ui/screens/releases/top_artists_card.dart` | Propone di seguire gli artisti più ascoltati | 34 8a48ee1c 2026-10-22 | releasesTopArtists, releasesTopCardSeen |
+| FE-116 | Controllo giornaliero delle uscite (job) | `lib/services/releases/release_check_controller.dart` | Ogni 24 h, non offline, non a consumo se «solo Wi-Fi»; notifica su Android | 34 7b201cb2 2026-10-22 | releasesLastRunAt, releasesRetryAt, releasesLastNotifiedAt, releasesNotify, releasesUnmeteredOnly |
+| FE-117 | Impostazioni delle uscite | `lib/ui/screens/settings/release_settings_tiles.dart` | Notifica (solo Android), solo Wi-Fi, artisti più ascoltati | 34 8a48ee1c 2026-10-22 | releasesNotify, releasesTopArtists, releasesUnmeteredOnly |
+| FE-118 | Segui in automatico (servizio) | `lib/services/releases/auto_follow_service.dart` | Segue gli artisti più ascoltati se scelto | 34 f15a9f5f 2026-10-22 | releasesTopArtists |
+
+## Download e offline
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-119 | Download in coda | `lib/services/online/download_queue.dart` | Coda con parallelismo, limite di banda, riprova, barra di avanzamento | fase 5 a300ef89 2026-10-14 | downloadParallel, downloadRateLimitKBps |
+| FE-120 | Barra di download | `lib/ui/widgets/download_bar.dart` | Avanzamento nel menu e nelle pagine | 139 0fb0aa9a 2026-11-23 |  |
+| FE-121 | Impostazioni download (formato, parallelo, banda) | `lib/ui/screens/settings/download_settings_tiles.dart:109 (DownloadSettingsTiles)` | M4A/MP3, 1-3 insieme, limite KB/s | fase 14 0080a3d7 2026-10-16 | downloadFormat, downloadParallel, downloadRateLimitKBps |
+| FE-122 | Qualità dei download | `lib/ui/screens/settings/quality_tiles.dart:18 (QualityTile)` | Bassa, media, alta | 126 76a16eef 2026-11-17 | downloadQuality |
+| FE-123 | Cartella dei download | `lib/ui/screens/settings/download_location_tile.dart` | Su Android scelta del volume; su PC cartella a scelta | 126 76a16eef 2026-11-17 | downloadLocation |
+| FE-124 | Scarica album e piano di scarico | `lib/services/online/album_download_plan.dart` | «Scarica album» mancante da YouTube Music con conferma | 30 8fd92441 2026-10-22 |  |
+| FE-125 | Offline automatico | `lib/ui/screens/settings/offline_tiles.dart:18 (OfflineTiles)` | Tiene scaricate le liste scelte (Preferiti, Daylist, recenti) fino a un limite | D-790 · 175 80e68e4f 2026-12-02 | offlineAuto, offlineLists, offlineCapMb, offlineBatteryNoticeSeen |
+| FE-126 | Rendi disponibile offline (azione) | `lib/ui/widgets/keep_offline_action.dart` | Per una playlist o album: tienilo offline | 126 76a16eef 2026-11-17 | offlinePlaylists |
+| FE-127 | Esecutore dell'offline (job) | `lib/providers/offline_providers.dart:268` | Riempie l'area offline con l'app aperta o in riproduzione, solo con «Offline automatico» | 175 80e68e4f 2026-12-02 | offlineAuto, offlineLists, offlineCapMb, offlinePlaylists |
+| FE-128 | Sezione offline nel Registro | `lib/ui/screens/activity/offline_section.dart` | Avanzamento del riempimento | 175 80e68e4f 2026-12-02 |  |
+| FE-129 | Scrivi i tag dopo il download | `lib/ui/screens/settings/tag_write_tiles.dart` | Incorpora i dati nel file appena scaricato | fase 21 ac509568 2026-10-19 | writeTagsAfterDownload |
+
+## Karaoke e testi
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-130 | Testi | `lib/ui/screens/lyrics/lyrics_screen.dart:23 (LyricsScreen)` | Testo sincronizzato o semplice, cerca, traduci, translitterazione | D-432 · fase 5 c999ae1a 2026-10-14 | autoLyrics, unsyncedLyrics |
+| FE-131 | Menu dei testi | `lib/ui/screens/lyrics/lyrics_menu.dart` | Modifica, elimina, sincronizza sì/no, traduci, traslitterazione | D-472 · fase 103 e358a1c8 2026-11-09 | unsyncedLyrics, romanization |
+| FE-132 | Editor dei testi | `lib/ui/screens/lyrics/lyrics_editor.dart:48` | LyricsEditorScreen: scrivi o incolla, riconosce se è sincronizzato | D-475 · fase 103 e358a1c8 2026-11-09 | handWrittenLyrics |
+| FE-133 | Traslitterazione (editor e automatica) | `lib/ui/screens/lyrics/lyrics_romanization_editor.dart:20 (RomanizationEditorScreen)` | Pinyin, hangul e altri; modifiche a mano | D-456, D-475 · 106 f469c488 2026-11-09 | romanization, manualRomanization |
+| FE-134 | Traduzione dei testi | `lib/ui/screens/lyrics/lyrics_translate_flow.dart` | Scarica il modello (ML Kit) e traduce sul dispositivo | fase 22 f36e9e47 2026-10-19 |  |
+| FE-135 | Modelli e dizionari | `lib/ui/screens/settings/models_screen.dart:22 (ModelsScreen)` | Scarica o elimina CC-CEDICT e il modello karaoke | D-476 · 144 a949a0cc 2026-11-24 |  |
+| FE-136 | Cerca i testi in rete (catena) | `lib/services/online/lyrics_chain.dart` | LRCLIB, NetEase, lyrics.ovh in ordine, solo se «Testi automatici» | 52 f56f2c18 2026-10-26 | autoLyrics |
+| FE-137 | Karaoke (voce tolta) | `lib/ui/widgets/karaoke_sheet.dart` | Livello della voce, attiva/disattiva; separazione sul dispositivo | 128 4b1e9792 2026-11-17 | karaokeOn, karaokeLevel, showKaraoke |
+| FE-138 | Mostra il karaoke | `lib/ui/screens/settings/settings_pages.dart:300` | Interruttore (solo con il motore di separazione) | anello 5ef79b00 2026-10-22 | showKaraoke |
+| FE-139 | Karaoke automatico e base | `lib/providers/karaoke_providers.dart:362` | Applica la base karaoke ai brani successivi | 127 64740b1b 2026-11-17 | karaokeOn |
+| FE-140 | Video karaoke | `lib/ui/widgets/karaoke_video_view.dart` | Cerca e riproduce un video karaoke, anche nella Jam | D-632, D-647 · 131 4949ba53 2026-11-19 |  |
+
+## Radio e podcast
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-141 | Radio | `lib/ui/screens/radio/radio_screen.dart:21 (RadioScreen)` | Cerca, generi, vicino a te, preferite, ordina le tue | D-370 · 33 054af9dd 2026-10-22 | radioCountry, radioRegion, radioOnlyCountry |
+| FE-142 | Paese e regione della radio | `lib/ui/screens/radio/radio_region_sheet.dart` | Sceglie paese e regione per «Vicino a te» | 33 054af9dd 2026-10-22 | radioCountry, radioRegion |
+| FE-143 | Aggiungi stazione a mano | `lib/ui/screens/radio/add_station_dialog.dart` | Indirizzo, prova, nome; anche da un link playlist | 33 054af9dd 2026-10-22 |  |
+| FE-144 | Foglio e azioni della stazione | `lib/ui/screens/radio/radio_station_sheet.dart` | Salva, rinomina, rimuovi, vai al sito | 33 054af9dd 2026-10-22 |  |
+| FE-145 | Avviso dei dati della radio | `lib/services/radio/radio_prefs.dart` | Mostra una sola volta quanti dati consuma; ricorda l'ultimo aggiornamento | 33 054af9dd 2026-10-22 | radioDataNoticeSeen, radioRefreshedAt |
+| FE-146 | Aggiornamento delle stazioni salvate | `lib/services/radio/saved_refresh.dart` | Riallinea le stazioni salvate con il catalogo | 33 054af9dd 2026-10-22 | radioRefreshedAt |
+| FE-147 | Brano in onda e titolo ICY | `lib/ui/widgets/radio_now.dart` | Titolo corrente dalla stazione; cerca il brano | 33 efa24254 2026-10-22 |  |
+| FE-148 | Podcast | `lib/ui/screens/podcast/podcasts_screen.dart:32 (PodcastsScreen)` | Iscrizioni, scopri per genere, classifica, aggiorna tutto | D-387 · fase 23 85685080 2026-10-17 | podcastEpisodeOrder |
+| FE-149 | Pagina del podcast | `lib/ui/screens/podcast/podcast_detail_screen.dart:44 (PodcastDetailScreen)` | Episodi con filtri, ordine, scarica, ascolta, segna ascoltato | D-403 · fase 23 85685080 2026-10-17 | podcastEpisodeOrder |
+| FE-150 | Anteprima senza iscrizione | `lib/ui/screens/podcast/podcast_preview_screen.dart:70 (PodcastPreviewScreen)` | Ascolta in streaming senza seguire | fase 102 09ae16e0 2026-11-09 |  |
+| FE-151 | Iscriviti a un podcast | `lib/ui/screens/podcast/podcast_subscribe_sheet.dart` | Da indirizzo del feed o ricerca | fase 23 85685080 2026-10-17 |  |
+| FE-152 | Azioni sugli episodi e selezione | `lib/ui/screens/podcast/episode_actions.dart` | Coda, preferiti, segna ascoltato, elimina file; selezione multipla | 174 354d9ce6 2026-12-01 |  |
+| FE-153 | Eliminazione automatica degli episodi | `lib/ui/screens/podcast/podcast_detail_screen.dart:325` | Per podcast, dopo un tempo scelto | fase 23 4b61ed42 2026-10-17 |  |
+| FE-154 | Pulizia dei file orfani dei podcast (job) | `lib/providers/podcast_providers.dart:339` | All'avvio elimina file senza episodio | fase 23 4b61ed42 2026-10-17 |  |
+| FE-155 | Aggiornamento dei feed | `lib/providers/podcast_ops.dart:68` | Solo manuale o all'apertura della pagina se i dati sono vecchi; nessun job in background | fase 23 2136f531 2026-10-17 |  |
+| FE-156 | Podcast di YouTube Music | `lib/services/podcast/ytm_podcast_sync.dart` | Sincronizza gli show seguiti su YouTube Music con un feed | fase 96 190ad186 2026-11-06 |  |
+
+## Home, Mix e Daylist
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-157 | Home | `lib/ui/screens/home/home_screen.dart:39 (HomeScreen)` | Saluto, riprendi, aggiunti di recente, riscopri, anni fa, Radio, Nuove uscite | fase 11 804ab3af 2026-10-15 |  |
+| FE-158 | Righe «Riprendi» | `lib/ui/screens/home/resume_rows.dart` | Riprendi coda, episodio, radio, playlist, Daylist | anello ba68cd70 2026-10-22 |  |
+| FE-159 | Blocchi della Home | `lib/ui/screens/home/home_blocks.dart` | Aggiunti di recente, Casuale su tutto, Preferiti, Playlist, Radio, Nuove uscite | anello ba68cd70 2026-10-22 |  |
+| FE-160 | Righe basse (riscopri, anni fa, più ascoltati, il tuo mese) | `lib/ui/screens/home/home_bottom_rows.dart` | Suggerimenti dalle statistiche | anello ba68cd70 2026-10-22 |  |
+| FE-161 | Daylist | `lib/ui/screens/daylist/daylist_screen.dart:39 (DaylistScreen)` | Mix che cambia con la fascia oraria e l'umore | D-433 · 104 d133f496 2026-11-09 | daylistSlots, daylistMoodTable |
+| FE-162 | Carta della Daylist | `lib/ui/screens/daylist/daylist_card.dart` | Anteprima nella Home e nelle liste di ripresa | D-433 · 104 d133f496 2026-11-09 |  |
+| FE-163 | Impostazioni Daylist (fasce, preferisci/evita) | `lib/ui/screens/settings/daylist_settings.dart` | Fasce orarie, generi da preferire o evitare, quota | D-433, D-439 · 104 d133f496 2026-11-09 | daylistSlots |
+| FE-164 | Tabella degli umori | `lib/ui/screens/settings/daylist_settings.dart:165 (DaylistMoodTableScreen)` | Cambia il legame fra genere e umore | D-440 · 104 d133f496 2026-11-09 | daylistMoodTable |
+| FE-165 | Mix del genere (da Cerca) | `lib/ui/screens/search/genre_screen.dart` | Coda di brani del genere, con motivi per cui non parte (Jam, offline, a consumo) | fase 80 dbaed63b 2026-11-04 |  |
+
+## Statistiche e memoria
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-166 | Statistiche | `lib/ui/screens/stats/stats_screen.dart:29 (StatsScreen)` | Ascolti per mese e anno, più ascoltati, ora preferita, primo ascolto | fase 20 0dd62e01 2026-10-16 | recordHistory |
+| FE-167 | Memoria (tab) | `lib/ui/screens/memory/memory_screen.dart:39 (MemoryScreen)` | Anello di spazio, per cartella e formato, più pesanti, cache, dati app | D-441 · memoria 3645d5eb 2026-10-22 |  |
+| FE-168 | Dati dell'app e cache | `lib/ui/screens/memory/memory_app_data.dart` | Database, copertine, cache di ricerca/catalogo/Jam, backup dei tag, svuota | memoria 3645d5eb 2026-10-22 |  |
+| FE-169 | Registro delle attività (foglio) | `lib/ui/widgets/activity_button.dart` | Pulsante con i lavori in corso | fase 11 41e074cb 2026-10-16 |  |
+| FE-170 | Registro (schermata) | `lib/ui/screens/activity/activity_log_screen.dart:52 (ActivityLogScreen)` | Storico filtrabile di scansione, import, download, arricchimento, errori, con «come risolvere» | import 4ba5adb1 2026-10-21 |  |
+| FE-171 | Giro di arricchimento e proposte | `lib/ui/screens/activity/enrich_round_screen.dart:44 (EnrichRoundScreen)` | Cosa ha cambiato l'ultimo giro; ProposalsScreen: proposte di riconoscimento da confermare | 69e 820016bd 2026-11-02 |  |
+
+## Condivisione LAN e «Continua qui»
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-172 | Condividi in rete locale (invia/ricevi) | `lib/ui/screens/share/share_screen.dart:13 (ShareScreen)` | Trova i dispositivi vicini, invia brani/playlist, ricevi con accettazione | fase 6 5cce82c3 2026-10-14 | receiveFromLan, deviceName |
+| FE-173 | Scelta dei brani da inviare | `lib/ui/screens/share/track_picker_screen.dart:17 (TrackPickerScreen)` | Ricerca e selezione dei brani da offrire | fase 6 5cce82c3 2026-10-14 |  |
+| FE-174 | Scheda Invia e scheda Ricevi | `lib/ui/screens/share/send_tab.dart` | Invio verso un dispositivo; ricezione, indirizzo manuale, firewall | fase 6 5cce82c3 2026-10-14 |  |
+| FE-175 | Abbinamento con PIN e impronta | `lib/ui/screens/share/pairing_dialogs.dart` | Conferma reciproca con PIN o QR; dispositivi fidati | fase 24 1b174a07 2026-10-19 | trustedDevices, deviceId, deviceName |
+| FE-176 | Scansione del QR | `lib/ui/screens/share/qr_scan_screen.dart:66` | Fotocamera per un codice di condivisione (QrScanScreen) | fase 24 ffa880b5 2026-10-19 |  |
+| FE-177 | Offerta in arrivo | `lib/ui/screens/share/incoming_offer_dialog.dart` | Accetta o rifiuta da notifica o dialogo; stato dei trasferimenti | share 756c29a0 2026-10-15 |  |
+| FE-178 | Ricevi dalla rete locale (servizio) | `lib/providers/share_hub.dart:1163` | Avvio automatico del server LAN e dell'annuncio se acceso; Android ha un servizio in primo piano | fase 6 90fa604c 2026-10-14 | receiveFromLan |
+| FE-179 | Dispositivi fidati (impostazioni) | `lib/ui/screens/settings/trusted_devices_tiles.dart` | Elenco, impronta propria, sincronizza ora | fase 24 b42ac3e8 2026-10-17 | trustedDevices |
+| FE-180 | Sincronizza le impostazioni fra dispositivi | `lib/ui/screens/share/sync_flow.dart` | Anteprima delle differenze e applicazione di impostazioni, playlist, tabelle | 146 23c7b8da 2026-11-24 |  |
+| FE-181 | Nome del dispositivo | `lib/ui/screens/settings/settings_pages.dart:585` | Nome visibile agli altri | anello 5ef79b00 2026-10-22 | deviceName, deviceId |
+| FE-182 | Continua qui (da un altro dispositivo) | `lib/ui/screens/devices/continue_ui.dart` | «Continua su <nome>» e «Continua qui»: porta coda e posizione | D-774 · 171 a070d03f 2026-12-01 | suggestContinueHere |
+| FE-183 | Foglio dei dispositivi | `lib/ui/screens/devices/devices_sheet.dart` | Dispositivi vicini, Jam, invia, continua | D-774 · fase 11 eff04458 2026-10-15 |  |
+| FE-184 | Suggerimento «continua qui» | `lib/ui/screens/devices/continue_ui.dart:233` | Banner quando un altro dispositivo sta suonando | D-774 · 171 a070d03f 2026-12-01 | suggestContinueHere |
+| FE-185 | Condividi (foglio di sistema e carta) | `lib/ui/widgets/share_collection.dart` | Condivide link, carta immagine e raccolte con il foglio di sistema | D-670 · 149 cfd72125 2026-11-25 |  |
+| FE-186 | Condivisione esterna in ingresso (link/testo) | `lib/services/share/external_share.dart` | Un link ricevuto da un'altra app apre l'abbinamento o la raccolta | 145 7760021d 2026-11-24 |  |
+
+## Jam
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-187 | Jam (sessione di ascolto condiviso) | `lib/ui/screens/jam/jam_screen.dart:18 (JamScreen)` | Ospite e partecipanti, coda, uscite, informazioni sul brano | D-71 · jam 4249f250 2026-10-15 |  |
+| FE-188 | Unirsi con codice, QR o vicini | `lib/ui/screens/jam/jam_cards.dart` | Codice a scadenza, scansione, vicini via Bluetooth | D-230 · fase 63 d7a528a3 2026-10-28 | jamNearbyScan, jamBlePermAsked |
+| FE-189 | Jam a distanza (broker) | `lib/ui/screens/settings/jam_remote_settings.dart` | Broker MQTT scelti, amici accettati in automatico | D-251 · 69 6974628c 2026-10-29 | jamBrokers, jamAutoAcceptFriends |
+| FE-190 | Blocco e sospensione degli ospiti | `lib/ui/screens/settings/jam_gate_tiles.dart` | Elenco bloccati e sospesi, sblocca | 69 6974628c 2026-10-29 | jamBlocked, jamSuspended, jamFriends, jamAnnounceKey |
+| FE-191 | Coda della Jam e richieste | `lib/ui/screens/jam/jam_queue_sheet.dart` | Chi ha aggiunto cosa, suggerimenti, rimozione | fase 63 d7a528a3 2026-10-28 |  |
+| FE-192 | Uscite e latenza della Jam | `lib/ui/screens/jam/jam_outputs_sheet.dart` | Scegli l'uscita e regola la compensazione (-500..1000 ms) | fase 11 0fa4b57b 2026-10-16 | jamLatencyMs |
+| FE-193 | Annuncio Bluetooth LE della Jam | `lib/ui/screens/jam/ble_permission.dart` | Permessi e segnale «c'è una Jam qui» (Android) | D-254 · 72 86d06221 2026-11-03 | jamBlePermAsked, jamNearbyScan |
+| FE-194 | Coda messa da parte durante una Jam | `lib/data/settings/settings_store.dart:1188` | La coda di prima torna alla fine della Jam | D-342 · fase 2 766b3748 2026-10-14 | jamAside |
+| FE-195 | Cassa (Speaker Jam, Android) | `lib/ui/screens/jam/speaker_sheets.dart` | Un telefono fa da cassa per un altro; scelta e risposte ricordate | 67 84e9b4bc 2026-10-29 | speakerJam.enabled, speakerJam.permissionAsked, speakerJam.answers |
+| FE-196 | Impostazioni della cassa | `lib/ui/screens/settings/speaker_jam_tiles.dart` | Quali uscite sono casse | 67 84e9b4bc 2026-10-29 | speakerJam.enabled, speakerJam.answers |
+| FE-197 | Video karaoke nella Jam | `lib/services/karaoke_video/karaoke_video_gate.dart` | Il video del karaoke segue la Jam | 131 4949ba53 2026-11-19 |  |
+| FE-198 | Informazioni sul brano della Jam | `lib/ui/screens/jam/jam_track_info_screen.dart:15 (JamTrackInfoScreen)` | Crediti e curiosità del brano in corso per gli ospiti | fase 47 9250c776 2026-10-25 |  |
+
+## Sync, backup e trasloco
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-199 | Backup e ripristino | `lib/ui/screens/settings/backup_section.dart` | Crea file di backup, ripristina o unisci, esporta le playlist | fase 13 176cf69f 2026-10-19 | backupLastAt |
+| FE-200 | Ripristino (conferma e rapporto di unione) | `lib/ui/screens/settings/restore_dialog.dart` | Informazioni, unione o sostituzione, copia l'elenco dei brani non trovati | D-545 · fase 13 176cf69f 2026-10-19 |  |
+| FE-201 | Backup automatico | `lib/ui/screens/settings/auto_backup_tile.dart` | Settimanale; su Android in una cartella scelta; mai all'onboarding | 126 76a16eef 2026-11-17 |  |
+| FE-202 | Controllo del backup settimanale (job) | `lib/providers/startup_providers.dart:105` | All'avvio e a ogni ripresa, senza lavoro in background | 535a8d38 2026-10-20 | autoBackup, backupFolder, backupLastAt |
+| FE-203 | Trasloco da un altro dispositivo | `lib/ui/screens/move/move_screens.dart:166 (MoveRolesScreen)` | Sposta libreria e file fra due dispositivi | D-799 · 179 02f34e75 2026-12-03 | moveOfferSeen |
+| FE-204 | Trasloco: invio e ricezione | `lib/ui/screens/move/move_screens.dart:185 (MoveSendScreen)` | Invia (MoveSendScreen) o ricevi (MoveReceiveScreen) con avanzamento, riepilogo, ripresa | D-801 · 179 02f34e75 2026-12-03 |  |
+| FE-205 | Offerta di trasloco al primo avvio | `lib/ui/screens/move/move_screens.dart:129 (MoveOfferScreen)` | «Vieni da un altro dispositivo?» una volta | D-799 · 179 02f34e75 2026-12-03 | moveOfferSeen |
+
+## Tag e pulizia
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-206 | Tag dell'utente | `lib/ui/screens/tags/tags_screen.dart:28 (TagsScreen)` | Crea, colora, rinomina, elimina tag | fase 20 1d5391a4 2026-10-16 |  |
+| FE-207 | Brani di un tag | `lib/ui/screens/tags/tags_screen.dart:69 (TagTracksScreen)` | Elenco dei brani con quel tag | fase 20 1d5391a4 2026-10-16 |  |
+| FE-208 | Assegna tag (foglio) | `lib/ui/screens/tags/tags_sheet.dart` | Assegna o toglie i tag da uno o più brani | fase 20 1d5391a4 2026-10-16 |  |
+| FE-209 | Modifica i dati del brano | `lib/ui/screens/track_edit_dialog.dart` | Titolo, artista, album, genere, anno, copertina; scrive nel file se scelto | fase 4 452a445a 2026-10-14 | writeTagsToFiles, tagsAlsoInFile |
+| FE-210 | Scrivi i tag nei file | `lib/ui/screens/settings/tag_write_tiles.dart` | Interruttore e copia di sicurezza prima di scrivere | fase 21 ac509568 2026-10-19 | writeTagsToFiles, tagsAlsoInFile |
+| FE-211 | Copie dei tag | `lib/ui/screens/cleanup/tag_backups_screen.dart:24 (TagBackupsScreen)` | File con le copie dei tag prima della scrittura, ripristino | fase 21 ac509568 2026-10-19 |  |
+| FE-212 | Anteprima di arricchimento | `lib/ui/screens/enrich_preview_dialog.dart` | Mostra cosa cambierebbe prima di applicare | fase 5 c999ae1a 2026-10-14 |  |
+| FE-213 | Arricchisci la libreria | `lib/ui/screens/settings/enrich_library_tile.dart` | Avvia o ferma il giro sull'intera libreria | PR #73 970907d8 2026-10-31 | enrichMark |
+| FE-214 | Completamento in background (job) | `lib/providers/startup_providers.dart:38` | Arricchisce la libreria dopo la scansione e a ogni cambio di impostazione | D-276 · fase 53 4e6847ca 2026-10-26 | autoEnrich, enrichOnMetered, enrichMark |
+| FE-215 | Passata di riconoscimento (job) | `lib/services/recognition/track_recognizer.dart` | Riconosce i brani senza dati fidati; una sola passata per versione | 69d 7d107d43 2026-11-02 | recogPassAfter, recogPassDone |
+| FE-216 | Paese degli artisti (job) | `lib/providers/artist_country_providers.dart` | Trova da dove vengono gli artisti, solo con l'arricchimento acceso | fase 93 a4854033 2026-11-06 | autoEnrich |
+| FE-217 | Arricchimento automatico, testi, curiosità, Deezer, AcoustID, crediti | `lib/ui/screens/settings/settings_pages.dart:455` | Interruttori per ciò che l'app può cercare in rete | D-276 · anello 5ef79b00 2026-10-22 | autoEnrich, autoLyrics, autoCuriosities, enrichOnMetered, deezerMeta, acoustId, creditsDetails |
+| FE-218 | Curiosità su brano e artista | `lib/services/online/curiosity_service.dart` | Scheda con una curiosità (Discogs, Wikipedia, YouTube Music) | 52 f56f2c18 2026-10-26 | autoCuriosities |
+| FE-219 | Arricchimento al volo dei brani in streaming | `lib/services/stream/stream_enrich_trigger.dart` | Appena il brano ha la sua riga | D-351 · fase 75 b51e3e42 2026-11-03 | autoEnrich |
+| FE-220 | Eliminazione dei duplicati e unione album | `lib/ui/screens/cleanup/album_merge_dialog.dart` | Unisce album con lo stesso nome | fase 21 0f282c69 2026-10-17 |  |
+
+## Impostazioni e aspetto
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-221 | Impostazioni (indice e pagine) | `lib/ui/screens/settings/settings_screen.dart:18 (SettingsScreen)` | Nove pagine: Aspetto, Riproduzione, Libreria, Daylist, Online, Rete, Backup, Avanzate, Scorciatoie (solo PC) | D-720 · fase 4 452a445a 2026-10-14 |  |
+| FE-222 | Riepiloghi dell'indice | `lib/ui/screens/settings/settings_summaries.dart` | Riga di sintesi per ogni pagina | anello 5ef79b00 2026-10-22 |  |
+| FE-223 | Tema e accento | `lib/ui/screens/settings/theme_tiles.dart:29 (ThemeTiles)` | Temi chiari/scuri/propri e 8 accenti | 27 65f13c36 2026-10-19 | theme, accent, customThemes |
+| FE-224 | Editor del tema | `lib/ui/screens/settings/theme_editor_screen.dart:71 (ThemeEditorScreen)` | Colori, sfondo (immagine, sfumatura, copertina), avvisi di contrasto | D-13 · 27 65f13c36 2026-10-19 | customThemes |
+| FE-225 | Sfondo con immagine | `lib/services/theme/background_image.dart` | Copia l'immagine scelta per lo sfondo | 27 65f13c36 2026-10-19 | customThemes |
+| FE-226 | Sfocatura delle barre | `lib/ui/screens/settings/settings_pages.dart:203` | Solo telefono | anello 5ef79b00 2026-10-22 | blurredChrome |
+| FE-227 | Dimensione del testo | `lib/ui/screens/settings/settings_pages.dart:212` | Piccolo/normale/grande (solo telefono) | D-14 · anello 5ef79b00 2026-10-22 | fontScale |
+| FE-228 | Modalità compatta | `lib/ui/screens/settings/settings_pages.dart:240` | Righe più strette | anello 5ef79b00 2026-10-22 | compactMode |
+| FE-229 | Riduci le animazioni | `lib/ui/screens/settings/settings_pages.dart:245` | Anche se lo chiede il sistema | D-14 · anello 5ef79b00 2026-10-22 | reducedMotion |
+| FE-230 | Lingua | `lib/ui/screens/settings/settings_pages.dart:259` | it, en, de, es, fr, pt; riavvio per l'icona | anello 5ef79b00 2026-10-22 | language |
+| FE-231 | Icona del launcher che segue il tema | `lib/ui/screens/settings/icon_follow_tile.dart` | 16 alias dell'activity per accento e chiaro/scuro (Android) | icona 6f7b9c63 2026-10-22 | iconFollow |
+| FE-232 | Registra la cronologia | `lib/ui/screens/settings/settings_pages.dart:308` | Spegne la cronologia e le statistiche | anello 5ef79b00 2026-10-22 | recordHistory |
+| FE-233 | Annulla dopo un'azione (snackbar) | `lib/ui/widgets/favorite_actions.dart` | «Annulla» dopo preferito, playlist, rimozione; nessun interruttore in UI | fase 4 452a445a 2026-10-14 | showUndoSnackbar |
+| FE-234 | Chiudi nella barra di sistema (PC) | `lib/ui/screens/settings/settings_pages.dart:612` | La X nasconde la finestra se c'è un tray | D-729 · 159 47c72b76 2026-11-25 | closeToTray |
+| FE-235 | Importa e ordina: Avanzate | `lib/ui/screens/settings/advanced_section.dart` | Soglie di abbinamento e ripristino | fase 15 70e5a8e4 2026-10-16 | importSureThreshold, importReviewThreshold |
+| FE-236 | Esporta il registro tecnico | `lib/ui/screens/settings/log_export_tile.dart` | Salva il log (con la versione e il sistema) | fase 13 e1f54870 2026-10-16 |  |
+| FE-237 | Segnala un problema | `lib/ui/screens/settings/report_issue_screen.dart:23 (ReportIssueScreen)` | Apre una segnalazione con anteprima di ciò che viene allegato | 5e6c08b3 2026-10-22 |  |
+| FE-238 | Informazioni, licenze e CC-CEDICT | `lib/ui/screens/settings/settings_pages.dart:643` | Versione, licenza GPL, nota del dizionario | anello 5ef79b00 2026-10-22 |  |
+| FE-239 | Scorciatoie da tastiera (PC) | `lib/ui/shell/shell_keys.dart:142 (ShortcutAction)` | Spazio, Ctrl+frecce, Alt+frecce, F5, Ctrl+, Ctrl+F, /, Ctrl+L, ?, Ctrl+Q | D-718 · 158 a08b404c 2026-11-25 |  |
+| FE-240 | Salvataggio delle impostazioni in pausa | `lib/providers/settings_providers.dart:150` | Scrive le preferenze quando l'app va in pausa | fase 3 dda28df1 2026-10-14 |  |
+
+## Piattaforma
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-241 | Notifica multimediale e tasti (Android) | `lib/services/audio/codecore_audio_handler.dart` | audio_service: notifica, tasti cuffie, Bluetooth | fase 2 2e15ef3c 2026-10-14 |  |
+| FE-242 | Widget «In riproduzione» 4x1 e 2x2 | `android/app/src/main/kotlin/com/codecore/player/NowPlayingWidget.kt` | Titolo, artista, copertina, precedente/pausa/successivo | fase 25 64ba1907 2026-10-17 | widget.title, widget.artist, widget.cover, widget.playing, widget.stamp, widget.readyAt |
+| FE-243 | Tile delle impostazioni rapide | `android/app/src/main/kotlin/com/codecore/player/PlayTileService.kt` | Play/pausa dal pannello rapido | fase 25 64ba1907 2026-10-17 |  |
+| FE-244 | Android Auto e browser multimediali | `lib/services/audio/media_browse_tree.dart` | Preferiti, Playlist, Album, Più ascoltati, Ultimi aggiunti, Radio (fino a 200 voci) | fase 25 8f91e512 2026-10-17 |  |
+| FE-245 | Controlli di sistema su Linux (MPRIS) | `lib/services/audio/mpris_controls.dart` | Il player appare nei controlli del desktop | fase 16 c46bb855 2026-10-19 |  |
+| FE-246 | Controlli di sistema su Windows (SMTC) | `lib/services/audio/smtc_controls.dart` | Overlay dei tasti multimediali | fase 17 19177c09 2026-10-19 |  |
+| FE-247 | Icona nella barra di sistema | `lib/services/window/tray_service.dart:24 (TrayService)` | Menu play/pausa, avanti, mostra/nascondi, esci | D-729 · 159 47c72b76 2026-11-25 | closeToTray |
+| FE-248 | Posizione e dimensione della finestra | `lib/services/window/window_state.dart` | Ricorda l'ultima finestra su questo schermo | D-739 · 159 47c72b76 2026-11-25 | windowBounds |
+| FE-249 | Istanza unica e «Apri con» (PC) | `lib/services/platform/open_files.dart:14 (OpenFiles)` | Un secondo avvio passa i file alla prima; brani in libreria, fuori cartella, portale Flatpak | D-736 · 158 975f2e3b 2026-11-25 |  |
+| FE-250 | Trascina file sulla finestra (PC) | `lib/ui/shell/drop_overlay.dart` | Rilascia file o cartelle per ascoltarli o aggiungerli | 159 47c72b76 2026-11-25 |  |
+| FE-251 | Avviso dati di Flatpak | `lib/ui/screens/onboarding/flatpak_data_dialog.dart` | Spiega dove sono i dati nel sandbox | 160 240e5910 2026-11-25 | flatpakNoticeShown |
+| FE-252 | Importa da altre app (Android: apri/condividi ZIP, CSV, testo) | `android/app/src/main/AndroidManifest.xml:59 (SEND)` | Intent VIEW/SEND per zip/csv e testo che aprono l'import e i link | 65d3ce57 2026-10-23 |  |
+| FE-253 | Link dell'app (itzemany.github.io/FreeKmusic) | `android/app/src/main/AndroidManifest.xml:71` | App Link che apre una raccolta condivisa | (storia non rintracciabile per questo file) |  |
+| FE-254 | Servizio in primo piano per import e download | `android/app/src/main/kotlin/com/codecore/player/ImportService.kt` | Tiene viva l'app mentre importa e scarica | import 4ba5adb1 2026-10-21 |  |
+| FE-255 | Notifiche della condivisione | `android/app/src/main/kotlin/com/codecore/player/ShareNotifications.kt` | Accetta/rifiuta un'offerta, spegni la ricezione | share aca36753 2026-10-15 |  |
+| FE-256 | Servizio companion Bluetooth | `android/app/src/main/kotlin/com/codecore/player/CompanionResume.kt` | Presenza del dispositivo avvia la coda (Android 12+) | 176 d7df1c7a 2026-12-02 | resumeDevices |
+| FE-257 | Pubblica i download in Music/FreeKmusic (MediaStore) | `android/app/src/main/kotlin/com/codecore/player/MediaPublishBridge.kt` | Copia il file finito nella cartella pubblica | libreria ba1cc555 2026-10-21 |  |
+| FE-258 | Riavvio dell'app (cambio lingua o icona) | `lib/services/restart/app_restart.dart` | Processo separato che rilancia l'app | 137 4f76f487 2026-11-23 |  |
+| FE-259 | Schermo acceso (modalità auto) | `lib/services/android/screen_flag.dart` | Tiene lo schermo acceso sulla modalità auto | fase 25 9aac377c 2026-10-17 |  |
+| FE-260 | Sonda delle prestazioni (debug) | `lib/services/perf/perf_probe.dart` | Solo con kPerfProbe, non per l'utente | 28 e4a72dbe 2026-10-20 |  |
+
+## Onboarding, novità e aggiornamenti
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-261 | Onboarding | `lib/ui/screens/onboarding/onboarding_screen.dart:18 (OnboardingScreen)` | Benvenuto, cartelle, archiviazione, online, condivisione, Spotify | D-12 · fase 19 e0d36799 2026-10-16 | onboardingFinished, ytNoticeSeen |
+| FE-262 | Pagine dell'onboarding | `lib/ui/screens/onboarding/onboarding_pages.dart:156 (WelcomePage)` | Le sei pagine dell'introduzione (WelcomePage, FoldersPage, StoragePage, OnlinePage, SharePage, SpotifyPage, tutte _Page) | fase 19 e0d36799 2026-10-16 |  |
+| FE-263 | Novità («Aggiornata alla X») | `lib/ui/screens/settings/whats_new_page.dart:12 (WhatsNewPage)` | Pagina mostrata al primo avvio dopo un aggiornamento | D-640 · 149 cfd72125 2026-11-25 | lastSeenVersion |
+| FE-264 | Aggiornamento dell'app | `lib/ui/screens/settings/update_page.dart:19 (UpdatePage)` | Controlla, scarica, installa (Android) o apre il file (PC) | D-641 · 149 cfd72125 2026-11-25 | lastUpdateCheckDay |
+| FE-265 | Controllo aggiornamenti all'avvio (job) | `lib/ui/screens/settings/update_tiles.dart` | Al massimo una volta al giorno e solo se l'utente lo ha chiesto | D-640 · fase 26 62bdb548 2026-10-17 | checkUpdatesOnStart, lastUpdateCheckDay |
+| FE-266 | Pulizia degli aggiornamenti scaricati (job) | `lib/providers/update_providers.dart:103` | Svuota la cartella dei file scaricati | 132 b66d97f6 2026-11-19 |  |
+
+## Lavori automatici trasversali
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-267 | Avvio «assestato» (porta d'ingresso dei job) | `lib/providers/startup_providers.dart:30` | LAN, controllo aggiornamenti e completamento attendono il primo frame e un attimo | 535a8d38 2026-10-20 |  |
+| FE-268 | Registro sempre vivo | `lib/app.dart:62` | Il Registro registra con i tempi veri di ciò che termina | fase 0 99004427 2026-10-14 |  |
+| FE-269 | Apertura di dislikes.json e import dei vecchi «disliked» | `lib/app.dart:36` | All'avvio, prima di ogni svuotamento dei suggerimenti | D-436 · fase 101 6b5c0a32 2026-11-09 |  |
+| FE-270 | Scadenza dei file del karaoke (job ogni 2 min) | `lib/services/karaoke/separation_service.dart:465` | Toglie le basi e i video karaoke non fissati dopo un tempo | D-632 · 131 4949ba53 2026-11-19 |  |
+| FE-271 | Dimensione della cache immagini (Android) | `lib/main.dart:153` | Calcola il limite dalla memoria del telefono all'avvio | fase 0 99004427 2026-10-14 |  |
+| FE-272 | Orologio e sincronia della Jam | `lib/services/jam/jam_clock.dart` | Allinea gli orologi degli ospiti e corregge la deriva | D-71 · jam 9a40b1e3 2026-10-15 |  |
+| FE-273 | Contratti di «Continua qui» (job) | `lib/providers/continue_providers.dart` | Contratti a scadenza fino al passaggio, poi liberati | D-774 · 172 a788741e 2026-12-01 |  |
+| FE-274 | Scoperta dei dispositivi (annuncio e ascolto) | `lib/services/share/discovery.dart` | Annuncia e cerca i dispositivi sulla rete locale a intervalli | share 756c29a0 2026-10-15 |  |
+
+## Copertura
+
+- Righe FE: 274 in 19 aree (Libreria 38, Riproduzione e coda 22, Player 11, Playlist 15, Ricerca 5, Online, YouTube e streaming 27, Download e offline 11, Karaoke e testi 11, Radio e podcast 16, Home, Mix e Daylist 9, Statistiche e memoria 6, Condivisione LAN e «Continua qui» 15, Jam 12, Sync, backup e trasloco 7, Tag e pulizia 15, Impostazioni e aspetto 20, Piattaforma 20, Onboarding, novità e aggiornamenti 6, Lavori automatici trasversali 8).
+- Schermate: 83 classi `*Screen`/`*Page` trovate in `lib/ui` (7 sono le pagine dell'onboarding), tutte mappate (controllo automatico sul nome della classe nella colonna «Punto d'ingresso» o «Cosa fa»); tutte raggiungibili: nessuna ha zero chiamanti fuori dal proprio file oltre ai fogli/aperture indirette già verificate (`openLyricsEditor`, `scanShareLink`, `openSuggestions`, `showUpdate`, `showWhatsNew`, e le schermate aperte dal proprio file come `ModelsScreen`, `MoveSendScreen`, `DaylistMoodTableScreen`).
+- Chiavi di `shared_preferences`: 153 chiavi (quelle di `AppSettings`, le `const ...Key` e i metodi `read*/write*` di `settings_store.dart`, più le chiavi o famiglie scritte fuori dallo store: `eqPreset.*`, `eqGains.*`, `savedOnlinePlaylist.*`, `importDownloadToo.*`, `jam*` dei segreti, `speakerJam.*`, `radio*`, `widget.*`, `scan_needs_permission`, `mp3DurationFix1`, `sharedUnknownCoverFix1`), tutte elencate nella colonna «Impostazioni» di almeno una riga (verifica automatica: 0 mancanti). Chiave rimossa e non più letta: `downloadOriginal` (la si cancella a ogni scrittura, riga 819 dello store).
+- Chiavi senza controllo nell'interfaccia: `showUndoSnackbar` (letta in 4 punti, modificabile solo da ripristino/sincronizzazione; vedi F-600). Chiavi con controllo fuori da Impostazioni: `jamLatencyMs` (foglio delle uscite della Jam), `playbackSpeed`, `karaokeLevel`, `radioOnlyCountry`, `libraryGrid/Density`, `sidePanel`, `recentSearches`.
+- Lavori automatici: 47 mappati (tabella sotto); 0 non mappati.
+
+| Lavoro automatico | Riga |
+|---|---|
+| shareAutoStartProvider (server LAN e annuncio) | FE-178 |
+| activityLogProvider | FE-268 |
+| equalizerApplierProvider | FE-049 |
+| karaokeBaseApplierProvider | FE-139 |
+| karaokeAutoProvider | FE-139 |
+| streamEnrichTriggerProvider | FE-219 |
+| outputRouteSyncProvider | FE-058 |
+| resumeOnConnectProvider | FE-056 |
+| volumeZeroPauseProvider | FE-052 |
+| settingsFlushOnPauseProvider | FE-240 |
+| importNotificationProvider | FE-254 |
+| releaseCheckControllerProvider (timer orario) | FE-116 |
+| dislikeStoreProvider | FE-269 |
+| enrichCompleterStartProvider | FE-214 |
+| mp3LengthFixStartProvider | FE-029 |
+| permissionRescanProvider | FE-013 |
+| autoBackupStartProvider | FE-202 |
+| trashSweepStartProvider | FE-020 |
+| podcastOrphansStartProvider | FE-154 |
+| offlineStartProvider | FE-127 |
+| genreRereadStartProvider | FE-028 |
+| artistCountryStartProvider | FE-216 |
+| updatesCleanupProvider | FE-266 |
+| updateOnStartProvider / whatsNewOnStartProvider | FE-265 |
+| startupSettledProvider | FE-267 |
+| main: ripristino coda + persistence.start (timer di salvataggio) | FE-054 |
+| main: openFilesProvider.start (Linux/Windows) | FE-249 |
+| main: WindowTitle (Linux/Windows) | FE-071 |
+| main: miniature copertine + prune tombstone (5 s dopo il primo frame) | FE-031 |
+| main: cache immagini da /proc/meminfo (Android) | FE-271 |
+| main: vanishedTracksProvider (onStreamGone) | FE-111 |
+| main: karaokeVideoProvider | FE-068 |
+| main: TrayService.start | FE-247 |
+| main: Mpris/SMTC attach | FE-245 |
+| main: PerfProbe (solo kPerfProbe) | FE-260 |
+| main: StreamCache.dropLeftBehind | FE-108 |
+| Timer sleep (sleep_timer_provider) | FE-053 |
+| Timer scadenza karaoke (2 min) | FE-270 |
+| Timer jam_clock / jam_sync / jam_output | FE-272 |
+| Timer continue_providers (contratti) | FE-273 |
+| Timer discovery / share_hub | FE-274 |
+| SharedCoverFix una tantum | FE-030 |
+| Passata di riconoscimento una tantum per versione | FE-215 |
+| Podcast refreshIfStale all'apertura (non è un job) | FE-155 |
+| Radio saved_refresh | FE-146 |
+| Download queue / offline runner | FE-119 |
+| Android: ImportService, ReceiveService, widget update, Companion, release notifier | FE-254 |
+
+### Non mappato o dubbio
+
+- Nessuna schermata irraggiungibile e nessuna chiave orfana in senso stretto; l'unico caso limite è `showUndoSnackbar` (nessun interruttore).
+- Il campo «Origine» è il primo commit del file d'ingresso: per 3 righe (FE-009, FE-010, FE-253) la storia del file non è rintracciabile (file spostato); la decisione D-NN è indicata solo dove il registro la nomina con certezza.
+- Non letti riga per riga: i widget di `lib/ui/widgets` che non sono menu o fogli con azioni (skeleton, marquee, ring_progress, ecc.), `lib/ui/theme`, e i dettagli delle schermate Jam (`jam_cards`, `jam_parts`); sono coperti dalla riga della loro schermata madre.
+- Le descrizioni a una riga derivano dal nome del file, dalle chiavi ARB in italiano e dal codice d'ingresso; non sono state provate eseguendo l'app. Vanno lette come inventario, non come specifica.
