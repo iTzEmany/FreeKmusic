@@ -530,7 +530,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   bool get _busy {
     final s = _service;
     if (s == null) return false;
-    return s.hasOpenOutgoing || _cancels.isNotEmpty || (_jam?.hosting ?? false) || _sharingWith != null; // a lease nobody fetched from keeps nothing up
+    return s.hasOpenOutgoing || _cancels.isNotEmpty || (_jam?.hosting ?? false) || _sharingWith != null || leases.hasPending; // a fresh lease nobody fetched from yet holds the hub up for kContinueFirstFetch
   }
 
   void _maybeStop() {

@@ -20,5 +20,8 @@ const kContinueServeTimeout = Duration(seconds: 20);
 /// How long the file lease of a handover is good for.
 const kContinueLeaseTtl = Duration(hours: 12);
 
+/// How long a granted lease nobody fetched from yet keeps the hub up.
+const kContinueFirstFetch = Duration(minutes: 2);
+
 /// Header that carries the secret of a lease on the plain HTTP file route (like `x-jam-file`).
 const continueFileHeader = 'x-continue-file';

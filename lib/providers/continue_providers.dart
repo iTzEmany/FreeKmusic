@@ -7,22 +7,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../core/constants.dart' show kEnableYoutube;
 import '../data/repositories/backup_queries.dart' show trackRefFor;
+import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/audio/online_entries.dart' show LanSource, isOnlineId;
 import '../services/audio/play_queue.dart' show PlayRepeat;
 import '../services/backup/track_resolver.dart';
 import '../services/backup/user_data.dart';
+import '../services/online/download_index.dart' show DownloadIndex;
 import '../services/share/continue_limits.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/continue_snapshot.dart';
 import '../services/share/discovery.dart' show Peer;
-import '../services/stream/stream_key.dart' show displayArtist, isStreamKey, streamResultOf;
+import '../services/stream/stream_key.dart' show displayArtist, isStreamKey, keyOfStreamPath, streamResultOf;
 import 'database_providers.dart';
 import 'jam_providers.dart';
 import 'player_providers.dart';
 import 'settings_providers.dart' show settingsProvider;
 import 'share_hub.dart';
 import 'share_providers.dart';
+import 'youtube_providers.dart' show downloadIndexProvider;
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 
 export '../services/share/continue_limits.dart'
@@ -264,13 +267,32 @@ class _HandlerPlayer implements ContinuePlayer {
 
   @override
   Future<Map<int, String>> pathsOf(List<int> ids) async {
-    // Music files only (kind 0): a saved stream or an episode has no file the arrival could use.
-    final rows = [
-      for (final t in await _ref.read(trackRepositoryProvider).getByIdsLight([for (final i in ids) if (!isOnlineId(i)) i]))
-        if (t.kind == 0) t,
+    final out = <int, String>{};
+    final online = _ref.read(onlineEntriesProvider);
+    DownloadIndex? index;
+    try {
+      index = kEnableYoutube ? await _ref.read(downloadIndexProvider.future) : null;
+    } on Object catch (e, st) {
+      AppLog.w('continue: download index not available, streams are not served', e, st);
+    }
+    // Downloaded streams: a saved stream row, or an online entry, whose video is in the download index.
+    Future<void> addStream(int id, String? key) async {
+      final path = key == null ? null : await index?.existingPathForKey(key);
+      if (path != null) out[id] = path;
+    }
+    final streams = <Future<void>>[
+      for (final id in ids)
+        if (isOnlineId(id)) addStream(id, online?.entryOf(id)?.result.indexKey),
     ];
-    final there = await Future.wait([for (final t in rows) File(t.path).exists()]);
-    return {for (var i = 0; i < rows.length; i++) if (there[i]) rows[i].id: rows[i].path};
+    final rows = await _ref.read(trackRepositoryProvider).getByIdsLight([for (final i in ids) if (!isOnlineId(i)) i]);
+    // Music files (kind 0) are served as they are; a saved stream only when downloaded; an episode never.
+    for (final t in rows) {
+      if (t.kind == kStreamKind) streams.add(addStream(t.id, keyOfStreamPath(t.path)));
+    }
+    final music = [for (final t in rows) if (t.kind == 0) t];
+    final there = await Future.wait([for (final t in music) File(t.path).exists()]);
+    await Future.wait(streams);
+    return {for (var i = 0; i < music.length; i++) if (there[i]) music[i].id: music[i].path, ...out};
   }
 
   @override
@@ -349,6 +371,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   DateTime? _undoAt;
   String? _listeningOnId, _listeningOnName;
   bool _busy = false;
+  int _applyGen = 0; // bumped when an apply times out: a late apply must do nothing
   final _lanFailedIds = <int>{}; // distinct tracks: the same one failing twice counts once
   Future<void>? _running; // the read under way (poll or sheet)
   bool _foreground = true;
@@ -369,8 +392,13 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     // the notifier.
     ref.listen(isPlayingProvider, (_, p) {
       if (p.value != true || _busy) return;
+      if (_listeningOnId == null) {
+        _hub.leases.revokeStale(); // a handoff that never completed: its lease is not needed any more
+        return;
+      }
+      // Only once the arrival confirmed it plays (handleRelease): before, the lease is still being fetched from.
       _hub.leases.revokeAll(); // the departure plays again: the arrival gets no more files from it
-      if (_listeningOnId != null) _clearListening();
+      _clearListening();
     });
     _hub.continueHost = this;
     _player.onLanFailed = (id) {
@@ -611,7 +639,17 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         final pin = _pinOf(peerId);
         final s = await _client.state(peer, pin: pin, lan: true).timeout(ref.read(continueTimeoutProvider));
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        final applied = await _apply(s, peer.host);
+        final before = _player.read();
+        final ({int skipped, PlayerState before})? applied;
+        try {
+          applied = await _apply(s, peer.host).timeout(ref.read(continueApplyTimeoutProvider));
+        } on TimeoutException {
+          AppLog.w('continue: the queue took too long to start, put back');
+          _applyGen++; // the late apply puts back by itself if it lands
+          _undo = _undoAt = null;
+          await _revert(before);
+          rethrow; // _guard shows «did not answer»: never «Continua da»
+        }
         if (applied == null) {
           return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name, skipped: s.tracks.length);
         }
@@ -656,7 +694,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
 
   Future<void> _revert(PlayerState before) async {
     try {
-      await _player.write(before, play: before.playing);
+      await _player.write(before, play: before.playing).timeout(ref.read(continueApplyTimeoutProvider));
     } on Object catch (e, st) {
       AppLog.w('continue: could not put the queue back', e, st);
     }
@@ -687,7 +725,12 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     );
     if (snap == null || leaseFor == null || !snap.paths.any((p) => p != null)) return snap;
     final lease = _hub.leases.grant(paths: snap.paths, peerId: leaseFor);
-    return snap.withLan(ContinueLanInfo(port: _hub.port!, lease: lease.id, secret: lease.secret));
+    return snap.withLan(ContinueLanInfo(
+      port: _hub.port!,
+      lease: lease.id,
+      secret: lease.secret,
+      servable: [for (var i = 0; i < snap.paths.length; i++) if (snap.paths[i] != null) i],
+    ));
   }
 
   /// Runs [body] as the one handover under way here; a second one at the same time gets [ContinueFailure.busy].
@@ -730,6 +773,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
           applied = await _apply(s, _peer(device?.id ?? '')?.host ?? callerHost).timeout(ref.read(continueApplyTimeoutProvider));
         } on TimeoutException {
           AppLog.w('continue: the queue took too long to start, put back');
+          _applyGen++;
           _undo = _undoAt = null;
           await _revert(before);
           return false;
@@ -750,15 +794,25 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         _listeningOnName = d.name;
       });
 
+  /// Whether track [i] comes from the departure: when it declares what it serves, exactly that (before
+  /// Online or Skipped, after a local copy); an older one (no list) is guessed for what is missing here.
+  static bool _overLan(Set<int>? servable, ContinueTrack found, TrackRef ref, int i) {
+    if (servable == null) return found is ContinueSkipped && ref.streamKey == null;
+    return found is! ContinueLocal && servable.contains(i);
+  }
+
   /// Puts [s] in the player keeping what is there for «Annulla»; returns how many tracks were left out, null
   /// (and nothing changed) when none could play. A track missing here (or a different cut, R95) comes from the
   /// departure at [host] when the snapshot has a lease; without one it is skipped.
   Future<({int skipped, PlayerState before})?> _apply(ContinueSnapshot s, String? host) async {
+    final gen = ++_applyGen; // a timeout bumps it: this apply is then stale and must change nothing
     final found = await _player.resolve(s.tracks);
+    if (gen != _applyGen) return null;
     final lan = s.lan;
+    final servable = lan?.servable?.toSet();
     final plan = [
       for (var i = 0; i < found.length; i++)
-        if (found[i] is ContinueSkipped && lan != null && host != null && s.tracks[i].streamKey == null)
+        if (lan != null && host != null && _overLan(servable, found[i], s.tracks[i], i))
           ContinueLan(LanSource(
               uri: lan.uriOf(host, i),
               headers: lan.headers,
@@ -800,6 +854,14 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         ),
         play: true, // the arrival plays even if the departure was paused (R-283)
       );
+      if (gen != _applyGen) {
+        // Landed after the timeout, which already put the old queue back: do it again, set no undo.
+        for (final i in kept) {
+          if (plan[i] is ContinueLan) _player.forgetLan(ids[i]);
+        }
+        await _revert(before);
+        return null;
+      }
     } on Object {
       for (final i in kept) {
         if (plan[i] is ContinueLan) _player.forgetLan(ids[i]); // never got in the queue
@@ -809,6 +871,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     }
     _undo = before;
     _undoAt = _now(); // after the write: the window is the whole snackbar, however slow the player was
-    return (skipped: s.tracks.length - kept.length, before: before);
+    final skipped = [for (var i = s.index; i < plan.length; i++) if (plan[i] is ContinueSkipped) i].length;
+    return (skipped: skipped + s.dropped, before: before);
   }
 }
