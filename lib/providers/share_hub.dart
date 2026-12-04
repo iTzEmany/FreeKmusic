@@ -83,12 +83,16 @@ class ShareHubState {
   );
 }
 
-/// Owns the offer endpoint and the discovery beacon. It runs while someone
-/// needs it (Share screen open, "receive from LAN" on) or an outgoing offer
-/// is still open, so the sender can leave the screen.
 /// Where received files are written: Android 11+ refuses the public folder, so the work folder.
-Future<Directory> receiveDir(String publicBase) async => Directory(p.join(
-    await publishesToMediaStore() ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
+Future<Directory> receiveDir(String publicBase) async {
+  final through = await publishesToMediaStore();
+  final dir = Directory(p.join(through ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
+  // Once per session: a `.part` left by an interrupted receive in the work folder never completes.
+  if (through) await (_staleReceive ??= dir.create(recursive: true).then(removeStalePartFiles));
+  return dir;
+}
+
+Future<void>? _staleReceive;
 
 /// Publishes a received file (a no-op below Android 11); a refused publish drops the work copy.
 Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String path) async {
@@ -104,6 +108,9 @@ Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String
   }
 }
 
+/// Owns the offer endpoint and the discovery beacon. It runs while someone
+/// needs it (Share screen open, "receive from LAN" on) or an outgoing offer
+/// is still open, so the sender can leave the screen.
 class ShareHubNotifier extends Notifier<ShareHubState> {
   OfferService? _service;
   DeviceIdentity? _identity;
@@ -703,6 +710,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     final saved = <String>[];
     final savedItems = <String, OfferItem>{};
     var reached = false;
+    var doneSent = false;
     try {
       // Only files need a folder: an offer of streams alone saves rows.
       final base = o.items.isEmpty
@@ -717,6 +725,9 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       }
       // Android 11+: scoped storage refuses files straight in Music, so receive in the work folder and publish.
       final out = await receiveDir(base?.$1.path ?? '');
+      Object? failure;
+      StackTrace? failureSt;
+      try {
       for (final item in o.items) {
         if (cancel.isCancelled) break;
         await for (final e in client.downloadOfferItem(
@@ -736,6 +747,11 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         }
         o.received++;
         _service?.notify();
+      }
+      } on Object catch (e, st) {
+        // Files already published still get their row and tags; the offer fails after that.
+        failure = e;
+        failureSt = st;
       }
       if (saved.isNotEmpty && base != null) {
         await ref
@@ -772,7 +788,8 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           credits: ref.read(creditsRepositoryProvider),
         );
       }
-      if (pl != null && !cancel.isCancelled) {
+      // A failed offer writes no playlist: it would be missing songs.
+      if (pl != null && !cancel.isCancelled && failure == null) {
         try {
           final id = await writeReceivedPlaylist(
             playlist: pl,
@@ -790,10 +807,12 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           AppLog.w('received playlist not written', e, st);
         }
       }
+      if (failure != null) Error.throwWithStackTrace(failure, failureSt!);
       reached = !cancel.isCancelled;
       o.status = o.received == o.items.length
           ? OfferStatus.done
           : OfferStatus.failed;
+      doneSent = true;
       try {
         await client.offerAction(
           o.fromHost,
@@ -816,11 +835,13 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       AppLog.w('offer download failed: $e', e, st);
       o.status = OfferStatus.failed;
       state = state.copyWith(error: LanError.failed);
-      try {
+      if (!doneSent) {
+        try {
         await client.offerAction(o.fromHost, o.fromPort, o.offerId, 'done', o.token,
             tlsPort: o.fromTlsPort, pin: _pinOf(o.fromId));
       } on LanException {
         // Informational only.
+      }
       }
     } finally {
       _cancels.remove(o.offerId);
