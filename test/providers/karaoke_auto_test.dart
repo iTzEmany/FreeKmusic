@@ -98,9 +98,11 @@ class _Separator implements Separator {
     required String accompaniment,
     void Function(double fraction)? onProgress,
   }) async {
-    inputs.add(input);
     await File(output).writeAsBytes([1]);
     await File(voiceOutput).writeAsBytes([1]);
+    // Recorded together with the gate (no await between): a cancel seen after the input is
+    // visible must find the gate, else it is lost and the job hangs (slow Windows writes).
+    inputs.add(input);
     if (!hold) return;
     final g = Completer<void>();
     _gates.add(g);
@@ -155,7 +157,17 @@ class _Net extends NetworkProbe {
 void main() {
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('karaoke_auto'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  // Windows: a separation job may still hold a file for a moment after the test body.
+  tearDown(() async {
+    for (var i = 0; ; i++) {
+      try {
+        return tmp.deleteSync(recursive: true);
+      } on FileSystemException {
+        if (i == 40) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+  });
 
   Future<void> until(bool Function() ok) async {
     for (var i = 0; i < 60 && !ok(); i++) {
@@ -445,7 +457,7 @@ void main() {
         await until(() => s.sep.inputs.length == 2);
         final r = await s.svc
             .mixFor(s.keys[0], 0)
-            .timeout(const Duration(seconds: 2));
+            .timeout(const Duration(seconds: 10));
         expect(r.status, MixStatus.file);
         expect(s.sep.cancels, 1);
         // The prefetch starts again afterwards.

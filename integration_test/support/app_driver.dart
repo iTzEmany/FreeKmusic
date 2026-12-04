@@ -4,19 +4,23 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:codecore/app.dart';
+import 'package:codecore/core/app_info.dart' show kAppVersion;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
+import 'package:codecore/providers/permission_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/stream_providers.dart' show streamCacheProvider;
 import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/crossfade_engine.dart';
 import 'package:codecore/services/audio/just_audio_backend.dart';
 import 'package:codecore/services/audio/play_queue.dart';
+import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,7 +62,8 @@ Uint8List sineWav(double seconds, {double hz = 440, int rate = 22050}) {
 /// The real app (real audio backend, real scanner) on a database and a music
 /// folder in a temporary directory: nothing of the user's is touched.
 class AppUnderTest {
-  AppUnderTest._(this.dir, this.db, this.handler, this.store, this.musicDir, this.coversDir);
+  AppUnderTest._(this.dir, this.db, this.handler, this.store, this.musicDir, this.coversDir, this.streamCache);
+  final StreamCache streamCache;
 
   final Directory dir, musicDir, coversDir;
   final AppDatabase db;
@@ -87,7 +92,13 @@ class AppUnderTest {
       onError: (_) {},
       history: PlayHistoryRepository(db),
     );
-    return AppUnderTest._(dir, db, handler, await SettingsStore.open(), music, covers);
+    // main.dart opens the cache before runApp; the separation service watches it on start.
+    final cache = StreamCache(Directory(p.join(dir.path, 'stream_cache')));
+    await cache.open();
+    final store = await SettingsStore.open();
+    // A library already full looks like an update: «Novità» would cover the screen mid-test.
+    await store.writeLastSeenVersion(kAppVersion);
+    return AppUnderTest._(dir, db, handler, store, music, covers, cache);
   }
 
   List<Override> get overrides => [
@@ -97,6 +108,10 @@ class AppUnderTest {
         audioHandlerProvider.overrideWithValue(handler),
         playerErrorsProvider.overrideWithValue(const Stream.empty()),
         coversDirProvider.overrideWithValue(coversDir),
+        streamCacheProvider.overrideWithValue(streamCache),
+        // The emulator's test install has no READ_MEDIA_AUDIO: the library would show only the
+        // permission notice (run 47242437540). The test music lives in the app's own folder.
+        audioPermissionProvider.overrideWith(_Granted.new),
       ];
 
   Widget get app => ProviderScope(overrides: overrides, child: const CodecoreApp());
@@ -152,4 +167,9 @@ Future<void> waitFor(WidgetTester tester, bool Function() test,
     if (DateTime.now().isAfter(end)) fail(reason ?? 'condition not met within $within');
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+class _Granted extends AudioPermission {
+  @override
+  bool build() => true;
 }

@@ -81,8 +81,9 @@ final ytDlpStatusProvider = FutureProvider<YtDlpStatus>((ref) async {
   // Desktop builds ship no yt-dlp: fetch it (or a fresh one) in the background.
   // Not in `flutter test`, which must never reach the network.
   if (kEnableYoutube && isDesktop && !Platform.environment.containsKey('FLUTTER_TEST')) {
-    unawaited(Future(
-        () => ref.read(ytDlpUpdateProvider.notifier).autoUpdate(v)));
+    unawaited(Future(() {
+      if (ref.mounted) ref.read(ytDlpUpdateProvider.notifier).autoUpdate(v); // the provider may be gone by now
+    }));
   }
   return YtDlpStatus(v);
 });
