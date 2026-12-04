@@ -1,4 +1,7 @@
+import 'package:codecore/core/platform.dart';
+import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/share/share_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,4 +29,36 @@ void main() {
     expect(find.text('PIN'), findsWidgets);
     await h.dispose(tester);
   });
+
+  for (final on in [false, true]) {
+    testWidgets('share screen: LAN row on desktop, receiveFromLan=$on', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(500, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      debugIsDesktopOverride = true;
+      addTearDown(() => debugIsDesktopOverride = null);
+      final h = await Harness.create(tester, tracks: 2);
+      await h.pump(tester, const ShareScreen());
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(ShareScreen)),
+      );
+      if (on) {
+        c
+            .read(settingsProvider.notifier)
+            .update((s) => s.copyWith(receiveFromLan: true));
+        await tester.pump();
+      }
+      final row = find.text('Ricevi dalla rete locale');
+      expect(row, on ? findsNothing : findsOneWidget);
+      if (!on) {
+        await tester.tap(row);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(c.read(settingsProvider).receiveFromLan, isTrue);
+        expect(row, findsNothing);
+      }
+      await h.dispose(tester);
+    });
+  }
 }

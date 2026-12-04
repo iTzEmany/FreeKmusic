@@ -1555,7 +1555,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDevicesHint.
   ///
   /// In it, this message translates to:
-  /// **'Nessun dispositivo trovato. Apri Condivisione anche sull’altro dispositivo, sulla stessa rete.'**
+  /// **'Nessun dispositivo trovato. Apri Condivisione sull’altro dispositivo, sulla stessa rete, oppure attiva lì «Ricevi dalla rete locale».'**
   String get noDevicesHint;
 
   /// No description provided for @sendToDevice.
@@ -1671,6 +1671,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ricevi dalla rete locale'**
   String get receiveFromLan;
+
+  /// No description provided for @receiveFromLanDesktopHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Così questo computer resta visibile agli altri dispositivi anche dopo un riavvio, senza aprire Condivisione.'**
+  String get receiveFromLanDesktopHint;
 
   /// No description provided for @receiveFromLanHint.
   ///

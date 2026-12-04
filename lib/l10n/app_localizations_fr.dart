@@ -880,7 +880,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noDevicesHint =>
-      'Aucun appareil trouvé. Ouvrez aussi Partage sur l’autre appareil, sur le même réseau.';
+      'Aucun appareil trouvé. Ouvrez Partage sur l’autre appareil, sur le même réseau, ou activez-y « Recevoir depuis le réseau local ».';
 
   @override
   String sendToDevice(String name) {
@@ -948,6 +948,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get receiveFromLan => 'Recevoir depuis le réseau local';
+
+  @override
+  String get receiveFromLanDesktopHint =>
+      'Ainsi cet ordinateur reste visible des autres appareils même après un redémarrage, sans ouvrir Partage.';
 
   @override
   String get receiveFromLanHint =>

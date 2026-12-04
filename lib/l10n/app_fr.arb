@@ -414,7 +414,7 @@
   "normalizeVolumeHint": "Utilise le ReplayGain des fichiers pour atténuer les titres trop forts",
   "nearbyDevices": "Appareils à proximité",
   "searchingDevices": "Recherche d’appareils sur le réseau…",
-  "noDevicesHint": "Aucun appareil trouvé. Ouvrez aussi Partage sur l’autre appareil, sur le même réseau.",
+  "noDevicesHint": "Aucun appareil trouvé. Ouvrez Partage sur l’autre appareil, sur le même réseau, ou activez-y « Recevoir depuis le réseau local ».",
   "sendToDevice": "Envoyer à {name}",
   "@sendToDevice": {
     "placeholders": {
@@ -475,6 +475,7 @@
   },
   "manualConnection": "Connexion manuelle (IP et PIN)",
   "receiveFromLan": "Recevoir depuis le réseau local",
+  "receiveFromLanDesktopHint": "Ainsi cet ordinateur reste visible des autres appareils même après un redémarrage, sans ouvrir Partage.",
   "receiveFromLanHint": "Rend l’appareil visible et reçoit les demandes même en arrière-plan. Sur Android, une notification permanente permet de le désactiver",
   "receiveServiceTitle": "FreeKmusic est visible sur le réseau",
   "receiveServiceText": "Prêt à recevoir des titres des appareils à proximité",
