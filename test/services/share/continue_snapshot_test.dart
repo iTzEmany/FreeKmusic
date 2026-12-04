@@ -171,6 +171,42 @@ void main() {
     expect(s.paths, ['/m/1.mp3', '/m/3.mp3']);
     expect(s.toJson().containsKey('paths'), isFalse);
   });
+
+  group('servable', () {
+    Map<String, Object?> withLan(Object? servable) {
+      final j = _build(n: 10)!.toJson();
+      return {
+        ...j,
+        'lan': {'port': 1, 'lease': _lease, 'secret': _secret, 'servable': ?servable},
+      };
+    }
+
+    test('is run-length encoded and survives the round trip; absent stays null', () {
+      final info = ContinueLanInfo(port: 1, lease: _lease, secret: _secret, servable: const [0, 1, 2, 5, 6, 7, 9]);
+      expect(info.toJson()['servable'], [0, 3, 5, 3, 9, 1]);
+      final s = ContinueSnapshot.fromJson(withLan([0, 3, 5, 3, 9, 1]))!;
+      expect(s.lan!.servable, [0, 1, 2, 5, 6, 7, 9]);
+      expect(ContinueSnapshot.fromJson(withLan(null))!.lan!.servable, isNull);
+    });
+
+    test('out of range, unsorted, overlapping or oversized lists are ignored (the old guessing)', () {
+      for (final bad in <Object?>[
+        [0, 11], [10, 1], [-1, 2], [3, 2, 4, 1], [5, 1, 2, 1], [0, 0], ['a', 1], [1], 'x', 5,
+        [for (var i = 0; i < 2 * kMaxContinueTracks + 2; i++) 1],
+      ]) {
+        final s = ContinueSnapshot.fromJson(withLan(bad));
+        expect(s, isNotNull, reason: '$bad');
+        expect(s!.lan!.servable, isNull, reason: '$bad');
+      }
+    });
+  });
+
+  test('entries from the current one on that could not be described are counted as dropped', () {
+    final s = _build(n: 6, index: 2, refOf: (i) => i == 2 || i == 4 || i == 0 ? null : _ref(i))!;
+    expect(s.dropped, 2); // the current and a later one; the one behind it does not count
+    expect(ContinueSnapshot.fromJson(s.toJson())!.dropped, 2);
+    expect(_build()!.toJson().containsKey('dropped'), isFalse);
+  });
 }
 
 const _lease = '0123456789abcdef';

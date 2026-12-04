@@ -15,12 +15,25 @@ class ContinueLeases {
   /// Called with the lease id at each file served (172.2 starts the Android notice at the first one).
   void Function(String leaseId)? onServed;
 
-  /// A lease for the arrival [peerId] (it replaces that peer's earlier one). [paths]: file of each snapshot
-  /// track by index, null where it cannot be served (online, missing).
+  /// A lease for the arrival [peerId]. [paths]: file of each snapshot track by index, null where it cannot be
+  /// served (online, missing). The peer's live lease for the same [paths] is reused (a second tap must not
+  /// 403 the first attempt, and the ttl restarts); one for other paths is replaced.
   ({String id, String secret}) grant({required List<String?> paths, String? peerId}) {
-    if (peerId != null) _byId.removeWhere((_, l) => l.peerId == peerId);
+    if (peerId != null) {
+      for (final e in _byId.entries.toList()) {
+        final l = e.value;
+        if (l.peerId != peerId) continue;
+        if (_now().isBefore(l.expires) && _sameList(l.paths, paths)) {
+          l
+            ..expires = _now().add(ttl)
+            ..grantedAt = _now();
+          return (id: e.key, secret: l.secret);
+        }
+        _byId.remove(e.key);
+      }
+    }
     final id = _token(8), secret = _token(24);
-    _byId[id] = _Lease(peerId, secret, List.unmodifiable(paths), _now().add(ttl));
+    _byId[id] = _Lease(peerId, secret, List.unmodifiable(paths), _now().add(ttl), _now());
     onGranted?.call();
     return (id: id, secret: secret);
   }
@@ -39,6 +52,7 @@ class ContinueLeases {
   /// Counts a served file of [id].
   void served(String id) {
     servedCount++;
+    _byId[id]?.served = true;
     onServed?.call(id);
   }
 
@@ -74,6 +88,13 @@ class ContinueLeases {
 
   bool get isEmpty => active == 0;
 
+  /// A live lease nobody fetched from yet, granted less than [kContinueFirstFetch] ago: the arrival is about to
+  /// call, so the hub stays up (bounded: it cannot pin the hub for the whole ttl).
+  bool get hasPending {
+    final now = _now();
+    return _byId.values.any((l) => !l.served && now.isBefore(l.expires) && now.difference(l.grantedAt) < kContinueFirstFetch);
+  }
+
   _Lease? _live(String id) {
     final l = _byId[id];
     if (l == null) return null;
@@ -82,6 +103,14 @@ class ContinueLeases {
       return null;
     }
     return l;
+  }
+
+  static bool _sameList(List<String?> a, List<String?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   String _token(int bytes) => [for (var i = 0; i < bytes; i++) _rng.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
@@ -98,12 +127,13 @@ class ContinueLeases {
 }
 
 class _Lease {
-  _Lease(this.peerId, this.secret, this.paths, this.expires);
+  _Lease(this.peerId, this.secret, this.paths, this.expires, this.grantedAt);
 
   final String? peerId;
   final String secret;
   final List<String?> paths;
-  final DateTime expires;
+  DateTime expires, grantedAt;
+  bool served = false;
 }
 
 /// Answer of [ContinueLeases.lookup]: a file, or why there is none.

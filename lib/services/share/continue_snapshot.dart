@@ -21,23 +21,57 @@ final _leaseRe = RegExp(r'^[0-9a-f]{16}$');
 final _secretRe = RegExp(r'^[0-9a-f]{48}$');
 
 class ContinueLanInfo {
-  const ContinueLanInfo({required this.port, required this.lease, required this.secret});
+  const ContinueLanInfo({required this.port, required this.lease, required this.secret, this.servable});
 
   final int port;
   final String lease;
   final String secret;
 
-  Map<String, Object?> toJson() => {'port': port, 'lease': lease, 'secret': secret};
+  /// Sorted queue indices the departure can serve; null = unknown (an older peer): the arrival then guesses.
+  final List<int>? servable;
 
-  /// Null for anything malformed.
-  static ContinueLanInfo? fromJson(Object? j) {
+  /// Run-length encoded on the wire as `[start, length, start, length, ...]` (a long queue stays small).
+  Map<String, Object?> toJson() => {'port': port, 'lease': lease, 'secret': secret, 'servable': ?_encode(servable)};
+
+  static List<int>? _encode(List<int>? idx) {
+    if (idx == null) return null;
+    final out = <int>[];
+    for (final i in idx) {
+      if (out.isNotEmpty && out[out.length - 2] + out.last == i) {
+        out[out.length - 1]++;
+      } else {
+        out..add(i)..add(1);
+      }
+    }
+    return out;
+  }
+
+  /// Runs of ascending, non overlapping, in-range indices (below [count]) and at most [kMaxContinueTracks] of
+  /// them; anything else is ignored (null = the old guessing behavior).
+  static List<int>? _decode(Object? j, int? count) {
+    if (j is! List || count == null || j.length.isOdd || j.length > 2 * kMaxContinueTracks) return null;
+    final out = <int>[];
+    var next = 0;
+    for (var k = 0; k < j.length; k += 2) {
+      final start = j[k], len = j[k + 1];
+      if (start is! int || len is! int || len < 1 || start < next || start + len > count) return null;
+      for (var i = start; i < start + len; i++) {
+        out.add(i);
+      }
+      next = start + len;
+    }
+    return out;
+  }
+
+  /// Null for anything malformed. [trackCount]: tracks of the snapshot, to check `servable` against.
+  static ContinueLanInfo? fromJson(Object? j, {int? trackCount}) {
     if (j is! Map) return null;
     final port = j['port'], lease = j['lease'], secret = j['secret'];
     if (port is! int || port < 1 || port > 65535) return null;
     // Exactly what ContinueLeases generates: it goes raw into a URL path and a header.
     if (lease is! String || !_leaseRe.hasMatch(lease)) return null;
     if (secret is! String || !_secretRe.hasMatch(secret)) return null;
-    return ContinueLanInfo(port: port, lease: lease, secret: secret);
+    return ContinueLanInfo(port: port, lease: lease, secret: secret, servable: _decode(j['servable'], trackCount));
   }
 
   /// Address of track [n] on [host], and the header that opens it.
@@ -62,6 +96,7 @@ class ContinueSnapshot {
     this.volume = 1,
     this.lan,
     this.paths = const [],
+    this.dropped = 0,
   });
 
   final List<TrackRef> tracks;
@@ -87,10 +122,13 @@ class ContinueSnapshot {
   /// File of each track by index, null where it cannot be served. Departure only: it never travels.
   final List<String?> paths;
 
+  /// Queue entries from the current one on that the departure could not describe (left out of [tracks]).
+  final int dropped;
+
   ContinueSnapshot withLan(ContinueLanInfo l) => ContinueSnapshot(
         tracks: tracks, index: index, positionMs: positionMs, readAtMs: readAtMs, playing: playing,
         userAhead: userAhead, shuffle: shuffle, repeat: repeat, contextKind: contextKind,
-        contextName: contextName, volume: volume, lan: l, paths: paths,
+        contextName: contextName, volume: volume, lan: l, paths: paths, dropped: dropped,
       );
 
   TrackRef get current => tracks[index];
@@ -121,6 +159,7 @@ class ContinueSnapshot {
         'contextName': contextName,
         'volume': volume,
         'lan': ?lan?.toJson(),
+        if (dropped > 0) 'dropped': dropped,
       };
 
   /// Null for anything malformed or over the limits: what the other device sends is not trusted.
@@ -134,11 +173,13 @@ class ContinueSnapshot {
     if (ahead is! int || ahead < 0 || ahead >= tracks.length) return null;
     if (vol is! num || !vol.isFinite || vol < 0 || vol > 1) return null;
     if (j['playing'] is! bool || j['shuffle'] is! bool) return null;
+    final dropped = j['dropped'] ?? 0;
+    if (dropped is! int || dropped < 0 || dropped > kMaxContinueTracks * 10) return null;
     if (kind != null && kind is! int) return null;
     if (name != null && (name is! String || name.length > kMaxContinueName)) return null;
     final repeat = PlayRepeat.values.where((r) => r.name == j['repeat']).firstOrNull;
     if (repeat == null) return null;
-    final lan = j['lan'] == null ? null : ContinueLanInfo.fromJson(j['lan']);
+    final lan = j['lan'] == null ? null : ContinueLanInfo.fromJson(j['lan'], trackCount: tracks.length);
     if (j['lan'] != null && lan == null) return null;
     try {
       return ContinueSnapshot(
@@ -154,6 +195,7 @@ class ContinueSnapshot {
         contextName: name as String?,
         volume: vol.toDouble(),
         lan: lan,
+        dropped: dropped,
       );
     } on FormatException {
       return null;
@@ -181,9 +223,13 @@ ContinueSnapshot? buildContinueSnapshot({
   var paths = <String?>[];
   var at = 0; // kept tracks before [index]: the current one, or the next kept if it was left out
   var currentKept = false;
+  var dropped = 0;
   for (var i = 0; i < ids.length; i++) {
     final r = refOf(ids[i]);
-    if (r == null) continue;
+    if (r == null) {
+      if (i >= index) dropped++;
+      continue;
+    }
     if (i < index) at++;
     if (i == index) currentKept = true;
     tracks.add(r);
@@ -220,5 +266,6 @@ ContinueSnapshot? buildContinueSnapshot({
     contextName: (context?.name?.length ?? 0) > kMaxContinueName ? null : context?.name,
     volume: volume.clamp(0.0, 1.0),
     paths: paths,
+    dropped: dropped,
   );
 }

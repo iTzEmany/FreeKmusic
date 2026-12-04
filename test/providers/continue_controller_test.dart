@@ -414,6 +414,55 @@ void main() {
     expect(client.lanAsked.last, isTrue);
   });
 
+  test('B2 a stream row the departure serves comes over the LAN, as the same track, when it declares servable', () async {
+    final tracks = [ref('a'), const TrackRef(title: 'on', streamKey: 'youtube:abcdefghijk'), ref('c')];
+    ContinueSnapshot snap(List<int>? servable) => ContinueSnapshot(
+          tracks: tracks, index: 1, positionMs: 0, readAtMs: now.millisecondsSinceEpoch,
+          lan: ContinueLanInfo(port: 4545, lease: _lease, secret: _secret, servable: servable),
+        );
+    player.network = false; // nothing online here
+    client.remote = snap([1]);
+    final out = await ctl().takeFrom('b');
+    expect(out.skipped, 0);
+    expect(player.lans.single.uri.path, '/continue/$_lease/file/1');
+    expect((player.st.ids.length, player.st.index), (3, 1)); // the current one plays, not the next
+    // an older peer (no list): the stream row is not guessed, the next playable one starts and it is counted
+    client.remote = snap(null);
+    final old = await ctl().takeFrom('b');
+    expect(old.skipped, 1);
+    expect(player.st.index, 1); // [a, c]: c, the next kept one
+    expect(player.st.ids.length, 2);
+    // the list is authoritative: 'c' is not in it, so it is not asked over the LAN (404) but played locally
+    client.remote = snap([1]);
+    player.lans.clear();
+    await ctl().takeFrom('b');
+    expect(player.lans.map((l) => l.uri.path), ['/continue/$_lease/file/1']);
+  });
+
+  test('B the toast count includes what the departure dropped, so a moved start is announced', () async {
+    client.remote = ContinueSnapshot(
+      tracks: [ref('a'), ref('b')], index: 1, positionMs: 0, readAtMs: now.millisecondsSinceEpoch, dropped: 1,
+    );
+    expect((await ctl().takeFrom('b')).skipped, 1); // drives continueArrivedSkipped(continueSkipped(1))
+  });
+
+  test('C an arrival that never loads times out, is put back, frees busy and says so (never «Continua da»)', () async {
+    client.remote = remoteSnap();
+    final arrivals = <ContinueOutcome>[];
+    final sub = ctl().arrivals.listen(arrivals.add);
+    addTearDown(sub.cancel);
+    final before = player.st.ids;
+    player.writeGate = Completer<void>().future;
+    final out = await ctl().takeFrom('b');
+    expect(out.failure, ContinueFailure.timeout);
+    expect(player.st.ids, before);
+    expect(c.read(continueProvider).busy, isFalse);
+    expect(client.released, 0);
+    expect(arrivals, isEmpty);
+    await ctl().undo(); // no stale undo
+    expect(player.st.ids, before);
+  });
+
   test('R95 a local match of another length is not used: LAN if there is a lease, else skipped', () async {
     player.dur['a'] = 100000; // 200 s on the departure, 100 s here
     client.remote = lanSnap(['a', 'b']);
@@ -471,6 +520,22 @@ void main() {
     client.fail = ContinueFailure.unreachable;
     await ctl().sendTo('b');
     expect(c.read(shareHubProvider.notifier).leases.isEmpty, isTrue);
+  });
+
+  test('a play edge before the handoff completed keeps the lease (the arrival is still fetching)', () async {
+    final leases = c.read(shareHubProvider.notifier).leases;
+    leases.grant(paths: ['/a'], peerId: 'fp-b');
+    playing.add(false);
+    await Future<void>.delayed(Duration.zero);
+    playing.add(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(leases.isEmpty, isFalse);
+    await ctl().handleRelease('fp-b'); // now it is released: playing again on its own ends the sharing
+    playing.add(false);
+    await Future<void>.delayed(Duration.zero);
+    playing.add(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(leases.isEmpty, isTrue);
   });
 
   test('the departure revokes its leases when it plays again on its own, not while a handover is under way', () async {

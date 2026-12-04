@@ -1,4 +1,5 @@
 import 'package:codecore/services/share/continue_leases.dart';
+import 'package:codecore/services/share/continue_limits.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -65,6 +66,27 @@ void main() {
     expect(leases.lookup(a.id, a.secret, 0).status, 403);
     expect(leases.lookup(b.id, b.secret, 0).path, '/b');
     expect(leases.active, 1);
+  });
+
+  test('a second grant for the same peer and paths reuses the live lease; the first URL stays valid', () {
+    final a = leases.grant(paths: ['/a', null], peerId: 'x');
+    now = now.add(const Duration(hours: 11));
+    final b = leases.grant(paths: ['/a', null], peerId: 'x');
+    expect((b.id, b.secret), (a.id, a.secret));
+    now = now.add(const Duration(hours: 2)); // past the first expiry, the reuse restarted it
+    expect(leases.lookup(a.id, a.secret, 0).status, 200);
+    expect(leases.active, 1);
+  });
+
+  test('a granted lease nobody fetched from holds the hub only for the first-fetch window', () {
+    final a = leases.grant(paths: ['/a'], peerId: 'x');
+    expect(leases.hasPending, isTrue);
+    now = now.add(kContinueFirstFetch + const Duration(seconds: 1));
+    expect(leases.hasPending, isFalse); // bounded: it cannot pin the hub for the whole ttl
+    expect(leases.lookup(a.id, a.secret, 0).status, 200); // the lease itself is still good
+    final b = leases.grant(paths: ['/b'], peerId: 'y');
+    leases.served(b.id);
+    expect(leases.hasPending, isFalse);
   });
 
   test('revoke, revokePeer and revokeAll', () {
