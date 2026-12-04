@@ -41,6 +41,7 @@ import '../services/share/settings_sync.dart';
 import '../services/share/trusted_devices.dart';
 import '../services/share/share_notifier.dart';
 import '../core/paths.dart';
+import '../services/online/media_publisher.dart';
 import '../core/platform.dart';
 import 'database_providers.dart';
 import 'online_providers.dart' show afterReceive, creditsRepositoryProvider;
@@ -695,7 +696,10 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         AppLog.w('offer: no destination folder');
         throw const LanException(LanError.failed);
       }
-      final out = Directory(p.join(base?.$1.path ?? '', 'Ricevuti'));
+      // Android 11+: scoped storage refuses files straight in Music, so receive in the work folder and publish.
+      final through = await publishesToMediaStore();
+      final out = Directory(p.join(
+          through ? (await downloadWorkDir()).path : base?.$1.path ?? '', 'Ricevuti'));
       for (final item in o.items) {
         if (cancel.isCancelled) break;
         await for (final e in client.downloadOfferItem(
@@ -708,8 +712,19 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           cancel: cancel,
         )) {
           if (e.path != null) {
-            saved.add(e.path!);
-            savedItems[e.path!] = item;
+            final String path;
+            try {
+              path = await ref.read(mediaPublisherProvider).publish(e.path!);
+            } on Object {
+              try {
+                await File(e.path!).delete();
+              } on FileSystemException catch (de, st) {
+                AppLog.w('work copy not removed: ${e.path}', de, st);
+              }
+              rethrow;
+            }
+            saved.add(path);
+            savedItems[path] = item;
           }
         }
         o.received++;
@@ -789,6 +804,17 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       AppLog.w('offer download failed: $e');
       o.status = OfferStatus.failed;
       state = state.copyWith(error: e.error);
+    } on Object catch (e, st) {
+      // A disk or publish error must not leave the offer «accepted» forever.
+      AppLog.w('offer download failed: $e', e, st);
+      o.status = OfferStatus.failed;
+      state = state.copyWith(error: LanError.failed);
+      try {
+        await client.offerAction(o.fromHost, o.fromPort, o.offerId, 'done', o.token,
+            tlsPort: o.fromTlsPort, pin: _pinOf(o.fromId));
+      } on LanException {
+        // Informational only.
+      }
     } finally {
       _cancels.remove(o.offerId);
       _parts.firstDone(o, ok: reached);
