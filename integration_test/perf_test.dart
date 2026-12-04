@@ -48,6 +48,10 @@ void main() {
     } catch (e, st) {
       // ignore: avoid_print
       print('perf28 FAILED: $e\n$st');
+      // What was on screen, so the next failure needs no extra CI round to read.
+      final texts = {for (final el in find.byType(Text).evaluate()) (el.widget as Text).data};
+      // ignore: avoid_print
+      print('perf28 on screen: ${texts.whereType<String>().take(40).join(' | ')}');
       rethrow;
     }
   });
@@ -87,6 +91,8 @@ Future<void> _tour(WidgetTester tester) async {
       await waitFor(
         tester,
         () => find.byType(Scrollable).evaluate().isNotEmpty,
+        // The emulator loads the 3 000-track lists slowly (a phone-size Linux run passes in 4 min).
+        within: const Duration(seconds: 30),
         reason: 'no Scrollable to fling',
       );
       for (final dy in const <double>[-1200, -1200, -1200, 1200, 1200, 1200]) {
