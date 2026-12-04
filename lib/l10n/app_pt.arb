@@ -414,7 +414,7 @@
   "normalizeVolumeHint": "Usa o ReplayGain dos ficheiros para reduzir as faixas demasiado altas",
   "nearbyDevices": "Dispositivos próximos",
   "searchingDevices": "A procurar dispositivos na rede…",
-  "noDevicesHint": "Nenhum dispositivo encontrado. Abra também a Partilha no outro dispositivo, na mesma rede.",
+  "noDevicesHint": "Nenhum dispositivo encontrado. Abra a Partilha no outro dispositivo, na mesma rede, ou ative lá «Receber da rede local».",
   "sendToDevice": "Enviar para {name}",
   "@sendToDevice": {
     "placeholders": {
@@ -475,6 +475,7 @@
   },
   "manualConnection": "Ligação manual (IP e PIN)",
   "receiveFromLan": "Receber da rede local",
+  "receiveFromLanDesktopHint": "Assim este computador continua visível para os outros dispositivos mesmo após um reinício, sem abrir a Partilha.",
   "receiveFromLanHint": "Torna o dispositivo visível e recebe pedidos mesmo em segundo plano. No Android mostra uma notificação fixa com a qual pode desativá-lo",
   "receiveServiceTitle": "O FreeKmusic está visível na rede",
   "receiveServiceText": "Pronto para receber faixas de dispositivos próximos",

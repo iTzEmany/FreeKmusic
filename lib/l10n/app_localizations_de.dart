@@ -877,7 +877,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noDevicesHint =>
-      'Kein Gerät gefunden. Öffne Teilen auch auf dem anderen Gerät im selben Netzwerk.';
+      'Kein Gerät gefunden. Öffne Teilen auf dem anderen Gerät im selben Netzwerk oder aktiviere dort „Aus dem lokalen Netzwerk empfangen“.';
 
   @override
   String sendToDevice(String name) {
@@ -945,6 +945,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get receiveFromLan => 'Aus dem lokalen Netzwerk empfangen';
+
+  @override
+  String get receiveFromLanDesktopHint =>
+      'So bleibt dieser Computer auch nach einem Neustart für andere Geräte sichtbar, ohne dass du Teilen öffnen musst.';
 
   @override
   String get receiveFromLanHint =>

@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../core/platform.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/track_ops.dart';
 import '../../../providers/share_hub.dart';
+import '../../../providers/settings_providers.dart';
 import '../../../providers/share_providers.dart';
 import '../../../services/share/discovery.dart';
 import '../../../services/share/lan_server.dart';
@@ -139,6 +141,17 @@ class _SendTabState extends ConsumerState<SendTab> {
         const SizedBox(height: 16),
         if (ref.watch(jamProvider).active) const _JamBanner(),
         Text(l.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
+        if (isDesktop &&
+            !ref.watch(settingsProvider.select((s) => s.receiveFromLan)))
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.receiveFromLan),
+            subtitle: Text(l.receiveFromLanDesktopHint),
+            value: false,
+            onChanged: (v) => ref
+                .read(settingsProvider.notifier)
+                .update((s) => s.copyWith(receiveFromLan: v)),
+          ),
         if (hub.peers.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: CcDims.gap12),

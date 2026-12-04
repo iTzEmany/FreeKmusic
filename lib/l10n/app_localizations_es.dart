@@ -877,7 +877,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noDevicesHint =>
-      'No se encontró ningún dispositivo. Abre Compartir también en el otro dispositivo, en la misma red.';
+      'No se encontró ningún dispositivo. Abre Compartir en el otro dispositivo, en la misma red, o activa allí «Recibir de la red local».';
 
   @override
   String sendToDevice(String name) {
@@ -945,6 +945,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get receiveFromLan => 'Recibir de la red local';
+
+  @override
+  String get receiveFromLanDesktopHint =>
+      'Así este ordenador sigue visible para los demás dispositivos incluso después de reiniciar, sin abrir Compartir.';
 
   @override
   String get receiveFromLanHint =>
