@@ -24,9 +24,7 @@ class ContinueLeases {
         final l = e.value;
         if (l.peerId != peerId) continue;
         if (_now().isBefore(l.expires) && _sameList(l.paths, paths)) {
-          l
-            ..expires = _now().add(ttl)
-            ..grantedAt = _now();
+          l.expires = _now().add(ttl); // grantedAt stays: a repeated call cannot re-pin the hub
           return (id: e.key, secret: l.secret);
         }
         _byId.remove(e.key);
@@ -73,6 +71,14 @@ class ContinueLeases {
   void revokePeer(String peerId) {
     _byId.removeWhere((_, l) => l.peerId == peerId);
     onRevoked?.call();
+  }
+
+  /// Revokes the leases nobody fetched from within [kContinueFirstFetch] (a handoff that never happened).
+  void revokeStale() {
+    final now = _now();
+    final n = _byId.length;
+    _byId.removeWhere((_, l) => !l.served && now.difference(l.grantedAt) >= kContinueFirstFetch);
+    if (_byId.length != n) onRevoked?.call();
   }
 
   void revokeAll() {

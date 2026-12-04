@@ -54,7 +54,7 @@ class ContinueLanInfo {
     var next = 0;
     for (var k = 0; k < j.length; k += 2) {
       final start = j[k], len = j[k + 1];
-      if (start is! int || len is! int || len < 1 || start < next || start + len > count) return null;
+      if (start is! int || len is! int || len < 1 || start < next || len > count - start) return null;
       for (var i = start; i < start + len; i++) {
         out.add(i);
       }
@@ -249,6 +249,7 @@ ContinueSnapshot? buildContinueSnapshot({
       if (used > kMaxContinueBytes && stop > at) break;
       stop++;
     }
+    if (stop < tracks.length) dropped += tracks.length - stop; // cut after the current one
     tracks = tracks.sublist(at, stop);
     paths = paths.sublist(at, stop);
     at = 0;

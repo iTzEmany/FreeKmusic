@@ -191,7 +191,7 @@ void main() {
 
     test('out of range, unsorted, overlapping or oversized lists are ignored (the old guessing)', () {
       for (final bad in <Object?>[
-        [0, 11], [10, 1], [-1, 2], [3, 2, 4, 1], [5, 1, 2, 1], [0, 0], ['a', 1], [1], 'x', 5,
+        [0, 11], [10, 1], [-1, 2], [3, 2, 4, 1], [5, 1, 2, 1], [0, 0], ['a', 1], [1], 'x', 5, [5, 0x7fffffffffffffff], [5, 0x7fffffffffffffff, 0, 1],
         [for (var i = 0; i < 2 * kMaxContinueTracks + 2; i++) 1],
       ]) {
         final s = ContinueSnapshot.fromJson(withLan(bad));
@@ -199,6 +199,35 @@ void main() {
         expect(s!.lan!.servable, isNull, reason: '$bad');
       }
     });
+  });
+
+  test('dropped travels together with a lease on the wire, and the list cap is exact', () {
+    final s = _build(n: 6, index: 2, refOf: (i) => i == 3 ? null : _ref(i))!
+        .withLan(const ContinueLanInfo(port: 1, lease: _lease, secret: _secret, servable: [0, 1]));
+    final back = ContinueSnapshot.fromJson(s.toJson())!;
+    expect(back.dropped, 1);
+    expect(back.lan!.servable, [0, 1]);
+    Map<String, Object?> j(int pairs) => {
+          ..._build(n: kMaxContinueTracks)!.toJson(),
+          'lan': {'port': 1, 'lease': _lease, 'secret': _secret, 'servable': [for (var i = 0; i < pairs; i++) ...[2 * i, 1]]},
+        };
+    expect(ContinueSnapshot.fromJson(j(2500))!.lan!.servable, hasLength(2500));
+    final dropJson = {..._build()!.toJson(), 'dropped': kMaxContinueTracks * 10};
+    expect(ContinueSnapshot.fromJson(dropJson), isNotNull);
+    expect(ContinueSnapshot.fromJson({...dropJson, 'dropped': kMaxContinueTracks * 10 + 1}), isNull);
+  });
+
+  test('tracks cut by the size limit after the current one count as dropped', () {
+    final s = buildContinueSnapshot(
+      ids: [for (var i = 0; i < 5000; i++) i], index: 10, position: Duration.zero, playing: true, userAhead: 0,
+      shuffle: false, repeat: PlayRepeat.off, context: null, volume: 1,
+      refOf: (i) => TrackRef(
+          folder: '/home/user/Music', relPath: 'Artist Name/Album Title/${i.toString().padLeft(2, '0')} - A track title.mp3',
+          title: 'A track title $i', artist: 'Artist Name', durationMs: 200000, sha256: 'a' * 64),
+      now: DateTime.fromMillisecondsSinceEpoch(0),
+    )!;
+    expect(s.dropped, 5000 - 10 - s.tracks.length);
+    expect(s.dropped, greaterThan(0));
   });
 
   test('entries from the current one on that could not be described are counted as dropped', () {

@@ -78,6 +78,27 @@ void main() {
     expect(leases.active, 1);
   });
 
+  test('an expired lease or a shorter path list with the same prefix is not reused', () {
+    final a = leases.grant(paths: ['/a', '/b'], peerId: 'x');
+    expect(leases.grant(paths: ['/a'], peerId: 'x').id, isNot(a.id));
+    final b = leases.grant(paths: ['/a'], peerId: 'x');
+    now = now.add(const Duration(hours: 13));
+    expect(leases.grant(paths: ['/a'], peerId: 'x').id, isNot(b.id));
+  });
+
+  test('reuse keeps the first grant time: repeated calls cannot re-pin the hub; stale unserved leases are revoked', () {
+    leases.grant(paths: ['/a'], peerId: 'x');
+    now = now.add(const Duration(minutes: 1, seconds: 59));
+    leases.grant(paths: ['/a'], peerId: 'x');
+    now = now.add(const Duration(seconds: 2));
+    expect(leases.hasPending, isFalse);
+    final served = leases.grant(paths: ['/b'], peerId: 'y');
+    leases.served(served.id);
+    leases.revokeStale();
+    expect(leases.active, 1);
+    expect(leases.lookup(served.id, served.secret, 0).status, 200);
+  });
+
   test('a granted lease nobody fetched from holds the hub only for the first-fetch window', () {
     final a = leases.grant(paths: ['/a'], peerId: 'x');
     expect(leases.hasPending, isTrue);

@@ -49,8 +49,8 @@ class FakePlayer implements ContinuePlayer {
   FakePlayer(this.st, this.have, {this.network = true});
 
   PlayerState st;
-  Future<void>? writeGate;
-  bool throwOnWrite = false, throwOnPause = false;
+  Future<void>? writeGate, resolveGate;
+  bool throwOnWrite = false, throwOnPause = false, hangWrites = false;
   final Map<String, int> have;
   bool network;
   final refs = <int, TrackRef>{};
@@ -86,7 +86,16 @@ class FakePlayer implements ContinuePlayer {
   set onLanFailed(void Function(int id)? f) => lanFailedCb = f;
 
   @override
-  Future<List<ContinueTrack>> resolve(List<TrackRef> r) async => [
+  Future<List<ContinueTrack>> resolve(List<TrackRef> r) async {
+    final g = resolveGate;
+    if (g != null) {
+      resolveGate = null;
+      await g;
+    }
+    return _resolve(r);
+  }
+
+  List<ContinueTrack> _resolve(List<TrackRef> r) => [
         for (final t in r)
           if (t.streamKey != null)
             network ? ContinueOnline(-100 - t.title.length) : const ContinueSkipped()
@@ -103,6 +112,7 @@ class FakePlayer implements ContinuePlayer {
       throwOnWrite = false;
       throw StateError('engine');
     }
+    if (hangWrites) await Completer<void>().future;
     final gate = writeGate;
     if (gate != null) {
       writeGate = null;
@@ -558,6 +568,60 @@ void main() {
     playing.add(true);
     await Future<void>.delayed(Duration.zero);
     expect(leases.isEmpty, isTrue);
+  });
+
+  test('C a write that lands after the timeout does not replace the revert, in takeFrom and acceptTake', () async {
+    final before = player.st.ids;
+    for (final take in [() => ctl().takeFrom('b'), () => ctl().acceptTake(remoteSnap())]) {
+      client.remote = remoteSnap();
+      final gate = Completer<void>();
+      player.writeGate = gate.future;
+      await take();
+      expect(player.st.ids, before);
+      gate.complete(); // the late write lands now
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(player.st.ids, before);
+      await ctl().undo(); // no stale undo was set
+      expect(player.st.ids, before);
+    }
+    // a late resolve does not write at all
+    final resolved = Completer<void>();
+    player.resolveGate = resolved.future;
+    client.remote = remoteSnap();
+    await ctl().takeFrom('b');
+    resolved.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(player.st.ids, before);
+  });
+
+  test('C a hung revert does not hold busy forever', () async {
+    client.remote = remoteSnap();
+    player.hangWrites = true;
+    final out = await ctl().takeFrom('b').timeout(const Duration(seconds: 2));
+    expect(out.failure, ContinueFailure.timeout);
+    expect(c.read(continueProvider).busy, isFalse);
+  });
+
+  test('B2 LAN wins over an Online item that has network, a local copy wins over LAN', () async {
+    final tracks = [ref('a'), const TrackRef(title: 'on', streamKey: 'youtube:abcdefghijk')];
+    client.remote = ContinueSnapshot(
+      tracks: tracks, index: 0, positionMs: 0, readAtMs: now.millisecondsSinceEpoch,
+      lan: const ContinueLanInfo(port: 4545, lease: _lease, secret: _secret, servable: [0, 1]),
+    );
+    await ctl().takeFrom('b');
+    expect(player.st.ids.first, 11); // local
+    expect(player.lans.map((l) => l.uri.path), ['/continue/$_lease/file/1']); // online item over the LAN
+  });
+
+  test('B skipped counts only the current and later items, not the ones behind', () async {
+    client.remote = remoteSnap(titles: ['gone', 'b', 'gone2'], index: 1);
+    expect((await ctl().takeFrom('b')).skipped, 1);
+  });
+
+  test('sendTo puts the servable indices in the snapshot, and a timed-out handoff revokes stale leases when playing again', () async {
+    player.paths.addAll({1: '/m/x.mp3', 3: '/m/z.mp3'});
+    await ctl().sendTo('b');
+    expect(client.taken[0].lan!.servable, [0, 2]);
   });
 
   test('R-292 the undo window starts when a slow player write ends, not before', () async {

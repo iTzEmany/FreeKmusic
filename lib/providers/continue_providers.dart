@@ -13,6 +13,7 @@ import '../services/audio/online_entries.dart' show LanSource, isOnlineId;
 import '../services/audio/play_queue.dart' show PlayRepeat;
 import '../services/backup/track_resolver.dart';
 import '../services/backup/user_data.dart';
+import '../services/online/download_index.dart' show DownloadIndex;
 import '../services/share/continue_limits.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/continue_snapshot.dart';
@@ -268,7 +269,12 @@ class _HandlerPlayer implements ContinuePlayer {
   Future<Map<int, String>> pathsOf(List<int> ids) async {
     final out = <int, String>{};
     final online = _ref.read(onlineEntriesProvider);
-    final index = kEnableYoutube ? await _ref.read(downloadIndexProvider.future) : null;
+    DownloadIndex? index;
+    try {
+      index = kEnableYoutube ? await _ref.read(downloadIndexProvider.future) : null;
+    } on Object catch (e, st) {
+      AppLog.w('continue: download index not available, streams are not served', e, st);
+    }
     // Downloaded streams: a saved stream row, or an online entry, whose video is in the download index.
     Future<void> addStream(int id, String? key) async {
       final path = key == null ? null : await index?.existingPathForKey(key);
@@ -365,6 +371,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   DateTime? _undoAt;
   String? _listeningOnId, _listeningOnName;
   bool _busy = false;
+  int _applyGen = 0; // bumped when an apply times out: a late apply must do nothing
   final _lanFailedIds = <int>{}; // distinct tracks: the same one failing twice counts once
   Future<void>? _running; // the read under way (poll or sheet)
   bool _foreground = true;
@@ -384,7 +391,11 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     // arrivals stream is not closed in onDispose: that runs at every rebuild, and the stream lives as long as
     // the notifier.
     ref.listen(isPlayingProvider, (_, p) {
-      if (p.value != true || _busy || _listeningOnId == null) return;
+      if (p.value != true || _busy) return;
+      if (_listeningOnId == null) {
+        _hub.leases.revokeStale(); // a handoff that never completed: its lease is not needed any more
+        return;
+      }
       // Only once the arrival confirmed it plays (handleRelease): before, the lease is still being fetched from.
       _hub.leases.revokeAll(); // the departure plays again: the arrival gets no more files from it
       _clearListening();
@@ -634,6 +645,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
           applied = await _apply(s, peer.host).timeout(ref.read(continueApplyTimeoutProvider));
         } on TimeoutException {
           AppLog.w('continue: the queue took too long to start, put back');
+          _applyGen++; // the late apply puts back by itself if it lands
           _undo = _undoAt = null;
           await _revert(before);
           rethrow; // _guard shows «did not answer»: never «Continua da»
@@ -682,7 +694,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
 
   Future<void> _revert(PlayerState before) async {
     try {
-      await _player.write(before, play: before.playing);
+      await _player.write(before, play: before.playing).timeout(ref.read(continueApplyTimeoutProvider));
     } on Object catch (e, st) {
       AppLog.w('continue: could not put the queue back', e, st);
     }
@@ -761,6 +773,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
           applied = await _apply(s, _peer(device?.id ?? '')?.host ?? callerHost).timeout(ref.read(continueApplyTimeoutProvider));
         } on TimeoutException {
           AppLog.w('continue: the queue took too long to start, put back');
+          _applyGen++;
           _undo = _undoAt = null;
           await _revert(before);
           return false;
@@ -781,23 +794,25 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         _listeningOnName = d.name;
       });
 
-  /// Puts [s] in the player keeping what is there for «Annulla»; returns how many tracks were left out, null
-  /// (and nothing changed) when none could play. A track missing here (or a different cut, R95) comes from the
-  /// departure at [host] when the snapshot has a lease; without one it is skipped.
   /// Whether track [i] comes from the departure: when it declares what it serves, exactly that (before
   /// Online or Skipped, after a local copy); an older one (no list) is guessed for what is missing here.
-  static bool _overLan(ContinueLanInfo lan, ContinueTrack found, TrackRef ref, int i) {
-    final servable = lan.servable;
+  static bool _overLan(Set<int>? servable, ContinueTrack found, TrackRef ref, int i) {
     if (servable == null) return found is ContinueSkipped && ref.streamKey == null;
     return found is! ContinueLocal && servable.contains(i);
   }
 
+  /// Puts [s] in the player keeping what is there for «Annulla»; returns how many tracks were left out, null
+  /// (and nothing changed) when none could play. A track missing here (or a different cut, R95) comes from the
+  /// departure at [host] when the snapshot has a lease; without one it is skipped.
   Future<({int skipped, PlayerState before})?> _apply(ContinueSnapshot s, String? host) async {
+    final gen = ++_applyGen; // a timeout bumps it: this apply is then stale and must change nothing
     final found = await _player.resolve(s.tracks);
+    if (gen != _applyGen) return null;
     final lan = s.lan;
+    final servable = lan?.servable?.toSet();
     final plan = [
       for (var i = 0; i < found.length; i++)
-        if (lan != null && host != null && _overLan(lan, found[i], s.tracks[i], i))
+        if (lan != null && host != null && _overLan(servable, found[i], s.tracks[i], i))
           ContinueLan(LanSource(
               uri: lan.uriOf(host, i),
               headers: lan.headers,
@@ -839,6 +854,14 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         ),
         play: true, // the arrival plays even if the departure was paused (R-283)
       );
+      if (gen != _applyGen) {
+        // Landed after the timeout, which already put the old queue back: do it again, set no undo.
+        for (final i in kept) {
+          if (plan[i] is ContinueLan) _player.forgetLan(ids[i]);
+        }
+        await _revert(before);
+        return null;
+      }
     } on Object {
       for (final i in kept) {
         if (plan[i] is ContinueLan) _player.forgetLan(ids[i]); // never got in the queue
@@ -848,6 +871,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     }
     _undo = before;
     _undoAt = _now(); // after the write: the window is the whole snackbar, however slow the player was
-    return (skipped: s.tracks.length - kept.length + s.dropped, before: before);
+    final skipped = [for (var i = s.index; i < plan.length; i++) if (plan[i] is ContinueSkipped) i].length;
+    return (skipped: skipped + s.dropped, before: before);
   }
 }
