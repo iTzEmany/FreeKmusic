@@ -5,6 +5,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart' show Handler;
 import 'package:permission_handler/permission_handler.dart';
@@ -41,6 +42,7 @@ import '../services/share/settings_sync.dart';
 import '../services/share/trusted_devices.dart';
 import '../services/share/share_notifier.dart';
 import '../core/paths.dart';
+import '../services/online/media_publisher.dart';
 import '../core/platform.dart';
 import 'database_providers.dart';
 import 'online_providers.dart' show afterReceive, creditsRepositoryProvider;
@@ -79,6 +81,31 @@ class ShareHubState {
     outgoing: outgoing ?? this.outgoing,
     error: clearError ? null : (error ?? this.error),
   );
+}
+
+/// Where received files are written: Android 11+ refuses the public folder, so the work folder.
+Future<Directory> receiveDir(String publicBase) async {
+  final through = await publishesToMediaStore();
+  final dir = Directory(p.join(through ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
+  // Once per session: a `.part` left by an interrupted receive in the work folder never completes.
+  if (through) await (_staleReceive ??= dir.create(recursive: true).then(removeStalePartFiles));
+  return dir;
+}
+
+Future<void>? _staleReceive;
+
+/// Publishes a received file (a no-op below Android 11); a refused publish drops the work copy.
+Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String path) async {
+  try {
+    return await read(mediaPublisherProvider).publish(path);
+  } on Object {
+    try {
+      await File(path).delete();
+    } on FileSystemException catch (e, st) {
+      AppLog.w('work copy not removed: $path', e, st);
+    }
+    rethrow;
+  }
 }
 
 /// Owns the offer endpoint and the discovery beacon. It runs while someone
@@ -683,6 +710,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     final saved = <String>[];
     final savedItems = <String, OfferItem>{};
     var reached = false;
+    var doneSent = false;
     try {
       // Only files need a folder: an offer of streams alone saves rows.
       final base = o.items.isEmpty
@@ -695,7 +723,11 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         AppLog.w('offer: no destination folder');
         throw const LanException(LanError.failed);
       }
-      final out = Directory(p.join(base?.$1.path ?? '', 'Ricevuti'));
+      // Android 11+: scoped storage refuses files straight in Music, so receive in the work folder and publish.
+      final out = await receiveDir(base?.$1.path ?? '');
+      Object? failure;
+      StackTrace? failureSt;
+      try {
       for (final item in o.items) {
         if (cancel.isCancelled) break;
         await for (final e in client.downloadOfferItem(
@@ -708,12 +740,18 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           cancel: cancel,
         )) {
           if (e.path != null) {
-            saved.add(e.path!);
-            savedItems[e.path!] = item;
+            final path = await publishReceived(ref.read, e.path!);
+            saved.add(path);
+            savedItems[path] = item;
           }
         }
         o.received++;
         _service?.notify();
+      }
+      } on Object catch (e, st) {
+        // Files already published still get their row and tags; the offer fails after that.
+        failure = e;
+        failureSt = st;
       }
       if (saved.isNotEmpty && base != null) {
         await ref
@@ -750,7 +788,8 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           credits: ref.read(creditsRepositoryProvider),
         );
       }
-      if (pl != null && !cancel.isCancelled) {
+      // A failed offer writes no playlist: it would be missing songs.
+      if (pl != null && !cancel.isCancelled && failure == null) {
         try {
           final id = await writeReceivedPlaylist(
             playlist: pl,
@@ -768,10 +807,12 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           AppLog.w('received playlist not written', e, st);
         }
       }
+      if (failure != null) Error.throwWithStackTrace(failure, failureSt!);
       reached = !cancel.isCancelled;
       o.status = o.received == o.items.length
           ? OfferStatus.done
           : OfferStatus.failed;
+      doneSent = true;
       try {
         await client.offerAction(
           o.fromHost,
@@ -789,6 +830,19 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       AppLog.w('offer download failed: $e');
       o.status = OfferStatus.failed;
       state = state.copyWith(error: e.error);
+    } on Object catch (e, st) {
+      // A disk or publish error must not leave the offer «accepted» forever.
+      AppLog.w('offer download failed: $e', e, st);
+      o.status = OfferStatus.failed;
+      state = state.copyWith(error: LanError.failed);
+      if (!doneSent) {
+        try {
+        await client.offerAction(o.fromHost, o.fromPort, o.offerId, 'done', o.token,
+            tlsPort: o.fromTlsPort, pin: _pinOf(o.fromId));
+      } on LanException {
+        // Informational only.
+      }
+      }
     } finally {
       _cancels.remove(o.offerId);
       _parts.firstDone(o, ok: reached);
