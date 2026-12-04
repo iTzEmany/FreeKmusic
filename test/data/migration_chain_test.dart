@@ -1,0 +1,124 @@
+import 'package:codecore/data/db/app_database.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../fixtures/db/db_fixture.dart';
+
+// Every starting version migrates to the current one keeping every row, value by value. The fixtures
+// (test/fixtures/db/schema_v*.json) were produced by the code of the commit that introduced each
+// schema version, on synthetic data (shadow rows, discs, streams, tombstones, offline files...).
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  late Set<String> freshTables;
+  setUpAll(() async {
+    final db = AppDatabase(NativeDatabase.memory());
+    freshTables = (await describeSchema(db)).keys.toSet();
+    await db.close();
+  });
+
+  for (final v in kFixtureVersions) {
+    group('from v$v', () {
+      late AppDatabase db;
+      late Map<String, dynamic> f;
+      setUp(() {
+        f = loadFixture(v);
+        db = openFixture(v);
+      });
+      tearDown(() => db.close());
+
+      test('reaches the current version with every table', () async {
+        expect(f['version'], v);
+        expect(await userVersion(db), kSchemaVersion);
+        final tables = (await describeSchema(db)).keys.toSet();
+        expect(tables, freshTables);
+      });
+
+      test('keeps every row, value by value', () async {
+        final rows = f['rows'] as Map<String, dynamic>;
+        expect(rows['tracks'], isNotEmpty, reason: 'the fixture is not empty');
+        for (final table in rows.keys) {
+          final before = fixtureRows(f, table);
+          if (before.isEmpty) continue;
+          final cols = before.first.keys.join(', ');
+          final after = await db
+              .customSelect('SELECT $cols FROM $table ORDER BY rowid')
+              .get();
+          expect(
+            after.map((r) => r.data).toList(),
+            before,
+            reason: 'table $table',
+          );
+        }
+      });
+
+      test('new columns hold their default and new tables are empty', () async {
+        final rows = f['rows'] as Map<String, dynamic>;
+        for (final table in freshTables) {
+          if (!rows.containsKey(table)) {
+            expect(
+              (await db
+                      .customSelect('SELECT COUNT(*) c FROM $table')
+                      .getSingle())
+                  .read<int>('c'),
+              0,
+              reason: table,
+            );
+            continue;
+          }
+          final before = fixtureRows(f, table);
+          if (before.isEmpty) continue;
+          for (final c
+              in await db.customSelect("PRAGMA table_info('$table')").get()) {
+            final name = c.read<String>('name');
+            if (before.first.containsKey(name)) continue;
+            final dflt = c.data['dflt_value'] ?? 'NULL';
+            final off = await db
+                .customSelect(
+                  'SELECT COUNT(*) c FROM $table WHERE $name IS NOT $dflt',
+                )
+                .getSingle();
+            expect(off.read<int>('c'), 0, reason: '$table.$name default $dflt');
+          }
+        }
+      });
+    });
+  }
+
+  test('v19: shadow rows stay hidden (saved = 0) and the playlist keeps its shadow track', () async {
+    final db = openFixture(19);
+    final t = await db
+        .customSelect(
+          "SELECT kind, saved FROM tracks WHERE path = 'stream:SHADOW00001'",
+        )
+        .getSingle();
+    expect(t.read<int>('kind'), 2);
+    expect(t.read<int>('saved'), 0);
+    final pt = await db
+        .customSelect(
+          'SELECT COUNT(*) c FROM playlist_tracks WHERE track_id = 5',
+        )
+        .getSingle();
+    expect(pt.read<int>('c'), 1);
+    await db.close();
+  });
+
+  test('v19: podcasts keep their source and followed flag, episodes get a null link', () async {
+    final db = openFixture(19);
+    final p = await db
+        .customSelect('SELECT source, followed FROM podcasts ORDER BY id')
+        .get();
+    expect(
+      p.map((r) => [r.read<int>('source'), r.read<int>('followed')]).toList(),
+      [
+        [0, 1],
+        [1, 0],
+      ],
+    );
+    final e = await db.customSelect('SELECT link FROM podcast_episodes').get();
+    expect(e.map((r) => r.data['link']).toList(), [null, null]);
+    await db.close();
+  });
+}
