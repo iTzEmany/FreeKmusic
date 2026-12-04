@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -106,6 +104,10 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
     } on LanException catch (e) {
       AppLog.w('share receive failed', e);
       if (mounted) setState(() => _error = _errorText(e.error));
+    } on Object catch (e, st) {
+      // A disk or publish error must end visibly, not leave the tab busy.
+      AppLog.w('share download failed: $e', e, st);
+      if (mounted) setState(() => _error = _errorText(LanError.failed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -122,7 +124,8 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
       if (mounted) setState(() => _error = context.l10n.ytNoFolder);
       return;
     }
-    final out = Directory(p.join(base.$1.path, 'Ricevuti'));
+    final out = await receiveDir(base.$1.path);
+    if (!mounted) return;
     final todo = [
       for (final t in _tracks)
         if (ref.read(selectionProvider(_key)).contains(t.id)) t,
@@ -154,8 +157,9 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
           if (!mounted) return;
           setState(() => _fileProgress = e.fraction);
           if (e.path != null) {
-            saved.add(e.path!);
-            savedTracks[e.path!] = t;
+            final path = await publishReceived(read, e.path!);
+            saved.add(path);
+            savedTracks[path] = t;
           }
         }
         if (mounted) setState(() => _doneCount++);

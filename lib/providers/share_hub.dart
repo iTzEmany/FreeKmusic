@@ -5,6 +5,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart' show Handler;
 import 'package:permission_handler/permission_handler.dart';
@@ -85,6 +86,24 @@ class ShareHubState {
 /// Owns the offer endpoint and the discovery beacon. It runs while someone
 /// needs it (Share screen open, "receive from LAN" on) or an outgoing offer
 /// is still open, so the sender can leave the screen.
+/// Where received files are written: Android 11+ refuses the public folder, so the work folder.
+Future<Directory> receiveDir(String publicBase) async => Directory(p.join(
+    await publishesToMediaStore() ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
+
+/// Publishes a received file (a no-op below Android 11); a refused publish drops the work copy.
+Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String path) async {
+  try {
+    return await read(mediaPublisherProvider).publish(path);
+  } on Object {
+    try {
+      await File(path).delete();
+    } on FileSystemException catch (e, st) {
+      AppLog.w('work copy not removed: $path', e, st);
+    }
+    rethrow;
+  }
+}
+
 class ShareHubNotifier extends Notifier<ShareHubState> {
   OfferService? _service;
   DeviceIdentity? _identity;
@@ -697,9 +716,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         throw const LanException(LanError.failed);
       }
       // Android 11+: scoped storage refuses files straight in Music, so receive in the work folder and publish.
-      final through = await publishesToMediaStore();
-      final out = Directory(p.join(
-          through ? (await downloadWorkDir()).path : base?.$1.path ?? '', 'Ricevuti'));
+      final out = await receiveDir(base?.$1.path ?? '');
       for (final item in o.items) {
         if (cancel.isCancelled) break;
         await for (final e in client.downloadOfferItem(
@@ -712,17 +729,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           cancel: cancel,
         )) {
           if (e.path != null) {
-            final String path;
-            try {
-              path = await ref.read(mediaPublisherProvider).publish(e.path!);
-            } on Object {
-              try {
-                await File(e.path!).delete();
-              } on FileSystemException catch (de, st) {
-                AppLog.w('work copy not removed: ${e.path}', de, st);
-              }
-              rethrow;
-            }
+            final path = await publishReceived(ref.read, e.path!);
             saved.add(path);
             savedItems[path] = item;
           }
