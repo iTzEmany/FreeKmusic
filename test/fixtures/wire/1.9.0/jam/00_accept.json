@@ -1,0 +1,57 @@
+{
+  "name": "accept",
+  "type": 16,
+  "dir": "h2g",
+  "counter": 1,
+  "body": {
+    "host": "host",
+    "name": "Host",
+    "state": {
+      "version": 3,
+      "items": [
+        {
+          "id": 1,
+          "owner": "host",
+          "title": "Song",
+          "artist": "Artist 1",
+          "album": "Album",
+          "dur": 0,
+          "ext": "mp3",
+          "size": 0,
+          "ok": true
+        },
+        {
+          "id": 2,
+          "owner": "host",
+          "title": "Second",
+          "artist": "Artist 2",
+          "album": "Album",
+          "dur": 0,
+          "ext": "mp3",
+          "size": 0,
+          "ok": true
+        }
+      ],
+      "participants": [],
+      "current": 0,
+      "playing": false,
+      "pos": 0,
+      "at": 0,
+      "volume": 1.0,
+      "host": "host",
+      "output": "host",
+      "next": 1,
+      "ended": false
+    },
+    "brokers": [
+      {
+        "host": "broker.example.org",
+        "port": 8883,
+        "tls": true
+      }
+    ],
+    "ak": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+    "t": 1
+  },
+  "envelope": "01100000000000000001404142434445464748494a4b4c4d4e4f50515253545556573ff0d4bb9ed02b115d6940160a9fd71e7cac086f7a115e117be7a7b6c88654ad50a0507d97969a208b7574d6b7d84a638a1cb3803fb3f36db334e1b081788b9fc138fd653f75bc2608c222445033240da241b6833ece45c802acbea6ea7172a8a28c71ed1738befbdd8b0fa51ced37ab55b0bccfbc1e3b52ae3e95b01eb958bb35cf0e479fd1907767c141382aa8f1a9356dd0b60166cff5eb515641099e4357b6c455120de302139ae4901727ea470595c0935166604125703d75ade556989b0d11941629e44c3c0185b68978a6f598cd3af50389444bf45ffc64694b746537d0f7ce0796f418ae51139b8ba6f52a1b0d8af6072a46b39e76bf48a65fad1635a0c891a870dfbaee76248a807b8835499cd896a515a57322b308d616879c1fecff19334e9b177ee9d13e8844ffd6a90b412acc2735a4e79bf5f9be1c451a7b9a00ff309f1e5536492cacd20577ec04b4e4d848161c51def0f972cf1f21f45726c3713b0b62fd7e3d23bb00c94eaabf90b5b0ff530e1e0bcc50e1226102645f407aff18867bf6d3992fd320d4ef58f13e6fdddc56a58d9e1bae95f531341f9d2a6a7ab58c65cdafa980ee0def80c8da66612547f4bcbb5a75f318dae9806b789f1b036df8de7468eae23a0b9243e6d1cad354e398b249c0e86f7eab0f41dfdca3e17e9beb26dbdb6147429af7846276e2e370d4eb6b9d4d46217d8542e1873816f4635d1a657fda94443095d95611b74d"
+}
