@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -122,7 +120,8 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
       if (mounted) setState(() => _error = context.l10n.ytNoFolder);
       return;
     }
-    final out = Directory(p.join(base.$1.path, 'Ricevuti'));
+    final out = await receiveDir(base.$1.path);
+    if (!mounted) return;
     final todo = [
       for (final t in _tracks)
         if (ref.read(selectionProvider(_key)).contains(t.id)) t,
@@ -136,11 +135,14 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
       _fileProgress = 0;
     });
     final client = ref.read(lanClientProvider);
-    final repo = ref.read(trackOpsProvider);
+    final repo = read(trackOpsProvider);
     final pin = _pin.text.trim();
     final saved = <String>[];
     final savedTracks = <String, RemoteTrack>{};
     try {
+      Object? failure;
+      StackTrace? failureSt;
+      try {
       for (final t in todo) {
         if (cancel.isCancelled) break;
         await for (final e in client.download(
@@ -151,22 +153,27 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
           out,
           cancel: cancel,
         )) {
-          if (!mounted) return;
-          setState(() => _fileProgress = e.fraction);
+          if (mounted) setState(() => _fileProgress = e.fraction);
           if (e.path != null) {
-            saved.add(e.path!);
-            savedTracks[e.path!] = t;
+            final path = await publishReceived(read, e.path!);
+            saved.add(path);
+            savedTracks[path] = t;
           }
         }
         if (mounted) setState(() => _doneCount++);
       }
+      } on Object catch (e, st) {
+        // Files already published still get their row and tags; the failure shows after that.
+        failure = e;
+        failureSt = st;
+      }
+      // The tab may be gone by now: only the container is safe to read.
       if (saved.isNotEmpty) {
-        await ref
-            .read(libraryScannerProvider)
+        await read(libraryScannerProvider)
             .scanFiles(base.$2, saved)
             .drain<void>();
         for (final entry in savedTracks.entries) {
-          await ref.read(shareControllerProvider).applyReceived(
+          await read(shareControllerProvider).applyReceived(
             entry.key,
             entry.value.meta,
             fetchCover: () => client.downloadCover(
@@ -176,10 +183,15 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
           if (row != null) afterReceive(read, row.id);
         }
       }
+      if (failure != null) Error.throwWithStackTrace(failure, failureSt!);
       if (mounted) setState(() => _received = saved.length);
     } on LanException catch (e) {
       AppLog.w('share download failed: $e');
       if (mounted) setState(() => _error = _errorText(e.error));
+    } on Object catch (e, st) {
+      // A disk or publish error must end visibly, not leave the tab busy.
+      AppLog.w('share download failed: $e', e, st);
+      if (mounted) setState(() => _error = _errorText(LanError.failed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
