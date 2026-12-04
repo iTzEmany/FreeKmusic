@@ -56,7 +56,8 @@ class JamCache {
       return target;
     } on DioException catch (e) {
       AppLog.w('jam cache: ${item.title} failed', e);
-      if (await part.exists()) await part.delete();
+      // The folder may be gone already (a closed session): «never throws» still holds.
+      await part.delete().then((_) {}, onError: (Object e) => AppLog.w('jam cache: partial file not deleted', e));
       return null;
     } on FileSystemException catch (e) {
       AppLog.w('jam cache: io error', e);
