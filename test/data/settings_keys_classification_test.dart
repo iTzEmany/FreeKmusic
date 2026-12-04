@@ -1,0 +1,189 @@
+import 'dart:io';
+
+import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys;
+import 'package:codecore/services/backup/restore_service.dart' show kMergeSkippedKeys;
+import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'settings_prefs_fixture_test.dart' show loadPrefsFixture;
+
+// Every preference key `lib/` reads or writes, in exactly one class. The list is frozen: a new key fails the
+// test until it is put in ONE of the sets below (decide: does it travel, depend on the device, hold ids...).
+// No key registry exists in lib/ today (phase 190 adds `PrefKeys`), so the test scans the sources (see _scanLib).
+
+/// Travels between my devices in «Sincronizza» (= `syncedSettingKeys`).
+const _synced = {
+  'theme', 'accent', 'fontScale', 'compactMode', 'reducedMotion', 'spinCover', 'language', 'autoEnrich',
+  'autoLyrics', 'deezerMeta', 'creditsDetails', 'romanization', 'autoCuriosities', 'showUndoSnackbar',
+  'normalizeVolume', 'librarySort', 'librarySortAscending', 'downloadFormat', 'downloadQuality',
+  'streamQuality', 'importSureThreshold', 'importReviewThreshold', 'playbackSpeed', 'showKaraoke',
+  'transition', 'crossfadeSeconds', 'crossfadePlainInAlbum', 'shufflePlus', 'shufflePlusEvery',
+};
+
+/// Belongs to this device: never in a backup or a sync (= `kDeviceBoundKeys`, plus what F-602 will add to it).
+const _deviceBound = {
+  'deviceId', 'deviceName', 'trustedDevices', 'jamBlocked', 'jamSuspended', 'jamFriends', 'jamAnnounceKey',
+  'enrichMark', 'flatpakNoticeShown', 'moveOfferSeen', 'recogPassAfter', 'recogPassDone', 'genreRereadAfter',
+  'genreRereadDone', 'storageModeD665', 'lastSeenVersion', 'closeToTray', 'windowBounds', 'jamBlePermAsked',
+  'lastUpdateCheckDay', 'releasesRetryAt', 'releasesLastNotifiedAt', 'autoBackup', 'backupFolder', 'backupLastAt',
+  'streamCacheVolume', 'libraryGrid', 'libraryGridChosen', 'libraryDensity', 'sidePanel', 'resumeDevices',
+  // CHAR-DEFECT F-602: flips on purpose in phase 190 (these four join kDeviceBoundKeys; today they travel in a backup)
+  'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
+};
+
+/// Key families: `savedOnlinePlaylist.<url>` and `importDownloadToo.<id>` (both in `_staysOnDevice`).
+const _deviceBoundPrefixes = {'savedOnlinePlaylist.', 'importDownloadToo.'};
+
+/// Holds ids of this database (tracks, playlists): «Unisci» skips it, «Sostituisci» should remove it (F-307).
+const _idBound = {
+  'playlistSorts', 'playlistShuffles', 'smartMixOff', 'unsyncedLyrics', 'manualRomanization', 'handWrittenLyrics',
+  'reviewDismissed', 'reviewChecked', 'notDuplicates', 'jamAside', 'lastQueueIds', 'lastQueueUser', 'lastIndex',
+  'lastContextKind', 'lastContextName', 'lastListKey',
+  'offlinePlaylists', // `s:<id>`; not in kMergeSkippedKeys today (F-1202)
+};
+
+/// Not ids, but state of this device's own sessions or timers: «Unisci» skips it (the rest of `kMergeSkippedKeys`).
+const _skippedInMerge = {
+  'lastPositionMs', 'jamLatencyMs', 'releasesLastRunAt', 'exportifyLastSyncAt', 'exportifyOpenedAt', 'exportifySnoozeUntil',
+};
+
+/// Caches, timers, one-shot fix flags and state shared with native code: rewritten by use, meaningless elsewhere.
+const _volatile = {
+  'widget.title', 'widget.artist', 'widget.cover', 'widget.playing', 'widget.stamp', 'widget.readyAt',
+  'deezerGwPausedUntil', 'radioRefreshedAt', 'scan_needs_permission', 'sharedUnknownCoverFix1', 'mp3DurationFix1',
+  'volume', 'shuffle', 'repeat', // saved with the playback session
+  'downloadOriginal', // legacy switch: written never, removed by every writeSettings
+};
+
+/// User settings that travel in a backup but not in the sync: each device decides (the `stays` of settings_sync_test).
+const _backupOnly = {
+  'acoustId', 'blurredChrome', 'chartCountry', 'checkUpdatesOnStart', 'customThemes', 'daylistMoodTable',
+  'daylistSlots', 'downloadLocation', 'downloadParallel', 'downloadRateLimitKBps', 'enrichOnMetered', 'eqEnabled',
+  'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker', 'exportifyRemindDays',
+  'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
+  'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
+  'podcastEpisodeOrder', 'prefetchOnMobile', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
+  'radioRegion', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
+  'releasesUnmeteredOnly', 'shazamAutoDownload', 'shazamPlaylistUuid', 'shufflePlusUnmeteredOnly', 'storageMode',
+  'streamCacheMb', 'suggestContinueHere', 'tagsAlsoInFile', 'writeTagsAfterDownload', 'writeTagsToFiles', 'ytNoticeSeen',
+};
+
+/// Keys that phases 190/191 retire (the playback session moves into one key, F-1300/F-1301; the other four leave the code).
+const _retired = {
+  'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt',
+  'lastQueueIds', 'lastQueueUser', 'lastIndex', 'lastPositionMs', 'volume', 'shuffle', 'repeat',
+  'lastContextKind', 'lastContextName', 'lastListKey',
+};
+
+const _classes = {
+  'synced': _synced,
+  'device-bound': _deviceBound,
+  'id-bound': _idBound,
+  'skipped-in-merge': _skippedInMerge,
+  'volatile': _volatile,
+  'backup-only': _backupOnly,
+};
+
+final _known = {for (final c in _classes.values) ...c};
+
+bool _isDynamic(String k) => _deviceBoundPrefixes.any(k.startsWith);
+
+/// Literals that look like keys in prefs files but are not preference keys.
+const _notPrefKeys = {'VALID_TOKEN_REQUIRED'}; // deezer_gw_client: `error.containsKey(...)` on a JSON map
+
+/// The key literals one source file hands to a preferences call, or declares as key constants.
+Set<String> _keysIn(String src) {
+  final call = RegExp(
+    r"\.(?:get|getString|getBool|getInt|getDouble|getStringList|containsKey|setString|setBool|setInt|setDouble|setStringList|remove)\(\s*'([A-Za-z][A-Za-z0-9_.]*)'",
+  );
+  final decl = RegExp(r"(?:const|static const)\s+(?:String\s+)?(\w+)\s*=\s*'([A-Za-z][A-Za-z0-9_.]*)'");
+  // Files that never touch preferences cannot name a key (their `.get('x')` are maps and rows).
+  if (!RegExp(r'SharedPreferences|SettingsStore|_prefs|prefs\.').hasMatch(src)) return {};
+  return {
+    for (final m in call.allMatches(src)) m.group(1)!,
+    for (final m in decl.allMatches(src))
+      if (RegExp(r'Key$|Prefix$|^flag$').hasMatch(m.group(1)!) || m.group(2)!.startsWith('widget.')) m.group(2)!,
+  };
+}
+
+/// Every key literal in `lib/`.
+Set<String> _scanLib() => {
+  for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
+    ..._keysIn(f.readAsStringSync()),
+}.difference(_notPrefKeys);
+
+String _allLib() => [
+  for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
+    f.readAsStringSync(),
+].join('\n');
+
+void main() {
+  test('every key is in exactly one class', () {
+    final seen = <String, String>{};
+    for (final c in _classes.entries) {
+      for (final k in c.value) {
+        expect(seen[k], isNull, reason: '$k is in both ${seen[k]} and ${c.key}');
+        seen[k] = c.key;
+      }
+    }
+    for (final p in _deviceBoundPrefixes) {
+      expect(_known.where((k) => k.startsWith(p)), isEmpty, reason: 'the family $p is a prefix, not a list');
+    }
+  });
+
+  test('the scanner sees a new key in a call and in a constant (so the test below can fail)', () {
+    expect(_keysIn("import 'x/shared_preferences.dart'; void f(SharedPreferences p) => p.setBool('brandNewKey', true);"), {'brandNewKey'});
+    expect(_keysIn("class A { final SharedPreferences p; static const _newFlagKey = 'newFlag'; }"), {'newFlag'});
+    expect(_keysIn("final m = {}; m.remove('notPrefs');"), isEmpty);
+  });
+
+  test('the class sizes are frozen', () {
+    expect({for (final c in _classes.entries) c.key: c.value.length}, {
+      'synced': 29,
+      'device-bound': 35,
+      'id-bound': 17,
+      'skipped-in-merge': 6,
+      'volatile': 15,
+      'backup-only': 51,
+    });
+    expect(_known.length, 153);
+  });
+
+  test('a key read or written anywhere in lib/ that is not classified fails here', () {
+    final unclassified = _scanLib().where((k) => !_known.contains(k) && !_isDynamic(k)).toList()..sort();
+    expect(unclassified, isEmpty, reason: 'new preference key: add it to exactly one class of this file');
+  });
+
+  test('no classified key is stale: each one is still a literal in lib/ (families and eq keys are built)', () {
+    final lib = _allLib();
+    const built = {'eqPreset.speaker', 'eqGains.speaker', 'eqPreset.headphones', 'eqGains.headphones'};
+    final gone = [
+      for (final k in _known)
+        if (!built.contains(k) && !lib.contains("'$k'")) k,
+    ];
+    expect(gone, isEmpty);
+  });
+
+  test('the registries that exist today agree with the classes', () {
+    expect(syncedSettingKeys, _synced);
+    expect(_deviceBound.containsAll(kDeviceBoundKeys), isTrue, reason: '${kDeviceBoundKeys.difference(_deviceBound)}');
+    expect(kMergeSkippedKeys, {..._idBound, ..._skippedInMerge}.difference({'offlinePlaylists'}));
+    expect(syncedSettingKeys.intersection(kDeviceBoundKeys), isEmpty);
+  });
+
+  // CHAR-DEFECT F-602: flips on purpose in phase 190 (kDeviceBoundKeys gets these four; the set below becomes empty)
+  test('F-602: device-bound keys missing from kDeviceBoundKeys', () {
+    expect(_deviceBound.difference(kDeviceBoundKeys), {
+      'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
+    });
+  });
+
+  test('the retiring keys are all classified, and the 1.9.0 fixture holds every classified key', () {
+    expect(_known.containsAll(_retired), isTrue);
+    final fixture = loadPrefsFixture().keys.toSet();
+    final dynamicInFixture = fixture.where(_isDynamic).toSet();
+    expect(dynamicInFixture.length, 2);
+    // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal'}));
+  });
+}
