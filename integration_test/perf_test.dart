@@ -161,6 +161,11 @@ Future<void> _tour(WidgetTester tester) async {
       }
     });
 
+    // The slow emulator may still show the Album list, scrolled: back to «Tutto», then up to the shortcut.
+    await tester.tap(block('Tutto'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Tutti i brani'), -300,
+        scrollable: find.byType(Scrollable).last, maxScrolls: 200);
     await tester.tap(find.text('Tutti i brani').first);
     await settle(tester);
     await measure('Scroll Tutti i brani', () async {
