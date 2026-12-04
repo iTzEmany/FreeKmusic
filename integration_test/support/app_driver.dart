@@ -11,6 +11,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
+import 'package:codecore/providers/permission_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/stream_providers.dart' show streamCacheProvider;
@@ -108,6 +109,9 @@ class AppUnderTest {
         playerErrorsProvider.overrideWithValue(const Stream.empty()),
         coversDirProvider.overrideWithValue(coversDir),
         streamCacheProvider.overrideWithValue(streamCache),
+        // The emulator's test install has no READ_MEDIA_AUDIO: the library would show only the
+        // permission notice (run 47242437540). The test music lives in the app's own folder.
+        audioPermissionProvider.overrideWith(_Granted.new),
       ];
 
   Widget get app => ProviderScope(overrides: overrides, child: const CodecoreApp());
@@ -163,4 +167,9 @@ Future<void> waitFor(WidgetTester tester, bool Function() test,
     if (DateTime.now().isAfter(end)) fail(reason ?? 'condition not met within $within');
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+class _Granted extends AudioPermission {
+  @override
+  bool build() => true;
 }
