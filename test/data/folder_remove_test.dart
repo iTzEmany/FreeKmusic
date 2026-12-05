@@ -40,7 +40,8 @@ void main() {
   tearDown(() => db.close());
 
   test('remove hides the rows: none deleted, out of views and the Check, history kept; re-add brings them back', () async {
-    final r1 = await add(rock, '/music/rock/r1.mp3', 'r1');
+    final jazz = await folders.add('/jazz'); // no other registered folder holds it
+    final r1 = await add(jazz, '/jazz/r1.mp3', 'r1');
     final p1 = await add(pop, '/pop/p1.mp3', 'p1');
     final lost = await add(pop, '/pop/lost.mp3', 'lost', missing: true);
     final pl = PlaylistRepository(db);
@@ -51,7 +52,7 @@ void main() {
     final check = LibraryCheckRepository(db, SettingsStore(await (() async { SharedPreferences.setMockInitialValues({}); return SharedPreferences.getInstance(); })()));
     expect(await tracks.watchCount().first, 2);
 
-    await folders.remove(rock.id);
+    await folders.remove(jazz.id);
 
     expect(await db.select(db.tracks).get(), hasLength(3));
     final row = await tracks.getById(r1);
@@ -65,24 +66,65 @@ void main() {
     expect(await db.select(db.playlistTracks).get(), hasLength(2), reason: 'the playlist keeps its entries');
     expect(await db.select(db.plays).get(), hasLength(1));
 
-    await scan(rock, '/music/rock/r1.mp3'); // the folder is added again and scanned
+    final again = await folders.add('/jazz'); // the folder is added again and scanned
+    await scan(again, '/jazz/r1.mp3');
     final back = (await tracks.getById(r1))!;
-    expect((back.folderId, back.hiddenByFolder, back.missing, back.isFavorite), (rock.id, false, false, true));
+    expect((back.folderId, back.hiddenByFolder, back.missing, back.isFavorite), (again.id, false, false, true));
     expect(await tracks.watchCount().first, 2);
     expect(await db.select(db.plays).get(), hasLength(1));
     expect(await db.select(db.tracks).get(), hasLength(3), reason: 'found by path, no duplicate row');
   });
 
-  test('nested folders: removing the child hides only its rows; scanning the parent brings them back', () async {
+  test('nested: removing the child gives its rows to the registered parent that holds them (not hidden)', () async {
     final top = await add(music, '/music/top.mp3', 'top');
     final deep = await add(rock, '/music/rock/deep.mp3', 'deep');
 
     await folders.remove(rock.id);
-    expect((await tracks.getById(top))!.hiddenByFolder, false);
-    expect((await tracks.getById(deep))!.hiddenByFolder, true);
+    expect((await tracks.getById(top))!.folderId, music.id);
+    final row = (await tracks.getById(deep))!;
+    expect((row.folderId, row.hiddenByFolder, row.missing), (music.id, false, false));
+    expect(await tracks.watchCount().first, 2);
+  });
 
-    await scan(music, '/music/rock/deep.mp3'); // the parent's scan walks the subfolder too
-    final back = (await tracks.getById(deep))!;
-    expect((back.folderId, back.hiddenByFolder, back.missing), (music.id, false, false));
+  test('nested: removing the parent gives rows inside a registered child to the child; the others are hidden', () async {
+    final top = await add(music, '/music/top.mp3', 'top');
+    final inRock = await add(music, '/music/rock/x.mp3', 'x'); // the parent scan walked the child too
+
+    await folders.remove(music.id);
+    final kept = (await tracks.getById(inRock))!;
+    expect((kept.folderId, kept.hiddenByFolder, kept.missing), (rock.id, false, false));
+    final gone = (await tracks.getById(top))!;
+    expect((gone.folderId, gone.hiddenByFolder, gone.missing), (null, true, true));
+  });
+
+  test('remove leaves episode and stream rows holding that folder id untouched', () async {
+    final ep = await add(pop, '/pop/ep.mp3', 'ep');
+    final st = await add(pop, '/pop/st.mp3', 'st');
+    await db.customStatement('UPDATE tracks SET kind = 1 WHERE id = ?', [ep]);
+    await db.customStatement('UPDATE tracks SET kind = 2 WHERE id = ?', [st]);
+
+    await folders.remove(pop.id);
+    for (final id in [ep, st]) {
+      final t = (await tracks.getById(id))!;
+      expect((t.folderId, t.hiddenByFolder, t.missing), (pop.id, false, false));
+    }
+  });
+
+  test('re-adding the folder brings hidden rows back at once; a file deleted meanwhile shows as not found', () async {
+    final found = await add(pop, '/pop/found.mp3', 'found');
+    final deleted = await add(pop, '/pop/deleted.mp3', 'deleted');
+    final outside = await add(pop, '/popular/o.mp3', 'o');
+    await folders.remove(pop.id);
+
+    final again = await folders.add('/pop');
+    for (final id in [found, deleted]) {
+      final t = (await tracks.getById(id))!;
+      expect((t.folderId, t.hiddenByFolder, t.missing), (again.id, false, true), reason: 'missing until the scan finds it');
+    }
+    expect((await tracks.getById(outside))!.hiddenByFolder, true, reason: '/pop does not hold /popular');
+
+    await scan(again, '/pop/found.mp3');
+    expect((await tracks.getById(found))!.missing, false);
+    expect((await tracks.watchMissing().first).map((t) => t.id), [deleted], reason: 'it can be forgotten or relinked');
   });
 }

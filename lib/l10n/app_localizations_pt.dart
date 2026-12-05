@@ -10002,4 +10002,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get confirmRemoveFolderHides =>
       'As faixas da pasta ficam ocultas na biblioteca; o histórico e as playlists permanecem; voltam se adicionares a pasta de novo. Os ficheiros não são tocados.';
+
+  @override
+  String get databaseErrorTitle => 'Não foi possível abrir a biblioteca';
+
+  @override
+  String get databaseErrorBody =>
+      'Ocorreu um erro ao abrir os dados da app. Reinicia a app; se o erro continuar, reinstala a versão mais recente ou restaura uma cópia de segurança.';
 }

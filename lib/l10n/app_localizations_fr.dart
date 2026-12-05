@@ -10069,4 +10069,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get confirmRemoveFolderHides =>
       'Les titres du dossier sont masqués de la bibliothèque ; l’historique et les playlists restent ; ils reviennent si tu ajoutes de nouveau le dossier. Les fichiers ne sont pas touchés.';
+
+  @override
+  String get databaseErrorTitle => 'La bibliothèque n’a pas pu être ouverte';
+
+  @override
+  String get databaseErrorBody =>
+      'Une erreur s’est produite à l’ouverture des données de l’app. Redémarre l’app ; si l’erreur persiste, réinstalle la version la plus récente ou restaure une sauvegarde.';
 }

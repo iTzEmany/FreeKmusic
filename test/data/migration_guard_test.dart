@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/ui/screens/newer_database_app.dart';
+import 'package:codecore/ui/screens/database_error_app.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -72,10 +72,18 @@ void main() {
     await db.close();
   });
 
-  testWidgets('the refusal screen says to reinstall the newer version or restore a backup', (tester) async {
-    await tester.pumpWidget(const NewerDatabaseApp());
-    await tester.pumpAndSettle();
-    expect(find.text('Library from a newer version'), findsOneWidget);
-    expect(find.textContaining('Reinstall the newer version or restore a backup'), findsOneWidget);
+  test('the start-up seam: a newer file gives the refusal screen, a broken one the generic screen, a good one none', () async {
+    final newer = AppDatabase(NativeDatabase(newerFile()));
+    expect(await databaseErrorScreen(newer), isA<DatabaseErrorApp>().having((a) => (a.newer, a.error), 'newer, error', (true, null)));
+    await newer.close();
+
+    final broken = File('${newerFile().parent.path}/broken.sqlite')..writeAsStringSync('not a database at all, ' * 200);
+    final bad = AppDatabase(NativeDatabase(broken));
+    expect(await databaseErrorScreen(bad), isA<DatabaseErrorApp>().having((a) => (a.newer, a.error != null), 'newer, error', (false, true)));
+    await bad.close();
+
+    final good = AppDatabase(NativeDatabase.memory());
+    expect(await databaseErrorScreen(good), isNull);
+    await good.close();
   });
 }

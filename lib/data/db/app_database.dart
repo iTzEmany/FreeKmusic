@@ -350,6 +350,10 @@ class AppDatabase extends _$AppDatabase {
       }
     }
     if (trackCols.containsAll(['kind', 'folder_id']) && (await _columns('folders')).isNotEmpty) {
+      // Hidden on v29, re-added and scanned by 1.9.0 (which does not know the flag): the row is back in its folder.
+      await customStatement(
+        'UPDATE tracks SET hidden_by_folder = 0 WHERE hidden_by_folder = 1 AND folder_id IN (SELECT id FROM folders)',
+      );
       await adoptOrHideOrphanTracks();
     }
   }
@@ -357,14 +361,16 @@ class AppDatabase extends _$AppDatabase {
   /// A music row with no folder, or with the id of a removed one (1.9.0 «Rimuovi cartella» left those), goes to
   /// the longest registered folder holding its path (whole segments: /music/a does not hold /music/ab).
   /// With none it is hidden like a removed folder's track (D-882). Repeatable; no row is deleted.
-  Future<void> adoptOrHideOrphanTracks() async {
+  /// [removedFolderId] limits it to the rows of a folder just deleted («Rimuovi cartella», nested folders).
+  Future<void> adoptOrHideOrphanTracks({int? removedFolderId}) async {
     final folders = [
       for (final r in await customSelect('SELECT id, path FROM folders').get())
         (id: r.read<int>('id'), path: r.read<String>('path')),
     ]..sort((a, b) => b.path.length.compareTo(a.path.length));
     final orphans = await customSelect(
-      'SELECT id, path FROM tracks WHERE kind = 0 '
-      'AND (folder_id IS NULL OR folder_id NOT IN (SELECT id FROM folders))',
+      'SELECT id, path FROM tracks WHERE kind = 0 AND '
+      '${removedFolderId == null ? '(folder_id IS NULL OR folder_id NOT IN (SELECT id FROM folders))' : 'folder_id = ?'}',
+      variables: [if (removedFolderId != null) Variable<int>(removedFolderId)],
     ).get();
     final byFolder = <int, List<int>>{};
     final hidden = <int>[];
@@ -373,12 +379,14 @@ class AppDatabase extends _$AppDatabase {
       final home = folders.where((f) => p.isWithin(f.path, path)).firstOrNull;
       (home == null ? hidden : byFolder.putIfAbsent(home.id, () => [])).add(r.read<int>('id'));
     }
-    Future<void> update(String set, List<int> ids, [List<Object> args = const []]) async {
+    Future<void> update(String set, List<int> ids, [List<int> args = const []]) async {
       for (var i = 0; i < ids.length; i += 500) {
         final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
-        await customStatement(
+        // customUpdate, not customStatement: open library views must see the change.
+        await customUpdate(
           'UPDATE tracks SET $set WHERE id IN (${List.filled(chunk.length, '?').join(',')})',
-          [...args, ...chunk],
+          variables: [for (final v in [...args, ...chunk]) Variable<int>(v)],
+          updates: {tracks},
         );
       }
     }

@@ -75,5 +75,9 @@ void main() {
       expect(resume([list('Mix', 'u-1')], name: 'Mix').single.entry!.id, 'u-1');
       expect(resume([list('Other', 'u-2'), list('Mix', 'u-3')], name: 'Mix', uuid: 'u-2').single.entry!.id, 'u-2');
     });
+
+    test('a play with a uuid never matches by name: its playlist was deleted, a homonym is another one', () {
+      expect(resume([list('Mix', 'u-3')], name: 'Mix', uuid: 'u-9'), isEmpty);
+    });
   });
 }

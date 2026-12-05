@@ -126,11 +126,13 @@ List<ResumeItem> recentResumeItems({
     );
   }
   LibraryEntry? entryOf(ResumeArea area, Track t, String? name, String? uuid) {
-    // A playlist is found by uuid first (it survives a rename), then by name for older plays.
+    // A playlist is found by uuid (it survives a rename); only older plays, with no uuid, by name:
+    // a uuid that matches nothing is a deleted playlist, and a homonym is another one.
     if (area == ResumeArea.playlist && uuid != null) {
       for (final e in entries) {
         if (e.kind == LibraryKind.playlist && e.playlist?.playlist.uuid == uuid) return e;
       }
+      return null;
     }
     for (final e in entries) {
       if (area == ResumeArea.album

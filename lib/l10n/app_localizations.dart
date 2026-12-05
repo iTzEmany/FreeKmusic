@@ -15438,6 +15438,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I brani della cartella si nascondono dalla libreria; ascolti e playlist restano; tornano se la aggiungi di nuovo. I file non vengono toccati.'**
   String get confirmRemoveFolderHides;
+
+  /// No description provided for @databaseErrorTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La libreria non si è aperta'**
+  String get databaseErrorTitle;
+
+  /// No description provided for @databaseErrorBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.'**
+  String get databaseErrorBody;
 }
 
 class _AppLocalizationsDelegate

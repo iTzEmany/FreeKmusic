@@ -80,6 +80,17 @@ void main() {
     await db.close();
   });
 
+  test('a row with a valid folder is never left hidden (hidden on v29, re-added by 1.9.0, back to v29)', () async {
+    final db = AppDatabase(fixtureExecutor(28, extra: (raw) {
+      raw.execute('ALTER TABLE tracks ADD COLUMN hidden_by_folder INTEGER NOT NULL DEFAULT 0');
+      raw.execute('UPDATE tracks SET hidden_by_folder = 1 WHERE id IN (1, 5)'); // 1 has folder 1; 5 has none
+    }));
+    final s = await state(db);
+    expect(s[1], [1, 0, 0]);
+    expect(s[5], [null, 1, 0], reason: 'no folder: the flag stays (kind is not music, never adopted)');
+    await db.close();
+  });
+
   test('more orphans than one IN chunk (500) are all handled', () async {
     final db = AppDatabase(NativeDatabase.memory());
     await db.customStatement("INSERT INTO folders (id, path, added_at) VALUES (1, '/m', 1)");

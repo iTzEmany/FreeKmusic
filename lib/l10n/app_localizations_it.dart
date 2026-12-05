@@ -9994,4 +9994,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get confirmRemoveFolderHides =>
       'I brani della cartella si nascondono dalla libreria; ascolti e playlist restano; tornano se la aggiungi di nuovo. I file non vengono toccati.';
+
+  @override
+  String get databaseErrorTitle => 'La libreria non si è aperta';
+
+  @override
+  String get databaseErrorBody =>
+      'Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.';
 }

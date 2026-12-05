@@ -10034,4 +10034,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get confirmRemoveFolderHides =>
       'Die Titel des Ordners werden in der Bibliothek ausgeblendet; Wiedergabeverlauf und Playlists bleiben erhalten; sie kommen zurück, wenn du den Ordner erneut hinzufügst. Die Dateien werden nicht angetastet.';
+
+  @override
+  String get databaseErrorTitle => 'Die Mediathek konnte nicht geöffnet werden';
+
+  @override
+  String get databaseErrorBody =>
+      'Beim Öffnen der App-Daten ist ein Fehler aufgetreten. Starte die App neu; bleibt der Fehler, installiere die neueste Version erneut oder stelle eine Sicherung wieder her.';
 }
