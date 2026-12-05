@@ -218,6 +218,21 @@ void main() {
     expect(r.top, inInclusiveRange(0, 900));
   });
 
+  _tw(
+    'the header reads «N brani in ordine su M» with N = tracks without problems',
+    (t) async {
+      await _open(
+        t,
+        complete: true,
+        seed: ['UPDATE tracks SET has_cover = 0 WHERE id IN (1, 2)'],
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'^3 brani in ordine su 5\.')),
+        findsOneWidget,
+      );
+    },
+  );
+
   _tw('without an initial section every section is closed until tapped', (
     t,
   ) async {

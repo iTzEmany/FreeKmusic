@@ -15,17 +15,24 @@ class CheckHeader extends ConsumerWidget {
     final l = context.l10n;
     final cc = context.cc;
     final s = ref.watch(libraryCheckSummaryProvider).value;
-    final small = Theme.of(context).textTheme.bodyMedium?.copyWith(color: cc.textMuted);
+    final small = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: cc.textMuted);
     if (s == null) return const SizedBox(height: 96);
     final inOrder = s.total - s.withProblem;
     final ratio = s.total == 0 ? 0.0 : inOrder / s.total;
     final inOrderText = checkNum(context, inOrder);
     return Semantics(
       container: true,
-      label: '${l.lcheckBarLabel(inOrderText, checkNum(context, s.total))}. ${l.lcheckSummary(s.withProblem)}',
+      label:
+          '${l.lcheckBarLabel(checkNum(context, s.total), inOrderText)}. ${l.lcheckSummary(s.withProblem)}',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap8, CcDims.margin, CcDims.gap16),
+        padding: const EdgeInsets.fromLTRB(
+          CcDims.margin,
+          CcDims.gap8,
+          CcDims.margin,
+          CcDims.gap16,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -37,7 +44,8 @@ class CheckHeader extends ConsumerWidget {
                 Text(
                   inOrderText,
                   key: const ValueKey('check-in-order'),
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.displaySmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(width: CcDims.gap8),
                 Text(l.lcheckOutOf(checkNum(context, s.total)), style: small),
@@ -78,7 +86,10 @@ class CheckSectionsLabel extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-        child: Text(context.l10n.lcheckSectionsCount(count), style: Theme.of(context).textTheme.titleSmall),
+        child: Text(
+          context.l10n.lcheckSectionsCount(count),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
       ),
     ),
   );
