@@ -131,7 +131,6 @@ final manualRomanizationProvider =
       ManualRomanizationNotifier.new,
     );
 
-/// «Scarica i brani da Shazam» (off by default).
 /// Flushes a pending settings write when the app leaves the foreground (D-664).
 /// Listened by the app root, so the notifier itself needs no binding.
 final settingsFlushOnPauseProvider = Provider<void>((ref) {

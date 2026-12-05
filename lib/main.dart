@@ -122,8 +122,8 @@ Future<void> main(List<String> args) async {
 
   if (kPerfProbe) PerfProbe.mark('binding', sinceMain);
   // A restore chosen in the last run replaces the database before it is opened.
+  final prefs = await SharedPreferences.getInstance();
   try {
-    final prefs = await SharedPreferences.getInstance();
     await applyPendingRestore(
       dbFile: await databaseFile(),
       staging: await restoreStagingDir(),
@@ -137,10 +137,10 @@ Future<void> main(List<String> args) async {
         p.join(await appSupportDir(), romanizationCacheFileName),
       ),
     );
-    await pruneRetiredSettings(prefs); // at every start, restore or not
   } on Object catch (e, st) {
     AppLog.e('pending restore could not run', e, st);
   }
+  await pruneRetiredSettings(prefs); // at every start, restore or not (never throws)
 
   if (kPerfProbe) PerfProbe.mark('pendingRestore', sinceMain);
   final db = AppDatabase.production();

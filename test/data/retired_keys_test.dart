@@ -11,7 +11,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Phase 182.1: the mechanism is proven with a test-only key; the real list is filled by the tasks that remove a feature.
 const _gone = {'testRetiredFlag'};
 
+class _FlakyPrefs implements SharedPreferences {
+  _FlakyPrefs(this.inner, this.bad);
+  final SharedPreferences inner;
+  final String bad;
+  @override
+  bool containsKey(String key) => inner.containsKey(key);
+  @override
+  Future<bool> remove(String key) => key == bad ? throw StateError('disk') : inner.remove(key);
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
+  test('a key whose removal throws does not stop the others and nothing escapes', () async {
+    SharedPreferences.setMockInitialValues({'a': 1, 'b': 2, 'c': 3, 'theme': 'oled'});
+    final inner = await SharedPreferences.getInstance();
+    await pruneRetiredSettings(_FlakyPrefs(inner, 'b'), keys: {'a', 'b', 'c'});
+    expect(inner.getKeys(), {'b', 'theme'});
+  });
+
   test('prune removes only the retired keys and survives odd values and missing keys', () async {
     SharedPreferences.setMockInitialValues({
       'testRetiredFlag': 'a string where a bool was',
