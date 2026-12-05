@@ -377,8 +377,8 @@ class _TitleRow extends ConsumerWidget {
             value: _LibraryMenuAction.scan,
           ),
           CcAction(
-            icon: Icons.share_rounded,
-            label: l.shareTitle,
+            icon: Icons.devices_rounded,
+            label: l.devicesTitle,
             value: _LibraryMenuAction.share,
           ),
           CcAction(

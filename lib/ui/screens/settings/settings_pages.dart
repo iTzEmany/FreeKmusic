@@ -27,10 +27,13 @@ import '../../../providers/share_providers.dart';
 import '../../shell/shell_keys.dart' show ShortcutGroup, shortcutGroupText;
 import '../../shell/shell_nav.dart';
 import '../../shell/shortcuts_overlay.dart' show shortcutRows;
+import '../devices/devices_sheet.dart';
 import '../share/share_screen.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/prompt_name.dart';
 import 'icon_follow_tile.dart';
+export 'settings_group.dart' show SettingsGroup, languageName;
+import 'settings_group.dart';
 import 'theme_tiles.dart';
 import 'cleanup_tiles.dart';
 import 'advanced_section.dart';
@@ -47,11 +50,12 @@ import 'enrich_library_tile.dart';
 import 'equalizer_screen.dart';
 import 'log_export_tile.dart';
 import 'report_issue_tile.dart';
-import '../../../providers/library_check_providers.dart' show LibraryCheckSection;
+import '../../../providers/library_check_providers.dart'
+    show LibraryCheckSection;
 import '../library/library_check_screen.dart';
 import 'transition_settings_tiles.dart';
 import 'resume_devices_tiles.dart';
-import 'speaker_jam_tiles.dart';
+import '../jam/jam_outputs_sheet.dart';
 import '../../../providers/jam_gate_providers.dart';
 import 'jam_gate_tiles.dart';
 import 'jam_remote_settings.dart';
@@ -66,18 +70,6 @@ import 'release_settings_tiles.dart';
 import 'merged_artists_screen.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/show_msg.dart';
-
-const _languages = {
-  'it': 'Italiano',
-  'en': 'English',
-  'de': 'Deutsch',
-  'es': 'Español',
-  'fr': 'Français',
-  'pt': 'Português',
-};
-
-/// Language name as shown in the picker and in the index summary.
-String languageName(String code) => _languages[code] ?? code;
 
 enum SettingsPage {
   appearance,
@@ -260,7 +252,7 @@ List<SettingsGroup> _appearance(BuildContext context, WidgetRef ref) {
       children: [
         ListTile(
           leading: const Icon(Icons.language_rounded),
-          title: Text(_languages[s.language] ?? s.language),
+          title: Text(settingsLanguages[s.language] ?? s.language),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => _pickLanguage(context, ref),
         ),
@@ -328,6 +320,12 @@ List<SettingsGroup> _playback(BuildContext context, WidgetRef ref) {
         ),
       ],
     ),
+    // FE-057: with the playback options, not in a network page (Android only: the devices come from the native side).
+    if (isAndroid)
+      SettingsGroup(
+        title: l.resumeSection,
+        children: const [ResumeDevicesTiles()],
+      ),
   ];
 }
 
@@ -379,7 +377,11 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
           ListTile(
             leading: const Icon(Icons.report_problem_outlined),
             title: Text(l.missingTracksCount(missing.length)),
-            onTap: () => LibraryCheckScreen.open(context, ref, section: LibraryCheckSection.missing),
+            onTap: () => LibraryCheckScreen.open(
+              context,
+              ref,
+              section: LibraryCheckSection.missing,
+            ),
           ),
       ],
     ),
@@ -541,19 +543,23 @@ List<SettingsGroup> _network(BuildContext context, WidgetRef ref) {
       title: l.settingsLocalNetwork,
       children: [
         ListTile(
+          leading: const Icon(Icons.devices_rounded),
+          title: Text(l.devicesTitle),
+          subtitle: Text(l.devicesSettingsHint),
+          onTap: () => DevicesSheet.show(context),
+        ),
+        ListTile(
           leading: const Icon(Icons.wifi_tethering),
           title: Text(l.shareTitle),
-          onTap: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute<void>(builder: (_) => const ShareScreen())),
-        ),
-        SwitchListTile(
-          title: Text(l.receiveFromLan),
-          subtitle: Text(l.receiveFromLanHint),
-          value: s.receiveFromLan,
-          // The hub reacts to this setting (service, notification, discovery).
-          onChanged: (v) =>
-              notifier.update((c) => c.copyWith(receiveFromLan: v)),
+          subtitle: Text(
+            s.receiveFromLan ? l.manualConnectionOn : l.devicesMore,
+          ),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  ShareScreen(openDevices: () => DevicesSheet.show(context)),
+            ),
+          ),
         ),
         SwitchListTile(
           title: Text(l.continueSuggestSetting),
@@ -585,14 +591,19 @@ List<SettingsGroup> _backup(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   return [
     SettingsGroup(title: l.backupSection, children: backupTiles(context, ref)),
-    SettingsGroup(title: l.moveSection, children: [
-      ListTile(
-        leading: const Icon(Icons.swap_horiz_rounded),
-        title: Text(l.moveSection),
-        subtitle: Text(l.moveSectionHint),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MoveRolesScreen())),
-      ),
-    ]),
+    SettingsGroup(
+      title: l.moveSection,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.swap_horiz_rounded),
+          title: Text(l.moveSection),
+          subtitle: Text(l.moveSectionHint),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const MoveRolesScreen()),
+          ),
+        ),
+      ],
+    ),
   ];
 }
 
@@ -603,9 +614,12 @@ Widget _closeToTrayTile(BuildContext context, WidgetRef ref) {
     key: const ValueKey('close-to-tray'),
     title: Text(l.closeToTray),
     subtitle: Text(available ? l.closeToTrayHint : l.closeToTrayUnavailable),
-    value: available && ref.watch(settingsProvider.select((s) => s.closeToTray)),
+    value:
+        available && ref.watch(settingsProvider.select((s) => s.closeToTray)),
     onChanged: available
-        ? (v) => ref.read(settingsProvider.notifier).update((c) => c.copyWith(closeToTray: v))
+        ? (v) => ref
+              .read(settingsProvider.notifier)
+              .update((c) => c.copyWith(closeToTray: v))
         : null,
   );
 }
@@ -667,7 +681,7 @@ Future<void> _pickLanguage(BuildContext context, WidgetRef ref) async {
               style: Theme.of(c).textTheme.titleMedium,
             ),
           ),
-          for (final e in _languages.entries)
+          for (final e in settingsLanguages.entries)
             ListTile(
               title: Text(e.value),
               trailing: e.key == current
@@ -731,49 +745,15 @@ List<SettingsGroup> _speakerGroup(BuildContext context) {
   return [
     SettingsGroup(
       title: context.l10n.speakerJamSection,
-      children: const [SpeakerJamTiles()],
-    ),
-    SettingsGroup(
-      title: context.l10n.resumeSection,
-      children: const [ResumeDevicesTiles()],
+      children: [
+        ListTile(
+          leading: const Icon(Icons.speaker_rounded),
+          title: Text(context.l10n.speakerJamSection),
+          subtitle: Text(context.l10n.speakerJamHint),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => JamOutputsSheet.show(context),
+        ),
+      ],
     ),
   ];
-}
-
-/// A (optionally titled) group of settings on a rounded surface.
-class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({super.key, this.title, required this.children});
-
-  final String? title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final cc = context.cc;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 20, CcDims.margin, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null)
-            Padding(
-              padding: const EdgeInsets.only(
-                left: CcDims.gap4,
-                bottom: CcDims.gap8,
-              ),
-              child: Text(
-                title!,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-          Material(
-            color: cc.surface1,
-            borderRadius: BorderRadius.circular(CcDims.rCard),
-            clipBehavior: Clip.antiAlias,
-            child: Column(children: children),
-          ),
-        ],
-      ),
-    );
-  }
 }

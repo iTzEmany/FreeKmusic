@@ -251,7 +251,7 @@
   "addSongs": "Add songs",
   "addNSongs": "Add ({count})",
   "allSongsInPlaylist": "All songs are already in the playlist",
-  "shareTitle": "Sharing",
+  "shareTitle": "Manual connection",
   "shareSend": "Send",
   "shareReceive": "Receive",
   "shareAll": "Whole library",
@@ -274,7 +274,7 @@
   "shareErrFailed": "Transfer failed",
   "shareNoNetwork": "No local network found",
   "shareFirewall": "Windows may ask for firewall permission the first time.",
-  "shareHint": "On the same Wi‑Fi, open “Receive” on the other device and enter address and PIN.",
+  "shareHint": "On the same Wi‑Fi, open “Manual connection” on the other device and enter address and PIN.",
   "shareAction": "Share",
   "shareCopied": "Text copied to the clipboard",
   "sendToDeviceMenu": "Send to a device",
@@ -294,7 +294,7 @@
   "normalizeVolumeHint": "Uses files’ ReplayGain to lower tracks that are too loud",
   "nearbyDevices": "Nearby devices",
   "searchingDevices": "Looking for devices on the network…",
-  "noDevicesHint": "No device found. Open Sharing on the other device, on the same network, or turn on “Receive from the local network” there.",
+  "noDevicesHint": "No device found. On the other device, open the app on the same network and turn on “Receive from the local network”.",
   "sendToDevice": "Send to {name}",
   "offerSent": "Request sent to {name}",
   "offerChooseFirst": "Choose the tracks to send first",
@@ -312,9 +312,7 @@
   "accept": "Accept",
   "decline": "Decline",
   "receivingProgress": "Receiving {done}/{total}",
-  "manualConnection": "Manual connection (IP and PIN)",
   "receiveFromLan": "Receive from the local network",
-  "receiveFromLanDesktopHint": "This way this computer stays visible to other devices even after a restart, without opening Sharing.",
   "receiveFromLanHint": "Makes this device visible and receives requests even in the background. On Android it shows a permanent notification you can use to turn it off",
   "receiveServiceTitle": "FreeKmusic is visible on the network",
   "receiveServiceText": "Ready to receive tracks from nearby devices",
@@ -480,11 +478,11 @@
       }
     }
   },
-  "devicesVisibleTitle": "Make this device visible",
+  "devicesVisibleTitle": "Receive from the local network",
   "devicesVisibleHint": "To receive tracks or start a Jam, other devices need to see you on the network.",
   "devicesJamShort": "Jam",
   "devicesSendShort": "Send",
-  "devicesMore": "Sharing and manual connection",
+  "devicesMore": "IP, PIN and receiving",
   "jamParticipantsCount": "{n} people",
   "@jamParticipantsCount": {
     "placeholders": {
@@ -5002,5 +5000,28 @@
         "type": "int"
       }
     }
-  }
+  },
+  "trustedFpPaired": "Fingerprint {fingerprint}, paired on {date}",
+  "@trustedFpPaired": {"placeholders": {"fingerprint": {"type": "String"}, "date": {"type": "String"}}},
+  "trustedRemoveOld": "Remove the old «{name}» ({count})",
+  "@trustedRemoveOld": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldTitle": "Remove {count, plural, one{1 old device} other{{count} old devices}} «{name}»?",
+  "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldBody": "Only the newest one (paired on {date}) stays. To send to the others without a PIN again you will have to pair again.",
+  "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "trustedRemoveOldKept": "{count, plural, one{1 device marked as “mine” stays} other{{count} devices marked as “mine” stay}}.",
+  "@trustedRemoveOldKept": {"placeholders": {"count": {"type": "int"}}},
+  "jamBrokerRemoveTitle": "Remove the broker {broker}?",
+  "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
+  "jamBrokerRemoveBody": "It leaves the list; you can add it again or restore the defaults.",
+  "devicesSyncShort": "Sync",
+  "devicesOtherSection": "Other",
+  "devicesSettingsHint": "Send, Continue here, Jam, Sync: all from there",
+  "manualConnectionOn": "Receive from the local network: on",
+  "shareManualIntro": "For when devices do not find each other. Send, Continue here, Jam and Sync are in Devices.",
+  "shareOpenDevices": "Open Devices",
+  "shareConnectTitle": "Connect with IP and PIN",
+  "shareAddressHelp": "You see it in its “Manual connection”.",
+  "sharePinHelp": "It changes with every request.",
+  "shareMineTitle": "Let another device connect"
 }

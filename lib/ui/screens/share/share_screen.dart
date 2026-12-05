@@ -4,17 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/settings_providers.dart';
 import '../../../providers/share_hub.dart';
+import '../../../providers/share_providers.dart' show shareControllerProvider;
 import '../../theme/tokens.dart';
-import 'receive_tab.dart';
-import 'send_tab.dart';
 import '../../widgets/cc_app_bar.dart';
+import 'manual_share.dart';
+import 'receive_tab.dart';
 
+/// «Collegamento manuale» (D-879): IP and PIN for devices that do not find each other, and «Ricevi dalla rete locale».
+/// Everything else done with another device (send, continue, Jam, sync) is in the Devices sheet (D-864).
 class ShareScreen extends ConsumerStatefulWidget {
-  const ShareScreen({super.key, this.initialTrackIds});
+  const ShareScreen({super.key, this.initialTrackIds, this.openDevices});
 
-  /// Pre-selected tracks (from a track/album menu); null = choose inside.
+  /// Tracks the PIN server serves; null = the whole library.
   final List<int>? initialTrackIds;
+
+  /// Opens the Devices sheet; null when this screen was reached from it.
+  final VoidCallback? openDevices;
 
   @override
   ConsumerState<ShareScreen> createState() => _ShareScreenState();
@@ -22,6 +29,7 @@ class ShareScreen extends ConsumerStatefulWidget {
 
 class _ShareScreenState extends ConsumerState<ShareScreen> {
   late final ShareHubNotifier _hub;
+  late final ManualShareModel _manual;
 
   @override
   void initState() {
@@ -29,71 +37,81 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     // Captured now: `ref` must not be used from dispose().
     _hub = ref.read(shareHubProvider.notifier);
     _hub.enter();
+    _manual = ManualShareModel(ref.read(shareControllerProvider));
   }
 
   @override
   void dispose() {
     // Leaving does not stop open outgoing offers: the hub keeps serving them.
     _hub.leave();
+    _manual.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: CcAppBar(
-          title: l.shareTitle,
-          bottom: TabBar(
-            tabs: [
-              Tab(text: l.shareSend),
-              Tab(text: l.shareReceive),
-            ],
-          ),
-        ),
-        body: Column(
-          children: [
-            if (Platform.isWindows)
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  CcDims.gap8,
-                  CcDims.margin,
-                  0,
-                ),
-                padding: const EdgeInsets.all(CcDims.gap12),
-                decoration: BoxDecoration(
-                  color: context.cc.surface1,
-                  borderRadius: BorderRadius.circular(CcDims.rCard),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: context.cc.accentSoft,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(l.shareFirewall)),
-                  ],
-                ),
-              ),
-            Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: TabBarView(
+    final cc = context.cc;
+    return Scaffold(
+      appBar: CcAppBar(title: l.shareTitle),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: ReceiveTab(
+            header: [
+              if (Platform.isWindows)
+                Container(
+                  margin: const EdgeInsets.only(bottom: CcDims.gap12),
+                  padding: const EdgeInsets.all(CcDims.gap12),
+                  decoration: BoxDecoration(
+                    color: cc.surface1,
+                    borderRadius: BorderRadius.circular(CcDims.rCard),
+                  ),
+                  child: Row(
                     children: [
-                      SendTab(initialTrackIds: widget.initialTrackIds),
-                      const ReceiveTab(),
+                      Icon(Icons.info_outline_rounded, color: cc.accentSoft),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l.shareFirewall)),
                     ],
                   ),
                 ),
+              Text(
+                l.shareManualIntro,
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
-            ),
-          ],
+              if (widget.openDevices != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: widget.openDevices,
+                    child: Text(l.shareOpenDevices),
+                  ),
+                ),
+              const SizedBox(height: CcDims.gap8),
+            ],
+            footer: [
+              const Divider(height: 32),
+              Consumer(
+                builder: (context, ref, _) => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.receiveFromLan),
+                  subtitle: Text(l.receiveFromLanHint),
+                  value: ref.watch(
+                    settingsProvider.select((s) => s.receiveFromLan),
+                  ),
+                  // The hub reacts to this setting (service, notification, discovery).
+                  onChanged: (v) => ref
+                      .read(settingsProvider.notifier)
+                      .update((s) => s.copyWith(receiveFromLan: v)),
+                ),
+              ),
+              const Divider(height: 32),
+              ManualShare(
+                model: _manual,
+                initialTrackIds: widget.initialTrackIds,
+              ),
+            ],
+          ),
         ),
       ),
     );

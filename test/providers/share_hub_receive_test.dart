@@ -29,8 +29,13 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Client extends LanClient {
-  _Client({this.fail = false, this.failId});
+  _Client({this.fail = false, this.failId, this.steps, this.watch});
   final bool fail;
+
+  /// Percent steps (of 100) to report before the file; [watch] is read after each one is handled.
+  final List<int>? steps;
+  final double Function()? watch;
+  final seen = <double>[];
   final int? failId;
   final actions = <String>[];
   Directory? outDir;
@@ -59,6 +64,10 @@ class _Client extends LanClient {
     CancelToken? cancel,
   }) async* {
     this.outDir = outDir;
+    for (final pct in steps ?? const <int>[]) {
+      yield DownloadProgress(received: pct, total: 100);
+      seen.add(watch!());
+    }
     if (fail || item.id == failId) {
         throw const FileSystemException(
         'Creation failed',
@@ -174,6 +183,27 @@ void main() {
     expect(o.status, OfferStatus.failed);
     expect(c.read(shareHubProvider).error, LanError.failed);
     expect(client.actions, ['accept', 'done']);
+  });
+
+  test('file progress is republished in 2% steps and reset after the file', () async {
+    late IncomingOffer o;
+    final client = _Client(steps: [1, 3, 4, 6], watch: () => o.fileProgress);
+    await boot(client);
+    o = _offer();
+    await c.read(shareHubProvider.notifier).accept(o);
+    expect(client.seen, [0, 0.03, 0.03, 0.06]);
+    expect(o.fileProgress, 0);
+    expect(o.status, OfferStatus.done);
+  });
+
+  test('file progress is reset when the file fails halfway', () async {
+    late IncomingOffer o;
+    final client = _Client(steps: [60], watch: () => o.fileProgress, fail: true);
+    await boot(client);
+    o = _offer();
+    await c.read(shareHubProvider.notifier).accept(o);
+    expect(client.seen, [0.6]);
+    expect((o.status, o.fileProgress), (OfferStatus.failed, 0));
   });
 
   test('Android 11+: received in download-work/Ricevuti, published, the row is the published path and the work copy is gone', () async {

@@ -35,6 +35,22 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
     showMsg(context, ok ? l.jamBrokerTestOk('$b') : l.jamBrokerTestFail('$b'));
   }
 
+  Future<void> _confirmRemove(BrokerEntry b) async {
+    final l = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.jamBrokerRemoveTitle('$b')),
+        content: Text(l.jamBrokerRemoveBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l.removeFromList)),
+        ],
+      ),
+    );
+    if (ok == true) ref.read(jamBrokersProvider.notifier).remove(b);
+  }
+
   Future<void> _add() => showCcSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -97,7 +113,7 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
                     IconButton(
                     tooltip: l.jamBrokerRemove,
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () => notifier.remove(brokers[i]),
+                    onPressed: () => _confirmRemove(brokers[i]),
                   ),
                 ]),
               ),

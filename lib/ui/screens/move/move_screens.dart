@@ -10,6 +10,7 @@ import '../../../services/share/move_keepalive.dart';
 import '../../../services/share/move_routes.dart' show MoveServed;
 import '../../theme/tokens.dart';
 import '../../widgets/format_utils.dart';
+import '../settings/settings_group.dart' show SettingsGroup;
 import '../share/pairing_dialogs.dart';
 import 'move_confirm_dialog.dart';
 import 'move_progress.dart';
@@ -206,15 +207,9 @@ class MoveRolesScreen extends StatelessWidget {
     label: '$title. $hint',
     onTap: onTap,
     excludeSemantics: true,
-    child: Card(
-      color: context.cc.surface2,
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: Text(hint),
-        onTap: onTap,
-      ),
-    ),
+    child: SettingsGroup(children: [
+      ListTile(leading: Icon(icon), title: Text(title), subtitle: Text(hint), onTap: onTap),
+    ]),
   );
 }
 
@@ -340,14 +335,9 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
       children: [
         _note(context, peers.isEmpty ? l.moveNoPeers : l.movePickBody),
         for (final p in peers)
-          Card(
-            color: context.cc.surface2,
-            child: ListTile(
-              leading: const Icon(Icons.devices_outlined),
-              title: Text(p.name),
-              onTap: () => _pick(p),
-            ),
-          ),
+          SettingsGroup(children: [
+            ListTile(leading: const Icon(Icons.devices_outlined), title: Text(p.name), onTap: () => _pick(p)),
+          ]),
       ],
     );
   }
@@ -554,8 +544,6 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
     }
   }
 
-  Widget _choice(String title, String hint, VoidCallback onTap) => Card(
-    color: context.cc.surface2,
-    child: ListTile(title: Text(title), subtitle: Text(hint), onTap: onTap),
-  );
+  Widget _choice(String title, String hint, VoidCallback onTap) =>
+      SettingsGroup(children: [ListTile(title: Text(title), subtitle: Text(hint), onTap: onTap)]);
 }

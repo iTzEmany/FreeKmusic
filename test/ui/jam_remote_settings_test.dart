@@ -106,12 +106,24 @@ void main() {
     await t.tap(find.byTooltip('Sposta su'));
     await t.pumpAndSettle();
     expect(c.read(jamBrokersProvider).first.host, 'test.mosquitto.org');
-    await t.tap(find.byTooltip('Togli').first);
+    await t.tap(find.byTooltip('Rimuovi').first);
+    await t.pumpAndSettle();
+    await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Rimuovi')));
     await t.pumpAndSettle();
     expect(c.read(jamBrokersProvider).map((b) => b.host), ['broker.emqx.io']);
     await t.tap(find.text('Ripristina'));
     await t.pumpAndSettle();
     expect(c.read(jamBrokersProvider), kDefaultJamBrokers);
+    await h.dispose(t);
+  });
+
+  testWidgets('removing a broker asks first: cancel keeps it', (t) async {
+    final h = await open(t);
+    await t.tap(find.byTooltip('Rimuovi').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Annulla'));
+    await t.pumpAndSettle();
+    expect(box(t).read(jamBrokersProvider).length, 2);
     await h.dispose(t);
   });
 
@@ -133,13 +145,15 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('every change is written to jamBrokers and the last broker has no Togli', (t) async {
+  testWidgets('every change is written to jamBrokers and the last broker has no Rimuovi', (t) async {
     final h = await open(t);
     final c = box(t);
-    await t.tap(find.byTooltip('Togli').first);
+    await t.tap(find.byTooltip('Rimuovi').first);
+    await t.pumpAndSettle();
+    await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Rimuovi')));
     await t.pumpAndSettle();
     expect(decodeBrokers(c.read(settingsStoreProvider).readJamBrokersRaw()).map((b) => b.host), ['test.mosquitto.org']);
-    expect(find.byTooltip('Togli'), findsNothing);
+    expect(find.byTooltip('Rimuovi'), findsNothing);
     c.read(jamBrokersProvider.notifier).remove(c.read(jamBrokersProvider).single);
     expect(c.read(jamBrokersProvider).length, 1);
     await h.dispose(t);

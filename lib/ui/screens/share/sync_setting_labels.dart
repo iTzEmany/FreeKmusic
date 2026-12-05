@@ -9,7 +9,7 @@ import '../../theme/palette.dart';
 import '../settings/accent_picker.dart';
 import '../settings/download_settings_tiles.dart';
 import '../settings/quality_tiles.dart';
-import '../settings/settings_pages.dart' show languageName;
+import '../settings/settings_group.dart' show languageName;
 import '../settings/transition_settings_tiles.dart';
 
 /// The label each synced setting has in the Settings pages, by store key (a test checks every synced key is here).

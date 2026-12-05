@@ -12,6 +12,7 @@ class PeerCard extends StatelessWidget {
     required this.onJam,
     required this.onSend,
     this.onPair,
+    this.onSync,
     this.trusted = false,
   });
 
@@ -20,6 +21,9 @@ class PeerCard extends StatelessWidget {
 
   /// Shown when the peer can be paired and is not yet.
   final VoidCallback? onPair;
+
+  /// Shown for a trusted peer: the playlist sync (D-864).
+  final VoidCallback? onSync;
   final bool trusted;
 
   static IconData platformIcon(String p) => switch (p) {
@@ -83,13 +87,16 @@ class PeerCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              if (onPair != null) ...[
-                TextButton(onPressed: onPair, child: Text(l.pairAction)),
-                const SizedBox(width: 8),
-              ],
+              if (onPair != null) TextButton(onPressed: onPair, child: Text(l.pairAction)),
+              if (onSync != null) TextButton(onPressed: onSync, child: Text(l.devicesSyncShort)),
               OutlinedButton(
                 onPressed: onJam,
                 style: OutlinedButton.styleFrom(
@@ -98,7 +105,6 @@ class PeerCard extends StatelessWidget {
                 ),
                 child: Text(l.devicesJamShort),
               ),
-              const SizedBox(width: 8),
               FilledButton(
                 onPressed: onSend,
                 style: FilledButton.styleFrom(
@@ -108,6 +114,7 @@ class PeerCard extends StatelessWidget {
                 child: Text(l.devicesSendShort),
               ),
             ],
+          ),
           ),
         ],
       ),

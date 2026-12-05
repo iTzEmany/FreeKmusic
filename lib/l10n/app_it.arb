@@ -347,7 +347,7 @@
     }
   },
   "allSongsInPlaylist": "Tutti i brani sono già nella playlist",
-  "shareTitle": "Condivisione",
+  "shareTitle": "Collegamento manuale",
   "shareSend": "Invia",
   "shareReceive": "Ricevi",
   "shareAll": "Tutta la libreria",
@@ -408,7 +408,7 @@
   "shareErrFailed": "Trasferimento non riuscito",
   "shareNoNetwork": "Nessuna rete locale trovata",
   "shareFirewall": "Windows può chiedere il permesso del firewall alla prima condivisione.",
-  "shareHint": "Sullo stesso Wi‑Fi, apri «Ricevi» sull’altro dispositivo e inserisci indirizzo e PIN.",
+  "shareHint": "Sullo stesso Wi‑Fi, sull’altro dispositivo apri «Collegamento manuale» e inserisci indirizzo e PIN.",
   "shareAction": "Condividi",
   "shareCopied": "Testo copiato negli appunti",
   "sendToDeviceMenu": "Invia a un dispositivo",
@@ -435,7 +435,7 @@
   "normalizeVolumeHint": "Usa il ReplayGain dei file per ridurre i brani troppo forti",
   "nearbyDevices": "Dispositivi vicini",
   "searchingDevices": "Ricerca di dispositivi sulla rete…",
-  "noDevicesHint": "Nessun dispositivo trovato. Apri Condivisione sull’altro dispositivo, sulla stessa rete, oppure attiva lì «Ricevi dalla rete locale».",
+  "noDevicesHint": "Nessun dispositivo trovato. Sull’altro dispositivo apri l’app sulla stessa rete e attiva «Ricevi dalla rete locale».",
   "sendToDevice": "Invia a {name}",
   "@sendToDevice": {
     "placeholders": {
@@ -494,9 +494,7 @@
       }
     }
   },
-  "manualConnection": "Collegamento manuale (IP e PIN)",
   "receiveFromLan": "Ricevi dalla rete locale",
-  "receiveFromLanDesktopHint": "Così questo computer resta visibile agli altri dispositivi anche dopo un riavvio, senza aprire Condivisione.",
   "receiveFromLanHint": "Rende il dispositivo visibile e riceve richieste anche in background. Su Android mostra una notifica fissa con cui puoi disattivarlo",
   "receiveServiceTitle": "FreeKmusic è visibile sulla rete",
   "receiveServiceText": "Pronto a ricevere brani dai dispositivi vicini",
@@ -663,11 +661,11 @@
       }
     }
   },
-  "devicesVisibleTitle": "Rendi visibile questo dispositivo",
+  "devicesVisibleTitle": "Ricevi dalla rete locale",
   "devicesVisibleHint": "Per ricevere brani o fare una Jam, gli altri dispositivi devono poterti vedere sulla rete.",
   "devicesJamShort": "Jam",
   "devicesSendShort": "Invia",
-  "devicesMore": "Condivisione e collegamento manuale",
+  "devicesMore": "IP, PIN e ricezione",
   "jamParticipantsCount": "{n} persone",
   "@jamParticipantsCount": {
     "placeholders": {
@@ -3675,7 +3673,7 @@
   },
   "jamBrokerRestore": "Ripristina",
   "jamBrokerMoveUp": "Sposta su",
-  "jamBrokerRemove": "Togli",
+  "jamBrokerRemove": "Rimuovi",
   "jamSuspend": "Sospendi",
   "jamBlock": "Blocca",
   "jamSuspendTitle": "Sospendi per quanto tempo?",
@@ -5724,5 +5722,28 @@
         "type": "int"
       }
     }
-  }
+  },
+  "trustedFpPaired": "Impronta {fingerprint}, abbinato il {date}",
+  "@trustedFpPaired": {"placeholders": {"fingerprint": {"type": "String"}, "date": {"type": "String"}}},
+  "trustedRemoveOld": "Rimuovi i vecchi «{name}» ({count})",
+  "@trustedRemoveOld": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldTitle": "Rimuovere {count, plural, one{1 vecchio dispositivo} other{{count} vecchi dispositivi}} «{name}»?",
+  "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldBody": "Resta solo il più recente (abbinato il {date}). Per inviare di nuovo agli altri senza PIN dovrete abbinarvi ancora.",
+  "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "trustedRemoveOldKept": "{count, plural, one{1 dispositivo segnato come «mio» resta} other{{count} dispositivi segnati come «miei» restano}}.",
+  "@trustedRemoveOldKept": {"placeholders": {"count": {"type": "int"}}},
+  "jamBrokerRemoveTitle": "Rimuovere il broker {broker}?",
+  "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
+  "jamBrokerRemoveBody": "Esce dalla lista; puoi aggiungerlo di nuovo o ripristinare quelli predefiniti.",
+  "devicesSyncShort": "Sincronizza",
+  "devicesOtherSection": "Altro",
+  "devicesSettingsHint": "Invia, Continua qui, Jam, Sincronizza: tutto da lì",
+  "manualConnectionOn": "Ricevi dalla rete locale: attivo",
+  "shareManualIntro": "Per quando i dispositivi non si trovano da soli. Invia, Continua qui, Jam e Sincronizza sono in Dispositivi.",
+  "shareOpenDevices": "Apri Dispositivi",
+  "shareConnectTitle": "Collegati con IP e PIN",
+  "shareAddressHelp": "Lo vedi nel suo «Collegamento manuale».",
+  "sharePinHelp": "Cambia a ogni richiesta.",
+  "shareMineTitle": "Fatti collegare da un altro dispositivo"
 }

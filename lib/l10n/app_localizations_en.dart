@@ -719,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allSongsInPlaylist => 'All songs are already in the playlist';
 
   @override
-  String get shareTitle => 'Sharing';
+  String get shareTitle => 'Manual connection';
 
   @override
   String get shareSend => 'Send';
@@ -801,7 +801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'On the same Wi‑Fi, open “Receive” on the other device and enter address and PIN.';
+      'On the same Wi‑Fi, open “Manual connection” on the other device and enter address and PIN.';
 
   @override
   String get shareAction => 'Share';
@@ -865,7 +865,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noDevicesHint =>
-      'No device found. Open Sharing on the other device, on the same network, or turn on “Receive from the local network” there.';
+      'No device found. On the other device, open the app on the same network and turn on “Receive from the local network”.';
 
   @override
   String sendToDevice(String name) {
@@ -929,14 +929,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get manualConnection => 'Manual connection (IP and PIN)';
-
-  @override
   String get receiveFromLan => 'Receive from the local network';
-
-  @override
-  String get receiveFromLanDesktopHint =>
-      'This way this computer stays visible to other devices even after a restart, without opening Sharing.';
 
   @override
   String get receiveFromLanHint =>
@@ -1177,7 +1170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get devicesVisibleTitle => 'Make this device visible';
+  String get devicesVisibleTitle => 'Receive from the local network';
 
   @override
   String get devicesVisibleHint =>
@@ -1190,7 +1183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesSendShort => 'Send';
 
   @override
-  String get devicesMore => 'Sharing and manual connection';
+  String get devicesMore => 'IP, PIN and receiving';
 
   @override
   String jamParticipantsCount(int n) {
@@ -9755,4 +9748,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String lcheckCheckedOn(int count) {
     return 'Checked $count tracks.';
   }
+
+  @override
+  String trustedFpPaired(String fingerprint, String date) {
+    return 'Fingerprint $fingerprint, paired on $date';
+  }
+
+  @override
+  String trustedRemoveOld(String name, int count) {
+    return 'Remove the old «$name» ($count)';
+  }
+
+  @override
+  String trustedRemoveOldTitle(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count old devices',
+      one: '1 old device',
+    );
+    return 'Remove $_temp0 «$name»?';
+  }
+
+  @override
+  String trustedRemoveOldBody(String date) {
+    return 'Only the newest one (paired on $date) stays. To send to the others without a PIN again you will have to pair again.';
+  }
+
+  @override
+  String trustedRemoveOldKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices marked as “mine” stay',
+      one: '1 device marked as “mine” stays',
+    );
+    return '$_temp0.';
+  }
+
+  @override
+  String jamBrokerRemoveTitle(String broker) {
+    return 'Remove the broker $broker?';
+  }
+
+  @override
+  String get jamBrokerRemoveBody =>
+      'It leaves the list; you can add it again or restore the defaults.';
+
+  @override
+  String get devicesSyncShort => 'Sync';
+
+  @override
+  String get devicesOtherSection => 'Other';
+
+  @override
+  String get devicesSettingsHint =>
+      'Send, Continue here, Jam, Sync: all from there';
+
+  @override
+  String get manualConnectionOn => 'Receive from the local network: on';
+
+  @override
+  String get shareManualIntro =>
+      'For when devices do not find each other. Send, Continue here, Jam and Sync are in Devices.';
+
+  @override
+  String get shareOpenDevices => 'Open Devices';
+
+  @override
+  String get shareConnectTitle => 'Connect with IP and PIN';
+
+  @override
+  String get shareAddressHelp => 'You see it in its “Manual connection”.';
+
+  @override
+  String get sharePinHelp => 'It changes with every request.';
+
+  @override
+  String get shareMineTitle => 'Let another device connect';
 }

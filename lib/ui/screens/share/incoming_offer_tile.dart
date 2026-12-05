@@ -33,7 +33,7 @@ class IncomingOfferTile extends ConsumerWidget {
                 LinearProgressIndicator(
                   value: offer.items.isEmpty
                       ? null
-                      : offer.received / offer.items.length,
+                      : (offer.received + offer.fileProgress) / offer.items.length,
                 ),
               ],
             )

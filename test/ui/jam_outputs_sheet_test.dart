@@ -1,7 +1,7 @@
 import 'package:codecore/providers/speaker_providers.dart';
 import 'package:codecore/services/audio/bluetooth_outputs.dart';
 import 'package:codecore/services/audio/speaker_monitor.dart';
-import 'package:codecore/ui/screens/settings/speaker_jam_tiles.dart';
+import 'package:codecore/ui/screens/jam/jam_outputs_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +23,7 @@ void main() {
     await m.start();
     await h.pump(
       t,
-      const Scaffold(body: SingleChildScrollView(child: SpeakerJamTiles())),
+      const Scaffold(body: SingleChildScrollView(child: SpeakerOutputTiles())),
       extraOverrides: [speakerMonitorProvider.overrideWithValue(m)],
     );
     return m;
@@ -44,7 +44,7 @@ void main() {
     final h = await Harness.create(t);
     final m = await pump(t, h);
     var ticks = 0;
-    ProviderScope.containerOf(t.element(find.byType(SpeakerJamTiles)))
+    ProviderScope.containerOf(t.element(find.byType(SpeakerOutputTiles)))
         .listen(speakerChangesProvider, (_, _) => ticks++);
     final sw = find.byType(Switch).first;
     for (final want in [false, true]) {

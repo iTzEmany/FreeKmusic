@@ -721,7 +721,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get allSongsInPlaylist => 'Todas as faixas já estão na playlist';
 
   @override
-  String get shareTitle => 'Partilha';
+  String get shareTitle => 'Ligação manual';
 
   @override
   String get shareSend => 'Enviar';
@@ -804,7 +804,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Na mesma rede Wi‑Fi, abra «Receber» no outro dispositivo e introduza o endereço e o PIN.';
+      'Na mesma rede Wi‑Fi, abra «Ligação manual» no outro dispositivo e introduza o endereço e o PIN.';
 
   @override
   String get shareAction => 'Partilhar';
@@ -868,7 +868,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noDevicesHint =>
-      'Nenhum dispositivo encontrado. Abra a Partilha no outro dispositivo, na mesma rede, ou ative lá «Receber da rede local».';
+      'Nenhum dispositivo encontrado. No outro dispositivo, abra a app na mesma rede e ative lá «Receber da rede local».';
 
   @override
   String sendToDevice(String name) {
@@ -932,14 +932,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get manualConnection => 'Ligação manual (IP e PIN)';
-
-  @override
   String get receiveFromLan => 'Receber da rede local';
-
-  @override
-  String get receiveFromLanDesktopHint =>
-      'Assim este computador continua visível para os outros dispositivos mesmo após um reinício, sem abrir a Partilha.';
 
   @override
   String get receiveFromLanHint =>
@@ -1182,7 +1175,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get devicesVisibleTitle => 'Tornar este dispositivo visível';
+  String get devicesVisibleTitle => 'Receber da rede local';
 
   @override
   String get devicesVisibleHint =>
@@ -1195,7 +1188,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get devicesSendShort => 'Enviar';
 
   @override
-  String get devicesMore => 'Partilha e ligação manual';
+  String get devicesMore => 'IP, PIN e receção';
 
   @override
   String jamParticipantsCount(int n) {
@@ -9799,4 +9792,82 @@ class AppLocalizationsPt extends AppLocalizations {
   String lcheckCheckedOn(int count) {
     return '$count faixas verificadas.';
   }
+
+  @override
+  String trustedFpPaired(String fingerprint, String date) {
+    return 'Impressão $fingerprint, emparelhado em $date';
+  }
+
+  @override
+  String trustedRemoveOld(String name, int count) {
+    return 'Remover os antigos «$name» ($count)';
+  }
+
+  @override
+  String trustedRemoveOldTitle(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dispositivos antigos',
+      one: '1 dispositivo antigo',
+    );
+    return 'Remover $_temp0 «$name»?';
+  }
+
+  @override
+  String trustedRemoveOldBody(String date) {
+    return 'Fica só o mais recente (emparelhado em $date). Para enviar de novo aos outros sem PIN, terão de emparelhar outra vez.';
+  }
+
+  @override
+  String trustedRemoveOldKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dispositivos marcados como «meus» ficam',
+      one: '1 dispositivo marcado como «meu» fica',
+    );
+    return '$_temp0.';
+  }
+
+  @override
+  String jamBrokerRemoveTitle(String broker) {
+    return 'Remover o broker $broker?';
+  }
+
+  @override
+  String get jamBrokerRemoveBody =>
+      'Sai da lista; podes voltar a adicioná-lo ou repor os predefinidos.';
+
+  @override
+  String get devicesSyncShort => 'Sincronizar';
+
+  @override
+  String get devicesOtherSection => 'Outros';
+
+  @override
+  String get devicesSettingsHint =>
+      'Enviar, Continuar aqui, Jam, Sincronizar: tudo a partir daí';
+
+  @override
+  String get manualConnectionOn => 'Receber da rede local: ativo';
+
+  @override
+  String get shareManualIntro =>
+      'Para quando os dispositivos não se encontram sozinhos. Enviar, Continuar aqui, Jam e Sincronizar estão em Dispositivos.';
+
+  @override
+  String get shareOpenDevices => 'Abrir Dispositivos';
+
+  @override
+  String get shareConnectTitle => 'Ligue com IP e PIN';
+
+  @override
+  String get shareAddressHelp => 'Vê-o na sua «Ligação manual».';
+
+  @override
+  String get sharePinHelp => 'Muda a cada pedido.';
+
+  @override
+  String get shareMineTitle => 'Deixe outro dispositivo ligar-se';
 }
