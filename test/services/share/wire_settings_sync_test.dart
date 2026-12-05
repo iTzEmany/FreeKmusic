@@ -13,7 +13,7 @@ Map<String, Object?> _fixture() =>
 void main() {
   test('every key of the 1.9.0 payload is still a synced key and every value is valid', () {
     final f = _fixture();
-    // CHAR-DEFECT F-1014: flips on purpose when the new side stops reading shufflePlus (then it is no longer synced).
+    // CHAR-DEFECT F-1014: flips on purpose in phase 182 (182.5) when the new side stops reading shufflePlus (then it is no longer synced).
     expect(f.keys.toSet(), syncedSettingKeys);
     expect(parseSyncedSettings(f), f);
   });
