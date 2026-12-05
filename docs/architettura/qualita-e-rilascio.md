@@ -145,6 +145,53 @@ Il Worker Cloudflare che trasforma una segnalazione anonima in una issue GitHub 
 
 Le metriche di `rete.md` (storico, fasi 135-146) sono tutte rispettate: 258 test mirati verdi, più i `grep` sul codice (nessun `color: cc.bg` in Tutti i brani, una sola barra di download, un solo punto d'invio della segnalazione, le 8 pagine con una sola testata); l'unica deviazione è nota (139.4: altri 4 file osservano `downloadsProvider` solo per trovare l'`item` della riga). Accessibilità delle schermate nuove verificata con `uiautomator` sul Mi A3 e con i due test dedicati; esiti per fase in `fasi/fase-147-verifica-finale.md`. In CI «Analyze and test» lancia anche i test `node` del Worker (`tools/report-worker/test/`) e della pagina di condivisione (`test/site/`). Restano all'utente le prove su telefono dopo il tag v1.7.0 (stessa fase, «Tocca a te»).
 
+## Rete di sicurezza del refactor (fase 181)
+
+Prima dei refactor della fase 182 in poi, la fase 181 ha fissato il comportamento attuale con test di caratterizzazione. Fissa anche ciò che oggi è sbagliato, così un refactor che lo cambia per errore fallisce.
+
+### Fixture
+
+| Percorso | Cosa contiene |
+|---|---|
+| `test/fixtures/wire/1.9.0/{jam,lan,continue,sync,move,tls}` | Messaggi di rete di v1.9.0. |
+| `test/fixtures/db/schema_v{19,20,24,25,28}.json`, `schema_v28.sql`, `db_fixture.dart` | Schemi e righe dei DB; `db_fixture.dart` li carica. |
+| `test/fixtures/prefs/1.9.0*.json` | Preferenze di v1.9.0 (generiche e Android). |
+| `test/fixtures/backup/v28_backup.zip` | Backup v28, accanto a `v14_backup.zip`. |
+
+Le fixture si rigenerano solo dal tag, in un worktree staccato temporaneo, mai a mano:
+
+```
+git worktree add --detach .claude/worktrees/<n> v1.9.0
+cp tool/fixture_generators/gen_181_*.dart .claude/worktrees/<n>/tool/
+cd .claude/worktrees/<n> && GEN_OUT=<dir> flutter test tool/gen_181_<area>.dart
+```
+
+I generatori stanno in `tool/fixture_generators/` (esclusi da `flutter analyze`: compilano contro il codice del tag, non contro quello attuale). Il generatore dei DB gira su un worktree per ogni versione dello schema (v19 `09ae16e0`, v20 `9005c973`, v24 `23c7b8da`, v25 `cfd72125`, v28 = `v1.9.0`).
+
+Si usa `flutter test` e non `dart`: il codice importa `dart:ui` e `sodium` richiede i binding Flutter. Unica eccezione scritta a mano: `test/fixtures/wire/1.9.0/continue/state_lan_servable.json` (formato D-849), perché 1.9.0 non aveva `lan.servable`. Le sequenze golden in `test/goldens/sequences/*.txt` si rigenerano con `UPDATE_GOLDENS=1 flutter test <file>`.
+
+### Difetti noti: CHAR-DEFECT
+
+Un test che fissa un comportamento sbagliato porta il marcatore:
+
+```
+// CHAR-DEFECT F-xxx: flips on purpose in phase NNN
+```
+
+Il test è verde oggi e non ha `skip:`. La fase che corregge il difetto inverte l'asserzione nello stesso commit. `grep -rn CHAR-DEFECT test` elenca i casi.
+
+### Ratchet architetturale
+
+`test/architecture/ratchet_test.dart` confronta i risultati con `test/architecture/ratchet_exceptions.txt` (una riga per eccezione: `<regola> <percorso> <valore>`). Regole: `layer` (import verso uno strato superiore, core < data < services < providers < ui), `cycles-files`, `cycles-folders` (cicli fra cartelle di `lib/services`), `size` (file oltre 600 righe), `build` (metodo `build` oltre 150 righe), `mute-catch` (`catch (_) {}`), `unawaited` (senza `catchError`), `prefs` (`SharedPreferences.getInstance()` fuori da `lib/data/settings/`).
+
+`tool/import_cycles.dart` trova i cicli: `dart tool/import_cycles.dart`, con `--all` elenca tutti i risultati. Si usa `dart` e non `dart run`, che lancia gli hook di build ed è lento. `scripts/ratchet.sh` esegue entrambi e lo chiama `scripts/guardie.sh`.
+
+La lista può solo restringersi. Un valore cresciuto o un'eccezione nuova fanno fallire il test. Un'eccezione corretta va rimossa (o abbassata) nello stesso commit che sistema il codice: se resta elencata, il test fallisce.
+
+### Misure di partenza
+
+Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audit-completo/misure.md).
+
 ## Invarianti da non rompere
 
 - Su `master` si entra solo con PR in auto-merge (squash). Il check obbligatorio è "Analyze and test".
