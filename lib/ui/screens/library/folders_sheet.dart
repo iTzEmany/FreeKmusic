@@ -18,7 +18,7 @@ Future<void> confirmRemoveFolder(
   final ok = await showConfirm(
     context,
     title: l.confirmRemoveFolderTitle,
-    body: l.confirmRemoveFolderBody,
+    body: l.confirmRemoveFolderHides,
     confirmLabel: l.removeFolder,
     destructive: true,
   );

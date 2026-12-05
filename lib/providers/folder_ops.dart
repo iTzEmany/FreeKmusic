@@ -15,7 +15,7 @@ class FolderOps {
 
   Future<Folder> add(String path) => _ref.read(folderRepositoryProvider).add(path);
 
-  /// Its tracks leave the library with it.
+  /// Its tracks are hidden from the library (not deleted).
   Future<void> remove(int id) => _ref.read(folderRepositoryProvider).remove(id);
 
   /// Root path of every library folder, by folder id.

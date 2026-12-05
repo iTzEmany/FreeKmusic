@@ -5061,5 +5061,6 @@
   },
   "queueRepeated": "Repetido: la misma pista de arriba",
   "newerDatabaseTitle": "Biblioteca de una versión más reciente",
-  "newerDatabaseBody": "Los datos de esta app los guardó una versión más reciente. Para no dañarlos, esta versión no los abre ni los modifica. Reinstala la versión nueva o restaura una copia de seguridad."
+  "newerDatabaseBody": "Los datos de esta app los guardó una versión más reciente. Para no dañarlos, esta versión no los abre ni los modifica. Reinstala la versión nueva o restaura una copia de seguridad.",
+  "confirmRemoveFolderHides": "Las canciones de la carpeta se ocultan de la biblioteca; el historial y las listas se conservan; vuelven si añades la carpeta de nuevo. Los archivos no se tocan."
 }

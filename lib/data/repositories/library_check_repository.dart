@@ -53,19 +53,20 @@ const _where = <LibraryCheckSection, String>{
 ///   `unavailable` is absent until the user presses «Controlla».
 /// * [markNotDuplicates] `(group)`: the group is not offered again.
 class LibraryCheckRepository {
-  /// [detachedSql] is the ONE predicate that tells a row «detached» by «Rimuovi cartella» (phase 188): such
-  /// a row is not a missing file. shortcut: no detached state exists yet, so the default matches nothing;
-  /// phase 188 sets the real predicate here (one place, used by the `missing` rows and count).
-  LibraryCheckRepository(this._db, this._settings, {String detachedSql = '0'})
+  /// [detachedSql] is the ONE predicate that tells a row hidden by «Rimuovi cartella» (D-882): it is not a
+  /// file of the library, so no section (nor the summary) counts it.
+  LibraryCheckRepository(this._db, this._settings, {String detachedSql = 'hidden_by_folder = 1'})
     : _detached = detachedSql;
 
   final AppDatabase _db;
   final SettingsStore _settings;
   final String _detached;
 
+  String get _baseSql => '$_base AND NOT ($_detached)';
+
   /// `notDuplicates` and `reviewDismissed` still live in preferences until phase 190 (schema v29).
   String _sql(LibraryCheckSection s) => switch (s) {
-    LibraryCheckSection.missing => 'missing = 1 AND NOT ($_detached)',
+    LibraryCheckSection.missing => 'missing = 1',
     // enrichment found nothing; «va bene così» rows are left out. Ids are ints: safe to inline.
     LibraryCheckSection.nothingFound => () {
       final dismissed = _settings.readReviewDismissed();
@@ -83,7 +84,7 @@ class LibraryCheckRepository {
     return lightSelect(
       _db,
       _db.select(_db.tracks)
-        ..where((t) => CustomExpression<bool>('$_base AND ${_sql(s)}'))
+        ..where((t) => CustomExpression<bool>('$_baseSql AND ${_sql(s)}'))
         ..orderBy([
           if (s == LibraryCheckSection.missing)
             (t) => OrderingTerm.asc(t.path)
@@ -114,7 +115,7 @@ class LibraryCheckRepository {
     ];
     final row = await _db
         .customSelect(
-          'SELECT ${cols.join(', ')} FROM tracks WHERE $_base',
+          'SELECT ${cols.join(', ')} FROM tracks WHERE $_baseSql',
           readsFrom: {_db.tracks},
         )
         .getSingle();
@@ -139,7 +140,7 @@ class LibraryCheckRepository {
     final row = await _db
         .customSelect(
           'SELECT COUNT(*) AS n_all, COALESCE(SUM(CASE WHEN ${probs.map((s) => '(${_sql(s)})').join(' OR ')} THEN 1 END), 0) AS n_bad '
-          'FROM tracks WHERE $_base',
+          'FROM tracks WHERE $_baseSql',
           readsFrom: {_db.tracks},
         )
         .getSingle();

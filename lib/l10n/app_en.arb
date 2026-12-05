@@ -5061,5 +5061,6 @@
   },
   "queueRepeated": "Repeated: same track as the row above",
   "newerDatabaseTitle": "Library from a newer version",
-  "newerDatabaseBody": "This app's data was saved by a newer version. To keep it safe, this version does not open or change it. Reinstall the newer version or restore a backup."
+  "newerDatabaseBody": "This app's data was saved by a newer version. To keep it safe, this version does not open or change it. Reinstall the newer version or restore a backup.",
+  "confirmRemoveFolderHides": "The folder's tracks are hidden from the library; your listening history and playlists stay; they come back if you add the folder again. The files are not touched."
 }

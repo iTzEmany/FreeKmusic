@@ -10060,9 +10060,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get queueRepeated => 'Répété : même titre que ci-dessus';
 
   @override
-  String get newerDatabaseTitle => 'Bibliothèque d\'une version plus récente';
+  String get newerDatabaseTitle => 'Bibliothèque d’une version plus récente';
 
   @override
   String get newerDatabaseBody =>
       'Les données de cette app ont été enregistrées par une version plus récente. Pour ne pas les abîmer, cette version ne les ouvre pas et ne les modifie pas. Réinstalle la version récente ou restaure une sauvegarde.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'Les titres du dossier sont masqués de la bibliothèque ; l’historique et les playlists restent ; ils reviennent si tu ajoutes de nouveau le dossier. Les fichiers ne sont pas touchés.';
 }

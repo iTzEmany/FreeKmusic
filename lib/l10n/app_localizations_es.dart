@@ -10019,4 +10019,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get newerDatabaseBody =>
       'Los datos de esta app los guardó una versión más reciente. Para no dañarlos, esta versión no los abre ni los modifica. Reinstala la versión nueva o restaura una copia de seguridad.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'Las canciones de la carpeta se ocultan de la biblioteca; el historial y las listas se conservan; vuelven si añades la carpeta de nuevo. Los archivos no se tocan.';
 }

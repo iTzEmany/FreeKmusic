@@ -48,6 +48,15 @@ void main() {
     expect(await repo.watchCount(favoritesOnly: true).first, 1);
   });
 
+  test('rows hidden by «Rimuovi cartella» are out of the list, search, albums and count', () async {
+    final repo = TrackRepository(db);
+    await db.customStatement("UPDATE tracks SET hidden_by_folder = 1, missing = 1 WHERE path = '/3'");
+    expect((await repo.watchTracks().first).map((r) => r.path), isNot(contains('/3')));
+    expect(await repo.watchTracks(query: '/3').first, isEmpty);
+    expect((await q.watchAlbums().first).where((a) => a.artist == 'ABBA'), isEmpty);
+    expect(await repo.watchCount().first, 4);
+  });
+
   test('same album name, different artists -> two albums', () async {
     final albums = await q.watchAlbums().first;
     expect(albums.where((a) => a.title == 'Greatest Hits').length, 2);

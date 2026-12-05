@@ -10030,4 +10030,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get newerDatabaseBody =>
       'Die Daten dieser App wurden von einer neueren Version gespeichert. Damit sie nicht beschädigt werden, öffnet und ändert diese Version sie nicht. Installiere die neuere Version erneut oder stelle eine Sicherung wieder her.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'Die Titel des Ordners werden in der Bibliothek ausgeblendet; Wiedergabeverlauf und Playlists bleiben erhalten; sie kommen zurück, wenn du den Ordner erneut hinzufügst. Die Dateien werden nicht angetastet.';
 }

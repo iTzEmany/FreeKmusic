@@ -9958,4 +9958,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newerDatabaseBody =>
       'This app\'s data was saved by a newer version. To keep it safe, this version does not open or change it. Reinstall the newer version or restore a backup.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'The folder\'s tracks are hidden from the library; your listening history and playlists stay; they come back if you add the folder again. The files are not touched.';
 }

@@ -9998,4 +9998,8 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get newerDatabaseBody =>
       'Os dados desta app foram guardados por uma versão mais recente. Para não os danificar, esta versão não os abre nem os altera. Reinstala a versão nova ou restaura uma cópia de segurança.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'As faixas da pasta ficam ocultas na biblioteca; o histórico e as playlists permanecem; voltam se adicionares a pasta de novo. Os ficheiros não são tocados.';
 }

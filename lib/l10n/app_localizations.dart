@@ -15432,6 +15432,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I dati di questa app sono stati salvati da una versione più nuova. Per non rovinarli, questa versione non li apre e non li modifica. Reinstalla la versione nuova o ripristina un backup.'**
   String get newerDatabaseBody;
+
+  /// No description provided for @confirmRemoveFolderHides.
+  ///
+  /// In it, this message translates to:
+  /// **'I brani della cartella si nascondono dalla libreria; ascolti e playlist restano; tornano se la aggiungi di nuovo. I file non vengono toccati.'**
+  String get confirmRemoveFolderHides;
 }
 
 class _AppLocalizationsDelegate

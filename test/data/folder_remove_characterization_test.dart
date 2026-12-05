@@ -5,14 +5,13 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Characterization (phase 181.5, F-304): «Rimuovi cartella» deletes only the `folders` row.
+// F-304 (flipped in phase 188.3): «Rimuovi cartella» hides the folder's tracks; see folder_remove_test.dart.
 void main() {
   late AppDatabase db;
   setUp(() => db = AppDatabase(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  test('removing a folder leaves its tracks with an orphan folder_id, still in the library', () async {
-    // CHAR-DEFECT F-304: flips on purpose in phase 188
+  test('removing a folder hides its tracks: no orphan folder_id, none deleted, out of the library count', () async {
     final repo = FolderRepository(db);
     final keep = await repo.add('/music/keep');
     final gone = await repo.add('/music/gone');
@@ -27,10 +26,10 @@ void main() {
 
     expect((await repo.getAll()).map((f) => f.path), ['/music/keep']);
     final rows = await db.select(db.tracks).get();
-    expect(rows.length, 3, reason: 'no track row is deleted or hidden');
-    expect({for (final t in rows) t.title: t.folderId}, {'k1': keep.id, 'g1': gone.id, 'g2': gone.id});
+    expect(rows.length, 3, reason: 'no track row is deleted');
+    expect({for (final t in rows) t.title: (t.folderId, t.hiddenByFolder)}, {'k1': (keep.id, false), 'g1': (null, true), 'g2': (null, true)});
     final orphans = await db.customSelect('SELECT t.id FROM tracks t LEFT JOIN folders f ON f.id = t.folder_id WHERE t.folder_id IS NOT NULL AND f.id IS NULL').get();
-    expect(orphans.length, 2);
-    expect(await TrackRepository(db).watchCount().first, 3, reason: 'the library still counts the removed folder\'s tracks');
+    expect(orphans, isEmpty);
+    expect(await TrackRepository(db).watchCount().first, 1, reason: 'the removed folder\'s tracks leave the library');
   });
 }
