@@ -15,7 +15,7 @@ import 'package:codecore/services/shuffle_plus/suggestion_pool.dart' show Sugges
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-Track track(int id) => Track(saved: false, 
+Track track(int id) => Track(hiddenByFolder: false, saved: false, 
   coverSource: 0,
   id: id,
   path: '/m/$id.mp3',

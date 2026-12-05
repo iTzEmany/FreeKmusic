@@ -8,7 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
-Track _track({int durationMs = 370000}) => Track(saved: false, 
+Track _track({int durationMs = 370000}) => Track(hiddenByFolder: false, saved: false, 
   coverSource: 0,
   id: 1,
   path: '/m/a.mp3',

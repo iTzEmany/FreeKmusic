@@ -70,6 +70,7 @@ import 'services/covers/cover_store.dart';
 import 'services/covers/cover_thumbnails.dart';
 import 'services/lyrics/romanization_cache.dart' show romanizationCacheFileName;
 import 'services/perf/perf_probe.dart';
+import 'ui/screens/newer_database_app.dart';
 
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
@@ -145,6 +146,15 @@ Future<void> main(List<String> args) async {
 
   if (kPerfProbe) PerfProbe.mark('pendingRestore', sinceMain);
   final db = AppDatabase.production();
+  // Opened (and migrated) here: a database of a newer app stops the start before anything uses it (D-892).
+  try {
+    await db.customSelect('SELECT 1').get();
+  } on Object catch (e, st) {
+    if (db.newerSchema == null) rethrow;
+    AppLog.e('database from a newer app: not opened', e, st);
+    runApp(const NewerDatabaseApp());
+    return;
+  }
   final tracks = TrackRepository(db);
   final covers = CoverStore(
     Directory(await coversDir()),

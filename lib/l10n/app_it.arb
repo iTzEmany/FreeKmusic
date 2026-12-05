@@ -5781,5 +5781,7 @@
       }
     }
   },
-  "queueRepeated": "Ripetuto: stesso brano della riga sopra"
+  "queueRepeated": "Ripetuto: stesso brano della riga sopra",
+  "newerDatabaseTitle": "Libreria di una versione più nuova",
+  "newerDatabaseBody": "I dati di questa app sono stati salvati da una versione più nuova. Per non rovinarli, questa versione non li apre e non li modifica. Reinstalla la versione nuova o ripristina un backup."
 }

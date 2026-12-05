@@ -41,9 +41,15 @@ void main() {
             schemaVersion: kSchemaVersion),
         isTrue);
 
+    // The synthetic fixture registers no folder; a real one always has the folder its tracks were scanned from.
+    // Without it v29 would hide the tracks (F-304): the folder row lets the v29 step adopt them.
+    sqlite.sqlite3.open(dbFile.path)
+      ..execute("INSERT INTO folders (path, added_at) VALUES ('/music', 1)")
+      ..close();
     final db = AppDatabase(NativeDatabase(dbFile)); // opening it runs the 14 -> current migration
     addTearDown(db.close);
     expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, kSchemaVersion);
+    expect((await db.customSelect('SELECT COUNT(*) c FROM tracks WHERE folder_id IS NULL OR missing = 1').getSingle()).read<int>('c'), 0);
 
     // D-397: the tables of schema 16 start empty; the genre re-read fills them.
     expect(await db.select(db.trackGenres).get(), isEmpty);

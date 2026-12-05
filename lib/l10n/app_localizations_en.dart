@@ -9951,4 +9951,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queueRepeated => 'Repeated: same track as the row above';
+
+  @override
+  String get newerDatabaseTitle => 'Library from a newer version';
+
+  @override
+  String get newerDatabaseBody =>
+      'This app\'s data was saved by a newer version. To keep it safe, this version does not open or change it. Reinstall the newer version or restore a backup.';
 }

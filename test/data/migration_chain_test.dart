@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import '../fixtures/db/db_fixture.dart';
 
@@ -86,6 +89,39 @@ void main() {
       });
     });
   }
+
+  test('from v14 (backup zip): reaches the current version keeping every row, value by value', () async {
+    final dir = Directory.systemTemp.createTempSync('chain14_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = extractV14Database(dir);
+    final raw = sqlite3.open(file.path);
+    final tables = [
+      for (final r in raw.select("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"))
+        r['name'] as String,
+    ];
+    final before = {
+      for (final t in tables) t: [for (final r in raw.select('SELECT * FROM $t ORDER BY rowid')) {...r}],
+    };
+    expect(raw.userVersion, 14);
+    raw.close();
+    expect(before['tracks'], isNotEmpty);
+    final db = AppDatabase(NativeDatabase(file));
+    expect(await userVersion(db), kSchemaVersion);
+    // The v14 fixture registers no folder, so its music rows are orphans: v29 hides them (missing too, D-882).
+    expect(before['folders'], isEmpty);
+    for (final r in before['tracks']!) {
+      expect([r['folder_id'], r['kind'], r['missing']], [null, 0, 0]);
+      r['missing'] = 1;
+    }
+    for (final t in tables) {
+      if (before[t]!.isEmpty) continue;
+      final after = await db.customSelect('SELECT ${before[t]!.first.keys.join(', ')} FROM $t ORDER BY rowid').get();
+      expect(after.map((r) => r.data).toList(), before[t], reason: 'table $t');
+    }
+    final hidden = await db.customSelect('SELECT COUNT(*) c FROM tracks WHERE hidden_by_folder = 1').getSingle();
+    expect(hidden.read<int>('c'), before['tracks']!.length);
+    await db.close();
+  });
 
   test('v19: shadow rows stay hidden (saved = 0) and the playlist keeps its shadow track', () async {
     final db = openFixture(19);

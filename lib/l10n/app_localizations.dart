@@ -15420,6 +15420,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ripetuto: stesso brano della riga sopra'**
   String get queueRepeated;
+
+  /// No description provided for @newerDatabaseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Libreria di una versione più nuova'**
+  String get newerDatabaseTitle;
+
+  /// No description provided for @newerDatabaseBody.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati di questa app sono stati salvati da una versione più nuova. Per non rovinarli, questa versione non li apre e non li modifica. Reinstalla la versione nuova o ripristina un backup.'**
+  String get newerDatabaseBody;
 }
 
 class _AppLocalizationsDelegate

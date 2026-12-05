@@ -26,7 +26,7 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Track track(String path, String title) => Track(
+Track track(String path, String title) => Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: 1, path: path, title: title, artist: 'a', albumKey: 'k',
   durationMs: 1000, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false,
   enrichStatus: 0, userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0,

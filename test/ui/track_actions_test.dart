@@ -42,7 +42,7 @@ import '../support/app_harness.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_share.dart';
 
-Track _stub() => const Track(
+Track _stub() => const Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: 1, path: '/m/1.mp3', title: 'Song', artist: 'Band', album: null, albumKey: 'k',
   durationMs: 1000, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0,
   userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0,

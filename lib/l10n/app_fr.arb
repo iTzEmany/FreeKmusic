@@ -5269,5 +5269,7 @@
       }
     }
   },
-  "queueRepeated": "Répété : même titre que ci-dessus"
+  "queueRepeated": "Répété : même titre que ci-dessus",
+  "newerDatabaseTitle": "Bibliothèque d'une version plus récente",
+  "newerDatabaseBody": "Les données de cette app ont été enregistrées par une version plus récente. Pour ne pas les abîmer, cette version ne les ouvre pas et ne les modifie pas. Réinstalle la version récente ou restaure une sauvegarde."
 }

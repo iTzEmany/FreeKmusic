@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_share.dart';
 
-Track _t(int i) => Track(
+Track _t(int i) => Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: i, path: 'stream:youtube:abcdefgh0_$i', title: 'Song $i', artist: 'Band',
   albumKey: 'k', durationMs: 1000, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false,
   enrichStatus: 0, userEdited: false, missing: false, ignored: false, kind: 2, addedAt: 1, playCount: 0,

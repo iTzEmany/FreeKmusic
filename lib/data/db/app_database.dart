@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path/path.dart' as p;
 
 import '../../core/clock.dart';
 import '../../core/paths.dart';
@@ -9,10 +10,21 @@ import 'tables.dart';
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 28;
+const kSchemaVersion = 29;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
+
+/// The database file was written by a newer app (schema [found] > [supported]). The app refuses to open it
+/// and nothing is written to the file (D-892).
+class NewerSchemaException implements Exception {
+  const NewerSchemaException(this.found, this.supported);
+  final int found;
+  final int supported;
+
+  @override
+  String toString() => 'NewerSchemaException: database schema $found, this app knows up to $supported';
+}
 
 @DriftDatabase(
   tables: [
@@ -50,6 +62,10 @@ const kTombstoneKeep = Duration(days: 180);
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
+  /// Set when opening met a database of a newer app: every query then fails. Kept here because in the
+  /// background-isolate connection of [AppDatabase.production] the exception reaches the caller wrapped.
+  NewerSchemaException? newerSchema;
+
   AppDatabase.production() : super(driftDatabase(
       name: 'codecore',
       native: DriftNativeOptions(databaseDirectory: databaseDir),
@@ -68,6 +84,10 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
+      // D-892: no step runs and nothing is written (user_version included); drift keeps the error.
+      if (from > to) throw newerSchema = NewerSchemaException(from, to);
+      // One transaction (F-309): a failure or a kill leaves the old schema and data as they were.
+      await transaction(() async {
       if (from < 2) await m.addColumn(playlists, playlists.coverKey);
       if (from < 3) await m.addColumn(tracks, tracks.replayGainDb);
       if (from < 4) {
@@ -298,9 +318,74 @@ class AppDatabase extends _$AppDatabase {
         // IF NOT EXISTS: a database copied from a newer fixture may have it; without it the FK cascade from tracks scans the table.
         await customStatement('CREATE INDEX IF NOT EXISTS device_tracks_track ON device_tracks (track_id)');
       }
+      // Repeatable (a 1.9.0 puts user_version back to 28 and leaves the rest): every change checks first.
+      if (from < 29) await _stepV29(m);
+      // In the same transaction, so a migrated schema is never left with the old version (drift sets it again later).
+      await customStatement('PRAGMA user_version = $to');
+      });
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<Set<String>> _columns(String table) async => {
+    for (final c in await customSelect("PRAGMA table_info('$table')").get()) c.read<String>('name'),
+  };
+
+  /// v29: two FK indexes (F-305), `tracks.hidden_by_folder` (F-304), `plays.context_uuid` (F-313), then the
+  /// orphan rows. A table missing here (old test fixtures) is skipped: a later createTable makes it current.
+  Future<void> _stepV29(Migrator m) async {
+    final trackCols = await _columns('tracks');
+    if (trackCols.isNotEmpty && !trackCols.contains('hidden_by_folder')) {
+      await m.addColumn(tracks, tracks.hiddenByFolder);
+    }
+    final playCols = await _columns('plays');
+    if (playCols.isNotEmpty && !playCols.contains('context_uuid')) {
+      await m.addColumn(plays, plays.contextUuid);
+    }
+    for (final table in ['playlist_import_items', 'podcast_episodes']) {
+      if ((await _columns(table)).contains('track_id')) {
+        await customStatement('CREATE INDEX IF NOT EXISTS ${table}_track ON $table (track_id)');
+      }
+    }
+    if (trackCols.containsAll(['kind', 'folder_id']) && (await _columns('folders')).isNotEmpty) {
+      await adoptOrHideOrphanTracks();
+    }
+  }
+
+  /// A music row with no folder, or with the id of a removed one (1.9.0 «Rimuovi cartella» left those), goes to
+  /// the longest registered folder holding its path (whole segments: /music/a does not hold /music/ab).
+  /// With none it is hidden like a removed folder's track (D-882). Repeatable; no row is deleted.
+  Future<void> adoptOrHideOrphanTracks() async {
+    final folders = [
+      for (final r in await customSelect('SELECT id, path FROM folders').get())
+        (id: r.read<int>('id'), path: r.read<String>('path')),
+    ]..sort((a, b) => b.path.length.compareTo(a.path.length));
+    final orphans = await customSelect(
+      'SELECT id, path FROM tracks WHERE kind = 0 '
+      'AND (folder_id IS NULL OR folder_id NOT IN (SELECT id FROM folders))',
+    ).get();
+    final byFolder = <int, List<int>>{};
+    final hidden = <int>[];
+    for (final r in orphans) {
+      final path = r.read<String>('path');
+      final home = folders.where((f) => p.isWithin(f.path, path)).firstOrNull;
+      (home == null ? hidden : byFolder.putIfAbsent(home.id, () => [])).add(r.read<int>('id'));
+    }
+    Future<void> update(String set, List<int> ids, [List<Object> args = const []]) async {
+      for (var i = 0; i < ids.length; i += 500) {
+        final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+        await customStatement(
+          'UPDATE tracks SET $set WHERE id IN (${List.filled(chunk.length, '?').join(',')})',
+          [...args, ...chunk],
+        );
+      }
+    }
+
+    for (final MapEntry(key: folderId, value: ids) in byFolder.entries) {
+      await update('folder_id = ?, hidden_by_folder = 0', ids, [folderId]);
+    }
+    await update('folder_id = NULL, hidden_by_folder = 1, missing = 1', hidden);
+  }
 }

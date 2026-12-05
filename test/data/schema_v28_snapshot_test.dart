@@ -7,19 +7,47 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fixtures/db/db_fixture.dart';
 
-// `schema_v28.sql` is the sqlite_master of a fresh database at v28 (1.9.0). After phase 188 (schema v29: new
-// tables, indexes, columns) this test fails on the expected entries only: that is the planned flip, the
-// file is then replaced by schema_v29.sql.
+// `schema_v28.sql` is the sqlite_master of a fresh database at v28 (1.9.0), `schema_v29.sql` the same at v29
+// (phase 188). The v28 file stays: it pins the v28 fixture and the exact v28 -> v29 difference.
+
+/// `-- type name (tbl)` header -> SQL, one entry per sqlite_master row.
+Map<String, String> _entries(String dump) => {
+  for (final block in dump.split('\n\n').where((b) => b.trim().isNotEmpty))
+    block.substring(0, block.indexOf('\n')): block.substring(block.indexOf('\n') + 1),
+};
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('a fresh database has exactly the v28 sqlite_master', () async {
+  test('a fresh database has exactly the v29 sqlite_master', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final dump = await dumpSqliteMaster(db);
-    expect(await userVersion(db), 28);
+    expect(await userVersion(db), 29);
     await db.close();
-    expect(dump, File('test/fixtures/db/schema_v28.sql').readAsStringSync());
+    expect(dump, File('test/fixtures/db/schema_v29.sql').readAsStringSync());
+  });
+
+  test('v28 -> v29: only tracks and plays change (one column each) and two indexes are added', () {
+    final v28 = _entries(File('test/fixtures/db/schema_v28.sql').readAsStringSync());
+    final v29 = _entries(File('test/fixtures/db/schema_v29.sql').readAsStringSync());
+    expect(v29.keys.toSet().difference(v28.keys.toSet()), {
+      '-- index playlist_import_items_track (playlist_import_items)',
+      '-- index podcast_episodes_track (podcast_episodes)',
+    });
+    expect(v28.keys.toSet().difference(v29.keys.toSet()), isEmpty);
+    final changed = {for (final k in v28.keys) if (v28[k] != v29[k]) k};
+    expect(changed, {'-- table tracks (tracks)', '-- table plays (plays)'});
+    expect(
+      v29['-- table tracks (tracks)'],
+      v28['-- table tracks (tracks)']!.replaceFirst(
+        ');',
+        ', "hidden_by_folder" INTEGER NOT NULL DEFAULT 0 CHECK ("hidden_by_folder" IN (0, 1)));',
+      ),
+    );
+    expect(
+      v29['-- table plays (plays)'],
+      v28['-- table plays (plays)']!.replaceFirst(');', ', "context_uuid" TEXT NULL);'),
+    );
   });
 
   test('the v28 fixture JSON has the same schema as schema_v28.sql', () {

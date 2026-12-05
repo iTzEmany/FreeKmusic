@@ -10023,4 +10023,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get queueRepeated => 'Wiederholt: derselbe Titel wie oben';
+
+  @override
+  String get newerDatabaseTitle => 'Mediathek einer neueren Version';
+
+  @override
+  String get newerDatabaseBody =>
+      'Die Daten dieser App wurden von einer neueren Version gespeichert. Damit sie nicht beschädigt werden, öffnet und ändert diese Version sie nicht. Installiere die neuere Version erneut oder stelle eine Sicherung wieder her.';
 }

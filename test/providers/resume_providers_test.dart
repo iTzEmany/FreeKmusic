@@ -10,7 +10,7 @@ import 'package:codecore/providers/resume_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Track track(int id) => Track(
+Track track(int id) => Track(hiddenByFolder: false,
   saved: false,
   coverSource: 0,
   id: id,

@@ -4,7 +4,7 @@ import 'package:codecore/data/play_context_kind.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Track track(int id, {int kind = 0, int? lastPlayedAt}) => Track(
+Track track(int id, {int kind = 0, int? lastPlayedAt}) => Track(hiddenByFolder: false,
   saved: false,
   coverSource: 0,
   id: id,

@@ -10012,4 +10012,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get queueRepeated => 'Repetido: la misma pista de arriba';
+
+  @override
+  String get newerDatabaseTitle => 'Biblioteca de una versión más reciente';
+
+  @override
+  String get newerDatabaseBody =>
+      'Los datos de esta app los guardó una versión más reciente. Para no dañarlos, esta versión no los abre ni los modifica. Reinstala la versión nueva o restaura una copia de seguridad.';
 }

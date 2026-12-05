@@ -133,7 +133,7 @@ void main() {
     });
 
     test('what the app shares comes back, even with a YouTube link in the title', () {
-      final t = Track(
+      final t = Track(hiddenByFolder: false,
         saved: false, coverSource: 0, id: 1,
         path: 'stream:youtube:abcdefgh0_1',
         title: 'Song', artist: 'Band', albumKey: 'k', durationMs: 1000,

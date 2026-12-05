@@ -491,6 +491,21 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _hiddenByFolderMeta = const VerificationMeta(
+    'hiddenByFolder',
+  );
+  @override
+  late final GeneratedColumn<bool> hiddenByFolder = GeneratedColumn<bool>(
+    'hidden_by_folder',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hidden_by_folder" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -536,6 +551,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
     albumBrowseId,
     favoritedAt,
     videoId,
+    hiddenByFolder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -860,6 +876,15 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
         videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
       );
     }
+    if (data.containsKey('hidden_by_folder')) {
+      context.handle(
+        _hiddenByFolderMeta,
+        hiddenByFolder.isAcceptableOrUnknown(
+          data['hidden_by_folder']!,
+          _hiddenByFolderMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1041,6 +1066,10 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
         DriftSqlType.string,
         data['${effectivePrefix}video_id'],
       ),
+      hiddenByFolder: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hidden_by_folder'],
+      )!,
     );
   }
 
@@ -1117,6 +1146,10 @@ class Track extends DataClass implements Insertable<Track> {
   /// YouTube video id kept when the file came from a download (v25, D-713): lets a shared link point at the video.
   /// Null on files that came from elsewhere and on rows downloaded before v25; not part of the sync.
   final String? videoId;
+
+  /// «Rimuovi cartella» hid it (v29, D-882): out of the library views until its folder is added again.
+  /// Distinct from `missing` (file not found); the removal also sets `missing` so a 1.9.0 shows it as missing.
+  final bool hiddenByFolder;
   const Track({
     required this.id,
     required this.path,
@@ -1161,6 +1194,7 @@ class Track extends DataClass implements Insertable<Track> {
     this.albumBrowseId,
     this.favoritedAt,
     this.videoId,
+    required this.hiddenByFolder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1256,6 +1290,7 @@ class Track extends DataClass implements Insertable<Track> {
     if (!nullToAbsent || videoId != null) {
       map['video_id'] = Variable<String>(videoId);
     }
+    map['hidden_by_folder'] = Variable<bool>(hiddenByFolder);
     return map;
   }
 
@@ -1348,6 +1383,7 @@ class Track extends DataClass implements Insertable<Track> {
       videoId: videoId == null && nullToAbsent
           ? const Value.absent()
           : Value(videoId),
+      hiddenByFolder: Value(hiddenByFolder),
     );
   }
 
@@ -1400,6 +1436,7 @@ class Track extends DataClass implements Insertable<Track> {
       albumBrowseId: serializer.fromJson<String?>(json['albumBrowseId']),
       favoritedAt: serializer.fromJson<int?>(json['favoritedAt']),
       videoId: serializer.fromJson<String?>(json['videoId']),
+      hiddenByFolder: serializer.fromJson<bool>(json['hiddenByFolder']),
     );
   }
   @override
@@ -1449,6 +1486,7 @@ class Track extends DataClass implements Insertable<Track> {
       'albumBrowseId': serializer.toJson<String?>(albumBrowseId),
       'favoritedAt': serializer.toJson<int?>(favoritedAt),
       'videoId': serializer.toJson<String?>(videoId),
+      'hiddenByFolder': serializer.toJson<bool>(hiddenByFolder),
     };
   }
 
@@ -1496,6 +1534,7 @@ class Track extends DataClass implements Insertable<Track> {
     Value<String?> albumBrowseId = const Value.absent(),
     Value<int?> favoritedAt = const Value.absent(),
     Value<String?> videoId = const Value.absent(),
+    bool? hiddenByFolder,
   }) => Track(
     id: id ?? this.id,
     path: path ?? this.path,
@@ -1544,6 +1583,7 @@ class Track extends DataClass implements Insertable<Track> {
         : this.albumBrowseId,
     favoritedAt: favoritedAt.present ? favoritedAt.value : this.favoritedAt,
     videoId: videoId.present ? videoId.value : this.videoId,
+    hiddenByFolder: hiddenByFolder ?? this.hiddenByFolder,
   );
   Track copyWithCompanion(TracksCompanion data) {
     return Track(
@@ -1626,6 +1666,9 @@ class Track extends DataClass implements Insertable<Track> {
           ? data.favoritedAt.value
           : this.favoritedAt,
       videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      hiddenByFolder: data.hiddenByFolder.present
+          ? data.hiddenByFolder.value
+          : this.hiddenByFolder,
     );
   }
 
@@ -1674,7 +1717,8 @@ class Track extends DataClass implements Insertable<Track> {
           ..write('coverSource: $coverSource, ')
           ..write('albumBrowseId: $albumBrowseId, ')
           ..write('favoritedAt: $favoritedAt, ')
-          ..write('videoId: $videoId')
+          ..write('videoId: $videoId, ')
+          ..write('hiddenByFolder: $hiddenByFolder')
           ..write(')'))
         .toString();
   }
@@ -1724,6 +1768,7 @@ class Track extends DataClass implements Insertable<Track> {
     albumBrowseId,
     favoritedAt,
     videoId,
+    hiddenByFolder,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1771,7 +1816,8 @@ class Track extends DataClass implements Insertable<Track> {
           other.coverSource == this.coverSource &&
           other.albumBrowseId == this.albumBrowseId &&
           other.favoritedAt == this.favoritedAt &&
-          other.videoId == this.videoId);
+          other.videoId == this.videoId &&
+          other.hiddenByFolder == this.hiddenByFolder);
 }
 
 class TracksCompanion extends UpdateCompanion<Track> {
@@ -1818,6 +1864,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
   final Value<String?> albumBrowseId;
   final Value<int?> favoritedAt;
   final Value<String?> videoId;
+  final Value<bool> hiddenByFolder;
   const TracksCompanion({
     this.id = const Value.absent(),
     this.path = const Value.absent(),
@@ -1862,6 +1909,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     this.albumBrowseId = const Value.absent(),
     this.favoritedAt = const Value.absent(),
     this.videoId = const Value.absent(),
+    this.hiddenByFolder = const Value.absent(),
   });
   TracksCompanion.insert({
     this.id = const Value.absent(),
@@ -1907,6 +1955,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     this.albumBrowseId = const Value.absent(),
     this.favoritedAt = const Value.absent(),
     this.videoId = const Value.absent(),
+    this.hiddenByFolder = const Value.absent(),
   }) : path = Value(path),
        title = Value(title),
        albumKey = Value(albumKey),
@@ -1958,6 +2007,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     Expression<String>? albumBrowseId,
     Expression<int>? favoritedAt,
     Expression<String>? videoId,
+    Expression<bool>? hiddenByFolder,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2003,6 +2053,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
       if (albumBrowseId != null) 'album_browse_id': albumBrowseId,
       if (favoritedAt != null) 'favorited_at': favoritedAt,
       if (videoId != null) 'video_id': videoId,
+      if (hiddenByFolder != null) 'hidden_by_folder': hiddenByFolder,
     });
   }
 
@@ -2050,6 +2101,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     Value<String?>? albumBrowseId,
     Value<int?>? favoritedAt,
     Value<String?>? videoId,
+    Value<bool>? hiddenByFolder,
   }) {
     return TracksCompanion(
       id: id ?? this.id,
@@ -2095,6 +2147,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
       albumBrowseId: albumBrowseId ?? this.albumBrowseId,
       favoritedAt: favoritedAt ?? this.favoritedAt,
       videoId: videoId ?? this.videoId,
+      hiddenByFolder: hiddenByFolder ?? this.hiddenByFolder,
     );
   }
 
@@ -2230,6 +2283,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
     if (videoId.present) {
       map['video_id'] = Variable<String>(videoId.value);
     }
+    if (hiddenByFolder.present) {
+      map['hidden_by_folder'] = Variable<bool>(hiddenByFolder.value);
+    }
     return map;
   }
 
@@ -2278,7 +2334,8 @@ class TracksCompanion extends UpdateCompanion<Track> {
           ..write('coverSource: $coverSource, ')
           ..write('albumBrowseId: $albumBrowseId, ')
           ..write('favoritedAt: $favoritedAt, ')
-          ..write('videoId: $videoId')
+          ..write('videoId: $videoId, ')
+          ..write('hiddenByFolder: $hiddenByFolder')
           ..write(')'))
         .toString();
   }
@@ -4882,6 +4939,17 @@ class $PlaysTable extends Plays with TableInfo<$PlaysTable, Play> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _contextUuidMeta = const VerificationMeta(
+    'contextUuid',
+  );
+  @override
+  late final GeneratedColumn<String> contextUuid = GeneratedColumn<String>(
+    'context_uuid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4890,6 +4958,7 @@ class $PlaysTable extends Plays with TableInfo<$PlaysTable, Play> {
     msPlayed,
     context,
     contextName,
+    contextUuid,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4943,6 +5012,15 @@ class $PlaysTable extends Plays with TableInfo<$PlaysTable, Play> {
         ),
       );
     }
+    if (data.containsKey('context_uuid')) {
+      context.handle(
+        _contextUuidMeta,
+        contextUuid.isAcceptableOrUnknown(
+          data['context_uuid']!,
+          _contextUuidMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4976,6 +5054,10 @@ class $PlaysTable extends Plays with TableInfo<$PlaysTable, Play> {
         DriftSqlType.string,
         data['${effectivePrefix}context_name'],
       ),
+      contextUuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}context_uuid'],
+      ),
     );
   }
 
@@ -4999,6 +5081,9 @@ class Play extends DataClass implements Insertable<Play> {
   /// `PlayContextKind.index` of where it was started from, if known.
   final int? context;
   final String? contextName;
+
+  /// Uuid of the playlist it was started from (v29, F-313): «Riprendi» survives a rename. Null on older plays.
+  final String? contextUuid;
   const Play({
     required this.id,
     required this.trackId,
@@ -5006,6 +5091,7 @@ class Play extends DataClass implements Insertable<Play> {
     required this.msPlayed,
     this.context,
     this.contextName,
+    this.contextUuid,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5019,6 +5105,9 @@ class Play extends DataClass implements Insertable<Play> {
     }
     if (!nullToAbsent || contextName != null) {
       map['context_name'] = Variable<String>(contextName);
+    }
+    if (!nullToAbsent || contextUuid != null) {
+      map['context_uuid'] = Variable<String>(contextUuid);
     }
     return map;
   }
@@ -5035,6 +5124,9 @@ class Play extends DataClass implements Insertable<Play> {
       contextName: contextName == null && nullToAbsent
           ? const Value.absent()
           : Value(contextName),
+      contextUuid: contextUuid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contextUuid),
     );
   }
 
@@ -5050,6 +5142,7 @@ class Play extends DataClass implements Insertable<Play> {
       msPlayed: serializer.fromJson<int>(json['msPlayed']),
       context: serializer.fromJson<int?>(json['context']),
       contextName: serializer.fromJson<String?>(json['contextName']),
+      contextUuid: serializer.fromJson<String?>(json['contextUuid']),
     );
   }
   @override
@@ -5062,6 +5155,7 @@ class Play extends DataClass implements Insertable<Play> {
       'msPlayed': serializer.toJson<int>(msPlayed),
       'context': serializer.toJson<int?>(context),
       'contextName': serializer.toJson<String?>(contextName),
+      'contextUuid': serializer.toJson<String?>(contextUuid),
     };
   }
 
@@ -5072,6 +5166,7 @@ class Play extends DataClass implements Insertable<Play> {
     int? msPlayed,
     Value<int?> context = const Value.absent(),
     Value<String?> contextName = const Value.absent(),
+    Value<String?> contextUuid = const Value.absent(),
   }) => Play(
     id: id ?? this.id,
     trackId: trackId ?? this.trackId,
@@ -5079,6 +5174,7 @@ class Play extends DataClass implements Insertable<Play> {
     msPlayed: msPlayed ?? this.msPlayed,
     context: context.present ? context.value : this.context,
     contextName: contextName.present ? contextName.value : this.contextName,
+    contextUuid: contextUuid.present ? contextUuid.value : this.contextUuid,
   );
   Play copyWithCompanion(PlaysCompanion data) {
     return Play(
@@ -5090,6 +5186,9 @@ class Play extends DataClass implements Insertable<Play> {
       contextName: data.contextName.present
           ? data.contextName.value
           : this.contextName,
+      contextUuid: data.contextUuid.present
+          ? data.contextUuid.value
+          : this.contextUuid,
     );
   }
 
@@ -5101,14 +5200,22 @@ class Play extends DataClass implements Insertable<Play> {
           ..write('playedAt: $playedAt, ')
           ..write('msPlayed: $msPlayed, ')
           ..write('context: $context, ')
-          ..write('contextName: $contextName')
+          ..write('contextName: $contextName, ')
+          ..write('contextUuid: $contextUuid')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, trackId, playedAt, msPlayed, context, contextName);
+  int get hashCode => Object.hash(
+    id,
+    trackId,
+    playedAt,
+    msPlayed,
+    context,
+    contextName,
+    contextUuid,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5118,7 +5225,8 @@ class Play extends DataClass implements Insertable<Play> {
           other.playedAt == this.playedAt &&
           other.msPlayed == this.msPlayed &&
           other.context == this.context &&
-          other.contextName == this.contextName);
+          other.contextName == this.contextName &&
+          other.contextUuid == this.contextUuid);
 }
 
 class PlaysCompanion extends UpdateCompanion<Play> {
@@ -5128,6 +5236,7 @@ class PlaysCompanion extends UpdateCompanion<Play> {
   final Value<int> msPlayed;
   final Value<int?> context;
   final Value<String?> contextName;
+  final Value<String?> contextUuid;
   const PlaysCompanion({
     this.id = const Value.absent(),
     this.trackId = const Value.absent(),
@@ -5135,6 +5244,7 @@ class PlaysCompanion extends UpdateCompanion<Play> {
     this.msPlayed = const Value.absent(),
     this.context = const Value.absent(),
     this.contextName = const Value.absent(),
+    this.contextUuid = const Value.absent(),
   });
   PlaysCompanion.insert({
     this.id = const Value.absent(),
@@ -5143,6 +5253,7 @@ class PlaysCompanion extends UpdateCompanion<Play> {
     this.msPlayed = const Value.absent(),
     this.context = const Value.absent(),
     this.contextName = const Value.absent(),
+    this.contextUuid = const Value.absent(),
   }) : trackId = Value(trackId),
        playedAt = Value(playedAt);
   static Insertable<Play> custom({
@@ -5152,6 +5263,7 @@ class PlaysCompanion extends UpdateCompanion<Play> {
     Expression<int>? msPlayed,
     Expression<int>? context,
     Expression<String>? contextName,
+    Expression<String>? contextUuid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5160,6 +5272,7 @@ class PlaysCompanion extends UpdateCompanion<Play> {
       if (msPlayed != null) 'ms_played': msPlayed,
       if (context != null) 'context': context,
       if (contextName != null) 'context_name': contextName,
+      if (contextUuid != null) 'context_uuid': contextUuid,
     });
   }
 
@@ -5170,6 +5283,7 @@ class PlaysCompanion extends UpdateCompanion<Play> {
     Value<int>? msPlayed,
     Value<int?>? context,
     Value<String?>? contextName,
+    Value<String?>? contextUuid,
   }) {
     return PlaysCompanion(
       id: id ?? this.id,
@@ -5178,6 +5292,7 @@ class PlaysCompanion extends UpdateCompanion<Play> {
       msPlayed: msPlayed ?? this.msPlayed,
       context: context ?? this.context,
       contextName: contextName ?? this.contextName,
+      contextUuid: contextUuid ?? this.contextUuid,
     );
   }
 
@@ -5202,6 +5317,9 @@ class PlaysCompanion extends UpdateCompanion<Play> {
     if (contextName.present) {
       map['context_name'] = Variable<String>(contextName.value);
     }
+    if (contextUuid.present) {
+      map['context_uuid'] = Variable<String>(contextUuid.value);
+    }
     return map;
   }
 
@@ -5213,7 +5331,8 @@ class PlaysCompanion extends UpdateCompanion<Play> {
           ..write('playedAt: $playedAt, ')
           ..write('msPlayed: $msPlayed, ')
           ..write('context: $context, ')
-          ..write('contextName: $contextName')
+          ..write('contextName: $contextName, ')
+          ..write('contextUuid: $contextUuid')
           ..write(')'))
         .toString();
   }
@@ -14776,6 +14895,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'playlist_tracks_track',
     'CREATE INDEX playlist_tracks_track ON playlist_tracks (track_id)',
   );
+  late final Index playlistImportItemsTrack = Index(
+    'playlist_import_items_track',
+    'CREATE INDEX playlist_import_items_track ON playlist_import_items (track_id)',
+  );
   late final Index playsTrack = Index(
     'plays_track',
     'CREATE INDEX plays_track ON plays (track_id, played_at, ms_played)',
@@ -14787,6 +14910,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index podcastEpisodesPodcast = Index(
     'podcast_episodes_podcast',
     'CREATE INDEX podcast_episodes_podcast ON podcast_episodes (podcast_id, published_at)',
+  );
+  late final Index podcastEpisodesTrack = Index(
+    'podcast_episodes_track',
+    'CREATE INDEX podcast_episodes_track ON podcast_episodes (track_id)',
   );
   late final Index trackCreditsNameKey = Index(
     'track_credits_name_key',
@@ -14847,9 +14974,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tracksTitle,
     playlistsUuid,
     playlistTracksTrack,
+    playlistImportItemsTrack,
     playsTrack,
     playsAt,
     podcastEpisodesPodcast,
+    podcastEpisodesTrack,
     trackCreditsNameKey,
     activityLogAt,
     trackGenresGenre,
@@ -15009,6 +15138,7 @@ typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
   Value<String?> albumBrowseId,
   Value<int?> favoritedAt,
   Value<String?> videoId,
+  Value<bool> hiddenByFolder,
 });
 typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<int> id,
@@ -15054,6 +15184,7 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<String?> albumBrowseId,
   Value<int?> favoritedAt,
   Value<String?> videoId,
+  Value<bool> hiddenByFolder,
 });
 
 final class $$TracksTableReferences
@@ -15453,6 +15584,11 @@ class $$TracksTableFilterComposer
 
   ColumnFilters<String> get videoId => $composableBuilder(
     column: $table.videoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hiddenByFolder => $composableBuilder(
+    column: $table.hiddenByFolder,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15905,6 +16041,11 @@ class $$TracksTableOrderingComposer
     column: $table.videoId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get hiddenByFolder => $composableBuilder(
+    column: $table.hiddenByFolder,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TracksTableAnnotationComposer
@@ -16080,6 +16221,11 @@ class $$TracksTableAnnotationComposer
 
   GeneratedColumn<String> get videoId =>
       $composableBuilder(column: $table.videoId, builder: (column) => column);
+
+  GeneratedColumn<bool> get hiddenByFolder => $composableBuilder(
+    column: $table.hiddenByFolder,
+    builder: (column) => column,
+  );
 
   Expression<T> playlistTracksRefs<T extends Object>(
     Expression<T> Function($$PlaylistTracksTableAnnotationComposer a) f,
@@ -16389,6 +16535,7 @@ class $$TracksTableTableManager
                 Value<String?> albumBrowseId = const Value.absent(),
                 Value<int?> favoritedAt = const Value.absent(),
                 Value<String?> videoId = const Value.absent(),
+                Value<bool> hiddenByFolder = const Value.absent(),
               }) => TracksCompanion(
                 id: id,
                 path: path,
@@ -16433,6 +16580,7 @@ class $$TracksTableTableManager
                 albumBrowseId: albumBrowseId,
                 favoritedAt: favoritedAt,
                 videoId: videoId,
+                hiddenByFolder: hiddenByFolder,
               ),
           createCompanionCallback:
               ({
@@ -16479,6 +16627,7 @@ class $$TracksTableTableManager
                 Value<String?> albumBrowseId = const Value.absent(),
                 Value<int?> favoritedAt = const Value.absent(),
                 Value<String?> videoId = const Value.absent(),
+                Value<bool> hiddenByFolder = const Value.absent(),
               }) => TracksCompanion.insert(
                 id: id,
                 path: path,
@@ -16523,6 +16672,7 @@ class $$TracksTableTableManager
                 albumBrowseId: albumBrowseId,
                 favoritedAt: favoritedAt,
                 videoId: videoId,
+                hiddenByFolder: hiddenByFolder,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -18894,6 +19044,7 @@ typedef $$PlaysTableCreateCompanionBuilder = PlaysCompanion Function({
   Value<int> msPlayed,
   Value<int?> context,
   Value<String?> contextName,
+  Value<String?> contextUuid,
 });
 typedef $$PlaysTableUpdateCompanionBuilder = PlaysCompanion Function({
   Value<int> id,
@@ -18902,6 +19053,7 @@ typedef $$PlaysTableUpdateCompanionBuilder = PlaysCompanion Function({
   Value<int> msPlayed,
   Value<int?> context,
   Value<String?> contextName,
+  Value<String?> contextUuid,
 });
 
 final class $$PlaysTableReferences
@@ -18956,6 +19108,11 @@ class $$PlaysTableFilterComposer extends Composer<_$AppDatabase, $PlaysTable> {
 
   ColumnFilters<String> get contextName => $composableBuilder(
     column: $table.contextName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contextUuid => $composableBuilder(
+    column: $table.contextUuid,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19017,6 +19174,11 @@ class $$PlaysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get contextUuid => $composableBuilder(
+    column: $table.contextUuid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TracksTableOrderingComposer get trackId {
     final $$TracksTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -19064,6 +19226,11 @@ class $$PlaysTableAnnotationComposer
 
   GeneratedColumn<String> get contextName => $composableBuilder(
     column: $table.contextName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contextUuid => $composableBuilder(
+    column: $table.contextUuid,
     builder: (column) => column,
   );
 
@@ -19125,6 +19292,7 @@ class $$PlaysTableTableManager
                 Value<int> msPlayed = const Value.absent(),
                 Value<int?> context = const Value.absent(),
                 Value<String?> contextName = const Value.absent(),
+                Value<String?> contextUuid = const Value.absent(),
               }) => PlaysCompanion(
                 id: id,
                 trackId: trackId,
@@ -19132,6 +19300,7 @@ class $$PlaysTableTableManager
                 msPlayed: msPlayed,
                 context: context,
                 contextName: contextName,
+                contextUuid: contextUuid,
               ),
           createCompanionCallback:
               ({
@@ -19141,6 +19310,7 @@ class $$PlaysTableTableManager
                 Value<int> msPlayed = const Value.absent(),
                 Value<int?> context = const Value.absent(),
                 Value<String?> contextName = const Value.absent(),
+                Value<String?> contextUuid = const Value.absent(),
               }) => PlaysCompanion.insert(
                 id: id,
                 trackId: trackId,
@@ -19148,6 +19318,7 @@ class $$PlaysTableTableManager
                 msPlayed: msPlayed,
                 context: context,
                 contextName: contextName,
+                contextUuid: contextUuid,
               ),
           withReferenceMapper: (p0) => p0
               .map(

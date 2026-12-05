@@ -1,14 +1,16 @@
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show Migrator, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' show Database, sqlite3;
 
 import '../fixtures/db/db_fixture.dart';
 
-// F-309: `user_version` is written after onUpgrade, so a kill in between makes the step run again.
-// And a 1.9.0 (schema 28) opening a database written by a newer app must still work (§2.4).
+// F-309: every step from v19 on is repeatable (a 1.9.0 puts user_version back to 28 and the step 29 runs again),
+// and the whole onUpgrade is one transaction. A database of a newer app: test/data/migration_guard_test.dart.
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -29,61 +31,49 @@ void main() {
     });
   }
 
-  test('onUpgrade from v14 cannot run twice: the steps below 18 are not repeatable', () async {
-    // CHAR-DEFECT F-309: flips on purpose in phase 188 (onUpgrade in one transaction: a kill never leaves a half step).
-    final dir = Directory.systemTemp.createTempSync('idem14_');
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final db = AppDatabase(NativeDatabase(extractV14Database(dir)));
-    expect(await userVersion(db), kSchemaVersion);
-    await expectLater(runOnUpgradeAgain(db, 14), throwsA(isA<SqliteException>()));
-    await db.close();
-  });
+  group('onUpgrade is one transaction (F-309)', () {
+    // A table with the name of a v29 index makes the last step fail after every earlier step has run.
+    const blocker = 'CREATE TABLE playlist_import_items_track (x INTEGER)';
 
-  group('the CURRENT code (kSchemaVersion, 28 in 1.9.0) opening a database of a newer app', () {
-    // This runs the current code against a newer DB, not the 1.9.0 binary itself. A "kSchemaVersion + 1" database: the v28 fixture, one extra nullable column, one extra table, one extra index.
-    AppDatabase openNewer() => AppDatabase(
-      fixtureExecutor(
-        28,
-        userVersion: kSchemaVersion + 1,
-        extra: (raw) {
-          raw.execute('ALTER TABLE tracks ADD COLUMN hidden_at INTEGER NULL');
-          raw.execute(
-            'CREATE TABLE future_marks (track_id INTEGER NOT NULL, mark TEXT NOT NULL)',
-          );
-          raw.execute('CREATE INDEX tracks_future ON tracks (hidden_at)');
-          raw.execute("INSERT INTO future_marks VALUES (1, 'x')");
-        },
-      ),
-    );
+    test('a failure in the last step from v24 leaves the v24 schema, rows and user_version', () async {
+      late Database raw;
+      final f = loadFixture(24);
+      final db = AppDatabase(fixtureExecutor(24, extra: (r) => (raw = r)..execute(blocker)));
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      expect(raw.userVersion, 24);
+      final schema = [
+        for (final r in raw.select("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid"))
+          r['sql'],
+      ];
+      expect(schema, [for (final s in (f['schema'] as List).cast<Map<String, dynamic>>()) s['sql'], blocker],
+          reason: 'steps 25..29 (video_id, offline_files, device tables, hidden_by_folder) rolled back');
+      for (final table in (f['rows'] as Map<String, dynamic>).keys) {
+        expect(raw.select('SELECT * FROM $table ORDER BY rowid').map((r) => {...r}).toList(), fixtureRows(f, table),
+            reason: table);
+      }
+      await db.close();
+    });
 
-    test(
-      'opens without error, no step runs and user_version goes back to kSchemaVersion',
-      () async {
-        final db = openNewer();
-        expect(await userVersion(db), kSchemaVersion);
-        final rows = await dumpRows(db);
-        expect(rows['tracks']!.length, 7);
-        expect(rows['future_marks']!.single['mark'], 'x');
-        await db.close();
-      },
-    );
-
-    test('the newer columns, tables and indexes stay, and the app keeps reading and writing', () async {
-      final db = openNewer();
-      final tracks = await db.select(db.tracks).get();
-      expect(tracks.length, 7);
-      final cols = await db.customSelect('PRAGMA table_info(tracks)').get();
-      expect(cols.map((c) => c.read<String>('name')), contains('hidden_at'));
-      final idx = await db
-          .customSelect("SELECT name FROM sqlite_master WHERE type = 'index'")
-          .get();
-      expect(idx.map((i) => i.read<String>('name')), contains('tracks_future'));
-      // A nullable column does not stop the old app from inserting.
-      await db.customStatement(
-        "INSERT INTO tracks (path, title, album_key, format, size_bytes, mtime_ms, added_at) "
-        "VALUES ('/music/new.mp3', 'New', 'k', 'mp3', 1, 1, 1)",
-      );
-      expect((await db.select(db.tracks).get()).length, 8);
+    test('a failed migration from v14 leaves the file byte for byte; once fixed it migrates', () async {
+      // Flipped CHAR-DEFECT F-309: the steps below 18 are still not repeatable, but user_version is now written
+      // in the same transaction as the steps, so a kill can no longer leave them done with the old version.
+      final dir = Directory.systemTemp.createTempSync('idem14_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = extractV14Database(dir);
+      sqlite3.open(file.path)
+        ..execute(blocker)
+        ..close();
+      final before = sha256.convert(file.readAsBytesSync());
+      final failing = AppDatabase(NativeDatabase(file));
+      await expectLater(failing.customSelect('SELECT 1').get(), throwsA(anything));
+      await failing.close();
+      expect(sha256.convert(file.readAsBytesSync()), before);
+      sqlite3.open(file.path)
+        ..execute('DROP TABLE playlist_import_items_track')
+        ..close();
+      final db = AppDatabase(NativeDatabase(file));
+      expect(await userVersion(db), kSchemaVersion);
+      expect(await db.select(db.tracks).get(), isNotEmpty);
       await db.close();
     });
   });
