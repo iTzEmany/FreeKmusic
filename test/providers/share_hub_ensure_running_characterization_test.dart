@@ -76,8 +76,13 @@ void main() {
   test('the discovery port is busy: the hub still comes up (the beacon retries on its beat)', () async {
     await boot();
     // No reuse flags: the hub's own bind (reuseAddress) cannot share it.
-    final blocker = await RawDatagramSocket.bind(InternetAddress.anyIPv4, discoveryPort);
-    addTearDown(blocker.close);
+    // If our own bind fails with SocketException, another process or test already holds the port: it is busy anyway, same assertions.
+    try {
+      final blocker = await RawDatagramSocket.bind(InternetAddress.anyIPv4, discoveryPort);
+      addTearDown(blocker.close);
+    } on SocketException {
+      // port already busy: nothing to hold
+    }
     await hub.enter();
     expect(c.read(shareHubProvider).active, isTrue);
   });
