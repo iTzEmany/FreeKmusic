@@ -494,8 +494,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.devices_rounded));
     await _settle(tester);
     expect(find.text('Dispositivi'), findsWidgets);
-    expect(find.text('Rendi visibile questo dispositivo'), findsOneWidget);
-    expect(find.text('Collegamento manuale (IP e PIN)'), findsOneWidget);
+    expect(find.text('Ricevi dalla rete locale'), findsOneWidget);
+    expect(find.text('Collegamento manuale'), findsWidgets);
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });
