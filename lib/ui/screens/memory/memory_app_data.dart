@@ -96,6 +96,8 @@ class MemoryAppDataSection extends ConsumerWidget {
     final covers = of((i) => i.kind == AppDataKind.covers);
     final stream = ref.watch(streamCacheUsedProvider).value ?? 0;
     final actions = ref.read(memoryActionsProvider);
+    // The container outlives the page: popping Memoria mid-clear must not fail the invalidate.
+    final container = ProviderScope.containerOf(context);
     return Column(
       children: [
         _cacheRow(
@@ -109,7 +111,7 @@ class MemoryAppDataSection extends ConsumerWidget {
             body: l.memoryClearGeneralBody,
             run: () async {
               final r = await actions.clearCaches();
-              ref.invalidate(appDataUsageProvider);
+              container.invalidate(appDataUsageProvider);
               final size = formatBytes(r.freedBytes, locale);
               return r.jamSkipped
                   ? l.memoryClearedJamKept(size)
@@ -128,8 +130,8 @@ class MemoryAppDataSection extends ConsumerWidget {
             body: l.confirmClearCoversBody,
             run: () async {
               await actions.clearCovers();
-              ref.invalidate(coverIndexProvider);
-              ref.invalidate(appDataUsageProvider);
+              container.invalidate(coverIndexProvider);
+              container.invalidate(appDataUsageProvider);
               return l.coverCacheCleared;
             },
           ),
