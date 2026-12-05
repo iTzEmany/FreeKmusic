@@ -23,6 +23,10 @@ suo nodo viene saltato. Alla fine cancella perf/events.jsonl dall'app.
 
 Prende lo schermo per qualche minuto. Con --playback suona brani muti: un'altra
 app che sta suonando si mette in pausa.
+
+Env PERF_UNLOCK (opzionale): comando di shell che sblocca il telefono; all'inizio di ogni
+scenario misurato lo schermo viene riacceso e, se la keyguard e' su, il comando viene eseguito
+(fuori dai tempi misurati). Esempio: PERF_UNLOCK="$HOME/.claude/scripts/device.sh unlock <id-adb>".
 """
 import argparse
 import json
@@ -206,6 +210,18 @@ def main():
             sys.exit('--real: niente scenari di riproduzione')
         args.playback = args.playback or bool(only & PLAYBACK_SCENARIOS)
     dev = Device(args.device)
+    def wake():
+        # `dumpsys window policy | grep -A3 KeyguardStateMonitor` on the Mi A3: "mIsShowing=true" when locked, "mIsShowing=false" after unlock
+        dev.sh('input keyevent KEYCODE_WAKEUP')
+        time.sleep(1)
+        if 'mIsShowing=true' in dev.sh('dumpsys window policy | grep -A3 KeyguardStateMonitor', check=False):
+            cmd = os.environ.get('PERF_UNLOCK')
+            if cmd:
+                subprocess.run(cmd, shell=True, check=True)
+                time.sleep(1)
+            else:
+                print('keyguard su e PERF_UNLOCK non impostato: le gesture falliranno')
+
     lib = os.path.join(ROOT, 'build/perf_library')
     if not args.no_push and not os.path.isdir(lib):
         print('manca la libreria di prova: la creo con scripts/perf_library.py')
@@ -226,6 +242,7 @@ def main():
     if not args.no_push:
         assert PKG.endswith('.perf'), 'only the perf app may be cleared'
         dev.sh(f'pm clear {PKG}')
+        dev.sh(f'pm grant {PKG} android.permission.READ_EXTERNAL_STORAGE', check=False)  # Android 11: pm clear drops it, the scan needs it
         dev.sh(f'mkdir -p {REMOTE}/Music')
         dev.adb('push', lib + '/.', f'{REMOTE}/Music/')
         # Android 15: folders adb creates belong to the shell user and the app cannot list them.
@@ -241,6 +258,7 @@ def main():
 
     starts, first = [], []
     for _ in range(args.runs):
+        wake()
         dev.sh(f'am force-stop {PKG}')
         time.sleep(2)
         before = len([e for e in dev.events() if e.get('event') == 'firstFrame'])
@@ -264,6 +282,7 @@ def main():
             if name == 'In riproduzione':  # starts the playback the later scenarios need
                 setup(), action(lambda act, wait=0.8: (act(), time.sleep(wait)))
             return
+        wake()
         spans = []
 
         def timed(act, wait=0.8):
