@@ -20,7 +20,7 @@ Come è fatta la UI (`lib/ui/`): la shell con le schede e il dock, i token di de
 | File | Simbolo | Ruolo |
 |---|---|---|
 | `tokens.dart` | `CcColors` (`notte`, `oled`, `chiaro`), `context.cc`, `CcDims`, `CcMotion`, `CcTiming`, `ccDuration`, `ccStyle`, `buildTextTheme` | Unica fonte di colori, misure, durate e stili di testo. Nessun esadecimale fuori da qui. |
-| `palette.dart` | `AppThemeId`, `CcAccent` (8 accenti), `contrastRatio` | Combinazioni tema × accento, con contrasto verificato. |
+| `palette.dart` | `AppThemeId`, `CcAccent` (8 accenti), `contrastRatio`, `kSystemTheme`, `resolveThemeId` | Combinazioni tema × accento, con contrasto verificato. Il tema «Sistema» (`theme = 'system'`) si risolve in Chiaro o Notte viola secondo la luminosità di sistema, in tempo reale. |
 | `custom_theme.dart` | `CustomTheme`, `CustomThemes`, `ThemeBackground`, `hasLowContrastText` | Temi dell'utente: i colori cambiati e quelli che li seguono. L'avviso di contrasto non cambia mai i colori. |
 | `app_theme.dart` | `CcPageTransitionsBuilder`, `ccIconDensity` | `ThemeData`, transizioni di pagina, densità compatta su desktop. |
 | `theme_background.dart`, `cover_tint.dart` | `AppBackground` | Sfondo scelto e tinta presa dalla copertina. |
@@ -145,7 +145,7 @@ Larghezza massima 600 dp, scelta Bug/Idea senza icone, descrizione da 4 a 6 righ
 - Un `Semantics` con `excludeSemantics: true` (come le schede del dock) **deve avere lo stesso `onTap`** (e `onLongPress`) del figlio, altrimenti il nome c'è ma il doppio tocco non fa nulla.
 - Un `GestureDetector` col solo `onSecondaryTapDown` aggiunge un tocco semantico vuoto: `excludeFromSemantics: true`.
 - Bersagli a 48 dp sul telefono; densità compatta solo su desktop (`ccIconDensity`).
-- Testo: scala di sistema × scala dell'app, tetto 2,0. Il `TextScaler` su misura (`AppTextScaler`) ha `==` e `hashCode`.
+- Testo: scala di sistema × scala dell'app, tetto 2,0, su ogni piattaforma (non più solo sul telefono). Il `TextScaler` su misura (`AppTextScaler`) ha `==` e `hashCode`.
 - Le animazioni si riducono con «Riduci animazioni» dell'app e con il flag di sistema.
 - Il contrasto delle combinazioni tema × accento è verificato da test; nell'editor dei temi `hasLowContrastText` avvisa, senza cambiare i colori.
 - Nei test: `tester.semantics.tap(find.semantics.byLabel(...))` e controlla l'effetto.

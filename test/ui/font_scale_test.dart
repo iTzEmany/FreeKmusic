@@ -9,7 +9,7 @@ import '../support/app_harness.dart';
 
 void main() {
   for (final desktop in [true, false]) {
-    testWidgets('saved fontScale 1.15 ${desktop ? "is ignored on desktop" : "applies on phone"}', (tester) async {
+    testWidgets('saved fontScale 1.15 applies on ${desktop ? "desktop (phase 186, F-607)" : "phone"}', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1;
       debugIsDesktopOverride = desktop;
@@ -25,7 +25,7 @@ void main() {
           .update((s) => s.copyWith(fontScale: 1.15));
       await tester.pump(const Duration(milliseconds: 600));
       final scaler = MediaQuery.textScalerOf(tester.element(find.byType(Scaffold).first));
-      expect(scaler.scale(10), desktop ? closeTo(10, 0.01) : closeTo(11.5, 0.01));
+      expect(scaler.scale(10), closeTo(11.5, 0.01));
       await h.dispose(tester);
     });
   }

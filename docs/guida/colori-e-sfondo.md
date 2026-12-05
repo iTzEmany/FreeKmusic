@@ -1,6 +1,8 @@
 # Colori e sfondo
 
-Impostazioni → **Aspetto** → **Tema**. Oltre a «Notte viola», «Nero puro» e «Chiaro» puoi fare i tuoi temi: ogni colore è tuo.
+Impostazioni → **Aspetto e lingua** → **Tema**. Oltre a «Notte viola», «Nero puro» e «Chiaro» puoi fare i tuoi temi: ogni colore è tuo.
+
+**Sistema** segue la luminosità del telefono o del computer: Chiaro quando il sistema è chiaro, Notte viola quando è scuro, e cambia subito senza riavviare l'app. I riquadri di «Notte viola» e «Nero puro» si distinguono a colpo d'occhio.
 
 ## Fare un tema
 1. Tocca **Nuovo tema** (il «+»): parte da una copia del tema che stai usando.

@@ -14,6 +14,16 @@ AppThemeId appThemeIdFromName(String name) {
   );
 }
 
+/// The stored value of «Sistema»: Chiaro or Notte viola, from the system's
+/// brightness. A value of the existing `theme` key (old ones keep their meaning).
+const kSystemTheme = 'system';
+
+/// The built-in theme a setting value names, «Sistema» following [platform].
+AppThemeId resolveThemeId(String name, Brightness platform) =>
+    name == kSystemTheme
+    ? (platform == Brightness.light ? AppThemeId.chiaro : AppThemeId.notte)
+    : appThemeIdFromName(name);
+
 /// The eight accent colours on offer (a closed list: every combination with a
 /// theme is checked for contrast, which a free colour picker could not be).
 enum CcAccent { viola, blu, acqua, verde, ambra, arancio, rosa, rosso }

@@ -28,7 +28,8 @@ String settingsSummary(BuildContext context, WidgetRef ref, SettingsPage p) {
           : ref.watch(customThemesProvider).byId(customId);
       final theme =
           custom?.name ??
-          switch (appThemeIdFromName(s.theme)) {
+          switch (s.theme == kSystemTheme ? null : appThemeIdFromName(s.theme)) {
+            null => l.themeSystem,
             AppThemeId.notte => l.themeNotte,
             AppThemeId.oled => l.themeOled,
             AppThemeId.chiaro => l.themeChiaro,
