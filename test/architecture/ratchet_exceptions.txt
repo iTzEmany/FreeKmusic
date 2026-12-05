@@ -65,7 +65,7 @@ prefs lib/services/radio/radio_prefs.dart 1
 size lib/data/db/tables.dart 642
 size lib/data/repositories/playlist_sync_repository.dart 610
 size lib/data/repositories/podcast_repository.dart 644
-size lib/data/repositories/track_repository.dart 1552
+size lib/data/repositories/track_repository.dart 1554
 size lib/data/settings/settings_store.dart 1221
 size lib/providers/continue_providers.dart 877
 size lib/providers/jam_providers.dart 1081

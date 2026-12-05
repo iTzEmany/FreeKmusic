@@ -64,7 +64,7 @@ void main() {
     expect(outside, isEmpty);
   });
 
-  test('a file outside the library folders warns instead of playing, and joins on request', () async {
+  test('a file outside the library folders is offered (nothing plays without an external row), and joins on request', () async {
     await open.handle([Uri.file(abs('/other/x.mp3')).toString()]);
     expect(played, isEmpty);
     expect(outside.single, [abs('/other/x.mp3')]);
@@ -120,8 +120,31 @@ void main() {
       exists: (path) async => true,
     );
     await o.handle([copy, abs('/other/x.mp3')]);
-    expect(made, [copy]);
-    expect(played.single.single.path, copy);
+    expect(made, [copy, abs('/other/x.mp3')]);
+    expect(played.single.map((t) => t.path), [copy, abs('/other/x.mp3')]);
     expect(outside.single, [abs('/other/x.mp3')], reason: 'only the real outside file is offered');
+  });
+
+  test('an outside file plays through an external row and is still offered', () async {
+    final made = <String>[];
+    final o = OpenFiles(
+      channel: const MethodChannel('test/open'),
+      folders: () async => [folder],
+      trackAt: (path) async => null,
+      scan: (f, path) async {},
+      play: (t) async => played.add(t),
+      addFolder: (d) async {},
+      onOutside: outside.add,
+      onPortal: portal.add,
+      addExternal: (path) async {
+        made.add(path);
+        return _t(path);
+      },
+      exists: (path) async => true,
+    );
+    await o.handle([abs('/other/x.mp3')]);
+    expect(played.single.single.path, abs('/other/x.mp3'));
+    expect(outside.single, [abs('/other/x.mp3')]);
+    expect(made, [abs('/other/x.mp3')]);
   });
 }

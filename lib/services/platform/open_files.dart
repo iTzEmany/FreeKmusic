@@ -131,7 +131,10 @@ class OpenFiles {
             continue;
           }
           if (home == null) {
-            outside.add(path);
+            outside.add(path); // still offered «Aggiungi alla libreria»
+            // D-736: it plays now through a hidden row; the scan of the added folder turns it into a library track.
+            final ext = addExternal == null ? null : await addExternal!(path);
+            if (ext != null) tracks.add(ext);
             continue;
           }
           await scan(home, path);

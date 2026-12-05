@@ -114,6 +114,8 @@ class TrackRepository {
                 ? row.isrc
                 : const Value.absent(),
             missing: const Value(false),
+            // An «Apri con» row (kind 1, `external|` album) becomes a library track once a scan finds it.
+            kind: existing.albumKey.startsWith('external|') ? const Value(kMusicKind) : const Value.absent(),
             sha256: changed ? const Value(null) : const Value.absent(),
           ),
         );
