@@ -1,0 +1,652 @@
+{
+  "accent": {
+    "t": "string",
+    "v": "rosso"
+  },
+  "acoustId": {
+    "t": "bool",
+    "v": false
+  },
+  "autoBackup": {
+    "t": "bool",
+    "v": true
+  },
+  "autoCuriosities": {
+    "t": "bool",
+    "v": false
+  },
+  "autoEnrich": {
+    "t": "bool",
+    "v": false
+  },
+  "autoLyrics": {
+    "t": "bool",
+    "v": false
+  },
+  "backupFolder": {
+    "t": "string",
+    "v": "/backup/test"
+  },
+  "backupLastAt": {
+    "t": "int",
+    "v": 1700000300000
+  },
+  "blurredChrome": {
+    "t": "bool",
+    "v": true
+  },
+  "chartCountry": {
+    "t": "string",
+    "v": "IT"
+  },
+  "checkUpdatesOnStart": {
+    "t": "bool",
+    "v": true
+  },
+  "closeToTray": {
+    "t": "bool",
+    "v": true
+  },
+  "compactMode": {
+    "t": "bool",
+    "v": true
+  },
+  "creditsDetails": {
+    "t": "bool",
+    "v": false
+  },
+  "crossfadePlainInAlbum": {
+    "t": "bool",
+    "v": false
+  },
+  "crossfadeSeconds": {
+    "t": "int",
+    "v": 10
+  },
+  "customThemes": {
+    "t": "string",
+    "v": "[{\"id\":\"t1\",\"name\":\"Mine\"}]"
+  },
+  "daylistMoodTable": {
+    "t": "string",
+    "v": "{\"v\":1}"
+  },
+  "daylistSlots": {
+    "t": "string",
+    "v": "{\"v\":1}"
+  },
+  "deezerGwPausedUntil": {
+    "t": "int",
+    "v": 1700000900000
+  },
+  "deezerMeta": {
+    "t": "bool",
+    "v": false
+  },
+  "deviceId": {
+    "t": "string",
+    "v": "0123456789abcdef0123456789abcdef"
+  },
+  "deviceName": {
+    "t": "string",
+    "v": "Test device"
+  },
+  "downloadFormat": {
+    "t": "string",
+    "v": "mp3Low"
+  },
+  "downloadLocation": {
+    "t": "string",
+    "v": "/music/test"
+  },
+  "downloadParallel": {
+    "t": "int",
+    "v": 3
+  },
+  "downloadQuality": {
+    "t": "string",
+    "v": "low"
+  },
+  "downloadRateLimitKBps": {
+    "t": "int",
+    "v": 500
+  },
+  "enrichMark": {
+    "t": "int",
+    "v": 120
+  },
+  "enrichOnMetered": {
+    "t": "bool",
+    "v": true
+  },
+  "eqEnabled": {
+    "t": "bool",
+    "v": true
+  },
+  "eqGains.headphones": {
+    "t": "list",
+    "v": [
+      "0.5"
+    ]
+  },
+  "eqGains.speaker": {
+    "t": "list",
+    "v": [
+      "1.5",
+      "-2.0"
+    ]
+  },
+  "eqPreset.headphones": {
+    "t": "string",
+    "v": "voice"
+  },
+  "eqPreset.speaker": {
+    "t": "string",
+    "v": "bass"
+  },
+  "exportifyLastSyncAt": {
+    "t": "int",
+    "v": 1700000400000
+  },
+  "exportifyOpenedAt": {
+    "t": "int",
+    "v": 1700000600000
+  },
+  "exportifyRemindDays": {
+    "t": "int",
+    "v": 30
+  },
+  "exportifySnoozeUntil": {
+    "t": "int",
+    "v": 1700000500000
+  },
+  "flatpakNoticeShown": {
+    "t": "bool",
+    "v": true
+  },
+  "fontScale": {
+    "t": "double",
+    "v": 1.15
+  },
+  "genreRereadAfter": {
+    "t": "int",
+    "v": 90
+  },
+  "genreRereadDone": {
+    "t": "int",
+    "v": 2
+  },
+  "handWrittenLyrics": {
+    "t": "list",
+    "v": [
+      "15"
+    ]
+  },
+  "iconFollow": {
+    "t": "string",
+    "v": "on"
+  },
+  "importDownloadToo.7": {
+    "t": "bool",
+    "v": true
+  },
+  "importReviewThreshold": {
+    "t": "double",
+    "v": 0.7
+  },
+  "importSureThreshold": {
+    "t": "double",
+    "v": 0.9
+  },
+  "jamAnnounceKey": {
+    "t": "string",
+    "v": "QUJDREVGR0g"
+  },
+  "jamAside": {
+    "t": "string",
+    "v": "{\"ids\":[1,2],\"index\":0,\"ms\":1000,\"shuffle\":false,\"plus\":false}"
+  },
+  "jamAutoAcceptFriends": {
+    "t": "bool",
+    "v": true
+  },
+  "jamBlePermAsked": {
+    "t": "bool",
+    "v": true
+  },
+  "jamBlocked": {
+    "t": "string",
+    "v": "[\"x\"]"
+  },
+  "jamBrokers": {
+    "t": "string",
+    "v": "[{\"host\":\"broker.example.test\",\"port\":8883,\"tls\":true}]"
+  },
+  "jamFriends": {
+    "t": "string",
+    "v": "[]"
+  },
+  "jamLatencyMs": {
+    "t": "int",
+    "v": 300
+  },
+  "jamNearbyScan": {
+    "t": "bool",
+    "v": false
+  },
+  "jamSuspended": {
+    "t": "string",
+    "v": "{}"
+  },
+  "karaokeLevel": {
+    "t": "double",
+    "v": 0.9
+  },
+  "karaokeOn": {
+    "t": "bool",
+    "v": true
+  },
+  "language": {
+    "t": "string",
+    "v": "de"
+  },
+  "lastContextKind": {
+    "t": "int",
+    "v": 2
+  },
+  "lastContextName": {
+    "t": "string",
+    "v": "Test playlist"
+  },
+  "lastIndex": {
+    "t": "int",
+    "v": 1
+  },
+  "lastListKey": {
+    "t": "string",
+    "v": "library"
+  },
+  "lastPositionMs": {
+    "t": "int",
+    "v": 42000
+  },
+  "lastQueueIds": {
+    "t": "list",
+    "v": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "lastQueueUser": {
+    "t": "int",
+    "v": 1
+  },
+  "lastSeenVersion": {
+    "t": "string",
+    "v": "1.9.0"
+  },
+  "lastUpdateCheckDay": {
+    "t": "int",
+    "v": 20400
+  },
+  "libraryDensity": {
+    "t": "int",
+    "v": 2
+  },
+  "libraryGrid": {
+    "t": "bool",
+    "v": true
+  },
+  "libraryGridChosen": {
+    "t": "bool",
+    "v": true
+  },
+  "librarySort": {
+    "t": "string",
+    "v": "alpha"
+  },
+  "librarySortAscending": {
+    "t": "bool",
+    "v": true
+  },
+  "manualRomanization": {
+    "t": "string",
+    "v": "{\"16\":\"romaji text\"}"
+  },
+  "moveOfferSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "mp3DurationFix1": {
+    "t": "bool",
+    "v": true
+  },
+  "normalizeVolume": {
+    "t": "bool",
+    "v": true
+  },
+  "notDuplicates": {
+    "t": "list",
+    "v": [
+      "1|2",
+      "3|4|5"
+    ]
+  },
+  "offlineAuto": {
+    "t": "bool",
+    "v": true
+  },
+  "offlineBatteryNoticeSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "offlineCapMb": {
+    "t": "int",
+    "v": 4096
+  },
+  "offlineLists": {
+    "t": "list",
+    "v": [
+      "favorites"
+    ]
+  },
+  "offlinePlaylists": {
+    "t": "list",
+    "v": [
+      "s:3",
+      "p:abc"
+    ]
+  },
+  "onboardingFinished": {
+    "t": "bool",
+    "v": true
+  },
+  "pauseOnZeroVolume": {
+    "t": "bool",
+    "v": true
+  },
+  "playbackSpeed": {
+    "t": "double",
+    "v": 1.5
+  },
+  "playlistShuffles": {
+    "t": "string",
+    "v": "{\"1\":\"plus\",\"smart:2\":\"shuffle\"}"
+  },
+  "playlistSorts": {
+    "t": "string",
+    "v": "{\"1\":\"alpha:asc\"}"
+  },
+  "podcastEpisodeOrder": {
+    "t": "string",
+    "v": "{\"https://example.test/feed.xml\":\"oldest\"}"
+  },
+  "prefetchOnMobile": {
+    "t": "bool",
+    "v": false
+  },
+  "radioCountry": {
+    "t": "string",
+    "v": "IT"
+  },
+  "radioDataNoticeSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "radioOnlyCountry": {
+    "t": "bool",
+    "v": true
+  },
+  "radioRefreshedAt": {
+    "t": "int",
+    "v": 1700001000000
+  },
+  "radioRegion": {
+    "t": "string",
+    "v": "Lazio"
+  },
+  "receiveFromLan": {
+    "t": "bool",
+    "v": true
+  },
+  "recentSearches": {
+    "t": "list",
+    "v": [
+      "alpha",
+      "beta"
+    ]
+  },
+  "recogPassAfter": {
+    "t": "string",
+    "v": "3:120"
+  },
+  "recogPassDone": {
+    "t": "int",
+    "v": 3
+  },
+  "recordHistory": {
+    "t": "bool",
+    "v": false
+  },
+  "reducedMotion": {
+    "t": "bool",
+    "v": true
+  },
+  "releasesLastNotifiedAt": {
+    "t": "int",
+    "v": 1700000200000
+  },
+  "releasesLastRunAt": {
+    "t": "int",
+    "v": 1700000000000
+  },
+  "releasesNotify": {
+    "t": "bool",
+    "v": false
+  },
+  "releasesRetryAt": {
+    "t": "int",
+    "v": 1700000100000
+  },
+  "releasesTopArtists": {
+    "t": "bool",
+    "v": true
+  },
+  "releasesTopCardSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "releasesUnmeteredOnly": {
+    "t": "bool",
+    "v": true
+  },
+  "repeat": {
+    "t": "string",
+    "v": "all"
+  },
+  "resumeDevices": {
+    "t": "list",
+    "v": [
+      "AA:BB:CC:DD:EE:FF"
+    ]
+  },
+  "reviewChecked": {
+    "t": "list",
+    "v": [
+      "13"
+    ]
+  },
+  "reviewDismissed": {
+    "t": "list",
+    "v": [
+      "11",
+      "12"
+    ]
+  },
+  "romanization": {
+    "t": "bool",
+    "v": false
+  },
+  "savedOnlinePlaylist.https://example.test/list?id=1": {
+    "t": "string",
+    "v": "11111111-2222-3333-4444-555555555555"
+  },
+  "scan_needs_permission": {
+    "t": "bool",
+    "v": false
+  },
+  "sharedUnknownCoverFix1": {
+    "t": "bool",
+    "v": true
+  },
+  "shazamAutoDownload": {
+    "t": "bool",
+    "v": true
+  },
+  "shazamPlaylistUuid": {
+    "t": "string",
+    "v": "11111111-2222-3333-4444-555555555555"
+  },
+  "showKaraoke": {
+    "t": "bool",
+    "v": false
+  },
+  "showUndoSnackbar": {
+    "t": "bool",
+    "v": false
+  },
+  "shuffle": {
+    "t": "bool",
+    "v": true
+  },
+  "shufflePlus": {
+    "t": "bool",
+    "v": true
+  },
+  "shufflePlusEvery": {
+    "t": "int",
+    "v": 8
+  },
+  "shufflePlusUnmeteredOnly": {
+    "t": "bool",
+    "v": false
+  },
+  "sidePanel": {
+    "t": "string",
+    "v": "queue"
+  },
+  "smartMixOff": {
+    "t": "list",
+    "v": [
+      "2",
+      "5"
+    ]
+  },
+  "speakerJam.answers": {
+    "t": "string",
+    "v": "{\"aa:bb\":true}"
+  },
+  "speakerJam.enabled": {
+    "t": "bool",
+    "v": false
+  },
+  "speakerJam.permissionAsked": {
+    "t": "bool",
+    "v": true
+  },
+  "spinCover": {
+    "t": "bool",
+    "v": true
+  },
+  "storageMode": {
+    "t": "string",
+    "v": "device"
+  },
+  "storageModeD665": {
+    "t": "bool",
+    "v": true
+  },
+  "streamCacheMb": {
+    "t": "int",
+    "v": 4096
+  },
+  "streamCacheVolume": {
+    "t": "string",
+    "v": "vol-test"
+  },
+  "streamQuality": {
+    "t": "string",
+    "v": "low"
+  },
+  "suggestContinueHere": {
+    "t": "bool",
+    "v": false
+  },
+  "tagsAlsoInFile": {
+    "t": "bool",
+    "v": false
+  },
+  "theme": {
+    "t": "string",
+    "v": "oled"
+  },
+  "transition": {
+    "t": "string",
+    "v": "crossfade"
+  },
+  "trustedDevices": {
+    "t": "string",
+    "v": "[{\"id\":\"aaaa\",\"name\":\"Other phone\",\"fp\":\"bbbb\"}]"
+  },
+  "unsyncedLyrics": {
+    "t": "list",
+    "v": [
+      "14"
+    ]
+  },
+  "volume": {
+    "t": "double",
+    "v": 0.8
+  },
+  "widget.artist": {
+    "t": "string",
+    "v": "Artist"
+  },
+  "widget.cover": {
+    "t": "string",
+    "v": "/cache/cover.jpg"
+  },
+  "widget.playing": {
+    "t": "bool",
+    "v": true
+  },
+  "widget.readyAt": {
+    "t": "int",
+    "v": 1700000800000
+  },
+  "widget.stamp": {
+    "t": "int",
+    "v": 1700000700000
+  },
+  "widget.title": {
+    "t": "string",
+    "v": "Title"
+  },
+  "windowBounds": {
+    "t": "string",
+    "v": "10,20,1280,720"
+  },
+  "writeTagsAfterDownload": {
+    "t": "bool",
+    "v": false
+  },
+  "writeTagsToFiles": {
+    "t": "bool",
+    "v": true
+  },
+  "ytNoticeSeen": {
+    "t": "bool",
+    "v": true
+  }
+}

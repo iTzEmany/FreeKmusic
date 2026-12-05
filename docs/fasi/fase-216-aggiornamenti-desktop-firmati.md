@@ -38,4 +38,4 @@ Codice: `lib/services/update/update_installer.dart`, `update_providers.dart`, `p
 Generare la coppia di chiavi Ed25519, mettere la privata nei segreti GitHub e la pubblica in `app_info.dart` (l'agente prepara il comando); provare l'aggiornamento su un PC Windows.
 
 ## Note di deviazione
-(vuoto)
+- **Chiave creata dall'utente il 5/12 (D-900)**: segreto GitHub `UPDATE_SIGNING_KEY` = chiave privata Ed25519 in PEM PKCS#8 (`openssl genpkey -algorithm ed25519`); chiave pubblica grezza (32 byte, base64) da mettere in `app_info.dart`: `/s006F7904IDi9qnOmexpiitxPezP7sIlBfgUE5MdQ4=`. Firma nel job `publish`: `openssl pkeyutl -sign -inkey <pem> -rawin -in <asset> -out <asset>.sig` (64 byte, Ed25519 puro). Prova del formato (5/12, OpenSSL 3.0.13, `cryptography` 41.0.7): firma di `openssl pkeyutl -rawin` verificata con `Ed25519PublicKey.from_public_bytes(<32 byte>)`.

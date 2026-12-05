@@ -1,0 +1,652 @@
+{
+  "flutter.accent": {
+    "t": "string",
+    "v": "rosso"
+  },
+  "flutter.acoustId": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.autoBackup": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.autoCuriosities": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.autoEnrich": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.autoLyrics": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.backupFolder": {
+    "t": "string",
+    "v": "/backup/test"
+  },
+  "flutter.backupLastAt": {
+    "t": "int",
+    "v": 1700000300000
+  },
+  "flutter.blurredChrome": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.chartCountry": {
+    "t": "string",
+    "v": "IT"
+  },
+  "flutter.checkUpdatesOnStart": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.closeToTray": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.compactMode": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.creditsDetails": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.crossfadePlainInAlbum": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.crossfadeSeconds": {
+    "t": "int",
+    "v": 10
+  },
+  "flutter.customThemes": {
+    "t": "string",
+    "v": "[{\"id\":\"t1\",\"name\":\"Mine\"}]"
+  },
+  "flutter.daylistMoodTable": {
+    "t": "string",
+    "v": "{\"v\":1}"
+  },
+  "flutter.daylistSlots": {
+    "t": "string",
+    "v": "{\"v\":1}"
+  },
+  "flutter.deezerGwPausedUntil": {
+    "t": "int",
+    "v": 1700000900000
+  },
+  "flutter.deezerMeta": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.deviceId": {
+    "t": "string",
+    "v": "0123456789abcdef0123456789abcdef"
+  },
+  "flutter.deviceName": {
+    "t": "string",
+    "v": "Test device"
+  },
+  "flutter.downloadFormat": {
+    "t": "string",
+    "v": "mp3Low"
+  },
+  "flutter.downloadLocation": {
+    "t": "string",
+    "v": "/music/test"
+  },
+  "flutter.downloadParallel": {
+    "t": "int",
+    "v": 3
+  },
+  "flutter.downloadQuality": {
+    "t": "string",
+    "v": "low"
+  },
+  "flutter.downloadRateLimitKBps": {
+    "t": "int",
+    "v": 500
+  },
+  "flutter.enrichMark": {
+    "t": "int",
+    "v": 120
+  },
+  "flutter.enrichOnMetered": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.eqEnabled": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.eqGains.headphones": {
+    "t": "list",
+    "v": [
+      "0.5"
+    ]
+  },
+  "flutter.eqGains.speaker": {
+    "t": "list",
+    "v": [
+      "1.5",
+      "-2.0"
+    ]
+  },
+  "flutter.eqPreset.headphones": {
+    "t": "string",
+    "v": "voice"
+  },
+  "flutter.eqPreset.speaker": {
+    "t": "string",
+    "v": "bass"
+  },
+  "flutter.exportifyLastSyncAt": {
+    "t": "int",
+    "v": 1700000400000
+  },
+  "flutter.exportifyOpenedAt": {
+    "t": "int",
+    "v": 1700000600000
+  },
+  "flutter.exportifyRemindDays": {
+    "t": "int",
+    "v": 30
+  },
+  "flutter.exportifySnoozeUntil": {
+    "t": "int",
+    "v": 1700000500000
+  },
+  "flutter.flatpakNoticeShown": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.fontScale": {
+    "t": "double",
+    "v": 1.15
+  },
+  "flutter.genreRereadAfter": {
+    "t": "int",
+    "v": 90
+  },
+  "flutter.genreRereadDone": {
+    "t": "int",
+    "v": 2
+  },
+  "flutter.handWrittenLyrics": {
+    "t": "list",
+    "v": [
+      "15"
+    ]
+  },
+  "flutter.iconFollow": {
+    "t": "string",
+    "v": "on"
+  },
+  "flutter.importDownloadToo.7": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.importReviewThreshold": {
+    "t": "double",
+    "v": 0.7
+  },
+  "flutter.importSureThreshold": {
+    "t": "double",
+    "v": 0.9
+  },
+  "jamAnnounceKey": {
+    "t": "string",
+    "v": "QUJDREVGR0g"
+  },
+  "flutter.jamAside": {
+    "t": "string",
+    "v": "{\"ids\":[1,2],\"index\":0,\"ms\":1000,\"shuffle\":false,\"plus\":false}"
+  },
+  "flutter.jamAutoAcceptFriends": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.jamBlePermAsked": {
+    "t": "bool",
+    "v": true
+  },
+  "jamBlocked": {
+    "t": "string",
+    "v": "[\"x\"]"
+  },
+  "flutter.jamBrokers": {
+    "t": "string",
+    "v": "[{\"host\":\"broker.example.test\",\"port\":8883,\"tls\":true}]"
+  },
+  "jamFriends": {
+    "t": "string",
+    "v": "[]"
+  },
+  "flutter.jamLatencyMs": {
+    "t": "int",
+    "v": 300
+  },
+  "flutter.jamNearbyScan": {
+    "t": "bool",
+    "v": false
+  },
+  "jamSuspended": {
+    "t": "string",
+    "v": "{}"
+  },
+  "flutter.karaokeLevel": {
+    "t": "double",
+    "v": 0.9
+  },
+  "flutter.karaokeOn": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.language": {
+    "t": "string",
+    "v": "de"
+  },
+  "flutter.lastContextKind": {
+    "t": "int",
+    "v": 2
+  },
+  "flutter.lastContextName": {
+    "t": "string",
+    "v": "Test playlist"
+  },
+  "flutter.lastIndex": {
+    "t": "int",
+    "v": 1
+  },
+  "flutter.lastListKey": {
+    "t": "string",
+    "v": "library"
+  },
+  "flutter.lastPositionMs": {
+    "t": "int",
+    "v": 42000
+  },
+  "flutter.lastQueueIds": {
+    "t": "list",
+    "v": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "flutter.lastQueueUser": {
+    "t": "int",
+    "v": 1
+  },
+  "flutter.lastSeenVersion": {
+    "t": "string",
+    "v": "1.9.0"
+  },
+  "flutter.lastUpdateCheckDay": {
+    "t": "int",
+    "v": 20400
+  },
+  "flutter.libraryDensity": {
+    "t": "int",
+    "v": 2
+  },
+  "flutter.libraryGrid": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.libraryGridChosen": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.librarySort": {
+    "t": "string",
+    "v": "alpha"
+  },
+  "flutter.librarySortAscending": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.manualRomanization": {
+    "t": "string",
+    "v": "{\"16\":\"romaji text\"}"
+  },
+  "flutter.moveOfferSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.mp3DurationFix1": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.normalizeVolume": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.notDuplicates": {
+    "t": "list",
+    "v": [
+      "1|2",
+      "3|4|5"
+    ]
+  },
+  "flutter.offlineAuto": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.offlineBatteryNoticeSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.offlineCapMb": {
+    "t": "int",
+    "v": 4096
+  },
+  "flutter.offlineLists": {
+    "t": "list",
+    "v": [
+      "favorites"
+    ]
+  },
+  "flutter.offlinePlaylists": {
+    "t": "list",
+    "v": [
+      "s:3",
+      "p:abc"
+    ]
+  },
+  "flutter.onboardingFinished": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.pauseOnZeroVolume": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.playbackSpeed": {
+    "t": "double",
+    "v": 1.5
+  },
+  "flutter.playlistShuffles": {
+    "t": "string",
+    "v": "{\"1\":\"plus\",\"smart:2\":\"shuffle\"}"
+  },
+  "flutter.playlistSorts": {
+    "t": "string",
+    "v": "{\"1\":\"alpha:asc\"}"
+  },
+  "flutter.podcastEpisodeOrder": {
+    "t": "string",
+    "v": "{\"https://example.test/feed.xml\":\"oldest\"}"
+  },
+  "flutter.prefetchOnMobile": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.radioCountry": {
+    "t": "string",
+    "v": "IT"
+  },
+  "flutter.radioDataNoticeSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.radioOnlyCountry": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.radioRefreshedAt": {
+    "t": "int",
+    "v": 1700001000000
+  },
+  "flutter.radioRegion": {
+    "t": "string",
+    "v": "Lazio"
+  },
+  "flutter.receiveFromLan": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.recentSearches": {
+    "t": "list",
+    "v": [
+      "alpha",
+      "beta"
+    ]
+  },
+  "flutter.recogPassAfter": {
+    "t": "string",
+    "v": "3:120"
+  },
+  "flutter.recogPassDone": {
+    "t": "int",
+    "v": 3
+  },
+  "flutter.recordHistory": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.reducedMotion": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.releasesLastNotifiedAt": {
+    "t": "int",
+    "v": 1700000200000
+  },
+  "flutter.releasesLastRunAt": {
+    "t": "int",
+    "v": 1700000000000
+  },
+  "flutter.releasesNotify": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.releasesRetryAt": {
+    "t": "int",
+    "v": 1700000100000
+  },
+  "flutter.releasesTopArtists": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.releasesTopCardSeen": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.releasesUnmeteredOnly": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.repeat": {
+    "t": "string",
+    "v": "all"
+  },
+  "flutter.resumeDevices": {
+    "t": "list",
+    "v": [
+      "AA:BB:CC:DD:EE:FF"
+    ]
+  },
+  "flutter.reviewChecked": {
+    "t": "list",
+    "v": [
+      "13"
+    ]
+  },
+  "flutter.reviewDismissed": {
+    "t": "list",
+    "v": [
+      "11",
+      "12"
+    ]
+  },
+  "flutter.romanization": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.savedOnlinePlaylist.https://example.test/list?id=1": {
+    "t": "string",
+    "v": "11111111-2222-3333-4444-555555555555"
+  },
+  "flutter.scan_needs_permission": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.sharedUnknownCoverFix1": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.shazamAutoDownload": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.shazamPlaylistUuid": {
+    "t": "string",
+    "v": "11111111-2222-3333-4444-555555555555"
+  },
+  "flutter.showKaraoke": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.showUndoSnackbar": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.shuffle": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.shufflePlus": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.shufflePlusEvery": {
+    "t": "int",
+    "v": 8
+  },
+  "flutter.shufflePlusUnmeteredOnly": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.sidePanel": {
+    "t": "string",
+    "v": "queue"
+  },
+  "flutter.smartMixOff": {
+    "t": "list",
+    "v": [
+      "2",
+      "5"
+    ]
+  },
+  "flutter.speakerJam.answers": {
+    "t": "string",
+    "v": "{\"aa:bb\":true}"
+  },
+  "flutter.speakerJam.enabled": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.speakerJam.permissionAsked": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.spinCover": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.storageMode": {
+    "t": "string",
+    "v": "device"
+  },
+  "flutter.storageModeD665": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.streamCacheMb": {
+    "t": "int",
+    "v": 4096
+  },
+  "flutter.streamCacheVolume": {
+    "t": "string",
+    "v": "vol-test"
+  },
+  "flutter.streamQuality": {
+    "t": "string",
+    "v": "low"
+  },
+  "flutter.suggestContinueHere": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.tagsAlsoInFile": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.theme": {
+    "t": "string",
+    "v": "oled"
+  },
+  "flutter.transition": {
+    "t": "string",
+    "v": "crossfade"
+  },
+  "flutter.trustedDevices": {
+    "t": "string",
+    "v": "[{\"id\":\"aaaa\",\"name\":\"Other phone\",\"fp\":\"bbbb\"}]"
+  },
+  "flutter.unsyncedLyrics": {
+    "t": "list",
+    "v": [
+      "14"
+    ]
+  },
+  "flutter.volume": {
+    "t": "double",
+    "v": 0.8
+  },
+  "flutter.widget.artist": {
+    "t": "string",
+    "v": "Artist"
+  },
+  "flutter.widget.cover": {
+    "t": "string",
+    "v": "/cache/cover.jpg"
+  },
+  "flutter.widget.playing": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.widget.readyAt": {
+    "t": "int",
+    "v": 1700000800000
+  },
+  "flutter.widget.stamp": {
+    "t": "int",
+    "v": 1700000700000
+  },
+  "flutter.widget.title": {
+    "t": "string",
+    "v": "Title"
+  },
+  "flutter.windowBounds": {
+    "t": "string",
+    "v": "10,20,1280,720"
+  },
+  "flutter.writeTagsAfterDownload": {
+    "t": "bool",
+    "v": false
+  },
+  "flutter.writeTagsToFiles": {
+    "t": "bool",
+    "v": true
+  },
+  "flutter.ytNoticeSeen": {
+    "t": "bool",
+    "v": true
+  }
+}

@@ -1,0 +1,884 @@
+{
+ "version": 19,
+ "schema": [
+  {
+   "type": "table",
+   "name": "tracks",
+   "tbl_name": "tracks",
+   "sql": "CREATE TABLE \"tracks\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"path\" TEXT NOT NULL UNIQUE, \"folder_id\" INTEGER NULL, \"title\" TEXT NOT NULL, \"artist\" TEXT NULL, \"album_artist\" TEXT NULL, \"album\" TEXT NULL, \"album_key\" TEXT NOT NULL, \"track_number\" INTEGER NULL, \"disc_number\" INTEGER NULL, \"year\" INTEGER NULL, \"genre\" TEXT NULL, \"duration_ms\" INTEGER NOT NULL DEFAULT 0, \"format\" TEXT NOT NULL, \"sample_rate_hz\" INTEGER NULL, \"bit_depth\" INTEGER NULL, \"bitrate_kbps\" INTEGER NULL, \"channels\" INTEGER NULL, \"size_bytes\" INTEGER NOT NULL, \"mtime_ms\" INTEGER NOT NULL, \"has_cover\" INTEGER NOT NULL DEFAULT 0 CHECK (\"has_cover\" IN (0, 1)), \"cover_key\" TEXT NULL, \"is_favorite\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_favorite\" IN (0, 1)), \"lyrics_plain\" TEXT NULL, \"lyrics_synced\" TEXT NULL, \"curiosities\" TEXT NULL, \"enrich_status\" INTEGER NOT NULL DEFAULT 0, \"user_edited\" INTEGER NOT NULL DEFAULT 0 CHECK (\"user_edited\" IN (0, 1)), \"missing\" INTEGER NOT NULL DEFAULT 0 CHECK (\"missing\" IN (0, 1)), \"ignored\" INTEGER NOT NULL DEFAULT 0 CHECK (\"ignored\" IN (0, 1)), \"kind\" INTEGER NOT NULL DEFAULT 0, \"sha256\" TEXT NULL, \"added_at\" INTEGER NOT NULL, \"play_count\" INTEGER NOT NULL DEFAULT 0, \"replay_gain_db\" REAL NULL, \"resume_position_ms\" INTEGER NULL, \"last_played_at\" INTEGER NULL, \"isrc\" TEXT NULL, \"cover_source\" INTEGER NOT NULL DEFAULT 0)"
+  },
+  {
+   "type": "table",
+   "name": "folders",
+   "tbl_name": "folders",
+   "sql": "CREATE TABLE \"folders\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"path\" TEXT NOT NULL UNIQUE, \"added_at\" INTEGER NOT NULL, \"label\" TEXT NULL)"
+  },
+  {
+   "type": "table",
+   "name": "playlists",
+   "tbl_name": "playlists",
+   "sql": "CREATE TABLE \"playlists\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"uuid\" TEXT NULL, \"updated_at\" INTEGER NOT NULL DEFAULT 0, \"cover_key\" TEXT NULL)"
+  },
+  {
+   "type": "table",
+   "name": "playlist_tracks",
+   "tbl_name": "playlist_tracks",
+   "sql": "CREATE TABLE \"playlist_tracks\" (\"playlist_id\" INTEGER NOT NULL REFERENCES playlists (id) ON DELETE CASCADE, \"track_id\" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, \"position\" INTEGER NOT NULL, PRIMARY KEY (\"playlist_id\", \"track_id\"))"
+  },
+  {
+   "type": "table",
+   "name": "playlist_imports",
+   "tbl_name": "playlist_imports",
+   "sql": "CREATE TABLE \"playlist_imports\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"playlist_id\" INTEGER NOT NULL REFERENCES playlists (id) ON DELETE CASCADE, \"source_name\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"status\" INTEGER NOT NULL DEFAULT 0, \"source_kind\" TEXT NOT NULL DEFAULT 'exportify', \"folder_path\" TEXT NULL, \"number_files\" INTEGER NOT NULL DEFAULT 0 CHECK (\"number_files\" IN (0, 1)), \"link_only\" INTEGER NOT NULL DEFAULT 0 CHECK (\"link_only\" IN (0, 1)), \"plan_first\" INTEGER NOT NULL DEFAULT 0 CHECK (\"plan_first\" IN (0, 1)), \"fetch_covers\" INTEGER NOT NULL DEFAULT 0 CHECK (\"fetch_covers\" IN (0, 1)))"
+  },
+  {
+   "type": "table",
+   "name": "playlist_import_items",
+   "tbl_name": "playlist_import_items",
+   "sql": "CREATE TABLE \"playlist_import_items\" (\"import_id\" INTEGER NOT NULL REFERENCES playlist_imports (id) ON DELETE CASCADE, \"row_index\" INTEGER NOT NULL, \"title\" TEXT NOT NULL, \"artists\" TEXT NOT NULL, \"album\" TEXT NULL, \"duration_ms\" INTEGER NULL, \"isrc\" TEXT NULL, \"year\" INTEGER NULL, \"status\" INTEGER NOT NULL DEFAULT 0, \"video_id\" TEXT NULL, \"candidates\" TEXT NULL, \"track_id\" INTEGER NULL REFERENCES tracks (id) ON DELETE SET NULL, \"score\" REAL NULL, \"note\" TEXT NULL, \"location\" TEXT NULL, PRIMARY KEY (\"import_id\", \"row_index\"))"
+  },
+  {
+   "type": "table",
+   "name": "plays",
+   "tbl_name": "plays",
+   "sql": "CREATE TABLE \"plays\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"track_id\" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, \"played_at\" INTEGER NOT NULL, \"ms_played\" INTEGER NOT NULL DEFAULT 0, \"context\" INTEGER NULL, \"context_name\" TEXT NULL)"
+  },
+  {
+   "type": "table",
+   "name": "smart_playlists",
+   "tbl_name": "smart_playlists",
+   "sql": "CREATE TABLE \"smart_playlists\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"rules\" TEXT NOT NULL, \"sort\" TEXT NULL, \"limit_count\" INTEGER NULL, \"created_at\" INTEGER NOT NULL)"
+  },
+  {
+   "type": "table",
+   "name": "user_tags",
+   "tbl_name": "user_tags",
+   "sql": "CREATE TABLE \"user_tags\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL UNIQUE COLLATE NOCASE, \"color\" INTEGER NULL)"
+  },
+  {
+   "type": "table",
+   "name": "track_tags",
+   "tbl_name": "track_tags",
+   "sql": "CREATE TABLE \"track_tags\" (\"track_id\" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, \"tag_id\" INTEGER NOT NULL REFERENCES user_tags (id) ON DELETE CASCADE, PRIMARY KEY (\"track_id\", \"tag_id\"))"
+  },
+  {
+   "type": "table",
+   "name": "podcasts",
+   "tbl_name": "podcasts",
+   "sql": "CREATE TABLE \"podcasts\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"feed_url\" TEXT NOT NULL UNIQUE, \"title\" TEXT NOT NULL, \"author\" TEXT NULL, \"image_url\" TEXT NULL, \"cover_key\" TEXT NULL, \"language\" TEXT NULL, \"last_checked_at\" INTEGER NULL, \"auto_delete_days\" INTEGER NULL, \"added_at\" INTEGER NOT NULL, \"source\" INTEGER NOT NULL DEFAULT 0, \"source_id\" TEXT NULL, \"followed\" INTEGER NOT NULL DEFAULT 1 CHECK (\"followed\" IN (0, 1)))"
+  },
+  {
+   "type": "table",
+   "name": "podcast_episodes",
+   "tbl_name": "podcast_episodes",
+   "sql": "CREATE TABLE \"podcast_episodes\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"podcast_id\" INTEGER NOT NULL REFERENCES podcasts (id) ON DELETE CASCADE, \"guid\" TEXT NOT NULL, \"title\" TEXT NOT NULL, \"published_at\" INTEGER NULL, \"duration_ms\" INTEGER NULL, \"audio_url\" TEXT NOT NULL, \"mime_type\" TEXT NULL, \"size_bytes\" INTEGER NULL, \"description\" TEXT NULL, \"track_id\" INTEGER NULL REFERENCES tracks (id) ON DELETE SET NULL, \"played\" INTEGER NOT NULL DEFAULT 0 CHECK (\"played\" IN (0, 1)), \"played_at\" INTEGER NULL, UNIQUE (\"podcast_id\", \"guid\"))"
+  },
+  {
+   "type": "table",
+   "name": "artist_infos",
+   "tbl_name": "artist_infos",
+   "sql": "CREATE TABLE \"artist_infos\" (\"artist_key\" TEXT NOT NULL, \"body\" TEXT NOT NULL, \"source_url\" TEXT NOT NULL, \"lang\" TEXT NOT NULL, \"fetched_at\" INTEGER NOT NULL, PRIMARY KEY (\"artist_key\"))"
+  },
+  {
+   "type": "table",
+   "name": "radio_stations",
+   "tbl_name": "radio_stations",
+   "sql": "CREATE TABLE \"radio_stations\" (\"station_id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"stream_url\" TEXT NOT NULL, \"homepage\" TEXT NOT NULL DEFAULT '', \"favicon_url\" TEXT NOT NULL DEFAULT '', \"country_code\" TEXT NOT NULL DEFAULT '', \"state\" TEXT NOT NULL DEFAULT '', \"tags\" TEXT NOT NULL DEFAULT '', \"codec\" TEXT NOT NULL DEFAULT '', \"bitrate\" INTEGER NOT NULL DEFAULT 0, \"hls\" INTEGER NOT NULL DEFAULT 0 CHECK (\"hls\" IN (0, 1)), \"position\" INTEGER NOT NULL, \"added_at\" INTEGER NOT NULL, \"last_played_at\" INTEGER NULL, \"last_ok_at\" INTEGER NULL, \"unreachable\" INTEGER NOT NULL DEFAULT 0 CHECK (\"unreachable\" IN (0, 1)), PRIMARY KEY (\"station_id\"))"
+  },
+  {
+   "type": "table",
+   "name": "followed_artists",
+   "tbl_name": "followed_artists",
+   "sql": "CREATE TABLE \"followed_artists\" (\"ytm_id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"thumb_url\" TEXT NULL, \"origin\" INTEGER NOT NULL DEFAULT 0, \"excluded\" INTEGER NOT NULL DEFAULT 0 CHECK (\"excluded\" IN (0, 1)), \"muted\" INTEGER NOT NULL DEFAULT 0 CHECK (\"muted\" IN (0, 1)), \"followed_at\" INTEGER NOT NULL, \"last_checked_at\" INTEGER NULL, \"last_error\" TEXT NULL, \"checks_failed\" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (\"ytm_id\"))"
+  },
+  {
+   "type": "table",
+   "name": "artist_releases",
+   "tbl_name": "artist_releases",
+   "sql": "CREATE TABLE \"artist_releases\" (\"browse_id\" TEXT NOT NULL, \"artist_id\" TEXT NOT NULL REFERENCES followed_artists (ytm_id) ON DELETE CASCADE, \"title\" TEXT NOT NULL, \"kind\" INTEGER NOT NULL, \"year\" INTEGER NULL, \"thumb_url\" TEXT NULL, \"first_seen_at\" INTEGER NOT NULL, \"is_new\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_new\" IN (0, 1)), \"opened_at\" INTEGER NULL, \"group_key\" TEXT NOT NULL, PRIMARY KEY (\"browse_id\"))"
+  },
+  {
+   "type": "table",
+   "name": "artist_lookups",
+   "tbl_name": "artist_lookups",
+   "sql": "CREATE TABLE \"artist_lookups\" (\"artist_key\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"status\" INTEGER NOT NULL, \"ytm_id\" TEXT NULL, \"ytm_name\" TEXT NULL, \"thumb_url\" TEXT NULL, \"checked_at\" INTEGER NOT NULL, PRIMARY KEY (\"artist_key\"))"
+  },
+  {
+   "type": "table",
+   "name": "track_credits",
+   "tbl_name": "track_credits",
+   "sql": "CREATE TABLE \"track_credits\" (\"track_id\" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, \"name\" TEXT NOT NULL, \"name_key\" TEXT NOT NULL, \"role\" TEXT NOT NULL, \"source\" TEXT NOT NULL, PRIMARY KEY (\"track_id\", \"name_key\", \"role\"))"
+  },
+  {
+   "type": "table",
+   "name": "track_enrich",
+   "tbl_name": "track_enrich",
+   "sql": "CREATE TABLE \"track_enrich\" (\"track_id\" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, \"details\" TEXT NULL, \"deezer_id\" INTEGER NULL, \"mbid\" TEXT NULL, \"meta_none_at\" INTEGER NULL, \"lyrics_none_at\" INTEGER NULL, \"synced_none_at\" INTEGER NULL, \"curio_none_at\" INTEGER NULL, \"credits_none_at\" INTEGER NULL, \"lyrics_by_user\" INTEGER NOT NULL DEFAULT 0 CHECK (\"lyrics_by_user\" IN (0, 1)), PRIMARY KEY (\"track_id\"))"
+  },
+  {
+   "type": "table",
+   "name": "activity_log",
+   "tbl_name": "activity_log",
+   "sql": "CREATE TABLE \"activity_log\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"at\" INTEGER NOT NULL, \"kind\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"done\" INTEGER NOT NULL DEFAULT 0, \"total\" INTEGER NOT NULL DEFAULT 0, \"failed\" INTEGER NOT NULL DEFAULT 0, \"detail\" TEXT NULL)"
+  },
+  {
+   "type": "table",
+   "name": "track_genres",
+   "tbl_name": "track_genres",
+   "sql": "CREATE TABLE \"track_genres\" (\"track_id\" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, \"genre\" TEXT NOT NULL COLLATE NOCASE, \"position\" INTEGER NOT NULL, PRIMARY KEY (\"track_id\", \"position\"))"
+  },
+  {
+   "type": "table",
+   "name": "artist_countries",
+   "tbl_name": "artist_countries",
+   "sql": "CREATE TABLE \"artist_countries\" (\"artist_key\" TEXT NOT NULL, \"country\" TEXT NULL, \"source\" TEXT NULL, \"checked_at\" INTEGER NOT NULL, PRIMARY KEY (\"artist_key\"))"
+  },
+  {
+   "type": "table",
+   "name": "artist_aliases",
+   "tbl_name": "artist_aliases",
+   "sql": "CREATE TABLE \"artist_aliases\" (\"alias_id\" TEXT NOT NULL, \"main_id\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, PRIMARY KEY (\"alias_id\"))"
+  },
+  {
+   "type": "table",
+   "name": "artist_not_same",
+   "tbl_name": "artist_not_same",
+   "sql": "CREATE TABLE \"artist_not_same\" (\"a\" TEXT NOT NULL, \"b\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, PRIMARY KEY (\"a\", \"b\"), CHECK (a < b))"
+  },
+  {
+   "type": "index",
+   "name": "tracks_album_key",
+   "tbl_name": "tracks",
+   "sql": "CREATE INDEX tracks_album_key ON tracks (album_key)"
+  },
+  {
+   "type": "index",
+   "name": "tracks_artist",
+   "tbl_name": "tracks",
+   "sql": "CREATE INDEX tracks_artist ON tracks (artist)"
+  },
+  {
+   "type": "index",
+   "name": "tracks_favorite",
+   "tbl_name": "tracks",
+   "sql": "CREATE INDEX tracks_favorite ON tracks (is_favorite)"
+  },
+  {
+   "type": "index",
+   "name": "tracks_isrc",
+   "tbl_name": "tracks",
+   "sql": "CREATE INDEX tracks_isrc ON tracks (isrc)"
+  },
+  {
+   "type": "index",
+   "name": "tracks_kind",
+   "tbl_name": "tracks",
+   "sql": "CREATE INDEX tracks_kind ON tracks (kind)"
+  },
+  {
+   "type": "index",
+   "name": "tracks_missing",
+   "tbl_name": "tracks",
+   "sql": "CREATE INDEX tracks_missing ON tracks (missing)"
+  },
+  {
+   "type": "index",
+   "name": "tracks_title",
+   "tbl_name": "tracks",
+   "sql": "CREATE INDEX tracks_title ON tracks (title)"
+  },
+  {
+   "type": "index",
+   "name": "playlists_uuid",
+   "tbl_name": "playlists",
+   "sql": "CREATE UNIQUE INDEX playlists_uuid ON playlists (uuid)"
+  },
+  {
+   "type": "index",
+   "name": "playlist_tracks_track",
+   "tbl_name": "playlist_tracks",
+   "sql": "CREATE INDEX playlist_tracks_track ON playlist_tracks (track_id)"
+  },
+  {
+   "type": "index",
+   "name": "plays_track",
+   "tbl_name": "plays",
+   "sql": "CREATE INDEX plays_track ON plays (track_id, played_at, ms_played)"
+  },
+  {
+   "type": "index",
+   "name": "plays_at",
+   "tbl_name": "plays",
+   "sql": "CREATE INDEX plays_at ON plays (played_at)"
+  },
+  {
+   "type": "index",
+   "name": "podcast_episodes_podcast",
+   "tbl_name": "podcast_episodes",
+   "sql": "CREATE INDEX podcast_episodes_podcast ON podcast_episodes (podcast_id, published_at)"
+  },
+  {
+   "type": "index",
+   "name": "track_credits_name_key",
+   "tbl_name": "track_credits",
+   "sql": "CREATE INDEX track_credits_name_key ON track_credits (name_key)"
+  },
+  {
+   "type": "index",
+   "name": "activity_log_at",
+   "tbl_name": "activity_log",
+   "sql": "CREATE INDEX activity_log_at ON activity_log (at)"
+  },
+  {
+   "type": "index",
+   "name": "track_genres_genre",
+   "tbl_name": "track_genres",
+   "sql": "CREATE INDEX track_genres_genre ON track_genres (genre)"
+  }
+ ],
+ "rows": {
+  "tracks": [
+   {
+    "id": 1,
+    "path": "/music/a/one.mp3",
+    "folder_id": 1,
+    "title": "One",
+    "artist": "Band A",
+    "album_artist": null,
+    "album": "First",
+    "album_key": "band a|first",
+    "track_number": 1,
+    "disc_number": 1,
+    "year": 2001,
+    "genre": "Rock",
+    "duration_ms": 200000,
+    "format": "mp3",
+    "sample_rate_hz": null,
+    "bit_depth": null,
+    "bitrate_kbps": null,
+    "channels": null,
+    "size_bytes": 1001,
+    "mtime_ms": 1700000000001,
+    "has_cover": 1,
+    "cover_key": "ck1",
+    "is_favorite": 0,
+    "lyrics_plain": "la la",
+    "lyrics_synced": null,
+    "curiosities": null,
+    "enrich_status": 1,
+    "user_edited": 0,
+    "missing": 0,
+    "ignored": 0,
+    "kind": 0,
+    "sha256": null,
+    "added_at": 1700000000001,
+    "play_count": 3,
+    "replay_gain_db": -6.5,
+    "resume_position_ms": 1500,
+    "last_played_at": 1700000100000,
+    "isrc": "ZZ0000000001",
+    "cover_source": 1
+   },
+   {
+    "id": 2,
+    "path": "/music/a/two.mp3",
+    "folder_id": 1,
+    "title": "Due \u00e8\u00e0",
+    "artist": "Band A",
+    "album_artist": null,
+    "album": "First",
+    "album_key": "band a|first",
+    "track_number": 2,
+    "disc_number": 2,
+    "year": 2001,
+    "genre": null,
+    "duration_ms": 0,
+    "format": "mp3",
+    "sample_rate_hz": null,
+    "bit_depth": null,
+    "bitrate_kbps": null,
+    "channels": null,
+    "size_bytes": 1002,
+    "mtime_ms": 1700000000002,
+    "has_cover": 0,
+    "cover_key": null,
+    "is_favorite": 1,
+    "lyrics_plain": null,
+    "lyrics_synced": "[00:01.00]la",
+    "curiosities": null,
+    "enrich_status": 0,
+    "user_edited": 1,
+    "missing": 0,
+    "ignored": 0,
+    "kind": 0,
+    "sha256": null,
+    "added_at": 1700000000002,
+    "play_count": 0,
+    "replay_gain_db": null,
+    "resume_position_ms": null,
+    "last_played_at": null,
+    "isrc": null,
+    "cover_source": 0
+   },
+   {
+    "id": 3,
+    "path": "/music/b/three.flac",
+    "folder_id": 2,
+    "title": "Three",
+    "artist": "Band B",
+    "album_artist": "Various",
+    "album": null,
+    "album_key": "k3",
+    "track_number": null,
+    "disc_number": null,
+    "year": null,
+    "genre": null,
+    "duration_ms": 0,
+    "format": "flac",
+    "sample_rate_hz": 44100,
+    "bit_depth": 16,
+    "bitrate_kbps": 900,
+    "channels": 2,
+    "size_bytes": 1003,
+    "mtime_ms": 1700000000003,
+    "has_cover": 0,
+    "cover_key": null,
+    "is_favorite": 0,
+    "lyrics_plain": null,
+    "lyrics_synced": null,
+    "curiosities": null,
+    "enrich_status": 2,
+    "user_edited": 0,
+    "missing": 1,
+    "ignored": 0,
+    "kind": 0,
+    "sha256": null,
+    "added_at": 1700000000003,
+    "play_count": 0,
+    "replay_gain_db": null,
+    "resume_position_ms": null,
+    "last_played_at": null,
+    "isrc": null,
+    "cover_source": 0
+   },
+   {
+    "id": 4,
+    "path": "/music/b/four.mp3",
+    "folder_id": 2,
+    "title": "Four",
+    "artist": null,
+    "album_artist": null,
+    "album": null,
+    "album_key": "k4",
+    "track_number": null,
+    "disc_number": null,
+    "year": null,
+    "genre": null,
+    "duration_ms": 0,
+    "format": "mp3",
+    "sample_rate_hz": null,
+    "bit_depth": null,
+    "bitrate_kbps": null,
+    "channels": null,
+    "size_bytes": 1004,
+    "mtime_ms": 1700000000004,
+    "has_cover": 0,
+    "cover_key": null,
+    "is_favorite": 0,
+    "lyrics_plain": null,
+    "lyrics_synced": null,
+    "curiosities": null,
+    "enrich_status": 0,
+    "user_edited": 0,
+    "missing": 0,
+    "ignored": 1,
+    "kind": 0,
+    "sha256": null,
+    "added_at": 1700000000004,
+    "play_count": 0,
+    "replay_gain_db": null,
+    "resume_position_ms": null,
+    "last_played_at": null,
+    "isrc": null,
+    "cover_source": 0
+   },
+   {
+    "id": 5,
+    "path": "stream:SHADOW00001",
+    "folder_id": null,
+    "title": "Shadow",
+    "artist": "Band C",
+    "album_artist": null,
+    "album": null,
+    "album_key": "stream|c",
+    "track_number": null,
+    "disc_number": null,
+    "year": null,
+    "genre": null,
+    "duration_ms": 0,
+    "format": "mp3",
+    "sample_rate_hz": null,
+    "bit_depth": null,
+    "bitrate_kbps": null,
+    "channels": null,
+    "size_bytes": 0,
+    "mtime_ms": 0,
+    "has_cover": 0,
+    "cover_key": null,
+    "is_favorite": 0,
+    "lyrics_plain": null,
+    "lyrics_synced": null,
+    "curiosities": null,
+    "enrich_status": 0,
+    "user_edited": 0,
+    "missing": 0,
+    "ignored": 0,
+    "kind": 2,
+    "sha256": null,
+    "added_at": 1700000000005,
+    "play_count": 0,
+    "replay_gain_db": null,
+    "resume_position_ms": null,
+    "last_played_at": null,
+    "isrc": null,
+    "cover_source": 0
+   },
+   {
+    "id": 6,
+    "path": "stream:SAVED000001",
+    "folder_id": null,
+    "title": "Saved stream",
+    "artist": "Band C",
+    "album_artist": null,
+    "album": null,
+    "album_key": "stream|c",
+    "track_number": null,
+    "disc_number": null,
+    "year": null,
+    "genre": null,
+    "duration_ms": 0,
+    "format": "mp3",
+    "sample_rate_hz": null,
+    "bit_depth": null,
+    "bitrate_kbps": null,
+    "channels": null,
+    "size_bytes": 0,
+    "mtime_ms": 0,
+    "has_cover": 0,
+    "cover_key": null,
+    "is_favorite": 1,
+    "lyrics_plain": null,
+    "lyrics_synced": null,
+    "curiosities": null,
+    "enrich_status": 0,
+    "user_edited": 0,
+    "missing": 0,
+    "ignored": 0,
+    "kind": 2,
+    "sha256": null,
+    "added_at": 1700000000006,
+    "play_count": 0,
+    "replay_gain_db": null,
+    "resume_position_ms": null,
+    "last_played_at": null,
+    "isrc": null,
+    "cover_source": 0
+   },
+   {
+    "id": 7,
+    "path": "podcast:ep1",
+    "folder_id": null,
+    "title": "Episode 1",
+    "artist": null,
+    "album_artist": null,
+    "album": null,
+    "album_key": "k7",
+    "track_number": null,
+    "disc_number": null,
+    "year": null,
+    "genre": null,
+    "duration_ms": 0,
+    "format": "mp3",
+    "sample_rate_hz": null,
+    "bit_depth": null,
+    "bitrate_kbps": null,
+    "channels": null,
+    "size_bytes": 0,
+    "mtime_ms": 0,
+    "has_cover": 0,
+    "cover_key": null,
+    "is_favorite": 0,
+    "lyrics_plain": null,
+    "lyrics_synced": null,
+    "curiosities": null,
+    "enrich_status": 0,
+    "user_edited": 0,
+    "missing": 0,
+    "ignored": 0,
+    "kind": 1,
+    "sha256": null,
+    "added_at": 1700000000007,
+    "play_count": 0,
+    "replay_gain_db": null,
+    "resume_position_ms": null,
+    "last_played_at": null,
+    "isrc": null,
+    "cover_source": 0
+   }
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "path": "/music/a",
+    "added_at": 1700000000000,
+    "label": "Rock"
+   },
+   {
+    "id": 2,
+    "path": "/music/b",
+    "added_at": 1700000000001,
+    "label": null
+   }
+  ],
+  "playlists": [
+   {
+    "id": 1,
+    "name": "Mine",
+    "created_at": 1700000000000,
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "updated_at": 1700000500000,
+    "cover_key": "pc1"
+   },
+   {
+    "id": 2,
+    "name": "Empty",
+    "created_at": 1700000000100,
+    "uuid": "00000000-0000-4000-8000-000000000002",
+    "updated_at": 1700000000100,
+    "cover_key": null
+   }
+  ],
+  "playlist_tracks": [
+   {
+    "playlist_id": 1,
+    "track_id": 1,
+    "position": 0
+   },
+   {
+    "playlist_id": 1,
+    "track_id": 2,
+    "position": 1
+   },
+   {
+    "playlist_id": 1,
+    "track_id": 5,
+    "position": 2
+   }
+  ],
+  "playlist_imports": [
+   {
+    "id": 1,
+    "playlist_id": 1,
+    "source_name": "Mix",
+    "created_at": 1700000000000,
+    "status": 2,
+    "source_kind": "exportify",
+    "folder_path": "/music/a",
+    "number_files": 1,
+    "link_only": 0,
+    "plan_first": 1,
+    "fetch_covers": 1
+   }
+  ],
+  "playlist_import_items": [
+   {
+    "import_id": 1,
+    "row_index": 0,
+    "title": "One",
+    "artists": "Band A",
+    "album": "First",
+    "duration_ms": 200000,
+    "isrc": "ZZ0000000001",
+    "year": 2001,
+    "status": 2,
+    "video_id": "vid00000002",
+    "candidates": "[]",
+    "track_id": 1,
+    "score": 0.9,
+    "note": "ok",
+    "location": "/music/a"
+   },
+   {
+    "import_id": 1,
+    "row_index": 1,
+    "title": "Lost",
+    "artists": "Nobody",
+    "album": null,
+    "duration_ms": null,
+    "isrc": null,
+    "year": null,
+    "status": 0,
+    "video_id": null,
+    "candidates": null,
+    "track_id": null,
+    "score": null,
+    "note": null,
+    "location": null
+   }
+  ],
+  "plays": [
+   {
+    "id": 1,
+    "track_id": 1,
+    "played_at": 1700000100000,
+    "ms_played": 200000,
+    "context": 1,
+    "context_name": "Mine"
+   },
+   {
+    "id": 2,
+    "track_id": 2,
+    "played_at": 1700000150000,
+    "ms_played": 5000,
+    "context": null,
+    "context_name": null
+   }
+  ],
+  "smart_playlists": [
+   {
+    "id": 1,
+    "name": "Rocky",
+    "rules": "{\"all\":[]}",
+    "sort": "title",
+    "limit_count": 50,
+    "created_at": 1700000000000
+   }
+  ],
+  "user_tags": [
+   {
+    "id": 1,
+    "name": "Chill",
+    "color": 255
+   }
+  ],
+  "track_tags": [
+   {
+    "track_id": 1,
+    "tag_id": 1
+   }
+  ],
+  "podcasts": [
+   {
+    "id": 1,
+    "feed_url": "https://example.invalid/feed.xml",
+    "title": "Pod",
+    "author": "Auth",
+    "image_url": "https://example.invalid/i.jpg",
+    "cover_key": "pk1",
+    "language": "it",
+    "last_checked_at": 1700000000000,
+    "auto_delete_days": 30,
+    "added_at": 1700000000000,
+    "source": 0,
+    "source_id": null,
+    "followed": 1
+   },
+   {
+    "id": 2,
+    "feed_url": "ytm:PL000",
+    "title": "Unfollowed",
+    "author": null,
+    "image_url": null,
+    "cover_key": null,
+    "language": null,
+    "last_checked_at": null,
+    "auto_delete_days": null,
+    "added_at": 1700000000001,
+    "source": 1,
+    "source_id": "PL000",
+    "followed": 0
+   }
+  ],
+  "podcast_episodes": [
+   {
+    "id": 1,
+    "podcast_id": 1,
+    "guid": "g1",
+    "title": "Episode 1",
+    "published_at": 1700000000000,
+    "duration_ms": 1800000,
+    "audio_url": "https://example.invalid/e1.mp3",
+    "mime_type": "audio/mpeg",
+    "size_bytes": 123456,
+    "description": "d",
+    "track_id": 7,
+    "played": 1,
+    "played_at": 1700000400000
+   },
+   {
+    "id": 2,
+    "podcast_id": 1,
+    "guid": "g2",
+    "title": "Episode 2",
+    "published_at": null,
+    "duration_ms": null,
+    "audio_url": "https://example.invalid/e2.mp3",
+    "mime_type": null,
+    "size_bytes": null,
+    "description": null,
+    "track_id": null,
+    "played": 0,
+    "played_at": null
+   }
+  ],
+  "artist_infos": [
+   {
+    "artist_key": "band a",
+    "body": "bio",
+    "source_url": "https://example.invalid/w",
+    "lang": "it",
+    "fetched_at": 1700000000000
+   }
+  ],
+  "radio_stations": [
+   {
+    "station_id": "r1",
+    "name": "Radio One",
+    "stream_url": "https://example.invalid/s",
+    "homepage": "h",
+    "favicon_url": "",
+    "country_code": "",
+    "state": "",
+    "tags": "pop",
+    "codec": "mp3",
+    "bitrate": 128,
+    "hls": 0,
+    "position": 0,
+    "added_at": 1700000000000,
+    "last_played_at": 1700000000500,
+    "last_ok_at": 1700000000500,
+    "unreachable": 0
+   }
+  ],
+  "followed_artists": [
+   {
+    "ytm_id": "UC1",
+    "name": "Band A",
+    "thumb_url": "https://example.invalid/t",
+    "origin": 1,
+    "excluded": 0,
+    "muted": 1,
+    "followed_at": 1700000000000,
+    "last_checked_at": 1700000000000,
+    "last_error": "x",
+    "checks_failed": 2
+   }
+  ],
+  "artist_releases": [
+   {
+    "browse_id": "MPREb_1",
+    "artist_id": "UC1",
+    "title": "First",
+    "kind": 0,
+    "year": 2001,
+    "thumb_url": "t",
+    "first_seen_at": 1700000000000,
+    "is_new": 1,
+    "opened_at": 1700000001000,
+    "group_key": "g"
+   }
+  ],
+  "artist_lookups": [
+   {
+    "artist_key": "band a",
+    "name": "Band A",
+    "status": 1,
+    "ytm_id": "UC1",
+    "ytm_name": "Band A",
+    "thumb_url": "t",
+    "checked_at": 1700000000000
+   }
+  ],
+  "track_credits": [
+   {
+    "track_id": 1,
+    "name": "Prod",
+    "name_key": "prod",
+    "role": "producer",
+    "source": "mb"
+   }
+  ],
+  "track_enrich": [
+   {
+    "track_id": 1,
+    "details": "{}",
+    "deezer_id": 42,
+    "mbid": "mbid-1",
+    "meta_none_at": 1700000000000,
+    "lyrics_none_at": 1,
+    "synced_none_at": 2,
+    "curio_none_at": 3,
+    "credits_none_at": 4,
+    "lyrics_by_user": 1
+   },
+   {
+    "track_id": 3,
+    "details": null,
+    "deezer_id": null,
+    "mbid": null,
+    "meta_none_at": 1700000000000,
+    "lyrics_none_at": null,
+    "synced_none_at": null,
+    "curio_none_at": null,
+    "credits_none_at": null,
+    "lyrics_by_user": 0
+   }
+  ],
+  "activity_log": [
+   {
+    "id": 1,
+    "at": 1700000000000,
+    "kind": "import",
+    "name": "Mix",
+    "done": 1,
+    "total": 2,
+    "failed": 1,
+    "detail": "one failed"
+   }
+  ],
+  "track_genres": [
+   {
+    "track_id": 1,
+    "genre": "Rock",
+    "position": 0
+   },
+   {
+    "track_id": 1,
+    "genre": "Pop",
+    "position": 1
+   }
+  ],
+  "artist_countries": [
+   {
+    "artist_key": "band a",
+    "country": "IT",
+    "source": "mb",
+    "checked_at": 1700000000000
+   }
+  ],
+  "artist_aliases": [
+   {
+    "alias_id": "band a",
+    "main_id": "band-a",
+    "created_at": 1700000000000
+   }
+  ],
+  "artist_not_same": [
+   {
+    "a": "x",
+    "b": "y",
+    "created_at": 1700000000000
+   }
+  ]
+ }
+}

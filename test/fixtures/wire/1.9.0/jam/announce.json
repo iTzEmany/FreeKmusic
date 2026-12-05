@@ -1,0 +1,20 @@
+{
+  "codeRandomBase": 64,
+  "ak": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+  "broker": 2,
+  "advert": "014130ec736c817d786b853383ad56abd41def46bb9d50d88902",
+  "fingerprint": "ad56abd41def46bb",
+  "friendLabel": "9d50d889",
+  "qr": "CCJ1:AUEw7HNsgX14a4Uzg5n0Z07Mh8C45xLxkrj0nnRCqTdrSHWWerq6KEcQGak-nVDYiQIBIrMSYnJva2VyLmV4YW1wbGUub3JnAAdbEXBsYWluLmV4YW1wbGUubmV0",
+  "lobby": "010199f4674ecc87c0b8e712f192b8f49e7442a9376b4875967ababa28471019a93e",
+  "lobbyTopic": "ccj1/QTDsc2yB/l",
+  "requestTopic": "ccj1/QTDsc2yB/r",
+  "sendTopicHost": "ccj1/cHrPx2X2ivQFPufKI8j_xQ/h",
+  "code": "01234567",
+  "codeFormatted": "0123-4567",
+  "codeTopicId": "920af9d54622e798f7af41575ec2d1bc",
+  "codeTopic": "ccj1/c/kgr51UYi55j3r0FXXsLRvA",
+  "codeKey": "e92c7b91912e9bc051c4c856f36a65109140194b2fa26ba77eccad094b3429c2",
+  "codeExpMs": 905000,
+  "codeEnvelope": "010348494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f8697e74c5dd6931d87d132dc745c081d750d85733e8f10e534102a0e0a523c4b2518ac1506c576ef0717c54d5ced786f615505d1897df90b37513f8e6a03ec14aeb4344a2bf63317c3498dfdecaa20bf0b452f689ac2bde0ddd0e57ab759e27005ba2e5e26f5268c145d90dd7e926dd6c376abb9b6e225301c82dee9baf6f2dbdcddaf74b41aa71612ef56ee5a0be35a5b246edf3b7fe14b1dff26e7f4026e209aaf0333a26c20e42a40ebc94a6a2865b8fdcf07ae97d8a851e0ebcd2037eda59ba9850c88b1603c25d3534ca6ca7d7b977253f98ee55b7731f0e86a8a19c1d7216f2ad2af548492db462b93c6c43891f39ee25bf5a0488afaf3d764714a4889c5f746b48d14a88a80605ab249a4fe2b"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "state",
+  "type": 17,
+  "dir": "h2g",
+  "counter": 2,
+  "body": {
+    "state": {
+      "version": 3,
+      "items": [
+        {
+          "id": 1,
+          "owner": "host",
+          "title": "Song",
+          "artist": "Artist 1",
+          "album": "Album",
+          "dur": 0,
+          "ext": "mp3",
+          "size": 0,
+          "ok": true
+        },
+        {
+          "id": 2,
+          "owner": "host",
+          "title": "Second",
+          "artist": "Artist 2",
+          "album": "Album",
+          "dur": 0,
+          "ext": "mp3",
+          "size": 0,
+          "ok": true
+        }
+      ],
+      "participants": [],
+      "current": 0,
+      "playing": false,
+      "pos": 0,
+      "at": 0,
+      "volume": 1.0,
+      "host": "host",
+      "output": "host",
+      "next": 1,
+      "ended": false
+    }
+  },
+  "envelope": "0111000000000000000258595a5b5c5d5e5f606162636465666768696a6b6c6d6e6fc55badf1643d878fd2ca7cd3ddcdf43e0d0f5b3855d7faf1c86c7adbb26a68828dc9dfb35d00e84ec8424962cd060490f830b3b366da2e2003305fc055f3b5e42df9be272a3860feb322b7ce126bb3a92d696bd763ebf51990b59f2b2e0e099a0b4d472151382f5e5f212a202e7c63a2b46c49793f67ef5e566edf842d236767ae56ccaafb3e217fae02ec3e6549e76ca580fed79d3cdfda8611ae6884402389bd120f20ee7a46981e7f7bf4ac217fe9ccd9eb63b809e8e97ab92d338f99c9d8d354cb18832fa6036cede2f80adeac52a09f326578bb1619ad681f6b8709d914c86a5a11892ea15d83a3a055dae10d0f014d8ceb6b79b8d2939019553c5e5d5b918237fb31ba917386cb1338aab1aff0"
+}
