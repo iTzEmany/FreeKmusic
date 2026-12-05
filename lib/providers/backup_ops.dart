@@ -12,7 +12,6 @@ import 'backup_providers.dart';
 import 'database_providers.dart';
 import 'daylist_providers.dart';
 import 'dislike_store_provider.dart';
-import 'exportify_providers.dart';
 import 'jam_broker_providers.dart';
 import 'jam_gate_providers.dart';
 import 'jam_nearby_providers.dart';
@@ -89,9 +88,7 @@ class BackupOps {
     _ref.invalidate(jamBrokersProvider);
     _ref.invalidate(jamAutoAcceptFriendsProvider);
     _ref.invalidate(jamNearbyScanProvider);
-    _ref.invalidate(shazamAutoDownloadProvider);
     _ref.invalidate(checkUpdatesOnStartProvider);
-    _ref.invalidate(exportifyRemindDaysProvider);
     return report;
   }
 }

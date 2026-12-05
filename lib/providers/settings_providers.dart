@@ -132,19 +132,6 @@ final manualRomanizationProvider =
     );
 
 /// «Scarica i brani da Shazam» (off by default).
-class ShazamAutoDownloadNotifier extends Notifier<bool> {
-  @override
-  bool build() => ref.read(settingsStoreProvider).readShazamAutoDownload();
-
-  Future<void> set(bool on) async {
-    state = on;
-    await ref.read(settingsStoreProvider).writeShazamAutoDownload(on);
-  }
-}
-
-final shazamAutoDownloadProvider =
-    NotifierProvider<ShazamAutoDownloadNotifier, bool>(ShazamAutoDownloadNotifier.new);
-
 /// Flushes a pending settings write when the app leaves the foreground (D-664).
 /// Listened by the app root, so the notifier itself needs no binding.
 final settingsFlushOnPauseProvider = Provider<void>((ref) {

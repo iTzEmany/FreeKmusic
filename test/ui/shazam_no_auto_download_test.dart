@@ -1,5 +1,4 @@
 import 'package:codecore/core/platform.dart' as platform;
-import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shazam_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
@@ -40,8 +39,7 @@ class _Downloads extends DownloadsNotifier {
 }
 
 void main() {
-  testWidgets('«Scarica i brani da Shazam» on, in streaming: a saved row, no download', (tester) async {
-    // CHAR-DEFECT F-1008: flips on purpose in phase 182 (the option goes away, D-867)
+  testWidgets('no «Scarica i brani da Shazam» option; a recognised song goes to the playlist, nothing is downloaded', (tester) async {
     platform.debugIsAndroidOverride = true;
     addTearDown(() => platform.debugIsAndroidOverride = null);
     tester.view.physicalSize = const Size(400, 1400);
@@ -60,16 +58,12 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
     await tester.pump(const Duration(milliseconds: 300));
 
-    final tile = find.byKey(const ValueKey('shazam-auto-download'));
-    await tester.ensureVisible(tile);
-    await tester.tap(tile);
-    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('shazam-auto-download')), findsNothing, reason: 'the option is gone (D-867)');
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    expect(c.read(shazamAutoDownloadProvider), isTrue);
 
     final r = await tester.runAsync(() => c.read(shazamInboxProvider).add(const ShazamShare('Siren', 'The Chainsmokers')));
     expect(r, isA<ShazamAdded>());
-    expect(downloads.added, isEmpty, reason: 'streaming mode saves the row; nothing is downloaded');
+    expect(downloads.added, isEmpty, reason: 'nothing is downloaded any more');
     await h.dispose(tester);
   });
 }
