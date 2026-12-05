@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../../core/app_log.dart';
 import '../db/app_database.dart';
-import '../settings/settings_store.dart';
 
 /// The yes/no marks of `track_user_marks`, by column.
 enum TrackMark {
@@ -14,6 +14,24 @@ enum TrackMark {
   final String column;
 }
 
+/// Where the per-track marks are mirrored for 1.9.0 (`SettingsStore`): declared here so this repository does not
+/// import the settings (an import cycle).
+abstract interface class TrackMarksPrefs {
+  Map<int, String> readManualRomanizations();
+  Future<void> writeManualRomanizations(Map<int, String> texts);
+  Set<int> readHandWrittenLyrics();
+  Future<void> writeHandWrittenLyrics(Set<int> ids);
+  Set<int> readUnsyncedLyrics();
+  Future<void> writeUnsyncedLyrics(Set<int> ids);
+  Set<int> readReviewDismissed();
+  Future<void> writeReviewDismissed(Set<int> ids);
+  Set<int> readReviewChecked();
+  Future<void> writeReviewChecked(Set<int> ids);
+}
+
+/// What [TrackMarksRepository.moveInto] moved to the kept track.
+typedef MovedMarks = ({String? romanization, Set<TrackMark> marks});
+
 /// The user's own decisions about a track (`track_user_marks`, F-306): hand-typed transliteration and four marks.
 class TrackMarksRepository {
   /// Every write also goes to the preferences ([prefs], double write while 1.9.0 may still read them, F-306): only
@@ -21,16 +39,35 @@ class TrackMarksRepository {
   TrackMarksRepository(this._db, {this._prefs});
 
   final AppDatabase _db;
-  final SettingsStore Function()? _prefs;
+  final TrackMarksPrefs Function()? _prefs;
 
-  static Set<int> _readPref(SettingsStore s, TrackMark m) => switch (m) {
-    TrackMark.lyricsHandWritten => s.readHandWrittenLyrics(),
-    TrackMark.lyricsUnsynced => s.readUnsyncedLyrics(),
-    TrackMark.reviewDismissed => s.readReviewDismissed(),
-    TrackMark.reviewChecked => s.readReviewChecked(),
-  };
+  /// A key of the wrong type reads as empty, so the write that follows overwrites it (heals it, as before F-306).
+  static Set<int> _readPref(TrackMarksPrefs s, TrackMark m) {
+    try {
+      return switch (m) {
+        TrackMark.lyricsHandWritten => s.readHandWrittenLyrics(),
+        TrackMark.lyricsUnsynced => s.readUnsyncedLyrics(),
+        TrackMark.reviewDismissed => s.readReviewDismissed(),
+        TrackMark.reviewChecked => s.readReviewChecked(),
+      };
+    } on Object catch (e, st) {
+      AppLog.w('preference ${m.name} unreadable, overwritten', e, st);
+      return {};
+    }
+  }
 
-  static Future<void> _writePref(SettingsStore s, TrackMark m, Set<int> ids) => switch (m) {
+  /// The preferences side of a write, after the database committed: it never throws (the change happened).
+  Future<void> _mirror(Future<void> Function(TrackMarksPrefs s) write) async {
+    final s = _prefs?.call();
+    if (s == null) return;
+    try {
+      await write(s);
+    } on Object catch (e, st) {
+      AppLog.w('preferences mirror failed (the database has the change)', e, st);
+    }
+  }
+
+  static Future<void> _writePref(TrackMarksPrefs s, TrackMark m, Set<int> ids) => switch (m) {
     TrackMark.lyricsHandWritten => s.writeHandWrittenLyrics(ids),
     TrackMark.lyricsUnsynced => s.writeUnsyncedLyrics(ids),
     TrackMark.reviewDismissed => s.writeReviewDismissed(ids),
@@ -62,12 +99,11 @@ class TrackMarksRepository {
   /// [text] null clears it.
   Future<void> setRomanization(int trackId, String? text) async {
     await _upsert(trackId, 'romanization', Variable<String>(text));
-    final s = _prefs?.call();
-    if (s != null) {
+    await _mirror((s) {
       final m = {...s.readManualRomanizations()};
       text == null ? m.remove(trackId) : m[trackId] = text;
-      await s.writeManualRomanizations(m);
-    }
+      return s.writeManualRomanizations(m);
+    });
   }
 
   /// Adds the romanizations of [texts] for tracks that have none; returns the ones added.
@@ -77,8 +113,7 @@ class TrackMarksRepository {
     for (final e in fresh.entries) {
       await _upsert(e.key, 'romanization', Variable<String>(e.value));
     }
-    final s = _prefs?.call();
-    if (s != null && fresh.isNotEmpty) await s.writeManualRomanizations({...s.readManualRomanizations(), ...fresh});
+    if (fresh.isNotEmpty) await _mirror((s) => s.writeManualRomanizations({...s.readManualRomanizations(), ...fresh}));
     return fresh;
   }
 
@@ -91,19 +126,20 @@ class TrackMarksRepository {
         await _upsert(id, mark.column, Variable<int>(on ? 1 : 0));
       }
     });
-    final s = _prefs?.call();
-    if (s != null) {
+    await _mirror((s) {
       final cur = _readPref(s, mark);
-      await _writePref(s, mark, on ? {...cur, ...list} : cur.difference(list));
-    }
+      return _writePref(s, mark, on ? {...cur, ...list} : cur.difference(list));
+    });
   }
 
   Future<void> setMark(int trackId, TrackMark mark, bool on) => setMarks([trackId], mark, on);
 
-  /// What [dropIds] carry moves to [keepId] (a duplicate merge, a download replacing a streamed row): the
-  /// transliteration if [keepId] has none, every mark any of them has. Database only, so it can run inside the
-  /// caller's transaction; the caller then hands the result to [mirrorMoved]. Null when nothing moved.
-  Future<({String? romanization, Set<TrackMark> marks})?> moveInto(int keepId, Iterable<int> dropIds) async {
+  /// What [dropIds] carry moves to [keepId] (a duplicate merge, a download replacing a streamed row): every
+  /// review mark any of them has; the transliteration and the hand-written/unsynced marks only from [lyricsFrom], the
+  /// drop whose lyrics [keepId] took (null: keep has its own lyrics or took none, so they would not fit). The
+  /// transliteration of [keepId] wins. Database only, so it can run inside the caller's transaction; the caller then
+  /// hands the result to [mirrorMoved]. Null when nothing moved.
+  Future<MovedMarks?> moveInto(int keepId, Iterable<int> dropIds, {int? lyricsFrom}) async {
     final drops = dropIds.toSet()..remove(keepId);
     if (drops.isEmpty) return null;
     final rows = await _db
@@ -116,10 +152,14 @@ class TrackMarksRepository {
     final own = rows.where((r) => r.read<int>('track_id') == keepId).firstOrNull;
     final other = rows.where((r) => r.read<int>('track_id') != keepId).toList();
     if (other.isEmpty) return null;
-    final roman = own?.read<String?>('romanization') ?? other.map((r) => r.read<String?>('romanization')).whereType<String>().firstOrNull;
+    final text = other.where((r) => r.read<int>('track_id') == lyricsFrom).firstOrNull;
+    const withText = {TrackMark.lyricsHandWritten, TrackMark.lyricsUnsynced};
+    final roman = own?.read<String?>('romanization') ?? text?.read<String?>('romanization');
     final marks = {
       for (final m in TrackMark.values)
-        if (own?.read<int>(m.column) == 1 || other.any((r) => r.read<int>(m.column) == 1)) m,
+        if (own?.read<int>(m.column) == 1 ||
+            (withText.contains(m) ? text?.read<int>(m.column) == 1 : other.any((r) => r.read<int>(m.column) == 1)))
+          m,
     };
     await _db.into(_db.trackUserMarks).insertOnConflictUpdate(TrackUserMarksCompanion.insert(
       trackId: Value(keepId),
@@ -132,18 +172,17 @@ class TrackMarksRepository {
     return (romanization: roman, marks: marks);
   }
 
-  /// The preferences side of [moveInto]. The ids of the dropped tracks stay in them (harmless, rows are hidden).
-  Future<void> mirrorMoved(int keepId, ({String? romanization, Set<TrackMark> marks})? moved) async {
-    final s = _prefs?.call();
-    if (s == null || moved == null) return;
-    final r = moved.romanization;
-    if (r != null) {
-      final m = s.readManualRomanizations();
-      if (!m.containsKey(keepId)) await s.writeManualRomanizations({...m, keepId: r});
-    }
-    for (final mark in moved.marks) {
-      await _writePref(s, mark, {..._readPref(s, mark), keepId});
-    }
+  /// The preferences side of [moveInto], once the outermost transaction committed. The ids of the dropped tracks
+  /// stay in them (harmless, rows are hidden).
+  Future<void> mirrorMoved(int keepId, MovedMarks? moved) async {
+    if (moved == null) return;
+    await _mirror((s) async {
+      final r = moved.romanization;
+      if (r != null) await s.writeManualRomanizations({...s.readManualRomanizations(), keepId: r});
+      for (final mark in moved.marks) {
+        await _writePref(s, mark, {..._readPref(s, mark), keepId});
+      }
+    });
   }
 
   Future<void> _upsert(int trackId, String column, Variable value) => _db.customInsert(

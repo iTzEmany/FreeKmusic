@@ -3,7 +3,6 @@ import 'package:drift/drift.dart';
 import '../../core/clock.dart';
 import '../../services/library/duplicate_finder.dart';
 import '../db/app_database.dart';
-import '../settings/settings_store.dart';
 import 'credits_repository.dart';
 import 'track_marks_repository.dart';
 
@@ -14,7 +13,7 @@ class DuplicateRepository {
   DuplicateRepository(this._db, {this.onStep, this._prefs});
 
   final AppDatabase _db;
-  final SettingsStore Function()? _prefs;
+  final TrackMarksPrefs Function()? _prefs;
   final void Function(String step)? onStep;
 
   void _step(String name) => onStep?.call(name);
@@ -73,8 +72,11 @@ class DuplicateRepository {
   /// * listens, tag links and import rows move to [keepId];
   /// * the transliteration and the marks (hand-written, unsynced, review) move too (database and preferences);
   /// * lyrics, curiosities, cover and the user's edits are copied only where
-  ///   [keepId] has none.
-  Future<void> merge(int keepId, List<int> dropIds) async {
+  ///   [keepId] has none; the transliteration and the hand-written/unsynced marks go with the lyrics.
+  ///
+  /// Inside an outer transaction pass [afterCommit]: the preferences write is added to it, for the caller to run
+  /// once its transaction committed.
+  Future<void> merge(int keepId, List<int> dropIds, {List<Future<void> Function()>? afterCommit}) async {
     final drops = dropIds.toSet()..remove(keepId);
     if (drops.isEmpty) return;
     final marks = TrackMarksRepository(_db, prefs: _prefs);
@@ -87,6 +89,8 @@ class DuplicateRepository {
       }
       _step('tracks');
       await _mergeTrackFields(keep, dups);
+      bool hasLyrics(Track t) => t.lyricsPlain != null || t.lyricsSynced != null;
+      final lyricsFrom = hasLyrics(keep) ? null : dups.where(hasLyrics).firstOrNull?.id;
       _step('playlists');
       await _mergePlaylists(keepId, drops);
       _step('plays');
@@ -120,9 +124,10 @@ class DuplicateRepository {
       await (_db.update(_db.tracks)..where((t) => t.id.isIn(drops)))
           .write(const TracksCompanion(ignored: Value(true)));
       _step('marks');
-      return marks.moveInto(keepId, drops);
+      return marks.moveInto(keepId, drops, lyricsFrom: lyricsFrom);
     });
-    await marks.mirrorMoved(keepId, moved);
+    if (afterCommit == null) return marks.mirrorMoved(keepId, moved);
+    afterCommit.add(() => marks.mirrorMoved(keepId, moved));
   }
 
   Future<Track> _row(int id) =>

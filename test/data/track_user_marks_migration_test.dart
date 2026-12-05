@@ -112,6 +112,20 @@ void main() {
     expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
   });
 
+  for (final (name, trigger) in [
+    ('a lost transliteration', 'CREATE TRIGGER lose_one AFTER INSERT ON track_user_marks WHEN NEW.track_id = 2 '
+        'BEGIN UPDATE track_user_marks SET romanization = NULL WHERE track_id = 2; END'),
+    ('a lost pair', 'CREATE TRIGGER lose_one AFTER INSERT ON not_duplicate_pairs WHEN NEW.track_a = 1 AND NEW.track_b = 2 '
+        'BEGIN DELETE FROM not_duplicate_pairs WHERE track_a = 1 AND track_b = 2; END'),
+  ]) {
+    test('the check catches $name: flag unset', () async {
+      final prefs = await prefs19();
+      await db.customStatement(trigger);
+      expect(await LegacyIdPrefsImport(db, prefs).run(), isFalse);
+      expect(prefs.containsKey(idPrefsImportedKey), isFalse);
+    });
+  }
+
   test('a value of the wrong type is a failure, not an empty copy: flag unset, nothing written', () async {
     final prefs = await prefs19(extra: {'notDuplicates': 'not a list'});
     expect(await LegacyIdPrefsImport(db, prefs).run(), isFalse);
@@ -189,7 +203,17 @@ void main() {
     tearDown(() => dir.deleteSync(recursive: true));
 
     test('applyPendingRestore («Sostituisci», and a move at its restart)', () async {
-      SharedPreferences.setMockInitialValues({'deviceId': 'd', idPrefsImportedKey: 29});
+      // The six keys of the replaced database: the backup has none of them, so none may survive.
+      SharedPreferences.setMockInitialValues({
+        'deviceId': 'd',
+        idPrefsImportedKey: 29,
+        'manualRomanization': '{"4":"x"}',
+        'handWrittenLyrics': ['4'],
+        'unsyncedLyrics': ['4'],
+        'reviewDismissed': ['4'],
+        'reviewChecked': ['4'],
+        'notDuplicates': ['4,5'],
+      });
       final prefs = await SharedPreferences.getInstance();
       final staging = Directory(p.join(dir.path, 'restore'));
       await stageFullRestore(v14, staging);
@@ -204,6 +228,7 @@ void main() {
         isTrue,
       );
       expect(prefs.containsKey(idPrefsImportedKey), isFalse);
+      expect(_sixOf(prefs).values.whereType<Object>(), isEmpty, reason: 'stale ids would be copied onto restored rows');
     });
 
     test('move «Sostituisci» clears it as soon as the copy is staged', () async {

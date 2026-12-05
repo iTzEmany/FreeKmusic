@@ -86,8 +86,7 @@ void main() {
     await container(_FakeJob(false)).read(reviewActionsProvider).dismiss({id});
     expect(store.readReviewDismissed(), {id});
     final again = container(_FakeJob(false));
-    again.read(reviewDismissedProvider); // loads from the database
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await again.read(reviewDismissedProvider.notifier).loaded;
     expect(again.read(reviewDismissedProvider), {id});
   });
 

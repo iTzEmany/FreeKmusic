@@ -11,6 +11,11 @@ import 'settings_store.dart';
 const idPrefsImportedKey = 'idPrefsImported';
 const kIdPrefsImportVersion = 29;
 
+/// The six preferences keyed by track id (F-306): they belong to one database.
+const idKeyedPrefKeys = [
+  manualRomanizationKey, handWrittenLyricsKey, unsyncedLyricsKey, 'reviewDismissed', 'reviewChecked', 'notDuplicates',
+];
+
 /// Copies the six per-track preferences (romanizations, hand-written/unsynced lyrics, review marks, «Non sono
 /// duplicati») into `track_user_marks`/`not_duplicate_pairs` (F-306, § 2.2). The preferences are only read, never
 /// written: a 1.9.0 still finds them whole. Runs until a copy is verified, then never again unless the flag goes

@@ -15,18 +15,22 @@ final reviewQueriesProvider = Provider<ReviewQueries>(
 
 /// The tracks the user dismissed with «Va bene così», kept in the settings.
 class ReviewDismissedNotifier extends Notifier<Set<int>> {
+  late Future<void> loaded;
+
   @override
   Set<int> build() {
-    loadMarks(ref, TrackMark.reviewDismissed, () => state, (s) => state = s);
+    loaded = loadMarks(ref, TrackMark.reviewDismissed, (s) => state = s);
     return const {};
   }
 
   Future<void> add(Set<int> ids) async {
+    await loaded;
     state = {...state, ...ids};
     await ref.read(trackMarksRepositoryProvider).setMarks(ids, TrackMark.reviewDismissed, true);
   }
 
   Future<void> remove(Set<int> ids) async {
+    await loaded;
     state = state.difference(ids);
     await ref.read(trackMarksRepositoryProvider).setMarks(ids, TrackMark.reviewDismissed, false);
   }

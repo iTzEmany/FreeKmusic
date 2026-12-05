@@ -187,6 +187,7 @@ void main() {
     expect((await repo.counts())[LibraryCheckSection.duplicates], 1);
 
     await repo.markNotDuplicates(groups.single);
+    expect(store.readNotDuplicates(), {groups.single.key}, reason: 'the double write keeps 1.9.0 whole');
     expect(await repo.duplicates(), isEmpty);
     expect((await repo.counts())[LibraryCheckSection.duplicates], 0);
     // a fresh repository over the same prefs still hides it

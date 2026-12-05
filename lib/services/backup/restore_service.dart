@@ -14,7 +14,7 @@ import '../../data/repositories/backup_merge.dart';
 import '../../data/repositories/backup_merge_helpers.dart';
 import '../../data/repositories/backup_merge_tables.dart';
 import '../../data/repositories/playlist_sync_repository.dart';
-import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey;
+import '../../data/settings/legacy_id_prefs_import.dart' show idKeyedPrefKeys, idPrefsImportedKey;
 import '../../ui/theme/custom_theme.dart';
 import '../shuffle_plus/dislike_store.dart';
 import 'user_data.dart';
@@ -304,10 +304,11 @@ Future<bool> applyPendingRestore({
     await prefs.remove('playlistSorts');
     await prefs.remove('playlistShuffles');
     await prefs.remove('smartMixOff');
-    // Track ids too: the set belongs to the replaced database (D-472).
-    await prefs.remove(unsyncedLyricsKey);
-    await prefs.remove(manualRomanizationKey);
-    await prefs.remove(handWrittenLyricsKey);
+    // Track ids too: the six per-track keys belong to the replaced database (D-472, F-306); left here, the copy
+    // below would put them on unrelated restored rows.
+    for (final k in idKeyedPrefKeys) {
+      await prefs.remove(k);
+    }
     // The per-track preferences that arrive are copied into the restored database at this start (F-306).
     await prefs.remove(idPrefsImportedKey);
 

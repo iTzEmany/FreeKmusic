@@ -7,18 +7,18 @@ import '../core/app_log.dart';
 import '../data/repositories/favorite_collections_repository.dart' show FavoriteCollectionsRepository;
 import '../data/repositories/track_marks_repository.dart';
 import '../data/settings/settings_store.dart';
-import 'database_providers.dart' show trackMarksRepositoryProvider;
-export 'database_providers.dart' show trackMarksRepositoryProvider;
+import 'database_provider.dart' show trackMarksRepositoryProvider;
+export 'database_provider.dart' show trackMarksRepositoryProvider;
 import 'settings_store_provider.dart';
 export 'settings_store_provider.dart';
 
-/// Fills a marks notifier from `track_user_marks` once built (the notifier starts empty; a change made meanwhile stays).
-void loadMarks(Ref ref, TrackMark mark, Set<int> Function() current, void Function(Set<int>) set) {
-  ref.read(trackMarksRepositoryProvider).marked(mark).then((ids) {
-    if (ref.mounted) set({...ids, ...current()});
-  }).catchError((Object e, StackTrace st) => AppLog.w('marks ${mark.name} unreadable', e, st));
-}
-
+/// Fills a marks notifier from `track_user_marks` once built (it starts empty). Each notifier keeps the returned
+/// future as `loaded`, and every writer awaits it first: the load never undoes a change, a change never works on the
+/// empty state. It completes also when the read fails (logged; the notifier stays empty).
+Future<void> loadMarks(Ref ref, TrackMark mark, void Function(Set<int>) set) =>
+    ref.read(trackMarksRepositoryProvider).marked(mark).then((ids) {
+      if (ref.mounted) set(ids);
+    }).catchError((Object e, StackTrace st) => AppLog.w('marks ${mark.name} unreadable', e, st));
 
 class SettingsNotifier extends Notifier<AppSettings> {
   Timer? _debounce;
@@ -83,13 +83,16 @@ final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
 
 /// Tracks whose «Testo sincronizzato» switch is off (D-472), kept in the settings.
 class UnsyncedLyricsNotifier extends Notifier<Set<int>> {
+  late Future<void> loaded;
+
   @override
   Set<int> build() {
-    loadMarks(ref, TrackMark.lyricsUnsynced, () => state, (s) => state = s);
+    loaded = loadMarks(ref, TrackMark.lyricsUnsynced, (s) => state = s);
     return const {};
   }
 
   Future<void> setSynced(int id, bool synced) async {
+    await loaded;
     state = synced ? ({...state}..remove(id)) : {...state, id};
     await ref.read(trackMarksRepositoryProvider).setMark(id, TrackMark.lyricsUnsynced, !synced);
   }
@@ -103,20 +106,24 @@ final unsyncedLyricsProvider =
 /// Tracks whose lyrics the user typed in the editor (D-475): their
 /// transliteration is never searched online. Kept in the settings (backup).
 class HandWrittenLyricsNotifier extends Notifier<Set<int>> {
+  late Future<void> loaded;
+
   @override
   Set<int> build() {
-    loadMarks(ref, TrackMark.lyricsHandWritten, () => state, (s) => state = s);
+    loaded = loadMarks(ref, TrackMark.lyricsHandWritten, (s) => state = s);
     return const {};
   }
 
+  /// Always writes (per id, idempotent): the preferences may disagree with the state.
   Future<void> set(int id, bool handWritten) async {
-    if (state.contains(id) == handWritten) return;
+    await loaded;
     state = handWritten ? {...state, id} : ({...state}..remove(id));
     await ref.read(trackMarksRepositoryProvider).setMark(id, TrackMark.lyricsHandWritten, handWritten);
   }
 
   /// Marks [ids] (the backup merge); the ones already marked stay.
   Future<void> addAll(Set<int> ids) async {
+    await loaded;
     if (state.containsAll(ids)) return;
     state = {...state, ...ids};
     await ref.read(trackMarksRepositoryProvider).setMarks(ids, TrackMark.lyricsHandWritten, true);
@@ -131,23 +138,27 @@ final handWrittenLyricsProvider =
 /// Transliterations typed by hand, track id -> text (D-475), kept in the
 /// settings so they travel in the backup like the other user data.
 class ManualRomanizationNotifier extends Notifier<Map<int, String>> {
+  /// As for the marks ([loadMarks]): writers await it.
+  late Future<void> loaded;
+
   @override
   Map<int, String> build() {
-    final repo = ref.read(trackMarksRepositoryProvider);
-    repo.romanizations().then((m) {
-      if (ref.mounted) state = {...m, ...state};
+    loaded = ref.read(trackMarksRepositoryProvider).romanizations().then((m) {
+      if (ref.mounted) state = m;
     }).catchError((Object e, StackTrace st) => AppLog.w('transliterations unreadable', e, st));
     return const {};
   }
 
   /// [text] null removes the entry.
   Future<void> setText(int id, String? text) async {
+    await loaded;
     state = text == null ? ({...state}..remove(id)) : {...state, id: text};
     await ref.read(trackMarksRepositoryProvider).setRomanization(id, text);
   }
 
   /// Adds what [texts] bring for tracks that have none (the backup merge).
   Future<void> addMissing(Map<int, String> texts) async {
+    await loaded;
     final fresh = await ref.read(trackMarksRepositoryProvider).addMissingRomanizations(texts);
     if (fresh.isNotEmpty) state = {...state, ...fresh};
   }

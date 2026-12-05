@@ -83,4 +83,19 @@ void main() {
     await (db.delete(db.tracks)..where((t) => t.id.equals(ids[0]))).go();
     expect(await marks.marked(TrackMark.reviewChecked), isEmpty);
   });
+
+  test('dismiss with a member deleted meanwhile stores the pairs of the others and does not throw', () async {
+    await (db.delete(db.tracks)..where((t) => t.id.equals(ids[2]))).go();
+    await repo.dismiss([ids[0], ids[1], ids[2]]);
+    expect(await repo.pairs(), {(ids[0], ids[1])});
+  });
+
+  test('a huge group keeps only the pairs with its smallest id: n-1 rows, still dismissed, a new member brings it back', () {
+    final big = [for (var i = 1; i <= 1500; i++) i];
+    final pairs = NotDuplicateRepository.pairsOf(big);
+    expect(pairs, hasLength(1499));
+    expect(NotDuplicateRepository.isDismissed(big, pairs), isTrue);
+    expect(NotDuplicateRepository.isDismissed([...big, 2000], pairs), isFalse);
+    expect(NotDuplicateRepository.isDismissed([0, ...big], pairs), isFalse);
+  });
 }

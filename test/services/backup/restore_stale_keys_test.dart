@@ -27,7 +27,7 @@ void main() {
   );
 
   test('«Sostituisci» keeps the id-bound keys of the replaced database when the backup has none', () async {
-    // CHAR-DEFECT F-307: flips on purpose in phase 193
+    // CHAR-DEFECT F-307: flips on purpose in phase 193 (the six per-track keys flipped in 189, F-306)
     final stale = <String, Object>{
       'reviewDismissed': ['99'],
       'reviewChecked': ['98'],
@@ -41,7 +41,7 @@ void main() {
       'lastListKey': 'old',
       'jamAside': '{}',
       'offlinePlaylists': ['s:9'],
-      // These are the ones the restore does clear (D-424, D-472).
+      // These are the ones the restore does clear (D-424, D-472, F-306).
       'playlistSorts': '{"9":"alpha:asc"}',
       'unsyncedLyrics': ['99'],
       'handWrittenLyrics': ['99'],
@@ -52,10 +52,11 @@ void main() {
     await stageFullRestore(_v14, staging);
     expect(await apply(prefs), isTrue);
 
-    for (final k in ['playlistSorts', 'unsyncedLyrics', 'handWrittenLyrics', 'manualRomanization']) {
+    const cleared = {'playlistSorts', 'unsyncedLyrics', 'handWrittenLyrics', 'manualRomanization', 'reviewDismissed', 'reviewChecked', 'notDuplicates'};
+    for (final k in cleared) {
       expect(prefs.containsKey(k), isFalse, reason: '$k is cleared today');
     }
-    for (final k in stale.keys.where((k) => !{'playlistSorts', 'unsyncedLyrics', 'handWrittenLyrics', 'manualRomanization'}.contains(k))) {
+    for (final k in stale.keys.where((k) => !cleared.contains(k))) {
       expect(prefs.get(k), stale[k], reason: '$k still names ids of the database that was replaced');
     }
   });
