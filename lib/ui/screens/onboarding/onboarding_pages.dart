@@ -12,7 +12,6 @@ import '../../../core/constants.dart' show kEnableYoutube;
 import '../../../core/permissions.dart';
 import '../../../core/platform.dart' show isAndroid, resolveDefaultFolders;
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/exportify_providers.dart';
 import '../../../providers/folder_actions.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/memory_providers.dart';
@@ -22,7 +21,6 @@ import '../../../providers/settings_providers.dart';
 import '../../../services/scanner/library_scanner.dart' show ScanProgress;
 import '../../theme/tokens.dart';
 import '../../../core/storage_volumes.dart' show sdRootOf;
-import '../import/exportify_remind_choice.dart';
 import '../../../providers/storage_providers.dart' show sdVolumesProvider;
 import 'onboarding_screen.dart' show onboardingPageCount;
 
@@ -453,40 +451,6 @@ class OnlinePage extends ConsumerWidget {
   }
 }
 
-/// Optional: how to bring Spotify playlists in, and the reminder (off).
-class SpotifyPage extends ConsumerWidget {
-  const SpotifyPage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final lines = l.onboardingSpotifyBody.split('\n');
-    return _Page(
-      index: 4,
-      icon: Icons.playlist_add_rounded,
-      title: l.onboardingSpotifyTitle,
-      children: [
-        for (final line in lines) _body(context, line),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => openExportify(ref),
-            icon: const Icon(Icons.open_in_new_rounded),
-            label: Text(l.csvImportOpenExportify),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          l.exportifyRemindTitle,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        const ExportifyRemindChoice(),
-      ],
-    );
-  }
-}
-
 class SharePage extends StatelessWidget {
   const SharePage({super.key});
 
@@ -495,7 +459,7 @@ class SharePage extends StatelessWidget {
     final l = context.l10n;
     final cc = context.cc;
     return _Page(
-      index: 5,
+      index: 4,
       icon: Icons.devices_rounded,
       title: l.onboardingShareTitle,
       children: [

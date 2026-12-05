@@ -60,4 +60,34 @@ void main() {
     expect(prefs.containsKey('testRetiredFlag'), isFalse);
     expect(prefs.getString('theme'), 'oled');
   });
+
+  test('a 1.9.0 backup holding the keys removed in phase 182 restores without error and they are gone', () async {
+    final dir = Directory.systemTemp.createTempSync('retk');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final staging = Directory(p.join(dir.path, 'restore'));
+    await stageFullRestore(File('test/fixtures/backup/v28_backup.zip'), staging);
+    final sf = File(p.join(staging.path, 'settings.json'));
+    final json = jsonDecode(sf.readAsStringSync()) as Map<String, dynamic>;
+    json['shazamAutoDownload'] = {'t': 'bool', 'v': true};
+    json['exportifyRemindDays'] = {'t': 'int', 'v': 14};
+    json['exportifySnoozeUntil'] = {'t': 'int', 'v': 1700000000000};
+    json['exportifyOpenedAt'] = {'t': 'int', 'v': 1700000000000};
+    sf.writeAsStringSync(jsonEncode(json));
+    expect(
+      await applyPendingRestore(
+        dbFile: File(p.join(dir.path, 'codecore.sqlite')),
+        staging: staging,
+        prefs: prefs,
+        coversDir: Directory(p.join(dir.path, 'covers')),
+        schemaVersion: kSchemaVersion,
+      ),
+      isTrue,
+    );
+    for (final k in ['shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt']) {
+      expect(prefs.containsKey(k), isFalse, reason: k);
+    }
+    expect(prefs.getString('theme'), 'oled');
+  });
 }

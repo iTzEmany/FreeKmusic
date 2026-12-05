@@ -5537,40 +5537,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non riesco a leggere le playlist dello ZIP';
 
   @override
-  String get exportifyRemindTitle => 'Ricordami di sincronizzare con Spotify';
-
-  @override
-  String get exportifyRemindOff => 'Spento';
-
-  @override
-  String exportifyRemindDays(int days) {
-    return '$days giorni';
-  }
-
-  @override
-  String get exportifyCardTitle =>
-      'È ora di sincronizzare le playlist con Spotify';
-
-  @override
-  String get exportifyCardOpen => 'Apri Exportify';
-
-  @override
-  String get exportifyCardLater => 'Più tardi';
-
-  @override
-  String get exportifyFoundTitle => 'Trovata l’esportazione di Exportify';
-
-  @override
-  String get exportifyFoundSync => 'Sincronizza';
-
-  @override
-  String get onboardingSpotifyTitle => 'Playlist da Spotify';
-
-  @override
-  String get onboardingSpotifyBody =>
-      'Su exportify.net scarichi le tue playlist di Spotify in un file. FreeKmusic lo prende e le aggiorna qui.\nNon serve collegare nessun account: il file lo scarichi tu.';
-
-  @override
   String get deezerMeta => 'Metadati da Deezer';
 
   @override
@@ -7704,13 +7670,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get extRefresh => 'Aggiorna';
-
-  @override
-  String get shazamAutoDownload => 'Scarica i brani da Shazam';
-
-  @override
-  String get shazamAutoDownloadHint =>
-      'Ogni brano aggiunto a «Da Shazam» si scarica anche.';
 
   @override
   String shazamAdded(String title) {

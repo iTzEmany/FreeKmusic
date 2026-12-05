@@ -3567,23 +3567,6 @@
   "exportifySyncFailed": "Sincronizzazione non riuscita",
   "exportifySyncEntryFailed": "Non riesco a leggere questa playlist",
   "exportifySyncLoadFailed": "Non riesco a leggere le playlist dello ZIP",
-  "exportifyRemindTitle": "Ricordami di sincronizzare con Spotify",
-  "exportifyRemindOff": "Spento",
-  "exportifyRemindDays": "{days} giorni",
-  "@exportifyRemindDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "exportifyCardTitle": "È ora di sincronizzare le playlist con Spotify",
-  "exportifyCardOpen": "Apri Exportify",
-  "exportifyCardLater": "Più tardi",
-  "exportifyFoundTitle": "Trovata l’esportazione di Exportify",
-  "exportifyFoundSync": "Sincronizza",
-  "onboardingSpotifyTitle": "Playlist da Spotify",
-  "onboardingSpotifyBody": "Su exportify.net scarichi le tue playlist di Spotify in un file. FreeKmusic lo prende e le aggiorna qui.\nNon serve collegare nessun account: il file lo scarichi tu.",
   "deezerMeta": "Metadati da Deezer",
   "deezerMetaHint": "Solo dati (copertine, numeri di traccia), mai musica",
   "deezerMetaNote": "Uso privato e non commerciale. Le condizioni di Deezer vietano di promuovere lo scaricamento non autorizzato, e FreeKmusic scarica da YouTube: è un rischio tuo.",
@@ -4514,8 +4497,6 @@
   "extSavedPartial": "Salvata come «{name}»: {found} su {total}",
   "@extSavedPartial": {"placeholders": {"name": {"type": "String"}, "found": {"type": "int"}, "total": {"type": "int"}}},
   "extRefresh": "Aggiorna",
-  "shazamAutoDownload": "Scarica i brani da Shazam",
-  "shazamAutoDownloadHint": "Ogni brano aggiunto a «Da Shazam» si scarica anche.",
   "shazamAdded": "Aggiunto a Da Shazam: {title}",
   "@shazamAdded": {"description": "Snackbar of a song shared from Shazam.", "placeholders": {"title": {"type": "String"}}},
   "shazamDuplicate": "Già in Da Shazam: {title}",

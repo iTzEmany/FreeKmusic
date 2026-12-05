@@ -66,7 +66,7 @@ size lib/data/db/tables.dart 642
 size lib/data/repositories/playlist_sync_repository.dart 610
 size lib/data/repositories/podcast_repository.dart 644
 size lib/data/repositories/track_repository.dart 1552
-size lib/data/settings/settings_store.dart 1232
+size lib/data/settings/settings_store.dart 1207
 size lib/providers/continue_providers.dart 877
 size lib/providers/jam_providers.dart 1081
 size lib/providers/move_providers.dart 657
@@ -91,7 +91,7 @@ size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 723
 size lib/ui/screens/now_playing/queue_sheet.dart 632
 size lib/ui/screens/podcast/podcast_detail_screen.dart 642
-size lib/ui/screens/settings/settings_pages.dart 797
+size lib/ui/screens/settings/settings_pages.dart 782
 size lib/ui/screens/youtube/online_results.dart 620
 size lib/ui/widgets/track_actions.dart 996
 size lib/ui/widgets/track_row.dart 878

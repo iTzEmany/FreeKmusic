@@ -34,7 +34,10 @@ const kBackupFormat = 1;
 
 /// Keys of removed features (phase 182): removed from the preferences at every start and after a restore,
 /// so an old backup cannot bring them back. Never put a live key here.
-const kRetiredSettingKeys = <String>{};
+const kRetiredSettingKeys = <String>{
+  'shazamAutoDownload', // 182.2: «Scarica i brani da Shazam»
+  'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt', // 182.3: the Exportify reminder
+};
 
 /// Removes the retired keys (or [keys], for tests) that are present; never touches any other key and never throws on an odd value.
 Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String> keys = kRetiredSettingKeys}) async {
