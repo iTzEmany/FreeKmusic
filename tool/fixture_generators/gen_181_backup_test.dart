@@ -93,7 +93,7 @@ void main() {
       'lastQueueIds': ['1', '2', '3'], 'lastQueueUser': 0, 'lastIndex': 1, 'lastPositionMs': 1234,
       'lastContextKind': 1, 'lastContextName': 'Mine', 'lastListKey': 'all',
       'offlinePlaylists': ['s:1', 'p:00000000-0000-4000-8000-000000000001'],
-      'prefetchOnMobile': false, 'jamNames': ['Anna', 'Luca'],
+      'prefetchOnMobile': false,
     });
     final prefs = await SharedPreferences.getInstance();
     final covers = Directory(p.join(out.path, 'covers-src'))..createSync();

@@ -9,6 +9,8 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Characterization (phase 181.5): a backup written by v1.9.0 (schema 28, id-bound preferences, user_data.json)
+// (produced unmodified by tool/fixture_generators/gen_181_backup_test.dart run on the tag; the manifest uses the
+// generator's fixed clock, while user_data.json's top-level createdAt is the wall clock of the run, as v1.9.0 writes it)
 // and the old v14 one restore with «Sostituisci» and merge with «Unisci» without losing anything the app keeps today.
 final _v28 = File('test/fixtures/backup/v28_backup.zip');
 final _v14 = File('test/fixtures/backup/v14_backup.zip');

@@ -19,9 +19,11 @@ Future<Map<String, bool>> usesMobileData(SettingsStore store) async {
   final s = store.readSettings();
   return {
     // stream_providers.dart: `prefetchOnMetered: () => settings.prefetchOnMobile`.
-    'prefetch': s.prefetchOnMobile,
+    // KEY-ONLY: echoes the setting, not the real decision (a closure, untestable without a lib change). Phase 185 must add a test on the real predicate.
+    'prefetch (key-only)': s.prefetchOnMobile,
     // enrich_completer_providers.dart: the run stops when `net.metered && !settings.enrichOnMetered`.
-    'enrich': s.enrichOnMetered,
+    // KEY-ONLY: echoes the setting, not the real decision (a closure, untestable without a lib change). Phase 185 must add a test on the real predicate.
+    'enrich (key-only)': s.enrichOnMetered,
     // Casuale+, Daylist, genre mix and similar songs: blocked when `unmeteredOnly && metered`.
     'suggestions': shufflePlusBlock(jam: false, toolAvailable: true, metered: true, unmeteredOnly: s.shufflePlusUnmeteredOnly, stopped: false) != ShufflePlusBlock.metered,
     // The release round is due on mobile data unless `releasesUnmeteredOnly`.
@@ -37,13 +39,13 @@ void main() {
   });
 
   test('with the defaults only pre-loading and the release round use mobile data', () async {
-    expect(await usesMobileData(await _store({})), {'prefetch': true, 'enrich': false, 'suggestions': false, 'releases': true});
+    expect(await usesMobileData(await _store({})), {'prefetch (key-only)': true, 'enrich (key-only)': false, 'suggestions': false, 'releases': true});
   });
 
   test('each key flips only its own function (the table phase 185 must keep)', () async {
     final flips = <(String, Object), String>{
-      ('prefetchOnMobile', false): 'prefetch',
-      ('enrichOnMetered', true): 'enrich',
+      ('prefetchOnMobile', false): 'prefetch (key-only)',
+      ('enrichOnMetered', true): 'enrich (key-only)',
       ('shufflePlusUnmeteredOnly', false): 'suggestions',
       ('releasesUnmeteredOnly', true): 'releases',
     };
@@ -57,6 +59,6 @@ void main() {
 
   test('all four flipped from their defaults give the opposite table', () async {
     final s = await _store({'prefetchOnMobile': false, 'enrichOnMetered': true, 'shufflePlusUnmeteredOnly': false, 'releasesUnmeteredOnly': true});
-    expect(await usesMobileData(s), {'prefetch': false, 'enrich': true, 'suggestions': true, 'releases': false});
+    expect(await usesMobileData(s), {'prefetch (key-only)': false, 'enrich (key-only)': true, 'suggestions': true, 'releases': false});
   });
 }
