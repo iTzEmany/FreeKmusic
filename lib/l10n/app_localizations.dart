@@ -1417,7 +1417,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareHint.
   ///
   /// In it, this message translates to:
-  /// **'Sullo stesso Wi‑Fi, apri «Ricevi» sull’altro dispositivo e inserisci indirizzo e PIN.'**
+  /// **'Sullo stesso Wi‑Fi, sull’altro dispositivo apri «Collegamento manuale» e inserisci indirizzo e PIN.'**
   String get shareHint;
 
   /// No description provided for @shareAction.
@@ -1642,23 +1642,11 @@ abstract class AppLocalizations {
   /// **'Ricezione {done}/{total}'**
   String receivingProgress(int done, int total);
 
-  /// No description provided for @manualConnection.
-  ///
-  /// In it, this message translates to:
-  /// **'Collegamento manuale (IP e PIN)'**
-  String get manualConnection;
-
   /// No description provided for @receiveFromLan.
   ///
   /// In it, this message translates to:
   /// **'Ricevi dalla rete locale'**
   String get receiveFromLan;
-
-  /// No description provided for @receiveFromLanDesktopHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Così questo computer resta visibile agli altri dispositivi anche dopo un riavvio, senza tenere aperta questa schermata.'**
-  String get receiveFromLanDesktopHint;
 
   /// No description provided for @receiveFromLanHint.
   ///
@@ -15138,6 +15126,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Resta solo il più recente (abbinato il {date}). Per inviare di nuovo agli altri senza PIN dovrete abbinarvi ancora.'**
   String trustedRemoveOldBody(String date);
+
+  /// No description provided for @trustedRemoveOldKept.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 dispositivo segnato come «mio» resta} other{{count} dispositivi segnati come «miei» restano}}.'**
+  String trustedRemoveOldKept(int count);
 
   /// No description provided for @jamBrokerRemoveTitle.
   ///

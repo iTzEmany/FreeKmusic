@@ -277,4 +277,39 @@ void main() {
       await h.dispose(tester);
     },
   );
+
+  testWidgets(
+    '«Rimuovi i vecchi»: names are grouped ignoring case, a device marked mine is never removed and the dialog says so',
+    (tester) async {
+      _tall(tester);
+      final h = await Harness.create(tester);
+      TrustedDevice d(String id, String name, int day, {bool mine = false}) => TrustedDevice(
+        id: id,
+        name: name,
+        fingerprint: '${id}1f309bc77d24e10ffee0011',
+        pairedAt: 1700000000000 + day * 86400000,
+        mine: mine,
+      );
+      final devices = TrustedDevices([
+        d('a1', 'mi a3', 1, mine: true),
+        d('a2', 'Mi A3', 2),
+        d('a3', 'MI A3', 3),
+      ]);
+      await tester.runAsync(() => h.store.writeTrustedDevicesRaw(devices.encode()));
+      await h.pump(
+        tester,
+        const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+      );
+      final tile = find.text('Rimuovi i vecchi «MI A3» (1)');
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 dispositivo segnato come «mio» resta'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Rimuovi')));
+      await tester.pumpAndSettle();
+      final left = TrustedDevices.decode(h.store.readTrustedDevicesRaw()).all;
+      expect(left.map((d) => d.id).toSet(), {'a1', 'a3'});
+      await h.dispose(tester);
+    },
+  );
 }

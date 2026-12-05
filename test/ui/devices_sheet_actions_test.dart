@@ -4,6 +4,9 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
 import 'package:codecore/providers/share_providers.dart' show TrustedDevicesNotifier, trustedDevicesProvider;
 import 'package:codecore/services/share/discovery.dart';
+import 'package:codecore/services/share/offers.dart';
+import 'package:codecore/services/share/playlist_sync.dart';
+import 'package:codecore/services/share/sync_client.dart' show SyncError, SyncException;
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/devices/devices_sheet.dart';
 import 'package:codecore/ui/widgets/track_actions.dart';
@@ -15,12 +18,23 @@ import '../support/app_harness.dart';
 const _peer = Peer(id: 'p', name: 'Pc', host: '10.0.0.2', port: 1, platform: 'linux');
 
 class _Hub extends ShareHubNotifier {
-  _Hub({this.active = true, this.peers = const [_peer]});
+  _Hub({this.active = true, this.peers = const [_peer], this.outgoing = const []});
   final bool active;
   final List<Peer> peers;
+  final List<OutgoingOffer> outgoing;
   List<Track>? sent;
+  final planned = <String>[];
+  final cancelled = <String>[];
   @override
-  ShareHubState build() => ShareHubState(active: active, peers: peers);
+  ShareHubState build() => ShareHubState(active: active, peers: peers, outgoing: outgoing);
+  @override
+  Future<SyncPlan> planPlaylistSync(TrustedDevice device) async {
+    planned.add(device.id);
+    throw const SyncException(SyncError.unreachable);
+  }
+
+  @override
+  Future<void> cancelOutgoing(OutgoingOffer offer, Peer? peer) async => cancelled.add(offer.offerId);
   @override
   Future<void> enter() async {}
   @override
@@ -37,6 +51,21 @@ class _Visible extends SettingsNotifier {
   AppSettings build() => const AppSettings(receiveFromLan: true);
 }
 
+class _Homonyms extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([
+    const TrustedDevice(id: 'a', name: 'Mi A3', fingerprint: 'a1f309bc77d24e10ffee0011', pairedAt: 1700000000000),
+    const TrustedDevice(id: 'b', name: 'mi a3', fingerprint: 'b2f309bc77d24e10ffee0011', pairedAt: 1700086400000),
+  ]);
+}
+
+class _Peer1 extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([
+    const TrustedDevice(id: 'p', name: 'Pc', fingerprint: 'fp', pairedAt: 1),
+  ]);
+}
+
 class _Trusted extends TrustedDevicesNotifier {
   @override
   TrustedDevices build() => TrustedDevices([
@@ -45,7 +74,7 @@ class _Trusted extends TrustedDevicesNotifier {
 }
 
 void main() {
-  Future<(Harness, _Hub)> open(WidgetTester t, {_Hub? hub, List<int>? ids, bool trusted = false, bool visible = false, bool settle = true}) async {
+  Future<(Harness, _Hub)> open(WidgetTester t, {_Hub? hub, List<int>? ids, bool trusted = false, bool homonyms = false, bool peerTrusted = false, bool visible = false, bool settle = true}) async {
     t.view.physicalSize = const Size(600, 1800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -62,6 +91,8 @@ void main() {
         shareHubProvider.overrideWith(() => hb),
         if (visible) settingsProvider.overrideWith(_Visible.new),
         if (trusted) trustedDevicesProvider.overrideWith(_Trusted.new),
+        if (homonyms) trustedDevicesProvider.overrideWith(_Homonyms.new),
+        if (peerTrusted) trustedDevicesProvider.overrideWith(_Peer1.new),
       ],
     );
     await t.tap(find.text('open'));
@@ -147,6 +178,7 @@ void main() {
   testWidgets('not visible: the sheet offers «Ricevi dalla rete locale» instead of searching', (t) async {
     final (h, _) = await open(t, hub: _Hub(active: false, peers: const []));
     expect(find.text('Ricevi dalla rete locale'), findsOneWidget);
+    expect(find.textContaining('notifica fissa'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await h.dispose(t);
   });
@@ -174,6 +206,39 @@ void main() {
     await t.tap(find.widgetWithText(FilledButton, 'Invia'));
     await sent(t);
     expect(hub.sent!.map((e) => e.id), [track.id]);
+    await t.pumpAndSettle(const Duration(seconds: 10));
+    await h.dispose(t);
+  });
+
+  testWidgets('two paired devices with the same name (any case) that are off the network show different lines', (t) async {
+    final (h, _) = await open(t, hub: _Hub(peers: const []), homonyms: true, visible: true);
+    final lines = find.textContaining('abbinato il');
+    expect(lines, findsNWidgets(2));
+    expect({for (final e in lines.evaluate()) (e.widget as Text).data}.length, 2);
+    await h.dispose(t);
+  });
+
+  testWidgets('«Sincronizza» is on a paired peer only and starts the sync with it', (t) async {
+    var (h, hub) = await open(t);
+    expect(find.text('Sincronizza'), findsNothing);
+    await h.dispose(t);
+    (h, hub) = await open(t, peerTrusted: true);
+    await t.tap(find.text('Sincronizza'));
+    await sent(t);
+    expect(hub.planned, ['p']);
+    await t.pumpAndSettle(const Duration(seconds: 10));
+    await h.dispose(t);
+  });
+
+  testWidgets('a sent request that is still open can be cancelled; a finished one cannot', (t) async {
+    final open1 = OutgoingOffer(offerId: 'o1', toId: 'p', toName: 'Pc', token: 't', entries: {});
+    final done = OutgoingOffer(offerId: 'o2', toId: 'p', toName: 'Pc', token: 't', entries: {})..status = OfferStatus.done;
+    final (h, hub) = await open(t, hub: _Hub(outgoing: [open1, done]));
+    await t.scrollUntilVisible(find.text('Richieste inviate'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.byTooltip('Annulla'), findsOneWidget);
+    await t.tap(find.byTooltip('Annulla'));
+    await t.pump();
+    expect(hub.cancelled, ['o1']);
     await t.pumpAndSettle(const Duration(seconds: 10));
     await h.dispose(t);
   });

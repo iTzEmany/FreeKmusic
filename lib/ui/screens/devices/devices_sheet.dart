@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/continue_providers.dart';
 import '../../../providers/jam_nearby_providers.dart';
@@ -22,10 +21,12 @@ import '../jam/jam_remote_sheets.dart';
 import '../jam/jam_screen.dart';
 import '../jam/speaker_notices.dart' show joinNearbyJam, nearbyJamText;
 import '../move/move_screens.dart' show MoveRolesScreen;
+import '../../../services/share/trusted_devices.dart' show TrustedDevice;
+import '../settings/trusted_devices_tiles.dart' show trustedHomonymLine;
 import '../share/pairing_dialogs.dart';
+import '../share/share_choice.dart';
 import '../share/share_screen.dart';
 import '../share/sync_flow.dart';
-import '../share/track_picker_screen.dart';
 import 'continue_ui.dart';
 import 'peer_card.dart';
 import 'sent_requests.dart';
@@ -97,31 +98,9 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     final nav = Navigator.of(context, rootNavigator: true);
     final ids = widget.trackIds;
     final ops = ref.read(trackOpsProvider);
-    final List<Track> tracks;
-    if (ids != null) {
-      tracks = await ops.byIds(ids);
-    } else {
-      // Opened without tracks: an explicit choice, never an empty selection (F-1412).
-      final all = await showCcActionSheet<bool>(
-        context: context,
-        groups: [
-          [
-            CcAction(icon: Icons.library_music_rounded, label: l.shareAll, value: true),
-            CcAction(icon: Icons.checklist_rounded, label: l.sharePick, value: false),
-          ],
-        ],
-      );
-      if (all == null || !mounted) return;
-      if (all) {
-        tracks = await ops.all();
-      } else {
-        final picked = await nav.push<Set<int>>(
-          MaterialPageRoute(builder: (_) => const TrackPickerScreen(initial: {})),
-        );
-        if (picked == null || picked.isEmpty || !mounted) return;
-        tracks = await ops.byIds(picked.toList());
-      }
-    }
+    final chosen = ids ?? await askTracksToShare(context, ref);
+    if (chosen == null || !mounted) return;
+    final tracks = await ops.byIds(chosen);
     if (tracks.isEmpty) {
       if (mounted) showMsg(context, l.offerChooseFirst);
       return;
@@ -285,14 +264,18 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
   List<Widget> _unreachable(List<Peer> peers) {
     final l = context.l10n;
     final continuing = ref.watch(continueProvider.select((s) => {for (final p in s.peers) p.id}));
+    final all = ref.watch(trustedDevicesProvider).all;
+    bool homonym(TrustedDevice d) => all.where((o) => o.name.toLowerCase() == d.name.toLowerCase()).length > 1;
     return [
-      for (final d in ref.watch(trustedDevicesProvider).all)
+      for (final d in all)
         if (!peers.any((p) => p.id == d.id) && !continuing.contains(d.id))
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.devices_rounded),
             title: Text(d.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(l.continueUnreachable),
+            subtitle: Text(
+              homonym(d) ? '${l.continueUnreachable}\n${trustedHomonymLine(context, d)}' : l.continueUnreachable,
+            ),
           ),
     ];
   }
@@ -428,6 +411,7 @@ class _NoPeers extends ConsumerWidget {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l.devicesVisibleTitle),
+            subtitle: Text(l.receiveFromLanHint),
             value: visible,
             onChanged: (v) => ref
                 .read(settingsProvider.notifier)

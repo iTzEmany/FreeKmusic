@@ -803,7 +803,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Im selben WLAN auf dem anderen Gerät „Empfangen“ öffnen und Adresse und PIN eingeben.';
+      'Im selben WLAN auf dem anderen Gerät „Manuelle Verbindung“ öffnen und Adresse und PIN eingeben.';
 
   @override
   String get shareAction => 'Teilen';
@@ -931,14 +931,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get manualConnection => 'Manuelle Verbindung (IP und PIN)';
-
-  @override
   String get receiveFromLan => 'Aus dem lokalen Netzwerk empfangen';
-
-  @override
-  String get receiveFromLanDesktopHint =>
-      'So bleibt dieser Computer auch nach einem Neustart für andere Geräte sichtbar, ohne dass dieser Bildschirm offen bleiben muss.';
 
   @override
   String get receiveFromLanHint =>
@@ -9855,6 +9848,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String trustedRemoveOldBody(String date) {
     return 'Nur das neueste (gekoppelt am $date) bleibt. Für die anderen müsst ihr euch erneut koppeln, um ohne PIN zu senden.';
+  }
+
+  @override
+  String trustedRemoveOldKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count als „mein“ markierte Geräte bleiben',
+      one: '1 als „mein“ markiertes Gerät bleibt',
+    );
+    return '$_temp0.';
   }
 
   @override

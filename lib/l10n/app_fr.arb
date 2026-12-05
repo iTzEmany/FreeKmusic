@@ -384,7 +384,7 @@
   "shareErrFailed": "Échec du transfert",
   "shareNoNetwork": "Aucun réseau local trouvé",
   "shareFirewall": "Windows peut demander l’autorisation du pare-feu lors du premier partage.",
-  "shareHint": "Sur le même Wi‑Fi, ouvrez « Recevoir » sur l’autre appareil et saisissez l’adresse et le PIN.",
+  "shareHint": "Sur le même Wi‑Fi, ouvrez « Connexion manuelle » sur l’autre appareil et saisissez l’adresse et le PIN.",
   "shareAction": "Partager",
   "shareCopied": "Texte copié dans le presse-papiers",
   "sendToDeviceMenu": "Envoyer à un appareil",
@@ -470,9 +470,7 @@
       }
     }
   },
-  "manualConnection": "Connexion manuelle (IP et PIN)",
   "receiveFromLan": "Recevoir depuis le réseau local",
-  "receiveFromLanDesktopHint": "Ainsi cet ordinateur reste visible des autres appareils même après un redémarrage, sans garder cet écran ouvert.",
   "receiveFromLanHint": "Rend l’appareil visible et reçoit les demandes même en arrière-plan. Sur Android, une notification permanente permet de le désactiver",
   "receiveServiceTitle": "FreeKmusic est visible sur le réseau",
   "receiveServiceText": "Prêt à recevoir des titres des appareils à proximité",
@@ -5221,6 +5219,8 @@
   "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
   "trustedRemoveOldBody": "Seul le plus récent (associé le {date}) reste. Pour envoyer de nouveau aux autres sans code, il faudra vous associer à nouveau.",
   "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "trustedRemoveOldKept": "{count, plural, one{1 appareil marqué « à moi » reste} other{{count} appareils marqués « à moi » restent}}.",
+  "@trustedRemoveOldKept": {"placeholders": {"count": {"type": "int"}}},
   "jamBrokerRemoveTitle": "Retirer le broker {broker} ?",
   "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
   "jamBrokerRemoveBody": "Il sort de la liste ; vous pouvez le rajouter ou rétablir ceux par défaut.",

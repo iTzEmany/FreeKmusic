@@ -408,7 +408,7 @@
   "shareErrFailed": "Trasferimento non riuscito",
   "shareNoNetwork": "Nessuna rete locale trovata",
   "shareFirewall": "Windows può chiedere il permesso del firewall alla prima condivisione.",
-  "shareHint": "Sullo stesso Wi‑Fi, apri «Ricevi» sull’altro dispositivo e inserisci indirizzo e PIN.",
+  "shareHint": "Sullo stesso Wi‑Fi, sull’altro dispositivo apri «Collegamento manuale» e inserisci indirizzo e PIN.",
   "shareAction": "Condividi",
   "shareCopied": "Testo copiato negli appunti",
   "sendToDeviceMenu": "Invia a un dispositivo",
@@ -494,9 +494,7 @@
       }
     }
   },
-  "manualConnection": "Collegamento manuale (IP e PIN)",
   "receiveFromLan": "Ricevi dalla rete locale",
-  "receiveFromLanDesktopHint": "Così questo computer resta visibile agli altri dispositivi anche dopo un riavvio, senza tenere aperta questa schermata.",
   "receiveFromLanHint": "Rende il dispositivo visibile e riceve richieste anche in background. Su Android mostra una notifica fissa con cui puoi disattivarlo",
   "receiveServiceTitle": "FreeKmusic è visibile sulla rete",
   "receiveServiceText": "Pronto a ricevere brani dai dispositivi vicini",
@@ -5733,6 +5731,8 @@
   "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
   "trustedRemoveOldBody": "Resta solo il più recente (abbinato il {date}). Per inviare di nuovo agli altri senza PIN dovrete abbinarvi ancora.",
   "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "trustedRemoveOldKept": "{count, plural, one{1 dispositivo segnato come «mio» resta} other{{count} dispositivi segnati come «miei» restano}}.",
+  "@trustedRemoveOldKept": {"placeholders": {"count": {"type": "int"}}},
   "jamBrokerRemoveTitle": "Rimuovere il broker {broker}?",
   "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
   "jamBrokerRemoveBody": "Esce dalla lista; puoi aggiungerlo di nuovo o ripristinare quelli predefiniti.",

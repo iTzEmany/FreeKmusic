@@ -804,7 +804,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Na mesma rede Wi‑Fi, abra «Receber» no outro dispositivo e introduza o endereço e o PIN.';
+      'Na mesma rede Wi‑Fi, abra «Ligação manual» no outro dispositivo e introduza o endereço e o PIN.';
 
   @override
   String get shareAction => 'Partilhar';
@@ -932,14 +932,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get manualConnection => 'Ligação manual (IP e PIN)';
-
-  @override
   String get receiveFromLan => 'Receber da rede local';
-
-  @override
-  String get receiveFromLanDesktopHint =>
-      'Assim este computador continua visível para os outros dispositivos mesmo após um reinício, sem manter este ecrã aberto.';
 
   @override
   String get receiveFromLanHint =>
@@ -9824,6 +9817,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String trustedRemoveOldBody(String date) {
     return 'Fica só o mais recente (emparelhado em $date). Para enviar de novo aos outros sem PIN, terão de emparelhar outra vez.';
+  }
+
+  @override
+  String trustedRemoveOldKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dispositivos marcados como «meus» ficam',
+      one: '1 dispositivo marcado como «meu» fica',
+    );
+    return '$_temp0.';
   }
 
   @override

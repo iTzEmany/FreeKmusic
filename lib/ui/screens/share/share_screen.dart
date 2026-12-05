@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/share_hub.dart';
+import '../../../providers/share_providers.dart' show shareControllerProvider;
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import 'manual_share.dart';
@@ -28,6 +29,7 @@ class ShareScreen extends ConsumerStatefulWidget {
 
 class _ShareScreenState extends ConsumerState<ShareScreen> {
   late final ShareHubNotifier _hub;
+  late final ManualShareModel _manual;
 
   @override
   void initState() {
@@ -35,12 +37,14 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     // Captured now: `ref` must not be used from dispose().
     _hub = ref.read(shareHubProvider.notifier);
     _hub.enter();
+    _manual = ManualShareModel(ref.read(shareControllerProvider));
   }
 
   @override
   void dispose() {
     // Leaving does not stop open outgoing offers: the hub keeps serving them.
     _hub.leave();
+    _manual.dispose();
     super.dispose();
   }
 
@@ -71,11 +75,17 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                     ],
                   ),
                 ),
-              Text(l.shareManualIntro, style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                l.shareManualIntro,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               if (widget.openDevices != null)
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton(onPressed: widget.openDevices, child: Text(l.shareOpenDevices)),
+                  child: TextButton(
+                    onPressed: widget.openDevices,
+                    child: Text(l.shareOpenDevices),
+                  ),
                 ),
               const SizedBox(height: CcDims.gap8),
             ],
@@ -86,14 +96,20 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(l.receiveFromLan),
                   subtitle: Text(l.receiveFromLanHint),
-                  value: ref.watch(settingsProvider.select((s) => s.receiveFromLan)),
+                  value: ref.watch(
+                    settingsProvider.select((s) => s.receiveFromLan),
+                  ),
                   // The hub reacts to this setting (service, notification, discovery).
-                  onChanged: (v) =>
-                      ref.read(settingsProvider.notifier).update((s) => s.copyWith(receiveFromLan: v)),
+                  onChanged: (v) => ref
+                      .read(settingsProvider.notifier)
+                      .update((s) => s.copyWith(receiveFromLan: v)),
                 ),
               ),
               const Divider(height: 32),
-              ManualShare(initialTrackIds: widget.initialTrackIds),
+              ManualShare(
+                model: _manual,
+                initialTrackIds: widget.initialTrackIds,
+              ),
             ],
           ),
         ),

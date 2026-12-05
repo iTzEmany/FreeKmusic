@@ -755,7 +755,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       } on Object catch (e, st) {
         // Files already published still get their row and tags; the offer fails after that.
         failure = e;
-        failureSt = st;
+        failureSt = st; o.fileProgress = 0;
       }
       if (saved.isNotEmpty && base != null) {
         await ref

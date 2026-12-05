@@ -384,7 +384,7 @@
   "shareErrFailed": "Falha na transferência",
   "shareNoNetwork": "Nenhuma rede local encontrada",
   "shareFirewall": "O Windows pode pedir autorização da firewall na primeira partilha.",
-  "shareHint": "Na mesma rede Wi‑Fi, abra «Receber» no outro dispositivo e introduza o endereço e o PIN.",
+  "shareHint": "Na mesma rede Wi‑Fi, abra «Ligação manual» no outro dispositivo e introduza o endereço e o PIN.",
   "shareAction": "Partilhar",
   "shareCopied": "Texto copiado para a área de transferência",
   "sendToDeviceMenu": "Enviar para um dispositivo",
@@ -470,9 +470,7 @@
       }
     }
   },
-  "manualConnection": "Ligação manual (IP e PIN)",
   "receiveFromLan": "Receber da rede local",
-  "receiveFromLanDesktopHint": "Assim este computador continua visível para os outros dispositivos mesmo após um reinício, sem manter este ecrã aberto.",
   "receiveFromLanHint": "Torna o dispositivo visível e recebe pedidos mesmo em segundo plano. No Android mostra uma notificação fixa com a qual pode desativá-lo",
   "receiveServiceTitle": "O FreeKmusic está visível na rede",
   "receiveServiceText": "Pronto para receber faixas de dispositivos próximos",
@@ -5197,6 +5195,8 @@
   "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
   "trustedRemoveOldBody": "Fica só o mais recente (emparelhado em {date}). Para enviar de novo aos outros sem PIN, terão de emparelhar outra vez.",
   "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "trustedRemoveOldKept": "{count, plural, one{1 dispositivo marcado como «meu» fica} other{{count} dispositivos marcados como «meus» ficam}}.",
+  "@trustedRemoveOldKept": {"placeholders": {"count": {"type": "int"}}},
   "jamBrokerRemoveTitle": "Remover o broker {broker}?",
   "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
   "jamBrokerRemoveBody": "Sai da lista; podes voltar a adicioná-lo ou repor os predefinidos.",

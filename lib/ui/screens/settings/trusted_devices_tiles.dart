@@ -28,6 +28,10 @@ String _date(BuildContext context, int ms) =>
     DateFormat.yMMMd(Localizations.localeOf(context).toString())
         .format(DateTime.fromMillisecondsSinceEpoch(ms));
 
+/// «fingerprint · paired on»: tells same-name devices apart (F-720).
+String trustedHomonymLine(BuildContext context, TrustedDevice d) =>
+    context.l10n.trustedFpPaired(formatFingerprint(d.fingerprint, groups: 2), _date(context, d.pairedAt));
+
 /// Same-name devices: keeps the most recently paired one (the stored data has no «last seen»).
 class _RemoveOldTile extends ConsumerWidget {
   const _RemoveOldTile({required this.group});
@@ -38,10 +42,13 @@ class _RemoveOldTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final keep = group.reduce((a, b) => b.pairedAt > a.pairedAt ? b : a);
+    // A device marked «mine» is never removed: its sync and inventory would be lost.
     final old = [
       for (final d in group)
-        if (d.id != keep.id) d,
+        if (d.id != keep.id && !d.mine) d,
     ];
+    final kept = group.where((d) => d.id != keep.id && d.mine).length;
+    if (old.isEmpty) return const SizedBox.shrink();
     return ListTile(
       leading: const Icon(Icons.cleaning_services_outlined),
       title: Text(l.trustedRemoveOld(keep.name, old.length)),
@@ -51,7 +58,8 @@ class _RemoveOldTile extends ConsumerWidget {
           builder: (ctx) => AlertDialog(
             title: Text(l.trustedRemoveOldTitle(keep.name, old.length)),
             content: Text(
-              l.trustedRemoveOldBody(_date(context, keep.pairedAt)),
+              l.trustedRemoveOldBody(_date(context, keep.pairedAt)) +
+                  (kept > 0 ? '\n\n${l.trustedRemoveOldKept(kept)}' : ''),
             ),
             actions: [
               TextButton(
@@ -116,10 +124,7 @@ class _DeviceTile extends ConsumerWidget {
       title: Text(device.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         homonym
-            ? l.trustedFpPaired(
-                formatFingerprint(device.fingerprint, groups: 2),
-                paired,
-              )
+            ? trustedHomonymLine(context, device)
             : l.trustedFingerprint(formatFingerprint(device.fingerprint)),
       ),
       shape: const Border(),
