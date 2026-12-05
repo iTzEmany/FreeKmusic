@@ -152,9 +152,11 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
             : OfflineCandidate(streamKey: c.streamKey, estBytes: known[c.streamKey]!, source: c.source),
     ];
     // A song already downloaded into the library is never kept a second time in the area (F-1013).
+    // Checked on disk: a library file deleted outside the app must not make the planner drop the only copy.
     final lib = await ref.read(downloadIndexProvider.future);
+    final inLibrary = <String>{for (final k in results.keys) if (await lib.existingPathForKey(k) != null) k};
     final plan = planOffline(
-      inLibrary: {for (final k in results.keys) if (lib.pathForKey(k) != null) k},
+      inLibrary: inLibrary,
       favorites: real(fav),
       daylist: real(day),
       recent: real(recent),

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleSta
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
+import '../data/repositories/favorite_collections_repository.dart' show FavoriteCollectionsRepository;
 import '../data/settings/settings_store.dart';
 
 /// Overridden in `main` (and in tests) with an opened store.
@@ -17,7 +18,20 @@ class SettingsNotifier extends Notifier<AppSettings> {
   @override
   AppSettings build() {
     ref.onDispose(() => _debounce?.cancel());
+    // An album whose tags changed keeps its Offline mark (`a:<albumKey>`).
+    final moves = FavoriteCollectionsRepository.albumKeyMoves.listen(moveAlbumMark);
+    ref.onDispose(moves.cancel);
     return ref.read(settingsStoreProvider).readSettings();
+  }
+
+  void moveAlbumMark((String, String) m) {
+    final (o, n) = m;
+    if (!state.offlinePlaylists.contains('a:$o')) return;
+    update((s) => s.copyWith(offlinePlaylists: [
+          for (final e in s.offlinePlaylists)
+            if (e != 'a:$o' && e != 'a:$n') e,
+          'a:$n',
+        ]));
   }
 
   void update(AppSettings Function(AppSettings) change) {
@@ -39,14 +53,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setSuggestContinueHere(bool v) => update((s) => s.copyWith(suggestContinueHere: v));
 
   /// Writes a pending change now instead of waiting for the debounce.
-  void flush() {
+  Future<void> flush() async {
     if (_debounce?.isActive != true) return;
     _debounce!.cancel();
-    _save();
+    await _save();
   }
 
-  void _save() {
-    ref.read(settingsStoreProvider).writeSettings(state).catchError((
+  Future<void> _save() {
+    return ref.read(settingsStoreProvider).writeSettings(state).catchError((
       Object e,
       StackTrace st,
     ) {

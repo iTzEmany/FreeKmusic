@@ -15,6 +15,7 @@ List<SettingsGroup> mobileDataGroups(BuildContext context, WidgetRef ref) {
   final notifier = ref.read(settingsProvider.notifier);
   Future<void> set(AppSettings Function(AppSettings) f) async {
     notifier.update(f);
+    await notifier.flush(); // the controller reads the stored value
     // A release round already running must stop when its permission goes away.
     await ref.read(releaseCheckControllerProvider).optionsChanged();
   }
@@ -40,7 +41,8 @@ List<SettingsGroup> mobileDataGroups(BuildContext context, WidgetRef ref) {
           value: s.mobileData,
           onChanged: (v) => set((c) => c.copyWith(mobileData: v)),
         ),
-        if (!s.mobileData)
+        // The sentence says every job waits, so it only shows when no exception lets one through.
+        if (!s.mobileData && !s.mobileDataPrefetch && !s.mobileDataEnrich && !s.mobileDataSuggestions && !s.mobileDataReleases)
           ListTile(
             key: const ValueKey('mobile-data-why'),
             dense: true,

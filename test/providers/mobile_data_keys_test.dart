@@ -21,12 +21,9 @@ Future<SettingsStore> _store(Map<String, Object> prefs) async {
 Future<Map<String, bool>> usesMobileData(SettingsStore store) async {
   final s = store.readSettings();
   return {
-    // stream_providers.dart: `prefetchOnMetered: () => settings.mobilePrefetch`.
-    // KEY-ONLY: echoes the setting, not the real decision (a closure, untestable without a lib change). Phase 185 must add a test on the real predicate.
-    'prefetch (key-only)': s.mobilePrefetch,
-    // enrich_completer_providers.dart: the run stops when `net.metered && !settings.mobileEnrich`.
-    // KEY-ONLY: echoes the setting, not the real decision (a closure, untestable without a lib change). Phase 185 must add a test on the real predicate.
-    'enrich (key-only)': s.mobileEnrich,
+    // Pre-loading and enrichment are closures in their providers: their real decisions are proved by behaviour in
+    // stream_preparer_test (prefetchOnMetered) and enrich_completer_providers_test («mobileDataEnrich», D-683); the new
+    // keys they read are asserted by the first test below, so the table has no row that only echoes the setting.
     // Casuale+, Daylist, genre mix and similar songs: blocked when `unmeteredOnly && metered`.
     'suggestions': shufflePlusBlock(jam: false, toolAvailable: true, metered: true, unmeteredOnly: !s.mobileSuggestions, stopped: false) != ShufflePlusBlock.metered,
     // The release round is due on mobile data unless `mobileReleases` is off.
@@ -42,17 +39,20 @@ void main() {
   });
 
   test('with the defaults only pre-loading and the release round use mobile data', () async {
-    expect(await usesMobileData(await _store({})), {'prefetch (key-only)': true, 'enrich (key-only)': false, 'suggestions': false, 'releases': true});
+    expect(await usesMobileData(await _store({})), {'suggestions': false, 'releases': true});
   });
 
   test('each key flips only its own function (the table phase 185 must keep)', () async {
     final flips = <(String, Object), String>{
-      ('prefetchOnMobile', false): 'prefetch (key-only)',
-      ('enrichOnMetered', true): 'enrich (key-only)',
       ('shufflePlusUnmeteredOnly', false): 'suggestions',
       ('releasesUnmeteredOnly', true): 'releases',
     };
     final base = await usesMobileData(await _store({}));
+    // the two closure-only functions: each old key still moves exactly its own new getter
+    final p = (await _store({'prefetchOnMobile': false})).readSettings();
+    expect((p.mobilePrefetch, p.mobileEnrich), (false, false));
+    final e = (await _store({'enrichOnMetered': true})).readSettings();
+    expect((e.mobilePrefetch, e.mobileEnrich), (true, true));
     for (final e in flips.entries) {
       final got = await usesMobileData(await _store({e.key.$1: e.key.$2}));
       expect(got[e.value], !base[e.value]!, reason: e.key.$1);
@@ -62,6 +62,6 @@ void main() {
 
   test('all four flipped from their defaults give the opposite table', () async {
     final s = await _store({'prefetchOnMobile': false, 'enrichOnMetered': true, 'shufflePlusUnmeteredOnly': false, 'releasesUnmeteredOnly': true});
-    expect(await usesMobileData(s), {'prefetch (key-only)': false, 'enrich (key-only)': true, 'suggestions': true, 'releases': false});
+    expect(await usesMobileData(s), {'suggestions': true, 'releases': false});
   });
 }

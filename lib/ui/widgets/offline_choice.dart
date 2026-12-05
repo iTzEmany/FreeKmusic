@@ -32,8 +32,9 @@ Future<void> offlineChoiceFlow(BuildContext context, WidgetRef ref, {required St
   if (v == null || !context.mounted) return;
   switch (v) {
     case _Choice.forever:
-      if (marked) toggleOfflineMark(ref, mark);
-      await keepOfflineFlow(context, ref, tracks);
+      // The managed mark goes only once the downloads are queued: a declined confirm or a failure keeps the copies.
+      final started = await keepOfflineFlow(context, ref, tracks);
+      if (started && marked && context.mounted && ref.read(settingsProvider).offlinePlaylists.contains(mark)) toggleOfflineMark(ref, mark);
     case _Choice.managed:
       if (!ref.read(settingsProvider).offlineAuto) {
         if (!await showConfirm(context, title: l.offlineAutoAsk, body: l.offlineAutoAskBody, confirmLabel: l.offlineAutoAskYes)) return;

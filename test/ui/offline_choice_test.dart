@@ -117,6 +117,28 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('«Per sempre» with a declined metered confirm keeps the managed mark (R3)', (tester) async {
+    phone(tester);
+    final h = await Harness.create(tester, tracks: 3);
+    final pl = await streamPlaylist(tester, h);
+    var downloaded = 0;
+    await h.pump(tester, PlaylistDetailScreen(playlist: pl), extraOverrides: [
+      keepOfflineMeteredAskProvider.overrideWithValue((tracks) async => (count: 2, mb: 8)),
+      keepOfflineProvider.overrideWithValue((tracks) async => ++downloaded),
+    ]);
+    await settle(tester);
+    cont(tester).read(settingsProvider.notifier).update((s) => s.copyWith(offlineAuto: true, offlinePlaylists: ['p:${pl.uuid}']));
+    await tester.pump();
+    await open(tester);
+    await tester.tap(find.text('Per sempre'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    expect(downloaded, 0);
+    expect(cont(tester).read(settingsProvider).offlinePlaylists, ['p:${pl.uuid}'], reason: 'nothing was downloaded: the copies stay managed');
+    await h.dispose(tester);
+  });
+
   testWidgets('smart playlist: the same sheet writes s:<id>', (tester) async {
     phone(tester);
     final h = await Harness.create(tester, tracks: 2);

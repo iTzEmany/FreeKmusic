@@ -14,6 +14,8 @@ import '../../services/daylist/mood_table.dart';
 import '../../services/online/youtube_service.dart' show AudioQuality, DownloadFormat;
 import '../../services/recognition/track_identity.dart' show kRecogVersion;
 
+export 'mobile_data_migration.dart';
+
 /// The equalizer curve chosen for one kind of output (speaker or headphones).
 class EqProfile {
   const EqProfile({this.preset = EqPreset.flat, this.custom = const []});
@@ -1209,26 +1211,4 @@ class SettingsStore {
   String? readSidePanel() => _prefs.getString('sidePanel');
 
   Future<void> writeSidePanel(String name) => _prefs.setString('sidePanel', name);
-}
-
-/// Moves the four old mobile-data switches (1.9.0, opposite polarity) into the new keys (D-863, F-1017) without changing
-/// what uses mobile data: each exception takes the old value, and the general switch is on only when all four allowed it.
-/// Runs whenever an old key is present (start, restore of a 1.9.0 backup) and BEFORE they are pruned; the new keys then
-/// win over anything older. Idempotent: with no old key it does nothing. Never throws.
-Future<void> migrateMobileData(SharedPreferences prefs) async {
-  const old = ['prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly'];
-  try {
-    if (!old.any(prefs.containsKey)) return;
-    final prefetch = prefs.getBool('prefetchOnMobile') ?? true;
-    final enrich = prefs.getBool('enrichOnMetered') ?? false;
-    final suggestions = !(prefs.getBool('shufflePlusUnmeteredOnly') ?? true);
-    final releases = !(prefs.getBool('releasesUnmeteredOnly') ?? false);
-    await prefs.setBool('mobileData.prefetch', prefetch);
-    await prefs.setBool('mobileData.enrich', enrich);
-    await prefs.setBool('mobileData.suggestions', suggestions);
-    await prefs.setBool('mobileData.releases', releases);
-    await prefs.setBool('mobileData', prefetch && enrich && suggestions && releases);
-  } on Object catch (e, st) {
-    AppLog.w('mobile data migration failed', e, st);
-  }
 }

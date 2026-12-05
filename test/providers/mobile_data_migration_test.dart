@@ -26,6 +26,34 @@ Future<SharedPreferences> _prefs(Map<String, Object> v) async {
   return SharedPreferences.getInstance();
 }
 
+/// Prefs whose Nth `setBool` throws (disk full) and/or whose `remove` returns false.
+class _Flaky implements SharedPreferences {
+  _Flaky(this.p, {this.failOn = 0, this.removeFails = false});
+  final SharedPreferences p;
+  final int failOn;
+  final bool removeFails;
+  var _n = 0;
+  @override
+  Future<bool> setBool(String k, bool v) async {
+    if (failOn > 0 && ++_n == failOn) throw StateError('disk full');
+    return p.setBool(k, v);
+  }
+
+  @override
+  Future<bool> remove(String k) async => removeFails ? false : p.remove(k);
+
+  @override
+  bool containsKey(String k) => p.containsKey(k);
+  @override
+  Object? get(String k) => p.get(k);
+  @override
+  bool? getBool(String k) => p.getBool(k);
+  @override
+  Set<String> getKeys() => p.getKeys();
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
   test('every combination of the four old keys: «what uses mobile data» is identical before and after (start path)', () async {
     for (var m = 0; m < 16; m++) {
@@ -92,6 +120,63 @@ void main() {
       'mobileData.releases': {'t': 'bool', 'v': false},
     });
     expect(_after(p), {'prefetch': false, 'enrich': true, 'suggestions': false, 'releases': false});
+  });
+
+  test('a failed migration keeps the old keys; the next run completes it (B1)', () async {
+    final all = {for (final k in _old) k: k.startsWith('shuffle') || k.startsWith('releases') ? false : true};
+    for (var n = 1; n <= 6; n++) {
+      final p = await _prefs({...all});
+      await pruneRetiredSettings(_Flaky(p, failOn: n));
+      expect(_old.every(p.containsKey), isTrue, reason: 'failure on write $n: old keys kept');
+      await pruneRetiredSettings(p);
+      expect(_after(p), {'prefetch': true, 'enrich': true, 'suggestions': true, 'releases': true}, reason: 'n=$n');
+      expect(_old.any(p.containsKey), isFalse);
+    }
+  });
+
+  test('a mistyped old key counts as absent and does not drop the others (B2)', () async {
+    final p = await _prefs({'prefetchOnMobile': false, 'enrichOnMetered': 'yes', 'releasesUnmeteredOnly': true});
+    await pruneRetiredSettings(p);
+    expect(_after(p), {'prefetch': false, 'enrich': false, 'suggestions': false, 'releases': false});
+    final q = await _prefs({});
+    await applySettingsJson(q, {'prefetchOnMobile': {'t': 'string', 'v': 'false'}, 'releasesUnmeteredOnly': {'t': 'bool', 'v': true}});
+    expect(_after(q), {'prefetch': true, 'enrich': false, 'suggestions': false, 'releases': false});
+  });
+
+  test('an old key that survives a failed prune never overrides a newer choice at a later start (B3)', () async {
+    final p = await _prefs({'prefetchOnMobile': false});
+    await pruneRetiredSettings(_Flaky(p, removeFails: true));
+    expect(p.containsKey('prefetchOnMobile'), isTrue);
+    expect(p.getBool('mobileData.prefetch'), isFalse);
+    await p.setBool('mobileData.prefetch', true); // the user's new choice
+    await pruneRetiredSettings(p);
+    expect(p.getBool('mobileData.prefetch'), isTrue);
+    expect(p.containsKey('prefetchOnMobile'), isFalse);
+  });
+
+  test('a backup with old and new keys: the new ones win (B4)', () async {
+    final p = await _prefs({});
+    await applySettingsJson(p, {
+      'prefetchOnMobile': {'t': 'bool', 'v': false},
+      'mobileData.prefetch': {'t': 'bool', 'v': true},
+      'mobileData': {'t': 'bool', 'v': false},
+    });
+    expect(p.getBool('mobileData.prefetch'), isTrue);
+    expect(_old.any(p.containsKey), isFalse);
+    // and the marker keeps a later start from moving an old key over them
+    await p.setBool('prefetchOnMobile', false);
+    await pruneRetiredSettings(p);
+    expect(p.getBool('mobileData.prefetch'), isTrue);
+  });
+
+  test('a partial 1.9.0 backup moves only the keys it carries; the device keeps the rest, also from a general switch that was on (B4)', () async {
+    final p = await _prefs({'mobileData': true, 'mobileData.prefetch': true, 'mobileData.enrich': true, 'mobileData.suggestions': true, 'mobileData.releases': true});
+    await applySettingsJson(p, {'prefetchOnMobile': {'t': 'bool', 'v': false}});
+    expect(_after(p), {'prefetch': false, 'enrich': true, 'suggestions': true, 'releases': true});
+    expect(p.getBool('mobileData'), isFalse);
+    final q = await _prefs({'mobileData': false, 'mobileData.enrich': true});
+    await applySettingsJson(q, {'releasesUnmeteredOnly': {'t': 'bool', 'v': true}});
+    expect(_after(q), {'prefetch': true, 'enrich': true, 'suggestions': false, 'releases': false});
   });
 
   test('the four old keys are in kRetiredSettingKeys', () {

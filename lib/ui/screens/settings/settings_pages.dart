@@ -524,7 +524,7 @@ List<SettingsGroup> _network(BuildContext context, WidgetRef ref) {
   final s = ref.watch(settingsProvider);
   final notifier = ref.read(settingsProvider.notifier);
   return [
-    ...mobileDataGroups(context, ref),
+    if (!isDesktop) ...mobileDataGroups(context, ref), // the desktop probe is never metered
     SettingsGroup(
       title: l.settingsLocalNetwork,
       children: [

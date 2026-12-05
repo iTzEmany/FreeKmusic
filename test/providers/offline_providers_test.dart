@@ -108,7 +108,7 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
-  ProviderContainer make(_Net net, {Duration? debounce, bool auto = true, List<String> lists = const ['favorites'], int? capMb, dynamic daylist}) {
+  ProviderContainer make(_Net net, {Duration? debounce, bool auto = true, List<String> lists = const ['favorites'], List<String> marks = const [], DownloadIndex? index, int? capMb, dynamic daylist}) {
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       offlineRootProvider.overrideWithValue(() async => Directory(p.join(tmp.path, 'offline'))),
@@ -117,12 +117,13 @@ void main() {
       networkProbeProvider.overrideWithValue(net),
       youtubeServiceProvider.overrideWithValue(yt),
       downloadsProvider.overrideWith(_NoDownloads.new),
-      downloadIndexProvider.overrideWith((_) async => DownloadIndex(File(p.join(tmp.path, 'idx.json')))),
+      downloadIndexProvider.overrideWith((_) async => index ?? DownloadIndex(File(p.join(tmp.path, 'idx.json')))),
       daylist ?? daylistProvider.overrideWith(_NoDaylist.new),
       isPlayingProvider.overrideWith((_) => Stream.value(false)),
       settingsProvider.overrideWith(() => _Settings(AppSettings(
             offlineAuto: auto,
             offlineLists: lists,
+            offlinePlaylists: marks,
             offlineCapMb: capMb ?? 1024,
             downloadFormat: DownloadFormat.mp3High,
           ))),
@@ -151,6 +152,41 @@ void main() {
     net.kind = const NetworkKind();
     await c.read(offlineRunnerProvider).poke();
     expect(yt.seen.length, 2);
+  });
+
+  Future<DownloadIndex> indexWith(String path) async {
+    final i = DownloadIndex(File(p.join(tmp.path, 'idx.json')));
+    await i.add('aaaaaaaaaaa', path);
+    return i;
+  }
+
+  test('a track both downloaded in the library and wanted by Offline is not kept in the managed area (F-1013)', () async {
+    final file = File(p.join(tmp.path, 'lib.m4a'))..writeAsBytesSync([1, 2]);
+    final c = make(_Net(const NetworkKind()), index: await indexWith(file.path));
+    await c.read(offlineStoreProvider).put(key, File(p.join(tmp.path, 'x.m4a.part'))..writeAsBytesSync([1]), source: 0);
+    await c.read(offlineRunnerProvider).poke();
+    expect(await c.read(offlineStoreProvider).fileFor(key), isNull, reason: 'the library copy is the one that stays');
+    expect(yt.seen, isEmpty);
+  });
+
+  test('a library file deleted outside the app (index still lists it) never costs the only Offline copy (R2)', () async {
+    final c = make(_Net(const NetworkKind()), index: await indexWith(p.join(tmp.path, 'gone.m4a')));
+    await c.read(offlineStoreProvider).put(key, File(p.join(tmp.path, 'x.m4a.part'))..writeAsBytesSync([1]), source: 0);
+    await c.read(offlineRunnerProvider).poke();
+    expect(await c.read(offlineStoreProvider).fileFor(key), isNotNull);
+  });
+
+  Future<void> savedAlbumTrack(String id, String albumKey) async {
+    final tid = await TrackRepository(db).ensureStreamRow(YtResult(id: id, title: id, channel: 'C', duration: const Duration(minutes: 3)));
+    await (db.update(db.tracks)..where((t) => t.id.equals(tid))).write(TracksCompanion(albumKey: Value(albumKey), saved: const Value(true), isFavorite: const Value(false)));
+  }
+
+  test('an `a:<albumKey>` mark feeds the runner; a mark of a vanished album or an empty key is harmless', () async {
+    await savedAlbumTrack('bbbbbbbbbbb', 'art|alb');
+    final c = make(_Net(const NetworkKind()), lists: const [], marks: const ['a:art|alb', 'a:gone|album', 'a:', 'a:stream|art|alb']);
+    await c.read(offlineRunnerProvider).poke();
+    expect(await c.read(offlineStoreProvider).fileFor('youtube:bbbbbbbbbbb'), isNotNull);
+    expect(yt.seen.length, 1, reason: 'the favourite is not in the lists, the album track is fetched once');
   });
 
   test('offlineAuto off: nothing', () async {

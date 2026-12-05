@@ -65,12 +65,12 @@ const _backupOnly = {
   'podcastEpisodeOrder', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
   'radioRegion', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
   'shazamPlaylistUuid', 'shufflePlus', 'storageMode',
-  'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases', // 185.1 (D-863)
+  'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases', 'mobileData.migrated', // 185.1 (D-863)
   'streamCacheMb', 'suggestContinueHere', 'tagsAlsoInFile', 'writeTagsAfterDownload', 'writeTagsToFiles', 'ytNoticeSeen',
 };
 
 /// The keys 185.1 added: not in a 1.9.0 file.
-const _mobileData = {'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases'};
+const _mobileData = {'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases', 'mobileData.migrated'};
 
 /// Keys that phases 190/191 retire (the playback session moves into one key, F-1300/F-1301; the other four leave the code).
 const _retired = {
@@ -156,10 +156,10 @@ void main() {
       'id-bound': 17,
       'skipped-in-merge': 4,
       'volatile': 15,
-      'backup-only': 51,
+      'backup-only': 52,
       'removed': 8,
     });
-    expect(_known.length, 158);
+    expect(_known.length, 159);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
