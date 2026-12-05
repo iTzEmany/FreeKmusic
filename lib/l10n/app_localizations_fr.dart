@@ -5589,40 +5589,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de lire les playlists du ZIP';
 
   @override
-  String get exportifyRemindTitle => 'Me rappeler de synchroniser avec Spotify';
-
-  @override
-  String get exportifyRemindOff => 'Désactivé';
-
-  @override
-  String exportifyRemindDays(int days) {
-    return '$days jours';
-  }
-
-  @override
-  String get exportifyCardTitle =>
-      'Il est temps de synchroniser vos playlists avec Spotify';
-
-  @override
-  String get exportifyCardOpen => 'Ouvrir Exportify';
-
-  @override
-  String get exportifyCardLater => 'Plus tard';
-
-  @override
-  String get exportifyFoundTitle => 'Export Exportify trouvé';
-
-  @override
-  String get exportifyFoundSync => 'Synchroniser';
-
-  @override
-  String get onboardingSpotifyTitle => 'Playlists de Spotify';
-
-  @override
-  String get onboardingSpotifyBody =>
-      'Sur exportify.net, vous téléchargez vos playlists Spotify dans un fichier. FreeKmusic le récupère et les met à jour ici.\nAucun compte à relier : le fichier, c’est vous qui le téléchargez.';
-
-  @override
   String get deezerMeta => 'Métadonnées de Deezer';
 
   @override
@@ -7773,13 +7739,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get extRefresh => 'Actualiser';
 
   @override
-  String get shazamAutoDownload => 'Télécharger les titres de Shazam';
-
-  @override
-  String get shazamAutoDownloadHint =>
-      'Chaque titre ajouté à «Da Shazam» est aussi téléchargé.';
-
-  @override
   String shazamAdded(String title) {
     return 'Ajouté à Da Shazam : $title';
   }
@@ -7948,11 +7907,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingStorageDeviceHint =>
-      'Les fichiers restent sur l’appareil et se lisent sans réseau.';
+      '« Ajouter » télécharge le fichier : il reste sur l’appareil et se lit sans réseau.';
 
   @override
   String get onboardingStorageStreamHint =>
-      'Prend peu de place : les titres se chargent pendant l’écoute.';
+      '« Ajouter » enregistre le titre dans la bibliothèque sans fichier : il se lit en streaming et prend peu de place.';
 
   @override
   String queueOfflineBanner(int count) {

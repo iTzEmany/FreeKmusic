@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/online/download_index.dart';
@@ -151,36 +150,10 @@ void main() {
         mtimeMs: 1, addedAt: 1, artist: const Value('The Chainsmokers')));
     final t = await (db.select(db.tracks)..where((r) => r.id.equals(id))).getSingle();
     match = TrackReady.library(t);
-    await store.writeShazamAutoDownload(true);
     final c = container();
     final r = await add(c) as ShazamAdded;
     expect(r.track?.id, id);
     expect(downloads.added, isEmpty);
-  });
-
-  test('download starts only with the setting on', () async {
-    await store.writeSettings(store.readSettings().copyWith(storageMode: StorageMode.device)); // stream is the default (D-665)
-    final dir = await Directory.systemTemp.createTemp('shz');
-    addTearDown(() => dir.delete(recursive: true));
-    final index = DownloadIndex(File('${dir.path}/i.json')); // device mode saves the row first, so it reads the index
-    await add(container(index: index));
-    expect(downloads.added, isEmpty);
-    await store.writeShazamAutoDownload(true);
-    match = TrackReady.online(ytmSong('y3', 'New', artist: 'Else'));
-    await add(container(index: index));
-    expect(downloads.added, ['y3']);
-  });
-
-  test('streaming mode: the automatic download becomes a saved row, no job', () async {
-    await store.writeSettings(store.readSettings().copyWith(storageMode: StorageMode.stream));
-    await store.writeShazamAutoDownload(true);
-    final dir = await Directory.systemTemp.createTemp('shz');
-    addTearDown(() => dir.delete(recursive: true));
-    final c = container(index: DownloadIndex(File('${dir.path}/i.json')));
-    expect(await add(c), isA<ShazamAdded>());
-    expect(downloads.added, isEmpty);
-    final saved = (await db.select(db.tracks).get()).where((t) => t.kind == 2 && t.saved);
-    expect(saved.map((t) => t.title), ['Siren']);
   });
 
   test('a matcher that throws or ends empty asks to retry', () async {
@@ -188,13 +161,6 @@ void main() {
     expect(await add(container()), isA<ShazamRetry>());
     match = null;
     expect(await add(container()), isA<ShazamRetry>());
-  });
-
-  test('a failing download still reports the song as added, with what to play', () async {
-    await store.writeShazamAutoDownload(true);
-    downloads.fail = true;
-    final r = await add(container()) as ShazamAdded;
-    expect(r.online?.id, 'y1');
   });
 
   test('two overlapping adds make one playlist holding both songs', () async {

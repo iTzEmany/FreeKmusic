@@ -62,6 +62,7 @@ import 'services/audio/play_queue.dart';
 import 'services/audio/playback_persistence.dart';
 import 'services/android/widget_bridge.dart';
 import 'services/android/widget_sync.dart';
+import 'services/backup/backup_service.dart' show pruneRetiredSettings;
 import 'services/backup/restore_service.dart';
 import 'services/daylist/daylist_store.dart' show daylistFileName;
 import 'services/covers/cover_store.dart';
@@ -121,11 +122,12 @@ Future<void> main(List<String> args) async {
 
   if (kPerfProbe) PerfProbe.mark('binding', sinceMain);
   // A restore chosen in the last run replaces the database before it is opened.
+  final prefs = await SharedPreferences.getInstance();
   try {
     await applyPendingRestore(
       dbFile: await databaseFile(),
       staging: await restoreStagingDir(),
-      prefs: await SharedPreferences.getInstance(),
+      prefs: prefs,
       coversDir: Directory(await coversDir()),
       themeDir: await themeDir(),
       schemaVersion: kSchemaVersion,
@@ -138,6 +140,7 @@ Future<void> main(List<String> args) async {
   } on Object catch (e, st) {
     AppLog.e('pending restore could not run', e, st);
   }
+  await pruneRetiredSettings(prefs); // at every start, restore or not (never throws)
 
   if (kPerfProbe) PerfProbe.mark('pendingRestore', sinceMain);
   final db = AppDatabase.production();

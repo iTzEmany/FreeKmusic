@@ -184,10 +184,6 @@ final Map<String, _Spec> _synced = {
     (s) => s.crossfadePlainInAlbum,
     (s, v) => s.copyWith(crossfadePlainInAlbum: v),
   ),
-  'shufflePlus': _flag(
-    (s) => s.shufflePlus,
-    (s, v) => s.copyWith(shufflePlus: v),
-  ),
   'shufflePlusEvery': _whole(
     (s) => s.shufflePlusEvery,
     (s, v) => s.copyWith(shufflePlusEvery: v),

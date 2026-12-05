@@ -17,7 +17,6 @@ import '../../../providers/folder_actions.dart';
 import '../activity/activity_log_screen.dart';
 import '../settings/settings_screen.dart';
 import '../daylist/daylist_card.dart';
-import 'exportify_card.dart';
 import 'home_blocks.dart';
 import 'home_bottom_rows.dart';
 import 'resume_rows.dart';
@@ -118,7 +117,7 @@ class HomeScreen extends ConsumerWidget {
             final rightEmpty =
                 ref.watch(resumeItemsProvider).isEmpty &&
                 (ref.watch(daylistVisibleProvider)?.result.tooFew ?? true);
-            const lead = [ShuffleHero(), ShortcutsRow(), ExportifyCard()];
+            const lead = [ShuffleHero(), ShortcutsRow()];
             return PageFrame(
               child: ListView(
                 children: [
@@ -133,11 +132,7 @@ class HomeScreen extends ConsumerWidget {
                         Expanded(
                           flex: rightEmpty ? 1 : 5,
                           child: Column(
-                            children: [
-                              ShuffleHero(),
-                              ShortcutsRow(),
-                              ExportifyCard(),
-                            ],
+                            children: [ShuffleHero(), ShortcutsRow()],
                           ),
                         ),
                         if (!rightEmpty) ...const [

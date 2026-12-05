@@ -41,7 +41,6 @@ final Map<String, String Function(AppLocalizations)> syncSettingLabels = {
   'transition': (l) => l.transitionMode,
   'crossfadeSeconds': (l) => l.syncSettingCrossfade,
   'crossfadePlainInAlbum': (l) => l.crossfadePlainInAlbum,
-  'shufflePlus': (l) => l.shufflePlusTitle,
   'shufflePlusEvery': (l) => l.syncSettingShuffleEvery,
 };
 

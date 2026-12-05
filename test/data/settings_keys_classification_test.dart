@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys;
+import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys, kRetiredSettingKeys;
 import 'package:codecore/services/backup/restore_service.dart' show kMergeSkippedKeys;
 import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +17,7 @@ const _synced = {
   'autoLyrics', 'deezerMeta', 'creditsDetails', 'romanization', 'autoCuriosities', 'showUndoSnackbar',
   'normalizeVolume', 'librarySort', 'librarySortAscending', 'downloadFormat', 'downloadQuality',
   'streamQuality', 'importSureThreshold', 'importReviewThreshold', 'playbackSpeed', 'showKaraoke',
-  'transition', 'crossfadeSeconds', 'crossfadePlainInAlbum', 'shufflePlus', 'shufflePlusEvery',
+  'transition', 'crossfadeSeconds', 'crossfadePlainInAlbum', 'shufflePlusEvery',
 };
 
 /// Belongs to this device: never in a backup or a sync (= `kDeviceBoundKeys`, plus what F-602 will add to it).
@@ -44,7 +44,7 @@ const _idBound = {
 
 /// Not ids, but state of this device's own sessions or timers: «Unisci» skips it (the rest of `kMergeSkippedKeys`).
 const _skippedInMerge = {
-  'lastPositionMs', 'jamLatencyMs', 'releasesLastRunAt', 'exportifyLastSyncAt', 'exportifyOpenedAt', 'exportifySnoozeUntil',
+  'lastPositionMs', 'jamLatencyMs', 'releasesLastRunAt', 'exportifyLastSyncAt',
 };
 
 /// Caches, timers, one-shot fix flags and state shared with native code: rewritten by use, meaningless elsewhere.
@@ -59,12 +59,12 @@ const _volatile = {
 const _backupOnly = {
   'acoustId', 'blurredChrome', 'chartCountry', 'checkUpdatesOnStart', 'customThemes', 'daylistMoodTable',
   'daylistSlots', 'downloadLocation', 'downloadParallel', 'downloadRateLimitKBps', 'enrichOnMetered', 'eqEnabled',
-  'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker', 'exportifyRemindDays',
+  'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker',
   'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
   'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
   'podcastEpisodeOrder', 'prefetchOnMobile', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
   'radioRegion', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
-  'releasesUnmeteredOnly', 'shazamAutoDownload', 'shazamPlaylistUuid', 'shufflePlusUnmeteredOnly', 'storageMode',
+  'releasesUnmeteredOnly', 'shazamPlaylistUuid', 'shufflePlus', 'shufflePlusUnmeteredOnly', 'storageMode',
   'streamCacheMb', 'suggestContinueHere', 'tagsAlsoInFile', 'writeTagsAfterDownload', 'writeTagsToFiles', 'ytNoticeSeen',
 };
 
@@ -75,6 +75,9 @@ const _retired = {
   'lastContextKind', 'lastContextName', 'lastListKey',
 };
 
+/// Removed in phase 182: no code reads them, `kRetiredSettingKeys` prunes them (a 1.9.0 backup still holds them).
+const _removed = {'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt'};
+
 const _classes = {
   'synced': _synced,
   'device-bound': _deviceBound,
@@ -82,6 +85,7 @@ const _classes = {
   'skipped-in-merge': _skippedInMerge,
   'volatile': _volatile,
   'backup-only': _backupOnly,
+  'removed': _removed,
 };
 
 final _known = {for (final c in _classes.values) ...c};
@@ -139,12 +143,13 @@ void main() {
 
   test('the class sizes are frozen', () {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
-      'synced': 29,
+      'synced': 28,
       'device-bound': 35,
       'id-bound': 17,
-      'skipped-in-merge': 6,
+      'skipped-in-merge': 4,
       'volatile': 15,
-      'backup-only': 51,
+      'backup-only': 50,
+      'removed': 4,
     });
     expect(_known.length, 153);
   });
@@ -176,6 +181,13 @@ void main() {
     expect(_deviceBound.difference(kDeviceBoundKeys), {
       'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
     });
+  });
+
+  test('kRetiredSettingKeys never holds a live key (every one is in _retired)', () {
+    final live = {..._synced, ..._deviceBound, ..._backupOnly}.difference(_retired);
+    expect(kRetiredSettingKeys.intersection(live), isEmpty);
+    expect(_retired.containsAll(kRetiredSettingKeys), isTrue);
+    expect(kRetiredSettingKeys, _removed);
   });
 
   test('the retiring keys are all classified, and the 1.9.0 fixture holds every classified key', () {

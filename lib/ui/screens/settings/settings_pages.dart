@@ -64,7 +64,6 @@ import 'shuffle_plus_tiles.dart';
 import 'release_settings_tiles.dart';
 import 'merged_artists_screen.dart';
 import '../../widgets/segmented_blocks.dart';
-import '../import/exportify_remind_choice.dart';
 import '../../widgets/show_msg.dart';
 
 const _languages = {
@@ -394,6 +393,11 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
           ListTile(
             leading: const Icon(Icons.storage_rounded),
             title: Text(l.storageWhere),
+            subtitle: Text(
+              settings.storageMode == StorageMode.device
+                  ? l.onboardingStorageDeviceHint
+                  : l.onboardingStorageStreamHint,
+            ),
             trailing: Text(
               settings.storageMode == StorageMode.device
                   ? l.storageModeDevice
@@ -504,20 +508,6 @@ List<SettingsGroup> _online(BuildContext context, WidgetRef ref) {
           value: s.creditsDetails,
           onChanged: (v) =>
               notifier.update((c) => c.copyWith(creditsDetails: v)),
-        ),
-      ],
-    ),
-    SettingsGroup(
-      title: l.exportifyRemindTitle,
-      children: const [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            CcDims.gap16,
-            CcDims.gap4,
-            CcDims.gap16,
-            CcDims.gap8,
-          ),
-          child: ExportifyRemindChoice(),
         ),
       ],
     ),

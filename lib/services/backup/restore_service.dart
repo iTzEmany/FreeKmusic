@@ -87,8 +87,6 @@ const kMergeSkippedKeys = {
   'jamLatencyMs', // audio output latency calibration of this device
   'releasesLastRunAt',
   'exportifyLastSyncAt',
-  'exportifyOpenedAt',
-  'exportifySnoozeUntil',
 };
 
 /// Copies the `theme/` pictures of [archive] into [themeDir] (existing files win).

@@ -85,7 +85,7 @@ Tutti in `lib/services/` salvo diversa indicazione.
 
 ### Shazam
 
-`ShazamShare` entra in `ShazamInbox.add`, che risponde `ShazamAdded`, `Duplicate`, `NotFound` o `Retry`. I brani vanno nella playlist «Da Shazam» (`kShazamPlaylistName`, uuid in `shazamPlaylistUuid`); `shazamAutoDownload` scarica in automatico (in modalità streaming salva senza scaricare, D-576). Le righe ombra possono stare in playlist (D-524).
+`ShazamShare` entra in `ShazamInbox.add`, che risponde `ShazamAdded`, `Duplicate`, `NotFound` o `Retry`. I brani vanno nella playlist «Da Shazam» (`kShazamPlaylistName`, uuid in `shazamPlaylistUuid`) e non si scaricano: l'opzione «Scarica i brani da Shazam» è stata tolta (F-1008, D-867); la sua chiave `shazamAutoDownload` è in `kRetiredSettingKeys`. Le righe ombra possono stare in playlist (D-524).
 
 ### Riconoscimento e arricchimento
 
