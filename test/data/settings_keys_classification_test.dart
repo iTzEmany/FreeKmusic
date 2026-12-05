@@ -5,7 +5,7 @@ import 'package:codecore/services/backup/restore_service.dart' show kMergeSkippe
 import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'settings_prefs_fixture_test.dart' show loadPrefsFixture;
+import '../support/settings_fixture.dart' show loadPrefsFixture;
 
 // Every preference key `lib/` reads or writes, in exactly one class. The list is frozen: a new key fails the
 // test until it is put in ONE of the sets below (decide: does it travel, depend on the device, hold ids...).

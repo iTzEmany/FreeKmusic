@@ -12,7 +12,7 @@ import 'package:shared_preferences_linux/shared_preferences_linux.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
-import 'settings_prefs_fixture_test.dart' show kNonDefaultSettings, loadPrefsFixture;
+import '../support/settings_fixture.dart' show kNonDefaultSettings, loadPrefsFixture;
 
 class _Dir extends PathProviderLinux {
   _Dir(this.path);

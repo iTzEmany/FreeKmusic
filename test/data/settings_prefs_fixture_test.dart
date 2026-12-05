@@ -2,119 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/settings/settings_store.dart';
-import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
-import 'package:codecore/services/audio/equalizer.dart' show EqPreset;
-import 'package:codecore/services/online/youtube_service.dart'
-    show AudioQuality, DownloadFormat;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Every `AppSettings` field away from its default (shared with settings_roundtrip_test).
-/// The fixtures `test/fixtures/prefs/1.9.0*.json` were produced by tag v1.9.0 writing exactly this.
-const kNonDefaultSettings = AppSettings(
-  theme: 'oled',
-  accent: 'rosso',
-  fontScale: 1.15,
-  compactMode: true,
-  reducedMotion: true,
-  spinCover: true,
-  pauseOnZeroVolume: true,
-  blurredChrome: true,
-  closeToTray: true,
-  language: 'de',
-  autoEnrich: false,
-  autoLyrics: false,
-  deezerMeta: false,
-  acoustId: false,
-  creditsDetails: false,
-  romanization: false,
-  autoCuriosities: false,
-  enrichOnMetered: true,
-  showUndoSnackbar: false,
-  deviceName: 'Test device',
-  jamLatencyMs: 300,
-  normalizeVolume: true,
-  receiveFromLan: true,
-  librarySort: 'alpha',
-  librarySortAscending: true,
-  playlistSorts: {'1': 'alpha:asc'},
-  podcastEpisodeOrder: {'https://example.test/feed.xml': 'oldest'},
-  playlistShuffles: {'1': 'plus', 'smart:2': 'shuffle'},
-  smartMixOff: {2, 5},
-  libraryGrid: true,
-  libraryDensity: 2,
-  recentSearches: ['alpha', 'beta'],
-  ytNoticeSeen: true,
-  onboardingDone: true,
-  recordHistory: false,
-  suggestContinueHere: false,
-  downloadParallel: 3,
-  downloadRateLimitKBps: 500,
-  downloadFormat: DownloadFormat.mp3Low,
-  downloadQuality: AudioQuality.low,
-  streamQuality: AudioQuality.low,
-  streamCacheMb: 4096,
-  offlineAuto: true,
-  offlineLists: ['favorites'],
-  offlineCapMb: 4096,
-  offlinePlaylists: ['s:3', 'p:abc'],
-  resumeDevices: ['AA:BB:CC:DD:EE:FF'],
-  offlineBatteryNoticeSeen: true,
-  downloadLocation: '/music/test',
-  autoBackup: true,
-  backupFolder: '/backup/test',
-  storageMode: StorageMode.device,
-  prefetchOnMobile: false,
-  importSureThreshold: 0.9,
-  importReviewThreshold: 0.7,
-  playbackSpeed: 1.5,
-  eqEnabled: true,
-  karaokeOn: true,
-  showKaraoke: false,
-  karaokeLevel: 0.9,
-  eqSpeaker: EqProfile(preset: EqPreset.bass, custom: [1.5, -2.0]),
-  eqHeadphones: EqProfile(preset: EqPreset.voice, custom: [0.5]),
-  transition: TransitionMode.crossfade,
-  crossfadeSeconds: 10,
-  crossfadePlainInAlbum: false,
-  writeTagsToFiles: true,
-  tagsAlsoInFile: false,
-  writeTagsAfterDownload: false,
-  shufflePlus: true,
-  shufflePlusEvery: 8,
-  shufflePlusUnmeteredOnly: false,
-  radioCountry: 'IT',
-  radioRegion: 'Lazio',
-  chartCountry: 'IT',
-  radioOnlyCountry: true,
-  iconFollow: IconFollow.on,
-);
+import '../support/settings_fixture.dart';
 
-/// The preferences of a 1.9.0 install: `{key: {"t": type, "v": value}}`. [android]: the file as the Android XML
-/// names it (`flutter.` prefix), where the keys of `SharedPreferencesAsync` stay without prefix.
-Map<String, Object> loadPrefsFixture({bool android = false}) {
-  final raw = jsonDecode(File('test/fixtures/prefs/1.9.0${android ? '_android' : ''}.json').readAsStringSync())
-      as Map<String, dynamic>;
-  return {
-    for (final e in raw.entries)
-      e.key: switch ((e.value as Map)['t']) {
-        'double' => ((e.value as Map)['v'] as num).toDouble(),
-        'list' => [for (final s in (e.value as Map)['v'] as List) '$s'],
-        _ => (e.value as Map)['v'] as Object,
-      },
-  };
-}
-
-/// The keys `SharedPreferencesAsync` keeps without the `flutter.` prefix (jam_gate, jam_friends).
-const kAsyncPrefsKeys = {'jamBlocked', 'jamSuspended', 'jamFriends', 'jamAnnounceKey'};
-
-/// What `writeSettings` leaves in the preferences for [s].
-Future<Map<String, Object?>> storedBy(AppSettings s) async {
-  SharedPreferences.setMockInitialValues({});
-  await (await SettingsStore.open()).writeSettings(s);
-  final prefs = await SharedPreferences.getInstance();
-  return {for (final k in prefs.getKeys()) k: prefs.get(k)};
-}
+// Fixture provenance: of the keys in test/fixtures/prefs/1.9.0*.json only the 79 written by v1.9.0 `writeSettings` (kWrittenKeyCount)
+// were generated (tool/fixture_generators/gen_181_prefs_test.dart). The other keys (jam, history, offline, onboarding flags and the like,
+// written by other v1.9.0 classes) are HAND-ASSEMBLED from the key names the v1.9.0 sources read: no generator drives those writers.
 
 void main() {
   const typeOf = {'bool': bool, 'int': int, 'double': double, 'string': String};

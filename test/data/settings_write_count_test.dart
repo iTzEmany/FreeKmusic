@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
-import 'settings_prefs_fixture_test.dart' show kNonDefaultSettings;
+import '../support/settings_fixture.dart' show kNonDefaultSettings, kWrittenKeyCount;
 
 class _CountingStore extends InMemorySharedPreferencesStore {
   // ignore: use_super_parameters
@@ -40,7 +40,7 @@ void main() {
     final (counting, store) = await _open({});
     await store.writeSettings(kNonDefaultSettings);
     final full = counting.sets.length;
-    expect(full, 79);
+    expect(full, kWrittenKeyCount);
     expect(counting.sets.toSet().length, full, reason: 'each key once');
 
     counting.sets.clear();
@@ -56,7 +56,7 @@ void main() {
     await store.writeSettings(kNonDefaultSettings);
     counting.sets.clear();
     await store.writeSettings(store.readSettings());
-    expect(counting.sets.length, 79);
+    expect(counting.sets.length, kWrittenKeyCount);
   });
 
   test('the typed single-key writers set one key', () async {
