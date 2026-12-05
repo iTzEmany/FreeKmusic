@@ -15,19 +15,27 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('typing shows no library result and sends no online request until Enter', (tester) async {
-    // CHAR-DEFECT F-712: flips on purpose in phase 187
+  testWidgets('typing shows library results and sends no online request until Enter or the «Cerca online» row', (tester) async {
+    // F-712 (D-866, D-881): flipped in phase 187.
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final sem = tester.ensureSemantics();
     final h = await Harness.create(tester, tracks: 4);
     final svc = FakeYoutube();
     await h.pump(tester, const SearchScreen(), extraOverrides: [youtubeServiceProvider.overrideWithValue(svc)]);
     typeSearch(tester, 'Song 1');
     await tester.pump(const Duration(milliseconds: 600));
+    await indexReady(tester);
     await _settle(tester);
-    expect(find.byType(TrackRow), findsNothing);
-    expect(svc.calls, isEmpty);
+    expect(find.byType(TrackRow), findsWidgets);
+    expect(find.text('Cerca online: Song 1'), findsOneWidget);
+    expect(svc.calls, isEmpty, reason: 'zero network calls while typing');
+    expect(find.bySemanticsLabel('Cerca o incolla un link'), findsWidgets, reason: 'TalkBack name with text typed (F-705)');
+    await tester.tap(find.byKey(const ValueKey('search-online-row')));
+    await _settle(tester);
+    expect(svc.calls, isNotEmpty, reason: 'the row sends the online search');
+    sem.dispose();
     await h.dispose(tester);
   });
 }

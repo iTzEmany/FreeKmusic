@@ -454,7 +454,7 @@ void main() {
         online: _r('x'),
       ); // 3 < block: a wait is pending
       expect(timers.single.isActive, isTrue);
-      player.rebuildUpcoming(); // «Svuota»
+      player.clearUpcoming(); // «Svuota»
       expect(timers.single.isActive, isFalse);
       expect(player.similarTitle.value, isNull);
       await player.playFromSearch(online: _r('y'));

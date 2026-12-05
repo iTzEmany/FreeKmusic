@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show Locale;
+import 'dart:ui' show AppLifecycleState, Locale;
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
@@ -45,6 +46,7 @@ import '../core/paths.dart';
 import '../services/online/media_publisher.dart';
 import '../core/platform.dart';
 import 'database_providers.dart';
+import 'desktop_notifier_providers.dart';
 import 'online_providers.dart' show afterReceive, creditsRepositoryProvider;
 import 'library_providers.dart';
 import 'settings_providers.dart';
@@ -353,19 +355,26 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   }
 
   Future<void> _surfaceIncoming(IncomingOffer o) async {
+    final l = _l10n;
+    final title = o.trusted ? l.incomingTrustedTitle(o.fromName) : l.incomingTitle(o.fromName);
+    final mb = (o.totalBytes / 1048576).toStringAsFixed(1);
+    final body = o.items.isEmpty && o.streams.isNotEmpty
+        ? l.incomingStreams(o.streams.length)
+        : l.incomingBody(o.items.length, mb);
+    // The computer (D-874): the dialog is queued below; a window not in front also gets a system notice.
+    final desktop = ref.read(desktopNotifierProvider);
+    if (desktop != null && SchedulerBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      desktop.show(title: title, body: body).ignore(); // never throws
+    }
     if (await _platform.isForeground()) {
       _newIncoming.add(o);
       return;
     }
-    final l = _l10n;
-    final mb = (o.totalBytes / 1048576).toStringAsFixed(1);
     _notified.add(o.offerId);
     _platform.showOffer(
       offerId: o.offerId,
-      title: o.trusted ? l.incomingTrustedTitle(o.fromName) : l.incomingTitle(o.fromName),
-      body: o.items.isEmpty && o.streams.isNotEmpty
-          ? l.incomingStreams(o.streams.length)
-          : l.incomingBody(o.items.length, mb),
+      title: title,
+      body: body,
       accept: l.accept,
       decline: l.decline,
     );

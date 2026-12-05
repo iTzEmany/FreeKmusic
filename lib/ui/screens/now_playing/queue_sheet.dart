@@ -171,6 +171,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
     bool similar,
     Widget? above,
     int block,
+    int? currentId,
   ) {
     final ctrl = ref.read(playerControllerProvider);
     final l = context.l10n;
@@ -265,6 +266,14 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                 )
               : above ?? const SizedBox.shrink(),
         ),
+        if (t.id == (i == 0 ? currentId : upcoming[i - 1].id))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+            child: Text(
+              l.queueRepeated,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cc.textMuted),
+            ),
+          ),
         shown,
       ],
     );
@@ -303,17 +312,12 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
     final upcoming = shown.tracks;
     final keys = shown.keys;
 
-    // What follows is built again from the playlist (album, …) playing:
-    // in order from here, or a new shuffle.
+    // «Svuota» (D-865): everything after the current track goes; the undo
+    // puts the exact queue back while that track still plays.
     void clearNext() {
-      final rebuilt = ctrl.hasQueueSource;
-      final before = ctrl.rebuildUpcoming();
+      final before = ctrl.clearUpcoming();
       if (before == null) return;
-      showUndoSnack(
-        context,
-        rebuilt ? l.queueRebuilt : l.queueCleared,
-        () => ctrl.restoreQueue(before),
-      );
+      showUndoSnack(context, l.queueCleared, () => ctrl.restoreQueue(before));
     }
 
     final similarHeader = similar == null
@@ -339,7 +343,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
           count: upcoming.isEmpty ? null : l.tracksCount(upcoming.length),
           onClear: clearNext,
         ),
-        if (offlineOut != null) QueueOfflineBanner(count: queue.length - offlineOut.length),
+        if (offlineOut != null) QueueOfflineBanner(count: upcoming.where((t) => !offlineOut.contains(t.id)).length),
         Expanded(
           child: ReorderableListView.builder(
             scrollController: scrollController,
@@ -364,7 +368,8 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                 else if (similar != null)
                   similarHeader!
                 else if (upcoming.isNotEmpty)
-                  SectionHeader(l.queueNext, count: restCount),
+                  // The title row already says how many (once, not twice).
+                  SectionHeader(l.queueNext, count: shuffled ? restCount : null),
               ],
             ),
             // Rows for the suggestions Shuffle+ is still choosing.
@@ -430,6 +435,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
               similar != null,
               i == block ? afterBlock : null,
               block,
+              current?.id,
             ),
           ),
         ),

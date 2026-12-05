@@ -7782,7 +7782,7 @@ abstract class AppLocalizations {
   /// No description provided for @releasesNotifyHint.
   ///
   /// In it, this message translates to:
-  /// **'Una al giorno al massimo, solo su Android.'**
+  /// **'Una al giorno al massimo, su Android e sul computer.'**
   String get releasesNotifyHint;
 
   /// No description provided for @releasesTopCardTitle.
@@ -15384,6 +15384,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Valori ripristinati'**
   String get rememberedValuesDone;
+
+  /// No description provided for @searchOnlineRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca online: {query}'**
+  String searchOnlineRow(String query);
+
+  /// No description provided for @podcastsBackground.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna i podcast in background'**
+  String get podcastsBackground;
+
+  /// No description provided for @podcastsBackgroundHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Una volta al giorno, solo con Wi-Fi (o con i dati mobili accesi). Sul computer avvisa dei nuovi episodi.'**
+  String get podcastsBackgroundHint;
+
+  /// No description provided for @podcastsNewEpisodesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovi episodi'**
+  String get podcastsNewEpisodesTitle;
+
+  /// No description provided for @podcastsNewEpisodesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 nuovo episodio} other{{count} nuovi episodi}}'**
+  String podcastsNewEpisodesBody(int count);
+
+  /// No description provided for @queueRepeated.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripetuto: stesso brano della riga sopra'**
+  String get queueRepeated;
 }
 
 class _AppLocalizationsDelegate

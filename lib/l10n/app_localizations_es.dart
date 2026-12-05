@@ -4997,7 +4997,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get releasesNotify => 'Avisos de novedades';
 
   @override
-  String get releasesNotifyHint => 'Como máximo una al día, solo en Android.';
+  String get releasesNotifyHint =>
+      'Como máximo una al día, en Android y en el ordenador.';
 
   @override
   String get releasesTopCardTitle =>
@@ -9982,4 +9983,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rememberedValuesDone => 'Valores restablecidos';
+
+  @override
+  String searchOnlineRow(String query) {
+    return 'Buscar en línea: $query';
+  }
+
+  @override
+  String get podcastsBackground => 'Actualizar los pódcast en segundo plano';
+
+  @override
+  String get podcastsBackgroundHint =>
+      'Una vez al día, solo con Wi-Fi (o con los datos móviles activados). En el ordenador avisa de los episodios nuevos.';
+
+  @override
+  String get podcastsNewEpisodesTitle => 'Episodios nuevos';
+
+  @override
+  String podcastsNewEpisodesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodios nuevos',
+      one: '1 episodio nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueRepeated => 'Repetido: la misma pista de arriba';
 }

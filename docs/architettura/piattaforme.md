@@ -107,6 +107,17 @@ Il runner Flutter esiste in `macos/` (id `com.freekmusic.player`). `just_audio_m
 - **Limite Flatpak**: un file aperto dal portale dei documenti (`/run/user/<uid>/doc/...`) fuori dalle cartelle leggibili non suona e non scrive righe in `tracks`: uno snackbar chiede di aggiungere la sua cartella dalla Libreria.
 - `.desktop` (Flatpak e deb/AppImage): `MimeType` audio ed `Exec=… %U`.
 
+### «Apri con» su Android e Windows (fase 187.4, D-921, F-601)
+- **Android**: un intent VIEW `audio/*` (`AndroidManifest.xml`) arriva a `incoming_files.dart` e passa da `OpenFiles`. Prima si usa il percorso reale del file; se non è leggibile, il file si copia nella cache (fino a 300 MB, pulita dopo 24 ore) e suona fuori dalla libreria. Gli intent già presenti (SEND, zip/csv/testo) restano invariati.
+- **Windows**: l'installer (`packaging/windows/freekmusic.iss`) aggiunge FreeKmusic a «Apri con» per mp3, m4a, flac, ogg, opus e wav, senza impostarlo come predefinito. Da provare su una macchina Windows.
+
+### Notifiche sul computer (fase 187.2, D-919, F-608)
+- **Linux**: `DbusNotifier` (`lib/services/notifications/desktop_notifier.dart`) parla con `org.freedesktop.Notifications` via `dbus`. **Windows**: `WindowsToastNotifier` usa il pacchetto `windows_notification`. Il provider è `desktopNotifierProvider` (`desktop_notifier_providers.dart`).
+- Coprono: nuove uscite, import finito, condivisione in arrivo, nuovi episodi dei podcast. Il testo è scritto con escape e il timeout è di 5 s.
+
+### Android Auto: nove cartelle (fase 187.3, F-610)
+La radice di `MediaBrowseTree` (`media_browse_tree.dart`) ha nove cartelle: le sei di prima più Podcast, Daylist e Offline; la cartella Radio compare solo se ci sono radio. Gli id esistenti non cambiano, ogni cartella è limitata a `kBrowseLimit`, e i brani mancanti o ignorati non compaiono.
+
 ### Finestra, tray e trascinamento sul desktop (fase 159, D-718, D-727, D-729, D-739)
 - **Pacchetti**: `window_manager ^0.6.0` e `tray_manager ^0.8.3` sono scritti sopra `nativeapi` (FFI con hook di build, `cnativeapi` compila C++ con `pkg-config gtk+-3.0 x11 xi` su Linux); `nativeapi ^0.5.10` è dichiarato nel `pubspec.yaml` solo per `DisplayManager` (già nel lock come base dei due). `flutter test` esegue gli hook di build: la CI ha bisogno di `libgtk-3-dev libx11-dev libxi-dev pkg-config clang`. La base è compilata anche negli APK Android: `libcnativeapi.so` pesa circa 2,4 MB (2.389.920 byte secondo `unzip -l`, arm64-v8a) in un APK debug arm64; a 4 ABI la build debug va in OOM.
 - **Finestra** (`lib/services/window/window_host.dart`, `window_state.dart`): `PlatformWindowHost` usa l'API nuova (`WindowManager.instance.getCurrent()`: `bounds`, `show`, `hide`, `focus`, `isVisible`, eventi `WindowMovedEvent`, `WindowResizedEvent`, `WindowCloseRequestedEvent`); il veto è `request.cancel()` solo se `request.isCancelable` (la distruzione dopo «Esci» non lo è). Posizione e dimensione si salvano 500 ms dopo l'ultima modifica (`windowBounds`, sul dispositivo, D-739). Al ripristino un rettangolo più grande di tutti gli schermi insieme o con meno di 120x60 px su uno schermo è scartato. Su Wayland si legge e si imposta solo la dimensione (il client non può posizionare la finestra).

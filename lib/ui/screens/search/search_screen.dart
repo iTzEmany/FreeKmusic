@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/library_providers.dart' show searchTracksProvider;
 import '../../../providers/online_collection_providers.dart' show OnlineCollectionRef;
+import '../../../providers/player_providers.dart';
+import '../../../data/db/app_database.dart' show Track;
 import '../../../services/online/chart_genres.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/ui_providers.dart';
@@ -17,6 +20,8 @@ import '../../widgets/cc_search_field.dart';
 import '../../widgets/genre_grid.dart';
 import '../../widgets/motion.dart' show RiseIn;
 import '../../widgets/section_header.dart';
+import '../../theme/app_theme.dart' show trackRowExtentOf;
+import '../../widgets/track_row.dart';
 import '../youtube/online_results.dart';
 import '../online/online_playlist_screen.dart';
 import 'chart_genre_labels.dart';
@@ -37,6 +42,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   late String _text = _controller.text.trim();
   int _submitted = 0;
 
+  /// The text the online search ran for: while the field differs from it, the
+  /// library results show instead and nothing goes to the network (D-866).
+  String _searched = '';
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +63,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _controller.text = text;
     _controller.selection = TextSelection.collapsed(offset: text.length);
     setState(() {
-      _text = text.trim();
+      _text = _searched = text.trim();
       _submitted++;
     });
   }
@@ -72,7 +81,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final v = _controller.text.trim();
     if (v == _text) return;
     _debounce = Timer(CcTiming.debounce, () {
-      if (mounted) setState(() => _text = v);
+      if (mounted) {
+        setState(() {
+          _text = v;
+          if (v != _searched) _searched = '';
+        });
+      }
     });
   }
 
@@ -97,7 +111,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _debounce?.cancel();
     _remember(v);
     setState(() {
-      _text = v.trim();
+      _text = _searched = v.trim();
       _submitted++;
     });
   }
@@ -115,7 +129,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ref.listen(searchPrefillProvider, (_, next) => _applyPrefill(next));
     // F5: the same search again.
     listenReload(context, ref, () {
-      if (_text.isNotEmpty) setState(() => _submitted++);
+      if (_text.isNotEmpty) {
+        setState(() {
+          _searched = _text;
+          _submitted++;
+        });
+      }
     });
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -157,10 +176,51 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Expanded(
             child: _text.isEmpty
                 ? _EmptyQuery(onRecent: _useRecent)
-                : OnlineResults(query: _text, submitted: _submitted),
+                : _submitted > 0 && _text == _searched
+                ? OnlineResults(query: _text, submitted: _submitted)
+                : _TypingResults(text: _text, onOnline: () => _submit(_text)),
           ),
         ],
       )),
+    );
+  }
+}
+
+/// While typing: the library matches at each (debounced) keystroke, under the
+/// row that sends the online search (D-866, D-881).
+class _TypingResults extends ConsumerWidget {
+  const _TypingResults({required this.text, required this.onOnline});
+
+  final String text;
+  final VoidCallback onOnline;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final tracks = ref.watch(searchTracksProvider(text)).value ?? const <Track>[];
+    final extent = trackRowExtentOf(context, false);
+    return ListView.builder(
+      padding: EdgeInsets.only(bottom: context.dockInset),
+      itemCount: tracks.length + 1,
+      itemBuilder: (_, i) => i == 0
+          ? ListTile(
+              key: const ValueKey('search-online-row'),
+              leading: const Icon(Icons.travel_explore_rounded),
+              title: Text(l.searchOnlineRow(text), maxLines: 1, overflow: TextOverflow.ellipsis),
+              onTap: onOnline,
+            )
+          : SizedBox(
+              key: ValueKey(tracks[i - 1].id),
+              height: extent,
+              child: LiveTrackRow(
+                track: tracks[i - 1],
+                onTap: () => ref.read(playerControllerProvider).playFromList(
+                  tracks,
+                  i - 1,
+                  context: const PlayContext(PlayContextKind.search),
+                ),
+              ),
+            ),
     );
   }
 }

@@ -5,6 +5,7 @@ Cerca nella tua musica o online, con un campo solo.
 ## Due modi
 - **In libreria**: cerca fra i brani, gli album, gli artisti e le playlist che hai già.
   Scrivi quello che ti viene in mente, in qualsiasi ordine: titolo, artista, album, genere, anno o un'etichetta tua, anche insieme ("queen 1975", "rock bohemian", "pop palestra"). Gli accenti e le maiuscole non contano. Un anno di quattro cifre o il nome di un genere restringono da soli i risultati.
+  I risultati compaiono **mentre scrivi**, a ogni tasto. In cima c'è la riga **Cerca online: <testo>**: la ricerca su YouTube parte solo con Invio o toccando quella riga, mai mentre scrivi.
 - Sotto la barra due pulsanti: **Preferiti** (solo i brani preferiti) e **Recenti** (ascoltati o aggiunti negli ultimi 30 giorni, i più freschi per primi). Da soli, senza scrivere nulla, mostrano il loro elenco; con un testo lo restringono. Partono spenti a ogni apertura.
 - **Online**: cerca su YouTube Music e su YouTube insieme (parte all'invio, non a ogni tasto) e mostra i risultati in un elenco solo. SoundCloud non fa più parte della ricerca: i download e le revisioni già fatti da lì restano come sono.
 

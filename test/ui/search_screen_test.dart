@@ -59,7 +59,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('typing shows no library result and asks nothing online', (
+  testWidgets('typing shows library results and asks nothing online', (
     tester,
   ) async {
     _size(tester, const Size(400, 900));
@@ -73,8 +73,9 @@ void main() {
     typeSearch(tester, 'Song 1');
     await tester.pump(const Duration(milliseconds: 400));
     await _settle(tester);
-    expect(find.byType(TrackRow), findsNothing);
-    expect(find.text('Brani'), findsNothing);
+    await indexReady(tester);
+    await _settle(tester);
+    expect(find.byType(TrackRow), findsWidgets);
     expect(find.byType(SegmentedBlocks<bool>), findsNothing);
     expect(find.byType(FilterChip), findsNothing);
     expect(svc.calls, isEmpty, reason: 'online runs on submit only');
@@ -101,6 +102,39 @@ void main() {
     await _settle(tester);
     expect(svc.calls.where((c) => c.startsWith('music:')), hasLength(1));
     expect(svc.calls.where((c) => c.startsWith('youtube:')), hasLength(1));
+    await h.dispose(tester);
+  });
+
+  testWidgets('Enter during the debounce is one search; retyping brings the typing list back; same text is no change', (tester) async {
+    _size(tester, const Size(400, 900));
+    final h = await Harness.create(tester, tracks: 2);
+    final svc = FakeYoutube();
+    await h.pump(
+      tester,
+      const SearchScreen(),
+      extraOverrides: [
+        youtubeServiceProvider.overrideWithValue(svc),
+        ytmCatalogProvider.overrideWithValue(FakeCatalog((_) async => null)),
+      ],
+    );
+    final row = find.byKey(const ValueKey('search-online-row'));
+    typeSearch(tester, 'oasis');
+    await tester.pump(const Duration(milliseconds: 100)); // still inside the debounce
+    submitSearch(tester);
+    await tester.pump(const Duration(milliseconds: 600));
+    await _settle(tester);
+    expect(svc.calls.where((c) => c.startsWith('music:')), hasLength(1));
+    expect(row, findsNothing, reason: 'the online results show, not the typing list');
+
+    typeSearch(tester, 'oasis '); // same text once trimmed: nothing changes
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(row, findsNothing);
+
+    typeSearch(tester, 'oasi');
+    await tester.pump(const Duration(milliseconds: 400));
+    await _settle(tester);
+    expect(row, findsOneWidget, reason: 'retyping shows the typing list again');
+    expect(svc.calls.where((c) => c.startsWith('music:')), hasLength(1), reason: 'no extra request');
     await h.dispose(tester);
   });
 

@@ -252,7 +252,7 @@ class _Service implements PodcastService {
   final bool Function() failed;
 
   @override
-  Future<RefreshReport> refreshAll() async {
+  Future<RefreshReport> refreshAll({Duration? staleFor, Future<bool> Function()? proceed}) async {
     final r = RefreshReport();
     if (failed()) r.failed[1] = PodcastException(PodcastErrorKind.network, 'x');
     return r;

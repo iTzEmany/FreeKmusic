@@ -17,11 +17,15 @@ import java.io.File
  */
 object IncomingBridge {
     private const val MAX_BYTES = 20L * 1024 * 1024
+    private const val MAX_AUDIO_BYTES = 300L * 1024 * 1024
     private const val TAG = "IncomingBridge"
     private var channel: MethodChannel? = null
 
     // One copy at a time, so two files arriving together do not clash.
     private val copier = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    // Audio opened with «Apri con» (F-601): real paths for Dart's OpenFiles.
+    private val pendingAudio = java.util.concurrent.ConcurrentLinkedQueue<String>()
 
     @Volatile
     private var pendingPath: String? = null
@@ -42,6 +46,11 @@ object IncomingBridge {
                     result.success(pendingPath)
                     pendingPath = null
                 }
+                "takeIncomingAudio" -> {
+                    val all = ArrayList<String>()
+                    while (true) all.add(pendingAudio.poll() ?: break)
+                    result.success(all)
+                }
                 "takeIncomingText" -> {
                     val all = ArrayList<String>()
                     while (true) all.add(pendingTexts.poll() ?: break)
@@ -55,6 +64,12 @@ object IncomingBridge {
     @Suppress("DEPRECATION")
     fun handleIntent(ctx: Context, intent: Intent?) {
         if (intent == null) return
+        if (intent.action == Intent.ACTION_VIEW && intent.type?.startsWith("audio/") == true) {
+            val audio = intent.data
+            intent.action = null // handled once
+            if (audio != null) copier.execute { audioPath(ctx, audio)?.let { queueAudio(it) } }
+            return
+        }
         val stream = if (intent.action == Intent.ACTION_SEND) {
             intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
         } else null
@@ -98,6 +113,29 @@ object IncomingBridge {
         }
     }
 
+    private fun queueAudio(path: String) {
+        pendingAudio.add(path)
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            channel?.invokeMethod("incomingAudio", null)
+        }
+    }
+
+    // The file itself when the uri names a readable one (file://, MediaStore _data), so a
+    // library track matches; otherwise a copy in the cache.
+    private fun audioPath(ctx: Context, uri: Uri): String? {
+        var real: String? = if (uri.scheme == "file") uri.path else null
+        if (uri.scheme == "content") {
+            try {
+                ctx.contentResolver.query(uri, arrayOf("_data"), null, null, null)
+                    ?.use { if (it.moveToFirst()) real = it.getString(0) }
+            } catch (e: Exception) {
+                Log.d(TAG, "no _data column", e)
+            }
+        }
+        real?.let { if (File(it).canRead()) return it }
+        return if (uri.scheme == "content") copyToCache(ctx, uri, audio = true) else null
+    }
+
     private fun isZipOrCsv(ctx: Context, uri: Uri, type: String?): Boolean {
         val t = (type ?: ctx.contentResolver.getType(uri) ?: "").lowercase()
         if (t.contains("zip") || t.contains("csv") || t == "text/comma-separated-values") return true
@@ -123,13 +161,15 @@ object IncomingBridge {
         return if (ctx.contentResolver.getType(uri) == "application/zip") "$name.zip" else "$name.csv"
     }
 
-    private fun copyToCache(ctx: Context, uri: Uri): String? {
-        val safe = withExtension(ctx, uri, displayName(ctx, uri).substringAfterLast('/'))
+    private fun copyToCache(ctx: Context, uri: Uri, audio: Boolean = false): String? {
+        val shown = displayName(ctx, uri).substringAfterLast('/')
+        val safe = (if (audio) shown else withExtension(ctx, uri, shown))
             .replace(Regex("[^A-Za-z0-9._ ()-]"), "_").take(80)
         // A new folder each time, so Dart sees every arrival as a different file
         // while the name (the playlist name in Dart) stays the shared one.
-        val root = File(ctx.cacheDir, "incoming").apply { mkdirs() }
-        val old = System.currentTimeMillis() - 60 * 60 * 1000
+        val root = File(ctx.cacheDir, if (audio) "incoming-audio" else "incoming").apply { mkdirs() }
+        // An audio copy may still be playing: it lives a day.
+        val old = System.currentTimeMillis() - (if (audio) 24 else 1) * 60 * 60 * 1000
         root.listFiles()?.forEach { if (it.lastModified() < old) it.deleteRecursively() }
         val dir = File(root, "${System.currentTimeMillis()}").apply { mkdirs() }
         val out = File(dir, safe)
@@ -142,7 +182,7 @@ object IncomingBridge {
                         val n = input.read(buf)
                         if (n < 0) break
                         total += n
-                        if (total > MAX_BYTES) throw java.io.IOException("over $MAX_BYTES bytes")
+                        if (total > (if (audio) MAX_AUDIO_BYTES else MAX_BYTES)) throw java.io.IOException("file too large")
                         o.write(buf, 0, n)
                     }
                 }

@@ -1,6 +1,6 @@
 # Inventario delle funzioni
 
-Commit: 5fd23cad
+Commit: 761a201e
 Data: 2026-12-05
 
 Come aggiornarlo: `git diff --stat <commit sopra>..HEAD -- lib android linux windows` e per ogni schermata, chiave di `settings_store.dart` o job nuovo/tolto aggiungere/togliere la riga; gli ID FE-NN non si riusano mai (una funzione tolta resta come «rimossa in <commit>»); poi riscrivere Commit e Data.
@@ -72,6 +72,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-058 | Uscite audio e rilevamento cuffie | `lib/services/audio/output_route.dart` | Aggiorna l'equalizzatore e il profilo secondo l'uscita | fase 17 40dc5aeb 2026-10-16 |  |
 | FE-059 | Casuale su tutto (Home) | `lib/ui/screens/home/home_blocks.dart:61` | Una tessera della Home che mescola tutta la libreria | D-767 · anello ba68cd70 2026-10-22 |  |
 | FE-060 | Ripresa dalla posizione (episodi, brani lunghi) | `lib/services/audio/resume_point.dart` | Ricorda dove eri nei brani lunghi e negli episodi | fase 17 b8a3ba25 2026-10-16 |  |
+| FE-275 | Svuota e annulla (coda) | `lib/ui/screens/now_playing/queue_sheet.dart` | «Svuota» toglie tutto dopo il brano che suona; snackbar «Coda svuotata» con «Annulla» che ripristina la coda e tiene i brani aggiunti dopo; conteggio una volta sola; riga identica alla precedente marcata «Ripetuto» | D-865 · 187 f9ef4cad 2026-12-05 | |
 
 ## Player
 
@@ -118,6 +119,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-089 | Pagina di un genere (classifiche e mix) | `lib/ui/screens/search/genre_screen.dart:96 (GenreScreen)` | Classifica del genere per paese e «Mix del genere» che parte come coda | fase 11 d4ca85f0 2026-10-16 | chartCountry |
 | FE-090 | Incolla un link (Ctrl+L, PC) | `lib/ui/shell/shell_keys.dart:175` | Apre la ricerca con il link dagli appunti | D-718 · b82cec8f 2026-10-21 |  |
 | FE-091 | Ricerca intelligente e cache delle ricerche | `lib/services/online/smart_search.dart` | Abbina query a brano/artista/album, con cache locale delle risposte | 32 bdff42cc 2026-10-22 |  |
+| FE-276 | Risultati della libreria mentre si scrive | `lib/ui/screens/search/search_screen.dart` | Risultati a ogni tasto (250 ms) con la riga «Cerca online: <testo>» in cima; la rete parte solo con Invio o con un tocco su quella riga | D-866, D-881 · 187 f9ef4cad 2026-12-05 | |
 
 ## Online, YouTube e streaming
 
@@ -147,8 +149,8 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-113 | Artisti seguiti | `lib/ui/screens/releases/followed_artists_screen.dart:30 (FollowedArtistsScreen)` | Elenco, silenzia, smetti di seguire | 34 8a48ee1c 2026-10-22 |  |
 | FE-114 | Segui artista (pulsante) | `lib/ui/screens/releases/follow_button.dart` | Cuore/segui su pagine artista e risultati | 34 8a48ee1c 2026-10-22 |  |
 | FE-115 | Carta «artisti più ascoltati» | `lib/ui/screens/releases/top_artists_card.dart` | Propone di seguire gli artisti più ascoltati | 34 8a48ee1c 2026-10-22 | releasesTopArtists, releasesTopCardSeen |
-| FE-116 | Controllo giornaliero delle uscite (job) | `lib/services/releases/release_check_controller.dart` | Ogni 24 h, non offline; con i dati mobili solo se lo consente «Usa i dati mobili» o «Nuove uscite»; notifica su Android | 34 7b201cb2 2026-10-22 | releasesLastRunAt, releasesRetryAt, releasesLastNotifiedAt, releasesNotify, mobileData, mobileData.releases |
-| FE-117 | Impostazioni delle uscite | `lib/ui/screens/settings/release_settings_tiles.dart` | Notifica (solo Android), eccezione «Nuove uscite» dei dati mobili, artisti più ascoltati | 34 8a48ee1c 2026-10-22 | releasesNotify, releasesTopArtists, mobileData.releases |
+| FE-116 | Controllo giornaliero delle uscite (job) | `lib/services/releases/release_check_controller.dart` | Ogni 24 h, non offline; con i dati mobili solo se lo consente «Usa i dati mobili» o «Nuove uscite»; notifica su Android e computer (187.2) | 34 7b201cb2 2026-10-22 | releasesLastRunAt, releasesRetryAt, releasesLastNotifiedAt, releasesNotify, mobileData, mobileData.releases |
+| FE-117 | Impostazioni delle uscite | `lib/ui/screens/settings/release_settings_tiles.dart` | Notifica (Android e computer, 187.2), eccezione «Nuove uscite» dei dati mobili, artisti più ascoltati | 34 8a48ee1c 2026-10-22 | releasesNotify, releasesTopArtists, mobileData.releases |
 | FE-118 | Segui in automatico (servizio) | `lib/services/releases/auto_follow_service.dart` | Segue gli artisti più ascoltati se scelto | 34 f15a9f5f 2026-10-22 | releasesTopArtists |
 
 ## Download e offline
@@ -200,8 +202,9 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-152 | Azioni sugli episodi e selezione | `lib/ui/screens/podcast/episode_actions.dart` | Coda, preferiti, segna ascoltato, elimina file; selezione multipla | 174 354d9ce6 2026-12-01 |  |
 | FE-153 | Eliminazione automatica degli episodi | `lib/ui/screens/podcast/podcast_detail_screen.dart:325` | Per podcast, dopo un tempo scelto | fase 23 4b61ed42 2026-10-17 |  |
 | FE-154 | Pulizia dei file orfani dei podcast (job) | `lib/providers/podcast_providers.dart:339` | All'avvio elimina file senza episodio | fase 23 4b61ed42 2026-10-17 |  |
-| FE-155 | Aggiornamento dei feed | `lib/providers/podcast_ops.dart:68` | Solo manuale o all'apertura della pagina se i dati sono vecchi; nessun job in background | fase 23 2136f531 2026-10-17 |  |
+| FE-155 | Aggiornamento dei feed | `lib/providers/podcast_ops.dart:68` | Solo manuale o all'apertura della pagina se i dati sono vecchi; il giro in background dei podcast è FE-277 | fase 23 2136f531 2026-10-17 |  |
 | FE-156 | Podcast di YouTube Music | `lib/services/podcast/ytm_podcast_sync.dart` | Sincronizza gli show seguiti su YouTube Music con un feed | fase 96 190ad186 2026-11-06 |  |
+| FE-277 | Podcast in background (job) | `lib/services/podcast/podcast_background.dart:17 (PodcastBackgroundController)` | Giro ogni ora che salta i podcast controllati da meno di 24 ore; sui dati mobili solo con «Usa i dati mobili»; dopo un giro con errori aspetta 24 ore | D-920 · 187 f9ef4cad 2026-12-05 | podcastsBackground, mobileData |
 
 ## Home, Mix e Daylist
 
@@ -316,6 +319,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-238 | Informazioni, licenze e CC-CEDICT | `lib/ui/screens/settings/settings_pages.dart:643` | Versione, licenza GPL, nota del dizionario | anello 5ef79b00 2026-10-22 |  |
 | FE-239 | Scorciatoie da tastiera (PC) | `lib/ui/shell/shell_keys.dart:142 (ShortcutAction)` | Spazio, Ctrl+frecce, Alt+frecce, F5, Ctrl+, Ctrl+F, /, Ctrl+L, ?, Ctrl+Q | D-718 · 158 a08b404c 2026-11-25 |  |
 | FE-240 | Salvataggio delle impostazioni in pausa | `lib/providers/settings_providers.dart:150` | Scrive le preferenze quando l'app va in pausa | fase 3 dda28df1 2026-10-14 |  |
+| FE-278 | Interruttore dei podcast in background | `lib/ui/screens/settings/podcast_background_tile.dart` | Impostazioni > Online: acceso di default, legato al dispositivo (non sincronizzato) | D-920 · 187 f9ef4cad 2026-12-05 | podcastsBackground |
 
 ## Piattaforma
 
@@ -324,7 +328,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-241 | Notifica multimediale e tasti (Android) | `lib/services/audio/codecore_audio_handler.dart` | audio_service: notifica, tasti cuffie, Bluetooth | fase 2 2e15ef3c 2026-10-14 |  |
 | FE-242 | Widget «In riproduzione» 4x1 e 2x2 | `android/app/src/main/kotlin/com/codecore/player/NowPlayingWidget.kt` | Titolo, artista, copertina, precedente/pausa/successivo | fase 25 64ba1907 2026-10-17 | widget.title, widget.artist, widget.cover, widget.playing, widget.stamp, widget.readyAt |
 | FE-243 | Tile delle impostazioni rapide | `android/app/src/main/kotlin/com/codecore/player/PlayTileService.kt` | Play/pausa dal pannello rapido | fase 25 64ba1907 2026-10-17 |  |
-| FE-244 | Android Auto e browser multimediali | `lib/services/audio/media_browse_tree.dart` | Preferiti, Playlist, Album, Più ascoltati, Ultimi aggiunti, Radio (fino a 200 voci) | fase 25 8f91e512 2026-10-17 |  |
+| FE-244 | Android Auto e browser multimediali | `lib/services/audio/media_browse_tree.dart` | Preferiti, Playlist, Album, Più ascoltati, Ultimi aggiunti, Radio (fino a 200 voci); dalla 187.3 anche Podcast, Daylist e Offline (nove cartelle, la radio solo se ci sono radio) | fase 25 8f91e512 2026-10-17 |  |
 | FE-245 | Controlli di sistema su Linux (MPRIS) | `lib/services/audio/mpris_controls.dart` | Il player appare nei controlli del desktop | fase 16 c46bb855 2026-10-19 |  |
 | FE-246 | Controlli di sistema su Windows (SMTC) | `lib/services/audio/smtc_controls.dart` | Overlay dei tasti multimediali | fase 17 19177c09 2026-10-19 |  |
 | FE-247 | Icona nella barra di sistema | `lib/services/window/tray_service.dart:24 (TrayService)` | Menu play/pausa, avanti, mostra/nascondi, esci | D-729 · 159 47c72b76 2026-11-25 | closeToTray |
@@ -341,6 +345,9 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-258 | Riavvio dell'app (cambio lingua o icona) | `lib/services/restart/app_restart.dart` | Processo separato che rilancia l'app | 137 4f76f487 2026-11-23 |  |
 | FE-259 | Schermo acceso (modalità auto) | `lib/services/android/screen_flag.dart` | Tiene lo schermo acceso sulla modalità auto | fase 25 9aac377c 2026-10-17 |  |
 | FE-260 | Sonda delle prestazioni (debug) | `lib/services/perf/perf_probe.dart` | Solo con kPerfProbe, non per l'utente | 28 e4a72dbe 2026-10-20 |  |
+| FE-279 | Notifiche sul computer | `lib/services/notifications/desktop_notifier.dart:16 (DbusNotifier)` | Linux via D-Bus, Windows via windows_notification: nuove uscite, import finito, condivisione in arrivo, nuovi episodi; testo con escape, timeout 5 s | D-919, D-874 · 187 f9ef4cad 2026-12-05 | releasesNotify |
+| FE-280 | «Apri con» su Android | `lib/services/android/incoming_files.dart` | Un file audio aperto da un'altra app: percorso reale o copia in cache (fino a 300 MB, pulita dopo 24 ore), fuori dalla libreria | D-921 · 187 f9ef4cad 2026-12-05 | |
+| FE-281 | «Apri con» nell'installer Windows | `packaging/windows/freekmusic.iss` | Associa mp3, m4a, flac, ogg, opus e wav a FreeKmusic, senza impostarlo come predefinito | 187 f9ef4cad 2026-12-05 | |
 
 ## Onboarding, novità e aggiornamenti
 
@@ -368,11 +375,11 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 ## Copertura
 
-- Righe FE: 264 in 19 aree (Libreria 34, Riproduzione e coda 22, Player 11, Playlist 15, Ricerca 5, Online, YouTube e streaming 27, Download e offline 10, Karaoke e testi 11, Radio e podcast 16, Home, Mix e Daylist 9, Statistiche e memoria 6, Condivisione LAN e «Continua qui» 12, Jam 10, Sync, backup e trasloco 7, Tag e pulizia 15, Impostazioni e aspetto 20, Piattaforma 20, Onboarding, novità e aggiornamenti 6, Lavori automatici trasversali 8).
+- Righe FE: 271 in 19 aree (Libreria 34, Riproduzione e coda 23, Player 11, Playlist 15, Ricerca 6, Online, YouTube e streaming 27, Download e offline 10, Karaoke e testi 11, Radio e podcast 17, Home, Mix e Daylist 9, Statistiche e memoria 6, Condivisione LAN e «Continua qui» 12, Jam 10, Sync, backup e trasloco 7, Tag e pulizia 15, Impostazioni e aspetto 21, Piattaforma 23, Onboarding, novità e aggiornamenti 6, Lavori automatici trasversali 8).
 - Schermate: 83 classi `*Screen`/`*Page` trovate in `lib/ui` (7 sono le pagine dell'onboarding), tutte mappate (controllo automatico sul nome della classe nella colonna «Punto d'ingresso» o «Cosa fa»); tutte raggiungibili: nessuna ha zero chiamanti fuori dal proprio file oltre ai fogli/aperture indirette già verificate (`openLyricsEditor`, `scanShareLink`, `openSuggestions`, `showUpdate`, `showWhatsNew`, e le schermate aperte dal proprio file come `ModelsScreen`, `MoveSendScreen`, `DaylistMoodTableScreen`).
-- Chiavi di `shared_preferences`: 153 chiavi (quelle di `AppSettings`, le `const ...Key` e i metodi `read*/write*` di `settings_store.dart`, più le chiavi o famiglie scritte fuori dallo store: `eqPreset.*`, `eqGains.*`, `savedOnlinePlaylist.*`, `importDownloadToo.*`, `jam*` dei segreti, `speakerJam.*`, `radio*`, `widget.*`, `scan_needs_permission`, `mp3DurationFix1`, `sharedUnknownCoverFix1`), tutte elencate nella colonna «Impostazioni» di almeno una riga (verifica automatica: 0 mancanti). Chiave rimossa e non più letta: `downloadOriginal` (la si cancella a ogni scrittura, riga 819 dello store).
+- Chiavi di `shared_preferences`: 154 chiavi (quelle di `AppSettings`, le `const ...Key` e i metodi `read*/write*` di `settings_store.dart`, più le chiavi o famiglie scritte fuori dallo store: `eqPreset.*`, `eqGains.*`, `savedOnlinePlaylist.*`, `importDownloadToo.*`, `jam*` dei segreti, `speakerJam.*`, `radio*`, `widget.*`, `scan_needs_permission`, `mp3DurationFix1`, `sharedUnknownCoverFix1`), tutte elencate nella colonna «Impostazioni» di almeno una riga (verifica automatica: 0 mancanti). Chiave rimossa e non più letta: `downloadOriginal` (la si cancella a ogni scrittura, riga 819 dello store).
 - Chiavi senza controllo nell'interfaccia: `showUndoSnackbar` (letta in 4 punti, modificabile solo da ripristino/sincronizzazione; vedi F-600). Chiavi con controllo fuori da Impostazioni: `jamLatencyMs` (foglio delle uscite della Jam), `playbackSpeed`, `karaokeLevel`, `radioOnlyCountry`, `libraryGrid/Density`, `sidePanel`, `recentSearches`.
-- Lavori automatici: 47 mappati (tabella sotto); 0 non mappati.
+- Lavori automatici: 48 mappati (tabella sotto); 0 non mappati.
 
 | Lavoro automatico | Riga |
 |---|---|
@@ -420,6 +427,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | SharedCoverFix una tantum | FE-030 |
 | Passata di riconoscimento una tantum per versione | FE-215 |
 | Podcast refreshIfStale all'apertura (non è un job) | FE-155 |
+| Podcast in background (ogni ora) | FE-277 |
 | Radio saved_refresh | FE-146 |
 | Download queue / offline runner | FE-119 |
 | Android: ImportService, ReceiveService, widget update, Companion, release notifier | FE-254 |

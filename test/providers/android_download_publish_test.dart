@@ -94,7 +94,10 @@ void main() {
     addTearDown(c.dispose);
 
     c.read(downloadsProvider.notifier).add(_r, tag: 'x');
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    // Poll: a fixed delay is too short on a slow (Windows) runner.
+    for (var i = 0; i < 100 && c.read(downloadsProvider).single.path == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
 
     expect(yt.outDir!.path, p.join(root.path, 'download-work'));
     expect(published, [p.join(root.path, 'download-work', 'Song.m4a')]);

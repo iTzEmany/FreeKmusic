@@ -1,7 +1,13 @@
 import 'dart:async';
+import 'dart:io' show File;
+
+import 'package:drift/drift.dart' show Value;
+import 'package:path/path.dart' as p;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/db/app_database.dart' show TracksCompanion;
+import '../data/repositories/track_kinds.dart' show kEpisodeKind;
 import '../services/platform/open_files.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
@@ -37,6 +43,24 @@ final openFilesProvider = Provider<OpenFiles>((ref) {
     addFolder: (dir) async {
       await folders.add(dir);
       await ref.read(scanStateProvider.notifier).scanAll();
+    },
+    addExternal: (path) async {
+      final st = await File(path).stat();
+      final repo = ref.read(trackRepositoryProvider);
+      // A kind-1 row (like a downloaded episode): playable, outside the library lists.
+      await repo.upsertBatch([
+        TracksCompanion.insert(
+          path: path,
+          title: p.basenameWithoutExtension(path),
+          albumKey: 'external|${p.dirname(path)}',
+          format: p.extension(path).replaceFirst('.', '').toLowerCase(),
+          sizeBytes: st.size,
+          mtimeMs: st.modified.millisecondsSinceEpoch,
+          addedAt: DateTime.now().millisecondsSinceEpoch,
+          kind: const Value(kEpisodeKind),
+        ),
+      ]);
+      return repo.byPath(path);
     },
     onOutside: (paths) => ref.read(_outsideController).add(paths),
     onPortal: (paths) => ref.read(_portalController).add(paths),

@@ -218,13 +218,13 @@ void main() {
   );
 
   group('orphans', () {
-    Future<int> orphanRow(String path) => db
+    Future<int> orphanRow(String path, {String albumKey = 'podcast|9'}) => db
         .into(db.tracks)
         .insert(
           TracksCompanion.insert(
             path: path,
             title: 't',
-            albumKey: 'podcast|9',
+            albumKey: albumKey,
             format: 'mp3',
             sizeBytes: 1,
             mtimeMs: 1,
@@ -253,6 +253,21 @@ void main() {
         isTrue,
         reason: 'only numbered folders are ours',
       );
+    });
+
+    test('an «Apri con» row stays while its file exists and goes once it is gone (D-922)', () async {
+      final outside = File(p.join(Directory.systemTemp.path, 'fk_open_with_${DateTime.now().microsecondsSinceEpoch}.mp3'))
+        ..createSync();
+      addTearDown(() => outside.existsSync() ? outside.deleteSync() : null);
+      final id = await orphanRow(outside.path, albumKey: 'external|${p.dirname(outside.path)}');
+
+      expect(await build().removeOrphans(), 0);
+      expect(await tracks.getById(id), isNotNull);
+      expect(outside.existsSync(), isTrue);
+
+      outside.deleteSync();
+      expect(await build().removeOrphans(), 1);
+      expect(await tracks.getById(id), isNull);
     });
   });
 

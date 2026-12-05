@@ -5,6 +5,9 @@ import '../../data/repositories/library_queries.dart';
 import '../../data/repositories/playlist_repository.dart';
 import '../../data/repositories/radio_repository.dart';
 import '../../data/repositories/track_repository.dart';
+import '../../data/repositories/offline_repository.dart';
+import '../../data/repositories/podcast_repository.dart';
+import '../../data/repositories/track_kinds.dart' show isLibraryTrack;
 import '../radio/radio_station.dart';
 
 /// Android Auto (and any other media browser) asks for lists of this many
@@ -21,9 +24,12 @@ class BrowseLabels {
     this.top = 'Più ascoltati',
     this.recent = 'Ultimi aggiunti',
     this.radio = 'Radio',
+    this.podcast = 'Podcast',
+    this.daylist = 'Daylist',
+    this.offline = 'Offline',
   });
 
-  final String favorites, playlists, albums, top, recent, radio;
+  final String favorites, playlists, albums, top, recent, radio, podcast, daylist, offline;
 
   static BrowseLabels forLanguage(String code) => switch (code) {
         'en' => const BrowseLabels(
@@ -58,10 +64,33 @@ abstract class BrowseSource {
 
   /// «Le mie radio», in the user's order.
   Future<List<RadioStation>> radios();
+
+  /// Downloaded podcast episodes, newest first.
+  Future<List<Track>> podcasts();
+
+  /// The saved daylist of the current slot (library songs only).
+  Future<List<Track>> daylist();
+
+  /// Streamed songs whose file is kept in the Offline area.
+  Future<List<Track>> offline();
 }
 
 class DbBrowseSource implements BrowseSource {
-  DbBrowseSource(this._tracks, this._queries, this._playlists, [this._radios]);
+  DbBrowseSource(
+    this._tracks,
+    this._queries,
+    this._playlists, [
+    this._radios,
+    this._podcasts,
+    this._offline,
+    this._daylistIds,
+  ]);
+
+  final PodcastRepository? _podcasts;
+  final OfflineRepository? _offline;
+
+  /// Ids of the saved daylist (`DaylistStore.trackIds`).
+  final Future<List<int>> Function()? _daylistIds;
 
   final TrackRepository _tracks;
   final LibraryQueries _queries;
@@ -71,6 +100,37 @@ class DbBrowseSource implements BrowseSource {
   @override
   Future<List<RadioStation>> radios() async =>
       [for (final r in await _radios?.getAll() ?? const <SavedRadio>[]) r.toStation()];
+
+  @override
+  Future<List<Track>> podcasts() async {
+    final rows = [...await _podcasts?.downloadedEpisodes() ?? const <EpisodeRow>[]];
+    rows.sort((a, b) => (b.episode.publishedAt ?? 0).compareTo(a.episode.publishedAt ?? 0));
+    return [
+      for (final r in rows)
+        if (!r.track!.missing && !r.track!.ignored) r.track!,
+    ].take(kBrowseLimit).toList();
+  }
+
+  @override
+  Future<List<Track>> daylist() async {
+    final ids = await _daylistIds?.call() ?? const <int>[];
+    if (ids.isEmpty) return const [];
+    return [
+      for (final t in await _tracks.getByIdsLight(ids))
+        if (isLibraryTrack(t) && !t.missing && !t.ignored) t,
+    ].take(kBrowseLimit).toList();
+  }
+
+  @override
+  Future<List<Track>> offline() async {
+    final out = <Track>[];
+    for (final f in await _offline?.all() ?? const <OfflineFile>[]) {
+      final t = await _tracks.streamRow(f.streamKey);
+      if (t != null) out.add(t);
+      if (out.length == kBrowseLimit) break;
+    }
+    return out;
+  }
 
   @override
   Future<List<Track>> favorites() => _tracks
@@ -108,7 +168,7 @@ class DbBrowseSource implements BrowseSource {
 
 /// The library as folders and tracks for a media browser. Ids are stable
 /// strings: `root`, `fav`, `playlists`, `playlist:<id>`, `albums`,
-/// `album:<albumKey>`, `top`, `recent`, and for a track
+/// `album:<albumKey>`, `top`, `recent`, `podcast`, `daylist`, `offline`, and for a track
 /// `track:<id>@<id of the folder it was listed in>`: the folder is the queue
 /// that plays when the track is chosen. `radio` (only with saved stations)
 /// lists `radio:<station id>` items.
@@ -167,6 +227,9 @@ class MediaBrowseTree {
           _folder('albums', labels.albums),
           _folder('top', labels.top),
           _folder('recent', labels.recent),
+          _folder('podcast', labels.podcast),
+          _folder('daylist', labels.daylist),
+          _folder('offline', labels.offline),
           if ((await _src.radios()).isNotEmpty) _folder(radioFolder, labels.radio),
         ];
       case radioFolder:
@@ -201,6 +264,12 @@ class MediaBrowseTree {
       all = await _src.top();
     } else if (folderId == 'recent') {
       all = await _src.recent();
+    } else if (folderId == 'podcast') {
+      all = await _src.podcasts();
+    } else if (folderId == 'daylist') {
+      all = await _src.daylist();
+    } else if (folderId == 'offline') {
+      all = await _src.offline();
     } else if (folderId.startsWith('playlist:')) {
       final id = int.tryParse(folderId.substring(9));
       if (id == null) return null;
@@ -229,6 +298,9 @@ class MediaBrowseTree {
         'albums' => _folder('albums', labels.albums),
         'top' => _folder('top', labels.top),
         'recent' => _folder('recent', labels.recent),
+        'podcast' => _folder('podcast', labels.podcast),
+        'daylist' => _folder('daylist', labels.daylist),
+        'offline' => _folder('offline', labels.offline),
         radioFolder => _folder(radioFolder, labels.radio),
         final id when id.startsWith(_radioPrefix) => (await _stations())
             .where((s) => '$_radioPrefix${s.id}' == id)

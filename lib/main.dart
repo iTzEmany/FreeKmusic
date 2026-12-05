@@ -27,6 +27,7 @@ import 'data/db/app_database.dart';
 import 'data/repositories/library_queries.dart';
 import 'data/repositories/play_history_repository.dart';
 import 'data/repositories/playlist_repository.dart';
+import 'data/repositories/offline_repository.dart';
 import 'data/repositories/podcast_repository.dart';
 import 'data/repositories/radio_repository.dart';
 import 'services/radio/radio_browser_client.dart';
@@ -64,7 +65,7 @@ import 'services/android/widget_bridge.dart';
 import 'services/android/widget_sync.dart';
 import 'services/backup/backup_service.dart' show pruneRetiredSettings;
 import 'services/backup/restore_service.dart';
-import 'services/daylist/daylist_store.dart' show daylistFileName;
+import 'services/daylist/daylist_store.dart' show DaylistStore, daylistFileName;
 import 'services/covers/cover_store.dart';
 import 'services/covers/cover_thumbnails.dart';
 import 'services/lyrics/romanization_cache.dart' show romanizationCacheFileName;
@@ -240,6 +241,9 @@ Future<void> main(List<String> args) async {
       LibraryQueries(db),
       PlaylistRepository(db),
       radioRepo,
+      PodcastRepository(db),
+      OfflineRepository(db),
+      DaylistStore(() async => File(p.join(await appSupportDir(), daylistFileName))).trackIds,
     ),
     labels: BrowseLabels.forLanguage(settingsStore.readSettings().language),
     coverUri: (k) => covers.fileFor(k)?.uri,

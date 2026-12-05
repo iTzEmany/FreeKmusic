@@ -25,7 +25,7 @@ const _deviceBound = {
   'deviceId', 'deviceName', 'trustedDevices', 'jamBlocked', 'jamSuspended', 'jamFriends', 'jamAnnounceKey',
   'enrichMark', 'flatpakNoticeShown', 'moveOfferSeen', 'recogPassAfter', 'recogPassDone', 'genreRereadAfter',
   'genreRereadDone', 'storageModeD665', 'lastSeenVersion', 'closeToTray', 'windowBounds', 'jamBlePermAsked',
-  'lastUpdateCheckDay', 'releasesRetryAt', 'releasesLastNotifiedAt', 'autoBackup', 'backupFolder', 'backupLastAt',
+  'lastUpdateCheckDay', 'releasesRetryAt', 'releasesLastNotifiedAt', 'podcastsBackground', 'autoBackup', 'backupFolder', 'backupLastAt',
   'streamCacheVolume', 'libraryGrid', 'libraryGridChosen', 'libraryDensity', 'sidePanel', 'resumeDevices',
   // CHAR-DEFECT F-602: flips on purpose in phase 190 (these four join kDeviceBoundKeys; today they travel in a backup)
   'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
@@ -152,14 +152,14 @@ void main() {
   test('the class sizes are frozen', () {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
       'synced': 28,
-      'device-bound': 35,
+      'device-bound': 36,
       'id-bound': 17,
       'skipped-in-merge': 4,
       'volatile': 15,
       'backup-only': 52,
       'removed': 8,
     });
-    expect(_known.length, 159);
+    expect(_known.length, 160);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -204,7 +204,7 @@ void main() {
     final dynamicInFixture = fixture.where(_isDynamic).toSet();
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
-    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it).
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData}));
+    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it) and `podcastsBackground` (F-609).
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'podcastsBackground'}));
   });
 }

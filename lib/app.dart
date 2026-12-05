@@ -30,6 +30,7 @@ import 'providers/update_providers.dart';
 import 'providers/youtube_providers.dart' show promoteErrorsProvider;
 import 'providers/activity_log_providers.dart';
 import 'providers/import_notification_providers.dart';
+import 'providers/podcast_background_providers.dart';
 import 'core/app_log.dart';
 import 'l10n/l10n_ext.dart';
 import 'ui/screens/onboarding/onboarding_gate.dart';
@@ -73,6 +74,7 @@ class CodecoreApp extends ConsumerWidget {
     ref.watch(importNotificationProvider);
     // Checks for new releases of followed artists (starts once settled).
     ref.watch(releaseCheckControllerProvider);
+    ref.watch(podcastBackgroundProvider);
     // Opens dislikes.json and imports the old «disliked» records before any SuggestionLog.clear.
     ref.read(dislikeStoreProvider);
     // Completes the library in the background (starts once settled).

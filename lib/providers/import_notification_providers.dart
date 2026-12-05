@@ -13,7 +13,9 @@ import '../services/import/playlist_import_service.dart';
 import '../services/online/download_queue.dart';
 import '../ui/screens/import/import_labels.dart';
 import '../ui/widgets/format_utils.dart';
+import '../services/notifications/desktop_notifier.dart';
 import 'database_providers.dart';
+import 'desktop_notifier_providers.dart';
 import 'import_providers.dart';
 import 'settings_providers.dart';
 import 'youtube_providers.dart';
@@ -68,8 +70,16 @@ const _channel = MethodChannel('codecore/import');
 /// most once a second; «Pausa» on it pauses the imports; a finished import
 /// leaves a summary. Watched once, from the app root.
 final importNotificationProvider = Provider<void>((ref) {
-  if (!isAndroid) return;
   AppLocalizations l10n() => lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
+  if (!isAndroid) {
+    // The computer (D-874): a single notice when an import ends; no service to keep alive.
+    final desktop = ref.watch(desktopNotifierProvider);
+    if (desktop == null) return;
+    ref.listen<AsyncValue<ImportEvent>>(importEventsProvider, (_, e) {
+      if (e.value?.kind == ImportEventKind.completed) _finished(ref, l10n(), e.value!.importId, desktop).ignore(); // logs its own errors
+    });
+    return;
+  }
   BackgroundWork? shown;
   var asked = false;
   Timer? timer;
@@ -113,7 +123,7 @@ final importNotificationProvider = Provider<void>((ref) {
     final event = e.value;
     if (event == null) return;
     if (event.kind == ImportEventKind.completed) {
-      unawaited(_finished(ref, l10n(), event.importId));
+      unawaited(_finished(ref, l10n(), event.importId, null));
     } else {
       // Stopped by itself: say so, the ongoing notification goes away.
       final why = importStopText(l10n(), event.kind);
@@ -145,17 +155,20 @@ Future<void> _paused(Ref ref, AppLocalizations l, int importId, String why) asyn
   }
 }
 
-Future<void> _finished(Ref ref, AppLocalizations l, int importId) async {
+Future<void> _finished(Ref ref, AppLocalizations l, int importId, DesktopNotifier? desktop) async {
   try {
     // From the database: the screens' providers may not be listening now.
     final blocks = await ref.read(playlistImportServiceProvider).chainOf(importId);
     final repo = ref.read(importRepositoryProvider);
     final counts = {for (final b in blocks) b.id: await repo.counts(b.id)};
     final p = ImportProgress.counted(blocks, (id) => counts[id] ?? const {});
-    await _channel.invokeMethod<void>('finished', {
-      'title': l.logImport(p.name),
-      'text': l.csvImportDone(p.done - p.review - p.missing - p.planned, p.review, p.missing),
-    });
+    final title = l.logImport(p.name);
+    final text = l.csvImportDone(p.done - p.review - p.missing - p.planned, p.review, p.missing);
+    if (desktop != null) {
+      await desktop.show(title: title, body: text);
+      return;
+    }
+    await _channel.invokeMethod<void>('finished', {'title': title, 'text': text});
   } on Object catch (e, st) {
     AppLog.w('import summary not shown', e, st);
   }

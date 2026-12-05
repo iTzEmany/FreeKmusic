@@ -123,6 +123,24 @@ class DaylistStore {
     }
   }
 
+  /// Library song ids of the saved daylist, whatever its slot (for a media browser).
+  Future<List<int>> trackIds() async {
+    try {
+      final f = await file();
+      if (!await f.exists()) return const [];
+      final j = jsonDecode(await f.readAsString());
+      final items = j is Map ? j['items'] : null;
+      return [
+        if (items is List)
+          for (final i in items)
+            if (i is Map && i['t'] is int) i['t'] as int,
+      ];
+    } on Object catch (e, st) {
+      AppLog.w('daylist file unreadable for the browser', e, st);
+      return const [];
+    }
+  }
+
   Future<void> clear() async {
     try {
       final f = await file();

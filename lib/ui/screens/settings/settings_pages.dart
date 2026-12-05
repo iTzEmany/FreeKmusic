@@ -63,6 +63,7 @@ import 'chart_country_tile.dart';
 import 'daylist_settings.dart';
 import 'dislikes_screen.dart';
 import 'shuffle_plus_tiles.dart';
+import 'podcast_background_tile.dart';
 import 'release_settings_tiles.dart';
 import 'merged_artists_screen.dart';
 import '../../widgets/segmented_blocks.dart';
@@ -519,6 +520,7 @@ List<SettingsGroup> _online(BuildContext context, WidgetRef ref) {
           ),
         ],
       ),
+    const SettingsGroup(children: [PodcastBackgroundTile()]),
     // F-603: everything about downloads in one group.
     SettingsGroup(
       title: l.settingsDownloads,

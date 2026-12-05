@@ -12,6 +12,7 @@ class IncomingFiles {
 
   final MethodChannel _channel;
   final _pushed = StreamController<void>.broadcast();
+  final _pushedAudio = StreamController<void>.broadcast();
   final _pushedText = StreamController<void>.broadcast();
   bool _listening = false;
 
@@ -34,11 +35,22 @@ class IncomingFiles {
     }
   }
 
+  /// Audio paths opened with «Apri con», for `OpenFiles`.
+  Future<List<String>> takeIncomingAudio() async {
+    try {
+      return await _channel.invokeListMethod<String>('takeIncomingAudio') ?? [];
+    } on PlatformException catch (e, st) {
+      AppLog.w('incoming audio not readable', e, st);
+      return [];
+    }
+  }
+
   void _listen() {
     if (_listening) return;
     _listening = true;
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'incoming') _pushed.add(null);
+      if (call.method == 'incomingAudio') _pushedAudio.add(null);
       if (call.method == 'incomingText') _pushedText.add(null);
     });
   }
@@ -49,6 +61,19 @@ class IncomingFiles {
     yield* Stream.fromIterable(await takeIncomingTexts());
     await for (final _ in _pushedText.stream) {
       yield* Stream.fromIterable(await takeIncomingTexts());
+    }
+  }
+
+  /// The audio that started the app, then every later one while it lives.
+  Stream<List<String>> audio() async* {
+    _listen();
+    // Subscribed before the first take, so a push in between is not lost.
+    final pushes = StreamIterator(_pushedAudio.stream);
+    final first = await takeIncomingAudio();
+    if (first.isNotEmpty) yield first;
+    while (await pushes.moveNext()) {
+      final p = await takeIncomingAudio();
+      if (p.isNotEmpty) yield p;
     }
   }
 

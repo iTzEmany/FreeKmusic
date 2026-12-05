@@ -75,6 +75,11 @@ final incomingPathProvider = StreamProvider<String>(
       : const Stream<String>.empty(),
 );
 
+/// Audio files other apps open with FreeKmusic (Android only), played by `OpenFiles`.
+final incomingAudioProvider = StreamProvider<List<String>>(
+  (ref) => isAndroid ? ref.watch(incomingFilesProvider).audio() : const Stream<List<String>>.empty(),
+);
+
 /// Text (a link, usually) other apps share with Codecore (Android only).
 final incomingTextProvider = StreamProvider<IncomingText>(
   (ref) => isAndroid

@@ -181,22 +181,30 @@ class PodcastService {
 
   /// [refresh] only if the podcast was never checked or not for [staleAfter].
   /// Returns the new episodes, or null when nothing was asked of the network.
-  Future<int?> refreshIfStale(int podcastId) async {
+  Future<int?> refreshIfStale(int podcastId, {Duration after = staleAfter}) async {
     final podcast = await repo.byId(podcastId);
     if (podcast == null) return null;
     final last = podcast.lastCheckedAt;
-    if (last != null && _nowMs - last < staleAfter.inMilliseconds) return null;
+    if (last != null && _nowMs - last < after.inMilliseconds) return null;
     return refresh(podcastId);
   }
 
-  /// Every followed podcast, one after the other; a failure does not stop the rest.
-  Future<RefreshReport> refreshAll() async {
+  /// Every followed podcast, one after the other; a failure (logged) does not stop the rest.
+  /// With [staleFor], podcasts checked more recently than that are left alone.
+  /// [proceed] is asked before each feed; false ends the round (network or options changed).
+  Future<RefreshReport> refreshAll({Duration? staleFor, Future<bool> Function()? proceed}) async {
     final report = RefreshReport();
     for (final p in await repo.allFollowed()) {
+      if (proceed != null && !await proceed()) break;
       try {
-        report.added[p.id] = await refresh(p.id);
-      } on PodcastException catch (e) {
+        final n = staleFor == null ? await refresh(p.id) : await refreshIfStale(p.id, after: staleFor);
+        if (n != null) report.added[p.id] = n;
+      } on PodcastException catch (e, st) {
+        AppLog.w('podcast ${p.id} not refreshed', e, st);
         report.failed[p.id] = e;
+      } on Object catch (e, st) {
+        AppLog.w('podcast ${p.id} not refreshed', e, st);
+        report.failed[p.id] = PodcastException(PodcastErrorKind.network, '$e');
       }
     }
     return report;
