@@ -45,6 +45,7 @@ Tutti in `lib/services/` salvo diversa indicazione.
 1. `SmartSearch` classifica la query (`QueryKind`) e sceglie: elenco, video, album, testo, link esterno.
 2. `youtubeServiceProvider` cerca col catalogo YTM (`InnerTubeClient`); yt-dlp serve a stream e download.
 3. `merge_results`, `query_match` e `query_cleaner` fondono e ripuliscono. `SearchCache` e `CatalogCache` evitano richieste ripetute.
+4. **Mentre si scrive** (fase 187.6, F-712, D-866, D-881): a ogni tasto (dopo 250 ms) la ricerca interroga solo la libreria; in cima c'è la riga «Cerca online: <testo>». La richiesta a YouTube parte solo con Invio o con un tocco su quella riga: nessuna richiesta di rete mentre si scrive (test con client finto).
 
 ### Streaming, cache e righe ombra
 
@@ -113,6 +114,8 @@ Tutti in `lib/services/` salvo diversa indicazione.
 
 `ReleaseCheckController` (tenuto vivo da `CodecoreApp`) controlla a giri di 24 h (`check_schedule`). `auto_follow_service` segue gli artisti più ascoltati negli ultimi 90 giorni, con memoria delle ricerche di 30 giorni. `release_diff` confronta, `release_notification_text` compone la notifica. Tabelle `followed_artists`, `artist_releases`, `artist_lookups`.
 
+La notifica c'è su Android (`NotifyBridge.kt`) e sul computer (Linux e Windows, `desktop_notifier.dart`, D-919): entrambe seguono l'interruttore «Notifiche delle nuove uscite» (`releasesNotify`), presente su tutte le piattaforme.
+
 ### Radio
 
 `RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda, `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate.
@@ -125,7 +128,8 @@ Tutti in `lib/services/` salvo diversa indicazione.
 
 `lib/services/podcast/`: `feed_fetcher` (Dio a flusso, max 20 MB, solo http/https), `podcast_service` (`refreshIfStale` a 6 ore), `episode_downloader`, `apple_podcasts` (ricerca iTunes), `ytm_podcast_sync`, `rss_parser`, `podcast_cleanup`.
 
-- La rete parte solo da un'azione dell'utente (iscriversi, «Aggiorna», aprire una pagina con ultimo controllo oltre 6 ore, «Scarica»), mai all'avvio.
+- La rete parte da un'azione dell'utente (iscriversi, «Aggiorna», aprire una pagina con ultimo controllo oltre 6 ore, «Scarica») o dal giro in background qui sotto.
+- **Giro in background** (fase 187.1, D-920): `PodcastBackgroundController` (`podcast_background.dart`, provider `podcastBackgroundProvider`) gira ogni ora, accanto al controllo delle uscite. Salta i podcast controllati da meno di 24 ore. La chiave `podcastsBackground` (vera di default, legata al dispositivo, non sincronizzata) lo accende o lo spegne dalla pagina Online (`podcast_background_tile.dart`). Sui dati mobili gira solo se «Usa i dati mobili» è acceso, senza un'eccezione propria. Dopo un giro con un feed in errore aspetta 24 ore; `refreshAll` non si ferma al primo errore. Il nuovo episodio si segnala solo sul computer e segue «Notifiche delle nuove uscite» (`releasesNotify`).
 - Gli episodi scaricati stanno in `<appSupportDir>/podcasts/<id>/`, fuori da `folders`: la scansione non li vede.
 - Il gestore audio non scrive sui podcast: chiama `onEpisodeHeard`, che `main.dart` collega a `PodcastRepository.markPlayedByTrack`.
 

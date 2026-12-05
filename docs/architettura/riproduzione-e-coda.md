@@ -61,6 +61,9 @@ Regole del blocco:
 - `_settle` ripristina entrambe dopo ogni operazione; `invariantError` è controllato da un test a operazioni casuali.
 - `playQueue` mantiene il blocco (D-488); `playStations` lo azzera (D-496). Un brano del blocco già suonato diventa normale (D-492). `enqueue` inserisce in `_pos+1+userAhead`: dopo il corrente e dietro le aggiunte precedenti, in ordine di arrivo (D-487).
 
+### Svuota e Annulla (fase 187.5, F-711, D-865)
+«Svuota» nel foglio della coda toglie tutto ciò che c'è dopo il brano che suona (blocco utente incluso). Compare lo snackbar «Coda svuotata» con «Annulla»: ripristina la coda com'era e tiene i brani aggiunti dopo lo svuotamento. Il conteggio dei brani si mostra una volta sola; una riga identica a quella sopra è marcata «Ripetuto: stesso brano della riga sopra» (fase 187.5, F-1424). Codice: `queue_sheet.dart`, test `test/ui/queue_clear_characterization_test.dart`.
+
 ### Shuffle e ripetizione
 
 - `ShuffleMode {off, shuffle, plus}`; `cycleShuffle`, `cycleListShuffle` (D-534). `repeat` è `PlayQueue.repeat` (`PlayRepeat {off, all, one}`), salvato anche in `AppSettings.repeat`.
@@ -139,7 +142,7 @@ Regole del blocco:
 
 ### Podcast
 
-Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95 (ascoltato). Ripresa come sopra. Pulizia in `podcast_cleanup.dart`.
+Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95 (ascoltato). Ripresa come sopra. Pulizia in `podcast_cleanup.dart`. Il giro in background dei feed e la notifica dei nuovi episodi sono in [online.md](online.md) (sezione Podcast).
 
 ### Ascolti e radio
 

@@ -9,7 +9,7 @@ Scopri quando i **tuoi artisti** pubblicano album, singoli o EP. Si seguono gli 
 4. **Dove le trovi.** In Home, sotto «Riprendi», la riga **Nuove uscite** (solo quando c'è qualcosa degli ultimi 30 giorni; il pallino sparisce quando apri l'uscita). **Mostra tutte** apre la pagina con gli ultimi 90 giorni, il filtro per artista, **Controlla ora** e l'ora dell'ultimo controllo.
 5. **Aprendo un'uscita** vedi la pagina dell'album: **Ascolta** e **Scarica album**.
 6. **Artisti seguiti** è una voce fissa della Libreria: la lista di chi segui, con la campanella (**Silenzia notifiche**: la novità compare comunque in Home), **Più ascoltato** per gli automatici, **Non trovato** + **Riprova** se YouTube Music non trova più l'artista.
-7. **Notifica (Android).** Al più una al giorno, con tutte le novità insieme («3 nuove uscite: A, B e altri 1»); tocca per aprire «Nuove uscite». Si spegne da Impostazioni → Nuove uscite → **Notifiche delle nuove uscite**. Se il sistema non permette le notifiche, le novità si vedono comunque in Home.
+7. **Notifica (Android e computer).** Al più una al giorno, con tutte le novità insieme («3 nuove uscite: A, B e altri 1»); tocca per aprire «Nuove uscite». Sul computer (Linux e Windows) arriva la stessa notifica del sistema. Si spegne da Impostazioni → Nuove uscite → **Notifiche delle nuove uscite**, su tutte le piattaforme. Se il sistema non permette le notifiche, le novità si vedono comunque in Home.
 
 ## Da sapere
 - La **prima volta** che segui un artista tutto ciò che ha già pubblicato conta come già visto: niente valanga di «novità» del passato. Novità = un'uscita mai vista dell'anno in corso o del precedente.

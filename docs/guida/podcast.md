@@ -4,11 +4,17 @@ Iscriviti a un feed, scarica gli episodi e ascoltali con la ripresa automatica.
 
 ## Come si fa
 1. Libreria → Podcast → «Aggiungi podcast»: incolla l'indirizzo del feed o cerca per nome.
-2. «Aggiorna» legge gli episodi nuovi (mai da solo, tranne aprendo un podcast controllato più di 6 ore fa).
+2. «Aggiorna» legge gli episodi nuovi (anche aprendo un podcast controllato più di 6 ore fa).
 3. «Scarica» sull'episodio; da 95 % in poi è «ascoltato».
 4. Per ogni podcast puoi attivare la pulizia degli episodi ascoltati dopo 1, 7 o 30 giorni.
 
+## Aggiornati in background
+Una volta l'ora FreeKmusic controlla da solo i podcast che non sono stati controllati da almeno 24 ore, come fa con le nuove uscite. Lo trovi in Impostazioni → **Online** → **Aggiorna i podcast in background** (acceso di default; vale solo per questo dispositivo).
+
 ## Da sapere
-La lettura dei feed è in attesa dell'approvazione del pacchetto `xml` (vedi `docs/PROGRESS.md`).
+- Sui dati mobili il controllo in background parte solo se è acceso **Usa i dati mobili**.
+- Se un podcast non risponde, il giro in background aspetta 24 ore prima di riprovare.
+- Un nuovo episodio compare come notifica solo sul computer (Linux e Windows), e segue l'interruttore **Notifiche delle nuove uscite** di Nuove uscite.
+- La lettura dei feed è in attesa dell'approvazione del pacchetto `xml` (vedi `docs/PROGRESS.md`).
 
 [← Indice](README.md)
