@@ -3866,8 +3866,8 @@
       }
     }
   },
-  "onboardingStorageDeviceHint": "Files stay on the device and play without a network.",
-  "onboardingStorageStreamHint": "Takes little space: tracks load while you listen.",
+  "onboardingStorageDeviceHint": "“Add” downloads the file: it stays on the device and plays without a network.",
+  "onboardingStorageStreamHint": "“Add” saves the song to the library without a file: it plays in streaming and takes little space.",
   "queueOfflineBanner": "Offline: {count, plural, one{1 track available} other{{count} tracks available}}",
   "addToLibrary": "Add to library",
   "ytDownloadOnDevice": "Download to the device",

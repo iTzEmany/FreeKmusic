@@ -7,9 +7,7 @@ import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';
-import '../../../providers/settings_providers.dart';
 import '../../../providers/youtube_providers.dart';
-import '../../../data/settings/settings_store.dart' show StorageMode;
 import '../../../services/online/download_queue.dart';
 import '../../../services/online/youtube_service.dart';
 import '../../../providers/player_providers.dart';
@@ -46,8 +44,7 @@ void startOnlineDownloads(
 ) {
   final l = context.l10n;
   final adder = ref.read(libraryAdderProvider);
-  final streaming =
-      ref.read(settingsProvider).storageMode == StorageMode.stream;
+  final streaming = adder.streaming;
   final busy = {
     for (final d in ref.read(downloadsProvider))
       if (d.status == DownloadStatus.queued ||

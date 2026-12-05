@@ -12514,13 +12514,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStorageDeviceHint.
   ///
   /// In it, this message translates to:
-  /// **'I file restano sul dispositivo e suonano anche senza rete.'**
+  /// **'«Aggiungi» scarica il file: resta sul dispositivo e suona anche senza rete.'**
   String get onboardingStorageDeviceHint;
 
   /// No description provided for @onboardingStorageStreamHint.
   ///
   /// In it, this message translates to:
-  /// **'Occupa poco spazio: i brani si scaricano mentre li ascolti.'**
+  /// **'«Aggiungi» salva il brano nella libreria senza file: si ascolta in streaming e occupa poco spazio.'**
   String get onboardingStorageStreamHint;
 
   /// No description provided for @queueOfflineBanner.

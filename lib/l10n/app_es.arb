@@ -3866,8 +3866,8 @@
       }
     }
   },
-  "onboardingStorageDeviceHint": "Los archivos se quedan en el dispositivo y suenan sin red.",
-  "onboardingStorageStreamHint": "Ocupa poco espacio: las canciones se cargan mientras las escuchas.",
+  "onboardingStorageDeviceHint": "«Añadir» descarga el archivo: se queda en el dispositivo y suena sin red.",
+  "onboardingStorageStreamHint": "«Añadir» guarda la canción en la biblioteca sin archivo: se escucha en streaming y ocupa poco espacio.",
   "queueOfflineBanner": "Sin red: {count, plural, one{1 canción disponible} other{{count} canciones disponibles}}",
   "addToLibrary": "Añadir a la biblioteca",
   "ytDownloadOnDevice": "Descargar en el dispositivo",

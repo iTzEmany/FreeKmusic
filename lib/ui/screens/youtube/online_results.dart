@@ -7,7 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../core/app_log.dart';
 import '../../../providers/online_collection_providers.dart';
 import '../../../providers/selection_providers.dart';
-import '../../../data/settings/settings_store.dart' show StorageMode;
+import '../../../providers/library_add_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../widgets/action_catalog.dart';
 import '../../../providers/smart_search_providers.dart';
@@ -357,8 +357,8 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
       ids: shownIds,
       actions: (_) => [
         IconButton(
-          tooltip: ref.read(settingsProvider).storageMode == StorageMode.stream ? CatalogAction.library.label(l) : l.ytDownload,
-          icon: Icon((ref.read(settingsProvider).storageMode == StorageMode.stream ? CatalogAction.library : CatalogAction.download).icon),
+          tooltip: ref.read(libraryAdderProvider).streaming ? CatalogAction.library.label(l) : l.ytDownload,
+          icon: Icon((ref.read(libraryAdderProvider).streaming ? CatalogAction.library : CatalogAction.download).icon),
           onPressed: () => _downloadSelection({
             for (var i = 0; i < all.length; i++) slots[i]: all[i],
           }),

@@ -394,6 +394,11 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
           ListTile(
             leading: const Icon(Icons.storage_rounded),
             title: Text(l.storageWhere),
+            subtitle: Text(
+              settings.storageMode == StorageMode.device
+                  ? l.onboardingStorageDeviceHint
+                  : l.onboardingStorageStreamHint,
+            ),
             trailing: Text(
               settings.storageMode == StorageMode.device
                   ? l.storageModeDevice

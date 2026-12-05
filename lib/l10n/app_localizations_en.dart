@@ -7858,11 +7858,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingStorageDeviceHint =>
-      'Files stay on the device and play without a network.';
+      '“Add” downloads the file: it stays on the device and plays without a network.';
 
   @override
   String get onboardingStorageStreamHint =>
-      'Takes little space: tracks load while you listen.';
+      '“Add” saves the song to the library without a file: it plays in streaming and takes little space.';
 
   @override
   String queueOfflineBanner(int count) {

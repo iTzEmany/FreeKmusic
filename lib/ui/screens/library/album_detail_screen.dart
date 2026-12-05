@@ -5,7 +5,6 @@ import '../../../core/app_log.dart';
 import '../../../core/constants.dart' show kEnableYoutube;
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/library_queries.dart';
-import '../../../data/settings/settings_store.dart' show StorageMode;
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/cover_ops.dart';
@@ -14,6 +13,7 @@ import '../../../providers/library_providers.dart';
 import '../../../providers/online_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/selection_providers.dart';
+import '../../../providers/library_add_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart' show listKeyOf;
 import '../../../providers/ytm_catalog_providers.dart' show albumMissingTracksProvider;
@@ -226,7 +226,7 @@ class _AlbumMissing extends ConsumerStatefulWidget {
 }
 
 class _AlbumMissingState extends ConsumerState<_AlbumMissing> {
-  late bool _asked = ref.read(settingsProvider).storageMode == StorageMode.stream;
+  late bool _asked = ref.read(libraryAdderProvider).streaming;
 
   @override
   Widget build(BuildContext context) {
@@ -270,8 +270,8 @@ class _AlbumMissingState extends ConsumerState<_AlbumMissing> {
       ids: [for (var i = 0; i < songs.length; i++) i],
       actions: (picked) => [
         IconButton(
-          tooltip: ref.read(settingsProvider).storageMode == StorageMode.stream ? CatalogAction.library.label(l) : l.ytDownload,
-          icon: Icon((ref.read(settingsProvider).storageMode == StorageMode.stream ? CatalogAction.library : CatalogAction.download).icon),
+          tooltip: ref.read(libraryAdderProvider).streaming ? CatalogAction.library.label(l) : l.ytDownload,
+          icon: Icon((ref.read(libraryAdderProvider).streaming ? CatalogAction.library : CatalogAction.download).icon),
           onPressed: () {
             startOnlineDownloads(context, ref, [
               for (final i in picked.orderedIds)

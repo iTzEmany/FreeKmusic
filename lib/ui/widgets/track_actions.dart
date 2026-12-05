@@ -22,7 +22,6 @@ import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/equalizer_providers.dart';
 import '../../services/share/share_fragment.dart' show SharedKind;
-import '../../data/settings/settings_store.dart' show StorageMode;
 import '../../providers/library_add_providers.dart';
 import '../../providers/pending_playlist_adds.dart' show addToPlaylistTag;
 import '../../providers/settings_providers.dart' show settingsProvider;
@@ -295,7 +294,7 @@ List<TrackActionGroup> trackActions(
 
   final state = ref.read(trackStateProvider(trackStateKey(track)));
   final streamKey = track.kind == kStreamKind ? keyOfStreamPath(track.path) : null;
-  final streaming = ref.read(settingsProvider).storageMode == StorageMode.stream;
+  final streaming = ref.read(libraryAdderProvider).streaming;
   // A shadow row not saved yet keeps the short menu; a saved one has the full menu (D-696).
   final unsavedShadow = streamKey != null && state == TrackState.online;
   // The same rule as `freeSpaceCandidates`: the very file the app downloaded, not the one playing.
@@ -897,7 +896,7 @@ List<TrackAction> onlineResultActions(
       () => downloadOnline(outer, inLibrary: inLibrary(), start: () => ref.read(libraryAdderProvider).add(r)),
     ),
     // In device mode the first item already downloads.
-    if (ref.read(settingsProvider).storageMode == StorageMode.stream)
+    if (ref.read(libraryAdderProvider).streaming)
       TrackAction(
         CatalogAction.download.icon,
         l.ytDownloadOnDevice,

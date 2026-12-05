@@ -4087,8 +4087,8 @@
       }
     }
   },
-  "onboardingStorageDeviceHint": "Les fichiers restent sur l’appareil et se lisent sans réseau.",
-  "onboardingStorageStreamHint": "Prend peu de place : les titres se chargent pendant l’écoute.",
+  "onboardingStorageDeviceHint": "« Ajouter » télécharge le fichier : il reste sur l’appareil et se lit sans réseau.",
+  "onboardingStorageStreamHint": "« Ajouter » enregistre le titre dans la bibliothèque sans fichier : il se lit en streaming et prend peu de place.",
   "queueOfflineBanner": "Hors ligne : {count, plural, one{1 titre disponible} other{{count} titres disponibles}}",
   "addToLibrary": "Ajouter à la bibliothèque",
   "ytDownloadOnDevice": "Télécharger sur l’appareil",

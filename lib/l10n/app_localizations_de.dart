@@ -7917,11 +7917,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingStorageDeviceHint =>
-      'Die Dateien bleiben auf dem Gerät und spielen auch ohne Netz.';
+      '„Hinzufügen“ lädt die Datei herunter: Sie bleibt auf dem Gerät und spielt auch ohne Netz.';
 
   @override
   String get onboardingStorageStreamHint =>
-      'Braucht wenig Platz: Titel laden, während du hörst.';
+      '„Hinzufügen“ speichert den Titel ohne Datei in der Bibliothek: Er wird gestreamt und braucht wenig Platz.';
 
   @override
   String queueOfflineBanner(int count) {
