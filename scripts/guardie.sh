@@ -12,6 +12,7 @@ if git diff --name-only "$base"...HEAD -- lib/ui | grep -q .; then
   tests+=(test/goldens/)
 fi
 python3 scripts/check_perf_labels.py
+bash scripts/ratchet.sh
 log=build/guardie.log
 sorveglia=~/.claude/scripts/watch.sh
 if [ -x "$sorveglia" ]; then
