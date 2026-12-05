@@ -1,6 +1,5 @@
 import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/providers/library_check_providers.dart';
-import 'package:codecore/providers/second_opinion_providers.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/providers/duplicate_providers.dart';
 import 'package:flutter/material.dart';
@@ -8,12 +7,6 @@ import 'package:codecore/services/library/file_hasher.dart' show FileHasher;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
-
-/// The second opinion (run on opening) never goes online here.
-class _NoJob extends SecondOpinionNotifier {
-  @override
-  Future<void> run(List<int> ids, {bool force = false}) async {}
-}
 
 /// Real time for the database and the duplicate isolate, then the animations.
 Future<void> _settle(WidgetTester t) async {
@@ -53,7 +46,6 @@ Future<Harness> _open(
     LibraryCheckScreen(initialSection: section),
     extraOverrides: [
       if (better) betterVersionAvailableProvider.overrideWithValue(true),
-      secondOpinionJobProvider.overrideWith(_NoJob.new),
       duplicateHasherProvider.overrideWithValue(
         hash ?? (p) async => p,
       ), // the files do not exist: one hash per path
