@@ -120,7 +120,6 @@ void main() {
     'transition',
     'crossfadeSeconds',
     'crossfadePlainInAlbum',
-    'shufflePlus',
     'shufflePlusEvery',
   };
   // The keys the store writes that never travel, each one decided (a new key fails the test below until it is put here or above).
@@ -169,6 +168,7 @@ void main() {
     'writeTagsToFiles',
     'tagsAlsoInFile',
     'writeTagsAfterDownload',
+    'shufflePlus', // local since 182.5 (F-1014)
     'shufflePlusUnmeteredOnly',
     'radioCountry',
     'radioRegion',
