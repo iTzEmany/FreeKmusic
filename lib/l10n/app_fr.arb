@@ -323,7 +323,7 @@
     }
   },
   "allSongsInPlaylist": "Tous les titres sont déjà dans la playlist",
-  "shareTitle": "Partage",
+  "shareTitle": "Connexion manuelle",
   "shareSend": "Envoyer",
   "shareReceive": "Recevoir",
   "shareAll": "Toute la bibliothèque",
@@ -411,7 +411,7 @@
   "normalizeVolumeHint": "Utilise le ReplayGain des fichiers pour atténuer les titres trop forts",
   "nearbyDevices": "Appareils à proximité",
   "searchingDevices": "Recherche d’appareils sur le réseau…",
-  "noDevicesHint": "Aucun appareil trouvé. Ouvrez Partage sur l’autre appareil, sur le même réseau, ou activez-y « Recevoir depuis le réseau local ».",
+  "noDevicesHint": "Aucun appareil trouvé. Sur l’autre appareil, ouvrez l’appli sur le même réseau et activez-y « Recevoir depuis le réseau local ».",
   "sendToDevice": "Envoyer à {name}",
   "@sendToDevice": {
     "placeholders": {
@@ -472,7 +472,7 @@
   },
   "manualConnection": "Connexion manuelle (IP et PIN)",
   "receiveFromLan": "Recevoir depuis le réseau local",
-  "receiveFromLanDesktopHint": "Ainsi cet ordinateur reste visible des autres appareils même après un redémarrage, sans ouvrir Partage.",
+  "receiveFromLanDesktopHint": "Ainsi cet ordinateur reste visible des autres appareils même après un redémarrage, sans garder cet écran ouvert.",
   "receiveFromLanHint": "Rend l’appareil visible et reçoit les demandes même en arrière-plan. Sur Android, une notification permanente permet de le désactiver",
   "receiveServiceTitle": "FreeKmusic est visible sur le réseau",
   "receiveServiceText": "Prêt à recevoir des titres des appareils à proximité",
@@ -638,11 +638,11 @@
       }
     }
   },
-  "devicesVisibleTitle": "Rendre cet appareil visible",
+  "devicesVisibleTitle": "Recevoir depuis le réseau local",
   "devicesVisibleHint": "Pour recevoir des titres ou lancer une Jam, les autres appareils doivent pouvoir vous voir sur le réseau.",
   "devicesJamShort": "Jam",
   "devicesSendShort": "Envoyer",
-  "devicesMore": "Partage et connexion manuelle",
+  "devicesMore": "IP, PIN et réception",
   "jamParticipantsCount": "{n} personnes",
   "@jamParticipantsCount": {
     "placeholders": {
@@ -2730,16 +2730,40 @@
   "@dislikesRemoved": {"placeholders": {"name": {"type": "String"}}},
   "dislikesTileHint": "Titres et artistes exclus des suggestions",
   "dislikePlayerLabel": "Je n’aime pas : titre ou artiste",
-  "dislikeSheetTitle": "Tu n’aimes pas le titre ou l’artiste ?",
-  "dislikeSheetTrack": "Juste ce titre",
-  "dislikeSheetTrackHint": "« {title} » ne reviendra pas, sauf s’il est très proche de ce que tu écoutes.",
-  "@dislikeSheetTrackHint": {"placeholders": {"title": {"type": "String"}}},
+  "dislikeSheetTitle": "Vous n’aimez pas le titre ou l’artiste ?",
+  "dislikeSheetTrack": "Seulement ce titre",
+  "dislikeSheetTrackHint": "« {title} » ne reviendra pas, sauf s’il est très proche de ce que vous écoutez.",
+  "@dislikeSheetTrackHint": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "dislikeSheetArtist": "Tout {artist}",
-  "@dislikeSheetArtist": {"placeholders": {"artist": {"type": "String"}}},
-  "dislikeSheetArtistHint": "Aucun titre de {artist} ne te sera plus suggéré.",
-  "@dislikeSheetArtistHint": {"placeholders": {"artist": {"type": "String"}}},
-  "dislikeArtistDone": "{artist} ne te sera plus suggéré",
-  "@dislikeArtistDone": {"placeholders": {"artist": {"type": "String"}}},
+  "@dislikeSheetArtist": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "dislikeSheetArtistHint": "Aucun titre de {artist} ne vous sera plus suggéré.",
+  "@dislikeSheetArtistHint": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "dislikeArtistDone": "{artist} ne vous sera plus suggéré",
+  "@dislikeArtistDone": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
   "artistBlockedLabel": "Artiste bloqué",
   "suggestionDislike": "Je n’aime pas",
   "suggestionDisliked": "Il ne sera plus suggéré",
@@ -3681,41 +3705,6 @@
   "queueSimilarTag": "radio de YouTube Music",
   "queueSimilarCount": "{total, plural, one{1 morceau} other{{total} morceaux}}, {owned} déjà dans la bibliothèque",
   "queueSimilarSearching": "Recherche de morceaux similaires…",
-  "dislikeSheetTitle": "Vous n’aimez pas le titre ou l’artiste ?",
-  "dislikeSheetTrack": "Seulement ce titre",
-  "dislikeSheetTrackHint": "« {title} » ne reviendra pas, sauf s’il est très proche de ce que vous écoutez.",
-  "@dislikeSheetTrackHint": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "dislikeSheetArtist": "Tout {artist}",
-  "@dislikeSheetArtist": {
-    "placeholders": {
-      "artist": {
-        "type": "String"
-      }
-    }
-  },
-  "dislikeSheetArtistHint": "Aucun titre de {artist} ne vous sera plus suggéré.",
-  "@dislikeSheetArtistHint": {
-    "placeholders": {
-      "artist": {
-        "type": "String"
-      }
-    }
-  },
-  "dislikeArtistDone": "{artist} ne vous sera plus suggéré",
-  "@dislikeArtistDone": {
-    "placeholders": {
-      "artist": {
-        "type": "String"
-      }
-    }
-  },
-  "artistBlockedLabel": "Artiste bloqué",
   "dislikesBlockedOn": "Exclu le {date}",
   "@dislikesBlockedOn": {
     "placeholders": {
@@ -5223,5 +5212,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "trustedFpPaired": "Empreinte {fingerprint}, associé le {date}",
+  "@trustedFpPaired": {"placeholders": {"fingerprint": {"type": "String"}, "date": {"type": "String"}}},
+  "trustedRemoveOld": "Retirer les anciens «{name}» ({count})",
+  "@trustedRemoveOld": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldTitle": "Retirer {count, plural, one{1 ancien appareil} other{{count} anciens appareils}} «{name}» ?",
+  "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldBody": "Seul le plus récent (associé le {date}) reste. Pour envoyer de nouveau aux autres sans code, il faudra vous associer à nouveau.",
+  "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "jamBrokerRemoveTitle": "Retirer le broker {broker} ?",
+  "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
+  "jamBrokerRemoveBody": "Il sort de la liste ; vous pouvez le rajouter ou rétablir ceux par défaut.",
+  "devicesSyncShort": "Synchroniser",
+  "devicesOtherSection": "Autre",
+  "devicesSettingsHint": "Envoyer, Continuer ici, Jam, Synchroniser : tout depuis là",
+  "manualConnectionOn": "Recevoir depuis le réseau local : activé",
+  "shareManualIntro": "Pour quand les appareils ne se trouvent pas seuls. Envoyer, Continuer ici, Jam et Synchroniser sont dans Appareils.",
+  "shareOpenDevices": "Ouvrir Appareils",
+  "shareConnectTitle": "Se connecter avec IP et PIN",
+  "shareAddressHelp": "Vous la voyez dans sa « Connexion manuelle ».",
+  "sharePinHelp": "Il change à chaque demande.",
+  "shareMineTitle": "Laisser un autre appareil se connecter"
 }

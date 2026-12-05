@@ -743,8 +743,12 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
             final path = await publishReceived(ref.read, e.path!);
             saved.add(path);
             savedItems[path] = item;
+          } else if (e.fraction - o.fileProgress >= 0.02) {
+            o.fileProgress = e.fraction; // throttled: each notify republishes the hub state
+            _service?.notify();
           }
         }
+        o.fileProgress = 0;
         o.received++;
         _service?.notify();
       }

@@ -20,7 +20,10 @@ import 'incoming_offer_tile.dart';
 import 'qr_scan_screen.dart';
 
 class ReceiveTab extends ConsumerStatefulWidget {
-  const ReceiveTab({super.key});
+  const ReceiveTab({super.key, this.header = const [], this.footer = const []});
+
+  /// Widgets before the incoming requests and after the downloads (the manual-connection screen).
+  final List<Widget> header, footer;
 
   @override
   ConsumerState<ReceiveTab> createState() => _ReceiveTabState();
@@ -203,6 +206,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
     final l = context.l10n;
     final hub = ref.watch(shareHubProvider);
     final head = <Widget>[
+      ...widget.header,
       if (hub.incoming.isNotEmpty) ...[
         Text(
           l.receivedRequests,
@@ -211,7 +215,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         for (final o in hub.incoming) IncomingOfferTile(offer: o),
         const SizedBox(height: 24),
       ],
-      Text(l.manualConnection, style: Theme.of(context).textTheme.titleSmall),
+      Text(l.shareConnectTitle, style: Theme.of(context).textTheme.titleSmall),
       const SizedBox(height: 8),
       TextField(
         controller: _address,
@@ -219,6 +223,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         keyboardType: TextInputType.url,
         decoration: InputDecoration(
           labelText: l.shareAddress,
+          helperText: l.shareAddressHelp,
           border: const OutlineInputBorder(),
         ),
       ),
@@ -230,6 +235,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         maxLength: 6,
         decoration: InputDecoration(
           labelText: l.sharePin,
+          helperText: l.sharePinHelp,
           border: const OutlineInputBorder(),
         ),
       ),
@@ -278,6 +284,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
             child: Text(l.shareDone(_received!)),
           ),
       ],
+      ...widget.footer,
     ];
     final shown = _remoteName == null ? 0 : _tracks.length;
     return ListView.builder(

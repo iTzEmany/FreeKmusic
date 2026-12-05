@@ -1279,7 +1279,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareTitle.
   ///
   /// In it, this message translates to:
-  /// **'Condivisione'**
+  /// **'Collegamento manuale'**
   String get shareTitle;
 
   /// No description provided for @shareSend.
@@ -1537,7 +1537,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDevicesHint.
   ///
   /// In it, this message translates to:
-  /// **'Nessun dispositivo trovato. Apri Condivisione sull’altro dispositivo, sulla stessa rete, oppure attiva lì «Ricevi dalla rete locale».'**
+  /// **'Nessun dispositivo trovato. Sull’altro dispositivo apri l’app sulla stessa rete e attiva «Ricevi dalla rete locale».'**
   String get noDevicesHint;
 
   /// No description provided for @sendToDevice.
@@ -1657,7 +1657,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiveFromLanDesktopHint.
   ///
   /// In it, this message translates to:
-  /// **'Così questo computer resta visibile agli altri dispositivi anche dopo un riavvio, senza aprire Condivisione.'**
+  /// **'Così questo computer resta visibile agli altri dispositivi anche dopo un riavvio, senza tenere aperta questa schermata.'**
   String get receiveFromLanDesktopHint;
 
   /// No description provided for @receiveFromLanHint.
@@ -2059,7 +2059,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesVisibleTitle.
   ///
   /// In it, this message translates to:
-  /// **'Rendi visibile questo dispositivo'**
+  /// **'Ricevi dalla rete locale'**
   String get devicesVisibleTitle;
 
   /// No description provided for @devicesVisibleHint.
@@ -2083,7 +2083,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesMore.
   ///
   /// In it, this message translates to:
-  /// **'Condivisione e collegamento manuale'**
+  /// **'IP, PIN e ricezione'**
   String get devicesMore;
 
   /// No description provided for @jamParticipantsCount.
@@ -9178,7 +9178,7 @@ abstract class AppLocalizations {
   /// No description provided for @jamBrokerRemove.
   ///
   /// In it, this message translates to:
-  /// **'Togli'**
+  /// **'Rimuovi'**
   String get jamBrokerRemove;
 
   /// No description provided for @jamSuspend.
@@ -15114,6 +15114,102 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Controllo fatto su {count} brani.'**
   String lcheckCheckedOn(int count);
+
+  /// No description provided for @trustedFpPaired.
+  ///
+  /// In it, this message translates to:
+  /// **'Impronta {fingerprint}, abbinato il {date}'**
+  String trustedFpPaired(String fingerprint, String date);
+
+  /// No description provided for @trustedRemoveOld.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi i vecchi «{name}» ({count})'**
+  String trustedRemoveOld(String name, int count);
+
+  /// No description provided for @trustedRemoveOldTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere {count, plural, one{1 vecchio dispositivo} other{{count} vecchi dispositivi}} «{name}»?'**
+  String trustedRemoveOldTitle(String name, int count);
+
+  /// No description provided for @trustedRemoveOldBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta solo il più recente (abbinato il {date}). Per inviare di nuovo agli altri senza PIN dovrete abbinarvi ancora.'**
+  String trustedRemoveOldBody(String date);
+
+  /// No description provided for @jamBrokerRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere il broker {broker}?'**
+  String jamBrokerRemoveTitle(String broker);
+
+  /// No description provided for @jamBrokerRemoveBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Esce dalla lista; puoi aggiungerlo di nuovo o ripristinare quelli predefiniti.'**
+  String get jamBrokerRemoveBody;
+
+  /// No description provided for @devicesSyncShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizza'**
+  String get devicesSyncShort;
+
+  /// No description provided for @devicesOtherSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get devicesOtherSection;
+
+  /// No description provided for @devicesSettingsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia, Continua qui, Jam, Sincronizza: tutto da lì'**
+  String get devicesSettingsHint;
+
+  /// No description provided for @manualConnectionOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricevi dalla rete locale: attivo'**
+  String get manualConnectionOn;
+
+  /// No description provided for @shareManualIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Per quando i dispositivi non si trovano da soli. Invia, Continua qui, Jam e Sincronizza sono in Dispositivi.'**
+  String get shareManualIntro;
+
+  /// No description provided for @shareOpenDevices.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Dispositivi'**
+  String get shareOpenDevices;
+
+  /// No description provided for @shareConnectTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegati con IP e PIN'**
+  String get shareConnectTitle;
+
+  /// No description provided for @shareAddressHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo vedi nel suo «Collegamento manuale».'**
+  String get shareAddressHelp;
+
+  /// No description provided for @sharePinHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia a ogni richiesta.'**
+  String get sharePinHelp;
+
+  /// No description provided for @shareMineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatti collegare da un altro dispositivo'**
+  String get shareMineTitle;
 }
 
 class _AppLocalizationsDelegate

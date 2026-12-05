@@ -6,6 +6,8 @@ import 'package:codecore/providers/share_providers.dart' show lanClientProvider;
 import 'package:codecore/services/online/youtube_service.dart'
     show DownloadProgress;
 import 'package:codecore/services/share/lan_client.dart';
+import 'package:codecore/services/share/offers.dart';
+import 'package:codecore/ui/screens/share/incoming_offer_tile.dart';
 import 'package:codecore/ui/screens/share/receive_tab.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/material.dart';
@@ -91,4 +93,25 @@ void main() {
       await h.dispose(tester);
     },
   );
+
+  // F-1007: a lone big file sat at «Ricezione 0/1» with an empty bar until it ended.
+  testWidgets('incoming offer: the bar moves with the file being received', (tester) async {
+    final offer = IncomingOffer(
+      offerId: 'o',
+      fromId: 'p',
+      fromName: 'Pc',
+      fromHost: 'h',
+      fromPort: 1,
+      token: 't',
+      items: const [OfferItem(id: 1, title: 'a', ext: 'mp3', sizeBytes: 1000)],
+    )
+      ..status = OfferStatus.accepted
+      ..fileProgress = 0.5;
+    offer.received = 0;
+    final h = await Harness.create(tester);
+    await h.pump(tester, Scaffold(body: IncomingOfferTile(offer: offer)));
+    expect(find.text('Ricezione 0/1'), findsOneWidget);
+    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.5);
+    await h.dispose(tester);
+  });
 }

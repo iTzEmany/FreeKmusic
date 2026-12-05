@@ -323,7 +323,7 @@
     }
   },
   "allSongsInPlaylist": "Todas as faixas já estão na playlist",
-  "shareTitle": "Partilha",
+  "shareTitle": "Ligação manual",
   "shareSend": "Enviar",
   "shareReceive": "Receber",
   "shareAll": "Toda a biblioteca",
@@ -411,7 +411,7 @@
   "normalizeVolumeHint": "Usa o ReplayGain dos ficheiros para reduzir as faixas demasiado altas",
   "nearbyDevices": "Dispositivos próximos",
   "searchingDevices": "A procurar dispositivos na rede…",
-  "noDevicesHint": "Nenhum dispositivo encontrado. Abra a Partilha no outro dispositivo, na mesma rede, ou ative lá «Receber da rede local».",
+  "noDevicesHint": "Nenhum dispositivo encontrado. No outro dispositivo, abra a app na mesma rede e ative lá «Receber da rede local».",
   "sendToDevice": "Enviar para {name}",
   "@sendToDevice": {
     "placeholders": {
@@ -472,7 +472,7 @@
   },
   "manualConnection": "Ligação manual (IP e PIN)",
   "receiveFromLan": "Receber da rede local",
-  "receiveFromLanDesktopHint": "Assim este computador continua visível para os outros dispositivos mesmo após um reinício, sem abrir a Partilha.",
+  "receiveFromLanDesktopHint": "Assim este computador continua visível para os outros dispositivos mesmo após um reinício, sem manter este ecrã aberto.",
   "receiveFromLanHint": "Torna o dispositivo visível e recebe pedidos mesmo em segundo plano. No Android mostra uma notificação fixa com a qual pode desativá-lo",
   "receiveServiceTitle": "O FreeKmusic está visível na rede",
   "receiveServiceText": "Pronto para receber faixas de dispositivos próximos",
@@ -638,11 +638,11 @@
       }
     }
   },
-  "devicesVisibleTitle": "Tornar este dispositivo visível",
+  "devicesVisibleTitle": "Receber da rede local",
   "devicesVisibleHint": "Para receber faixas ou fazer uma Jam, os outros dispositivos têm de o poder ver na rede.",
   "devicesJamShort": "Jam",
   "devicesSendShort": "Enviar",
-  "devicesMore": "Partilha e ligação manual",
+  "devicesMore": "IP, PIN e receção",
   "jamParticipantsCount": "{n} pessoas",
   "@jamParticipantsCount": {
     "placeholders": {
@@ -5188,5 +5188,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "trustedFpPaired": "Impressão {fingerprint}, emparelhado em {date}",
+  "@trustedFpPaired": {"placeholders": {"fingerprint": {"type": "String"}, "date": {"type": "String"}}},
+  "trustedRemoveOld": "Remover os antigos «{name}» ({count})",
+  "@trustedRemoveOld": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldTitle": "Remover {count, plural, one{1 dispositivo antigo} other{{count} dispositivos antigos}} «{name}»?",
+  "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldBody": "Fica só o mais recente (emparelhado em {date}). Para enviar de novo aos outros sem PIN, terão de emparelhar outra vez.",
+  "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "jamBrokerRemoveTitle": "Remover o broker {broker}?",
+  "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
+  "jamBrokerRemoveBody": "Sai da lista; podes voltar a adicioná-lo ou repor os predefinidos.",
+  "devicesSyncShort": "Sincronizar",
+  "devicesOtherSection": "Outros",
+  "devicesSettingsHint": "Enviar, Continuar aqui, Jam, Sincronizar: tudo a partir daí",
+  "manualConnectionOn": "Receber da rede local: ativo",
+  "shareManualIntro": "Para quando os dispositivos não se encontram sozinhos. Enviar, Continuar aqui, Jam e Sincronizar estão em Dispositivos.",
+  "shareOpenDevices": "Abrir Dispositivos",
+  "shareConnectTitle": "Ligue com IP e PIN",
+  "shareAddressHelp": "Vê-o na sua «Ligação manual».",
+  "sharePinHelp": "Muda a cada pedido.",
+  "shareMineTitle": "Deixe outro dispositivo ligar-se"
 }

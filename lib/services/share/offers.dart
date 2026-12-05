@@ -265,6 +265,7 @@ class IncomingOffer {
   final DateTime receivedAt;
   OfferStatus status = OfferStatus.pending;
   int received = 0; // files already stored
+  double fileProgress = 0; // 0..1 of the file in flight: a lone big file must not sit at «0/1» (F-1007)
 
   int get totalBytes => items.fold(0, (a, b) => a + b.sizeBytes);
 }

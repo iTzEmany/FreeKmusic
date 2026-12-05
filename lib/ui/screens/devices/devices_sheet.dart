@@ -13,6 +13,7 @@ import '../../../providers/jam_nearby_providers.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/share_hub.dart';
+import '../../../providers/share_providers.dart' show trustedDevicesProvider;
 import '../../../providers/speaker_providers.dart';
 import '../../../services/share/discovery.dart';
 import '../../theme/tokens.dart';
@@ -20,10 +21,14 @@ import '../jam/ble_permission.dart';
 import '../jam/jam_remote_sheets.dart';
 import '../jam/jam_screen.dart';
 import '../jam/speaker_notices.dart' show joinNearbyJam, nearbyJamText;
+import '../move/move_screens.dart' show MoveRolesScreen;
+import '../share/pairing_dialogs.dart';
 import '../share/share_screen.dart';
+import '../share/sync_flow.dart';
 import '../share/track_picker_screen.dart';
 import 'continue_ui.dart';
 import 'peer_card.dart';
+import 'sent_requests.dart';
 import '../../widgets/show_msg.dart';
 
 /// «Dispositivi»: the active Jam and the nearby devices, with [Jam] / [Invia].
@@ -90,16 +95,37 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
   Future<void> _send(Peer peer) async {
     final l = context.l10n;
     final nav = Navigator.of(context, rootNavigator: true);
-    var ids = widget.trackIds;
-    if (ids == null) {
-      final picked = await nav.push<Set<int>>(
-        MaterialPageRoute(builder: (_) => const TrackPickerScreen(initial: {})),
+    final ids = widget.trackIds;
+    final ops = ref.read(trackOpsProvider);
+    final List<Track> tracks;
+    if (ids != null) {
+      tracks = await ops.byIds(ids);
+    } else {
+      // Opened without tracks: an explicit choice, never an empty selection (F-1412).
+      final all = await showCcActionSheet<bool>(
+        context: context,
+        groups: [
+          [
+            CcAction(icon: Icons.library_music_rounded, label: l.shareAll, value: true),
+            CcAction(icon: Icons.checklist_rounded, label: l.sharePick, value: false),
+          ],
+        ],
       );
-      if (picked == null || picked.isEmpty) return;
-      ids = picked.toList();
+      if (all == null || !mounted) return;
+      if (all) {
+        tracks = await ops.all();
+      } else {
+        final picked = await nav.push<Set<int>>(
+          MaterialPageRoute(builder: (_) => const TrackPickerScreen(initial: {})),
+        );
+        if (picked == null || picked.isEmpty || !mounted) return;
+        tracks = await ops.byIds(picked.toList());
+      }
     }
-    final List<Track> tracks = await ref.read(trackOpsProvider).byIds(ids);
-    if (tracks.isEmpty) return;
+    if (tracks.isEmpty) {
+      if (mounted) showMsg(context, l.offerChooseFirst);
+      return;
+    }
     final out = await _hub.sendOffer(peer, tracks, playlistName: widget.playlistName);
     if (!mounted) return;
     showMsg(context, out.message(l, peer.name));
@@ -145,16 +171,6 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     final nav = Navigator.of(context, rootNavigator: true);
     nav.pop();
     unawaited(sheet(nav.context));
-  }
-
-  void _manual() {
-    final nav = Navigator.of(context, rootNavigator: true);
-    nav.pop();
-    nav.push(
-      MaterialPageRoute<void>(
-        builder: (_) => ShareScreen(initialTrackIds: widget.trackIds),
-      ),
-    );
   }
 
   @override
@@ -224,40 +240,89 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
             style: theme.labelLarge?.copyWith(color: cc.textMuted),
           ),
           const SizedBox(height: 4),
-          for (final peer in hub.peers)
-            PeerCard(
-              peer: peer,
-              onJam: () => _startJam(peer),
-              onSend: () => _send(peer),
-            ),
+          for (final peer in hub.peers) _peerCard(peer),
+          ..._unreachable(hub.peers),
           if (hub.peers.isEmpty)
             _NoPeers(visible: visible, hubActive: hub.active),
+          if (hub.outgoing.isNotEmpty) SentRequests(hub: hub),
           const SizedBox(height: 8),
-          // Remote Jam: invite (host, or no Jam yet) and join with a code (no Jam yet).
-          if (!jam.active || jam.isHost)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.qr_code_2_rounded),
-              title: Text(l.jamInviteNearby),
-              onTap: () => _remote(JamInviteSheet.show),
-            ),
-          if (!jam.active)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.keyboard_rounded),
-              title: Text(l.jamEnterCode),
-              onTap: () => _remote(JamJoinSheet.show),
-            ),
+          ..._jamRows(jam),
+          const SizedBox(height: 8),
+          Text(l.devicesOtherSection, style: theme.labelLarge?.copyWith(color: cc.textMuted)),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.swap_horiz_rounded),
+            title: Text(l.moveSection),
+            subtitle: Text(l.moveSectionHint),
+            onTap: () => _push(const MoveRolesScreen()),
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.link_rounded),
-            title: Text(l.manualConnection),
+            title: Text(l.shareTitle),
+            subtitle: Text(l.devicesMore),
             trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: _manual,
+            onTap: () => _push(ShareScreen(initialTrackIds: widget.trackIds)),
           ),
         ],
       ),
     );
+  }
+
+  PeerCard _peerCard(Peer peer) {
+    final device = ref.watch(trustedDevicesProvider).byId(peer.id);
+    return PeerCard(
+      peer: peer,
+      trusted: device != null,
+      onJam: () => _startJam(peer),
+      onSend: () => _send(peer),
+      onSync: device == null ? null : () => syncFlow(context, ref, device),
+      onPair: device == null && peer.tlsPort != null ? () => pairFlow(context, ref, peer) : null,
+    );
+  }
+
+  /// Paired devices that are not on the network now: named, with the reason (F-721).
+  List<Widget> _unreachable(List<Peer> peers) {
+    final l = context.l10n;
+    final continuing = ref.watch(continueProvider.select((s) => {for (final p in s.peers) p.id}));
+    return [
+      for (final d in ref.watch(trustedDevicesProvider).all)
+        if (!peers.any((p) => p.id == d.id) && !continuing.contains(d.id))
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.devices_rounded),
+            title: Text(d.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(l.continueUnreachable),
+          ),
+    ];
+  }
+
+  /// «Jam»: where one starts. Remote Jam: invite (host, or no Jam yet) and join with a code (no Jam yet).
+  List<Widget> _jamRows(JamUiState jam) {
+    final l = context.l10n;
+    return [
+      Text(l.devicesJamShort, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.cc.textMuted)),
+      if (!jam.active || jam.isHost)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.qr_code_2_rounded),
+          title: Text(l.jamInviteNearby),
+          onTap: () => _remote(JamInviteSheet.show),
+        ),
+      if (!jam.active)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.keyboard_rounded),
+          title: Text(l.jamEnterCode),
+          onTap: () => _remote(JamJoinSheet.show),
+        ),
+    ];
+  }
+
+  void _push(Widget screen) {
+    final nav = Navigator.of(context, rootNavigator: true);
+    nav.pop();
+    nav.push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 }
 
@@ -371,16 +436,19 @@ class _NoPeers extends ConsumerWidget {
         ],
       );
     }
+    // The spinner is only for the search itself; once the service answered, an empty list is just text (F-721).
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: CcDims.gap12),
       child: Row(
         children: [
-          const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: 12),
+          if (!hubActive) ...[
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Text(
               hubActive ? l.noDevicesHint : l.searchingDevices,

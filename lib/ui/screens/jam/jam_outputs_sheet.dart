@@ -1,4 +1,5 @@
 import '../../widgets/cc_sheet.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +7,8 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/share_hub.dart';
+import '../../../providers/speaker_providers.dart';
+import '../../../core/platform.dart';
 import '../../../services/jam/jam_models.dart';
 import '../../theme/tokens.dart';
 
@@ -23,15 +26,14 @@ class JamOutputsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final s = ref.watch(jamProvider);
     final jam = s.jam;
-    if (jam == null) return const SizedBox.shrink();
-    final ctrl = ref.read(jamProvider.notifier);
+    final speaker = isAndroid; // Bluetooth outputs come from the native side
+    if (jam == null && !speaker) return const SizedBox.shrink();
     final ownId = ref.read(shareHubProvider.notifier).deviceId ?? '';
     final others = [
-      for (final p in jam.participants)
+      for (final p in jam?.participants ?? const <JamParticipant>[])
         if (p.id != ownId) p,
     ];
     return SafeArea(
@@ -46,78 +48,147 @@ class JamOutputsSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.jamOutput, style: theme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ChoiceChip(
-                  label: Text(l.jamOutputHere),
-                  selected: jam.outputs.contains(ownId),
-                  onSelected: (_) => ctrl.toggleOutput(ownId),
-                ),
-                for (final p in others)
-                  ChoiceChip(
-                    label: Text(
-                      p.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    selected: jam.outputs.contains(p.id),
-                    onSelected: (_) => ctrl.toggleOutput(p.id),
-                  ),
-              ],
-            ),
-            if (jam.synced) ...[
-              const SizedBox(height: 12),
-              Text(
-                s.syncErrorMs == null
-                    ? l.jamSyncing
-                    : l.jamSynced(s.syncErrorMs!.abs()),
-                style: theme.bodyMedium?.copyWith(color: cc.textMuted),
-              ),
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: '-50 ms',
-                    icon: const Icon(Icons.remove),
-                    onPressed: () => ctrl.setLatencyMs(
-                      ref.read(settingsProvider).jamLatencyMs - 50,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l.jamLatency(ref.watch(settingsProvider).jamLatencyMs),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: '+50 ms',
-                    icon: const Icon(Icons.add),
-                    onPressed: () => ctrl.setLatencyMs(
-                      ref.read(settingsProvider).jamLatencyMs + 50,
-                    ),
-                  ),
-                ],
-              ),
+            if (jam != null) ..._jamParts(context, ref, jam, s, ownId, others),
+            if (speaker) ...[
+              if (jam != null) const SizedBox(height: 16),
+              Text(l.speakerJamSection, style: theme.titleMedium),
+              const SpeakerOutputTiles(),
             ],
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.volume_down_rounded),
-                Expanded(
-                  child: Slider(
-                    value: jam.volume.clamp(0.0, 1.0),
-                    onChanged: (v) => ctrl.send(JamCommand.volume(v)),
-                  ),
-                ),
-                const Icon(Icons.volume_up_rounded),
-              ],
-            ),
           ],
         ),
       ),
+    );
+  }
+
+  List<Widget> _jamParts(
+    BuildContext context,
+    WidgetRef ref,
+    JamState jam,
+    JamUiState s,
+    String ownId,
+    List<JamParticipant> others,
+  ) {
+    final l = context.l10n;
+    final cc = context.cc;
+    final theme = Theme.of(context).textTheme;
+    final ctrl = ref.read(jamProvider.notifier);
+    return [
+      Text(l.jamOutput, style: theme.titleMedium),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          ChoiceChip(
+            label: Text(l.jamOutputHere),
+            selected: jam.outputs.contains(ownId),
+            onSelected: (_) => ctrl.toggleOutput(ownId),
+          ),
+          for (final p in others)
+            ChoiceChip(
+              label: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              selected: jam.outputs.contains(p.id),
+              onSelected: (_) => ctrl.toggleOutput(p.id),
+            ),
+        ],
+      ),
+      if (jam.synced) ...[
+        const SizedBox(height: 12),
+        Text(
+          s.syncErrorMs == null
+              ? l.jamSyncing
+              : l.jamSynced(s.syncErrorMs!.abs()),
+          style: theme.bodyMedium?.copyWith(color: cc.textMuted),
+        ),
+        Row(
+          children: [
+            IconButton(
+              tooltip: '-50 ms',
+              icon: const Icon(Icons.remove),
+              onPressed: () => ctrl.setLatencyMs(
+                ref.read(settingsProvider).jamLatencyMs - 50,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                l.jamLatency(ref.watch(settingsProvider).jamLatencyMs),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            IconButton(
+              tooltip: '+50 ms',
+              icon: const Icon(Icons.add),
+              onPressed: () => ctrl.setLatencyMs(
+                ref.read(settingsProvider).jamLatencyMs + 50,
+              ),
+            ),
+          ],
+        ),
+      ],
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          const Icon(Icons.volume_down_rounded),
+          Expanded(
+            child: Slider(
+              value: jam.volume.clamp(0.0, 1.0),
+              onChanged: (v) => ctrl.send(JamCommand.volume(v)),
+            ),
+          ),
+          const Icon(Icons.volume_up_rounded),
+        ],
+      ),
+    ];
+  }
+}
+
+/// The Bluetooth speaker as an output type: the switch, the devices marked so far (tap to change
+/// the answer) and, when the permission was refused, the row to ask again.
+class SpeakerOutputTiles extends ConsumerWidget {
+  const SpeakerOutputTiles({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(speakerChangesProvider);
+    final l = context.l10n;
+    final m = ref.watch(speakerMonitorProvider);
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l.speakerJamSection),
+          subtitle: Text(l.speakerJamHint),
+          value: m.enabled,
+          onChanged: m.setEnabled,
+        ),
+        if (!m.permission && m.permissionAsked)
+          ListTile(
+            leading: const Icon(Icons.bluetooth_disabled_rounded),
+            title: Text(l.speakerPermDenied),
+            subtitle: Text(l.speakerPermRetry),
+            onTap: m.askPermission,
+          ),
+        if (m.answers.isEmpty)
+          ListTile(dense: true, title: Text(l.speakerNoDevices))
+        else
+          for (final e in m.answers.entries)
+            Semantics(
+              label: l.speakerChange(e.value.name),
+              container: true,
+              child: SwitchListTile(
+                secondary: const Icon(Icons.speaker_rounded),
+                title: Text(
+                  e.value.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  e.value.isSpeaker ? l.speakerIsSpeaker : l.speakerNotSpeaker,
+                ),
+                value: e.value.isSpeaker,
+                onChanged: (v) => m.answer(e.key, v),
+              ),
+            ),
+      ],
     );
   }
 }

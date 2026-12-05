@@ -251,7 +251,7 @@
   "addSongs": "Titel hinzufügen",
   "addNSongs": "Hinzufügen ({count})",
   "allSongsInPlaylist": "Alle Titel sind bereits in der Playlist",
-  "shareTitle": "Teilen",
+  "shareTitle": "Manuelle Verbindung",
   "shareSend": "Senden",
   "shareReceive": "Empfangen",
   "shareAll": "Ganze Bibliothek",
@@ -294,7 +294,7 @@
   "normalizeVolumeHint": "Nutzt ReplayGain der Dateien, um zu laute Titel zu senken",
   "nearbyDevices": "Geräte in der Nähe",
   "searchingDevices": "Suche nach Geräten im Netzwerk…",
-  "noDevicesHint": "Kein Gerät gefunden. Öffne Teilen auf dem anderen Gerät im selben Netzwerk oder aktiviere dort „Aus dem lokalen Netzwerk empfangen“.",
+  "noDevicesHint": "Kein Gerät gefunden. Öffne die App auf dem anderen Gerät im selben Netzwerk und aktiviere dort „Aus dem lokalen Netzwerk empfangen“.",
   "sendToDevice": "An {name} senden",
   "offerSent": "Anfrage an {name} gesendet",
   "offerChooseFirst": "Wähle zuerst die zu sendenden Titel",
@@ -314,7 +314,7 @@
   "receivingProgress": "Empfang {done}/{total}",
   "manualConnection": "Manuelle Verbindung (IP und PIN)",
   "receiveFromLan": "Aus dem lokalen Netzwerk empfangen",
-  "receiveFromLanDesktopHint": "So bleibt dieser Computer auch nach einem Neustart für andere Geräte sichtbar, ohne dass du Teilen öffnen musst.",
+  "receiveFromLanDesktopHint": "So bleibt dieser Computer auch nach einem Neustart für andere Geräte sichtbar, ohne dass dieser Bildschirm offen bleiben muss.",
   "receiveFromLanHint": "Macht das Gerät sichtbar und empfängt Anfragen auch im Hintergrund. Unter Android erscheint eine feste Benachrichtigung zum Ausschalten",
   "receiveServiceTitle": "FreeKmusic ist im Netzwerk sichtbar",
   "receiveServiceText": "Bereit, Titel von Geräten in der Nähe zu empfangen",
@@ -480,11 +480,11 @@
       }
     }
   },
-  "devicesVisibleTitle": "Dieses Gerät sichtbar machen",
+  "devicesVisibleTitle": "Aus dem lokalen Netzwerk empfangen",
   "devicesVisibleHint": "Um Titel zu empfangen oder eine Jam zu starten, müssen andere Geräte dich im Netzwerk sehen.",
   "devicesJamShort": "Jam",
   "devicesSendShort": "Senden",
-  "devicesMore": "Teilen und manuelle Verbindung",
+  "devicesMore": "IP, PIN und Empfang",
   "jamParticipantsCount": "{n} Personen",
   "@jamParticipantsCount": {
     "placeholders": {
@@ -5002,5 +5002,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "trustedFpPaired": "Fingerabdruck {fingerprint}, gekoppelt am {date}",
+  "@trustedFpPaired": {"placeholders": {"fingerprint": {"type": "String"}, "date": {"type": "String"}}},
+  "trustedRemoveOld": "Alte «{name}» entfernen ({count})",
+  "@trustedRemoveOld": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldTitle": "{count, plural, one{1 altes Gerät} other{{count} alte Geräte}} «{name}» entfernen?",
+  "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "trustedRemoveOldBody": "Nur das neueste (gekoppelt am {date}) bleibt. Für die anderen müsst ihr euch erneut koppeln, um ohne PIN zu senden.",
+  "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "jamBrokerRemoveTitle": "Broker {broker} entfernen?",
+  "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
+  "jamBrokerRemoveBody": "Er verschwindet aus der Liste; du kannst ihn wieder hinzufügen oder die Standardliste wiederherstellen.",
+  "devicesSyncShort": "Abgleichen",
+  "devicesOtherSection": "Weiteres",
+  "devicesSettingsHint": "Senden, Hier weiter, Jam, Abgleichen: alles dort",
+  "manualConnectionOn": "Aus dem lokalen Netzwerk empfangen: an",
+  "shareManualIntro": "Für den Fall, dass sich Geräte nicht selbst finden. Senden, Hier weiter, Jam und Abgleichen sind unter Geräte.",
+  "shareOpenDevices": "Geräte öffnen",
+  "shareConnectTitle": "Mit IP und PIN verbinden",
+  "shareAddressHelp": "Du siehst sie dort unter „Manuelle Verbindung“.",
+  "sharePinHelp": "Ändert sich bei jeder Anfrage.",
+  "shareMineTitle": "Ein anderes Gerät verbinden lassen"
 }
