@@ -35,16 +35,16 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
     final db = AppDatabase(NativeDatabase(extractV14Database(dir)));
     expect(await userVersion(db), kSchemaVersion);
-    await expectLater(runOnUpgradeAgain(db, 14), throwsA(anything));
+    await expectLater(runOnUpgradeAgain(db, 14), throwsA(isA<SqliteException>()));
     await db.close();
   });
 
-  group('1.9.0 (schema 28) opening a database of a newer app', () {
-    // A "v29" database: the v28 fixture, one extra nullable column, one extra table, one extra index.
+  group('the CURRENT code (kSchemaVersion, 28 in 1.9.0) opening a database of a newer app', () {
+    // This runs the current code against a newer DB, not the 1.9.0 binary itself. A "kSchemaVersion + 1" database: the v28 fixture, one extra nullable column, one extra table, one extra index.
     AppDatabase openNewer() => AppDatabase(
       fixtureExecutor(
         28,
-        userVersion: 29,
+        userVersion: kSchemaVersion + 1,
         extra: (raw) {
           raw.execute('ALTER TABLE tracks ADD COLUMN hidden_at INTEGER NULL');
           raw.execute(
@@ -57,10 +57,10 @@ void main() {
     );
 
     test(
-      'opens without error, no step runs and user_version goes back to 28',
+      'opens without error, no step runs and user_version goes back to kSchemaVersion',
       () async {
         final db = openNewer();
-        expect(await userVersion(db), 28);
+        expect(await userVersion(db), kSchemaVersion);
         final rows = await dumpRows(db);
         expect(rows['tracks']!.length, 7);
         expect(rows['future_marks']!.single['mark'], 'x');

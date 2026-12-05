@@ -9,6 +9,8 @@ import '../fixtures/db/db_fixture.dart';
 
 // F-309: a migrated database must equal a fresh one table by table (columns with type, nullability,
 // default, primary key; foreign keys; indexes by name and columns). The column order is ignored.
+// No explicit derogation for tracks / podcast_episodes is needed: an upgrade appends columns (ALTER TABLE ADD COLUMN) so a migrated
+// table lists them in another order than a fresh one, and this comparison ignores the order (no test asserts the order difference itself).
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
