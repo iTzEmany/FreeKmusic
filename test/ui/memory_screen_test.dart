@@ -6,6 +6,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/ui/screens/memory/memory_ring.dart';
 import 'package:codecore/ui/screens/memory/memory_screen.dart';
+import 'package:codecore/ui/screens/memory/memory_widgets.dart' show WeightRow;
+import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/widgets/format_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -179,18 +181,59 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('Svuota cache clears at once, without a dialog', (tester) async {
-    await open(tester, disk: memoryDisk);
-    expect(
-      find.text('Libera 20,0 MB. Brani, copertine e ascolti restano.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Svuota cache'));
+  Future<void> clearRow(WidgetTester tester, String title) async {
+    final row = find.ancestor(of: find.text(title), matching: find.byType(WeightRow));
+    await tester.ensureVisible(row);
+    await tester.tap(find.descendant(of: row, matching: find.text('Svuota')));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  Future<void> confirm(WidgetTester tester, String button) async {
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(button)));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(actions.calls, 1);
-    expect(find.byType(AlertDialog), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('each cache row clears only its cache, after the confirmation', (tester) async {
+    await open(tester, disk: memoryDisk);
+    await clearRow(tester, 'Cache generale');
+    expect(find.textContaining('scaricati di nuovo'), findsOneWidget);
+    expect(actions.calls, 0);
+    await confirm(tester, 'Svuota');
+    expect((actions.calls, actions.coverCalls, actions.streamCalls), (1, 0, 0));
     expect(find.text('Liberati 5,0 MB'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await clearRow(tester, 'Copertine');
+    expect(find.textContaining('ricreate alla prossima scansione'), findsOneWidget);
+    await confirm(tester, 'Svuota');
+    expect((actions.calls, actions.coverCalls, actions.streamCalls), (1, 1, 0));
+    await tester.pump(const Duration(seconds: 5));
+    await clearRow(tester, 'Brani in streaming');
+    expect(find.textContaining('scaricati di nuovo quando li riascolti'), findsOneWidget);
+    await confirm(tester, 'Svuota');
+    expect((actions.calls, actions.coverCalls, actions.streamCalls), (1, 1, 1));
+    await h.dispose(tester);
+  });
+
+  testWidgets('cancelling the confirmation clears nothing', (tester) async {
+    await open(tester, disk: memoryDisk);
+    for (final t in ['Cache generale', 'Copertine', 'Brani in streaming']) {
+      await clearRow(tester, t);
+      await confirm(tester, 'Annulla');
+    }
+    expect((actions.calls, actions.coverCalls, actions.streamCalls), (0, 0, 0));
+    await h.dispose(tester);
+  });
+
+  testWidgets('Statistiche opens from Memoria', (tester) async {
+    await open(tester, disk: memoryDisk);
+    await tester.ensureVisible(find.text('Statistiche'));
+    await tester.tap(find.text('Statistiche'));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(StatsScreen), findsOneWidget);
     await h.dispose(tester);
   });
 

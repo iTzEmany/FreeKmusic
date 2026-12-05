@@ -132,7 +132,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Svuota cache'), findsOneWidget);
+      expect(find.text('Cache generale'), findsOneWidget); // one «Svuota» row per cache since phase 186
       expect(find.text('Mai ascoltati'), findsOneWidget);
       expect(find.text('Strumenti'), findsOneWidget);
       expect(tester.takeException(), isNull);

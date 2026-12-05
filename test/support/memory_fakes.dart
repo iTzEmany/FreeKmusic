@@ -1,6 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/memory_providers.dart';
 import 'package:codecore/providers/nav_providers.dart';
+import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/services/memory/app_data.dart';
 import 'package:codecore/services/memory/disk_space.dart';
 import 'package:drift/drift.dart' show Value;
@@ -15,7 +16,13 @@ class MemoryTab extends NavIndexNotifier {
 }
 
 class FakeMemoryActions implements MemoryActions {
-  int calls = 0;
+  int calls = 0, coverCalls = 0, streamCalls = 0;
+
+  @override
+  Future<void> clearCovers() async => coverCalls++;
+
+  @override
+  Future<void> clearStreaming() async => streamCalls++;
 
   @override
   Future<CacheClearResult> clearCaches() async {
@@ -56,6 +63,7 @@ List<Override> memoryOverrides(FakeMemoryActions actions, DiskSpace? disk) => [
       navIndexProvider.overrideWith(MemoryTab.new),
       memoryActionsProvider.overrideWithValue(actions),
       musicDiskSpaceProvider.overrideWith((ref) async => disk),
+      streamCacheUsedProvider.overrideWith((ref) async => 30 * mb),
       appDataUsageProvider.overrideWith((ref) async => const [
             AppDataItem(AppDataKind.covers, 52 * mb, detailBytes: 8 * mb),
             AppDataItem(AppDataKind.database, 4 * mb),

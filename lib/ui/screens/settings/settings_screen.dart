@@ -9,7 +9,6 @@ import 'settings_pages.dart';
 import 'settings_summaries.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
-import '../stats/stats_screen.dart';
 
 export 'settings_pages.dart' show SettingsPage, SettingsPageView, SettingsGroup, settingsPageTitle;
 
@@ -27,80 +26,53 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late SettingsPage _page = widget.initial ?? SettingsPage.appearance;
-  bool _stats = false; // wide: Statistiche in the right pane
 
   Widget _index(bool wide) {
     final l = context.l10n;
     final cc = context.cc;
     final text = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.all(CcDims.margin).withDock(context),
-      children: [
-        Material(
-          color: cc.surface1,
-          borderRadius: BorderRadius.circular(CcDims.rCard),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final p in visibleSettingsPages)
-                ListTile(
-                  selected: wide && !_stats && p == _page,
-                  selectedTileColor: cc.surface2,
-                  selectedColor: cc.text,
-                  title: Text(
-                    settingsPageTitle(l, p),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleSmall?.copyWith(
-                      fontWeight: wide && !_stats && p == _page ? FontWeight.w700 : null,
-                    ),
-                  ),
-                  subtitle: switch (settingsSummary(context, ref, p)) {
-                    '' => null,
-                    final summary => Text(
-                      summary,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(color: cc.textMuted),
-                    ),
-                  },
-                  trailing: wide ? null : const Icon(Icons.chevron_right_rounded),
-                  onTap: () => wide
-                      ? setState(() {
-                          _page = p;
-                          _stats = false;
-                        })
-                      : ShellNav.open<void>(
-                          context,
-                          Scaffold(
-                            appBar: CcAppBar(title: settingsPageTitle(l, p)),
-                            body: SettingsPageView(p),
-                          ),
-                        ),
-                ),
-              // Fixed entry, always there (D-484); opens the same screen as Home.
-              ListTile(
-                selected: wide && _stats,
-                selectedTileColor: cc.surface2,
-                selectedColor: cc.text,
-                title: Text(
-                  l.statsTitle,
-                  style: text.titleSmall?.copyWith(fontWeight: wide && _stats ? FontWeight.w700 : null),
-                ),
-                subtitle: Text(
-                  l.statsSubtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(color: cc.textMuted),
-                ),
-                trailing: wide ? null : const Icon(Icons.chevron_right_rounded),
-                onTap: () => wide
-                    ? setState(() => _stats = true)
-                    : ShellNav.open<void>(context, const StatsScreen()),
-              ),
-            ],
-          ),
+    final shown = visibleSettingsPages;
+    Widget tile(SettingsPage p) => ListTile(
+      selected: wide && p == _page,
+      selectedTileColor: cc.surface2,
+      selectedColor: cc.text,
+      title: Text(
+        settingsPageTitle(l, p),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: text.titleSmall?.copyWith(
+          fontWeight: wide && p == _page ? FontWeight.w700 : null,
         ),
+      ),
+      subtitle: switch (settingsSummary(context, ref, p)) {
+        '' => null,
+        final summary => Text(
+          summary,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: text.bodySmall?.copyWith(color: cc.textMuted),
+        ),
+      },
+      trailing: wide ? null : const Icon(Icons.chevron_right_rounded),
+      onTap: () => wide
+          ? setState(() => _page = p)
+          : ShellNav.open<void>(
+              context,
+              Scaffold(
+                appBar: CcAppBar(title: settingsPageTitle(l, p)),
+                body: SettingsPageView(p),
+              ),
+            ),
+    );
+    // F-719: titled groups (F-729: the dock's height is added at the end).
+    return ListView(
+      padding: const EdgeInsets.only(bottom: CcDims.margin).withDock(context),
+      children: [
+        for (final (title, pages) in settingsIndexGroups(l))
+          SettingsGroup(
+            title: title,
+            children: [for (final p in pages) if (shown.contains(p)) tile(p)],
+          ),
       ],
     );
   }
@@ -116,9 +88,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Align(
               alignment: Alignment.topLeft,
               child: TabFade(
-                child: _stats
-                    ? const StatsScreen(key: ValueKey('stats'))
-                    : SettingsPageView(_page, key: ValueKey(_page)),
+                child: SettingsPageView(_page, key: ValueKey(_page)),
               ),
             ),
           ),

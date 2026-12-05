@@ -39,11 +39,16 @@ class CcPageTransitionsBuilder extends PageTransitionsBuilder {
 
 /// The theme the `theme` setting names: a built-in one with its accent, or one
 /// of the user's own (`custom:<id>`); one that no longer exists is Notte.
-CcColors resolveColors(String theme, String accent, CustomThemes customs) {
+CcColors resolveColors(
+  String theme,
+  String accent,
+  CustomThemes customs, [
+  Brightness platform = Brightness.dark,
+]) {
   final id = customThemeIdOf(theme);
   final custom = id == null ? null : customs.byId(id);
   return custom?.resolve() ??
-      buildPalette(appThemeIdFromName(theme), accentFromName(accent));
+      buildPalette(resolveThemeId(theme, platform), accentFromName(accent));
 }
 
 /// Text size is applied app-wide through MediaQuery's text scaler (see app.dart):

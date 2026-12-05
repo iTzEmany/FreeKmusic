@@ -58,7 +58,8 @@ String syncSettingValue(AppLocalizations l, String key, Object? v) {
   final n = v is num ? v.toDouble() : null;
   String fmt(String pattern) => NumberFormat(pattern, l.localeName).format(v);
   return switch (key) {
-    'theme' => switch (appThemeIdFromName('$v')) {
+    'theme' => switch ('$v' == kSystemTheme ? null : appThemeIdFromName('$v')) {
+      null => l.themeSystem,
       AppThemeId.notte => l.themeNotte,
       AppThemeId.oled => l.themeOled,
       AppThemeId.chiaro => l.themeChiaro,

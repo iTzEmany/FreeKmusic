@@ -191,7 +191,7 @@ class CodecoreApp extends ConsumerWidget {
               s.reducedMotion || MediaQuery.disableAnimationsOf(context),
           textScaler: AppTextScaler(
             MediaQuery.textScalerOf(context),
-            isDesktop ? 1.0 : s.fontScale, // phone-only setting (D-720)
+            s.fontScale,
           ).clamp(maxScaleFactor: 2.0),
         ),
         child: AppBackground(

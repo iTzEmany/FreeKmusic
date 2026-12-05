@@ -1,4 +1,5 @@
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
+import 'package:codecore/providers/chinese_dictionary_providers.dart' show cedictPathProvider;
 import 'package:codecore/providers/jam_gate_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
@@ -6,7 +7,6 @@ import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/providers/theme_providers.dart';
 import 'package:codecore/providers/tray_providers.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
-import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/shell/shell_keys.dart' show ShortcutAction;
 import 'package:codecore/ui/theme/custom_theme.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +20,6 @@ const _titles = [
   'Aspetto e lingua',
   'Riproduzione',
   'Libreria',
-  'Daylist',
   'Online e download',
   'Rete e dispositivi',
   'Backup',
@@ -73,7 +72,7 @@ void main() {
     await h2.dispose(t);
   });
 
-  testWidgets('phone index shows 8 entries with summaries', (t) async {
+  testWidgets('phone index shows 7 entries with summaries', (t) async {
     _size(t, 400, 800);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
@@ -89,14 +88,74 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('the fixed Statistiche entry opens the stats screen', (t) async {
-    _size(t, 400, 1200);
+  testWidgets('the index has titled groups, no Daylist or Statistiche entry, and every row is tappable above the dock', (t) async {
+    _size(t, 400, 800);
     final h = await Harness.create(t);
-    await h.pump(t, const Scaffold(body: SettingsScreen()));
-    await t.tap(find.text('Statistiche'));
+    await h.pump(
+      t,
+      MediaQuery(
+        data: MediaQueryData(size: const Size(400, 800), padding: const EdgeInsets.only(bottom: 120)),
+        child: const Scaffold(body: SettingsScreen()),
+      ),
+    );
+    for (final g in ['Aspetto e riproduzione', 'Musica', 'Online e rete', 'Dati e informazioni']) {
+      expect(find.text(g), findsOneWidget, reason: g);
+    }
+    expect(find.text('Statistiche'), findsNothing);
+    expect(find.text('Daylist'), findsNothing);
+    // Scrolled to the end the last row ends above the dock (800 - 120) and is as tall as any other.
+    await t.drag(find.byType(ListView), const Offset(0, -2000));
     await t.pumpAndSettle();
-    expect(find.byType(StatsScreen), findsOneWidget);
+    final last = find.text('Avanzate e info');
+    expect(t.getBottomLeft(find.ancestor(of: last, matching: find.byType(ListTile))).dy, lessThanOrEqualTo(680));
+    expect(t.getSize(find.ancestor(of: last, matching: find.byType(ListTile))).height, greaterThanOrEqualTo(48));
+    await t.tap(last);
+    await t.pumpAndSettle();
+    expect(find.byType(SettingsPageView), findsOneWidget);
     await h.dispose(t);
+  });
+
+  testWidgets('downloads are in one page: Online has location, quality, format, parallel and rate; Library has none', (t) async {
+    _size(t, 400, 3000);
+    final h = await Harness.create(t);
+    await h.pump(
+      t,
+      const Scaffold(body: SettingsScreen(initial: SettingsPage.online)),
+      extraOverrides: [cedictPathProvider.overrideWith((_) => '/nonexistent/cedict.gz')],
+    );
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Qualità download'), findsOneWidget);
+    expect(find.text('Download contemporanei'), findsOneWidget);
+    expect(find.text('Daylist'), findsOneWidget, reason: 'F-611: the Daylist slots are in Online');
+    await h.dispose(t);
+
+    final h2 = await Harness.create(t);
+    await h2.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.library)));
+    expect(find.text('Qualità download'), findsNothing);
+    expect(find.text('Backup automatico'), findsNothing);
+    await h2.dispose(t);
+  });
+
+  testWidgets('Riproduzione has the «Annulla» switch; Avanzate resets the remembered values', (t) async {
+    _size(t, 400, 2000);
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.playback)));
+    final sw = find.byKey(const ValueKey('show-undo'));
+    expect(t.widget<SwitchListTile>(sw).value, isTrue);
+    await t.tap(sw);
+    await t.pumpAndSettle();
+    expect(h.store.readSettings().showUndoSnackbar, isFalse);
+    await h.dispose(t);
+
+    final h2 = await Harness.create(t);
+    await h2.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.advanced)));
+    _container(t).read(settingsProvider.notifier).update((s) => s.copyWith(playbackSpeed: 1.5, jamLatencyMs: -500, karaokeLevel: 0.9));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('reset-remembered')));
+    await t.pumpAndSettle();
+    final s = h2.store.readSettings();
+    expect((s.playbackSpeed, s.jamLatencyMs, s.karaokeLevel), (1.0, 0, 0.2));
+    await h2.dispose(t);
   });
 
   testWidgets('entry opens its page with no group title', (t) async {
@@ -168,6 +227,19 @@ void main() {
     );
     expect(find.text('Crea backup'), findsOneWidget);
     expect(find.text('Ripristina da backup'), findsOneWidget);
+    expect(find.text('Backup automatico'), findsOneWidget, reason: 'F-1018: moved here from Libreria');
+    expect(find.text('Salva e ripristina'), findsOneWidget);
+    expect(find.text('Trasloco'), findsOneWidget, reason: 'the row only, no repeated group title');
+    await h.dispose(t);
+  });
+
+  testWidgets('backup page: automatic backup on with no folder says «Scegli dove salvarlo»', (t) async {
+    _size(t, 400, 1600);
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.backup)));
+    _container(t).read(settingsProvider.notifier).update((s) => s.copyWith(autoBackup: true, backupFolder: ''));
+    await t.pumpAndSettle();
+    expect(find.text('Scegli dove salvarlo'), findsWidgets);
     await h.dispose(t);
   });
 
@@ -228,7 +300,7 @@ void main() {
     final summary = find.textContaining('Un tema dal nome');
     expect(summary, findsOneWidget);
     expect(t.widget<Text>(summary).maxLines, 1);
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(9)); // 8 pages + Statistiche
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(7)); // the 7 pages
     await h.dispose(t);
   });
 
@@ -244,22 +316,6 @@ void main() {
     expect(find.text('Crea backup'), findsOneWidget);
     expect(
       t.widget<ListTile>(find.widgetWithText(ListTile, 'Backup')).selected,
-      isTrue,
-    );
-    await h.dispose(t);
-  });
-
-  testWidgets('desktop: Statistiche opens in the right pane, not a route', (t) async {
-    _size(t, 1280, 800);
-    final h = await Harness.create(t);
-    await h.pump(t, const Scaffold(body: SettingsScreen()));
-    await t.tap(find.text('Statistiche'));
-    await t.pumpAndSettle();
-    expect(find.byType(StatsScreen), findsOneWidget);
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.byType(SettingsPageView), findsNothing);
-    expect(
-      t.widget<ListTile>(find.widgetWithText(ListTile, 'Statistiche')).selected,
       isTrue,
     );
     await h.dispose(t);
@@ -311,12 +367,10 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('desktop: phone-only options are hidden, Scorciatoie lists the whole table', (t) async {
+  testWidgets('desktop: text size and blurred bars are shown (186.3), Scorciatoie lists the whole table', (t) async {
     _size(t, 1280, 2400);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
-    expect(find.text('Dimensione testo'), findsNothing);
-    expect(find.text('Dock e intestazioni sfocati'), findsNothing);
     await t.tap(find.text('Scorciatoie'));
     await t.pumpAndSettle();
     for (final a in ShortcutAction.values) {
@@ -325,7 +379,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('phone: phone-only options are shown, no Scorciatoie', (t) async {
+  testWidgets('phone: text size and blurred bars are shown, no Scorciatoie', (t) async {
     _size(t, 400, 1200);
     final h = await Harness.create(t);
     await h.pump(

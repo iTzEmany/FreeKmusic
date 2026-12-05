@@ -290,6 +290,13 @@ void main() {
     );
   });
 
+  test('a «Sistema» theme is sent and applied; unknown names are still rejected', () {
+    expect(syncedSettings(const AppSettings(theme: 'system'))['theme'], 'system');
+    expect(parseSyncedSettings({'theme': 'system'}), {'theme': 'system'});
+    expect(applySettings(const AppSettings(), const [SettingChange('theme', null, 'system')]).theme, 'system');
+    expect(parseSyncedSettings({'theme': 'auto'}), isEmpty);
+  });
+
   test('values are checked by type and range; anything else is dropped', () {
     expect(
       parseSyncedSettings({

@@ -411,9 +411,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rescanNow => 'Reescanear ahora';
 
   @override
-  String get clearCoverCache => 'Vaciar caché de carátulas';
-
-  @override
   String get coverCacheCleared => 'Caché de carátulas vaciada';
 
   @override
@@ -2853,9 +2850,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statsTitle => 'Estadísticas';
 
   @override
-  String get statsSubtitle => 'Reproducciones, artistas y días más escuchados';
-
-  @override
   String get statsMonth => 'Mes';
 
   @override
@@ -4354,11 +4348,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryCovers => 'Carátulas';
 
   @override
-  String memoryCoversThumbs(String size) {
-    return 'de las cuales miniaturas $size';
-  }
-
-  @override
   String get memoryDatabase => 'Biblioteca';
 
   @override
@@ -4384,9 +4373,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryPodcasts => 'Episodios de podcast';
-
-  @override
-  String get memoryClearCache => 'Vaciar caché';
 
   @override
   String memoryCleared(String size) {
@@ -4422,11 +4408,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryTinyNote => 'Los datos de menos de 1 MB no se muestran.';
-
-  @override
-  String memoryClearHint(String size) {
-    return 'Libera $size. Las canciones, las portadas y las reproducciones se quedan.';
-  }
 
   @override
   String memoryDuplicateGroups(int count) {
@@ -5413,10 +5394,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get streamCacheCleared => 'Caché de streaming vaciada';
-
-  @override
-  String get streamCacheClearFailed =>
-      'No se pudo vaciar la caché de streaming';
 
   @override
   String get playerLoading => 'Cargando…';
@@ -9948,4 +9925,61 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get offlineMenuOff => 'Offline, desactivado';
+
+  @override
+  String get memoryCacheGeneral => 'Caché general';
+
+  @override
+  String get memoryStreamCache => 'Streaming';
+
+  @override
+  String get memoryStreamCacheHint => 'Canciones escuchadas en línea';
+
+  @override
+  String get memoryCoversHint => 'Se recrean en el próximo escaneo';
+
+  @override
+  String get memoryClearGeneralTitle => '¿Vaciar la caché general?';
+
+  @override
+  String get memoryClearGeneralBody =>
+      'Las imágenes, búsquedas, el catálogo en línea y la caché Jam se descargarán de nuevo cuando hagan falta. Canciones, carátulas y reproducciones se conservan.';
+
+  @override
+  String get memoryClearStreamTitle => '¿Vaciar la caché de streaming?';
+
+  @override
+  String get memoryClearStreamBody =>
+      'Las canciones escuchadas en línea se descargarán de nuevo al reproducirlas. La canción actual y la cola se conservan.';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get settingsGroupLook => 'Aspecto y reproducción';
+
+  @override
+  String get settingsGroupMusic => 'Música';
+
+  @override
+  String get settingsGroupOnline => 'En línea y red';
+
+  @override
+  String get settingsGroupData => 'Datos e información';
+
+  @override
+  String get backupGroupTitle => 'Guardar y restaurar';
+
+  @override
+  String get autoBackupChooseFolder => 'Elige dónde guardarla';
+
+  @override
+  String get rememberedValuesReset => 'Restablecer los valores recordados';
+
+  @override
+  String get rememberedValuesHint =>
+      'La velocidad de reproducción, la latencia de la Jam y el nivel del karaoke vuelven a su valor inicial.';
+
+  @override
+  String get rememberedValuesDone => 'Valores restablecidos';
 }

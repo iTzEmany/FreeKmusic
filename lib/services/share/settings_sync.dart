@@ -68,6 +68,7 @@ final Map<String, _Spec> _synced = {
     'notte',
     'oled',
     'chiaro',
+    'system',
   ]),
   'accent': _choice((s) => s.accent, (s, v) => s.copyWith(accent: v), const [
     'viola',

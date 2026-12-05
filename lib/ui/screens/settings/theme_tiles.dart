@@ -67,6 +67,7 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
   void _new() {
     final l = context.l10n;
     final s = ref.read(settingsProvider);
+    final platform = ref.read(platformBrightnessProvider);
     final customs = ref.read(customThemesProvider);
     if (customs.items.length >= kMaxCustomThemes) {
       showMsg(context, l.themeLimit);
@@ -80,10 +81,10 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
         : CustomTheme(
             id: id,
             name: name,
-            base: appThemeIdFromName(s.theme),
+            base: resolveThemeId(s.theme, platform),
             overrides: accentFromName(s.accent) == CcAccent.viola
                 ? const {}
-                : {CcToken.accent: buildPalette(appThemeIdFromName(s.theme), accentFromName(s.accent)).accent},
+                : {CcToken.accent: buildPalette(resolveThemeId(s.theme, platform), accentFromName(s.accent)).accent},
           );
     _edit(start);
   }
@@ -148,6 +149,8 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
     final accent = accentFromName(s.accent);
     final activeId = customThemeIdOf(s.theme);
     final active = activeId == null ? null : customs.byId(activeId);
+    final platform = ref.watch(platformBrightnessProvider);
+    final isSystem = s.theme == kSystemTheme;
     return Column(
       children: [
         ListTile(
@@ -157,6 +160,14 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
             child: Wrap(
               runSpacing: 8,
               children: [
+                _gap(ThemeSwatch(
+                  key: const ValueKey('theme-system'),
+                  label: l.themeSystem,
+                  colors: buildPalette(AppThemeId.chiaro, accent),
+                  other: buildPalette(AppThemeId.notte, accent),
+                  selected: isSystem,
+                  onTap: () => _select(kSystemTheme),
+                )),
                 for (final (t, name) in [
                   (AppThemeId.notte, l.themeNotte),
                   (AppThemeId.oled, l.themeOled),
@@ -165,7 +176,8 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
                   _gap(ThemeSwatch(
                     label: name,
                     colors: buildPalette(t, accent),
-                    selected: active == null && appThemeIdFromName(s.theme) == t,
+                    glow: t == AppThemeId.notte,
+                    selected: active == null && !isSystem && appThemeIdFromName(s.theme) == t,
                     onTap: () => _select(t.name),
                   )),
                 for (final t in customs.items)
@@ -233,7 +245,7 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
             subtitle: Padding(
               padding: const EdgeInsets.only(top: CcDims.gap12),
               child: AccentPicker(
-                theme: appThemeIdFromName(s.theme),
+                theme: resolveThemeId(s.theme, platform),
                 selected: accent,
                 onSelected: (a) =>
                     ref.read(settingsProvider.notifier).update((c) => c.copyWith(accent: a.name)),

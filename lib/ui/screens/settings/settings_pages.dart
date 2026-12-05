@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/app_log.dart';
 import '../../../core/app_info.dart';
 import '../../../core/constants.dart';
 import '../../../core/platform.dart';
@@ -11,7 +10,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/karaoke_providers.dart'
     show separationServiceProvider;
-import '../../../providers/cover_ops.dart';
 import '../../../providers/equalizer_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/permission_providers.dart';
@@ -19,8 +17,6 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/tray_providers.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/choice_dialog.dart';
-import '../../widgets/confirm.dart';
-import '../../widgets/cover_image.dart';
 import '../../../providers/folder_actions.dart';
 import '../library/folders_sheet.dart';
 import '../../../providers/share_providers.dart';
@@ -70,7 +66,6 @@ import 'shuffle_plus_tiles.dart';
 import 'release_settings_tiles.dart';
 import 'merged_artists_screen.dart';
 import '../../widgets/segmented_blocks.dart';
-import '../../widgets/show_msg.dart';
 
 enum SettingsPage {
   appearance,
@@ -84,10 +79,25 @@ enum SettingsPage {
   shortcuts, // desktop only
 }
 
-/// The pages shown on this platform (D-720: shortcuts only on desktop).
+/// The pages shown in the index on this platform (D-720: shortcuts only on
+/// desktop). Daylist has no entry of its own: its groups are in «Online»
+/// (F-611); the page stays for the Daylist screen's own «Impostazioni» button.
 List<SettingsPage> get visibleSettingsPages => [
   for (final p in SettingsPage.values)
-    if (p != SettingsPage.shortcuts || isDesktop) p,
+    if (p != SettingsPage.daylist && (p != SettingsPage.shortcuts || isDesktop))
+      p,
+];
+
+/// The index groups, in order (F-719).
+List<(String, List<SettingsPage>)> settingsIndexGroups(AppLocalizations l) => [
+  (l.settingsGroupLook, [SettingsPage.appearance, SettingsPage.playback]),
+  (l.settingsGroupMusic, [SettingsPage.library]),
+  (l.settingsGroupOnline, [SettingsPage.online, SettingsPage.network]),
+  (l.settingsGroupData, [
+    SettingsPage.backup,
+    SettingsPage.advanced,
+    SettingsPage.shortcuts,
+  ]),
 ];
 
 String settingsPageTitle(AppLocalizations l, SettingsPage p) => switch (p) {
@@ -125,10 +135,7 @@ class SettingsPageView extends ConsumerWidget {
       SettingsPage.appearance => _appearance(context, ref),
       SettingsPage.playback => _playback(context, ref),
       SettingsPage.library => _library(context, ref),
-      SettingsPage.daylist => const [
-        SettingsGroup(children: [DaylistSlotsTiles()]),
-        SettingsGroup(children: [DaylistExtraTiles()]),
-      ],
+      SettingsPage.daylist => _daylist(),
       SettingsPage.online => _online(context, ref),
       SettingsPage.network => _network(context, ref),
       SettingsPage.backup => _backup(context, ref),
@@ -181,6 +188,11 @@ class SettingsPageView extends ConsumerWidget {
   }
 }
 
+List<SettingsGroup> _daylist() => const [
+  SettingsGroup(children: [DaylistSlotsTiles()]),
+  SettingsGroup(children: [DaylistExtraTiles()]),
+];
+
 List<SettingsGroup> _appearance(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   final s = ref.watch(settingsProvider);
@@ -190,18 +202,16 @@ List<SettingsGroup> _appearance(BuildContext context, WidgetRef ref) {
       title: l.settingsAppearance,
       children: [
         const ThemeTiles(),
-        if (!isDesktop)
-          SwitchListTile(
-            key: const ValueKey('blurred-chrome'),
-            title: Text(l.blurredChrome),
-            subtitle: Text(l.blurredChromeHint),
-            value: s.blurredChrome,
-            onChanged: (v) =>
-                notifier.update((c) => c.copyWith(blurredChrome: v)),
-          ),
+        SwitchListTile(
+          key: const ValueKey('blurred-chrome'),
+          title: Text(l.blurredChrome),
+          subtitle: Text(l.blurredChromeHint),
+          value: s.blurredChrome,
+          onChanged: (v) =>
+              notifier.update((c) => c.copyWith(blurredChrome: v)),
+        ),
         const IconFollowTile(),
-        if (!isDesktop)
-          ListTile(
+        ListTile(
             title: Text(l.settingsTextSize),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: CcDims.gap8),
@@ -305,6 +315,13 @@ List<SettingsGroup> _playback(BuildContext context, WidgetRef ref) {
               notifier.update((c) => c.copyWith(recordHistory: v)),
         ),
         SwitchListTile(
+          key: const ValueKey('show-undo'),
+          title: Text(l.syncSettingUndo),
+          value: s.showUndoSnackbar,
+          onChanged: (v) =>
+              notifier.update((c) => c.copyWith(showUndoSnackbar: v)),
+        ),
+        SwitchListTile(
           title: Text(l.normalizeVolume),
           subtitle: Text(l.normalizeVolumeHint),
           value: s.normalizeVolume,
@@ -369,11 +386,6 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
           title: Text(l.rescanNow),
           onTap: () => scanWithPermission(ref),
         ),
-        ListTile(
-          leading: const Icon(Icons.image_not_supported_outlined),
-          title: Text(l.clearCoverCache),
-          onTap: () => _clearCovers(context, ref),
-        ),
         if (missing.isNotEmpty)
           ListTile(
             leading: const Icon(Icons.report_problem_outlined),
@@ -420,12 +432,9 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
               }
             },
           ),
-        const DownloadLocationTile(),
         const StreamCacheTile(),
         const OfflineTiles(),
-        const QualityTile(stream: false),
         const QualityTile(stream: true),
-        const AutoBackupTile(),
         const FreeSpaceTile(),
       ],
     ),
@@ -510,11 +519,21 @@ List<SettingsGroup> _online(BuildContext context, WidgetRef ref) {
           ),
         ],
       ),
-    if (kEnableYoutube)
-      SettingsGroup(
-        title: l.settingsDownloads,
-        children: const [DownloadSettingsTiles()],
-      ),
+    // F-603: everything about downloads in one group.
+    SettingsGroup(
+      title: l.settingsDownloads,
+      children: [
+        const DownloadLocationTile(),
+        const QualityTile(stream: false),
+        if (kEnableYoutube) const DownloadSettingsTiles(),
+      ],
+    ),
+    // F-611: the Daylist is an online mix like the others here.
+    SettingsGroup(
+      title: l.settingsPageDaylist,
+      children: const [DaylistSlotsTiles()],
+    ),
+    const SettingsGroup(children: [DaylistExtraTiles()]),
     const SettingsGroup(children: [ModelsTile()]),
   ];
 }
@@ -576,9 +595,12 @@ List<SettingsGroup> _network(BuildContext context, WidgetRef ref) {
 List<SettingsGroup> _backup(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   return [
-    SettingsGroup(title: l.backupSection, children: backupTiles(context, ref)),
     SettingsGroup(
-      title: l.moveSection,
+      title: l.backupGroupTitle,
+      children: [const AutoBackupTile(), ...backupTiles(context, ref)],
+    ),
+    // The row carries the name: no group title repeating it (F-1422).
+    SettingsGroup(
       children: [
         ListTile(
           leading: const Icon(Icons.swap_horiz_rounded),
@@ -616,7 +638,7 @@ List<SettingsGroup> _advanced(BuildContext context, WidgetRef ref) {
     if (isDesktop) SettingsGroup(children: [_closeToTrayTile(context, ref)]),
     SettingsGroup(
       title: l.settingsAdvanced,
-      children: const [AdvancedSettingsTiles()],
+      children: const [AdvancedSettingsTiles(), RememberedValuesTile()],
     ),
     SettingsGroup(
       title: l.settingsAbout,
@@ -695,27 +717,6 @@ Future<void> _editDeviceName(BuildContext context, WidgetRef ref) async {
   ref
       .read(settingsProvider.notifier)
       .update((s) => s.copyWith(deviceName: name));
-}
-
-Future<void> _clearCovers(BuildContext context, WidgetRef ref) async {
-  final l = context.l10n;
-  final msg = l.coverCacheCleared;
-  final ok = await showConfirm(
-    context,
-    title: l.confirmClearCoversTitle,
-    body: l.confirmClearCoversBody,
-    confirmLabel: l.clearCoverCache,
-  );
-  if (!ok || !context.mounted) return;
-  try {
-    await ref.read(coverOpsProvider).clearCache();
-    ref.invalidate(coverIndexProvider);
-  } on Object catch (e, st) {
-    AppLog.e('clear covers failed', e, st);
-  }
-  if (!context.mounted) return;
-  showMsg(context, msg);
-  await scanWithPermission(ref);
 }
 
 /// «Dispositivi fidati»: only once something is paired.

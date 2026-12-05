@@ -163,7 +163,6 @@
   "settingsLanguage": "Language",
   "settingsLibrary": "Library",
   "rescanNow": "Rescan now",
-  "clearCoverCache": "Clear cover cache",
   "coverCacheCleared": "Cover cache cleared",
   "settingsOnline": "Online",
   "settingsPageAppearance": "Appearance and language",
@@ -1408,7 +1407,6 @@
   "settingsRecordHistory": "Keep a listening history",
   "settingsRecordHistoryHint": "It stays on the device. When off, nothing more is added to the list.",
   "statsTitle": "Statistics",
-  "statsSubtitle": "Listens, artists and most-played days",
   "statsMonth": "Month",
   "statsYear": "Year",
   "statsPrevious": "Previous period",
@@ -2399,14 +2397,6 @@
   "memoryNeverPlayedNone": "You have played all your music",
   "memoryAppData": "App data",
   "memoryCovers": "Covers",
-  "memoryCoversThumbs": "of which thumbnails {size}",
-  "@memoryCoversThumbs": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "memoryDatabase": "Library",
   "memoryImageMemory": "Images in memory",
   "memoryJamCache": "Jam cache",
@@ -2416,7 +2406,6 @@
   "memoryTagBackups": "Tag backups",
   "memoryLog": "Log",
   "memoryPodcasts": "Podcast episodes",
-  "memoryClearCache": "Clear cache",
   "memoryCleared": "{size} freed",
   "@memoryCleared": {
     "placeholders": {
@@ -2441,14 +2430,6 @@
   "memoryDatabaseHint": "The database with tracks and plays",
   "memoryTagBackupsHint": "Before every change to the files",
   "memoryTinyNote": "Data under 1 MB is not listed.",
-  "memoryClearHint": "Frees {size}. Tracks, covers and plays stay.",
-  "@memoryClearHint": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "memoryDuplicateGroups": "{count, plural, one{1 group} other{{count} groups}}",
   "@memoryDuplicateGroups": {
     "placeholders": {
@@ -2908,7 +2889,6 @@
   },
   "streamCacheClear": "Clear",
   "streamCacheCleared": "Streaming cache cleared",
-  "streamCacheClearFailed": "Could not clear the streaming cache",
   "playerLoading": "Loading…",
   "karaokeVideoLabel": "Karaoke video",
   "karaokeVideoLoading": "Loading the video…",
@@ -5041,5 +5021,23 @@
   "shufflePlusMobileDataHint": "Set in Network and devices › Mobile data",
   "offlineManagedOn": "Managed by the app, on",
   "offlineMenuOn": "Offline, on",
-  "offlineMenuOff": "Offline, off"
+  "offlineMenuOff": "Offline, off",
+  "memoryCacheGeneral": "General cache",
+  "memoryStreamCache": "Streaming",
+  "memoryStreamCacheHint": "Tracks played online",
+  "memoryCoversHint": "Made again at the next scan",
+  "memoryClearGeneralTitle": "Empty the general cache?",
+  "memoryClearGeneralBody": "Images, searches, the online catalog and the Jam cache will be downloaded again when needed. Tracks, covers and listens stay.",
+  "memoryClearStreamTitle": "Empty the streaming cache?",
+  "memoryClearStreamBody": "Tracks played online will be downloaded again when you play them next. The current track and the queue stay.",
+  "themeSystem": "System",
+  "settingsGroupLook": "Look and playback",
+  "settingsGroupMusic": "Music",
+  "settingsGroupOnline": "Online and network",
+  "settingsGroupData": "Data and info",
+  "backupGroupTitle": "Save and restore",
+  "autoBackupChooseFolder": "Choose where to save it",
+  "rememberedValuesReset": "Reset remembered values",
+  "rememberedValuesHint": "Playback speed, Jam latency and karaoke level go back to their starting value.",
+  "rememberedValuesDone": "Values reset"
 }

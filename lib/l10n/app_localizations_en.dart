@@ -411,9 +411,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rescanNow => 'Rescan now';
 
   @override
-  String get clearCoverCache => 'Clear cover cache';
-
-  @override
   String get coverCacheCleared => 'Cover cache cleared';
 
   @override
@@ -2840,9 +2837,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTitle => 'Statistics';
 
   @override
-  String get statsSubtitle => 'Listens, artists and most-played days';
-
-  @override
   String get statsMonth => 'Month';
 
   @override
@@ -4336,11 +4330,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryCovers => 'Covers';
 
   @override
-  String memoryCoversThumbs(String size) {
-    return 'of which thumbnails $size';
-  }
-
-  @override
   String get memoryDatabase => 'Library';
 
   @override
@@ -4366,9 +4355,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPodcasts => 'Podcast episodes';
-
-  @override
-  String get memoryClearCache => 'Clear cache';
 
   @override
   String memoryCleared(String size) {
@@ -4403,11 +4389,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryTinyNote => 'Data under 1 MB is not listed.';
-
-  @override
-  String memoryClearHint(String size) {
-    return 'Frees $size. Tracks, covers and plays stay.';
-  }
 
   @override
   String memoryDuplicateGroups(int count) {
@@ -5386,9 +5367,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get streamCacheCleared => 'Streaming cache cleared';
-
-  @override
-  String get streamCacheClearFailed => 'Could not clear the streaming cache';
 
   @override
   String get playerLoading => 'Loading…';
@@ -9886,4 +9864,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineMenuOff => 'Offline, off';
+
+  @override
+  String get memoryCacheGeneral => 'General cache';
+
+  @override
+  String get memoryStreamCache => 'Streaming';
+
+  @override
+  String get memoryStreamCacheHint => 'Tracks played online';
+
+  @override
+  String get memoryCoversHint => 'Made again at the next scan';
+
+  @override
+  String get memoryClearGeneralTitle => 'Empty the general cache?';
+
+  @override
+  String get memoryClearGeneralBody =>
+      'Images, searches, the online catalog and the Jam cache will be downloaded again when needed. Tracks, covers and listens stay.';
+
+  @override
+  String get memoryClearStreamTitle => 'Empty the streaming cache?';
+
+  @override
+  String get memoryClearStreamBody =>
+      'Tracks played online will be downloaded again when you play them next. The current track and the queue stay.';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get settingsGroupLook => 'Look and playback';
+
+  @override
+  String get settingsGroupMusic => 'Music';
+
+  @override
+  String get settingsGroupOnline => 'Online and network';
+
+  @override
+  String get settingsGroupData => 'Data and info';
+
+  @override
+  String get backupGroupTitle => 'Save and restore';
+
+  @override
+  String get autoBackupChooseFolder => 'Choose where to save it';
+
+  @override
+  String get rememberedValuesReset => 'Reset remembered values';
+
+  @override
+  String get rememberedValuesHint =>
+      'Playback speed, Jam latency and karaoke level go back to their starting value.';
+
+  @override
+  String get rememberedValuesDone => 'Values reset';
 }

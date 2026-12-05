@@ -123,6 +123,7 @@ const _sameAsItalian = {
   'sortAToZ',
   'daylistTitle',
   'settingsPageDaylist',
+  'themeSystem',
   'daylistSlotRowLabel',
   'daylistGenreMoodLabel',
   'recogIdent',

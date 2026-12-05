@@ -42,6 +42,9 @@ class AutoBackupTile extends ConsumerWidget {
                   (!onboarding && on ? '\n${l.autoBackupSummary(dir ?? '', lastText)}' : '')
             : onboarding || !on
             ? l.autoBackupHint
+            // On with no folder the job writes nothing: say what is missing.
+            : folder.isEmpty
+            ? l.autoBackupChooseFolder
             : l.autoBackupSummary(folder, lastText),
       ),
       value: on,
@@ -62,7 +65,7 @@ class AutoBackupTile extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.folder_outlined),
           title: Text(l.autoBackupFolder),
-          subtitle: Text(folder),
+          subtitle: Text(folder.isEmpty ? l.autoBackupChooseFolder : folder),
           onTap: () => _pick(ref, turnOn: false),
         ),
       ],
