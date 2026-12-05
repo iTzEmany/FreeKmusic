@@ -1,0 +1,8 @@
+mi b dur=200
+ps loading playing=true controls=skipToPrevious,pause,skipToNext pos=0
+ps ready playing=false controls=skipToPrevious,play,skipToNext pos=0
+ps ready playing=true controls=skipToPrevious,pause,skipToNext pos=0
+mi a dur=200
+ps loading playing=true controls=skipToPrevious,pause,skipToNext pos=0
+ps ready playing=false controls=skipToPrevious,play,skipToNext pos=0
+ps ready playing=true controls=skipToPrevious,pause,skipToNext pos=0

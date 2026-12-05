@@ -1,0 +1,7 @@
+mi Song dur=180
+ps loading playing=false controls=skipToPrevious,play,skipToNext pos=0
+mi Song dur=180
+ps ready playing=false controls=skipToPrevious,play,skipToNext pos=0
+mi Song dur=180
+ps ready playing=true controls=skipToPrevious,pause,skipToNext pos=0
+failures 
