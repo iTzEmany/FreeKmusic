@@ -9817,6 +9817,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String duplicatesDeleteFiles(int count, String size) {
+    return 'Supprimer aussi les fichiers ($count, $size)';
+  }
+
+  @override
   String lcheckMerged(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -4959,6 +4959,17 @@
       }
     }
   },
+  "duplicatesDeleteFiles": "Also delete the files ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "lcheckMerged": "{count, plural, one{1 copy hidden} other{{count} copies hidden}}",
   "@lcheckMerged": {
     "placeholders": {

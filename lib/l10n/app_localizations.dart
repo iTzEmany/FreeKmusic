@@ -15055,6 +15055,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 brano ignorato} other{{count} brani ignorati}}'**
   String lcheckDismissed(int count);
 
+  /// No description provided for @duplicatesDeleteFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina anche i file ({count}, {size})'**
+  String duplicatesDeleteFiles(int count, String size);
+
   /// No description provided for @lcheckMerged.
   ///
   /// In it, this message translates to:

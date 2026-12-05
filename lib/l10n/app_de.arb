@@ -4959,6 +4959,17 @@
       }
     }
   },
+  "duplicatesDeleteFiles": "Auch die Dateien löschen ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "lcheckMerged": "{count, plural, one{1 Kopie ausgeblendet} other{{count} Kopien ausgeblendet}}",
   "@lcheckMerged": {
     "placeholders": {

@@ -29,10 +29,11 @@ class CheckActions {
   /// «Cerca tutti»: enrichment of the whole section (nothing found: the retry with the second opinion).
   Future<void> searchAll(LibraryCheckSection s, List<Track> rows) async {
     final l = context.l10n;
+    final ops = _ops;
     final ids = [for (final t in rows) t.id];
     final started = s == LibraryCheckSection.nothingFound
-        ? await _ops.retry(ids.toSet())
-        : _ops.enrich(ids, onFinished: _ops.refresh);
+        ? await ops.retry(ids.toSet())
+        : ops.enrich(ids, onFinished: ops.refresh);
     _say(started ? l.reviewRetryStarted(ids.length) : l.enrichBusy);
   }
 
@@ -47,16 +48,18 @@ class CheckActions {
       confirmLabel: dismiss ? l.lcheckDismiss : l.lcheckHide,
     );
     if (!ok) return;
+    final ops = _ops;
     final ids = {for (final t in rows) t.id};
-    await (dismiss ? _ops.dismiss(ids) : _ops.hide(ids));
-    _ops.refresh();
+    await (dismiss ? ops.dismiss(ids) : ops.hide(ids));
+    ops.refresh();
     _say(l.lcheckDismissed(ids.length));
   }
 
   Future<void> hide(Track t) async {
     final text = context.l10n.lcheckHidden(1);
-    await _ops.hide({t.id});
-    _ops.refresh();
+    final ops = _ops;
+    await ops.hide({t.id});
+    ops.refresh();
     _say(text);
   }
 
@@ -75,14 +78,16 @@ class CheckActions {
 
   Future<void> retry(Track t) async {
     final l = context.l10n;
-    _say(await _ops.retry({t.id}) ? l.reviewRetryStarted(1) : l.enrichBusy);
+    final ops = _ops;
+    _say(await ops.retry({t.id}) ? l.reviewRetryStarted(1) : l.enrichBusy);
   }
 
   /// «Ritrova»: scan the library folders again; a file moved inside them is found by the scan.
   Future<void> relocate() async {
     _say(context.l10n.lcheckRescanStarted);
+    final ops = _ops;
     await scanWithPermission(ref);
-    _ops.refresh();
+    ops.refresh();
   }
 
   Future<void> removeMany(LibraryCheckSection s, List<Track> rows) async {
@@ -97,12 +102,14 @@ class CheckActions {
       destructive: true,
     );
     if (!ok) return;
-    final n = await _ops.remove(rows);
-    _ops.refresh();
+    final ops = _ops;
+    final n = await ops.remove(rows);
+    ops.refresh();
     _say(l.lcheckRemoved(n));
   }
 
   Future<void> cover(Track t) async {
+    final ops = _ops;
     await showCoverPicker(
       context,
       save: (covers, bytes, mime) => covers.setTrackCover(t.id, bytes, mime),
@@ -110,17 +117,19 @@ class CheckActions {
           ? null
           : (album: t.album!, artist: t.artist ?? ''),
     );
-    _ops.refresh();
+    ops.refresh();
   }
 
   Future<void> preview(Track t) async {
+    final ops = _ops;
     await CheckHooks.of(context).preview(context, t);
-    _ops.refresh();
+    ops.refresh();
   }
 
   Future<void> edit(Track t) async {
+    final ops = _ops;
     await showTrackEditDialog(context, t);
-    _ops.refresh();
+    ops.refresh();
   }
 
   Future<void> betterVersion(Track t) => showBetterVersionSheet(context, t);

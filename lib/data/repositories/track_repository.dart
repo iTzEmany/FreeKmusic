@@ -1268,7 +1268,7 @@ class TrackRepository {
             ..limit(limit))
           .watch();
 
-  Stream<List<Track>> watchMissing() =>
+  Stream<List<Track>> watchMissing() => // phase 188: must use the same detached predicate as LibraryCheckRepository.detachedSql
       (_db.select(_db.tracks)
             ..where(
               (t) =>

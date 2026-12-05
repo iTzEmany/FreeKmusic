@@ -1,19 +1,31 @@
 import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/providers/library_check_providers.dart';
+import 'package:codecore/providers/second_opinion_providers.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
+import 'package:codecore/providers/duplicate_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:codecore/services/library/file_hasher.dart' show FileHasher;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 
+/// The second opinion (run on opening) never goes online here.
+class _NoJob extends SecondOpinionNotifier {
+  @override
+  Future<void> run(List<int> ids, {bool force = false}) async {}
+}
+
 /// Real time for the database and the duplicate isolate, then the animations.
 Future<void> _settle(WidgetTester t) async {
-  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+  await t.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 400)),
+  );
   await t.pump(const Duration(milliseconds: 300));
   await t.pump(const Duration(milliseconds: 300));
 }
 
-const _complete = "UPDATE tracks SET year = 2000, genre = 'Rock', has_cover = 1, lyrics_plain = 'la', album = 'Alb'";
+const _complete =
+    "UPDATE tracks SET year = 2000, genre = 'Rock', has_cover = 1, lyrics_plain = 'la', album = 'Alb'";
 
 /// 5 tracks (Song 0..4, ids 1..5) with the harness defaults: no cover, no lyrics, no year or genre. [seed] runs
 /// SQL on them; [complete] first makes every track fine.
@@ -24,6 +36,7 @@ Future<Harness> _open(
   bool complete = false,
   Size size = const Size(400, 900),
   bool better = false,
+  FileHasher? hash,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -38,7 +51,13 @@ Future<Harness> _open(
   await h.pump(
     t,
     LibraryCheckScreen(initialSection: section),
-    extraOverrides: [if (better) betterVersionAvailableProvider.overrideWithValue(true)],
+    extraOverrides: [
+      if (better) betterVersionAvailableProvider.overrideWithValue(true),
+      secondOpinionJobProvider.overrideWith(_NoJob.new),
+      duplicateHasherProvider.overrideWithValue(
+        hash ?? (p) async => p,
+      ), // the files do not exist: one hash per path
+    ],
   );
   await _settle(t);
   await _settle(t); // the section's own query (duplicates run in an isolate)
@@ -49,16 +68,19 @@ Future<Harness> _open(
 /// The harness of the running test: closed by [_tw] (a pending drift timer fails the test otherwise).
 Harness? _h;
 
-void _tw(String name, Future<void> Function(WidgetTester t) body) => testWidgets(name, (t) async {
-  await body(t);
-  await _h!.dispose(t);
-});
+void _tw(String name, Future<void> Function(WidgetTester t) body) =>
+    testWidgets(name, (t) async {
+      await body(t);
+      await _h!.dispose(t);
+    });
 
-Finder _body(LibraryCheckSection s) => find.byKey(ValueKey('check-body-${s.name}'));
+Finder _body(LibraryCheckSection s) =>
+    find.byKey(ValueKey('check-body-${s.name}'));
 
 Finder _primary(int id) => find.byKey(ValueKey('check-primary-$id'));
 
-String _count(WidgetTester t, LibraryCheckSection s) => t.widget<Text>(find.byKey(ValueKey('check-count-${s.name}'))).data!;
+String _count(WidgetTester t, LibraryCheckSection s) =>
+    t.widget<Text>(find.byKey(ValueKey('check-count-${s.name}'))).data!;
 
 void main() {
   group('a section lists its rows, each with its action', () {
@@ -73,36 +95,63 @@ void main() {
     _tw('no cover', (t) async {
       await _open(t, section: LibraryCheckSection.noCover);
       expect(find.text('Song 1'), findsOneWidget);
-      expect(find.descendant(of: _primary(2), matching: find.text('Cerca')), findsOneWidget);
+      expect(
+        find.descendant(of: _primary(2), matching: find.text('Cerca')),
+        findsOneWidget,
+      );
       expect(find.text('Cerca tutti (5)'), findsOneWidget);
     });
 
     _tw('no lyrics', (t) async {
-      await _open(t, section: LibraryCheckSection.noLyrics, seed: ["UPDATE tracks SET lyrics_plain = 'x' WHERE title = 'Song 4'"]);
+      await _open(
+        t,
+        section: LibraryCheckSection.noLyrics,
+        seed: ["UPDATE tracks SET lyrics_plain = 'x' WHERE title = 'Song 4'"],
+      );
       expect(find.text('Song 0'), findsOneWidget);
       expect(find.text('Song 4'), findsNothing);
       expect(find.text('Cerca tutti (4)'), findsOneWidget);
     });
 
-    _tw('nothing found online: Riprova per row, Va bene così in the menu', (t) async {
-      await _open(t, section: LibraryCheckSection.nothingFound, seed: ["UPDATE tracks SET enrich_status = 2 WHERE title = 'Song 0'"]);
+    _tw('nothing found online: Riprova per row, Va bene così in the menu', (
+      t,
+    ) async {
+      await _open(
+        t,
+        section: LibraryCheckSection.nothingFound,
+        seed: ["UPDATE tracks SET enrich_status = 2 WHERE title = 'Song 0'"],
+      );
       expect(find.text('Song 0'), findsOneWidget);
-      expect(find.descendant(of: _primary(1), matching: find.text('Riprova')), findsOneWidget);
+      expect(
+        find.descendant(of: _primary(1), matching: find.text('Riprova')),
+        findsOneWidget,
+      );
       await t.tap(find.byKey(const ValueKey('check-more-1')));
       await t.pump(const Duration(milliseconds: 400));
       expect(find.text('Va bene così'), findsOneWidget);
     });
 
     _tw('not found: Ritrova, remove from the library', (t) async {
-      await _open(t, section: LibraryCheckSection.missing, seed: ["UPDATE tracks SET missing = 1 WHERE title = 'Song 1'"]);
+      await _open(
+        t,
+        section: LibraryCheckSection.missing,
+        seed: ["UPDATE tracks SET missing = 1 WHERE title = 'Song 1'"],
+      );
       expect(find.text('Song 1'), findsOneWidget);
       expect(find.text('/m/t1.mp3'), findsOneWidget);
-      expect(find.descendant(of: _primary(2), matching: find.text('Ritrova')), findsOneWidget);
+      expect(
+        find.descendant(of: _primary(2), matching: find.text('Ritrova')),
+        findsOneWidget,
+      );
       expect(find.text('Rimuovi dalla libreria (1)'), findsOneWidget);
     });
 
     _tw('broken files', (t) async {
-      await _open(t, section: LibraryCheckSection.broken, seed: ['UPDATE tracks SET duration_ms = 0 WHERE title = \'Song 2\'']);
+      await _open(
+        t,
+        section: LibraryCheckSection.broken,
+        seed: ['UPDATE tracks SET duration_ms = 0 WHERE title = \'Song 2\''],
+      );
       expect(find.text('Song 2'), findsOneWidget);
       expect(find.text('Ignora…'), findsOneWidget);
     });
@@ -115,16 +164,28 @@ void main() {
         better: true,
       );
       expect(find.text('Song 3'), findsOneWidget);
-      expect(find.descendant(of: _primary(4), matching: find.text('Versione migliore')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _primary(4),
+          matching: find.text('Versione migliore'),
+        ),
+        findsOneWidget,
+      );
     });
 
     _tw('duplicates: the group card with its two ways out', (t) async {
-      await _open(t, section: LibraryCheckSection.duplicates, seed: ["UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)"]);
+      await _open(
+        t,
+        section: LibraryCheckSection.duplicates,
+        seed: ["UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)"],
+      );
       expect(find.text('Non sono duplicati'), findsOneWidget);
       expect(find.text('Unisci'), findsOneWidget);
     });
 
-    _tw('not available online: not checked, with the button to start', (t) async {
+    _tw('not available online: not checked, with the button to start', (
+      t,
+    ) async {
       await _open(t, section: LibraryCheckSection.unavailable);
       expect(find.byKey(const ValueKey('check-check-now')), findsOneWidget);
       expect(_count(t, LibraryCheckSection.unavailable), '—');
@@ -151,15 +212,23 @@ void main() {
     }
   });
 
-  _tw('the section asked for is open and on screen; the others stay closed', (t) async {
-    await _open(t, section: LibraryCheckSection.broken, seed: ["UPDATE tracks SET duration_ms = 0 WHERE title = 'Song 2'"]);
+  _tw('the section asked for is open and on screen; the others stay closed', (
+    t,
+  ) async {
+    await _open(
+      t,
+      section: LibraryCheckSection.broken,
+      seed: ["UPDATE tracks SET duration_ms = 0 WHERE title = 'Song 2'"],
+    );
     expect(_body(LibraryCheckSection.broken), findsOneWidget);
     expect(_body(LibraryCheckSection.noCover), findsNothing);
     final r = t.getRect(find.byKey(const ValueKey('check-count-broken')));
     expect(r.top, inInclusiveRange(0, 900));
   });
 
-  _tw('without an initial section every section is closed until tapped', (t) async {
+  _tw('without an initial section every section is closed until tapped', (
+    t,
+  ) async {
     await _open(t);
     expect(_body(LibraryCheckSection.noCover), findsNothing);
     await t.tap(find.byKey(const ValueKey('check-count-noCover')));
@@ -167,8 +236,32 @@ void main() {
     expect(_body(LibraryCheckSection.noCover), findsOneWidget);
   });
 
+  _tw(
+    'same bytes, different titles: hashing groups them (exact) and after «Unisci» the files can be deleted',
+    (t) async {
+      await _open(
+        t,
+        section: LibraryCheckSection.duplicates,
+        hash: (_) async => 'h',
+      );
+      expect(_count(t, LibraryCheckSection.duplicates), '1');
+      expect(find.byKey(const ValueKey('delete-files')), findsNothing);
+      await t.ensureVisible(find.text('Unisci'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Unisci'));
+      await t.pump(const Duration(milliseconds: 100));
+      await _settle(t);
+      await _settle(t);
+      expect(find.byKey(const ValueKey('delete-files')), findsOneWidget);
+    },
+  );
+
   _tw('«Non sono duplicati» hides the group and stays hidden', (t) async {
-    final h = await _open(t, section: LibraryCheckSection.duplicates, seed: ["UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)"]);
+    final h = await _open(
+      t,
+      section: LibraryCheckSection.duplicates,
+      seed: ["UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)"],
+    );
     expect(_count(t, LibraryCheckSection.duplicates), '1');
     await t.ensureVisible(find.text('Non sono duplicati'));
     await t.pumpAndSettle();
@@ -179,10 +272,15 @@ void main() {
     expect(find.text('Non sono duplicati'), findsNothing);
     expect(h.store.readNotDuplicates(), isNotEmpty);
     expect(_count(t, LibraryCheckSection.duplicates), '0');
-    expect(find.byKey(const ValueKey('check-empty-duplicates')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('check-empty-duplicates')),
+      findsOneWidget,
+    );
   });
 
-  _tw('wide window: the list on the left, the chosen section on the right', (t) async {
+  _tw('wide window: the list on the left, the chosen section on the right', (
+    t,
+  ) async {
     await _open(t, size: const Size(1000, 900));
     // The first section with problems is shown without a tap.
     expect(_body(LibraryCheckSection.missingTags), findsOneWidget);
@@ -196,7 +294,13 @@ void main() {
   _tw('rows and buttons are at least 48 dp tall', (t) async {
     await _open(t, section: LibraryCheckSection.noCover);
     expect(t.getSize(_primary(1)).height, greaterThanOrEqualTo(48));
-    expect(t.getSize(find.byKey(const ValueKey('check-more-1'))).height, greaterThanOrEqualTo(48));
-    expect(t.getSize(find.byKey(const ValueKey('check-search-all'))).height, greaterThanOrEqualTo(48));
+    expect(
+      t.getSize(find.byKey(const ValueKey('check-more-1'))).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      t.getSize(find.byKey(const ValueKey('check-search-all'))).height,
+      greaterThanOrEqualTo(48),
+    );
   });
 }

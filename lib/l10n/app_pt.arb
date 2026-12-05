@@ -5145,6 +5145,17 @@
       }
     }
   },
+  "duplicatesDeleteFiles": "Apagar também os ficheiros ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "lcheckMerged": "{count, plural, one{1 cópia oculta} other{{count} cópias ocultas}}",
   "@lcheckMerged": {
     "placeholders": {

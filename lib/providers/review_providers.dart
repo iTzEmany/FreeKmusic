@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/review_queries.dart';
-import '../data/db/app_database.dart';
 import 'database_providers.dart';
 import 'online_providers.dart';
 import 'second_opinion_providers.dart';
@@ -34,13 +33,6 @@ final reviewDismissedProvider =
       ReviewDismissedNotifier.new,
     );
 
-/// The tracks to review (see [ReviewQueries]), minus the dismissed ones.
-final reviewTracksProvider = StreamProvider.autoDispose<List<Track>>(
-  (ref) => ref
-      .watch(reviewQueriesProvider)
-      .watch(dismissed: ref.watch(reviewDismissedProvider)),
-);
-
 enum ReviewRetryResult { started, busy }
 
 class ReviewActions {
@@ -63,15 +55,6 @@ class ReviewActions {
               _ref.read(secondOpinionJobProvider.notifier).run(list, force: true)),
         );
     return started ? ReviewRetryResult.started : ReviewRetryResult.busy;
-  }
-
-  /// On opening the list: the second opinion on the tracks never checked.
-  Future<void> secondOpinionOnOpen() async {
-    if (_ref.read(enrichJobProvider).running) return;
-    final list = await _ref.read(reviewTracksProvider.future);
-    await _ref
-        .read(secondOpinionJobProvider.notifier)
-        .run([for (final t in list) t.id]);
   }
 
   Future<void> dismiss(Set<int> ids) =>

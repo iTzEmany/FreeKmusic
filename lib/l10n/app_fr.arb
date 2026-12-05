@@ -5180,6 +5180,17 @@
       }
     }
   },
+  "duplicatesDeleteFiles": "Supprimer aussi les fichiers ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "lcheckMerged": "{count, plural, one{1 copie masquée} other{{count} copies masquées}}",
   "@lcheckMerged": {
     "placeholders": {

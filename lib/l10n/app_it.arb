@@ -5681,6 +5681,17 @@
       }
     }
   },
+  "duplicatesDeleteFiles": "Elimina anche i file ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "lcheckMerged": "{count, plural, one{1 copia nascosta} other{{count} copie nascoste}}",
   "@lcheckMerged": {
     "placeholders": {

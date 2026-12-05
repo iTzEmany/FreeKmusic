@@ -98,12 +98,40 @@ void main() {
     expect(c.containsKey(LibraryCheckSection.unavailable), isFalse);
   });
 
-  test('PRINT', () async {
+  test('each section holds exactly its rows (hidden, episode and shadow rows never count); counts match the rows', () async {
     await seed();
-    for (final s in LibraryCheckSection.values) {
-      // ignore: avoid_print
-      print('ROWS ${s.name} ${_titles(await repo.rows(s))}');
+    const expected = {
+      LibraryCheckSection.noCover: ['nocover', 'nothing'],
+      LibraryCheckSection.noLyrics: ['nolyrics'],
+      LibraryCheckSection.missingTags: ['notags', 'noyear'],
+      LibraryCheckSection.broken: ['broken'],
+      LibraryCheckSection.lowQuality: ['low'],
+    };
+    final c = await repo.counts();
+    for (final e in expected.entries) {
+      final rows = await repo.rows(e.key);
+      expect(_titles(rows), e.value, reason: '${e.key}');
+      expect(c[e.key], rows.length, reason: '${e.key}');
     }
+  });
+
+  test('summary: 100 files, 10 missing, 5 without cover are 85 in order; hidden and episodes stay out', () async {
+    await db.batch(
+      (b) => b.insertAll(db.tracks, [
+        for (var i = 0; i < 85; i++) _t('ok$i'),
+        for (var i = 0; i < 10; i++) _t('gone$i', missing: true),
+        for (var i = 0; i < 5; i++) _t('nc$i', cover: false),
+        _t('hidden', cover: false, hidden: true),
+        _t('episode', cover: false, kind: 1),
+      ]),
+    );
+    final s = await repo.summary();
+    expect((s.total, s.withProblem), (100, 15));
+    // a track in two sections counts once
+    await db.batch(
+      (b) => b.insert(db.tracks, _t('both', cover: false, kbps: 64)),
+    );
+    expect((await repo.summary()).withProblem, 16);
   });
 
   test(

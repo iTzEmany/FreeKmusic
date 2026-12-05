@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/l10n_ext.dart';
+import '../../../../providers/duplicate_providers.dart';
 import '../../../../providers/library_check_providers.dart';
 import '../../../theme/tokens.dart';
-import '../../../widgets/async_body.dart';
+import '../../../widgets/error_state.dart';
+import '../../../widgets/format_utils.dart';
 import '../../../widgets/show_msg.dart';
+import '../../cleanup/delete_files_dialogs.dart';
 import '../../cleanup/duplicate_group_card.dart';
 import 'check_meta.dart';
 import 'check_empty.dart';
@@ -19,37 +22,67 @@ class CheckDuplicates extends ConsumerWidget {
     final l = context.l10n;
     const s = LibraryCheckSection.duplicates;
     final ops = ref.read(libraryCheckActionsProvider);
-    return AsyncBody<List<DuplicateGroup>>(
-      value: ref.watch(libraryCheckDuplicatesProvider),
-      onRetry: () => ref.invalidate(libraryCheckDuplicatesProvider),
-      loading: const Padding(
-        padding: EdgeInsets.all(CcDims.margin),
-        child: LinearProgressIndicator(),
-      ),
-      data: (groups) => groups.isEmpty
-          ? const CheckEmpty(section: s)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CheckRule(text: s.rule(l)),
-                for (final g in groups)
-                  DuplicateGroupCard(
-                    key: ValueKey(g.key),
-                    group: g,
-                    onMerge: (keepId) async {
-                      await ops.merge(g, keepId);
-                      ops.refresh();
-                      if (context.mounted) {
-                        showMsg(context, l.lcheckMerged(g.members.length - 1));
-                      }
-                    },
-                    onNotDuplicates: () async {
-                      await ops.notDuplicates(g);
-                      ops.refresh();
-                    },
+    final st = ref.watch(duplicateSearchProvider);
+    final files = [for (final m in st.merged) ...m.dropped];
+    if (st.phase == DuplicatePhase.failed) {
+      return ErrorState(
+        message: l.loadFailed,
+        onRetry: ref.read(duplicateSearchProvider.notifier).start,
+      );
+    }
+    if (st.phase != DuplicatePhase.done) {
+      return Padding(
+        padding: const EdgeInsets.all(CcDims.margin),
+        child: LinearProgressIndicator(
+          value: st.phase == DuplicatePhase.hashing && st.total > 0
+              ? st.done / st.total
+              : null,
+        ),
+      );
+    }
+    final groups = st.groups;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (files.isNotEmpty)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              key: const ValueKey('delete-files'),
+              onPressed: () => confirmAndDeleteMerged(context, ref),
+              child: Text(
+                l.duplicatesDeleteFiles(
+                  files.length,
+                  formatBytes(
+                    files.fold<int>(0, (n, e) => n + e.sizeBytes),
+                    Localizations.localeOf(context).toString(),
                   ),
-              ],
+                ),
+              ),
             ),
+          ),
+        if (groups.isEmpty)
+          const CheckEmpty(section: s)
+        else ...[
+          CheckRule(text: s.rule(l)),
+          for (final g in groups)
+            DuplicateGroupCard(
+              key: ValueKey(g.key),
+              group: g,
+              onMerge: (keepId) async {
+                await ops.merge(g, keepId);
+                ops.refresh();
+                if (context.mounted) {
+                  showMsg(context, l.lcheckMerged(g.members.length - 1));
+                }
+              },
+              onNotDuplicates: () async {
+                await ops.notDuplicates(g);
+                ops.refresh();
+              },
+            ),
+        ],
+      ],
     );
   }
 }

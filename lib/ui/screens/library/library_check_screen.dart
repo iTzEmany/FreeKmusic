@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/duplicate_providers.dart';
 import '../../../providers/library_check_providers.dart';
 import '../../../providers/second_opinion_providers.dart';
 import '../../shell/shell_nav.dart';
@@ -47,6 +48,17 @@ class _LibraryCheckScreenState extends ConsumerState<LibraryCheckScreen> {
   final _keys = {for (final s in LibraryCheckSection.values) s: GlobalKey()};
   bool _scrolled = false;
 
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      // runs on its own, like the old screens
+      if (mounted) {
+        ref.read(libraryCheckActionsProvider).onOpen();
+      }
+    });
+  }
+
   /// A section with no problem is still listed (with its empty state); only «nothing found online» hides at 0.
   List<LibraryCheckSection> _visible(Map<LibraryCheckSection, int> counts) => [
     for (final s in kCheckOrder)
@@ -76,6 +88,11 @@ class _LibraryCheckScreenState extends ConsumerState<LibraryCheckScreen> {
     final l = context.l10n;
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     final job = ref.watch(secondOpinionJobProvider);
+    final dups = ref.watch(
+      duplicateSearchProvider.select(
+        (d) => d.phase == DuplicatePhase.done ? d.groups.length : null,
+      ),
+    );
     return CheckHooks(
       preview: showEnrichPreview,
       child: Scaffold(
@@ -97,7 +114,8 @@ class _LibraryCheckScreenState extends ConsumerState<LibraryCheckScreen> {
         body: AsyncBody<Map<LibraryCheckSection, int>>(
           value: ref.watch(libraryCheckCountsProvider),
           onRetry: () => ref.invalidate(libraryCheckCountsProvider),
-          data: (counts) {
+          data: (sql) {
+            final counts = {...sql, LibraryCheckSection.duplicates: ?dups};
             final sections = _visible(counts);
             return Align(
               alignment: Alignment.topCenter,

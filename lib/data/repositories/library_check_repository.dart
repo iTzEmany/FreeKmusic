@@ -97,7 +97,8 @@ class LibraryCheckRepository {
     ).get();
   }
 
-  Future<Map<LibraryCheckSection, int>> counts() async {
+  /// [withDuplicates] false skips the duplicate search (the screen gets that number from `duplicateSearchProvider`).
+  Future<Map<LibraryCheckSection, int>> counts({bool withDuplicates = true}) async {
     const filters = [
       LibraryCheckSection.nothingFound,
       LibraryCheckSection.noCover,
@@ -119,8 +120,30 @@ class LibraryCheckRepository {
         .getSingle();
     return {
       for (final s in filters) s: row.data[s.name]! as int,
-      LibraryCheckSection.duplicates: (await duplicates()).length,
+      if (withDuplicates) LibraryCheckSection.duplicates: (await duplicates()).length,
     };
+  }
+
+  /// «N di M in ordine»: the library's files (same base as the sections, missing ones included) and how many
+  /// are in at least one problem section (a track in several counts once). Duplicates are not a track filter.
+  Future<({int total, int withProblem})> summary() async {
+    const probs = [
+      LibraryCheckSection.nothingFound,
+      LibraryCheckSection.noCover,
+      LibraryCheckSection.noLyrics,
+      LibraryCheckSection.missingTags,
+      LibraryCheckSection.missing,
+      LibraryCheckSection.broken,
+      LibraryCheckSection.lowQuality,
+    ];
+    final row = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS n_all, COALESCE(SUM(CASE WHEN ${probs.map((s) => '(${_sql(s)})').join(' OR ')} THEN 1 END), 0) AS n_bad '
+          'FROM tracks WHERE $_base',
+          readsFrom: {_db.tracks},
+        )
+        .getSingle();
+    return (total: row.data['n_all']! as int, withProblem: row.data['n_bad']! as int);
   }
 
   /// F-1010: the search uses the fingerprints (SHA-256) already stored by earlier searches, it never reads
