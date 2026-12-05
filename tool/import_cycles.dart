@@ -121,7 +121,7 @@ int _layer(String p) => layers.indexOf(p.split('/')[1]);
 /// Length in lines of each `build(` method; returns the longest per file.
 int longestBuild(String s) {
   var best = 0;
-  for (final m in RegExp(r'\bWidget build\(').allMatches(s)) {
+  for (final m in RegExp(r'\b(?:Widget|PreferredSizeWidget) build\(').allMatches(s)) {
     var i = m.end, depth = 1;
     while (i < s.length && depth > 0) {
       final c = s[i++];
