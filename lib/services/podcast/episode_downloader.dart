@@ -352,6 +352,8 @@ class EpisodeDownloader {
   Future<int> removeOrphans() async {
     var n = 0;
     for (final t in await repo.orphanEpisodeTracks()) {
+      // An «Apri con» row (D-922) is not an episode: it goes only once its file is gone.
+      if (t.albumKey.startsWith('external|') && await File(t.path).exists()) continue;
       AppLog.w('podcast cleanup: orphan episode row ${t.id} ${t.path}');
       if (_inside(t.path)) await _deleteQuietly(File(t.path));
       await tracks.deleteTrack(t.id);
