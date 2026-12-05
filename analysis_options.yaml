@@ -19,6 +19,8 @@ analyzer:
     - macos/**
     - linux/**
     - third_party/**
+    # Generators of the 1.9.0 fixtures: they compile against the code of the tag, run from a worktree of it.
+    - tool/fixture_generators/**
 
 linter:
   # The lint rules applied to this project can be customized in the
