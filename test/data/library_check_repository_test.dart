@@ -2,6 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/duplicate_repository.dart';
 import 'package:codecore/data/repositories/library_check_repository.dart';
 import 'package:codecore/data/repositories/review_queries.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/library/duplicate_finder.dart';
@@ -147,7 +148,7 @@ void main() {
       final rows = await repo.rows(LibraryCheckSection.nothingFound);
       expect(_titles(rows), old);
       final id = rows.first.id;
-      await store.writeReviewDismissed({id});
+      await TrackMarksRepository(db).setMark(id, TrackMark.reviewDismissed, true);
       final left = await repo.rows(LibraryCheckSection.nothingFound);
       expect(left.map((t) => t.id), isNot(contains(id)));
       expect(

@@ -17,7 +17,6 @@ import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey
 import '../import/import_options.dart' show importDownloadTooPrefix;
 import '../../data/settings/settings_store.dart'
     show
-        SettingsStore,
         migrateMobileData,
         enrichMarkKey,
         flatpakNoticeShownKey,
@@ -202,11 +201,7 @@ class BackupService {
       final dbCopy = p.join(tmp.path, 'codecore.sqlite');
       await db.customStatement('VACUUM INTO ?', [dbCopy]);
 
-      final data = await collectUserData(
-        db,
-        romanizations: SettingsStore(prefs).readManualRomanizations(),
-        handWritten: SettingsStore(prefs).readHandWrittenLyrics(),
-      );
+      final data = await collectUserData(db);
       final trackCount = (await (db.select(
         db.tracks,
       )..where((t) => t.kind.isNotValue(kStreamKind) | t.saved.equals(true))).get()).length;

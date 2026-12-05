@@ -154,7 +154,7 @@ Future<void> main(List<String> args) async {
     runApp(dbError);
     return;
   }
-  final tracks = TrackRepository(db);
+  final tracks = TrackRepository(db, prefs: () => SettingsStore(prefs));
   final covers = CoverStore(
     Directory(await coversDir()),
     thumbnails: encodeCoverThumbnail,

@@ -7,6 +7,7 @@ import '../db/app_database.dart';
 import '../settings/settings_store.dart';
 import 'duplicate_repository.dart';
 import 'light_tracks.dart';
+import 'not_duplicate_repository.dart';
 
 /// The sections of «Controllo libreria» (D-861, F-1006/F-1010): one rule per problem, replacing
 /// Revisione, Salute, Brani mancanti and Duplicati. See [LibraryCheckRepository] for the API.
@@ -64,15 +65,11 @@ class LibraryCheckRepository {
 
   String get _baseSql => '$_base AND NOT ($_detached)';
 
-  /// `notDuplicates` and `reviewDismissed` still live in preferences until phase 190 (schema v29).
   String _sql(LibraryCheckSection s) => switch (s) {
     LibraryCheckSection.missing => 'missing = 1',
-    // enrichment found nothing; «va bene così» rows are left out. Ids are ints: safe to inline.
-    LibraryCheckSection.nothingFound => () {
-      final dismissed = _settings.readReviewDismissed();
-      return 'missing = 0 AND enrich_status = 2'
-          '${dismissed.isEmpty ? '' : ' AND id NOT IN (${dismissed.join(',')})'}';
-    }(),
+    // enrichment found nothing; «va bene così» rows (`track_user_marks`) are left out.
+    LibraryCheckSection.nothingFound =>
+      'missing = 0 AND enrich_status = 2 AND id NOT IN (SELECT track_id FROM track_user_marks WHERE review_dismissed = 1)',
     _ => _where[s] ?? '0',
   };
 
@@ -116,7 +113,7 @@ class LibraryCheckRepository {
     final row = await _db
         .customSelect(
           'SELECT ${cols.join(', ')} FROM tracks WHERE $_baseSql',
-          readsFrom: {_db.tracks},
+          readsFrom: {_db.tracks, _db.trackUserMarks},
         )
         .getSingle();
     return {
@@ -141,7 +138,7 @@ class LibraryCheckRepository {
         .customSelect(
           'SELECT COUNT(*) AS n_all, COALESCE(SUM(CASE WHEN ${probs.map((s) => '(${_sql(s)})').join(' OR ')} THEN 1 END), 0) AS n_bad '
           'FROM tracks WHERE $_baseSql',
-          readsFrom: {_db.tracks},
+          readsFrom: {_db.tracks, _db.trackUserMarks},
         )
         .getSingle();
     return (total: row.data['n_all']! as int, withProblem: row.data['n_bad']! as int);
@@ -153,13 +150,13 @@ class LibraryCheckRepository {
   Future<List<DuplicateGroup>> duplicates() async {
     final lib = await DuplicateRepository(_db).entries();
     final groups = await Isolate.run(() => findDuplicates(lib));
-    final no = _settings.readNotDuplicates();
+    final no = await NotDuplicateRepository(_db).pairs();
     return [
       for (final g in groups)
-        if (!no.contains(g.key)) g,
+        if (!NotDuplicateRepository.isDismissed([for (final m in g.members) m.id], no)) g,
     ];
   }
 
   Future<void> markNotDuplicates(DuplicateGroup g) =>
-      _settings.writeNotDuplicates({..._settings.readNotDuplicates(), g.key});
+      NotDuplicateRepository(_db, prefs: () => _settings).dismiss([for (final m in g.members) m.id], groupKey: g.key);
 }

@@ -44,6 +44,7 @@ void main() {
     fake = _Fake(script);
     db = AppDatabase(NativeDatabase.memory());
     c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
       secondOpinionProvider.overrideWithValue(fake),
       trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),

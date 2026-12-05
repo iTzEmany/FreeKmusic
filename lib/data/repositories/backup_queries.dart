@@ -8,15 +8,20 @@ import 'artist_info_repository.dart';
 import 'credits_repository.dart';
 import 'hidden_playlists.dart';
 import 'track_kinds.dart';
+import 'track_marks_repository.dart';
 
 /// Reads everything the user created into the portable format, in one
 /// read transaction and without a query per row.
 Future<UserData> collectUserData(
   AppDatabase db, {
-  Map<int, String> romanizations = const {},
-  Set<int> handWritten = const {},
+  Map<int, String>? romanizations,
+  Set<int>? handWritten,
 }) {
   return db.transaction(() async {
+    // From `track_user_marks` unless the caller hands its own (F-306).
+    final marks = TrackMarksRepository(db);
+    final roman = romanizations ?? await marks.romanizations();
+    final hand = handWritten ?? await marks.marked(TrackMark.lyricsHandWritten);
     final folders = {
       for (final f in await db.select(db.folders).get()) f.id: f.path,
     };
@@ -38,7 +43,7 @@ Future<UserData> collectUserData(
           t.lyricsPlain != null ||
           t.lyricsSynced != null ||
           t.curiosities != null ||
-          romanizations.containsKey(t.id);
+          roman.containsKey(t.id);
       if (!(t.isFavorite ||
           t.saved ||
           t.userEdited ||
@@ -71,8 +76,8 @@ Future<UserData> collectUserData(
           lyricsPlain: t.lyricsPlain,
           lyricsSynced: t.lyricsSynced,
           curiosities: t.curiosities,
-          romanization: romanizations[t.id],
-          handWritten: handWritten.contains(t.id),
+          romanization: roman[t.id],
+          handWritten: hand.contains(t.id),
           playCount: t.playCount,
           lastPlayedAt: t.lastPlayedAt,
           credits: portable[t.id]!.credits,

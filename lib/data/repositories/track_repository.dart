@@ -16,6 +16,7 @@ import '../../services/library/rules/rule_sql.dart';
 import '../../services/online/youtube_service.dart' show YtResult;
 import '../db/app_database.dart';
 import '../db/tables.dart' show TombstoneKind;
+import '../settings/settings_store.dart';
 import 'duplicate_repository.dart';
 import 'artist_info_repository.dart' show ArtistInfoRepository;
 import 'hidden_playlists.dart';
@@ -37,7 +38,10 @@ typedef LyricsSnapshot = ({
 });
 
 class TrackRepository {
-  TrackRepository(this._db);
+  /// [prefs]: where a merge writes the per-track preferences it moves (F-306).
+  TrackRepository(this._db, {this._prefs});
+
+  final SettingsStore Function()? _prefs;
 
   final AppDatabase _db;
 
@@ -286,7 +290,7 @@ class TrackRepository {
   Future<int?> mergeStreamRow(String key, int keepId) async {
     final shadow = await streamRow(key);
     if (shadow == null || shadow.id == keepId) return null;
-    await DuplicateRepository(_db).merge(keepId, [shadow.id]);
+    await DuplicateRepository(_db, prefs: _prefs).merge(keepId, [shadow.id]);
     // The album's YouTube Music id: the kept row's own value wins, the shadow's fills a gap.
     final id = shadow.albumBrowseId;
     if (id != null) {

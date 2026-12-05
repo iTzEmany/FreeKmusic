@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import '../settings/settings_store.dart';
 
 /// The yes/no marks of `track_user_marks`, by column.
 enum TrackMark {
@@ -15,9 +16,26 @@ enum TrackMark {
 
 /// The user's own decisions about a track (`track_user_marks`, F-306): hand-typed transliteration and four marks.
 class TrackMarksRepository {
-  TrackMarksRepository(this._db);
+  /// Every write also goes to the preferences ([prefs], double write while 1.9.0 may still read them, F-306): only
+  /// the change itself, never the whole table, so a copy that failed cannot wipe them.
+  TrackMarksRepository(this._db, {this._prefs});
 
   final AppDatabase _db;
+  final SettingsStore Function()? _prefs;
+
+  static Set<int> _readPref(SettingsStore s, TrackMark m) => switch (m) {
+    TrackMark.lyricsHandWritten => s.readHandWrittenLyrics(),
+    TrackMark.lyricsUnsynced => s.readUnsyncedLyrics(),
+    TrackMark.reviewDismissed => s.readReviewDismissed(),
+    TrackMark.reviewChecked => s.readReviewChecked(),
+  };
+
+  static Future<void> _writePref(SettingsStore s, TrackMark m, Set<int> ids) => switch (m) {
+    TrackMark.lyricsHandWritten => s.writeHandWrittenLyrics(ids),
+    TrackMark.lyricsUnsynced => s.writeUnsyncedLyrics(ids),
+    TrackMark.reviewDismissed => s.writeReviewDismissed(ids),
+    TrackMark.reviewChecked => s.writeReviewChecked(ids),
+  };
 
   /// Track id -> transliteration typed by hand.
   Future<Map<int, String>> romanizations() async => {
@@ -42,14 +60,97 @@ class TrackMarksRepository {
   };
 
   /// [text] null clears it.
-  Future<void> setRomanization(int trackId, String? text) => _upsert(trackId, 'romanization', Variable<String>(text));
+  Future<void> setRomanization(int trackId, String? text) async {
+    await _upsert(trackId, 'romanization', Variable<String>(text));
+    final s = _prefs?.call();
+    if (s != null) {
+      final m = {...s.readManualRomanizations()};
+      text == null ? m.remove(trackId) : m[trackId] = text;
+      await s.writeManualRomanizations(m);
+    }
+  }
 
-  Future<void> setMark(int trackId, TrackMark mark, bool on) => _upsert(trackId, mark.column, Variable<int>(on ? 1 : 0));
+  /// Adds the romanizations of [texts] for tracks that have none; returns the ones added.
+  Future<Map<int, String>> addMissingRomanizations(Map<int, String> texts) async {
+    final have = await romanizations();
+    final fresh = {for (final e in texts.entries) if (!have.containsKey(e.key)) e.key: e.value};
+    for (final e in fresh.entries) {
+      await _upsert(e.key, 'romanization', Variable<String>(e.value));
+    }
+    final s = _prefs?.call();
+    if (s != null && fresh.isNotEmpty) await s.writeManualRomanizations({...s.readManualRomanizations(), ...fresh});
+    return fresh;
+  }
+
+  /// Sets or clears [mark] on every track of [ids].
+  Future<void> setMarks(Iterable<int> ids, TrackMark mark, bool on) async {
+    final list = ids.toSet();
+    if (list.isEmpty) return;
+    await _db.transaction(() async {
+      for (final id in list) {
+        await _upsert(id, mark.column, Variable<int>(on ? 1 : 0));
+      }
+    });
+    final s = _prefs?.call();
+    if (s != null) {
+      final cur = _readPref(s, mark);
+      await _writePref(s, mark, on ? {...cur, ...list} : cur.difference(list));
+    }
+  }
+
+  Future<void> setMark(int trackId, TrackMark mark, bool on) => setMarks([trackId], mark, on);
+
+  /// What [dropIds] carry moves to [keepId] (a duplicate merge, a download replacing a streamed row): the
+  /// transliteration if [keepId] has none, every mark any of them has. Database only, so it can run inside the
+  /// caller's transaction; the caller then hands the result to [mirrorMoved]. Null when nothing moved.
+  Future<({String? romanization, Set<TrackMark> marks})?> moveInto(int keepId, Iterable<int> dropIds) async {
+    final drops = dropIds.toSet()..remove(keepId);
+    if (drops.isEmpty) return null;
+    final rows = await _db
+        .customSelect(
+          'SELECT * FROM track_user_marks WHERE track_id IN (${List.filled(drops.length + 1, '?').join(',')})',
+          variables: [Variable<int>(keepId), for (final d in drops) Variable<int>(d)],
+          readsFrom: {_db.trackUserMarks},
+        )
+        .get();
+    final own = rows.where((r) => r.read<int>('track_id') == keepId).firstOrNull;
+    final other = rows.where((r) => r.read<int>('track_id') != keepId).toList();
+    if (other.isEmpty) return null;
+    final roman = own?.read<String?>('romanization') ?? other.map((r) => r.read<String?>('romanization')).whereType<String>().firstOrNull;
+    final marks = {
+      for (final m in TrackMark.values)
+        if (own?.read<int>(m.column) == 1 || other.any((r) => r.read<int>(m.column) == 1)) m,
+    };
+    await _db.into(_db.trackUserMarks).insertOnConflictUpdate(TrackUserMarksCompanion.insert(
+      trackId: Value(keepId),
+      romanization: Value(roman),
+      lyricsHandWritten: Value(marks.contains(TrackMark.lyricsHandWritten)),
+      lyricsUnsynced: Value(marks.contains(TrackMark.lyricsUnsynced)),
+      reviewDismissed: Value(marks.contains(TrackMark.reviewDismissed)),
+      reviewChecked: Value(marks.contains(TrackMark.reviewChecked)),
+    ));
+    return (romanization: roman, marks: marks);
+  }
+
+  /// The preferences side of [moveInto]. The ids of the dropped tracks stay in them (harmless, rows are hidden).
+  Future<void> mirrorMoved(int keepId, ({String? romanization, Set<TrackMark> marks})? moved) async {
+    final s = _prefs?.call();
+    if (s == null || moved == null) return;
+    final r = moved.romanization;
+    if (r != null) {
+      final m = s.readManualRomanizations();
+      if (!m.containsKey(keepId)) await s.writeManualRomanizations({...m, keepId: r});
+    }
+    for (final mark in moved.marks) {
+      await _writePref(s, mark, {..._readPref(s, mark), keepId});
+    }
+  }
 
   Future<void> _upsert(int trackId, String column, Variable value) => _db.customInsert(
-    'INSERT INTO track_user_marks (track_id, $column) VALUES (?, ?) '
+    // A track that is gone has no row here (the foreign key); the preferences still get the write.
+    'INSERT INTO track_user_marks (track_id, $column) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM tracks WHERE id = ?) '
     'ON CONFLICT(track_id) DO UPDATE SET $column = excluded.$column',
-    variables: [Variable<int>(trackId), value],
+    variables: [Variable<int>(trackId), value, Variable<int>(trackId)],
     updates: {_db.trackUserMarks},
   );
 

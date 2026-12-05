@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import '../settings/settings_store.dart';
 
 /// A pair of tracks, smaller id first (the table's CHECK).
 typedef TrackPair = (int, int);
@@ -8,9 +9,11 @@ typedef TrackPair = (int, int);
 /// «Non sono duplicati» by pair (`not_duplicate_pairs`, F-306). A group is dismissed while all its pairs are stored:
 /// a new member brings it back, a deleted member takes only its own pairs away (ON DELETE CASCADE).
 class NotDuplicateRepository {
-  NotDuplicateRepository(this._db);
+  /// [prefs]: the double write while 1.9.0 may still read the group keys (F-306).
+  NotDuplicateRepository(this._db, {this._prefs});
 
   final AppDatabase _db;
+  final SettingsStore Function()? _prefs;
 
   /// Every pair of distinct [ids], smaller id first.
   static Set<TrackPair> pairsOf(Iterable<int> ids) {
@@ -34,8 +37,12 @@ class NotDuplicateRepository {
       (r.read<int>('track_a'), r.read<int>('track_b')),
   };
 
-  /// «Non sono duplicati» on the group [ids].
-  Future<void> dismiss(Iterable<int> ids) => _insert(pairsOf(ids));
+  /// «Non sono duplicati» on the group [ids]; [groupKey] (`DuplicateGroup.key`) is what the preferences keep.
+  Future<void> dismiss(Iterable<int> ids, {String? groupKey}) async {
+    await _insert(pairsOf(ids));
+    final s = _prefs?.call();
+    if (s != null && groupKey != null) await s.writeNotDuplicates({...s.readNotDuplicates(), groupKey});
+  }
 
   /// The whole table becomes exactly [pairs] (the copy from the preferences); the caller holds the transaction.
   Future<void> replaceAll(Set<TrackPair> pairs) async {

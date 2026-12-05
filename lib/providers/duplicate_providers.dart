@@ -12,11 +12,12 @@ import '../services/library/duplicate_cleanup.dart';
 import '../services/library/duplicate_finder.dart';
 import '../services/library/file_hasher.dart';
 import '../services/library/track_deleter.dart';
+import '../data/repositories/not_duplicate_repository.dart';
 import 'database_providers.dart';
 import 'settings_providers.dart';
 
 final duplicateRepositoryProvider = Provider<DuplicateRepository>(
-  (ref) => DuplicateRepository(ref.watch(databaseProvider)),
+  (ref) => DuplicateRepository(ref.watch(databaseProvider), prefs: () => ref.read(settingsStoreProvider)),
 );
 
 /// Reads a file's SHA-256; tests replace it.
@@ -129,12 +130,13 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
       state = state.copyWith(phase: DuplicatePhase.grouping);
       final groups = await ref.read(duplicateGrouperProvider)(entries, hashes);
       if (!ref.mounted) return;
-      final notDuplicates = ref.read(settingsStoreProvider).readNotDuplicates();
+      final pairs = await ref.read(notDuplicateRepositoryProvider).pairs();
+      if (!ref.mounted) return;
       state = state.copyWith(
         phase: DuplicatePhase.done,
         groups: [
           for (final g in groups)
-            if (!notDuplicates.contains(g.key)) g,
+            if (!NotDuplicateRepository.isDismissed([for (final m in g.members) m.id], pairs)) g,
         ],
       );
     } on Object catch (e, st) {
@@ -183,8 +185,7 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
 
   /// «Not duplicates»: the group is not offered again (until its members change).
   Future<void> notDuplicates(DuplicateGroup g) async {
-    final store = ref.read(settingsStoreProvider);
-    await store.writeNotDuplicates({...store.readNotDuplicates(), g.key});
+    await ref.read(notDuplicateRepositoryProvider).dismiss([for (final m in g.members) m.id], groupKey: g.key);
     state = state.copyWith(
       groups: [
         for (final x in state.groups)

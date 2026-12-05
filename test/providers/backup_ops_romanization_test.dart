@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/backup_ops.dart';
 import 'package:codecore/providers/database_providers.dart';
@@ -65,6 +66,9 @@ void main() {
         'handWrittenLyrics': ['1'],
       });
       final source = await library();
+      final srcMarks = TrackMarksRepository(source);
+      await srcMarks.setRomanization(1, 'mine'); // user_data.json reads the database
+      await srcMarks.setMark(1, TrackMark.lyricsHandWritten, true);
       final covers = Directory(p.join(dir.path, 'src-covers'))..createSync();
       final zip = p.join(dir.path, 'b.zip');
       await BackupService(

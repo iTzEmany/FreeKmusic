@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../data/repositories/review_queries.dart';
+import '../data/repositories/track_marks_repository.dart' show TrackMark;
 import '../services/online/enrichment_service.dart' show EnrichField;
 import '../services/online/query_match.dart';
 import '../services/online/second_opinion.dart';
@@ -28,11 +29,14 @@ final secondOpinionProvider = Provider<SecondOpinion>(
 /// settings): opening «Da revisionare» does not ask for them again.
 class ReviewCheckedNotifier extends Notifier<Set<int>> {
   @override
-  Set<int> build() => ref.read(settingsStoreProvider).readReviewChecked();
+  Set<int> build() {
+    loadMarks(ref, TrackMark.reviewChecked, () => state, (s) => state = s);
+    return const {};
+  }
 
   Future<void> add(int id) async {
     state = {...state, id};
-    await ref.read(settingsStoreProvider).writeReviewChecked(state);
+    await ref.read(trackMarksRepositoryProvider).setMark(id, TrackMark.reviewChecked, true);
   }
 }
 
