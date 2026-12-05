@@ -68,9 +68,12 @@ final playerErrorsProvider = Provider<Stream<PlaybackFailure>>(
 
 /// Where the current queue came from, shown as «In riproduzione da».
 class PlayContext {
-  const PlayContext(this.kind, [this.name]);
+  const PlayContext(this.kind, [this.name, this.uuid]);
 
   final PlayContextKind kind;
+
+  /// Uuid of the playlist it is, so «Riprendi» survives a rename (F-313).
+  final String? uuid;
 
   /// Album / playlist / artist name; null for the fixed kinds.
   final String? name;
@@ -80,7 +83,7 @@ class PlayContext {
 PlayContext? playContextOf(CodecoreAudioHandler h) {
   final c = h.playContext;
   if (c == null) return null;
-  return PlayContext(PlayContextKind.fromIndex(c.kind), c.name);
+  return PlayContext(PlayContextKind.fromIndex(c.kind), c.name, h.playContextUuid);
 }
 
 /// The handler's context, followed live (restore, a list started, Android Auto clearing it).
@@ -269,7 +272,7 @@ class PlayerController {
     Object? listKey,
   }) async {
     _stopSimilar();
-    _handler.setPlayContext(context?.kind.index, context?.name);
+    _handler.setPlayContext(context?.kind.index, context?.name, context?.uuid);
     _requestNotificationPermissionOnce();
     final load = _handler.playQueue(ids, at);
     _listKey = listKey;

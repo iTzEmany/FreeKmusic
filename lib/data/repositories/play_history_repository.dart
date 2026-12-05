@@ -17,6 +17,7 @@ class PlayHistoryRepository {
     int playedAt, {
     int? context,
     String? contextName,
+    String? contextUuid,
     int msPlayed = 0,
   }) => _db.into(_db.plays).insert(
         PlaysCompanion.insert(
@@ -25,6 +26,7 @@ class PlayHistoryRepository {
           msPlayed: Value(msPlayed),
           context: Value(context),
           contextName: Value(contextName),
+          contextUuid: Value(contextUuid),
         ),
       );
 

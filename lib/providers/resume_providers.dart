@@ -25,6 +25,7 @@ final resumeItemsProvider = Provider.autoDispose<List<ResumeItem>>((ref) {
           track: p.track,
           at: p.at,
           name: p.contextName,
+          uuid: p.contextUuid,
         ),
     ],
     resumable: ref.watch(resumableTracksProvider).value ?? const [],

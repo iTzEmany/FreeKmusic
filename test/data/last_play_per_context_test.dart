@@ -51,6 +51,15 @@ void main() {
     expect(r.containsKey(9), isFalse);
   });
 
+  test('the playlist uuid of the latest play comes back, null for old plays (F-313)', () async {
+    final a = await add('a');
+    await play(a, ago(30), 2);
+    await db.into(db.plays).insert(
+        PlaysCompanion.insert(trackId: a, playedAt: ago(10), context: const Value(3), contextUuid: const Value('u-1')));
+    final r = await last();
+    expect((r[2]!.contextUuid, r[3]!.contextUuid), (null, 'u-1'));
+  });
+
   test('a tie gives one row for the context', () async {
     final a = await add('a'), b = await add('b');
     await play(a, ago(10), 8);

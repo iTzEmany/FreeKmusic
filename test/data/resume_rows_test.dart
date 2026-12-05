@@ -75,7 +75,7 @@ void main() {
     () {
       final items = recentResumeItems(
         plays: [
-          (kind: PlayContextKind.radio, track: track(1), at: 50, name: 'R'),
+          (kind: PlayContextKind.radio, track: track(1), at: 50, name: 'R', uuid: null),
         ],
       );
       expect(items, isEmpty);
@@ -85,8 +85,8 @@ void main() {
   test('distinct things of every kind, the most recent first', () {
     final items = recentResumeItems(
       plays: [
-        (kind: PlayContextKind.library, track: track(1), at: 50, name: null),
-        (kind: PlayContextKind.daylist, track: track(2), at: 40, name: null),
+        (kind: PlayContextKind.library, track: track(1), at: 50, name: null, uuid: null),
+        (kind: PlayContextKind.daylist, track: track(2), at: 40, name: null, uuid: null),
       ],
       resumable: [
         track(5, lastPlayedAt: 10),
@@ -115,7 +115,7 @@ void main() {
   test('the same thing played twice is one item, and at most 8 are kept', () {
     final once = recentResumeItems(
       plays: [
-        (kind: PlayContextKind.library, track: track(1), at: 50, name: null),
+        (kind: PlayContextKind.library, track: track(1), at: 50, name: null, uuid: null),
       ],
       resumable: [track(1, lastPlayedAt: 70)],
     );
@@ -131,7 +131,7 @@ void main() {
     'without the daylist card the daylist is an item, with it it is not',
     () {
       final plays = [
-        (kind: PlayContextKind.daylist, track: track(2), at: 40, name: null),
+        (kind: PlayContextKind.daylist, track: track(2), at: 40, name: null, uuid: null),
       ];
       expect(recentResumeItems(plays: plays).single.area, ResumeArea.daylist);
       expect(recentResumeItems(plays: plays, daylist: false), isEmpty);
@@ -143,7 +143,7 @@ void main() {
       current: track(1),
       queue: [track(0), track(1), track(2)],
       plays: [
-        (kind: PlayContextKind.library, track: track(9), at: 99, name: null),
+        (kind: PlayContextKind.library, track: track(9), at: 99, name: null, uuid: null),
       ],
       resumable: [track(1, lastPlayedAt: 3)],
     );
@@ -230,6 +230,7 @@ void main() {
           track: track(3, kind: 1),
           at: 7,
           name: null,
+          uuid: null,
         ),
       ],
       radios: [radio(null)],
@@ -255,6 +256,7 @@ void main() {
           track: inAlbum(1, 'x'),
           at: 10,
           name: 'X',
+          uuid: null,
         ),
       ],
       entries: [album('x', 'X', 12), album('y', 'Y', 9)],
@@ -266,7 +268,7 @@ void main() {
   test('a playlist play finds its playlist by name; without a play the entries decide', () {
     final withPlay = recentResumeItems(
       plays: [
-        (kind: PlayContextKind.playlist, track: track(1), at: 10, name: 'A'),
+        (kind: PlayContextKind.playlist, track: track(1), at: 10, name: 'A', uuid: null),
       ],
       entries: [
         entry('A', 10, LibraryKind.playlist),
@@ -286,7 +288,7 @@ void main() {
       queue: [track(1)],
       queueKind: PlayContextKind.daylist,
       plays: [
-        (kind: PlayContextKind.library, track: track(1), at: 99, name: null),
+        (kind: PlayContextKind.library, track: track(1), at: 99, name: null, uuid: null),
       ],
       resumable: [track(1, lastPlayedAt: 98)],
     );

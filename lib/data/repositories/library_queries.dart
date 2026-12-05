@@ -114,8 +114,11 @@ AlbumSummary albumSummaryFromRow(QueryRow r) {
 
 /// The latest play of a `Plays.context` value ([context] is the raw column).
 class LastPlay {
-  const LastPlay(this.context, this.track, this.at, {this.contextName});
+  const LastPlay(this.context, this.track, this.at, {this.contextName, this.contextUuid});
   final int? context;
+
+  /// `Plays.contextUuid` (the playlist uuid), null on plays from before v29.
+  final String? contextUuid;
 
   /// `Plays.contextName` (the album or playlist name), when set.
   final String? contextName;
@@ -126,7 +129,7 @@ class LastPlay {
 /// [LibraryQueries.watchLastPlayPerContext]. SQLite gives the bare columns (t.*, p.context_name) of the row
 /// holding the MAX. `CROSS JOIN` fixes the order: the period first through `plays_at` (as in `listensSinceSql`).
 final lastPlayPerContextSql =
-    'SELECT p.context AS context, p.context_name AS context_name, MAX(p.played_at) AS at, t.* FROM plays p '
+    'SELECT p.context AS context, p.context_name AS context_name, p.context_uuid AS context_uuid, MAX(p.played_at) AS at, t.* FROM plays p '
     'CROSS JOIN tracks t ON t.id = p.track_id '
     "WHERE p.played_at >= ? AND t.missing = 0 AND t.ignored = 0 AND ${libraryRowSql('t')} "
     'GROUP BY p.context';
@@ -279,6 +282,7 @@ ORDER BY g.k COLLATE NOCASE
                 _db.tracks.map(r.data),
                 r.read<int>('at'),
                 contextName: r.read<String?>('context_name'),
+                contextUuid: r.read<String?>('context_uuid'),
               ),
           ],
         );

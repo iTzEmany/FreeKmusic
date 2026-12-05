@@ -21,7 +21,7 @@ class _BrokenHistory extends PlayHistoryRepository {
   _BrokenHistory(super.db);
   @override
   Future<int> start(int trackId, int playedAt,
-          {int? context, String? contextName, int msPlayed = 0}) =>
+          {int? context, String? contextName, String? contextUuid, int msPlayed = 0}) =>
       Future<int>.error(StateError('disk full'));
 }
 
@@ -143,13 +143,14 @@ void main() {
   });
 
   test('the context the queue came from is recorded', () async {
-    handler.setPlayContext(2, 'Mix');
+    handler.setPlayContext(2, 'Mix', 'u-1');
     await handler.playQueue(ids, 0);
     await play(0, 35);
     await settle();
     final row = (await plays()).single;
     expect(row.context, 2);
     expect(row.contextName, 'Mix');
+    expect(row.contextUuid, 'u-1');
   });
 
   test('with the history switched off nothing is written, but the play count still grows', () async {

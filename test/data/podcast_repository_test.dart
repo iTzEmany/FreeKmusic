@@ -67,7 +67,7 @@ void main() {
     final p = (await repo.byId(id))!;
     expect(p.title, 'Show');
     expect(p.author, 'Author');
-    expect(p.language, 'it');
+    expect(p.language, isNull, reason: 'no longer written (F-312)');
     expect(p.lastCheckedAt, 1000);
     expect(p.autoDeleteDays, isNull, reason: 'cleaning is off by default');
     expect(

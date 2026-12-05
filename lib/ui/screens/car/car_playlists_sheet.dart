@@ -91,7 +91,7 @@ class _CarPlaylistsSheet extends ConsumerWidget {
                     context,
                     ref,
                     tracks,
-                    PlayContext(PlayContextKind.playlist, p.playlist.name),
+                    PlayContext(PlayContextKind.playlist, p.playlist.name, p.playlist.uuid),
                   );
                 }
               }),

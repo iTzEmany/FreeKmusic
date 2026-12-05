@@ -269,7 +269,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     final fav = widget.playlist.uuid != null &&
         (ref.watch(isFavoriteCollectionProvider((kind: favoritePlaylistKind, key: widget.playlist.uuid!))).value ?? false);
     final ctrl = ref.read(playerControllerProvider);
-    final playCtx = PlayContext(PlayContextKind.playlist, _name);
+    final playCtx = PlayContext(PlayContextKind.playlist, _name, widget.playlist.uuid);
     // One key for the pill, Play and a row tap: they must be the same list (D-534).
     final shuffleKey = PlaylistShuffleKey(id);
     // The mosaic follows the personal order, never the view order (D-424).
