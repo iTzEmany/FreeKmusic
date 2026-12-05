@@ -67,9 +67,11 @@ class IncomingFiles {
   /// The audio that started the app, then every later one while it lives.
   Stream<List<String>> audio() async* {
     _listen();
+    // Subscribed before the first take, so a push in between is not lost.
+    final pushes = StreamIterator(_pushedAudio.stream);
     final first = await takeIncomingAudio();
     if (first.isNotEmpty) yield first;
-    await for (final _ in _pushedAudio.stream) {
+    while (await pushes.moveNext()) {
       final p = await takeIncomingAudio();
       if (p.isNotEmpty) yield p;
     }

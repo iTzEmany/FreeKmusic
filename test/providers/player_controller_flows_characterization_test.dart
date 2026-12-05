@@ -193,20 +193,32 @@ void main() {
       expect(handler.queueIds.first, isNot(first));
     });
 
-    test('«Svuota» rebuilds what follows from the list and hands back the old queue for an undo', () async {
+    test('«Svuota» clears what follows and hands back the old queue for an undo', () async {
       await ctrl.addToQueue(tracks[4].id);
-      final undo = ctrl.rebuildUpcoming();
+      final undo = ctrl.clearUpcoming();
       expect(undo, isNotNull);
-      expect(ctrl.hasQueueSource, isTrue);
+      expect(handler.queueIds, [handler.queueIds.first]);
+      expect(handler.sourceIds, isNull);
       final after = List.of(handler.queueIds);
       ctrl.restoreQueue(undo!);
       expect(handler.queueIds, isNot(after));
     });
 
+    test('«Svuota» tells the lists and ends the similar-songs refill', () async {
+      var events = 0;
+      final sub = handler.queueChanges.listen((_) => events++);
+      addTearDown(sub.cancel);
+      ctrl.similarTitle.value = 'Seed';
+      ctrl.clearUpcoming();
+      await pumpEventQueue();
+      expect(events, greaterThan(0), reason: 'the queue stream emits');
+      expect(ctrl.similarTitle.value, isNull, reason: 'no refill after «Svuota»');
+    });
+
     test('with nothing playing «Svuota» returns null', () async {
       final fresh = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
       addTearDown(fresh.dispose);
-      expect(PlayerController(fresh, null).rebuildUpcoming(), isNull);
+      expect(PlayerController(fresh, null).clearUpcoming(), isNull);
     });
   });
 

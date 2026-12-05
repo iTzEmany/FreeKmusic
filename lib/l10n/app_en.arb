@@ -5058,5 +5058,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "queueRepeated": "Repeated: same track as the row above"
 }

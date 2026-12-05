@@ -18,6 +18,9 @@ class DbusNotifier implements DesktopNotifier {
 
   final DBusClient _client;
 
+  /// Many daemons read the summary and body as markup: titles come from feeds and peers.
+  static String _plain(String t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
   @override
   Future<void> show({required String title, required String body}) async {
     try {
@@ -30,14 +33,14 @@ class DbusNotifier implements DesktopNotifier {
           const DBusString('FreeKmusic'),
           const DBusUint32(0),
           const DBusString('freekmusic'), // icon name, ignored when the theme has none
-          DBusString(title),
-          DBusString(body),
+          DBusString(_plain(title)),
+          DBusString(_plain(body)),
           DBusArray.string(const []),
           DBusDict.stringVariant(const {}),
           const DBusInt32(-1),
         ],
         replySignature: DBusSignature('u'),
-      );
+      ).timeout(const Duration(seconds: 5)); // a hung daemon must not block the caller
     } on Object catch (e, st) {
       AppLog.w('desktop notification not shown', e, st);
     }

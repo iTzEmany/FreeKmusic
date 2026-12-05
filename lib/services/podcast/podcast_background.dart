@@ -22,16 +22,21 @@ class PodcastBackgroundController {
     required this.notify,
     this.startDelay = const Duration(minutes: 2),
     this.every = const Duration(hours: 1),
-  });
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final SettingsStore store;
   final Future<NetworkKind> Function() network;
-  final Future<RefreshReport> Function(Duration staleFor) refresh;
+  final Future<RefreshReport> Function(Duration staleFor, Future<bool> Function() proceed) refresh;
 
   /// Told how many episodes are new (only when above zero).
   final Future<void> Function(int count) notify;
   final Duration startDelay, every;
 
+  /// After a round with failed feeds the next one waits a day, so a dead feed is not asked every hour
+  /// (in memory: a failure must not move the «last checked» the UI shows).
+  DateTime? _retryAfter;
+  final DateTime Function() _now;
   Timer? _first, _periodic;
   var _running = false, _disposed = false;
 
@@ -46,11 +51,13 @@ class PodcastBackgroundController {
   /// One look (never throws): reads what is due when allowed. Returns the new episodes, null when it did not run.
   Future<int?> tick() async {
     if (_disposed || _running || !store.podcastsBackground) return null;
+    final retry = _retryAfter;
+    if (retry != null && _now().isBefore(retry)) return null;
     _running = true;
     try {
-      final net = await network();
-      if (_disposed || !net.online || (net.metered && !store.podcastsOnMobile)) return null;
-      final report = await refresh(kPodcastCheckEvery);
+      if (!await _allowed()) return null;
+      final report = await refresh(kPodcastCheckEvery, _allowed);
+      _retryAfter = report.failed.isEmpty ? null : _now().add(kPodcastCheckEvery);
       final added = report.added.values.fold(0, (a, b) => a + b);
       if (added > 0) await notify(added);
       return added;
@@ -60,6 +67,13 @@ class PodcastBackgroundController {
     } finally {
       _running = false;
     }
+  }
+
+  /// Switch on, online, and not metered unless «Usa i dati mobili»: asked before the round and each feed.
+  Future<bool> _allowed() async {
+    if (_disposed || !store.podcastsBackground) return false;
+    final net = await network();
+    return !_disposed && net.online && (!net.metered || store.podcastsOnMobile);
   }
 
   void dispose() {

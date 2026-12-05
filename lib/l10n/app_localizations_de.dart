@@ -10020,4 +10020,7 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get queueRepeated => 'Wiederholt: derselbe Titel wie oben';
 }

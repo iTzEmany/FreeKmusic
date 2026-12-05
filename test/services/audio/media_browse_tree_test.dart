@@ -214,4 +214,43 @@ void main() {
     expect(await tree.children('daylist'), isEmpty);
     expect(await tree.children('offline'), isEmpty);
   });
+
+  test('the new folders respect kBrowseLimit and skip missing tracks and keys without a row', () async {
+    await seed(kBrowseLimit + 5);
+    final all = await tracks.watchTracks(sort: SortOption.title).first;
+    final ids = [for (final t in all) t.id];
+    await tracks.markMissing({all.first.path}, true);
+    // Podcast: more episodes than the limit, the first one missing.
+    final pod = await db.into(db.podcasts).insert(
+        PodcastsCompanion.insert(feedUrl: 'http://f', title: 'Show', addedAt: 1));
+    for (var i = 0; i < kBrowseLimit + 3; i++) {
+      final t = await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: '/p/e$i.mp3', title: 'Ep$i', albumKey: 'pk', format: 'mp3', sizeBytes: 1,
+          mtimeMs: 1, addedAt: 1, kind: const Value(1), missing: Value(i == 0)));
+      await db.into(db.podcastEpisodes).insert(PodcastEpisodesCompanion.insert(
+          podcastId: pod, guid: 'g$i', title: 'Ep$i', audioUrl: 'http://a/$i.mp3',
+          publishedAt: Value(1000 - i), trackId: Value(t)));
+    }
+    // Offline: more rows than the limit, plus a key with no stream row.
+    final offline = OfflineRepository(db);
+    for (var i = 0; i < kBrowseLimit + 3; i++) {
+      await tracks.upsertStreamRow('youtube:v$i',
+          YtResult(id: 'v$i', title: 'S$i', channel: 'C', duration: const Duration(minutes: 1)),
+          File('${Directory.systemTemp.path}/x'));
+      await offline.upsert('youtube:v$i', fileName: 'x', bytes: 1, source: 0);
+    }
+    await offline.upsert('youtube:ghost', fileName: 'x', bytes: 1, source: 0);
+    final full = MediaBrowseTree(DbBrowseSource(tracks, LibraryQueries(db), playlists, radios,
+        PodcastRepository(db), offline, () async => ids));
+
+    expect(await full.children('daylist'), hasLength(kBrowseLimit));
+    expect((await full.children('daylist')).map((i) => i.title), isNot(contains(all.first.title)),
+        reason: 'the missing track is skipped');
+    final pods = await full.children('podcast');
+    expect(pods, hasLength(kBrowseLimit));
+    expect(pods.map((i) => i.title), isNot(contains('Ep0')));
+    final off = await full.children('offline');
+    expect(off, hasLength(kBrowseLimit));
+    expect(off.map((i) => i.title), isNot(contains('ghost')));
+  });
 }

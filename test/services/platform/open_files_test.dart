@@ -100,4 +100,28 @@ void main() {
     expect(played.single.single.path, abs('/music/a.mp3'));
     messenger.setMockMethodCallHandler(const MethodChannel('test/open'), null);
   });
+
+  test('an Android cache copy plays as an external row and is never offered to the library', () async {
+    final copy = abs('/cache/incoming-audio/123/a.mp3');
+    final made = <String>[];
+    final o = OpenFiles(
+      channel: const MethodChannel('test/open'),
+      folders: () async => [folder],
+      trackAt: (path) async => null,
+      scan: (f, path) async {},
+      play: (t) async => played.add(t),
+      addFolder: (d) async {},
+      onOutside: outside.add,
+      onPortal: portal.add,
+      addExternal: (path) async {
+        made.add(path);
+        return _t(path);
+      },
+      exists: (path) async => true,
+    );
+    await o.handle([copy, abs('/other/x.mp3')]);
+    expect(made, [copy]);
+    expect(played.single.single.path, copy);
+    expect(outside.single, [abs('/other/x.mp3')], reason: 'only the real outside file is offered');
+  });
 }

@@ -10055,4 +10055,7 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get queueRepeated => 'Répété : même titre que ci-dessus';
 }

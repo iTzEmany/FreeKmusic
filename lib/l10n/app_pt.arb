@@ -5244,5 +5244,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "queueRepeated": "Repetido: mesma faixa da linha de cima"
 }

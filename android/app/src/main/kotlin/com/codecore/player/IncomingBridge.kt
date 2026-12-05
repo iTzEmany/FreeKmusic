@@ -167,8 +167,9 @@ object IncomingBridge {
             .replace(Regex("[^A-Za-z0-9._ ()-]"), "_").take(80)
         // A new folder each time, so Dart sees every arrival as a different file
         // while the name (the playlist name in Dart) stays the shared one.
-        val root = File(ctx.cacheDir, "incoming").apply { mkdirs() }
-        val old = System.currentTimeMillis() - 60 * 60 * 1000
+        val root = File(ctx.cacheDir, if (audio) "incoming-audio" else "incoming").apply { mkdirs() }
+        // An audio copy may still be playing: it lives a day.
+        val old = System.currentTimeMillis() - (if (audio) 24 else 1) * 60 * 60 * 1000
         root.listFiles()?.forEach { if (it.lastModified() < old) it.deleteRecursively() }
         val dir = File(root, "${System.currentTimeMillis()}").apply { mkdirs() }
         val out = File(dir, safe)

@@ -88,23 +88,19 @@ void main() {
     expect(handler.currentTrack!.title, 'c');
   });
 
-  test('after «Svuota» the next track comes from the list played, not «nothing»', () async {
+  test('«Svuota» clears after the current track; undo restores it and keeps what was added since', () async {
     await handler.playQueue(ids, 0);
     await settle();
-    handler.addToQueue(ids[2]);
-    // The old «Svuota»: everything after the current track removed.
-    while (handler.queueIds.length > 1) {
-      await handler.removeFromQueue(1);
-    }
-    expect(handler.hasNext, isFalse);
-    final before = handler.rebuildUpcoming();
+    final before = handler.clearUpcoming();
     expect(before, isNotNull);
-    expect(handler.queueIds, ids, reason: 'the list again, the extra gone');
-    await handler.skipToNext();
-    await settle();
-    expect(handler.currentTrack!.title, 'b');
+    expect(handler.queueIds, [ids[0]]);
+    expect(handler.hasNext, isFalse);
+    expect(handler.sourceIds, isNull);
+    handler.addToQueue(ids[2]);
     handler.restoreQueue(before!);
-    expect(handler.queueIds, ids, reason: 'another track plays: no undo');
+    expect(handler.queueIds, [...ids, ids[2]], reason: 'old upcoming, then the track added after the clear');
+    expect(handler.sourceIds, ids);
+    expect(handler.currentTrack!.title, 'a');
   });
 
   test('a new context keeps the block right after the new current track (D-488)', () async {
@@ -212,7 +208,7 @@ void main() {
     expect(h.queueIds.length, 1);
   });
 
-  test('removeTracks drops every occurrence, also from the list «Svuota» uses', () async {
+  test('removeTracks drops every occurrence, also from the list it was started from', () async {
     await handler.playQueue(ids, 0);
     await settle();
     handler.addToQueue(ids[1]);
@@ -221,8 +217,7 @@ void main() {
 
     expect(handler.queueIds, [ids[0], ids[2]]);
     expect(handler.currentTrack!.title, 'a');
-    handler.rebuildUpcoming();
-    expect(handler.queueIds, [ids[0], ids[2]], reason: 'b is not rebuilt');
+    expect(handler.sourceIds, [ids[0], ids[2]]);
   });
 
   test('removeTracks of the playing track loads the next one and keeps playing', () async {

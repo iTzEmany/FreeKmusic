@@ -105,18 +105,20 @@ class DbBrowseSource implements BrowseSource {
   Future<List<Track>> podcasts() async {
     final rows = [...await _podcasts?.downloadedEpisodes() ?? const <EpisodeRow>[]];
     rows.sort((a, b) => (b.episode.publishedAt ?? 0).compareTo(a.episode.publishedAt ?? 0));
-    return [for (final r in rows.take(kBrowseLimit)) r.track!];
+    return [
+      for (final r in rows)
+        if (!r.track!.missing && !r.track!.ignored) r.track!,
+    ].take(kBrowseLimit).toList();
   }
 
   @override
   Future<List<Track>> daylist() async {
     final ids = await _daylistIds?.call() ?? const <int>[];
     if (ids.isEmpty) return const [];
-    final byId = {for (final t in await _tracks.getByIdsLight(ids)) t.id: t};
     return [
-      for (final id in ids.take(kBrowseLimit))
-        if (byId[id] case final t? when isLibraryTrack(t) && !t.missing && !t.ignored) t,
-    ];
+      for (final t in await _tracks.getByIdsLight(ids))
+        if (isLibraryTrack(t) && !t.missing && !t.ignored) t,
+    ].take(kBrowseLimit).toList();
   }
 
   @override

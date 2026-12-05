@@ -15414,6 +15414,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 nuovo episodio} other{{count} nuovi episodi}}'**
   String podcastsNewEpisodesBody(int count);
+
+  /// No description provided for @queueRepeated.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripetuto: stesso brano della riga sopra'**
+  String get queueRepeated;
 }
 
 class _AppLocalizationsDelegate

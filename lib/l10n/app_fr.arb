@@ -5268,5 +5268,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "queueRepeated": "Répété : même titre que ci-dessus"
 }

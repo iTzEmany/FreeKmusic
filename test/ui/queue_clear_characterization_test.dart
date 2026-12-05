@@ -42,4 +42,21 @@ void main() {
     expect(h.handler.currentIndex, 0);
     await h.dispose(tester);
   });
+
+  testWidgets('counts say «N brani» once and an adjacent repeat is marked', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 4);
+    final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    final ids = [for (final t in rows) t.id];
+    // Playing a; upcoming: a again (a repeat of the playing one), b, b (repeat).
+    await tester.runAsync(() => h.handler.playQueue([ids[0], ids[0], ids[1], ids[1]], 0));
+    await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
+    await _settle(tester);
+
+    expect(find.textContaining('3 brani'), findsOneWidget, reason: 'the upcoming count, once; the playing track is not in it');
+    expect(find.text('Ripetuto: stesso brano della riga sopra'), findsNWidgets(2));
+    await h.dispose(tester);
+  });
 }

@@ -17,9 +17,11 @@ final podcastBackgroundProvider = Provider<PodcastBackgroundController>((ref) {
   final c = PodcastBackgroundController(
     store: ref.watch(settingsStoreProvider),
     network: ref.watch(networkProbeProvider).current,
-    refresh: (staleFor) => ref.read(podcastServiceProvider).refreshAll(staleFor: staleFor),
+    refresh: (staleFor, proceed) =>
+        ref.read(podcastServiceProvider).refreshAll(staleFor: staleFor, proceed: proceed),
     notify: (n) async {
-      if (desktop == null) return;
+      // Optional: the same switch as the release notice (no key of its own).
+      if (desktop == null || !ref.read(settingsStoreProvider).releasesNotify) return;
       final l = lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
       await notifyNewEpisodes(desktop, l, n);
     },

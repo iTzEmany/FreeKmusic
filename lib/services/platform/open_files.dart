@@ -21,11 +21,18 @@ class OpenFiles {
     required this.addFolder,
     required this.onOutside,
     required this.onPortal,
+    this.addExternal,
     Future<bool> Function(String path)? exists,
   }) : _exists = exists ?? ((path) => File(path).exists()),
        _channel = channel ?? const MethodChannel('freekmusic/window');
 
   final Future<bool> Function(String path) _exists;
+
+  /// Makes a playable row for a copy Android left in the cache (not a library file, so never offered to the library).
+  final Future<Track?> Function(String path)? addExternal;
+
+  /// Where Android's `IncomingBridge` copies audio it could not open in place.
+  static bool isIncomingCopy(String path) => p.split(path).contains('incoming-audio');
 
   final MethodChannel _channel;
   final Future<List<Folder>> Function() folders;
@@ -108,6 +115,13 @@ class OpenFiles {
       final portal = <String>[];
       for (final path in paths) {
         var t = await trackAt(path);
+        if (t == null && addExternal != null && isIncomingCopy(path)) {
+          t = await addExternal!(path);
+          if (t != null) {
+            tracks.add(t);
+            continue;
+          }
+        }
         if (t == null) {
           final home = all.where((f) => p.isWithin(f.path, path)).firstOrNull;
           if (home == null && isPortalPath(path)) {

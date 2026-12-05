@@ -360,6 +360,51 @@ void main() {
       },
     );
 
+    test('refreshAll(staleFor): a fresh feed is skipped, a stale one is read', () async {
+      feeds['https://a.org/f'] = PodcastFeed(title: 'A', episodes: [_ep('1')]);
+      feeds['https://b.org/f'] = PodcastFeed(title: 'B', episodes: [_ep('1')]);
+      final svc = build();
+      final a = await svc.subscribeFromUrl('https://a.org/f');
+      clock = clock.add(const Duration(hours: 20));
+      final b = await svc.subscribeFromUrl('https://b.org/f');
+      clock = clock.add(const Duration(hours: 5)); // a: 25 h old, b: 5 h old
+      feeds['https://a.org/f'] = PodcastFeed(title: 'A', episodes: [_ep('1'), _ep('2')]);
+      feeds['https://b.org/f'] = PodcastFeed(title: 'B', episodes: [_ep('1'), _ep('2')]);
+      fetched.clear();
+      final r = await svc.refreshAll(staleFor: const Duration(hours: 24));
+      expect(fetched, ['https://a.org/f']);
+      expect(r.added, {a: 1});
+      expect(r.added.containsKey(b), isFalse);
+    });
+
+    test('refreshAll: any error (not only PodcastException) is recorded and the next feed is read', () async {
+      feeds['https://a.org/f'] = PodcastFeed(title: 'A', episodes: [_ep('1')]);
+      feeds['https://b.org/f'] = PodcastFeed(title: 'B', episodes: [_ep('1')]);
+      feeds['https://c.org/f'] = PodcastFeed(title: 'C', episodes: [_ep('1')]);
+      final svc = build();
+      final a = await svc.subscribeFromUrl('https://a.org/f');
+      final b = await svc.subscribeFromUrl('https://b.org/f');
+      final c = await svc.subscribeFromUrl('https://c.org/f');
+      feeds['https://a.org/f'] = StateError('odd');
+      feeds['https://b.org/f'] = const SocketException('down');
+      feeds['https://c.org/f'] = PodcastFeed(title: 'C', episodes: [_ep('1'), _ep('2')]);
+      final r = await svc.refreshAll();
+      expect(r.failed.keys, [a, b]);
+      expect(r.added, {c: 1});
+    });
+
+    test('refreshAll: proceed false ends the round before the next feed', () async {
+      feeds['https://a.org/f'] = PodcastFeed(title: 'A', episodes: [_ep('1')]);
+      feeds['https://b.org/f'] = PodcastFeed(title: 'B', episodes: [_ep('1')]);
+      final svc = build();
+      await svc.subscribeFromUrl('https://a.org/f');
+      await svc.subscribeFromUrl('https://b.org/f');
+      fetched.clear();
+      var asked = 0;
+      await svc.refreshAll(proceed: () async => ++asked < 2);
+      expect(fetched, ['https://a.org/f']);
+    });
+
     test(
       'refreshAll leaves a show that is only listened to (not followed) alone',
       () async {

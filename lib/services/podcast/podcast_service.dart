@@ -191,9 +191,11 @@ class PodcastService {
 
   /// Every followed podcast, one after the other; a failure (logged) does not stop the rest.
   /// With [staleFor], podcasts checked more recently than that are left alone.
-  Future<RefreshReport> refreshAll({Duration? staleFor}) async {
+  /// [proceed] is asked before each feed; false ends the round (network or options changed).
+  Future<RefreshReport> refreshAll({Duration? staleFor, Future<bool> Function()? proceed}) async {
     final report = RefreshReport();
     for (final p in await repo.allFollowed()) {
+      if (proceed != null && !await proceed()) break;
       try {
         final n = staleFor == null ? await refresh(p.id) : await refreshIfStale(p.id, after: staleFor);
         if (n != null) report.added[p.id] = n;

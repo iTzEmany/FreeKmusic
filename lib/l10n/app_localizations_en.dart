@@ -9948,4 +9948,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get queueRepeated => 'Repeated: same track as the row above';
 }

@@ -9980,4 +9980,7 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get queueRepeated => 'Ripetuto: stesso brano della riga sopra';
 }

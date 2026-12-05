@@ -5058,5 +5058,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "queueRepeated": "Repetido: la misma pista de arriba"
 }

@@ -468,13 +468,12 @@ class PlayerController {
     _handler.moveInQueue(from, to);
   }
 
-  /// «Svuota»: see [CodecoreAudioHandler.rebuildUpcoming].
-  QueueState? rebuildUpcoming({bool keepSource = true}) {
+  /// «Svuota»: see [CodecoreAudioHandler.clearUpcoming].
+  QueueState? clearUpcoming() {
     _stopSimilar(); // the user emptied what follows: no refill
-    return _handler.rebuildUpcoming(keepSource: keepSource);
+    return _handler.clearUpcoming();
   }
 
-  bool get hasQueueSource => _handler.hasSource;
   void restoreQueue(QueueState state) => _handler.restoreQueue(state);
 
   Future<JamAddResult?> addToQueue(int trackId) async {
