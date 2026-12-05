@@ -69,7 +69,10 @@ void main() {
     await pumpEventQueue();
     expect(c.read(shareHubProvider).active, isTrue, reason: 'one user is left');
     await hub.leave();
-    await pumpEventQueue();
+    // Socket teardown is real I/O: on Windows it outlasts one event-queue turn.
+    for (var i = 0; i < 100 && c.read(shareHubProvider).active; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
     expect(c.read(shareHubProvider).active, isFalse);
   });
 
