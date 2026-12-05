@@ -1,7 +1,7 @@
 # Inventario delle funzioni
 
-Commit: f168bf2f
-Data: 2026-12-04
+Commit: 5fd23cad
+Data: 2026-12-05
 
 Come aggiornarlo: `git diff --stat <commit sopra>..HEAD -- lib android linux windows` e per ogni schermata, chiave di `settings_store.dart` o job nuovo/tolto aggiungere/togliere la riga; gli ID FE-NN non si riusano mai (una funzione tolta resta come «rimossa in <commit>»); poi riscrivere Commit e Data.
 
@@ -39,7 +39,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-030 | Correzione copertine condivise (una tantum) | `lib/services/scanner/shared_cover_fix.dart` | Separa le copertine condivise per errore da brani diversi | PR #185 9364c42a 2026-11-12 | sharedUnknownCoverFix1 |
 | FE-031 | Miniature delle copertine e potatura tombstone (dopo l'avvio) | `lib/main.dart:394` | 5 s dopo il primo frame crea le miniature mancanti e pota i segni di cancellazione della sync | 0991bb45 2026-10-20 |  |
 | FE-032 | Scelta/ripristino copertina | `lib/ui/widgets/cover_picker_sheet.dart` | Cambia la copertina di un brano o album, torna all'originale | D-114 · fase 54 b5a728ff 2026-10-26 |  |
-| FE-033 | Pulisci la cache delle copertine | `lib/ui/screens/settings/settings_pages.dart:375` | Impostazioni > Libreria: svuota le copertine in cache | anello 5ef79b00 2026-10-22 |  |
+| FE-033 | Pulisci la cache delle copertine | `lib/ui/screens/memory/memory_app_data.dart` | Memoria > Cache > Copertine: svuota le copertine in cache, con conferma (la voce è uscita dalle Impostazioni, 186.2) | anello 5ef79b00 2026-10-22 |  |
 | FE-034 | Elimina dal dispositivo | `lib/ui/widgets/delete_tracks.dart` | Conferma ed elimina i file (anche da selezione) | libreria ba1cc555 2026-10-21 |  |
 | FE-035 | Azioni di gruppo su selezione | `lib/ui/widgets/bulk_actions.dart` | Barra di selezione: in coda, playlist, preferiti, scarica, condividi, elimina | fase 19 72ec5a06 2026-10-16 |  |
 | FE-036 | Menu azioni di un brano | `lib/ui/widgets/track_actions.dart:95 (TrackActionGroup)` | Un solo menu (foglio su telefono, menu contestuale su PC) con Raccolta, Vai a, Modifica, Coda, Altro | fase 11 94e69f20 2026-10-16 |  |
@@ -139,7 +139,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-105 | Catalogo e cache del catalogo | `lib/services/online/catalog_cache.dart` | Risposte di InnerTube tenute in cache | 30 e4981ec4 2026-10-22 |  |
 | FE-106 | Dove tieni la musica (dispositivo o streaming) | `lib/ui/screens/settings/settings_pages.dart:396` | Brani salvati in streaming oppure file sul dispositivo; streaming di default | D-575, D-665 · anello 5ef79b00 2026-10-22 | storageMode, storageModeD665 |
 | FE-107 | Qualità di streaming | `lib/ui/screens/settings/quality_tiles.dart:18 (QualityTile)` | Bassa, media, alta | 126 76a16eef 2026-11-17 | streamQuality |
-| FE-108 | Cache di streaming | `lib/ui/screens/settings/stream_cache_tile.dart` | Limite in MB e svuota; la cache del volume precedente viene tolta all'avvio | 45 1c5348a5 2026-10-25 | streamCacheMb, streamCacheVolume |
+| FE-108 | Cache di streaming | `lib/ui/screens/settings/stream_cache_tile.dart` | Limite in MB nelle Impostazioni; «Svuota» è in Memoria > Cache > Brani in streaming, con conferma (il brano in corso e la coda restano); la cache del volume precedente viene tolta all'avvio | 45 1c5348a5 2026-10-25 | streamCacheMb, streamCacheVolume |
 | FE-109 | Prepara i brani in streaming (pre-caricamento) | `lib/services/stream/stream_preparer.dart` | Porta in cache i brani in streaming prima o durante l'ascolto | D-63 · 45 1c5348a5 2026-10-25 | mobileData, mobileData.prefetch |
 | FE-110 | Pre-caricamento su rete mobile | `lib/ui/screens/settings/mobile_data_tiles.dart` | Eccezione «Pre-carica» di «Usa i dati mobili», solo telefono (D-863, D-888) | anello 5ef79b00 2026-10-22 | mobileData, mobileData.prefetch |
 | FE-111 | Brano sparito da YouTube e sostituzione | `lib/services/library/stream_availability.dart` | Cerca un sostituto di un salvato non più disponibile | 126 76a16eef 2026-11-17 |  |
@@ -213,7 +213,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-160 | Righe basse (riscopri, anni fa, più ascoltati, il tuo mese) | `lib/ui/screens/home/home_bottom_rows.dart` | Suggerimenti dalle statistiche | anello ba68cd70 2026-10-22 |  |
 | FE-161 | Daylist | `lib/ui/screens/daylist/daylist_screen.dart:39 (DaylistScreen)` | Mix che cambia con la fascia oraria e l'umore | D-433 · 104 d133f496 2026-11-09 | daylistSlots, daylistMoodTable |
 | FE-162 | Carta della Daylist | `lib/ui/screens/daylist/daylist_card.dart` | Anteprima nella Home e nelle liste di ripresa | D-433 · 104 d133f496 2026-11-09 |  |
-| FE-163 | Impostazioni Daylist (fasce, preferisci/evita) | `lib/ui/screens/settings/daylist_settings.dart` | Fasce orarie, generi da preferire o evitare, quota | D-433, D-439 · 104 d133f496 2026-11-09 | daylistSlots |
+| FE-163 | Impostazioni Daylist (fasce, preferisci/evita) | `lib/ui/screens/settings/daylist_settings.dart` | Fasce orarie, generi da preferire o evitare, quota; gruppo dentro Impostazioni > Online e download (non più una voce dell'indice) | D-433, D-439 · 104 d133f496 2026-11-09 | daylistSlots |
 | FE-164 | Tabella degli umori | `lib/ui/screens/settings/daylist_settings.dart:165 (DaylistMoodTableScreen)` | Cambia il legame fra genere e umore | D-440 · 104 d133f496 2026-11-09 | daylistMoodTable |
 | FE-165 | Mix del genere (da Cerca) | `lib/ui/screens/search/genre_screen.dart` | Coda di brani del genere, con motivi per cui non parte (Jam, offline, a consumo) | fase 80 dbaed63b 2026-11-04 |  |
 
@@ -221,9 +221,9 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-166 | Statistiche | `lib/ui/screens/stats/stats_screen.dart:29 (StatsScreen)` | Ascolti per mese e anno, più ascoltati, ora preferita, primo ascolto | fase 20 0dd62e01 2026-10-16 | recordHistory |
-| FE-167 | Memoria (tab) | `lib/ui/screens/memory/memory_screen.dart:39 (MemoryScreen)` | Anello di spazio, per cartella e formato, più pesanti, cache, dati app | D-441 · memoria 3645d5eb 2026-10-22 |  |
-| FE-168 | Dati dell'app e cache | `lib/ui/screens/memory/memory_app_data.dart` | Database, copertine, cache di ricerca/catalogo/Jam, backup dei tag, svuota | memoria 3645d5eb 2026-10-22 |  |
+| FE-166 | Statistiche | `lib/ui/screens/stats/stats_screen.dart:29 (StatsScreen)` | Ascolti per mese e anno, più ascoltati, ora preferita, primo ascolto; si apre da Memoria > Strumenti (186.2, D-889) | fase 20 0dd62e01 2026-10-16 | recordHistory |
+| FE-167 | Memoria (tab) | `lib/ui/screens/memory/memory_screen.dart:39 (MemoryScreen)` | Anello di spazio, per cartella e formato, più pesanti, cache (lista con «Svuota» per Cache generale, Copertine, Brani in streaming), Strumenti (Statistiche), dati app | D-441 · memoria 3645d5eb 2026-10-22 |  |
+| FE-168 | Dati dell'app e cache | `lib/ui/screens/memory/memory_app_data.dart` | Database, cache (Cache generale: ricerca, catalogo, Jam e immagini; Copertine; Brani in streaming), ciascuna con «Svuota» e conferma che dice la conseguenza; backup dei tag | memoria 3645d5eb 2026-10-22 |  |
 | FE-169 | Registro delle attività (foglio) | `lib/ui/widgets/activity_button.dart` | Pulsante con i lavori in corso | fase 11 41e074cb 2026-10-16 |  |
 | FE-170 | Registro (schermata) | `lib/ui/screens/activity/activity_log_screen.dart:52 (ActivityLogScreen)` | Storico filtrabile di scansione, import, download, arricchimento, errori, con «come risolvere» | import 4ba5adb1 2026-10-21 |  |
 | FE-171 | Giro di arricchimento e proposte | `lib/ui/screens/activity/enrich_round_screen.dart:44 (EnrichRoundScreen)` | Cosa ha cambiato l'ultimo giro; ProposalsScreen: proposte di riconoscimento da confermare | 69e 820016bd 2026-11-02 |  |
@@ -266,7 +266,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 |---|---|---|---|---|---|
 | FE-199 | Backup e ripristino | `lib/ui/screens/settings/backup_section.dart` | Crea file di backup, ripristina o unisci, esporta le playlist | fase 13 176cf69f 2026-10-19 | backupLastAt |
 | FE-200 | Ripristino (conferma e rapporto di unione) | `lib/ui/screens/settings/restore_dialog.dart` | Informazioni, unione o sostituzione, copia l'elenco dei brani non trovati | D-545 · fase 13 176cf69f 2026-10-19 |  |
-| FE-201 | Backup automatico | `lib/ui/screens/settings/auto_backup_tile.dart` | Settimanale; su Android in una cartella scelta; mai all'onboarding | 126 76a16eef 2026-11-17 |  |
+| FE-201 | Backup automatico | `lib/ui/screens/settings/auto_backup_tile.dart` | Settimanale; su Android in una cartella scelta; mai all'onboarding; primo elemento della pagina Backup, nel gruppo «Salva e ripristina»; senza cartella dice «Scegli dove salvarlo» (186.4) | 126 76a16eef 2026-11-17 |  |
 | FE-202 | Controllo del backup settimanale (job) | `lib/providers/startup_providers.dart:105` | All'avvio e a ogni ripresa, senza lavoro in background | 535a8d38 2026-10-20 | autoBackup, backupFolder, backupLastAt |
 | FE-203 | Trasloco da un altro dispositivo | `lib/ui/screens/move/move_screens.dart:166 (MoveRolesScreen)` | Sposta libreria e file fra due dispositivi | D-799 · 179 02f34e75 2026-12-03 | moveOfferSeen |
 | FE-204 | Trasloco: invio e ricezione | `lib/ui/screens/move/move_screens.dart:185 (MoveSendScreen)` | Invia (MoveSendScreen) o ricevi (MoveReceiveScreen) con avanzamento, riepilogo, ripresa | D-801 · 179 02f34e75 2026-12-03 |  |
@@ -296,13 +296,13 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-221 | Impostazioni (indice e pagine) | `lib/ui/screens/settings/settings_screen.dart:18 (SettingsScreen)` | Nove pagine: Aspetto, Riproduzione, Libreria, Daylist, Online, Rete, Backup, Avanzate, Scorciatoie (solo PC) | D-720 · fase 4 452a445a 2026-10-14 |  |
+| FE-221 | Impostazioni (indice e pagine) | `lib/ui/screens/settings/settings_screen.dart:18 (SettingsScreen)` | Indice a quattro gruppi con titolo (Aspetto e riproduzione: Aspetto e lingua, Riproduzione; Musica: Libreria; Online e rete: Online e download, Rete e dispositivi; Dati e informazioni: Backup, Avanzate e info), più Scorciatoie (solo PC); «Ripristina i valori ricordati» in Avanzate (186.1, D-916) | D-720 · fase 4 452a445a 2026-10-14 |  |
 | FE-222 | Riepiloghi dell'indice | `lib/ui/screens/settings/settings_summaries.dart` | Riga di sintesi per ogni pagina | anello 5ef79b00 2026-10-22 |  |
-| FE-223 | Tema e accento | `lib/ui/screens/settings/theme_tiles.dart:29 (ThemeTiles)` | Temi chiari/scuri/propri e 8 accenti | 27 65f13c36 2026-10-19 | theme, accent, customThemes |
+| FE-223 | Tema e accento | `lib/ui/screens/settings/theme_tiles.dart:29 (ThemeTiles)` | Temi chiari/scuri/propri, «Sistema» (Chiaro o Notte viola secondo il sistema, in tempo reale; D-917) e 8 accenti | 27 65f13c36 2026-10-19 | theme, accent, customThemes |
 | FE-224 | Editor del tema | `lib/ui/screens/settings/theme_editor_screen.dart:71 (ThemeEditorScreen)` | Colori, sfondo (immagine, sfumatura, copertina), avvisi di contrasto | D-13 · 27 65f13c36 2026-10-19 | customThemes |
 | FE-225 | Sfondo con immagine | `lib/services/theme/background_image.dart` | Copia l'immagine scelta per lo sfondo | 27 65f13c36 2026-10-19 | customThemes |
-| FE-226 | Sfocatura delle barre | `lib/ui/screens/settings/settings_pages.dart:203` | Solo telefono | anello 5ef79b00 2026-10-22 | blurredChrome |
-| FE-227 | Dimensione del testo | `lib/ui/screens/settings/settings_pages.dart:212` | Piccolo/normale/grande (solo telefono) | D-14 · anello 5ef79b00 2026-10-22 | fontScale |
+| FE-226 | Sfocatura delle barre | `lib/ui/screens/settings/settings_pages.dart:203` | Ogni piattaforma (dalla 186.3 anche PC) | anello 5ef79b00 2026-10-22 | blurredChrome |
+| FE-227 | Dimensione del testo | `lib/ui/screens/settings/settings_pages.dart:212` | Piccolo/normale/grande (ogni piattaforma dalla 186.3) | D-14 · anello 5ef79b00 2026-10-22 | fontScale |
 | FE-228 | Modalità compatta | `lib/ui/screens/settings/settings_pages.dart:240` | Righe più strette | anello 5ef79b00 2026-10-22 | compactMode |
 | FE-229 | Riduci le animazioni | `lib/ui/screens/settings/settings_pages.dart:245` | Anche se lo chiede il sistema | D-14 · anello 5ef79b00 2026-10-22 | reducedMotion |
 | FE-230 | Lingua | `lib/ui/screens/settings/settings_pages.dart:259` | it, en, de, es, fr, pt; riavvio per l'icona | anello 5ef79b00 2026-10-22 | language |
