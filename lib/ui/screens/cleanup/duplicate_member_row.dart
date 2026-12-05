@@ -12,7 +12,7 @@ import '../../../services/library/duplicate_finder.dart';
 import '../../theme/app_theme.dart' show ccIconDensity;
 import '../../theme/tokens.dart';
 import '../../widgets/format_utils.dart';
-import '../../widgets/track_actions.dart' show revealInFolder;
+import '../../../services/files/reveal_in_folder.dart';
 import '../memory/folder_labels.dart';
 import '../../widgets/show_msg.dart';
 

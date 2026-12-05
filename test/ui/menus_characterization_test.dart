@@ -30,7 +30,6 @@ import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/library/folders_sheet.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
-import 'package:codecore/ui/screens/settings/missing_tracks_screen.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
 import 'package:codecore/ui/shell/desktop_sidebar.dart';
 import 'package:drift/drift.dart'
@@ -446,31 +445,6 @@ void main() {
     ]);
     await h.dispose(tester);
   });
-
-  testWidgets(
-    'missing tracks, row menu: ignore, remove; «ignore» hides the row and keeps the track',
-    (tester) async {
-      _phone(tester);
-      final h = await Harness.create(tester, tracks: 2);
-      final rows = await _tracks(tester, h);
-      await tester.runAsync(
-        () => TrackRepository(h.db).markMissing({rows[0].path}, true),
-      );
-      await h.pump(tester, const MissingTracksScreen());
-      await _settle(tester);
-      expect(find.text('Song 0'), findsOneWidget);
-      expect(await _open(tester, menuButton()), ['ignore', 'remove']);
-      await tester.tap(find.text('Ignora'));
-      await _settle(tester);
-      expect(find.text('Song 0'), findsNothing);
-      expect(
-        (await _tracks(tester, h)),
-        hasLength(2),
-        reason: 'only hidden from this list',
-      );
-      await h.dispose(tester);
-    },
-  );
 
   testWidgets(
     'podcast page «podcast-menu» and the episode menus: unsubscribe; the full episode menu, download or delete file',

@@ -191,9 +191,6 @@
   "missingTracksTitle": "Fehlende Titel",
   "removeFromLibrary": "Aus Bibliothek entfernen",
   "ignore": "Ignorieren",
-  "confirmRemoveTitle": "Aus Bibliothek entfernen?",
-  "confirmRemoveBody": "Die Datei bleibt unverändert; Favoriten und Playlists dieses Titels gehen verloren.",
-  "noMissingTracks": "Keine fehlenden Titel",
   "retry": "Erneut versuchen",
   "scanFailed": "Scan fehlgeschlagen: {error}",
   "playbackError": "„{title}“ kann nicht abgespielt werden: {reason}",
@@ -710,15 +707,6 @@
   },
   "settingsLocalNetwork": "Lokales Netzwerk",
   "removeAll": "Alle entfernen",
-  "confirmRemoveAllTitle": "Alle aus der Bibliothek entfernen?",
-  "confirmRemoveAllBody": "{n} fehlende Titel werden aus der Bibliothek entfernt. Die Dateien bleiben unberührt; Favoriten und Playlist-Einträge gehen verloren.",
-  "@confirmRemoveAllBody": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "csvImportMenu": "Aus Exportify importieren (CSV)",
   "csvImportIntroTitle": "Playlist importieren",
   "csvImportIntroSource": "Die CSV-Datei erstellst du kostenlos auf der Website Exportify — exportify.net (keine App nötig).",
@@ -1567,80 +1555,12 @@
   "cleanupSection": "Mediathek aufräumen",
   "duplicatesTitle": "Duplikate",
   "duplicatesTileHint": "Derselbe Titel in mehreren Kopien oder Qualitäten",
-  "duplicatesIntro": "Sucht denselben Titel in mehreren Kopien: dieselbe Datei in zwei Ordnern oder denselben Titel in zwei Qualitäten. Vor dem Zusammenführen siehst du eine Vorschau. Favoriten, Playlists, Wiedergaben, Texte und Labels gehen auf den Titel über, den du behältst; die anderen werden nur ausgeblendet und lassen sich unter „Ausgeblendete Titel“ wiederherstellen. Keine Datei wird ohne doppelte Bestätigung gelöscht.",
-  "duplicatesSearch": "Duplikate suchen",
-  "duplicatesSearchAgain": "Erneut suchen",
-  "duplicatesReading": "Mediathek wird gelesen …",
-  "duplicatesHashing": "Dateien werden geprüft: {done} von {total}",
-  "@duplicatesHashing": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesGrouping": "Titel werden verglichen …",
-  "duplicatesFailed": "Die Suche ist fehlgeschlagen. Versuche es erneut.",
-  "duplicatesNone": "Keine Duplikate gefunden",
-  "duplicatesSummary": "{groups, plural, one{1 Gruppe} other{{groups} Gruppen}}, {hidden, plural, one{1 Titel auszublenden} other{{hidden} Titel auszublenden}}",
-  "@duplicatesSummary": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
   "duplicatesExactBadge": "Identisch",
   "duplicatesProbableBadge": "Wahrscheinlich",
   "duplicatesKeepLabel": "Behalten",
   "duplicatesPickKeep": "Tippe auf einen Titel, um ihn zu behalten",
   "duplicatesMerge": "Zusammenführen",
   "duplicatesNotDuplicates": "Keine Duplikate",
-  "duplicatesMergeAllExact": "Alle identischen zusammenführen ({count})",
-  "@duplicatesMergeAllExact": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMergeAllTitle": "Alle identischen zusammenführen?",
-  "duplicatesMergeAllBody": "{groups, plural, one{1 Gruppe} other{{groups} Gruppen}}, {hidden, plural, one{1 Titel ausgeblendet} other{{hidden} Titel ausgeblendet}}. Favoriten, Playlists, Wiedergaben und Texte gehen auf die Titel über, die bleiben.",
-  "@duplicatesMergeAllBody": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMerged": "Zusammengeführt: {count, plural, one{1 Titel ausgeblendet} other{{count} Titel ausgeblendet}}",
-  "@duplicatesMerged": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesDeleteFiles": "Auch die Dateien löschen ({count}, {size})",
-  "@duplicatesDeleteFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "duplicatesDeleteListTitle": "Diese Dateien löschen?",
   "duplicatesDeleteListBody": "Sie werden vom Gerät gelöscht und lassen sich nicht wiederherstellen. Die Titel, die du behältst, bleiben, wo sie sind.",
   "duplicatesDeleteContinue": "Weiter",
@@ -2427,16 +2347,6 @@
     }
   },
   "trackDeleteRefused": "Android hat das Löschen der Datei nicht erlaubt",
-  "reviewTitle": "Zu prüfen",
-  "reviewFilterAll": "Alle",
-  "reviewFilterNothingFound": "Nichts gefunden",
-  "reviewFilterNoLyrics": "Ohne Songtext",
-  "reviewFilterNoCover": "Ohne Cover",
-  "reviewFilterMissingData": "Fehlende Daten",
-  "reviewEmpty": "Nichts zu prüfen: bei den gesuchten Titeln fehlt nichts",
-  "reviewHint": "Titel, denen etwas fehlt. Erneut suchen oder so lassen.",
-  "reviewRetry": "Erneut versuchen",
-  "reviewDismiss": "Ignorieren",
   "reviewRetryStarted": "Suche gestartet für {count, plural, one{1 Titel} other{{count} Titel}}",
   "@reviewRetryStarted": {
     "placeholders": {
@@ -2453,27 +2363,6 @@
       }
     }
   },
-  "reviewSecondOpinionProgress": "Prüfung mit YouTube Music, {done} von {total}",
-  "@reviewSecondOpinionProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionStop": "Stopp",
-  "reviewSecondOpinionDone": "{count, plural, one{1 Titel mit YouTube Music aktualisiert} other{{count} Titel mit YouTube Music aktualisiert}}",
-  "@reviewSecondOpinionDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionThrottled": "YouTube Music hat um langsamere Anfragen gebeten: die übrigen Titel werden später geprüft",
   "activitySecondOpinion": "Zweite Meinung: {done} von {total}",
   "secondOpinionLogTitle": "Zweite Meinung",
   "secondOpinionLogEmpty": "Noch keine Titel geprüft",
@@ -3360,7 +3249,6 @@
   "playerShufflePlusLibrary": "Shuffle+ der Bibliothek",
   "playerShufflePlusLibrarySub": "Deine Bibliothek zufällig, mit Vorschlägen",
   "playerRecentlyAdded": "Zuletzt hinzugefügt",
-  "reviewSearch": "Suchen",
   "recogTitle": "Zu bestätigen",
   "recogSuggested": "{count, plural, one{1 Korrekturvorschlag} other{{count} Korrekturvorschläge. Prüfe sie einzeln oder nimm alle an.}}",
   "recogAcceptAllCount": "Alle annehmen ({count})",
@@ -4675,177 +4563,8 @@
   },
   "trashRestored": "Datei wiederhergestellt.",
   "trashRestoreFailed": "Wiederherstellung fehlgeschlagen.",
-  "healthTitle": "Bibliotheksprüfung",
-  "healthMenuEntry": "Bibliotheksprüfung ({count})",
-  "@healthMenuEntry": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthInOrder": "Titel in Ordnung",
-  "healthOutOf": "von {total}",
-  "@healthOutOf": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthSummary": "{count, plural, one{1 Titel hat} other{{count} Titel haben}} mindestens ein Problem ({percent} in Ordnung). Ein Titel kann in mehreren Kategorien stehen.",
-  "@healthSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "healthCatNoCover": "Ohne Cover",
-  "healthCatNoLyrics": "Ohne Text",
-  "healthCatMissingTags": "Fehlende Tags",
-  "healthCatMissing": "Fehlende Dateien",
-  "healthCatBroken": "Defekte Dateien",
-  "healthCatLowQuality": "Niedrige Qualität",
-  "healthCatUnavailable": "Online nicht mehr verfügbar",
-  "healthCatDuplicates": "Duplikate",
-  "healthTracksUnit": "{count, plural, one{{count} Titel} other{{count} Titel}}",
-  "@healthTracksUnit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "healthDupUnit": "Titelgruppen",
-  "healthNotChecked": "Nicht geprüft",
-  "healthCheck": "Prüfen",
-  "healthChecking": "{done} von {total}",
-  "@healthChecking": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCheckPartial": "Prüfung abgebrochen: YouTube verlangt langsameres Vorgehen. Das Ergebnis ist unvollständig.",
-  "healthEnrich": "{count, plural, one{1 Titel anreichern} other{{count} Titel anreichern}}",
-  "@healthEnrich": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCoverSearch": "Cover suchen",
-  "healthHide": "Ausblenden",
-  "healthWriteTags": "Tags in Dateien schreiben",
-  "healthSelectAll": "Alle {count}",
-  "@healthSelectAll": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthBarNote": "Anreichern lässt ein von Hand gesetztes Cover unberührt. Tags landen nur in den Dateien, wenn das Schreiben aktiv ist.",
-  "healthRemoveTitle": "{count, plural, one{1 Titel aus der Bibliothek entfernen?} other{{count} Titel aus der Bibliothek entfernen?}}",
-  "@healthRemoveTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthRemoveBodyFiles": "Die Dateien sind nicht mehr da. Favoriten und Playlists dieser Titel gehen verloren.",
-  "healthRemoveBodyStreams": "Sie bleiben in Playlists und Verlauf; nur die Bibliothek verlassen sie.",
-  "healthRemoved": "{count, plural, one{1 Titel aus der Bibliothek entfernt} other{{count} Titel aus der Bibliothek entfernt}}",
-  "@healthRemoved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthHidden": "{count, plural, one{1 Titel ausgeblendet} other{{count} Titel ausgeblendet}}",
-  "@healthHidden": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthTagsWritten": "Tags geschrieben: {done} von {total}",
-  "@healthTagsWritten": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthEmpty": "Hier gibt es nichts zu beheben",
   "healthBetterVersion": "Bessere Version",
-  "healthKeepThis": "Diesen behalten",
-  "healthDupGroup": "Gruppe {index} von {total}",
-  "@healthDupGroup": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthDupHint": "Gleicher Song, Länge innerhalb von 3 s. Wähle, welcher bleibt.",
-  "healthDupNote": "Die andere Kopie wird ausgeblendet, ihre Datei bleibt. Playlists, Wiedergaben, Favorit und Texte gehen an die behaltene Kopie.",
-  "healthCopies": "{count} Kopien",
-  "@healthCopies": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPlays": "{count, plural, one{1 Wiedergabe} other{{count} Wiedergaben}}",
-  "@healthPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "healthCompare": "Vergleichen",
-  "healthOtherGroups": "Weitere Gruppen",
-  "healthHeaderSentence": "{inOrder} von {total} Titeln in Ordnung",
-  "@healthHeaderSentence": {
-    "placeholders": {
-      "inOrder": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthKeepThisLabel": "Diesen behalten: {detail}",
-  "@healthKeepThisLabel": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "homeYearsAgo": "{count, plural, one{Vor 1 Jahr} other{Vor {count} Jahren}}",
   "@homeYearsAgo": {
     "placeholders": {
@@ -5085,5 +4804,192 @@
     }
   },
   "moveWaitOldBody": "Öffne auf dem anderen Gerät „Von hier senden“: ich warte, bis es bereit ist.",
-  "moveStoppedByOld": "Das andere Gerät hat den Umzug gestoppt. Was schon angekommen ist, bleibt: du kannst später fortsetzen."
+  "moveStoppedByOld": "Das andere Gerät hat den Umzug gestoppt. Was schon angekommen ist, bleibt: du kannst später fortsetzen.",
+  "lcheckTitle": "Bibliothek prüfen",
+  "lcheckInOrder": "Titel in Ordnung",
+  "lcheckOutOf": "von {total}",
+  "@lcheckOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSummary": "{count, plural, one{1 Titel hat} other{{count} Titel haben}} mindestens ein Problem. Ein Titel kann in mehreren Abschnitten stehen.",
+  "@lcheckSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckBarLabel": "{inOrder} von {total} Titeln in Ordnung",
+  "@lcheckBarLabel": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "inOrder": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSectionsCount": "{count, plural, one{1 Prüfung, eine Regel} other{{count} Prüfungen, je eine Regel}}",
+  "@lcheckSectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckNothingFoundTitle": "Online nichts gefunden",
+  "lcheckNothingFoundSub": "Die Online-Suche fand keine Daten",
+  "lcheckNothingFoundRule": "Regel: Die Online-Suche fand nichts und du hast nicht „Passt so“ gewählt.",
+  "lcheckNothingFoundEmpty": "Keine Titel ohne Online-Ergebnis.",
+  "lcheckMissingTagsTitle": "Ohne Daten",
+  "lcheckMissingTagsSub": "Künstler, Album, Jahr oder Genre fehlt in den Tags",
+  "lcheckMissingTagsRule": "Regel: In den Tags fehlt Künstler, Album, Jahr oder Genre.",
+  "lcheckMissingTagsEmpty": "Alle Titel haben Künstler, Album, Jahr und Genre.",
+  "lcheckNoCoverTitle": "Ohne Cover",
+  "lcheckNoCoverSub": "Kein Bild in der Datei oder im Ordner",
+  "lcheckNoCoverRule": "Regel: Der Titel hat kein Cover.",
+  "lcheckNoCoverEmpty": "Alle Titel haben ein Cover.",
+  "lcheckNoLyricsTitle": "Ohne Text",
+  "lcheckNoLyricsSub": "Weder synchron noch einfach",
+  "lcheckNoLyricsRule": "Regel: Der Titel hat weder synchronen noch einfachen Text.",
+  "lcheckNoLyricsEmpty": "Alle Titel haben einen Text.",
+  "lcheckMissingTitle": "Nicht gefunden",
+  "lcheckMissingSub": "Datei nicht mehr auf dem Gerät",
+  "lcheckMissingRule": "Regel: Die Datei liegt nicht mehr am gespeicherten Pfad. Der Titel bleibt in Playlists, bis du ihn entfernst.",
+  "lcheckMissingEmpty": "Alle Dateien sind an ihrem Platz.",
+  "lcheckDuplicatesTitle": "Duplikate",
+  "lcheckDuplicatesSub": "{count, plural, one{1 Gruppe} other{{count} Gruppen}}",
+  "@lcheckDuplicatesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDuplicatesRule": "Regel: gleiche Aufnahme, Länge innerhalb von 3 s. Als „Keine Duplikate“ markierte Gruppen zählen nicht.",
+  "lcheckDuplicatesEmpty": "Keine Duplikate zum Zusammenführen.",
+  "lcheckBrokenTitle": "Defekte Dateien",
+  "lcheckBrokenSub": "Lassen sich nicht öffnen oder sind beschädigt",
+  "lcheckBrokenRule": "Regel: Die Datei ist da, hat aber keine lesbare Länge oder ist leer.",
+  "lcheckBrokenEmpty": "Keine defekten Dateien.",
+  "lcheckLowQualityTitle": "Niedrige Qualität",
+  "lcheckLowQualitySub": "Unter 128 kbps",
+  "lcheckLowQualityRule": "Regel: verlustbehaftetes Format unter 128 kbps.",
+  "lcheckLowQualityEmpty": "Keine Titel unter 128 kbps.",
+  "lcheckUnavailableTitle": "Online nicht mehr verfügbar",
+  "lcheckUnavailableSub": "Titel aus dem Online-Katalog entfernt",
+  "lcheckUnavailableRule": "Regel: Der von YouTube gespeicherte Titel lässt sich online nicht mehr öffnen.",
+  "lcheckUnavailableEmpty": "Alle gespeicherten Titel sind noch online.",
+  "lcheckSearch": "Suchen",
+  "lcheckSearchAll": "Alle suchen ({count})",
+  "@lcheckSearchAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRetry": "Erneut",
+  "lcheckRelocate": "Wiederfinden",
+  "lcheckHide": "Ausblenden",
+  "lcheckDismiss": "Passt so",
+  "lcheckIgnoreAll": "Ignorieren …",
+  "lcheckIgnoreTitle": "{count, plural, one{1 Titel ignorieren?} other{{count} Titel ignorieren?}}",
+  "@lcheckIgnoreTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckIgnoreBody": "Die Titel verlassen diesen Abschnitt. Ausgeblendete findest du unter „Ausgeblendete Titel“.",
+  "lcheckShowMore": "{count} weitere zeigen",
+  "@lcheckShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveAll": "Aus der Bibliothek entfernen ({count})",
+  "@lcheckRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveNote": "Du musst bestätigen: die Datei bleibt unberührt.",
+  "lcheckRemoveTitle": "{count, plural, one{1 Titel aus der Bibliothek entfernen?} other{{count} Titel aus der Bibliothek entfernen?}}",
+  "@lcheckRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveBodyFiles": "Die Dateien sind weg. Favoriten und Playlists dieser Titel gehen verloren.",
+  "lcheckRemoveBodyStreams": "Sie bleiben in Playlists und Verlauf; sie verlassen nur die Bibliothek.",
+  "lcheckRemoved": "{count, plural, one{1 Titel aus der Bibliothek entfernt} other{{count} Titel aus der Bibliothek entfernt}}",
+  "@lcheckRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckHidden": "{count, plural, one{1 Titel ausgeblendet} other{{count} Titel ausgeblendet}}",
+  "@lcheckHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDismissed": "{count, plural, one{1 Titel ignoriert} other{{count} Titel ignoriert}}",
+  "@lcheckDismissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckMerged": "{count, plural, one{1 Kopie ausgeblendet} other{{count} Kopien ausgeblendet}}",
+  "@lcheckMerged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRescanStarted": "Scan gestartet: in den Bibliotheksordnern verschobene Dateien kommen von selbst zurück.",
+  "lcheckCheckNow": "Jetzt prüfen",
+  "lcheckNotChecked": "Nicht geprüft.",
+  "lcheckNotCheckedBody": "Die Prüfung nutzt das Netz und startet nicht von selbst: keine Zahl, bis du sie startest.",
+  "lcheckChecking": "{done} von {total}",
+  "@lcheckChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckPartial": "Prüfung abgebrochen: YouTube hat um Verlangsamung gebeten. Das Ergebnis ist unvollständig.",
+  "lcheckRecheck": "Erneut prüfen",
+  "lcheckCheckedOn": "{count} Titel geprüft.",
+  "@lcheckCheckedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

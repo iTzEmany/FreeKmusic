@@ -47,7 +47,8 @@ import 'enrich_library_tile.dart';
 import 'equalizer_screen.dart';
 import 'log_export_tile.dart';
 import 'report_issue_tile.dart';
-import 'missing_tracks_screen.dart';
+import '../../../providers/library_check_providers.dart' show LibraryCheckSection;
+import '../library/library_check_screen.dart';
 import 'transition_settings_tiles.dart';
 import 'resume_devices_tiles.dart';
 import 'speaker_jam_tiles.dart';
@@ -378,11 +379,7 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
           ListTile(
             leading: const Icon(Icons.report_problem_outlined),
             title: Text(l.missingTracksCount(missing.length)),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const MissingTracksScreen(),
-              ),
-            ),
+            onTap: () => LibraryCheckScreen.open(context, ref, section: LibraryCheckSection.missing),
           ),
       ],
     ),

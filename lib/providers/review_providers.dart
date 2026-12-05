@@ -41,13 +41,6 @@ final reviewTracksProvider = StreamProvider.autoDispose<List<Track>>(
       .watch(dismissed: ref.watch(reviewDismissedProvider)),
 );
 
-/// Only the number, for the Library entry.
-final reviewCountProvider = StreamProvider.autoDispose<int>(
-  (ref) => ref
-      .watch(reviewQueriesProvider)
-      .watchCount(dismissed: ref.watch(reviewDismissedProvider)),
-);
-
 enum ReviewRetryResult { started, busy }
 
 class ReviewActions {

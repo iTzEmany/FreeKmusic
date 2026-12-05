@@ -21,12 +21,12 @@ import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/track_actions.dart';
-import '../cleanup/duplicates_screen.dart';
+import '../../../providers/library_check_providers.dart' show LibraryCheckSection;
+import '../library/library_check_screen.dart';
 import '../library/album_detail_screen.dart';
 import '../library/favorites_screen.dart';
 import '../library/library_shortcuts.dart';
 import '../playlists/playlist_detail_screen.dart';
-import '../settings/missing_tracks_screen.dart';
 import '../stats/stats_screen.dart' show formatListened;
 import 'folder_labels.dart';
 import 'memory_app_data.dart';
@@ -462,14 +462,13 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
             meta: dup.phase == DuplicatePhase.done
                 ? l.memoryDuplicateGroups(dup.groups.length)
                 : null,
-            onTap: () => ShellNav.open<void>(context, const DuplicatesScreen()),
+            onTap: () => LibraryCheckScreen.open(context, ref, section: LibraryCheckSection.duplicates),
           ),
           LibraryShortcut(
             label: l.missingTracksTitle,
             icon: Icons.link_off_rounded,
             meta: missing == null ? null : l.tracksCount(missing),
-            onTap: () =>
-                ShellNav.open<void>(context, const MissingTracksScreen()),
+            onTap: () => LibraryCheckScreen.open(context, ref, section: LibraryCheckSection.missing),
           ),
         ],
       ),

@@ -77,8 +77,9 @@ class LibraryCheckRepository {
 
   Future<List<Track>> rows(LibraryCheckSection s) async {
     if (s == LibraryCheckSection.duplicates ||
-        s == LibraryCheckSection.unavailable)
+        s == LibraryCheckSection.unavailable) {
       return const [];
+    }
     return lightSelect(
       _db,
       _db.select(_db.tracks)

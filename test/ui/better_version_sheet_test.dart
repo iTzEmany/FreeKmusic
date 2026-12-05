@@ -5,7 +5,7 @@ import 'dart:ui' show SemanticsAction;
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/better_version_providers.dart';
-import 'package:codecore/providers/library_health_ops.dart';
+import 'package:codecore/providers/library_check_providers.dart';
 import 'package:codecore/providers/preview_providers.dart';
 import 'package:codecore/services/audio/preview_player.dart' show PreviewState;
 import 'package:codecore/services/library/app_trash.dart';
@@ -175,26 +175,26 @@ void main() {
     expect(svc.replaced, 0);
   });
 
-  testWidgets('a good replace refreshes the health counts (a stale label or list is a bug)', (tester) async {
+  testWidgets('a good replace refreshes the check counts (a stale label or list is a bug)', (tester) async {
     var builds = 0;
     final svc = await open(
       tester,
       extra: [
-        healthSummaryProvider.overrideWith((ref) async {
+        libraryCheckSummaryProvider.overrideWith((ref) async {
           builds++;
-          return const HealthSummary({}, library: 0, withProblem: 0);
+          return (total: 0, withProblem: 0);
         }),
       ],
     );
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    await c.read(healthSummaryProvider.future);
+    await c.read(libraryCheckSummaryProvider.future);
     expect(builds, 1);
     await tester.tap(find.byTooltip('Ascolta la versione trovata'));
     await tester.pump();
     await tester.tap(find.text('Sostituisci'));
     await tester.pumpAndSettle();
     expect(svc.replaced, 1);
-    await c.read(healthSummaryProvider.future);
+    await c.read(libraryCheckSummaryProvider.future);
     expect(builds, 2);
   });
 

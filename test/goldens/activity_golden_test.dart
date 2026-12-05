@@ -8,11 +8,12 @@ import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/activity_log_repository.dart';
 import 'package:codecore/data/repositories/credits_repository.dart' show mergeDetails;
+import 'package:codecore/providers/library_check_providers.dart' show LibraryCheckSection;
 import 'package:codecore/providers/second_opinion_providers.dart';
 import 'package:codecore/services/recognition/track_identity.dart';
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/screens/activity/proposals_screen.dart';
-import 'package:codecore/ui/screens/library/review_screen.dart';
+import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:drift/drift.dart' show Value;
@@ -95,7 +96,7 @@ Future<void> _seedLog(Shot s) async {
 }
 
 /// Tracks of «Da revisionare» with different reasons.
-Future<void> _seedReview(Shot s) => s.tester.runAsync(() async {
+Future<void> _seedCheck(Shot s) => s.tester.runAsync(() async {
       final ids = s.seed.trackIds;
       Future<void> set(int id, String sql) => s.h.db.customUpdate('UPDATE tracks SET $sql WHERE id = $id');
       await set(ids[0], 'enrich_status = 2');
@@ -143,12 +144,12 @@ void main() {
                 await s.expectGolden('${t}_proposals.png');
               }));
 
-          testWidgets('${light ? 'light_' : ''}review', (tester) => withGoldenShot(tester, size, (s) async {
-                await _seedReview(s);
-                await s.show(const ReviewScreen(), textScale: scale, theme: theme, accent: accent, extra: [
+          testWidgets('${light ? 'light_' : ''}check', (tester) => withGoldenShot(tester, size, (s) async {
+                await _seedCheck(s);
+                await s.show(const LibraryCheckScreen(initialSection: LibraryCheckSection.noCover), textScale: scale, theme: theme, accent: accent, extra: [
                   secondOpinionJobProvider.overrideWith(_NoJob.new),
                 ]);
-                await s.expectGolden('${t}_review.png');
+                await s.expectGolden('${t}_check.png');
               }));
         }
       });

@@ -526,16 +526,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ignore => 'Ignorer';
 
   @override
-  String get confirmRemoveTitle => 'Retirer de la bibliothèque ?';
-
-  @override
-  String get confirmRemoveBody =>
-      'Le fichier n’est pas modifié ; les favoris et playlists de ce titre seront perdus.';
-
-  @override
-  String get noMissingTracks => 'Aucun titre manquant';
-
-  @override
   String get retry => 'Réessayer';
 
   @override
@@ -1686,14 +1676,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeAll => 'Tout retirer';
-
-  @override
-  String get confirmRemoveAllTitle => 'Tout retirer de la bibliothèque ?';
-
-  @override
-  String confirmRemoveAllBody(int n) {
-    return '$n titres introuvables seront retirés de la bibliothèque. Les fichiers ne sont pas modifiés ; les favoris et playlists de ces titres seront perdus.';
-  }
 
   @override
   String get csvImportMenu => 'Importer depuis Exportify (CSV)';
@@ -3129,50 +3111,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le même morceau en plusieurs copies ou qualités';
 
   @override
-  String get duplicatesIntro =>
-      'Cherche le même morceau en plusieurs copies : le même fichier dans deux dossiers ou le même morceau en deux qualités. Un aperçu s’affiche avant toute fusion. Favoris, playlists, écoutes, paroles et étiquettes passent au morceau conservé ; les autres sont seulement masqués et se rétablissent depuis « Morceaux masqués ». Aucun fichier n’est supprimé sans une double confirmation.';
-
-  @override
-  String get duplicatesSearch => 'Chercher les doublons';
-
-  @override
-  String get duplicatesSearchAgain => 'Chercher à nouveau';
-
-  @override
-  String get duplicatesReading => 'Lecture de la bibliothèque…';
-
-  @override
-  String duplicatesHashing(int done, int total) {
-    return 'Vérification des fichiers : $done sur $total';
-  }
-
-  @override
-  String get duplicatesGrouping => 'Comparaison des morceaux…';
-
-  @override
-  String get duplicatesFailed => 'La recherche a échoué. Réessaie.';
-
-  @override
-  String get duplicatesNone => 'Aucun doublon trouvé';
-
-  @override
-  String duplicatesSummary(int groups, int hidden) {
-    String _temp0 = intl.Intl.pluralLogic(
-      groups,
-      locale: localeName,
-      other: '$groups groupes',
-      one: '1 groupe',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      hidden,
-      locale: localeName,
-      other: '$hidden morceaux à masquer',
-      one: '1 morceau à masquer',
-    );
-    return '$_temp0, $_temp1';
-  }
-
-  @override
   String get duplicatesExactBadge => 'Identiques';
 
   @override
@@ -3189,47 +3127,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get duplicatesNotDuplicates => 'Pas des doublons';
-
-  @override
-  String duplicatesMergeAllExact(int count) {
-    return 'Fusionner tous les identiques ($count)';
-  }
-
-  @override
-  String get duplicatesMergeAllTitle => 'Fusionner tous les identiques ?';
-
-  @override
-  String duplicatesMergeAllBody(int groups, int hidden) {
-    String _temp0 = intl.Intl.pluralLogic(
-      groups,
-      locale: localeName,
-      other: '$groups groupes',
-      one: '1 groupe',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      hidden,
-      locale: localeName,
-      other: '$hidden morceaux masqués',
-      one: '1 morceau masqué',
-    );
-    return '$_temp0, $_temp1. Favoris, playlists, écoutes et paroles passent aux morceaux conservés.';
-  }
-
-  @override
-  String duplicatesMerged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count morceaux masqués',
-      one: '1 morceau masqué',
-    );
-    return 'Fusionné : $_temp0';
-  }
-
-  @override
-  String duplicatesDeleteFiles(int count, String size) {
-    return 'Supprimer aussi les fichiers ($count, $size)';
-  }
 
   @override
   String get duplicatesDeleteListTitle => 'Supprimer ces fichiers ?';
@@ -4384,38 +4281,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Android n’a pas autorisé la suppression du fichier';
 
   @override
-  String get reviewTitle => 'À vérifier';
-
-  @override
-  String get reviewFilterAll => 'Tous';
-
-  @override
-  String get reviewFilterNothingFound => 'Rien trouvé';
-
-  @override
-  String get reviewFilterNoLyrics => 'Sans paroles';
-
-  @override
-  String get reviewFilterNoCover => 'Sans pochette';
-
-  @override
-  String get reviewFilterMissingData => 'Données manquantes';
-
-  @override
-  String get reviewEmpty =>
-      'Rien à vérifier : aucun titre recherché n’a de lacune';
-
-  @override
-  String get reviewHint =>
-      'Titres auxquels il manque quelque chose. Cherchez à nouveau ou laissez-les ainsi.';
-
-  @override
-  String get reviewRetry => 'Réessayer';
-
-  @override
-  String get reviewDismiss => 'Ignorer';
-
-  @override
   String reviewRetryStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4436,29 +4301,6 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String reviewSecondOpinionProgress(int done, int total) {
-    return 'Vérification avec YouTube Music, $done sur $total';
-  }
-
-  @override
-  String get reviewSecondOpinionStop => 'Arrêter';
-
-  @override
-  String reviewSecondOpinionDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count titres mis à jour avec YouTube Music',
-      one: '1 titre mis à jour avec YouTube Music',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get reviewSecondOpinionThrottled =>
-      'YouTube Music a demandé de ralentir : les titres restants seront vérifiés plus tard';
 
   @override
   String activitySecondOpinion(int done, int total) {
@@ -6352,9 +6194,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playerRecentlyAdded => 'Ajoutés depuis peu';
-
-  @override
-  String get reviewSearch => 'Chercher';
 
   @override
   String get recogTitle => 'À confirmer';
@@ -9307,217 +9146,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trashRestoreFailed => 'Échec de la restauration.';
 
   @override
-  String get healthTitle => 'Contrôle de la bibliothèque';
-
-  @override
-  String healthMenuEntry(String count) {
-    return 'Contrôle de la bibliothèque ($count)';
-  }
-
-  @override
-  String get healthInOrder => 'Titres en ordre';
-
-  @override
-  String healthOutOf(String total) {
-    return 'sur $total';
-  }
-
-  @override
-  String healthSummary(int count, String percent) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count titres ont',
-      one: '1 titre a',
-    );
-    return '$_temp0 au moins un problème ($percent en ordre). Un titre peut figurer dans plusieurs catégories.';
-  }
-
-  @override
-  String get healthCatNoCover => 'Sans pochette';
-
-  @override
-  String get healthCatNoLyrics => 'Sans paroles';
-
-  @override
-  String get healthCatMissingTags => 'Tags manquants';
-
-  @override
-  String get healthCatMissing => 'Fichiers disparus';
-
-  @override
-  String get healthCatBroken => 'Fichiers corrompus';
-
-  @override
-  String get healthCatLowQuality => 'Basse qualité';
-
-  @override
-  String get healthCatUnavailable => 'Plus disponibles en ligne';
-
-  @override
-  String get healthCatDuplicates => 'Doublons';
-
-  @override
-  String healthTracksUnit(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString titres',
-      one: '$countString titre',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get healthDupUnit => 'groupes de titres';
-
-  @override
-  String get healthNotChecked => 'Non vérifié';
-
-  @override
-  String get healthCheck => 'Vérifier';
-
-  @override
-  String healthChecking(int done, int total) {
-    return '$done sur $total';
-  }
-
-  @override
-  String get healthCheckPartial =>
-      'Vérification interrompue : YouTube a demandé de ralentir. Le résultat est partiel.';
-
-  @override
-  String healthEnrich(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Enrichir $count titres',
-      one: 'Enrichir 1 titre',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get healthCoverSearch => 'Chercher la pochette';
-
-  @override
-  String get healthHide => 'Masquer';
-
-  @override
-  String get healthWriteTags => 'Écrire les tags dans les fichiers';
-
-  @override
-  String healthSelectAll(String count) {
-    return 'Tous les $count';
-  }
-
-  @override
-  String get healthBarNote =>
-      'Enrichir ne touche pas la pochette choisie à la main. Les tags vont dans les fichiers seulement si l’écriture est activée.';
-
-  @override
-  String healthRemoveTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Retirer $count titres de la bibliothèque ?',
-      one: 'Retirer 1 titre de la bibliothèque ?',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get healthRemoveBodyFiles =>
-      'Les fichiers n’existent plus. Vous perdez les favoris et les playlists de ces titres.';
-
-  @override
-  String get healthRemoveBodyStreams =>
-      'Ils restent dans les playlists et l’historique ; ils quittent seulement la bibliothèque.';
-
-  @override
-  String healthRemoved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count titres retirés de la bibliothèque',
-      one: '1 titre retiré de la bibliothèque',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String healthHidden(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count titres masqués',
-      one: '1 titre masqué',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String healthTagsWritten(int done, int total) {
-    return 'Tags écrits : $done sur $total';
-  }
-
-  @override
-  String get healthEmpty => 'Rien à corriger ici';
-
-  @override
   String get healthBetterVersion => 'Meilleure version';
 
   @override
-  String get healthKeepThis => 'Garder celui-ci';
-
-  @override
-  String healthDupGroup(int index, int total) {
-    return 'Groupe $index sur $total';
-  }
-
-  @override
-  String get healthDupHint =>
-      'Même chanson, durée à 3 s près. Choisissez laquelle garder.';
-
-  @override
-  String get healthDupNote =>
-      'L’autre copie est masquée, son fichier reste. Playlists, écoutes, favori et paroles passent à la copie gardée.';
-
-  @override
-  String healthCopies(int count) {
-    return '$count copies';
-  }
-
-  @override
-  String healthPlays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count écoutes',
-      one: '1 écoute',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get healthCompare => 'Comparer';
-
-  @override
-  String get healthOtherGroups => 'Autres groupes';
-
-  @override
-  String healthHeaderSentence(String inOrder, String total) {
-    return '$inOrder titres sur $total en ordre';
-  }
-
-  @override
-  String healthKeepThisLabel(String detail) {
-    return 'Garder celui-ci : $detail';
-  }
 
   @override
   String homeYearsAgo(int count) {
@@ -9915,4 +9547,314 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get moveStoppedByOld =>
       'L’autre appareil a arrêté le déménagement. Ce qui est déjà arrivé reste : tu peux reprendre plus tard.';
+
+  @override
+  String get lcheckTitle => 'Contrôle de la bibliothèque';
+
+  @override
+  String get lcheckInOrder => 'Titres en ordre';
+
+  @override
+  String lcheckOutOf(String total) {
+    return 'sur $total';
+  }
+
+  @override
+  String lcheckSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres ont',
+      one: '1 titre a',
+    );
+    return '$_temp0 au moins un problème. Un titre peut figurer dans plusieurs sections.';
+  }
+
+  @override
+  String lcheckBarLabel(String total, String inOrder) {
+    return '$inOrder titres en ordre sur $total';
+  }
+
+  @override
+  String lcheckSectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contrôles, une règle chacun',
+      one: '1 contrôle, une règle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lcheckNothingFoundTitle => 'Rien trouvé en ligne';
+
+  @override
+  String get lcheckNothingFoundSub => 'La recherche en ligne n’a rien donné';
+
+  @override
+  String get lcheckNothingFoundRule =>
+      'Règle : la recherche en ligne n’a rien trouvé et vous n’avez pas choisi « C’est bon comme ça ».';
+
+  @override
+  String get lcheckNothingFoundEmpty => 'Aucun titre sans résultat en ligne.';
+
+  @override
+  String get lcheckMissingTagsTitle => 'Sans données';
+
+  @override
+  String get lcheckMissingTagsSub =>
+      'Artiste, album, année ou genre manquant dans les tags';
+
+  @override
+  String get lcheckMissingTagsRule =>
+      'Règle : les tags n’ont pas l’artiste, l’album, l’année ou le genre.';
+
+  @override
+  String get lcheckMissingTagsEmpty =>
+      'Tous les titres ont artiste, album, année et genre.';
+
+  @override
+  String get lcheckNoCoverTitle => 'Sans pochette';
+
+  @override
+  String get lcheckNoCoverSub => 'Aucune image dans le fichier ni le dossier';
+
+  @override
+  String get lcheckNoCoverRule => 'Règle : le titre n’a pas de pochette.';
+
+  @override
+  String get lcheckNoCoverEmpty => 'Tous les titres ont une pochette.';
+
+  @override
+  String get lcheckNoLyricsTitle => 'Sans paroles';
+
+  @override
+  String get lcheckNoLyricsSub => 'Ni synchronisées ni simples';
+
+  @override
+  String get lcheckNoLyricsRule =>
+      'Règle : le titre n’a ni paroles synchronisées ni paroles simples.';
+
+  @override
+  String get lcheckNoLyricsEmpty => 'Tous les titres ont des paroles.';
+
+  @override
+  String get lcheckMissingTitle => 'Introuvables';
+
+  @override
+  String get lcheckMissingSub => 'Fichier absent de l’appareil';
+
+  @override
+  String get lcheckMissingRule =>
+      'Règle : le fichier n’est plus au chemin enregistré. Le titre reste dans les playlists tant que vous ne le retirez pas.';
+
+  @override
+  String get lcheckMissingEmpty => 'Tous les fichiers sont à leur place.';
+
+  @override
+  String get lcheckDuplicatesTitle => 'Doublons';
+
+  @override
+  String lcheckDuplicatesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groupes',
+      one: '1 groupe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lcheckDuplicatesRule =>
+      'Règle : même enregistrement, durée à 3 s près. Les groupes marqués « Pas des doublons » ne comptent pas.';
+
+  @override
+  String get lcheckDuplicatesEmpty => 'Aucun doublon à fusionner.';
+
+  @override
+  String get lcheckBrokenTitle => 'Fichiers corrompus';
+
+  @override
+  String get lcheckBrokenSub => 'Ne s’ouvrent pas ou sont abîmés';
+
+  @override
+  String get lcheckBrokenRule =>
+      'Règle : le fichier est là mais sans durée lisible ou vide.';
+
+  @override
+  String get lcheckBrokenEmpty => 'Aucun fichier corrompu.';
+
+  @override
+  String get lcheckLowQualityTitle => 'Basse qualité';
+
+  @override
+  String get lcheckLowQualitySub => 'Moins de 128 kbps';
+
+  @override
+  String get lcheckLowQualityRule => 'Règle : format avec perte sous 128 kbps.';
+
+  @override
+  String get lcheckLowQualityEmpty => 'Aucun titre sous 128 kbps.';
+
+  @override
+  String get lcheckUnavailableTitle => 'Plus disponibles en ligne';
+
+  @override
+  String get lcheckUnavailableSub => 'Titre retiré du catalogue en ligne';
+
+  @override
+  String get lcheckUnavailableRule =>
+      'Règle : le titre enregistré depuis YouTube ne s’ouvre plus en ligne.';
+
+  @override
+  String get lcheckUnavailableEmpty =>
+      'Tous les titres enregistrés sont encore en ligne.';
+
+  @override
+  String get lcheckSearch => 'Chercher';
+
+  @override
+  String lcheckSearchAll(int count) {
+    return 'Tout chercher ($count)';
+  }
+
+  @override
+  String get lcheckRetry => 'Réessayer';
+
+  @override
+  String get lcheckRelocate => 'Retrouver';
+
+  @override
+  String get lcheckHide => 'Masquer';
+
+  @override
+  String get lcheckDismiss => 'C’est bon comme ça';
+
+  @override
+  String get lcheckIgnoreAll => 'Ignorer…';
+
+  @override
+  String lcheckIgnoreTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ignorer $count titres ?',
+      one: 'Ignorer 1 titre ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lcheckIgnoreBody =>
+      'Les titres quittent cette section. Les masqués reviennent depuis « Titres masqués ».';
+
+  @override
+  String lcheckShowMore(int count) {
+    return 'Afficher $count de plus';
+  }
+
+  @override
+  String lcheckRemoveAll(int count) {
+    return 'Retirer de la bibliothèque ($count)';
+  }
+
+  @override
+  String get lcheckRemoveNote =>
+      'Une confirmation est demandée : le fichier n’est pas touché.';
+
+  @override
+  String lcheckRemoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer $count titres de la bibliothèque ?',
+      one: 'Retirer 1 titre de la bibliothèque ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lcheckRemoveBodyFiles =>
+      'Les fichiers n’existent plus. Vous perdez favoris et playlists de ces titres.';
+
+  @override
+  String get lcheckRemoveBodyStreams =>
+      'Ils restent dans les playlists et l’historique ; ils quittent seulement la bibliothèque.';
+
+  @override
+  String lcheckRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres retirés de la bibliothèque',
+      one: '1 titre retiré de la bibliothèque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lcheckHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres masqués',
+      one: '1 titre masqué',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lcheckDismissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres ignorés',
+      one: '1 titre ignoré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lcheckMerged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copies masquées',
+      one: '1 copie masquée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lcheckRescanStarted =>
+      'Analyse lancée : les fichiers déplacés dans les dossiers de la bibliothèque reviennent seuls.';
+
+  @override
+  String get lcheckCheckNow => 'Vérifier maintenant';
+
+  @override
+  String get lcheckNotChecked => 'Non vérifié.';
+
+  @override
+  String get lcheckNotCheckedBody =>
+      'Le contrôle utilise le réseau et ne démarre pas seul : aucun chiffre tant que vous ne le lancez pas.';
+
+  @override
+  String lcheckChecking(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String get lcheckPartial =>
+      'Contrôle interrompu : YouTube a demandé de ralentir. Le résultat est partiel.';
+
+  @override
+  String get lcheckRecheck => 'Revérifier';
+
+  @override
+  String lcheckCheckedOn(int count) {
+    return '$count titres vérifiés.';
+  }
 }

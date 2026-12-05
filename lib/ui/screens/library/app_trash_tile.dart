@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/better_version_providers.dart';
-import '../../../providers/library_health_ops.dart';
+import '../../../providers/library_check_providers.dart';
 import '../../../services/library/app_trash.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
@@ -42,7 +42,7 @@ class _TrashListState extends ConsumerState<_TrashList> {
     setState(() {});
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final ops = ref.read(libraryHealthOpsProvider);
+    final ops = ref.read(libraryCheckActionsProvider);
     final r = await ref.read(appTrashProvider).restore(e);
     ops.refresh(); // the row's values changed: counts, lists and this list follow
     if (mounted) setState(() => _running.remove(e.dir));

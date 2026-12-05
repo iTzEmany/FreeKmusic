@@ -916,24 +916,6 @@ abstract class AppLocalizations {
   /// **'Ignora'**
   String get ignore;
 
-  /// No description provided for @confirmRemoveTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovere dalla libreria?'**
-  String get confirmRemoveTitle;
-
-  /// No description provided for @confirmRemoveBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Il file non viene toccato; perdi preferiti e playlist di questo brano.'**
-  String get confirmRemoveBody;
-
-  /// No description provided for @noMissingTracks.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun brano mancante'**
-  String get noMissingTracks;
-
   /// No description provided for @retry.
   ///
   /// In it, this message translates to:
@@ -2817,18 +2799,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Rimuovi tutti'**
   String get removeAll;
-
-  /// No description provided for @confirmRemoveAllTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovere tutti dalla libreria?'**
-  String get confirmRemoveAllTitle;
-
-  /// No description provided for @confirmRemoveAllBody.
-  ///
-  /// In it, this message translates to:
-  /// **'{n} brani non trovati verranno tolti dalla libreria. I file non vengono toccati; perdi preferiti e playlist di questi brani.'**
-  String confirmRemoveAllBody(int n);
 
   /// No description provided for @csvImportMenu.
   ///
@@ -5074,60 +5044,6 @@ abstract class AppLocalizations {
   /// **'Lo stesso brano in più copie o qualità'**
   String get duplicatesTileHint;
 
-  /// No description provided for @duplicatesIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca lo stesso brano in più copie: lo stesso file in due cartelle o lo stesso brano in due qualità. Prima di unire vedi un’anteprima. Preferiti, playlist, ascolti, testi ed etichette passano al brano che tieni; gli altri vengono solo nascosti e li ripristini da «Brani nascosti». Nessun file viene cancellato senza una doppia conferma.'**
-  String get duplicatesIntro;
-
-  /// No description provided for @duplicatesSearch.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca duplicati'**
-  String get duplicatesSearch;
-
-  /// No description provided for @duplicatesSearchAgain.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca di nuovo'**
-  String get duplicatesSearchAgain;
-
-  /// No description provided for @duplicatesReading.
-  ///
-  /// In it, this message translates to:
-  /// **'Leggo la libreria…'**
-  String get duplicatesReading;
-
-  /// No description provided for @duplicatesHashing.
-  ///
-  /// In it, this message translates to:
-  /// **'Controllo i file: {done} di {total}'**
-  String duplicatesHashing(int done, int total);
-
-  /// No description provided for @duplicatesGrouping.
-  ///
-  /// In it, this message translates to:
-  /// **'Confronto i brani…'**
-  String get duplicatesGrouping;
-
-  /// No description provided for @duplicatesFailed.
-  ///
-  /// In it, this message translates to:
-  /// **'La ricerca non è riuscita. Riprova.'**
-  String get duplicatesFailed;
-
-  /// No description provided for @duplicatesNone.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun duplicato trovato'**
-  String get duplicatesNone;
-
-  /// No description provided for @duplicatesSummary.
-  ///
-  /// In it, this message translates to:
-  /// **'{groups, plural, one{1 gruppo} other{{groups} gruppi}}, {hidden, plural, one{1 brano da nascondere} other{{hidden} brani da nascondere}}'**
-  String duplicatesSummary(int groups, int hidden);
-
   /// No description provided for @duplicatesExactBadge.
   ///
   /// In it, this message translates to:
@@ -5163,36 +5079,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non sono duplicati'**
   String get duplicatesNotDuplicates;
-
-  /// No description provided for @duplicatesMergeAllExact.
-  ///
-  /// In it, this message translates to:
-  /// **'Unisci tutti gli identici ({count})'**
-  String duplicatesMergeAllExact(int count);
-
-  /// No description provided for @duplicatesMergeAllTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Unire tutti gli identici?'**
-  String get duplicatesMergeAllTitle;
-
-  /// No description provided for @duplicatesMergeAllBody.
-  ///
-  /// In it, this message translates to:
-  /// **'{groups, plural, one{1 gruppo} other{{groups} gruppi}}, {hidden, plural, one{1 brano nascosto} other{{hidden} brani nascosti}}. Preferiti, playlist, ascolti e testi passano ai brani che restano.'**
-  String duplicatesMergeAllBody(int groups, int hidden);
-
-  /// No description provided for @duplicatesMerged.
-  ///
-  /// In it, this message translates to:
-  /// **'Unito: {count, plural, one{1 brano nascosto} other{{count} brani nascosti}}'**
-  String duplicatesMerged(int count);
-
-  /// No description provided for @duplicatesDeleteFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'Elimina anche i file ({count}, {size})'**
-  String duplicatesDeleteFiles(int count, String size);
 
   /// No description provided for @duplicatesDeleteListTitle.
   ///
@@ -6681,66 +6567,6 @@ abstract class AppLocalizations {
   /// **'Android non ha permesso di eliminare il file'**
   String get trackDeleteRefused;
 
-  /// No description provided for @reviewTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Da revisionare'**
-  String get reviewTitle;
-
-  /// No description provided for @reviewFilterAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutti'**
-  String get reviewFilterAll;
-
-  /// No description provided for @reviewFilterNothingFound.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun risultato'**
-  String get reviewFilterNothingFound;
-
-  /// No description provided for @reviewFilterNoLyrics.
-  ///
-  /// In it, this message translates to:
-  /// **'Senza testo'**
-  String get reviewFilterNoLyrics;
-
-  /// No description provided for @reviewFilterNoCover.
-  ///
-  /// In it, this message translates to:
-  /// **'Senza copertina'**
-  String get reviewFilterNoCover;
-
-  /// No description provided for @reviewFilterMissingData.
-  ///
-  /// In it, this message translates to:
-  /// **'Dati mancanti'**
-  String get reviewFilterMissingData;
-
-  /// No description provided for @reviewEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Niente da revisionare: ai brani cercati non manca nulla'**
-  String get reviewEmpty;
-
-  /// No description provided for @reviewHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Brani a cui manca qualcosa. Cerca di nuovo o lascia così.'**
-  String get reviewHint;
-
-  /// No description provided for @reviewRetry.
-  ///
-  /// In it, this message translates to:
-  /// **'Riprova'**
-  String get reviewRetry;
-
-  /// No description provided for @reviewDismiss.
-  ///
-  /// In it, this message translates to:
-  /// **'Ignora'**
-  String get reviewDismiss;
-
   /// No description provided for @reviewRetryStarted.
   ///
   /// In it, this message translates to:
@@ -6752,30 +6578,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 brano tolto dall\'elenco} other{{count} brani tolti dall\'elenco}}'**
   String reviewDismissed(int count);
-
-  /// No description provided for @reviewSecondOpinionProgress.
-  ///
-  /// In it, this message translates to:
-  /// **'Controllo con YouTube Music, {done} di {total}'**
-  String reviewSecondOpinionProgress(int done, int total);
-
-  /// No description provided for @reviewSecondOpinionStop.
-  ///
-  /// In it, this message translates to:
-  /// **'Ferma'**
-  String get reviewSecondOpinionStop;
-
-  /// No description provided for @reviewSecondOpinionDone.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{Aggiornato 1 brano con YouTube Music} other{Aggiornati {count} brani con YouTube Music}}'**
-  String reviewSecondOpinionDone(int count);
-
-  /// No description provided for @reviewSecondOpinionThrottled.
-  ///
-  /// In it, this message translates to:
-  /// **'YouTube Music ha chiesto di rallentare: i brani rimasti si controlleranno più tardi'**
-  String get reviewSecondOpinionThrottled;
 
   /// No description provided for @activitySecondOpinion.
   ///
@@ -9954,12 +9756,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ultimi aggiunti'**
   String get playerRecentlyAdded;
-
-  /// No description provided for @reviewSearch.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca'**
-  String get reviewSearch;
 
   /// No description provided for @recogTitle.
   ///
@@ -14293,263 +14089,17 @@ abstract class AppLocalizations {
   /// **'Ripristino non riuscito.'**
   String get trashRestoreFailed;
 
-  /// No description provided for @healthTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Controllo della libreria'**
-  String get healthTitle;
-
-  /// No description provided for @healthMenuEntry.
-  ///
-  /// In it, this message translates to:
-  /// **'Controllo della libreria ({count})'**
-  String healthMenuEntry(String count);
-
-  /// No description provided for @healthInOrder.
-  ///
-  /// In it, this message translates to:
-  /// **'Brani in ordine'**
-  String get healthInOrder;
-
-  /// No description provided for @healthOutOf.
-  ///
-  /// In it, this message translates to:
-  /// **'di {total}'**
-  String healthOutOf(String total);
-
-  /// No description provided for @healthSummary.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano ha} other{{count} brani hanno}} almeno un problema ({percent} in ordine). Un brano può comparire in più categorie.'**
-  String healthSummary(int count, String percent);
-
-  /// No description provided for @healthCatNoCover.
-  ///
-  /// In it, this message translates to:
-  /// **'Senza copertina'**
-  String get healthCatNoCover;
-
-  /// No description provided for @healthCatNoLyrics.
-  ///
-  /// In it, this message translates to:
-  /// **'Senza testo'**
-  String get healthCatNoLyrics;
-
-  /// No description provided for @healthCatMissingTags.
-  ///
-  /// In it, this message translates to:
-  /// **'Tag mancanti'**
-  String get healthCatMissingTags;
-
-  /// No description provided for @healthCatMissing.
-  ///
-  /// In it, this message translates to:
-  /// **'File spariti'**
-  String get healthCatMissing;
-
-  /// No description provided for @healthCatBroken.
-  ///
-  /// In it, this message translates to:
-  /// **'File rotti'**
-  String get healthCatBroken;
-
-  /// No description provided for @healthCatLowQuality.
-  ///
-  /// In it, this message translates to:
-  /// **'Bassa qualità'**
-  String get healthCatLowQuality;
-
-  /// No description provided for @healthCatUnavailable.
-  ///
-  /// In it, this message translates to:
-  /// **'Non più disponibili online'**
-  String get healthCatUnavailable;
-
-  /// No description provided for @healthCatDuplicates.
-  ///
-  /// In it, this message translates to:
-  /// **'Doppioni'**
-  String get healthCatDuplicates;
-
-  /// No description provided for @healthTracksUnit.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{{count} brano} other{{count} brani}}'**
-  String healthTracksUnit(int count);
-
-  /// No description provided for @healthDupUnit.
-  ///
-  /// In it, this message translates to:
-  /// **'gruppi di brani'**
-  String get healthDupUnit;
-
-  /// No description provided for @healthNotChecked.
-  ///
-  /// In it, this message translates to:
-  /// **'Non controllata'**
-  String get healthNotChecked;
-
-  /// No description provided for @healthCheck.
-  ///
-  /// In it, this message translates to:
-  /// **'Controlla'**
-  String get healthCheck;
-
-  /// No description provided for @healthChecking.
-  ///
-  /// In it, this message translates to:
-  /// **'{done} di {total}'**
-  String healthChecking(int done, int total);
-
-  /// No description provided for @healthCheckPartial.
-  ///
-  /// In it, this message translates to:
-  /// **'Controllo interrotto: YouTube ha chiesto di rallentare. Il risultato è parziale.'**
-  String get healthCheckPartial;
-
-  /// No description provided for @healthEnrich.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{Arricchisci 1 brano} other{Arricchisci {count} brani}}'**
-  String healthEnrich(int count);
-
-  /// No description provided for @healthCoverSearch.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca copertina'**
-  String get healthCoverSearch;
-
-  /// No description provided for @healthHide.
-  ///
-  /// In it, this message translates to:
-  /// **'Nascondi'**
-  String get healthHide;
-
-  /// No description provided for @healthWriteTags.
-  ///
-  /// In it, this message translates to:
-  /// **'Scrivi i tag nei file'**
-  String get healthWriteTags;
-
-  /// No description provided for @healthSelectAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutti i {count}'**
-  String healthSelectAll(String count);
-
-  /// No description provided for @healthBarNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Arricchisci non tocca la copertina messa a mano. I tag vanno nei file solo se la scrittura è accesa.'**
-  String get healthBarNote;
-
-  /// No description provided for @healthRemoveTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{Togliere 1 brano dalla libreria?} other{Togliere {count} brani dalla libreria?}}'**
-  String healthRemoveTitle(int count);
-
-  /// No description provided for @healthRemoveBodyFiles.
-  ///
-  /// In it, this message translates to:
-  /// **'I file non ci sono più. Perdi preferiti e playlist di questi brani.'**
-  String get healthRemoveBodyFiles;
-
-  /// No description provided for @healthRemoveBodyStreams.
-  ///
-  /// In it, this message translates to:
-  /// **'Restano nelle playlist e nella cronologia; escono solo dalla libreria.'**
-  String get healthRemoveBodyStreams;
-
-  /// No description provided for @healthRemoved.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano tolto dalla libreria} other{{count} brani tolti dalla libreria}}'**
-  String healthRemoved(int count);
-
-  /// No description provided for @healthHidden.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano nascosto} other{{count} brani nascosti}}'**
-  String healthHidden(int count);
-
-  /// No description provided for @healthTagsWritten.
-  ///
-  /// In it, this message translates to:
-  /// **'Tag scritti: {done} su {total}'**
-  String healthTagsWritten(int done, int total);
-
-  /// No description provided for @healthEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Niente da sistemare qui'**
-  String get healthEmpty;
-
   /// No description provided for @healthBetterVersion.
   ///
   /// In it, this message translates to:
   /// **'Versione migliore'**
   String get healthBetterVersion;
 
-  /// No description provided for @healthKeepThis.
-  ///
-  /// In it, this message translates to:
-  /// **'Tieni questo'**
-  String get healthKeepThis;
-
-  /// No description provided for @healthDupGroup.
-  ///
-  /// In it, this message translates to:
-  /// **'Gruppo {index} di {total}'**
-  String healthDupGroup(int index, int total);
-
-  /// No description provided for @healthDupHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Stessa canzone, durata entro 3 s. Scegli quale tenere.'**
-  String get healthDupHint;
-
-  /// No description provided for @healthDupNote.
-  ///
-  /// In it, this message translates to:
-  /// **'L’altra copia si nasconde, il suo file resta. Playlist, ascolti, preferito e testi passano alla copia tenuta.'**
-  String get healthDupNote;
-
-  /// No description provided for @healthCopies.
-  ///
-  /// In it, this message translates to:
-  /// **'{count} copie'**
-  String healthCopies(int count);
-
-  /// No description provided for @healthPlays.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 ascolto} other{{count} ascolti}}'**
-  String healthPlays(int count);
-
   /// No description provided for @healthCompare.
   ///
   /// In it, this message translates to:
   /// **'Confronta'**
   String get healthCompare;
-
-  /// No description provided for @healthOtherGroups.
-  ///
-  /// In it, this message translates to:
-  /// **'Altri gruppi'**
-  String get healthOtherGroups;
-
-  /// No description provided for @healthHeaderSentence.
-  ///
-  /// In it, this message translates to:
-  /// **'{inOrder} di {total} brani in ordine'**
-  String healthHeaderSentence(String inOrder, String total);
-
-  /// No description provided for @healthKeepThisLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Tieni questo: {detail}'**
-  String healthKeepThisLabel(String detail);
 
   /// No description provided for @homeYearsAgo.
   ///
@@ -15144,6 +14694,420 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'L’altro dispositivo ha fermato il trasloco. Quello che è già arrivato resta: puoi riprendere più tardi.'**
   String get moveStoppedByOld;
+
+  /// No description provided for @lcheckTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo libreria'**
+  String get lcheckTitle;
+
+  /// No description provided for @lcheckInOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani in ordine'**
+  String get lcheckInOrder;
+
+  /// No description provided for @lcheckOutOf.
+  ///
+  /// In it, this message translates to:
+  /// **'di {total}'**
+  String lcheckOutOf(String total);
+
+  /// No description provided for @lcheckSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano ha} other{{count} brani hanno}} almeno un problema. Un brano può stare in più sezioni.'**
+  String lcheckSummary(int count);
+
+  /// No description provided for @lcheckBarLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'{inOrder} brani in ordine su {total}'**
+  String lcheckBarLabel(String total, String inOrder);
+
+  /// No description provided for @lcheckSectionsCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 controllo, una regola} other{{count} controlli, una regola ciascuno}}'**
+  String lcheckSectionsCount(int count);
+
+  /// No description provided for @lcheckNothingFoundTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente trovato online'**
+  String get lcheckNothingFoundTitle;
+
+  /// No description provided for @lcheckNothingFoundSub.
+  ///
+  /// In it, this message translates to:
+  /// **'La ricerca online non ha dato dati'**
+  String get lcheckNothingFoundSub;
+
+  /// No description provided for @lcheckNothingFoundRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: la ricerca online non ha trovato nulla e non hai scelto «Va bene così».'**
+  String get lcheckNothingFoundRule;
+
+  /// No description provided for @lcheckNothingFoundEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano senza risultati online.'**
+  String get lcheckNothingFoundEmpty;
+
+  /// No description provided for @lcheckMissingTagsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza dati'**
+  String get lcheckMissingTagsTitle;
+
+  /// No description provided for @lcheckMissingTagsSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Artista, album, anno o genere mancanti nei tag'**
+  String get lcheckMissingTagsSub;
+
+  /// No description provided for @lcheckMissingTagsRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: nei tag manca l’artista, l’album, l’anno o il genere.'**
+  String get lcheckMissingTagsRule;
+
+  /// No description provided for @lcheckMissingTagsEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i brani hanno artista, album, anno e genere.'**
+  String get lcheckMissingTagsEmpty;
+
+  /// No description provided for @lcheckNoCoverTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza copertina'**
+  String get lcheckNoCoverTitle;
+
+  /// No description provided for @lcheckNoCoverSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna immagine nel file né nella cartella'**
+  String get lcheckNoCoverSub;
+
+  /// No description provided for @lcheckNoCoverRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: il brano non ha una copertina.'**
+  String get lcheckNoCoverRule;
+
+  /// No description provided for @lcheckNoCoverEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i brani hanno una copertina.'**
+  String get lcheckNoCoverEmpty;
+
+  /// No description provided for @lcheckNoLyricsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza testo'**
+  String get lcheckNoLyricsTitle;
+
+  /// No description provided for @lcheckNoLyricsSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Né sincronizzato né semplice'**
+  String get lcheckNoLyricsSub;
+
+  /// No description provided for @lcheckNoLyricsRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: il brano non ha né testo sincronizzato né testo semplice.'**
+  String get lcheckNoLyricsRule;
+
+  /// No description provided for @lcheckNoLyricsEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i brani hanno un testo.'**
+  String get lcheckNoLyricsEmpty;
+
+  /// No description provided for @lcheckMissingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non trovati'**
+  String get lcheckMissingTitle;
+
+  /// No description provided for @lcheckMissingSub.
+  ///
+  /// In it, this message translates to:
+  /// **'File non più presente sul dispositivo'**
+  String get lcheckMissingSub;
+
+  /// No description provided for @lcheckMissingRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: il file non è più nel percorso salvato. Il brano resta nelle playlist finché non lo rimuovi.'**
+  String get lcheckMissingRule;
+
+  /// No description provided for @lcheckMissingEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i file sono al loro posto.'**
+  String get lcheckMissingEmpty;
+
+  /// No description provided for @lcheckDuplicatesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Duplicati'**
+  String get lcheckDuplicatesTitle;
+
+  /// No description provided for @lcheckDuplicatesSub.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 gruppo} other{{count} gruppi}}'**
+  String lcheckDuplicatesSub(int count);
+
+  /// No description provided for @lcheckDuplicatesRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: stessa registrazione, durata entro 3 s. I gruppi segnati «Non sono duplicati» non si contano.'**
+  String get lcheckDuplicatesRule;
+
+  /// No description provided for @lcheckDuplicatesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun duplicato da unire.'**
+  String get lcheckDuplicatesEmpty;
+
+  /// No description provided for @lcheckBrokenTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'File rotti'**
+  String get lcheckBrokenTitle;
+
+  /// No description provided for @lcheckBrokenSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si aprono o sono danneggiati'**
+  String get lcheckBrokenSub;
+
+  /// No description provided for @lcheckBrokenRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: il file c’è ma non ha una durata leggibile o è vuoto.'**
+  String get lcheckBrokenRule;
+
+  /// No description provided for @lcheckBrokenEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun file rotto.'**
+  String get lcheckBrokenEmpty;
+
+  /// No description provided for @lcheckLowQualityTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Bassa qualità'**
+  String get lcheckLowQualityTitle;
+
+  /// No description provided for @lcheckLowQualitySub.
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto i 128 kbps'**
+  String get lcheckLowQualitySub;
+
+  /// No description provided for @lcheckLowQualityRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: formato con perdita sotto i 128 kbps.'**
+  String get lcheckLowQualityRule;
+
+  /// No description provided for @lcheckLowQualityEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano sotto i 128 kbps.'**
+  String get lcheckLowQualityEmpty;
+
+  /// No description provided for @lcheckUnavailableTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Non più disponibili online'**
+  String get lcheckUnavailableTitle;
+
+  /// No description provided for @lcheckUnavailableSub.
+  ///
+  /// In it, this message translates to:
+  /// **'Brano tolto dal catalogo online'**
+  String get lcheckUnavailableSub;
+
+  /// No description provided for @lcheckUnavailableRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Regola: il brano salvato da YouTube non si apre più online.'**
+  String get lcheckUnavailableRule;
+
+  /// No description provided for @lcheckUnavailableEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i brani salvati sono ancora online.'**
+  String get lcheckUnavailableEmpty;
+
+  /// No description provided for @lcheckSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca'**
+  String get lcheckSearch;
+
+  /// No description provided for @lcheckSearchAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca tutti ({count})'**
+  String lcheckSearchAll(int count);
+
+  /// No description provided for @lcheckRetry.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get lcheckRetry;
+
+  /// No description provided for @lcheckRelocate.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritrova'**
+  String get lcheckRelocate;
+
+  /// No description provided for @lcheckHide.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi'**
+  String get lcheckHide;
+
+  /// No description provided for @lcheckDismiss.
+  ///
+  /// In it, this message translates to:
+  /// **'Va bene così'**
+  String get lcheckDismiss;
+
+  /// No description provided for @lcheckIgnoreAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Ignora…'**
+  String get lcheckIgnoreAll;
+
+  /// No description provided for @lcheckIgnoreTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Ignorare 1 brano?} other{Ignorare {count} brani?}}'**
+  String lcheckIgnoreTitle(int count);
+
+  /// No description provided for @lcheckIgnoreBody.
+  ///
+  /// In it, this message translates to:
+  /// **'I brani escono da questa sezione. Quelli nascosti si ritrovano in «Brani nascosti».'**
+  String get lcheckIgnoreBody;
+
+  /// No description provided for @lcheckShowMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra altri {count}'**
+  String lcheckShowMore(int count);
+
+  /// No description provided for @lcheckRemoveAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi dalla libreria ({count})'**
+  String lcheckRemoveAll(int count);
+
+  /// No description provided for @lcheckRemoveNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Si chiede conferma: il file non viene toccato.'**
+  String get lcheckRemoveNote;
+
+  /// No description provided for @lcheckRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Rimuovere 1 brano dalla libreria?} other{Rimuovere {count} brani dalla libreria?}}'**
+  String lcheckRemoveTitle(int count);
+
+  /// No description provided for @lcheckRemoveBodyFiles.
+  ///
+  /// In it, this message translates to:
+  /// **'I file non ci sono più. Perdi preferiti e playlist di questi brani.'**
+  String get lcheckRemoveBodyFiles;
+
+  /// No description provided for @lcheckRemoveBodyStreams.
+  ///
+  /// In it, this message translates to:
+  /// **'Restano nelle playlist e nella cronologia; escono solo dalla libreria.'**
+  String get lcheckRemoveBodyStreams;
+
+  /// No description provided for @lcheckRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano rimosso dalla libreria} other{{count} brani rimossi dalla libreria}}'**
+  String lcheckRemoved(int count);
+
+  /// No description provided for @lcheckHidden.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano nascosto} other{{count} brani nascosti}}'**
+  String lcheckHidden(int count);
+
+  /// No description provided for @lcheckDismissed.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano ignorato} other{{count} brani ignorati}}'**
+  String lcheckDismissed(int count);
+
+  /// No description provided for @lcheckMerged.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 copia nascosta} other{{count} copie nascoste}}'**
+  String lcheckMerged(int count);
+
+  /// No description provided for @lcheckRescanStarted.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansione avviata: i file spostati nelle cartelle della libreria tornano da soli.'**
+  String get lcheckRescanStarted;
+
+  /// No description provided for @lcheckCheckNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla ora'**
+  String get lcheckCheckNow;
+
+  /// No description provided for @lcheckNotChecked.
+  ///
+  /// In it, this message translates to:
+  /// **'Non controllata.'**
+  String get lcheckNotChecked;
+
+  /// No description provided for @lcheckNotCheckedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il controllo usa la rete e non parte da solo: nessun conteggio finché non lo avvii.'**
+  String get lcheckNotCheckedBody;
+
+  /// No description provided for @lcheckChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total}'**
+  String lcheckChecking(int done, int total);
+
+  /// No description provided for @lcheckPartial.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo interrotto: YouTube ha chiesto di rallentare. Il risultato è parziale.'**
+  String get lcheckPartial;
+
+  /// No description provided for @lcheckRecheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricontrolla'**
+  String get lcheckRecheck;
+
+  /// No description provided for @lcheckCheckedOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo fatto su {count} brani.'**
+  String lcheckCheckedOn(int count);
 }
 
 class _AppLocalizationsDelegate
