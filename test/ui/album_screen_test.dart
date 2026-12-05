@@ -13,6 +13,8 @@ import 'package:codecore/services/online/youtube_service.dart' show YtResult;
 import 'package:codecore/services/online/ytm_artist.dart' show YtmAlbumTrack;
 import 'package:codecore/ui/widgets/track_row.dart' show LiveTrackRow;
 import 'package:codecore/ui/widgets/track_table.dart';
+import 'package:codecore/providers/settings_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -219,11 +221,38 @@ void main() {
     }
 
     await settle();
-    await tester.tap(find.byTooltip('Scarica'));
+    await tester.tap(find.byTooltip('Offline'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Per sempre'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(got, hasLength(2));
     expect(find.text('2 brani in download'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the Offline mark of an album is the canonical key, whichever entry of the grid it is marked from (B5)', (tester) async {
+    final h = await Harness.create(tester, tracks: 0);
+    await tester.runAsync(() => h.db.into(h.db.tracks).insert(TracksCompanion.insert(
+        path: 'stream:youtube:s', title: 'Streamed song', albumKey: 'stream|art|alb', format: '', sizeBytes: 0, mtimeMs: 0, addedAt: 1,
+        kind: const Value(2), saved: const Value(true))));
+    await h.pump(
+      tester,
+      const AlbumDetailScreen(
+        album: AlbumSummary(
+            albumKey: 'stream|art|alb', title: 'Alb', artist: 'Art', variousArtists: false, trackCount: 1, durationMs: 1, year: null, coverKey: null),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(offlineAuto: true));
+    await tester.tap(find.byTooltip('Offline'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gestiti da soli'));
+    await tester.pumpAndSettle();
+    expect(c.read(settingsProvider).offlinePlaylists, ['a:art|alb']);
     await h.dispose(tester);
   });
 
@@ -247,12 +276,12 @@ void main() {
 
     await settle();
     expect(find.text('Streamed song'), findsOneWidget);
-    expect(find.byTooltip('Scarica'), findsOneWidget);
+    expect(find.byTooltip('Offline'), findsOneWidget);
     await tester.runAsync(() => (h.db.update(h.db.tracks)..where((t) => t.id.equals(id)))
         .write(const TracksCompanion(albumKey: Value('art|alb'), kind: Value(0), saved: Value(false))));
     await settle();
     expect(find.text('Streamed song'), findsOneWidget, reason: 'the page follows the album to its file key');
-    expect(find.byTooltip('Scarica'), findsNothing, reason: 'files only: nothing left to download');
+    expect(find.byTooltip('Offline'), findsNothing, reason: 'files only: nothing left to download');
     await h.dispose(tester);
   });
 

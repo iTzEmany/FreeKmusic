@@ -67,6 +67,18 @@ void main() {
     expect(await repo.watch('album').first, ['art|alb (deluxe)']);
   });
 
+  test('followAlbumKey tells the Offline marks (old and new canonical key) only when no track keeps the old key (B5)', () async {
+    final moves = <(String, String)>[];
+    final sub = FavoriteCollectionsRepository.albumKeyMoves.listen(moves.add);
+    addTearDown(sub.cancel);
+    await row('/a', 'art|alb');
+    await repo.followAlbumKey('art|alb', 'art|new');
+    expect(moves, isEmpty);
+    await db.update(db.tracks).write(const TracksCompanion(albumKey: Value('art|new')));
+    await repo.followAlbumKey('stream|art|alb', 'art|new');
+    expect(moves, [('art|alb', 'art|new')]);
+  });
+
   test('followAlbumKey ignores invisible rows (unsaved shadow, missing, ignored) with the old key', () async {
     await repo.add('album', 'art|alb');
     await db.into(db.tracks).insert(TracksCompanion.insert(

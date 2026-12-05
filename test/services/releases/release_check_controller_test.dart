@@ -158,22 +158,22 @@ void main() {
     expect(c.running.value, isFalse);
   });
 
-  test('turning «Solo su Wi-Fi» on while on mobile data stops the running round', () async {
+  test('turning mobile data off for releases while on mobile data stops the running round', () async {
     net = const NetworkKind(metered: true);
     final first = Completer<void>();
     gate = (id) => id == 'UC1' ? first.future : Future.value();
     final run = c.checkNow();
     await settle(20);
-    await store.writeReleasesUnmeteredOnly(true);
+    await store.writeSettings(store.readSettings().copyWith(mobileDataReleases: false));
     await c.optionsChanged();
     first.complete();
     expect((await run)!.stoppedBy, CheckStop.cancelled);
     expect(asked, ['UC1']);
   });
 
-  test('«Solo su Wi-Fi» on a metered network: no round at all', () async {
+  test('mobile data off for releases a metered network: no round at all', () async {
     net = const NetworkKind(metered: true);
-    await store.writeReleasesUnmeteredOnly(true);
+    await store.writeSettings(store.readSettings().copyWith(mobileDataReleases: false));
     expect(await c.checkNow(), isNull);
     expect(asked, isEmpty);
   });

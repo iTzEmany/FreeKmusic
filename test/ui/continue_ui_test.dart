@@ -219,6 +219,8 @@ void main() {
     await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.network)));
     final row = find.widgetWithText(SwitchListTile, 'Suggerisci di continuare qui');
     await t.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(row);
+    await t.pump();
     expect(t.widget<SwitchListTile>(row).value, isTrue);
     await t.tap(row);
     await t.pump();

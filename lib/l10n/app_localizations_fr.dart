@@ -4669,13 +4669,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shufflePlusUnmeteredOnly => 'Wi‑Fi uniquement';
-
-  @override
-  String get shufflePlusUnmeteredOnlyHint =>
-      'Aucune suggestion en données mobiles ou sur un réseau limité.';
-
-  @override
   String get shufflePlusData =>
       'Consommation estimée : environ 15 Mo par heure avec une suggestion tous les 4 titres.';
 
@@ -5059,13 +5052,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get releasesNotifyHint =>
       'Une par jour au maximum, sur Android uniquement.';
-
-  @override
-  String get releasesUnmetered => 'Vérifier uniquement en Wi‑Fi';
-
-  @override
-  String get releasesUnmeteredHint =>
-      'Une vérification par jour pèse environ 0,5 Mo.';
 
   @override
   String get releasesTopCardTitle =>
@@ -7722,10 +7708,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Garder téléchargements et cache sur la carte SD.';
 
   @override
-  String get prefetchOnMobile =>
-      'Précharger aussi avec les données mobiles (jusqu’à 3)';
-
-  @override
   String get onboardingStorageTitle => 'Où gardes-tu ta musique ?';
 
   @override
@@ -7907,9 +7889,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get keepOfflineAction => 'Garder hors ligne';
-
-  @override
   String keepOfflineQueued(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -8015,13 +7994,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get karaokeTurnOff => 'Désactiver';
-
-  @override
-  String get enrichOnMetered => 'Enrichir aussi sur un réseau limité';
-
-  @override
-  String get enrichOnMeteredHint =>
-      'Par défaut, l’enrichissement en arrière-plan attend un réseau illimité.';
 
   @override
   String get instrumentalTrack => 'Morceau instrumental';
@@ -8976,12 +8948,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get offlineMenuOn => 'Hors ligne, activé';
-
-  @override
-  String get offlineMenuOff => 'Hors ligne, désactivé';
-
-  @override
   String get offlineClearFailed => 'Impossible de vider la zone hors ligne';
 
   @override
@@ -9934,4 +9900,99 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareMineTitle => 'Laisser un autre appareil se connecter';
+
+  @override
+  String get offlineChoiceHint =>
+      'Choisissez comment garder ces titres sans réseau';
+
+  @override
+  String get offlineForever => 'Pour toujours';
+
+  @override
+  String get offlineManaged => 'Gérés par l’app';
+
+  @override
+  String get offlineNone => 'Ne pas garder hors ligne';
+
+  @override
+  String get offlineAutoAsk => 'Activer Hors ligne automatique ?';
+
+  @override
+  String get offlineAutoAskBody =>
+      'Il est désactivé : les titres gérés ne seront pas téléchargés tant que vous ne l’activez pas. Valable pour toutes les listes gérées.';
+
+  @override
+  String get offlineAutoAskYes => 'Activer';
+
+  @override
+  String get mobileDataSection => 'Données mobiles';
+
+  @override
+  String get mobileDataTitle => 'Utiliser les données mobiles';
+
+  @override
+  String get mobileDataOnHint =>
+      'Activé : tout peut utiliser les données mobiles.';
+
+  @override
+  String get mobileDataOffHint =>
+      'Désactivé : tout attend le Wi‑Fi, sauf les fonctions choisies ci-dessous.';
+
+  @override
+  String get mobileDataExceptions => 'Aussi avec les données mobiles';
+
+  @override
+  String get mobileDataPrefetch => 'Précharger';
+
+  @override
+  String get mobileDataPrefetchHint => 'Jusqu’à 3 titres d’avance';
+
+  @override
+  String get mobileDataEnrich => 'Enrichir les données';
+
+  @override
+  String get mobileDataEnrichHint =>
+      'Pochettes, paroles et tags depuis le réseau';
+
+  @override
+  String get mobileDataSuggestions => 'Suggestions, Aléatoire+, Daylist';
+
+  @override
+  String get mobileDataSuggestionsHint =>
+      'Propositions téléchargées depuis le réseau';
+
+  @override
+  String get mobileDataReleases => 'Nouveautés';
+
+  @override
+  String get mobileDataReleasesHint =>
+      'Vérification des nouveautés des artistes';
+
+  @override
+  String get mobileDataNoteLocked =>
+      'Désactivés : avec «Utiliser les données mobiles» activé, tout les utilise déjà. Éteignez l’interrupteur principal pour les activer.';
+
+  @override
+  String get mobileDataNoteFree =>
+      'Seulement avec «Utiliser les données mobiles» désactivé : chaque fonction choisie utilise les données même hors Wi‑Fi.';
+
+  @override
+  String get mobileDataWhyWaiting =>
+      'Préchargement, enrichissement, suggestions et nouveautés ne démarrent pas avec les données mobiles : ils attendent le Wi‑Fi.';
+
+  @override
+  String get shufflePlusMobileData => 'Données mobiles';
+
+  @override
+  String get shufflePlusMobileDataHint =>
+      'Réglés dans Réseau et appareils › Données mobiles';
+
+  @override
+  String get offlineManagedOn => 'Gérés par l’app, activé';
+
+  @override
+  String get offlineMenuOn => 'Hors ligne, activé';
+
+  @override
+  String get offlineMenuOff => 'Hors ligne, désactivé';
 }

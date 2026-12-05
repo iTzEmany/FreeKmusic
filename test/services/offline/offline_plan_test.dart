@@ -11,6 +11,7 @@ OfflinePlan plan({
   List<OfflineCandidate> rec = const [],
   List<OfflineCandidate> pl = const [],
   Map<String, int> present = const {},
+  Set<String> inLibrary = const {},
   int cap = 1000,
   int free = 100000,
 }) => planOffline(
@@ -19,6 +20,7 @@ OfflinePlan plan({
   recent: rec,
   playlists: pl,
   present: present,
+  inLibrary: inLibrary,
   capBytes: cap * mb,
   freeBytes: free * mb,
 );
@@ -26,6 +28,17 @@ OfflinePlan plan({
 List<String> keys(OfflinePlan p) => [for (final c in p.toFetch) c.streamKey];
 
 void main() {
+  test('a song that is a library download is never kept nor fetched in the area: one file only (F-1013)', () {
+    final p = plan(
+      fav: [c('aaaaaaaaaaa', 0), c('bbbbbbbbbbb', 0)],
+      pl: [c('aaaaaaaaaaa', 3)],
+      present: {'youtube:aaaaaaaaaaa': 50 * mb},
+      inLibrary: {'youtube:aaaaaaaaaaa'},
+    );
+    expect(keys(p), ['youtube:bbbbbbbbbbb']);
+    expect(p.keep, isNot(contains('youtube:aaaaaaaaaaa')), reason: 'the reconcile then drops the area copy');
+  });
+
   test('union without duplicates, first list wins, only tracks without a file', () {
     final p = plan(
       fav: [c('aaaaaaaaaaa', 0)],

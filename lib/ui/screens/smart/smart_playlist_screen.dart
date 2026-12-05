@@ -15,7 +15,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../library/album_detail_screen.dart' show collectionMeta;
-import '../../../providers/offline_ui_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/smart_playlist_providers.dart';
@@ -23,7 +22,6 @@ import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/offline_action.dart';
 import '../../widgets/smart_cover.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/track_row.dart';
@@ -127,6 +125,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
           durationMs: tracks.fold<int>(0, (sum, t) => sum + t.durationMs),
         ),
         downloadTracks: tracks,
+        offlineMark: 's:${p.id}',
         scrollerCount: shown.length,
         onPlay: tracks.isEmpty
             ? null
@@ -152,7 +151,6 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
                 [
                   CcAction(icon: Icons.edit_outlined, label: l.smartPlaylistEdit, value: _SmartAction.edit),
                   CcAction(icon: Icons.playlist_add_check_rounded, label: l.smartConvert, value: _SmartAction.convert),
-                  offlineMenuAction(l, ref.read(settingsProvider).offlinePlaylists.contains('s:${p.id}'), _SmartAction.offline),
                   CcAction(icon: Icons.delete_outline_rounded, label: l.delete, value: _SmartAction.delete, destructive: true),
                 ],
               ],
@@ -163,8 +161,6 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
                 await ShellNav.open<bool>(context, SmartPlaylistEditor(existing: p));
               case _SmartAction.convert:
                 await _convert(p, tracks);
-              case _SmartAction.offline:
-                toggleOfflineMark(ref, 's:${p.id}');
               case _SmartAction.delete:
                 _delete(p);
             }
@@ -229,4 +225,4 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
 
 final _deviceRef = RegExp(r'su:"?([^\s")]+)');
 
-enum _SmartAction { edit, convert, offline, delete }
+enum _SmartAction { edit, convert, delete }

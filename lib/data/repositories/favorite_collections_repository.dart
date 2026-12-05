@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
@@ -16,6 +18,12 @@ class FavoriteCollectionsRepository {
   FavoriteCollectionsRepository(this._db);
 
   final AppDatabase _db;
+
+  static final _albumKeyMoves = StreamController<(String, String)>.broadcast(sync: true);
+
+  /// (old, new) canonical album keys whenever an album changed key and no track kept the old one: the Offline `a:` marks
+  /// (kept in the settings, not here) follow it.
+  static Stream<(String, String)> get albumKeyMoves => _albumKeyMoves.stream;
 
   static const album = 'album', playlist = 'playlist';
 
@@ -53,6 +61,11 @@ class FavoriteCollectionsRepository {
       variables: [Variable(n), const Variable(album), Variable(o), Variable(o), Variable('$_streamPrefix$o')],
       updates: {_db.favoriteCollections},
     );
+    final left = await _db.customSelect(
+      'SELECT 1 FROM tracks WHERE album_key IN (?, ?) AND missing = 0 AND ignored = 0 AND ${libraryRowSql()} LIMIT 1',
+      variables: [Variable(o), Variable('$_streamPrefix$o')],
+    ).get();
+    if (left.isEmpty) _albumKeyMoves.add((o, n));
     // shortcut: when both albums were favourites the old row stays (orphan, filtered on read): deleting it lost the heart on undo.
   }
 

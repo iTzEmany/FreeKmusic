@@ -114,7 +114,7 @@ void main() {
   });
 
   testWidgets(
-    'network page without trusted devices: one group, no title, summary is the device name',
+    'network page without trusted devices: the mobile data and local network groups (titled since 185.2), no trusted devices, summary is the device name',
     (t) async {
       _size(t, 400, 1200);
       final h = await Harness.create(t);
@@ -123,7 +123,8 @@ void main() {
       expect(find.text(name), findsOneWidget);
       await t.tap(find.text('Rete e dispositivi'));
       await t.pumpAndSettle();
-      expect(find.text('Rete locale'), findsNothing);
+      expect(find.text('Dati mobili'), findsOneWidget);
+      expect(find.text('Rete locale'), findsOneWidget);
       expect(find.text('Dispositivi fidati'), findsNothing);
       await h.dispose(t);
     },
@@ -132,7 +133,7 @@ void main() {
   testWidgets('network page: unblocking removes the entry without reopening', (
     t,
   ) async {
-    _size(t, 400, 1200);
+    _size(t, 400, 3000); // the mobile data group (185.2) pushes the blocked devices down
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
     _container(t).read(jamGateProvider).block('abcdefgh', 'Mario Blocked');

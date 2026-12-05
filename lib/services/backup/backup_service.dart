@@ -17,6 +17,7 @@ import '../import/import_options.dart' show importDownloadTooPrefix;
 import '../../data/settings/settings_store.dart'
     show
         SettingsStore,
+        migrateMobileData,
         enrichMarkKey,
         flatpakNoticeShownKey,
         moveOfferSeenKey,
@@ -37,12 +38,18 @@ const kBackupFormat = 1;
 const kRetiredSettingKeys = <String>{
   'shazamAutoDownload', // 182.2: «Scarica i brani da Shazam»
   'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt', // 182.3: the Exportify reminder
+  'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly', // 185.1: became `mobileData.*`
 };
+
+const _mobileOldKeys = {'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly'};
 
 /// Removes the retired keys (or [keys], for tests) that are present; never touches any other key and never throws on an odd value.
 Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String> keys = kRetiredSettingKeys}) async {
+  // First: the old mobile-data switches feed the new keys before they are removed (D-863); if that failed they stay for the next start.
+  final migrated = await migrateMobileData(prefs);
   final gone = <String>[];
   for (final k in keys) {
+    if (!migrated && _mobileOldKeys.contains(k)) continue;
     try {
       if (prefs.containsKey(k) && await prefs.remove(k)) gone.add(k);
     } on Object catch (e, st) {
@@ -143,6 +150,9 @@ Future<void> applySettingsJson(
         await prefs.setStringList(e.key, [for (final s in value) '$s']);
     }
   }
+  // A backup that carries new mobile-data keys wins over the old ones it also carries; a 1.9.0 one moves only what it carries.
+  final newCarried = json.keys.any((k) => k == 'mobileData' || k.startsWith('mobileData.'));
+  await migrateMobileData(prefs, only: newCarried ? <String>{} : {for (final k in json.keys) if (_mobileOldKeys.contains(k)) k});
   await pruneRetiredSettings(prefs);
 }
 

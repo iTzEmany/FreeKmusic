@@ -6,7 +6,7 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart';
 import '../../widgets/shuffle_plus_text.dart';
 
-/// «Casuale+»: how to turn it on (a note), how often, Wi‑Fi only, and what it is doing now. Used
+/// «Casuale+»: how to turn it on (a note), how often, a pointer to the mobile data setting, and what it is doing now. Used
 /// in Settings > Playback and in the sheet of the shuffle button.
 class ShufflePlusTiles extends ConsumerWidget {
   const ShufflePlusTiles({super.key});
@@ -41,11 +41,10 @@ class ShufflePlusTiles extends ConsumerWidget {
             onChanged: (v) => notifier.update((c) => c.copyWith(shufflePlusEvery: v.round())),
           ),
         ),
-        SwitchListTile(
-          title: Text(l.shufflePlusUnmeteredOnly),
-          subtitle: Text(l.shufflePlusUnmeteredOnlyHint),
-          value: s.shufflePlusUnmeteredOnly,
-          onChanged: (v) => notifier.update((c) => c.copyWith(shufflePlusUnmeteredOnly: v)),
+        ListTile(
+          key: const ValueKey('shuffle-plus-mobile-data'),
+          title: Text(l.shufflePlusMobileData),
+          subtitle: Text(l.shufflePlusMobileDataHint),
         ),
         ListTile(
           dense: true,

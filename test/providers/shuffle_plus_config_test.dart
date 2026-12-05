@@ -37,7 +37,7 @@ void main() {
     expect((cfg.enabled, cfg.every, cfg.unmeteredOnly), (false, 4, true));
 
     c.read(settingsProvider.notifier).update(
-        (s) => s.copyWith(shufflePlus: true, shufflePlusEvery: 6, shufflePlusUnmeteredOnly: false));
+        (s) => s.copyWith(shufflePlus: true, shufflePlusEvery: 6, mobileDataSuggestions: true));
     final now = c.read(shufflePlusConfigProvider);
     expect((now.enabled, now.every, now.unmeteredOnly), (true, 6, false));
   });

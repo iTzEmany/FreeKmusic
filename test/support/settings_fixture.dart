@@ -29,7 +29,7 @@ const kNonDefaultSettings = AppSettings(
   creditsDetails: false,
   romanization: false,
   autoCuriosities: false,
-  enrichOnMetered: true,
+  mobileDataEnrich: true,
   showUndoSnackbar: false,
   deviceName: 'Test device',
   jamLatencyMs: 300,
@@ -64,7 +64,9 @@ const kNonDefaultSettings = AppSettings(
   autoBackup: true,
   backupFolder: '/backup/test',
   storageMode: StorageMode.device,
-  prefetchOnMobile: false,
+  mobileData: true,
+  mobileDataPrefetch: false,
+  mobileDataReleases: false,
   importSureThreshold: 0.9,
   importReviewThreshold: 0.7,
   playbackSpeed: 1.5,
@@ -82,7 +84,7 @@ const kNonDefaultSettings = AppSettings(
   writeTagsAfterDownload: false,
   shufflePlus: true,
   shufflePlusEvery: 8,
-  shufflePlusUnmeteredOnly: false,
+  mobileDataSuggestions: true,
   radioCountry: 'IT',
   radioRegion: 'Lazio',
   chartCountry: 'IT',
@@ -105,8 +107,12 @@ Map<String, Object> loadPrefsFixture({bool android = false}) {
   };
 }
 
+/// What a 1.9.0 install reads once `migrateMobileData` ran: the four old values are the same as [kNonDefaultSettings]'s exceptions,
+/// but not all four allow mobile data, so the general switch is off.
+AppSettings migratedFromFixture() => kNonDefaultSettings.copyWith(mobileData: false);
+
 /// Keys `writeSettings` leaves for a full AppSettings (frozen: a new field must be added to kNonDefaultSettings).
-const kWrittenKeyCount = 79;
+const kWrittenKeyCount = 81;
 
 /// The keys `SharedPreferencesAsync` keeps without the `flutter.` prefix (jam_gate, jam_friends).
 const kAsyncPrefsKeys = {'jamBlocked', 'jamSuspended', 'jamFriends', 'jamAnnounceKey'};

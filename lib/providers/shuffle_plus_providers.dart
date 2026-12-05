@@ -66,7 +66,7 @@ class ShufflePlusConfigNotifier extends Notifier<ShufflePlusConfig> {
   static ShufflePlusConfig _of(AppSettings s) => ShufflePlusConfig(
     enabled: s.shufflePlus,
     every: s.shufflePlusEvery,
-    unmeteredOnly: s.shufflePlusUnmeteredOnly,
+    unmeteredOnly: !s.mobileSuggestions,
   );
 
   void set(ShufflePlusConfig c) => state = c;

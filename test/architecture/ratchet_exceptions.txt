@@ -24,7 +24,7 @@ build lib/ui/screens/playlists/playlist_detail_screen.dart 217
 build lib/ui/screens/podcast/podcast_detail_screen.dart 161
 build lib/ui/screens/settings/daylist_settings.dart 245
 build lib/ui/screens/smart/smart_playlist_editor.dart 179
-build lib/ui/screens/smart/smart_playlist_screen.dart 153
+build lib/ui/screens/smart/smart_playlist_screen.dart 151
 build lib/ui/shell/app_shell.dart 165
 build lib/ui/widgets/playlist_sheet.dart 173
 cycles-files lib 390
@@ -66,7 +66,7 @@ size lib/data/db/tables.dart 642
 size lib/data/repositories/playlist_sync_repository.dart 610
 size lib/data/repositories/podcast_repository.dart 644
 size lib/data/repositories/track_repository.dart 1552
-size lib/data/settings/settings_store.dart 1207
+size lib/data/settings/settings_store.dart 1214
 size lib/providers/continue_providers.dart 877
 size lib/providers/jam_providers.dart 1081
 size lib/providers/move_providers.dart 657
@@ -91,7 +91,7 @@ size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 723
 size lib/ui/screens/now_playing/queue_sheet.dart 632
 size lib/ui/screens/podcast/podcast_detail_screen.dart 642
-size lib/ui/screens/settings/settings_pages.dart 759
+size lib/ui/screens/settings/settings_pages.dart 745
 size lib/ui/screens/youtube/online_results.dart 620
 size lib/ui/widgets/track_actions.dart 981
 size lib/ui/widgets/track_row.dart 878

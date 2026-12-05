@@ -5,14 +5,14 @@ Con la casuale accesa, ogni tanto entra in coda un brano che **non hai**, simile
 ## Come si fa
 1. Avvia una lista in casuale (playlist, album, artista, genere, Preferiti, Tutti i brani: almeno 5 brani).
 2. Premi il pulsante della casuale in «In riproduzione»: **spenta → casuale → casuale+** (icona con «+»).
-3. Tieni premuto il pulsante per le impostazioni: quanto spesso (un suggerito ogni 3–10 brani, di serie **4**), «Solo su Wi‑Fi» e lo stato attuale (per esempio «In pausa: rete a consumo»).
+3. Tieni premuto il pulsante per le impostazioni: quanto spesso (un suggerito ogni 3–10 brani, di serie **4**) e lo stato attuale (per esempio «In pausa: rete a consumo»).
 4. Sul brano suggerito (menu della riga o «In riproduzione»): **Scarica**, **Aggiungi a playlist** (lo scarica e lo aggiunge quando il file arriva), **Non mi piace** (salta e non te lo propone più), **Rimuovi dalla coda**.
 5. **Suggeriti di recente**: dal menu della Coda o dal foglio di Casuale+. Elenca ciò che è stato proposto, come è finita (in coda, saltato, ascoltato, scaricato, non mi piace) con Ascolta e Scarica; «Svuota registro» cancella la cronologia ma tiene i «Non mi piace».
 
 ## Dati e rete
 - È **spenta di serie**. La rete parte solo con Casuale+ attiva e mentre ascolti.
 - Un suggerito consuma circa 3–4 MB; con uno ogni 4 brani sono circa **15 MB all'ora**.
-- Con «Solo su Wi‑Fi» (acceso di serie) niente suggeriti con i dati mobili o su reti a consumo: la casuale resta normale. Lo stesso senza rete, durante una Jam o senza yt-dlp.
+- Sui dati mobili di serie niente suggeriti: la casuale resta normale. Per usarli, in Impostazioni > Rete accendi «Usa i dati mobili» oppure l'eccezione «Suggeriti, Casuale+, Daylist». Lo stesso senza rete, durante una Jam o senza yt-dlp.
 - Se YouTube chiede di rallentare, i suggeriti si fermano per 15 minuti.
 
 ## Da sapere

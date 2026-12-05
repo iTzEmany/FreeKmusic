@@ -4635,13 +4635,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get shufflePlusUnmeteredOnly => 'Solo con Wi‑Fi';
-
-  @override
-  String get shufflePlusUnmeteredOnlyHint =>
-      'Sin sugerencias con datos móviles ni redes de pago por uso.';
-
-  @override
   String get shufflePlusData =>
       'Consumo estimado: unos 15 MB por hora con una sugerencia cada 4 canciones.';
 
@@ -5024,13 +5017,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get releasesNotifyHint => 'Como máximo una al día, solo en Android.';
-
-  @override
-  String get releasesUnmetered => 'Comprobar solo con Wi‑Fi';
-
-  @override
-  String get releasesUnmeteredHint =>
-      'Una comprobación diaria consume unos 0,5 MB.';
 
   @override
   String get releasesTopCardTitle =>
@@ -7682,10 +7668,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guardar descargas y caché en la tarjeta SD.';
 
   @override
-  String get prefetchOnMobile =>
-      'Precargar también con datos móviles (hasta 3)';
-
-  @override
   String get onboardingStorageTitle => '¿Dónde guardas la música?';
 
   @override
@@ -7865,9 +7847,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get keepOfflineAction => 'Mantener sin conexión';
-
-  @override
   String keepOfflineQueued(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -7973,13 +7952,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get karaokeTurnOff => 'Apagar';
-
-  @override
-  String get enrichOnMetered => 'Enriquecer también con red de datos limitados';
-
-  @override
-  String get enrichOnMeteredHint =>
-      'Por defecto, el enriquecimiento en segundo plano espera una red sin límite de datos.';
 
   @override
   String get instrumentalTrack => 'Pista instrumental';
@@ -8927,12 +8899,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String offlineProgress(int done, int total) {
     return '$done de $total canciones';
   }
-
-  @override
-  String get offlineMenuOn => 'Offline, activo';
-
-  @override
-  String get offlineMenuOff => 'Offline, desactivado';
 
   @override
   String get offlineClearFailed => 'No se pudo vaciar el área Offline';
@@ -9890,4 +9856,96 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shareMineTitle => 'Deja que otro dispositivo se conecte';
+
+  @override
+  String get offlineChoiceHint => 'Elige cómo guardar estas canciones sin red';
+
+  @override
+  String get offlineForever => 'Para siempre';
+
+  @override
+  String get offlineManaged => 'Gestionadas por la app';
+
+  @override
+  String get offlineNone => 'No guardar sin conexión';
+
+  @override
+  String get offlineAutoAsk => '¿Activar Sin conexión automático?';
+
+  @override
+  String get offlineAutoAskBody =>
+      'Está desactivado: las canciones gestionadas no se descargarán hasta que lo actives. Vale para todas las listas gestionadas.';
+
+  @override
+  String get offlineAutoAskYes => 'Activar';
+
+  @override
+  String get mobileDataSection => 'Datos móviles';
+
+  @override
+  String get mobileDataTitle => 'Usar datos móviles';
+
+  @override
+  String get mobileDataOnHint => 'Activado: todo puede usar datos móviles.';
+
+  @override
+  String get mobileDataOffHint =>
+      'Desactivado: todo espera al Wi‑Fi, salvo las funciones elegidas abajo.';
+
+  @override
+  String get mobileDataExceptions => 'También con datos móviles';
+
+  @override
+  String get mobileDataPrefetch => 'Precargar';
+
+  @override
+  String get mobileDataPrefetchHint => 'Hasta 3 canciones por adelantado';
+
+  @override
+  String get mobileDataEnrich => 'Enriquecer los datos';
+
+  @override
+  String get mobileDataEnrichHint => 'Carátulas, letras y etiquetas de la red';
+
+  @override
+  String get mobileDataSuggestions => 'Sugeridos, Aleatorio+, Daylist';
+
+  @override
+  String get mobileDataSuggestionsHint =>
+      'Propuestas que se descargan de la red';
+
+  @override
+  String get mobileDataReleases => 'Novedades';
+
+  @override
+  String get mobileDataReleasesHint =>
+      'Comprobación de novedades de los artistas';
+
+  @override
+  String get mobileDataNoteLocked =>
+      'Desactivados: con «Usar datos móviles» activado, todo ya los usa. Se activan apagando el interruptor principal.';
+
+  @override
+  String get mobileDataNoteFree =>
+      'Solo con «Usar datos móviles» desactivado: cada función elegida usa datos también fuera del Wi‑Fi.';
+
+  @override
+  String get mobileDataWhyWaiting =>
+      'Precarga, enriquecimiento, sugeridos y novedades no empiezan con datos móviles: esperan al Wi‑Fi.';
+
+  @override
+  String get shufflePlusMobileData => 'Datos móviles';
+
+  @override
+  String get shufflePlusMobileDataHint =>
+      'Se ajustan en Red y dispositivos › Datos móviles';
+
+  @override
+  String get offlineManagedOn => 'Gestionadas por la app, activo';
+
+  @override
+  String get offlineMenuOn => 'Offline, activo';
+
+  @override
+  String get offlineMenuOff => 'Offline, desactivado';
 }

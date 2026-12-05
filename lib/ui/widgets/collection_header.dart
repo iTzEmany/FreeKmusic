@@ -14,6 +14,7 @@ import '../theme/tokens.dart';
 import 'alpha_scroller.dart';
 import 'show_msg.dart' show showMsgOn;
 import 'keep_offline_action.dart';
+import 'offline_choice.dart';
 import 'play_buttons.dart';
 import 'shuffle_button.dart';
 import 'action_catalog.dart';
@@ -35,6 +36,7 @@ class CollectionScaffold extends ConsumerStatefulWidget {
     this.menu,
     this.onPlay,
     this.downloadTracks,
+    this.offlineMark,
     this.onShare,
     this.favorite = false,
     this.onFavorite,
@@ -69,6 +71,10 @@ class CollectionScaffold extends ConsumerStatefulWidget {
   /// The tracks «Scarica» keeps offline: the icon shows only when one of them is a stream (a page of files
   /// has nothing to download); null hides it.
   final List<Track>? downloadTracks;
+
+  /// With a mark (`p:<uuid>`, `s:<id>`, `a:<albumKey>`) the icon is the one «Offline» (D-862): «Per sempre» or «Gestiti da soli»;
+  /// null: a plain «Scarica».
+  final String? offlineMark;
 
   /// «Condividi»: gets the icon's rectangle (it anchors the share sheet on iPad and desktop); null hides it.
   final ValueChanged<Rect?>? onShare;
@@ -128,6 +134,7 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
       shuffleKey: widget.shuffleKey,
       shufflePlus: widget.shufflePlus,
       downloadTracks: widget.downloadTracks,
+      offlineMark: widget.offlineMark,
       favorite: widget.favorite,
       onFavorite: widget.onFavorite,
       onShare: widget.onShare,
@@ -196,6 +203,7 @@ List<Widget> collectionActions(
   Object? shuffleKey,
   bool shufflePlus = true,
   List<Track>? downloadTracks,
+  String? offlineMark,
   bool favorite = false,
   Future<bool> Function()? onFavorite,
   bool favoriteEnabled = true,
@@ -203,11 +211,21 @@ List<Widget> collectionActions(
   Widget? menu,
 }) {
   final l = context.l10n;
+  final marked = offlineMark != null && ref.watch(settingsProvider.select((s) => s.offlinePlaylists.contains(offlineMark)));
   return [
     if (onPlay != null) PlayCircleButton(onPressed: onPlay),
     if (shuffleIds != null)
       ShufflePill(iconOnly: true, ids: shuffleIds, listKey: shuffleKey, plus: shufflePlus),
-    if (downloadTracks?.any((t) => t.kind == kStreamKind) ?? false)
+    if (offlineMark != null && ((downloadTracks?.any((t) => t.kind == kStreamKind) ?? false) || marked))
+      SizedBox.square(
+        dimension: 48,
+        child: IconButton(
+          onPressed: () => offlineChoiceFlow(context, ref, mark: offlineMark, tracks: downloadTracks ?? const []),
+          tooltip: l.offlineSection,
+          icon: Icon(marked ? Icons.offline_pin_rounded : Icons.offline_pin_outlined, semanticLabel: marked ? l.offlineMenuOn : l.offlineMenuOff),
+        ),
+      )
+    else if (offlineMark == null && (downloadTracks?.any((t) => t.kind == kStreamKind) ?? false))
       SizedBox.square(
         dimension: 48,
         child: IconButton(

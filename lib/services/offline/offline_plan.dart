@@ -18,6 +18,7 @@ class OfflinePlan {
 
 /// Pure (R-329…R-333). Lists are walked favourites → daylist → recent → playlists, a key once (first list wins).
 /// [present] = key → real stored bytes of the files already there (kept, and they count against [capBytes] with those bytes);
+/// [inLibrary] keys already are a real download: never kept (nor fetched) here, so no song is on disk twice (F-1013);
 /// a missing one is fetched while it fits both under the cap and under [freeBytes] − [marginBytes] (D-84).
 OfflinePlan planOffline({
   required List<OfflineCandidate> favorites,
@@ -27,6 +28,7 @@ OfflinePlan planOffline({
   required Map<String, int> present,
   required int capBytes,
   required int freeBytes,
+  Set<String> inLibrary = const {},
   int marginBytes = 500 << 20,
 }) {
   final seen = <String>{}, keep = <String>{};
@@ -34,7 +36,7 @@ OfflinePlan planOffline({
   var used = 0, newBytes = 0;
   final room = freeBytes - marginBytes;
   for (final c in [...favorites, ...daylist, ...recent, ...playlists]) {
-    if (!seen.add(c.streamKey)) continue;
+    if (inLibrary.contains(c.streamKey) || !seen.add(c.streamKey)) continue;
     final have = present[c.streamKey];
     if (used + (have ?? c.estBytes) > capBytes) continue; // greedy: a smaller one further down may still fit
     if (have != null) {

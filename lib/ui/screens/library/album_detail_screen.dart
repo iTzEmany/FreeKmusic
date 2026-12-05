@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../core/constants.dart' show kEnableYoutube;
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
 import '../../../data/repositories/library_queries.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -187,6 +188,7 @@ class AlbumDetailScreen extends ConsumerWidget {
         shuffleIds: list.isEmpty ? null : [for (final t in list) t.id],
         shuffleKey: shuffleKey,
         downloadTracks: list,
+        offlineMark: 'a:${favoriteAlbumKey(album.albumKey)}', // canonical, as the planner reads it
         onShare: list.isEmpty
             ? null
             : (r) => shareTracks(context, ref, SharedKind.album, name, list, subtitle: album.artist, origin: r),

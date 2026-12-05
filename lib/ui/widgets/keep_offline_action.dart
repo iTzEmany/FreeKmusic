@@ -8,15 +8,17 @@ import 'confirm.dart';
 import 'show_msg.dart';
 
 /// «Tieni offline» on a playlist or album (D-578): downloads the tracks that are streams with no file.
-Future<void> keepOfflineFlow(BuildContext context, WidgetRef ref, Iterable<Track> tracks) async {
+/// Returns false when nothing was started (declined confirm, screen gone), true once the downloads are queued.
+Future<bool> keepOfflineFlow(BuildContext context, WidgetRef ref, Iterable<Track> tracks) async {
   final ask = await ref.read(keepOfflineMeteredAskProvider)(tracks);
   if (ask != null) {
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     final l = context.l10n;
-    if (!await showConfirm(context, title: l.keepOfflineMeteredAsk(ask.count, ask.mb), confirmLabel: l.ytDownload)) return;
+    if (!await showConfirm(context, title: l.keepOfflineMeteredAsk(ask.count, ask.mb), confirmLabel: l.ytDownload)) return false;
   }
   final n = await ref.read(keepOfflineProvider)(tracks);
   if (context.mounted) _report(context, n);
+  return true;
 }
 
 /// As [keepOfflineFlow], for library rows given by id.
