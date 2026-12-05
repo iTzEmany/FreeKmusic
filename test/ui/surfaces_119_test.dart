@@ -48,7 +48,7 @@ void main() {
     });
   }
 
-  testWidgets('desktop ignores a saved blurredChrome without changing it', (t) async {
+  testWidgets('desktop honours a saved blurredChrome too (phase 186, F-607)', (t) async {
     debugIsDesktopOverride = true;
     addTearDown(() => debugIsDesktopOverride = null);
     final h = await _open(
@@ -56,7 +56,7 @@ void main() {
       (_) async => const BlurredChrome(radius: 8, child: SizedBox(height: 20)),
       blurred: true,
     );
-    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(BackdropFilter), findsOneWidget);
     expect(h.store.readSettings().blurredChrome, isTrue);
     await h.dispose(t);
   });
