@@ -32,6 +32,23 @@ import '../../data/settings/settings_store.dart'
 
 const kBackupFormat = 1;
 
+/// Keys of removed features (phase 182): removed from the preferences at every start and after a restore,
+/// so an old backup cannot bring them back. Never put a live key here.
+const kRetiredSettingKeys = <String>{};
+
+/// Removes the retired keys (or [keys], for tests) that are present; never touches any other key and never throws on an odd value.
+Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String> keys = kRetiredSettingKeys}) async {
+  final gone = <String>[];
+  for (final k in keys) {
+    try {
+      if (prefs.containsKey(k) && await prefs.remove(k)) gone.add(k);
+    } on Object catch (e, st) {
+      AppLog.w('retired setting $k not removed', e, st);
+    }
+  }
+  if (gone.isNotEmpty) AppLog.i('pruned ${gone.length} retired settings: ${gone.join(', ')}');
+}
+
 /// Settings that belong to this device and never travel in a backup.
 const kDeviceBoundKeys = {
   'deviceId',
@@ -123,6 +140,7 @@ Future<void> applySettingsJson(
         await prefs.setStringList(e.key, [for (final s in value) '$s']);
     }
   }
+  await pruneRetiredSettings(prefs);
 }
 
 /// Creates `freekmusic-backup-YYYY-MM-DD.zip`: the database (a consistent copy

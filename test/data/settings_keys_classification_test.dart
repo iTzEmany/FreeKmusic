@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys;
+import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys, kRetiredSettingKeys;
 import 'package:codecore/services/backup/restore_service.dart' show kMergeSkippedKeys;
 import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +17,7 @@ const _synced = {
   'autoLyrics', 'deezerMeta', 'creditsDetails', 'romanization', 'autoCuriosities', 'showUndoSnackbar',
   'normalizeVolume', 'librarySort', 'librarySortAscending', 'downloadFormat', 'downloadQuality',
   'streamQuality', 'importSureThreshold', 'importReviewThreshold', 'playbackSpeed', 'showKaraoke',
-  'transition', 'crossfadeSeconds', 'crossfadePlainInAlbum', 'shufflePlus', 'shufflePlusEvery',
+  'transition', 'crossfadeSeconds', 'crossfadePlainInAlbum', 'shufflePlusEvery',
 };
 
 /// Belongs to this device: never in a backup or a sync (= `kDeviceBoundKeys`, plus what F-602 will add to it).
@@ -64,7 +64,7 @@ const _backupOnly = {
   'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
   'podcastEpisodeOrder', 'prefetchOnMobile', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
   'radioRegion', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
-  'releasesUnmeteredOnly', 'shazamAutoDownload', 'shazamPlaylistUuid', 'shufflePlusUnmeteredOnly', 'storageMode',
+  'releasesUnmeteredOnly', 'shazamAutoDownload', 'shazamPlaylistUuid', 'shufflePlus', 'shufflePlusUnmeteredOnly', 'storageMode',
   'streamCacheMb', 'suggestContinueHere', 'tagsAlsoInFile', 'writeTagsAfterDownload', 'writeTagsToFiles', 'ytNoticeSeen',
 };
 
@@ -139,12 +139,12 @@ void main() {
 
   test('the class sizes are frozen', () {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
-      'synced': 29,
+      'synced': 28,
       'device-bound': 35,
       'id-bound': 17,
       'skipped-in-merge': 6,
       'volatile': 15,
-      'backup-only': 51,
+      'backup-only': 52,
     });
     expect(_known.length, 153);
   });
@@ -176,6 +176,12 @@ void main() {
     expect(_deviceBound.difference(kDeviceBoundKeys), {
       'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
     });
+  });
+
+  test('kRetiredSettingKeys never holds a live key (wave 2 fills it: every one is then in _retired)', () {
+    final live = {..._synced, ..._deviceBound, ..._backupOnly}.difference(_retired);
+    expect(kRetiredSettingKeys.intersection(live), isEmpty);
+    expect(_retired.containsAll(kRetiredSettingKeys), isTrue);
   });
 
   test('the retiring keys are all classified, and the 1.9.0 fixture holds every classified key', () {
