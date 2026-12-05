@@ -91,7 +91,7 @@ size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 723
 size lib/ui/screens/now_playing/queue_sheet.dart 632
 size lib/ui/screens/podcast/podcast_detail_screen.dart 642
-size lib/ui/screens/settings/settings_pages.dart 745
+size lib/ui/screens/settings/settings_pages.dart 746
 size lib/ui/screens/youtube/online_results.dart 620
 size lib/ui/widgets/track_actions.dart 981
 size lib/ui/widgets/track_row.dart 878

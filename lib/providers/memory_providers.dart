@@ -17,7 +17,11 @@ import 'daylist_providers.dart' show daylistFileProvider, daylistProvider;
 import 'import_providers.dart' show searchCacheProvider;
 import 'ytm_catalog_providers.dart' show catalogCacheProvider;
 import 'jam_providers.dart';
+import 'cover_ops.dart';
 import 'library_providers.dart';
+import 'player_providers.dart' show currentTrackProvider;
+import 'stream_providers.dart';
+import '../services/stream/stream_key.dart' show keyOfStreamPath;
 import 'playlist_delete_providers.dart';
 import 'radio_providers.dart' show radioCatalogProvider;
 import 'shuffle_plus_providers.dart'
@@ -117,6 +121,22 @@ class MemoryActions {
   MemoryActions(this._ref);
 
   final Ref _ref;
+
+  /// «Svuota» on the covers: the automatic ones come back with the next scan.
+  Future<void> clearCovers() async {
+    await _ref.read(coverOpsProvider).clearCache();
+  }
+
+  /// «Svuota» on the streaming cache; the playing track and the queue stay.
+  Future<void> clearStreaming() async {
+    final current = _ref.read(currentTrackProvider).value;
+    final keys = {
+      ?(current == null ? null : keyOfStreamPath(current.path)),
+      ..._ref.read(streamPreparerProvider).queuedKeys,
+    };
+    await _ref.read(clearStreamCacheProvider)(keys);
+    _ref.invalidate(streamCacheUsedProvider);
+  }
 
   /// «Svuota cache»; the Jam cache is left alone while a Jam plays from it.
   Future<CacheClearResult> clearCaches() async {

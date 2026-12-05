@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
+import '../../../data/settings/settings_store.dart' show AppSettings;
 import '../../../providers/settings_providers.dart';
 import '../../../services/import/track_matcher.dart';
+import '../../widgets/show_msg.dart';
 
 /// Rows of the «Avanzate» group: how sure a CSV match must be.
 class AdvancedSettingsTiles extends ConsumerWidget {
@@ -56,6 +58,39 @@ class AdvancedSettingsTiles extends ConsumerWidget {
           onTap: () => set(sureThreshold, reviewThreshold),
         ),
       ],
+    );
+  }
+}
+
+/// F-612: playback speed, Jam latency and karaoke level live only in their
+/// sheets; this row is the one place that puts them back to the defaults.
+class RememberedValuesTile extends ConsumerWidget {
+  const RememberedValuesTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    const d = AppSettings();
+    final s = ref.watch(settingsProvider);
+    final changed = s.playbackSpeed != d.playbackSpeed ||
+        s.jamLatencyMs != d.jamLatencyMs ||
+        s.karaokeLevel != d.karaokeLevel;
+    return ListTile(
+      key: const ValueKey('reset-remembered'),
+      leading: const Icon(Icons.restart_alt),
+      title: Text(l.rememberedValuesReset),
+      subtitle: Text(l.rememberedValuesHint),
+      enabled: changed,
+      onTap: () {
+        ref.read(settingsProvider.notifier).update(
+          (c) => c.copyWith(
+            playbackSpeed: d.playbackSpeed,
+            jamLatencyMs: d.jamLatencyMs,
+            karaokeLevel: d.karaokeLevel,
+          ),
+        );
+        showMsg(context, l.rememberedValuesDone);
+      },
     );
   }
 }

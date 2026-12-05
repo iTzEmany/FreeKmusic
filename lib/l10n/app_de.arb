@@ -163,7 +163,6 @@
   "settingsLanguage": "Sprache",
   "settingsLibrary": "Bibliothek",
   "rescanNow": "Jetzt neu scannen",
-  "clearCoverCache": "Cover-Cache leeren",
   "coverCacheCleared": "Cover-Cache geleert",
   "settingsOnline": "Online",
   "settingsPageAppearance": "Darstellung und Sprache",
@@ -1408,7 +1407,6 @@
   "settingsRecordHistory": "Hörverlauf speichern",
   "settingsRecordHistoryHint": "Bleibt auf dem Gerät. Wenn aus, wird nichts mehr hinzugefügt.",
   "statsTitle": "Statistiken",
-  "statsSubtitle": "Wiedergaben, Künstler und meistgehörte Tage",
   "statsMonth": "Monat",
   "statsYear": "Jahr",
   "statsPrevious": "Voriger Zeitraum",
@@ -2399,14 +2397,6 @@
   "memoryNeverPlayedNone": "Du hast alle Musik gehört",
   "memoryAppData": "App-Daten",
   "memoryCovers": "Cover",
-  "memoryCoversThumbs": "davon Vorschaubilder {size}",
-  "@memoryCoversThumbs": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "memoryDatabase": "Bibliothek",
   "memoryImageMemory": "Bilder im Arbeitsspeicher",
   "memoryJamCache": "Jam-Cache",
@@ -2416,7 +2406,6 @@
   "memoryTagBackups": "Tag-Sicherungen",
   "memoryLog": "Protokoll",
   "memoryPodcasts": "Podcast-Folgen",
-  "memoryClearCache": "Cache leeren",
   "memoryCleared": "{size} freigegeben",
   "@memoryCleared": {
     "placeholders": {
@@ -2441,14 +2430,6 @@
   "memoryDatabaseHint": "Die Datenbank mit Titeln und Wiedergaben",
   "memoryTagBackupsHint": "Vor jeder Änderung an den Dateien",
   "memoryTinyNote": "Daten unter 1 MB werden nicht aufgelistet.",
-  "memoryClearHint": "Gibt {size} frei. Titel, Cover und Wiedergaben bleiben erhalten.",
-  "@memoryClearHint": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "memoryDuplicateGroups": "{count, plural, one{1 Gruppe} other{{count} Gruppen}}",
   "@memoryDuplicateGroups": {
     "placeholders": {
@@ -2908,7 +2889,6 @@
   },
   "streamCacheClear": "Leeren",
   "streamCacheCleared": "Streaming-Cache geleert",
-  "streamCacheClearFailed": "Streaming-Cache konnte nicht geleert werden",
   "playerLoading": "Wird geladen…",
   "karaokeVideoLabel": "Karaoke-Video",
   "karaokeVideoLoading": "Video wird geladen…",
@@ -5041,5 +5021,23 @@
   "shufflePlusMobileDataHint": "Eingestellt unter Netzwerk und Geräte › Mobile Daten",
   "offlineManagedOn": "Von der App verwaltet, an",
   "offlineMenuOn": "Offline, an",
-  "offlineMenuOff": "Offline, aus"
+  "offlineMenuOff": "Offline, aus",
+  "memoryCacheGeneral": "Allgemeiner Cache",
+  "memoryStreamCache": "Streaming",
+  "memoryStreamCacheHint": "Online gehörte Titel",
+  "memoryCoversHint": "Werden beim nächsten Scan neu erstellt",
+  "memoryClearGeneralTitle": "Allgemeinen Cache leeren?",
+  "memoryClearGeneralBody": "Bilder, Suchen, Online-Katalog und Jam-Cache werden bei Bedarf neu geladen. Titel, Cover und Wiedergaben bleiben.",
+  "memoryClearStreamTitle": "Streaming-Cache leeren?",
+  "memoryClearStreamBody": "Online gehörte Titel werden beim nächsten Abspielen neu geladen. Aktueller Titel und Warteschlange bleiben.",
+  "themeSystem": "System",
+  "settingsGroupLook": "Aussehen und Wiedergabe",
+  "settingsGroupMusic": "Musik",
+  "settingsGroupOnline": "Online und Netzwerk",
+  "settingsGroupData": "Daten und Infos",
+  "backupGroupTitle": "Sichern und wiederherstellen",
+  "autoBackupChooseFolder": "Speicherort wählen",
+  "rememberedValuesReset": "Gemerkte Werte zurücksetzen",
+  "rememberedValuesHint": "Wiedergabegeschwindigkeit, Jam-Latenz und Karaoke-Pegel gehen auf den Anfangswert zurück.",
+  "rememberedValuesDone": "Werte zurückgesetzt"
 }

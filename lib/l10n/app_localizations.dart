@@ -748,12 +748,6 @@ abstract class AppLocalizations {
   /// **'Riscansiona ora'**
   String get rescanNow;
 
-  /// No description provided for @clearCoverCache.
-  ///
-  /// In it, this message translates to:
-  /// **'Svuota cache copertine'**
-  String get clearCoverCache;
-
   /// No description provided for @coverCacheCleared.
   ///
   /// In it, this message translates to:
@@ -4696,12 +4690,6 @@ abstract class AppLocalizations {
   /// **'Statistiche'**
   String get statsTitle;
 
-  /// No description provided for @statsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Ascolti, artisti e giorni più ascoltati'**
-  String get statsSubtitle;
-
   /// No description provided for @statsMonth.
   ///
   /// In it, this message translates to:
@@ -6735,12 +6723,6 @@ abstract class AppLocalizations {
   /// **'Copertine'**
   String get memoryCovers;
 
-  /// No description provided for @memoryCoversThumbs.
-  ///
-  /// In it, this message translates to:
-  /// **'di cui anteprime {size}'**
-  String memoryCoversThumbs(String size);
-
   /// No description provided for @memoryDatabase.
   ///
   /// In it, this message translates to:
@@ -6794,12 +6776,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Episodi dei podcast'**
   String get memoryPodcasts;
-
-  /// No description provided for @memoryClearCache.
-  ///
-  /// In it, this message translates to:
-  /// **'Svuota cache'**
-  String get memoryClearCache;
 
   /// No description provided for @memoryCleared.
   ///
@@ -6860,12 +6836,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I dati sotto 1 MB non sono elencati.'**
   String get memoryTinyNote;
-
-  /// No description provided for @memoryClearHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Libera {size}. Brani, copertine e ascolti restano.'**
-  String memoryClearHint(String size);
 
   /// No description provided for @memoryDuplicateGroups.
   ///
@@ -8444,12 +8414,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cache dello streaming svuotata'**
   String get streamCacheCleared;
-
-  /// No description provided for @streamCacheClearFailed.
-  ///
-  /// In it, this message translates to:
-  /// **'Impossibile svuotare la cache dello streaming'**
-  String get streamCacheClearFailed;
 
   /// No description provided for @playerLoading.
   ///
@@ -15312,6 +15276,114 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Offline, spento'**
   String get offlineMenuOff;
+
+  /// No description provided for @memoryCacheGeneral.
+  ///
+  /// In it, this message translates to:
+  /// **'Cache generale'**
+  String get memoryCacheGeneral;
+
+  /// No description provided for @memoryStreamCache.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani in streaming'**
+  String get memoryStreamCache;
+
+  /// No description provided for @memoryStreamCacheHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani ascoltati online'**
+  String get memoryStreamCacheHint;
+
+  /// No description provided for @memoryCoversHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Si ricreano alla prossima scansione'**
+  String get memoryCoversHint;
+
+  /// No description provided for @memoryClearGeneralTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuotare la cache generale?'**
+  String get memoryClearGeneralTitle;
+
+  /// No description provided for @memoryClearGeneralBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagini, ricerche, catalogo online e cache Jam verranno scaricati di nuovo quando servono. Brani, copertine e ascolti restano.'**
+  String get memoryClearGeneralBody;
+
+  /// No description provided for @memoryClearStreamTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuotare la cache dello streaming?'**
+  String get memoryClearStreamTitle;
+
+  /// No description provided for @memoryClearStreamBody.
+  ///
+  /// In it, this message translates to:
+  /// **'I brani ascoltati online verranno scaricati di nuovo quando li riascolti. Il brano in corso e la coda restano.'**
+  String get memoryClearStreamBody;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema'**
+  String get themeSystem;
+
+  /// No description provided for @settingsGroupLook.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto e riproduzione'**
+  String get settingsGroupLook;
+
+  /// No description provided for @settingsGroupMusic.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica'**
+  String get settingsGroupMusic;
+
+  /// No description provided for @settingsGroupOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'Online e rete'**
+  String get settingsGroupOnline;
+
+  /// No description provided for @settingsGroupData.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati e informazioni'**
+  String get settingsGroupData;
+
+  /// No description provided for @backupGroupTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva e ripristina'**
+  String get backupGroupTitle;
+
+  /// No description provided for @autoBackupChooseFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli dove salvarlo'**
+  String get autoBackupChooseFolder;
+
+  /// No description provided for @rememberedValuesReset.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina i valori ricordati'**
+  String get rememberedValuesReset;
+
+  /// No description provided for @rememberedValuesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Velocità di riproduzione, latenza della Jam e livello del karaoke tornano al valore iniziale.'**
+  String get rememberedValuesHint;
+
+  /// No description provided for @rememberedValuesDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Valori ripristinati'**
+  String get rememberedValuesDone;
 }
 
 class _AppLocalizationsDelegate

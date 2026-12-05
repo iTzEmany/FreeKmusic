@@ -5,8 +5,11 @@ import '../../../core/app_log.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/memory_providers.dart';
+import '../../../providers/stream_providers.dart' show streamCacheUsedProvider;
 import '../../../services/memory/app_data.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/confirm.dart';
+import '../../widgets/cover_image.dart' show coverIndexProvider;
 import '../../widgets/format_utils.dart';
 import '../../widgets/section_header.dart';
 import 'memory_widgets.dart';
@@ -34,22 +37,120 @@ const _minBytes = 1024 * 1024;
 class MemoryAppDataSection extends ConsumerWidget {
   const MemoryAppDataSection({super.key});
 
-  Future<void> _clear(BuildContext context, WidgetRef ref) async {
+  /// Asks first, naming the consequence; cancel clears nothing.
+  Future<void> _confirmAndRun(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required Future<String> Function() run,
+  }) async {
     final l = context.l10n;
-    final locale = l.localeName;
-    try {
-      final r = await ref.read(memoryActionsProvider).clearCaches();
-      ref.invalidate(appDataUsageProvider);
-      final size = formatBytes(r.freedBytes, locale);
-      if (!context.mounted) return;
-      showMsg(context, r.jamSkipped
-                  ? l.memoryClearedJamKept(size)
-                  : l.memoryCleared(size));
-    } on Object catch (e, st) {
-      AppLog.e('clearing the caches failed', e, st);
-      if (!context.mounted) return;
-      showMsg(context, l.memoryClearFailed);
+    if (!await showConfirm(
+      context,
+      title: title,
+      body: body,
+      confirmLabel: l.streamCacheClear,
+    )) {
+      return;
     }
+    String msg;
+    try {
+      msg = await run();
+    } on Object catch (e, st) {
+      AppLog.e('clearing a cache failed', e, st);
+      msg = l.memoryClearFailed;
+    }
+    if (!context.mounted) return;
+    showMsg(context, msg);
+  }
+
+  Widget _cacheRow(
+    BuildContext context,
+    String title,
+    String hint,
+    int bytes,
+    VoidCallback onClear,
+  ) => WeightRow(
+    title: title,
+    subtitle: hint,
+    bytes: bytes,
+    trailing: Padding(
+      padding: const EdgeInsets.only(left: CcDims.gap8),
+      child: TextButton(
+        onPressed: bytes > 0 ? onClear : null,
+        child: Text(context.l10n.streamCacheClear),
+      ),
+    ),
+  );
+
+  Widget _caches(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l,
+    List<AppDataItem> items,
+  ) {
+    final locale = l.localeName;
+    int of(bool Function(AppDataItem) f) =>
+        items.where(f).fold(0, (n, i) => n + i.bytes);
+    final general = of((i) => clearableKinds.contains(i.kind));
+    final covers = of((i) => i.kind == AppDataKind.covers);
+    final stream = ref.watch(streamCacheUsedProvider).value ?? 0;
+    final actions = ref.read(memoryActionsProvider);
+    return Column(
+      children: [
+        _cacheRow(
+          context,
+          l.memoryCacheGeneral,
+          l.memoryCacheHint,
+          general,
+          () => _confirmAndRun(
+            context,
+            title: l.memoryClearGeneralTitle,
+            body: l.memoryClearGeneralBody,
+            run: () async {
+              final r = await actions.clearCaches();
+              ref.invalidate(appDataUsageProvider);
+              final size = formatBytes(r.freedBytes, locale);
+              return r.jamSkipped
+                  ? l.memoryClearedJamKept(size)
+                  : l.memoryCleared(size);
+            },
+          ),
+        ),
+        _cacheRow(
+          context,
+          l.memoryCovers,
+          l.memoryCoversHint,
+          covers,
+          () => _confirmAndRun(
+            context,
+            title: l.confirmClearCoversTitle,
+            body: l.confirmClearCoversBody,
+            run: () async {
+              await actions.clearCovers();
+              ref.invalidate(coverIndexProvider);
+              ref.invalidate(appDataUsageProvider);
+              return l.coverCacheCleared;
+            },
+          ),
+        ),
+        _cacheRow(
+          context,
+          l.memoryStreamCache,
+          l.memoryStreamCacheHint,
+          stream,
+          () => _confirmAndRun(
+            context,
+            title: l.memoryClearStreamTitle,
+            body: l.memoryClearStreamBody,
+            run: () async {
+              await actions.clearStreaming();
+              return l.streamCacheCleared;
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _rows(
@@ -58,26 +159,18 @@ class MemoryAppDataSection extends ConsumerWidget {
     AppLocalizations l,
     List<AppDataItem> items,
   ) {
-    final locale = l.localeName;
-    // The caches are one row: they are what «Svuota cache» frees.
-    final cache = items
-        .where((i) => clearableKinds.contains(i.kind))
-        .fold(0, (n, i) => n + i.bytes);
     final rows = <({String title, String? meta, int bytes})>[
       for (final i in items)
-        if (!clearableKinds.contains(i.kind))
+        if (!clearableKinds.contains(i.kind) && i.kind != AppDataKind.covers)
           (
             title: _label(l, i.kind),
             meta: switch (i.kind) {
-              AppDataKind.covers when i.detailBytes != null =>
-                l.memoryCoversThumbs(formatBytes(i.detailBytes!, locale)),
               AppDataKind.database => l.memoryDatabaseHint,
               AppDataKind.tagBackups => l.memoryTagBackupsHint,
               _ => null,
             },
             bytes: i.bytes,
           ),
-      (title: l.memoryCache, meta: l.memoryCacheHint, bytes: cache),
     ]..sort((a, b) => b.bytes.compareTo(a.bytes));
     final shown = [
       for (final r in rows)
@@ -106,26 +199,6 @@ class MemoryAppDataSection extends ConsumerWidget {
             ),
             child: Text(l.memoryTinyNote, style: muted),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CcDims.margin,
-            CcDims.gap16,
-            CcDims.margin,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              OutlinedButton(
-                onPressed: cache > 0 ? () => _clear(context, ref) : null,
-                style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
-                child: Text(l.memoryClearCache, maxLines: 1, softWrap: false),
-              ),
-              const SizedBox(height: 8),
-              Text(l.memoryClearHint(formatBytes(cache, locale)), style: muted),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -151,6 +224,11 @@ class MemoryAppDataSection extends ConsumerWidget {
             );
           },
           data: (items) => _rows(context, ref, l, items),
+        ),
+        SectionHeader(l.memoryCache),
+        usage.maybeWhen(
+          data: (items) => _caches(context, ref, l, items),
+          orElse: () => const SizedBox.shrink(),
         ),
       ],
     );

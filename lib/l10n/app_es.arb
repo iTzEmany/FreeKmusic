@@ -163,7 +163,6 @@
   "settingsLanguage": "Idioma",
   "settingsLibrary": "Biblioteca",
   "rescanNow": "Reescanear ahora",
-  "clearCoverCache": "Vaciar caché de carátulas",
   "coverCacheCleared": "Caché de carátulas vaciada",
   "settingsOnline": "En línea",
   "settingsPageAppearance": "Apariencia e idioma",
@@ -1408,7 +1407,6 @@
   "settingsRecordHistory": "Guardar el historial de escucha",
   "settingsRecordHistoryHint": "Se queda en el dispositivo. Si se apaga, no se añade nada más a la lista.",
   "statsTitle": "Estadísticas",
-  "statsSubtitle": "Reproducciones, artistas y días más escuchados",
   "statsMonth": "Mes",
   "statsYear": "Año",
   "statsPrevious": "Periodo anterior",
@@ -2399,14 +2397,6 @@
   "memoryNeverPlayedNone": "Has escuchado toda tu música",
   "memoryAppData": "Datos de la app",
   "memoryCovers": "Carátulas",
-  "memoryCoversThumbs": "de las cuales miniaturas {size}",
-  "@memoryCoversThumbs": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "memoryDatabase": "Biblioteca",
   "memoryImageMemory": "Imágenes en memoria",
   "memoryJamCache": "Caché de Jam",
@@ -2416,7 +2406,6 @@
   "memoryTagBackups": "Copias de etiquetas",
   "memoryLog": "Archivo de registro",
   "memoryPodcasts": "Episodios de podcast",
-  "memoryClearCache": "Vaciar caché",
   "memoryCleared": "{size} liberados",
   "@memoryCleared": {
     "placeholders": {
@@ -2441,14 +2430,6 @@
   "memoryDatabaseHint": "La base de datos con canciones y reproducciones",
   "memoryTagBackupsHint": "Antes de cada cambio en los archivos",
   "memoryTinyNote": "Los datos de menos de 1 MB no se muestran.",
-  "memoryClearHint": "Libera {size}. Las canciones, las portadas y las reproducciones se quedan.",
-  "@memoryClearHint": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "memoryDuplicateGroups": "{count, plural, one{1 grupo} other{{count} grupos}}",
   "@memoryDuplicateGroups": {
     "placeholders": {
@@ -2908,7 +2889,6 @@
   },
   "streamCacheClear": "Vaciar",
   "streamCacheCleared": "Caché de streaming vaciada",
-  "streamCacheClearFailed": "No se pudo vaciar la caché de streaming",
   "playerLoading": "Cargando…",
   "karaokeVideoLabel": "Vídeo de karaoke",
   "karaokeVideoLoading": "Cargando el vídeo…",
@@ -5041,5 +5021,23 @@
   "shufflePlusMobileDataHint": "Se ajustan en Red y dispositivos › Datos móviles",
   "offlineManagedOn": "Gestionadas por la app, activo",
   "offlineMenuOn": "Offline, activo",
-  "offlineMenuOff": "Offline, desactivado"
+  "offlineMenuOff": "Offline, desactivado",
+  "memoryCacheGeneral": "Caché general",
+  "memoryStreamCache": "Streaming",
+  "memoryStreamCacheHint": "Canciones escuchadas en línea",
+  "memoryCoversHint": "Se recrean en el próximo escaneo",
+  "memoryClearGeneralTitle": "¿Vaciar la caché general?",
+  "memoryClearGeneralBody": "Las imágenes, búsquedas, el catálogo en línea y la caché Jam se descargarán de nuevo cuando hagan falta. Canciones, carátulas y reproducciones se conservan.",
+  "memoryClearStreamTitle": "¿Vaciar la caché de streaming?",
+  "memoryClearStreamBody": "Las canciones escuchadas en línea se descargarán de nuevo al reproducirlas. La canción actual y la cola se conservan.",
+  "themeSystem": "Sistema",
+  "settingsGroupLook": "Aspecto y reproducción",
+  "settingsGroupMusic": "Música",
+  "settingsGroupOnline": "En línea y red",
+  "settingsGroupData": "Datos e información",
+  "backupGroupTitle": "Guardar y restaurar",
+  "autoBackupChooseFolder": "Elige dónde guardarla",
+  "rememberedValuesReset": "Restablecer los valores recordados",
+  "rememberedValuesHint": "La velocidad de reproducción, la latencia de la Jam y el nivel del karaoke vuelven a su valor inicial.",
+  "rememberedValuesDone": "Valores restablecidos"
 }

@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/player_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/stream_providers.dart';
-import '../../../services/stream/stream_key.dart';
 import '../../widgets/format_utils.dart';
-import '../../widgets/show_msg.dart';
 
 const _minMb = 256, _maxMb = 8192, _stepMb = 256;
 
-/// Slider for the streaming cache size, its used space and «Svuota».
+/// Slider for the streaming cache size, and its used space («Svuota» is in Memoria).
 class StreamCacheTile extends ConsumerStatefulWidget {
   const StreamCacheTile({super.key});
 
@@ -22,25 +18,6 @@ class StreamCacheTile extends ConsumerStatefulWidget {
 
 class _StreamCacheTileState extends ConsumerState<StreamCacheTile> {
   double? _drag;
-  bool _busy = false;
-
-  Future<void> _clear() async {
-    final l = context.l10n;
-    final current = ref.read(currentTrackProvider).value;
-    final currentKey = current == null ? null : keyOfStreamPath(current.path);
-    setState(() => _busy = true);
-    try {
-      await ref.read(clearStreamCacheProvider)(
-          {?currentKey, ...ref.read(streamPreparerProvider).queuedKeys});
-      ref.invalidate(streamCacheUsedProvider);
-      if (mounted) showMsg(context, l.streamCacheCleared);
-    } catch (e, st) {
-      AppLog.e('stream cache: clear failed', e, st);
-      if (mounted) showMsg(context, l.streamCacheClearFailed);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +35,6 @@ class _StreamCacheTileState extends ConsumerState<StreamCacheTile> {
             formatBytes(used, locale),
             formatBytes(shown.round() * 1024 * 1024, locale),
           )),
-          trailing: TextButton(onPressed: _busy ? null : _clear, child: Text(l.streamCacheClear)),
         ),
         Slider(
           value: shown,
