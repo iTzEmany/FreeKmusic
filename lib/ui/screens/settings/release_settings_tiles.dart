@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/platform.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/releases_providers.dart';
 
-/// Settings → «Nuove uscite»: the most listened artists, and the notification (a
-/// tile only on Android). Mobile data lives in Settings > Network (D-863).
+/// Settings → «Nuove uscite»: the most listened artists, and the notification (Android and computer). Mobile data lives in Settings > Network (D-863).
 class ReleaseSettingsTiles extends ConsumerWidget {
   const ReleaseSettingsTiles({super.key});
 
@@ -24,14 +22,13 @@ class ReleaseSettingsTiles extends ConsumerWidget {
           value: o.topArtists,
           onChanged: n.setTopArtists,
         ),
-        if (isAndroid)
-          SwitchListTile(
-            key: const ValueKey('releases-notify'),
-            title: Text(l.releasesNotify),
-            subtitle: Text(l.releasesNotifyHint),
-            value: o.notify,
-            onChanged: n.setNotify,
-          ),
+        SwitchListTile(
+          key: const ValueKey('releases-notify'),
+          title: Text(l.releasesNotify),
+          subtitle: Text(l.releasesNotifyHint),
+          value: o.notify,
+          onChanged: n.setNotify,
+        ),
       ],
     );
   }

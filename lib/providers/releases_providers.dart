@@ -12,7 +12,9 @@ import '../data/repositories/stats_queries.dart';
 import '../services/releases/auto_follow_service.dart';
 import '../services/releases/release_check_controller.dart';
 import '../services/releases/release_checker.dart';
+import '../services/notifications/desktop_hooks.dart';
 import 'database_providers.dart';
+import 'desktop_notifier_providers.dart';
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 import 'startup_providers.dart';
@@ -79,9 +81,13 @@ final releaseNotifierProvider = Provider<ReleaseNotifier>(
 );
 
 /// Receives the new releases of artists that are not muted, at most once a
-/// day: on Android it shows the notification, elsewhere nothing happens.
+/// day: Android and the computer (D-874) show a notification.
 final releaseNotifyHookProvider = Provider<ReleaseNotifyHook>((ref) {
-  if (!isAndroid) return (_) async {};
+  if (!isAndroid) {
+    final desktop = ref.watch(desktopNotifierProvider);
+    if (desktop == null) return (_) async {};
+    return desktopReleaseHook(desktop, () => ref.read(settingsProvider).language);
+  }
   return releaseNotifyHookFor(
       ref.watch(releaseNotifierProvider), () => ref.read(settingsProvider).language);
 });

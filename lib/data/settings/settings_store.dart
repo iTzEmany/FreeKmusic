@@ -981,6 +981,13 @@ class SettingsStore {
   Future<void> writeReleasesNotify(bool on) =>
       _prefs.setBool('releasesNotify', on);
 
+  /// The general «Usa i dati mobili» alone: podcasts have no exception of their own (F-609).
+  bool get podcastsOnMobile => _prefs.getBool('mobileData') ?? false;
+
+  /// Daily podcast round in the background (F-609); belongs to this device.
+  bool get podcastsBackground => _prefs.getBool('podcastsBackground') ?? true;
+  Future<void> writePodcastsBackground(bool on) => _prefs.setBool('podcastsBackground', on);
+
   /// The `uuid` of the «Da Shazam» playlist, once created.
   String? readShazamPlaylistUuid() => _prefs.getString('shazamPlaylistUuid');
   Future<void> writeShazamPlaylistUuid(String uuid) =>

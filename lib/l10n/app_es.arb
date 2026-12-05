@@ -2633,7 +2633,7 @@
   "releasesTopArtists": "Seguir automáticamente a los más escuchados",
   "releasesTopArtistsHint": "Los 15 artistas más escuchados de los últimos 90 días, buscados en YouTube Music.",
   "releasesNotify": "Avisos de novedades",
-  "releasesNotifyHint": "Como máximo una al día, solo en Android.",
+  "releasesNotifyHint": "Como máximo una al día, en Android y en el ordenador.",
   "releasesTopCardTitle": "¿Quieres saber cuándo publican música nueva tus artistas más escuchados?",
   "releasesTopCardYes": "Activar",
   "releasesTopCardNo": "No, gracias",
@@ -5039,5 +5039,24 @@
   "autoBackupChooseFolder": "Elige dónde guardarla",
   "rememberedValuesReset": "Restablecer los valores recordados",
   "rememberedValuesHint": "La velocidad de reproducción, la latencia de la Jam y el nivel del karaoke vuelven a su valor inicial.",
-  "rememberedValuesDone": "Valores restablecidos"
+  "rememberedValuesDone": "Valores restablecidos",
+  "searchOnlineRow": "Buscar en línea: {query}",
+  "@searchOnlineRow": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsBackground": "Actualizar los pódcast en segundo plano",
+  "podcastsBackgroundHint": "Una vez al día, solo con Wi-Fi (o con los datos móviles activados). En el ordenador avisa de los episodios nuevos.",
+  "podcastsNewEpisodesTitle": "Episodios nuevos",
+  "podcastsNewEpisodesBody": "{count, plural, one{1 episodio nuevo} other{{count} episodios nuevos}}",
+  "@podcastsNewEpisodesBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

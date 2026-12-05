@@ -1,11 +1,16 @@
+import 'dart:io';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
+import 'package:codecore/data/repositories/offline_repository.dart';
+import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/data/repositories/radio_repository.dart';
 import 'package:codecore/services/radio/radio_station.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/audio/media_browse_tree.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,9 +46,10 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('the root has five folders, none playable', () async {
+  test('the root has eight folders (nine with radios), none playable', () async {
     final root = await tree.children('root');
-    expect(root.map((i) => i.id), ['fav', 'playlists', 'albums', 'top', 'recent']);
+    expect(root.map((i) => i.id),
+        ['fav', 'playlists', 'albums', 'top', 'recent', 'podcast', 'daylist', 'offline']);
     expect(root.every((i) => i.playable == false), isTrue);
   });
 
@@ -171,5 +177,41 @@ void main() {
   test('the Radio label is localized', () {
     expect(BrowseLabels.forLanguage('pt').radio, 'Rádio');
     expect(BrowseLabels.forLanguage('it').radio, 'Radio');
+  });
+
+  test('Podcast, Daylist and Offline list their tracks as playable items of their own folder', () async {
+    await seed(3);
+    final ids = [for (final n in ['T0', 'T1', 'T2']) (await tracks.idForPath('/m/$n.mp3'))!];
+    // Podcast: two downloaded episodes (kind 1 rows with a file path), newest first.
+    final pod = await db.into(db.podcasts).insert(
+        PodcastsCompanion.insert(feedUrl: 'http://f', title: 'Show', addedAt: 1));
+    final ep = <int>[];
+    for (var i = 0; i < 2; i++) {
+      final t = await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: '/p/e$i.mp3', title: 'Ep$i', albumKey: 'pk', format: 'mp3', sizeBytes: 1,
+          mtimeMs: 1, addedAt: 1, kind: const Value(1)));
+      ep.add(t);
+      await db.into(db.podcastEpisodes).insert(PodcastEpisodesCompanion.insert(
+          podcastId: pod, guid: 'g$i', title: 'Ep$i', audioUrl: 'http://a/$i.mp3',
+          publishedAt: Value(100 + i), trackId: Value(t)));
+    }
+    // Offline: a streamed row whose file is kept.
+    await tracks.upsertStreamRow('youtube:v1',
+        YtResult(id: 'v1', title: 'Streamed', channel: 'C', duration: const Duration(minutes: 3)), File('${Directory.systemTemp.path}/x'));
+    await OfflineRepository(db).upsert('youtube:v1', fileName: 'x', bytes: 1, source: 0);
+    final full = MediaBrowseTree(DbBrowseSource(tracks, LibraryQueries(db), playlists, radios,
+        PodcastRepository(db), OfflineRepository(db), () async => [ids[2], 999, ids[0]]));
+
+    expect((await full.children('podcast')).map((i) => i.title), ['Ep1', 'Ep0']);
+    expect((await full.children('daylist')).map((i) => i.title), ['T2', 'T0'], reason: 'a gone id is skipped, order kept');
+    final off = await full.children('offline');
+    expect(off.map((i) => i.title), ['Streamed']);
+    expect(off.single.id, endsWith('@offline'));
+    expect((await full.resolve(off.single.id))!.ids, hasLength(1));
+    expect((await full.item('daylist'))!.title, 'Daylist');
+    // Without the sources (the older constructor) the folders are simply empty.
+    expect(await tree.children('podcast'), isEmpty);
+    expect(await tree.children('daylist'), isEmpty);
+    expect(await tree.children('offline'), isEmpty);
   });
 }

@@ -84,6 +84,7 @@ const kDeviceBoundKeys = {
   'lastUpdateCheckDay',
   'releasesRetryAt',
   'releasesLastNotifiedAt',
+  'podcastsBackground',
   // Folder and time of the weekly backup (R-241) belong to this device.
   'autoBackup',
   'backupFolder',

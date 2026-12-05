@@ -59,7 +59,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('typing shows no library result and asks nothing online', (
+  testWidgets('typing shows library results and asks nothing online', (
     tester,
   ) async {
     _size(tester, const Size(400, 900));
@@ -73,8 +73,9 @@ void main() {
     typeSearch(tester, 'Song 1');
     await tester.pump(const Duration(milliseconds: 400));
     await _settle(tester);
-    expect(find.byType(TrackRow), findsNothing);
-    expect(find.text('Brani'), findsNothing);
+    await indexReady(tester);
+    await _settle(tester);
+    expect(find.byType(TrackRow), findsWidgets);
     expect(find.byType(SegmentedBlocks<bool>), findsNothing);
     expect(find.byType(FilterChip), findsNothing);
     expect(svc.calls, isEmpty, reason: 'online runs on submit only');

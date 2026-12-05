@@ -11,8 +11,8 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('«Svuota» touches 2 of 95 tracks and leaves the rest', (tester) async {
-    // CHAR-DEFECT F-711: flips on purpose in phase 187
+  testWidgets('«Svuota» clears everything after the current track; «Annulla» restores it', (tester) async {
+    // F-711 (D-865): flipped in phase 187.
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -27,11 +27,19 @@ void main() {
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     await _settle(tester);
 
+    final before = [...h.handler.queueIds];
     await tester.tap(find.text('Svuota'));
     await _settle(tester);
 
     final after = h.handler.queueIds;
-    expect(after, ids.sublist(0, 93), reason: 'only the 2 queued entries went: 95 -> 93, the rest stays');
+    expect(after, [ids[0]], reason: 'everything after the playing track goes');
+    expect(h.handler.currentTrack!.id, ids[0], reason: 'the playing track keeps playing');
+    expect(find.text('Coda svuotata'), findsOneWidget);
+
+    await tester.tap(find.text('Annulla'));
+    await _settle(tester);
+    expect(h.handler.queueIds, before, reason: 'undo: the exact queue is back');
+    expect(h.handler.currentIndex, 0);
     await h.dispose(tester);
   });
 }

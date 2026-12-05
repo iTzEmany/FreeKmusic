@@ -303,17 +303,12 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
     final upcoming = shown.tracks;
     final keys = shown.keys;
 
-    // What follows is built again from the playlist (album, …) playing:
-    // in order from here, or a new shuffle.
+    // «Svuota» (D-865): everything after the current track goes; the undo
+    // puts the exact queue back while that track still plays.
     void clearNext() {
-      final rebuilt = ctrl.hasQueueSource;
-      final before = ctrl.rebuildUpcoming();
+      final before = ctrl.rebuildUpcoming(keepSource: false);
       if (before == null) return;
-      showUndoSnack(
-        context,
-        rebuilt ? l.queueRebuilt : l.queueCleared,
-        () => ctrl.restoreQueue(before),
-      );
+      showUndoSnack(context, l.queueCleared, () => ctrl.restoreQueue(before));
     }
 
     final similarHeader = similar == null

@@ -42,7 +42,8 @@ import '../../providers/speaker_providers.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/releases/new_releases_screen.dart';
-import '../../providers/exportify_providers.dart' show incomingPathProvider, incomingTextProvider;
+import '../../providers/open_files_providers.dart' show openFilesProvider;
+import '../../providers/exportify_providers.dart' show incomingAudioProvider, incomingPathProvider, incomingTextProvider;
 import '../../providers/releases_providers.dart' show launchTargetProvider;
 import '../screens/import/import_flow.dart' show openImportFile;
 import '../../services/online/shared_text.dart';
@@ -417,6 +418,14 @@ class AppShell extends ConsumerWidget {
       if (path == null) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) openImportFile(context, ref, path);
+      });
+    });
+    // Audio opened with «Apri con» (Android): plays through OpenFiles, like on the computer.
+    ref.listen(incomingAudioProvider, (_, next) {
+      final paths = next.value;
+      if (paths == null) return;
+      ref.read(openFilesProvider).handle(paths).catchError((Object e, StackTrace st) {
+        AppLog.w('open-with audio failed', e, st);
       });
     });
     // Text shared from another app: a link opens like a pasted one in Cerca.

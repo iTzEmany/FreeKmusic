@@ -81,4 +81,24 @@ void main() {
     unawaited(a.cancel());
     unawaited(b.cancel());
   });
+
+  test('audio opened with «Apri con» comes from audio(), pending and pushed', () async {
+    const ch = MethodChannel('codecore/incoming_audio_test');
+    var pending = ['/sd/a.mp3'];
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(ch, (c) async {
+      final v = pending;
+      pending = [];
+      return v;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(ch, null));
+    final got = <List<String>>[];
+    final sub = IncomingFiles(channel: ch).audio().listen(got.add);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    pending = ['/sd/b.flac', '/sd/c.ogg'];
+    await messenger.handlePlatformMessage(ch.name, ch.codec.encodeMethodCall(const MethodCall('incomingAudio')), (_) {});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(got, [['/sd/a.mp3'], ['/sd/b.flac', '/sd/c.ogg']]);
+    unawaited(sub.cancel());
+  });
 }

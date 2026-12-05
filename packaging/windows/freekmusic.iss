@@ -15,6 +15,7 @@ AppPublisher=FreeKmusic
 DefaultDirName={localappdata}\Programs\FreeKmusic
 DefaultGroupName=FreeKmusic
 PrivilegesRequired=lowest
+ChangesAssociations=yes
 OutputDir=..\..\build
 OutputBaseFilename=FreeKmusic-Setup-{#AppVersion}
 Compression=lzma2
@@ -29,6 +30,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "audioassoc"; Description: "{cm:AssocFileExtension,FreeKmusic,audio}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "..\..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
@@ -40,6 +42,25 @@ Source: "..\..\build\windows\tools\licenses\*"; DestDir: "{app}\licenses"; Flags
 [Icons]
 Name: "{group}\FreeKmusic"; Filename: "{app}\freekmusic.exe"
 Name: "{autodesktop}\FreeKmusic"; Filename: "{app}\freekmusic.exe"; Tasks: desktopicon
+
+; «Apri con» (F-601): the file path arrives as the first argument, read by main() into OpenFiles.
+; Per-user keys; the extensions only list FreeKmusic in «Apri con», the default player is the user's choice.
+[Registry]
+Root: HKCU; Subkey: "Software\Classes\FreeKmusic.Audio"; ValueType: string; ValueData: "FreeKmusic"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\FreeKmusic.Audio\DefaultIcon"; ValueType: string; ValueData: "{app}\freekmusic.exe,0"
+Root: HKCU; Subkey: "Software\Classes\FreeKmusic.Audio\shell\open\command"; ValueType: string; ValueData: """{app}\freekmusic.exe"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\.mp3\OpenWithProgids"; ValueType: string; ValueName: "FreeKmusic.Audio"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.mp3"; ValueType: string; ValueData: "FreeKmusic.Audio"; Tasks: audioassoc; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\Classes\.m4a\OpenWithProgids"; ValueType: string; ValueName: "FreeKmusic.Audio"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.m4a"; ValueType: string; ValueData: "FreeKmusic.Audio"; Tasks: audioassoc; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\Classes\.flac\OpenWithProgids"; ValueType: string; ValueName: "FreeKmusic.Audio"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.flac"; ValueType: string; ValueData: "FreeKmusic.Audio"; Tasks: audioassoc; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\Classes\.ogg\OpenWithProgids"; ValueType: string; ValueName: "FreeKmusic.Audio"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.ogg"; ValueType: string; ValueData: "FreeKmusic.Audio"; Tasks: audioassoc; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\Classes\.opus\OpenWithProgids"; ValueType: string; ValueName: "FreeKmusic.Audio"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.opus"; ValueType: string; ValueData: "FreeKmusic.Audio"; Tasks: audioassoc; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\Classes\.wav\OpenWithProgids"; ValueType: string; ValueName: "FreeKmusic.Audio"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.wav"; ValueType: string; ValueData: "FreeKmusic.Audio"; Tasks: audioassoc; Flags: createvalueifdoesntexist
 
 [Run]
 Filename: "{app}\freekmusic.exe"; Description: "{cm:LaunchProgram,FreeKmusic}"; Flags: nowait postinstall skipifsilent

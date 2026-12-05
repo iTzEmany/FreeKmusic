@@ -469,9 +469,9 @@ class PlayerController {
   }
 
   /// «Svuota»: see [CodecoreAudioHandler.rebuildUpcoming].
-  QueueState? rebuildUpcoming() {
+  QueueState? rebuildUpcoming({bool keepSource = true}) {
     _stopSimilar(); // the user emptied what follows: no refill
-    return _handler.rebuildUpcoming();
+    return _handler.rebuildUpcoming(keepSource: keepSource);
   }
 
   bool get hasQueueSource => _handler.hasSource;

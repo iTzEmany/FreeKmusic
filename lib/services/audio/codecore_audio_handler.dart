@@ -2161,10 +2161,10 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// «Svuota»: what follows the current track is dropped and, when playback
   /// started from a list, built again from it ([PlayQueue.rebuildUpcoming]).
   /// Returns the queue as it was, for an undo; null with nothing playing.
-  QueueState? rebuildUpcoming() {
+  QueueState? rebuildUpcoming({bool keepSource = true}) {
     if (_queue.currentId == null) return null;
     final before = _queue.saveState();
-    _queue.rebuildUpcoming(_source);
+    _queue.rebuildUpcoming(keepSource ? _source : null);
     _queueController.add(null);
     unawaited(_refreshWindow());
     return before;
