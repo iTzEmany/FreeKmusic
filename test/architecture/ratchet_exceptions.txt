@@ -36,6 +36,7 @@ layer lib/data/repositories/credits_repository.dart 3
 layer lib/data/repositories/device_inventory_repository.dart 2
 layer lib/data/repositories/duplicate_repository.dart 1
 layer lib/data/repositories/follow_repository.dart 1
+layer lib/data/repositories/library_check_repository.dart 1
 layer lib/data/repositories/library_health_repository.dart 1
 layer lib/data/repositories/library_search.dart 1
 layer lib/data/repositories/playlist_sync_repository.dart 7
