@@ -50,7 +50,7 @@ final enrichCompleterStartProvider = Provider<void>((ref) {
   );
   // Same triggers as the artist countries (D-683): the run leaves early on a Jam or a bad network and must come back.
   ref.listen(jamProvider.select((s) => s.active), (_, _) => unawaited(completer.recheck()));
-  ref.listen(settingsProvider.select((s) => s.enrichOnMetered), (_, _) => unawaited(completer.recheck()));
+  ref.listen(settingsProvider.select((s) => s.mobileEnrich), (_, _) => unawaited(completer.recheck()));
   final net = ref.watch(networkProbeProvider).changes.listen((_) => unawaited(completer.recheck()));
   ref.onDispose(net.cancel);
   ref.read(startupSettledProvider.future).then((_) {

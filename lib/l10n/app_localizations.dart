@@ -7161,18 +7161,6 @@ abstract class AppLocalizations {
   /// **'Un suggerito ogni {n} brani'**
   String shufflePlusEvery(int n);
 
-  /// No description provided for @shufflePlusUnmeteredOnly.
-  ///
-  /// In it, this message translates to:
-  /// **'Solo su Wi‑Fi'**
-  String get shufflePlusUnmeteredOnly;
-
-  /// No description provided for @shufflePlusUnmeteredOnlyHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Niente suggeriti con i dati mobili o su reti a consumo.'**
-  String get shufflePlusUnmeteredOnlyHint;
-
   /// No description provided for @shufflePlusData.
   ///
   /// In it, this message translates to:
@@ -7826,18 +7814,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Una al giorno al massimo, solo su Android.'**
   String get releasesNotifyHint;
-
-  /// No description provided for @releasesUnmetered.
-  ///
-  /// In it, this message translates to:
-  /// **'Controlla solo su Wi‑Fi'**
-  String get releasesUnmetered;
-
-  /// No description provided for @releasesUnmeteredHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Un controllo al giorno pesa circa 0,5 MB.'**
-  String get releasesUnmeteredHint;
 
   /// No description provided for @releasesTopCardTitle.
   ///
@@ -12199,12 +12175,6 @@ abstract class AppLocalizations {
   /// **'Salva i download e la cache sulla scheda SD.'**
   String get onboardingStorageSdHint;
 
-  /// No description provided for @prefetchOnMobile.
-  ///
-  /// In it, this message translates to:
-  /// **'Pre-carica anche con i dati mobili (fino a 3)'**
-  String get prefetchOnMobile;
-
   /// No description provided for @onboardingStorageTitle.
   ///
   /// In it, this message translates to:
@@ -12445,12 +12415,6 @@ abstract class AppLocalizations {
   /// **'{n, plural, one{1 brano non è stato liberato: il file è rimasto dov’è.} other{{n} brani non sono stati liberati: i file sono rimasti dove sono.}}'**
   String freeSpaceFailed(int n);
 
-  /// No description provided for @keepOfflineAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Tieni offline'**
-  String get keepOfflineAction;
-
   /// No description provided for @keepOfflineQueued.
   ///
   /// In it, this message translates to:
@@ -12600,18 +12564,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Spegni'**
   String get karaokeTurnOff;
-
-  /// No description provided for @enrichOnMetered.
-  ///
-  /// In it, this message translates to:
-  /// **'Arricchisci anche con rete a consumo'**
-  String get enrichOnMetered;
-
-  /// No description provided for @enrichOnMeteredHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Di default l\'arricchimento in background aspetta una rete senza limiti.'**
-  String get enrichOnMeteredHint;
 
   /// No description provided for @instrumentalTrack.
   ///
@@ -13818,18 +13770,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{done} di {total} brani'**
   String offlineProgress(int done, int total);
-
-  /// No description provided for @offlineMenuOn.
-  ///
-  /// In it, this message translates to:
-  /// **'Offline, attivo'**
-  String get offlineMenuOn;
-
-  /// No description provided for @offlineMenuOff.
-  ///
-  /// In it, this message translates to:
-  /// **'Offline, spento'**
-  String get offlineMenuOff;
 
   /// No description provided for @offlineClearFailed.
   ///
@@ -15204,6 +15144,174 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Fatti collegare da un altro dispositivo'**
   String get shareMineTitle;
+
+  /// No description provided for @offlineChoiceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli come tenere questi brani senza rete'**
+  String get offlineChoiceHint;
+
+  /// No description provided for @offlineForever.
+  ///
+  /// In it, this message translates to:
+  /// **'Per sempre'**
+  String get offlineForever;
+
+  /// No description provided for @offlineManaged.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestiti da soli'**
+  String get offlineManaged;
+
+  /// No description provided for @offlineNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Non tenere offline'**
+  String get offlineNone;
+
+  /// No description provided for @offlineAutoAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendere Offline automatico?'**
+  String get offlineAutoAsk;
+
+  /// No description provided for @offlineAutoAskBody.
+  ///
+  /// In it, this message translates to:
+  /// **'È spento: i brani gestiti da soli non verranno scaricati finché non lo accendi. Vale per tutte le playlist gestite.'**
+  String get offlineAutoAskBody;
+
+  /// No description provided for @offlineAutoAskYes.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendi'**
+  String get offlineAutoAskYes;
+
+  /// No description provided for @mobileDataSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati mobili'**
+  String get mobileDataSection;
+
+  /// No description provided for @mobileDataTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa i dati mobili'**
+  String get mobileDataTitle;
+
+  /// No description provided for @mobileDataOnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso: tutto può usare i dati mobili.'**
+  String get mobileDataOnHint;
+
+  /// No description provided for @mobileDataOffHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Spento: tutto aspetta il Wi‑Fi, tranne le funzioni scelte qui sotto.'**
+  String get mobileDataOffHint;
+
+  /// No description provided for @mobileDataExceptions.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche con i dati mobili'**
+  String get mobileDataExceptions;
+
+  /// No description provided for @mobileDataPrefetch.
+  ///
+  /// In it, this message translates to:
+  /// **'Pre-carica'**
+  String get mobileDataPrefetch;
+
+  /// No description provided for @mobileDataPrefetchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a 3 brani in anticipo'**
+  String get mobileDataPrefetchHint;
+
+  /// No description provided for @mobileDataEnrich.
+  ///
+  /// In it, this message translates to:
+  /// **'Arricchisci i dati'**
+  String get mobileDataEnrich;
+
+  /// No description provided for @mobileDataEnrichHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Copertine, testi e tag dalla rete'**
+  String get mobileDataEnrichHint;
+
+  /// No description provided for @mobileDataSuggestions.
+  ///
+  /// In it, this message translates to:
+  /// **'Suggeriti, Casuale+, Daylist'**
+  String get mobileDataSuggestions;
+
+  /// No description provided for @mobileDataSuggestionsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Proposte che scaricano dalla rete'**
+  String get mobileDataSuggestionsHint;
+
+  /// No description provided for @mobileDataReleases.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuove uscite'**
+  String get mobileDataReleases;
+
+  /// No description provided for @mobileDataReleasesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo delle uscite degli artisti'**
+  String get mobileDataReleasesHint;
+
+  /// No description provided for @mobileDataNoteLocked.
+  ///
+  /// In it, this message translates to:
+  /// **'Disattivati: con «Usa i dati mobili» acceso tutto li usa già. Si attivano spegnendo l\'interruttore principale.'**
+  String get mobileDataNoteLocked;
+
+  /// No description provided for @mobileDataNoteFree.
+  ///
+  /// In it, this message translates to:
+  /// **'Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi‑Fi.'**
+  String get mobileDataNoteFree;
+
+  /// No description provided for @mobileDataWhyWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi‑Fi.'**
+  String get mobileDataWhyWaiting;
+
+  /// No description provided for @shufflePlusMobileData.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati mobili'**
+  String get shufflePlusMobileData;
+
+  /// No description provided for @shufflePlusMobileDataHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostati in Rete e dispositivi › Dati mobili'**
+  String get shufflePlusMobileDataHint;
+
+  /// No description provided for @offlineManagedOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestiti da soli, attivo'**
+  String get offlineManagedOn;
+
+  /// No description provided for @offlineMenuOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Offline, attivo'**
+  String get offlineMenuOn;
+
+  /// No description provided for @offlineMenuOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Offline, spento'**
+  String get offlineMenuOff;
 }
 
 class _AppLocalizationsDelegate

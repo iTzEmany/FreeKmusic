@@ -58,25 +58,33 @@ const _volatile = {
 /// User settings that travel in a backup but not in the sync: each device decides (the `stays` of settings_sync_test).
 const _backupOnly = {
   'acoustId', 'blurredChrome', 'chartCountry', 'checkUpdatesOnStart', 'customThemes', 'daylistMoodTable',
-  'daylistSlots', 'downloadLocation', 'downloadParallel', 'downloadRateLimitKBps', 'enrichOnMetered', 'eqEnabled',
+  'daylistSlots', 'downloadLocation', 'downloadParallel', 'downloadRateLimitKBps', 'eqEnabled',
   'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker',
   'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
   'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
-  'podcastEpisodeOrder', 'prefetchOnMobile', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
+  'podcastEpisodeOrder', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
   'radioRegion', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
-  'releasesUnmeteredOnly', 'shazamPlaylistUuid', 'shufflePlus', 'shufflePlusUnmeteredOnly', 'storageMode',
+  'shazamPlaylistUuid', 'shufflePlus', 'storageMode',
+  'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases', // 185.1 (D-863)
   'streamCacheMb', 'suggestContinueHere', 'tagsAlsoInFile', 'writeTagsAfterDownload', 'writeTagsToFiles', 'ytNoticeSeen',
 };
+
+/// The keys 185.1 added: not in a 1.9.0 file.
+const _mobileData = {'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases'};
 
 /// Keys that phases 190/191 retire (the playback session moves into one key, F-1300/F-1301; the other four leave the code).
 const _retired = {
   'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt',
   'lastQueueIds', 'lastQueueUser', 'lastIndex', 'lastPositionMs', 'volume', 'shuffle', 'repeat',
   'lastContextKind', 'lastContextName', 'lastListKey',
+  'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly',
 };
 
 /// Removed in phase 182: no code reads them, `kRetiredSettingKeys` prunes them (a 1.9.0 backup still holds them).
-const _removed = {'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt'};
+const _removed = {
+  'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt',
+  'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly', // 185.1: migrated into `mobileData.*`
+};
 
 const _classes = {
   'synced': _synced,
@@ -148,10 +156,10 @@ void main() {
       'id-bound': 17,
       'skipped-in-merge': 4,
       'volatile': 15,
-      'backup-only': 50,
-      'removed': 4,
+      'backup-only': 51,
+      'removed': 8,
     });
-    expect(_known.length, 153);
+    expect(_known.length, 158);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -196,6 +204,7 @@ void main() {
     final dynamicInFixture = fixture.where(_isDynamic).toSet();
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal'}));
+    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it).
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData}));
   });
 }

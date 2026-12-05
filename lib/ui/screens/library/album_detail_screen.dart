@@ -187,6 +187,7 @@ class AlbumDetailScreen extends ConsumerWidget {
         shuffleIds: list.isEmpty ? null : [for (final t in list) t.id],
         shuffleKey: shuffleKey,
         downloadTracks: list,
+        offlineMark: 'a:${album.albumKey}',
         onShare: list.isEmpty
             ? null
             : (r) => shareTracks(context, ref, SharedKind.album, name, list, subtitle: album.artist, origin: r),

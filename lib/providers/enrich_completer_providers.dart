@@ -163,9 +163,9 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
   }
 
   bool _blocked(NetworkKind net) =>
-      ref.read(jamProvider).active || !net.online || (net.metered && !ref.read(settingsProvider).enrichOnMetered);
+      ref.read(jamProvider).active || !net.online || (net.metered && !ref.read(settingsProvider).mobileEnrich);
 
-  /// A Jam, the network or «enrichOnMetered» changed: stops a run that may no longer go on, or starts one that may.
+  /// A Jam, the network or «mobile data» setting changed: stops a run that may no longer go on, or starts one that may.
   Future<void> recheck() async {
     final blocked = _blocked(await ref.read(networkProbeProvider).current());
     if (!ref.mounted) return;

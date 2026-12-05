@@ -57,7 +57,7 @@ _Spec _whole(
 /// folders and paths (`downloadLocation`, `backupFolder`, `autoBackup`), the device name and id, the trusted devices
 /// and the Jam keys and secrets, `receiveFromLan`, `importDownloadToo.*`, hardware and network (`jamLatencyMs`,
 /// `blurredChrome`, `pauseOnZeroVolume`, the equalizer, `karaokeOn`/`karaokeLevel`, `streamCacheMb`,
-/// `downloadParallel`, `downloadRateLimitKBps`, `enrichOnMetered`, `prefetchOnMobile`, `shufflePlusUnmeteredOnly`),
+/// `downloadParallel`, `downloadRateLimitKBps`, `mobileData` and `mobileData.*`),
 /// the storage mode, the files written to (`writeTagsToFiles`, `tagsAlsoInFile`, `writeTagsAfterDownload`), the
 /// launcher icon, the layout (`libraryGrid`), places (`radioCountry`, `radioRegion`, `chartCountry`, `radioOnlyCountry`),
 /// ids of this library (`playlistSorts`, `playlistShuffles`, `smartMixOff`) and the state of this install (`onboardingFinished`, `ytNoticeSeen`,

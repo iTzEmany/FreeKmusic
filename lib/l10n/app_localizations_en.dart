@@ -4614,13 +4614,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shufflePlusUnmeteredOnly => 'Wi‑Fi only';
-
-  @override
-  String get shufflePlusUnmeteredOnlyHint =>
-      'No suggestions on mobile data or metered networks.';
-
-  @override
   String get shufflePlusData =>
       'Estimated use: about 15 MB an hour with one suggestion every 4 songs.';
 
@@ -4998,12 +4991,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get releasesNotifyHint => 'At most one a day, Android only.';
-
-  @override
-  String get releasesUnmetered => 'Check on Wi‑Fi only';
-
-  @override
-  String get releasesUnmeteredHint => 'A daily check uses about 0.5 MB.';
 
   @override
   String get releasesTopCardTitle =>
@@ -7634,9 +7621,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep downloads and cache on the SD card.';
 
   @override
-  String get prefetchOnMobile => 'Also pre-load on mobile data (up to 3)';
-
-  @override
   String get onboardingStorageTitle => 'Where do you keep your music?';
 
   @override
@@ -7815,9 +7799,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get keepOfflineAction => 'Keep offline';
-
-  @override
   String keepOfflineQueued(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -7922,13 +7903,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get karaokeTurnOff => 'Turn off';
-
-  @override
-  String get enrichOnMetered => 'Enrich on metered networks too';
-
-  @override
-  String get enrichOnMeteredHint =>
-      'By default background enrichment waits for an unmetered network.';
 
   @override
   String get instrumentalTrack => 'Instrumental track';
@@ -8871,12 +8845,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String offlineProgress(int done, int total) {
     return '$done of $total songs';
   }
-
-  @override
-  String get offlineMenuOn => 'Offline, on';
-
-  @override
-  String get offlineMenuOff => 'Offline, off';
 
   @override
   String get offlineClearFailed => 'Could not empty the Offline area';
@@ -9826,4 +9794,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareMineTitle => 'Let another device connect';
+
+  @override
+  String get offlineChoiceHint =>
+      'Choose how to keep these songs without a network';
+
+  @override
+  String get offlineForever => 'For good';
+
+  @override
+  String get offlineManaged => 'Managed by the app';
+
+  @override
+  String get offlineNone => 'Do not keep offline';
+
+  @override
+  String get offlineAutoAsk => 'Turn on Automatic offline?';
+
+  @override
+  String get offlineAutoAskBody =>
+      'It is off: songs managed by the app will not be downloaded until you turn it on. It applies to all managed playlists.';
+
+  @override
+  String get offlineAutoAskYes => 'Turn on';
+
+  @override
+  String get mobileDataSection => 'Mobile data';
+
+  @override
+  String get mobileDataTitle => 'Use mobile data';
+
+  @override
+  String get mobileDataOnHint => 'On: everything may use mobile data.';
+
+  @override
+  String get mobileDataOffHint =>
+      'Off: everything waits for Wi‑Fi, except the features chosen below.';
+
+  @override
+  String get mobileDataExceptions => 'Also on mobile data';
+
+  @override
+  String get mobileDataPrefetch => 'Pre-load';
+
+  @override
+  String get mobileDataPrefetchHint => 'Up to 3 songs ahead';
+
+  @override
+  String get mobileDataEnrich => 'Enrich the data';
+
+  @override
+  String get mobileDataEnrichHint => 'Covers, lyrics and tags from the web';
+
+  @override
+  String get mobileDataSuggestions => 'Suggestions, Shuffle+, Daylist';
+
+  @override
+  String get mobileDataSuggestionsHint =>
+      'Proposals that download from the web';
+
+  @override
+  String get mobileDataReleases => 'New releases';
+
+  @override
+  String get mobileDataReleasesHint => 'Check for artists\' new releases';
+
+  @override
+  String get mobileDataNoteLocked =>
+      'Disabled: with «Use mobile data» on, everything already uses them. Turn the main switch off to enable these.';
+
+  @override
+  String get mobileDataNoteFree =>
+      'Only with «Use mobile data» off: each chosen feature uses data even away from Wi‑Fi.';
+
+  @override
+  String get mobileDataWhyWaiting =>
+      'Pre-loading, enrichment, suggestions and new releases do not start on mobile data: they wait for Wi‑Fi.';
+
+  @override
+  String get shufflePlusMobileData => 'Mobile data';
+
+  @override
+  String get shufflePlusMobileDataHint =>
+      'Set in Network and devices › Mobile data';
+
+  @override
+  String get offlineManagedOn => 'Managed by the app, on';
+
+  @override
+  String get offlineMenuOn => 'Offline, on';
+
+  @override
+  String get offlineMenuOff => 'Offline, off';
 }

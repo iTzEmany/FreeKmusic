@@ -219,7 +219,9 @@ void main() {
     }
 
     await settle();
-    await tester.tap(find.byTooltip('Scarica'));
+    await tester.tap(find.byTooltip('Offline'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Per sempre'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(got, hasLength(2));
@@ -247,12 +249,12 @@ void main() {
 
     await settle();
     expect(find.text('Streamed song'), findsOneWidget);
-    expect(find.byTooltip('Scarica'), findsOneWidget);
+    expect(find.byTooltip('Offline'), findsOneWidget);
     await tester.runAsync(() => (h.db.update(h.db.tracks)..where((t) => t.id.equals(id)))
         .write(const TracksCompanion(albumKey: Value('art|alb'), kind: Value(0), saved: Value(false))));
     await settle();
     expect(find.text('Streamed song'), findsOneWidget, reason: 'the page follows the album to its file key');
-    expect(find.byTooltip('Scarica'), findsNothing, reason: 'files only: nothing left to download');
+    expect(find.byTooltip('Offline'), findsNothing, reason: 'files only: nothing left to download');
     await h.dispose(tester);
   });
 

@@ -75,7 +75,7 @@ class ReleaseCheckController {
     final retry = store.releasesRetryAt;
     if (retry != null && _now().millisecondsSinceEpoch < retry) return null;
     final net = await network();
-    if (mustCancelCheck(network: net, unmeteredOnly: store.releasesUnmeteredOnly)) return null;
+    if (mustCancelCheck(network: net, unmeteredOnly: !store.releasesOnMobile)) return null;
     return _run(() async => buildChecker().run(cancel: _cancel, only: id), notifyUser: false);
   }
 
@@ -94,7 +94,7 @@ class ReleaseCheckController {
     final c = _cancel;
     if (c == null || !running.value) return;
     final net = await network();
-    if (mustCancelCheck(network: net, unmeteredOnly: store.releasesUnmeteredOnly)) c.cancel();
+    if (mustCancelCheck(network: net, unmeteredOnly: !store.releasesOnMobile)) c.cancel();
   }
 
   Future<CheckOutcome?> _round({required bool force}) async {
@@ -112,7 +112,7 @@ class ReleaseCheckController {
       now: now,
       hasArtists: hasArtists,
       network: net,
-      unmeteredOnly: store.releasesUnmeteredOnly,
+      unmeteredOnly: !store.releasesOnMobile,
       force: force,
     );
     if (!due) return null;

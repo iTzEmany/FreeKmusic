@@ -9,8 +9,7 @@ import 'package:codecore/ui/screens/activity/offline_section.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
 import 'package:codecore/ui/screens/settings/offline_tiles.dart';
 import 'package:codecore/ui/screens/settings/resume_devices_tiles.dart';
-import 'package:codecore/ui/widgets/cc_sheet.dart';
-import 'package:codecore/ui/widgets/offline_action.dart';
+import 'package:codecore/ui/widgets/offline_choice.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/home/cover_fan.dart';
 import 'package:codecore/data/repositories/device_inventory_repository.dart';
@@ -411,30 +410,29 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('playlist menu «Offline» row says its state aloud, not only with a check', (
+  testWidgets('«Offline» choice: «Gestiti da soli» says its state aloud, not only with a check', (
     tester,
   ) async {
     phone(tester);
     final h = await Harness.create(tester);
     await h.pump(
       tester,
-      Builder(
-        builder: (c) => Scaffold(
+      Consumer(
+        builder: (c, ref, _) => Scaffold(
           body: TextButton(
-            onPressed: () => showCcActionSheet<int>(
-              context: c,
-              groups: [
-                [offlineMenuAction(AppLocalizations.of(c), true, 1)],
-              ],
-            ),
+            onPressed: () => offlineChoiceFlow(c, ref, mark: 'p:x', tracks: const []),
             child: const Text('open'),
           ),
         ),
       ),
     );
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(offlinePlaylists: ['p:x']));
+    await tester.pump();
     await tester.tap(find.text('open'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.bySemanticsLabel('Offline, attivo'), findsOneWidget);
+    expect(find.bySemanticsLabel('Gestiti da soli, attivo'), findsOneWidget);
     await h.dispose(tester);
   });
 

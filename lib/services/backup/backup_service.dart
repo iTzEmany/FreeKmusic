@@ -17,6 +17,7 @@ import '../import/import_options.dart' show importDownloadTooPrefix;
 import '../../data/settings/settings_store.dart'
     show
         SettingsStore,
+        migrateMobileData,
         enrichMarkKey,
         flatpakNoticeShownKey,
         moveOfferSeenKey,
@@ -37,10 +38,12 @@ const kBackupFormat = 1;
 const kRetiredSettingKeys = <String>{
   'shazamAutoDownload', // 182.2: «Scarica i brani da Shazam»
   'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt', // 182.3: the Exportify reminder
+  'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly', // 185.1: became `mobileData.*`
 };
 
 /// Removes the retired keys (or [keys], for tests) that are present; never touches any other key and never throws on an odd value.
 Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String> keys = kRetiredSettingKeys}) async {
+  await migrateMobileData(prefs); // first: the old mobile-data switches feed the new keys before they are removed (D-863)
   final gone = <String>[];
   for (final k in keys) {
     try {

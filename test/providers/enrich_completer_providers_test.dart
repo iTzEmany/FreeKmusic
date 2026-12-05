@@ -494,7 +494,7 @@ void main() {
         .setMockMethodCallHandler(channel, null));
     user = UserActivity(); // idle
     c = open(
-      settings: helpersOff(autoLyrics: true).copyWith(enrichOnMetered: onMetered),
+      settings: helpersOff(autoLyrics: true).copyWith(mobileDataEnrich: onMetered),
       extra: [
         networkProbeProvider.overrideWithValue(NetworkProbe(channel: channel, android: true)),
         if (jam) jamProvider.overrideWith(_ActiveJam.new),
@@ -504,17 +504,17 @@ void main() {
     await completer().start();
   }
 
-  test('the run does not start on a metered network unless «enrichOnMetered» is on (D-683)', () async {
+  test('the run does not start on a metered network unless «mobileDataEnrich» is on (D-683)', () async {
     await meteredRun();
     expect(r.chain.calls, 0);
   });
 
-  test('the run starts on a metered network with «enrichOnMetered» on (D-683)', () async {
+  test('the run starts on a metered network with «mobileDataEnrich» on (D-683)', () async {
     await meteredRun(onMetered: true);
     expect(r.chain.calls, 1);
   });
 
-  test('the run does not start during a Jam, even with «enrichOnMetered» on (D-683)', () async {
+  test('the run does not start during a Jam, even with «mobileDataEnrich» on (D-683)', () async {
     await meteredRun(jam: true, onMetered: true);
     expect(r.chain.calls, 0);
   });

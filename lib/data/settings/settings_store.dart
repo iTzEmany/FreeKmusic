@@ -58,7 +58,6 @@ class AppSettings {
     this.creditsDetails = true,
     this.romanization = true,
     this.autoCuriosities = true,
-    this.enrichOnMetered = false,
     this.showUndoSnackbar = true,
     this.deviceName,
     this.jamLatencyMs = 0,
@@ -93,7 +92,11 @@ class AppSettings {
     this.autoBackup = false,
     this.backupFolder = '',
     this.storageMode = kDefaultStorageMode,
-    this.prefetchOnMobile = true,
+    this.mobileData = false,
+    this.mobileDataPrefetch = true,
+    this.mobileDataEnrich = false,
+    this.mobileDataSuggestions = false,
+    this.mobileDataReleases = true,
     this.importSureThreshold = 0.80,
     this.importReviewThreshold = 0.55,
     this.playbackSpeed = 1.0,
@@ -111,7 +114,6 @@ class AppSettings {
     this.writeTagsAfterDownload = true,
     this.shufflePlus = false,
     this.shufflePlusEvery = 4,
-    this.shufflePlusUnmeteredOnly = true,
     this.radioCountry = '',
     this.radioRegion = '',
     this.chartCountry = '',
@@ -153,9 +155,6 @@ class AppSettings {
 
   /// Deezer as a metadata source (data only); on unless the user turned it off.
   final bool deezerMeta, acoustId, creditsDetails, autoCuriosities;
-
-  /// The background completion may also run on a metered network (D-683); off by default.
-  final bool enrichOnMetered;
 
   /// Transliteration under CJK lyrics (D-459, D-475): on unless the user turned it off.
   final bool romanization;
@@ -232,8 +231,15 @@ class AppSettings {
   /// Where the music lives; the onboarding sets it, older installs keep `device` (D-598).
   final StorageMode storageMode;
 
-  /// Pre-load up to 3 tracks ahead on mobile data too (D-577).
-  final bool prefetchOnMobile;
+  /// Mobile data (D-863, D-888): [mobileData] lets every network job use it; with it off, only the jobs whose
+  /// exception is on do. Defaults keep what the four old switches did: pre-load (D-577) and new releases on,
+  /// enrichment (D-683) and suggestions (Shuffle+, Daylist) off.
+  final bool mobileData, mobileDataPrefetch, mobileDataEnrich, mobileDataSuggestions, mobileDataReleases;
+
+  bool get mobilePrefetch => mobileData || mobileDataPrefetch;
+  bool get mobileEnrich => mobileData || mobileDataEnrich;
+  bool get mobileSuggestions => mobileData || mobileDataSuggestions;
+  bool get mobileReleases => mobileData || mobileDataReleases;
 
   /// CSV import: score from which a match is downloaded without asking, and
   /// from which it is at least proposed (advanced settings).
@@ -262,9 +268,8 @@ class AppSettings {
   final bool crossfadePlainInAlbum;
 
   /// Shuffle+ (phase 31): with shuffle on, a song you do not have every
-  /// [shufflePlusEvery] songs (3–10); [shufflePlusUnmeteredOnly] keeps it off
-  /// mobile data.
-  final bool shufflePlus, shufflePlusUnmeteredOnly;
+  /// [shufflePlusEvery] songs (3–10); [mobileSuggestions] says whether it may use mobile data.
+  final bool shufflePlus;
   final int shufflePlusEvery;
 
   /// Radio (phase 33): the country (ISO code; empty = the system's) and the
@@ -313,7 +318,6 @@ class AppSettings {
     bool? creditsDetails,
     bool? romanization,
     bool? autoCuriosities,
-    bool? enrichOnMetered,
     bool? showUndoSnackbar,
     String? deviceName,
     int? jamLatencyMs,
@@ -348,7 +352,11 @@ class AppSettings {
     bool? autoBackup,
     String? backupFolder,
     StorageMode? storageMode,
-    bool? prefetchOnMobile,
+    bool? mobileData,
+    bool? mobileDataPrefetch,
+    bool? mobileDataEnrich,
+    bool? mobileDataSuggestions,
+    bool? mobileDataReleases,
     double? importSureThreshold,
     double? importReviewThreshold,
     double? playbackSpeed,
@@ -366,7 +374,6 @@ class AppSettings {
     bool? writeTagsAfterDownload,
     bool? shufflePlus,
     int? shufflePlusEvery,
-    bool? shufflePlusUnmeteredOnly,
     String? radioCountry,
     String? radioRegion,
     String? chartCountry,
@@ -390,7 +397,6 @@ class AppSettings {
     creditsDetails: creditsDetails ?? this.creditsDetails,
     romanization: romanization ?? this.romanization,
     autoCuriosities: autoCuriosities ?? this.autoCuriosities,
-    enrichOnMetered: enrichOnMetered ?? this.enrichOnMetered,
     showUndoSnackbar: showUndoSnackbar ?? this.showUndoSnackbar,
     deviceName: deviceName ?? this.deviceName,
     jamLatencyMs: jamLatencyMs ?? this.jamLatencyMs,
@@ -425,7 +431,11 @@ class AppSettings {
     autoBackup: autoBackup ?? this.autoBackup,
     backupFolder: backupFolder ?? this.backupFolder,
     storageMode: storageMode ?? this.storageMode,
-    prefetchOnMobile: prefetchOnMobile ?? this.prefetchOnMobile,
+    mobileData: mobileData ?? this.mobileData,
+    mobileDataPrefetch: mobileDataPrefetch ?? this.mobileDataPrefetch,
+    mobileDataEnrich: mobileDataEnrich ?? this.mobileDataEnrich,
+    mobileDataSuggestions: mobileDataSuggestions ?? this.mobileDataSuggestions,
+    mobileDataReleases: mobileDataReleases ?? this.mobileDataReleases,
     importSureThreshold: importSureThreshold ?? this.importSureThreshold,
     importReviewThreshold: importReviewThreshold ?? this.importReviewThreshold,
     playbackSpeed: playbackSpeed ?? this.playbackSpeed,
@@ -444,8 +454,6 @@ class AppSettings {
         writeTagsAfterDownload ?? this.writeTagsAfterDownload,
     shufflePlus: shufflePlus ?? this.shufflePlus,
     shufflePlusEvery: shufflePlusEvery ?? this.shufflePlusEvery,
-    shufflePlusUnmeteredOnly:
-        shufflePlusUnmeteredOnly ?? this.shufflePlusUnmeteredOnly,
     radioCountry: radioCountry ?? this.radioCountry,
     radioRegion: radioRegion ?? this.radioRegion,
     chartCountry: chartCountry ?? this.chartCountry,
@@ -650,7 +658,6 @@ class SettingsStore {
     creditsDetails: _prefs.getBool('creditsDetails') ?? true,
     romanization: _prefs.getBool('romanization') ?? true,
     autoCuriosities: _prefs.getBool('autoCuriosities') ?? true,
-    enrichOnMetered: _prefs.getBool('enrichOnMetered') ?? false,
     showUndoSnackbar: _prefs.getBool('showUndoSnackbar') ?? true,
     deviceName: _prefs.getString('deviceName'),
     normalizeVolume: _prefs.getBool('normalizeVolume') ?? false,
@@ -689,7 +696,11 @@ class SettingsStore {
             (m) => m.name == _prefs.getString('storageMode'),
             orElse: () => kDefaultStorageMode,
           ),
-    prefetchOnMobile: _prefs.getBool('prefetchOnMobile') ?? true,
+    mobileData: _prefs.getBool('mobileData') ?? false,
+    mobileDataPrefetch: _prefs.getBool('mobileData.prefetch') ?? true,
+    mobileDataEnrich: _prefs.getBool('mobileData.enrich') ?? false,
+    mobileDataSuggestions: _prefs.getBool('mobileData.suggestions') ?? false,
+    mobileDataReleases: _prefs.getBool('mobileData.releases') ?? true,
     // The old «downloadOriginal» switch is not read: MP3 was only ever the
     // default, so everyone moves to M4A.
     downloadFormat: DownloadFormat.values.firstWhere(
@@ -724,8 +735,6 @@ class SettingsStore {
     writeTagsAfterDownload: _prefs.getBool('writeTagsAfterDownload') ?? true,
     shufflePlus: _prefs.getBool('shufflePlus') ?? false,
     shufflePlusEvery: (_prefs.getInt('shufflePlusEvery') ?? 4).clamp(3, 10),
-    shufflePlusUnmeteredOnly:
-        _prefs.getBool('shufflePlusUnmeteredOnly') ?? true,
     radioCountry: _prefs.getString('radioCountry') ?? '',
     radioRegion: _prefs.getString('radioRegion') ?? '',
     chartCountry: _prefs.getString('chartCountry') ?? '',
@@ -772,7 +781,6 @@ class SettingsStore {
     await _prefs.setBool('creditsDetails', s.creditsDetails);
     await _prefs.setBool('romanization', s.romanization);
     await _prefs.setBool('autoCuriosities', s.autoCuriosities);
-    await _prefs.setBool('enrichOnMetered', s.enrichOnMetered);
     await _prefs.setBool('showUndoSnackbar', s.showUndoSnackbar);
     await _prefs.setBool('normalizeVolume', s.normalizeVolume);
     await _prefs.setBool('receiveFromLan', s.receiveFromLan);
@@ -815,7 +823,11 @@ class SettingsStore {
     await _prefs.setBool('autoBackup', s.autoBackup);
     await _prefs.setString('backupFolder', s.backupFolder);
     await _prefs.setString('storageMode', s.storageMode.name);
-    await _prefs.setBool('prefetchOnMobile', s.prefetchOnMobile);
+    await _prefs.setBool('mobileData', s.mobileData);
+    await _prefs.setBool('mobileData.prefetch', s.mobileDataPrefetch);
+    await _prefs.setBool('mobileData.enrich', s.mobileDataEnrich);
+    await _prefs.setBool('mobileData.suggestions', s.mobileDataSuggestions);
+    await _prefs.setBool('mobileData.releases', s.mobileDataReleases);
     await _prefs.remove('downloadOriginal');
     await _prefs.setDouble('importSureThreshold', s.importSureThreshold);
     await _prefs.setDouble('importReviewThreshold', s.importReviewThreshold);
@@ -834,10 +846,6 @@ class SettingsStore {
     await _prefs.setBool('writeTagsAfterDownload', s.writeTagsAfterDownload);
     await _prefs.setBool('shufflePlus', s.shufflePlus);
     await _prefs.setInt('shufflePlusEvery', s.shufflePlusEvery);
-    await _prefs.setBool(
-      'shufflePlusUnmeteredOnly',
-      s.shufflePlusUnmeteredOnly,
-    );
     await _prefs.setString('radioCountry', s.radioCountry);
     await _prefs.setString('radioRegion', s.radioRegion);
     await _prefs.setString('chartCountry', s.chartCountry);
@@ -976,11 +984,8 @@ class SettingsStore {
   Future<void> writeShazamPlaylistUuid(String uuid) =>
       _prefs.setString('shazamPlaylistUuid', uuid);
 
-  /// Check only on a network that is not metered (off).
-  bool get releasesUnmeteredOnly =>
-      _prefs.getBool('releasesUnmeteredOnly') ?? false;
-  Future<void> writeReleasesUnmeteredOnly(bool on) =>
-      _prefs.setBool('releasesUnmeteredOnly', on);
+  /// The release round may run on mobile data (general switch or its exception, D-863).
+  bool get releasesOnMobile => (_prefs.getBool('mobileData') ?? false) || (_prefs.getBool('mobileData.releases') ?? true);
 
   /// The Home card about «Più ascoltati» was answered (either way).
   bool get releasesTopCardSeen =>
@@ -1204,4 +1209,26 @@ class SettingsStore {
   String? readSidePanel() => _prefs.getString('sidePanel');
 
   Future<void> writeSidePanel(String name) => _prefs.setString('sidePanel', name);
+}
+
+/// Moves the four old mobile-data switches (1.9.0, opposite polarity) into the new keys (D-863, F-1017) without changing
+/// what uses mobile data: each exception takes the old value, and the general switch is on only when all four allowed it.
+/// Runs whenever an old key is present (start, restore of a 1.9.0 backup) and BEFORE they are pruned; the new keys then
+/// win over anything older. Idempotent: with no old key it does nothing. Never throws.
+Future<void> migrateMobileData(SharedPreferences prefs) async {
+  const old = ['prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly'];
+  try {
+    if (!old.any(prefs.containsKey)) return;
+    final prefetch = prefs.getBool('prefetchOnMobile') ?? true;
+    final enrich = prefs.getBool('enrichOnMetered') ?? false;
+    final suggestions = !(prefs.getBool('shufflePlusUnmeteredOnly') ?? true);
+    final releases = !(prefs.getBool('releasesUnmeteredOnly') ?? false);
+    await prefs.setBool('mobileData.prefetch', prefetch);
+    await prefs.setBool('mobileData.enrich', enrich);
+    await prefs.setBool('mobileData.suggestions', suggestions);
+    await prefs.setBool('mobileData.releases', releases);
+    await prefs.setBool('mobileData', prefetch && enrich && suggestions && releases);
+  } on Object catch (e, st) {
+    AppLog.w('mobile data migration failed', e, st);
+  }
 }

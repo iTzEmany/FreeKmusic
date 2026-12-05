@@ -10,7 +10,7 @@ import '../support/app_harness.dart';
 
 void main() {
   testWidgets(
-    'Shuffle+ settings: no switch for Shuffle+, a note, interval and Wi‑Fi tiles; the state is shown',
+    'Shuffle+ settings: no switch for Shuffle+, a note, interval and a mobile data pointer; the state is shown',
     (tester) async {
       final h = await Harness.create(tester, tracks: 2);
       await h.pump(
@@ -33,7 +33,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(Slider), findsOneWidget);
-      expect(find.byType(Switch), findsOneWidget); // only «Solo su Wi‑Fi»
+      expect(find.byType(Switch), findsNothing); // «Solo su Wi‑Fi» moved to Settings > Network (185.2)
+      expect(find.text('Impostati in Rete e dispositivi › Dati mobili'), findsOneWidget);
       c
           .read(settingsProvider.notifier)
           .update((s) => s.copyWith(shufflePlus: true));
@@ -44,10 +45,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('In pausa: rete a consumo'), findsOneWidget);
-
-      await tester.tap(find.byType(Switch));
-      await tester.pump();
-      expect(c.read(settingsProvider).shufflePlusUnmeteredOnly, isFalse);
       await h.dispose(tester);
     },
   );

@@ -40,6 +40,7 @@ import 'advanced_section.dart';
 import '../move/move_screens.dart';
 import 'backup_section.dart';
 import 'download_settings_tiles.dart';
+import 'mobile_data_tiles.dart';
 import 'offline_tiles.dart';
 import 'stream_cache_tile.dart';
 import 'quality_tiles.dart';
@@ -425,15 +426,6 @@ List<SettingsGroup> _library(BuildContext context, WidgetRef ref) {
         const QualityTile(stream: false),
         const QualityTile(stream: true),
         const AutoBackupTile(),
-        if (!isDesktop)
-          SwitchListTile(
-            secondary: const Icon(Icons.network_cell_outlined),
-            title: Text(l.prefetchOnMobile),
-            value: settings.prefetchOnMobile,
-            onChanged: (v) => ref
-                .read(settingsProvider.notifier)
-                .update((c) => c.copyWith(prefetchOnMobile: v)),
-          ),
         const FreeSpaceTile(),
       ],
     ),
@@ -472,13 +464,6 @@ List<SettingsGroup> _online(BuildContext context, WidgetRef ref) {
           value: s.autoCuriosities,
           onChanged: (v) =>
               notifier.update((c) => c.copyWith(autoCuriosities: v)),
-        ),
-        SwitchListTile(
-          title: Text(l.enrichOnMetered),
-          subtitle: Text(l.enrichOnMeteredHint),
-          value: s.enrichOnMetered,
-          onChanged: (v) =>
-              notifier.update((c) => c.copyWith(enrichOnMetered: v)),
         ),
         SwitchListTile(
           title: Text(l.deezerMeta),
@@ -539,6 +524,7 @@ List<SettingsGroup> _network(BuildContext context, WidgetRef ref) {
   final s = ref.watch(settingsProvider);
   final notifier = ref.read(settingsProvider.notifier);
   return [
+    ...mobileDataGroups(context, ref),
     SettingsGroup(
       title: l.settingsLocalNetwork,
       children: [

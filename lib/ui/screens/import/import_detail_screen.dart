@@ -14,6 +14,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/format_utils.dart';
+import '../../widgets/action_catalog.dart';
 import '../../widgets/keep_offline_action.dart';
 import '../../widgets/segmented_blocks.dart';
 import 'import_labels.dart';
@@ -99,7 +100,7 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
         actions: [
           if (p != null && !unfinished)
             IconButton(
-              tooltip: l.keepOfflineAction,
+              tooltip: CatalogAction.download.label(l),
               icon: const Icon(Icons.download_rounded),
               onPressed: () => keepOfflineIdsFlow(context, ref, [for (final r in rows) ?r.item.trackId]),
             ),

@@ -145,11 +145,10 @@ class ReleaseOptions {
   const ReleaseOptions({
     this.topArtists = false,
     this.notify = true,
-    this.unmeteredOnly = false,
     this.topCardSeen = false,
   });
 
-  final bool topArtists, notify, unmeteredOnly, topCardSeen;
+  final bool topArtists, notify, topCardSeen;
 }
 
 /// The options of «Nuove uscite» (Impostazioni → Online and the Home card).
@@ -160,7 +159,6 @@ class ReleaseOptionsNotifier extends Notifier<ReleaseOptions> {
     return ReleaseOptions(
       topArtists: s.releasesTopArtists,
       notify: s.releasesNotify,
-      unmeteredOnly: s.releasesUnmeteredOnly,
       topCardSeen: s.releasesTopCardSeen,
     );
   }
@@ -172,7 +170,6 @@ class ReleaseOptionsNotifier extends Notifier<ReleaseOptions> {
     state = ReleaseOptions(
       topArtists: on,
       notify: state.notify,
-      unmeteredOnly: state.unmeteredOnly,
       topCardSeen: true,
     );
     await _store.writeReleasesTopArtists(on);
@@ -184,21 +181,9 @@ class ReleaseOptionsNotifier extends Notifier<ReleaseOptions> {
     state = ReleaseOptions(
       topArtists: state.topArtists,
       notify: on,
-      unmeteredOnly: state.unmeteredOnly,
       topCardSeen: state.topCardSeen,
     );
     await _store.writeReleasesNotify(on);
-  }
-
-  Future<void> setUnmeteredOnly(bool on) async {
-    state = ReleaseOptions(
-      topArtists: state.topArtists,
-      notify: state.notify,
-      unmeteredOnly: on,
-      topCardSeen: state.topCardSeen,
-    );
-    await _store.writeReleasesUnmeteredOnly(on);
-    await ref.read(releaseCheckControllerProvider).optionsChanged();
   }
 
   /// «No, grazie» on the Home card.
@@ -206,7 +191,6 @@ class ReleaseOptionsNotifier extends Notifier<ReleaseOptions> {
     state = ReleaseOptions(
       topArtists: state.topArtists,
       notify: state.notify,
-      unmeteredOnly: state.unmeteredOnly,
       topCardSeen: true,
     );
     await _store.writeReleasesTopCardSeen(true);

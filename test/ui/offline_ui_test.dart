@@ -1,19 +1,14 @@
-// Offline automatico UI (phase 175.5): settings, activity section, playlist menus (R-329…R-332, R-336).
+// Offline automatico UI (phase 175.5): settings, activity section (R-329…R-332, R-336); the playlist choice is in offline_choice_test.
 import 'dart:io';
 
 import 'package:codecore/core/network_kind.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
-import 'package:codecore/data/repositories/playlist_repository.dart';
-import 'package:codecore/data/repositories/smart_playlist_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/offline_providers.dart';
 import 'package:codecore/services/offline/offline_runner.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/ui/screens/activity/offline_section.dart';
-import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/settings/offline_tiles.dart';
-import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -242,46 +237,6 @@ void main() {
     expect(find.text('Offline'), findsOneWidget);
     expect(find.text('2 di 2 brani'), findsOneWidget);
     expect(find.textContaining('2,0 GB'), findsOneWidget);
-    await h.dispose(tester);
-  });
-
-  testWidgets('the normal playlist menu has an «Offline» switch that writes p:<uuid> (R-330)', (tester) async {
-    phone(tester);
-    final h = await Harness.create(tester, tracks: 2);
-    final pl = (await tester.runAsync(() async {
-      final repo = PlaylistRepository(h.db);
-      final id = await repo.create('Notte');
-      return (h.db.select(h.db.playlists)..where((t) => t.id.equals(id))).getSingle();
-    }))!;
-    await h.pump(tester, PlaylistDetailScreen(playlist: pl), extraOverrides: roots());
-    await settle(tester);
-    Future<void> toggle() async {
-      await tester.tap(find.byTooltip('Altre azioni'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Offline'));
-      await tester.pumpAndSettle();
-    }
-
-    await toggle();
-    expect(cont(tester).read(settingsProvider).offlinePlaylists, ['p:${pl.uuid}']);
-    await toggle();
-    expect(cont(tester).read(settingsProvider).offlinePlaylists, isEmpty);
-    await h.dispose(tester);
-  });
-
-  testWidgets('the smart playlist menu writes s:<id> (R-330)', (tester) async {
-    phone(tester);
-    final h = await Harness.create(tester, tracks: 2);
-    final id = (await tester.runAsync(
-      () => SmartPlaylistRepository(h.db, TrackRepository(h.db)).create(name: 'Uno', rules: 'album:"Album 1"'),
-    ))!;
-    await h.pump(tester, SmartPlaylistScreen(id: id), extraOverrides: roots());
-    await settle(tester);
-    await tester.tap(find.byTooltip('Altre azioni').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Offline'));
-    await tester.pumpAndSettle();
-    expect(cont(tester).read(settingsProvider).offlinePlaylists, ['s:$id']);
     await h.dispose(tester);
   });
 }

@@ -32,7 +32,7 @@ final karaokeVideoCacheProvider = Provider<KaraokeVideoCache>((ref) {
     source: ref.watch(karaokeVideoSourceProvider),
     canPrefetch: () async =>
         !(await ref.read(networkProbeProvider).current()).metered ||
-        ref.read(settingsProvider).prefetchOnMobile,
+        ref.read(settingsProvider).mobilePrefetch,
   )..startExpiry();
 
   var disposed = false, running = false, again = false;

@@ -64,7 +64,7 @@ final streamPreparerProvider = Provider<StreamPreparer>((ref) {
     youtube: ref.watch(youtubeServiceProvider),
     offlineFile: ref.watch(offlineStoreLookupProvider)?.fileFor,
     isMetered: () async => (await ref.read(networkProbeProvider).current()).metered,
-    prefetchOnMetered: () => ref.read(settingsProvider).prefetchOnMobile,
+    prefetchOnMetered: () => ref.read(settingsProvider).mobilePrefetch,
     quality: () => ref.read(settingsProvider).streamQuality,
     isOnline: () async => (await ref.read(networkProbeProvider).current()).online,
   );

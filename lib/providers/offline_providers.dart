@@ -12,6 +12,7 @@ import '../data/db/app_database.dart';
 import '../data/settings/settings_store.dart' show AppSettings;
 import '../services/daylist/daylist_builder.dart' show DaylistItem;
 import '../services/online/download_queue.dart' show DownloadStatus;
+import '../data/repositories/library_queries.dart' show LibraryQueries;
 import '../data/repositories/offline_repository.dart';
 import '../data/repositories/track_kinds.dart';
 import '../services/memory/disk_space.dart';
@@ -130,6 +131,8 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
       if (e.startsWith('p:')) {
         final pid = await ref.read(playlistRepositoryProvider).idByUuid(e.substring(2));
         if (pid != null) lists3.addAll(await ref.read(playlistRepositoryProvider).watchTracks(pid).first);
+      } else if (e.startsWith('a:')) {
+        lists3.addAll(await LibraryQueries(db).watchAlbumTracks(e.substring(2)).first);
       } else if (e.startsWith('s:') && id != null && await ref.read(smartPlaylistRepositoryProvider).get(id) != null) {
         lists3.addAll(await ref.read(smartTracksProvider(id).future));
       }
@@ -148,7 +151,10 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
             ? c
             : OfflineCandidate(streamKey: c.streamKey, estBytes: known[c.streamKey]!, source: c.source),
     ];
+    // A song already downloaded into the library is never kept a second time in the area (F-1013).
+    final lib = await ref.read(downloadIndexProvider.future);
     final plan = planOffline(
+      inLibrary: {for (final k in results.keys) if (lib.pathForKey(k) != null) k},
       favorites: real(fav),
       daylist: real(day),
       recent: real(recent),

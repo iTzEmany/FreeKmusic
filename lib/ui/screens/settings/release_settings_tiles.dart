@@ -5,8 +5,8 @@ import '../../../core/platform.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/releases_providers.dart';
 
-/// Settings → «Nuove uscite»: the most listened artists, the notification (a
-/// tile only on Android) and the Wi‑Fi only rule.
+/// Settings → «Nuove uscite»: the most listened artists, and the notification (a
+/// tile only on Android). Mobile data lives in Settings > Network (D-863).
 class ReleaseSettingsTiles extends ConsumerWidget {
   const ReleaseSettingsTiles({super.key});
 
@@ -32,13 +32,6 @@ class ReleaseSettingsTiles extends ConsumerWidget {
             value: o.notify,
             onChanged: n.setNotify,
           ),
-        SwitchListTile(
-          key: const ValueKey('releases-unmetered'),
-          title: Text(l.releasesUnmetered),
-          subtitle: Text(l.releasesUnmeteredHint),
-          value: o.unmeteredOnly,
-          onChanged: n.setUnmeteredOnly,
-        ),
       ],
     );
   }

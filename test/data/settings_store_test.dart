@@ -17,7 +17,8 @@ void main() {
     expect(d.theme, r.theme);
     expect(d.language, r.language);
     expect(d.autoEnrich, r.autoEnrich);
-    expect(d.enrichOnMetered, isFalse);
+    expect(d.mobileData, isFalse);
+    expect(d.mobileDataEnrich, isFalse);
     expect(d.downloadParallel, r.downloadParallel);
     expect(d.streamCacheMb, r.streamCacheMb);
     expect(d.storageMode, r.storageMode);
@@ -30,17 +31,17 @@ void main() {
     expect(d.pauseOnZeroVolume, isFalse);
   });
 
-  test('storageMode: nothing stored reads stream (D-665, even an install from before the choice); a stored choice wins; the choice and prefetchOnMobile round trip', () async {
+  test('storageMode: nothing stored reads stream (D-665, even an install from before the choice); a stored choice wins; the choice and mobileDataPrefetch round trip', () async {
     SharedPreferences.setMockInitialValues({'onboardingFinished': true});
     var store = await SettingsStore.open();
     expect(store.readSettings().storageMode, StorageMode.stream);
-    expect(store.readSettings().prefetchOnMobile, isTrue);
+    expect(store.readSettings().mobileDataPrefetch, isTrue);
     await store.writeSettings(
-      store.readSettings().copyWith(storageMode: StorageMode.stream, prefetchOnMobile: false),
+      store.readSettings().copyWith(storageMode: StorageMode.stream, mobileDataPrefetch: false),
     );
     store = await SettingsStore.open();
     expect(store.readSettings().storageMode, StorageMode.stream);
-    expect(store.readSettings().prefetchOnMobile, isFalse);
+    expect(store.readSettings().mobileDataPrefetch, isFalse);
     SharedPreferences.setMockInitialValues({'storageMode': 'device'});
     expect((await SettingsStore.open()).readSettings().storageMode, StorageMode.device);
   });
@@ -418,24 +419,24 @@ void main() {
     expect(store.readNotDuplicates(), {'1,2', '3,4'});
   });
 
-  test('Shuffle+ is off, one in 4, Wi‑Fi only by default; its choices are saved and kept within 3–10', () async {
+  test('Shuffle+ is off, one in 4, no mobile data by default; its choices are saved and kept within 3–10', () async {
     SharedPreferences.setMockInitialValues({});
     final store = await SettingsStore.open();
     var s = store.readSettings();
     expect(s.shufflePlus, isFalse);
     expect(s.shufflePlusEvery, 4);
-    expect(s.shufflePlusUnmeteredOnly, isTrue);
+    expect(s.mobileSuggestions, isFalse);
     await store.writeSettings(
       s.copyWith(
         shufflePlus: true,
         shufflePlusEvery: 7,
-        shufflePlusUnmeteredOnly: false,
+        mobileDataSuggestions: true,
       ),
     );
     s = store.readSettings();
     expect(s.shufflePlus, isTrue);
     expect(s.shufflePlusEvery, 7);
-    expect(s.shufflePlusUnmeteredOnly, isFalse);
+    expect(s.mobileSuggestions, isTrue);
 
     SharedPreferences.setMockInitialValues({'shufflePlusEvery': 99});
     expect((await SettingsStore.open()).readSettings().shufflePlusEvery, 10);

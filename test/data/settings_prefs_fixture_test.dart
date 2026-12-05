@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/settings_fixture.dart';
 
-// Fixture provenance: of the keys in test/fixtures/prefs/1.9.0*.json only the 79 written by v1.9.0 `writeSettings` (kWrittenKeyCount)
+// Fixture provenance: of the keys in test/fixtures/prefs/1.9.0*.json only the 79 written by v1.9.0 `writeSettings` (kWrittenKeyCount is 81 now: the five `mobileData.*` instead of the old four, see migratedFromFixture)
 // were generated (tool/fixture_generators/gen_181_prefs_test.dart). The other keys (jam, history, offline, onboarding flags and the like,
 // written by other v1.9.0 classes) are HAND-ASSEMBLED from the key names the v1.9.0 sources read: no generator drives those writers.
 
@@ -17,11 +17,12 @@ void main() {
   test('the desktop fixture reads into the frozen AppSettings (same preferences written back as the frozen one)', () async {
     final fixture = loadPrefsFixture();
     SharedPreferences.setMockInitialValues(fixture);
+    await migrateMobileData(await SharedPreferences.getInstance()); // 185.1: the start path moves the four old keys first
     final read = (await SettingsStore.open()).readSettings();
-    final expected = await storedBy(kNonDefaultSettings);
+    final expected = await storedBy(migratedFromFixture());
     expect(await storedBy(read), expected);
-    // Every key writeSettings produces is in the fixture with that very value.
-    for (final e in expected.entries) {
+    // Every key writeSettings produces is in the fixture with that very value, but the `mobileData.*` ones (1.9.0 had the four old keys).
+    for (final e in expected.entries.where((e) => !e.key.startsWith('mobileData'))) {
       expect(fixture[e.key], e.value, reason: e.key);
     }
   });
@@ -37,8 +38,9 @@ void main() {
     };
     expect(bare.length, android.length - kAsyncPrefsKeys.length);
     SharedPreferences.setMockInitialValues(bare);
+    await migrateMobileData(await SharedPreferences.getInstance());
     final read = (await SettingsStore.open()).readSettings();
-    expect(await storedBy(read), await storedBy(kNonDefaultSettings));
+    expect(await storedBy(read), await storedBy(migratedFromFixture()));
     // The same keys and values as the desktop fixture.
     final desktop = loadPrefsFixture();
     expect({...bare, for (final k in kAsyncPrefsKeys) k: android[k]}, desktop);
