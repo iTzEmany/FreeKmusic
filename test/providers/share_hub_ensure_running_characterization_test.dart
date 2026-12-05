@@ -1,0 +1,91 @@
+import 'dart:io';
+
+import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/settings/settings_store.dart';
+import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/share_hub.dart';
+import 'package:codecore/providers/share_providers.dart';
+import 'package:codecore/services/share/discovery.dart' show discoveryPort;
+import 'package:codecore/services/share/share_notifier.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// 181.7 step 2: `ShareHubNotifier._ensureRunning` through `enter()`/`leave()`.
+/// Loopback sockets only (ephemeral HTTP/HTTPS ports); the discovery beacon
+/// binds its fixed UDP port, which the «busy port» case holds on purpose.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+  late AppDatabase db;
+  late Directory root;
+  late ProviderContainer c;
+  late ShareHubNotifier hub;
+
+  Future<void> boot({bool noIdentityFolder = false}) async {
+    SharedPreferences.setMockInitialValues({'language': 'en'});
+    db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    root = await Directory.systemTemp.createTemp('hubrun');
+    addTearDown(() => root.delete(recursive: true));
+    messenger.setMockMethodCallHandler(pathChannel, (_) async {
+      if (noIdentityFolder) throw PlatformException(code: 'no-folder');
+      return root.path;
+    });
+    c = ProviderContainer(overrides: [
+      settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
+      databaseProvider.overrideWithValue(db),
+      shareNotifierProvider.overrideWithValue(NoopShareNotifier()),
+    ]);
+    c.listen(shareHubProvider, (_, _) {});
+    hub = c.read(shareHubProvider.notifier);
+  }
+
+  tearDown(() async {
+    await hub.leave(); // idempotent: the hub stops when nobody wants it
+    c.dispose();
+    messenger.setMockMethodCallHandler(pathChannel, null);
+  });
+
+  test('enter() brings the hub up with HTTPS (identity made); leave() takes it down', () async {
+    await boot();
+    await hub.enter();
+    expect(c.read(shareHubProvider).active, isTrue);
+    expect(c.read(lanClientProvider).identity, isNotNull);
+    await hub.leave();
+    await pumpEventQueue();
+    expect(c.read(shareHubProvider).active, isFalse);
+  });
+
+  test('two enters at once start one endpoint; it stays until the last user leaves', () async {
+    await boot();
+    await Future.wait([hub.enter(), hub.enter()]);
+    expect(c.read(shareHubProvider).active, isTrue);
+    await hub.leave();
+    await pumpEventQueue();
+    expect(c.read(shareHubProvider).active, isTrue, reason: 'one user is left');
+    await hub.leave();
+    await pumpEventQueue();
+    expect(c.read(shareHubProvider).active, isFalse);
+  });
+
+  test('the discovery port is busy: the hub still comes up (the beacon retries on its beat)', () async {
+    await boot();
+    // No reuse flags: the hub's own bind (reuseAddress) cannot share it.
+    final blocker = await RawDatagramSocket.bind(InternetAddress.anyIPv4, discoveryPort);
+    addTearDown(blocker.close);
+    await hub.enter();
+    expect(c.read(shareHubProvider).active, isTrue);
+  });
+
+  test('no identity (the folder cannot be read): the hub runs plain HTTP, the client has no identity', () async {
+    await boot(noIdentityFolder: true);
+    await hub.enter();
+    expect(c.read(shareHubProvider).active, isTrue);
+    expect(c.read(lanClientProvider).identity, isNull);
+  });
+}
