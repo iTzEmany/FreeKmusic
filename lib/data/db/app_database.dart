@@ -57,6 +57,8 @@ class NewerSchemaException implements Exception {
     OfflineFiles,
     DeviceInventories,
     DeviceTracks,
+    TrackUserMarks,
+    NotDuplicatePairs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -65,6 +67,10 @@ class AppDatabase extends _$AppDatabase {
   /// Set when opening met a database of a newer app: every query then fails. Kept here because in the
   /// background-isolate connection of [AppDatabase.production] the exception reaches the caller wrapped.
   NewerSchemaException? newerSchema;
+
+  /// The v29 step ran at this open (first upgrade, or again after a 1.9.0 put the version back): the per-track
+  /// preferences may hold what the 1.9.0 wrote, so `LegacyIdPrefsImport` copies them again (§ 2.4).
+  bool v29StepRan = false;
 
   AppDatabase.production() : super(driftDatabase(
       name: 'codecore',
@@ -356,6 +362,11 @@ class AppDatabase extends _$AppDatabase {
       );
       await adoptOrHideOrphanTracks();
     }
+    // F-306: both IF NOT EXISTS (createTable is), so a rerun after a 1.9.0 keeps the rows.
+    await m.createTable(trackUserMarks);
+    await m.createTable(notDuplicatePairs);
+    await customStatement('CREATE INDEX IF NOT EXISTS not_duplicate_pairs_b ON not_duplicate_pairs (track_b)');
+    v29StepRan = true;
   }
 
   /// A music row with no folder, or with the id of a removed one (1.9.0 «Rimuovi cartella» left those), goes to

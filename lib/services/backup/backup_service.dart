@@ -13,6 +13,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/settings/jam_secret_store.dart';
+import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey;
 import '../import/import_options.dart' show importDownloadTooPrefix;
 import '../../data/settings/settings_store.dart'
     show
@@ -97,6 +98,8 @@ const kDeviceBoundKeys = {
   'sidePanel',
   // Bluetooth addresses of this phone's own devices (R-339).
   'resumeDevices',
+  // Whether this database already holds the per-track preferences (F-306): a restore or a move clears it instead.
+  idPrefsImportedKey,
 };
 
 bool _staysOnDevice(String k) => kDeviceBoundKeys.contains(k) || k.startsWith(importDownloadTooPrefix) || k.startsWith(savedOnlinePlaylistPrefix);

@@ -651,3 +651,40 @@ class DeviceTracks extends Table {
   @override
   Set<Column> get primaryKey => {deviceId, trackId};
 }
+
+/// The user's own decisions about a track (v29, F-306): before in the preferences, keyed by id, so they did not follow
+/// merges, downloads or deletions. Gone with the track.
+@DataClassName('TrackUserMark')
+class TrackUserMarks extends Table {
+  @override
+  String get tableName => 'track_user_marks';
+
+  IntColumn get trackId => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+
+  /// Transliteration typed by hand, one line per lyrics line (`manualRomanization`).
+  TextColumn get romanization => text().nullable()();
+  BoolColumn get lyricsHandWritten => boolean().withDefault(const Constant(false))();
+  BoolColumn get lyricsUnsynced => boolean().withDefault(const Constant(false))();
+  BoolColumn get reviewDismissed => boolean().withDefault(const Constant(false))();
+  BoolColumn get reviewChecked => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {trackId};
+}
+
+/// «Non sono duplicati» by pair (v29, F-306): a group is dismissed while all its pairs are here. [trackA] < [trackB].
+@TableIndex(name: 'not_duplicate_pairs_b', columns: {#trackB})
+@DataClassName('NotDuplicatePair')
+class NotDuplicatePairs extends Table {
+  @override
+  String get tableName => 'not_duplicate_pairs';
+
+  IntColumn get trackA => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+  IntColumn get trackB => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {trackA, trackB};
+
+  @override
+  List<String> get customConstraints => ['CHECK (track_a < track_b)'];
+}

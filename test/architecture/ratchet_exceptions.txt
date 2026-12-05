@@ -62,7 +62,7 @@ prefs lib/providers/startup_providers.dart 2
 prefs lib/services/import/playlist_import_service.dart 3
 prefs lib/services/library/track_deleter.dart 1
 prefs lib/services/radio/radio_prefs.dart 1
-size lib/data/db/tables.dart 653
+size lib/data/db/tables.dart 690
 size lib/data/repositories/playlist_sync_repository.dart 610
 size lib/data/repositories/podcast_repository.dart 642
 size lib/data/repositories/track_repository.dart 1556

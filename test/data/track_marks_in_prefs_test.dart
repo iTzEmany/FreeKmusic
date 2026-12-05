@@ -37,12 +37,12 @@ void main() {
     expect(fresh.readManualRomanizations(), {2: 'la la'});
   });
 
-  test('the database has no table for these marks, and the ids stay in the preferences when the tracks are gone', () async {
-    // CHAR-DEFECT F-306: flips on purpose in phase 189
+  test('the database has the tables for these marks (189.1), and the ids stay in the preferences when the tracks are gone', () async {
+    // Flipped in 189.1: the tables exist; the preferences are still only read (double write until 189.4).
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final names = {for (final r in await db.customSelect("SELECT name FROM sqlite_master WHERE type='table'").get()) r.read<String>('name')};
-    expect(names.intersection({'track_user_marks', 'not_duplicate_pairs'}), isEmpty);
+    expect(names.intersection({'track_user_marks', 'not_duplicate_pairs'}), {'track_user_marks', 'not_duplicate_pairs'});
 
     SharedPreferences.setMockInitialValues({});
     final s = SettingsStore(await SharedPreferences.getInstance());

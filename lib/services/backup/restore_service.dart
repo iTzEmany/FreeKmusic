@@ -14,6 +14,7 @@ import '../../data/repositories/backup_merge.dart';
 import '../../data/repositories/backup_merge_helpers.dart';
 import '../../data/repositories/backup_merge_tables.dart';
 import '../../data/repositories/playlist_sync_repository.dart';
+import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey;
 import '../../ui/theme/custom_theme.dart';
 import '../shuffle_plus/dislike_store.dart';
 import 'user_data.dart';
@@ -307,6 +308,8 @@ Future<bool> applyPendingRestore({
     await prefs.remove(unsyncedLyricsKey);
     await prefs.remove(manualRomanizationKey);
     await prefs.remove(handWrittenLyricsKey);
+    // The per-track preferences that arrive are copied into the restored database at this start (F-306).
+    await prefs.remove(idPrefsImportedKey);
 
     final settings = File(p.join(staging.path, 'settings.json'));
     if (settings.existsSync()) {

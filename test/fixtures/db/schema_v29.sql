@@ -85,6 +85,12 @@ CREATE TABLE "device_inventories" ("device_id" TEXT NOT NULL, "name" TEXT NOT NU
 -- table device_tracks (device_tracks)
 CREATE TABLE "device_tracks" ("device_id" TEXT NOT NULL, "track_id" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, PRIMARY KEY ("device_id", "track_id"));
 
+-- table track_user_marks (track_user_marks)
+CREATE TABLE "track_user_marks" ("track_id" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, "romanization" TEXT NULL, "lyrics_hand_written" INTEGER NOT NULL DEFAULT 0 CHECK ("lyrics_hand_written" IN (0, 1)), "lyrics_unsynced" INTEGER NOT NULL DEFAULT 0 CHECK ("lyrics_unsynced" IN (0, 1)), "review_dismissed" INTEGER NOT NULL DEFAULT 0 CHECK ("review_dismissed" IN (0, 1)), "review_checked" INTEGER NOT NULL DEFAULT 0 CHECK ("review_checked" IN (0, 1)), PRIMARY KEY ("track_id"));
+
+-- table not_duplicate_pairs (not_duplicate_pairs)
+CREATE TABLE "not_duplicate_pairs" ("track_a" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, "track_b" INTEGER NOT NULL REFERENCES tracks (id) ON DELETE CASCADE, PRIMARY KEY ("track_a", "track_b"), CHECK (track_a < track_b));
+
 -- index tracks_album_key (tracks)
 CREATE INDEX tracks_album_key ON tracks (album_key);
 
@@ -138,4 +144,7 @@ CREATE INDEX track_genres_genre ON track_genres (genre);
 
 -- index device_tracks_track (device_tracks)
 CREATE INDEX device_tracks_track ON device_tracks (track_id);
+
+-- index not_duplicate_pairs_b (not_duplicate_pairs)
+CREATE INDEX not_duplicate_pairs_b ON not_duplicate_pairs (track_b);
 

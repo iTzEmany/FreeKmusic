@@ -8,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import '../../core/app_log.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey;
 import '../../data/repositories/backup_merge.dart' show MergeReport;
 import '../backup/restore_service.dart';
 import '../shuffle_plus/dislike_store.dart';
@@ -207,6 +208,8 @@ class MoveApply {
           await _dropDevicePaths(f);
         },
       );
+      // The staged database gets the per-track preferences copied again at the restart (F-306).
+      await prefs?.remove(idPrefsImportedKey);
       return null;
     }
     final known = {
