@@ -31,11 +31,10 @@ final duplicatePlatformDeleterProvider = Provider<PlatformDeleter?>(
   (ref) => isAndroid ? deleteWithSystemDialog : null,
 );
 
-typedef DuplicateGrouper =
-    Future<List<DuplicateGroup>> Function(
-      List<DupEntry> lib,
-      Map<int, String> hashes,
-    );
+typedef DuplicateGrouper = Future<List<DuplicateGroup>> Function(
+  List<DupEntry> lib,
+  Map<int, String> hashes,
+);
 
 /// Grouping runs in another isolate: at 50 000 tracks it is not instant.
 final duplicateGrouperProvider = Provider<DuplicateGrouper>(
@@ -107,6 +106,7 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
     try {
       final repo = ref.read(duplicateRepositoryProvider);
       final entries = await repo.entries();
+      if (!ref.mounted) return; // the screen was left while it ran
       state = state.copyWith(
         phase: DuplicatePhase.hashing,
         total: hashCandidates(entries).length,
@@ -114,17 +114,21 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
       final hashes = await hashDuplicateCandidates(
         entries,
         hasher: ref.read(duplicateHasherProvider),
-        onProgress: (d, t) => state = state.copyWith(done: d, total: t),
+        onProgress: (d, t) {
+          if (ref.mounted) state = state.copyWith(done: d, total: t);
+        },
         isCancelled: () => _cancelled,
       );
       // Even a partial pass is worth keeping: the next one skips those files.
       await repo.saveHashes(hashes);
+      if (!ref.mounted) return;
       if (_cancelled) {
         state = DuplicateSearchState(merged: state.merged);
         return;
       }
       state = state.copyWith(phase: DuplicatePhase.grouping);
       final groups = await ref.read(duplicateGrouperProvider)(entries, hashes);
+      if (!ref.mounted) return;
       final notDuplicates = ref.read(settingsStoreProvider).readNotDuplicates();
       state = state.copyWith(
         phase: DuplicatePhase.done,
@@ -135,6 +139,7 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
       );
     } on Object catch (e, st) {
       AppLog.e('duplicate search failed', e, st);
+      if (!ref.mounted) return;
       state = DuplicateSearchState(
         phase: DuplicatePhase.failed,
         merged: state.merged,
@@ -151,9 +156,9 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
       for (final m in g.members)
         if (m.id != keepId) m,
     ];
-    await ref
-        .read(duplicateRepositoryProvider)
-        .merge(keepId, [for (final d in dropped) d.id]);
+    await ref.read(duplicateRepositoryProvider).merge(keepId, [
+      for (final d in dropped) d.id,
+    ]);
     state = state.copyWith(
       groups: [
         for (final x in state.groups)

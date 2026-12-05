@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../services/audio/online_entries.dart';
+import '../../services/files/reveal_in_folder.dart';
 import 'cc_sheet.dart';
 import 'dislike_sheet.dart';
 import 'cover_picker_sheet.dart';
@@ -8,12 +9,10 @@ import '../../providers/cover_ops.dart';
 import 'track_artists_sheet.dart';
 import '../../services/online/artist_link_resolver.dart';
 
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/constants.dart';
@@ -759,20 +758,6 @@ class _TrackHeader extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Opens the containing folder without a shell; arguments are passed as a list.
-Future<void> revealInFolder(String path) async {
-  try {
-    if (Platform.isWindows) {
-      final windir = Platform.environment['WINDIR'] ?? r'C:\Windows';
-      await Process.start('$windir\\explorer.exe', ['/select,$path']);
-    } else if (Platform.isLinux) {
-      await Process.start('xdg-open', [p.dirname(path)]);
-    }
-  } on Object catch (e, st) {
-    AppLog.w('reveal in folder failed: $path', e, st);
   }
 }
 

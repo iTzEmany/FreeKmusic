@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/duplicate_providers.dart';
-import '../cleanup/duplicates_screen.dart';
+import '../../../providers/library_check_providers.dart' show LibraryCheckSection;
+import '../library/library_check_screen.dart';
 import '../cleanup/hidden_tracks_screen.dart';
 import 'tag_write_tiles.dart';
 
@@ -19,7 +20,7 @@ List<Widget> cleanupTiles(BuildContext context, WidgetRef ref) {
       leading: const Icon(Icons.content_copy_rounded),
       title: Text(l.duplicatesTitle),
       subtitle: Text(l.duplicatesTileHint),
-      onTap: () => open(const DuplicatesScreen()),
+      onTap: () => LibraryCheckScreen.open(context, ref, section: LibraryCheckSection.duplicates),
     ),
     ListTile(
       leading: const Icon(Icons.visibility_off_outlined),

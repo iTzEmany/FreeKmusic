@@ -9,7 +9,7 @@ import 'package:codecore/services/online/ytm_catalog.dart';
 import 'package:codecore/services/podcast/podcast_models.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
-import 'package:codecore/ui/screens/library/review_screen.dart';
+import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/ui/screens/memory/memory_screen.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
@@ -61,7 +61,7 @@ void main() {
   // Built after seeding: the podcast id and the jam override come from it.
   final screens = <String, Widget Function(int podcastId)>{
     'Stats': (_) => const StatsScreen(),
-    'Review': (_) => const ReviewScreen(),
+    'LibraryCheck': (_) => const LibraryCheckScreen(),
     'NewReleases': (_) => const NewReleasesScreen(),
     'Podcasts': (_) => const PodcastsScreen(),
     'PodcastDetail': (id) => PodcastDetailScreen(podcastId: id),

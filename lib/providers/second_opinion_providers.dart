@@ -111,13 +111,16 @@ class SecondOpinionNotifier extends Notifier<SecondOpinionState> {
     final token = _cancel = CancelToken();
     var done = 0, updated = 0, throttled = false;
     var log = state.log;
-    void emit({bool running = true}) => state = SecondOpinionState(
-        running: running,
-        done: done,
-        total: todo.length,
-        updated: updated,
-        throttled: throttled,
-        log: log);
+    void emit({bool running = true}) {
+      if (!ref.mounted) return; // the screen was left while a track was being asked
+      state = SecondOpinionState(
+          running: running,
+          done: done,
+          total: todo.length,
+          updated: updated,
+          throttled: throttled,
+          log: log);
+    }
     emit();
     try {
       for (final id in todo) {

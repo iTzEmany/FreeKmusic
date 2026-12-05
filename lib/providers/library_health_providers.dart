@@ -3,57 +3,12 @@ import 'dart:io';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/db/app_database.dart';
-import '../data/repositories/library_health_repository.dart';
 import '../data/repositories/track_kinds.dart';
 import '../services/library/stream_availability.dart';
 import '../services/online/youtube_service.dart';
 import '../services/stream/stream_key.dart';
 import 'database_providers.dart';
 import 'youtube_providers.dart';
-
-export '../data/repositories/library_health_repository.dart'
-    show HealthCategory, LibraryHealthCounts;
-
-final libraryHealthRepositoryProvider = Provider<LibraryHealthRepository>(
-  (ref) => LibraryHealthRepository(ref.watch(databaseProvider)),
-);
-
-/// Counts of the problems, computed off the UI thread (duplicates in an isolate); invalidate it after an action.
-/// `unavailable` is added from [streamAvailabilityProvider] once checked.
-final libraryHealthCountsProvider = FutureProvider<LibraryHealthCounts>((
-  ref,
-) async {
-  final base = await ref.watch(libraryHealthRepositoryProvider).counts();
-  final av = ref.watch(streamAvailabilityProvider);
-  if (av.status != AvailabilityStatus.done) return base;
-  // Same rows as the list: a hidden or removed one is no longer a problem (R-350).
-  final live = await ref.watch(
-    libraryHealthTracksProvider(HealthCategory.unavailable).future,
-  );
-  return LibraryHealthCounts({
-    ...base.counts,
-    HealthCategory.unavailable: live.length,
-  });
-});
-
-/// The tracks of one category; `unavailable` comes from the online check.
-final libraryHealthTracksProvider =
-    FutureProvider.family<List<Track>, HealthCategory>((ref, c) async {
-      if (c == HealthCategory.unavailable) {
-        final ids = ref.watch(streamAvailabilityProvider).unavailable;
-        final repo = ref.watch(trackRepositoryProvider);
-        return [
-          for (final id in ids)
-            if (await repo.getById(id) case final t? when t.saved && !t.ignored) t,
-        ];
-      }
-      return ref.watch(libraryHealthRepositoryProvider).tracks(c);
-    });
-
-final libraryHealthDuplicatesProvider = FutureProvider<List<List<Track>>>(
-  (ref) => ref.watch(libraryHealthRepositoryProvider).duplicateGroups(),
-);
 
 enum AvailabilityStatus { notChecked, checking, done }
 

@@ -243,9 +243,6 @@
   "missingTracksTitle": "Brani non trovati",
   "removeFromLibrary": "Rimuovi dalla libreria",
   "ignore": "Ignora",
-  "confirmRemoveTitle": "Rimuovere dalla libreria?",
-  "confirmRemoveBody": "Il file non viene toccato; perdi preferiti e playlist di questo brano.",
-  "noMissingTracks": "Nessun brano mancante",
   "retry": "Riprova",
   "scanFailed": "Scansione non riuscita: {error}",
   "@scanFailed": {
@@ -1047,15 +1044,6 @@
   },
   "settingsLocalNetwork": "Rete locale",
   "removeAll": "Rimuovi tutti",
-  "confirmRemoveAllTitle": "Rimuovere tutti dalla libreria?",
-  "confirmRemoveAllBody": "{n} brani non trovati verranno tolti dalla libreria. I file non vengono toccati; perdi preferiti e playlist di questi brani.",
-  "@confirmRemoveAllBody": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "csvImportMenu": "Importa da Exportify (CSV)",
   "csvImportIntroTitle": "Importa una playlist",
   "csvImportIntroSource": "Il file CSV si crea gratis dal sito Exportify — exportify.net (non serve nessuna app).",
@@ -1928,80 +1916,12 @@
   "cleanupSection": "Pulizia libreria",
   "duplicatesTitle": "Duplicati",
   "duplicatesTileHint": "Lo stesso brano in più copie o qualità",
-  "duplicatesIntro": "Cerca lo stesso brano in più copie: lo stesso file in due cartelle o lo stesso brano in due qualità. Prima di unire vedi un’anteprima. Preferiti, playlist, ascolti, testi ed etichette passano al brano che tieni; gli altri vengono solo nascosti e li ripristini da «Brani nascosti». Nessun file viene cancellato senza una doppia conferma.",
-  "duplicatesSearch": "Cerca duplicati",
-  "duplicatesSearchAgain": "Cerca di nuovo",
-  "duplicatesReading": "Leggo la libreria…",
-  "duplicatesHashing": "Controllo i file: {done} di {total}",
-  "@duplicatesHashing": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesGrouping": "Confronto i brani…",
-  "duplicatesFailed": "La ricerca non è riuscita. Riprova.",
-  "duplicatesNone": "Nessun duplicato trovato",
-  "duplicatesSummary": "{groups, plural, one{1 gruppo} other{{groups} gruppi}}, {hidden, plural, one{1 brano da nascondere} other{{hidden} brani da nascondere}}",
-  "@duplicatesSummary": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
   "duplicatesExactBadge": "Identici",
   "duplicatesProbableBadge": "Probabili",
   "duplicatesKeepLabel": "Da tenere",
   "duplicatesPickKeep": "Tocca un brano per tenerlo",
   "duplicatesMerge": "Unisci",
   "duplicatesNotDuplicates": "Non sono duplicati",
-  "duplicatesMergeAllExact": "Unisci tutti gli identici ({count})",
-  "@duplicatesMergeAllExact": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMergeAllTitle": "Unire tutti gli identici?",
-  "duplicatesMergeAllBody": "{groups, plural, one{1 gruppo} other{{groups} gruppi}}, {hidden, plural, one{1 brano nascosto} other{{hidden} brani nascosti}}. Preferiti, playlist, ascolti e testi passano ai brani che restano.",
-  "@duplicatesMergeAllBody": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMerged": "Unito: {count, plural, one{1 brano nascosto} other{{count} brani nascosti}}",
-  "@duplicatesMerged": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesDeleteFiles": "Elimina anche i file ({count}, {size})",
-  "@duplicatesDeleteFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "duplicatesDeleteListTitle": "Eliminare questi file?",
   "duplicatesDeleteListBody": "Verranno cancellati dal dispositivo e non si possono recuperare. I brani che tieni restano dove sono.",
   "duplicatesDeleteContinue": "Continua",
@@ -2788,16 +2708,6 @@
     }
   },
   "trackDeleteRefused": "Android non ha permesso di eliminare il file",
-  "reviewTitle": "Da revisionare",
-  "reviewFilterAll": "Tutti",
-  "reviewFilterNothingFound": "Nessun risultato",
-  "reviewFilterNoLyrics": "Senza testo",
-  "reviewFilterNoCover": "Senza copertina",
-  "reviewFilterMissingData": "Dati mancanti",
-  "reviewEmpty": "Niente da revisionare: ai brani cercati non manca nulla",
-  "reviewHint": "Brani a cui manca qualcosa. Cerca di nuovo o lascia così.",
-  "reviewRetry": "Riprova",
-  "reviewDismiss": "Ignora",
   "reviewRetryStarted": "Ricerca avviata per {count, plural, one{1 brano} other{{count} brani}}",
   "@reviewRetryStarted": {
     "placeholders": {
@@ -2814,27 +2724,6 @@
       }
     }
   },
-  "reviewSecondOpinionProgress": "Controllo con YouTube Music, {done} di {total}",
-  "@reviewSecondOpinionProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionStop": "Ferma",
-  "reviewSecondOpinionDone": "{count, plural, one{Aggiornato 1 brano con YouTube Music} other{Aggiornati {count} brani con YouTube Music}}",
-  "@reviewSecondOpinionDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionThrottled": "YouTube Music ha chiesto di rallentare: i brani rimasti si controlleranno più tardi",
   "activitySecondOpinion": "Secondo parere: {done} di {total}",
   "@activitySecondOpinion": {
     "placeholders": {
@@ -4002,7 +3891,6 @@
   "playerShufflePlusLibrary": "Shuffle+ della libreria",
   "playerShufflePlusLibrarySub": "Libreria in casuale con brani suggeriti",
   "playerRecentlyAdded": "Ultimi aggiunti",
-  "reviewSearch": "Cerca",
   "recogTitle": "Da confermare",
   "recogSuggested": "{count, plural, one{1 correzione suggerita} other{{count} correzioni suggerite. Controllale una per una o accettale tutte.}}",
   "@recogSuggested": {
@@ -5397,177 +5285,8 @@
   },
   "trashRestored": "File ripristinato.",
   "trashRestoreFailed": "Ripristino non riuscito.",
-  "healthTitle": "Controllo della libreria",
-  "healthMenuEntry": "Controllo della libreria ({count})",
-  "@healthMenuEntry": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthInOrder": "Brani in ordine",
-  "healthOutOf": "di {total}",
-  "@healthOutOf": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthSummary": "{count, plural, one{1 brano ha} other{{count} brani hanno}} almeno un problema ({percent} in ordine). Un brano può comparire in più categorie.",
-  "@healthSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "healthCatNoCover": "Senza copertina",
-  "healthCatNoLyrics": "Senza testo",
-  "healthCatMissingTags": "Tag mancanti",
-  "healthCatMissing": "File spariti",
-  "healthCatBroken": "File rotti",
-  "healthCatLowQuality": "Bassa qualità",
-  "healthCatUnavailable": "Non più disponibili online",
-  "healthCatDuplicates": "Doppioni",
-  "healthTracksUnit": "{count, plural, one{{count} brano} other{{count} brani}}",
-  "@healthTracksUnit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "healthDupUnit": "gruppi di brani",
-  "healthNotChecked": "Non controllata",
-  "healthCheck": "Controlla",
-  "healthChecking": "{done} di {total}",
-  "@healthChecking": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCheckPartial": "Controllo interrotto: YouTube ha chiesto di rallentare. Il risultato è parziale.",
-  "healthEnrich": "{count, plural, one{Arricchisci 1 brano} other{Arricchisci {count} brani}}",
-  "@healthEnrich": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCoverSearch": "Cerca copertina",
-  "healthHide": "Nascondi",
-  "healthWriteTags": "Scrivi i tag nei file",
-  "healthSelectAll": "Tutti i {count}",
-  "@healthSelectAll": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthBarNote": "Arricchisci non tocca la copertina messa a mano. I tag vanno nei file solo se la scrittura è accesa.",
-  "healthRemoveTitle": "{count, plural, one{Togliere 1 brano dalla libreria?} other{Togliere {count} brani dalla libreria?}}",
-  "@healthRemoveTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthRemoveBodyFiles": "I file non ci sono più. Perdi preferiti e playlist di questi brani.",
-  "healthRemoveBodyStreams": "Restano nelle playlist e nella cronologia; escono solo dalla libreria.",
-  "healthRemoved": "{count, plural, one{1 brano tolto dalla libreria} other{{count} brani tolti dalla libreria}}",
-  "@healthRemoved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthHidden": "{count, plural, one{1 brano nascosto} other{{count} brani nascosti}}",
-  "@healthHidden": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthTagsWritten": "Tag scritti: {done} su {total}",
-  "@healthTagsWritten": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthEmpty": "Niente da sistemare qui",
   "healthBetterVersion": "Versione migliore",
-  "healthKeepThis": "Tieni questo",
-  "healthDupGroup": "Gruppo {index} di {total}",
-  "@healthDupGroup": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthDupHint": "Stessa canzone, durata entro 3 s. Scegli quale tenere.",
-  "healthDupNote": "L’altra copia si nasconde, il suo file resta. Playlist, ascolti, preferito e testi passano alla copia tenuta.",
-  "healthCopies": "{count} copie",
-  "@healthCopies": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPlays": "{count, plural, one{1 ascolto} other{{count} ascolti}}",
-  "@healthPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "healthCompare": "Confronta",
-  "healthOtherGroups": "Altri gruppi",
-  "healthHeaderSentence": "{inOrder} di {total} brani in ordine",
-  "@healthHeaderSentence": {
-    "placeholders": {
-      "inOrder": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthKeepThisLabel": "Tieni questo: {detail}",
-  "@healthKeepThisLabel": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "homeYearsAgo": "{count, plural, one{1 anno fa} other{{count} anni fa}}",
   "@homeYearsAgo": {
     "placeholders": {
@@ -5807,5 +5526,203 @@
     }
   },
   "moveWaitOldBody": "Sull’altro dispositivo apri «Manda da qui»: aspetto che sia pronto.",
-  "moveStoppedByOld": "L’altro dispositivo ha fermato il trasloco. Quello che è già arrivato resta: puoi riprendere più tardi."
+  "moveStoppedByOld": "L’altro dispositivo ha fermato il trasloco. Quello che è già arrivato resta: puoi riprendere più tardi.",
+  "lcheckTitle": "Controllo libreria",
+  "lcheckInOrder": "Brani in ordine",
+  "lcheckOutOf": "di {total}",
+  "@lcheckOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSummary": "{count, plural, one{1 brano ha} other{{count} brani hanno}} almeno un problema. Un brano può stare in più sezioni.",
+  "@lcheckSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckBarLabel": "{inOrder} brani in ordine su {total}",
+  "@lcheckBarLabel": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "inOrder": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSectionsCount": "{count, plural, one{1 controllo, una regola} other{{count} controlli, una regola ciascuno}}",
+  "@lcheckSectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckNothingFoundTitle": "Niente trovato online",
+  "lcheckNothingFoundSub": "La ricerca online non ha dato dati",
+  "lcheckNothingFoundRule": "Regola: la ricerca online non ha trovato nulla e non hai scelto «Va bene così».",
+  "lcheckNothingFoundEmpty": "Nessun brano senza risultati online.",
+  "lcheckMissingTagsTitle": "Senza dati",
+  "lcheckMissingTagsSub": "Artista, album, anno o genere mancanti nei tag",
+  "lcheckMissingTagsRule": "Regola: nei tag manca l’artista, l’album, l’anno o il genere.",
+  "lcheckMissingTagsEmpty": "Tutti i brani hanno artista, album, anno e genere.",
+  "lcheckNoCoverTitle": "Senza copertina",
+  "lcheckNoCoverSub": "Nessuna immagine nel file né nella cartella",
+  "lcheckNoCoverRule": "Regola: il brano non ha una copertina.",
+  "lcheckNoCoverEmpty": "Tutti i brani hanno una copertina.",
+  "lcheckNoLyricsTitle": "Senza testo",
+  "lcheckNoLyricsSub": "Né sincronizzato né semplice",
+  "lcheckNoLyricsRule": "Regola: il brano non ha né testo sincronizzato né testo semplice.",
+  "lcheckNoLyricsEmpty": "Tutti i brani hanno un testo.",
+  "lcheckMissingTitle": "Non trovati",
+  "lcheckMissingSub": "File non più presente sul dispositivo",
+  "lcheckMissingRule": "Regola: il file non è più nel percorso salvato. Il brano resta nelle playlist finché non lo rimuovi.",
+  "lcheckMissingEmpty": "Tutti i file sono al loro posto.",
+  "lcheckDuplicatesTitle": "Duplicati",
+  "lcheckDuplicatesSub": "{count, plural, one{1 gruppo} other{{count} gruppi}}",
+  "@lcheckDuplicatesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDuplicatesRule": "Regola: stessa registrazione, durata entro 3 s. I gruppi segnati «Non sono duplicati» non si contano.",
+  "lcheckDuplicatesEmpty": "Nessun duplicato da unire.",
+  "lcheckBrokenTitle": "File rotti",
+  "lcheckBrokenSub": "Non si aprono o sono danneggiati",
+  "lcheckBrokenRule": "Regola: il file c’è ma non ha una durata leggibile o è vuoto.",
+  "lcheckBrokenEmpty": "Nessun file rotto.",
+  "lcheckLowQualityTitle": "Bassa qualità",
+  "lcheckLowQualitySub": "Sotto i 128 kbps",
+  "lcheckLowQualityRule": "Regola: formato con perdita sotto i 128 kbps.",
+  "lcheckLowQualityEmpty": "Nessun brano sotto i 128 kbps.",
+  "lcheckUnavailableTitle": "Non più disponibili online",
+  "lcheckUnavailableSub": "Brano tolto dal catalogo online",
+  "lcheckUnavailableRule": "Regola: il brano salvato da YouTube non si apre più online.",
+  "lcheckUnavailableEmpty": "Tutti i brani salvati sono ancora online.",
+  "lcheckSearch": "Cerca",
+  "lcheckSearchAll": "Cerca tutti ({count})",
+  "@lcheckSearchAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRetry": "Riprova",
+  "lcheckRelocate": "Ritrova",
+  "lcheckHide": "Nascondi",
+  "lcheckDismiss": "Va bene così",
+  "lcheckIgnoreAll": "Ignora…",
+  "lcheckIgnoreTitle": "{count, plural, one{Ignorare 1 brano?} other{Ignorare {count} brani?}}",
+  "@lcheckIgnoreTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckIgnoreBody": "I brani escono da questa sezione. Quelli nascosti si ritrovano in «Brani nascosti».",
+  "lcheckShowMore": "Mostra altri {count}",
+  "@lcheckShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveAll": "Rimuovi dalla libreria ({count})",
+  "@lcheckRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveNote": "Si chiede conferma: il file non viene toccato.",
+  "lcheckRemoveTitle": "{count, plural, one{Rimuovere 1 brano dalla libreria?} other{Rimuovere {count} brani dalla libreria?}}",
+  "@lcheckRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveBodyFiles": "I file non ci sono più. Perdi preferiti e playlist di questi brani.",
+  "lcheckRemoveBodyStreams": "Restano nelle playlist e nella cronologia; escono solo dalla libreria.",
+  "lcheckRemoved": "{count, plural, one{1 brano rimosso dalla libreria} other{{count} brani rimossi dalla libreria}}",
+  "@lcheckRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckHidden": "{count, plural, one{1 brano nascosto} other{{count} brani nascosti}}",
+  "@lcheckHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDismissed": "{count, plural, one{1 brano ignorato} other{{count} brani ignorati}}",
+  "@lcheckDismissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteFiles": "Elimina anche i file ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckMerged": "{count, plural, one{1 copia nascosta} other{{count} copie nascoste}}",
+  "@lcheckMerged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRescanStarted": "Scansione avviata: i file spostati nelle cartelle della libreria tornano da soli.",
+  "lcheckCheckNow": "Controlla ora",
+  "lcheckNotChecked": "Non controllata.",
+  "lcheckNotCheckedBody": "Il controllo usa la rete e non parte da solo: nessun conteggio finché non lo avvii.",
+  "lcheckChecking": "{done} di {total}",
+  "@lcheckChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckPartial": "Controllo interrotto: YouTube ha chiesto di rallentare. Il risultato è parziale.",
+  "lcheckRecheck": "Ricontrolla",
+  "lcheckCheckedOn": "Controllo fatto su {count} brani.",
+  "@lcheckCheckedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

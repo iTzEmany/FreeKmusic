@@ -219,9 +219,6 @@
   "missingTracksTitle": "Faixas não encontradas",
   "removeFromLibrary": "Remover da biblioteca",
   "ignore": "Ignorar",
-  "confirmRemoveTitle": "Remover da biblioteca?",
-  "confirmRemoveBody": "O ficheiro não é alterado; perde os favoritos e as playlists desta faixa.",
-  "noMissingTracks": "Nenhuma faixa em falta",
   "retry": "Tentar novamente",
   "scanFailed": "Falha na análise: {error}",
   "@scanFailed": {
@@ -868,15 +865,6 @@
   },
   "settingsLocalNetwork": "Rede local",
   "removeAll": "Remover todas",
-  "confirmRemoveAllTitle": "Remover todas da biblioteca?",
-  "confirmRemoveAllBody": "{n} faixas não encontradas serão removidas da biblioteca. Os ficheiros não são alterados; perde os favoritos e as playlists destas faixas.",
-  "@confirmRemoveAllBody": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "csvImportMenu": "Importar do Exportify (CSV)",
   "csvImportIntroTitle": "Importar uma playlist",
   "csvImportIntroSource": "O ficheiro CSV é criado gratuitamente no site do Exportify — exportify.net (não é necessária nenhuma app).",
@@ -1725,80 +1713,12 @@
   "cleanupSection": "Limpeza da biblioteca",
   "duplicatesTitle": "Duplicados",
   "duplicatesTileHint": "A mesma música em várias cópias ou qualidades",
-  "duplicatesIntro": "Procura a mesma música em várias cópias: o mesmo ficheiro em duas pastas ou a mesma música em duas qualidades. Antes de unir vês uma pré-visualização. Favoritos, playlists, reproduções, letras e etiquetas passam para a música que manténs; as outras ficam apenas ocultas e restauras em «Músicas ocultas». Nenhum ficheiro é apagado sem dupla confirmação.",
-  "duplicatesSearch": "Procurar duplicados",
-  "duplicatesSearchAgain": "Procurar de novo",
-  "duplicatesReading": "A ler a biblioteca…",
-  "duplicatesHashing": "A verificar ficheiros: {done} de {total}",
-  "@duplicatesHashing": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesGrouping": "A comparar músicas…",
-  "duplicatesFailed": "A pesquisa falhou. Tenta de novo.",
-  "duplicatesNone": "Nenhum duplicado encontrado",
-  "duplicatesSummary": "{groups, plural, one{1 grupo} other{{groups} grupos}}, {hidden, plural, one{1 música a ocultar} other{{hidden} músicas a ocultar}}",
-  "@duplicatesSummary": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
   "duplicatesExactBadge": "Idênticos",
   "duplicatesProbableBadge": "Prováveis",
   "duplicatesKeepLabel": "Manter",
   "duplicatesPickKeep": "Toca numa música para a manter",
   "duplicatesMerge": "Unir",
   "duplicatesNotDuplicates": "Não são duplicados",
-  "duplicatesMergeAllExact": "Unir todos os idênticos ({count})",
-  "@duplicatesMergeAllExact": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMergeAllTitle": "Unir todos os idênticos?",
-  "duplicatesMergeAllBody": "{groups, plural, one{1 grupo} other{{groups} grupos}}, {hidden, plural, one{1 música oculta} other{{hidden} músicas ocultas}}. Favoritos, playlists, reproduções e letras passam para as músicas que ficam.",
-  "@duplicatesMergeAllBody": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMerged": "Unido: {count, plural, one{1 música oculta} other{{count} músicas ocultas}}",
-  "@duplicatesMerged": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesDeleteFiles": "Apagar também os ficheiros ({count}, {size})",
-  "@duplicatesDeleteFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "duplicatesDeleteListTitle": "Apagar estes ficheiros?",
   "duplicatesDeleteListBody": "Serão apagados do dispositivo e não se podem recuperar. As músicas que manténs ficam onde estão.",
   "duplicatesDeleteContinue": "Continuar",
@@ -2585,16 +2505,6 @@
     }
   },
   "trackDeleteRefused": "O Android não permitiu eliminar o ficheiro",
-  "reviewTitle": "Para rever",
-  "reviewFilterAll": "Todas",
-  "reviewFilterNothingFound": "Nada encontrado",
-  "reviewFilterNoLyrics": "Sem letra",
-  "reviewFilterNoCover": "Sem capa",
-  "reviewFilterMissingData": "Dados em falta",
-  "reviewEmpty": "Nada para rever: às faixas pesquisadas não falta nada",
-  "reviewHint": "Faixas a que falta algo. Pesquise de novo ou deixe como estão.",
-  "reviewRetry": "Tentar de novo",
-  "reviewDismiss": "Ignorar",
   "reviewRetryStarted": "Pesquisa iniciada para {count, plural, one{1 faixa} other{{count} faixas}}",
   "@reviewRetryStarted": {
     "placeholders": {
@@ -2611,27 +2521,6 @@
       }
     }
   },
-  "reviewSecondOpinionProgress": "Verificação com o YouTube Music, {done} de {total}",
-  "@reviewSecondOpinionProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionStop": "Parar",
-  "reviewSecondOpinionDone": "{count, plural, one{1 faixa atualizada com o YouTube Music} other{{count} faixas atualizadas com o YouTube Music}}",
-  "@reviewSecondOpinionDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionThrottled": "O YouTube Music pediu para ir mais devagar: as faixas restantes serão verificadas mais tarde",
   "activitySecondOpinion": "Segunda opinião: {done} de {total}",
   "secondOpinionLogTitle": "Segunda opinião",
   "secondOpinionLogEmpty": "Nenhuma faixa verificada",
@@ -3581,7 +3470,6 @@
   "playerShufflePlusLibrary": "Shuffle+ da biblioteca",
   "playerShufflePlusLibrarySub": "A tua biblioteca aleatória, com sugestões",
   "playerRecentlyAdded": "Adicionadas há pouco",
-  "reviewSearch": "Pesquisar",
   "recogTitle": "Por confirmar",
   "recogSuggested": "{count, plural, one{1 correção sugerida} other{{count} correções sugeridas. Revê-as uma a uma ou aceita todas.}}",
   "recogAcceptAllCount": "Aceitar todas ({count})",
@@ -4861,177 +4749,8 @@
   },
   "trashRestored": "Ficheiro restaurado.",
   "trashRestoreFailed": "Falha ao restaurar.",
-  "healthTitle": "Verificação da biblioteca",
-  "healthMenuEntry": "Verificação da biblioteca ({count})",
-  "@healthMenuEntry": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthInOrder": "Faixas em ordem",
-  "healthOutOf": "de {total}",
-  "@healthOutOf": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthSummary": "{count, plural, one{1 faixa tem} other{{count} faixas têm}} pelo menos um problema ({percent} em ordem). Uma faixa pode estar em mais de uma categoria.",
-  "@healthSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "healthCatNoCover": "Sem capa",
-  "healthCatNoLyrics": "Sem letra",
-  "healthCatMissingTags": "Tags em falta",
-  "healthCatMissing": "Arquivos sumidos",
-  "healthCatBroken": "Arquivos corrompidos",
-  "healthCatLowQuality": "Baixa qualidade",
-  "healthCatUnavailable": "Não mais disponíveis online",
-  "healthCatDuplicates": "Duplicados",
-  "healthTracksUnit": "{count, plural, one{{count} faixa} other{{count} faixas}}",
-  "@healthTracksUnit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "healthDupUnit": "grupos de faixas",
-  "healthNotChecked": "Não verificada",
-  "healthCheck": "Verificar",
-  "healthChecking": "{done} de {total}",
-  "@healthChecking": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCheckPartial": "Verificação interrompida: o YouTube pediu para ir mais devagar. O resultado é parcial.",
-  "healthEnrich": "{count, plural, one{Enriquecer 1 faixa} other{Enriquecer {count} faixas}}",
-  "@healthEnrich": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCoverSearch": "Procurar capa",
-  "healthHide": "Ocultar",
-  "healthWriteTags": "Gravar tags nos arquivos",
-  "healthSelectAll": "Todas as {count}",
-  "@healthSelectAll": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthBarNote": "Enriquecer não mexe na capa escolhida à mão. As tags vão para os arquivos só se a gravação estiver ativada.",
-  "healthRemoveTitle": "{count, plural, one{Tirar 1 faixa da biblioteca?} other{Tirar {count} faixas da biblioteca?}}",
-  "@healthRemoveTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthRemoveBodyFiles": "Os arquivos não existem mais. Você perde favoritos e playlists dessas faixas.",
-  "healthRemoveBodyStreams": "Continuam nas playlists e no histórico; saem só da biblioteca.",
-  "healthRemoved": "{count, plural, one{1 faixa tirada da biblioteca} other{{count} faixas tiradas da biblioteca}}",
-  "@healthRemoved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthHidden": "{count, plural, one{1 faixa oculta} other{{count} faixas ocultas}}",
-  "@healthHidden": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthTagsWritten": "Tags gravadas: {done} de {total}",
-  "@healthTagsWritten": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthEmpty": "Nada para ajeitar aqui",
   "healthBetterVersion": "Versão melhor",
-  "healthKeepThis": "Manter esta",
-  "healthDupGroup": "Grupo {index} de {total}",
-  "@healthDupGroup": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthDupHint": "Mesma música, duração em até 3 s. Escolha qual manter.",
-  "healthDupNote": "A outra cópia fica oculta, o arquivo dela permanece. Playlists, reproduções, favorito e letras passam para a cópia mantida.",
-  "healthCopies": "{count} cópias",
-  "@healthCopies": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPlays": "{count, plural, one{1 reprodução} other{{count} reproduções}}",
-  "@healthPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "healthCompare": "Comparar",
-  "healthOtherGroups": "Outros grupos",
-  "healthHeaderSentence": "{inOrder} de {total} faixas em ordem",
-  "@healthHeaderSentence": {
-    "placeholders": {
-      "inOrder": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthKeepThisLabel": "Manter este: {detail}",
-  "@healthKeepThisLabel": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "homeYearsAgo": "{count, plural, one{Há 1 ano} other{Há {count} anos}}",
   "@homeYearsAgo": {
     "placeholders": {
@@ -5271,5 +4990,203 @@
     }
   },
   "moveWaitOldBody": "No outro dispositivo abre «Enviar daqui»: espero que esteja pronto.",
-  "moveStoppedByOld": "O outro dispositivo parou a mudança. O que já chegou fica: podes retomar mais tarde."
+  "moveStoppedByOld": "O outro dispositivo parou a mudança. O que já chegou fica: podes retomar mais tarde.",
+  "lcheckTitle": "Verificação da biblioteca",
+  "lcheckInOrder": "Faixas em ordem",
+  "lcheckOutOf": "de {total}",
+  "@lcheckOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSummary": "{count, plural, one{1 faixa tem} other{{count} faixas têm}} pelo menos um problema. Uma faixa pode estar em mais de uma seção.",
+  "@lcheckSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckBarLabel": "{inOrder} faixas em ordem de {total}",
+  "@lcheckBarLabel": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "inOrder": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSectionsCount": "{count, plural, one{1 verificação, uma regra} other{{count} verificações, uma regra cada}}",
+  "@lcheckSectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckNothingFoundTitle": "Nada encontrado online",
+  "lcheckNothingFoundSub": "A busca online não trouxe dados",
+  "lcheckNothingFoundRule": "Regra: a busca online não achou nada e você não escolheu “Está bom assim”.",
+  "lcheckNothingFoundEmpty": "Nenhuma faixa sem resultado online.",
+  "lcheckMissingTagsTitle": "Sem dados",
+  "lcheckMissingTagsSub": "Falta artista, álbum, ano ou gênero nas tags",
+  "lcheckMissingTagsRule": "Regra: nas tags falta o artista, o álbum, o ano ou o gênero.",
+  "lcheckMissingTagsEmpty": "Todas as faixas têm artista, álbum, ano e gênero.",
+  "lcheckNoCoverTitle": "Sem capa",
+  "lcheckNoCoverSub": "Nenhuma imagem no arquivo nem na pasta",
+  "lcheckNoCoverRule": "Regra: a faixa não tem capa.",
+  "lcheckNoCoverEmpty": "Todas as faixas têm capa.",
+  "lcheckNoLyricsTitle": "Sem letra",
+  "lcheckNoLyricsSub": "Nem sincronizada nem simples",
+  "lcheckNoLyricsRule": "Regra: a faixa não tem nem letra sincronizada nem letra simples.",
+  "lcheckNoLyricsEmpty": "Todas as faixas têm letra.",
+  "lcheckMissingTitle": "Não encontrados",
+  "lcheckMissingSub": "Arquivo não está mais no dispositivo",
+  "lcheckMissingRule": "Regra: o arquivo não está mais no caminho salvo. A faixa fica nas playlists até você removê-la.",
+  "lcheckMissingEmpty": "Todos os arquivos estão no lugar.",
+  "lcheckDuplicatesTitle": "Duplicados",
+  "lcheckDuplicatesSub": "{count, plural, one{1 grupo} other{{count} grupos}}",
+  "@lcheckDuplicatesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDuplicatesRule": "Regra: mesma gravação, duração até 3 s. Grupos marcados como “Não são duplicados” não contam.",
+  "lcheckDuplicatesEmpty": "Nenhum duplicado para unir.",
+  "lcheckBrokenTitle": "Arquivos corrompidos",
+  "lcheckBrokenSub": "Não abrem ou estão danificados",
+  "lcheckBrokenRule": "Regra: o arquivo existe mas não tem duração legível ou está vazio.",
+  "lcheckBrokenEmpty": "Nenhum arquivo corrompido.",
+  "lcheckLowQualityTitle": "Baixa qualidade",
+  "lcheckLowQualitySub": "Abaixo de 128 kbps",
+  "lcheckLowQualityRule": "Regra: formato com perdas abaixo de 128 kbps.",
+  "lcheckLowQualityEmpty": "Nenhuma faixa abaixo de 128 kbps.",
+  "lcheckUnavailableTitle": "Não mais disponíveis online",
+  "lcheckUnavailableSub": "Faixa removida do catálogo online",
+  "lcheckUnavailableRule": "Regra: a faixa salva do YouTube não abre mais online.",
+  "lcheckUnavailableEmpty": "Todas as faixas salvas ainda estão online.",
+  "lcheckSearch": "Buscar",
+  "lcheckSearchAll": "Buscar todas ({count})",
+  "@lcheckSearchAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRetry": "Tentar de novo",
+  "lcheckRelocate": "Localizar",
+  "lcheckHide": "Ocultar",
+  "lcheckDismiss": "Está bom assim",
+  "lcheckIgnoreAll": "Ignorar…",
+  "lcheckIgnoreTitle": "{count, plural, one{Ignorar 1 faixa?} other{Ignorar {count} faixas?}}",
+  "@lcheckIgnoreTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckIgnoreBody": "As faixas saem desta seção. As ocultas voltam em “Faixas ocultas”.",
+  "lcheckShowMore": "Mostrar mais {count}",
+  "@lcheckShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveAll": "Remover da biblioteca ({count})",
+  "@lcheckRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveNote": "Pede confirmação: o arquivo não é tocado.",
+  "lcheckRemoveTitle": "{count, plural, one{Remover 1 faixa da biblioteca?} other{Remover {count} faixas da biblioteca?}}",
+  "@lcheckRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveBodyFiles": "Os arquivos não existem mais. Você perde favoritos e playlists dessas faixas.",
+  "lcheckRemoveBodyStreams": "Ficam nas playlists e no histórico; saem só da biblioteca.",
+  "lcheckRemoved": "{count, plural, one{1 faixa removida da biblioteca} other{{count} faixas removidas da biblioteca}}",
+  "@lcheckRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckHidden": "{count, plural, one{1 faixa oculta} other{{count} faixas ocultas}}",
+  "@lcheckHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDismissed": "{count, plural, one{1 faixa ignorada} other{{count} faixas ignoradas}}",
+  "@lcheckDismissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteFiles": "Apagar também os ficheiros ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckMerged": "{count, plural, one{1 cópia oculta} other{{count} cópias ocultas}}",
+  "@lcheckMerged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRescanStarted": "Varredura iniciada: arquivos movidos dentro das pastas da biblioteca voltam sozinhos.",
+  "lcheckCheckNow": "Verificar agora",
+  "lcheckNotChecked": "Não verificada.",
+  "lcheckNotCheckedBody": "A verificação usa a rede e não começa sozinha: sem número até você iniciá-la.",
+  "lcheckChecking": "{done} de {total}",
+  "@lcheckChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckPartial": "Verificação interrompida: o YouTube pediu para ir mais devagar. O resultado é parcial.",
+  "lcheckRecheck": "Verificar de novo",
+  "lcheckCheckedOn": "{count} faixas verificadas.",
+  "@lcheckCheckedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

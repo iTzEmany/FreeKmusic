@@ -27,7 +27,7 @@ build lib/ui/screens/smart/smart_playlist_editor.dart 179
 build lib/ui/screens/smart/smart_playlist_screen.dart 153
 build lib/ui/shell/app_shell.dart 165
 build lib/ui/widgets/playlist_sheet.dart 173
-cycles-files lib 399
+cycles-files lib 398
 cycles-folders lib/services 43
 layer lib/data/repositories/backup_merge.dart 4
 layer lib/data/repositories/backup_merge_tables.dart 2
@@ -36,7 +36,7 @@ layer lib/data/repositories/credits_repository.dart 3
 layer lib/data/repositories/device_inventory_repository.dart 2
 layer lib/data/repositories/duplicate_repository.dart 1
 layer lib/data/repositories/follow_repository.dart 1
-layer lib/data/repositories/library_health_repository.dart 1
+layer lib/data/repositories/library_check_repository.dart 1
 layer lib/data/repositories/library_search.dart 1
 layer lib/data/repositories/playlist_sync_repository.dart 7
 layer lib/data/repositories/podcast_repository.dart 2
@@ -86,14 +86,14 @@ size lib/services/recognition/track_recognizer.dart 675
 size lib/services/share/offers.dart 689
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 667
 size lib/services/stream/stream_preparer.dart 667
-size lib/ui/screens/library/library_screen.dart 790
+size lib/ui/screens/library/library_screen.dart 779
 size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 723
 size lib/ui/screens/now_playing/queue_sheet.dart 632
 size lib/ui/screens/podcast/podcast_detail_screen.dart 642
-size lib/ui/screens/settings/settings_pages.dart 782
+size lib/ui/screens/settings/settings_pages.dart 779
 size lib/ui/screens/youtube/online_results.dart 620
-size lib/ui/widgets/track_actions.dart 996
+size lib/ui/widgets/track_actions.dart 981
 size lib/ui/widgets/track_row.dart 878
 unawaited lib/app.dart 1
 unawaited lib/core/file_portal.dart 1

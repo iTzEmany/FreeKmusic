@@ -191,9 +191,6 @@
   "missingTracksTitle": "Missing tracks",
   "removeFromLibrary": "Remove from library",
   "ignore": "Ignore",
-  "confirmRemoveTitle": "Remove from library?",
-  "confirmRemoveBody": "The file is not touched; you lose favorites and playlists for this track.",
-  "noMissingTracks": "No missing tracks",
   "retry": "Retry",
   "scanFailed": "Scan failed: {error}",
   "playbackError": "Cannot play “{title}”: {reason}",
@@ -710,15 +707,6 @@
   },
   "settingsLocalNetwork": "Local network",
   "removeAll": "Remove all",
-  "confirmRemoveAllTitle": "Remove all from the library?",
-  "confirmRemoveAllBody": "{n} missing tracks will be removed from the library. Files are not touched; you lose their favourites and playlist entries.",
-  "@confirmRemoveAllBody": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "csvImportMenu": "Import from Exportify (CSV)",
   "csvImportIntroTitle": "Import a playlist",
   "csvImportIntroSource": "The CSV file is created for free on the Exportify website — exportify.net (no app needed).",
@@ -1567,80 +1555,12 @@
   "cleanupSection": "Library cleanup",
   "duplicatesTitle": "Duplicates",
   "duplicatesTileHint": "The same song in several copies or qualities",
-  "duplicatesIntro": "Looks for the same song in several copies: the same file in two folders, or the same song in two qualities. You see a preview before anything is merged. Favourites, playlists, listens, lyrics and labels move to the track you keep; the others are only hidden, and you can bring them back from “Hidden tracks”. No file is deleted without a double confirmation.",
-  "duplicatesSearch": "Find duplicates",
-  "duplicatesSearchAgain": "Search again",
-  "duplicatesReading": "Reading the library…",
-  "duplicatesHashing": "Checking files: {done} of {total}",
-  "@duplicatesHashing": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesGrouping": "Comparing tracks…",
-  "duplicatesFailed": "The search failed. Try again.",
-  "duplicatesNone": "No duplicates found",
-  "duplicatesSummary": "{groups, plural, one{1 group} other{{groups} groups}}, {hidden, plural, one{1 track to hide} other{{hidden} tracks to hide}}",
-  "@duplicatesSummary": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
   "duplicatesExactBadge": "Identical",
   "duplicatesProbableBadge": "Probable",
   "duplicatesKeepLabel": "Keep",
   "duplicatesPickKeep": "Tap a track to keep it",
   "duplicatesMerge": "Merge",
   "duplicatesNotDuplicates": "Not duplicates",
-  "duplicatesMergeAllExact": "Merge all identical ({count})",
-  "@duplicatesMergeAllExact": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMergeAllTitle": "Merge all identical ones?",
-  "duplicatesMergeAllBody": "{groups, plural, one{1 group} other{{groups} groups}}, {hidden, plural, one{1 track hidden} other{{hidden} tracks hidden}}. Favourites, playlists, listens and lyrics move to the tracks that stay.",
-  "@duplicatesMergeAllBody": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "hidden": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesMerged": "Merged: {count, plural, one{1 track hidden} other{{count} tracks hidden}}",
-  "@duplicatesMerged": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duplicatesDeleteFiles": "Also delete the files ({count}, {size})",
-  "@duplicatesDeleteFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "duplicatesDeleteListTitle": "Delete these files?",
   "duplicatesDeleteListBody": "They will be erased from the device and cannot be recovered. The tracks you keep stay where they are.",
   "duplicatesDeleteContinue": "Continue",
@@ -2427,16 +2347,6 @@
     }
   },
   "trackDeleteRefused": "Android did not allow the file to be deleted",
-  "reviewTitle": "To review",
-  "reviewFilterAll": "All",
-  "reviewFilterNothingFound": "Nothing found",
-  "reviewFilterNoLyrics": "No lyrics",
-  "reviewFilterNoCover": "No cover",
-  "reviewFilterMissingData": "Missing data",
-  "reviewEmpty": "Nothing to review: no searched track is missing anything",
-  "reviewHint": "Tracks missing something. Search again or leave them as they are.",
-  "reviewRetry": "Retry",
-  "reviewDismiss": "Ignore",
   "reviewRetryStarted": "Search started for {count, plural, one{1 track} other{{count} tracks}}",
   "@reviewRetryStarted": {
     "placeholders": {
@@ -2453,27 +2363,6 @@
       }
     }
   },
-  "reviewSecondOpinionProgress": "Checking with YouTube Music, {done} of {total}",
-  "@reviewSecondOpinionProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionStop": "Stop",
-  "reviewSecondOpinionDone": "{count, plural, one{Updated 1 song with YouTube Music} other{Updated {count} songs with YouTube Music}}",
-  "@reviewSecondOpinionDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewSecondOpinionThrottled": "YouTube Music asked to slow down: the remaining songs will be checked later",
   "activitySecondOpinion": "Second opinion: {done} of {total}",
   "secondOpinionLogTitle": "Second opinion",
   "secondOpinionLogEmpty": "No tracks checked yet",
@@ -3360,7 +3249,6 @@
   "playerShufflePlusLibrary": "Shuffle+ of the library",
   "playerShufflePlusLibrarySub": "Your library shuffled, with suggested songs",
   "playerRecentlyAdded": "Recently added",
-  "reviewSearch": "Search",
   "recogTitle": "To confirm",
   "recogSuggested": "{count, plural, one{1 suggested fix} other{{count} suggested fixes. Review them one by one or accept them all.}}",
   "recogAcceptAllCount": "Accept all ({count})",
@@ -4675,177 +4563,8 @@
   },
   "trashRestored": "File restored.",
   "trashRestoreFailed": "Restore failed.",
-  "healthTitle": "Library check",
-  "healthMenuEntry": "Library check ({count})",
-  "@healthMenuEntry": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthInOrder": "Tracks in order",
-  "healthOutOf": "of {total}",
-  "@healthOutOf": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthSummary": "{count, plural, one{1 track has} other{{count} tracks have}} at least one problem ({percent} in order). A track can be in more than one category.",
-  "@healthSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "healthCatNoCover": "No cover",
-  "healthCatNoLyrics": "No lyrics",
-  "healthCatMissingTags": "Missing tags",
-  "healthCatMissing": "Missing files",
-  "healthCatBroken": "Broken files",
-  "healthCatLowQuality": "Low quality",
-  "healthCatUnavailable": "No longer available online",
-  "healthCatDuplicates": "Duplicates",
-  "healthTracksUnit": "{count, plural, one{{count} track} other{{count} tracks}}",
-  "@healthTracksUnit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "healthDupUnit": "groups of tracks",
-  "healthNotChecked": "Not checked",
-  "healthCheck": "Check",
-  "healthChecking": "{done} of {total}",
-  "@healthChecking": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCheckPartial": "Check stopped: YouTube asked to slow down. The result is partial.",
-  "healthEnrich": "{count, plural, one{Enrich 1 track} other{Enrich {count} tracks}}",
-  "@healthEnrich": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthCoverSearch": "Find cover",
-  "healthHide": "Hide",
-  "healthWriteTags": "Write tags to files",
-  "healthSelectAll": "All {count}",
-  "@healthSelectAll": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "healthBarNote": "Enrich leaves a cover you set by hand alone. Tags go into the files only if writing is on.",
-  "healthRemoveTitle": "{count, plural, one{Remove 1 track from the library?} other{Remove {count} tracks from the library?}}",
-  "@healthRemoveTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthRemoveBodyFiles": "The files are gone. You lose favourites and playlists of these tracks.",
-  "healthRemoveBodyStreams": "They stay in playlists and history; they only leave the library.",
-  "healthRemoved": "{count, plural, one{1 track removed from the library} other{{count} tracks removed from the library}}",
-  "@healthRemoved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthHidden": "{count, plural, one{1 track hidden} other{{count} tracks hidden}}",
-  "@healthHidden": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthTagsWritten": "Tags written: {done} of {total}",
-  "@healthTagsWritten": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthEmpty": "Nothing to fix here",
   "healthBetterVersion": "Better version",
-  "healthKeepThis": "Keep this one",
-  "healthDupGroup": "Group {index} of {total}",
-  "@healthDupGroup": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "healthDupHint": "Same song, length within 3 s. Pick which to keep.",
-  "healthDupNote": "The other copy is hidden, its file stays. Playlists, plays, favourite and lyrics move to the copy you keep.",
-  "healthCopies": "{count} copies",
-  "@healthCopies": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "healthPlays": "{count, plural, one{1 play} other{{count} plays}}",
-  "@healthPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "healthCompare": "Compare",
-  "healthOtherGroups": "Other groups",
-  "healthHeaderSentence": "{inOrder} of {total} tracks in order",
-  "@healthHeaderSentence": {
-    "placeholders": {
-      "inOrder": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "healthKeepThisLabel": "Keep this one: {detail}",
-  "@healthKeepThisLabel": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "homeYearsAgo": "{count, plural, one{1 year ago} other{{count} years ago}}",
   "@homeYearsAgo": {
     "placeholders": {
@@ -5085,5 +4804,203 @@
     }
   },
   "moveWaitOldBody": "On the other device open “Send from here”: waiting for it to be ready.",
-  "moveStoppedByOld": "The other device stopped the move. What already arrived stays: you can resume later."
+  "moveStoppedByOld": "The other device stopped the move. What already arrived stays: you can resume later.",
+  "lcheckTitle": "Library check",
+  "lcheckInOrder": "Tracks in order",
+  "lcheckOutOf": "of {total}",
+  "@lcheckOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSummary": "{count, plural, one{1 track has} other{{count} tracks have}} at least one problem. A track can be in more than one section.",
+  "@lcheckSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckBarLabel": "{inOrder} tracks in order out of {total}",
+  "@lcheckBarLabel": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "inOrder": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckSectionsCount": "{count, plural, one{1 check, one rule} other{{count} checks, one rule each}}",
+  "@lcheckSectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckNothingFoundTitle": "Nothing found online",
+  "lcheckNothingFoundSub": "The online search gave no data",
+  "lcheckNothingFoundRule": "Rule: the online search found nothing and you did not choose “Fine as it is”.",
+  "lcheckNothingFoundEmpty": "No tracks without online results.",
+  "lcheckMissingTagsTitle": "Missing data",
+  "lcheckMissingTagsSub": "Artist, album, year or genre missing in the tags",
+  "lcheckMissingTagsRule": "Rule: the tags lack the artist, album, year or genre.",
+  "lcheckMissingTagsEmpty": "Every track has artist, album, year and genre.",
+  "lcheckNoCoverTitle": "No cover",
+  "lcheckNoCoverSub": "No image in the file or the folder",
+  "lcheckNoCoverRule": "Rule: the track has no cover.",
+  "lcheckNoCoverEmpty": "Every track has a cover.",
+  "lcheckNoLyricsTitle": "No lyrics",
+  "lcheckNoLyricsSub": "Neither synced nor plain",
+  "lcheckNoLyricsRule": "Rule: the track has neither synced nor plain lyrics.",
+  "lcheckNoLyricsEmpty": "Every track has lyrics.",
+  "lcheckMissingTitle": "Not found",
+  "lcheckMissingSub": "File no longer on the device",
+  "lcheckMissingRule": "Rule: the file is no longer at the saved path. The track stays in playlists until you remove it.",
+  "lcheckMissingEmpty": "Every file is in place.",
+  "lcheckDuplicatesTitle": "Duplicates",
+  "lcheckDuplicatesSub": "{count, plural, one{1 group} other{{count} groups}}",
+  "@lcheckDuplicatesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDuplicatesRule": "Rule: same recording, length within 3 s. Groups marked “Not duplicates” are not counted.",
+  "lcheckDuplicatesEmpty": "No duplicates to merge.",
+  "lcheckBrokenTitle": "Broken files",
+  "lcheckBrokenSub": "They do not open or are damaged",
+  "lcheckBrokenRule": "Rule: the file is there but has no readable length or is empty.",
+  "lcheckBrokenEmpty": "No broken files.",
+  "lcheckLowQualityTitle": "Low quality",
+  "lcheckLowQualitySub": "Under 128 kbps",
+  "lcheckLowQualityRule": "Rule: a lossy format under 128 kbps.",
+  "lcheckLowQualityEmpty": "No tracks under 128 kbps.",
+  "lcheckUnavailableTitle": "No longer available online",
+  "lcheckUnavailableSub": "Track removed from the online catalogue",
+  "lcheckUnavailableRule": "Rule: the track saved from YouTube no longer opens online.",
+  "lcheckUnavailableEmpty": "Every saved track is still online.",
+  "lcheckSearch": "Search",
+  "lcheckSearchAll": "Search all ({count})",
+  "@lcheckSearchAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRetry": "Retry",
+  "lcheckRelocate": "Locate",
+  "lcheckHide": "Hide",
+  "lcheckDismiss": "Fine as it is",
+  "lcheckIgnoreAll": "Ignore…",
+  "lcheckIgnoreTitle": "{count, plural, one{Ignore 1 track?} other{Ignore {count} tracks?}}",
+  "@lcheckIgnoreTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckIgnoreBody": "The tracks leave this section. Hidden ones come back from “Hidden tracks”.",
+  "lcheckShowMore": "Show {count} more",
+  "@lcheckShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveAll": "Remove from library ({count})",
+  "@lcheckRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveNote": "You are asked to confirm: the file is not touched.",
+  "lcheckRemoveTitle": "{count, plural, one{Remove 1 track from the library?} other{Remove {count} tracks from the library?}}",
+  "@lcheckRemoveTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRemoveBodyFiles": "The files are gone. You lose favourites and playlists for these tracks.",
+  "lcheckRemoveBodyStreams": "They stay in playlists and history; they only leave the library.",
+  "lcheckRemoved": "{count, plural, one{1 track removed from the library} other{{count} tracks removed from the library}}",
+  "@lcheckRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckHidden": "{count, plural, one{1 track hidden} other{{count} tracks hidden}}",
+  "@lcheckHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckDismissed": "{count, plural, one{1 track ignored} other{{count} tracks ignored}}",
+  "@lcheckDismissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteFiles": "Also delete the files ({count}, {size})",
+  "@duplicatesDeleteFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "lcheckMerged": "{count, plural, one{1 copy hidden} other{{count} copies hidden}}",
+  "@lcheckMerged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckRescanStarted": "Scan started: files moved inside the library folders come back by themselves.",
+  "lcheckCheckNow": "Check now",
+  "lcheckNotChecked": "Not checked.",
+  "lcheckNotCheckedBody": "The check uses the network and does not start by itself: no count until you start it.",
+  "lcheckChecking": "{done} of {total}",
+  "@lcheckChecking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lcheckPartial": "Check stopped: YouTube asked to slow down. The result is partial.",
+  "lcheckRecheck": "Check again",
+  "lcheckCheckedOn": "Checked {count} tracks.",
+  "@lcheckCheckedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

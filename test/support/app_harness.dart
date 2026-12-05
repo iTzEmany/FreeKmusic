@@ -5,6 +5,8 @@ import 'package:codecore/services/lyrics/romanization_resolver.dart';
 import 'package:codecore/providers/artist_merge_providers.dart';
 import 'package:codecore/services/online/ytm_artist.dart' show YtmArtistRef;
 import 'dart:io';
+import 'package:codecore/providers/duplicate_providers.dart' show duplicateHasherProvider;
+import 'package:codecore/providers/second_opinion_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show smartMixProvider;
 
 import 'package:codecore/data/db/app_database.dart';
@@ -111,6 +113,9 @@ class Harness {
         // The hostname differs between machines and CI runners (golden phone_150 settings).
         systemDeviceNameProvider.overrideWithValue('Test PC'),
         // Never the real InnerTube catalog.
+        // Opening «Controllo libreria» runs a second opinion and hashes same-size files: never online, never a real file.
+        secondOpinionJobProvider.overrideWith(NoSecondOpinion.new),
+        duplicateHasherProvider.overrideWithValue((p) async => p),
         if (!realAlbumMissing) albumMissingTracksProvider.overrideWith((ref, _) async => const <YtmAlbumTrack>[]),
       ];
 
@@ -155,4 +160,10 @@ class Harness {
       await db.close();
     });
   }
+}
+
+/// The second opinion job that never goes online.
+class NoSecondOpinion extends SecondOpinionNotifier {
+  @override
+  Future<void> run(List<int> ids, {bool force = false}) async {}
 }

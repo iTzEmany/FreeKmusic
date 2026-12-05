@@ -14,7 +14,6 @@ import '../../../providers/permission_providers.dart';
 import '../../../providers/podcast_providers.dart';
 import '../../../providers/ui_providers.dart'
     show librarySearchRequestProvider, searchPrefillProvider;
-import '../../../providers/review_providers.dart';
 import '../../../data/repositories/smart_search.dart' show SearchIndex;
 import '../../../providers/selection_providers.dart';
 import '../../../providers/settings_providers.dart';
@@ -52,7 +51,6 @@ import '../../../core/constants.dart';
 import '../../../providers/releases_providers.dart'
     show followedArtistsProvider, releaseOptionsProvider;
 import '../releases/followed_artists_screen.dart';
-import 'review_screen.dart';
 import 'library_genres_screen.dart';
 import 'library_shortcuts.dart';
 import 'library_island.dart';
@@ -438,9 +436,6 @@ class _LibraryShortcuts extends ConsumerWidget {
     final releaseTopArtists = ref.watch(
       releaseOptionsProvider.select((o) => o.topArtists),
     );
-    final reviewCount = ref.watch(
-      reviewCountProvider.select((c) => c.value ?? 0),
-    );
     final trackCount = ref.watch(trackCountProvider).value ?? 0;
     final genreCount = ref.watch(genresProvider).value?.length ?? 0;
     final downloadedCount =
@@ -491,12 +486,6 @@ class _LibraryShortcuts extends ConsumerWidget {
           meta: l.tagsCount(tagCount),
           onTap: () => open(const TagsScreen()),
         ),
-        if (reviewCount > 0)
-          LibraryShortcut(
-            label: l.reviewTitle,
-            meta: l.tracksCount(reviewCount),
-            onTap: () => open(const ReviewScreen()),
-          ),
         LibraryShortcut(
           label: l.downloadedNoPlaylist,
           meta: l.tracksCount(downloadedCount),

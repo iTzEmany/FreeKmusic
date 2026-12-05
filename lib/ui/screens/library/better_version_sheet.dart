@@ -8,7 +8,7 @@ import '../../../data/db/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/better_version_providers.dart';
-import '../../../providers/library_health_ops.dart';
+import '../../../providers/library_check_providers.dart';
 import '../../../providers/preview_providers.dart';
 import '../../../services/library/better_version.dart';
 import '../../../services/online/youtube_service.dart' show DownloadProgress;
@@ -114,7 +114,7 @@ class _BetterVersionBodyState extends ConsumerState<_BetterVersionBody> {
     if (!mounted) return;
     if (r.ok) {
       _replaced = true;
-      ref.read(libraryHealthOpsProvider).refresh(); // counts, lists and the trash row follow
+      ref.read(libraryCheckActionsProvider).refresh(); // counts, lists and the trash row follow
       widget.messenger.hideCurrentSnackBar();
       showMsgOn(widget.messenger, context.l10n.betterReplaced);
       Navigator.pop(context);
