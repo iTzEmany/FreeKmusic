@@ -15468,6 +15468,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impostazioni azzerate: il file era illeggibile'**
   String get settingsNoticeReset;
+
+  /// No description provided for @memoryTagCopies.
+  ///
+  /// In it, this message translates to:
+  /// **'Copie dei tag'**
+  String get memoryTagCopies;
+
+  /// No description provided for @memoryClearTagCopiesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare le copie dei tag?'**
+  String get memoryClearTagCopiesTitle;
+
+  /// No description provided for @memoryClearTagCopiesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Le copie dei file originali prima di ogni modifica ai tag verranno eliminate: non potrai più ripristinare i tag precedenti. I brani non cambiano.'**
+  String get memoryClearTagCopiesBody;
+
+  /// No description provided for @memoryTagCopiesCleared.
+  ///
+  /// In it, this message translates to:
+  /// **'Copie dei tag eliminate'**
+  String get memoryTagCopiesCleared;
 }
 
 class _AppLocalizationsDelegate

@@ -11,22 +11,22 @@ Codice: `android/app/src/main/kotlin/com/codecore/player/MediaPublishBridge.kt:1
 **Telefoni**: Mi A3 `0d7ae9df206e` e Redmi `8bbad1cd` (solo l'app, D-502), volume 0, solo `device.sh`, copiando solo file di prova; a fine prova togliere tutto.
 
 ## Task
-- [ ] 192.1 Kotlin: niente `!!` e niente troncamento
+- [x] 192.1 Kotlin: niente `!!` e niente troncamento
   - File: `MediaPublishBridge.kt` (`openOutputStream` nullo → `result.error("no_output")` e cancellazione della riga pendente), `SaveFileBridge.kt:87`, `android/app/src/test/.../MediaPublishBridgeTest.kt` (ribaltato).
   - Passi: 1) via i `!!`; 2) l'installazione usa `replace` e non `"wt"` su un file già pubblicato; 3) errore tipizzato verso Dart.
   - Comando mirato: `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH ./gradlew :app:testDebugUnitTest` (da `android/`) + `flutter analyze`
   - Fatto quando: flip del CHAR-DEFECT F-301 nello stesso commit; test JVM verdi.
-- [ ] 192.2 Giornale `tagwork/` e flusso su copia verificata
+- [x] 192.2 Giornale `tagwork/` e flusso su copia verificata
   - File: `safe_tag_writer.dart`, `media_publisher.dart`, `download_tagger.dart:183` (`backup: false` crea comunque `tagwork/<uuid>.orig`), nuovo `lib/services/tags/tag_work_journal.dart`, test nuovo `test/services/tags/safe_tag_writer_journal_test.dart` con un MediaStore finto che fallisce a ogni passo.
   - Passi: 1) controllo spazio libero ≥ 2 × dimensione + margine prima di toccare; 2) copia originale sempre; 3) giornale con destinazione, copia, file nuovo, sha256 e dimensione (scrittura atomica con `AtomicJsonFile`); 4) `installTagged`, rilettura, confronto con il giornale; 5) riuscita → cancella giornale e `.orig`; fallimento → reinstalla l'originale con lo stesso `replace`, verifica sha256, errore all'utente; 6) all'avvio, per ogni giornale: destinazione = nuovo → pulizia, = originale → pulizia, altro (troncato) → reinstalla l'originale; poi via i `tagwork/*` senza giornale e i `.bak` senza `.json` (F-310).
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/tags test/services/tag_writer_test.dart test/services/online/download_tagger_test.dart` + `flutter analyze`
   - Fatto quando: per ogni passo di fallimento il file dell'utente è identico all'originale (test); il commento di `safe_tag_writer.dart` torna vero.
-- [ ] 192.3 Ripristino dei backup dei tag (F-302) e tetto (F-311)
+- [x] 192.3 Ripristino dei backup dei tag (F-302) e tetto (F-311)
   - File: `tags/tag_backups.dart` (`installFile` → `installTagged` sui file MediaStore), tetto più basso su Android, «Elimina copie dei tag» in `memory_screen.dart`, ARB, test `test/providers/tag_backups_provider_test.dart`.
   - Passi: 1) niente rename semplice su file dell'app in Music; 2) tetto Android ridotto (valore in `libreria-e-dati.md`); 3) pulsante che svuota le copie con conferma.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/providers/tag_backups_provider_test.dart test/services/tags test/ui/memory_screen_test.dart test/ui/no_separator_literals_test.dart` + `flutter analyze`
   - Fatto quando: ripristino riuscito nel test con MediaStore finto che rifiuta il rename.
-- [ ] 192.4 Lettura tag fallita: la riga non si sovrascrive (F-1104)
+- [x] 192.4 Lettura tag fallita: la riga non si sovrascrive (F-1104)
   - File: `audio_metadata_tag_reader.dart` (`TagInfo.failed`), `library_scanner.dart`, `track_repository.dart:88-104`, test `test/services/library/library_scanner_test.dart`.
   - Passi: 1) se entrambi i lettori falliscono lo scanner non scrive la riga e non aggiorna size/mtime; 2) la scansione successiva riprova; 3) riga nuova (mai vista) → creata come oggi con titolo dal nome file.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/library test/data/track_repository_test.dart` + `flutter analyze`
@@ -36,7 +36,7 @@ Codice: `android/app/src/main/kotlin/com/codecore/player/MediaPublishBridge.kt:1
   - Passi: 1) Mi A3: scrivere i tag su un file di prova e fare `am force-stop` a metà copia; riavvio → il giornale riporta l'originale e il file si riproduce; 2) scrittura riuscita e verifica sha256; 3) ripristino di un backup dei tag; 4) ripulire il telefono e `cleanup.sh ram --stop`.
   - Comando mirato: `~/.claude/scripts/device.sh` (come nel profilo) + `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug`
   - Fatto quando: file di prova identico (sha256) dopo l'interruzione.
-- [ ] 192.6 Documenti d'area (F-301, F-310, F-311)
+- [x] 192.6 Documenti d'area (F-301, F-310, F-311)
   - File: `../architettura/libreria-e-dati.md` (flusso e `tagwork/`), `../architettura/piattaforme.md`.
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: documenti allineati.

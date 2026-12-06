@@ -5067,5 +5067,9 @@
   "databaseErrorBody": "Se produjo un error al abrir los datos de la app. Reinicia la app; si el error continúa, reinstala la versión más reciente o restaura una copia de seguridad.",
   "settingsNoticeBackup": "Ajustes restaurados desde la copia de seguridad",
   "settingsNoticePlugin": "Ajustes restaurados desde el archivo anterior",
-  "settingsNoticeReset": "Ajustes restablecidos: el archivo no se podía leer"
+  "settingsNoticeReset": "Ajustes restablecidos: el archivo no se podía leer",
+  "memoryTagCopies": "Copias de etiquetas",
+  "memoryClearTagCopiesTitle": "¿Eliminar las copias de etiquetas?",
+  "memoryClearTagCopiesBody": "Se eliminarán las copias de los archivos originales guardadas antes de cada cambio de etiquetas: ya no podrás restaurar las etiquetas anteriores. Las canciones no cambian.",
+  "memoryTagCopiesCleared": "Copias de etiquetas eliminadas"
 }

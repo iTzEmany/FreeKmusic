@@ -10042,4 +10042,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsNoticeReset =>
       'Ajustes restablecidos: el archivo no se podía leer';
+
+  @override
+  String get memoryTagCopies => 'Copias de etiquetas';
+
+  @override
+  String get memoryClearTagCopiesTitle => '¿Eliminar las copias de etiquetas?';
+
+  @override
+  String get memoryClearTagCopiesBody =>
+      'Se eliminarán las copias de los archivos originales guardadas antes de cada cambio de etiquetas: ya no podrás restaurar las etiquetas anteriores. Las canciones no cambian.';
+
+  @override
+  String get memoryTagCopiesCleared => 'Copias de etiquetas eliminadas';
 }

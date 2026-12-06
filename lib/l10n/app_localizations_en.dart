@@ -9978,4 +9978,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNoticeReset => 'Settings reset: the file was unreadable';
+
+  @override
+  String get memoryTagCopies => 'Tag copies';
+
+  @override
+  String get memoryClearTagCopiesTitle => 'Delete the tag copies?';
+
+  @override
+  String get memoryClearTagCopiesBody =>
+      'The copies of the original files saved before each tag edit will be deleted: you will no longer be able to restore the previous tags. Tracks are not changed.';
+
+  @override
+  String get memoryTagCopiesCleared => 'Tag copies deleted';
 }

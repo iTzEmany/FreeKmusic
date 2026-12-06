@@ -10013,4 +10013,17 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsNoticeReset =>
       'Impostazioni azzerate: il file era illeggibile';
+
+  @override
+  String get memoryTagCopies => 'Copie dei tag';
+
+  @override
+  String get memoryClearTagCopiesTitle => 'Eliminare le copie dei tag?';
+
+  @override
+  String get memoryClearTagCopiesBody =>
+      'Le copie dei file originali prima di ogni modifica ai tag verranno eliminate: non potrai più ripristinare i tag precedenti. I brani non cambiano.';
+
+  @override
+  String get memoryTagCopiesCleared => 'Copie dei tag eliminate';
 }

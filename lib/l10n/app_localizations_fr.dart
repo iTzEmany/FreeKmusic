@@ -10088,4 +10088,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsNoticeReset =>
       'Réglages réinitialisés : le fichier était illisible';
+
+  @override
+  String get memoryTagCopies => 'Copies des tags';
+
+  @override
+  String get memoryClearTagCopiesTitle => 'Supprimer les copies des tags ?';
+
+  @override
+  String get memoryClearTagCopiesBody =>
+      'Les copies des fichiers originaux enregistrées avant chaque modification des tags seront supprimées : vous ne pourrez plus restaurer les tags précédents. Les titres ne changent pas.';
+
+  @override
+  String get memoryTagCopiesCleared => 'Copies des tags supprimées';
 }

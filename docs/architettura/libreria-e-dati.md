@@ -130,6 +130,8 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 ### Tag
 
 - Lettura: `TagReader`. Scrittura: `TagWriter` dietro `SafeTagWriter`: copia, scrive, rilegge, confronta, salva il backup in `TagBackupStore`, rinomina in modo atomico. Le scritture sono in coda.
+- **Scrittura dei tag su copia verificata (fase 192, F-301, F-302, F-310, F-311).** Su Android i file in `Music/` non si rinominano e si riscrivono solo via MediaStore. Ordine: (1) controllo dello spazio libero (≥ 2 × la dimensione + margine); (2) copia dell'originale in `tagwork/<uuid>.orig` (sempre, anche con `backup: false`); (3) giornale `tagwork/<uuid>.json` (`AtomicJsonFile`: destinazione, copia, file nuovo, sha256 e dimensione); (4) installazione del file nuovo con `installTagged` (`replace` del ponte), rilettura e confronto sha256 col giornale; (5) riuscita → via giornale e `.orig`; fallimento → l'originale si reinstalla con lo stesso `replace`, si verifica lo sha256 e l'utente riceve l'errore. **Ripristino all'avvio** (da `trashSweepStartProvider`, dopo che l'avvio si è assestato): per ogni giornale, destinazione = file nuovo o = originale → solo pulizia; altro (troncato) → si reinstalla l'originale. Poi i `tagwork/*` senza giornale e i `.bak` di `tag_backups/` senza `.json` (orfani, F-310) si cancellano. Il ripristino di un backup dei tag passa dalla stessa installazione e dallo stesso controllo sha256. **Tetti dei backup dei tag (F-311)**: Android 50 copie / 512 MiB (`kAndroidTagBackupMaxCount`, `kAndroidTagBackupMaxBytes`), computer 200 / 2 GiB; «Copie dei tag» in Memoria li svuota con conferma (`TagBackupStore.clearAll`).
+- **Lettura tag fallita (F-1104)**: se entrambi i lettori falliscono lo scanner non scrive la riga e non aggiorna `size`/`mtime`, quindi titolo, artista e durata già salvati restano e la scansione successiva riprova; un file mai visto crea la riga col titolo dal nome file.
 - Si scrive nei file solo se `fileWritesEnabled` = `writeTagsToFiles && tagsAlsoInFile` (`library_providers.dart`), via `TrackEditor.writeToFiles`.
 
 ### Import di playlist
@@ -186,7 +188,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 ### Cache e pulizia
 
 - `AppDataKind`: covers, database, imageMemory, jamCache, searchCache, catalogCache, suggestions, blurCopies, tagBackups, log, podcasts, radio.
-- `clearableKinds` = `imageMemory, jamCache, searchCache, catalogCache, suggestions, blurCopies, radio`. Copertine, DB e backup dei tag non si cancellano mai.
+- `clearableKinds` = `imageMemory, jamCache, searchCache, catalogCache, suggestions, blurCopies, radio`. Copertine e DB non si cancellano mai; i backup dei tag solo dal pulsante «Copie dei tag» (conferma).
 - `CacheCleaner.clear()` salta la cache Jam se un Jam è attivo; le radio salvate restano.
 - `StreamCache`: cartella `<appSupportDir>/stream_cache`, o `<volume>/stream_cache` sul volume scelto per i download (SD, `effectiveLocation`); cambia al riavvio, e `main` cancella quella vecchia al avvio successivo, dopo aver aperto la nuova (`dropLeftBehind`, volume salvato in `streamCacheVolume`, mai la cartella in uso), LRU per mtime. Il costruttore ha 500 MB di default, ma l'impostazione `streamCacheMb` parte da 1024 (256-8192); margine libero 500 MB. `open()` toglie i `.part` e le cartelle `.dl-*`. `setQueue` fissa le pin su `items.take(3)`: corrente e 2 successivi.
 - `clearStreamCache` = `cache.clear(keep)` + `tracks.deleteUnplayedStreamRows(keepKeys)`: le righe con ascolti restano.

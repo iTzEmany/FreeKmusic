@@ -5277,5 +5277,9 @@
   "databaseErrorBody": "Une erreur s’est produite à l’ouverture des données de l’app. Redémarre l’app ; si l’erreur persiste, réinstalle la version la plus récente ou restaure une sauvegarde.",
   "settingsNoticeBackup": "Réglages restaurés depuis la copie de secours",
   "settingsNoticePlugin": "Réglages restaurés depuis le fichier précédent",
-  "settingsNoticeReset": "Réglages réinitialisés : le fichier était illisible"
+  "settingsNoticeReset": "Réglages réinitialisés : le fichier était illisible",
+  "memoryTagCopies": "Copies des tags",
+  "memoryClearTagCopiesTitle": "Supprimer les copies des tags ?",
+  "memoryClearTagCopiesBody": "Les copies des fichiers originaux enregistrées avant chaque modification des tags seront supprimées : vous ne pourrez plus restaurer les tags précédents. Les titres ne changent pas.",
+  "memoryTagCopiesCleared": "Copies des tags supprimées"
 }
