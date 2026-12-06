@@ -17,7 +17,7 @@ abstract class KeyValueStore {
   Future<bool> setStringList(String key, List<String> value);
   Future<bool> remove(String key);
 
-  /// Waits until every write made so far is stored.
+  /// Reloads what is stored (a write that was awaited is stored already; this waits for nothing else).
   Future<void> flush();
 }
 
@@ -56,7 +56,6 @@ class SharedPreferencesStore implements KeyValueStore {
   @override
   Future<bool> remove(String key) => _p.remove(key);
 
-  /// The legacy API writes through at once: reloading from disk is the only wait left.
   @override
   Future<void> flush() => _p.reload();
 }

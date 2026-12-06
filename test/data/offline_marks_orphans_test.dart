@@ -94,6 +94,33 @@ void main() {
     expect(marks(), ['a:k']);
   });
 
+  test('an empty or one-character mark is kept and does not stop the prune', () async {
+    await boot(['p', '', 'p:', 'a:', 's:', 'p:gone', 'a:gone album', 'a:live']);
+    await track('live');
+    await pruneOrphanOfflineMarks(c);
+    expect(marks(), ['p', '', 'p:', 'a:', 's:', 'a:live']);
+  });
+
+  test('an album that exists only as stream| rows is present', () async {
+    await boot(['a:k', 'a:gone']);
+    await track('stream|k');
+    await pruneOrphanOfflineMarks(c);
+    expect(marks(), ['a:k']);
+  });
+
+  test('PlaylistRef reads only canonical ids; the kind is part of ==', () async {
+    await boot([]);
+    for (final k in ['+5', '00007', '0x10', ' 5', '5 ', '-0', '-5', 'smart:+3', 'smart: 3', 'smart:03', '5.0', '']) {
+      expect(PlaylistRef.parse(k), isNull, reason: k);
+    }
+    for (final k in ['0', '5', 'smart:3', 'smart:0']) {
+      expect(PlaylistRef.parse(k)?.settingsKey, k);
+    }
+    const n = PlaylistRef(PlaylistKind.normal, 3), s = PlaylistRef(PlaylistKind.smart, 3);
+    expect(n == s, isFalse);
+    expect({n, s}, hasLength(2));
+  });
+
   test('a failing database never throws', () async {
     await boot(['a:k']);
     await db.close();

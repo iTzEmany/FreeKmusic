@@ -386,4 +386,47 @@ void main() {
     expect(planSettings(syncedSettings(custom), {'theme': 'oled', 'accent': 'rosso'}).map((c) => c.key), ['accent']);
     expect(applySettings(custom, const [SettingChange('theme', null, 'oled')]).theme, 'custom:abc');
   });
+
+  group('thresholds: a received pair is applied whole or not at all', () {
+    final local = syncedSettings(const AppSettings());
+    const s = 'importSureThreshold', r = 'importReviewThreshold';
+
+    List<String> keys(Map<String, Object> remote) => [for (final c in planSettings(local, remote)) c.key];
+
+    AppSettings apply(Map<String, Object> remote) =>
+        applySettings(const AppSettings(), planSettings(local, remote));
+
+    test('a pair under the gap or outside the limits is dropped, and plan and apply agree', () {
+      for (final remote in <Map<String, Object>>[
+        {s: 0.6, r: 0.58}, // gap 0.02
+        {s: 0.58}, // against the review kept here (0.55)
+        {s: 0.1, r: 0.05}, // under the limits
+        {s: 0.99, r: 0.5}, // over the sure limit
+        {s: 0.6, r: 0.6}, // review equal to sure
+      ]) {
+        expect(keys(remote), isEmpty, reason: '$remote');
+        final t = apply(remote).importThresholds;
+        expect((t.sure, t.review), (0.80, 0.55), reason: '$remote');
+      }
+    });
+
+    test('a legal pair is applied as received, float noise included', () {
+      final t = apply({s: 0.6, r: 0.55}).importThresholds;
+      expect((t.sure, t.review), (0.6, 0.55));
+      expect(planSettings(syncedSettings(apply({s: 0.6, r: 0.55})), {s: 0.6, r: 0.55}), isEmpty);
+      expect(keys({s: 0.35, r: 0.30}), [s, r]);
+    });
+  });
+
+  test('MatchThresholds.clamped never rewrites a legal pair', () {
+    for (final (sure, review) in [(0.6, 0.55), (0.35, 0.30), (0.98, 0.93), (0.7, 0.65), (0.8, 0.75)]) {
+      final t = MatchThresholds(sure: sure, review: review);
+      expect(t.isLegal, isTrue, reason: '$sure/$review');
+      expect(t.clamped().review, review);
+      expect(t.clamped().sure, sure);
+    }
+    expect(const MatchThresholds(sure: 0.30, review: 0.1).clamped().sure, 0.35, reason: 'sure lower limit');
+    expect(const MatchThresholds(sure: 0.31, review: 0.1).clamped().sure, 0.35);
+    expect(const MatchThresholds(sure: 0.6, review: 0.6).isLegal, isFalse);
+  });
 }

@@ -20,7 +20,10 @@ class PlaylistRef {
   /// Reads a [settingsKey] back; null for anything else.
   static PlaylistRef? parse(String key) {
     final smart = key.startsWith('smart:');
-    final id = int.tryParse(smart ? key.substring(6) : key);
+    final digits = smart ? key.substring(6) : key;
+    // Canonical ids only, so that [settingsKey] gives back the key it was read from.
+    if (!RegExp(r'^(0|[1-9]\d*)$').hasMatch(digits)) return null;
+    final id = int.tryParse(digits);
     return id == null ? null : PlaylistRef(smart ? PlaylistKind.smart : PlaylistKind.normal, id);
   }
 

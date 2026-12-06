@@ -50,6 +50,23 @@ void main() {
     expect(counting.removes, isEmpty);
   });
 
+  test('the first save on an empty store sets every key; the next one only what changed', () async {
+    final (counting, store) = await _open({});
+    await store.writeSettings(const AppSettings());
+    expect(counting.sets.toSet().length, greaterThan(70), reason: 'every setting is stored, as 1.9.0 did');
+    counting.sets.clear();
+    await store.writeSettings(const AppSettings());
+    expect(counting.sets, isEmpty);
+    await store.writeSettings(const AppSettings(theme: 'oled'));
+    expect(counting.sets, ['flutter.theme']);
+  });
+
+  test('a wrong-typed value is written back even when it reads as the default', () async {
+    final (counting, store) = await _open({'compactMode': 'yes'});
+    await store.writeSettings(store.readSettings());
+    expect(counting.sets, contains('flutter.compactMode'));
+  });
+
   test('F-202: settings equal to the stored ones write nothing; a collection compares by content', () async {
     final (counting, store) = await _open({});
     await store.writeAllSettings(kNonDefaultSettings);

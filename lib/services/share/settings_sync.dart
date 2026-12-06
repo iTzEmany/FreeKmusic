@@ -209,8 +209,10 @@ bool _isCustom(Object theme) => theme is String && theme.startsWith('custom:');
 
 const _sure = PrefKeys.importSureThreshold, _review = PrefKeys.importReviewThreshold;
 
-/// The review threshold above the sure one makes no sense: the pair is dropped.
-bool _incoherent(num? sure, num? review) => sure != null && review != null && review > sure;
+/// A pair the settings would not keep as it is (review above sure, out of the limits, under the gap) is
+/// dropped whole: it is never applied in part. Null = the other half is not known here.
+bool _incoherent(num? sure, num? review) =>
+    sure != null && review != null && !MatchThresholds(sure: sure.toDouble(), review: review.toDouble()).isLegal;
 
 /// What came from the other device, cut to the allowed keys with valid values: anything else is dropped.
 Map<String, Object> parseSyncedSettings(Object? json) => {

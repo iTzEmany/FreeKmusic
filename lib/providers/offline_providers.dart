@@ -309,6 +309,7 @@ Future<void> pruneOrphanOfflineMarks(ProviderContainer c) async {
     final gone = <String>{};
     for (final e in marks) {
       final value = e.length > 2 ? e.substring(2) : '';
+      if (value.isEmpty) continue; // «p:», «a:», «s:» or a stray letter: not ours to judge, it stays
       final smartId = int.tryParse(value);
       final bool present;
       if (e.startsWith(PlaylistRef.playlistPrefix)) {
