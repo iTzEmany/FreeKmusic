@@ -1,3 +1,4 @@
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -24,7 +25,7 @@ void main() {
     final id = (await tester.runAsync(() => h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Rock', createdAt: 1))))!;
     await h.pump(tester, PlaylistDetailScreen(playlist: Playlist(id: id, name: 'Rock', createdAt: 1, updatedAt: 1)));
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    c.read(settingsProvider.notifier).update((s) => s.copyWith(playlistShuffles: {'$id': 'plus', 'smart:$id': 'shuffle'}));
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(playlistShuffles: {'$id': ShuffleMode.plus, 'smart:$id': ShuffleMode.shuffle}));
     await tester.tap(menuButton());
     await _settle(tester);
     await tester.tap(find.text('Elimina'));
@@ -32,7 +33,7 @@ void main() {
     // No dialog any more: the settings go when the 10 s of «Annulla» end.
     await tester.pump(const Duration(seconds: 11));
     await _settle(tester);
-    expect(c.read(settingsProvider).playlistShuffles, {'smart:$id': 'shuffle'});
+    expect(c.read(settingsProvider).playlistShuffles, {'smart:$id': ShuffleMode.shuffle});
     await h.dispose(tester);
   });
 
@@ -47,7 +48,7 @@ void main() {
         onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => SmartPlaylistScreen(id: id))),
         child: const Text('open')))));
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    c.read(settingsProvider.notifier).update((s) => s.copyWith(playlistShuffles: {'$id': 'plus', 'smart:$id': 'shuffle'}, smartMixOff: {id, id + 1}));
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(playlistShuffles: {'$id': ShuffleMode.plus, 'smart:$id': ShuffleMode.shuffle}, smartMixOff: {id, id + 1}));
     await tester.tap(find.text('open'));
     await _settle(tester);
     await tester.tap(find.byTooltip('Altre azioni').first);
@@ -57,7 +58,7 @@ void main() {
     // No dialog any more: the settings go when the 10 s of «Annulla» end.
     await tester.pump(const Duration(seconds: 11));
     await _settle(tester);
-    expect(c.read(settingsProvider).playlistShuffles, {'$id': 'plus'});
+    expect(c.read(settingsProvider).playlistShuffles, {'$id': ShuffleMode.plus});
     expect(c.read(settingsProvider).smartMixOff, {id + 1});
     await h.dispose(tester);
   });

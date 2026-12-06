@@ -1,3 +1,5 @@
+import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
@@ -40,7 +42,7 @@ const _other = AppSettings(
   librarySort: 'alpha',
   librarySortAscending: true,
   playlistSorts: {'1': 'alpha:asc'},
-  playlistShuffles: {'1': 'plus', 'smart:2': 'shuffle'},
+  playlistShuffles: {'1': ShuffleMode.plus, 'smart:2': ShuffleMode.shuffle},
   smartMixOff: {2},
   libraryGrid: true,
   recentSearches: ['x'],
@@ -60,8 +62,7 @@ const _other = AppSettings(
   mobileData: true,
   mobileDataPrefetch: false,
   mobileDataReleases: false,
-  importSureThreshold: 0.9,
-  importReviewThreshold: 0.7,
+  importThresholds: MatchThresholds(sure: 0.9, review: 0.7),
   playbackSpeed: 1.5,
   eqEnabled: true,
   karaokeOn: true,
@@ -85,10 +86,10 @@ const _other = AppSettings(
   iconFollow: IconFollow.on,
 );
 
-/// What `writeSettings` leaves in the preferences for [s].
+/// What `writeAllSettings` leaves in the preferences for [s].
 Future<Map<String, Object?>> _stored(AppSettings s) async {
   SharedPreferences.setMockInitialValues({});
-  await (await SettingsStore.open()).writeSettings(s);
+  await (await SettingsStore.open()).writeAllSettings(s);
   final prefs = await SharedPreferences.getInstance();
   return {for (final k in prefs.getKeys()) k: prefs.get(k)};
 }
@@ -376,7 +377,7 @@ void main() {
     final s = applySettings(const AppSettings(), const [
       SettingChange('importSureThreshold', 0.8, 0.3),
     ]);
-    expect((s.importSureThreshold, s.importReviewThreshold), (0.80, 0.55));
+    expect((s.importThresholds.sure, s.importThresholds.review), (0.80, 0.55));
   });
 
   test('a custom theme stays: it is not sent, not proposed and not replaced', () {
@@ -384,5 +385,48 @@ void main() {
     expect(syncedSettings(custom).containsKey('theme'), isFalse);
     expect(planSettings(syncedSettings(custom), {'theme': 'oled', 'accent': 'rosso'}).map((c) => c.key), ['accent']);
     expect(applySettings(custom, const [SettingChange('theme', null, 'oled')]).theme, 'custom:abc');
+  });
+
+  group('thresholds: a received pair is applied whole or not at all', () {
+    final local = syncedSettings(const AppSettings());
+    const s = 'importSureThreshold', r = 'importReviewThreshold';
+
+    List<String> keys(Map<String, Object> remote) => [for (final c in planSettings(local, remote)) c.key];
+
+    AppSettings apply(Map<String, Object> remote) =>
+        applySettings(const AppSettings(), planSettings(local, remote));
+
+    test('a pair under the gap or outside the limits is dropped, and plan and apply agree', () {
+      for (final remote in <Map<String, Object>>[
+        {s: 0.6, r: 0.58}, // gap 0.02
+        {s: 0.58}, // against the review kept here (0.55)
+        {s: 0.1, r: 0.05}, // under the limits
+        {s: 0.99, r: 0.5}, // over the sure limit
+        {s: 0.6, r: 0.6}, // review equal to sure
+      ]) {
+        expect(keys(remote), isEmpty, reason: '$remote');
+        final t = apply(remote).importThresholds;
+        expect((t.sure, t.review), (0.80, 0.55), reason: '$remote');
+      }
+    });
+
+    test('a legal pair is applied as received, float noise included', () {
+      final t = apply({s: 0.6, r: 0.55}).importThresholds;
+      expect((t.sure, t.review), (0.6, 0.55));
+      expect(planSettings(syncedSettings(apply({s: 0.6, r: 0.55})), {s: 0.6, r: 0.55}), isEmpty);
+      expect(keys({s: 0.35, r: 0.30}), [s, r]);
+    });
+  });
+
+  test('MatchThresholds.clamped never rewrites a legal pair', () {
+    for (final (sure, review) in [(0.6, 0.55), (0.35, 0.30), (0.98, 0.93), (0.7, 0.65), (0.8, 0.75)]) {
+      final t = MatchThresholds(sure: sure, review: review);
+      expect(t.isLegal, isTrue, reason: '$sure/$review');
+      expect(t.clamped().review, review);
+      expect(t.clamped().sure, sure);
+    }
+    expect(const MatchThresholds(sure: 0.30, review: 0.1).clamped().sure, 0.35, reason: 'sure lower limit');
+    expect(const MatchThresholds(sure: 0.31, review: 0.1).clamped().sure, 0.35);
+    expect(const MatchThresholds(sure: 0.6, review: 0.6).isLegal, isFalse);
   });
 }

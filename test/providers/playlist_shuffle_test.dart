@@ -42,7 +42,7 @@ void main() {
     final c2 = open();
     expect(c2.read(listShuffleProvider(normal)), ShuffleMode.plus);
     expect(c2.read(listShuffleProvider(smart)), ShuffleMode.shuffle);
-    expect(c2.read(settingsProvider).playlistShuffles, {'5': 'plus', 'smart:5': 'shuffle'});
+    expect(c2.read(settingsProvider).playlistShuffles, {'5': ShuffleMode.plus, 'smart:5': ShuffleMode.shuffle});
   });
 
   test('the mode is by id: a sort change keeps it, off drops the entry, a new key equals the old', () {
@@ -114,7 +114,7 @@ void main() {
       expect(ctrl.isPlayingList(smart), isFalse);
       await ctrl.cycleListShuffle(normal, ids: [for (final t in tracks) t.id], plus: false);
       expect(handler.shuffleEnabled, isTrue);
-      expect(c.read(settingsProvider).playlistShuffles, {'5': 'shuffle'});
+      expect(c.read(settingsProvider).playlistShuffles, {'5': ShuffleMode.shuffle});
     });
 
     test('a row tap with the key makes the playlist the playing one too', () async {
@@ -123,7 +123,7 @@ void main() {
       expect(ctrl.isPlayingList(smart), isTrue);
       await ctrl.cycleListShuffle(smart, ids: [for (final t in tracks) t.id], plus: false);
       expect(handler.shuffleEnabled, isTrue);
-      expect(c.read(settingsProvider).playlistShuffles, {'smart:5': 'shuffle'});
+      expect(c.read(settingsProvider).playlistShuffles, {'smart:5': ShuffleMode.shuffle});
     });
   });
 }

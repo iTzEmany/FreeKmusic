@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/settings/key_value_store.dart';
 
 import '../../core/app_log.dart';
 import 'bluetooth_outputs.dart';
@@ -51,7 +52,7 @@ class SpeakerMonitor {
     Future<bool> Function()? request,
     Future<bool> Function()? active,
     this.retryDelay = const Duration(seconds: 2),
-  })  : _open = prefs ?? SharedPreferences.getInstance,
+  })  : _open = prefs ?? openSharedPreferences,
         _fetch = fetch ?? fetchBluetoothOutputs,
         _changed = changed ?? bluetoothChanged,
         _seen = seen ?? bluetoothOutputSeen,

@@ -1,6 +1,7 @@
 // Offline automatico UI (phase 175.5): settings, activity section (R-329…R-332, R-336); the playlist choice is in offline_choice_test.
 import 'dart:io';
 
+import 'package:codecore/data/settings/settings_store.dart' show OfflineList;
 import 'package:codecore/core/network_kind.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/providers/offline_providers.dart';
@@ -84,10 +85,10 @@ void main() {
     expect(find.byType(Slider), findsOneWidget);
     await tester.tap(find.text('Daylist del momento'));
     await tester.pump();
-    expect(cont(tester).read(settingsProvider).offlineLists, ['favorites', 'recent']);
+    expect(cont(tester).read(settingsProvider).offlineLists, [OfflineList.favorites, OfflineList.recent]);
     await tester.tap(find.text('Daylist del momento'));
     await tester.pump();
-    expect(cont(tester).read(settingsProvider).offlineLists, containsAll(['favorites', 'daylist', 'recent']));
+    expect(cont(tester).read(settingsProvider).offlineLists, containsAll(OfflineList.values));
     await tester.drag(find.byType(Slider), const Offset(-400, 0));
     await tester.pump();
     expect(cont(tester).read(settingsProvider).offlineCapMb, 256);

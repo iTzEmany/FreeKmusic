@@ -543,7 +543,7 @@ void main() {
     await live.close();
   });
 
-  test('downloadLocation of the old device never travels: dropped from the staged settings and kept on Unisci', () async {
+  test('downloadLocation of the old device never travels: not in the backup, not in the staged settings, kept on Unisci', () async {
     SharedPreferences.setMockInitialValues({
       'downloadLocation': r'C:\Users\x\Music',
       'theme': 'oled',
@@ -565,8 +565,8 @@ void main() {
         .firstWhere((f) => f.name == 'settings.json');
     expect(
       String.fromCharCodes(settings.content as List<int>),
-      contains('downloadLocation'),
-      reason: 'the premise: it is in the zip',
+      isNot(contains('downloadLocation')),
+      reason: 'device-bound since 190.1 (F-602): it never leaves the phone',
     );
 
     final live = AppDatabase(NativeDatabase.memory());

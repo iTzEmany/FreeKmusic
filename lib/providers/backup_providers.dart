@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
+import '../data/settings/key_value_store.dart';
 
 import '../core/app_log.dart';
 import '../core/paths.dart';
@@ -18,7 +18,7 @@ final backupServiceProvider = FutureProvider<BackupService>((ref) async {
   final support = await appSupportDir();
   return BackupService(
     db: ref.watch(databaseProvider),
-    prefs: await SharedPreferences.getInstance(),
+    prefs: await openSharedPreferences(),
     coversDir: Directory(await coversDir()),
     themeDir: await themeDir(),
     downloadsFile: DownloadIndex.defaultFile(support),

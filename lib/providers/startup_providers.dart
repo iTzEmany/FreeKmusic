@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../data/settings/key_value_store.dart';
 
 import '../core/app_log.dart';
 import '../core/permissions.dart' show hasAudioPermission;
@@ -67,7 +67,7 @@ final mp3LengthFixStartProvider = Provider<void>((ref) {
     // Read before any await: the provider may be disposed meanwhile (tests, root rebuild).
     final tracks = ref.read(trackRepositoryProvider);
     final scanner = ref.read(libraryScannerProvider);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await openSharedPreferences();
     await Mp3LengthFix(tracks, prefs).runOnce();
     await SharedCoverFix(tracks, scanner, prefs).runOnce();
   }
@@ -86,7 +86,7 @@ final permissionRescanProvider = Provider<void>((ref) {
   Future<void> check() async {
     if (ref.read(scanStateProvider).running) return;
     await scanIfPermissionLate(
-      await SharedPreferences.getInstance(),
+      await openSharedPreferences(),
       hasAudioPermission,
       () => ref.read(scanStateProvider.notifier).scanAll(),
     );

@@ -1,5 +1,6 @@
 import '../../core/text_utils.dart';
 import '../db/app_database.dart';
+import '../playlist_ref.dart';
 import 'library_queries.dart';
 import 'playlist_repository.dart';
 
@@ -118,7 +119,7 @@ List<LibraryEntry> buildLibraryEntries({
       for (final s in smart)
         LibraryEntry(
           kind: LibraryKind.playlist,
-          id: 'smart:${s.id}',
+          id: PlaylistRef(PlaylistKind.smart, s.id).settingsKey,
           title: s.name,
           count: 0,
           addedAt: s.createdAt,

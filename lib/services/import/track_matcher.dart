@@ -4,6 +4,9 @@ import '../../core/import_row.dart';
 import '../online/youtube_service.dart';
 import 'playlist_paths.dart';
 import '../../core/artist_key.dart';
+import '../../core/match_thresholds.dart';
+
+export '../../core/match_thresholds.dart';
 
 final _remasterTail = RegExp(
   r'\s+[-–]\s+(\d{4}\s+)?(digital\s+)?remaster(ed)?\b.*$',
@@ -243,8 +246,6 @@ class MatchDecision {
   ScoredCandidate? get best => top.isEmpty ? null : top.first;
 }
 
-const sureThreshold = 0.80;
-const reviewThreshold = 0.55;
 
 /// Versions that are a different recording; ignored when the CSV title asks for them.
 const otherVersions = [
@@ -343,27 +344,6 @@ double scoreCandidate(ImportRow r, YtResult c) {
     }
   }
   return score.clamp(0.0, 1.0).toDouble();
-}
-
-/// The two cut-offs the user may move in the advanced settings; [review] must
-/// stay at least [minGap] under [sure].
-class MatchThresholds {
-  const MatchThresholds({
-    this.sure = sureThreshold,
-    this.review = reviewThreshold,
-  });
-
-  static const minGap = 0.05;
-  static const limits = (min: 0.30, max: 0.98);
-
-  final double sure, review;
-
-  /// Keeps both inside the limits and [review] below [sure] by [minGap].
-  MatchThresholds clamped() {
-    final s = sure.clamp(limits.min + minGap, limits.max).toDouble();
-    final r = review.clamp(limits.min, s - minGap).toDouble();
-    return MatchThresholds(sure: s, review: r);
-  }
 }
 
 MatchDecision decide(

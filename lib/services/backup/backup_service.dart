@@ -12,42 +12,19 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
-import '../../data/settings/jam_secret_store.dart';
-import '../../data/settings/legacy_id_prefs_import.dart' show idKeyedPrefKeys, idPrefsImportedKey;
-import '../import/import_options.dart' show importDownloadTooPrefix;
-import '../../data/settings/settings_store.dart'
-    show
-        migrateMobileData,
-        enrichMarkKey,
-        flatpakNoticeShownKey,
-        moveOfferSeenKey,
-        genreRereadAfterKey,
-        genreRereadDoneKey,
-        lastSeenVersionKey,
-        closeToTrayKey,
-        windowBoundsKey,
-        recogPassAfterKey,
-        recogPassDoneKey,
-        savedOnlinePlaylistPrefix,
-        storageModeD665Key;
+import '../../data/settings/pref_keys.dart';
+import '../../data/settings/settings_store.dart' show migrateMobileData;
+
+export '../../data/settings/pref_keys.dart' show isDeviceBound, kDeviceBoundKeys, kRetiredSettingKeys;
 
 const kBackupFormat = 1;
 
-/// Keys of removed features (phase 182): removed from the preferences at every start and after a restore,
-/// so an old backup cannot bring them back. Never put a live key here.
-const kRetiredSettingKeys = <String>{
-  'shazamAutoDownload', // 182.2: «Scarica i brani da Shazam»
-  'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt', // 182.3: the Exportify reminder
-  'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly', // 185.1: became `mobileData.*`
-  ...idKeyedPrefKeys, // 189.4: live in the database; `LegacyIdPrefsImport` copies then removes them, they are never exported
-};
-
-const _mobileOldKeys = {'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly'};
+const _mobileOldKeys = {PrefKeys.prefetchOnMobile, PrefKeys.enrichOnMetered, PrefKeys.shufflePlusUnmeteredOnly, PrefKeys.releasesUnmeteredOnly};
 
 /// Removes the retired keys (or [keys], for tests) that are present; never touches any other key and never throws on an odd value.
 Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String>? keys}) async {
   // The six per-track keys stay until `LegacyIdPrefsImport` has copied them into the database (it removes them).
-  keys ??= kRetiredSettingKeys.difference(idKeyedPrefKeys.toSet());
+  keys ??= kRetiredSettingKeys.difference(kIdKeyedKeys.toSet());
   // First: the old mobile-data switches feed the new keys before they are removed (D-863); if that failed they stay for the next start.
   final migrated = await migrateMobileData(prefs);
   final gone = <String>[];
@@ -61,50 +38,6 @@ Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String>? keys}) 
   }
   if (gone.isNotEmpty) AppLog.i('pruned ${gone.length} retired settings: ${gone.join(', ')}');
 }
-
-/// Settings that belong to this device and never travel in a backup.
-const kDeviceBoundKeys = {
-  'deviceId',
-  'deviceName',
-  'trustedDevices',
-  jamBlockedKey,
-  jamSuspendedKey,
-  jamFriendsKey,
-  jamAnnounceKeyKey,
-  enrichMarkKey,
-  flatpakNoticeShownKey,
-  moveOfferSeenKey,
-  recogPassAfterKey,
-  recogPassDoneKey,
-  genreRereadAfterKey,
-  genreRereadDoneKey,
-  storageModeD665Key,
-  lastSeenVersionKey,
-  closeToTrayKey,
-  windowBoundsKey,
-  // State of this device's own sessions: a copy would be wrong (or skip a prompt) elsewhere.
-  'jamBlePermAsked',
-  'lastUpdateCheckDay',
-  'releasesRetryAt',
-  'releasesLastNotifiedAt',
-  'podcastsBackground',
-  // Folder and time of the weekly backup (R-241) belong to this device.
-  'autoBackup',
-  'backupFolder',
-  'backupLastAt',
-  'streamCacheVolume',
-  // Layout of this screen (D-739): list/grid and its density stay on the PC.
-  'libraryGrid',
-  'libraryGridChosen',
-  'libraryDensity',
-  'sidePanel',
-  // Bluetooth addresses of this phone's own devices (R-339).
-  'resumeDevices',
-  // Whether this database already holds the per-track preferences (F-306): a restore or a move clears it instead.
-  idPrefsImportedKey,
-};
-
-bool _staysOnDevice(String k) => kDeviceBoundKeys.contains(k) || k.startsWith(importDownloadTooPrefix) || k.startsWith(savedOnlinePlaylistPrefix);
 
 class BackupSummary {
   const BackupSummary({
@@ -123,7 +56,7 @@ class BackupSummary {
 /// kept (`{"key": {"t": "bool", "v": true}}`).
 Map<String, Object?> settingsToJson(SharedPreferences prefs) => {
   for (final k in prefs.getKeys())
-    if (!_staysOnDevice(k) && !idKeyedPrefKeys.contains(k))
+    if (!isDeviceBound(k) && !kIdKeyedKeys.contains(k))
       k: switch (prefs.get(k)) {
         final bool v => {'t': 'bool', 'v': v},
         final int v => {'t': 'int', 'v': v},
@@ -141,7 +74,7 @@ Future<void> applySettingsJson(
 ) async {
   for (final e in json.entries) {
     final v = e.value;
-    if (_staysOnDevice(e.key) || v is! Map) continue;
+    if (isDeviceBound(e.key) || v is! Map) continue;
     final value = v['v'];
     switch (v['t']) {
       case 'bool' when value is bool:
@@ -157,7 +90,7 @@ Future<void> applySettingsJson(
     }
   }
   // A backup that carries new mobile-data keys wins over the old ones it also carries; a 1.9.0 one moves only what it carries.
-  final newCarried = json.keys.any((k) => k == 'mobileData' || k.startsWith('mobileData.'));
+  final newCarried = json.keys.any((k) => k == PrefKeys.mobileData || k.startsWith('${PrefKeys.mobileData}.'));
   await migrateMobileData(prefs, only: newCarried ? <String>{} : {for (final k in json.keys) if (_mobileOldKeys.contains(k)) k});
   await pruneRetiredSettings(prefs);
 }

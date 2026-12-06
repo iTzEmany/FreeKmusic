@@ -133,10 +133,11 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     if (sort != PlaylistSort.personal) _editing = false;
     ref.read(settingsProvider.notifier).update((s) {
       final m = {...s.playlistSorts};
+      final key = PlaylistRef(PlaylistKind.normal, id).settingsKey;
       if (sort == PlaylistSort.personal) {
-        m.remove('$id');
+        m.remove(key);
       } else {
-        m['$id'] = PlaylistOrder(sort, ascending).encode();
+        m[key] = PlaylistOrder(sort, ascending).encode();
       }
       return s.copyWith(playlistSorts: m);
     });
@@ -145,7 +146,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   void _pickSort(int id) {
     final l = context.l10n;
     final cur = PlaylistOrder.parse(
-      ref.read(settingsProvider).playlistSorts['$id'],
+      ref.read(settingsProvider).playlistSorts[PlaylistRef(PlaylistKind.normal, id).settingsKey],
     );
     String name(PlaylistSort s) => switch (s) {
       PlaylistSort.personal => l.sortPersonal,
@@ -241,7 +242,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         ref.watch(playlistTracksProvider(id)).value ?? const <Track>[];
     final sortRaw = ref.watch(
       settingsProvider.select((s) => s.playlistSorts),
-    )['$id'];
+    )[PlaylistRef(PlaylistKind.normal, id).settingsKey];
     final order = PlaylistOrder.parse(sortRaw);
     final personal = order.sort == PlaylistSort.personal;
     if (!identical(stored, _from) || sortRaw != _sortRaw) {
@@ -383,7 +384,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                 context: playCtx,
                 listKey: shuffleKey,
               ),
-        downloadTracks: tracks, offlineMark: widget.playlist.uuid == null ? null : 'p:${widget.playlist.uuid}',
+        downloadTracks: tracks, offlineMark: PlaylistRef(PlaylistKind.normal, widget.playlist.id).offlineMark(widget.playlist.uuid),
         onShare: tracks.isEmpty
             ? null
             : (r) => shareTracks(context, ref, SharedKind.playlist, _name, tracks, origin: r),

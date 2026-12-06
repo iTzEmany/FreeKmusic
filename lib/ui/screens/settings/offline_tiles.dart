@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
-import '../../../data/settings/settings_store.dart' show AppSettings;
+import '../../../data/settings/settings_store.dart' show AppSettings, OfflineList;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/offline_providers.dart';
 import '../../../providers/offline_ui_providers.dart';
@@ -34,7 +34,7 @@ class _OfflineTilesState extends ConsumerState<OfflineTiles> {
     if (first) showMsg(context, context.l10n.offlineBatteryNotice);
   }
 
-  void _list(String name, bool on) => _update((c) {
+  void _list(OfflineList name, bool on) => _update((c) {
     final l = c.offlineLists.where((e) => e != name).toList();
     return c.copyWith(offlineLists: [...l, if (on) name]);
   });
@@ -93,9 +93,9 @@ class _OfflineTilesState extends ConsumerState<OfflineTiles> {
         ),
         if (s.offlineAuto) ...[
           for (final (name, label) in [
-            ('favorites', l.offlineListFavorites),
-            ('daylist', l.offlineListDaylist),
-            ('recent', l.offlineListRecent),
+            (OfflineList.favorites, l.offlineListFavorites),
+            (OfflineList.daylist, l.offlineListDaylist),
+            (OfflineList.recent, l.offlineListRecent),
           ])
             CheckboxListTile(
               title: Text(label),

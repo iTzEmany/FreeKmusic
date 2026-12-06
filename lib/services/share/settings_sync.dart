@@ -1,5 +1,7 @@
 import '../../data/repositories/library_entries.dart' show LibrarySort;
+import '../../data/settings/pref_keys.dart';
 import '../../data/settings/settings_store.dart';
+import '../../core/match_thresholds.dart';
 import '../audio/audio_backend.dart' show TransitionMode;
 import '../online/youtube_service.dart' show AudioQuality, DownloadFormat;
 
@@ -64,13 +66,13 @@ _Spec _whole(
 /// `recentSearches`, `recordHistory`), the Offline area (`offlineAuto`, `offlineLists`, `offlineCapMb`, `offlinePlaylists`, `offlineBatteryNoticeSeen`:
 /// storage and battery, each device decides, D-790), and `acoustId` (it sends audio fingerprints to an outside service: each device decides). A custom theme (`custom:…`) is not a valid `theme` value: its colours stay here.
 final Map<String, _Spec> _synced = {
-  'theme': _choice((s) => s.theme, (s, v) => s.copyWith(theme: v), const [
+  PrefKeys.theme: _choice((s) => s.theme, (s, v) => s.copyWith(theme: v), const [
     'notte',
     'oled',
     'chiaro',
     'system',
   ]),
-  'accent': _choice((s) => s.accent, (s, v) => s.copyWith(accent: v), const [
+  PrefKeys.accent: _choice((s) => s.accent, (s, v) => s.copyWith(accent: v), const [
     'viola',
     'blu',
     'acqua',
@@ -81,111 +83,111 @@ final Map<String, _Spec> _synced = {
     'rosso',
   ]),
   // The three sizes the settings page offers.
-  'fontScale': _Spec(
+  PrefKeys.fontScale: _Spec(
     (s) => s.fontScale,
     (s, v) => s.copyWith(fontScale: (v as num).toDouble()),
     (v) => v is num && const [0.9, 1.0, 1.15].contains(v.toDouble()),
   ),
-  'compactMode': _flag(
+  PrefKeys.compactMode: _flag(
     (s) => s.compactMode,
     (s, v) => s.copyWith(compactMode: v),
   ),
-  'reducedMotion': _flag(
+  PrefKeys.reducedMotion: _flag(
     (s) => s.reducedMotion,
     (s, v) => s.copyWith(reducedMotion: v),
   ),
-  'spinCover': _flag((s) => s.spinCover, (s, v) => s.copyWith(spinCover: v)),
-  'language': _choice(
+  PrefKeys.spinCover: _flag((s) => s.spinCover, (s, v) => s.copyWith(spinCover: v)),
+  PrefKeys.language: _choice(
     (s) => s.language,
     (s, v) => s.copyWith(language: v),
     const ['de', 'en', 'es', 'fr', 'it', 'pt'],
   ),
-  'autoEnrich': _flag((s) => s.autoEnrich, (s, v) => s.copyWith(autoEnrich: v)),
-  'autoLyrics': _flag((s) => s.autoLyrics, (s, v) => s.copyWith(autoLyrics: v)),
-  'deezerMeta': _flag((s) => s.deezerMeta, (s, v) => s.copyWith(deezerMeta: v)),
-  'creditsDetails': _flag(
+  PrefKeys.autoEnrich: _flag((s) => s.autoEnrich, (s, v) => s.copyWith(autoEnrich: v)),
+  PrefKeys.autoLyrics: _flag((s) => s.autoLyrics, (s, v) => s.copyWith(autoLyrics: v)),
+  PrefKeys.deezerMeta: _flag((s) => s.deezerMeta, (s, v) => s.copyWith(deezerMeta: v)),
+  PrefKeys.creditsDetails: _flag(
     (s) => s.creditsDetails,
     (s, v) => s.copyWith(creditsDetails: v),
   ),
-  'romanization': _flag(
+  PrefKeys.romanization: _flag(
     (s) => s.romanization,
     (s, v) => s.copyWith(romanization: v),
   ),
-  'autoCuriosities': _flag(
+  PrefKeys.autoCuriosities: _flag(
     (s) => s.autoCuriosities,
     (s, v) => s.copyWith(autoCuriosities: v),
   ),
-  'showUndoSnackbar': _flag(
+  PrefKeys.showUndoSnackbar: _flag(
     (s) => s.showUndoSnackbar,
     (s, v) => s.copyWith(showUndoSnackbar: v),
   ),
-  'normalizeVolume': _flag(
+  PrefKeys.normalizeVolume: _flag(
     (s) => s.normalizeVolume,
     (s, v) => s.copyWith(normalizeVolume: v),
   ),
-  'librarySort': _choice(
+  PrefKeys.librarySort: _choice(
     (s) => s.librarySort,
     (s, v) => s.copyWith(librarySort: v),
     [for (final v in LibrarySort.values) v.name],
   ),
   // Null here (the criterion's own direction) is not sent, so the other device keeps its choice.
-  'librarySortAscending': _flag(
+  PrefKeys.librarySortAscending: _flag(
     (s) => s.librarySortAscending,
     (s, v) => s.copyWith(librarySortAscending: v),
   ),
-  'downloadFormat': _choice(
+  PrefKeys.downloadFormat: _choice(
     (s) => s.downloadFormat.name,
     (s, v) => s.copyWith(downloadFormat: DownloadFormat.values.byName(v)),
     [for (final v in DownloadFormat.values) v.name],
   ),
-  'downloadQuality': _choice(
+  PrefKeys.downloadQuality: _choice(
     (s) => s.downloadQuality.name,
     (s, v) => s.copyWith(downloadQuality: AudioQuality.values.byName(v)),
     [for (final v in AudioQuality.values) v.name],
   ),
-  'streamQuality': _choice(
+  PrefKeys.streamQuality: _choice(
     (s) => s.streamQuality.name,
     (s, v) => s.copyWith(streamQuality: AudioQuality.values.byName(v)),
     [for (final v in AudioQuality.values) v.name],
   ),
-  'importSureThreshold': _real(
-    (s) => s.importSureThreshold,
-    (s, v) => s.copyWith(importSureThreshold: v),
+  PrefKeys.importSureThreshold: _real(
+    (s) => s.importThresholds.sure,
+    (s, v) => s.copyWith(importThresholds: MatchThresholds(sure: v, review: s.importThresholds.review)),
     0,
     1,
   ),
-  'importReviewThreshold': _real(
-    (s) => s.importReviewThreshold,
-    (s, v) => s.copyWith(importReviewThreshold: v),
+  PrefKeys.importReviewThreshold: _real(
+    (s) => s.importThresholds.review,
+    (s, v) => s.copyWith(importThresholds: MatchThresholds(sure: s.importThresholds.sure, review: v)),
     0,
     1,
   ),
-  'playbackSpeed': _real(
+  PrefKeys.playbackSpeed: _real(
     (s) => s.playbackSpeed,
     (s, v) => s.copyWith(playbackSpeed: v),
     0.5,
     2,
   ),
-  'showKaraoke': _flag(
+  PrefKeys.showKaraoke: _flag(
     (s) => s.showKaraoke,
     (s, v) => s.copyWith(showKaraoke: v),
   ),
-  'transition': _choice(
+  PrefKeys.transition: _choice(
     (s) => s.transition.name,
     (s, v) => s.copyWith(transition: TransitionMode.values.byName(v)),
     [for (final v in TransitionMode.values) v.name],
   ),
-  'crossfadeSeconds': _whole(
+  PrefKeys.crossfadeSeconds: _whole(
     (s) => s.crossfadeSeconds,
     (s, v) => s.copyWith(crossfadeSeconds: v),
     2,
     12,
   ),
-  'crossfadePlainInAlbum': _flag(
+  PrefKeys.crossfadePlainInAlbum: _flag(
     (s) => s.crossfadePlainInAlbum,
     (s, v) => s.copyWith(crossfadePlainInAlbum: v),
   ),
-  'shufflePlusEvery': _whole(
+  PrefKeys.shufflePlusEvery: _whole(
     (s) => s.shufflePlusEvery,
     (s, v) => s.copyWith(shufflePlusEvery: v),
     3,
@@ -200,15 +202,17 @@ Set<String> get syncedSettingKeys => _synced.keys.toSet();
 Map<String, Object> syncedSettings(AppSettings s) => {
   for (final e in _synced.entries)
     // A custom theme stays here: it is not sent, and [planSettings] reads its absence as «keep mine».
-    if (e.value.read(s) case final Object v when !(e.key == 'theme' && _isCustom(v))) e.key: v,
+    if (e.value.read(s) case final Object v when !(e.key == PrefKeys.theme && _isCustom(v))) e.key: v,
 };
 
 bool _isCustom(Object theme) => theme is String && theme.startsWith('custom:');
 
-const _sure = 'importSureThreshold', _review = 'importReviewThreshold';
+const _sure = PrefKeys.importSureThreshold, _review = PrefKeys.importReviewThreshold;
 
-/// The review threshold above the sure one makes no sense: the pair is dropped.
-bool _incoherent(num? sure, num? review) => sure != null && review != null && review > sure;
+/// A pair the settings would not keep as it is (review above sure, out of the limits, under the gap) is
+/// dropped whole: it is never applied in part. Null = the other half is not known here.
+bool _incoherent(num? sure, num? review) =>
+    sure != null && review != null && !MatchThresholds(sure: sure.toDouble(), review: review.toDouble()).isLegal;
 
 /// What came from the other device, cut to the allowed keys with valid values: anything else is dropped.
 Map<String, Object> parseSyncedSettings(Object? json) => {
@@ -246,23 +250,24 @@ List<SettingChange> planSettings(
       if (_synced[e.key]?.valid(e.value) ?? false)
         if (local[e.key] != e.value)
           if (!(skipThresholds && (e.key == _sure || e.key == _review)))
-            if (!(e.key == 'theme' && !local.containsKey('theme')))
+            if (!(e.key == PrefKeys.theme && !local.containsKey(PrefKeys.theme)))
               SettingChange(e.key, local[e.key], e.value),
   ];
 }
 
 /// [base] with [changes] applied; a key out of the list, or a value that is not valid, is ignored.
 AppSettings applySettings(AppSettings base, Iterable<SettingChange> changes) {
+  final ok = [
+    for (final c in changes)
+      if (_synced[c.key]?.valid(c.remote) == true && !(c.key == PrefKeys.theme && _isCustom(base.theme))) c,
+  ];
+  // Checked on the received pair: `copyWith` would pull an incoherent one together instead of dropping it.
+  num pick(String key, num mine) => ok.where((c) => c.key == key).map((c) => c.remote as num).lastOrNull ?? mine;
+  final keepThresholds = _incoherent(pick(_sure, base.importThresholds.sure), pick(_review, base.importThresholds.review));
   var s = base;
-  for (final c in changes) {
-    final spec = _synced[c.key];
-    if (c.key == 'theme' && _isCustom(base.theme)) continue;
-    if (spec != null && spec.valid(c.remote)) s = spec.write(s, c.remote);
+  for (final c in ok) {
+    if (keepThresholds && (c.key == _sure || c.key == _review)) continue;
+    s = _synced[c.key]!.write(s, c.remote);
   }
-  return _incoherent(s.importSureThreshold, s.importReviewThreshold)
-      ? s.copyWith(
-          importSureThreshold: base.importSureThreshold,
-          importReviewThreshold: base.importReviewThreshold,
-        )
-      : s;
+  return s;
 }

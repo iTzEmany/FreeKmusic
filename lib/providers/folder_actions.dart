@@ -2,10 +2,12 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../data/settings/key_value_store.dart';
 
 import '../core/permissions.dart';
 import '../core/platform.dart';
 import '../data/repositories/folder_repository.dart';
+import '../data/settings/pref_keys.dart';
 import 'folder_ops.dart';
 import 'library_providers.dart';
 import 'permission_providers.dart';
@@ -14,7 +16,7 @@ import 'permission_providers.dart';
 Future<void> scanWithPermission(WidgetRef ref) async {
   final ok = await ensureAudioPermission();
   await ref.read(audioPermissionProvider.notifier).refresh();
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = await openSharedPreferences();
   if (!ok) {
     await prefs.setBool(kScanNeedsPermission, true);
     return;
@@ -52,7 +54,7 @@ Future<bool> ensureDefaultFolder(
 }
 
 /// Set when a scan was skipped because the audio permission was missing; cleared after a scan.
-const kScanNeedsPermission = 'scan_needs_permission';
+const kScanNeedsPermission = PrefKeys.scanNeedsPermission;
 
 bool _lateScanning = false;
 

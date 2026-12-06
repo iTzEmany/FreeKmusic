@@ -1,7 +1,6 @@
 import 'dart:io';
 
-import 'package:codecore/data/settings/legacy_id_prefs_import.dart' show idKeyedPrefKeys;
-import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys, kRetiredSettingKeys;
+import 'package:codecore/data/settings/pref_keys.dart';
 import 'package:codecore/services/backup/restore_service.dart' show kMergeSkippedKeys;
 import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +9,8 @@ import '../support/settings_fixture.dart' show loadPrefsFixture;
 
 // Every preference key `lib/` reads or writes, in exactly one class. The list is frozen: a new key fails the
 // test until it is put in ONE of the sets below (decide: does it travel, depend on the device, hold ids...).
-// No key registry exists in lib/ today (phase 190 adds `PrefKeys`), so the test scans the sources (see _scanLib).
+// `PrefKeys` is the registry of names (a new constant there must be classified here); the test also scans the
+// sources for literals handed to a preferences call outside it (see _scanLib).
 
 /// Travels between my devices in «Sincronizza» (= `syncedSettingKeys`).
 const _synced = {
@@ -21,7 +21,7 @@ const _synced = {
   'transition', 'crossfadeSeconds', 'crossfadePlainInAlbum', 'shufflePlusEvery',
 };
 
-/// Belongs to this device: never in a backup or a sync (= `kDeviceBoundKeys`, plus what F-602 will add to it).
+/// Belongs to this device: never in a backup or a sync (= `kDeviceBoundKeys` and the families of `kDeviceBoundPrefixes`).
 const _deviceBound = {
   'deviceId', 'deviceName', 'trustedDevices', 'jamBlocked', 'jamSuspended', 'jamFriends', 'jamAnnounceKey',
   'enrichMark', 'flatpakNoticeShown', 'moveOfferSeen', 'recogPassAfter', 'recogPassDone', 'genreRereadAfter',
@@ -29,11 +29,14 @@ const _deviceBound = {
   'lastUpdateCheckDay', 'releasesRetryAt', 'releasesLastNotifiedAt', 'podcastsBackground', 'autoBackup', 'backupFolder', 'backupLastAt',
   'streamCacheVolume', 'libraryGrid', 'libraryGridChosen', 'libraryDensity', 'sidePanel', 'resumeDevices',
   'idPrefsImported', // 189.2: per-track preferences copied into this database (F-306)
-  // CHAR-DEFECT F-602: flips on purpose in phase 190 (these four join kDeviceBoundKeys; today they travel in a backup)
-  'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
+  // F-602 (190.1): these joined kDeviceBoundKeys / its prefixes; before, they travelled in a backup
+  'downloadLocation', 'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
+  'widget.title', 'widget.artist', 'widget.cover', 'widget.playing', 'widget.stamp', 'widget.readyAt',
+  'scan_needs_permission', 'radioRefreshedAt',
 };
 
-/// Key families: `savedOnlinePlaylist.<url>` and `importDownloadToo.<id>` (both in `_staysOnDevice`).
+/// Key families (`kDeviceBoundPrefixes`): `savedOnlinePlaylist.<url>`, `importDownloadToo.<id>`, and the keys of
+/// `speakerJam.` and `widget.` (listed one by one above too, so each is classified).
 const _deviceBoundPrefixes = {'savedOnlinePlaylist.', 'importDownloadToo.'};
 
 /// Holds ids of this database (tracks, playlists): «Unisci» skips it, «Sostituisci» should remove it (F-307).
@@ -51,8 +54,7 @@ const _skippedInMerge = {
 
 /// Caches, timers, one-shot fix flags and state shared with native code: rewritten by use, meaningless elsewhere.
 const _volatile = {
-  'widget.title', 'widget.artist', 'widget.cover', 'widget.playing', 'widget.stamp', 'widget.readyAt',
-  'deezerGwPausedUntil', 'radioRefreshedAt', 'scan_needs_permission', 'sharedUnknownCoverFix1', 'mp3DurationFix1',
+  'deezerGwPausedUntil', 'sharedUnknownCoverFix1', 'mp3DurationFix1',
   'volume', 'shuffle', 'repeat', // saved with the playback session
   'downloadOriginal', // legacy switch: written never, removed by every writeSettings
 };
@@ -60,7 +62,7 @@ const _volatile = {
 /// User settings that travel in a backup but not in the sync: each device decides (the `stays` of settings_sync_test).
 const _backupOnly = {
   'acoustId', 'blurredChrome', 'chartCountry', 'checkUpdatesOnStart', 'customThemes', 'daylistMoodTable',
-  'daylistSlots', 'downloadLocation', 'downloadParallel', 'downloadRateLimitKBps', 'eqEnabled',
+  'daylistSlots', 'downloadParallel', 'downloadRateLimitKBps', 'eqEnabled',
   'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker',
   'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
   'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
@@ -103,6 +105,9 @@ final _known = {for (final c in _classes.values) ...c};
 
 bool _isDynamic(String k) => _deviceBoundPrefixes.any(k.startsWith);
 
+/// The families whose members are all listed in `_deviceBound` (the other two are open-ended).
+const _listedFamilies = {'speakerJam.', 'widget.'};
+
 /// Literals that look like keys in prefs files but are not preference keys.
 const _notPrefKeys = {'VALID_TOKEN_REQUIRED'}; // deezer_gw_client: `error.containsKey(...)` on a JSON map
 
@@ -121,8 +126,15 @@ Set<String> _keysIn(String src) {
   };
 }
 
-/// Every key literal in `lib/`.
+/// Every constant of `PrefKeys` (the families, named `...Prefix`, are not keys).
+Set<String> _prefKeysConstants() => {
+  for (final m in RegExp(r"static const (\w+) = '([A-Za-z][A-Za-z0-9_.]*)'").allMatches(File('lib/data/settings/pref_keys.dart').readAsStringSync()))
+    if (!m.group(1)!.endsWith('Prefix')) m.group(2)!,
+};
+
+/// Every key of `PrefKeys` and every key literal in `lib/`.
 Set<String> _scanLib() => {
+  ..._prefKeysConstants(),
   for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
     ..._keysIn(f.readAsStringSync()),
 }.difference(_notPrefKeys);
@@ -155,11 +167,11 @@ void main() {
   test('the class sizes are frozen', () {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
       'synced': 28,
-      'device-bound': 37,
+      'device-bound': 46,
       'id-bound': 17,
       'skipped-in-merge': 4,
-      'volatile': 15,
-      'backup-only': 52,
+      'volatile': 7,
+      'backup-only': 51,
       'removed': 8,
     });
     expect(_known.length, 161);
@@ -180,18 +192,24 @@ void main() {
     expect(gone, isEmpty);
   });
 
-  test('the registries that exist today agree with the classes', () {
+  test('the registries agree with the classes', () {
     expect(syncedSettingKeys, _synced);
-    expect(_deviceBound.containsAll(kDeviceBoundKeys), isTrue, reason: '${kDeviceBoundKeys.difference(_deviceBound)}');
+    expect(kSyncedKeys, _synced);
+    expect(kDeviceBoundKeys.difference(_deviceBound), isEmpty);
+    expect(kDeviceBoundPrefixes.toSet(), {..._deviceBoundPrefixes, ..._listedFamilies});
     expect(kMergeSkippedKeys, {..._idBound, ..._skippedInMerge}.difference({'offlinePlaylists'}));
-    expect(syncedSettingKeys.intersection(kDeviceBoundKeys), isEmpty);
+    expect(kIdKeyedKeys.toSet(), {'manualRomanization', 'handWrittenLyrics', 'unsyncedLyrics', 'reviewDismissed', 'reviewChecked', 'notDuplicates'});
   });
 
-  // CHAR-DEFECT F-602: flips on purpose in phase 190 (kDeviceBoundKeys gets these four; the set below becomes empty)
-  test('F-602: device-bound keys missing from kDeviceBoundKeys', () {
-    expect(_deviceBound.difference(kDeviceBoundKeys), {
-      'receiveFromLan', 'speakerJam.enabled', 'speakerJam.permissionAsked', 'speakerJam.answers',
-    });
+  // F-602 (190.1, was a CHAR-DEFECT): a key is device-bound exactly when it is in the class, so a backup or a sync
+  // never carries `downloadLocation`, `receiveFromLan`, `speakerJam.*`, `widget.*`, `scan_needs_permission`, `radioRefreshedAt`.
+  test('F-602: isDeviceBound is true for every device-bound key and for no other classified key', () {
+    expect(_deviceBound.where((k) => !isDeviceBound(k)), isEmpty);
+    expect(_known.difference(_deviceBound).where(isDeviceBound), isEmpty);
+    expect(isDeviceBound('importDownloadToo.7'), isTrue);
+    expect(isDeviceBound('savedOnlinePlaylist.https://x'), isTrue);
+    expect(isDeviceBound('widget.somethingNew'), isTrue, reason: 'a family is a prefix check');
+    expect(isDeviceBound('theme'), isFalse);
   });
 
   test('kRetiredSettingKeys never holds a live key (every one is in _retired)', () {
@@ -199,7 +217,7 @@ void main() {
     expect(kRetiredSettingKeys.intersection(live), isEmpty);
     expect(_retired.containsAll(kRetiredSettingKeys), isTrue);
     // The six per-track keys stay classed id-bound (the merge skips them); since 189.4 they are retired too.
-    expect(kRetiredSettingKeys, {..._removed, ...idKeyedPrefKeys});
+    expect(kRetiredSettingKeys, {..._removed, ...kIdKeyedKeys});
   });
 
   test('the retiring keys are all classified, and the 1.9.0 fixture holds every classified key', () {

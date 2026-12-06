@@ -1,3 +1,5 @@
+import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
 import 'package:codecore/services/audio/play_queue.dart';
@@ -22,8 +24,8 @@ void main() {
     expect(d.downloadParallel, r.downloadParallel);
     expect(d.streamCacheMb, r.streamCacheMb);
     expect(d.storageMode, r.storageMode);
-    expect(d.importSureThreshold, r.importSureThreshold);
-    expect(d.importReviewThreshold, r.importReviewThreshold);
+    expect(d.importThresholds.sure, r.importThresholds.sure);
+    expect(d.importThresholds.review, r.importThresholds.review);
     expect(d.crossfadeSeconds, r.crossfadeSeconds);
     expect(d.shufflePlusEvery, r.shufflePlusEvery);
     expect(d.showUndoSnackbar, isTrue);
@@ -184,16 +186,16 @@ void main() {
     expect(store.readSettings().playlistShuffles, isEmpty);
     await store.writeSettings(
       store.readSettings().copyWith(
-        playlistShuffles: {'12': 'plus', 'smart:12': 'shuffle'},
+        playlistShuffles: {'12': ShuffleMode.plus, 'smart:12': ShuffleMode.shuffle},
       ),
     );
     store = await SettingsStore.open();
-    expect(store.readSettings().playlistShuffles, {'12': 'plus', 'smart:12': 'shuffle'});
+    expect(store.readSettings().playlistShuffles, {'12': ShuffleMode.plus, 'smart:12': ShuffleMode.shuffle});
     SharedPreferences.setMockInitialValues({
       'playlistShuffles': '{"1":"plus","2":"loud","3":5}',
     });
     store = await SettingsStore.open();
-    expect(store.readSettings().playlistShuffles, {'1': 'plus'});
+    expect(store.readSettings().playlistShuffles, {'1': ShuffleMode.plus});
     SharedPreferences.setMockInitialValues({'playlistShuffles': '{broken'});
     store = await SettingsStore.open();
     expect(store.readSettings().playlistShuffles, isEmpty);
@@ -251,13 +253,13 @@ void main() {
   test('import thresholds default to 0.80 / 0.55 and round trip', () async {
     SharedPreferences.setMockInitialValues({});
     final store = await SettingsStore.open();
-    expect(store.readSettings().importSureThreshold, 0.80);
-    expect(store.readSettings().importReviewThreshold, 0.55);
+    expect(store.readSettings().importThresholds.sure, 0.80);
+    expect(store.readSettings().importThresholds.review, 0.55);
     await store.writeSettings(
-      const AppSettings(importSureThreshold: 0.9, importReviewThreshold: 0.6),
+      const AppSettings(importThresholds: MatchThresholds(sure: 0.9, review: 0.6)),
     );
-    expect(store.readSettings().importSureThreshold, 0.9);
-    expect(store.readSettings().importReviewThreshold, 0.6);
+    expect(store.readSettings().importThresholds.sure, 0.9);
+    expect(store.readSettings().importThresholds.review, 0.6);
   });
 
   test('the four automatic options are on when never saved, a saved off stays off (R-230)', () async {

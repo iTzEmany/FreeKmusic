@@ -1,3 +1,4 @@
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
@@ -71,7 +72,7 @@ void main() {
   testWidgets('«Annulla» brings everything back identical (20 tracks, heart, sort, shuffle)', (tester) async {
     final (h, id, _) = await setup(tester);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    c.read(settingsProvider.notifier).update((s) => s.copyWith(playlistSorts: {'$id': 'title'}, playlistShuffles: {'$id': 'plus'}));
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(playlistSorts: {'$id': 'title'}, playlistShuffles: {'$id': ShuffleMode.plus}));
     Future<List<Object?>> snapshot() async => (await tester.runAsync(() async => [
           await h.db.select(h.db.playlists).get(),
           await (h.db.select(h.db.playlistTracks)..orderBy([(t) => OrderingTerm(expression: t.position)])).get(),
@@ -90,7 +91,7 @@ void main() {
     await _settle(tester);
     expect(await snapshot(), before);
     expect(c.read(settingsProvider).playlistSorts, {'$id': 'title'});
-    expect(c.read(settingsProvider).playlistShuffles, {'$id': 'plus'});
+    expect(c.read(settingsProvider).playlistShuffles, {'$id': ShuffleMode.plus});
     await h.dispose(tester);
   });
 

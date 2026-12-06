@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
 import 'package:codecore/services/audio/equalizer.dart' show EqPreset;
+import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/services/online/youtube_service.dart'
     show AudioQuality, DownloadFormat;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,8 +40,8 @@ const kNonDefaultSettings = AppSettings(
   librarySort: 'alpha',
   librarySortAscending: true,
   playlistSorts: {'1': 'alpha:asc'},
-  podcastEpisodeOrder: {'https://example.test/feed.xml': 'oldest'},
-  playlistShuffles: {'1': 'plus', 'smart:2': 'shuffle'},
+  podcastEpisodeOrder: {'https://example.test/feed.xml': EpisodeOrder.oldest},
+  playlistShuffles: {'1': ShuffleMode.plus, 'smart:2': ShuffleMode.shuffle},
   smartMixOff: {2, 5},
   libraryGrid: true,
   libraryDensity: 2,
@@ -55,7 +57,7 @@ const kNonDefaultSettings = AppSettings(
   streamQuality: AudioQuality.low,
   streamCacheMb: 4096,
   offlineAuto: true,
-  offlineLists: ['favorites'],
+  offlineLists: [OfflineList.favorites],
   offlineCapMb: 4096,
   offlinePlaylists: ['s:3', 'p:abc'],
   resumeDevices: ['AA:BB:CC:DD:EE:FF'],
@@ -67,8 +69,7 @@ const kNonDefaultSettings = AppSettings(
   mobileData: true,
   mobileDataPrefetch: false,
   mobileDataReleases: false,
-  importSureThreshold: 0.9,
-  importReviewThreshold: 0.7,
+  importThresholds: MatchThresholds(sure: 0.9, review: 0.7),
   playbackSpeed: 1.5,
   eqEnabled: true,
   karaokeOn: true,
@@ -117,10 +118,10 @@ const kWrittenKeyCount = 81;
 /// The keys `SharedPreferencesAsync` keeps without the `flutter.` prefix (jam_gate, jam_friends).
 const kAsyncPrefsKeys = {'jamBlocked', 'jamSuspended', 'jamFriends', 'jamAnnounceKey'};
 
-/// What `writeSettings` leaves in the preferences for [s].
+/// What `writeAllSettings` leaves in the preferences for [s].
 Future<Map<String, Object?>> storedBy(AppSettings s) async {
   SharedPreferences.setMockInitialValues({});
-  await (await SettingsStore.open()).writeSettings(s);
+  await (await SettingsStore.open()).writeAllSettings(s);
   final prefs = await SharedPreferences.getInstance();
   return {for (final k in prefs.getKeys()) k: prefs.get(k)};
 }

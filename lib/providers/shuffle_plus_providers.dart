@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../core/constants.dart';
 import '../core/network_kind.dart';
+import '../data/playlist_ref.dart';
 import '../data/settings/settings_store.dart';
 import '../services/audio/codecore_audio_handler.dart';
 import '../data/db/app_database.dart' show Track;
@@ -500,8 +501,7 @@ class PlaylistShuffleKey {
   final int id;
   final bool smart;
 
-  /// The key in `playlistShuffles`.
-  String get storeKey => smart ? 'smart:$id' : '$id';
+  String get storeKey => PlaylistRef(smart ? PlaylistKind.smart : PlaylistKind.normal, id).settingsKey;
 
   @override
   bool operator ==(Object other) =>
@@ -522,10 +522,7 @@ class ListShuffle extends Notifier<ShuffleMode> {
     // The Home's list is never off (D-767): shuffle until the user picks Shuffle+.
     if (k == libraryListKey) return ShuffleMode.shuffle;
     if (k is! PlaylistShuffleKey) return ShuffleMode.off;
-    final saved = ref.watch(
-      settingsProvider.select((s) => s.playlistShuffles[k.storeKey]),
-    );
-    return ShuffleMode.values.asNameMap()[saved] ?? ShuffleMode.off;
+    return ref.watch(settingsProvider.select((s) => s.playlistShuffles[k.storeKey])) ?? ShuffleMode.off;
   }
 
   void set(ShuffleMode m) {
@@ -538,7 +535,7 @@ class ListShuffle extends Notifier<ShuffleMode> {
       if (m == ShuffleMode.off) {
         map.remove(k.storeKey);
       } else {
-        map[k.storeKey] = m.name;
+        map[k.storeKey] = m;
       }
       return s.copyWith(playlistShuffles: map);
     });

@@ -35,28 +35,69 @@ Future<(_CountingStore, SettingsStore)> _open(Map<String, Object> data) async {
 }
 
 void main() {
-  // CHAR-DEFECT F-202: flips on purpose in phase 190 (190.3: writeSettings(old, new) sets only the changed keys: 1, not 79)
-  test('F-202: changing one setting rewrites every key', () async {
+  // F-202 (flipped in 190.3): a save sets only the keys that differ from what is stored.
+  test('F-202: changing one setting sets one key', () async {
     final (counting, store) = await _open({});
-    await store.writeSettings(kNonDefaultSettings);
-    final full = counting.sets.length;
-    expect(full, kWrittenKeyCount);
-    expect(counting.sets.toSet().length, full, reason: 'each key once');
+    await store.writeAllSettings(kNonDefaultSettings);
+    expect(counting.sets.length, kWrittenKeyCount);
+    expect(counting.sets.toSet().length, kWrittenKeyCount, reason: 'each key once');
+    expect(counting.removes, ['flutter.downloadOriginal'], reason: 'the legacy key is removed by a write-all');
 
     counting.sets.clear();
     counting.removes.clear();
     await store.writeSettings(kNonDefaultSettings.copyWith(theme: 'notte'));
-    expect(counting.sets.length, full, reason: 'one changed field, all the keys written again');
-    expect(counting.removes, ['flutter.downloadOriginal'], reason: 'the legacy key is removed at every write');
+    expect(counting.sets, ['flutter.theme']);
+    expect(counting.removes, isEmpty);
   });
 
-  // CHAR-DEFECT F-202: flips on purpose in phase 190 (an unchanged AppSettings writes nothing)
-  test('F-202: writing the settings that were just read rewrites every key', () async {
+  test('the first save on an empty store sets every key; the next one only what changed', () async {
     final (counting, store) = await _open({});
-    await store.writeSettings(kNonDefaultSettings);
+    await store.writeSettings(const AppSettings());
+    expect(counting.sets.toSet().length, greaterThan(70), reason: 'every setting is stored, as 1.9.0 did');
     counting.sets.clear();
+    await store.writeSettings(const AppSettings());
+    expect(counting.sets, isEmpty);
+    await store.writeSettings(const AppSettings(theme: 'oled'));
+    expect(counting.sets, ['flutter.theme']);
+  });
+
+  test('a wrong-typed value is written back even when it reads as the default', () async {
+    final (counting, store) = await _open({'compactMode': 'yes'});
     await store.writeSettings(store.readSettings());
-    expect(counting.sets.length, kWrittenKeyCount);
+    expect(counting.sets, contains('flutter.compactMode'));
+  });
+
+  test('F-202: settings equal to the stored ones write nothing; a collection compares by content', () async {
+    final (counting, store) = await _open({});
+    await store.writeAllSettings(kNonDefaultSettings);
+    counting.sets.clear();
+    counting.removes.clear();
+    await store.writeSettings(store.readSettings());
+    await store.writeSettings(kNonDefaultSettings.copyWith(recentSearches: [...kNonDefaultSettings.recentSearches]));
+    expect(counting.sets, isEmpty);
+    expect(counting.removes, isEmpty);
+    await store.writeSettings(kNonDefaultSettings.copyWith(recentSearches: ['x']));
+    expect(counting.sets, ['flutter.recentSearches']);
+  });
+
+  test('an explicit old value is what the diff is made against', () async {
+    final (counting, store) = await _open({});
+    await store.writeAllSettings(kNonDefaultSettings);
+    counting.sets.clear();
+    await store.writeSettings(kNonDefaultSettings, old: kNonDefaultSettings.copyWith(accent: 'x', fontScale: 2));
+    expect(counting.sets.toSet(), {'flutter.accent', 'flutter.fontScale'});
+  });
+
+  test('F-1204: clearing the grid choice removes both keys; clearing the sort direction removes its key', () async {
+    final (counting, store) = await _open({});
+    await store.writeAllSettings(kNonDefaultSettings);
+    expect(store.readSettings().libraryGrid, isNotNull);
+    counting.removes.clear();
+    await store.writeSettings(store.readSettings().copyWith(clearLibraryGrid: true, clearLibrarySortAscending: true));
+    expect(counting.removes.toSet(), {'flutter.libraryGrid', 'flutter.libraryGridChosen', 'flutter.librarySortAscending'});
+    final back = store.readSettings();
+    expect(back.libraryGrid, isNull);
+    expect(back.librarySortAscending, isNull);
   });
 
   test('the typed single-key writers set one key', () async {

@@ -14,7 +14,8 @@ import '../../data/repositories/backup_merge.dart';
 import '../../data/repositories/backup_merge_helpers.dart';
 import '../../data/repositories/backup_merge_tables.dart';
 import '../../data/repositories/playlist_sync_repository.dart';
-import '../../data/settings/legacy_id_prefs_import.dart' show idKeyedPrefKeys, idPrefsImportedKey;
+import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey;
+import '../../data/settings/pref_keys.dart';
 import '../../ui/theme/custom_theme.dart';
 import '../shuffle_plus/dislike_store.dart';
 import 'user_data.dart';
@@ -22,12 +23,9 @@ import '../../data/settings/settings_store.dart'
     show
         genreRereadAfterKey,
         genreRereadDoneKey,
-        handWrittenLyricsKey,
         lastSeenVersionKey,
-        manualRomanizationKey,
         recogPassAfterKey,
-        recogPassDoneKey,
-        unsyncedLyricsKey;
+        recogPassDoneKey;
 import 'backup_service.dart';
 
 class RestoreException implements Exception {
@@ -62,32 +60,32 @@ class RestorePlan {
 const _stagedDb = 'codecore.sqlite';
 const _stagedDislikes = 'dislikes.json';
 const _readyMarker = 'ready';
-const _customThemesKey = 'customThemes';
+const _customThemesKey = PrefKeys.customThemes;
 
 /// Settings «Unisci» never applies: they hold ids of this database or state
 /// of this device's session, which mean nothing (or something wrong) here.
 const kMergeSkippedKeys = {
-  'playlistSorts', // playlist ids
-  'playlistShuffles', // playlist ids
-  'smartMixOff', // playlist ids
-  unsyncedLyricsKey, // track ids
-  manualRomanizationKey, // track ids
-  handWrittenLyricsKey, // track ids
-  'reviewDismissed', // track ids
-  'reviewChecked', // track ids
-  'lastQueueIds', // track ids of the saved queue
-  'lastQueueUser',
-  'lastIndex',
-  'lastPositionMs',
-  'lastContextKind', // may name a playlist of the other database
-  'lastContextName',
-  'lastListKey', // the Home's lock goes with the queue above
-  'notDuplicates', // DuplicateGroup keys built on track ids
-  'jamAside', // saved queue (track ids) of a Jam in progress on that device
+  PrefKeys.playlistSorts, // playlist ids
+  PrefKeys.playlistShuffles, // playlist ids
+  PrefKeys.smartMixOff, // playlist ids
+  PrefKeys.unsyncedLyrics, // track ids
+  PrefKeys.manualRomanization, // track ids
+  PrefKeys.handWrittenLyrics, // track ids
+  PrefKeys.reviewDismissed, // track ids
+  PrefKeys.reviewChecked, // track ids
+  PrefKeys.lastQueueIds, // track ids of the saved queue
+  PrefKeys.lastQueueUser,
+  PrefKeys.lastIndex,
+  PrefKeys.lastPositionMs,
+  PrefKeys.lastContextKind, // may name a playlist of the other database
+  PrefKeys.lastContextName,
+  PrefKeys.lastListKey, // the Home's lock goes with the queue above
+  PrefKeys.notDuplicates, // DuplicateGroup keys built on track ids
+  PrefKeys.jamAside, // saved queue (track ids) of a Jam in progress on that device
   // Timers of this device's own sessions: a copied one would skip or fire a run here.
-  'jamLatencyMs', // audio output latency calibration of this device
-  'releasesLastRunAt',
-  'exportifyLastSyncAt',
+  PrefKeys.jamLatencyMs, // audio output latency calibration of this device
+  PrefKeys.releasesLastRunAt,
+  PrefKeys.exportifyLastSyncAt,
 };
 
 /// Copies the `theme/` pictures of [archive] into [themeDir] (existing files win).
@@ -138,15 +136,15 @@ Future<int> _applyMergedSettings(SharedPreferences prefs, Map<String, dynamic> j
       themes = next;
     }
     rest[_customThemesKey] = {'t': 'string', 'v': themes.encode()};
-    final sel = rest['theme'];
+    final sel = rest[PrefKeys.theme];
     final id = sel is Map && sel['v'] is String ? customThemeIdOf(sel['v'] as String) : null;
-    if (id != null && themes.byId(id) == null) rest.remove('theme');
+    if (id != null && themes.byId(id) == null) rest.remove(PrefKeys.theme);
   }
-  final marks = rest['offlinePlaylists']; // `p:<uuid>` merge by uuid; `s:<id>` are ids of the other database (D-790)
+  final marks = rest[PrefKeys.offlinePlaylists]; // `p:<uuid>` merge by uuid; `s:<id>` are ids of the other database (D-790)
   if (marks is Map && marks['v'] is List) {
-    final mineS = prefs.getStringList('offlinePlaylists')?.where((e) => e.startsWith('s:')) ?? const <String>[];
+    final mineS = prefs.getStringList(PrefKeys.offlinePlaylists)?.where((e) => e.startsWith('s:')) ?? const <String>[];
     final theirs = (marks['v'] as List).map((e) => '$e').where((e) => !e.startsWith('s:'));
-    rest['offlinePlaylists'] = {
+    rest[PrefKeys.offlinePlaylists] = {
       't': 'list',
       'v': [...theirs, ...mineS],
     };
@@ -301,12 +299,12 @@ Future<bool> applyPendingRestore({
     await prefs.remove(genreRereadDoneKey);
     // Playlist ids belong to the replaced database: an older backup without
     // the key must not leave sorts pointing at other playlists (D-424).
-    await prefs.remove('playlistSorts');
-    await prefs.remove('playlistShuffles');
-    await prefs.remove('smartMixOff');
+    await prefs.remove(PrefKeys.playlistSorts);
+    await prefs.remove(PrefKeys.playlistShuffles);
+    await prefs.remove(PrefKeys.smartMixOff);
     // Track ids too: the six per-track keys belong to the replaced database (D-472, F-306); left here, the copy
     // below would put them on unrelated restored rows.
-    for (final k in idKeyedPrefKeys) {
+    for (final k in kIdKeyedKeys) {
       await prefs.remove(k);
     }
     // The per-track preferences that arrive are copied into the restored database at this start (F-306).

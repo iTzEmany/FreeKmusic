@@ -16,15 +16,11 @@ class AdvancedSettingsTiles extends ConsumerWidget {
     final l = context.l10n;
     final s = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
-    final now = MatchThresholds(
-            sure: s.importSureThreshold, review: s.importReviewThreshold)
-        .clamped();
+    final now = s.importThresholds;
     const min = 0.30, max = 0.98;
 
     void set(double sure, double review) {
-      final t = MatchThresholds(sure: sure, review: review).clamped();
-      notifier.update((c) => c.copyWith(
-          importSureThreshold: t.sure, importReviewThreshold: t.review));
+      notifier.update((c) => c.copyWith(importThresholds: MatchThresholds(sure: sure, review: review)));
     }
 
     Widget slider(String title, String hint, double value,

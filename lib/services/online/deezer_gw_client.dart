@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/settings/key_value_store.dart';
 
 import '../../core/app_log.dart';
 import 'credits.dart';
@@ -55,7 +56,7 @@ class DeezerGwClient {
                validateStatus: (_) => true,
              ),
            ),
-       _prefs = prefs ?? SharedPreferences.getInstance,
+       _prefs = prefs ?? openSharedPreferences,
        _now = now ?? DateTime.now;
 
   static const pauseKey = 'deezerGwPausedUntil';

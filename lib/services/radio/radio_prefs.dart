@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/settings/key_value_store.dart';
 
 import '../../core/app_log.dart';
 
@@ -11,7 +12,7 @@ class RadioPrefs {
 
   Future<SharedPreferences?> _open() async {
     try {
-      return await SharedPreferences.getInstance();
+      return await openSharedPreferences();
     } on Object catch (e, st) {
       AppLog.w('radio prefs unavailable', e, st);
       return null;

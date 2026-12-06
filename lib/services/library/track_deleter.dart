@@ -6,7 +6,7 @@ import '../../data/repositories/hidden_playlists.dart';
 import '../../data/repositories/playlist_repository.dart';
 import '../../data/repositories/track_repository.dart';
 import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/settings/key_value_store.dart';
 import '../import/import_options.dart' show forgetImportDownloadToo;
 import 'duplicate_cleanup.dart';
 
@@ -150,7 +150,7 @@ class TrackDeleter {
     for (final row in ids) {
       final id = row.read<int>('id');
       final imports = await (db.select(db.playlistImports)..where((i) => i.playlistId.equals(id))).get();
-      await forgetImportDownloadToo(await SharedPreferences.getInstance(), [for (final i in imports) i.id]);
+      await forgetImportDownloadToo(await openSharedPreferences(), [for (final i in imports) i.id]);
       await PlaylistRepository(db).delete(id); // its import rows go by cascade, after the delete has seen it is hidden
     }
   }
