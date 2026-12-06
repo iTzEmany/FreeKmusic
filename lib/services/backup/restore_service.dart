@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/app_info.dart' show kAppVersion;
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
+import '../../data/playlist_ref.dart';
 import '../../data/repositories/backup_merge.dart';
 import '../../data/repositories/backup_merge_helpers.dart';
 import '../../data/repositories/backup_merge_tables.dart';
@@ -28,10 +30,22 @@ import '../../data/settings/settings_store.dart'
         recogPassDoneKey;
 import 'backup_service.dart';
 
+part 'restore_apply.dart';
+
+/// Why a backup was refused: the UI shows a different message for each.
+enum RestoreReason {
+  /// Not a FreeKmusic backup (or unreadable): «non è un backup».
+  notBackup,
+
+  /// Made by a newer app than this one: «aggiorna l'app».
+  newerApp,
+}
+
 class RestoreException implements Exception {
-  const RestoreException(this.message);
+  const RestoreException(this.message, {this.reason = RestoreReason.notBackup});
 
   final String message;
+  final RestoreReason reason;
 
   @override
   String toString() => 'RestoreException($message)';
@@ -97,7 +111,26 @@ void _extractThemeImages(Archive archive, Directory themeDir) {
     final target = File(p.join(themeDir.path, leaf));
     if (target.existsSync()) continue;
     themeDir.createSync(recursive: true);
-    target.writeAsBytesSync(f.content as List<int>);
+    _writeEntry(f, target);
+  }
+}
+
+/// Streams one zip entry to [target] (F-133): a database or a cover is never held whole in memory. It goes to a
+/// temporary name and is renamed on success, so a corrupt entry leaves no partial file.
+void _writeEntry(ArchiveFile f, File target) {
+  target.parent.createSync(recursive: true);
+  final tmp = File('${target.path}.tmp');
+  final out = OutputFileStream(tmp.path);
+  try {
+    try {
+      f.writeContent(out);
+    } finally {
+      out.closeSync();
+    }
+    tmp.renameSync(target.path);
+  } on Object {
+    if (tmp.existsSync()) tmp.deleteSync();
+    rethrow;
   }
 }
 
@@ -143,8 +176,8 @@ Future<int> _applyMergedSettings(SharedPreferences prefs, Map<String, dynamic> j
   }
   final marks = rest[PrefKeys.offlinePlaylists]; // `p:<uuid>` merge by uuid; `s:<id>` are ids of the other database (D-790)
   if (marks is Map && marks['v'] is List) {
-    final mineS = prefs.getStringList(PrefKeys.offlinePlaylists)?.where((e) => e.startsWith('s:')) ?? const <String>[];
-    final theirs = (marks['v'] as List).map((e) => '$e').where((e) => !e.startsWith('s:'));
+    final mineS = prefs.getStringList(PrefKeys.offlinePlaylists)?.where((e) => e.startsWith(PlaylistRef.smartPrefix)) ?? const <String>[];
+    final theirs = (marks['v'] as List).map((e) => '$e').where((e) => !e.startsWith(PlaylistRef.smartPrefix));
     rest[PrefKeys.offlinePlaylists] = {
       't': 'list',
       'v': [...theirs, ...mineS],
@@ -178,26 +211,32 @@ Future<RestorePlan> inspectBackup(
   } on Object catch (e) {
     throw RestoreException('not a FreeKmusic backup: $e');
   }
-  final format = (m['backupFormat'] as num?)?.toInt() ?? 0;
+  final format = _num(m['backupFormat']);
   if (format < 1 || format > kBackupFormat) {
-    throw RestoreException('backupFormat $format not supported');
+    throw RestoreException(
+      'backupFormat $format not supported',
+      reason: format > kBackupFormat ? RestoreReason.newerApp : RestoreReason.notBackup,
+    );
   }
-  final schema = (m['schemaVersion'] as num?)?.toInt() ?? 0;
+  final schema = _num(m['schemaVersion']);
   if (schema > schemaVersion) {
-    throw RestoreException('backup from a newer app (schema $schema)');
+    throw RestoreException('backup from a newer app (schema $schema)', reason: RestoreReason.newerApp);
   }
   final exists = folderExists ?? (f) => Directory(f).existsSync();
-  final folders = [for (final f in (m['folders'] as List? ?? const [])) '$f'];
+  final folders = [for (final f in (m['folders'] is List ? m['folders'] as List : const [])) '$f'];
   return RestorePlan(
-    createdAt: (m['createdAt'] as num?)?.toInt() ?? 0,
+    createdAt: _num(m['createdAt']),
     appVersion: '${m['appVersion'] ?? ''}',
     platform: '${m['platform'] ?? ''}',
     schemaVersion: schema,
-    trackCount: (m['trackCount'] as num?)?.toInt() ?? 0,
-    playlistCount: (m['playlistCount'] as num?)?.toInt() ?? 0,
+    trackCount: _num(m['trackCount']),
+    playlistCount: _num(m['playlistCount']),
     sameDevice: m['deviceId'] == deviceId || (folders.isNotEmpty && folders.every(exists)),
   );
 }
+
+/// A number of the manifest; anything else (a wrong-typed field) counts as 0.
+int _num(Object? v) => v is num ? v.toInt() : 0;
 
 /// Extracts only the things a full restore needs into [staging]; the
 /// `ready` marker is written last so a half-extracted folder is never applied.
@@ -207,7 +246,8 @@ Future<void> stageFullRestore(File zip, Directory staging, {Future<void> Functio
   if (staging.existsSync()) staging.deleteSync(recursive: true);
   staging.createSync(recursive: true);
   final zipPath = zip.path, dest = staging.path;
-  await Isolate.run(() {
+  final skipped = await Isolate.run(() {
+    final skipped = <String>[];
     final input = InputFileStream(zipPath);
     try {
       final archive = ZipDecoder().decodeStream(input);
@@ -225,17 +265,25 @@ Future<void> stageFullRestore(File zip, Directory staging, {Future<void> Functio
           target = null;
         }
         if (target == null) continue;
-        Directory(p.dirname(target)).createSync(recursive: true);
-        File(target).writeAsBytesSync(f.content as List<int>);
+        try {
+          _writeEntry(f, File(target));
+        } on FileSystemException {
+          // A cover or picture whose name the file system refuses (over 255 bytes): left out, the rest restores.
+          if (cover == null && theme == null) rethrow;
+          skipped.add(f.name.length > 60 ? '${f.name.substring(0, 60)}…' : f.name);
+        }
       }
     } finally {
       input.closeSync();
     }
+    return skipped;
   });
+  if (skipped.isNotEmpty) AppLog.w('restore: ${skipped.length} files of the backup could not be written, skipped: $skipped');
   if (!File(p.join(dest, _stagedDb)).existsSync()) {
     staging.deleteSync(recursive: true);
     throw const RestoreException('the backup has no database');
   }
+  _emptyDeviceCaches(File(p.join(dest, _stagedDb)));
   if (beforeReady != null) {
     try {
       await beforeReady(File(p.join(dest, _stagedDb)));
@@ -245,145 +293,6 @@ Future<void> stageFullRestore(File zip, Directory staging, {Future<void> Functio
     }
   }
   File(p.join(dest, _readyMarker)).writeAsStringSync('1');
-}
-
-/// Run at start-up **before** the database is opened. If a staged restore is
-/// waiting: the current database is renamed `*.before-restore` (never
-/// deleted), the staged one takes its place, settings are applied and covers
-/// are merged (existing files win). Any error leaves the original database
-/// where it was. Returns true if a restore was applied.
-Future<bool> applyPendingRestore({
-  required File dbFile,
-  required Directory staging,
-  required SharedPreferences prefs,
-  required Directory coversDir,
-  required int schemaVersion,
-  Directory? themeDir,
-  File? dislikesFile,
-  File? daylistFile,
-  File? romanizationCacheFile,
-}) async {
-  final stagedDb = File(p.join(staging.path, _stagedDb));
-  if (!File(p.join(staging.path, _readyMarker)).existsSync() || !stagedDb.existsSync()) {
-    if (staging.existsSync()) _quietDelete(staging); // half-extracted leftovers
-    return false;
-  }
-  final backup = File('${dbFile.path}.before-restore');
-  var movedOriginal = false;
-  var dbReplaced = false;
-  try {
-    await _checkStagedDatabase(stagedDb, schemaVersion);
-    if (backup.existsSync()) backup.deleteSync();
-    if (dbFile.existsSync()) {
-      dbFile.renameSync(backup.path);
-      movedOriginal = true;
-    }
-    // A hot -journal left by a killed process would be replayed onto the restored
-    // database by SQLite: it travels with the old one instead.
-    for (final ext in ['-journal', '-wal', '-shm']) {
-      final side = File('${dbFile.path}$ext');
-      final kept = File('${backup.path}$ext');
-      // Also when there is nothing to move: a stale one must not come back with a rollback.
-      if (kept.existsSync()) kept.deleteSync();
-      if (!side.existsSync()) continue;
-      side.renameSync(kept.path);
-    }
-    stagedDb.renameSync(dbFile.path);
-    dbReplaced = true;
-    // A restore is not an update: no «Aggiornata alla X» page for it.
-    await prefs.setString(lastSeenVersionKey, kAppVersion);
-    // The restored rows may be older: the recognition pass must run again.
-    await prefs.remove(recogPassAfterKey);
-    await prefs.remove(recogPassDoneKey);
-    // Same for the genre re-read: the restored database may lack track_genres rows.
-    await prefs.remove(genreRereadAfterKey);
-    await prefs.remove(genreRereadDoneKey);
-    // Playlist ids belong to the replaced database: an older backup without
-    // the key must not leave sorts pointing at other playlists (D-424).
-    await prefs.remove(PrefKeys.playlistSorts);
-    await prefs.remove(PrefKeys.playlistShuffles);
-    await prefs.remove(PrefKeys.smartMixOff);
-    // Track ids too: the six per-track keys belong to the replaced database (D-472, F-306); left here, the copy
-    // below would put them on unrelated restored rows.
-    for (final k in kIdKeyedKeys) {
-      await prefs.remove(k);
-    }
-    // This device's saved session names the replaced database's tracks; a backup from before 191 carries none, and
-    // the session would then win over the backup's own `lastQueueIds`. One with a session sets it again below.
-    await prefs.remove(PrefKeys.playbackSession);
-    // The per-track preferences that arrive are copied into the restored database at this start (F-306).
-    await prefs.remove(idPrefsImportedKey);
-
-    final settings = File(p.join(staging.path, 'settings.json'));
-    if (settings.existsSync()) {
-      await applySettingsJson(prefs, jsonDecode(settings.readAsStringSync()) as Map<String, dynamic>);
-    }
-    // «Non mi piace» choices replace the current ones; a backup without the
-    // file (older than fase 101) leaves them as they are, like downloads.json.
-    final dislikes = File(p.join(staging.path, _stagedDislikes));
-    if (dislikesFile != null && dislikes.existsSync()) {
-      dislikesFile.parent.createSync(recursive: true);
-      final tmp = dislikes.copySync('${dislikesFile.path}.tmp');
-      tmp.renameSync(dislikesFile.path);
-    }
-    // It holds ids of the replaced database's tracks (a wrong list otherwise).
-    if (daylistFile != null && daylistFile.existsSync()) {
-      try {
-        daylistFile.deleteSync();
-      } on FileSystemException catch (e, st) {
-        AppLog.w('daylist file not removed', e, st);
-      }
-    }
-    // Keyed by track id, and ids are reassigned by the restored database.
-    if (romanizationCacheFile != null && romanizationCacheFile.existsSync()) {
-      try {
-        romanizationCacheFile.deleteSync();
-      } on FileSystemException catch (e, st) {
-        AppLog.w('romanization cache not removed', e, st);
-      }
-    }
-    final covers = Directory(p.join(staging.path, 'covers'));
-    if (covers.existsSync()) {
-      coversDir.createSync(recursive: true);
-      for (final f in covers.listSync().whereType<File>()) {
-        final target = File(p.join(coversDir.path, p.basename(f.path)));
-        if (!target.existsSync()) f.copySync(target.path);
-      }
-    }
-    final themes = Directory(p.join(staging.path, 'theme'));
-    if (themeDir != null) {
-      if (themes.existsSync()) {
-        themeDir.createSync(recursive: true);
-        for (final f in themes.listSync().whereType<File>()) {
-          final target = File(p.join(themeDir.path, p.basename(f.path)));
-          if (!target.existsSync()) f.copySync(target.path);
-        }
-      }
-      await _relinkThemeImages(prefs, themeDir);
-    }
-    _quietDelete(staging);
-    AppLog.i('restore applied; the previous database is in ${backup.path}');
-    return true;
-  } on Object catch (e, st) {
-    if (dbReplaced) {
-      AppLog.e('restore applied partially: database restored, a later step failed', e, st);
-    } else {
-      AppLog.e('restore failed, keeping the current database', e, st);
-    }
-    try {
-      if (movedOriginal && !dbFile.existsSync() && backup.existsSync()) {
-        backup.renameSync(dbFile.path);
-        for (final ext in ['-journal', '-wal', '-shm']) {
-          final kept = File('${backup.path}$ext');
-          if (kept.existsSync()) kept.renameSync('${dbFile.path}$ext');
-        }
-      }
-    } on Object catch (e2, st2) {
-      AppLog.e('rollback failed, the original database is in ${backup.path}', e2, st2);
-    }
-    _quietDelete(staging);
-    return false;
-  }
 }
 
 /// Opens the staged copy and asks SQLite whether it is sound and not newer
@@ -403,7 +312,7 @@ Future<void> _checkStagedDatabase(File f, int schemaVersion) async {
     raw.close();
   }
   if (v > schemaVersion) {
-    throw RestoreException('the backup database is newer (schema $v)');
+    throw RestoreException('the backup database is newer (schema $v)', reason: RestoreReason.newerApp);
   }
 }
 
@@ -416,7 +325,7 @@ void _quietDelete(Directory d) {
 }
 
 /// What [mergeBackup] reads out of the zip: the JSON texts and the extracted database.
-typedef _MergeInput = ({String userData, String? manifest, String? dislikes, String? settings, bool hasDb});
+typedef _MergeInput = ({String? userData, String? manifest, String? dislikes, String? settings, bool hasDb});
 
 /// Unpacks the zip off the UI isolate (a separate function so the closure holds only these strings): the database goes to [tmp], theme pictures
 /// and covers to their folders (existing files win); the small JSON files come back as text.
@@ -430,16 +339,21 @@ _MergeInput _extractForMerge(String zipPath, String tmp, String? themeDir, Strin
     }
 
     final userData = text('user_data.json');
-    if (userData == null) throw const RestoreException('user_data.json missing');
     final db = archive.findFile(_stagedDb);
-    if (db != null) File(p.join(tmp, _stagedDb)).writeAsBytesSync(db.content as List<int>);
+    // An old backup (before user_data.json) merges from its database alone; one with neither holds nothing to merge.
+    if (userData == null && db == null) throw const RestoreException('user_data.json missing');
+    if (db != null) _writeEntry(db, File(p.join(tmp, _stagedDb)));
     if (themeDir != null) _extractThemeImages(archive, Directory(themeDir));
     Directory(coversDir).createSync(recursive: true);
     for (final f in archive.files) {
       final leaf = f.isFile ? zipLeaf(f.name, 'covers/') : null;
       if (leaf == null) continue;
       final target = File(p.join(coversDir, leaf));
-      if (!target.existsSync()) target.writeAsBytesSync(f.content as List<int>);
+      try {
+        if (!target.existsSync()) _writeEntry(f, target);
+      } on FileSystemException {
+        continue; // a name the file system refuses: this cover is left out (the merge goes on)
+      }
     }
     return (
       userData: userData,
@@ -473,7 +387,7 @@ Future<MergeReport> mergeBackup(
   try {
     final tmpPath = tmp.path;
     final x = await _extractOffThread(zip.path, tmpPath, themeDir?.path, coversDir.path, prefs != null);
-    final data = UserData.fromJson(jsonDecode(x.userData) as Map<String, dynamic>);
+    final data = UserData.fromJson(x.userData == null ? {'format': 1} : jsonDecode(x.userData!) as Map<String, dynamic>);
     var windows = Platform.isWindows;
     if (x.manifest != null) {
       windows = windows || (jsonDecode(x.manifest!) as Map<String, dynamic>)['platform'] == 'windows';

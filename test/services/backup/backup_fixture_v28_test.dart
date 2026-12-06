@@ -134,9 +134,15 @@ void main() {
     expect((await db.select(db.playlistTracks).get()).length, 2, reason: 'the two recognized items; the stream item has its own row');
   });
 
-  test('Unisci with the v14 backup is refused (it has no user_data.json) and changes nothing', () async {
+  test('Unisci with the v14 backup (no user_data.json) merges what its database holds and changes nothing else', () async {
     final db = await here();
-    await expectLater(mergeBackup(_v14, db, Directory(p.join(dir.path, 'c'))), throwsA(isA<RestoreException>()));
-    expect(await db.select(db.playlists).get(), isEmpty);
+    SharedPreferences.setMockInitialValues({'deviceId': 'this-device'});
+    final prefs = await SharedPreferences.getInstance();
+    final report = await mergeBackup(_v14, db, Directory(p.join(dir.path, 'c')), prefs: prefs);
+    expect(report.tables, isNotNull, reason: 'the database of the backup was read');
+    expect(report.tables.backupDbUnreadable, isFalse);
+    expect(await db.select(db.playlists).get(), isEmpty, reason: 'a v14 backup has no portable playlists: only the tables are merged');
+    expect(prefs.getString('theme'), 'oled');
+    expect(prefs.getString('deviceId'), 'this-device');
   });
 }

@@ -436,6 +436,49 @@ void main() {
     });
   }
 
+  /// An album page's list: [n] online songs in the queue and as the source.
+  List<int> albumOf(int n) {
+    addTearDown(() => trackOf = track);
+    // Like the repository: a streamed song is no library track.
+    trackOf = (id) => track(id).copyWith(kind: 2);
+    final ids = [
+      for (var i = 0; i < n; i++)
+        online.register(YtResult(id: 'al$i', title: 'Album $i', channel: 'C', duration: null)),
+    ];
+    host.queueIds
+      ..clear()
+      ..addAll(ids);
+    host.sourceIds = [...ids];
+    return ids;
+  }
+
+  test('an online album seeds Shuffle+ with its own songs and gets suggestions', () async {
+    final album = albumOf(12);
+    controller.start();
+    await until(() => host.queueIds.length > 12);
+    expect(adapter.sent, isNotEmpty);
+    final seedIds = RegExp(r'al\d').allMatches(adapter.sent.first.data.toString());
+    expect(seedIds, isNotEmpty, reason: 'the radio started from an album song');
+    expect(host.queueIds.where((i) => !album.contains(i)), isNotEmpty);
+    expect(searches, 0, reason: 'online seeds need no search');
+  });
+
+  test('a short online list (4 songs) gets plain shuffle', () async {
+    albumOf(4);
+    controller.start();
+    await settle();
+    expect(adapter.sent, isEmpty);
+  });
+
+  test('the radio failing leaves the online list as it is', () async {
+    adapter.status = 500;
+    final album = albumOf(12);
+    controller.start();
+    await until(() => adapter.sent.isNotEmpty);
+    await settle();
+    expect(host.queueIds, album);
+  });
+
   test('a list shorter than 5 songs gets plain shuffle', () async {
     host.sourceIds = [1, 2, 3, 4];
     controller.start();

@@ -4,12 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../core/app_log.dart';
 import '../../../providers/backup_ops.dart';
 import '../../../services/backup/restore_service.dart';
 
 enum RestoreChoice { replace, merge }
+
+/// The message for a refused backup: «aggiorna l'app» for one made by a newer app, «non è un backup» otherwise.
+String restoreRefusedMessage(AppLocalizations l, RestoreException e) => switch (e.reason) {
+  RestoreReason.newerApp => l.restoreNewerApp,
+  RestoreReason.notBackup => l.restoreNotBackup,
+};
 
 /// What the chosen backup is, and the two ways to use it. «Sostituisci tutto»
 /// is offered only for a backup of this very device.

@@ -4,13 +4,14 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/move_providers.dart' show MoveIssue;
 import '../../../services/share/move_copy.dart'
-    show kNoteRenamedExists, kNoteRenamedRefused;
+    show kNoteAlreadyThere, kNoteRenamedExists, kNoteRenamedRefused;
 import '../../theme/tokens.dart';
 
 /// Why a file was not copied or was renamed, from the copy's code (R135).
 String moveReasonText(AppLocalizations l, String code) => switch (code) {
   kNoteRenamedExists => l.moveReasonRenamedExists,
   kNoteRenamedRefused => l.moveReasonRenamedRefused,
+  kNoteAlreadyThere => l.moveReasonAlreadyThere,
   'unreadable' => l.moveReasonUnreadable,
   'hashMismatch' => l.moveReasonHashMismatch,
   'noSpace' => l.moveReasonNoSpace,

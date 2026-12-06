@@ -621,11 +621,10 @@ class MoveController extends Notifier<MoveState> {
         if (r.skip != null || r.note != null)
           (
             name: p.basename(byN[r.n]?.relPath ?? '#${r.n}'),
-            code: (r.note ?? '').contains(kNoteRenamedExists)
-                ? kNoteRenamedExists
-                : (r.note ?? '').contains(kNoteRenamedRefused)
-                ? kNoteRenamedRefused
-                : r.skip?.name ?? 'writeFailed',
+            code: const [kNoteRenamedExists, kNoteRenamedRefused, kNoteAlreadyThere]
+                    .where((k) => (r.note ?? '').contains(k))
+                    .firstOrNull ??
+                r.skip?.name ?? 'writeFailed',
           ),
     ].take(50).toList();
   }

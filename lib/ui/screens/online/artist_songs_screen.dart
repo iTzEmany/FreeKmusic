@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../providers/selection_providers.dart';
+import '../../../data/play_context_kind.dart';
 import '../../../providers/library_overlap_providers.dart';
+import '../../../providers/player_providers.dart' show PlayContext;
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../services/online/youtube_service.dart';
 import '../../../services/online/ytm_artist.dart';
@@ -58,6 +60,11 @@ class ArtistSongsScreen extends ConsumerWidget {
               result: songs[i],
               index: i,
               selectionKey: listKey,
+              list: (
+                songs: songs,
+                context: PlayContext(PlayContextKind.artist, artist.name),
+                listKey: listKey,
+              ),
               ownedLocally: overlap.owns(songs[i]),
             ),
           )

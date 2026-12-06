@@ -8,9 +8,20 @@ Esporta ciò che hai creato (preferiti, playlist, modifiche, testi) e riportalo 
 3. «Importa il vecchio database» riporta i dati della vecchia app Python.
 
 ## Backup automatico
-Impostazioni → Backup → «Salva e ripristina» (prima riga, «Backup automatico»). Una volta a settimana salva un backup nella cartella che scegli, tenendo gli ultimi 3. Se è acceso ma non hai scelto la cartella, non salva nulla e la riga dice «Scegli dove salvarlo»: tocca la riga della cartella. Sul telefono la cartella è fissa (Documenti/FreeKmusic).
+Impostazioni → Backup → «Salva e ripristina» (prima riga, «Backup automatico»). Una volta a settimana salva un backup, tenendo gli ultimi 3. Su un'installazione nuova è acceso di serie; chi aggiorna un'installazione esistente lo trova com'era.
+- Telefono: la cartella è fissa, Documenti/FreeKmusic (non si sceglie).
+- Computer: di serie `<Documenti>/FreeKmusic/Backup`; puoi cambiarla dalla riga della cartella.
+- Se la cartella non è scrivibile, il backup non parte e il motivo finisce nel Registro.
 
-## Da sapere
-Lo zip completo dipende da un pacchetto ancora da approvare (vedi `docs/PROGRESS.md`).
+## Ripristino
+- «Sostituisci» riporta tutto, «Unisci» aggiunge ciò che manca.
+- «Aggiorna l'app»: il backup viene da una versione più nuova dell'app.
+- «Non è un backup»: il file non è uno zip di FreeKmusic (anche i backup nuovi non si aprono con la 1.9.0).
+- Prima di sostituire, l'app tiene una copia dei dati di prima (Memoria): si cancella da sola dopo 3 avvii riusciti.
+- Un telefono ripristinato (o con il backup di sistema di Android) riparte con una nuova identità: abbina di nuovo i dispositivi.
+- Se un ripristino resta a metà, l'avviso è nel Registro e l'app riprova al prossimo avvio (al massimo 3).
+
+## Trasloco
+Un file già presente sul nuovo telefono (stessa dimensione e impronta) non si copia di nuovo: nel riepilogo risulta «già lì», senza doppioni «(2)».
 
 [← Indice](README.md)

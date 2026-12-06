@@ -7710,10 +7710,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'I backup vanno in Documenti/FreeKmusic: copiali altrove per tenerli al sicuro.';
 
   @override
-  String get autoBackupHintAndroidApp =>
-      'I backup vanno nella cartella dell\'app e si cancellano se la disinstalli: copiali altrove per tenerli al sicuro.';
-
-  @override
   String get logBackupFailed => 'Backup automatico non riuscito';
 
   @override
@@ -10026,4 +10022,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get memoryTagCopiesCleared => 'Copie dei tag eliminate';
+
+  @override
+  String get moveReasonAlreadyThere =>
+      'già presente con lo stesso contenuto: non copiato di nuovo';
+
+  @override
+  String get restoreNewerApp =>
+      'Questo backup arriva da una versione più recente di FreeKmusic: aggiorna l\'app e riprova.';
+
+  @override
+  String get memoryBeforeRestore => 'Copia prima del ripristino';
+
+  @override
+  String get memoryBeforeRestoreHint =>
+      'Il database di prima, tenuto per qualche avvio';
+
+  @override
+  String get memoryClearBeforeRestoreTitle =>
+      'Eliminare la copia di prima del ripristino?';
+
+  @override
+  String get memoryClearBeforeRestoreBody =>
+      'Il database com\'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.';
+
+  @override
+  String get memoryBeforeRestoreCleared => 'Copia eliminata';
 }

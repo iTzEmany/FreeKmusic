@@ -42,8 +42,9 @@ class _Ctrl implements PlayerController {
   @override
   bool inJam = false;
   @override
-  Future<void> playOnlineList(List<YtResult> list, {bool shuffle = false, Object? listKey}) async =>
-      calls.add('list ${list.map((r) => r.id).join(',')}');
+  Future<void> playMixed(List<MixItem> items,
+          {int? index, PlayContext? context, bool? shuffle, Object? listKey}) async =>
+      calls.add('mixed ${items.map((i) => i.online!.id).join(',')} at=$index ${context?.kind.name}/${context?.name}');
   @override
   Future<ShufflePlusBlock?> cycleListShuffle(Object key, {List<int>? ids, bool plus = true}) async {
     calls.add('toggle plus=$plus');
@@ -67,6 +68,7 @@ PlaylistListing _listing({bool truncated = false}) => PlaylistListing(
 class _MixCtrl extends _Ctrl {
   final mixed = <List<String>>[];
   final enqueued = <String>[];
+  int? at;
   bool playing = false;
   @override
   bool isPlayingList(Object key) => playing;
@@ -74,6 +76,7 @@ class _MixCtrl extends _Ctrl {
   Future<void> playMixed(List<MixItem> items,
       {int? index, PlayContext? context, bool? shuffle, Object? listKey}) async {
     mixed.add([for (final i in items) i.online!.id]);
+    at = index;
     playing = true;
   }
 
@@ -187,6 +190,20 @@ void externalTests() {
     ]);
     await emit(tester, 2, TrackReady.online(ytmSong('y2', 'Three found')));
     expect(ctrl.enqueued, ['y2']);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a ready row of an external page plays the ready rows from that row, as the playlist', (tester) async {
+    await showExt(tester, _ext());
+    await emit(tester, 0, TrackReady.online(ytmSong('y0', 'One found')));
+    await emit(tester, 2, TrackReady.online(ytmSong('y2', 'Three found')));
+    await tester.tap(find.text('Three found'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(ctrl.mixed, [
+      ['y0', 'y2']
+    ]);
+    expect(ctrl.at, 1);
     await h.dispose(tester);
   });
 
@@ -373,7 +390,15 @@ void main() {
     await tester.tap(find.byType(PlayCircleButton));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(ctrl.calls, ['list a,b']);
+    expect(ctrl.calls, ['mixed a,b at=null playlist/Road mix']);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a row tapped in the playlist plays the list from that song, with the playlist context', (tester) async {
+    final h = await show(tester, _Yt(_listing()));
+    await tester.tap(find.text('Second song'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(ctrl.calls, ['mixed a,b at=1 playlist/Road mix']);
     await h.dispose(tester);
   });
 
@@ -381,7 +406,7 @@ void main() {
     final h = await show(tester, _Yt(_listing()));
     await tester.tap(find.byType(ShufflePill));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(ctrl.calls, ['toggle plus=false']);
+    expect(ctrl.calls, ['toggle plus=true']);
     await h.dispose(tester);
   });
 

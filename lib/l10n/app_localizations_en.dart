@@ -7691,10 +7691,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Backups go to Documents/FreeKmusic: copy them elsewhere to keep them safe.';
 
   @override
-  String get autoBackupHintAndroidApp =>
-      'Backups go to the app\'s folder and are deleted if you uninstall it: copy them elsewhere to keep them safe.';
-
-  @override
   String get logBackupFailed => 'Automatic backup failed';
 
   @override
@@ -9991,4 +9987,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryTagCopiesCleared => 'Tag copies deleted';
+
+  @override
+  String get moveReasonAlreadyThere =>
+      'already there with the same content: not copied again';
+
+  @override
+  String get restoreNewerApp =>
+      'This backup comes from a newer version of FreeKmusic: update the app and try again.';
+
+  @override
+  String get memoryBeforeRestore => 'Copy before the restore';
+
+  @override
+  String get memoryBeforeRestoreHint =>
+      'The previous database, kept for a few starts';
+
+  @override
+  String get memoryClearBeforeRestoreTitle =>
+      'Delete the copy from before the restore?';
+
+  @override
+  String get memoryClearBeforeRestoreBody =>
+      'The database as it was before the restore will be deleted: you will not be able to go back. Your music does not change.';
+
+  @override
+  String get memoryBeforeRestoreCleared => 'Copy deleted';
 }

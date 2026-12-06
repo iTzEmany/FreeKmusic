@@ -198,18 +198,21 @@ void main() {
           .map((t) => t.id)
           .toList();
 
-  testWidgets('an online album queue skips Shuffle+', (tester) async {
-    final h = await Harness.create(tester, tracks: 0, radio: true);
-    final ids = [
-      for (var i = 0; i < 6; i++)
-        h.handler.online!.register(
-          YtResult(id: 'v$i', title: 'T$i', channel: 'C', duration: null),
-        ),
-    ];
-    final c = await start(tester, h, ids);
-    expect(await cycle(tester, c, 3), blocked);
-    await h.dispose(tester);
-  });
+  // D-959: an online list of 5+ songs reaches Shuffle+; a shorter one does not.
+  for (final (n, want) in [(6, full), (4, blocked)]) {
+    testWidgets('an online album queue of $n songs: ${identical(want, full) ? 'Shuffle+' : 'no Shuffle+'}', (tester) async {
+      final h = await Harness.create(tester, tracks: 0, radio: true);
+      final ids = [
+        for (var i = 0; i < n; i++)
+          h.handler.online!.register(
+            YtResult(id: 'v$i', title: 'T$i', channel: 'C', duration: null),
+          ),
+      ];
+      final c = await start(tester, h, ids);
+      expect(await cycle(tester, c, 3), want);
+      await h.dispose(tester);
+    });
+  }
 
   testWidgets('a Jam skips Shuffle+', (tester) async {
     final h = await Harness.create(tester, tracks: 6);

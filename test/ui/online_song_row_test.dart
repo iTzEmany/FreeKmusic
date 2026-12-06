@@ -57,6 +57,11 @@ class _Ctrl implements PlayerController {
   bool get jamQueueFull => false;
 
   @override
+  Future<void> playMixed(List<MixItem> items,
+          {int? index, PlayContext? context, bool? shuffle, Object? listKey}) async =>
+      calls.add('mixed ${items.map((i) => i.online!.id).join(',')} at=$index');
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
@@ -267,6 +272,28 @@ void main() {
     expect(ctrl.calls, ['enqueue']);
     await h.dispose(tester);
   });
+
+  for (final jam in [false, true]) {
+    testWidgets('a row of an album list ${jam ? 'in a Jam queues only that song' : 'plays the list from the row'}', (tester) async {
+      const second = YtResult(id: 'v2', title: 'Second song', channel: 'Chan', duration: Duration(seconds: 90));
+      final h = await pumpRow(
+        tester,
+        jam: jam,
+        child: const Scaffold(
+          body: OnlineSongTile(
+            result: second,
+            index: 1,
+            selectionKey: 'k',
+            list: (songs: [_r, second], context: PlayContext(PlayContextKind.album, 'W'), listKey: 'k'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Second song'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(ctrl.calls, [jam ? 'enqueue' : 'mixed v1,v2 at=1']);
+      await h.dispose(tester);
+    });
+  }
 
   testWidgets(
     'with a Jam on, tap queues like a swipe (D-89)',

@@ -35,8 +35,10 @@ class _Ctrl implements PlayerController {
   bool inJam = false;
 
   @override
-  Future<void> playOnlineList(List<YtResult> list, {bool shuffle = false, Object? listKey}) async =>
-      calls.add('list ${list.map((r) => r.id).join(',')} key=$listKey');
+  Future<void> playMixed(List<MixItem> items,
+          {int? index, PlayContext? context, bool? shuffle, Object? listKey}) async =>
+      calls.add('mixed ${items.map((i) => i.online!.id).join(',')} at=$index ${context?.kind.name}/${context?.name} key=$listKey');
+
   @override
   Future<ShufflePlusBlock?> cycleListShuffle(Object key, {List<int>? ids, bool plus = true}) async {
     calls.add('toggle $key plus=$plus');
@@ -101,8 +103,16 @@ void main() {
     await tester.tap(find.byType(PlayCircleButton));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(ctrl.calls, ['list a,b key=${SelectionKey.ytmAlbumOf('MPREb_wall')}']);
+    expect(ctrl.calls, ['mixed a,b at=null album/${_album.title} key=${SelectionKey.ytmAlbumOf('MPREb_wall')}']);
     expect(find.byType(NowPlayingScreen), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a row tapped in the album plays the album from that song, with the album context', (tester) async {
+    final h = await show(tester);
+    await tester.tap(find.text('The Thin Ice'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(ctrl.calls, ['mixed a,b at=1 album/${_album.title} key=${SelectionKey.ytmAlbumOf('MPREb_wall')}']);
     await h.dispose(tester);
   });
 
@@ -110,7 +120,7 @@ void main() {
     final h = await show(tester);
     await tester.tap(find.byType(ShufflePill));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(ctrl.calls, ['toggle ${SelectionKey.ytmAlbumOf('MPREb_wall')} plus=false']);
+    expect(ctrl.calls, ['toggle ${SelectionKey.ytmAlbumOf('MPREb_wall')} plus=true']);
     expect(find.byType(NowPlayingScreen), findsNothing);
     await h.dispose(tester);
   });

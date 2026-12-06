@@ -1,4 +1,5 @@
 import 'package:codecore/data/repositories/backup_merge.dart';
+import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/providers/app_restart_provider.dart';
 import 'package:codecore/services/restart/app_restart.dart';
 import 'package:codecore/providers/ui_providers.dart';
@@ -6,6 +7,10 @@ import 'package:codecore/ui/screens/playlists/export_dialog.dart';
 import 'package:codecore/ui/screens/settings/backup_section.dart';
 import 'package:codecore/ui/screens/settings/merge_report_dialog.dart';
 import 'package:codecore/ui/screens/settings/restore_dialog.dart';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +46,80 @@ Future<void> _open(WidgetTester tester, Harness h, void Function(BuildContext, W
   await tester.pumpAndSettle();
 }
 
+base class _Picked extends PlatformFile {
+  _Picked(this._path);
+  final String _path;
+  @override
+  String get name => 'b.zip';
+  @override
+  String? get path => _path;
+  @override
+  Uri get uri => Uri.file(_path);
+  @override
+  get xFile => throw UnimplementedError();
+  @override
+  int? lengthSync() => null;
+  @override
+  Future<int?> length() async => null;
+  @override
+  Future<Uint8List> readAsBytes() => File(_path).readAsBytes();
+  @override
+  Stream<Uint8List> readAsByteStream() => throw UnimplementedError();
+}
+
+class _Picker extends FilePickerPlatform {
+  _Picker(this.path);
+  final String path;
+  @override
+  Future<List<PlatformFile>> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    bool allowMultiple = false,
+    bool? withData,
+    bool? withReadStream,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async => [_Picked(path)];
+}
+
 void main() {
+  testWidgets('a backup of a newer app says «aggiorna l\'app», a foreign zip says «non è un backup»', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('bksec');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    String zip(String name, String manifest) {
+      final a = Archive()..addFile(ArchiveFile.string('manifest.json', manifest));
+      final f = File('${dir.path}/$name.zip')..writeAsBytesSync(ZipEncoder().encode(a));
+      return f.path;
+    }
+
+    final l = AppLocalizationsIt();
+    final h = await Harness.create(tester);
+    await h.pump(tester, Scaffold(body: Consumer(builder: (c, ref, _) => ListView(children: backupTiles(c, ref)))));
+    for (final (manifest, msg) in [
+      ('{"backupFormat": 99}', l.restoreNewerApp),
+      ('{"backupFormat": 1, "schemaVersion": 99999}', l.restoreNewerApp),
+      ('not json', l.restoreNotBackup),
+    ]) {
+      FilePickerPlatform.instance = _Picker(zip('z${manifest.length}', manifest));
+      await tester.tap(find.text(l.backupRestore));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500))); // real file reads
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300)); // the snackbar is in, not yet timed out
+      expect(find.text(msg), findsOneWidget, reason: manifest);
+      await tester.pump(const Duration(seconds: 5));
+    }
+    await h.dispose(tester);
+  });
+
   testWidgets('restart started: the app is restarted, no «close and reopen» text', (tester) async {
     final h = await Harness.create(tester);
     final fake = _FakeRestart(true);

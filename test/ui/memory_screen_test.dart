@@ -1,6 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/memory_providers.dart';
 import 'package:codecore/providers/playlist_delete_providers.dart';
+import 'package:codecore/services/memory/app_data.dart';
 import 'package:codecore/services/memory/disk_space.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +55,7 @@ void main() {
     String playlistName = 'Gym',
     Future<void> Function(AppDatabase db)? extraSeed,
     List<Override> extra = const [],
+    List<AppDataItem> moreAppData = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -70,7 +72,7 @@ void main() {
       tester,
       const MemoryScreen(),
       textScale: textScale,
-      extraOverrides: [...memoryOverrides(actions, disk), ...extra],
+      extraOverrides: [...memoryOverrides(actions, disk, moreAppData: moreAppData), ...extra],
     );
     // The providers read the in-memory database for real.
     for (var i = 0; i < 5; i++) {
@@ -266,6 +268,37 @@ void main() {
     await confirm(tester, 'Svuota');
     expect(store.cleared, 1);
     expect(find.text('Copie dei tag eliminate'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('Copia prima del ripristino: listed with its size, confirm deletes it, nothing listed without it (F-316)', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('mbr');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final db = File('${dir.path}/codecore.sqlite');
+    final copy = File('${db.path}.before-restore')..writeAsBytesSync(List.filled(3 * 1024 * 1024, 1));
+    final paths = AppDataPaths(
+      covers: Directory('${dir.path}/c'), database: db, jam: Directory('${dir.path}/j'), theme: Directory('${dir.path}/t'),
+      tagBackups: Directory('${dir.path}/tb'), searchCache: File('${dir.path}/s'), catalogCache: File('${dir.path}/k'), log: File('${dir.path}/l'),
+    );
+    expect(paths.beforeRestoreFiles.first, copy.path);
+    await open(tester, disk: memoryDisk, moreAppData: [const AppDataItem(AppDataKind.beforeRestore, 3 * mb)], extra: [
+      appDataPathsProvider.overrideWith((ref) async => paths),
+    ]);
+    expect(find.text('Copia prima del ripristino'), findsOneWidget);
+    await clearRow(tester, 'Copia prima del ripristino');
+    expect(find.text('Eliminare la copia di prima del ripristino?'), findsOneWidget);
+    await confirm(tester, 'Annulla');
+    expect(copy.existsSync(), isTrue);
+    await clearRow(tester, 'Copia prima del ripristino');
+    await confirm(tester, 'Svuota');
+    expect(copy.existsSync(), isFalse);
+    expect(find.text('Copia eliminata'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('without a copy of the database before a restore the row is not there', (tester) async {
+    await open(tester, disk: memoryDisk);
+    expect(find.text('Copia prima del ripristino'), findsNothing);
     await h.dispose(tester);
   });
 
