@@ -17,7 +17,10 @@ import '../../services/online/youtube_service.dart' show AudioQuality, DownloadF
 import '../../services/recognition/track_identity.dart' show kRecogVersion;
 import '../../core/shuffle_mode.dart';
 import 'key_value_store.dart';
+import 'playback_session.dart';
 import 'pref_keys.dart';
+
+export 'playback_session.dart' show SavedPlayback;
 
 export 'mobile_data_migration.dart';
 
@@ -501,39 +504,6 @@ class AppSettings {
     return copyWith(importThresholds: t, libraryDensity: density, downloadParallel: parallel, streamCacheMb: cache,
         offlineCapMb: cap, playbackSpeed: speed, karaokeLevel: level, crossfadeSeconds: fade, shufflePlusEvery: every);
   }
-}
-
-class SavedPlayback {
-  const SavedPlayback({
-    this.queueIds = const [],
-    this.index = 0,
-    this.positionMs = 0,
-    this.volume = 1.0,
-    this.shuffle = false,
-    this.repeat = PlayRepeat.off,
-    this.contextKind,
-    this.contextName,
-    this.listKey,
-    this.userAhead = 0,
-  });
-
-  final List<int> queueIds;
-  final int index, positionMs;
-
-  /// Where the queue came from (`PlayContextKind.index` and the list's name);
-  /// null in what older versions saved.
-  final int? contextKind;
-  final String? contextName;
-
-  /// The key of the list that started the queue, kept only for the Home's
-  /// «Casuale su tutto» (its lock outlives a restart, D-767).
-  final String? listKey;
-
-  /// Entries of the user block after the current one (absent in older saves = 0).
-  final int userAhead;
-  final double volume;
-  final bool shuffle;
-  final PlayRepeat repeat;
 }
 
 const enrichMarkKey = PrefKeys.enrichMark;
@@ -1064,19 +1034,29 @@ class SettingsStore {
 
   Future<void> resetMoodTable() => _prefs.remove(moodTableKey);
 
+  /// The session key first; a file from before 191 (or a damaged key) falls back to the ten loose keys.
   SavedPlayback readPlayback() {
+    try {
+      final raw = _get<String>(PrefKeys.playbackSession);
+      if (raw != null) return SavedPlayback.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } on Object catch (e, st) {
+      AppLog.w('playback session unreadable, using the old keys', e, st);
+    }
+    return _readLegacyPlayback();
+  }
+
+  SavedPlayback _readLegacyPlayback() {
     final ids = (_get<List<String>>(PrefKeys.lastQueueIds) ?? const [])
         .map(int.tryParse)
         .whereType<int>()
         .toList();
-    final repeat = _enum(PlayRepeat.values, PrefKeys.repeat, PlayRepeat.off);
     return SavedPlayback(
       queueIds: ids,
       index: _get<int>(PrefKeys.lastIndex) ?? 0,
       positionMs: _get<int>(PrefKeys.lastPositionMs) ?? 0,
       volume: _get<double>(PrefKeys.volume) ?? 1.0,
       shuffle: _get<bool>(PrefKeys.shuffle) ?? false,
-      repeat: repeat,
+      repeat: _enum(PlayRepeat.values, PrefKeys.repeat, PlayRepeat.off),
       contextKind: _get<int>(PrefKeys.lastContextKind),
       contextName: _get<String>(PrefKeys.lastContextName),
       // Not a string (a hand-edited file): no key, the queue still comes back.
@@ -1085,28 +1065,9 @@ class SettingsStore {
     );
   }
 
-  Future<void> writePlayback(SavedPlayback s) async {
-    await _prefs.setStringList(PrefKeys.lastQueueIds, [
-      for (final id in s.queueIds) '$id',
-    ]);
-    await _prefs.setInt(PrefKeys.lastQueueUser, s.userAhead);
-    await _prefs.setInt(PrefKeys.lastIndex, s.index);
-    await _prefs.setInt(PrefKeys.lastPositionMs, s.positionMs);
-    await _prefs.setDouble(PrefKeys.volume, s.volume);
-    await _prefs.setBool(PrefKeys.shuffle, s.shuffle);
-    await _prefs.setString(PrefKeys.repeat, s.repeat.name);
-    final kind = s.contextKind, name = s.contextName;
-    await (kind == null
-        ? _prefs.remove(PrefKeys.lastContextKind)
-        : _prefs.setInt(PrefKeys.lastContextKind, kind));
-    await (name == null
-        ? _prefs.remove(PrefKeys.lastContextName)
-        : _prefs.setString(PrefKeys.lastContextName, name));
-    final key = s.listKey;
-    await (key == null
-        ? _prefs.remove(PrefKeys.lastListKey)
-        : _prefs.setString(PrefKeys.lastListKey, key));
-  }
+  /// The whole session in ONE set (F-1301); the ten old keys stay as the last 1.9.0 wrote them.
+  Future<void> writePlayback(SavedPlayback s) =>
+      _prefs.setString(PrefKeys.playbackSession, jsonEncode(s.toJson()));
 
   /// The queue and shuffle mode a restart in the middle of a Jam must find (D-341);
   /// an empty queue means: only the mode. [plus]: Shuffle+ rather than plain shuffle.

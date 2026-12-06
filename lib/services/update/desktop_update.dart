@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../data/settings/json_file_store.dart' show flushDesktopSettings;
 import 'update_target.dart';
 
 typedef DetachedStarter = Future<void> Function(String exe, List<String> args);
@@ -46,6 +47,7 @@ class DesktopUpdate {
   /// back to the browser ([fallback], the asset URL) or could not run.
   Future<bool> install(File f, UpdateTarget t, {Uri? fallback}) async {
     var done = false;
+    await flushDesktopSettings(); // before the setup or the new AppImage can start a process on settings.json
     if (t.kind == UpdateKind.windows) {
       // /CLOSEAPPLICATIONS: running yt-dlp/ffmpeg children may stay locked (to try on Windows).
       done = await _launch(f.path, const [

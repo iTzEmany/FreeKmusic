@@ -1,4 +1,6 @@
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
+import 'package:codecore/data/settings/json_file_store.dart';
+import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/selection_providers.dart';
@@ -11,6 +13,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:io';
 
 import 'support/app_driver.dart';
 
@@ -177,5 +182,36 @@ void main() {
       }
     }
     await app.dispose(tester);
+  });
+
+  // F-300: real files on the real desktop. First launch migrates the plugin's file, then a truncated
+  // settings.json restarts from the .bak.
+  testWidgets('settings file: plugin file migrated, then a truncated settings.json restarts from the .bak', (tester) async {
+    await tester.runAsync(() async {
+      final dir = await Directory.systemTemp.createTemp('codecore-settings');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File(p.join(dir.path, 'shared_preferences.json')).writeAsStringSync('{"flutter.theme":"alba","flutter.onboardingDone":true}');
+
+      Future<(JsonFileStore, SettingsStore)> launch() async {
+        final file = await JsonFileStore.open(dir);
+        installDesktopSettingsFile(file);
+        SharedPreferences.resetStatic(); // a new launch has no cached instance
+        return (file, await SettingsStore.open());
+      }
+
+      var (file, store) = await launch();
+      expect(store.readSettings().theme, 'alba', reason: 'migrated from the plugin file');
+      await file.makeBackup();
+      await store.writeSettings(store.readSettings().copyWith(theme: 'notte'));
+      await file.close();
+
+      final main = File(p.join(dir.path, 'settings.json'));
+      main.writeAsStringSync(main.readAsStringSync().substring(0, 10));
+      (file, store) = await launch();
+      expect(file.notice, 'settings_restored_from_backup');
+      expect(store.readSettings().theme, 'alba', reason: 'values of the copy');
+      await file.close();
+      desktopSettingsFile = null;
+    });
   });
 }

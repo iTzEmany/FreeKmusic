@@ -15450,6 +15450,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.'**
   String get databaseErrorBody;
+
+  /// No description provided for @settingsNoticeBackup.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni ripristinate dalla copia di riserva'**
+  String get settingsNoticeBackup;
+
+  /// No description provided for @settingsNoticePlugin.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni ripristinate dal file precedente'**
+  String get settingsNoticePlugin;
+
+  /// No description provided for @settingsNoticeReset.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni azzerate: il file era illeggibile'**
+  String get settingsNoticeReset;
 }
 
 class _AppLocalizationsDelegate

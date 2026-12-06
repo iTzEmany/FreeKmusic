@@ -122,12 +122,18 @@ class ResumeReceiver : BroadcastReceiver() {
         }
 
         /**
-         * Dart saves the queue with shared_preferences. shortcut: a list is stored as a
-         * prefix plus JSON, so «empty» is read from the text; upgrade if the plugin changes it.
+         * Dart saves the queue in one JSON string, `flutter.playbackSession` (F-1301); an install from before
+         * that only has the list `flutter.lastQueueIds` (prefix plus JSON), used while the session is absent.
+         * shortcut: both are read as text, not decoded; upgrade if the plugin or the session format changes.
          */
         fun queueSaved(ctx: Context): Boolean {
-            val v = ctx.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-                .getString("flutter.lastQueueIds", null) ?: return false
+            val p = ctx.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            return queueSavedFrom(p.getString("flutter.playbackSession", null), p.getString("flutter.lastQueueIds", null))
+        }
+
+        internal fun queueSavedFrom(session: String?, legacyIds: String?): Boolean {
+            if (session != null) return Regex("\"ids\"\\s*:\\s*\\[\\s*[^\\]\\s]").containsMatchIn(session)
+            val v = legacyIds ?: return false
             return v.trimEnd().let { it.isNotEmpty() && !it.endsWith("[]") }
         }
     }

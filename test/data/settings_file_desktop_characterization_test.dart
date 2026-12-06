@@ -1,26 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:codecore/data/settings/json_file_store.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// The desktop implementation of the plugin and its file: not direct dependencies, the test needs the real reader.
-// ignore: depend_on_referenced_packages
-import 'package:path_provider_linux/path_provider_linux.dart';
-// ignore: depend_on_referenced_packages
-import 'package:shared_preferences_linux/shared_preferences_linux.dart';
-// ignore: depend_on_referenced_packages
-import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../support/settings_fixture.dart' show kNonDefaultSettings, loadPrefsFixture;
-
-class _Dir extends PathProviderLinux {
-  _Dir(this.path);
-  final String path;
-
-  @override
-  Future<String?> getApplicationSupportPath() async => path;
-}
 
 void main() {
   late Directory dir;
@@ -29,47 +15,62 @@ void main() {
   setUp(() {
     dir = Directory.systemTemp.createTempSync('prefs_desktop_');
     file = File('${dir.path}/shared_preferences.json');
-    final linux = SharedPreferencesLinux()..pathProvider = _Dir(dir.path);
-    SharedPreferencesStorePlatform.instance = linux;
     SharedPreferences.resetStatic();
   });
 
   tearDown(() {
+    desktopSettingsFile = null;
     dir.deleteSync(recursive: true);
     SharedPreferences.setMockInitialValues({});
   });
 
   test('the file of the plugin holds `flutter.`-prefixed keys: the 1.9.0 fixture reads into the frozen AppSettings', () async {
     file.writeAsStringSync(jsonEncode({for (final e in loadPrefsFixture().entries) 'flutter.${e.key}': e.value}));
+    installDesktopSettingsFile(await JsonFileStore.open(dir));
     final store = await SettingsStore.open();
     expect(store.readSettings().theme, kNonDefaultSettings.theme);
     expect(store.readSettings().smartMixOff, kNonDefaultSettings.smartMixOff);
     expect(store.readSettings().eqSpeaker.custom, [1.5, -2.0]);
   });
 
-  // CHAR-DEFECT F-300: flips on purpose in phase 191 (our own settings file: temp + rename, `.bak` read when the file is broken)
-  test('F-300: a truncated shared_preferences.json makes SharedPreferences.getInstance (and SettingsStore.open) throw', () async {
+  // F-300 flipped in phase 191: our own settings file; the plugin's file is read once as text and never touched.
+  test('F-300: a truncated shared_preferences.json no longer stops SettingsStore.open: defaults, a notice, the file left alone', () async {
     final good = jsonEncode({for (final e in loadPrefsFixture().entries) 'flutter.${e.key}': e.value});
-    file.writeAsStringSync(good.substring(0, good.length ~/ 2)); // a write cut by a crash or a full disk
-    await expectLater(SharedPreferences.getInstance(), throwsA(isA<FormatException>()));
-    SharedPreferences.resetStatic();
-    await expectLater(SettingsStore.open(), throwsA(isA<FormatException>()));
+    final cut = good.substring(0, good.length ~/ 2); // a write cut by a crash or a full disk
+    file.writeAsStringSync(cut);
+    final json = await JsonFileStore.open(dir);
+    installDesktopSettingsFile(json);
+    expect(json.notice, 'settings_reset');
+    final store = await SettingsStore.open();
+    expect(store.readSettings().theme, const AppSettings().theme);
+    expect(file.readAsStringSync(), cut);
   });
 
-  // CHAR-DEFECT F-300: flips on purpose in phase 191 (a broken file no longer loses the settings or stops the start)
-  test('F-300: an empty file reads as no settings, so the next write replaces everything that was there', () async {
+  test('F-300: an empty plugin file is a broken one: the next write goes to settings.json, the plugin file stays', () async {
     file.writeAsStringSync('');
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getKeys(), isEmpty);
-  });
-
-  // CHAR-DEFECT F-300: flips on purpose in phase 191 (writes go to a temp file, then rename: no half-written file, no whole-file rewrite per key)
-  test('F-300: every set rewrites the whole file in place', () async {
-    file.writeAsStringSync(jsonEncode({'flutter.theme': 'oled'}));
+    final json = await JsonFileStore.open(dir);
+    installDesktopSettingsFile(json);
+    expect(json.notice, 'settings_reset');
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('accent', 'rosso');
-    final onDisk = jsonDecode(file.readAsStringSync()) as Map;
-    expect(onDisk, {'flutter.theme': 'oled', 'flutter.accent': 'rosso'});
-    expect(dir.listSync().map((e) => e.path.split(Platform.pathSeparator).last), ['shared_preferences.json']);
+    await json.flush();
+    expect(file.readAsStringSync(), '');
+    expect((jsonDecode(File('${dir.path}/settings.json').readAsStringSync()) as Map)['values'], {'accent': 'rosso'});
+  });
+
+  test('F-300: sets go to settings.json by temp + rename (grouped), the plugin file is not rewritten', () async {
+    final before = jsonEncode({'flutter.theme': 'oled'});
+    file.writeAsStringSync(before);
+    final json = await JsonFileStore.open(dir);
+    installDesktopSettingsFile(json);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('theme'), 'oled'); // migrated
+    await prefs.setString('accent', 'rosso');
+    await json.flush();
+    final onDisk = jsonDecode(File('${dir.path}/settings.json').readAsStringSync()) as Map;
+    expect(onDisk['values'], {'theme': 'oled', 'accent': 'rosso'});
+    expect(onDisk['migratedFrom'], 'shared_preferences.json');
+    expect(file.readAsStringSync(), before);
+    expect(dir.listSync().map((e) => e.path.split(Platform.pathSeparator).last).toSet(), {'shared_preferences.json', 'settings.json'});
   });
 }

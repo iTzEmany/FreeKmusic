@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import '../../core/app_log.dart';
+import '../../data/settings/json_file_store.dart' show flushDesktopSettings;
 import '../update/desktop_update.dart';
 import '../update/update_target.dart';
 
@@ -67,6 +68,7 @@ class DesktopRestart implements AppRestart {
     // A Flatpak sandbox cannot relaunch itself from inside.
     if (target?.kind == UpdateKind.flatpak) return false;
     final exe = target?.kind == UpdateKind.appImage ? _env['APPIMAGE']! : _exe;
+    await flushDesktopSettings(); // before the new process opens settings.json
     try {
       await _start(exe, const []);
     } on Object catch (e, st) {
@@ -78,5 +80,8 @@ class DesktopRestart implements AppRestart {
   }
 
   @override
-  Future<void> quit() async => _exit(0);
+  Future<void> quit() async {
+    await flushDesktopSettings();
+    _exit(0);
+  }
 }

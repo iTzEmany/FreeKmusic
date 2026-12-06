@@ -9969,4 +9969,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get databaseErrorBody =>
       'Something went wrong while opening this app’s data. Restart the app; if the error stays, reinstall the latest version or restore a backup.';
+
+  @override
+  String get settingsNoticeBackup => 'Settings restored from the backup copy';
+
+  @override
+  String get settingsNoticePlugin => 'Settings restored from the previous file';
+
+  @override
+  String get settingsNoticeReset => 'Settings reset: the file was unreadable';
 }

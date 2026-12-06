@@ -74,6 +74,7 @@ const kMergeSkippedKeys = {
   PrefKeys.reviewDismissed, // track ids
   PrefKeys.reviewChecked, // track ids
   PrefKeys.lastQueueIds, // track ids of the saved queue
+  PrefKeys.playbackSession, // the saved session (ids of this library)
   PrefKeys.lastQueueUser,
   PrefKeys.lastIndex,
   PrefKeys.lastPositionMs,
@@ -307,6 +308,9 @@ Future<bool> applyPendingRestore({
     for (final k in kIdKeyedKeys) {
       await prefs.remove(k);
     }
+    // This device's saved session names the replaced database's tracks; a backup from before 191 carries none, and
+    // the session would then win over the backup's own `lastQueueIds`. One with a session sets it again below.
+    await prefs.remove(PrefKeys.playbackSession);
     // The per-track preferences that arrive are copied into the restored database at this start (F-306).
     await prefs.remove(idPrefsImportedKey);
 

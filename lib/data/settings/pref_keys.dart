@@ -97,6 +97,7 @@ abstract final class PrefKeys {
   static const offlinePlaylists = 'offlinePlaylists';
   static const onboardingFinished = 'onboardingFinished';
   static const pauseOnZeroVolume = 'pauseOnZeroVolume';
+  static const playbackSession = 'playbackSession';
   static const playbackSpeed = 'playbackSpeed';
   static const playlistShuffles = 'playlistShuffles';
   static const playlistSorts = 'playlistSorts';

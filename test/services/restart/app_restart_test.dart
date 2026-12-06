@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/settings/json_file_store.dart';
 import 'package:codecore/services/restart/app_restart.dart';
 
 void main() {
@@ -62,6 +63,20 @@ void main() {
     expect(await make({'APPIMAGE': ''}).restart(), isTrue);
     expect(started, ['/opt/app/codecore']);
     expect(exits, [0]);
+  });
+
+  test('desktop: the pending settings are flushed BEFORE the new process starts', () async {
+    final tmp = Directory.systemTemp.createTempSync('rs_');
+    final store = await JsonFileStore.open(tmp, writer: (_) async => events.add('flush'));
+    addTearDown(() async {
+      desktopSettingsFile = null;
+      await store.close();
+      tmp.deleteSync(recursive: true);
+    });
+    desktopSettingsFile = store;
+    await store.setInt('a', 1);
+    expect(await make({'APPIMAGE': ''}).restart(), isTrue);
+    expect(events, ['flush', 'start', 'exit']);
   });
 
   test('desktop: an inherited \$APPIMAGE with the executable outside the mount is ignored', () async {

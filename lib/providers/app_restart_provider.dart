@@ -5,6 +5,7 @@ import 'dart:ui' show AppExitType;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/settings/json_file_store.dart' show flushDesktopSettings;
 import '../services/restart/app_restart.dart';
 import 'player_providers.dart' show playbackPersistenceProvider;
 import 'tray_providers.dart';
@@ -19,6 +20,7 @@ final quitAppProvider = Provider<Future<void> Function()>(
   (ref) => () async {
     ref.read(trayServiceProvider)?.dispose();
     await ref.read(playbackPersistenceProvider)?.flush();
+    await flushDesktopSettings();
     await ServicesBinding.instance.exitApplication(AppExitType.required);
   },
 );

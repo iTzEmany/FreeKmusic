@@ -43,7 +43,7 @@ const _deviceBoundPrefixes = {'savedOnlinePlaylist.', 'importDownloadToo.'};
 const _idBound = {
   'playlistSorts', 'playlistShuffles', 'smartMixOff', 'unsyncedLyrics', 'manualRomanization', 'handWrittenLyrics',
   'reviewDismissed', 'reviewChecked', 'notDuplicates', 'jamAside', 'lastQueueIds', 'lastQueueUser', 'lastIndex',
-  'lastContextKind', 'lastContextName', 'lastListKey',
+  'lastContextKind', 'lastContextName', 'lastListKey', 'playbackSession',
   'offlinePlaylists', // `s:<id>`; not in kMergeSkippedKeys today (F-1202)
 };
 
@@ -109,7 +109,7 @@ bool _isDynamic(String k) => _deviceBoundPrefixes.any(k.startsWith);
 const _listedFamilies = {'speakerJam.', 'widget.'};
 
 /// Literals that look like keys in prefs files but are not preference keys.
-const _notPrefKeys = {'VALID_TOKEN_REQUIRED'}; // deezer_gw_client: `error.containsKey(...)` on a JSON map
+const _notPrefKeys = {'VALID_TOKEN_REQUIRED', 'flutter.'}; // deezer_gw_client: `error.containsKey(...)` on a JSON map; `flutter.` is the shared_preferences plugin prefix, not a key
 
 /// The key literals one source file hands to a preferences call, or declares as key constants.
 Set<String> _keysIn(String src) {
@@ -168,13 +168,13 @@ void main() {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
       'synced': 28,
       'device-bound': 46,
-      'id-bound': 17,
+      'id-bound': 18,
       'skipped-in-merge': 4,
       'volatile': 7,
       'backup-only': 51,
       'removed': 8,
     });
-    expect(_known.length, 161);
+    expect(_known.length, 162);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -227,6 +227,6 @@ void main() {
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
     // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609) and `idPrefsImported` (F-306).
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'podcastsBackground', 'idPrefsImported'}));
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'podcastsBackground', 'idPrefsImported', 'playbackSession'}));
   });
 }

@@ -10076,4 +10076,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get databaseErrorBody =>
       'Une erreur s’est produite à l’ouverture des données de l’app. Redémarre l’app ; si l’erreur persiste, réinstalle la version la plus récente ou restaure une sauvegarde.';
+
+  @override
+  String get settingsNoticeBackup =>
+      'Réglages restaurés depuis la copie de secours';
+
+  @override
+  String get settingsNoticePlugin =>
+      'Réglages restaurés depuis le fichier précédent';
+
+  @override
+  String get settingsNoticeReset =>
+      'Réglages réinitialisés : le fichier était illisible';
 }
