@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../data/repositories/review_queries.dart';
+import '../data/repositories/track_marks_repository.dart' show TrackMark;
 import '../services/online/enrichment_service.dart' show EnrichField;
 import '../services/online/query_match.dart';
 import '../services/online/second_opinion.dart';
@@ -27,12 +28,18 @@ final secondOpinionProvider = Provider<SecondOpinion>(
 /// The tracks YouTube Music already gave its second opinion on (kept in the
 /// settings): opening «Da revisionare» does not ask for them again.
 class ReviewCheckedNotifier extends Notifier<Set<int>> {
+  late Future<void> loaded;
+
   @override
-  Set<int> build() => ref.read(settingsStoreProvider).readReviewChecked();
+  Set<int> build() {
+    loaded = loadMarks(ref, TrackMark.reviewChecked, (s) => state = s);
+    return const {};
+  }
 
   Future<void> add(int id) async {
+    await loaded;
     state = {...state, id};
-    await ref.read(settingsStoreProvider).writeReviewChecked(state);
+    await ref.read(trackMarksRepositoryProvider).setMark(id, TrackMark.reviewChecked, true);
   }
 }
 
@@ -101,6 +108,8 @@ class SecondOpinionNotifier extends Notifier<SecondOpinionState> {
   /// track that still has a hole is asked again. Does nothing while a run is
   /// going or YouTube Music is resting after a «too many requests».
   Future<void> run(List<int> ids, {bool force = false}) async {
+    await ref.read(reviewCheckedProvider.notifier).loaded; // after a start the marks are still loading
+    if (!ref.mounted) return;
     final cooldown = ref.read(sourceCooldownProvider);
     if (state.running || ids.isEmpty || cooldown.isPaused(MediaKind.ytmSong)) return;
     final checked = ref.read(reviewCheckedProvider);

@@ -16,6 +16,7 @@ class RomanizationOps {
   /// blank text saves nothing. Leading blank lines are part of the text.
   Future<Future<void> Function()?> save(int id, String raw) async {
     if (raw.trim().isEmpty) return null;
+    await _store.loaded;
     final before = _ref.read(manualRomanizationProvider)[id];
     await _store.setText(id, raw);
     return () => _store.setText(id, before);
@@ -23,6 +24,7 @@ class RomanizationOps {
 
   /// Removes the typed transliteration of [id].
   Future<Future<void> Function()?> delete(int id) async {
+    await _store.loaded;
     final before = _ref.read(manualRomanizationProvider)[id];
     if (before == null) return null;
     await _store.setText(id, null);

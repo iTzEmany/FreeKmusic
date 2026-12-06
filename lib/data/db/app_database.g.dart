@@ -14814,6 +14814,669 @@ class DeviceTracksCompanion extends UpdateCompanion<DeviceTrack> {
   }
 }
 
+class $TrackUserMarksTable extends TrackUserMarks
+    with TableInfo<$TrackUserMarksTable, TrackUserMark> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrackUserMarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _romanizationMeta = const VerificationMeta(
+    'romanization',
+  );
+  @override
+  late final GeneratedColumn<String> romanization = GeneratedColumn<String>(
+    'romanization',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lyricsHandWrittenMeta = const VerificationMeta(
+    'lyricsHandWritten',
+  );
+  @override
+  late final GeneratedColumn<bool> lyricsHandWritten = GeneratedColumn<bool>(
+    'lyrics_hand_written',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lyrics_hand_written" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _lyricsUnsyncedMeta = const VerificationMeta(
+    'lyricsUnsynced',
+  );
+  @override
+  late final GeneratedColumn<bool> lyricsUnsynced = GeneratedColumn<bool>(
+    'lyrics_unsynced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lyrics_unsynced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reviewDismissedMeta = const VerificationMeta(
+    'reviewDismissed',
+  );
+  @override
+  late final GeneratedColumn<bool> reviewDismissed = GeneratedColumn<bool>(
+    'review_dismissed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("review_dismissed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reviewCheckedMeta = const VerificationMeta(
+    'reviewChecked',
+  );
+  @override
+  late final GeneratedColumn<bool> reviewChecked = GeneratedColumn<bool>(
+    'review_checked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("review_checked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    trackId,
+    romanization,
+    lyricsHandWritten,
+    lyricsUnsynced,
+    reviewDismissed,
+    reviewChecked,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'track_user_marks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrackUserMark> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    }
+    if (data.containsKey('romanization')) {
+      context.handle(
+        _romanizationMeta,
+        romanization.isAcceptableOrUnknown(
+          data['romanization']!,
+          _romanizationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lyrics_hand_written')) {
+      context.handle(
+        _lyricsHandWrittenMeta,
+        lyricsHandWritten.isAcceptableOrUnknown(
+          data['lyrics_hand_written']!,
+          _lyricsHandWrittenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lyrics_unsynced')) {
+      context.handle(
+        _lyricsUnsyncedMeta,
+        lyricsUnsynced.isAcceptableOrUnknown(
+          data['lyrics_unsynced']!,
+          _lyricsUnsyncedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_dismissed')) {
+      context.handle(
+        _reviewDismissedMeta,
+        reviewDismissed.isAcceptableOrUnknown(
+          data['review_dismissed']!,
+          _reviewDismissedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_checked')) {
+      context.handle(
+        _reviewCheckedMeta,
+        reviewChecked.isAcceptableOrUnknown(
+          data['review_checked']!,
+          _reviewCheckedMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {trackId};
+  @override
+  TrackUserMark map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrackUserMark(
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}track_id'],
+      )!,
+      romanization: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}romanization'],
+      ),
+      lyricsHandWritten: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lyrics_hand_written'],
+      )!,
+      lyricsUnsynced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lyrics_unsynced'],
+      )!,
+      reviewDismissed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}review_dismissed'],
+      )!,
+      reviewChecked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}review_checked'],
+      )!,
+    );
+  }
+
+  @override
+  $TrackUserMarksTable createAlias(String alias) {
+    return $TrackUserMarksTable(attachedDatabase, alias);
+  }
+}
+
+class TrackUserMark extends DataClass implements Insertable<TrackUserMark> {
+  final int trackId;
+
+  /// Transliteration typed by hand, one line per lyrics line (`manualRomanization`).
+  final String? romanization;
+  final bool lyricsHandWritten;
+  final bool lyricsUnsynced;
+  final bool reviewDismissed;
+  final bool reviewChecked;
+  const TrackUserMark({
+    required this.trackId,
+    this.romanization,
+    required this.lyricsHandWritten,
+    required this.lyricsUnsynced,
+    required this.reviewDismissed,
+    required this.reviewChecked,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['track_id'] = Variable<int>(trackId);
+    if (!nullToAbsent || romanization != null) {
+      map['romanization'] = Variable<String>(romanization);
+    }
+    map['lyrics_hand_written'] = Variable<bool>(lyricsHandWritten);
+    map['lyrics_unsynced'] = Variable<bool>(lyricsUnsynced);
+    map['review_dismissed'] = Variable<bool>(reviewDismissed);
+    map['review_checked'] = Variable<bool>(reviewChecked);
+    return map;
+  }
+
+  TrackUserMarksCompanion toCompanion(bool nullToAbsent) {
+    return TrackUserMarksCompanion(
+      trackId: Value(trackId),
+      romanization: romanization == null && nullToAbsent
+          ? const Value.absent()
+          : Value(romanization),
+      lyricsHandWritten: Value(lyricsHandWritten),
+      lyricsUnsynced: Value(lyricsUnsynced),
+      reviewDismissed: Value(reviewDismissed),
+      reviewChecked: Value(reviewChecked),
+    );
+  }
+
+  factory TrackUserMark.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrackUserMark(
+      trackId: serializer.fromJson<int>(json['trackId']),
+      romanization: serializer.fromJson<String?>(json['romanization']),
+      lyricsHandWritten: serializer.fromJson<bool>(json['lyricsHandWritten']),
+      lyricsUnsynced: serializer.fromJson<bool>(json['lyricsUnsynced']),
+      reviewDismissed: serializer.fromJson<bool>(json['reviewDismissed']),
+      reviewChecked: serializer.fromJson<bool>(json['reviewChecked']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'trackId': serializer.toJson<int>(trackId),
+      'romanization': serializer.toJson<String?>(romanization),
+      'lyricsHandWritten': serializer.toJson<bool>(lyricsHandWritten),
+      'lyricsUnsynced': serializer.toJson<bool>(lyricsUnsynced),
+      'reviewDismissed': serializer.toJson<bool>(reviewDismissed),
+      'reviewChecked': serializer.toJson<bool>(reviewChecked),
+    };
+  }
+
+  TrackUserMark copyWith({
+    int? trackId,
+    Value<String?> romanization = const Value.absent(),
+    bool? lyricsHandWritten,
+    bool? lyricsUnsynced,
+    bool? reviewDismissed,
+    bool? reviewChecked,
+  }) => TrackUserMark(
+    trackId: trackId ?? this.trackId,
+    romanization: romanization.present ? romanization.value : this.romanization,
+    lyricsHandWritten: lyricsHandWritten ?? this.lyricsHandWritten,
+    lyricsUnsynced: lyricsUnsynced ?? this.lyricsUnsynced,
+    reviewDismissed: reviewDismissed ?? this.reviewDismissed,
+    reviewChecked: reviewChecked ?? this.reviewChecked,
+  );
+  TrackUserMark copyWithCompanion(TrackUserMarksCompanion data) {
+    return TrackUserMark(
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      romanization: data.romanization.present
+          ? data.romanization.value
+          : this.romanization,
+      lyricsHandWritten: data.lyricsHandWritten.present
+          ? data.lyricsHandWritten.value
+          : this.lyricsHandWritten,
+      lyricsUnsynced: data.lyricsUnsynced.present
+          ? data.lyricsUnsynced.value
+          : this.lyricsUnsynced,
+      reviewDismissed: data.reviewDismissed.present
+          ? data.reviewDismissed.value
+          : this.reviewDismissed,
+      reviewChecked: data.reviewChecked.present
+          ? data.reviewChecked.value
+          : this.reviewChecked,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackUserMark(')
+          ..write('trackId: $trackId, ')
+          ..write('romanization: $romanization, ')
+          ..write('lyricsHandWritten: $lyricsHandWritten, ')
+          ..write('lyricsUnsynced: $lyricsUnsynced, ')
+          ..write('reviewDismissed: $reviewDismissed, ')
+          ..write('reviewChecked: $reviewChecked')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    trackId,
+    romanization,
+    lyricsHandWritten,
+    lyricsUnsynced,
+    reviewDismissed,
+    reviewChecked,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrackUserMark &&
+          other.trackId == this.trackId &&
+          other.romanization == this.romanization &&
+          other.lyricsHandWritten == this.lyricsHandWritten &&
+          other.lyricsUnsynced == this.lyricsUnsynced &&
+          other.reviewDismissed == this.reviewDismissed &&
+          other.reviewChecked == this.reviewChecked);
+}
+
+class TrackUserMarksCompanion extends UpdateCompanion<TrackUserMark> {
+  final Value<int> trackId;
+  final Value<String?> romanization;
+  final Value<bool> lyricsHandWritten;
+  final Value<bool> lyricsUnsynced;
+  final Value<bool> reviewDismissed;
+  final Value<bool> reviewChecked;
+  const TrackUserMarksCompanion({
+    this.trackId = const Value.absent(),
+    this.romanization = const Value.absent(),
+    this.lyricsHandWritten = const Value.absent(),
+    this.lyricsUnsynced = const Value.absent(),
+    this.reviewDismissed = const Value.absent(),
+    this.reviewChecked = const Value.absent(),
+  });
+  TrackUserMarksCompanion.insert({
+    this.trackId = const Value.absent(),
+    this.romanization = const Value.absent(),
+    this.lyricsHandWritten = const Value.absent(),
+    this.lyricsUnsynced = const Value.absent(),
+    this.reviewDismissed = const Value.absent(),
+    this.reviewChecked = const Value.absent(),
+  });
+  static Insertable<TrackUserMark> custom({
+    Expression<int>? trackId,
+    Expression<String>? romanization,
+    Expression<bool>? lyricsHandWritten,
+    Expression<bool>? lyricsUnsynced,
+    Expression<bool>? reviewDismissed,
+    Expression<bool>? reviewChecked,
+  }) {
+    return RawValuesInsertable({
+      if (trackId != null) 'track_id': trackId,
+      if (romanization != null) 'romanization': romanization,
+      if (lyricsHandWritten != null) 'lyrics_hand_written': lyricsHandWritten,
+      if (lyricsUnsynced != null) 'lyrics_unsynced': lyricsUnsynced,
+      if (reviewDismissed != null) 'review_dismissed': reviewDismissed,
+      if (reviewChecked != null) 'review_checked': reviewChecked,
+    });
+  }
+
+  TrackUserMarksCompanion copyWith({
+    Value<int>? trackId,
+    Value<String?>? romanization,
+    Value<bool>? lyricsHandWritten,
+    Value<bool>? lyricsUnsynced,
+    Value<bool>? reviewDismissed,
+    Value<bool>? reviewChecked,
+  }) {
+    return TrackUserMarksCompanion(
+      trackId: trackId ?? this.trackId,
+      romanization: romanization ?? this.romanization,
+      lyricsHandWritten: lyricsHandWritten ?? this.lyricsHandWritten,
+      lyricsUnsynced: lyricsUnsynced ?? this.lyricsUnsynced,
+      reviewDismissed: reviewDismissed ?? this.reviewDismissed,
+      reviewChecked: reviewChecked ?? this.reviewChecked,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (trackId.present) {
+      map['track_id'] = Variable<int>(trackId.value);
+    }
+    if (romanization.present) {
+      map['romanization'] = Variable<String>(romanization.value);
+    }
+    if (lyricsHandWritten.present) {
+      map['lyrics_hand_written'] = Variable<bool>(lyricsHandWritten.value);
+    }
+    if (lyricsUnsynced.present) {
+      map['lyrics_unsynced'] = Variable<bool>(lyricsUnsynced.value);
+    }
+    if (reviewDismissed.present) {
+      map['review_dismissed'] = Variable<bool>(reviewDismissed.value);
+    }
+    if (reviewChecked.present) {
+      map['review_checked'] = Variable<bool>(reviewChecked.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackUserMarksCompanion(')
+          ..write('trackId: $trackId, ')
+          ..write('romanization: $romanization, ')
+          ..write('lyricsHandWritten: $lyricsHandWritten, ')
+          ..write('lyricsUnsynced: $lyricsUnsynced, ')
+          ..write('reviewDismissed: $reviewDismissed, ')
+          ..write('reviewChecked: $reviewChecked')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $NotDuplicatePairsTable extends NotDuplicatePairs
+    with TableInfo<$NotDuplicatePairsTable, NotDuplicatePair> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotDuplicatePairsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _trackAMeta = const VerificationMeta('trackA');
+  @override
+  late final GeneratedColumn<int> trackA = GeneratedColumn<int>(
+    'track_a',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _trackBMeta = const VerificationMeta('trackB');
+  @override
+  late final GeneratedColumn<int> trackB = GeneratedColumn<int>(
+    'track_b',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [trackA, trackB];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'not_duplicate_pairs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NotDuplicatePair> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('track_a')) {
+      context.handle(
+        _trackAMeta,
+        trackA.isAcceptableOrUnknown(data['track_a']!, _trackAMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackAMeta);
+    }
+    if (data.containsKey('track_b')) {
+      context.handle(
+        _trackBMeta,
+        trackB.isAcceptableOrUnknown(data['track_b']!, _trackBMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackBMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {trackA, trackB};
+  @override
+  NotDuplicatePair map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotDuplicatePair(
+      trackA: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}track_a'],
+      )!,
+      trackB: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}track_b'],
+      )!,
+    );
+  }
+
+  @override
+  $NotDuplicatePairsTable createAlias(String alias) {
+    return $NotDuplicatePairsTable(attachedDatabase, alias);
+  }
+}
+
+class NotDuplicatePair extends DataClass
+    implements Insertable<NotDuplicatePair> {
+  final int trackA;
+  final int trackB;
+  const NotDuplicatePair({required this.trackA, required this.trackB});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['track_a'] = Variable<int>(trackA);
+    map['track_b'] = Variable<int>(trackB);
+    return map;
+  }
+
+  NotDuplicatePairsCompanion toCompanion(bool nullToAbsent) {
+    return NotDuplicatePairsCompanion(
+      trackA: Value(trackA),
+      trackB: Value(trackB),
+    );
+  }
+
+  factory NotDuplicatePair.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotDuplicatePair(
+      trackA: serializer.fromJson<int>(json['trackA']),
+      trackB: serializer.fromJson<int>(json['trackB']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'trackA': serializer.toJson<int>(trackA),
+      'trackB': serializer.toJson<int>(trackB),
+    };
+  }
+
+  NotDuplicatePair copyWith({int? trackA, int? trackB}) => NotDuplicatePair(
+    trackA: trackA ?? this.trackA,
+    trackB: trackB ?? this.trackB,
+  );
+  NotDuplicatePair copyWithCompanion(NotDuplicatePairsCompanion data) {
+    return NotDuplicatePair(
+      trackA: data.trackA.present ? data.trackA.value : this.trackA,
+      trackB: data.trackB.present ? data.trackB.value : this.trackB,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotDuplicatePair(')
+          ..write('trackA: $trackA, ')
+          ..write('trackB: $trackB')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(trackA, trackB);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotDuplicatePair &&
+          other.trackA == this.trackA &&
+          other.trackB == this.trackB);
+}
+
+class NotDuplicatePairsCompanion extends UpdateCompanion<NotDuplicatePair> {
+  final Value<int> trackA;
+  final Value<int> trackB;
+  final Value<int> rowid;
+  const NotDuplicatePairsCompanion({
+    this.trackA = const Value.absent(),
+    this.trackB = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NotDuplicatePairsCompanion.insert({
+    required int trackA,
+    required int trackB,
+    this.rowid = const Value.absent(),
+  }) : trackA = Value(trackA),
+       trackB = Value(trackB);
+  static Insertable<NotDuplicatePair> custom({
+    Expression<int>? trackA,
+    Expression<int>? trackB,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (trackA != null) 'track_a': trackA,
+      if (trackB != null) 'track_b': trackB,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NotDuplicatePairsCompanion copyWith({
+    Value<int>? trackA,
+    Value<int>? trackB,
+    Value<int>? rowid,
+  }) {
+    return NotDuplicatePairsCompanion(
+      trackA: trackA ?? this.trackA,
+      trackB: trackB ?? this.trackB,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (trackA.present) {
+      map['track_a'] = Variable<int>(trackA.value);
+    }
+    if (trackB.present) {
+      map['track_b'] = Variable<int>(trackB.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotDuplicatePairsCompanion(')
+          ..write('trackA: $trackA, ')
+          ..write('trackB: $trackB, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14859,6 +15522,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DeviceInventoriesTable deviceInventories =
       $DeviceInventoriesTable(this);
   late final $DeviceTracksTable deviceTracks = $DeviceTracksTable(this);
+  late final $TrackUserMarksTable trackUserMarks = $TrackUserMarksTable(this);
+  late final $NotDuplicatePairsTable notDuplicatePairs =
+      $NotDuplicatePairsTable(this);
   late final Index tracksAlbumKey = Index(
     'tracks_album_key',
     'CREATE INDEX tracks_album_key ON tracks (album_key)',
@@ -14931,6 +15597,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'device_tracks_track',
     'CREATE INDEX device_tracks_track ON device_tracks (track_id)',
   );
+  late final Index notDuplicatePairsB = Index(
+    'not_duplicate_pairs_b',
+    'CREATE INDEX not_duplicate_pairs_b ON not_duplicate_pairs (track_b)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14965,6 +15635,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     offlineFiles,
     deviceInventories,
     deviceTracks,
+    trackUserMarks,
+    notDuplicatePairs,
     tracksAlbumKey,
     tracksArtist,
     tracksFavorite,
@@ -14983,6 +15655,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activityLogAt,
     trackGenresGenre,
     deviceTracksTrack,
+    notDuplicatePairsB,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -15090,6 +15763,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('device_tracks', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('track_user_marks', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('not_duplicate_pairs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('not_duplicate_pairs', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -15357,6 +16051,24 @@ final class $$TracksTableReferences
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_deviceTracksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TrackUserMarksTable, List<TrackUserMark>>
+  _trackUserMarksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.trackUserMarks,
+    aliasName: 'tracks__id__track_user_marks__track_id',
+  );
+
+  $$TrackUserMarksTableProcessedTableManager get trackUserMarksRefs {
+    final manager = $$TrackUserMarksTableTableManager(
+      $_db,
+      $_db.trackUserMarks,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_trackUserMarksRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -15808,6 +16520,31 @@ class $$TracksTableFilterComposer
           }) => $$DeviceTracksTableFilterComposer(
             $db: $db,
             $table: $db.deviceTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> trackUserMarksRefs(
+    Expression<bool> Function($$TrackUserMarksTableFilterComposer f) f,
+  ) {
+    final $$TrackUserMarksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trackUserMarks,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackUserMarksTableFilterComposer(
+            $db: $db,
+            $table: $db.trackUserMarks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -16452,6 +17189,31 @@ class $$TracksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> trackUserMarksRefs<T extends Object>(
+    Expression<T> Function($$TrackUserMarksTableAnnotationComposer a) f,
+  ) {
+    final $$TrackUserMarksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trackUserMarks,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackUserMarksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trackUserMarks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TracksTableTableManager
@@ -16477,6 +17239,7 @@ class $$TracksTableTableManager
             bool trackEnrichRefs,
             bool trackGenresRefs,
             bool deviceTracksRefs,
+            bool trackUserMarksRefs,
           })
         > {
   $$TracksTableTableManager(_$AppDatabase db, $TracksTable table)
@@ -16693,6 +17456,7 @@ class $$TracksTableTableManager
                 trackEnrichRefs = false,
                 trackGenresRefs = false,
                 deviceTracksRefs = false,
+                trackUserMarksRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -16706,6 +17470,7 @@ class $$TracksTableTableManager
                     if (trackEnrichRefs) db.trackEnrich,
                     if (trackGenresRefs) db.trackGenres,
                     if (deviceTracksRefs) db.deviceTracks,
+                    if (trackUserMarksRefs) db.trackUserMarks,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -16891,6 +17656,27 @@ class $$TracksTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (trackUserMarksRefs)
+                        await $_getPrefetchedData<
+                          Track,
+                          $TracksTable,
+                          TrackUserMark
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TracksTableReferences
+                              ._trackUserMarksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).trackUserMarksRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.trackId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -16921,6 +17707,7 @@ typedef $$TracksTableProcessedTableManager =
         bool trackEnrichRefs,
         bool trackGenresRefs,
         bool deviceTracksRefs,
+        bool trackUserMarksRefs,
       })
     >;
 typedef $$FoldersTableCreateCompanionBuilder = FoldersCompanion Function({
@@ -25801,6 +26588,706 @@ typedef $$DeviceTracksTableProcessedTableManager =
       DeviceTrack,
       PrefetchHooks Function({bool trackId})
     >;
+typedef $$TrackUserMarksTableCreateCompanionBuilder =
+    TrackUserMarksCompanion Function({
+      Value<int> trackId,
+      Value<String?> romanization,
+      Value<bool> lyricsHandWritten,
+      Value<bool> lyricsUnsynced,
+      Value<bool> reviewDismissed,
+      Value<bool> reviewChecked,
+    });
+typedef $$TrackUserMarksTableUpdateCompanionBuilder =
+    TrackUserMarksCompanion Function({
+      Value<int> trackId,
+      Value<String?> romanization,
+      Value<bool> lyricsHandWritten,
+      Value<bool> lyricsUnsynced,
+      Value<bool> reviewDismissed,
+      Value<bool> reviewChecked,
+    });
+
+final class $$TrackUserMarksTableReferences
+    extends BaseReferences<_$AppDatabase, $TrackUserMarksTable, TrackUserMark> {
+  $$TrackUserMarksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TracksTable _trackIdTable(_$AppDatabase db) =>
+      db.tracks.createAlias('track_user_marks__track_id__tracks__id');
+
+  $$TracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<int>('track_id')!;
+
+    final manager = $$TracksTableTableManager(
+      $_db,
+      $_db.tracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TrackUserMarksTableFilterComposer
+    extends Composer<_$AppDatabase, $TrackUserMarksTable> {
+  $$TrackUserMarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get romanization => $composableBuilder(
+    column: $table.romanization,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lyricsHandWritten => $composableBuilder(
+    column: $table.lyricsHandWritten,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lyricsUnsynced => $composableBuilder(
+    column: $table.lyricsUnsynced,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reviewDismissed => $composableBuilder(
+    column: $table.reviewDismissed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reviewChecked => $composableBuilder(
+    column: $table.reviewChecked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TracksTableFilterComposer get trackId {
+    final $$TracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableFilterComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TrackUserMarksTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrackUserMarksTable> {
+  $$TrackUserMarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get romanization => $composableBuilder(
+    column: $table.romanization,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get lyricsHandWritten => $composableBuilder(
+    column: $table.lyricsHandWritten,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get lyricsUnsynced => $composableBuilder(
+    column: $table.lyricsUnsynced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reviewDismissed => $composableBuilder(
+    column: $table.reviewDismissed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reviewChecked => $composableBuilder(
+    column: $table.reviewChecked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TracksTableOrderingComposer get trackId {
+    final $$TracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TrackUserMarksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrackUserMarksTable> {
+  $$TrackUserMarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get romanization => $composableBuilder(
+    column: $table.romanization,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get lyricsHandWritten => $composableBuilder(
+    column: $table.lyricsHandWritten,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get lyricsUnsynced => $composableBuilder(
+    column: $table.lyricsUnsynced,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reviewDismissed => $composableBuilder(
+    column: $table.reviewDismissed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reviewChecked => $composableBuilder(
+    column: $table.reviewChecked,
+    builder: (column) => column,
+  );
+
+  $$TracksTableAnnotationComposer get trackId {
+    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TrackUserMarksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrackUserMarksTable,
+          TrackUserMark,
+          $$TrackUserMarksTableFilterComposer,
+          $$TrackUserMarksTableOrderingComposer,
+          $$TrackUserMarksTableAnnotationComposer,
+          $$TrackUserMarksTableCreateCompanionBuilder,
+          $$TrackUserMarksTableUpdateCompanionBuilder,
+          (TrackUserMark, $$TrackUserMarksTableReferences),
+          TrackUserMark,
+          PrefetchHooks Function({bool trackId})
+        > {
+  $$TrackUserMarksTableTableManager(
+    _$AppDatabase db,
+    $TrackUserMarksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrackUserMarksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrackUserMarksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrackUserMarksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> trackId = const Value.absent(),
+                Value<String?> romanization = const Value.absent(),
+                Value<bool> lyricsHandWritten = const Value.absent(),
+                Value<bool> lyricsUnsynced = const Value.absent(),
+                Value<bool> reviewDismissed = const Value.absent(),
+                Value<bool> reviewChecked = const Value.absent(),
+              }) => TrackUserMarksCompanion(
+                trackId: trackId,
+                romanization: romanization,
+                lyricsHandWritten: lyricsHandWritten,
+                lyricsUnsynced: lyricsUnsynced,
+                reviewDismissed: reviewDismissed,
+                reviewChecked: reviewChecked,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> trackId = const Value.absent(),
+                Value<String?> romanization = const Value.absent(),
+                Value<bool> lyricsHandWritten = const Value.absent(),
+                Value<bool> lyricsUnsynced = const Value.absent(),
+                Value<bool> reviewDismissed = const Value.absent(),
+                Value<bool> reviewChecked = const Value.absent(),
+              }) => TrackUserMarksCompanion.insert(
+                trackId: trackId,
+                romanization: romanization,
+                lyricsHandWritten: lyricsHandWritten,
+                lyricsUnsynced: lyricsUnsynced,
+                reviewDismissed: reviewDismissed,
+                reviewChecked: reviewChecked,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TrackUserMarksTable, TrackUserMark>(table),
+                  $$TrackUserMarksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackId,
+                        referencedTable: $$TrackUserMarksTableReferences
+                            ._trackIdTable(db),
+                        referencedColumn: $$TrackUserMarksTableReferences
+                            ._trackIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TrackUserMarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrackUserMarksTable,
+      TrackUserMark,
+      $$TrackUserMarksTableFilterComposer,
+      $$TrackUserMarksTableOrderingComposer,
+      $$TrackUserMarksTableAnnotationComposer,
+      $$TrackUserMarksTableCreateCompanionBuilder,
+      $$TrackUserMarksTableUpdateCompanionBuilder,
+      (TrackUserMark, $$TrackUserMarksTableReferences),
+      TrackUserMark,
+      PrefetchHooks Function({bool trackId})
+    >;
+typedef $$NotDuplicatePairsTableCreateCompanionBuilder =
+    NotDuplicatePairsCompanion Function({
+      required int trackA,
+      required int trackB,
+      Value<int> rowid,
+    });
+typedef $$NotDuplicatePairsTableUpdateCompanionBuilder =
+    NotDuplicatePairsCompanion Function({
+      Value<int> trackA,
+      Value<int> trackB,
+      Value<int> rowid,
+    });
+
+final class $$NotDuplicatePairsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $NotDuplicatePairsTable,
+          NotDuplicatePair
+        > {
+  $$NotDuplicatePairsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TracksTable _trackATable(_$AppDatabase db) =>
+      db.tracks.createAlias('not_duplicate_pairs__track_a__tracks__id');
+
+  $$TracksTableProcessedTableManager get trackA {
+    final $_column = $_itemColumn<int>('track_a')!;
+
+    final manager = $$TracksTableTableManager(
+      $_db,
+      $_db.tracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackATable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TracksTable _trackBTable(_$AppDatabase db) =>
+      db.tracks.createAlias('not_duplicate_pairs__track_b__tracks__id');
+
+  $$TracksTableProcessedTableManager get trackB {
+    final $_column = $_itemColumn<int>('track_b')!;
+
+    final manager = $$TracksTableTableManager(
+      $_db,
+      $_db.tracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackBTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$NotDuplicatePairsTableFilterComposer
+    extends Composer<_$AppDatabase, $NotDuplicatePairsTable> {
+  $$NotDuplicatePairsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$TracksTableFilterComposer get trackA {
+    final $$TracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackA,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableFilterComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TracksTableFilterComposer get trackB {
+    final $$TracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackB,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableFilterComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NotDuplicatePairsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NotDuplicatePairsTable> {
+  $$NotDuplicatePairsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$TracksTableOrderingComposer get trackA {
+    final $$TracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackA,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TracksTableOrderingComposer get trackB {
+    final $$TracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackB,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NotDuplicatePairsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NotDuplicatePairsTable> {
+  $$NotDuplicatePairsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$TracksTableAnnotationComposer get trackA {
+    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackA,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TracksTableAnnotationComposer get trackB {
+    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackB,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NotDuplicatePairsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NotDuplicatePairsTable,
+          NotDuplicatePair,
+          $$NotDuplicatePairsTableFilterComposer,
+          $$NotDuplicatePairsTableOrderingComposer,
+          $$NotDuplicatePairsTableAnnotationComposer,
+          $$NotDuplicatePairsTableCreateCompanionBuilder,
+          $$NotDuplicatePairsTableUpdateCompanionBuilder,
+          (NotDuplicatePair, $$NotDuplicatePairsTableReferences),
+          NotDuplicatePair,
+          PrefetchHooks Function({bool trackA, bool trackB})
+        > {
+  $$NotDuplicatePairsTableTableManager(
+    _$AppDatabase db,
+    $NotDuplicatePairsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotDuplicatePairsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NotDuplicatePairsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NotDuplicatePairsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> trackA = const Value.absent(),
+                Value<int> trackB = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NotDuplicatePairsCompanion(
+                trackA: trackA,
+                trackB: trackB,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int trackA,
+                required int trackB,
+                Value<int> rowid = const Value.absent(),
+              }) => NotDuplicatePairsCompanion.insert(
+                trackA: trackA,
+                trackB: trackB,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NotDuplicatePairsTable, NotDuplicatePair>(table),
+                  $$NotDuplicatePairsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackA = false, trackB = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackA) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackA,
+                        referencedTable: $$NotDuplicatePairsTableReferences
+                            ._trackATable(db),
+                        referencedColumn: $$NotDuplicatePairsTableReferences
+                            ._trackATable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (trackB) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackB,
+                        referencedTable: $$NotDuplicatePairsTableReferences
+                            ._trackBTable(db),
+                        referencedColumn: $$NotDuplicatePairsTableReferences
+                            ._trackBTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$NotDuplicatePairsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NotDuplicatePairsTable,
+      NotDuplicatePair,
+      $$NotDuplicatePairsTableFilterComposer,
+      $$NotDuplicatePairsTableOrderingComposer,
+      $$NotDuplicatePairsTableAnnotationComposer,
+      $$NotDuplicatePairsTableCreateCompanionBuilder,
+      $$NotDuplicatePairsTableUpdateCompanionBuilder,
+      (NotDuplicatePair, $$NotDuplicatePairsTableReferences),
+      NotDuplicatePair,
+      PrefetchHooks Function({bool trackA, bool trackB})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -25863,4 +27350,8 @@ class $AppDatabaseManager {
       $$DeviceInventoriesTableTableManager(_db, _db.deviceInventories);
   $$DeviceTracksTableTableManager get deviceTracks =>
       $$DeviceTracksTableTableManager(_db, _db.deviceTracks);
+  $$TrackUserMarksTableTableManager get trackUserMarks =>
+      $$TrackUserMarksTableTableManager(_db, _db.trackUserMarks);
+  $$NotDuplicatePairsTableTableManager get notDuplicatePairs =>
+      $$NotDuplicatePairsTableTableManager(_db, _db.notDuplicatePairs);
 }

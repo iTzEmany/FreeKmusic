@@ -86,6 +86,7 @@ void main() {
     await container(_FakeJob(false)).read(reviewActionsProvider).dismiss({id});
     expect(store.readReviewDismissed(), {id});
     final again = container(_FakeJob(false));
+    await again.read(reviewDismissedProvider.notifier).loaded;
     expect(again.read(reviewDismissedProvider), {id});
   });
 

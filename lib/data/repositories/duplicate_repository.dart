@@ -4,14 +4,16 @@ import '../../core/clock.dart';
 import '../../services/library/duplicate_finder.dart';
 import '../db/app_database.dart';
 import 'credits_repository.dart';
+import 'track_marks_repository.dart';
 
 /// Reads for the duplicate search, and the merge of the user's data.
 class DuplicateRepository {
   /// [onStep] is told the name of each stage of a merge just before it runs
   /// (tests throw from it to prove that nothing is left half done).
-  DuplicateRepository(this._db, {this.onStep});
+  DuplicateRepository(this._db, {this.onStep, this._prefs});
 
   final AppDatabase _db;
+  final TrackMarksPrefs Function()? _prefs;
   final void Function(String step)? onStep;
 
   void _step(String name) => onStep?.call(name);
@@ -68,12 +70,17 @@ class DuplicateRepository {
   /// * playlists: [keepId] takes the place of the first of the group in each
   ///   playlist, the others go (no doubles, positions renumbered);
   /// * listens, tag links and import rows move to [keepId];
+  /// * the transliteration and the marks (hand-written, unsynced, review) move too (database and preferences);
   /// * lyrics, curiosities, cover and the user's edits are copied only where
-  ///   [keepId] has none.
-  Future<void> merge(int keepId, List<int> dropIds) async {
+  ///   [keepId] has none; the transliteration and the hand-written/unsynced marks go with the lyrics.
+  ///
+  /// Inside an outer transaction pass [afterCommit]: the preferences write is added to it, for the caller to run
+  /// once its transaction committed.
+  Future<void> merge(int keepId, List<int> dropIds, {List<Future<void> Function()>? afterCommit}) async {
     final drops = dropIds.toSet()..remove(keepId);
     if (drops.isEmpty) return;
-    await _db.transaction(() async {
+    final marks = TrackMarksRepository(_db, prefs: _prefs);
+    final moved = await _db.transaction(() async {
       final keep = await _row(keepId);
       final dups = <Track>[];
       for (final id in dropIds) {
@@ -82,6 +89,8 @@ class DuplicateRepository {
       }
       _step('tracks');
       await _mergeTrackFields(keep, dups);
+      bool hasLyrics(Track t) => t.lyricsPlain != null || t.lyricsSynced != null;
+      final lyricsFrom = hasLyrics(keep) ? null : dups.where(hasLyrics).firstOrNull?.id;
       _step('playlists');
       await _mergePlaylists(keepId, drops);
       _step('plays');
@@ -114,7 +123,11 @@ class DuplicateRepository {
       _step('hide');
       await (_db.update(_db.tracks)..where((t) => t.id.isIn(drops)))
           .write(const TracksCompanion(ignored: Value(true)));
+      _step('marks');
+      return marks.moveInto(keepId, drops, lyricsFrom: lyricsFrom);
     });
+    if (afterCommit == null) return marks.mirrorMoved(keepId, moved);
+    afterCommit.add(() => marks.mirrorMoved(keepId, moved));
   }
 
   Future<Track> _row(int id) =>

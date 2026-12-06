@@ -32,6 +32,7 @@ import 'data/repositories/podcast_repository.dart';
 import 'data/repositories/radio_repository.dart';
 import 'services/radio/radio_browser_client.dart';
 import 'data/repositories/track_repository.dart';
+import 'data/settings/legacy_id_prefs_import.dart';
 import 'data/settings/settings_store.dart';
 import 'providers/database_providers.dart';
 import 'providers/youtube_providers.dart'
@@ -153,7 +154,7 @@ Future<void> main(List<String> args) async {
     runApp(dbError);
     return;
   }
-  final tracks = TrackRepository(db);
+  final tracks = TrackRepository(db, prefs: () => SettingsStore(prefs));
   final covers = CoverStore(
     Directory(await coversDir()),
     thumbnails: encodeCoverThumbnail,
@@ -239,6 +240,8 @@ Future<void> main(List<String> args) async {
   if (kPerfProbe) PerfProbe.mark('platformControls', sinceMain);
   final settingsStore = await SettingsStore.open();
   await settingsStore.migrateStorageModeD665();
+  // F-306: per-track preferences into the database, before anything reads them (the queries run on drift's isolate).
+  await LegacyIdPrefsImport(db, prefs).run(force: db.v29StepRan);
   if (kPerfBuild) await PerfProbe.prepareSettings(settingsStore);
   final persistence = PlaybackPersistence(handler, settingsStore);
 

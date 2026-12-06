@@ -1,4 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/folder_ops.dart';
@@ -113,6 +114,28 @@ void main() {
       await undo();
       expect(marked(), isTrue);
       expect((await rows()).first.lyricsPlain, 'again');
+    });
+
+    test('right after a start (marks not loaded yet): a search clears the hand-written mark, the delete undo brings everything back', () async {
+      final id = (await rows()).first.id;
+      final repo = TrackMarksRepository(db);
+      await repo.setMark(id, TrackMark.lyricsHandWritten, true);
+      await ops().setLyrics(id, plain: 'from a search');
+      expect(await repo.marked(TrackMark.lyricsHandWritten), isEmpty);
+
+      final id2 = (await rows())[1].id;
+      await repo.setRomanization(id2, 'typed');
+      await repo.setMark(id2, TrackMark.lyricsHandWritten, true);
+      final fresh = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        downloadIndexProvider.overrideWith((ref) async => index),
+        settingsStoreProvider.overrideWithValue(await SettingsStore.open()),
+      ]);
+      addTearDown(fresh.dispose);
+      final undo = await fresh.read(trackOpsProvider).deleteLyrics(id2);
+      await undo();
+      expect(await repo.romanizations(), {id2: 'typed'});
+      expect(await repo.marked(TrackMark.lyricsHandWritten), {id2});
     });
 
     test('undoing a delete of a text not typed by hand does not mark it as typed', () async {

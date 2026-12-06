@@ -8,16 +8,14 @@ import '../data/repositories/import_repository.dart';
 import '../data/repositories/play_history_repository.dart';
 import '../data/repositories/smart_playlist_repository.dart';
 import '../data/repositories/artist_info_repository.dart';
+import '../data/repositories/not_duplicate_repository.dart';
 import '../data/repositories/tag_repository.dart';
 import '../data/repositories/playlist_repository.dart';
 import '../data/repositories/track_repository.dart';
+import 'database_provider.dart';
+import 'settings_store_provider.dart';
+export 'database_provider.dart';
 import 'playlist_delete_providers.dart' show PlaylistKind, PlaylistRef, pendingPlaylistDeletesProvider;
-
-final databaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase.production();
-  ref.onDispose(db.close);
-  return db;
-});
 
 final artistInfoRepositoryProvider = Provider<ArtistInfoRepository>(
   (ref) => ArtistInfoRepository(ref.watch(databaseProvider)),
@@ -52,7 +50,11 @@ final playHistoryRepositoryProvider = Provider<PlayHistoryRepository>(
 );
 
 final trackRepositoryProvider = Provider<TrackRepository>(
-  (ref) => TrackRepository(ref.watch(databaseProvider)),
+  (ref) => TrackRepository(ref.watch(databaseProvider), prefs: () => ref.read(settingsStoreProvider)),
+);
+
+final notDuplicateRepositoryProvider = Provider<NotDuplicateRepository>(
+  (ref) => NotDuplicateRepository(ref.watch(databaseProvider), prefs: () => ref.read(settingsStoreProvider)),
 );
 
 final folderRepositoryProvider = Provider<FolderRepository>(

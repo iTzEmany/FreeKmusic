@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/review_queries.dart';
+import '../data/repositories/track_marks_repository.dart';
 import 'database_providers.dart';
 import 'online_providers.dart';
 import 'second_opinion_providers.dart';
@@ -14,17 +15,24 @@ final reviewQueriesProvider = Provider<ReviewQueries>(
 
 /// The tracks the user dismissed with «Va bene così», kept in the settings.
 class ReviewDismissedNotifier extends Notifier<Set<int>> {
+  late Future<void> loaded;
+
   @override
-  Set<int> build() => ref.read(settingsStoreProvider).readReviewDismissed();
+  Set<int> build() {
+    loaded = loadMarks(ref, TrackMark.reviewDismissed, (s) => state = s);
+    return const {};
+  }
 
   Future<void> add(Set<int> ids) async {
+    await loaded;
     state = {...state, ...ids};
-    await ref.read(settingsStoreProvider).writeReviewDismissed(state);
+    await ref.read(trackMarksRepositoryProvider).setMarks(ids, TrackMark.reviewDismissed, true);
   }
 
   Future<void> remove(Set<int> ids) async {
+    await loaded;
     state = state.difference(ids);
-    await ref.read(settingsStoreProvider).writeReviewDismissed(state);
+    await ref.read(trackMarksRepositoryProvider).setMarks(ids, TrackMark.reviewDismissed, false);
   }
 }
 

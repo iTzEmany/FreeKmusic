@@ -57,6 +57,8 @@ class NewerSchemaException implements Exception {
     OfflineFiles,
     DeviceInventories,
     DeviceTracks,
+    TrackUserMarks,
+    NotDuplicatePairs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -65,6 +67,10 @@ class AppDatabase extends _$AppDatabase {
   /// Set when opening met a database of a newer app: every query then fails. Kept here because in the
   /// background-isolate connection of [AppDatabase.production] the exception reaches the caller wrapped.
   NewerSchemaException? newerSchema;
+
+  /// The v29 step ran at this open (first upgrade, or again after a 1.9.0 put the version back): the per-track
+  /// preferences may hold what the 1.9.0 wrote, so `LegacyIdPrefsImport` copies them again (§ 2.4).
+  bool v29StepRan = false;
 
   AppDatabase.production() : super(driftDatabase(
       name: 'codecore',
@@ -326,8 +332,23 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      // A v29 database from a build before F-306 (dev and test installs of phase 188) lacks part of the step:
+      // one query checks every v29 artifact, and a missing one runs the repeatable step again.
+      if (!details.wasCreated && !v29StepRan && !await _hasV29Schema()) {
+        await transaction(() => _stepV29(createMigrator()));
+      }
     },
   );
+
+  Future<bool> _hasV29Schema() async {
+    final r = await customSelect(
+      "SELECT (SELECT COUNT(*) FROM sqlite_master WHERE name IN ('track_user_marks', 'not_duplicate_pairs', "
+      "'not_duplicate_pairs_b', 'playlist_import_items_track', 'podcast_episodes_track')) "
+      "+ (SELECT COUNT(*) FROM pragma_table_info('tracks') WHERE name = 'hidden_by_folder') "
+      "+ (SELECT COUNT(*) FROM pragma_table_info('plays') WHERE name = 'context_uuid') AS n",
+    ).getSingle();
+    return r.read<int>('n') == 7;
+  }
 
   Future<Set<String>> _columns(String table) async => {
     for (final c in await customSelect("PRAGMA table_info('$table')").get()) c.read<String>('name'),
@@ -356,6 +377,11 @@ class AppDatabase extends _$AppDatabase {
       );
       await adoptOrHideOrphanTracks();
     }
+    // F-306: both IF NOT EXISTS (createTable is), so a rerun after a 1.9.0 keeps the rows.
+    await m.createTable(trackUserMarks);
+    await m.createTable(notDuplicatePairs);
+    await customStatement('CREATE INDEX IF NOT EXISTS not_duplicate_pairs_b ON not_duplicate_pairs (track_b)');
+    v29StepRan = true;
   }
 
   /// A music row with no folder, or with the id of a removed one (1.9.0 «Rimuovi cartella» left those), goes to

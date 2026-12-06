@@ -131,10 +131,12 @@ class TrackOps {
   /// lets it look for them again. [undo] puts everything back.
   Future<Future<void> Function()> deleteLyrics(int id) async {
     final unsynced = _ref.read(unsyncedLyricsProvider.notifier);
-    final wasUnsynced = _ref.read(unsyncedLyricsProvider).contains(id);
     final handWritten = _ref.read(handWrittenLyricsProvider.notifier);
-    final wasHandWritten = _ref.read(handWrittenLyricsProvider).contains(id);
     final manual = _ref.read(manualRomanizationProvider.notifier);
+    // What the undo puts back must come from the database, not from a state still loading.
+    await Future.wait([unsynced.loaded, handWritten.loaded, manual.loaded]);
+    final wasUnsynced = _ref.read(unsyncedLyricsProvider).contains(id);
+    final wasHandWritten = _ref.read(handWrittenLyricsProvider).contains(id);
     final manualBefore = _ref.read(manualRomanizationProvider)[id];
     final snapshot = await _repo.clearLyrics(id);
     await unsynced.setSynced(id, true);

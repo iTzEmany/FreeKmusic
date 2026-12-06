@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/services/offline/offline_store.dart';
@@ -378,6 +379,7 @@ void main() {
     final out = p.join(dir.path, 'rom.zip');
     // Track 3 has no other user data: the transliteration alone must keep it in.
     await prefs.setString('manualRomanization', '{"1":"la la","3":"ra ra"}');
+    await TrackMarksRepository(db).addMissingRomanizations({1: 'la la', 3: 'ra ra'}); // user_data.json reads the database
     await service().createBackup(out);
     final zip = ZipDecoder().decodeBytes(File(out).readAsBytesSync());
     Map<String, dynamic> read(String n) =>
@@ -397,6 +399,7 @@ void main() {
 
     // Older backup: no field at all.
     await prefs.remove('manualRomanization');
+    await db.delete(db.trackUserMarks).go();
     await service().createBackup(out);
     final older = await mergeBackup(
       File(out),
@@ -411,7 +414,7 @@ void main() {
     'the merge brings a transliteration only for the text it matches',
     () async {
       final out = p.join(dir.path, 'rom2.zip');
-      await prefs.setString('manualRomanization', '{"1":"la la","3":"ra ra"}');
+      await TrackMarksRepository(db).addMissingRomanizations({1: 'la la', 3: 'ra ra'});
       await service().createBackup(out);
       final fresh = await freshLibrary();
       // Track 1 has the very same lyrics already; track 3 has another text.

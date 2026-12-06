@@ -27,12 +27,15 @@ void main() {
     expect(dump, File('test/fixtures/db/schema_v29.sql').readAsStringSync());
   });
 
-  test('v28 -> v29: only tracks and plays change (one column each) and two indexes are added', () {
+  test('v28 -> v29: only tracks and plays change (one column each), three indexes and two tables (F-306) are added', () {
     final v28 = _entries(File('test/fixtures/db/schema_v28.sql').readAsStringSync());
     final v29 = _entries(File('test/fixtures/db/schema_v29.sql').readAsStringSync());
     expect(v29.keys.toSet().difference(v28.keys.toSet()), {
       '-- index playlist_import_items_track (playlist_import_items)',
       '-- index podcast_episodes_track (podcast_episodes)',
+      '-- table track_user_marks (track_user_marks)',
+      '-- table not_duplicate_pairs (not_duplicate_pairs)',
+      '-- index not_duplicate_pairs_b (not_duplicate_pairs)',
     });
     expect(v28.keys.toSet().difference(v29.keys.toSet()), isEmpty);
     final changed = {for (final k in v28.keys) if (v28[k] != v29[k]) k};

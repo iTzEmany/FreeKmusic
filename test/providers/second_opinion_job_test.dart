@@ -1,4 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
@@ -44,6 +45,7 @@ void main() {
     fake = _Fake(script);
     db = AppDatabase(NativeDatabase.memory());
     c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
       secondOpinionProvider.overrideWithValue(fake),
       trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
@@ -68,6 +70,14 @@ void main() {
                 enrichStatus: const Value(1),
               )),
       ];
+
+  test('tracks checked in an earlier session (database) are not asked again after a restart', () async {
+    await setUpWith([SecondOpinionKind.notConfirmed]);
+    final ids = await add(3);
+    await TrackMarksRepository(db).setMark(ids[0], TrackMark.reviewChecked, true);
+    await c.read(secondOpinionJobProvider.notifier).run(ids); // nothing read the provider before
+    expect(fake.asked, [ids[1], ids[2]]);
+  });
 
   test('only tracks never checked are asked, and the answered ones are remembered', () async {
     await setUpWith([SecondOpinionKind.notConfirmed]);
