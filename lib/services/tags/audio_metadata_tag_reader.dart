@@ -48,6 +48,7 @@ class AudioMetadataTagReader implements TagReader {
       AppLog.w('tag read failed: $path', e, st);
       info = await _fallback(path, withCover);
     }
+    if (info.failed) return info;
     // lofty cannot read these; skip instead of logging a warning per file.
     if (path.toLowerCase().endsWith('.webm')) return info;
     try {
@@ -81,7 +82,7 @@ class AudioMetadataTagReader implements TagReader {
       );
     } on Object catch (e, st) {
       AppLog.w('lofty tag read failed: $path', e, st);
-      return const TagInfo();
+      return const TagInfo(failed: true);
     }
   }
 
