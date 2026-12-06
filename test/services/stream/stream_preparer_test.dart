@@ -173,6 +173,10 @@ void main() {
   tearDown(() async {
     prep.dispose();
     await db.close();
+    // A finished fake download still writes its file after the test ends: on Windows that races the delete.
+    for (var i = 0; i < 100 && yt.open > 0; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
     await root.delete(recursive: true);
   });
 
