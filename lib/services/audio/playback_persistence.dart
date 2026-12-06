@@ -74,12 +74,12 @@ class PlaybackPersistence {
       if (q.queueIds.isNotEmpty) {
         // The copy kept aside is the queue from before the Jam: same context as [s].
         _handler.setPlayContext(s.contextKind, s.contextName);
+        _position = Duration(milliseconds: q.positionMs); // start() may already run: a flush finds the restored place
         await _handler.restore(q.queueIds, q.index, Duration(milliseconds: q.positionMs),
             userAhead: q.userAhead);
         final key = s.listKey;
         if (key != null) applyListKey?.call(key, q.queueIds);
         if (aside != null) {
-          _position = Duration(milliseconds: q.positionMs);
           await flush(); // the disk follows the queue now back
         }
       }
@@ -114,7 +114,14 @@ class PlaybackPersistence {
         _schedule();
       }))
       ..add(_handler.queueChanges.listen((_) => _schedule()))
-      ..add(_handler.currentTrackStream.listen((_) => _schedule()));
+      ..add(_handler.currentTrackStream.listen((_) => _schedule()))
+      // A pause is saved now: a forced exit after it must find the position (F-1303).
+      ..add(_handler.playbackState
+          .map((s) => s.playing)
+          .distinct()
+          .skip(1)
+          .where((playing) => !playing)
+          .listen((_) => flush().ignore())); // flush logs its own failures
   }
 
   void setVolume(double v) {
@@ -149,10 +156,14 @@ class PlaybackPersistence {
     try {
       final ids = _handler.queueIds, cur = _handler.currentIndex < 0 ? 0 : _handler.currentIndex;
       final q = savedQueue(ids, cur, userAhead: _handler.userAhead);
+      // Nothing to restore (only online/radio entries): the last real queue stays on disk (F-1301).
+      if (q.ids.isEmpty) return;
+      // The position of an online current is not the library track's that the index then points to (F-1300).
+      final onlineCurrent = cur < ids.length && isOnlineId(ids[cur]);
       await _store.writePlayback(SavedPlayback(
         queueIds: q.ids,
         index: q.index,
-        positionMs: _position.inMilliseconds,
+        positionMs: onlineCurrent ? 0 : _position.inMilliseconds,
         volume: _volume,
         shuffle: _handler.shuffleEnabled,
         repeat: _handler.repeatMode,

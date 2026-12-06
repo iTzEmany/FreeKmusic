@@ -1,9 +1,7 @@
 // Characterization of the resume path (PlaybackPersistence.flush + restore +
 // CodecoreAudioHandler.restore) as of today, defects included:
-//  - F-1300: the position of an ONLINE current entry is saved against the
-//    library track that follows it, and comes back on that track.
-//  - F-1301: a queue of only online entries saves an EMPTY queue over the last
-//    real one, so the next start restores nothing.
+//  - F-1300 (fixed in 191.5): the position of an ONLINE current entry is no longer saved against the library track that follows it.
+//  - F-1301 (fixed in 191.4): a queue of only online entries no longer replaces the last real one.
 // Radio entries (online ids with no entry) are dropped like online ones.
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -77,8 +75,7 @@ void main() {
     expect(backend.playing, isFalse);
   });
 
-  test('CHAR-DEFECT F-1300: the position of an online current lands on the next library track', () async {
-    // CHAR-DEFECT F-1300: flips on purpose in phase 191 (task 191.5)
+  test('F-1300: the position of an online current is not saved against the next library track', () async {
     await handler.restore([ids[0], vid, ids[1]], 1, Duration.zero);
     persistence.start();
     backend.posC.add(const Duration(seconds: 130)); // 2:10 into the online song
@@ -87,28 +84,36 @@ void main() {
     final s = store.readPlayback();
     expect(s.queueIds, [ids[0], ids[1]]);
     expect(s.index, 1); // the library track that followed the online one
-    expect(s.positionMs, 130000); // ... with the online song's position
-    // A new process restores b, paused at 2:10.
+    expect(s.positionMs, 0); // ... from its start, not at the online song's 2:10
+    // A new process restores b, paused at its start.
     final h2 = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
     addTearDown(h2.dispose);
     await PlaybackPersistence(h2, store).restore();
     expect(h2.currentTrack?.title, 'b');
-    expect(backend.seeks.last, const Duration(seconds: 130));
+    expect(backend.seeks, isNot(contains(const Duration(seconds: 130))));
   });
 
-  test('CHAR-DEFECT F-1301: a queue of only online entries saves an empty queue over the last one', () async {
-    // CHAR-DEFECT F-1301: flips on purpose in phase 191 (task 191.4)
+  test('F-1301: a queue of only online entries does not replace the last library queue', () async {
     await handler.restore(ids, 0, Duration.zero);
     await persistence.flush();
     expect(store.readPlayback().queueIds, ids);
     await handler.restore([vid, radio], 0, Duration.zero);
     await persistence.flush();
-    expect(store.readPlayback().queueIds, isEmpty); // the library queue is gone
+    expect(store.readPlayback().queueIds, ids); // the library queue survives
     final h2 = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
     addTearDown(h2.dispose);
-    backend.loaded.clear();
     await PlaybackPersistence(h2, store).restore();
-    expect(h2.queueIds, isEmpty);
-    expect(backend.loaded, isEmpty); // nothing restored at the next start
+    expect(h2.queueIds, ids);
+  });
+
+  test('F-1303: a pause saves the position at once, without waiting for the debounce', () async {
+    await handler.restore(ids, 0, Duration.zero);
+    persistence.start();
+    await handler.play();
+    backend.posC.add(const Duration(seconds: 77));
+    await pumpEventQueue();
+    await handler.pause();
+    await pumpEventQueue();
+    expect(store.readPlayback().positionMs, 77000);
   });
 }

@@ -2,7 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-enum PlayRepeat { off, all, one }
+import '../../core/play_repeat.dart';
+
+export '../../core/play_repeat.dart';
 
 /// The queue as it was, to put it back (the undo of «Svuota»).
 class QueueState {

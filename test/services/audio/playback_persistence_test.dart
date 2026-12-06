@@ -311,10 +311,11 @@ void main() {
         await first.restore(ids, 1, Duration.zero);
         first.setShuffleAndRepeat(shuffle: shuffle, repeat: PlayRepeat.all);
         await PlaybackPersistence(first, store).flush();
-        expect(prefs.getStringList('lastQueueIds'), [for (final i in first.queueIds) '$i']); // the shuffled order is saved
-        expect(prefs.getBool('shuffle'), shuffle);
-        expect(prefs.getInt('lastContextKind'), kind.index);
-        expect(prefs.getString('lastContextName'), name);
+        final saved = store.readPlayback(); // the session key, written in one set
+        expect(saved.queueIds, first.queueIds); // the shuffled order is saved
+        expect(saved.shuffle, shuffle);
+        expect(saved.contextKind, kind.index);
+        expect(saved.contextName, name);
 
         final second = open();
         addTearDown(second.dispose);

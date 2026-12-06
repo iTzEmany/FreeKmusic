@@ -74,6 +74,7 @@ const kMergeSkippedKeys = {
   PrefKeys.reviewDismissed, // track ids
   PrefKeys.reviewChecked, // track ids
   PrefKeys.lastQueueIds, // track ids of the saved queue
+  PrefKeys.playbackSession, // the saved session (ids of this library)
   PrefKeys.lastQueueUser,
   PrefKeys.lastIndex,
   PrefKeys.lastPositionMs,
