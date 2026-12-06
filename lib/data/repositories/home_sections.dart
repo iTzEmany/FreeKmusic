@@ -84,7 +84,7 @@ List<ResumeItem> recentResumeItems({
   Track? current,
   List<Track> queue = const [],
   PlayContextKind? queueKind,
-  List<({PlayContextKind kind, Track track, int at, String? name})> plays =
+  List<({PlayContextKind kind, Track track, int at, String? name, String? uuid})> plays =
       const [],
   List<Track> resumable = const [],
   List<LibraryEntry> entries = const [],
@@ -125,7 +125,15 @@ List<ResumeItem> recentResumeItems({
       playingArea == ResumeArea.daylist ? 'd' : 't${current.id}',
     );
   }
-  LibraryEntry? entryOf(ResumeArea area, Track t, String? name) {
+  LibraryEntry? entryOf(ResumeArea area, Track t, String? name, String? uuid) {
+    // A playlist is found by uuid (it survives a rename); only older plays, with no uuid, by name:
+    // a uuid that matches nothing is a deleted playlist, and a homonym is another one.
+    if (area == ResumeArea.playlist && uuid != null) {
+      for (final e in entries) {
+        if (e.kind == LibraryKind.playlist && e.playlist?.playlist.uuid == uuid) return e;
+      }
+      return null;
+    }
     for (final e in entries) {
       if (area == ResumeArea.album
           ? e.kind == LibraryKind.album && e.id == t.albumKey
@@ -140,7 +148,7 @@ List<ResumeItem> recentResumeItems({
     final area = resumeAreaOf(play.kind);
     if (area == null) continue;
     if (area == ResumeArea.album || area == ResumeArea.playlist) {
-      final e = entryOf(area, play.track, play.name);
+      final e = entryOf(area, play.track, play.name, play.uuid);
       if (e != null) {
         offer(ResumeItem(area, play.at, entry: e), '${e.kind.name}${e.id}');
       }

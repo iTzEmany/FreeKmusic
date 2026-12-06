@@ -57,7 +57,6 @@ class RadioRepository {
               bitrate: Value(s.bitrate),
               hls: Value(s.hls),
               position: await _nextPosition(),
-              lastOkAt: Value(nowMs()),
             ));
       });
 
@@ -118,7 +117,6 @@ class RadioRepository {
   /// unreachable. Nothing is deleted.
   Future<void> applyRefresh(List<RadioStation> fresh, List<String> missingIds) =>
       _db.transaction(() async {
-        final now = nowMs();
         for (final s in fresh) {
           await (_db.update(_db.radioStations)..where((r) => r.stationId.equals(s.id))).write(
               RadioStationsCompanion(
@@ -132,7 +130,6 @@ class RadioRepository {
                 bitrate: Value(s.bitrate),
                 hls: Value(s.hls),
                 unreachable: Value(!s.lastCheckOk),
-                lastOkAt: s.lastCheckOk ? Value(now) : const Value.absent(),
               ));
         }
         for (final id in missingIds) {

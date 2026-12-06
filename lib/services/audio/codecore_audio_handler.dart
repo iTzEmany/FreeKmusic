@@ -1679,8 +1679,14 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Where the listen being recorded came from (`PlayContextKind.index`).
-  void setPlayContext(int? kind, String? name) =>
-      _context.value = kind == null ? null : (kind: kind, name: name);
+  void setPlayContext(int? kind, String? name, [String? uuid]) {
+    // shortcut: the uuid is not saved with the queue; after a restart plays carry the name only.
+    playContextUuid = kind == null ? null : uuid;
+    _context.value = kind == null ? null : (kind: kind, name: name);
+  }
+
+  /// Uuid of the playlist the context is (F-313), when it is one.
+  String? playContextUuid;
 
   /// The context of the list started last (null: none); the one source, so a
   /// new controller still resumes the queue with its name (D-364).
@@ -1704,6 +1710,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
           DateTime.now().millisecondsSinceEpoch,
           context: _context.value?.kind,
           contextName: _context.value?.name,
+          contextUuid: playContextUuid,
           msPlayed: _playedMs,
         )
         .then<int?>((id) => id)

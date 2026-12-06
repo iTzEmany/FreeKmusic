@@ -61,7 +61,6 @@ class PodcastRepository {
                 title: feed.title,
                 author: Value(feed.author),
                 imageUrl: Value(feed.imageUrl),
-                language: Value(feed.language),
                 addedAt: now,
                 lastCheckedAt: Value(now),
                 source: Value(source),
@@ -76,7 +75,6 @@ class PodcastRepository {
             title: Value(feed.title),
             author: Value(feed.author),
             imageUrl: Value(feed.imageUrl),
-            language: Value(feed.language),
             lastCheckedAt: Value(now),
             // Saving without following never unfollows or follows an existing podcast.
             followed: followed ? const Value(true) : const Value.absent(),

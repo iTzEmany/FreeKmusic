@@ -70,7 +70,7 @@ void main() {
   });
 }
 
-Track _t(int i, {String? title, String? artist, bool stream = true}) => Track(
+Track _t(int i, {String? title, String? artist, bool stream = true}) => Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: i, path: stream ? 'stream:youtube:abcdefgh0_$i' : '/m/$i.mp3', title: title ?? 'Song $i', artist: artist ?? 'Band',
   albumKey: 'k', durationMs: 1000, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false,
   enrichStatus: 0, userEdited: false, missing: false, ignored: false, kind: stream ? 2 : 0, addedAt: 1, playCount: 0,

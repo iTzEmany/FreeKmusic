@@ -5,7 +5,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/online/youtube_service.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,6 +33,13 @@ void main() {
     expect(row.msPlayed, 30000);
     expect(row.context, 2);
     expect(row.contextName, 'Mix');
+  });
+
+  test('start writes the playlist uuid of the context (F-313); none when not given', () async {
+    await repo.start(trackId, 1000, context: 2, contextName: 'Mix', contextUuid: 'u-1');
+    await repo.start(trackId, 2000, context: 2, contextName: 'Old');
+    final rows = await (db.select(db.plays)..orderBy([(p) => OrderingTerm.asc(p.playedAt)])).get();
+    expect([for (final r in rows) r.contextUuid], ['u-1', null]);
   });
 
   test('finish sets the time played; the last call wins', () async {
@@ -121,7 +128,7 @@ void main() {
   group('groupHistoryByDay', () {
     HistoryEntry e(DateTime at) => HistoryEntry(
         Play(id: 1, trackId: 1, playedAt: at.millisecondsSinceEpoch, msPlayed: 0),
-        Track(saved: false, coverSource: 0, id: 1, path: '/a', title: 'A', albumKey: 'k', format: 'mp3',
+        Track(hiddenByFolder: false, saved: false, coverSource: 0, id: 1, path: '/a', title: 'A', albumKey: 'k', format: 'mp3',
             sizeBytes: 1, mtimeMs: 1, isFavorite: false, enrichStatus: 0,
             userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0,
             hasCover: false, durationMs: 0));

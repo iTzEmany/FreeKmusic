@@ -5269,5 +5269,10 @@
       }
     }
   },
-  "queueRepeated": "Répété : même titre que ci-dessus"
+  "queueRepeated": "Répété : même titre que ci-dessus",
+  "newerDatabaseTitle": "Bibliothèque d’une version plus récente",
+  "newerDatabaseBody": "Les données de cette app ont été enregistrées par une version plus récente. Pour ne pas les abîmer, cette version ne les ouvre pas et ne les modifie pas. Réinstalle la version récente ou restaure une sauvegarde.",
+  "confirmRemoveFolderHides": "Les titres du dossier sont masqués de la bibliothèque ; l’historique et les playlists restent ; ils reviennent si tu ajoutes de nouveau le dossier. Les fichiers ne sont pas touchés.",
+  "databaseErrorTitle": "La bibliothèque n’a pas pu être ouverte",
+  "databaseErrorBody": "Une erreur s’est produite à l’ouverture des données de l’app. Redémarre l’app ; si l’erreur persiste, réinstalle la version la plus récente ou restaure une sauvegarde."
 }

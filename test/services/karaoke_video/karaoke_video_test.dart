@@ -7,7 +7,7 @@ import 'package:codecore/services/online/query_match.dart' show MediaKind;
 import 'package:codecore/services/online/youtube_service.dart' show YtException, YtResult;
 import 'package:flutter_test/flutter_test.dart';
 
-Track track(String path, String title) => Track(
+Track track(String path, String title) => Track(hiddenByFolder: false,
   saved: false,
   coverSource: 0,
   id: 1,

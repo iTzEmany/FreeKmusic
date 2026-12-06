@@ -9951,4 +9951,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queueRepeated => 'Repeated: same track as the row above';
+
+  @override
+  String get newerDatabaseTitle => 'Library from a newer version';
+
+  @override
+  String get newerDatabaseBody =>
+      'This app\'s data was saved by a newer version. To keep it safe, this version does not open or change it. Reinstall the newer version or restore a backup.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'The folder\'s tracks are hidden from the library; your listening history and playlists stay; they come back if you add the folder again. The files are not touched.';
+
+  @override
+  String get databaseErrorTitle => 'The library could not be opened';
+
+  @override
+  String get databaseErrorBody =>
+      'Something went wrong while opening this app’s data. Restart the app; if the error stays, reinstall the latest version or restore a backup.';
 }

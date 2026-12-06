@@ -9991,4 +9991,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get queueRepeated => 'Repetido: mesma faixa da linha de cima';
+
+  @override
+  String get newerDatabaseTitle => 'Biblioteca de uma versão mais recente';
+
+  @override
+  String get newerDatabaseBody =>
+      'Os dados desta app foram guardados por uma versão mais recente. Para não os danificar, esta versão não os abre nem os altera. Reinstala a versão nova ou restaura uma cópia de segurança.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'As faixas da pasta ficam ocultas na biblioteca; o histórico e as playlists permanecem; voltam se adicionares a pasta de novo. Os ficheiros não são tocados.';
+
+  @override
+  String get databaseErrorTitle => 'Não foi possível abrir a biblioteca';
+
+  @override
+  String get databaseErrorBody =>
+      'Ocorreu um erro ao abrir os dados da app. Reinicia a app; se o erro continuar, reinstala a versão mais recente ou restaura uma cópia de segurança.';
 }

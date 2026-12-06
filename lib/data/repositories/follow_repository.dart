@@ -5,7 +5,7 @@ import '../../services/online/ytm_artist.dart';
 import '../db/app_database.dart';
 import 'artist_alias_repository.dart';
 
-/// `last_error` of an artist whose page YouTube did not find.
+/// The error of a check when YouTube did not find the artist's page.
 const kArtistNotFound = 'not_found';
 
 /// Checks in a row that did not find the page before the artist is left alone.
@@ -93,7 +93,7 @@ class FollowRepository {
   /// «Riprova» on an artist marked not found.
   Future<void> retry(String id) =>
       (_db.update(_db.followedArtists)..where((a) => a.ytmId.equals(id))).write(
-          const FollowedArtistsCompanion(checksFailed: Value(0), lastError: Value(null)));
+          const FollowedArtistsCompanion(checksFailed: Value(0)));
 
   Future<FollowedArtist?> get(String id) => _get(id);
 
@@ -168,14 +168,13 @@ class FollowRepository {
       .get();
 
   /// A check finished. No [error]: all fine. [kArtistNotFound] counts toward
-  /// «not found»; any other text is kept as the last error only.
+  /// «not found»; any other text changes nothing (`last_error` is no longer written, F-312).
   Future<void> markChecked(String id, {String? error}) async {
     final row = await _get(id);
     if (row == null) return;
     await (_db.update(_db.followedArtists)..where((a) => a.ytmId.equals(id)))
         .write(FollowedArtistsCompanion(
       lastCheckedAt: Value(_now()),
-      lastError: Value(error),
       checksFailed: Value(switch (error) {
         null => 0,
         kArtistNotFound => row.checksFailed + 1,

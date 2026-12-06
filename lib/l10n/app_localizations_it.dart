@@ -9983,4 +9983,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get queueRepeated => 'Ripetuto: stesso brano della riga sopra';
+
+  @override
+  String get newerDatabaseTitle => 'Libreria di una versione più nuova';
+
+  @override
+  String get newerDatabaseBody =>
+      'I dati di questa app sono stati salvati da una versione più nuova. Per non rovinarli, questa versione non li apre e non li modifica. Reinstalla la versione nuova o ripristina un backup.';
+
+  @override
+  String get confirmRemoveFolderHides =>
+      'I brani della cartella si nascondono dalla libreria; ascolti e playlist restano; tornano se la aggiungi di nuovo. I file non vengono toccati.';
+
+  @override
+  String get databaseErrorTitle => 'La libreria non si è aperta';
+
+  @override
+  String get databaseErrorBody =>
+      'Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.';
 }

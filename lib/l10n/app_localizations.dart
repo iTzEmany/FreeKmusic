@@ -15420,6 +15420,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ripetuto: stesso brano della riga sopra'**
   String get queueRepeated;
+
+  /// No description provided for @newerDatabaseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Libreria di una versione più nuova'**
+  String get newerDatabaseTitle;
+
+  /// No description provided for @newerDatabaseBody.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati di questa app sono stati salvati da una versione più nuova. Per non rovinarli, questa versione non li apre e non li modifica. Reinstalla la versione nuova o ripristina un backup.'**
+  String get newerDatabaseBody;
+
+  /// No description provided for @confirmRemoveFolderHides.
+  ///
+  /// In it, this message translates to:
+  /// **'I brani della cartella si nascondono dalla libreria; ascolti e playlist restano; tornano se la aggiungi di nuovo. I file non vengono toccati.'**
+  String get confirmRemoveFolderHides;
+
+  /// No description provided for @databaseErrorTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La libreria non si è aperta'**
+  String get databaseErrorTitle;
+
+  /// No description provided for @databaseErrorBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.'**
+  String get databaseErrorBody;
 }
 
 class _AppLocalizationsDelegate

@@ -9,7 +9,7 @@ Track syntheticTrack({
   String format = '',
   int kind = 0,
 }) =>
-    Track(saved: false, 
+    Track(hiddenByFolder: false, saved: false, 
       id: 0,
       path: '',
       title: title,

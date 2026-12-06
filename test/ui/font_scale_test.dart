@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
+
 import 'package:codecore/app.dart';
+import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:flutter/material.dart';
@@ -53,13 +56,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('Tutti i brani'));
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump(const Duration(milliseconds: 400));
-      // The list query needs a second round of real I/O since the 83 provider changes.
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump(const Duration(milliseconds: 400));
+      // The list query is real I/O: poll (slow Windows runner) instead of a fixed wait.
+      for (var i = 0; i < 50 && find.text('Song 0').evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      if (find.text('Song 0').evaluate().isEmpty) {
+        // Diagnostics for the Windows-only failure (phase 188); silent when the text is there.
+        final rows = await tester.runAsync(() => h.db.customSelect(
+            'SELECT id, path, missing, ignored, hidden_by_folder, kind, folder_id FROM tracks').get());
+        final listed = await tester.runAsync(() => TrackRepository(h.db).watchTracks().first);
+        // ignore: avoid_print
+        print('DIAG os=${Platform.operatingSystem}\nDIAG rows=${rows?.map((r) => r.data).toList()}\n'
+            'DIAG watchTracks=${listed?.map((t) => t.title).toList()}\n'
+            'DIAG exception=${tester.takeException()}\n'
+            'DIAG texts=${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).take(40).toList()}');
+      }
       expect(tester.takeException(), isNull);
       expect(find.text('Song 0'), findsOneWidget);
       await h.dispose(tester);

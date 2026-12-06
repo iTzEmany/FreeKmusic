@@ -69,7 +69,7 @@ void main() {
     var autoFrame = true;
     var loadTimeout = const Duration(seconds: 10);
 
-    Track track(String title, {String path = 'online:youtube:abc'}) => Track(
+    Track track(String title, {String path = 'online:youtube:abc'}) => Track(hiddenByFolder: false,
       saved: false, coverSource: 0, id: 1, path: path, title: title, albumKey: 'k', durationMs: 1000,
       format: 'm4a', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0,
       userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0,

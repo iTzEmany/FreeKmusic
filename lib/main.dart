@@ -70,6 +70,7 @@ import 'services/covers/cover_store.dart';
 import 'services/covers/cover_thumbnails.dart';
 import 'services/lyrics/romanization_cache.dart' show romanizationCacheFileName;
 import 'services/perf/perf_probe.dart';
+import 'ui/screens/database_error_app.dart';
 
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
@@ -145,6 +146,13 @@ Future<void> main(List<String> args) async {
 
   if (kPerfProbe) PerfProbe.mark('pendingRestore', sinceMain);
   final db = AppDatabase.production();
+  // Opened (and migrated) here: a database of a newer app, or one that fails, stops the start before anything
+  // uses it and shows why instead of a blank window (D-892).
+  final dbError = await databaseErrorScreen(db);
+  if (dbError != null) {
+    runApp(dbError);
+    return;
+  }
   final tracks = TrackRepository(db);
   final covers = CoverStore(
     Directory(await coversDir()),

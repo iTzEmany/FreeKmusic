@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_share.dart';
 
-Track _t(int i, {bool stream = true, String? album}) => Track(
+Track _t(int i, {bool stream = true, String? album}) => Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: i,
   path: stream ? 'stream:youtube:abcdefgh${(i ~/ 10) % 10}_${i % 10}' : '/m/$i.mp3',
   title: 'Song $i', artist: 'Band', album: album, albumKey: 'k', durationMs: 1000,

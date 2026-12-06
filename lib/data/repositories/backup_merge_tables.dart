@@ -91,6 +91,7 @@ Future<void> _plays(AppDatabase db, BackupDbData data, Map<int, int> tracks, Tab
       msPlayed: Value((r['ms_played'] as int?) ?? 0),
       context: Value(r['context'] as int?),
       contextName: Value(r['context_name'] as String?),
+      contextUuid: Value(r['context_uuid'] as String?),
     ));
   }
   await db.batch((b) => b.insertAll(db.plays, rows));
@@ -160,7 +161,6 @@ Future<void> _podcasts(AppDatabase db, BackupDbData data, Map<int, int> tracks, 
             author: Value(r['author'] as String?),
             imageUrl: Value(r['image_url'] as String?),
             coverKey: Value(r['cover_key'] as String?),
-            language: Value(r['language'] as String?),
             lastCheckedAt: Value(r['last_checked_at'] as int?),
             autoDeleteDays: Value(r['auto_delete_days'] as int?),
             addedAt: (r['added_at'] as int?) ?? DateTime.now().millisecondsSinceEpoch,

@@ -37,14 +37,14 @@ void main() {
           coverKey: Value(n == 'a' ? coverKey : null), hasCover: Value(n == 'a' && coverKey != null)));
     }
     await b.into(b.plays).insert(PlaysCompanion.insert(
-        trackId: 1, playedAt: 1000, msPlayed: const Value(5000), context: const Value(2), contextName: const Value('Mix')));
+        trackId: 1, playedAt: 1000, msPlayed: const Value(5000), context: const Value(2), contextName: const Value('Mix'), contextUuid: const Value('u-1')));
     await b.into(b.plays).insert(PlaysCompanion.insert(trackId: 2, playedAt: 2000));
     final rock = await b.into(b.userTags).insert(UserTagsCompanion.insert(name: 'Rock', color: const Value(3)));
     await b.into(b.trackTags).insert(TrackTagsCompanion.insert(trackId: 1, tagId: rock));
     await b.into(b.trackTags).insert(TrackTagsCompanion.insert(trackId: 2, tagId: rock));
     await b.into(b.smartPlaylists).insert(SmartPlaylistsCompanion.insert(name: 'Mine', rules: 'tag:Rock', createdAt: 5));
     await b.into(b.smartPlaylists).insert(SmartPlaylistsCompanion.insert(name: 'Same', rules: 'x', createdAt: 5));
-    final pod = await b.into(b.podcasts).insert(PodcastsCompanion.insert(feedUrl: 'http://f', title: 'Pod', addedAt: 1));
+    final pod = await b.into(b.podcasts).insert(PodcastsCompanion.insert(feedUrl: 'http://f', title: 'Pod', addedAt: 1, language: const Value('it')));
     await b.into(b.podcastEpisodes).insert(PodcastEpisodesCompanion.insert(
         podcastId: pod, guid: 'g1', title: 'E1', audioUrl: 'http://e1', trackId: const Value(1), played: const Value(true), playedAt: const Value(900)));
     await b.into(b.podcastEpisodes).insert(PodcastEpisodesCompanion.insert(
@@ -71,7 +71,7 @@ void main() {
     final r = await merge();
     expect((r.playsAdded, r.playsUnlinked), (1, 1));
     final p = await local.select(local.plays).getSingle();
-    expect((p.playedAt, p.msPlayed, p.context, p.contextName), (1000, 5000, 2, 'Mix'));
+    expect((p.playedAt, p.msPlayed, p.context, p.contextName, p.contextUuid), (1000, 5000, 2, 'Mix', 'u-1'));
   });
 
   test('tags arrive by name and sit only on recognised tracks', () async {
@@ -99,6 +99,7 @@ void main() {
     await buildBackup();
     final r = await merge();
     expect((r.podcastsAdded, r.episodesAdded), (1, 2));
+    expect((await local.select(local.podcasts).getSingle()).language, isNull, reason: 'write-only column, no longer written (F-312)');
     final eps = {for (final e in await local.select(local.podcastEpisodes).get()) e.guid: e};
     expect(eps['g1']!.trackId, isNotNull);
     expect((eps['g1']!.played, eps['g1']!.playedAt), (true, 900));

@@ -114,6 +114,7 @@ class TrackRepository {
                 ? row.isrc
                 : const Value.absent(),
             missing: const Value(false),
+            hiddenByFolder: const Value(false), // a row hidden by «Rimuovi cartella» returns with its folder
             // An «Apri con» row (kind 1, `external|` album) becomes a library track once a scan finds it.
             kind: existing.albumKey.startsWith('external|') ? const Value(kMusicKind) : const Value.absent(),
             sha256: changed ? const Value(null) : const Value.absent(),
@@ -1270,11 +1271,12 @@ class TrackRepository {
             ..limit(limit))
           .watch();
 
-  Stream<List<Track>> watchMissing() => // phase 188: must use the same detached predicate as LibraryCheckRepository.detachedSql
+  Stream<List<Track>> watchMissing() => // hidden rows (hidden_by_folder) are not lost files
       (_db.select(_db.tracks)
             ..where(
               (t) =>
                   t.missing.equals(true) &
+                  t.hiddenByFolder.equals(false) &
                   t.ignored.equals(false) &
                   t.kind.equals(kMusicKind), // a held episode with no address is not a lost file to «forget»
             )

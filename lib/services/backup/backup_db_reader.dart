@@ -43,12 +43,12 @@ class BackupDbData {
 }
 
 const _columns = <String, List<String>>{
-  'plays': ['track_id', 'played_at', 'ms_played', 'context', 'context_name'],
+  'plays': ['track_id', 'played_at', 'ms_played', 'context', 'context_name', 'context_uuid'],
   'user_tags': ['id', 'name', 'color'],
   'track_tags': ['track_id', 'tag_id'],
   'smart_playlists': ['name', 'rules', 'sort', 'limit_count', 'created_at'],
   'podcasts': [
-    'id', 'feed_url', 'title', 'author', 'image_url', 'cover_key', 'language',
+    'id', 'feed_url', 'title', 'author', 'image_url', 'cover_key',
     'last_checked_at', 'auto_delete_days', 'added_at', 'source', 'source_id', 'followed',
   ],
   'podcast_episodes': [

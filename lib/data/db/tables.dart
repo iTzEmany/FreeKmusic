@@ -77,6 +77,10 @@ class Tracks extends Table {
   /// YouTube video id kept when the file came from a download (v25, D-713): lets a shared link point at the video.
   /// Null on files that came from elsewhere and on rows downloaded before v25; not part of the sync.
   TextColumn get videoId => text().nullable()();
+
+  /// «Rimuovi cartella» hid it (v29, D-882): out of the library views until its folder is added again.
+  /// Distinct from `missing` (file not found); the removal also sets `missing` so a 1.9.0 shows it as missing.
+  BoolColumn get hiddenByFolder => boolean().withDefault(const Constant(false))();
 }
 
 class Folders extends Table {
@@ -151,6 +155,8 @@ class PlaylistImports extends Table {
 }
 
 /// One row of the CSV, in playlist order.
+// v29 (F-305): without it, deleting a track scans the whole table for the ON DELETE SET NULL.
+@TableIndex(name: 'playlist_import_items_track', columns: {#trackId})
 class PlaylistImportItems extends Table {
   IntColumn get importId =>
       integer().references(PlaylistImports, #id, onDelete: KeyAction.cascade)();
@@ -209,6 +215,9 @@ class Plays extends Table {
   /// `PlayContextKind.index` of where it was started from, if known.
   IntColumn get context => integer().nullable()();
   TextColumn get contextName => text().nullable()();
+
+  /// Uuid of the playlist it was started from (v29, F-313): «Riprendi» survives a rename. Null on older plays.
+  TextColumn get contextUuid => text().nullable()();
 }
 
 /// A playlist defined by rules (text in the rule language), computed live.
@@ -280,6 +289,8 @@ class Podcasts extends Table {
   name: 'podcast_episodes_podcast',
   columns: {#podcastId, #publishedAt},
 )
+// v29 (F-305): the ON DELETE SET NULL from tracks looks episodes up by track.
+@TableIndex(name: 'podcast_episodes_track', columns: {#trackId})
 class PodcastEpisodes extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get podcastId =>
