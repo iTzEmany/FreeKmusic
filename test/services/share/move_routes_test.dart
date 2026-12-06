@@ -374,7 +374,7 @@ void main() {
     final gate = Completer<void>();
     rig.snapshotGate = gate.future;
     final first = rig.client.start();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await rig.snapshotEntered.future; // end() before the request arrives would not void it
     rig.server.end();
     gate.complete();
     expect(await failure(first), MoveFailure.declined);
@@ -385,9 +385,13 @@ void main() {
   test('a start while the person is still being asked is 409; no answer means declined', () async {
     await rig.pair();
     final gate = Completer<bool>();
-    rig.confirmWith = (_) => gate.future;
+    final asking = Completer<void>();
+    rig.confirmWith = (_) {
+      asking.complete();
+      return gate.future;
+    };
     final first = rig.client.start();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await asking.future;
     expect(await failure(rig.client.start()), MoveFailure.busy);
     gate.complete(false);
     expect(await failure(first), MoveFailure.declined);
