@@ -1,0 +1,5 @@
+youtubedl-android 0.18.1 (library + ffmpeg modules, Android full flavor) - GPL-3.0
+Copyright (c) yausername
+Source: https://github.com/yausername/youtubedl-android
+Bundles a Python runtime, QuickJS, yt-dlp and ffmpeg (see their entries); their own licenses apply to those parts.
+License text: GNU General Public License v3 below.

@@ -1,0 +1,4 @@
+libmpv (mpv) - GPL-2.0-or-later or LGPL-2.1-or-later depending on the build
+Used through media_kit (video karaoke, Android full) and just_audio_media_kit (Linux, Windows); shipped in the Linux AppImage.
+Source: https://github.com/mpv-player/mpv
+The exact build option of each bundled binary was not verified; the LGPL text is given below. The app itself is GPL-3.0.

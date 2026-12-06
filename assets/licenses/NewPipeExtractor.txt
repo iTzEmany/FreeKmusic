@@ -1,0 +1,4 @@
+NewPipeExtractor v0.26.5 (Android, full flavor) - GPL-3.0-or-later
+Copyright (c) Team NewPipe
+Source: https://github.com/TeamNewPipe/NewPipeExtractor
+License text: see GNU General Public License v3 below (also in the app's LICENSE).

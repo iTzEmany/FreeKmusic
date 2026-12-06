@@ -1,0 +1,4 @@
+ONNX Runtime 1.28.0 (Android) - MIT License
+Copyright (c) Microsoft Corporation
+Source: https://github.com/microsoft/onnxruntime
+

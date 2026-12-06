@@ -1,0 +1,4 @@
+lofty 0.22.4 (Rust crate in third_party/metadata_god) - MIT OR Apache-2.0
+Copyright (c) Serial <https://github.com/Serial-ATA/lofty-rs>
+Used under the MIT license:
+
