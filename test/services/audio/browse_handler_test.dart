@@ -1,3 +1,4 @@
+import 'package:audio_service/audio_service.dart' show AudioProcessingState;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -82,6 +83,15 @@ void main() {
     expect(handler.playContext, (kind: 2, name: 'Last list of the app'));
   });
 
+  test('a failed play request puts an error state on the playback state for the car unit', () async {
+    handler.browse = _ThrowingTree(DbBrowseSource(
+        TrackRepository(db), LibraryQueries(db), PlaylistRepository(db)));
+    await handler.playFromMediaId('radio:x');
+    final st = handler.playbackState.value;
+    expect(st.processingState, AudioProcessingState.error);
+    expect(st.errorMessage, contains('radio:x'));
+  });
+
   test('choosing a saved station in the browser plays the saved list from it', () async {
     final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
         onError: (_) {}, online: OnlineEntries());
@@ -118,4 +128,11 @@ void main() {
     expect(h.isRadio, isTrue);
     expect(c.read(playContextProvider), isNull);
   });
+}
+
+class _ThrowingTree extends MediaBrowseTree {
+  _ThrowingTree(super.source);
+
+  @override
+  Future<({List<RadioStation> stations, int index})?> resolveRadio(String mediaId) async => throw StateError('boom');
 }

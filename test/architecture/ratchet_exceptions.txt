@@ -63,7 +63,7 @@ size lib/providers/move_providers.dart 656
 size lib/providers/player_providers.dart 1088
 size lib/providers/share_hub.dart 1183
 size lib/providers/shuffle_plus_providers.dart 604
-size lib/services/audio/codecore_audio_handler.dart 2488
+size lib/services/audio/codecore_audio_handler.dart 2491
 size lib/services/backup/user_data.dart 618
 size lib/services/import/playlist_import_service.dart 1315
 size lib/services/jam/jam_host.dart 753
@@ -124,11 +124,10 @@ unawaited lib/providers/seed_resolver_provider.dart 1
 unawaited lib/providers/share_hub.dart 5
 unawaited lib/providers/shuffle_plus_providers.dart 1
 unawaited lib/providers/speaker_providers.dart 2
-unawaited lib/providers/startup_providers.dart 13
 unawaited lib/providers/suggestion_log_provider.dart 1
 unawaited lib/providers/track_ops.dart 1
 unawaited lib/providers/update_providers.dart 1
-unawaited lib/providers/youtube_providers.dart 3
+unawaited lib/providers/youtube_providers.dart 2
 unawaited lib/providers/ytm_catalog_providers.dart 1
 unawaited lib/services/android/widget_sync.dart 1
 unawaited lib/services/audio/codecore_audio_handler.dart 35

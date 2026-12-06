@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/settings/key_value_store.dart';
 
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../core/permissions.dart' show hasAudioPermission;
 import '../services/backup/backup_service.dart' show AutoBackupRunner, isBackupDue;
 import '../services/scanner/shared_cover_fix.dart';
@@ -43,22 +44,25 @@ final enrichCompleterStartProvider = Provider<void>((ref) {
   completer.activity = ref.watch(userActivityProvider);
   completer.addLog = ref.read(activityLogProvider.notifier).add;
   ref.listen(scanStateProvider.select((s) => s.running), (was, now) {
-    if (was == true && !now) unawaited(completer.start());
+    if (was == true && !now) fireAndLog(completer.start(), 'enrich start');
   });
   ref.listen(
     settingsProvider.select((s) => autoParts(s).map((p) => p.name).join(',')),
-    (_, _) => unawaited(completer.start()),
+    (_, _) => fireAndLog(completer.start(), 'enrich start'),
   );
   // Same triggers as the artist countries (D-683): the run leaves early on a Jam or a bad network and must come back.
-  ref.listen(jamProvider.select((s) => s.active), (_, _) => unawaited(completer.recheck()));
-  ref.listen(settingsProvider.select((s) => s.mobileEnrich), (_, _) => unawaited(completer.recheck()));
-  final net = ref.watch(networkProbeProvider).changes.listen((_) => unawaited(completer.recheck()));
+  ref.listen(jamProvider.select((s) => s.active), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
+  ref.listen(settingsProvider.select((s) => s.mobileEnrich), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
+  final net = ref.watch(networkProbeProvider).changes.listen((_) => fireAndLog(completer.recheck(), 'enrich recheck'));
   ref.onDispose(net.cancel);
-  ref.read(startupSettledProvider.future).then((_) {
-    if (ref.mounted && !ref.read(scanStateProvider).running) {
-      unawaited(completer.start());
-    }
-  });
+  fireAndLog(
+    ref.read(startupSettledProvider.future).then((_) {
+      if (ref.mounted && !ref.read(scanStateProvider).running) {
+        fireAndLog(completer.start(), 'enrich start');
+      }
+    }),
+    'after startup',
+  );
 });
 
 /// Once after the scan (or, with no scan, once settled): the mp3 lengths read wrong before the
@@ -74,11 +78,14 @@ final mp3LengthFixStartProvider = Provider<void>((ref) {
   }
 
   ref.listen(scanStateProvider.select((s) => s.running), (was, now) {
-    if (was == true && !now) unawaited(run());
+    if (was == true && !now) fireAndLog(run(), 'startup fixes');
   });
-  ref.read(startupSettledProvider.future).then((_) {
-    if (ref.mounted && !ref.read(scanStateProvider).running) unawaited(run());
-  });
+  fireAndLog(
+    ref.read(startupSettledProvider.future).then((_) {
+      if (ref.mounted && !ref.read(scanStateProvider).running) fireAndLog(run(), 'startup fixes');
+    }),
+    'after startup',
+  );
 });
 
 /// Android: scans when the audio permission is granted after the last scan was skipped for it: at start
@@ -94,11 +101,14 @@ final permissionRescanProvider = Provider<void>((ref) {
   }
 
   ref.listen(audioPermissionProvider, (was, now) {
-    if (was == false && now) unawaited(check());
+    if (was == false && now) fireAndLog(check(), 'startup check');
   });
-  ref.read(startupSettledProvider.future).then((_) {
-    if (ref.mounted) unawaited(check());
-  });
+  fireAndLog(
+    ref.read(startupSettledProvider.future).then((_) {
+      if (ref.mounted) fireAndLog(check(), 'startup check');
+    }),
+    'after startup',
+  );
 });
 
 /// R-241: the weekly backup, checked once settled and on every resume (no background work).
@@ -112,7 +122,7 @@ final autoBackupStartProvider = Provider<void>((ref) {
     running = true;
     final now = DateTime.now();
     final log = ref.read(activityLogProvider.notifier);
-    void fail(Object e, StackTrace st) => unawaited(
+    void fail(Object e, StackTrace st) => fireAndLog(
       log.add(
         LogEntry(
           at: now,
@@ -126,6 +136,7 @@ final autoBackupStartProvider = Provider<void>((ref) {
           detail: {'error': '$e'},
         ),
       ),
+      'backup log entry',
     );
     try {
       final last = ref.read(backupLastAtProvider.notifier);
@@ -155,9 +166,12 @@ final autoBackupStartProvider = Provider<void>((ref) {
     }
   }
 
-  final life = AppLifecycleListener(onResume: () => unawaited(check()));
+  final life = AppLifecycleListener(onResume: () => fireAndLog(check(), 'startup check'));
   ref.onDispose(life.dispose);
-  ref.read(startupSettledProvider.future).then((_) {
-    if (ref.mounted) unawaited(check());
-  });
+  fireAndLog(
+    ref.read(startupSettledProvider.future).then((_) {
+      if (ref.mounted) fireAndLog(check(), 'startup check');
+    }),
+    'after startup',
+  );
 });

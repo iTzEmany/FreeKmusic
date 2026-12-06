@@ -546,6 +546,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       }
     } on Object catch (e, st) {
       AppLog.w('play from $mediaId failed', e, st);
+      // The car unit shows an error; the next _publish brings the real state back.
+      playbackState.add(playbackState.value.copyWith(
+          processingState: AudioProcessingState.error, errorCode: 0, errorMessage: 'play from $mediaId failed'));
     }
   }
 
@@ -1039,9 +1042,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       _radioStale = false;
       _radioPausedAt = null;
       await _backend.play();
-    } on BackendException catch (e) {
+    } on Object catch (e, st) {
       if (token != _loadToken) return;
-      AppLog.w('radio reconnection failed: ${e.message}');
+      AppLog.w('radio reconnection failed', e, st);
       _radioBusy = false;
       _scheduleRadioRetry(radio, token);
     }
