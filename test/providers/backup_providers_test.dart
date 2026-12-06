@@ -21,12 +21,22 @@ void main() {
     expect(Directory(dir).existsSync(), isTrue);
   });
 
-  test('androidBackupFolder: the chosen folder wins; an unwritable one gives \'\' (nothing is written)', () async {
+  test('androidBackupFolder: only Documents/FreeKmusic can be chosen (a SAF path is dropped); an unwritable folder gives \'\'', () async {
+    expect(await androidBackupFolder(create: false, chosen: kAndroidDocsBackupDir), kAndroidDocsBackupDir);
+    expect(await androidBackupFolder(create: false, chosen: '/storage/emulated/0/Other'), kAndroidBackupDir);
+    expect(await androidBackupFolder(create: false), kAndroidBackupDir);
     final root = await Directory.systemTemp.createTemp('bkfolder2');
     addTearDown(() => root.delete(recursive: true));
-    final chosen = p.join(root.path, 'mine');
-    expect(await androidBackupFolder(chosen: chosen), chosen);
     final file = File(p.join(root.path, 'f'))..writeAsStringSync('x');
     expect(await androidBackupFolder(dir: p.join(file.path, 'sub')), '');
+  });
+
+  test('desktop: the default folder is under Documents', () async {
+    final root = await Directory.systemTemp.createTemp('bkdesk');
+    addTearDown(() => root.delete(recursive: true));
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) async => root.path);
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    expect(await desktopDefaultBackupDir(), p.join(root.path, 'FreeKmusic', 'Backup'));
   });
 }

@@ -5801,5 +5801,7 @@
   "memoryClearBeforeRestoreTitle": "Eliminare la copia di prima del ripristino?",
   "memoryClearBeforeRestoreBody": "Il database com'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.",
   "memoryBeforeRestoreCleared": "Copia eliminata",
-  "autoBackupHintAndroidMusic": "Una volta a settimana salva un backup in Musica/FreeKmusic/Backup (o nella cartella che scegli), tenendo gli ultimi 3: copialo altrove per tenerlo al sicuro."
+  "autoBackupHintAndroidMusic": "Una volta a settimana salva un backup in Musica/FreeKmusic/Backup (o nella cartella che scegli), tenendo gli ultimi 3: copialo altrove per tenerlo al sicuro.",
+  "autoBackupFolderMusic": "Musica/FreeKmusic/Backup",
+  "autoBackupFolderDocs": "Documenti/FreeKmusic"
 }

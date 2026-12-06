@@ -14,6 +14,7 @@ import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/settings/pref_keys.dart';
 import '../../data/settings/settings_store.dart' show migrateMobileData;
+import 'backup_store.dart';
 
 export '../../data/settings/pref_keys.dart' show isDeviceBound, kDeviceBoundKeys, kRetiredSettingKeys;
 
@@ -207,6 +208,17 @@ String autoBackupName(DateTime d) => BackupService.fileName(d).replaceFirst('fre
 
 final _autoBackupName = RegExp(r'^freekmusic-auto-\d{4}-\d{2}-\d{2}\.zip$');
 
+/// The automatic backups in [names] that rotation deletes: all but the newest [kBackupsKept] - 1
+/// (the one just written, [keep], always stays); other files are never touched.
+List<String> staleAutoBackups(Iterable<String> names, String keep) =>
+    ([
+      for (final n in names)
+        if (_autoBackupName.hasMatch(n) && n != keep) n,
+    ]
+          ..sort((a, b) => b.compareTo(a)))
+        .skip(kBackupsKept - 1)
+        .toList();
+
 /// R-241: when [enabled], a [folder] is chosen and [isBackupDue], writes
 /// `freekmusic-auto-<date>.zip` there and keeps the newest [kBackupsKept]
 /// (by the date in the name; the zip just written always stays, other files are
@@ -214,6 +226,9 @@ final _autoBackupName = RegExp(r'^freekmusic-auto-\d{4}-\d{2}-\d{2}\.zip$');
 /// is renamed into place only when complete, so a failure leaves no partial zip and no
 /// existing one truncated. Returns whether a backup was made; a failure goes to
 /// [onError] (and AppLog) and leaves [saveLastAt] uncalled.
+/// With a [store] (Android 11+, D-883) the zip is made in a temp folder and handed to MediaStore;
+/// if it refuses the insert, [fallbackFolder] (written with dart:io) is used instead, once logged,
+/// and [onFallback] tells the page. [folder] may be empty only with a [store].
 Future<bool> runAutoBackupIfDue({
   required BackupService service,
   required bool enabled,
@@ -222,11 +237,42 @@ Future<bool> runAutoBackupIfDue({
   required DateTime now,
   required Future<void> Function(DateTime) saveLastAt,
   required void Function(Object error, StackTrace st) onError,
+  BackupStore? store,
+  String fallbackFolder = '',
+  void Function()? onFallback,
 }) async {
-  if (!enabled || folder.isEmpty || !isBackupDue(lastAt, now)) return false;
+  if (!enabled || (folder.isEmpty && store == null) || !isBackupDue(lastAt, now)) return false;
   final name = autoBackupName(now);
-  final part = File(p.join(folder, '$name.part'));
   try {
+    if (store != null) {
+      final tmp = await Directory.systemTemp.createTemp('autobackup');
+      try {
+        final zip = p.join(tmp.path, name);
+        await service.createBackup(zip);
+        try {
+          await store.publish(zip, name);
+          await saveLastAt(now);
+          for (final n in staleAutoBackups(await store.list(), name)) {
+            await store.delete(n);
+          }
+          return true;
+        } on BackupStoreRefused catch (e, st) {
+          AppLog.w('MediaStore refused the backup entry: falling back to $fallbackFolder', e, st);
+          if (fallbackFolder.isEmpty) rethrow;
+          await Directory(fallbackFolder).create(recursive: true);
+          await File(zip).copy(p.join(fallbackFolder, '$name.part'));
+          await File(p.join(fallbackFolder, '$name.part')).rename(p.join(fallbackFolder, name));
+          onFallback?.call();
+          await saveLastAt(now);
+          await _rotateFolder(fallbackFolder, name);
+          return true;
+        }
+      } finally {
+        await tmp.delete(recursive: true);
+      }
+    }
+    await Directory(folder).create(recursive: true);
+    final part = File(p.join(folder, '$name.part'));
     await part.create();
     try {
       await service.createBackup(part.path);
@@ -236,18 +282,22 @@ Future<bool> runAutoBackupIfDue({
       rethrow;
     }
     await saveLastAt(now);
-    final others = [
-      await for (final f in Directory(folder).list())
-        if (f is File && _autoBackupName.hasMatch(p.basename(f.path)) && p.basename(f.path) != name) f,
-    ]..sort((a, b) => p.basename(b.path).compareTo(p.basename(a.path)));
-    for (final f in others.skip(kBackupsKept - 1)) {
-      await f.delete();
-    }
+    await _rotateFolder(folder, name);
     return true;
   } on Object catch (e, st) {
     AppLog.w('automatic backup failed', e, st);
     onError(e, st);
     return false;
+  }
+}
+
+Future<void> _rotateFolder(String folder, String keep) async {
+  final names = [
+    await for (final f in Directory(folder).list())
+      if (f is File) p.basename(f.path),
+  ];
+  for (final n in staleAutoBackups(names, keep)) {
+    await File(p.join(folder, n)).delete();
   }
 }
 
@@ -264,6 +314,9 @@ class AutoBackupRunner {
     required DateTime now,
     required Future<void> Function(DateTime) saveLastAt,
     required void Function(Object error, StackTrace st) onError,
+    BackupStore? store,
+    String fallbackFolder = '',
+    void Function()? onFallback,
   }) async {
     if (_failed) return false;
     final ok = await runAutoBackupIfDue(
@@ -273,6 +326,9 @@ class AutoBackupRunner {
       lastAt: lastAt,
       now: now,
       saveLastAt: saveLastAt,
+      store: store,
+      fallbackFolder: fallbackFolder,
+      onFallback: onFallback,
       onError: (e, st) {
         _failed = true;
         onError(e, st);

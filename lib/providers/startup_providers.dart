@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show FileSystemException;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import '../data/settings/key_value_store.dart';
 import '../core/app_log.dart';
 import '../core/permissions.dart' show hasAudioPermission;
 import '../services/backup/backup_service.dart' show AutoBackupRunner, isBackupDue;
+import '../services/backup/backup_store.dart';
 import '../services/scanner/shared_cover_fix.dart';
 import '../services/tags/mp3_length_fix.dart';
 import 'permission_providers.dart';
@@ -128,12 +130,15 @@ final autoBackupStartProvider = Provider<void>((ref) {
     );
     try {
       final last = ref.read(backupLastAtProvider.notifier);
-      // Android: the folder is made only when a backup is really due.
       final due = s.autoBackup && isBackupDue(ref.read(backupLastAtProvider), now);
+      // Android 11+ Music folder: MediaStore, no folder to make; else the folder is made only when due.
+      final viaStore = isAndroid && await backupViaMediaStore(s.backupFolder);
       final folder = isAndroid
-          ? await androidBackupFolder(create: due, chosen: s.backupFolder)
+          ? await androidBackupFolder(create: due && !viaStore, chosen: s.backupFolder)
           : await ref.read(backupFolderProvider.future);
+      // A due backup with nothing writable is an error in the Registro, not a silent skip.
       if (due) ref.read(autoBackupNoFolderProvider.notifier).set(folder.isEmpty);
+      if (due && folder.isEmpty) throw const FileSystemException('no writable backup folder');
       await runner.run(
         service: await ref.read(backupServiceProvider.future),
         enabled: s.autoBackup,
@@ -142,6 +147,10 @@ final autoBackupStartProvider = Provider<void>((ref) {
         now: now,
         saveLastAt: last.set,
         onError: fail,
+        store: viaStore ? BackupStore() : null,
+        fallbackFolder: viaStore ? await androidBackupFolder(create: false, chosen: kAndroidDocsBackupDir) : '',
+        // MediaStore refused Music: the folder in use becomes Documents/FreeKmusic, so the page shows it.
+        onFallback: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(backupFolder: kAndroidDocsBackupDir)),
       );
     } on Object catch (e, st) {
       AppLog.w('automatic backup could not start', e, st);

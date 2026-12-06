@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import '../data/settings/key_value_store.dart';
 
 import '../core/app_log.dart';
@@ -9,6 +10,7 @@ import '../core/paths.dart';
 import '../core/platform.dart';
 import '../core/storage_volumes.dart' show kAndroidPrimaryRoot;
 import '../services/backup/backup_service.dart';
+import '../services/online/media_publisher.dart' show publishesToMediaStore;
 import '../services/online/download_index.dart';
 import 'database_providers.dart';
 import 'settings_providers.dart';
@@ -43,14 +45,18 @@ class AutoBackupLast extends Notifier<DateTime?> {
   }
 }
 
-/// D-883: the default folder of the weekly backup on Android (changeable from the Backup page).
+/// D-883: the default folder of the weekly backup on Android (written through MediaStore from
+/// Android 11) and the only other choice, the folder that works with dart:io.
 const kAndroidBackupDir = '$kAndroidPrimaryRoot/Music/FreeKmusic/Backup';
+const kAndroidDocsBackupDir = '$kAndroidPrimaryRoot/Documents/FreeKmusic';
 
-/// Android: the folder the user chose, else [kAndroidBackupDir]. With [create] false (just showing it)
-/// nothing is made. When the folder cannot be made the answer is '' (nothing is written until the user
-/// chooses a folder) and [autoBackupNoFolderProvider] says so.
+/// Android: [kAndroidDocsBackupDir] when it was chosen (or MediaStore refused the default), else
+/// [kAndroidBackupDir]: a SAF-picked path of an older version cannot be written, so it is dropped.
+/// With [create] false (just showing it) nothing is made, nor with [create] on a MediaStore folder
+/// (the zip is handed over, no folder). When the folder cannot be made the answer is '' and
+/// [autoBackupNoFolderProvider] says so.
 Future<String> androidBackupFolder({bool create = true, String dir = kAndroidBackupDir, String chosen = ''}) async {
-  if (chosen.isNotEmpty) dir = chosen;
+  if (chosen == kAndroidDocsBackupDir) dir = chosen;
   if (!create) return dir;
   try {
     await Directory(dir).create(recursive: true);
@@ -60,6 +66,14 @@ Future<String> androidBackupFolder({bool create = true, String dir = kAndroidBac
     return '';
   }
 }
+
+/// Desktop: the folder a new install backs up to when none was picked.
+Future<String> desktopDefaultBackupDir() async =>
+    p.join((await getApplicationDocumentsDirectory()).path, 'FreeKmusic', 'Backup');
+
+/// Whether the weekly zip goes through MediaStore: Android 11+ and the Music folder (not Documents).
+Future<bool> backupViaMediaStore(String chosen) async =>
+    isAndroid && chosen != kAndroidDocsBackupDir && await publishesToMediaStore();
 
 /// The weekly backup found no folder it can write to: the Backup page asks for one.
 final autoBackupNoFolderProvider = NotifierProvider<NoBackupFolder, bool>(NoBackupFolder.new);
@@ -71,8 +85,10 @@ class NoBackupFolder extends Notifier<bool> {
   void set(bool v) => state = v;
 }
 
-/// Where the automatic backups go: the picked folder, else the default on Android.
+/// Where the automatic backups go: Android, one of the two folders; desktop, the picked folder
+/// else the app's default.
 final backupFolderProvider = FutureProvider<String>((ref) async {
   final chosen = ref.watch(settingsProvider.select((s) => s.backupFolder));
-  return isAndroid ? androidBackupFolder(create: false, chosen: chosen) : chosen;
+  if (!isAndroid) return chosen.isNotEmpty ? chosen : desktopDefaultBackupDir();
+  return androidBackupFolder(create: false, chosen: chosen);
 }, retry: (_, _) => null);

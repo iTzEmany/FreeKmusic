@@ -5289,5 +5289,7 @@
   "memoryClearBeforeRestoreTitle": "Supprimer la copie d'avant la restauration ?",
   "memoryClearBeforeRestoreBody": "La base de données d'avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.",
   "memoryBeforeRestoreCleared": "Copie supprimée",
-  "autoBackupHintAndroidMusic": "Une fois par semaine, une sauvegarde est enregistrée dans Musique/FreeKmusic/Backup (ou le dossier que vous choisissez), les 3 dernières sont conservées : copiez-la ailleurs pour la garder en sécurité."
+  "autoBackupHintAndroidMusic": "Une fois par semaine, une sauvegarde est enregistrée dans Musique/FreeKmusic/Backup (ou le dossier que vous choisissez), les 3 dernières sont conservées : copiez-la ailleurs pour la garder en sécurité.",
+  "autoBackupFolderMusic": "Musique/FreeKmusic/Backup",
+  "autoBackupFolderDocs": "Documents/FreeKmusic"
 }

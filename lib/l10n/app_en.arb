@@ -5079,5 +5079,7 @@
   "memoryClearBeforeRestoreTitle": "Delete the copy from before the restore?",
   "memoryClearBeforeRestoreBody": "The database as it was before the restore will be deleted: you will not be able to go back. Your music does not change.",
   "memoryBeforeRestoreCleared": "Copy deleted",
-  "autoBackupHintAndroidMusic": "Once a week it saves a backup to Music/FreeKmusic/Backup (or the folder you choose), keeping the last 3: copy it elsewhere to keep it safe."
+  "autoBackupHintAndroidMusic": "Once a week it saves a backup to Music/FreeKmusic/Backup (or the folder you choose), keeping the last 3: copy it elsewhere to keep it safe.",
+  "autoBackupFolderMusic": "Music/FreeKmusic/Backup",
+  "autoBackupFolderDocs": "Documents/FreeKmusic"
 }

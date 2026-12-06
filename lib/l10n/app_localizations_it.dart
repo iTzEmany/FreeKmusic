@@ -10056,4 +10056,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get autoBackupHintAndroidMusic =>
       'Una volta a settimana salva un backup in Musica/FreeKmusic/Backup (o nella cartella che scegli), tenendo gli ultimi 3: copialo altrove per tenerlo al sicuro.';
+
+  @override
+  String get autoBackupFolderMusic => 'Musica/FreeKmusic/Backup';
+
+  @override
+  String get autoBackupFolderDocs => 'Documenti/FreeKmusic';
 }

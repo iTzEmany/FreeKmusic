@@ -15540,6 +15540,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Una volta a settimana salva un backup in Musica/FreeKmusic/Backup (o nella cartella che scegli), tenendo gli ultimi 3: copialo altrove per tenerlo al sicuro.'**
   String get autoBackupHintAndroidMusic;
+
+  /// No description provided for @autoBackupFolderMusic.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica/FreeKmusic/Backup'**
+  String get autoBackupFolderMusic;
+
+  /// No description provided for @autoBackupFolderDocs.
+  ///
+  /// In it, this message translates to:
+  /// **'Documenti/FreeKmusic'**
+  String get autoBackupFolderDocs;
 }
 
 class _AppLocalizationsDelegate

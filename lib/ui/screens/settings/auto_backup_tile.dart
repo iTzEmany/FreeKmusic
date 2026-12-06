@@ -16,8 +16,27 @@ class AutoBackupTile extends ConsumerWidget {
 
   final bool onboarding;
 
-  Future<void> _pick(WidgetRef ref, {required bool turnOn}) async {
-    final path = await FilePicker.getDirectoryPath();
+  // Android: a folder picked with the SAF cannot be written with dart:io, so the choice is only
+  // the two folders that work (D-883).
+  Future<String?> _androidChoice(BuildContext context) => showDialog<String>(
+    context: context,
+    builder: (c) => SimpleDialog(
+      title: Text(c.l10n.autoBackupFolder),
+      children: [
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(c, ''),
+          child: Text(c.l10n.autoBackupFolderMusic),
+        ),
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(c, kAndroidDocsBackupDir),
+          child: Text(c.l10n.autoBackupFolderDocs),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _pick(BuildContext context, WidgetRef ref, {required bool turnOn}) async {
+    final path = isAndroid ? await _androidChoice(context) : await FilePicker.getDirectoryPath();
     if (path == null) return;
     ref.read(settingsProvider.notifier).update(
       (s) => s.copyWith(backupFolder: path, autoBackup: turnOn ? true : s.autoBackup),
@@ -30,10 +49,10 @@ class AutoBackupTile extends ConsumerWidget {
     final on = ref.watch(settingsProvider.select((s) => s.autoBackup));
     final folder = ref.watch(settingsProvider.select((s) => s.backupFolder));
     final last = ref.watch(backupLastAtProvider);
-    // Android: the chosen folder, else the default; '' (or the flag) when nothing writable was found.
-    final dir = ref.watch(backupFolderProvider).value ?? '';
-    final noFolder = isAndroid ? folder.isEmpty && ref.watch(autoBackupNoFolderProvider) : folder.isEmpty;
-    final shown = isAndroid ? dir : folder;
+    // The effective folder (Android: one of the two, desktop: picked or the default); '' or the flag
+    // when nothing writable was found.
+    final shown = ref.watch(backupFolderProvider).value ?? '';
+    final noFolder = shown.isEmpty || (isAndroid && ref.watch(autoBackupNoFolderProvider));
     final lastText = last == null ? l.autoBackupNever : DateFormat.yMMMd(l.localeName).format(last);
     final sw = SwitchListTile(
       contentPadding: onboarding ? EdgeInsets.zero : null,
@@ -52,7 +71,7 @@ class AutoBackupTile extends ConsumerWidget {
         if (!v) {
           ref.read(settingsProvider.notifier).update((s) => s.copyWith(autoBackup: false));
         } else if (!isAndroid && folder.isEmpty) {
-          _pick(ref, turnOn: true);
+          _pick(context, ref, turnOn: true);
         } else {
           ref.read(settingsProvider.notifier).update((s) => s.copyWith(autoBackup: true));
         }
@@ -66,7 +85,7 @@ class AutoBackupTile extends ConsumerWidget {
           leading: const Icon(Icons.folder_outlined),
           title: Text(l.autoBackupFolder),
           subtitle: Text(noFolder ? l.autoBackupChooseFolder : shown),
-          onTap: () => _pick(ref, turnOn: false),
+          onTap: () => _pick(context, ref, turnOn: false),
         ),
       ],
     );
