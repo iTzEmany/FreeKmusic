@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
 import '../data/repositories/activity_log_repository.dart';
-import '../services/import/track_matcher.dart' show MatchThresholds;
 import '../services/online/collection_matcher.dart';
 import '../services/online/external_collection.dart';
 import '../services/online/vanished_tracks.dart';
@@ -33,8 +32,7 @@ final vanishedTracksProvider = Provider<VanishedTracks>((ref) {
         library: () => null,
         trackById: tracks.getById,
         thresholds: () {
-          final s = ref.read(settingsProvider);
-          return MatchThresholds(sure: s.importSureThreshold, review: s.importReviewThreshold).clamped();
+          return ref.read(settingsProvider).importThresholds;
         },
       );
       final one = ExternalTrack(title: row.title, artists: row.artists, key: '0', durationMs: row.durationMs);

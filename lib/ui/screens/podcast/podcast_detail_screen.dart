@@ -14,7 +14,6 @@ import '../../../core/platform.dart';
 import '../../../providers/episode_selection_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/podcast_providers.dart';
-import '../../../providers/settings_providers.dart';
 import '../../../providers/visible_episodes_provider.dart';
 import '../../../services/podcast/podcast_models.dart';
 import '../../theme/tokens.dart';
@@ -149,13 +148,7 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
     final visible =
         ref.watch(visibleEpisodesProvider(widget.podcastId)).value ?? rows;
     final view = ref.watch(episodeViewProvider(widget.podcastId));
-    final newestFirst =
-        ref.watch(
-          settingsProvider.select(
-            (s) => s.podcastEpisodeOrder[podcast.feedUrl],
-          ),
-        ) !=
-        'oldest';
+    final newestFirst = ref.watch(newestFirstProvider(podcast.feedUrl));
     final selection = ref.watch(episodeSelectionProvider(widget.podcastId));
     final selector = ref.read(
       episodeSelectionProvider(widget.podcastId).notifier,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/text_utils.dart';
 import '../data/repositories/podcast_repository.dart';
+import '../data/settings/settings_store.dart' show EpisodeOrder;
 import 'podcast_providers.dart';
 import 'settings_providers.dart';
 
@@ -35,7 +36,7 @@ class EpisodeViewNotifier extends Notifier<EpisodeView> {
     final feedUrl = (await ref.read(podcastRepositoryProvider).byId(podcastId))?.feedUrl;
     if (feedUrl == null) return;
     ref.read(settingsProvider.notifier).update(
-      (s) => s.copyWith(podcastEpisodeOrder: {...s.podcastEpisodeOrder, feedUrl: newest ? 'newest' : 'oldest'}),
+      (s) => s.copyWith(podcastEpisodeOrder: {...s.podcastEpisodeOrder, feedUrl: newest ? EpisodeOrder.newest : EpisodeOrder.oldest}),
     );
   }
 }
@@ -57,11 +58,16 @@ final _episodeTexts = FutureProvider.autoDispose.family<List<String>, int>((ref,
 
 /// The episodes to show for [podcastId] after search, filters and order. The
 /// queue of a tapped episode is this list from it onwards (R110).
+/// The saved episode order of the podcast with this feed: newest first unless `oldest` was chosen (D-788).
+final newestFirstProvider = Provider.family<bool, String>(
+  (ref, feedUrl) => ref.watch(settingsProvider.select((s) => s.podcastEpisodeOrder[feedUrl])) != EpisodeOrder.oldest,
+);
+
 final visibleEpisodesProvider = FutureProvider.autoDispose.family<List<EpisodeRow>, int>((ref, id) async {
   final rows = await ref.watch(podcastEpisodesProvider(id).future);
   final view = ref.watch(episodeViewProvider(id));
   final feedUrl = (await ref.watch(podcastProvider(id).future))?.feedUrl;
-  final newestFirst = ref.watch(settingsProvider.select((s) => s.podcastEpisodeOrder[feedUrl])) != 'oldest';
+  final newestFirst = feedUrl == null ? true : ref.watch(newestFirstProvider(feedUrl));
   final q = searchFold(view.query);
   final texts = q.isEmpty ? null : await ref.watch(_episodeTexts(id).future);
   final out = <EpisodeRow>[];

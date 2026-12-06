@@ -1,3 +1,5 @@
+import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
@@ -40,7 +42,7 @@ const _other = AppSettings(
   librarySort: 'alpha',
   librarySortAscending: true,
   playlistSorts: {'1': 'alpha:asc'},
-  playlistShuffles: {'1': 'plus', 'smart:2': 'shuffle'},
+  playlistShuffles: {'1': ShuffleMode.plus, 'smart:2': ShuffleMode.shuffle},
   smartMixOff: {2},
   libraryGrid: true,
   recentSearches: ['x'],
@@ -60,8 +62,7 @@ const _other = AppSettings(
   mobileData: true,
   mobileDataPrefetch: false,
   mobileDataReleases: false,
-  importSureThreshold: 0.9,
-  importReviewThreshold: 0.7,
+  importThresholds: MatchThresholds(sure: 0.9, review: 0.7),
   playbackSpeed: 1.5,
   eqEnabled: true,
   karaokeOn: true,
@@ -85,10 +86,10 @@ const _other = AppSettings(
   iconFollow: IconFollow.on,
 );
 
-/// What `writeSettings` leaves in the preferences for [s].
+/// What `writeAllSettings` leaves in the preferences for [s].
 Future<Map<String, Object?>> _stored(AppSettings s) async {
   SharedPreferences.setMockInitialValues({});
-  await (await SettingsStore.open()).writeSettings(s);
+  await (await SettingsStore.open()).writeAllSettings(s);
   final prefs = await SharedPreferences.getInstance();
   return {for (final k in prefs.getKeys()) k: prefs.get(k)};
 }
@@ -376,7 +377,7 @@ void main() {
     final s = applySettings(const AppSettings(), const [
       SettingChange('importSureThreshold', 0.8, 0.3),
     ]);
-    expect((s.importSureThreshold, s.importReviewThreshold), (0.80, 0.55));
+    expect((s.importThresholds.sure, s.importThresholds.review), (0.80, 0.55));
   });
 
   test('a custom theme stays: it is not sent, not proposed and not replaced', () {

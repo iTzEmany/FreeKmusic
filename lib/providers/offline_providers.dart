@@ -11,7 +11,7 @@ import '../core/paths.dart' show appSupportDir;
 import '../data/db/app_database.dart';
 import '../data/playlist_ref.dart';
 import '../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
-import '../data/settings/settings_store.dart' show AppSettings;
+import '../data/settings/settings_store.dart' show AppSettings, OfflineList;
 import '../services/daylist/daylist_builder.dart' show DaylistItem;
 import '../services/online/download_queue.dart' show DownloadStatus;
 import '../data/repositories/library_queries.dart' show LibraryQueries;
@@ -94,12 +94,12 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
     var ready = true;
 
     final lists = s.offlineLists;
-    final fav = !lists.contains('favorites')
+    final fav = !lists.contains(OfflineList.favorites)
         ? <OfflineCandidate>[]
         : own(await (db.select(db.tracks)..where((t) => t.kind.equals(kStreamKind) & t.isFavorite.equals(true))).get(), 0);
 
     final day = <OfflineCandidate>[];
-    if (lists.contains('daylist')) {
+    if (lists.contains(OfflineList.daylist)) {
       final d = ref.read(daylistProvider);
       ready = d.value != null && !d.isLoading; // error or off: not known, its files stay
       final index = await ref.read(downloadIndexProvider.future);
@@ -117,7 +117,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
     }
 
     final recent = <OfflineCandidate>[];
-    if (lists.contains('recent')) {
+    if (lists.contains(OfflineList.recent)) {
       final q = db.select(db.tracks).join([
         innerJoin(db.plays, db.plays.trackId.equalsExp(db.tracks.id)),
       ])
@@ -246,7 +246,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
   ProviderSubscription<Object?>? daySub;
   void watchDaylist() {
     final s = settings();
-    final want = s.offlineAuto && s.offlineLists.contains('daylist');
+    final want = s.offlineAuto && s.offlineLists.contains(OfflineList.daylist);
     if (want && daySub == null) {
       daySub = ref.listen(daylistProvider, (_, _) => later());
     } else if (!want) {
@@ -256,7 +256,7 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
   }
 
   watchDaylist();
-  ref.listen(settingsProvider.select((s) => s.offlineAuto && s.offlineLists.contains('daylist')), (_, _) => watchDaylist());
+  ref.listen(settingsProvider.select((s) => s.offlineAuto && s.offlineLists.contains(OfflineList.daylist)), (_, _) => watchDaylist());
   final life = AppLifecycleListener(onStateChange: (_) => poke());
   final net = probe.changes.listen((_) => poke());
   final rows = db

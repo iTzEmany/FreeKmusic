@@ -1,3 +1,4 @@
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
@@ -50,7 +51,7 @@ void main() {
     await boot(['p:u1', 's:3', 'p:u2', 'a:k']);
     c.read(settingsProvider.notifier).update((s) => s.copyWith(
           playlistSorts: {'3': 'x', 'smart:3': 'y'},
-          playlistShuffles: {'3': 'plus', 'smart:3': 'plus'},
+          playlistShuffles: {'3': ShuffleMode.plus, 'smart:3': ShuffleMode.plus},
           smartMixOff: {3},
         ));
     forgetPlaylist(c.read(settingsProvider.notifier), const PlaylistRef(PlaylistKind.normal, 3), uuid: 'u1');

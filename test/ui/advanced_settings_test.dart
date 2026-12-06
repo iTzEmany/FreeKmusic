@@ -20,13 +20,13 @@ void main() {
     await tester.drag(find.byType(Slider).last, const Offset(600, 0));
     await tester.pump(const Duration(milliseconds: 500));
     var s = h.store.readSettings();
-    expect(s.importReviewThreshold, lessThanOrEqualTo(s.importSureThreshold - 0.049));
+    expect(s.importThresholds.review, lessThanOrEqualTo(s.importThresholds.sure - 0.049));
 
     await tester.tap(find.text('Ripristina i valori predefiniti'));
     await tester.pump(const Duration(milliseconds: 500));
     s = h.store.readSettings();
-    expect(s.importSureThreshold, 0.80);
-    expect(s.importReviewThreshold, 0.55);
+    expect(s.importThresholds.sure, 0.80);
+    expect(s.importThresholds.review, 0.55);
     await h.dispose(tester);
   });
 }

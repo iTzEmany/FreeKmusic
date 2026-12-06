@@ -85,7 +85,7 @@ void main() {
     expect(await titles(), ['Episode 2', 'Episode 1', 'Episode 0']);
     await c.read(episodeViewProvider(id).notifier).setNewestFirst(false);
     expect(await titles(), ['Episode 0', 'Episode 1', 'Episode 2']);
-    expect(c.read(settingsProvider).podcastEpisodeOrder, {_feed: 'oldest'});
+    expect(c.read(settingsProvider).podcastEpisodeOrder, {_feed: EpisodeOrder.oldest});
   });
 
   test('the order outlives the page, filters and search restart empty', () async {
@@ -97,7 +97,7 @@ void main() {
     c.read(settingsProvider.notifier).flush();
     await Future<void>.delayed(const Duration(milliseconds: 50));
     c.invalidate(episodeViewProvider(id));
-    expect((await SettingsStore.open()).readSettings().podcastEpisodeOrder, {_feed: 'oldest'});
+    expect((await SettingsStore.open()).readSettings().podcastEpisodeOrder, {_feed: EpisodeOrder.oldest});
     expect(c.read(episodeViewProvider(id)).query, '');
     expect(c.read(episodeViewProvider(id)).filters, isEmpty);
     expect(await titles(), ['Episode 0', 'Episode 1', 'Episode 2']);
@@ -139,7 +139,7 @@ void main() {
     await c.read(episodeViewProvider(9999).notifier).setNewestFirst(false).timeout(const Duration(seconds: 5));
     expect(c.read(settingsProvider).podcastEpisodeOrder, isEmpty);
     await c.read(episodeViewProvider(id).notifier).setNewestFirst(false).timeout(const Duration(seconds: 5));
-    expect(c.read(settingsProvider).podcastEpisodeOrder, {_feed: 'oldest'});
+    expect(c.read(settingsProvider).podcastEpisodeOrder, {_feed: EpisodeOrder.oldest});
   });
 
   test('same or no date: a deterministic order by id, in both orders; undated sort as oldest', () async {

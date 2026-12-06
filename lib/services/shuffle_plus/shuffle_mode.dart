@@ -1,2 +1,1 @@
-/// What the three-state shuffle button shows.
-enum ShuffleMode { off, shuffle, plus }
+export '../../core/shuffle_mode.dart';

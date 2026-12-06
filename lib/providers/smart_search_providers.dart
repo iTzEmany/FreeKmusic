@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart' show Track;
-import '../services/import/track_matcher.dart' show MatchThresholds;
 import '../services/online/collection_matcher.dart';
 import '../services/online/merge_results.dart';
 import '../services/online/request_budget.dart';
@@ -38,9 +37,7 @@ final collectionMatcherProvider =
     library: () => ref.read(libraryIndexProvider).value,
     trackById: tracks.getById,
     thresholds: () {
-      final s = ref.read(settingsProvider);
-      return MatchThresholds(sure: s.importSureThreshold, review: s.importReviewThreshold)
-          .clamped();
+      return ref.read(settingsProvider).importThresholds;
     },
   );
   ref.onDispose(matcher.cancel);

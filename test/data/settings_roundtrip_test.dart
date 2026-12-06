@@ -1,3 +1,4 @@
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,7 +24,7 @@ void main() {
     // A few typed fields looked at directly, so the comparison above is not the only witness.
     expect(read.fontScale, 1.15);
     expect(read.smartMixOff, {2, 5});
-    expect(read.playlistShuffles, {'1': 'plus', 'smart:2': 'shuffle'});
+    expect(read.playlistShuffles, {'1': ShuffleMode.plus, 'smart:2': ShuffleMode.shuffle});
     expect(read.eqSpeaker.custom, [1.5, -2.0]);
     expect(read.libraryGrid, isTrue);
     expect(read.librarySortAscending, isTrue);

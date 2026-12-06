@@ -1,6 +1,7 @@
 import '../../data/repositories/library_entries.dart' show LibrarySort;
 import '../../data/settings/pref_keys.dart';
 import '../../data/settings/settings_store.dart';
+import '../../core/match_thresholds.dart';
 import '../audio/audio_backend.dart' show TransitionMode;
 import '../online/youtube_service.dart' show AudioQuality, DownloadFormat;
 
@@ -150,14 +151,14 @@ final Map<String, _Spec> _synced = {
     [for (final v in AudioQuality.values) v.name],
   ),
   PrefKeys.importSureThreshold: _real(
-    (s) => s.importSureThreshold,
-    (s, v) => s.copyWith(importSureThreshold: v),
+    (s) => s.importThresholds.sure,
+    (s, v) => s.copyWith(importThresholds: MatchThresholds(sure: v, review: s.importThresholds.review)),
     0,
     1,
   ),
   PrefKeys.importReviewThreshold: _real(
-    (s) => s.importReviewThreshold,
-    (s, v) => s.copyWith(importReviewThreshold: v),
+    (s) => s.importThresholds.review,
+    (s, v) => s.copyWith(importThresholds: MatchThresholds(sure: s.importThresholds.sure, review: v)),
     0,
     1,
   ),
@@ -254,16 +255,17 @@ List<SettingChange> planSettings(
 
 /// [base] with [changes] applied; a key out of the list, or a value that is not valid, is ignored.
 AppSettings applySettings(AppSettings base, Iterable<SettingChange> changes) {
+  final ok = [
+    for (final c in changes)
+      if (_synced[c.key]?.valid(c.remote) == true && !(c.key == PrefKeys.theme && _isCustom(base.theme))) c,
+  ];
+  // Checked on the received pair: `copyWith` would pull an incoherent one together instead of dropping it.
+  num pick(String key, num mine) => ok.where((c) => c.key == key).map((c) => c.remote as num).lastOrNull ?? mine;
+  final keepThresholds = _incoherent(pick(_sure, base.importThresholds.sure), pick(_review, base.importThresholds.review));
   var s = base;
-  for (final c in changes) {
-    final spec = _synced[c.key];
-    if (c.key == PrefKeys.theme && _isCustom(base.theme)) continue;
-    if (spec != null && spec.valid(c.remote)) s = spec.write(s, c.remote);
+  for (final c in ok) {
+    if (keepThresholds && (c.key == _sure || c.key == _review)) continue;
+    s = _synced[c.key]!.write(s, c.remote);
   }
-  return _incoherent(s.importSureThreshold, s.importReviewThreshold)
-      ? s.copyWith(
-          importSureThreshold: base.importSureThreshold,
-          importReviewThreshold: base.importReviewThreshold,
-        )
-      : s;
+  return s;
 }

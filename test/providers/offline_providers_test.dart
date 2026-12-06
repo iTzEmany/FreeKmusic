@@ -108,7 +108,7 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
-  ProviderContainer make(_Net net, {Duration? debounce, bool auto = true, List<String> lists = const ['favorites'], List<String> marks = const [], DownloadIndex? index, int? capMb, dynamic daylist}) {
+  ProviderContainer make(_Net net, {Duration? debounce, bool auto = true, List<OfflineList> lists = const [OfflineList.favorites], List<String> marks = const [], DownloadIndex? index, int? capMb, dynamic daylist}) {
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       offlineRootProvider.overrideWithValue(() async => Directory(p.join(tmp.path, 'offline'))),
@@ -233,7 +233,7 @@ void main() {
 
   test('a daylist in error keeps the files kept for it', () async {
     final c = make(_Net(const NetworkKind()),
-        lists: const ['favorites', 'daylist'], daylist: daylistProvider.overrideWith(_ErrDaylist.new));
+        lists: const [OfflineList.favorites, OfflineList.daylist], daylist: daylistProvider.overrideWith(_ErrDaylist.new));
     final store = c.read(offlineStoreProvider);
     const other = 'youtube:bbbbbbbbbbb';
     await store.put(other, File(p.join(tmp.path, 'x.m4a.part'))..writeAsBytesSync([1, 2, 3]), source: 1);

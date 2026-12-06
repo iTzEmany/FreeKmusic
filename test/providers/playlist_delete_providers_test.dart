@@ -1,3 +1,4 @@
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
@@ -79,14 +80,14 @@ void main() {
     final other = await playlist('Pop');
     final u = await uuid(id);
     c.read(settingsProvider.notifier).update((s) => s.copyWith(
-        playlistSorts: {'$id': 'title', '$other': 'title'}, playlistShuffles: {'$id': 'plus', 'smart:$id': 'shuffle'},
+        playlistSorts: {'$id': 'title', '$other': 'title'}, playlistShuffles: {'$id': ShuffleMode.plus, 'smart:$id': ShuffleMode.shuffle},
         offlinePlaylists: ['p:$u', 's:$id', 'p:other']));
     pending().request(PlaylistRef(PlaylistKind.normal, id));
     await _wait();
     expect(await rows(), 1);
     expect(await tomb(u), isNotNull);
     expect(c.read(settingsProvider).playlistSorts, {'$other': 'title'});
-    expect(c.read(settingsProvider).playlistShuffles, {'smart:$id': 'shuffle'});
+    expect(c.read(settingsProvider).playlistShuffles, {'smart:$id': ShuffleMode.shuffle});
     expect(c.read(settingsProvider).offlinePlaylists, ['s:$id', 'p:other'], reason: 'its Offline mark goes, the smart list of the same id keeps its own');
     expect(c.read(pendingPlaylistDeletesProvider), isEmpty);
   });
@@ -115,7 +116,7 @@ void main() {
   test('a smart playlist is hidden then deleted at the end, with its settings', () async {
     final smart = SmartPlaylistRepository(db, TrackRepository(db));
     final id = await smart.create(name: 'Via', rules: '', sort: SmartSort.title, limit: null);
-    c.read(settingsProvider.notifier).update((s) => s.copyWith(smartMixOff: {id, id + 1}, playlistShuffles: {'smart:$id': 'x'}, offlinePlaylists: ['s:$id', 's:${id + 1}']));
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(smartMixOff: {id, id + 1}, playlistShuffles: {'smart:$id': ShuffleMode.plus}, offlinePlaylists: ['s:$id', 's:${id + 1}']));
     c.listen(smartPlaylistsProvider, (_, _) {});
     pending().request(PlaylistRef(PlaylistKind.smart, id));
     await _wait(const Duration(milliseconds: 50));

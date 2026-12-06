@@ -21,7 +21,7 @@ build lib/ui/screens/now_playing/queue_sheet.dart 162
 build lib/ui/screens/online/artist_page_screen.dart 169
 build lib/ui/screens/online/online_song_row.dart 163
 build lib/ui/screens/playlists/playlist_detail_screen.dart 217
-build lib/ui/screens/podcast/podcast_detail_screen.dart 161
+build lib/ui/screens/podcast/podcast_detail_screen.dart 155
 build lib/ui/screens/settings/daylist_settings.dart 245
 build lib/ui/screens/smart/smart_playlist_editor.dart 179
 build lib/ui/screens/smart/smart_playlist_screen.dart 151
@@ -62,7 +62,7 @@ size lib/providers/jam_providers.dart 1081
 size lib/providers/move_providers.dart 657
 size lib/providers/player_providers.dart 1109
 size lib/providers/share_hub.dart 1183
-size lib/providers/shuffle_plus_providers.dart 607
+size lib/providers/shuffle_plus_providers.dart 604
 size lib/services/audio/codecore_audio_handler.dart 2488
 size lib/services/backup/user_data.dart 618
 size lib/services/import/playlist_import_service.dart 1315
@@ -80,7 +80,7 @@ size lib/ui/screens/library/library_screen.dart 779
 size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 723
 size lib/ui/screens/now_playing/queue_sheet.dart 638
-size lib/ui/screens/podcast/podcast_detail_screen.dart 642
+size lib/ui/screens/podcast/podcast_detail_screen.dart 635
 size lib/ui/screens/settings/settings_pages.dart 748
 size lib/ui/screens/youtube/online_results.dart 620
 size lib/ui/widgets/track_actions.dart 981

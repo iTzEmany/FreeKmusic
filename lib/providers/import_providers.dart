@@ -11,7 +11,6 @@ import '../data/db/app_database.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../services/import/import_chain.dart';
 import '../services/import/playlist_import_service.dart';
-import '../services/import/track_matcher.dart' show MatchThresholds;
 import '../services/library/track_editor.dart';
 import '../services/online/cached_youtube_service.dart';
 import '../services/online/download_queue.dart';
@@ -57,10 +56,7 @@ final playlistImportServiceProvider = Provider<PlaylistImportService>((ref) {
     youtube: cached,
     forgetSearches: (queries) => unawaited(cached.forget(queries)),
     thresholds: () {
-      final s = ref.read(settingsProvider);
-      return MatchThresholds(
-              sure: s.importSureThreshold, review: s.importReviewThreshold)
-          .clamped();
+      return ref.read(settingsProvider).importThresholds;
     },
     // D-665: an import saves in streaming whatever the global mode; files only with «scarica anche».
     saveNow: ref.read(libraryAdderProvider).saveStreamNow,

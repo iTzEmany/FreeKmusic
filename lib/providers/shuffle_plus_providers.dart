@@ -522,10 +522,7 @@ class ListShuffle extends Notifier<ShuffleMode> {
     // The Home's list is never off (D-767): shuffle until the user picks Shuffle+.
     if (k == libraryListKey) return ShuffleMode.shuffle;
     if (k is! PlaylistShuffleKey) return ShuffleMode.off;
-    final saved = ref.watch(
-      settingsProvider.select((s) => s.playlistShuffles[k.storeKey]),
-    );
-    return ShuffleMode.values.asNameMap()[saved] ?? ShuffleMode.off;
+    return ref.watch(settingsProvider.select((s) => s.playlistShuffles[k.storeKey])) ?? ShuffleMode.off;
   }
 
   void set(ShuffleMode m) {
@@ -538,7 +535,7 @@ class ListShuffle extends Notifier<ShuffleMode> {
       if (m == ShuffleMode.off) {
         map.remove(k.storeKey);
       } else {
-        map[k.storeKey] = m.name;
+        map[k.storeKey] = m;
       }
       return s.copyWith(playlistShuffles: map);
     });
