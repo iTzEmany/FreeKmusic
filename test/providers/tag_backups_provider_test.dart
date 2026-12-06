@@ -6,6 +6,7 @@ import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 void main() {
   test('the backup list follows backups added after it was first read', () async {
@@ -41,7 +42,7 @@ void main() {
     expect(file.readAsStringSync(), 'original');
     expect(installs, 1);
     expect(stamp.sizeBytes, 8);
-    expect(dir.listSync().map((e) => e.path.split('/').last), unorderedEquals(['song.mp3', 'bak']));
+    expect(dir.listSync().map((e) => p.basename(e.path)), unorderedEquals(['song.mp3', 'bak']));
   });
 
   test('restore refuses a result that differs from the backup', () async {
