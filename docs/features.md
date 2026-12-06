@@ -267,9 +267,9 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-199 | Backup e ripristino | `lib/ui/screens/settings/backup_section.dart` | Crea file di backup, ripristina o unisci, esporta le playlist | fase 13 176cf69f 2026-10-19 | backupLastAt |
+| FE-199 | Backup e ripristino | `lib/ui/screens/settings/backup_section.dart` | Crea file di backup, ripristina o unisci, esporta le playlist; messaggi «aggiorna l'app» e «non è un backup»; copia di prima del ripristino in Memoria (193) | fase 13 176cf69f 2026-10-19 | backupLastAt |
 | FE-200 | Ripristino (conferma e rapporto di unione) | `lib/ui/screens/settings/restore_dialog.dart` | Informazioni, unione o sostituzione, copia l'elenco dei brani non trovati | D-545 · fase 13 176cf69f 2026-10-19 |  |
-| FE-201 | Backup automatico | `lib/ui/screens/settings/auto_backup_tile.dart` | Settimanale; su Android in una cartella scelta; mai all'onboarding; primo elemento della pagina Backup, nel gruppo «Salva e ripristina»; senza cartella dice «Scegli dove salvarlo» (186.4) | 126 76a16eef 2026-11-17 |  |
+| FE-201 | Backup automatico | `lib/ui/screens/settings/auto_backup_tile.dart` | Settimanale, acceso di serie solo su un'installazione nuova; su Android in Documenti/FreeKmusic (fissa), su desktop `<Documenti>/FreeKmusic/Backup` (cambiabile); mai all'onboarding; primo elemento della pagina Backup, nel gruppo «Salva e ripristina»; senza cartella dice «Scegli dove salvarlo» (186.4) | 126 76a16eef 2026-11-17 |  |
 | FE-202 | Controllo del backup settimanale (job) | `lib/providers/startup_providers.dart:105` | All'avvio e a ogni ripresa, senza lavoro in background | 535a8d38 2026-10-20 | autoBackup, backupFolder, backupLastAt |
 | FE-203 | Trasloco da un altro dispositivo | `lib/ui/screens/move/move_screens.dart:166 (MoveRolesScreen)` | Sposta libreria e file fra due dispositivi | D-799 · 179 02f34e75 2026-12-03 | moveOfferSeen |
 | FE-204 | Trasloco: invio e ricezione | `lib/ui/screens/move/move_screens.dart:185 (MoveSendScreen)` | Invia (MoveSendScreen) o ricevi (MoveReceiveScreen) con avanzamento, riepilogo, ripresa | D-801 · 179 02f34e75 2026-12-03 |  |
