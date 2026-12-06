@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -114,14 +115,22 @@ void _extractThemeImages(Archive archive, Directory themeDir) {
   }
 }
 
-/// Streams one zip entry to [target] (F-133): a database or a cover is never held whole in memory.
+/// Streams one zip entry to [target] (F-133): a database or a cover is never held whole in memory. It goes to a
+/// temporary name and is renamed on success, so a corrupt entry leaves no partial file.
 void _writeEntry(ArchiveFile f, File target) {
   target.parent.createSync(recursive: true);
-  final out = OutputFileStream(target.path);
+  final tmp = File('${target.path}.tmp');
+  final out = OutputFileStream(tmp.path);
   try {
-    f.writeContent(out);
-  } finally {
-    out.closeSync();
+    try {
+      f.writeContent(out);
+    } finally {
+      out.closeSync();
+    }
+    tmp.renameSync(target.path);
+  } on Object {
+    if (tmp.existsSync()) tmp.deleteSync();
+    rethrow;
   }
 }
 
@@ -202,29 +211,32 @@ Future<RestorePlan> inspectBackup(
   } on Object catch (e) {
     throw RestoreException('not a FreeKmusic backup: $e');
   }
-  final format = (m['backupFormat'] as num?)?.toInt() ?? 0;
+  final format = _num(m['backupFormat']);
   if (format < 1 || format > kBackupFormat) {
     throw RestoreException(
       'backupFormat $format not supported',
       reason: format > kBackupFormat ? RestoreReason.newerApp : RestoreReason.notBackup,
     );
   }
-  final schema = (m['schemaVersion'] as num?)?.toInt() ?? 0;
+  final schema = _num(m['schemaVersion']);
   if (schema > schemaVersion) {
     throw RestoreException('backup from a newer app (schema $schema)', reason: RestoreReason.newerApp);
   }
   final exists = folderExists ?? (f) => Directory(f).existsSync();
-  final folders = [for (final f in (m['folders'] as List? ?? const [])) '$f'];
+  final folders = [for (final f in (m['folders'] is List ? m['folders'] as List : const [])) '$f'];
   return RestorePlan(
-    createdAt: (m['createdAt'] as num?)?.toInt() ?? 0,
+    createdAt: _num(m['createdAt']),
     appVersion: '${m['appVersion'] ?? ''}',
     platform: '${m['platform'] ?? ''}',
     schemaVersion: schema,
-    trackCount: (m['trackCount'] as num?)?.toInt() ?? 0,
-    playlistCount: (m['playlistCount'] as num?)?.toInt() ?? 0,
+    trackCount: _num(m['trackCount']),
+    playlistCount: _num(m['playlistCount']),
     sameDevice: m['deviceId'] == deviceId || (folders.isNotEmpty && folders.every(exists)),
   );
 }
+
+/// A number of the manifest; anything else (a wrong-typed field) counts as 0.
+int _num(Object? v) => v is num ? v.toInt() : 0;
 
 /// Extracts only the things a full restore needs into [staging]; the
 /// `ready` marker is written last so a half-extracted folder is never applied.
@@ -234,7 +246,8 @@ Future<void> stageFullRestore(File zip, Directory staging, {Future<void> Functio
   if (staging.existsSync()) staging.deleteSync(recursive: true);
   staging.createSync(recursive: true);
   final zipPath = zip.path, dest = staging.path;
-  await Isolate.run(() {
+  final skipped = await Isolate.run(() {
+    final skipped = <String>[];
     final input = InputFileStream(zipPath);
     try {
       final archive = ZipDecoder().decodeStream(input);
@@ -252,12 +265,20 @@ Future<void> stageFullRestore(File zip, Directory staging, {Future<void> Functio
           target = null;
         }
         if (target == null) continue;
-        _writeEntry(f, File(target));
+        try {
+          _writeEntry(f, File(target));
+        } on FileSystemException {
+          // A cover or picture whose name the file system refuses (over 255 bytes): left out, the rest restores.
+          if (cover == null && theme == null) rethrow;
+          skipped.add(f.name.length > 60 ? '${f.name.substring(0, 60)}…' : f.name);
+        }
       }
     } finally {
       input.closeSync();
     }
+    return skipped;
   });
+  if (skipped.isNotEmpty) AppLog.w('restore: ${skipped.length} files of the backup could not be written, skipped: $skipped');
   if (!File(p.join(dest, _stagedDb)).existsSync()) {
     staging.deleteSync(recursive: true);
     throw const RestoreException('the backup has no database');
@@ -328,7 +349,11 @@ _MergeInput _extractForMerge(String zipPath, String tmp, String? themeDir, Strin
       final leaf = f.isFile ? zipLeaf(f.name, 'covers/') : null;
       if (leaf == null) continue;
       final target = File(p.join(coversDir, leaf));
-      if (!target.existsSync()) _writeEntry(f, target);
+      try {
+        if (!target.existsSync()) _writeEntry(f, target);
+      } on FileSystemException {
+        continue; // a name the file system refuses: this cover is left out (the merge goes on)
+      }
     }
     return (
       userData: userData,

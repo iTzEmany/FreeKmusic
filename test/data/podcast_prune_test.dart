@@ -9,12 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 const _day = Duration.millisecondsPerDay;
 final _now = DateTime.utc(2026, 12, 1).millisecondsSinceEpoch;
 
-PodcastEpisodeInfo _ep(String g, {int ageDays = 200, String? description}) =>
+PodcastEpisodeInfo _ep(String g, {int ageDays = 200, String? description, int extraMs = 0}) =>
     PodcastEpisodeInfo(
       guid: g,
       title: g,
       audioUrl: 'https://x/$g.mp3',
-      publishedAt: DateTime.fromMillisecondsSinceEpoch(_now - ageDays * _day),
+      publishedAt: DateTime.fromMillisecondsSinceEpoch(_now - ageDays * _day - extraMs),
       description: description,
     );
 
@@ -51,6 +51,40 @@ void main() {
     expect(await guids(), {'live', 'recent'});
     await prune({'live', 'recent', 'old'}); // nothing left to drop
     expect(await guids(), {'live', 'recent'});
+  });
+
+  test('the limit is 90 days: exactly 90 stays, 90 days and 1 ms goes, 89 stays', () async {
+    await repo.upsertEpisodes(pid, [
+      _ep('exact', ageDays: 90),
+      _ep('over', ageDays: 90, extraMs: 1),
+      _ep('under', ageDays: 89),
+    ]);
+    await prune();
+    expect(await guids(), {'exact', 'under'});
+  });
+
+  test('another podcast keeps its old episodes absent from this feed', () async {
+    final other = await db.into(db.podcasts).insert(
+          PodcastsCompanion.insert(feedUrl: 'https://x/other', title: 'Other', addedAt: 1),
+        );
+    await repo.upsertEpisodes(pid, [_ep('mine')]);
+    await repo.upsertEpisodes(other, [_ep('theirs')]);
+    await prune();
+    expect(await guids(), isEmpty);
+    expect(await repo.episodeGuids(other), {'theirs'});
+  });
+
+  test('a feed with more guids than SQLite can bind (40000) still prunes', () async {
+    await repo.upsertEpisodes(pid, [_ep('old'), _ep('live', ageDays: 1)]);
+    final many = {for (var i = 0; i < 40000; i++) 'g$i', 'live'};
+    await prune(many);
+    expect(await guids(), {'live'});
+  });
+
+  test('more than 500 gone episodes are all deleted (batches)', () async {
+    await repo.upsertEpisodes(pid, [for (var i = 0; i < 1203; i++) _ep('o$i'), _ep('live')]);
+    await prune();
+    expect(await guids(), {'live'});
   });
 
   test('an empty feed prunes nothing', () async {

@@ -167,7 +167,7 @@ Future<void> main(List<String> args) async {
     runApp(dbError);
     return;
   }
-  countStartForBeforeRestore(await databaseFile()); // F-316: the pre-restore copy goes after a few good starts
+  countStartForBeforeRestore(await databaseFile(), staging: await restoreStagingDir()); // F-316: the pre-restore copy goes after a few good starts
   final tracks = TrackRepository(db);
   final covers = CoverStore(
     Directory(await coversDir()),

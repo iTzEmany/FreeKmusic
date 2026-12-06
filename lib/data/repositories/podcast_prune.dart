@@ -5,7 +5,7 @@ import '../db/app_database.dart';
 /// An episode that left the feed is dropped once it was published more than this long ago.
 const kPodcastPruneDays = 90;
 
-/// Longest stored description, in UTF-16 units (~4 KB of text); only new writes are capped.
+/// Longest stored description, in UTF-16 units (~4 KB of text); new writes are capped, and an older longer one is capped at its next refresh.
 const kEpisodeDescriptionMax = 4000;
 
 /// [s] cut to [kEpisodeDescriptionMax] without splitting a surrogate pair.
@@ -26,17 +26,24 @@ Future<int> pruneGoneEpisodes(
   int podcastId,
   Set<String> feedGuids,
   int nowMs,
-) {
-  if (feedGuids.isEmpty) return Future.value(0); // an empty feed is more likely a glitch
+) async {
+  if (feedGuids.isEmpty) return 0; // an empty feed is more likely a glitch
   final cutoff = nowMs - kPodcastPruneDays * Duration.millisecondsPerDay;
-  return (db.delete(db.podcastEpisodes)..where(
+  // Not `guid NOT IN (...)`: SQLite caps the bound variables (32766) and a feed can have more items.
+  final old = await (db.select(db.podcastEpisodes)..where(
         (e) =>
             e.podcastId.equals(podcastId) &
-            e.guid.isNotIn(feedGuids) &
             e.trackId.isNull() &
             e.played.equals(false) &
             e.playedAt.isNull() &
             e.publishedAt.isSmallerThanValue(cutoff),
       ))
-      .go();
+      .get();
+  final ids = [for (final e in old) if (!feedGuids.contains(e.guid)) e.id];
+  var n = 0;
+  for (var i = 0; i < ids.length; i += 500) {
+    final batch = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+    n += await (db.delete(db.podcastEpisodes)..where((e) => e.id.isIn(batch))).go();
+  }
+  return n;
 }

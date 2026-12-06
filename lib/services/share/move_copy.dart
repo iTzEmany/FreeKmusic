@@ -327,7 +327,16 @@ class MoveCopy {
     final segs = p.posix.split(f.relPath);
     var dest = p.joinAll([dir, ...segs]);
     if (p.isWithin(dir, dest)) {
-      final there = await _alreadyThere(f, dest);
+      final String? there;
+      try {
+        there = await _alreadyThere(f, dest);
+      } on MoveException catch (e, st) {
+        // Same mapping as the copy below: only this file is skipped, a refusal stops the move.
+        if (e.failure == MoveFailure.refused) throw const MoveException(MoveFailure.stopped);
+        if (e.failure == MoveFailure.unreachable) rethrow;
+        AppLog.w('move: ${f.relPath} not read from the old device', e, st);
+        return MoveFileResult(f.n, skip: MoveSkip.unreadable, note: '$e');
+      }
       if (there != null) {
         return MoveFileResult(
           f.n,
@@ -447,6 +456,8 @@ class MoveCopy {
   Future<String?> _alreadyThere(MoveFile f, String dest) async {
     try {
       final file = File(dest);
+      // A link could lead out of the destination roots: never adopted.
+      if (await FileSystemEntity.isLink(dest)) return null;
       if (!await file.exists() || await file.length() != f.size) return null;
       final mine = (await sha256.bind(file.openRead()).first).toString();
       return mine == (await sha(f.n)).toLowerCase() ? mine : null;

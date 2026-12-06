@@ -175,4 +175,104 @@ void main() {
     expect(staging.existsSync(), isFalse);
     expect(dbFile.readAsStringSync(), 'current database');
   });
+
+  group('F-308 retries and the copy of the replaced database (193 follow-up)', () {
+    late File copy, starts;
+    late File blockedCovers; // a file where the covers folder should be: the covers step fails
+    setUp(() {
+      copy = File('${dbFile.path}.before-restore');
+      starts = File('${copy.path}.starts');
+      blockedCovers = File(p.join(dir.path, 'covers'));
+    });
+    Future<bool> applyCovers(SharedPreferences prefs) => applyPendingRestore(
+      dbFile: dbFile, staging: staging, prefs: prefs, coversDir: Directory(blockedCovers.path), schemaVersion: kSchemaVersion,
+    );
+    void withCover() {
+      Directory(p.join(staging.path, 'covers')).createSync(recursive: true);
+      File(p.join(staging.path, 'covers', 'a.jpg')).writeAsStringSync('c');
+    }
+
+    Future<SharedPreferences> staged(Map<String, Object> v) async {
+      SharedPreferences.setMockInitialValues(v);
+      final prefs = await SharedPreferences.getInstance();
+      await stageFullRestore(_v14, staging);
+      return prefs;
+    }
+
+    test('the db-applied marker is written at the swap, before the later steps', () async {
+      final prefs = await staged({'deviceId': 'd'});
+      blockedCovers.writeAsStringSync('x');
+      withCover();
+      expect(await applyCovers(prefs), isFalse);
+      expect(File(p.join(staging.path, 'db-applied')).readAsStringSync(), '1');
+    });
+
+    test('the copy does not age while the restore waits for its last steps; the start that gives up keeps it', () async {
+      final prefs = await staged({'deviceId': 'd'});
+      dbFile.writeAsStringSync('orig');
+      blockedCovers.writeAsStringSync('x');
+      withCover();
+      for (var i = 0; i < 2; i++) {
+        expect(await applyCovers(prefs), isFalse);
+        expect(countStartForBeforeRestore(dbFile, staging: staging), isFalse);
+      }
+      expect(starts.existsSync(), isFalse, reason: 'pending restore: no start counted');
+      expect(await applyCovers(prefs), isFalse); // third failure: given up
+      expect(staging.existsSync(), isFalse);
+      expect(countStartForBeforeRestore(dbFile, staging: staging), isFalse);
+      expect(copy.readAsStringSync(), 'orig', reason: 'the way back is kept');
+      expect(starts.readAsStringSync(), '1');
+    });
+
+    test('a new restore resets the start counter of the previous one', () async {
+      final prefs = await staged({'deviceId': 'd'});
+      dbFile.writeAsStringSync('orig');
+      copy.writeAsStringSync('older');
+      starts.writeAsStringSync('2');
+      expect(await apply(prefs), isTrue);
+      expect(copy.readAsStringSync(), 'orig');
+      expect(starts.existsSync(), isFalse);
+      expect(countStartForBeforeRestore(dbFile, staging: staging), isFalse);
+      expect(countStartForBeforeRestore(dbFile, staging: staging), isFalse);
+      expect(copy.existsSync(), isTrue);
+    });
+
+    test('a kill between the two renames (live database missing) keeps the original: the retry uses it', () async {
+      final prefs = await staged({'deviceId': 'd'});
+      copy.writeAsStringSync('ORIGINAL');
+      File('${copy.path}-wal').writeAsStringSync('wal');
+      File(p.join(staging.path, 'db-applied')).writeAsStringSync('0');
+      expect(await apply(prefs), isTrue);
+      expect(copy.readAsStringSync(), 'ORIGINAL', reason: 'the original is the copy of the restore that just ran');
+      expect(dbFile.existsSync(), isTrue);
+    });
+
+    test('a kill between the renames without the marker: same', () async {
+      final prefs = await staged({'deviceId': 'd'});
+      copy.writeAsStringSync('ORIGINAL');
+      expect(await apply(prefs), isTrue);
+      expect(copy.readAsStringSync(), 'ORIGINAL');
+    });
+
+    test('a wrong-typed offlinePlaylists is treated as absent: the restore completes with its settings', () async {
+      final prefs = await staged({'deviceId': 'd', 'offlinePlaylists': 'x', 'theme': 'light'});
+      expect(await apply(prefs), isTrue);
+      expect(staging.existsSync(), isFalse);
+      expect(prefs.getString('theme'), isNot('light'));
+    });
+
+    test('settings.json is applied once: a retry keeps what the user changed meanwhile; independent steps still run', () async {
+      final prefs = await staged({'deviceId': 'd', 'theme': 'light'});
+      blockedCovers.writeAsStringSync('x');
+      withCover();
+      expect(await applyCovers(prefs), isFalse);
+      final fromBackup = prefs.getString('theme');
+      expect(fromBackup, isNot('light'), reason: 'settings did not wait for the failing covers step');
+      await prefs.setString('theme', 'mine');
+      blockedCovers.deleteSync();
+      expect(await apply(prefs), isTrue);
+      expect(prefs.getString('theme'), 'mine');
+      expect(File(p.join(dir.path, 'covers', 'a.jpg')).existsSync(), isTrue);
+    });
+  });
 }

@@ -35,6 +35,23 @@ void main() {
     expect((await run({'deviceId': 'a' * 20}, identity: false)).getBool('autoBackup'), isFalse);
   });
 
+  test('existing prefs without a deviceId (it is created lazily), no files: off', () async {
+    final pr = await run({'lastSeenVersion': '1.9.0', 'theme': 'dark'}, identity: false);
+    expect(pr.getBool('autoBackup'), isFalse);
+  });
+
+  test('empty prefs but the folder holds files: off', () async {
+    Directory(p.join(dir.path, 'tag_backups')).createSync();
+    File(p.join(dir.path, 'tag_backups', 'a')).writeAsStringSync('x');
+    expect((await run({}, identity: false)).getBool('autoBackup'), isFalse);
+  });
+
+  test('fresh install: empty folders and the desktop settings file do not count as an install', () async {
+    Directory(p.join(dir.path, 'covers')).createSync();
+    File(p.join(dir.path, 'settings.json')).writeAsStringSync('{}');
+    expect((await run({}, identity: false)).getBool('autoBackup'), isTrue);
+  });
+
   test('a stored value is never changed, whichever it is', () async {
     expect((await run({'deviceId': 'a' * 20, 'autoBackup': true})).getBool('autoBackup'), isTrue);
     expect((await run({'autoBackup': false}, identity: false)).getBool('autoBackup'), isFalse);

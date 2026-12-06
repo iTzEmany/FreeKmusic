@@ -43,6 +43,12 @@ PodcastEpisodeInfo _ep(String guid) => PodcastEpisodeInfo(
   audioUrl: 'https://x/$guid.mp3',
 );
 
+class _PruneFails extends PodcastRepository {
+  _PruneFails(super.db);
+  @override
+  Future<int> pruneGone(int id, Set<String> guids, int nowMs) => throw StateError('prune broke');
+}
+
 class _Ytm implements HttpClientAdapter {
   _Ytm(this.page);
   final Map page;
@@ -274,6 +280,32 @@ void main() {
         clock.millisecondsSinceEpoch,
       );
       expect(await svc.refresh(id), 0);
+    });
+
+    test('refresh prunes an old episode that left the feed, and a failing prune never fails it', () async {
+      PodcastEpisodeInfo old(String g) => PodcastEpisodeInfo(
+        guid: g,
+        title: g,
+        audioUrl: 'https://x/$g.mp3',
+        publishedAt: clock.subtract(const Duration(days: 200)),
+      );
+      feeds['https://x.org/feed'] = PodcastFeed(title: 'Show', episodes: [_ep('a'), old('gone')]);
+      final svc = build();
+      final id = await svc.subscribeFromUrl('https://x.org/feed');
+      feeds['https://x.org/feed'] = PodcastFeed(title: 'Show', episodes: [_ep('a'), _ep('b')]);
+      expect(await svc.refresh(id), 1);
+      expect(await repo.episodeGuids(id), {'a', 'b'});
+    });
+
+    test('a failing prune does not fail the refresh: the check is still noted', () async {
+      repo = _PruneFails(db);
+      feeds['https://x.org/feed'] = PodcastFeed(title: 'Show', episodes: [_ep('a')]);
+      final svc = build();
+      final id = await svc.subscribeFromUrl('https://x.org/feed');
+      clock = clock.add(const Duration(hours: 10));
+      feeds['https://x.org/feed'] = PodcastFeed(title: 'Show', episodes: [_ep('a'), _ep('b')]);
+      expect(await svc.refresh(id), 1);
+      expect((await repo.byId(id))!.lastCheckedAt, clock.millisecondsSinceEpoch);
     });
 
     test('only when stale: nothing is asked of the network for a podcast checked an hour ago', () async {

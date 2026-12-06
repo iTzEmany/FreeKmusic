@@ -2,7 +2,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:archive/archive_io.dart';
+import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/backup/restore_service.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sqlite;
@@ -88,4 +90,73 @@ void main() {
     expect(src.contains('writeAsBytesSync(f.content'), isFalse);
     expect(src.contains('writeAsBytesSync(db.content'), isFalse);
   });
+
+  test('a cover name over 255 bytes is skipped, the restore goes on', () async {
+    final a = Archive()
+      ..addFile(ArchiveFile.bytes('manifest.json', '{}'.codeUnits))
+      ..addFile(ArchiveFile.bytes('codecore.sqlite', ZipDecoder().decodeBytes(_v28.readAsBytesSync()).findFile('codecore.sqlite')!.content as List<int>))
+      ..addFile(ArchiveFile.bytes('covers/${'x' * 400}.jpg', [1]))
+      ..addFile(ArchiveFile.bytes('covers/ok.jpg', [2]));
+    final zip = File(p.join(dir.path, 'long.zip'))..writeAsBytesSync(ZipEncoder().encode(a));
+    final staging = Directory(p.join(dir.path, 'restore'));
+    await stageFullRestore(zip, staging);
+    expect(File(p.join(staging.path, 'covers', 'ok.jpg')).existsSync(), isTrue);
+    expect(File(p.join(staging.path, 'ready')).existsSync(), isTrue);
+  });
+
+  test('a manifest with a wrong-typed backupFormat is «not a backup», not a raw TypeError', () {
+    final a = Archive()..addFile(ArchiveFile.bytes('manifest.json', '{"backupFormat":"2"}'.codeUnits));
+    final zip = File(p.join(dir.path, 'bad.zip'))..writeAsBytesSync(ZipEncoder().encode(a));
+    expect(
+      inspectBackup(zip, deviceId: 'd', schemaVersion: kSchemaVersion),
+      throwsA(isA<RestoreException>().having((e) => e.reason, 'reason', RestoreReason.notBackup)),
+    );
+  });
+
+  test('«Unisci» with a corrupt cover entry leaves no partial file and no open handle', () async {
+    final good = ZipDecoder().decodeBytes(_v28.readAsBytesSync());
+    final a = Archive()..addFile(ArchiveFile.bytes('manifest.json', good.findFile('manifest.json')!.content as List<int>));
+    final payload = List<int>.generate(5000, (i) => (i * 7919 + 13) % 251);
+    final cover = ArchiveFile.bytes('covers/c.jpg', payload)..compression = CompressionType.none;
+    a.addFile(cover);
+    final bytes = ZipEncoder().encode(a);
+    // Flip bytes of the stored data so the entry fails its CRC / decoding.
+    final at = _indexOf(bytes, payload.sublist(0, 100));
+    for (var i = 0; i < 100; i++) {
+      bytes[at + i] ^= 0xFF;
+    }
+    final zip = File(p.join(dir.path, 'corrupt.zip'))..writeAsBytesSync(bytes);
+    final covers = Directory(p.join(dir.path, 'covers'));
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    try {
+      await mergeBackup(zip, db, covers);
+    } on Object {
+      // either outcome is fine: what matters is what stays on disk
+    }
+    expect(covers.existsSync() ? covers.listSync().map((e) => p.basename(e.path)).where((n) => n.startsWith('c.jpg')) : const [], isEmpty);
+    if (Platform.isLinux) {
+      final open = <String>[];
+      for (final l in Directory('/proc/self/fd').listSync()) {
+        try {
+          open.add(Link(l.path).targetSync());
+        } on FileSystemException {
+          continue; // the descriptor of the listing itself is already gone
+        }
+      }
+      open.removeWhere((t) => !t.contains(covers.path));
+      expect(open, isEmpty, reason: 'a handle left open by the failed write');
+    }
+  });
+}
+
+int _indexOf(List<int> hay, List<int> needle) {
+  outer:
+  for (var i = 0; i <= hay.length - needle.length; i++) {
+    for (var j = 0; j < needle.length; j++) {
+      if (hay[i + j] != needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
 }
