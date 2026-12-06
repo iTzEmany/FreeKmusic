@@ -97,14 +97,13 @@ void main() {
     player.addToQueue(ids[0]);
     await player.enqueueOnline(_r('a'));
     await player.playOnline(_r('c'));
-    await player.playOnlineList([_r('d'), _r('e')], context: const PlayContext(PlayContextKind.album, 'W'));
     final rows = await db.select(db.tracks).get();
     await player.playFromList(rows, 1);
     expect(toJam, [
       [ids[0]],
       [ids[1]],
     ]);
-    expect(onlineToJam, ['a', 'c', 'd', 'e']);
+    expect(onlineToJam, ['a', 'c']);
     expect(handler.queueIds, ids);
   });
 

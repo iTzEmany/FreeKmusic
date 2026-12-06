@@ -321,7 +321,7 @@ class PlayerController {
   /// Play of a list that mixes library tracks and online songs (a genre page):
   /// from item [index], else like [playAll] (a random item when shuffle is on,
   /// else the first). Shuffle+ goes off when the list has online songs, as in
-  /// [playOnlineList] (R-18): the list brings its own suggestions. The
+  /// the lists of R-18: the list brings its own suggestions. The
   /// online ones enter the queue as every streamed song does; those with a
   /// seed title as Shuffle+ suggestions. [shuffle]: sets plain shuffle on or
   /// off. In a Jam only the picked item joins the shared queue (D-89).
@@ -653,24 +653,6 @@ class PlayerController {
     if (id == null) return;
     if (_handler.isRadio) return _playAlone(id);
     _handler.addToQueue(id);
-  }
-
-  /// Plays [list] in order as [context] (its album or playlist); [shuffle]: plain shuffle on (else off), never Shuffle+ (R-18); with [listKey] the page's own mode decides (D-534).
-  Future<void> playOnlineList(
-    List<YtResult> list, {
-    required PlayContext context,
-    bool shuffle = false,
-    Object? listKey,
-  }) async {
-    if (list.isEmpty) return;
-    if (inJam) return list.forEach(_onlineToJam);
-    await playMixed(
-      [for (final r in list) (track: null, online: r, seedTitle: null)],
-      index: listKey == null ? (shuffle ? _random.nextInt(list.length) : 0) : null,
-      context: context,
-      shuffle: listKey == null ? shuffle : null,
-      listKey: listKey,
-    );
   }
 
   Future<void> setVolume(double v) {

@@ -125,6 +125,7 @@ class OnlineSongTile extends ConsumerWidget {
     this.ownedLocally = false,
     this.number,
     this.list,
+    this.onTap,
   });
 
   final YtResult result;
@@ -140,13 +141,15 @@ class OnlineSongTile extends ConsumerWidget {
   /// The list the row plays when tapped; null: it plays alone with similar songs.
   final OnlineListSource? list;
 
+  final VoidCallback? onTap; // replaces the tap (external collections)
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pick = watchOnlinePick(
       ref,
       selectionKey,
       index,
-      play: () => list == null ? tapOnline(context, ref, result) : tapOnlineInList(context, ref, list!, index),
+      play: onTap ?? () => list == null ? tapOnline(context, ref, result) : tapOnlineInList(context, ref, list!, index),
     );
     final inLibrary =
         ownedLocally ||

@@ -35,10 +35,6 @@ class _Ctrl implements PlayerController {
   bool inJam = false;
 
   @override
-  Future<void> playOnlineList(List<YtResult> list,
-          {required PlayContext context, bool shuffle = false, Object? listKey}) async =>
-      calls.add('list ${list.map((r) => r.id).join(',')} ${context.kind.name}/${context.name} key=$listKey');
-  @override
   Future<void> playMixed(List<MixItem> items,
           {int? index, PlayContext? context, bool? shuffle, Object? listKey}) async =>
       calls.add('mixed ${items.map((i) => i.online!.id).join(',')} at=$index ${context?.kind.name}/${context?.name} key=$listKey');
