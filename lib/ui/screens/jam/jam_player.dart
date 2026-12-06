@@ -17,7 +17,7 @@ import '../../widgets/marquee_text.dart';
 import '../../widgets/ring_progress.dart';
 import '../../widgets/seek_bar.dart';
 import '../../widgets/show_msg.dart';
-import 'speaker_notices.dart';
+import 'jam_command.dart';
 import '../../widgets/smooth_position.dart';
 import '../now_playing/now_playing_controls.dart';
 import 'jam_cards.dart';
@@ -114,9 +114,9 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
       _fedKey = (null, 0); // the Jam's answer wins over the dragged position
     }
     if (!mounted) return;
-    if (err == JamError.noSpeaker) {
+    if (err == JamError.noSpeaker || err == JamError.unreachable) {
       _feed();
-      showMsg(context, context.l10n.speakerAwayNotice);
+      tellJamError(context, context.l10n, err);
     }
     if (err != JamError.invalid) return;
     _feed(); // back to the Jam's position
@@ -376,7 +376,7 @@ class _JamPlayer extends ConsumerWidget {
 
 /// «Indietro»: like the other commands, tells when the speaker is away.
 Future<void> _jamPrevious(BuildContext context, JamController ctrl) async {
-  final msg = context.l10n.speakerAwayNotice;
+  final l = context.l10n;
   final err = await ctrl.previous();
-  if (err == JamError.noSpeaker && context.mounted) showMsg(context, msg);
+  if (context.mounted) tellJamError(context, l, err);
 }

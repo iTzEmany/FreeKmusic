@@ -8,10 +8,8 @@ import '../../../providers/jam_nearby_providers.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/speaker_providers.dart';
 import '../../../services/jam/jam_guest_link.dart' show JamLinkState;
-import '../../../services/jam/jam_models.dart';
 import '../../../services/share/discovery.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/show_msg.dart';
 import 'jam_screen.dart';
 
 /// Asks to join [peer]'s Jam and opens the Jam screen (same as the «Jam» button).
@@ -37,17 +35,6 @@ String nearbyJamText(BuildContext context, JamNearbyJam jam) {
   final l = context.l10n;
   final name = jam.friendName;
   return name == null ? l.jamNearbyJoin : l.jamInviteBanner(name);
-}
-
-/// Sends a Jam command; a refusal for the missing speaker says so.
-Future<void> sendJamCommand(
-  BuildContext context,
-  JamController ctrl,
-  JamCommand cmd,
-) async {
-  final msg = context.l10n.speakerAwayNotice;
-  final err = await ctrl.send(cmd);
-  if (err == JamError.noSpeaker && context.mounted) showMsg(context, msg);
 }
 
 /// «Unisciti alla Jam di X» above the player; ✕ hides it for that Jam.

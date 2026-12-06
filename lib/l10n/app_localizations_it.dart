@@ -10053,4 +10053,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Copia eliminata';
+
+  @override
+  String get jamCommandUnreachable =>
+      'Host non raggiungibile: comando non inviato';
+
+  @override
+  String get continueNotRestored =>
+      'Non sono riuscito a rimettere la coda di prima';
+
+  @override
+  String get settingsNotSaved =>
+      'Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio';
 }

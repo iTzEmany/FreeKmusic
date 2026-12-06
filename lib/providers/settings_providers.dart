@@ -4,11 +4,13 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleSta
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../data/repositories/favorite_collections_repository.dart' show FavoriteCollectionsRepository;
 import '../data/repositories/track_marks_repository.dart';
 import '../data/settings/settings_store.dart';
 import 'database_provider.dart' show trackMarksRepositoryProvider;
 export 'database_provider.dart' show trackMarksRepositoryProvider;
+import 'settings_save.dart';
 import 'settings_store_provider.dart';
 export 'settings_store_provider.dart';
 
@@ -47,12 +49,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = change(state);
     // Tracks passed over while AcoustID was off must be asked again.
     if (!before.acoustId && state.acoustId) {
-      ref.read(settingsStoreProvider).writeRecogPassDone(0).catchError((
-        Object e,
-        StackTrace st,
-      ) {
-        AppLog.w('save settings failed', e, st);
-      });
+      fireAndLog(persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeRecogPassDone(0), 'settings'), 'save settings');
     }
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), _save);
@@ -68,12 +65,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   }
 
   Future<void> _save() {
-    return ref.read(settingsStoreProvider).writeSettings(state).catchError((
-      Object e,
-      StackTrace st,
-    ) {
-      AppLog.w('save settings failed', e, st);
-    });
+    return persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeSettings(state), 'settings');
   }
 }
 

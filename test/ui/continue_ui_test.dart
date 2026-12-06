@@ -41,7 +41,10 @@ class FakeContinue extends ContinueController {
     return const ContinueOutcome(failure: null, skipped: 0, peerName: 'Pc');
   }
   @override
-  Future<void> undo() async => calls.add('undo');
+  Future<bool> undo() async {
+    calls.add('undo');
+    return true;
+  }
   @override
   void dismissSuggestion(String trackKey) => calls.add('dismiss:$trackKey');
   @override

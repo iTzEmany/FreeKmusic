@@ -2,12 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../core/paths.dart';
 import '../data/settings/jam_secret_store.dart';
 import '../services/jam/jam_gate.dart';
 import '../services/jam/remote/jam_friends.dart';
 import 'settings_providers.dart';
+import 'settings_save.dart';
 
 final jamSecretStoreProvider = Provider<JamSecretStore>(
   (_) => Platform.isAndroid ? PrefsJamSecretStore() : _LazyFileStore(),
@@ -46,9 +47,7 @@ class JamAutoAcceptFriendsNotifier extends Notifier<bool> {
 
   void set(bool v) {
     state = v;
-    ref.read(settingsStoreProvider).writeJamAutoAcceptFriends(v).catchError((Object e, StackTrace st) {
-      AppLog.w('could not save jamAutoAcceptFriends', e, st);
-    });
+    fireAndLog(persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeJamAutoAcceptFriends(v), 'jamAutoAcceptFriends'), 'save jamAutoAcceptFriends');
   }
 }
 

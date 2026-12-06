@@ -248,7 +248,7 @@ class JamGuest implements JamGuestLink {
           return const JamResult.fail(JamError.invalid);
       }
     } on DioException {
-      return const JamResult.fail(JamError.notFound);
+      return const JamResult.fail(JamError.unreachable);
     }
   }
 

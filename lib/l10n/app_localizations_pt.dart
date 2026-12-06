@@ -10061,4 +10061,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Cópia excluída';
+
+  @override
+  String get jamCommandUnreachable =>
+      'Anfitrião inacessível: comando não enviado';
+
+  @override
+  String get continueNotRestored => 'Não foi possível repor a fila anterior';
+
+  @override
+  String get settingsNotSaved =>
+      'Não é possível guardar as definições: as últimas alterações podem perder-se ao reiniciar';
 }

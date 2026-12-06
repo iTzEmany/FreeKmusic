@@ -10128,4 +10128,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Copie supprimée';
+
+  @override
+  String get jamCommandUnreachable => 'Hôte injoignable : commande non envoyée';
+
+  @override
+  String get continueNotRestored => 'Impossible de remettre la file précédente';
+
+  @override
+  String get settingsNotSaved =>
+      'Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage';
 }

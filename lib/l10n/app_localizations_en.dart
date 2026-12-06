@@ -10018,4 +10018,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Copy deleted';
+
+  @override
+  String get jamCommandUnreachable => 'Host unreachable: command not sent';
+
+  @override
+  String get continueNotRestored => 'Could not put the previous queue back';
+
+  @override
+  String get settingsNotSaved =>
+      'Cannot save the settings: the latest changes may be lost on restart';
 }

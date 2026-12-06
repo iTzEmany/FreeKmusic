@@ -5079,5 +5079,8 @@
   "memoryBeforeRestoreHint": "Die vorherige Datenbank, einige Starts lang aufbewahrt",
   "memoryClearBeforeRestoreTitle": "Die Kopie vor der Wiederherstellung löschen?",
   "memoryClearBeforeRestoreBody": "Die Datenbank im Zustand vor der Wiederherstellung wird gelöscht: Du kannst nicht mehr zurück. Die Musik bleibt unverändert.",
-  "memoryBeforeRestoreCleared": "Kopie gelöscht"
+  "memoryBeforeRestoreCleared": "Kopie gelöscht",
+  "jamCommandUnreachable": "Host nicht erreichbar: Befehl nicht gesendet",
+  "continueNotRestored": "Die vorherige Warteschlange konnte nicht wiederhergestellt werden",
+  "settingsNotSaved": "Die Einstellungen können nicht gespeichert werden: die letzten Änderungen gehen beim Neustart eventuell verloren"
 }

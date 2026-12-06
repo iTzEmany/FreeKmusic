@@ -5801,5 +5801,8 @@
   "memoryBeforeRestoreHint": "Il database di prima, tenuto per qualche avvio",
   "memoryClearBeforeRestoreTitle": "Eliminare la copia di prima del ripristino?",
   "memoryClearBeforeRestoreBody": "Il database com'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.",
-  "memoryBeforeRestoreCleared": "Copia eliminata"
+  "memoryBeforeRestoreCleared": "Copia eliminata",
+  "jamCommandUnreachable": "Host non raggiungibile: comando non inviato",
+  "continueNotRestored": "Non sono riuscito a rimettere la coda di prima",
+  "settingsNotSaved": "Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio"
 }

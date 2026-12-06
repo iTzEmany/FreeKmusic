@@ -385,6 +385,22 @@ void main() {
     expect(player.st.ids, [11, 12, 13]);
   });
 
+  test('F-1108 «Annulla» that cannot put the queue back says so; so does the timeout put-back', () async {
+    client.remote = remoteSnap();
+    await ctl().takeFrom('b');
+    player.throwOnWrite = true;
+    expect(await ctl().undo(), isFalse);
+    expect(await ctl().undo(), isTrue); // nothing left to undo is not a failure
+
+    final seen = <ContinueOutcome>[];
+    final sub = ctl().arrivals.listen(seen.add);
+    addTearDown(sub.cancel);
+    player.hangWrites = true; // the apply times out, and so does the put-back
+    expect(await ctl().acceptTake(remoteSnap()), isFalse);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.map((o) => o.failure), [ContinueFailure.notRestored]);
+  });
+
   test('an incoming take is applied with an undo, an empty one is refused', () async {
     final before = player.st;
     expect(await ctl().acceptTake(remoteSnap()), isTrue);

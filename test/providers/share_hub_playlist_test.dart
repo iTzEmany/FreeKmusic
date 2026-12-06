@@ -58,6 +58,13 @@ class _OldReceiverClient extends LanClient {
 IncomingOffer _offer(String id, {List<StreamOffer> streams = const [], OfferPlaylist? playlist}) => IncomingOffer(
     offerId: id, fromId: 'f', fromName: 'n', fromHost: '10.0.0.2', fromPort: 1, token: 'tok12345', items: const [], streams: streams, playlist: playlist);
 
+class _BrokenPlaylists extends PlaylistRepository {
+  _BrokenPlaylists(super.db);
+
+  @override
+  Future<int> createWithStreams(String name, List<int> trackIds) async => throw StateError('disk full');
+}
+
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
@@ -304,6 +311,23 @@ void main() {
       expect((await tracks.streamRow(ykey(2)))!.saved, false);
       expect((await tracks.streamRow(ykey(1)))!.saved, true);
     });
+  });
+
+  test('a received playlist that cannot be written is not «done» (F-1107)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final tmp = await Directory.systemTemp.createTemp('hubplf');
+    addTearDown(() => tmp.delete(recursive: true));
+    final c = ProviderContainer(overrides: [
+      settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
+      databaseProvider.overrideWithValue(db),
+      playlistRepositoryProvider.overrideWithValue(_BrokenPlaylists(db)),
+      lanClientProvider.overrideWithValue(_NoNetClient()),
+      downloadIndexProvider.overrideWith((ref) => DownloadIndex(File('${tmp.path}/idx.json'))),
+    ]);
+    addTearDown(c.dispose);
+    final o = _offer('o3', streams: [stream(ykey(1))], playlist: plOf([st(ykey(1))], name: 'Mix'));
+    await c.read(shareHubProvider.notifier).accept(o);
+    expect(o.status, OfferStatus.failed);
   });
 
   group('PlaylistParts rules', () {

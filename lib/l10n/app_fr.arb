@@ -5289,5 +5289,8 @@
   "memoryBeforeRestoreHint": "L’ancienne base de données, gardée quelques démarrages",
   "memoryClearBeforeRestoreTitle": "Supprimer la copie d’avant la restauration ?",
   "memoryClearBeforeRestoreBody": "La base de données d’avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.",
-  "memoryBeforeRestoreCleared": "Copie supprimée"
+  "memoryBeforeRestoreCleared": "Copie supprimée",
+  "jamCommandUnreachable": "Hôte injoignable : commande non envoyée",
+  "continueNotRestored": "Impossible de remettre la file précédente",
+  "settingsNotSaved": "Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage"
 }

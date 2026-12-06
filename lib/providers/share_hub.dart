@@ -790,6 +790,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         }
       }
       final pl = o.playlist;
+      var playlistOk = true;
       // Shadow rows live only in the playlist (D-761): they are not saved to the library.
       final saveable = [for (final s in o.streams) if (!s.shadow) s];
       if (saveable.isNotEmpty && !cancel.isCancelled) {
@@ -818,13 +819,12 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           if (id != null) _parts.wrote(o, id);
         } on Object catch (e, st) {
           AppLog.w('received playlist not written', e, st);
+          playlistOk = false; state = state.copyWith(error: LanError.failed); // songs arrived, playlist did not: not «done»
         }
       }
       if (failure != null) Error.throwWithStackTrace(failure, failureSt!);
       reached = !cancel.isCancelled;
-      o.status = o.received == o.items.length
-          ? OfferStatus.done
-          : OfferStatus.failed;
+      o.status = o.received == o.items.length && playlistOk ? OfferStatus.done : OfferStatus.failed;
       doneSent = true;
       try {
         await client.offerAction(
@@ -850,11 +850,11 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       state = state.copyWith(error: LanError.failed);
       if (!doneSent) {
         try {
-        await client.offerAction(o.fromHost, o.fromPort, o.offerId, 'done', o.token,
-            tlsPort: o.fromTlsPort, pin: _pinOf(o.fromId));
-      } on LanException {
-        // Informational only.
-      }
+          await client.offerAction(o.fromHost, o.fromPort, o.offerId, 'done', o.token,
+              tlsPort: o.fromTlsPort, pin: _pinOf(o.fromId));
+        } on LanException {
+          // Informational only.
+        }
       }
     } finally {
       _cancels.remove(o.offerId);

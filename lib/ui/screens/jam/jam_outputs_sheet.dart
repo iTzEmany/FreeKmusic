@@ -11,6 +11,7 @@ import '../../../providers/speaker_providers.dart';
 import '../../../core/platform.dart';
 import '../../../services/jam/jam_models.dart';
 import '../../theme/tokens.dart';
+import 'jam_command.dart' show sendJamCommand;
 
 /// «Uscite e sincronia»: which devices play, the offset, the latency and the
 /// shared volume.
@@ -132,7 +133,7 @@ class JamOutputsSheet extends ConsumerWidget {
           Expanded(
             child: Slider(
               value: jam.volume.clamp(0.0, 1.0),
-              onChanged: (v) => ctrl.send(JamCommand.volume(v)),
+              onChanged: (v) => sendJamCommand(context, ctrl, JamCommand.volume(v)),
             ),
           ),
           const Icon(Icons.volume_up_rounded),

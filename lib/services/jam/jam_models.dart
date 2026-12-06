@@ -534,6 +534,8 @@ enum JamError {
   ended,
   // Last: with the speaker away, play/seek/next/jump/previous are refused.
   noSpeaker,
+  // The command never reached the host (network failure); not a verdict of the host.
+  unreachable,
 }
 
 class JamResult {

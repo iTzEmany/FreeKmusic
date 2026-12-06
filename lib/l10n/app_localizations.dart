@@ -15534,6 +15534,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Copia eliminata'**
   String get memoryBeforeRestoreCleared;
+
+  /// No description provided for @jamCommandUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'Host non raggiungibile: comando non inviato'**
+  String get jamCommandUnreachable;
+
+  /// No description provided for @continueNotRestored.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a rimettere la coda di prima'**
+  String get continueNotRestored;
+
+  /// No description provided for @settingsNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio'**
+  String get settingsNotSaved;
 }
 
 class _AppLocalizationsDelegate

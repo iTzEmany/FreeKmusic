@@ -501,14 +501,14 @@ class PlayerController {
       _start([id], 0, const PlayContext(PlayContextKind.search));
 
   Future<int?> _idOrLog(YtResult r) async {
-    final int? id;
+    int? id;
     try {
       id = await _idOf(r);
+      if (id == null) AppLog.w('online play ignored: no online registry');
     } on Object catch (e, st) {
       AppLog.w('online play ignored: lookup failed for ${r.indexKey}', e, st);
-      return null;
     }
-    if (id == null) AppLog.w('online play ignored: no online registry');
+    if (id == null) _handler.onError(PlaybackFailure(r.title, PlaybackFailureReason.onlineUnavailable)); // the tap says why nothing plays
     return id;
   }
 

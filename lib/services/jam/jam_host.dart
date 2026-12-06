@@ -377,8 +377,7 @@ class JamHost {
   // ---- guest API -----------------------------------------------------------
 
   void attachGuest(String sid, String fileToken, JamState? Function() state) {
-    _gSid = sid;
-    _gFileToken = fileToken;
+    _gSid = sid; _gFileToken = fileToken;
     _gState = state;
   }
 
@@ -417,6 +416,7 @@ class JamHost {
         JamError.full => Response(409, body: 'queue full'),
         JamError.ended => Response(410, body: 'ended'),
         JamError.noSpeaker => Response(409, body: 'no speaker'),
+        JamError.unreachable => Response(503, body: 'unreachable'), // guest-side only, never produced by the host
       };
 
   /// The guest that owns the identity token of [r], if the session matches.
