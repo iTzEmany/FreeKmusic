@@ -278,7 +278,11 @@ void main() {
       tagger.dispose();
       tagger = make();
       await tagger.resumePending();
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // The resumed write is not awaitable: poll (a fixed sleep was flaky under load).
+      final end = DateTime.now().add(const Duration(seconds: 10));
+      while (_tags(t.path)['artist'] == null && DateTime.now().isBefore(end)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
       expect(_tags(t.path)['artist'], 'Cesare Cremonini');
     });
 
