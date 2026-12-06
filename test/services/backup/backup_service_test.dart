@@ -275,6 +275,26 @@ void main() {
     },
   );
 
+  test('F-602: a backup neither carries nor applies the keys that depend on the device (folder, LAN door, speaker Jam, widget...)', () async {
+    const own = {
+      'downloadLocation': '/own/dl', 'receiveFromLan': true, 'speakerJam.enabled': true, 'speakerJam.answers': '{}',
+      'widget.title': 'x', 'scan_needs_permission': true, 'radioRefreshedAt': 5, 'theme': 'oled',
+    };
+    SharedPreferences.setMockInitialValues({...own});
+    final json = settingsToJson(await SharedPreferences.getInstance());
+    expect(json.keys, ['theme']);
+    SharedPreferences.setMockInitialValues({'downloadLocation': '/mine', 'widget.title': 'mine'});
+    final fresh = await SharedPreferences.getInstance();
+    await applySettingsJson(fresh, {
+      for (final e in own.entries)
+        e.key: {'t': switch (e.value) { bool() => 'bool', int() => 'int', _ => 'string' }, 'v': e.value},
+    });
+    expect(fresh.getString('downloadLocation'), '/mine', reason: 'an old backup that holds it does not overwrite');
+    expect(fresh.getString('widget.title'), 'mine');
+    expect(fresh.containsKey('speakerJam.enabled'), isFalse);
+    expect(fresh.getString('theme'), 'oled');
+  });
+
   test('the side panel choice is device bound', () {
     expect(kDeviceBoundKeys, contains('sidePanel'));
   });

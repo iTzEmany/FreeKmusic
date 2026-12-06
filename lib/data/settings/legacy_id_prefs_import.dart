@@ -7,16 +7,15 @@ import '../../core/app_log.dart';
 import '../db/app_database.dart';
 import '../repositories/not_duplicate_repository.dart';
 import '../repositories/track_marks_repository.dart';
+import 'pref_keys.dart';
 import 'settings_store.dart';
 
 /// Device-bound: the schema version whose per-track preferences are in the database (absent = copy them).
-const idPrefsImportedKey = 'idPrefsImported';
+const idPrefsImportedKey = PrefKeys.idPrefsImported;
 const kIdPrefsImportVersion = 29;
 
-/// The six preferences keyed by track id (F-306): they belong to one database.
-const idKeyedPrefKeys = [
-  manualRomanizationKey, handWrittenLyricsKey, unsyncedLyricsKey, 'reviewDismissed', 'reviewChecked', 'notDuplicates',
-];
+/// The six preferences keyed by track id (F-306): they belong to one database ([kIdKeyedKeys]).
+const idKeyedPrefKeys = kIdKeyedKeys;
 
 /// Copies the six per-track preferences (romanizations, hand-written/unsynced lyrics, review marks, «Non sono
 /// duplicati») into `track_user_marks`/`not_duplicate_pairs` (F-306, § 2.2), then removes them from the preferences

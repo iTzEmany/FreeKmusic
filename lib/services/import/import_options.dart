@@ -1,9 +1,10 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/import_row.dart';
+import '../../data/settings/pref_keys.dart';
 
 /// Preference key prefix of «scarica anche» (D-665), one key per import: device state, never in a backup.
-const importDownloadTooPrefix = 'importDownloadToo.';
+const importDownloadTooPrefix = PrefKeys.importDownloadTooPrefix;
 
 /// Drops the «scarica anche» key of each import in [importIds] (cancelled, or deleted with its playlist).
 Future<void> forgetImportDownloadToo(SharedPreferences prefs, Iterable<int> importIds) async {

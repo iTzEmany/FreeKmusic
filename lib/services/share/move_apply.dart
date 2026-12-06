@@ -173,14 +173,13 @@ class MoveApply {
     return r.read<int>('n') == 0;
   }
 
-  /// A download folder of the old device means nothing here: the staged settings keep this device's.
-  Future<void> _dropDevicePaths(File stagedDb) async {
+  /// Staged settings that cannot be read are dropped (the restore would fail on them). Device-bound keys
+  /// (the download folder...) are never applied by the restore, so none is removed here.
+  Future<void> _dropUnreadableSettings(File stagedDb) async {
     final f = File(p.join(stagedDb.parent.path, 'settings.json'));
     if (!f.existsSync()) return;
     try {
-      final json = jsonDecode(await f.readAsString()) as Map<String, dynamic>
-        ..remove(_downloadLocationKey);
-      await f.writeAsString(jsonEncode(json));
+      jsonDecode(await f.readAsString());
     } on FormatException catch (e, st) {
       AppLog.w('move: staged settings unreadable, dropped', e, st);
       f.deleteSync();
@@ -205,7 +204,7 @@ class MoveApply {
             fileMap: fileMap,
             podcastsDir: podcastsDir,
           );
-          await _dropDevicePaths(f);
+          await _dropUnreadableSettings(f);
         },
       );
       // The staged database gets the per-track preferences copied again at the restart (F-306).
@@ -235,7 +234,6 @@ class MoveApply {
       }
       await scanFolder(folder);
     }
-    final download = prefs?.getString(_downloadLocationKey);
     final report = await mergeBackup(
       backupZip,
       db,
@@ -244,15 +242,6 @@ class MoveApply {
       prefs: prefs,
       themeDir: themeDir,
     );
-    if (prefs != null) {
-      if (download == null) {
-        await prefs!.remove(_downloadLocationKey);
-      } else {
-        await prefs!.setString(_downloadLocationKey, download);
-      }
-    }
     return report;
   }
 }
-
-const _downloadLocationKey = 'downloadLocation';

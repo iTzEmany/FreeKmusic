@@ -13,6 +13,7 @@ import '../../services/daylist/daylist_slots.dart';
 import '../../services/daylist/mood_table.dart';
 import '../../services/online/youtube_service.dart' show AudioQuality, DownloadFormat;
 import '../../services/recognition/track_identity.dart' show kRecogVersion;
+import 'pref_keys.dart';
 
 export 'mobile_data_migration.dart';
 
@@ -497,50 +498,49 @@ class SavedPlayback {
   final PlayRepeat repeat;
 }
 
-const enrichMarkKey = 'enrichMark';
+const enrichMarkKey = PrefKeys.enrichMark;
 
 /// Tracks whose synced lyrics are switched off (track ids, D-472).
-const unsyncedLyricsKey = 'unsyncedLyrics';
+const unsyncedLyricsKey = PrefKeys.unsyncedLyrics;
 
 /// Tracks whose lyrics the user typed in the editor (track ids, D-475).
-const handWrittenLyricsKey = 'handWrittenLyrics';
+const handWrittenLyricsKey = PrefKeys.handWrittenLyrics;
 
 /// Transliterations typed by hand, as JSON `{"trackId": "text"}` (D-475).
-const manualRomanizationKey = 'manualRomanization';
+const manualRomanizationKey = PrefKeys.manualRomanization;
 
 /// Daylist slots and the user's changes to the genre -> mood table. Not
 /// device-bound: they travel in the backup's settings.json.
-const daylistSlotsKey = 'daylistSlots';
-const moodTableKey = 'daylistMoodTable';
-const recogPassAfterKey = 'recogPassAfter';
-const recogPassDoneKey = 'recogPassDone';
-const genreRereadAfterKey = 'genreRereadAfter';
-const genreRereadDoneKey = 'genreRereadDone';
+const daylistSlotsKey = PrefKeys.daylistSlots;
+const moodTableKey = PrefKeys.daylistMoodTable;
+const recogPassAfterKey = PrefKeys.recogPassAfter;
+const recogPassDoneKey = PrefKeys.recogPassDone;
+const genreRereadAfterKey = PrefKeys.genreRereadAfter, genreRereadDoneKey = PrefKeys.genreRereadDone;
 
 /// D-665 one-off step done on this device (device-bound: a restored backup neither repeats nor blocks it).
-const storageModeD665Key = 'storageModeD665';
+const storageModeD665Key = PrefKeys.storageModeD665;
 
 /// «Chiudi nella barra di sistema» (D-729). Device-bound: a restore must not hide the window of a PC without a tray.
-const closeToTrayKey = 'closeToTray';
+const closeToTrayKey = PrefKeys.closeToTray;
 
 /// On by default on Windows, off on Linux (GNOME shows the tray only with the AppIndicator extension).
 bool closeToTrayDefault({bool? windows}) => windows ?? Platform.isWindows;
 
 /// Last window position and size, `x,y,w,h`. Device-bound: it only makes sense on this screen (D-739).
-const windowBoundsKey = 'windowBounds';
+const windowBoundsKey = PrefKeys.windowBounds;
 
 /// Last version whose «Aggiornata alla X» page was decided on. Device-bound: a restore must not show the page nor hide it.
-const lastSeenVersionKey = 'lastSeenVersion';
+const lastSeenVersionKey = PrefKeys.lastSeenVersion;
 
 /// F-214: the flatpak data-folder notice was shown. Device-bound: a restore must not repeat or hide it.
-const flatpakNoticeShownKey = 'flatpakNoticeShown';
+const flatpakNoticeShownKey = PrefKeys.flatpakNoticeShown;
 
 /// «Vieni da un altro dispositivo?» was shown or skipped on this device (device-bound, R-367).
-const moveOfferSeenKey = 'moveOfferSeen';
+const moveOfferSeenKey = PrefKeys.moveOfferSeen;
 
 /// `savedOnlinePlaylist.<sourceUrl>` → uuid of the library playlist an online page was saved as (its heart).
 /// Device-bound: outside the backup, and checked against the playlists before use.
-const savedOnlinePlaylistPrefix = 'savedOnlinePlaylist.';
+const savedOnlinePlaylistPrefix = PrefKeys.savedOnlinePlaylistPrefix;
 
 class SettingsStore {
   SettingsStore(this._prefs);
@@ -559,18 +559,18 @@ class SettingsStore {
   /// it moves to `stream`. Only the preference changes: no file is touched, nothing is downloaded.
   Future<void> migrateStorageModeD665() async {
     if (!kEnableYoutube || _prefs.getBool(storageModeD665Key) == true) return;
-    await _prefs.setString('storageMode', StorageMode.stream.name);
+    await _prefs.setString(PrefKeys.storageMode, StorageMode.stream.name);
     await _prefs.setBool(storageModeD665Key, true);
   }
 
   Set<int> _readSmartMixOff() {
-    final raw = _prefs.get('smartMixOff');
+    final raw = _prefs.get(PrefKeys.smartMixOff);
     if (raw is! List) return const {};
     return {for (final v in raw) ?int.tryParse('$v')};
   }
 
   Map<String, String> _readPlaylistShuffles() {
-    final raw = _prefs.get('playlistShuffles');
+    final raw = _prefs.get(PrefKeys.playlistShuffles);
     if (raw == null) return const {};
     if (raw is! String) {
       AppLog.w('playlistShuffles has type ${raw.runtimeType}, back to off');
@@ -593,7 +593,7 @@ class SettingsStore {
   }
 
   Map<String, String> _readPlaylistSorts() {
-    final raw = _prefs.get('playlistSorts');
+    final raw = _prefs.get(PrefKeys.playlistSorts);
     if (raw == null) return const {};
     if (raw is! String) {
       AppLog.w(
@@ -613,7 +613,7 @@ class SettingsStore {
   }
 
   Map<String, String> _readPodcastEpisodeOrder() {
-    final raw = _prefs.get('podcastEpisodeOrder');
+    final raw = _prefs.get(PrefKeys.podcastEpisodeOrder);
     if (raw == null) return const {};
     if (raw is! String) {
       AppLog.w('podcastEpisodeOrder has type ${raw.runtimeType}, back to newest');
@@ -634,7 +634,7 @@ class SettingsStore {
   }
 
   bool? _readSortAscending() {
-    final v = _prefs.get('librarySortAscending');
+    final v = _prefs.get(PrefKeys.librarySortAscending);
     if (v is bool?) return v;
     AppLog.w(
       'librarySortAscending has type ${v.runtimeType}, using the default',
@@ -643,286 +643,286 @@ class SettingsStore {
   }
 
   AppSettings readSettings() => AppSettings(
-    theme: _prefs.getString('theme') ?? 'notte',
-    accent: _prefs.getString('accent') ?? 'viola',
-    fontScale: _prefs.getDouble('fontScale') ?? 1.0,
-    compactMode: _prefs.getBool('compactMode') ?? false,
-    reducedMotion: _prefs.getBool('reducedMotion') ?? false,
-    spinCover: _prefs.getBool('spinCover') ?? false,
-    pauseOnZeroVolume: _prefs.getBool('pauseOnZeroVolume') ?? false,
-    blurredChrome: _prefs.getBool('blurredChrome') ?? false,
+    theme: _prefs.getString(PrefKeys.theme) ?? 'notte',
+    accent: _prefs.getString(PrefKeys.accent) ?? 'viola',
+    fontScale: _prefs.getDouble(PrefKeys.fontScale) ?? 1.0,
+    compactMode: _prefs.getBool(PrefKeys.compactMode) ?? false,
+    reducedMotion: _prefs.getBool(PrefKeys.reducedMotion) ?? false,
+    spinCover: _prefs.getBool(PrefKeys.spinCover) ?? false,
+    pauseOnZeroVolume: _prefs.getBool(PrefKeys.pauseOnZeroVolume) ?? false,
+    blurredChrome: _prefs.getBool(PrefKeys.blurredChrome) ?? false,
     closeToTray: _prefs.getBool(closeToTrayKey) ?? closeToTrayDefault(),
-    language: _prefs.getString('language') ?? 'it',
-    autoEnrich: _prefs.getBool('autoEnrich') ?? true,
-    autoLyrics: _prefs.getBool('autoLyrics') ?? true,
-    deezerMeta: _prefs.getBool('deezerMeta') ?? true,
-    acoustId: _prefs.getBool('acoustId') ?? true,
-    creditsDetails: _prefs.getBool('creditsDetails') ?? true,
-    romanization: _prefs.getBool('romanization') ?? true,
-    autoCuriosities: _prefs.getBool('autoCuriosities') ?? true,
-    showUndoSnackbar: _prefs.getBool('showUndoSnackbar') ?? true,
-    deviceName: _prefs.getString('deviceName'),
-    normalizeVolume: _prefs.getBool('normalizeVolume') ?? false,
-    receiveFromLan: _prefs.getBool('receiveFromLan') ?? false,
-    jamLatencyMs: _prefs.getInt('jamLatencyMs') ?? 0,
-    librarySort: _prefs.getString('librarySort') ?? 'recent',
+    language: _prefs.getString(PrefKeys.language) ?? 'it',
+    autoEnrich: _prefs.getBool(PrefKeys.autoEnrich) ?? true,
+    autoLyrics: _prefs.getBool(PrefKeys.autoLyrics) ?? true,
+    deezerMeta: _prefs.getBool(PrefKeys.deezerMeta) ?? true,
+    acoustId: _prefs.getBool(PrefKeys.acoustId) ?? true,
+    creditsDetails: _prefs.getBool(PrefKeys.creditsDetails) ?? true,
+    romanization: _prefs.getBool(PrefKeys.romanization) ?? true,
+    autoCuriosities: _prefs.getBool(PrefKeys.autoCuriosities) ?? true,
+    showUndoSnackbar: _prefs.getBool(PrefKeys.showUndoSnackbar) ?? true,
+    deviceName: _prefs.getString(PrefKeys.deviceName),
+    normalizeVolume: _prefs.getBool(PrefKeys.normalizeVolume) ?? false,
+    receiveFromLan: _prefs.getBool(PrefKeys.receiveFromLan) ?? false,
+    jamLatencyMs: _prefs.getInt(PrefKeys.jamLatencyMs) ?? 0,
+    librarySort: _prefs.getString(PrefKeys.librarySort) ?? 'recent',
     librarySortAscending: _readSortAscending(),
     playlistSorts: _readPlaylistSorts(),
     podcastEpisodeOrder: _readPodcastEpisodeOrder(),
     playlistShuffles: _readPlaylistShuffles(),
     smartMixOff: _readSmartMixOff(),
     // Older versions always saved the key, so only a saved choice counts.
-    libraryGrid: _prefs.getBool('libraryGridChosen') == true ? _prefs.getBool('libraryGrid') : null,
-    libraryDensity: (_prefs.getInt('libraryDensity') ?? 1).clamp(0, 2),
-    recentSearches: _prefs.getStringList('recentSearches') ?? const [],
-    ytNoticeSeen: _prefs.getBool('ytNoticeSeen') ?? false,
-    onboardingDone: _prefs.getBool('onboardingFinished') ?? false,
-    recordHistory: _prefs.getBool('recordHistory') ?? true,
-    suggestContinueHere: _prefs.getBool('suggestContinueHere') ?? true,
-    downloadParallel: (_prefs.getInt('downloadParallel') ?? 2).clamp(1, 3),
-    downloadRateLimitKBps: _prefs.getInt('downloadRateLimitKBps') ?? 0,
-    streamCacheMb: (_prefs.getInt('streamCacheMb') ?? 1024).clamp(256, 8192),
-    offlineAuto: _prefs.getBool('offlineAuto') ?? false,
-    offlineLists: _prefs.getStringList('offlineLists') ?? const ['favorites', 'daylist', 'recent'],
-    offlineCapMb: (_prefs.getInt('offlineCapMb') ?? 2048).clamp(256, 32768),
-    offlinePlaylists: _prefs.getStringList('offlinePlaylists') ?? const [],
-    resumeDevices: _prefs.getStringList('resumeDevices') ?? const [],
-    offlineBatteryNoticeSeen: _prefs.getBool('offlineBatteryNoticeSeen') ?? false,
-    downloadLocation: _prefs.getString('downloadLocation') ?? '',
-    autoBackup: _prefs.getBool('autoBackup') ?? false,
-    backupFolder: _prefs.getString('backupFolder') ?? '',
+    libraryGrid: _prefs.getBool(PrefKeys.libraryGridChosen) == true ? _prefs.getBool(PrefKeys.libraryGrid) : null,
+    libraryDensity: (_prefs.getInt(PrefKeys.libraryDensity) ?? 1).clamp(0, 2),
+    recentSearches: _prefs.getStringList(PrefKeys.recentSearches) ?? const [],
+    ytNoticeSeen: _prefs.getBool(PrefKeys.ytNoticeSeen) ?? false,
+    onboardingDone: _prefs.getBool(PrefKeys.onboardingFinished) ?? false,
+    recordHistory: _prefs.getBool(PrefKeys.recordHistory) ?? true,
+    suggestContinueHere: _prefs.getBool(PrefKeys.suggestContinueHere) ?? true,
+    downloadParallel: (_prefs.getInt(PrefKeys.downloadParallel) ?? 2).clamp(1, 3),
+    downloadRateLimitKBps: _prefs.getInt(PrefKeys.downloadRateLimitKBps) ?? 0,
+    streamCacheMb: (_prefs.getInt(PrefKeys.streamCacheMb) ?? 1024).clamp(256, 8192),
+    offlineAuto: _prefs.getBool(PrefKeys.offlineAuto) ?? false,
+    offlineLists: _prefs.getStringList(PrefKeys.offlineLists) ?? const ['favorites', 'daylist', 'recent'],
+    offlineCapMb: (_prefs.getInt(PrefKeys.offlineCapMb) ?? 2048).clamp(256, 32768),
+    offlinePlaylists: _prefs.getStringList(PrefKeys.offlinePlaylists) ?? const [],
+    resumeDevices: _prefs.getStringList(PrefKeys.resumeDevices) ?? const [],
+    offlineBatteryNoticeSeen: _prefs.getBool(PrefKeys.offlineBatteryNoticeSeen) ?? false,
+    downloadLocation: _prefs.getString(PrefKeys.downloadLocation) ?? '',
+    autoBackup: _prefs.getBool(PrefKeys.autoBackup) ?? false,
+    backupFolder: _prefs.getString(PrefKeys.backupFolder) ?? '',
     // Absent = streaming first (D-665); the lite build has no streaming, whatever was stored (a restored backup).
     storageMode: !kEnableYoutube
         ? StorageMode.device
         : StorageMode.values.firstWhere(
-            (m) => m.name == _prefs.getString('storageMode'),
+            (m) => m.name == _prefs.getString(PrefKeys.storageMode),
             orElse: () => kDefaultStorageMode,
           ),
-    mobileData: _prefs.getBool('mobileData') ?? false,
-    mobileDataPrefetch: _prefs.getBool('mobileData.prefetch') ?? true,
-    mobileDataEnrich: _prefs.getBool('mobileData.enrich') ?? false,
-    mobileDataSuggestions: _prefs.getBool('mobileData.suggestions') ?? false,
-    mobileDataReleases: _prefs.getBool('mobileData.releases') ?? true,
+    mobileData: _prefs.getBool(PrefKeys.mobileData) ?? false,
+    mobileDataPrefetch: _prefs.getBool(PrefKeys.mobileDataPrefetch) ?? true,
+    mobileDataEnrich: _prefs.getBool(PrefKeys.mobileDataEnrich) ?? false,
+    mobileDataSuggestions: _prefs.getBool(PrefKeys.mobileDataSuggestions) ?? false,
+    mobileDataReleases: _prefs.getBool(PrefKeys.mobileDataReleases) ?? true,
     // The old «downloadOriginal» switch is not read: MP3 was only ever the
     // default, so everyone moves to M4A.
     downloadFormat: DownloadFormat.values.firstWhere(
-      (f) => f.name == _prefs.getString('downloadFormat'),
+      (f) => f.name == _prefs.getString(PrefKeys.downloadFormat),
       orElse: () => DownloadFormat.m4a,
     ),
     downloadQuality: AudioQuality.values.firstWhere(
-      (q) => q.name == _prefs.getString('downloadQuality'),
+      (q) => q.name == _prefs.getString(PrefKeys.downloadQuality),
       orElse: () => AudioQuality.high,
     ),
     streamQuality: AudioQuality.values.firstWhere(
-      (q) => q.name == _prefs.getString('streamQuality'),
+      (q) => q.name == _prefs.getString(PrefKeys.streamQuality),
       orElse: () => AudioQuality.high,
     ),
-    importSureThreshold: _prefs.getDouble('importSureThreshold') ?? 0.80,
-    importReviewThreshold: _prefs.getDouble('importReviewThreshold') ?? 0.55,
-    playbackSpeed: (_prefs.getDouble('playbackSpeed') ?? 1.0).clamp(0.5, 2.0),
-    eqEnabled: _prefs.getBool('eqEnabled') ?? false,
-    karaokeOn: _prefs.getBool('karaokeOn') ?? false,
-    showKaraoke: _prefs.getBool('showKaraoke') ?? true,
-    karaokeLevel: (_prefs.getDouble('karaokeLevel') ?? 0.2).clamp(0.0, 1.0),
+    importSureThreshold: _prefs.getDouble(PrefKeys.importSureThreshold) ?? 0.80,
+    importReviewThreshold: _prefs.getDouble(PrefKeys.importReviewThreshold) ?? 0.55,
+    playbackSpeed: (_prefs.getDouble(PrefKeys.playbackSpeed) ?? 1.0).clamp(0.5, 2.0),
+    eqEnabled: _prefs.getBool(PrefKeys.eqEnabled) ?? false,
+    karaokeOn: _prefs.getBool(PrefKeys.karaokeOn) ?? false,
+    showKaraoke: _prefs.getBool(PrefKeys.showKaraoke) ?? true,
+    karaokeLevel: (_prefs.getDouble(PrefKeys.karaokeLevel) ?? 0.2).clamp(0.0, 1.0),
     eqSpeaker: _readEq('speaker'),
     eqHeadphones: _readEq('headphones'),
     transition: TransitionMode.values.firstWhere(
-      (m) => m.name == _prefs.getString('transition'),
+      (m) => m.name == _prefs.getString(PrefKeys.transition),
       orElse: () => TransitionMode.normal,
     ),
-    crossfadeSeconds: (_prefs.getInt('crossfadeSeconds') ?? 6).clamp(2, 12),
-    crossfadePlainInAlbum: _prefs.getBool('crossfadePlainInAlbum') ?? true,
-    writeTagsToFiles: _prefs.getBool('writeTagsToFiles') ?? false,
-    tagsAlsoInFile: _prefs.getBool('tagsAlsoInFile') ?? true,
-    writeTagsAfterDownload: _prefs.getBool('writeTagsAfterDownload') ?? true,
-    shufflePlus: _prefs.getBool('shufflePlus') ?? false,
-    shufflePlusEvery: (_prefs.getInt('shufflePlusEvery') ?? 4).clamp(3, 10),
-    radioCountry: _prefs.getString('radioCountry') ?? '',
-    radioRegion: _prefs.getString('radioRegion') ?? '',
-    chartCountry: _prefs.getString('chartCountry') ?? '',
-    radioOnlyCountry: _prefs.getBool('radioOnlyCountry') ?? false,
+    crossfadeSeconds: (_prefs.getInt(PrefKeys.crossfadeSeconds) ?? 6).clamp(2, 12),
+    crossfadePlainInAlbum: _prefs.getBool(PrefKeys.crossfadePlainInAlbum) ?? true,
+    writeTagsToFiles: _prefs.getBool(PrefKeys.writeTagsToFiles) ?? false,
+    tagsAlsoInFile: _prefs.getBool(PrefKeys.tagsAlsoInFile) ?? true,
+    writeTagsAfterDownload: _prefs.getBool(PrefKeys.writeTagsAfterDownload) ?? true,
+    shufflePlus: _prefs.getBool(PrefKeys.shufflePlus) ?? false,
+    shufflePlusEvery: (_prefs.getInt(PrefKeys.shufflePlusEvery) ?? 4).clamp(3, 10),
+    radioCountry: _prefs.getString(PrefKeys.radioCountry) ?? '',
+    radioRegion: _prefs.getString(PrefKeys.radioRegion) ?? '',
+    chartCountry: _prefs.getString(PrefKeys.chartCountry) ?? '',
+    radioOnlyCountry: _prefs.getBool(PrefKeys.radioOnlyCountry) ?? false,
     iconFollow: IconFollow.values.firstWhere(
-      (f) => f.name == _prefs.getString('iconFollow'),
+      (f) => f.name == _prefs.getString(PrefKeys.iconFollow),
       orElse: () => IconFollow.ask,
     ),
   );
 
   EqProfile _readEq(String profile) => EqProfile(
     preset: EqPreset.values.firstWhere(
-      (p) => p.name == _prefs.getString('eqPreset.$profile'),
+      (p) => p.name == _prefs.getString('${PrefKeys.eqPresetPrefix}$profile'),
       orElse: () => EqPreset.flat,
     ),
     custom: [
-      for (final g in _prefs.getStringList('eqGains.$profile') ?? const [])
+      for (final g in _prefs.getStringList('${PrefKeys.eqGainsPrefix}$profile') ?? const [])
         ?double.tryParse(g),
     ],
   );
 
   Future<void> _writeEq(String profile, EqProfile p) async {
-    await _prefs.setString('eqPreset.$profile', p.preset.name);
-    await _prefs.setStringList('eqGains.$profile', [
+    await _prefs.setString('${PrefKeys.eqPresetPrefix}$profile', p.preset.name);
+    await _prefs.setStringList('${PrefKeys.eqGainsPrefix}$profile', [
       for (final g in p.custom) '$g',
     ]);
   }
 
   Future<void> writeSettings(AppSettings s) async {
-    await _prefs.setString('theme', s.theme);
-    await _prefs.setString('accent', s.accent);
-    await _prefs.setDouble('fontScale', s.fontScale);
-    await _prefs.setBool('compactMode', s.compactMode);
-    await _prefs.setBool('reducedMotion', s.reducedMotion);
-    await _prefs.setBool('spinCover', s.spinCover);
-    await _prefs.setBool('pauseOnZeroVolume', s.pauseOnZeroVolume);
-    await _prefs.setBool('blurredChrome', s.blurredChrome);
+    await _prefs.setString(PrefKeys.theme, s.theme);
+    await _prefs.setString(PrefKeys.accent, s.accent);
+    await _prefs.setDouble(PrefKeys.fontScale, s.fontScale);
+    await _prefs.setBool(PrefKeys.compactMode, s.compactMode);
+    await _prefs.setBool(PrefKeys.reducedMotion, s.reducedMotion);
+    await _prefs.setBool(PrefKeys.spinCover, s.spinCover);
+    await _prefs.setBool(PrefKeys.pauseOnZeroVolume, s.pauseOnZeroVolume);
+    await _prefs.setBool(PrefKeys.blurredChrome, s.blurredChrome);
     await _prefs.setBool(closeToTrayKey, s.closeToTray);
-    await _prefs.setString('language', s.language);
-    await _prefs.setBool('autoEnrich', s.autoEnrich);
-    await _prefs.setBool('autoLyrics', s.autoLyrics);
-    await _prefs.setBool('deezerMeta', s.deezerMeta);
-    await _prefs.setBool('acoustId', s.acoustId);
-    await _prefs.setBool('creditsDetails', s.creditsDetails);
-    await _prefs.setBool('romanization', s.romanization);
-    await _prefs.setBool('autoCuriosities', s.autoCuriosities);
-    await _prefs.setBool('showUndoSnackbar', s.showUndoSnackbar);
-    await _prefs.setBool('normalizeVolume', s.normalizeVolume);
-    await _prefs.setBool('receiveFromLan', s.receiveFromLan);
-    await _prefs.setInt('jamLatencyMs', s.jamLatencyMs);
-    await _prefs.setString('librarySort', s.librarySort);
+    await _prefs.setString(PrefKeys.language, s.language);
+    await _prefs.setBool(PrefKeys.autoEnrich, s.autoEnrich);
+    await _prefs.setBool(PrefKeys.autoLyrics, s.autoLyrics);
+    await _prefs.setBool(PrefKeys.deezerMeta, s.deezerMeta);
+    await _prefs.setBool(PrefKeys.acoustId, s.acoustId);
+    await _prefs.setBool(PrefKeys.creditsDetails, s.creditsDetails);
+    await _prefs.setBool(PrefKeys.romanization, s.romanization);
+    await _prefs.setBool(PrefKeys.autoCuriosities, s.autoCuriosities);
+    await _prefs.setBool(PrefKeys.showUndoSnackbar, s.showUndoSnackbar);
+    await _prefs.setBool(PrefKeys.normalizeVolume, s.normalizeVolume);
+    await _prefs.setBool(PrefKeys.receiveFromLan, s.receiveFromLan);
+    await _prefs.setInt(PrefKeys.jamLatencyMs, s.jamLatencyMs);
+    await _prefs.setString(PrefKeys.librarySort, s.librarySort);
     final asc = s.librarySortAscending;
     if (asc == null) {
-      await _prefs.remove('librarySortAscending');
+      await _prefs.remove(PrefKeys.librarySortAscending);
     } else {
-      await _prefs.setBool('librarySortAscending', asc);
+      await _prefs.setBool(PrefKeys.librarySortAscending, asc);
     }
-    await _prefs.setString('playlistSorts', jsonEncode(s.playlistSorts));
-    await _prefs.setString('podcastEpisodeOrder', jsonEncode(s.podcastEpisodeOrder));
-    await _prefs.setString('playlistShuffles', jsonEncode(s.playlistShuffles));
-    await _prefs.setStringList('smartMixOff', [for (final i in s.smartMixOff.toList()..sort()) '$i']);
+    await _prefs.setString(PrefKeys.playlistSorts, jsonEncode(s.playlistSorts));
+    await _prefs.setString(PrefKeys.podcastEpisodeOrder, jsonEncode(s.podcastEpisodeOrder));
+    await _prefs.setString(PrefKeys.playlistShuffles, jsonEncode(s.playlistShuffles));
+    await _prefs.setStringList(PrefKeys.smartMixOff, [for (final i in s.smartMixOff.toList()..sort()) '$i']);
     final grid = s.libraryGrid;
     if (grid != null) {
-      await _prefs.setBool('libraryGrid', grid);
-      await _prefs.setBool('libraryGridChosen', true);
+      await _prefs.setBool(PrefKeys.libraryGrid, grid);
+      await _prefs.setBool(PrefKeys.libraryGridChosen, true);
     }
-    await _prefs.setInt('libraryDensity', s.libraryDensity);
-    await _prefs.setStringList('recentSearches', s.recentSearches);
-    await _prefs.setBool('ytNoticeSeen', s.ytNoticeSeen);
-    await _prefs.setBool('onboardingFinished', s.onboardingDone);
-    await _prefs.setBool('recordHistory', s.recordHistory);
-    await _prefs.setBool('suggestContinueHere', s.suggestContinueHere);
-    await _prefs.setInt('downloadParallel', s.downloadParallel);
-    await _prefs.setInt('downloadRateLimitKBps', s.downloadRateLimitKBps);
-    await _prefs.setString('downloadFormat', s.downloadFormat.name);
-    await _prefs.setString('downloadQuality', s.downloadQuality.name);
-    await _prefs.setString('streamQuality', s.streamQuality.name);
-    await _prefs.setInt('streamCacheMb', s.streamCacheMb);
-    await _prefs.setBool('offlineAuto', s.offlineAuto);
-    await _prefs.setStringList('offlineLists', s.offlineLists);
-    await _prefs.setInt('offlineCapMb', s.offlineCapMb);
-    await _prefs.setStringList('offlinePlaylists', s.offlinePlaylists);
-    await _prefs.setStringList('resumeDevices', s.resumeDevices);
-    await _prefs.setBool('offlineBatteryNoticeSeen', s.offlineBatteryNoticeSeen);
-    await _prefs.setString('downloadLocation', s.downloadLocation);
-    await _prefs.setBool('autoBackup', s.autoBackup);
-    await _prefs.setString('backupFolder', s.backupFolder);
-    await _prefs.setString('storageMode', s.storageMode.name);
-    await _prefs.setBool('mobileData', s.mobileData);
-    await _prefs.setBool('mobileData.prefetch', s.mobileDataPrefetch);
-    await _prefs.setBool('mobileData.enrich', s.mobileDataEnrich);
-    await _prefs.setBool('mobileData.suggestions', s.mobileDataSuggestions);
-    await _prefs.setBool('mobileData.releases', s.mobileDataReleases);
-    await _prefs.remove('downloadOriginal');
-    await _prefs.setDouble('importSureThreshold', s.importSureThreshold);
-    await _prefs.setDouble('importReviewThreshold', s.importReviewThreshold);
-    await _prefs.setDouble('playbackSpeed', s.playbackSpeed);
-    await _prefs.setBool('eqEnabled', s.eqEnabled);
-    await _prefs.setBool('karaokeOn', s.karaokeOn);
-    await _prefs.setBool('showKaraoke', s.showKaraoke);
-    await _prefs.setDouble('karaokeLevel', s.karaokeLevel);
+    await _prefs.setInt(PrefKeys.libraryDensity, s.libraryDensity);
+    await _prefs.setStringList(PrefKeys.recentSearches, s.recentSearches);
+    await _prefs.setBool(PrefKeys.ytNoticeSeen, s.ytNoticeSeen);
+    await _prefs.setBool(PrefKeys.onboardingFinished, s.onboardingDone);
+    await _prefs.setBool(PrefKeys.recordHistory, s.recordHistory);
+    await _prefs.setBool(PrefKeys.suggestContinueHere, s.suggestContinueHere);
+    await _prefs.setInt(PrefKeys.downloadParallel, s.downloadParallel);
+    await _prefs.setInt(PrefKeys.downloadRateLimitKBps, s.downloadRateLimitKBps);
+    await _prefs.setString(PrefKeys.downloadFormat, s.downloadFormat.name);
+    await _prefs.setString(PrefKeys.downloadQuality, s.downloadQuality.name);
+    await _prefs.setString(PrefKeys.streamQuality, s.streamQuality.name);
+    await _prefs.setInt(PrefKeys.streamCacheMb, s.streamCacheMb);
+    await _prefs.setBool(PrefKeys.offlineAuto, s.offlineAuto);
+    await _prefs.setStringList(PrefKeys.offlineLists, s.offlineLists);
+    await _prefs.setInt(PrefKeys.offlineCapMb, s.offlineCapMb);
+    await _prefs.setStringList(PrefKeys.offlinePlaylists, s.offlinePlaylists);
+    await _prefs.setStringList(PrefKeys.resumeDevices, s.resumeDevices);
+    await _prefs.setBool(PrefKeys.offlineBatteryNoticeSeen, s.offlineBatteryNoticeSeen);
+    await _prefs.setString(PrefKeys.downloadLocation, s.downloadLocation);
+    await _prefs.setBool(PrefKeys.autoBackup, s.autoBackup);
+    await _prefs.setString(PrefKeys.backupFolder, s.backupFolder);
+    await _prefs.setString(PrefKeys.storageMode, s.storageMode.name);
+    await _prefs.setBool(PrefKeys.mobileData, s.mobileData);
+    await _prefs.setBool(PrefKeys.mobileDataPrefetch, s.mobileDataPrefetch);
+    await _prefs.setBool(PrefKeys.mobileDataEnrich, s.mobileDataEnrich);
+    await _prefs.setBool(PrefKeys.mobileDataSuggestions, s.mobileDataSuggestions);
+    await _prefs.setBool(PrefKeys.mobileDataReleases, s.mobileDataReleases);
+    await _prefs.remove(PrefKeys.downloadOriginal);
+    await _prefs.setDouble(PrefKeys.importSureThreshold, s.importSureThreshold);
+    await _prefs.setDouble(PrefKeys.importReviewThreshold, s.importReviewThreshold);
+    await _prefs.setDouble(PrefKeys.playbackSpeed, s.playbackSpeed);
+    await _prefs.setBool(PrefKeys.eqEnabled, s.eqEnabled);
+    await _prefs.setBool(PrefKeys.karaokeOn, s.karaokeOn);
+    await _prefs.setBool(PrefKeys.showKaraoke, s.showKaraoke);
+    await _prefs.setDouble(PrefKeys.karaokeLevel, s.karaokeLevel);
     await _writeEq('speaker', s.eqSpeaker);
     await _writeEq('headphones', s.eqHeadphones);
-    await _prefs.setString('transition', s.transition.name);
-    await _prefs.setInt('crossfadeSeconds', s.crossfadeSeconds);
-    await _prefs.setBool('crossfadePlainInAlbum', s.crossfadePlainInAlbum);
-    await _prefs.setBool('writeTagsToFiles', s.writeTagsToFiles);
-    await _prefs.setBool('tagsAlsoInFile', s.tagsAlsoInFile);
-    await _prefs.setBool('writeTagsAfterDownload', s.writeTagsAfterDownload);
-    await _prefs.setBool('shufflePlus', s.shufflePlus);
-    await _prefs.setInt('shufflePlusEvery', s.shufflePlusEvery);
-    await _prefs.setString('radioCountry', s.radioCountry);
-    await _prefs.setString('radioRegion', s.radioRegion);
-    await _prefs.setString('chartCountry', s.chartCountry);
-    await _prefs.setBool('radioOnlyCountry', s.radioOnlyCountry);
-    await _prefs.setString('iconFollow', s.iconFollow.name);
+    await _prefs.setString(PrefKeys.transition, s.transition.name);
+    await _prefs.setInt(PrefKeys.crossfadeSeconds, s.crossfadeSeconds);
+    await _prefs.setBool(PrefKeys.crossfadePlainInAlbum, s.crossfadePlainInAlbum);
+    await _prefs.setBool(PrefKeys.writeTagsToFiles, s.writeTagsToFiles);
+    await _prefs.setBool(PrefKeys.tagsAlsoInFile, s.tagsAlsoInFile);
+    await _prefs.setBool(PrefKeys.writeTagsAfterDownload, s.writeTagsAfterDownload);
+    await _prefs.setBool(PrefKeys.shufflePlus, s.shufflePlus);
+    await _prefs.setInt(PrefKeys.shufflePlusEvery, s.shufflePlusEvery);
+    await _prefs.setString(PrefKeys.radioCountry, s.radioCountry);
+    await _prefs.setString(PrefKeys.radioRegion, s.radioRegion);
+    await _prefs.setString(PrefKeys.chartCountry, s.chartCountry);
+    await _prefs.setBool(PrefKeys.radioOnlyCountry, s.radioOnlyCountry);
+    await _prefs.setString(PrefKeys.iconFollow, s.iconFollow.name);
     final dn = s.deviceName;
     if (dn == null || dn.isEmpty) {
-      await _prefs.remove('deviceName');
+      await _prefs.remove(PrefKeys.deviceName);
     } else {
-      await _prefs.setString('deviceName', dn);
+      await _prefs.setString(PrefKeys.deviceName, dn);
     }
   }
 
   /// Stable random id of this installation (used to recognise devices).
   Future<String> deviceId() async {
-    final existing = _prefs.getString('deviceId');
+    final existing = _prefs.getString(PrefKeys.deviceId);
     if (existing != null && existing.length >= 16) return existing;
     final r = Random.secure();
     final id = List.generate(
       16,
       (_) => r.nextInt(256),
     ).map((v) => v.toRadixString(16).padLeft(2, '0')).join();
-    await _prefs.setString('deviceId', id);
+    await _prefs.setString(PrefKeys.deviceId, id);
     return id;
   }
 
   /// The paired devices, as written by `TrustedDevices.encode`.
-  String? readTrustedDevicesRaw() => _prefs.getString('trustedDevices');
+  String? readTrustedDevicesRaw() => _prefs.getString(PrefKeys.trustedDevices);
 
   Future<void> writeTrustedDevicesRaw(String raw) =>
-      _prefs.setString('trustedDevices', raw);
+      _prefs.setString(PrefKeys.trustedDevices, raw);
 
   /// Remote Jam brokers, JSON `[{host, port, tls}]` (null = the defaults).
-  String? readJamBrokersRaw() => _prefs.getString('jamBrokers');
+  String? readJamBrokersRaw() => _prefs.getString(PrefKeys.jamBrokers);
 
   Future<void> writeJamBrokersRaw(String? raw) => raw == null
-      ? _prefs.remove('jamBrokers')
-      : _prefs.setString('jamBrokers', raw);
+      ? _prefs.remove(PrefKeys.jamBrokers)
+      : _prefs.setString(PrefKeys.jamBrokers, raw);
 
   /// «Accetta gli amici senza chiedere» of the remote Jam: off unless turned on (R-145).
   bool readJamAutoAcceptFriends() =>
-      _prefs.getBool('jamAutoAcceptFriends') ?? false;
+      _prefs.getBool(PrefKeys.jamAutoAcceptFriends) ?? false;
 
   Future<void> writeJamAutoAcceptFriends(bool v) =>
-      _prefs.setBool('jamAutoAcceptFriends', v);
+      _prefs.setBool(PrefKeys.jamAutoAcceptFriends, v);
 
   /// «Cerca Jam vicine» (Bluetooth): on, false after a refused permission (R-138).
-  bool readJamNearbyScan() => _prefs.getBool('jamNearbyScan') ?? true;
+  bool readJamNearbyScan() => _prefs.getBool(PrefKeys.jamNearbyScan) ?? true;
 
-  Future<void> writeJamNearbyScan(bool v) => _prefs.setBool('jamNearbyScan', v);
+  Future<void> writeJamNearbyScan(bool v) => _prefs.setBool(PrefKeys.jamNearbyScan, v);
 
   /// The Bluetooth permission sheet has been shown once.
-  bool readJamBlePermAsked() => _prefs.getBool('jamBlePermAsked') ?? false;
+  bool readJamBlePermAsked() => _prefs.getBool(PrefKeys.jamBlePermAsked) ?? false;
 
   Future<void> writeJamBlePermAsked(bool v) =>
-      _prefs.setBool('jamBlePermAsked', v);
+      _prefs.setBool(PrefKeys.jamBlePermAsked, v);
 
   /// The user's own themes, as written by `CustomThemes.encode`.
-  String? readCustomThemesRaw() => _prefs.getString('customThemes');
+  String? readCustomThemesRaw() => _prefs.getString(PrefKeys.customThemes);
 
   Future<void> writeCustomThemesRaw(String raw) =>
-      _prefs.setString('customThemes', raw);
+      _prefs.setString(PrefKeys.customThemes, raw);
 
   /// «Controlla all'avvio» for new versions: off unless the user turns it on.
   bool readCheckUpdatesOnStart() =>
-      _prefs.getBool('checkUpdatesOnStart') ?? false;
+      _prefs.getBool(PrefKeys.checkUpdatesOnStart) ?? false;
 
   Future<void> writeCheckUpdatesOnStart(bool on) =>
-      _prefs.setBool('checkUpdatesOnStart', on);
+      _prefs.setBool(PrefKeys.checkUpdatesOnStart, on);
 
   /// Day (days since the epoch) of the last check made at start-up.
-  int readLastUpdateCheckDay() => _prefs.getInt('lastUpdateCheckDay') ?? 0;
+  int readLastUpdateCheckDay() => _prefs.getInt(PrefKeys.lastUpdateCheckDay) ?? 0;
 
   Future<void> writeLastUpdateCheckDay(int day) =>
-      _prefs.setInt('lastUpdateCheckDay', day);
+      _prefs.setInt(PrefKeys.lastUpdateCheckDay, day);
 
   bool get flatpakNoticeShown => _prefs.getBool(flatpakNoticeShownKey) ?? false;
 
@@ -972,65 +972,65 @@ class SettingsStore {
   // New releases of followed artists (phase 34).
 
   /// «Più ascoltati»: follow the most listened artists automatically (off).
-  bool get releasesTopArtists => _prefs.getBool('releasesTopArtists') ?? false;
+  bool get releasesTopArtists => _prefs.getBool(PrefKeys.releasesTopArtists) ?? false;
   Future<void> writeReleasesTopArtists(bool on) =>
-      _prefs.setBool('releasesTopArtists', on);
+      _prefs.setBool(PrefKeys.releasesTopArtists, on);
 
   /// A notification for new releases (Android).
-  bool get releasesNotify => _prefs.getBool('releasesNotify') ?? true;
+  bool get releasesNotify => _prefs.getBool(PrefKeys.releasesNotify) ?? true;
   Future<void> writeReleasesNotify(bool on) =>
-      _prefs.setBool('releasesNotify', on);
+      _prefs.setBool(PrefKeys.releasesNotify, on);
 
   /// The general «Usa i dati mobili» alone: podcasts have no exception of their own (F-609).
-  bool get podcastsOnMobile => _prefs.getBool('mobileData') ?? false;
+  bool get podcastsOnMobile => _prefs.getBool(PrefKeys.mobileData) ?? false;
 
   /// Daily podcast round in the background (F-609); belongs to this device.
-  bool get podcastsBackground => _prefs.getBool('podcastsBackground') ?? true;
-  Future<void> writePodcastsBackground(bool on) => _prefs.setBool('podcastsBackground', on);
+  bool get podcastsBackground => _prefs.getBool(PrefKeys.podcastsBackground) ?? true;
+  Future<void> writePodcastsBackground(bool on) => _prefs.setBool(PrefKeys.podcastsBackground, on);
 
   /// The `uuid` of the «Da Shazam» playlist, once created.
-  String? readShazamPlaylistUuid() => _prefs.getString('shazamPlaylistUuid');
+  String? readShazamPlaylistUuid() => _prefs.getString(PrefKeys.shazamPlaylistUuid);
   Future<void> writeShazamPlaylistUuid(String uuid) =>
-      _prefs.setString('shazamPlaylistUuid', uuid);
+      _prefs.setString(PrefKeys.shazamPlaylistUuid, uuid);
 
   /// The release round may run on mobile data (general switch or its exception, D-863).
-  bool get releasesOnMobile => (_prefs.getBool('mobileData') ?? false) || (_prefs.getBool('mobileData.releases') ?? true);
+  bool get releasesOnMobile => (_prefs.getBool(PrefKeys.mobileData) ?? false) || (_prefs.getBool(PrefKeys.mobileDataReleases) ?? true);
 
   /// The Home card about «Più ascoltati» was answered (either way).
   bool get releasesTopCardSeen =>
-      _prefs.getBool('releasesTopCardSeen') ?? false;
+      _prefs.getBool(PrefKeys.releasesTopCardSeen) ?? false;
   Future<void> writeReleasesTopCardSeen(bool seen) =>
-      _prefs.setBool('releasesTopCardSeen', seen);
+      _prefs.setBool(PrefKeys.releasesTopCardSeen, seen);
 
   /// Start of the last round, and the earliest time for another after a 429
   /// (epoch ms; null = none).
-  int? get releasesLastRunAt => _prefs.getInt('releasesLastRunAt');
-  int? get releasesRetryAt => _prefs.getInt('releasesRetryAt');
-  int? get releasesLastNotifiedAt => _prefs.getInt('releasesLastNotifiedAt');
+  int? get releasesLastRunAt => _prefs.getInt(PrefKeys.releasesLastRunAt);
+  int? get releasesRetryAt => _prefs.getInt(PrefKeys.releasesRetryAt);
+  int? get releasesLastNotifiedAt => _prefs.getInt(PrefKeys.releasesLastNotifiedAt);
 
   /// Volume the stream cache was opened on at the last start (`''` = internal; null = never recorded).
-  String? get streamCacheVolume => _prefs.getString('streamCacheVolume');
-  Future<void> writeStreamCacheVolume(String v) => _prefs.setString('streamCacheVolume', v);
+  String? get streamCacheVolume => _prefs.getString(PrefKeys.streamCacheVolume);
+  Future<void> writeStreamCacheVolume(String v) => _prefs.setString(PrefKeys.streamCacheVolume, v);
 
   /// Time of the last automatic backup (epoch ms; null = none).
-  int? get backupLastAt => _prefs.getInt('backupLastAt');
-  Future<void> writeBackupLastAt(int ms) => _prefs.setInt('backupLastAt', ms);
+  int? get backupLastAt => _prefs.getInt(PrefKeys.backupLastAt);
+  Future<void> writeBackupLastAt(int ms) => _prefs.setInt(PrefKeys.backupLastAt, ms);
 
   Future<void> writeReleasesLastRunAt(int ms) =>
-      _prefs.setInt('releasesLastRunAt', ms);
+      _prefs.setInt(PrefKeys.releasesLastRunAt, ms);
   Future<void> writeReleasesLastNotifiedAt(int ms) =>
-      _prefs.setInt('releasesLastNotifiedAt', ms);
+      _prefs.setInt(PrefKeys.releasesLastNotifiedAt, ms);
   Future<void> writeReleasesRetryAt(int? ms) => ms == null
-      ? _prefs.remove('releasesRetryAt')
-      : _prefs.setInt('releasesRetryAt', ms);
+      ? _prefs.remove(PrefKeys.releasesRetryAt)
+      : _prefs.setInt(PrefKeys.releasesRetryAt, ms);
 
   /// Duplicate groups the user marked «not duplicates» (`DuplicateGroup.key`).
   Set<String> readNotDuplicates() =>
-      (_prefs.getStringList('notDuplicates') ?? const []).toSet();
+      (_prefs.getStringList(PrefKeys.notDuplicates) ?? const []).toSet();
 
   /// Tracks the user marked «va bene così» in «Da revisionare» (track ids).
   Set<int> readReviewDismissed() =>
-      (_prefs.getStringList('reviewDismissed') ?? const [])
+      (_prefs.getStringList(PrefKeys.reviewDismissed) ?? const [])
           .map(int.tryParse)
           .whereType<int>()
           .toSet();
@@ -1038,7 +1038,7 @@ class SettingsStore {
   /// Tracks the second opinion of YouTube Music already looked at, so opening
   /// «Da revisionare» does not ask again (track ids).
   Set<int> readReviewChecked() =>
-      (_prefs.getStringList('reviewChecked') ?? const [])
+      (_prefs.getStringList(PrefKeys.reviewChecked) ?? const [])
           .map(int.tryParse)
           .whereType<int>()
           .toSet();
@@ -1100,56 +1100,56 @@ class SettingsStore {
   Future<void> resetMoodTable() => _prefs.remove(moodTableKey);
 
   SavedPlayback readPlayback() {
-    final ids = (_prefs.getStringList('lastQueueIds') ?? const [])
+    final ids = (_prefs.getStringList(PrefKeys.lastQueueIds) ?? const [])
         .map(int.tryParse)
         .whereType<int>()
         .toList();
     final repeat = PlayRepeat.values.firstWhere(
-      (r) => r.name == _prefs.getString('repeat'),
+      (r) => r.name == _prefs.getString(PrefKeys.repeat),
       orElse: () => PlayRepeat.off,
     );
     return SavedPlayback(
       queueIds: ids,
-      index: _prefs.getInt('lastIndex') ?? 0,
-      positionMs: _prefs.getInt('lastPositionMs') ?? 0,
-      volume: _prefs.getDouble('volume') ?? 1.0,
-      shuffle: _prefs.getBool('shuffle') ?? false,
+      index: _prefs.getInt(PrefKeys.lastIndex) ?? 0,
+      positionMs: _prefs.getInt(PrefKeys.lastPositionMs) ?? 0,
+      volume: _prefs.getDouble(PrefKeys.volume) ?? 1.0,
+      shuffle: _prefs.getBool(PrefKeys.shuffle) ?? false,
       repeat: repeat,
-      contextKind: _prefs.getInt('lastContextKind'),
-      contextName: _prefs.getString('lastContextName'),
+      contextKind: _prefs.getInt(PrefKeys.lastContextKind),
+      contextName: _prefs.getString(PrefKeys.lastContextName),
       // Not a string (a hand-edited file): no key, the queue still comes back.
-      listKey: _prefs.get('lastListKey') is String ? _prefs.getString('lastListKey') : null,
-      userAhead: _prefs.getInt('lastQueueUser') ?? 0,
+      listKey: _prefs.get(PrefKeys.lastListKey) is String ? _prefs.getString(PrefKeys.lastListKey) : null,
+      userAhead: _prefs.getInt(PrefKeys.lastQueueUser) ?? 0,
     );
   }
 
   Future<void> writePlayback(SavedPlayback s) async {
-    await _prefs.setStringList('lastQueueIds', [
+    await _prefs.setStringList(PrefKeys.lastQueueIds, [
       for (final id in s.queueIds) '$id',
     ]);
-    await _prefs.setInt('lastQueueUser', s.userAhead);
-    await _prefs.setInt('lastIndex', s.index);
-    await _prefs.setInt('lastPositionMs', s.positionMs);
-    await _prefs.setDouble('volume', s.volume);
-    await _prefs.setBool('shuffle', s.shuffle);
-    await _prefs.setString('repeat', s.repeat.name);
+    await _prefs.setInt(PrefKeys.lastQueueUser, s.userAhead);
+    await _prefs.setInt(PrefKeys.lastIndex, s.index);
+    await _prefs.setInt(PrefKeys.lastPositionMs, s.positionMs);
+    await _prefs.setDouble(PrefKeys.volume, s.volume);
+    await _prefs.setBool(PrefKeys.shuffle, s.shuffle);
+    await _prefs.setString(PrefKeys.repeat, s.repeat.name);
     final kind = s.contextKind, name = s.contextName;
     await (kind == null
-        ? _prefs.remove('lastContextKind')
-        : _prefs.setInt('lastContextKind', kind));
+        ? _prefs.remove(PrefKeys.lastContextKind)
+        : _prefs.setInt(PrefKeys.lastContextKind, kind));
     await (name == null
-        ? _prefs.remove('lastContextName')
-        : _prefs.setString('lastContextName', name));
+        ? _prefs.remove(PrefKeys.lastContextName)
+        : _prefs.setString(PrefKeys.lastContextName, name));
     final key = s.listKey;
     await (key == null
-        ? _prefs.remove('lastListKey')
-        : _prefs.setString('lastListKey', key));
+        ? _prefs.remove(PrefKeys.lastListKey)
+        : _prefs.setString(PrefKeys.lastListKey, key));
   }
 
   /// The queue and shuffle mode a restart in the middle of a Jam must find (D-341);
   /// an empty queue means: only the mode. [plus]: Shuffle+ rather than plain shuffle.
   ({SavedPlayback queue, bool plus})? readJamAside() {
-    final raw = _prefs.getString('jamAside');
+    final raw = _prefs.getString(PrefKeys.jamAside);
     if (raw == null) return null;
     final j = jsonDecode(raw) as Map<String, dynamic>;
     return (
@@ -1165,7 +1165,7 @@ class SettingsStore {
 
   Future<void> writeJamAside(SavedPlayback q, {required bool plus}) =>
       _prefs.setString(
-        'jamAside',
+        PrefKeys.jamAside,
         jsonEncode({
           'ids': q.queueIds,
           'index': q.index,
@@ -1175,16 +1175,16 @@ class SettingsStore {
         }),
       );
 
-  Future<void> clearJamAside() => _prefs.remove('jamAside');
+  Future<void> clearJamAside() => _prefs.remove(PrefKeys.jamAside);
 
   /// When the last Exportify sync ended (ms since epoch); null if never.
-  int? readExportifyLastSyncAt() => _prefs.getInt('exportifyLastSyncAt');
+  int? readExportifyLastSyncAt() => _prefs.getInt(PrefKeys.exportifyLastSyncAt);
 
   Future<void> writeExportifyLastSyncAt(int ms) =>
-      _prefs.setInt('exportifyLastSyncAt', ms);
+      _prefs.setInt(PrefKeys.exportifyLastSyncAt, ms);
 
   /// Right-hand panel of the desktop shell (`SidePanel.name`); none = closed.
-  String? readSidePanel() => _prefs.getString('sidePanel');
+  String? readSidePanel() => _prefs.getString(PrefKeys.sidePanel);
 
-  Future<void> writeSidePanel(String name) => _prefs.setString('sidePanel', name);
+  Future<void> writeSidePanel(String name) => _prefs.setString(PrefKeys.sidePanel, name);
 }

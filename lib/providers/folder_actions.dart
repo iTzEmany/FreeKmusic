@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/permissions.dart';
 import '../core/platform.dart';
 import '../data/repositories/folder_repository.dart';
+import '../data/settings/pref_keys.dart';
 import 'folder_ops.dart';
 import 'library_providers.dart';
 import 'permission_providers.dart';
@@ -52,7 +53,7 @@ Future<bool> ensureDefaultFolder(
 }
 
 /// Set when a scan was skipped because the audio permission was missing; cleared after a scan.
-const kScanNeedsPermission = 'scan_needs_permission';
+const kScanNeedsPermission = PrefKeys.scanNeedsPermission;
 
 bool _lateScanning = false;
 
