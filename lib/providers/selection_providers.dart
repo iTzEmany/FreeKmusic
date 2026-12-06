@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/playlist_ref.dart';
+
 /// The tracks picked in one list, in the order they were picked, and the one
 /// the next range starts from. Immutable: every change returns a new value.
 class Selection {
@@ -110,7 +112,7 @@ enum SelectionKey {
   static String playlistOf(int id) => 'playlist:$id';
   static String genreOf(String genre) => 'genre:$genre';
   static String artistOf(String artistKey) => 'artist:$artistKey';
-  static String smartOf(int id) => 'smart:$id';
+  static String smartOf(int id) => PlaylistRef(PlaylistKind.smart, id).settingsKey;
   static String albumOf(String albumKey) => 'album:$albumKey';
   static String tagOf(String name) => 'tag:$name';
   static String ytmArtistOf(String id) => 'ytm-artist:$id';

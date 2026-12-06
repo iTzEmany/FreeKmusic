@@ -9,6 +9,8 @@ import 'package:path/path.dart' as p;
 import '../core/app_log.dart';
 import '../core/paths.dart' show appSupportDir;
 import '../data/db/app_database.dart';
+import '../data/playlist_ref.dart';
+import '../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
 import '../data/settings/settings_store.dart' show AppSettings;
 import '../services/daylist/daylist_builder.dart' show DaylistItem;
 import '../services/online/download_queue.dart' show DownloadStatus;
@@ -128,12 +130,12 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
     final lists3 = <Track>[];
     for (final e in s.offlinePlaylists) {
       final id = int.tryParse(e.substring(e.indexOf(':') + 1));
-      if (e.startsWith('p:')) {
+      if (e.startsWith(PlaylistRef.playlistPrefix)) {
         final pid = await ref.read(playlistRepositoryProvider).idByUuid(e.substring(2));
         if (pid != null) lists3.addAll(await ref.read(playlistRepositoryProvider).watchTracks(pid).first);
-      } else if (e.startsWith('a:')) {
+      } else if (e.startsWith(PlaylistRef.albumPrefix)) {
         lists3.addAll(await LibraryQueries(db).watchAlbumTracks(e.substring(2)).first);
-      } else if (e.startsWith('s:') && id != null && await ref.read(smartPlaylistRepositoryProvider).get(id) != null) {
+      } else if (e.startsWith(PlaylistRef.smartPrefix) && id != null && await ref.read(smartPlaylistRepositoryProvider).get(id) != null) {
         lists3.addAll(await ref.read(smartTracksProvider(id).future));
       }
     }
@@ -291,3 +293,45 @@ final offlineStartProvider = Provider<void>((ref) {
 final offlineDownloadNowProvider = Provider<Future<void> Function()>(
   (ref) => () => ref.read(offlineRunnerProvider).poke(force: true),
 );
+
+/// At start, drops the Offline marks whose playlist or album is gone (a delete that never ran, a restore, a sync).
+/// Reads the open database, so a list not loaded in the UI yet is never taken for deleted. Marks of albums are
+/// kept while the library has no track at all (first scan, a folder not read yet), and an album counts as
+/// present with any row of its key, missing or ignored included (an unplugged drive is not a deleted album).
+/// Never throws.
+Future<void> pruneOrphanOfflineMarks(ProviderContainer c) async {
+  try {
+    final settings = c.read(settingsProvider.notifier);
+    final marks = c.read(settingsProvider).offlinePlaylists;
+    if (marks.isEmpty) return;
+    final db = c.read(databaseProvider);
+    final libraryHasTracks = (await (db.select(db.tracks)..limit(1)).get()).isNotEmpty;
+    final gone = <String>{};
+    for (final e in marks) {
+      final value = e.length > 2 ? e.substring(2) : '';
+      final smartId = int.tryParse(value);
+      final bool present;
+      if (e.startsWith(PlaylistRef.playlistPrefix)) {
+        present = await c.read(playlistRepositoryProvider).idByUuid(value) != null;
+      } else if (e.startsWith(PlaylistRef.smartPrefix)) {
+        present = smartId == null || await c.read(smartPlaylistRepositoryProvider).get(smartId) != null;
+      } else if (e.startsWith(PlaylistRef.albumPrefix)) {
+        present = !libraryHasTracks || await _albumExists(db, value);
+      } else {
+        present = true; // a mark of a kind this version does not know stays
+      }
+      if (!present) gone.add(e);
+    }
+    if (gone.isEmpty) return;
+    AppLog.i('offline marks dropped: ${gone.length}');
+    settings.update((s) => s.copyWith(offlinePlaylists: [for (final e in s.offlinePlaylists) if (!gone.contains(e)) e]));
+  } on Object catch (e, st) {
+    AppLog.w('offline marks prune failed', e, st);
+  }
+}
+
+Future<bool> _albumExists(AppDatabase db, String albumKey) async {
+  final canon = favoriteAlbumKey(albumKey);
+  final q = db.select(db.tracks)..where((t) => t.albumKey.isIn([canon, 'stream|$canon']))..limit(1);
+  return (await q.get()).isNotEmpty;
+}

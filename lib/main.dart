@@ -40,6 +40,7 @@ import 'providers/youtube_providers.dart'
 import 'providers/karaoke_video_providers.dart';
 import 'providers/library_providers.dart';
 import 'providers/open_files_providers.dart' show openFilesProvider;
+import 'providers/offline_providers.dart' show pruneOrphanOfflineMarks;
 import 'providers/player_providers.dart';
 import 'services/platform/window_title.dart';
 import 'services/window/tray_service.dart';
@@ -359,6 +360,7 @@ Future<void> main(List<String> args) async {
   handler.onStreamGone = (t) => unawaited(container.read(vanishedTracksProvider).handle(t));
   // The karaoke video holds the audio's start, so it is plugged in from the beginning (D-647).
   if (kEnableYoutube) container.read(karaokeVideoProvider);
+  await pruneOrphanOfflineMarks(container); // the database is open here; never throws
   // The player downloads streamed tracks through the preparer (45.4); before
   // the queue comes back, so a restored streamed track finds it.
   if (cacheOpened) {

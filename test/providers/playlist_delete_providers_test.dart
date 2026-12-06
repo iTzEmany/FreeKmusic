@@ -79,13 +79,15 @@ void main() {
     final other = await playlist('Pop');
     final u = await uuid(id);
     c.read(settingsProvider.notifier).update((s) => s.copyWith(
-        playlistSorts: {'$id': 'title', '$other': 'title'}, playlistShuffles: {'$id': 'plus', 'smart:$id': 'shuffle'}));
+        playlistSorts: {'$id': 'title', '$other': 'title'}, playlistShuffles: {'$id': 'plus', 'smart:$id': 'shuffle'},
+        offlinePlaylists: ['p:$u', 's:$id', 'p:other']));
     pending().request(PlaylistRef(PlaylistKind.normal, id));
     await _wait();
     expect(await rows(), 1);
     expect(await tomb(u), isNotNull);
     expect(c.read(settingsProvider).playlistSorts, {'$other': 'title'});
     expect(c.read(settingsProvider).playlistShuffles, {'smart:$id': 'shuffle'});
+    expect(c.read(settingsProvider).offlinePlaylists, ['s:$id', 'p:other'], reason: 'its Offline mark goes, the smart list of the same id keeps its own');
     expect(c.read(pendingPlaylistDeletesProvider), isEmpty);
   });
 
@@ -113,7 +115,7 @@ void main() {
   test('a smart playlist is hidden then deleted at the end, with its settings', () async {
     final smart = SmartPlaylistRepository(db, TrackRepository(db));
     final id = await smart.create(name: 'Via', rules: '', sort: SmartSort.title, limit: null);
-    c.read(settingsProvider.notifier).update((s) => s.copyWith(smartMixOff: {id, id + 1}, playlistShuffles: {'smart:$id': 'x'}));
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(smartMixOff: {id, id + 1}, playlistShuffles: {'smart:$id': 'x'}, offlinePlaylists: ['s:$id', 's:${id + 1}']));
     c.listen(smartPlaylistsProvider, (_, _) {});
     pending().request(PlaylistRef(PlaylistKind.smart, id));
     await _wait(const Duration(milliseconds: 50));
@@ -122,6 +124,7 @@ void main() {
     await _wait();
     expect(await smart.getAll(), isEmpty);
     expect(c.read(settingsProvider).smartMixOff, {id + 1});
+    expect(c.read(settingsProvider).offlinePlaylists, ['s:${id + 1}']);
     expect(c.read(settingsProvider).playlistShuffles, isEmpty);
   });
 

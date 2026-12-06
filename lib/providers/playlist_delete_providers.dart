@@ -3,23 +3,23 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
+import '../data/playlist_ref.dart';
 import 'playlist_ops.dart';
 import 'settings_providers.dart';
 
-enum PlaylistKind { normal, smart }
+export '../data/playlist_ref.dart';
 
-/// A playlist by kind and id (plain and smart ids overlap).
-class PlaylistRef {
-  const PlaylistRef(this.kind, this.id);
-
-  final PlaylistKind kind;
-  final int id;
-
-  @override
-  bool operator ==(Object other) => other is PlaylistRef && other.kind == kind && other.id == id;
-
-  @override
-  int get hashCode => Object.hash(kind, id);
+/// Forgets what the settings keep for [target]: sort order, «Casuale» mode, similar-songs switch, Offline mark.
+/// [uuid] is the one of a normal playlist (read before the row goes).
+void forgetPlaylist(SettingsNotifier settings, PlaylistRef target, {String? uuid}) {
+  final key = target.settingsKey;
+  final mark = target.offlineMark(uuid);
+  settings.update((s) => s.copyWith(
+    playlistSorts: {...s.playlistSorts}..remove(key),
+    playlistShuffles: {...s.playlistShuffles}..remove(key),
+    smartMixOff: target.kind == PlaylistKind.smart ? ({...s.smartMixOff}..remove(target.id)) : s.smartMixOff,
+    offlinePlaylists: [for (final e in s.offlinePlaylists) if (e != mark) e],
+  ));
 }
 
 /// How long «Annulla» works after a playlist is deleted (D-784).
@@ -71,17 +71,12 @@ class PendingPlaylistDeletes extends Notifier<Set<PlaylistRef>> {
       final ops = ref.read(playlistOpsProvider);
       final settings = ref.read(settingsProvider.notifier);
       if (r.kind == PlaylistKind.normal) {
+        final uuid = await ops.uuidOf(r.id);
         await ops.delete(r.id);
-        settings.update((s) => s.copyWith(
-          playlistSorts: {...s.playlistSorts}..remove('${r.id}'),
-          playlistShuffles: {...s.playlistShuffles}..remove('${r.id}'),
-        ));
+        forgetPlaylist(settings, r, uuid: uuid);
       } else {
         await ops.deleteSmart(r.id);
-        settings.update((s) => s.copyWith(
-          playlistShuffles: {...s.playlistShuffles}..remove('smart:${r.id}'),
-          smartMixOff: {...s.smartMixOff}..remove(r.id),
-        ));
+        forgetPlaylist(settings, r);
       }
     } catch (e, s) {
       AppLog.e('playlist delete failed', e, s);

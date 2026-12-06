@@ -82,6 +82,7 @@ class PlaylistOps {
   }
 
   Future<void> renameSmart(int id, String name) => _ref.read(smartPlaylistRepositoryProvider).update(id, name: name);
+  Future<String?> uuidOf(int id) => _repo.uuidOf(id);
   Future<void> deleteSmart(int id) => _ref.read(smartPlaylistRepositoryProvider).delete(id);
 
   // Import history, as the export and the Exportify sync read it.

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../core/constants.dart';
 import '../core/network_kind.dart';
+import '../data/playlist_ref.dart';
 import '../data/settings/settings_store.dart';
 import '../services/audio/codecore_audio_handler.dart';
 import '../data/db/app_database.dart' show Track;
@@ -500,8 +501,7 @@ class PlaylistShuffleKey {
   final int id;
   final bool smart;
 
-  /// The key in `playlistShuffles`.
-  String get storeKey => smart ? 'smart:$id' : '$id';
+  String get storeKey => PlaylistRef(smart ? PlaylistKind.smart : PlaylistKind.normal, id).settingsKey;
 
   @override
   bool operator ==(Object other) =>

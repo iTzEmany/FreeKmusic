@@ -125,7 +125,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
           durationMs: tracks.fold<int>(0, (sum, t) => sum + t.durationMs),
         ),
         downloadTracks: tracks,
-        offlineMark: 's:${p.id}',
+        offlineMark: PlaylistRef(PlaylistKind.smart, p.id).offlineMark(),
         scrollerCount: shown.length,
         onPlay: tracks.isEmpty
             ? null
