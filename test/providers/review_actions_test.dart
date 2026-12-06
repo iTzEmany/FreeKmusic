@@ -1,4 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/online_providers.dart';
@@ -82,9 +83,9 @@ void main() {
     expect(await status(), 2);
   });
 
-  test('«Va bene così» persists in the settings', () async {
+  test('«Va bene così» persists in the database', () async {
     await container(_FakeJob(false)).read(reviewActionsProvider).dismiss({id});
-    expect(store.readReviewDismissed(), {id});
+    expect(await TrackMarksRepository(db).marked(TrackMark.reviewDismissed), {id});
     final again = container(_FakeJob(false));
     await again.read(reviewDismissedProvider.notifier).loaded;
     expect(again.read(reviewDismissedProvider), {id});
@@ -94,6 +95,6 @@ void main() {
     final c = container(_FakeJob(false));
     await c.read(reviewActionsProvider).dismiss({id});
     await c.read(reviewActionsProvider).undismiss({id});
-    expect(store.readReviewDismissed(), isEmpty);
+    expect(await TrackMarksRepository(db).marked(TrackMark.reviewDismissed), isEmpty);
   });
 }

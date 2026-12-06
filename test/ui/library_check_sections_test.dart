@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/not_duplicate_repository.dart';
 import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/providers/library_check_providers.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
@@ -277,7 +278,7 @@ void main() {
     await _settle(t);
     await _settle(t);
     expect(find.text('Non sono duplicati'), findsNothing);
-    expect(h.store.readNotDuplicates(), isNotEmpty);
+    expect(await t.runAsync(() => NotDuplicateRepository(h.db).pairs()), isNotEmpty);
     expect(_count(t, LibraryCheckSection.duplicates), '0');
     expect(
       find.byKey(const ValueKey('check-empty-duplicates')),

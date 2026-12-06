@@ -11,26 +11,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 DupEntry _e(int id) => DupEntry(id: id, path: '/m/$id.mp3', title: 't$id', artist: 'a', durationMs: 1000, format: 'mp3', sizeBytes: 1);
 
 void main() {
-  test('the six track-bound keys are written and read only through preferences', () async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final s = SettingsStore(prefs);
-    await s.writeNotDuplicates({'1,2', '3,4'});
-    await s.writeReviewDismissed({3, 1});
-    await s.writeReviewChecked({4});
-    await s.writeUnsyncedLyrics({2});
-    await s.writeHandWrittenLyrics({1, 2});
-    await s.writeManualRomanizations({2: 'la la'});
-
-    expect(prefs.getKeys(), {'notDuplicates', 'reviewDismissed', 'reviewChecked', 'unsyncedLyrics', 'handWrittenLyrics', 'manualRomanization'});
-    expect(prefs.getStringList('notDuplicates'), ['1,2', '3,4']);
-    expect(prefs.getStringList('reviewDismissed'), ['1', '3'], reason: 'ids are stored as sorted strings');
-    expect(prefs.getStringList('reviewChecked'), ['4']);
-    expect(prefs.getStringList('unsyncedLyrics'), ['2']);
-    expect(prefs.getStringList('handWrittenLyrics'), ['1', '2']);
-    expect(prefs.getString('manualRomanization'), '{"2":"la la"}');
-
-    final fresh = SettingsStore(prefs);
+  test('the six track-bound keys are only read from the preferences (the legacy import input)', () async {
+    SharedPreferences.setMockInitialValues({
+      'notDuplicates': ['1,2', '3,4'],
+      'reviewDismissed': ['3', '1'],
+      'reviewChecked': ['4'],
+      'unsyncedLyrics': ['2'],
+      'handWrittenLyrics': ['1', '2'],
+      'manualRomanization': '{"2":"la la"}',
+    });
+    final fresh = SettingsStore(await SharedPreferences.getInstance());
     expect(fresh.readNotDuplicates(), {'1,2', '3,4'});
     expect(fresh.readReviewDismissed(), {1, 3});
     expect(fresh.readReviewChecked(), {4});
@@ -40,15 +30,14 @@ void main() {
   });
 
   test('the database has the tables for these marks (189.1), and the ids stay in the preferences when the tracks are gone', () async {
-    // Flipped in 189.1: the tables exist; the preferences are still only read (double write until 189.4).
+    // Flipped in 189.1: the tables exist; the preferences are only read (the double write ended in 189.4).
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final names = {for (final r in await db.customSelect("SELECT name FROM sqlite_master WHERE type='table'").get()) r.read<String>('name')};
     expect(names.intersection({'track_user_marks', 'not_duplicate_pairs'}), {'track_user_marks', 'not_duplicate_pairs'});
 
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'reviewDismissed': ['77']});
     final s = SettingsStore(await SharedPreferences.getInstance());
-    await s.writeReviewDismissed({77});
     expect(await db.select(db.tracks).get(), isEmpty);
     expect(s.readReviewDismissed(), {77}, reason: 'no track 77: nothing cleans the id');
   });

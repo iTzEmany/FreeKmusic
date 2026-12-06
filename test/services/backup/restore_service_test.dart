@@ -357,59 +357,25 @@ void main() {
       expect(File('${dbFile.path}-journal').existsSync(), isFalse);
     });
 
-    test('unsyncedLyrics is dropped with the replaced database: a backup without it leaves none, one with it wins', () async {
+    test('unsyncedLyrics is dropped with the replaced database: a backup without it leaves none (a v28 backup that carries it: backup_fixture_v28_test)', () async {
       await prefs.setStringList('unsyncedLyrics', ['9']);
       await stageFullRestore(await makeBackup(['n1']), staging);
       expect(await apply(), isTrue);
       expect(prefs.containsKey('unsyncedLyrics'), isFalse);
-      await prefs.setStringList('unsyncedLyrics', ['9']);
-      await stageFullRestore(
-        await makeBackup(
-          ['n1', 'n2'],
-          extraPrefs: {
-            'unsyncedLyrics': ['2'],
-          },
-        ),
-        staging,
-      );
-      expect(await apply(), isTrue);
-      expect(prefs.getStringList('unsyncedLyrics'), ['2']);
     });
 
-    test('manualRomanization is dropped with the replaced database: a backup without it leaves none, one with it wins', () async {
+    test('manualRomanization is dropped with the replaced database: a backup without it leaves none (a v28 backup that carries it: backup_fixture_v28_test)', () async {
       await prefs.setString('manualRomanization', '{"9":"old"}');
       await stageFullRestore(await makeBackup(['n1']), staging);
       expect(await apply(), isTrue);
       expect(prefs.containsKey('manualRomanization'), isFalse);
-      await prefs.setString('manualRomanization', '{"9":"old"}');
-      await stageFullRestore(
-        await makeBackup(
-          ['n1'],
-          extraPrefs: {'manualRomanization': '{"1":"new"}'},
-        ),
-        staging,
-      );
-      expect(await apply(), isTrue);
-      expect(prefs.getString('manualRomanization'), '{"1":"new"}');
     });
 
-    test('handWrittenLyrics is dropped with the replaced database: a backup without it leaves none, one with it wins', () async {
+    test('handWrittenLyrics is dropped with the replaced database: a backup without it leaves none (a v28 backup that carries it: backup_fixture_v28_test)', () async {
       await prefs.setStringList('handWrittenLyrics', ['9']);
       await stageFullRestore(await makeBackup(['n1']), staging);
       expect(await apply(), isTrue);
       expect(prefs.containsKey('handWrittenLyrics'), isFalse);
-      await prefs.setStringList('handWrittenLyrics', ['9']);
-      await stageFullRestore(
-        await makeBackup(
-          ['n1'],
-          extraPrefs: {
-            'handWrittenLyrics': ['1'],
-          },
-        ),
-        staging,
-      );
-      expect(await apply(), isTrue);
-      expect(prefs.getStringList('handWrittenLyrics'), ['1']);
     });
 
     test(

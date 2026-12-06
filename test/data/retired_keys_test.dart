@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/settings/legacy_id_prefs_import.dart' show idKeyedPrefKeys;
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,17 @@ class _FlakyPrefs implements SharedPreferences {
 }
 
 void main() {
+  test('the six per-track keys are retired (189.4): never exported, and the start prune leaves them to the import', () async {
+    expect(kRetiredSettingKeys.containsAll(idKeyedPrefKeys), isTrue);
+    SharedPreferences.setMockInitialValues({'reviewChecked': ['1'], 'theme': 'oled'});
+    final prefs = await SharedPreferences.getInstance();
+    expect(settingsToJson(prefs).keys, ['theme'], reason: 'a retired key is not exported');
+    await pruneRetiredSettings(prefs);
+    expect(prefs.containsKey('reviewChecked'), isTrue, reason: 'LegacyIdPrefsImport copies it into the database first, then removes it');
+    await pruneRetiredSettings(prefs, keys: kRetiredSettingKeys);
+    expect(prefs.containsKey('reviewChecked'), isFalse);
+  });
+
   test('a key whose removal throws does not stop the others and nothing escapes', () async {
     SharedPreferences.setMockInitialValues({'a': 1, 'b': 2, 'c': 3, 'theme': 'oled'});
     final inner = await SharedPreferences.getInstance();

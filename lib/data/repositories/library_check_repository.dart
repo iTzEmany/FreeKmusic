@@ -4,7 +4,6 @@ import 'package:drift/drift.dart';
 
 import '../../services/library/duplicate_finder.dart';
 import '../db/app_database.dart';
-import '../settings/settings_store.dart';
 import 'duplicate_repository.dart';
 import 'light_tracks.dart';
 import 'not_duplicate_repository.dart';
@@ -56,11 +55,10 @@ const _where = <LibraryCheckSection, String>{
 class LibraryCheckRepository {
   /// [detachedSql] is the ONE predicate that tells a row hidden by «Rimuovi cartella» (D-882): it is not a
   /// file of the library, so no section (nor the summary) counts it.
-  LibraryCheckRepository(this._db, this._settings, {String detachedSql = 'hidden_by_folder = 1'})
+  LibraryCheckRepository(this._db, {String detachedSql = 'hidden_by_folder = 1'})
     : _detached = detachedSql;
 
   final AppDatabase _db;
-  final SettingsStore _settings;
   final String _detached;
 
   String get _baseSql => '$_base AND NOT ($_detached)';
@@ -158,5 +156,5 @@ class LibraryCheckRepository {
   }
 
   Future<void> markNotDuplicates(DuplicateGroup g) =>
-      NotDuplicateRepository(_db, prefs: () => _settings).dismiss([for (final m in g.members) m.id], groupKey: g.key);
+      NotDuplicateRepository(_db).dismiss([for (final m in g.members) m.id]);
 }

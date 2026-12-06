@@ -14,10 +14,9 @@ import '../services/library/file_hasher.dart';
 import '../services/library/track_deleter.dart';
 import '../data/repositories/not_duplicate_repository.dart';
 import 'database_providers.dart';
-import 'settings_providers.dart';
 
 final duplicateRepositoryProvider = Provider<DuplicateRepository>(
-  (ref) => DuplicateRepository(ref.watch(databaseProvider), prefs: () => ref.read(settingsStoreProvider)),
+  (ref) => DuplicateRepository(ref.watch(databaseProvider)),
 );
 
 /// Reads a file's SHA-256; tests replace it.
@@ -185,7 +184,7 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
 
   /// «Not duplicates»: the group is not offered again (until its members change).
   Future<void> notDuplicates(DuplicateGroup g) async {
-    await ref.read(notDuplicateRepositoryProvider).dismiss([for (final m in g.members) m.id], groupKey: g.key);
+    await ref.read(notDuplicateRepositoryProvider).dismiss([for (final m in g.members) m.id]);
     state = state.copyWith(
       groups: [
         for (final x in state.groups)

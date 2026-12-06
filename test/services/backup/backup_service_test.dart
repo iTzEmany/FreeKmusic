@@ -41,8 +41,7 @@ void main() {
       'compactMode': true,
       'playbackSpeed': 1.25,
       'volume': 3,
-      'notDuplicates': ['a', 'b'],
-      'unsyncedLyrics': ['2', '5'],
+      'lastQueueIds': ['a', 'b'], // a list setting (the per-track list keys are no longer exported, 189.4)
       'deviceId': 'dev-1',
       'deviceName': 'Telefono',
       'trustedDevices': '[]',
@@ -227,7 +226,7 @@ void main() {
     );
     expect(settings['compactMode'], {'t': 'bool', 'v': true});
     expect(settings['playbackSpeed'], {'t': 'double', 'v': 1.25});
-    expect(settings['notDuplicates'], {
+    expect(settings['lastQueueIds'], {
       't': 'list',
       'v': ['a', 'b'],
     });
@@ -270,8 +269,7 @@ void main() {
       expect(fresh.getString('theme'), 'oled');
       expect(fresh.getBool('compactMode'), isTrue);
       expect(fresh.getDouble('playbackSpeed'), 1.25);
-      expect(fresh.getStringList('notDuplicates'), ['a', 'b']);
-      expect(fresh.getStringList('unsyncedLyrics'), ['2', '5']);
+      expect(fresh.getStringList('lastQueueIds'), ['a', 'b']);
       expect(fresh.getString('deviceId'), 'other');
       expect(fresh.getString('playlistSorts'), '{"12":"title:asc"}');
     },
@@ -375,7 +373,7 @@ void main() {
     );
   }
 
-  test('hand-typed transliterations travel in settings.json and user_data.json; a backup without them stays valid', () async {
+  test('hand-typed transliterations travel in user_data.json (no longer in settings.json); a backup without them stays valid', () async {
     final out = p.join(dir.path, 'rom.zip');
     // Track 3 has no other user data: the transliteration alone must keep it in.
     await prefs.setString('manualRomanization', '{"1":"la la","3":"ra ra"}');
@@ -385,10 +383,7 @@ void main() {
     Map<String, dynamic> read(String n) =>
         jsonDecode(utf8.decode(zip.findFile(n)!.content as List<int>))
             as Map<String, dynamic>;
-    expect(read('settings.json')['manualRomanization'], {
-      't': 'string',
-      'v': '{"1":"la la","3":"ra ra"}',
-    });
+    expect(read('settings.json').containsKey('manualRomanization'), isFalse, reason: 'a retired key is never exported (189.4)');
     final fresh = await freshLibrary();
     final report = await mergeBackup(
       File(out),

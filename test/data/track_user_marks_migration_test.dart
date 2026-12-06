@@ -71,12 +71,57 @@ void main() {
     expect(prefs.getInt(idPrefsImportedKey), 29);
   });
 
-  test('the preferences are never written: a return to 1.9.0 finds them whole', () async {
+  test('the jump 1.9.0 -> now (no flag): copy, verification and cleanup in the same start; the flag stays', () async {
     final prefs = await prefs19();
+    expect(prefs.containsKey(idPrefsImportedKey), isFalse);
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(prefs.getKeys(), {idPrefsImportedKey}, reason: 'the six keys are pruned');
+    expect(await NotDuplicateRepository(db).pairs(), hasLength(4));
+    expect(await TrackMarksRepository(db).marked(TrackMark.reviewChecked), {5, 6});
+  });
+
+  test('flag 29 and the database holds everything: the keys go (cleanup mode); more data in the database is fine', () async {
+    final prefs = await prefs19(extra: {idPrefsImportedKey: 29});
+    await LegacyIdPrefsImport(db, prefs).run(force: true); // fills the tables
+    await prefs.setInt(idPrefsImportedKey, 29);
+    await prefs.setStringList('reviewChecked', ['5']); // 1.9.0-style leftovers, a subset of the database
+    await TrackMarksRepository(db).setMark(1, TrackMark.reviewChecked, true); // written on its own since 189.3
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(prefs.getKeys(), {idPrefsImportedKey});
+  });
+
+  test('flag 29 but the database misses data of the keys: nothing is removed, retried at the next start', () async {
+    final prefs = await prefs19(extra: {idPrefsImportedKey: 29}); // tables empty
     final before = _sixOf(prefs);
-    await LegacyIdPrefsImport(db, prefs).run();
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isFalse);
     expect(_sixOf(prefs), before);
-    expect(prefs.getKeys(), {..._six, idPrefsImportedKey});
+    expect(await _tableDump(db), {'marks': <Object>[], 'pairs': <Object>[]});
+    // The next start, after the data reached the database (here: a forced copy), cleans.
+    expect(await LegacyIdPrefsImport(db, prefs).run(force: true), isTrue);
+    expect(prefs.getKeys(), {idPrefsImportedKey});
+  });
+
+  test('a mismatch on one key keeps what is there (a pair missing from the database)', () async {
+    final prefs = await prefs19();
+    await LegacyIdPrefsImport(db, prefs).run();
+    await db.customStatement('DELETE FROM not_duplicate_pairs WHERE track_a = 1 AND track_b = 2');
+    await prefs.setStringList('notDuplicates', ['1,2,3']);
+    await prefs.setStringList('reviewChecked', ['5']);
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isFalse);
+    expect(prefs.getStringList('notDuplicates'), ['1,2,3']);
+    expect(prefs.getStringList('reviewChecked'), ['5']);
+  });
+
+  test('idempotent: a start after the cleanup changes nothing and a v29+ restore (no keys, flag cleared) never empties the database', () async {
+    final prefs = await prefs19();
+    await LegacyIdPrefsImport(db, prefs).run();
+    final first = await _tableDump(db);
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(await _tableDump(db), first);
+    await prefs.remove(idPrefsImportedKey); // what a restore does; the new backup has no keys
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(await _tableDump(db), first);
+    expect(prefs.getInt(idPrefsImportedKey), 29);
   });
 
   test('a failure midway leaves the tables as they were, the flag unset and the preferences intact; the next start copies', () async {

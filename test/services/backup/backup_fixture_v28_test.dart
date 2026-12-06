@@ -1,6 +1,10 @@
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/not_duplicate_repository.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
+import 'package:codecore/data/settings/legacy_id_prefs_import.dart';
+import 'package:codecore/services/backup/backup_service.dart' show settingsToJson;
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
@@ -63,6 +67,19 @@ void main() {
     expect(prefs.getStringList('lastQueueIds'), ['1', '2', '3']);
     expect(prefs.getStringList('offlinePlaylists'), ['s:1', 'p:00000000-0000-4000-8000-000000000001']);
     expect(File(p.join(dir.path, 'covers', 'ck1.jpg')).existsSync(), isTrue);
+  });
+
+  test('189.4: the v28 backup restored and started: its six keys land in the database and are pruned from the preferences', () async {
+    final (db, prefs) = await replace(_v28, {});
+    expect(prefs.getStringList('notDuplicates'), ['1,2'], reason: 'the restore applies the settings as written');
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue); // main does this at the same start
+    expect(await TrackMarksRepository(db).marked(TrackMark.reviewDismissed), {3});
+    expect(await NotDuplicateRepository(db).pairs(), {(1, 2)});
+    for (final k in idKeyedPrefKeys) {
+      expect(prefs.containsKey(k), isFalse, reason: k);
+    }
+    expect(prefs.getString('theme'), 'oled');
+    expect(settingsToJson(prefs).keys.toSet().intersection(idKeyedPrefKeys.toSet()), isEmpty);
   });
 
   test('Sostituisci with the v14 backup migrates it to the current schema and keeps playlists and settings', () async {

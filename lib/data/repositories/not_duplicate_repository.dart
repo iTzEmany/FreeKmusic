@@ -1,25 +1,16 @@
 import 'package:drift/drift.dart';
 
-import '../../core/app_log.dart';
 import '../db/app_database.dart';
 
 /// A pair of tracks, smaller id first (the table's CHECK).
 typedef TrackPair = (int, int);
 
-/// Where the group keys are mirrored for 1.9.0 (`SettingsStore`): declared here to keep the settings out of the imports.
-abstract interface class NotDuplicatePrefs {
-  Set<String> readNotDuplicates();
-  Future<void> writeNotDuplicates(Set<String> keys);
-}
-
 /// «Non sono duplicati» by pair (`not_duplicate_pairs`, F-306). A group is dismissed while all its pairs are stored:
 /// a new member brings it back, a deleted member takes only its own pairs away (ON DELETE CASCADE).
 class NotDuplicateRepository {
-  /// [prefs]: the double write while 1.9.0 may still read the group keys (F-306).
-  NotDuplicateRepository(this._db, {this._prefs});
+  NotDuplicateRepository(this._db);
 
   final AppDatabase _db;
-  final NotDuplicatePrefs Function()? _prefs;
 
   /// Above this size a group is stored as the pairs of its smallest id only (n-1 rows instead of n²/2).
   static const fullPairsLimit = 200;
@@ -49,9 +40,9 @@ class NotDuplicateRepository {
       (r.read<int>('track_a'), r.read<int>('track_b')),
   };
 
-  /// «Non sono duplicati» on the group [ids]; [groupKey] (`DuplicateGroup.key`) is what the preferences keep.
+  /// «Non sono duplicati» on the group [ids].
   /// A member deleted meanwhile is left out (its pairs would break the foreign key).
-  Future<void> dismiss(Iterable<int> ids, {String? groupKey}) async {
+  Future<void> dismiss(Iterable<int> ids) async {
     final list = ids.toSet().toList();
     final existing = list.isEmpty
         ? const <int>[]
@@ -65,21 +56,6 @@ class NotDuplicateRepository {
               r.read<int>('id'),
           ];
     await _insert(pairsOf(existing));
-    final s = _prefs?.call();
-    if (s == null || groupKey == null) return;
-    try {
-      // A key of the wrong type reads as empty and is overwritten (healed).
-      Set<String> cur;
-      try {
-        cur = s.readNotDuplicates();
-      } on Object catch (e, st) {
-        AppLog.w('preference notDuplicates unreadable, overwritten', e, st);
-        cur = {};
-      }
-      await s.writeNotDuplicates({...cur, groupKey});
-    } on Object catch (e, st) {
-      AppLog.w('preferences mirror failed (the database has the pairs)', e, st);
-    }
   }
 
   /// The pairs of [dropId] become pairs of [keepId] (a download replacing its streamed row, before the row goes).

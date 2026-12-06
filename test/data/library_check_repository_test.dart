@@ -4,12 +4,10 @@ import 'package:codecore/data/repositories/library_check_repository.dart';
 import 'package:codecore/data/repositories/review_queries.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/library/duplicate_finder.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 TracksCompanion _t(
   String name, {
@@ -76,14 +74,11 @@ List<String> _titles(List<Track> rows) =>
 
 void main() {
   late AppDatabase db;
-  late SettingsStore store;
   late LibraryCheckRepository repo;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    store = SettingsStore(await SharedPreferences.getInstance());
     db = AppDatabase(NativeDatabase.memory());
-    repo = LibraryCheckRepository(db, store);
+    repo = LibraryCheckRepository(db);
   });
   tearDown(() => db.close());
 
@@ -169,7 +164,6 @@ void main() {
     expect(_titles(await repo.rows(LibraryCheckSection.missing)), old);
     final detached = LibraryCheckRepository(
       db,
-      store,
       detachedSql: "path LIKE '/m/gone%'",
     );
     expect(await detached.rows(LibraryCheckSection.missing), isEmpty);
@@ -187,11 +181,10 @@ void main() {
     expect((await repo.counts())[LibraryCheckSection.duplicates], 1);
 
     await repo.markNotDuplicates(groups.single);
-    expect(store.readNotDuplicates(), {groups.single.key}, reason: 'the double write keeps 1.9.0 whole');
     expect(await repo.duplicates(), isEmpty);
     expect((await repo.counts())[LibraryCheckSection.duplicates], 0);
-    // a fresh repository over the same prefs still hides it
-    expect(await LibraryCheckRepository(db, store).duplicates(), isEmpty);
+    // a fresh repository over the same database still hides it
+    expect(await LibraryCheckRepository(db).duplicates(), isEmpty);
   });
 
   test('duplicates use the stored fingerprints: the same hash joins different names', () async {

@@ -105,7 +105,7 @@ void main() {
       bool marked() => c.read(handWrittenLyricsProvider).contains(id);
       await ops().saveLyricsText(id, 'my own words');
       expect(marked(), isTrue);
-      expect((await SettingsStore.open()).readHandWrittenLyrics(), {id});
+      expect(await TrackMarksRepository(db).marked(TrackMark.lyricsHandWritten), {id});
       await ops().setLyrics(id, plain: 'from a search', byUser: true);
       expect(marked(), isFalse);
       await ops().saveLyricsText(id, 'again');

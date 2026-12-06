@@ -4,11 +4,9 @@ import 'package:codecore/data/repositories/library_check_repository.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/data/settings/settings_store.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 // «Rimuovi cartella» hides the folder's tracks (D-882); adding it again brings them back.
 void main() {
@@ -57,7 +55,7 @@ void main() {
     await pl.addTracks(plId, [r1, p1]);
     await tracks.setFavoriteMany([r1], true);
     await db.into(db.plays).insert(PlaysCompanion.insert(trackId: r1, playedAt: 5));
-    final check = LibraryCheckRepository(db, SettingsStore(await (() async { SharedPreferences.setMockInitialValues({}); return SharedPreferences.getInstance(); })()));
+    final check = LibraryCheckRepository(db);
     expect(await tracks.watchCount().first, 2);
 
     await folders.remove(jazz.id);

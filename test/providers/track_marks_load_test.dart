@@ -68,11 +68,10 @@ void main() {
   });
 
   test('set(id, false) on a fresh hand-written notifier still writes', () async {
-    await TrackMarksRepository(db, prefs: () => store).setMark(a, TrackMark.lyricsHandWritten, true);
+    await TrackMarksRepository(db).setMark(a, TrackMark.lyricsHandWritten, true);
     await c.read(handWrittenLyricsProvider.notifier).set(a, false);
     await pumpEventQueue();
     expect(await repo.marked(TrackMark.lyricsHandWritten), isEmpty);
-    expect(store.readHandWrittenLyrics(), isEmpty);
     expect(c.read(handWrittenLyricsProvider), isEmpty);
   });
 
