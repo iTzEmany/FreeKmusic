@@ -5291,6 +5291,7 @@
   "memoryClearBeforeRestoreBody": "La base de données d’avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.",
   "memoryBeforeRestoreCleared": "Copie supprimée",
   "jamCommandUnreachable": "Hôte injoignable : commande non envoyée",
+  "jamCommandRefused": "La Jam a refusé la commande",
   "continueNotRestored": "Impossible de remettre la file précédente",
   "settingsNotSaved": "Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage"
 }

@@ -15541,6 +15541,12 @@ abstract class AppLocalizations {
   /// **'Host non raggiungibile: comando non inviato'**
   String get jamCommandUnreachable;
 
+  /// No description provided for @jamCommandRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'La Jam ha rifiutato il comando'**
+  String get jamCommandRefused;
+
   /// No description provided for @continueNotRestored.
   ///
   /// In it, this message translates to:

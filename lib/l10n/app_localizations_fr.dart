@@ -10133,6 +10133,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get jamCommandUnreachable => 'Hôte injoignable : commande non envoyée';
 
   @override
+  String get jamCommandRefused => 'La Jam a refusé la commande';
+
+  @override
   String get continueNotRestored => 'Impossible de remettre la file précédente';
 
   @override

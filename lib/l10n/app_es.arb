@@ -5081,6 +5081,7 @@
   "memoryClearBeforeRestoreBody": "La base de datos como estaba antes de la restauración se eliminará: no podrás volver atrás. La música no cambia.",
   "memoryBeforeRestoreCleared": "Copia eliminada",
   "jamCommandUnreachable": "Anfitrión inaccesible: comando no enviado",
+  "jamCommandRefused": "La Jam rechazó el comando",
   "continueNotRestored": "No se pudo restaurar la cola anterior",
   "settingsNotSaved": "No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar"
 }

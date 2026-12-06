@@ -10099,6 +10099,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Host nicht erreichbar: Befehl nicht gesendet';
 
   @override
+  String get jamCommandRefused => 'Die Jam hat den Befehl abgelehnt';
+
+  @override
   String get continueNotRestored =>
       'Die vorherige Warteschlange konnte nicht wiederhergestellt werden';
 

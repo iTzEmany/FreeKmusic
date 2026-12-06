@@ -10023,6 +10023,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jamCommandUnreachable => 'Host unreachable: command not sent';
 
   @override
+  String get jamCommandRefused => 'The Jam refused the command';
+
+  @override
   String get continueNotRestored => 'Could not put the previous queue back';
 
   @override

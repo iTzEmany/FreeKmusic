@@ -5267,6 +5267,7 @@
   "memoryClearBeforeRestoreBody": "O banco de dados como estava antes da restauração será excluído: não será possível voltar atrás. A música não muda.",
   "memoryBeforeRestoreCleared": "Cópia excluída",
   "jamCommandUnreachable": "Anfitrião inacessível: comando não enviado",
+  "jamCommandRefused": "A Jam recusou o comando",
   "continueNotRestored": "Não foi possível repor a fila anterior",
   "settingsNotSaved": "Não é possível guardar as definições: as últimas alterações podem perder-se ao reiniciar"
 }

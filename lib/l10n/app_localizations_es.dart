@@ -10088,6 +10088,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Anfitrión inaccesible: comando no enviado';
 
   @override
+  String get jamCommandRefused => 'La Jam rechazó el comando';
+
+  @override
   String get continueNotRestored => 'No se pudo restaurar la cola anterior';
 
   @override

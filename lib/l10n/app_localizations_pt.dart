@@ -10067,6 +10067,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Anfitrião inacessível: comando não enviado';
 
   @override
+  String get jamCommandRefused => 'A Jam recusou o comando';
+
+  @override
   String get continueNotRestored => 'Não foi possível repor a fila anterior';
 
   @override

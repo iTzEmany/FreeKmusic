@@ -10059,6 +10059,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Host non raggiungibile: comando non inviato';
 
   @override
+  String get jamCommandRefused => 'La Jam ha rifiutato il comando';
+
+  @override
   String get continueNotRestored =>
       'Non sono riuscito a rimettere la coda di prima';
 

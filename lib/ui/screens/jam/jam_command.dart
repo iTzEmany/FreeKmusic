@@ -17,8 +17,14 @@ Future<void> sendJamCommand(
   if (context.mounted) tellJamError(context, l, err);
 }
 
-/// Shows the message of a failed command (speaker away, host not reachable); silent otherwise.
+/// Shows the message of a failed command; silent when [err] is null.
 void tellJamError(BuildContext context, AppLocalizations l, JamError? err) {
-  if (err == JamError.noSpeaker) showMsg(context, l.speakerAwayNotice);
-  if (err == JamError.unreachable) showMsg(context, l.jamCommandUnreachable);
+  if (err == null) return;
+  showMsg(context, switch (err) {
+    JamError.noSpeaker => l.speakerAwayNotice,
+    JamError.unreachable => l.jamCommandUnreachable,
+    JamError.full => l.jamFull,
+    JamError.ended => l.jamEnded,
+    JamError.forbidden || JamError.notFound || JamError.invalid => l.jamCommandRefused,
+  });
 }

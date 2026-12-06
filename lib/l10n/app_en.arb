@@ -5081,6 +5081,7 @@
   "memoryClearBeforeRestoreBody": "The database as it was before the restore will be deleted: you will not be able to go back. Your music does not change.",
   "memoryBeforeRestoreCleared": "Copy deleted",
   "jamCommandUnreachable": "Host unreachable: command not sent",
+  "jamCommandRefused": "The Jam refused the command",
   "continueNotRestored": "Could not put the previous queue back",
   "settingsNotSaved": "Cannot save the settings: the latest changes may be lost on restart"
 }

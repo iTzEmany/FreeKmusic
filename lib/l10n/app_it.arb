@@ -5803,6 +5803,7 @@
   "memoryClearBeforeRestoreBody": "Il database com'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.",
   "memoryBeforeRestoreCleared": "Copia eliminata",
   "jamCommandUnreachable": "Host non raggiungibile: comando non inviato",
+  "jamCommandRefused": "La Jam ha rifiutato il comando",
   "continueNotRestored": "Non sono riuscito a rimettere la coda di prima",
   "settingsNotSaved": "Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio"
 }
