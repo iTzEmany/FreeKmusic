@@ -32,7 +32,13 @@ inside() {
 segments() {
   python3 -I -c '
 import re, shlex, sys, os
-WRAP = {"env", "command", "time", "nohup", "exec", "nice", "builtin", "!", "{", "}", "then", "do", "else", "elif", "if", "while"}
+WRAP = {"env", "command", "time", "nohup", "exec", "nice", "builtin", "!", "{", "}", "then", "do", "else", "elif", "if", "while",
+        "timeout", "xargs", "setsid", "stdbuf", "ionice", "chrt", "flock", "watch.sh"}
+# options that take a separate value, per wrapper (the first non-option argument of timeout/flock/chrt is also a value)
+OPTV = {"nice": {"-n", "--adjustment"}, "timeout": {"-s", "--signal", "-k", "--kill-after"}, "env": {"-u", "--unset", "-C", "-S"},
+        "xargs": {"-n", "-I", "-L", "-P", "-s", "-d", "-E", "-a"}, "stdbuf": set(), "ionice": {"-c", "-n", "-p"}, "chrt": set(),
+        "flock": {"-w", "-E"}, "setsid": set(), "watch.sh": {"--heavy"}}
+POSV = {"timeout": 1, "flock": 1, "chrt": 1}
 SH = {"sh", "bash", "zsh", "dash"}
 SEP = re.compile(r"[;&|()\n]")
 def segs(text, depth=0):
@@ -44,8 +50,16 @@ def segs(text, depth=0):
     out, cur, prev = [], [], ""
     def flush(sep):
         nonlocal cur, prev
-        while cur and (re.match(r"\w+=", cur[0]) or cur[0] in WRAP):
-            cur = cur[1:]
+        while cur and (re.match(r"\w+=", cur[0]) or os.path.basename(cur[0]) in WRAP):
+            w = os.path.basename(cur[0]); cur = cur[1:]
+            if w == "watch.sh":  # ~/.claude/scripts/watch.sh [--heavy N] LOG -- cmd: the command follows --
+                if "--" in cur: cur = cur[cur.index("--") + 1:]
+                continue
+            pos = POSV.get(w, 0)
+            while cur and cur[0].startswith("-") and cur[0] != "-":
+                o = cur[0]; cur = cur[1:]
+                if o in OPTV.get(w, ()) and cur: cur = cur[1:]
+            if pos and cur: cur = cur[1:]
         if cur:
             cmd = os.path.basename(cur[0])
             cur = [cmd] + cur[1:]
@@ -53,6 +67,9 @@ def segs(text, depth=0):
                 out.append("curlsh")
             out.append(" ".join(cur).replace("\n", " "))
             if depth < 3:
+                for t in cur[1:]:
+                    if "__SUBST__" in t or "$(" in t or "`" in t:
+                        out.extend(segs(t, depth + 1))
                 if cmd in SH:
                     for i, t in enumerate(cur[1:-1], 1):
                         if re.fullmatch(r"-[a-z]*c[a-z]*", t):
@@ -129,7 +146,7 @@ Bash)
       ;;
     rm)
       # rm ricorsivo: ogni argomento deve stare dentro il progetto o nello scratchpad
-      if grep -Eq '^rm[[:space:]]+(-[a-zA-Z]*[rR]|--recursive)' <<<"$seg"; then
+      if grep -Eq '(^|[[:space:]])(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)([[:space:]]|$)' <<<"$seg"; then
         for tok in $seg; do
           case $tok in -* | rm) continue ;; esac
           case $tok in *'$'* | '~'* | '*') deny "rm -r con percorso non verificabile ($tok)." ;; esac
