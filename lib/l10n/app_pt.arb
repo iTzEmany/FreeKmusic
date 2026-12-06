@@ -5250,5 +5250,8 @@
   "newerDatabaseBody": "Os dados desta app foram guardados por uma versão mais recente. Para não os danificar, esta versão não os abre nem os altera. Reinstala a versão nova ou restaura uma cópia de segurança.",
   "confirmRemoveFolderHides": "As faixas da pasta ficam ocultas na biblioteca; o histórico e as playlists permanecem; voltam se adicionares a pasta de novo. Os ficheiros não são tocados.",
   "databaseErrorTitle": "Não foi possível abrir a biblioteca",
-  "databaseErrorBody": "Ocorreu um erro ao abrir os dados da app. Reinicia a app; se o erro continuar, reinstala a versão mais recente ou restaura uma cópia de segurança."
+  "databaseErrorBody": "Ocorreu um erro ao abrir os dados da app. Reinicia a app; se o erro continuar, reinstala a versão mais recente ou restaura uma cópia de segurança.",
+  "settingsNoticeBackup": "Definições restauradas a partir da cópia de segurança",
+  "settingsNoticePlugin": "Definições restauradas a partir do ficheiro anterior",
+  "settingsNoticeReset": "Definições repostas: o ficheiro estava ilegível"
 }

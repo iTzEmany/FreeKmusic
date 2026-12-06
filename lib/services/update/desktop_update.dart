@@ -47,6 +47,7 @@ class DesktopUpdate {
   /// back to the browser ([fallback], the asset URL) or could not run.
   Future<bool> install(File f, UpdateTarget t, {Uri? fallback}) async {
     var done = false;
+    await flushDesktopSettings(); // before the setup or the new AppImage can start a process on settings.json
     if (t.kind == UpdateKind.windows) {
       // /CLOSEAPPLICATIONS: running yt-dlp/ffmpeg children may stay locked (to try on Windows).
       done = await _launch(f.path, const [
@@ -59,7 +60,6 @@ class DesktopUpdate {
       done = await _replaceAppImage(f);
     }
     if (done) {
-      await flushDesktopSettings();
       _exit(0);
       return true;
     }

@@ -3,13 +3,18 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
+import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/audio/play_queue.dart';
+import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/audio/playback_persistence.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'dart:io';
+
 import '../../support/fake_backend.dart';
+import '../../support/fake_stream_preparer.dart';
 
 void main() {
   test('library-only queues are saved as they are', () {
@@ -354,5 +359,53 @@ void main() {
     await store.writePlayback(const SavedPlayback());
     expect(store.readPlayback().listKey, isNull);
     expect(prefs.containsKey('lastListKey'), isFalse);
+  });
+
+  group('flush with no library entries (F-1301)', () {
+    late AppDatabase db;
+    late Directory dir;
+    late SettingsStore store;
+    late List<int> ids;
+    CodecoreAudioHandler? h;
+    setUp(() async {
+      db = AppDatabase(NativeDatabase.memory());
+      dir = Directory.systemTemp.createTempSync('pp_');
+      ids = [
+        for (var i = 0; i < 3; i++)
+          await db.into(db.tracks).insert(TracksCompanion.insert(
+              path: '/m/$i.mp3', title: 'S$i', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: i)),
+      ];
+      SharedPreferences.setMockInitialValues({});
+      store = SettingsStore(await SharedPreferences.getInstance());
+    });
+    tearDown(() async {
+      await h?.dispose();
+      await db.close();
+      dir.deleteSync(recursive: true);
+    });
+
+    test('an online-only queue keeps the stored queue but saves volume, shuffle and repeat', () async {
+      await store.writePlayback(SavedPlayback(queueIds: ids, index: 2, positionMs: 777, contextName: 'Mix'));
+      final online = OnlineEntries();
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
+          onError: (_) {}, online: online, preparer: FakeStreamPreparer(TrackRepository(db), dir));
+      final oid = online.register(const YtResult(id: 'v1', title: 'T', channel: 'C', duration: Duration(minutes: 3)));
+      await h!.playQueue([oid], 0);
+      h!.setShuffleAndRepeat(shuffle: true, repeat: PlayRepeat.one);
+      final p = PlaybackPersistence(h!, store)..setVolume(0.3);
+      await p.flush();
+      final s = store.readPlayback();
+      expect(s.queueIds, ids);
+      expect((s.index, s.positionMs, s.contextName), (2, 777, 'Mix'));
+      expect((s.volume, s.shuffle, s.repeat), (0.3, true, PlayRepeat.one));
+    });
+
+    test('an empty queue is saved: a restart does not bring the old queue back', () async {
+      await store.writePlayback(SavedPlayback(queueIds: ids, index: 1));
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+      expect(h!.queueIds, isEmpty);
+      await PlaybackPersistence(h!, store).flush();
+      expect(store.readPlayback().queueIds, isEmpty);
+    });
   });
 }

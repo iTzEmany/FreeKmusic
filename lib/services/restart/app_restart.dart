@@ -68,13 +68,13 @@ class DesktopRestart implements AppRestart {
     // A Flatpak sandbox cannot relaunch itself from inside.
     if (target?.kind == UpdateKind.flatpak) return false;
     final exe = target?.kind == UpdateKind.appImage ? _env['APPIMAGE']! : _exe;
+    await flushDesktopSettings(); // before the new process opens settings.json
     try {
       await _start(exe, const []);
     } on Object catch (e, st) {
       AppLog.w('restarting $exe failed', e, st);
       return false;
     }
-    await flushDesktopSettings();
     _exit(0);
     return true;
   }

@@ -10041,4 +10041,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get databaseErrorBody =>
       'Beim Öffnen der App-Daten ist ein Fehler aufgetreten. Starte die App neu; bleibt der Fehler, installiere die neueste Version erneut oder stelle eine Sicherung wieder her.';
+
+  @override
+  String get settingsNoticeBackup =>
+      'Einstellungen aus der Sicherungskopie wiederhergestellt';
+
+  @override
+  String get settingsNoticePlugin =>
+      'Einstellungen aus der vorherigen Datei wiederhergestellt';
+
+  @override
+  String get settingsNoticeReset =>
+      'Einstellungen zurückgesetzt: Die Datei war nicht lesbar';
 }

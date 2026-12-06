@@ -35,13 +35,18 @@ class JsonFileStore implements KeyValueStore {
   static const pluginFileName = 'shared_preferences.json';
   static const _maxDelay = Duration(seconds: 5);
 
-  /// Reads in order: `settings.json`, the `.bak` (after renaming the broken file to `.corrupt-<ms>`), the
-  /// plugin's file (text, never touched), then empty. Never throws. [notice] tells what happened when it was
+  /// Reads in order: `settings.json`, the `.bak` (after renaming a broken file to `.corrupt-<ms>`, or when
+  /// the file is missing), the plugin's file (text, never touched), then empty. A read I/O error (not a
+  /// decode error) is retried 3 times, then the same fallbacks apply in memory only: the file is not renamed
+  /// and nothing is written until the first change (shortcut: that change then overwrites the unreadable
+  /// file with the fallback values plus the change; upgrade to a "read-only until a successful re-read" mode
+  /// if that loss shows up). Never throws. [notice] tells what happened when it was
   /// not the plain case (shown once by the caller).
   static Future<JsonFileStore> open(
     Directory dir, {
     Duration debounce = const Duration(milliseconds: 500),
     Duration playbackInterval = const Duration(seconds: 2),
+    @visibleForTesting Duration ioRetryDelay = const Duration(milliseconds: 150),
     bool Function()? isPlaying,
     DateTime Function() now = DateTime.now,
     @visibleForTesting Future<void> Function(Object json)? writer,
@@ -58,13 +63,37 @@ class JsonFileStore implements KeyValueStore {
       AppLog.w('settings.json.tmp not removed', e, st);
     }
 
+    // Only a FormatException (not JSON, wrong shape) means a broken file; any other error is I/O and goes up as is.
     Future<Map<String, Object>?> readIn(Future<Object?> Function() read) async {
       try {
         final raw = await read();
         return raw == null ? null : _decode(raw);
-      } on Object catch (e, st) {
+      } on FormatException catch (e, st) {
         AppLog.w('settings file unreadable', e, st);
-        throw const FormatException('unreadable');
+        rethrow;
+      }
+    }
+
+    // A locked file (antivirus, backup tool) is tried again a few times before it counts as an I/O failure.
+    Future<Map<String, Object>?> readRetrying(Future<Object?> Function() read) async {
+      for (var i = 0;; i++) {
+        try {
+          return await readIn(read);
+        } on FormatException {
+          rethrow;
+        } on Object catch (e, st) {
+          AppLog.w('settings file read failed (attempt ${i + 1})', e, st);
+          if (i == 2) rethrow;
+          await Future<void>.delayed(ioRetryDelay);
+        }
+      }
+    }
+
+    Future<Map<String, Object>?> backupOrNull() async {
+      try {
+        return await readIn(file.readBackup);
+      } on Object {
+        return null; // broken or unreadable (logged by readIn when broken)
       }
     }
 
@@ -85,11 +114,15 @@ class JsonFileStore implements KeyValueStore {
       }
     }
 
-    var broken = false;
+    var broken = false, ioError = false;
     try {
-      final main = await readIn(file.read);
+      final main = await readRetrying(file.read);
       if (main != null) {
         values = main;
+      } else if (await backupOrNull() case final back?) {
+        values = back; // settings.json is gone but a good copy is there: fresher than the plugin's file
+        mustWrite = true;
+        notice = 'settings_restored_from_backup';
       } else {
         final moved = await migrate(); // first run: no settings.json
         if (moved != null) {
@@ -101,6 +134,16 @@ class JsonFileStore implements KeyValueStore {
       }
     } on FormatException {
       broken = true;
+    } on Object catch (e, st) {
+      ioError = true;
+      AppLog.e('settings.json unreadable (I/O): left untouched', e, st);
+    }
+    if (ioError) {
+      // The file may be healthy: never renamed, never overwritten until a change is made (see [_blocked]).
+      final back = await backupOrNull();
+      final moved = back == null ? await migrate() : null;
+      values = back ?? moved ?? values;
+      notice = back != null ? 'settings_restored_from_backup' : moved != null ? 'settings_restored_from_plugin' : 'settings_reset';
     }
     if (broken) {
       mustWrite = true;
@@ -109,17 +152,13 @@ class JsonFileStore implements KeyValueStore {
       } on Object catch (e, st) {
         AppLog.w('settings.json not set aside', e, st);
       }
-      Map<String, Object>? back;
-      try {
-        back = await readIn(file.readBackup);
-      } on FormatException {
-        back = null;
-      }
+      final back = await backupOrNull();
+      final moved = back == null ? await migrate() : null;
       if (back != null) {
         values = back;
         notice = 'settings_restored_from_backup';
-      } else if ((back = await migrate()) != null) {
-        values = back!;
+      } else if (moved != null) {
+        values = moved;
         notice = 'settings_restored_from_plugin';
       } else {
         notice = 'settings_reset';
@@ -127,6 +166,7 @@ class JsonFileStore implements KeyValueStore {
     }
     if (notice != null) AppLog.w('settings: $notice');
     final store = JsonFileStore._(file, values, migratedFrom, debounce, playbackInterval, isPlaying, now, writer ?? file.write, notice);
+    store._blocked = ioError;
     if (mustWrite) await store.flush(force: true);
     return store;
   }
@@ -161,6 +201,11 @@ class JsonFileStore implements KeyValueStore {
   /// `settings_restored_from_plugin` or `settings_reset`; null otherwise.
   final String? notice;
 
+  /// True after a read I/O error: [makeBackup] must not copy a file we could not read; cleared by a change.
+  bool _blocked = false;
+  int _failures = 0; // consecutive failed writes: the retry waits debounce * 2^n, up to [_maxRetry]
+  static const _maxRetry = Duration(seconds: 30);
+
   Timer? _timer;
   DateTime? _dirtySince;
   DateTime _lastSave = DateTime.fromMillisecondsSinceEpoch(0);
@@ -174,6 +219,7 @@ class JsonFileStore implements KeyValueStore {
 
   void _changed() {
     if (_closed) return;
+    _blocked = false;
     final now = _now();
     final since = _dirtySince ??= now;
     var at = now.add(_debounce);
@@ -236,15 +282,18 @@ class JsonFileStore implements KeyValueStore {
     _timer?.cancel();
     _timer = null;
     if (_dirtySince == null && !force) return;
-    final since = _dirtySince;
     _dirtySince = null;
     _lastSave = _now();
     try {
       await _writer(_json);
+      _failures = 0;
     } on Object catch (e, st) {
-      AppLog.e('settings.json not saved', e, st);
-      _dirtySince = since ?? _now();
-      _changed();
+      if (_failures++ == 0) AppLog.e('settings.json not saved (retrying with a growing wait)', e, st); // once per streak
+      _dirtySince = _now(); // the 5 s cap restarts: it must not make the retry immediate
+      if (_closed) return;
+      final wait = _debounce * (1 << (_failures < 10 ? _failures : 10));
+      _timer?.cancel();
+      _timer = Timer(wait > _maxRetry ? _maxRetry : wait, () => flush().ignore());
     }
   }
 
@@ -252,11 +301,13 @@ class JsonFileStore implements KeyValueStore {
   Future<void> close() async {
     await flush();
     _closed = true;
+    _timer?.cancel(); // a failed last write must not retry after close
   }
 
   /// The copy of a settings file that started fine (call once settled).
   Future<void> makeBackup() async {
     await flush();
+    if (_blocked) return;
     try {
       await _file.makeBackup();
     } on Object catch (e, st) {

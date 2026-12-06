@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/settings/json_file_store.dart';
 import 'package:codecore/services/update/desktop_update.dart';
 import 'package:codecore/services/update/update_target.dart';
 
@@ -42,6 +43,27 @@ void main() {
       '/CLOSEAPPLICATIONS',
     ]);
     expect(exits, [0]);
+  });
+
+  test('the pending settings are flushed before the setup starts', () async {
+    final events = <String>[];
+    final store = await JsonFileStore.open(dir, writer: (_) async => events.add('flush'));
+    addTearDown(() async {
+      desktopSettingsFile = null;
+      await store.close();
+    });
+    desktopSettingsFile = store;
+    await store.setInt('a', 1);
+    final setup = File('${dir.path}/setup.exe')..writeAsStringSync('x');
+    final u = DesktopUpdate(
+      start: (exe, args) async => events.add('start'),
+      run: (exe, args) => Process.run(exe, args),
+      exitApp: (_) => events.add('exit'),
+      env: const {},
+      browserCommand: 'xdg-open',
+    );
+    expect(await u.install(setup, target(UpdateKind.windows)), isTrue);
+    expect(events, ['flush', 'start', 'exit']);
   });
 
   test(

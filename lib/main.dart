@@ -154,6 +154,7 @@ Future<void> main(List<String> args) async {
     AppLog.e('pending restore could not run', e, st);
   }
   await pruneRetiredSettings(prefs); // at every start, restore or not (never throws)
+  await flushDesktopSettings(); // the restore and the prune above now only changed memory (also if the database fails next)
 
   if (kPerfProbe) PerfProbe.mark('pendingRestore', sinceMain);
   final db = AppDatabase.production();
@@ -360,6 +361,7 @@ Future<void> main(List<String> args) async {
       streamCacheProvider.overrideWithValue(streamCache),
     ],
   );
+  showSettingsNoticeOnce(); // a post-frame callback: shown once the app is up
   runApp(
     UncontrolledProviderScope(container: container, child: const CodecoreApp()),
   );

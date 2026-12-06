@@ -5064,5 +5064,8 @@
   "newerDatabaseBody": "This app's data was saved by a newer version. To keep it safe, this version does not open or change it. Reinstall the newer version or restore a backup.",
   "confirmRemoveFolderHides": "The folder's tracks are hidden from the library; your listening history and playlists stay; they come back if you add the folder again. The files are not touched.",
   "databaseErrorTitle": "The library could not be opened",
-  "databaseErrorBody": "Something went wrong while opening this app’s data. Restart the app; if the error stays, reinstall the latest version or restore a backup."
+  "databaseErrorBody": "Something went wrong while opening this app’s data. Restart the app; if the error stays, reinstall the latest version or restore a backup.",
+  "settingsNoticeBackup": "Settings restored from the backup copy",
+  "settingsNoticePlugin": "Settings restored from the previous file",
+  "settingsNoticeReset": "Settings reset: the file was unreadable"
 }

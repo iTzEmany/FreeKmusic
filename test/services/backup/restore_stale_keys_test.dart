@@ -61,6 +61,14 @@ void main() {
     }
   });
 
+  test('«Sostituisci» from a backup without a session drops this device\'s playbackSession (F-1301)', () async {
+    SharedPreferences.setMockInitialValues({'deviceId': 'this-device', 'playbackSession': '{"ids":[7,8]}'});
+    final prefs = await SharedPreferences.getInstance();
+    await stageFullRestore(_v14, staging); // from before 191: no session of its own
+    expect(await apply(prefs), isTrue);
+    expect(prefs.containsKey('playbackSession'), isFalse, reason: 'else it would win over the backup\'s lastQueueIds');
+  });
+
   test('applyPendingRestore loses the staging at the first error: no second try, the old database stays', () async {
     // CHAR-DEFECT F-308: flips on purpose in phase 193
     SharedPreferences.setMockInitialValues({'deviceId': 'this-device', 'theme': 'light'});

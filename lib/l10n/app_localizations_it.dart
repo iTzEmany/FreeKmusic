@@ -10001,4 +10001,16 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get databaseErrorBody =>
       'Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.';
+
+  @override
+  String get settingsNoticeBackup =>
+      'Impostazioni ripristinate dalla copia di riserva';
+
+  @override
+  String get settingsNoticePlugin =>
+      'Impostazioni ripristinate dal file precedente';
+
+  @override
+  String get settingsNoticeReset =>
+      'Impostazioni azzerate: il file era illeggibile';
 }

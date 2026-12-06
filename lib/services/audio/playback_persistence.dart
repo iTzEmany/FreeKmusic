@@ -156,8 +156,24 @@ class PlaybackPersistence {
     try {
       final ids = _handler.queueIds, cur = _handler.currentIndex < 0 ? 0 : _handler.currentIndex;
       final q = savedQueue(ids, cur, userAhead: _handler.userAhead);
-      // Nothing to restore (only online/radio entries): the last real queue stays on disk (F-1301).
-      if (q.ids.isEmpty) return;
+      // Only online/radio entries: the last real queue stays on disk (F-1301), but volume, shuffle and repeat
+      // are still saved. An EMPTY queue is saved as it is.
+      if (ids.isNotEmpty && q.ids.isEmpty) {
+        final old = _store.readPlayback();
+        await _store.writePlayback(SavedPlayback(
+          queueIds: old.queueIds,
+          index: old.index,
+          positionMs: old.positionMs,
+          volume: _volume,
+          shuffle: _handler.shuffleEnabled,
+          repeat: _handler.repeatMode,
+          contextKind: old.contextKind,
+          contextName: old.contextName,
+          listKey: old.listKey,
+          userAhead: old.userAhead,
+        ));
+        return;
+      }
       // The position of an online current is not the library track's that the index then points to (F-1300).
       final onlineCurrent = cur < ids.length && isOnlineId(ids[cur]);
       await _store.writePlayback(SavedPlayback(

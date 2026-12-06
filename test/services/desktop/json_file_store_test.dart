@@ -117,19 +117,81 @@ void main() {
     await s.flush();
   });
 
-  test('a store that keeps changing is still saved within 5 s (no starvation)', () async {
+  test('a store that keeps changing is still saved every 5 s (no starvation, exact times)', () async {
     final s = await fakeClockStore();
+    final t0 = DateTime(2026).millisecondsSinceEpoch;
     fakeAsync((fa) {
       clockOf = fa.getClock(DateTime(2026)).now;
       for (var i = 0; i < 30; i++) {
         s.setInt('a', i);
         fa.elapse(const Duration(milliseconds: 400));
       }
-      expect(saves.length, greaterThanOrEqualTo(2));
+      // The first change waits 5 s (the cap), the next one is dirty from 5.2 s on: due at 10.2 s.
+      expect([for (final j in saves) (j as Map)['savedAt'] as int? ?? 0].map((t) => t - t0), [5000, 10200]);
     });
     clockOf = DateTime.now;
     await s.flush();
   });
+
+  test('a writer that keeps failing is retried with a growing wait, not in a loop; the next success is saved', () async {
+    var attempts = 0, failing = true;
+    final s = await JsonFileStore.open(
+      dir,
+      now: () => clockOf(),
+      writer: (json) async {
+        attempts++;
+        if (failing) throw const FileSystemException('disk full');
+        saves.add(json);
+      },
+    );
+    stores.add(s);
+    saves.clear();
+    fakeAsync((fa) {
+      clockOf = fa.getClock(DateTime(2026)).now;
+      s.setInt('a', 1);
+      fa.elapse(const Duration(seconds: 60));
+      expect(attempts, inInclusiveRange(3, 8), reason: 'debounce 0.5 s, then 1, 2, 4... s apart');
+      final before = attempts;
+      failing = false;
+      fa.elapse(const Duration(seconds: 40)); // the longest wait is 30 s
+      expect(attempts, before + 1);
+      expect(((saves.single as Map)['values']), {'a': 1});
+      fa.elapse(const Duration(seconds: 60));
+      expect(attempts, before + 1, reason: 'saved: nothing is pending any more');
+    });
+    clockOf = DateTime.now;
+  });
+
+  test('settings.json missing but a .bak present: the .bak wins over the plugin file, with a notice, and is written back', () async {
+    bak.writeAsStringSync(doc({'a': 5}));
+    plugin.writeAsStringSync(jsonEncode({'flutter.a': 9, 'flutter.b': 1}));
+    final s = await open();
+    expect(s.getInt('a'), 5);
+    expect(s.getInt('b'), isNull);
+    expect(s.notice, 'settings_restored_from_backup');
+    expect(valuesOnDisk(), {'a': 5});
+  });
+
+  final isRoot = Platform.isWindows || Process.runSync('id', ['-u']).stdout.toString().trim() == '0';
+  test('a read I/O error is not corruption: file kept in place, not renamed, not overwritten; memory uses the .bak',
+      () async {
+    settings.writeAsStringSync(doc({'a': 1}));
+    bak.writeAsStringSync(doc({'a': 0, 'b': 2}));
+    Process.runSync('chmod', ['000', settings.path]);
+    addTearDown(() => Process.runSync('chmod', ['644', settings.path]));
+    final s = await JsonFileStore.open(dir, debounce: quick, ioRetryDelay: Duration.zero);
+    stores.add(s);
+    expect(corrupt(), isEmpty);
+    expect(s.getInt('a'), 0); // from the .bak
+    expect(s.notice, 'settings_restored_from_backup');
+    await s.makeBackup(); // blocked: no copy of a file that could not be read
+    Process.runSync('chmod', ['644', settings.path]);
+    expect(valuesOnDisk(), {'a': 1}, reason: 'nothing was written over it');
+    expect(valuesOnDisk(bak), {'a': 0, 'b': 2});
+    await s.setInt('c', 3); // an explicit change lifts the block
+    await s.flush();
+    expect(valuesOnDisk(), {'a': 0, 'b': 2, 'c': 3});
+  }, skip: isRoot ? 'permissions do not stop root (or Windows)' : false);
 
   test('close cancels the timer: a change after it is never written, and no write lands in a deleted folder', () async {
     final s = await open(debounce: const Duration(milliseconds: 30));

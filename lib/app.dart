@@ -46,12 +46,33 @@ import 'ui/widgets/track_actions.dart' show TrackMenuHost;
 import 'ui/widgets/user_activity_scope.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/tokens.dart' show CcTiming;
+import 'data/settings/json_file_store.dart' show desktopSettingsFile;
 import 'ui/widgets/show_msg.dart' show CcSnackContent;
 
 const _updateSnack = Duration(seconds: 8);
 
 final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 final _navigatorKey = GlobalKey<NavigatorState>();
+
+bool _settingsNoticeShown = false;
+
+/// Shows, after the first frame, what happened to settings.json at start when it was not the plain case (once per run).
+void showSettingsNoticeOnce() {
+  if (_settingsNoticeShown || desktopSettingsFile?.notice == null) return;
+  _settingsNoticeShown = true;
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _messengerKey.currentState?.showSnackBar(
+      SnackBar(content: Builder(builder: (c) => CcSnackContent(_settingsNotice(c) ?? '', CcTiming.msg))),
+    );
+  });
+}
+
+String? _settingsNotice(BuildContext c) => switch (desktopSettingsFile?.notice) {
+  'settings_restored_from_backup' => c.l10n.settingsNoticeBackup,
+  'settings_restored_from_plugin' => c.l10n.settingsNoticePlugin,
+  'settings_reset' => c.l10n.settingsNoticeReset,
+  _ => null,
+};
 
 class CodecoreApp extends ConsumerWidget {
   const CodecoreApp({super.key});

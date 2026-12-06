@@ -530,11 +530,11 @@ void main() {
       await c.playAll(tracks, listKey: libraryListKey);
       await pumpEventQueue();
       await saver.flush();
-      expect(prefs.getString('lastListKey'), libraryListKey);
+      expect(SettingsStore(prefs).readPlayback().listKey, libraryListKey); // in the session key (F-1301)
       await c.playAll(tracks, listKey: 'k');
       await pumpEventQueue();
       await saver.flush();
-      expect(prefs.containsKey('lastListKey'), isFalse);
+      expect(SettingsStore(prefs).readPlayback().listKey, isNull);
     });
 
     test('the Home\'s mode in ListShuffle: Casuale by default, off reads as Casuale', () {
