@@ -13,6 +13,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:path/path.dart' as p;
+import 'data/settings/json_file_store.dart';
 import 'data/settings/key_value_store.dart';
 
 import 'app.dart';
@@ -35,6 +36,7 @@ import 'data/repositories/track_repository.dart';
 import 'data/settings/legacy_id_prefs_import.dart';
 import 'data/settings/settings_store.dart';
 import 'providers/database_providers.dart';
+import 'providers/startup_providers.dart' show startupSettledProvider;
 import 'providers/youtube_providers.dart'
     show createYtDlpService, ytDlpServiceProvider;
 import 'providers/karaoke_video_providers.dart';
@@ -125,6 +127,13 @@ Future<void> main(List<String> args) async {
   }
 
   if (kPerfProbe) PerfProbe.mark('binding', sinceMain);
+  // Desktop (F-300): our own settings file behind every SharedPreferences; the player is not built yet.
+  var playingNow = () => false;
+  if (Platform.isLinux || Platform.isWindows) {
+    installDesktopSettingsFile(
+      await JsonFileStore.open(Directory(await appSupportDir()), isPlaying: () => playingNow()),
+    );
+  }
   // A restore chosen in the last run replaces the database before it is opened.
   final prefs = await openSharedPreferences();
   try {
@@ -313,6 +322,7 @@ Future<void> main(List<String> args) async {
       wayland: Platform.isLinux && isWayland(Platform.environment),
     ).start();
   }
+  playingNow = () => handler.playbackState.value.playing;
   late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
   TrayService? trayService;
   if (windowHost != null) {
@@ -353,6 +363,12 @@ Future<void> main(List<String> args) async {
   runApp(
     UncontrolledProviderScope(container: container, child: const CodecoreApp()),
   );
+  final settingsFile = desktopSettingsFile;
+  if (settingsFile != null) {
+    WidgetsBinding.instance.addObserver(_FlushSettingsOnLeave());
+    // The copy is made only from a start that went well (F-300).
+    container.read(startupSettledProvider.future).then((_) => settingsFile.makeBackup()).ignore(); // makeBackup logs its own failures
+  }
   // A queued online entry downloaded meanwhile plays its library file (D-81).
   handler.libraryIdOf = container.read(playerControllerProvider).libraryIdOf;
   mpris?.setShuffle = container.read(playerControllerProvider).setShuffleFromSystem;
@@ -415,4 +431,16 @@ Future<void> main(List<String> args) async {
       await db.pruneSyncTombstones().then<void>((_) {}, onError: (Object e, StackTrace st) => AppLog.w('tombstone prune failed', e, st));
     }),
   );
+}
+
+/// Pause, hide and detach save the pending settings at once (the window may be gone next).
+class _FlushSettingsOnLeave with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      flushDesktopSettings().ignore(); // flush logs its own failures
+    }
+  }
 }

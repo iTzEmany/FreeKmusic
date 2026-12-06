@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../data/settings/json_file_store.dart' show flushDesktopSettings;
 import 'update_target.dart';
 
 typedef DetachedStarter = Future<void> Function(String exe, List<String> args);
@@ -58,6 +59,7 @@ class DesktopUpdate {
       done = await _replaceAppImage(f);
     }
     if (done) {
+      await flushDesktopSettings();
       _exit(0);
       return true;
     }

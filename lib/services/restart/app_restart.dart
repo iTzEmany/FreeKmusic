@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import '../../core/app_log.dart';
+import '../../data/settings/json_file_store.dart' show flushDesktopSettings;
 import '../update/desktop_update.dart';
 import '../update/update_target.dart';
 
@@ -73,10 +74,14 @@ class DesktopRestart implements AppRestart {
       AppLog.w('restarting $exe failed', e, st);
       return false;
     }
+    await flushDesktopSettings();
     _exit(0);
     return true;
   }
 
   @override
-  Future<void> quit() async => _exit(0);
+  Future<void> quit() async {
+    await flushDesktopSettings();
+    _exit(0);
+  }
 }

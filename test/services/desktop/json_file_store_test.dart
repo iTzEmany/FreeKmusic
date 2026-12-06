@@ -1,0 +1,265 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:codecore/data/settings/json_file_store.dart';
+import 'package:codecore/data/settings/settings_store.dart';
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/settings_fixture.dart' show kNonDefaultSettings;
+
+void main() {
+  late Directory dir;
+  late File settings, bak, plugin;
+  final stores = <JsonFileStore>[];
+  final saves = <Object>[];
+  var clockOf = DateTime.now; // the store's clock: real, or a fakeAsync clock inside a timing test
+  const quick = Duration(milliseconds: 20);
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('jfs_');
+    settings = File('${dir.path}/settings.json');
+    bak = File('${dir.path}/settings.json.bak');
+    plugin = File('${dir.path}/shared_preferences.json');
+  });
+  tearDown(() async {
+    for (final s in stores) {
+      await s.close(); // no timer of this test may write into the next one's (deleted) folder
+    }
+    stores.clear();
+    desktopSettingsFile = null;
+    SharedPreferences.setMockInitialValues({});
+    dir.deleteSync(recursive: true);
+  });
+
+  Future<JsonFileStore> open({Duration debounce = quick, bool Function()? playing}) async {
+    final s = await JsonFileStore.open(dir, debounce: debounce, isPlaying: playing);
+    stores.add(s);
+    return s;
+  }
+  Map valuesOnDisk([File? f]) => (jsonDecode((f ?? settings).readAsStringSync()) as Map)['values'] as Map;
+  List<String> corrupt() => [
+    for (final e in dir.listSync()) if (e.path.contains('.corrupt-')) e.path,
+  ];
+  String doc(Map values) => jsonEncode({'format': 1, 'savedAt': 1, 'values': values});
+
+  test('a fresh folder: empty, no notice, nothing written until a change', () async {
+    final s = await open();
+    expect(s.keys, isEmpty);
+    expect(s.notice, isNull);
+    expect(settings.existsSync(), isFalse);
+  });
+
+  test('every value type round-trips, doubles stay doubles, lists stay List<String>', () async {
+    final s = await open();
+    await s.setBool('b', true);
+    await s.setInt('i', 7);
+    await s.setDouble('d', 1.0);
+    await s.setString('s', 'x');
+    await s.setStringList('l', ['3', '9']);
+    await s.flush();
+    final r = await open();
+    expect(r.getBool('b'), true);
+    expect(r.getInt('i'), 7);
+    expect(r.get('d'), isA<double>());
+    expect(r.getDouble('d'), 1.0);
+    expect(r.getString('s'), 'x');
+    expect(r.getStringList('l'), ['3', '9']);
+    expect(r.getInt('s'), isNull); // wrong type reads as absent
+  });
+
+  Future<JsonFileStore> fakeClockStore({bool Function()? playing}) async {
+    clockOf = DateTime.now;
+    saves.clear();
+    final s = await JsonFileStore.open(
+      dir,
+      now: () => clockOf(),
+      isPlaying: playing,
+      writer: (json) async => saves.add(json), // no file I/O under fakeAsync
+    );
+    stores.add(s);
+    return s;
+  }
+
+  test('saves are grouped: 500 ms after the last change, restarted by each change (fake clock)', () async {
+    final s = await fakeClockStore();
+    fakeAsync((fa) {
+      clockOf = fa.getClock(DateTime(2026)).now;
+      s.setInt('a', 1);
+      fa.elapse(const Duration(milliseconds: 300));
+      s.setInt('a', 2); // restarts the wait
+      fa.elapse(const Duration(milliseconds: 400));
+      expect(saves.length, 0);
+      fa.elapse(const Duration(milliseconds: 150));
+      expect(saves.length, 1);
+    });
+    clockOf = DateTime.now;
+    await s.flush();
+    expect(((saves.single as Map)['values']), {'a': 2});
+  });
+
+  test('during playback a save waits for 2 s since the last one (fake clock)', () async {
+    final s = await fakeClockStore(playing: () => true);
+    fakeAsync((fa) {
+      clockOf = fa.getClock(DateTime(2026)).now;
+      s.setInt('a', 1);
+      fa.elapse(const Duration(milliseconds: 500));
+      expect(saves.length, 1);
+      s.setInt('a', 2);
+      fa.elapse(const Duration(milliseconds: 1900)); // 1.9 s after the last save
+      expect(saves.length, 1);
+      fa.elapse(const Duration(milliseconds: 200));
+      expect(saves.length, 2);
+    });
+    clockOf = DateTime.now;
+    await s.flush();
+  });
+
+  test('a store that keeps changing is still saved within 5 s (no starvation)', () async {
+    final s = await fakeClockStore();
+    fakeAsync((fa) {
+      clockOf = fa.getClock(DateTime(2026)).now;
+      for (var i = 0; i < 30; i++) {
+        s.setInt('a', i);
+        fa.elapse(const Duration(milliseconds: 400));
+      }
+      expect(saves.length, greaterThanOrEqualTo(2));
+    });
+    clockOf = DateTime.now;
+    await s.flush();
+  });
+
+  test('close cancels the timer: a change after it is never written, and no write lands in a deleted folder', () async {
+    final s = await open(debounce: const Duration(milliseconds: 30));
+    await s.setInt('a', 1);
+    await s.close();
+    await s.setInt('a', 2);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(valuesOnDisk(), {'a': 1});
+  });
+
+  test('flush writes at once, and concurrent sets and flushes end with the last value', () async {
+    final s = await open(debounce: const Duration(seconds: 30));
+    await Future.wait([
+      for (var i = 0; i < 30; i++) () async {
+        await s.setInt('n', i);
+        await s.flush();
+      }(),
+    ]);
+    await s.setInt('n', 99);
+    await s.flush();
+    expect(valuesOnDisk(), {'n': 99});
+    expect(dir.listSync().length, 1);
+  });
+
+  test('migration: only flutter. keys, prefix stripped, plugin file untouched, migratedFrom set', () async {
+    final text = jsonEncode({
+      'flutter.theme': 'oled',
+      'flutter.volume': 0.5,
+      'flutter.count': 3,
+      'flutter.on': true,
+      'flutter.ids': ['1', '2'],
+      'asyncKey': 'not ours',
+      'flutter.weird': {'a': 1},
+    });
+    plugin.writeAsStringSync(text);
+    final s = await open();
+    expect(s.notice, isNull);
+    expect(s.getString('theme'), 'oled');
+    expect(s.getDouble('volume'), 0.5);
+    expect(s.getInt('count'), 3);
+    expect(s.getBool('on'), true);
+    expect(s.getStringList('ids'), ['1', '2']);
+    expect(s.get('asyncKey'), isNull);
+    expect(s.get('weird'), isNull);
+    expect(plugin.readAsStringSync(), text);
+    expect((jsonDecode(settings.readAsStringSync()) as Map)['migratedFrom'], 'shared_preferences.json');
+    // a second start reads settings.json, not the plugin file
+    plugin.writeAsStringSync(jsonEncode({'flutter.theme': 'changed'}));
+    expect((await open()).getString('theme'), 'oled');
+  });
+
+  test('a truncated settings.json: set aside as .corrupt-<ms>, read from .bak, notice, file rewritten', () async {
+    final good = doc({'a': 1});
+    bak.writeAsStringSync(doc({'a': 5}));
+    settings.writeAsStringSync(good.substring(0, good.length ~/ 2));
+    final s = await open();
+    expect(s.getInt('a'), 5);
+    expect(s.notice, 'settings_restored_from_backup');
+    expect(corrupt().length, 1);
+    expect(valuesOnDisk(), {'a': 5});
+  });
+
+  test('settings.json and .bak both broken: the plugin file, then empty with a notice', () async {
+    settings.writeAsStringSync('{"values": ');
+    bak.writeAsStringSync('nope');
+    plugin.writeAsStringSync(jsonEncode({'flutter.a': 2}));
+    var s = await open();
+    expect(s.getInt('a'), 2);
+    expect(s.notice, 'settings_restored_from_plugin');
+    settings.writeAsStringSync('');
+    bak.writeAsStringSync('');
+    plugin.deleteSync();
+    s = await open();
+    expect(s.keys, isEmpty);
+    expect(s.notice, 'settings_reset');
+    expect(corrupt(), isNotEmpty);
+  });
+
+  test('empty settings.json, valid JSON of the wrong shape, and a wrong-typed value never crash', () async {
+    for (final bad in ['', '[1,2]', '"x"', '{"values": [1]}', '{"format": 1}']) {
+      settings.writeAsStringSync(bad);
+      final s = await open();
+      expect(s.keys, isEmpty, reason: bad);
+      expect(s.notice, 'settings_reset', reason: bad);
+    }
+    settings.writeAsStringSync(doc({'ok': 1, 'map': {'x': 1}, 'mixed': [1, 'a'], 'nul': null}));
+    final s = await open();
+    expect(s.keys.toSet(), {'ok'});
+    expect(s.notice, isNull);
+  });
+
+  test('a leftover settings.json.tmp is removed and the old file wins', () async {
+    settings.writeAsStringSync(doc({'a': 1}));
+    File('${dir.path}/settings.json.tmp').writeAsStringSync('{"values": {"a": 2');
+    final s = await open();
+    expect(s.getInt('a'), 1);
+    expect(File('${dir.path}/settings.json.tmp').existsSync(), isFalse);
+  });
+
+  test('makeBackup copies a started file to .bak; a plugin file with a broken copy: plugin left for hand recovery', () async {
+    final s = await open();
+    await s.setInt('a', 1);
+    await s.makeBackup();
+    expect(valuesOnDisk(bak), {'a': 1});
+    plugin.writeAsStringSync('garbage');
+    settings.deleteSync();
+    bak.deleteSync();
+    final r = await open();
+    expect(r.notice, 'settings_reset');
+    expect(plugin.readAsStringSync(), 'garbage');
+  });
+
+  test('through SharedPreferences: services that still take it see what SettingsStore wrote (one file)', () async {
+    final s = await open();
+    installDesktopSettingsFile(s);
+    SharedPreferences.resetStatic();
+    final store = await SettingsStore.open();
+    await store.writeSettings(kNonDefaultSettings);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('theme'), kNonDefaultSettings.theme);
+    await prefs.setStringList('legacy', ['a']);
+    expect(s.getStringList('legacy'), ['a']);
+    await s.flush();
+    SharedPreferences.resetStatic();
+    installDesktopSettingsFile(await open());
+    final again = await SettingsStore.open();
+    final back = again.readSettings();
+    expect(back.theme, kNonDefaultSettings.theme);
+    expect(back.eqSpeaker.custom, kNonDefaultSettings.eqSpeaker.custom);
+    expect(back.smartMixOff, kNonDefaultSettings.smartMixOff);
+    expect((await SharedPreferences.getInstance()).getStringList('legacy'), ['a']);
+  });
+}
