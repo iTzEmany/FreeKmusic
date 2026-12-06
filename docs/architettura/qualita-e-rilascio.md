@@ -199,6 +199,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audi
 - I golden si aggiornano solo per un cambio visivo voluto, e solo quelli che falliscono.
 - I test non usano rete, orologio o audio veri, tranne `test/live` (con `CODECORE_LIVE=1`).
 - Nessun `catch (_) {}` muto: si logga con `AppLog`.
+- Ogni errore passa da `AppLog` (finisce in `codecore.log`, quindi in «Esporta log» e «Segnala un problema»). `installGlobalErrorHandler` (`lib/core/global_error_handler.dart`, chiamato in `main` prima di `runApp`) registra con stack ogni errore non catturato (`FlutterError.onError`, `PlatformDispatcher.onError`), con limite di frequenza: lo stesso errore al massimo 5 volte ogni 30 s, poi una riga di riepilogo. `unawaited` e `.then` si usano solo con un gestore che logga (F-1100).
 - La suite completa non si lancia in locale: lo fa la CI.
 - Sui telefoni di prova si tocca solo l'app (D-502), a volume zero (D-535).
 
