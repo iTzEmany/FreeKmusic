@@ -17,6 +17,8 @@ class AutoBackupTile extends ConsumerWidget {
   final bool onboarding;
 
   Future<void> _pick(WidgetRef ref, {required bool turnOn}) async {
+    // shortcut: deprecated getDirectoryPath (content:// URIs on Android); replace when the SAF-based API replaces it (removed in a future file_picker major).
+    // ignore: deprecated_member_use
     final path = await FilePicker.getDirectoryPath();
     if (path == null) return;
     ref.read(settingsProvider.notifier).update(

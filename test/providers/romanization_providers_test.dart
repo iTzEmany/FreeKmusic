@@ -289,12 +289,14 @@ void main() {
     await settled(ko);
     final ja = await addTrack(synced: '[00:01.00]こんにちは');
     await settled(ja);
+    // ignore: deprecated_member_use  (shortcut: provider.exist is announced in riverpod 3.5 but not shipped; switch when it is)
     expect(c.exists(chineseDictionaryProvider), isFalse);
     File(
       p.join(dir.path, 'cedict.gz'),
     ).writeAsBytesSync(gzip.encode(utf8.encode('銀行 银行 [yin2 hang2] /bank/\n')));
     final zh = await addTrack(plain: '银行');
     await settled(zh);
+    // ignore: deprecated_member_use  (shortcut: provider.exist is announced in riverpod 3.5 but not shipped; switch when it is)
     expect(c.exists(chineseDictionaryProvider), isTrue);
   });
 
