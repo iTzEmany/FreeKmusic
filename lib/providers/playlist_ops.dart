@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../data/settings/key_value_store.dart';
 
 import '../data/db/app_database.dart';
 import '../data/repositories/hidden_playlists.dart';
@@ -56,7 +56,7 @@ class PlaylistOps {
     final db = _ref.read(databaseProvider);
     final imports = await (db.select(db.playlistImports)..where((i) => i.playlistId.equals(id))).get();
     await _repo.delete(id);
-    await forgetImportDownloadToo(await SharedPreferences.getInstance(), [for (final i in imports) i.id]);
+    await forgetImportDownloadToo(await openSharedPreferences(), [for (final i in imports) i.id]);
   }
 
   /// The playlists the user sees (hidden system ones left out).

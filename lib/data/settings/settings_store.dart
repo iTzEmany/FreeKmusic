@@ -13,6 +13,7 @@ import '../../services/daylist/daylist_slots.dart';
 import '../../services/daylist/mood_table.dart';
 import '../../services/online/youtube_service.dart' show AudioQuality, DownloadFormat;
 import '../../services/recognition/track_identity.dart' show kRecogVersion;
+import 'key_value_store.dart';
 import 'pref_keys.dart';
 
 export 'mobile_data_migration.dart';
@@ -543,17 +544,16 @@ const moveOfferSeenKey = PrefKeys.moveOfferSeen;
 const savedOnlinePlaylistPrefix = PrefKeys.savedOnlinePlaylistPrefix;
 
 class SettingsStore {
-  SettingsStore(this._prefs);
+  SettingsStore(SharedPreferences prefs) : _prefs = SharedPreferencesStore(prefs);
+  SettingsStore.withStore(this._prefs);
 
   String? readSavedOnlinePlaylist(String sourceUrl) => _prefs.getString('$savedOnlinePlaylistPrefix$sourceUrl');
 
   Future<void> writeSavedOnlinePlaylist(String sourceUrl, String uuid) =>
       _prefs.setString('$savedOnlinePlaylistPrefix$sourceUrl', uuid);
 
-  final SharedPreferences _prefs;
-
-  static Future<SettingsStore> open() async =>
-      SettingsStore(await SharedPreferences.getInstance());
+  final KeyValueStore _prefs;
+  static Future<SettingsStore> open() async => SettingsStore.withStore(await SharedPreferencesStore.open());
 
   /// D-665, once per device: an install from before streaming-first has `device` stored by [writeSettings];
   /// it moves to `stream`. Only the preference changes: no file is touched, nothing is downloaded.

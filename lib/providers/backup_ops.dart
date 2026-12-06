@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../data/settings/key_value_store.dart';
 
 import '../core/app_log.dart';
 import '../core/paths.dart';
@@ -70,7 +70,7 @@ class BackupOps {
       _ref.read(databaseProvider),
       Directory(await coversDir()),
       dislikes: _ref.read(dislikeStoreProvider),
-      prefs: await SharedPreferences.getInstance(),
+      prefs: await openSharedPreferences(),
       themeDir: await themeDir(),
     );
     await _ref

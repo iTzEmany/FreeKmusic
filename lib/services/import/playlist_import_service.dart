@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/settings/key_value_store.dart';
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
@@ -376,13 +376,13 @@ class PlaylistImportService {
   static String _downloadTooKey(int id) => '$importDownloadTooPrefix$id';
 
   Future<void> _rememberDownloadToo(int id) async =>
-      (await SharedPreferences.getInstance()).setBool(_downloadTooKey(id), true);
+      (await openSharedPreferences()).setBool(_downloadTooKey(id), true);
 
   Future<bool> _wantsDownloadToo(int id) async =>
-      (await SharedPreferences.getInstance()).getBool(_downloadTooKey(id)) ?? false;
+      (await openSharedPreferences()).getBool(_downloadTooKey(id)) ?? false;
 
   Future<void> _forgetDownloadToo(int id) async =>
-      (await SharedPreferences.getInstance()).remove(_downloadTooKey(id));
+      (await openSharedPreferences()).remove(_downloadTooKey(id));
 
   // ---- sync ---------------------------------------------------------------
 

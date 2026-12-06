@@ -13,7 +13,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'data/settings/key_value_store.dart';
 
 import 'app.dart';
 import 'core/app_log.dart';
@@ -126,7 +126,7 @@ Future<void> main(List<String> args) async {
 
   if (kPerfProbe) PerfProbe.mark('binding', sinceMain);
   // A restore chosen in the last run replaces the database before it is opened.
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = await openSharedPreferences();
   try {
     await applyPendingRestore(
       dbFile: await databaseFile(),
@@ -266,7 +266,7 @@ Future<void> main(List<String> args) async {
   // Home-screen widget and quick tile (Android): fed from here, not from the
   // UI, because the player outlives the activity.
   if (Platform.isAndroid) {
-    final bridge = PrefsWidgetBridge(await SharedPreferences.getInstance());
+    final bridge = PrefsWidgetBridge(await openSharedPreferences());
     WidgetSync(
       tracks: handler.currentTrackStream,
       playing: handler.playbackState.map((s) => s.playing).distinct(),
