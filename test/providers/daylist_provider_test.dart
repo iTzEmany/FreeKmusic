@@ -228,7 +228,7 @@ void main() {
         ? DateTime(2026, 11, 9, 21, 59, 59)
         : DateTime(2026, 11, 9, 22, 0, 1);
     final c = open();
-    c.listen(daylistProvider, (_, __) {});
+    c.listen(daylistProvider, (_, _) {});
     final end = DateTime.now().add(const Duration(seconds: 40));
     while (c.read(daylistProvider).value?.slotIndex != 5 &&
         DateTime.now().isBefore(end)) {
