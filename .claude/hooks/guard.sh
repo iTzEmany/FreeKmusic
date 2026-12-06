@@ -21,9 +21,61 @@ inside() {
   case $p in
   "$proj" | "$proj"/*) return 0 ;;
   /tmp/claude-*) return 0 ;;
-  "$HOME/.claude/projects/$(sed 's|[/.]|-|g' <<<"$proj")/memory"/*) return 0 ;; # memoria di Claude Code per questo progetto
+  "$HOME/.claude/pilot" | "$HOME/.claude/pilot"/*) return 0 ;; # stato di /pilot: obiettivo, piani, report del breaker
+  "$HOME/.claude/projects"/*/memory/*) return 0 ;; # memoria di Claude Code
   esac
   return 1
+}
+
+# Una riga per segmento di shell, senza apici né heredoc, con l'eventuale contenuto di bash -c/eval a parte.
+# Se il testo non si analizza (apici non chiusi) non stampa nulla: niente negato (fail open, come il resto).
+segments() {
+  python3 -I -c '
+import re, shlex, sys, os
+WRAP = {"env", "command", "time", "nohup", "exec", "nice", "builtin", "!", "{", "}", "then", "do", "else", "elif", "if", "while"}
+SH = {"sh", "bash", "zsh", "dash"}
+SEP = re.compile(r"[;&|()\n]")
+def segs(text, depth=0):
+    text = re.sub(r"<<-?[ \t]*([\"\x27]?)(\w+)\1[^\n]*\n.*?\n[ \t]*\2(?=\n|$)", "", text, flags=re.S)
+    text = re.sub(r"`([^`]*)`", r" __SUBST__ ( \1 ) ", text).replace("$(", " __SUBST__ ( ")
+    lex = shlex.shlex(text, posix=True, punctuation_chars=";&|()<>\n")
+    lex.whitespace = " \t\r"
+    lex.whitespace_split = True
+    out, cur, prev = [], [], ""
+    def flush(sep):
+        nonlocal cur, prev
+        while cur and (re.match(r"\w+=", cur[0]) or cur[0] in WRAP):
+            cur = cur[1:]
+        if cur:
+            cmd = os.path.basename(cur[0])
+            cur = [cmd] + cur[1:]
+            if cmd in SH and prev in ("curl", "wget"):
+                out.append("curlsh")
+            out.append(" ".join(cur).replace("\n", " "))
+            if depth < 3:
+                if cmd in SH:
+                    for i, t in enumerate(cur[1:-1], 1):
+                        if re.fullmatch(r"-[a-z]*c[a-z]*", t):
+                            out.extend(segs(cur[i + 1], depth + 1))
+                elif cmd == "eval":
+                    out.extend(segs(" ".join(cur[1:]), depth + 1))
+        prev = os.path.basename(cur[0]) if cur and sep == "|" else ""
+        cur = []
+    for tok in lex:
+        if tok and SEP.search(tok) and not re.search(r"[^;&|()<>\n]", tok):
+            if re.fullmatch(r"[<>]+", tok):
+                cur.append(tok)
+            else:
+                flush(tok[-1] if tok.startswith("|") and tok != "||" else "")
+        else:
+            cur.append(tok)
+    flush("")
+    return out
+try:
+    print("\n".join(segs(sys.stdin.read())))
+except Exception:
+    pass
+' <<<"$1"
 }
 
 case $tool in
@@ -36,32 +88,57 @@ Edit | Write | MultiEdit | NotebookEdit)
 Bash)
   c=$(jq -r '.tool_input.command // empty' <<<"$input")
   [ -n "$c" ] || exit 0
-  grep -Eq '(^|[;&|[:space:]])sudo([[:space:]]|$)' <<<"$c" && deny "sudo: mettilo in «Tocca a te» per l'utente."
-  if grep -Eq 'git[[:space:]]+push' <<<"$c"; then
-      grep -Eq '(--force|--force-with-lease|--force-if-includes|[[:space:]]-[a-zA-Z]*f([[:space:]]|$)|--delete|[[:space:]]-d([[:space:]]|$)|--mirror|--prune|[[:space:]]\+[^[:space:]]+|[[:space:]]:[^[:space:]]+)' <<<"$c" && deny "git push forzato, che cancella o in mirror: negato."
-  fi
-  grep -Eq 'git[[:space:]]+(reset[[:space:]]+--hard|clean|checkout[[:space:]]+(--[[:space:]]+)?\.)' <<<"$c" && deny "comando git distruttivo: usa un'alternativa non distruttiva."
-  grep -Eq '(^|[;&|[:space:]])git[[:space:]]+stash' <<<"$c" && deny "git stash nell'albero condiviso porta via il lavoro degli altri agenti: committa i tuoi file con git commit -- <file>, o usa un worktree."
-  # dart format solo su file .dart elencati (D-434): una cartella riformatterebbe centinaia di file non tuoi
-  if grep -Eq '(^|[;&|[:space:]])dart[[:space:]]+format' <<<"$c"; then
-    args=$(grep -Eo 'dart[[:space:]]+format[^;&|]*' <<<"$c" | head -1 | sed -E 's/^dart[[:space:]]+format//')
-    args=$(tr -d "\"'" <<<"$args")
-    case $args in *'$('* | *'`'*) args="" ;; esac # file da una sostituzione (git diff --name-only): non verificabili qui
-    for tok in $args; do
-      case $tok in -* | *.dart | [0-9]*) ;; *) deny "dart format solo su file .dart elencati, mai su cartelle ($tok, D-434)." ;; esac
-    done
-    [ -z "$args" ] || grep -Eq '\.dart([[:space:]]|$)' <<<"$args" || deny "dart format senza file .dart elencati: indica i file che hai toccato (D-434)."
-  fi
-  grep -Eq '(curl|wget)[^|]*\|[[:space:]]*(ba)?sh' <<<"$c" && deny "esecuzione di script scaricati negata."
-  grep -Eq '(^|[[:space:]])(mkfs|dd[[:space:]]+if=|shutdown|reboot)' <<<"$c" && deny "comando di sistema negato."
-  # rm ricorsivo: ogni argomento deve stare dentro il progetto o nello scratchpad
-  if grep -Eq '(^|[;&|[:space:]])rm[[:space:]]+(-[a-zA-Z]*[rR]|--recursive)' <<<"$c"; then
-    for tok in $c; do
-      case $tok in -* | rm | "&&" | ";" | "|") continue ;; esac
-      case $tok in *'$'* | '~'* | '*') deny "rm -r con percorso non verificabile ($tok)." ;; esac
-      case $tok in /* | ./* | ../* | [a-zA-Z0-9_.]*) inside "$tok" || deny "rm -r fuori dal progetto negato ($tok)." ;; esac
-    done
-  fi
+  # Le regole guardano la parola di comando di ogni segmento della riga (; && || | a capo, anche dentro
+  # $(...), bash -c '...', eval): testo tra apici e heredoc non è mai un comando. Limiti: il testo di un
+  # heredoc dato a una shell non è controllato; un $(...) dentro apici doppi è testo.
+  while IFS= read -r seg; do
+    [ -n "$seg" ] || continue
+    cmd=${seg%% *}
+    case $cmd in
+    sudo) deny "sudo: mettilo in «Tocca a te» per l'utente." ;;
+    curlsh) deny "esecuzione di script scaricati negata." ;;
+    mkfs* | shutdown | reboot) deny "comando di sistema negato." ;;
+    dd) grep -Eq '[[:space:]]if=' <<<"$seg" && deny "comando di sistema negato." ;;
+    git)
+      # sottocomando = primo token che non è un'opzione (-C e -c prendono un valore)
+      sub="" rest="" skip=0
+      for tok in ${seg#git}; do
+        if [ -n "$sub" ]; then rest="$rest $tok"; continue; fi
+        if [ $skip = 1 ]; then skip=0; continue; fi
+        case $tok in -C | -c) skip=1 ;; -*) ;; *) sub=$tok ;; esac
+      done
+      case $sub in
+      push) grep -Eq '(--force|--force-with-lease|--force-if-includes|[[:space:]]-[a-zA-Z]*f([[:space:]]|$)|--delete|[[:space:]]-d([[:space:]]|$)|--mirror|--prune|[[:space:]]\+[^[:space:]]+|[[:space:]]:[^[:space:]]+)' <<<"$rest" && deny "git push forzato, che cancella o in mirror: negato." ;;
+      reset) case $rest in *' --hard'*) deny "comando git distruttivo: usa un'alternativa non distruttiva." ;; esac ;;
+      clean) deny "comando git distruttivo: usa un'alternativa non distruttiva." ;;
+      checkout) grep -Eq '^([[:space:]]+--)?[[:space:]]+\.$' <<<"$rest" && deny "comando git distruttivo: usa un'alternativa non distruttiva." ;;
+      stash) deny "git stash nell'albero condiviso porta via il lavoro degli altri agenti: committa i tuoi file con git commit -- <file>, o usa un worktree." ;;
+      esac
+      ;;
+    dart)
+      # dart format solo su file .dart elencati (D-434): una cartella riformatterebbe centinaia di file non tuoi
+      case $seg in 'dart format'*)
+        args=${seg#dart format}
+        case $args in *__SUBST__*) args="" ;; *) [ -n "$args" ] || deny "dart format senza file .dart elencati: indica i file che hai toccato (D-434)." ;; esac # file da una sostituzione (git diff --name-only): non verificabili qui
+        for tok in $args; do
+          case $tok in -* | *.dart | [0-9]*) ;; *) deny "dart format solo su file .dart elencati, mai su cartelle ($tok, D-434)." ;; esac
+        done
+        [ -z "$args" ] || grep -Eq '\.dart([[:space:]]|$)' <<<"$args" || deny "dart format senza file .dart elencati: indica i file che hai toccato (D-434)."
+        ;;
+      esac
+      ;;
+    rm)
+      # rm ricorsivo: ogni argomento deve stare dentro il progetto o nello scratchpad
+      if grep -Eq '^rm[[:space:]]+(-[a-zA-Z]*[rR]|--recursive)' <<<"$seg"; then
+        for tok in $seg; do
+          case $tok in -* | rm) continue ;; esac
+          case $tok in *'$'* | '~'* | '*') deny "rm -r con percorso non verificabile ($tok)." ;; esac
+          case $tok in /* | ./* | ../* | [a-zA-Z0-9_.]*) inside "$tok" || deny "rm -r fuori dal progetto negato ($tok)." ;; esac
+        done
+      fi
+      ;;
+    esac
+  done < <(segments "$c")
   ;;
 esac
 exit 0
