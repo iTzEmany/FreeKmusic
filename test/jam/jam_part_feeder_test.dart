@@ -143,6 +143,33 @@ void main() {
     expect(host.items.where((i) => i.partKey == '1'), hasLength(1));
   });
 
+  test('unreachable (reply lost), a host that is several versions ahead: one copy in the Jam', () async {
+    var host = const JamState(
+        version: 1, hostDeviceId: 'a', outputDeviceId: 'a', mode: JamMode.together);
+    var lose = true;
+    final f = JamPartFeeder(
+      ownId: 'a',
+      part: ['1'],
+      send: (c) async {
+        final r = applyCommand(host, c, from: 'a', nowMs: 0);
+        host = r.state!;
+        if (lose) {
+          lose = false;
+          return const JamResult.fail(JamError.unreachable); // applied, answer lost
+        }
+        return r;
+      },
+      itemOf: (k) async => fedItem(k),
+      suggest: (_) async => null,
+    );
+    await f.update(st(1));
+    host = applyCommand(host, const JamCommand.setMode(JamMode.together), from: 'a', nowMs: 0).state!;
+    await f.update(st(2));
+    await f.update(st(3));
+    await f.update(host);
+    expect(host.items.where((i) => i.partKey == '1'), hasLength(1));
+  });
+
   test('itemOf failing once: the key stays in the part and is tried again', () async {
     var n = 0;
     final sent = <String>[];

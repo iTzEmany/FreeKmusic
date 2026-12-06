@@ -645,7 +645,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
           AppLog.w('continue: the queue took too long to start, put back');
           _applyGen++; // the late apply puts back by itself if it lands
           _undo = _undoAt = null;
-          await _revert(before);
+          if (!await _revert(before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
           rethrow; // _guard shows «did not answer»: never «Continua da»
         }
         if (applied == null) {
@@ -656,7 +656,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         } on Object {
           // The other side did not confirm: both stay as they were.
           if (identical(_undo, applied.before)) _undo = _undoAt = null;
-          await _revert(applied.before);
+          if (!await _revert(applied.before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
           rethrow;
         }
         if (_listeningOnId == peerId) _listeningOnId = _listeningOnName = null;

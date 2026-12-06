@@ -14,8 +14,12 @@ Future<void> pauseAfterCrash(
   AppLog.e('import loop crashed', error, stack);
   try {
     for (final imp in await running()) {
-      await imports.setStatus(imp.id, ImportStatus.paused);
-      onPaused(imp.id);
+      try {
+        await imports.setStatus(imp.id, ImportStatus.paused);
+        onPaused(imp.id);
+      } on Object catch (e, st) {
+        AppLog.e('import loop crash: could not pause import ${imp.id}', e, st); // the others still get paused
+      }
     }
   } on Object catch (e, st) {
     AppLog.e('import loop crash: could not pause the imports', e, st);

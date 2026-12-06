@@ -68,4 +68,73 @@ void main() {
     expect(store.saveFailed.value, isFalse);
     await store.close();
   });
+
+  group('desktop file bridge', () {
+    late JsonFileStore store;
+    late Directory dir;
+    var fail = true;
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('savebridge');
+      fail = true;
+      store = await JsonFileStore.open(
+        dir,
+        debounce: Duration.zero,
+        writer: (_) async {
+          if (fail) throw const FileSystemException('disk full');
+        },
+      );
+      desktopSettingsFile = store;
+    });
+    tearDown(() async {
+      desktopSettingsFile = null;
+      await store.close();
+      await dir.delete(recursive: true);
+    });
+
+    test('the flag follows the file, and the listener goes with the provider', () async {
+      final c = ProviderContainer();
+      c.listen(settingsSaveFailedProvider, (_, _) {});
+      expect(c.read(settingsSaveFailedProvider), isFalse);
+      await store.setBool('a', true);
+      await store.flush();
+      expect(c.read(settingsSaveFailedProvider), isTrue);
+      fail = false;
+      await store.flush(force: true);
+      expect(c.read(settingsSaveFailedProvider), isFalse);
+      c.dispose();
+      fail = true;
+      await store.setBool('b', true);
+      await store.flush(); // would throw "disposed" if the listener were still attached
+      expect(store.saveFailed.value, isTrue);
+    });
+
+    test('a good in-memory write does not clear a failing file', () async {
+      final c = ProviderContainer(overrides: [settingsStoreProvider.overrideWithValue(SettingsStore.withStore(MemoryKeyValueStore()))]);
+      addTearDown(c.dispose);
+      c.listen(settingsSaveFailedProvider, (_, _) {});
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(compactMode: true));
+      await store.setBool('a', true);
+      await store.flush();
+      expect(c.read(settingsSaveFailedProvider), isTrue);
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(compactMode: false));
+      await c.read(settingsProvider.notifier).flush();
+      expect(c.read(settingsSaveFailedProvider), isTrue);
+    });
+  });
+
+  test('a store that refuses a key (false) is reported by writeSettings and raises the warning', () async {
+    final kv = _RefusingStore();
+    final c = ProviderContainer(overrides: [settingsStoreProvider.overrideWithValue(SettingsStore.withStore(kv))]);
+    addTearDown(c.dispose);
+    expect(await SettingsStore.withStore(kv).writeSettings(const AppSettings().copyWith(compactMode: true)), isFalse);
+    c.listen(settingsSaveFailedProvider, (_, _) {});
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(compactMode: true));
+    await c.read(settingsProvider.notifier).flush();
+    expect(c.read(settingsSaveFailedProvider), isTrue);
+  });
+}
+
+class _RefusingStore extends MemoryKeyValueStore {
+  @override
+  Future<bool> setBool(String key, bool value) async => false;
 }

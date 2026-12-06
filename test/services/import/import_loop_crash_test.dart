@@ -4,6 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/import_repository.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/services/import/import_crash.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/services/online/download_queue.dart';
 import 'package:drift/native.dart';
@@ -54,4 +55,29 @@ void main() {
     expect((await imports.get(id))!.state, ImportStatus.paused);
     expect(events.map((e) => e.kind), contains(ImportEventKind.failing));
   });
+
+  test('one import that cannot be paused does not leave the others running', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = _FailingFirst(db);
+    PlaylistImport imp(int id) => PlaylistImport(
+          id: id, playlistId: 1, sourceName: 'S', status: ImportStatus.running.index, createdAt: 0,
+          sourceKind: 'exportify', folderPath: null, numberFiles: false, linkOnly: false, planFirst: false, fetchCovers: false,
+        );
+    final told = <int>[];
+    await pauseAfterCrash(StateError('x'), StackTrace.empty, () async => [imp(1), imp(2), imp(3)], repo, told.add);
+    expect(repo.paused, [2, 3]);
+    expect(told, [2, 3]);
+  });
+}
+
+class _FailingFirst extends ImportRepository {
+  _FailingFirst(super.db);
+  final paused = <int>[];
+
+  @override
+  Future<void> setStatus(int importId, ImportStatus status) async {
+    if (importId == 1) throw StateError('db busy');
+    paused.add(importId);
+  }
 }

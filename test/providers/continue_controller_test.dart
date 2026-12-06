@@ -339,6 +339,30 @@ void main() {
     expect(client.released, 0);
   });
 
+  test('the initiator that cannot put its queue back says so (timeout and unconfirmed release)', () async {
+    final seen = <ContinueOutcome>[];
+    final sub = ctl().arrivals.listen(seen.add);
+    addTearDown(sub.cancel);
+    client.remote = remoteSnap();
+    player.hangWrites = true; // the apply times out, and so does the put-back
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.timeout);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.map((o) => o.failure), [ContinueFailure.notRestored]);
+
+    player.hangWrites = false;
+    seen.clear();
+    client.failRelease = ContinueFailure.timeout;
+    final gate = Completer<void>();
+    client.releaseGate = gate.future;
+    final f = ctl().takeFrom('b');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    player.throwOnWrite = true; // the put-back after the unconfirmed release fails
+    gate.complete();
+    expect((await f).failure, ContinueFailure.timeout);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.map((o) => o.failure), [ContinueFailure.notRestored]);
+  });
+
   test('skipped: missing local tracks are counted, the rest plays; a missing current moves to the next', () async {
     client.remote = remoteSnap(titles: const ['a', 'gone', 'c', 'd'], index: 1);
     final out = await ctl().takeFrom('b');

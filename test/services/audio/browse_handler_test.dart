@@ -1,4 +1,4 @@
-import 'package:audio_service/audio_service.dart' show AudioProcessingState;
+import 'package:audio_service/audio_service.dart' show AudioProcessingState, AudioServiceShuffleMode;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -90,6 +90,22 @@ void main() {
     final st = handler.playbackState.value;
     expect(st.processingState, AudioProcessingState.error);
     expect(st.errorMessage, contains('radio:x'));
+  });
+
+  test('the car error clears on the next shuffle change, and is not shown while something plays', () async {
+    handler.browse = _ThrowingTree(DbBrowseSource(
+        TrackRepository(db), LibraryQueries(db), PlaylistRepository(db)));
+    await handler.playFromMediaId('radio:x');
+    expect(handler.playbackState.value.processingState, AudioProcessingState.error);
+    await handler.setShuffleMode(AudioServiceShuffleMode.all);
+    expect(handler.playbackState.value.processingState, isNot(AudioProcessingState.error));
+
+    final ids = (await TrackRepository(db).musicLight()).map((t) => t.id).toList();
+    await handler.playQueue(ids, 0);
+    await handler.play();
+    expect(handler.playbackState.value.playing, isTrue);
+    await handler.playFromMediaId('radio:x');
+    expect(handler.playbackState.value.processingState, isNot(AudioProcessingState.error));
   });
 
   test('choosing a saved station in the browser plays the saved list from it', () async {

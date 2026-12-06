@@ -328,6 +328,7 @@ void main() {
     final o = _offer('o3', streams: [stream(ykey(1))], playlist: plOf([st(ykey(1))], name: 'Mix'));
     await c.read(shareHubProvider.notifier).accept(o);
     expect(o.status, OfferStatus.failed);
+    expect(c.read(shareHubProvider).error, LanError.failed); // the user sees it too
   });
 
   group('PlaylistParts rules', () {

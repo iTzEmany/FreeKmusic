@@ -260,7 +260,7 @@ class JamPartFeeder {
           drop();
           return true;
         }
-        if (e == JamError.notFound) {
+        if (e == JamError.notFound || e == JamError.unreachable) {
           unsure(); // transport error: the host may have applied it
         } else {
           putBack(); // full, ended: a real answer, try again later

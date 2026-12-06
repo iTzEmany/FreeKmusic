@@ -32,5 +32,6 @@ Future<void> persistOrWarn(Ref ref, Future<Object?> Function() write, String wha
     failed = true;
     AppLog.w('could not save $what', e, st);
   }
-  if (ref.mounted) ref.read(settingsSaveFailedProvider.notifier).set(failed);
+  // On the desktop the file's own saveFailed drives the flag: a good in-memory write must not clear a failing disk.
+  if (ref.mounted && desktopSettingsFile == null) ref.read(settingsSaveFailedProvider.notifier).set(failed);
 }
