@@ -11,6 +11,7 @@ import '../../../providers/youtube_providers.dart';
 import '../../../services/online/youtube_service.dart';
 import '../../../services/shuffle_plus/suggestion_log.dart';
 import '../../widgets/confirm.dart';
+import '../../widgets/show_msg.dart';
 import '../../widgets/async_body.dart' show RowsLoading;
 import '../../widgets/empty_state.dart';
 import '../online/online_song_row.dart';
@@ -117,8 +118,11 @@ class _SuggestionRow extends ConsumerWidget {
       square: true,
       onQueue: () => queueOnline(context, ref, result),
       note: l.suggestionsRowNote(record.seedTitle, suggestionOutcomeText(l, record.outcome)),
-      onDownload: () {
-        ref.read(libraryAdderProvider).add(result);
+      onDownload: () async {
+        final now = await ref.read(libraryAdderProvider).add(result);
+        if (!context.mounted) return;
+        showMsg(context, now == null ? l.libraryAddFailed : now ? l.addedToLibrary : l.suggestionDownloadStarted);
+        if (now == null) return; // failed: the snackbar said so, the record stays as it was
         ref.read(suggestionLogProvider).setOutcome(result.id, SuggestionOutcome.downloaded);
         ref.invalidate(suggestionRecordsProvider);
       },

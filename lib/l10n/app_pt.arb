@@ -3908,6 +3908,8 @@
   "ytDownloadOnDevice": "Transferir para o dispositivo",
   "libraryFilterLabel": "Filtro da biblioteca",
   "libraryAddFailed": "Não foi possível adicionar a música à biblioteca",
+  "libraryAddedSomeFailed": "{added} adicionadas à biblioteca, {failed} com falha",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 música adicionada à biblioteca} other{{count} músicas adicionadas à biblioteca}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} adicionadas à biblioteca, {skipped} já existentes ou em curso",

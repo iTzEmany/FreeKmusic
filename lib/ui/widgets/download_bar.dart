@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
+import '../../core/fire_and_log.dart';
+import '../../providers/library_add_providers.dart';
 import '../../providers/youtube_providers.dart' show downloadsProvider;
+import '../../services/online/youtube_service.dart' show YtResult;
+import 'show_msg.dart';
 import '../../services/online/download_queue.dart';
 import '../theme/tokens.dart';
 
@@ -171,5 +175,61 @@ class _Block extends StatelessWidget {
     ),
     alignment: Alignment.center,
     child: child,
+  );
+}
+
+/// Starts a download for each of [picked] (in this order) that is not already
+/// in the library or on its way, and says how many started and how many not.
+Future<void> startOnlineDownloads(
+  BuildContext context,
+  WidgetRef ref,
+  Iterable<YtResult> picked,
+) async {
+  final l = context.l10n;
+  final adder = ref.read(libraryAdderProvider);
+  final streaming = adder.streaming;
+  final busy = {
+    for (final d in ref.read(downloadsProvider))
+      if (d.status == DownloadStatus.queued ||
+          d.status == DownloadStatus.downloading ||
+          d.status == DownloadStatus.waitingRetry)
+        d.result.id,
+  };
+  var skipped = 0;
+  final adds = <Future<bool?>>[];
+  for (final r in picked) {
+    if (adder.alreadyThere(r.id, r.source) || busy.contains(r.id)) {
+      skipped++;
+      continue;
+    }
+    adds.add(adder.add(r));
+  }
+  // Report only what was really saved: a null is a failed add.
+  final results = await Future.wait(adds);
+  final started = results.where((x) => x != null).length;
+  final failed = results.length - started;
+  if (!context.mounted) return;
+  if (failed > 0) {
+    showMsg(
+      context,
+      started == 0 ? l.libraryAddFailed : l.libraryAddedSomeFailed(started, failed),
+      action: SnackBarAction(
+        label: l.retry,
+        onPressed: () => fireAndLog(startOnlineDownloads(context, ref, picked), 'retry bulk download'),
+      ),
+    );
+    return;
+  }
+  showMsg(
+    context,
+    started == 0
+        ? l.ytNothingToDownload
+        : streaming
+        ? (skipped == 0
+              ? l.libraryAddedMany(started)
+              : l.libraryAddedSkipped(started, skipped))
+        : skipped == 0
+        ? l.ytDownloadsStarted(started)
+        : l.ytDownloadsSkipped(started, skipped),
   );
 }

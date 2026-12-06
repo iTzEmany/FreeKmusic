@@ -7675,6 +7675,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível adicionar a música à biblioteca';
 
   @override
+  String libraryAddedSomeFailed(int added, int failed) {
+    return '$added adicionadas à biblioteca, $failed com falha';
+  }
+
+  @override
   String libraryAddedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

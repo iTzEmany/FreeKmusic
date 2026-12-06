@@ -12,7 +12,7 @@ import '../../../services/online/download_queue.dart';
 import '../../../services/online/youtube_service.dart';
 import '../../../providers/player_providers.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/track_actions.dart' show showOnlineActions;
+import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;
 import '../../widgets/track_row.dart' show SwipeToQueue, trackRowWide;
 import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, playMixedAndOpen;
 import '../../widgets/download_bar.dart';
@@ -27,6 +27,8 @@ import '../../widgets/action_catalog.dart';
 import '../../widgets/context_menu.dart' show ContextMenuKey;
 import '../../../core/platform.dart' show isDesktop;
 
+export '../../widgets/download_bar.dart' show startOnlineDownloads;
+
 const kOnlineRowHeight = 72.0;
 
 /// The row grows with the text scale so its three text lines never overflow;
@@ -34,46 +36,6 @@ const kOnlineRowHeight = 72.0;
 double onlineRowExtentOf(BuildContext context) =>
     kOnlineRowHeight *
     (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
-
-/// Starts a download for each of [picked] (in this order) that is not already
-/// in the library or on its way, and says how many started and how many not.
-void startOnlineDownloads(
-  BuildContext context,
-  WidgetRef ref,
-  Iterable<YtResult> picked,
-) {
-  final l = context.l10n;
-  final adder = ref.read(libraryAdderProvider);
-  final streaming = adder.streaming;
-  final busy = {
-    for (final d in ref.read(downloadsProvider))
-      if (d.status == DownloadStatus.queued ||
-          d.status == DownloadStatus.downloading ||
-          d.status == DownloadStatus.waitingRetry)
-        d.result.id,
-  };
-  var started = 0, skipped = 0;
-  for (final r in picked) {
-    if (adder.alreadyThere(r.id, r.source) || busy.contains(r.id)) {
-      skipped++;
-      continue;
-    }
-    adder.add(r);
-    started++;
-  }
-  showMsg(
-    context,
-    started == 0
-        ? l.ytNothingToDownload
-        : streaming
-        ? (skipped == 0
-              ? l.libraryAddedMany(started)
-              : l.libraryAddedSkipped(started, skipped))
-        : skipped == 0
-        ? l.ytDownloadsStarted(started)
-        : l.ytDownloadsSkipped(started, skipped),
-  );
-}
 
 /// Tap on an online row: streams it and opens the player; the controller
 /// sends it to the shared queue instead when a Jam is on (D-89), then no player opens.
@@ -173,7 +135,7 @@ class OnlineSongTile extends ConsumerWidget {
       onQueue: () => queueOnline(context, ref, result),
       onMore: () => showOnlineActions(context, ref, result),
       onMoreAt: (at) => showOnlineActions(context, ref, result, at: at),
-      onDownload: () => ref.read(libraryAdderProvider).add(result),
+      onDownload: () => downloadOnline(context, inLibrary: false, start: () => ref.read(libraryAdderProvider).add(result)),
     );
   }
 }

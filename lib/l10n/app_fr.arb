@@ -3932,6 +3932,8 @@
   "ytDownloadOnDevice": "Télécharger sur l’appareil",
   "libraryFilterLabel": "Filtre de la bibliothèque",
   "libraryAddFailed": "Impossible d’ajouter le titre à la bibliothèque",
+  "libraryAddedSomeFailed": "{added} ajoutés à la bibliothèque, {failed} en échec",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 titre ajouté à la bibliothèque} other{{count} titres ajoutés à la bibliothèque}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} ajoutés à la bibliothèque, {skipped} déjà présents ou en cours",

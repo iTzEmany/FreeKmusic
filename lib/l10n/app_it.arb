@@ -4434,6 +4434,8 @@
   "ytDownloadOnDevice": "Scarica sul dispositivo",
   "libraryFilterLabel": "Filtro della libreria",
   "libraryAddFailed": "Non sono riuscito ad aggiungere il brano alla libreria",
+  "libraryAddedSomeFailed": "{added} aggiunti alla libreria, {failed} non riusciti",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 brano aggiunto alla libreria} other{{count} brani aggiunti alla libreria}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} aggiunti alla libreria, {skipped} già presenti o in corso",

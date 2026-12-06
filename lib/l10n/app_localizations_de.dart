@@ -7699,6 +7699,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Titel konnte nicht zur Mediathek hinzugefügt werden';
 
   @override
+  String libraryAddedSomeFailed(int added, int failed) {
+    return '$added zur Mediathek hinzugefügt, $failed fehlgeschlagen';
+  }
+
+  @override
   String libraryAddedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

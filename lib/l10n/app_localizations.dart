@@ -12199,6 +12199,12 @@ abstract class AppLocalizations {
   /// **'Non sono riuscito ad aggiungere il brano alla libreria'**
   String get libraryAddFailed;
 
+  /// No description provided for @libraryAddedSomeFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'{added} aggiunti alla libreria, {failed} non riusciti'**
+  String libraryAddedSomeFailed(int added, int failed);
+
   /// No description provided for @libraryAddedMany.
   ///
   /// In it, this message translates to:

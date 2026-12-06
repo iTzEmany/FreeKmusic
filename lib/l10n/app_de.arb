@@ -3722,6 +3722,8 @@
   "ytDownloadOnDevice": "Auf das Gerät herunterladen",
   "libraryFilterLabel": "Bibliotheksfilter",
   "libraryAddFailed": "Der Titel konnte nicht zur Mediathek hinzugefügt werden",
+  "libraryAddedSomeFailed": "{added} zur Mediathek hinzugefügt, {failed} fehlgeschlagen",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 Titel zur Mediathek hinzugefügt} other{{count} Titel zur Mediathek hinzugefügt}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} zur Mediathek hinzugefügt, {skipped} bereits vorhanden oder in Arbeit",

@@ -23,7 +23,7 @@ import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/segmented_blocks.dart';
-import '../../widgets/track_actions.dart' show showOnlineActions;
+import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;
 import '../../theme/app_theme.dart' show trackRowExtentOf;
 import '../../widgets/track_row.dart';
 import '../library/library_results.dart' show SearchTracksScreen;
@@ -343,7 +343,7 @@ class SmartRow extends ConsumerWidget {
       onLongPress: pick.onLongPress,
       onQueue: () => queueOnline(context, ref, r),
       onMore: () => showOnlineActions(context, ref, r),
-      onDownload: () => ref.read(libraryAdderProvider).add(r),
+      onDownload: () => downloadOnline(context, inLibrary: false, start: () => ref.read(libraryAdderProvider).add(r)),
       onArtistTap: onArtistTap == null || who < 0 || who >= r.artists.length
           ? null
           : () => onArtistTap!(

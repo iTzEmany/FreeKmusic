@@ -7729,6 +7729,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d’ajouter le titre à la bibliothèque';
 
   @override
+  String libraryAddedSomeFailed(int added, int failed) {
+    return '$added ajoutés à la bibliothèque, $failed en échec';
+  }
+
+  @override
   String libraryAddedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
