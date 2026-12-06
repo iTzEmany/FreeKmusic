@@ -130,6 +130,15 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
+  // Polls the row, not the file: on Windows reading the file while it is
+  // replaced fails with errno 32 and breaks the install.
+  Future<void> waitStamped(int id) async {
+    final end = DateTime.now().add(const Duration(seconds: 10));
+    while ((await TrackRepository(db).getById(id))!.mtimeMs == 1 && DateTime.now().isBefore(end)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
+
   Future<Track> add(String dir, String name) async {
     final path = p.join(dir, name);
     File(path).writeAsStringSync(jsonEncode({'title': 'Old'}));
@@ -232,10 +241,7 @@ void main() {
     playing = null;
     playingStream.add(null);
     // The deferred write is not awaitable: wait until its stamp is stored.
-    final end = DateTime.now().add(const Duration(seconds: 5));
-    while (_tags(t.path)['title'] != 'Poetica' && DateTime.now().isBefore(end)) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    await waitStamped(t.id);
     expect(writer.calls, 1);
     expect(_tags(t.path)['title'], 'Poetica');
   });
