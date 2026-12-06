@@ -14,7 +14,7 @@ import '../../../providers/player_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/track_actions.dart' show showOnlineActions;
 import '../../widgets/track_row.dart' show SwipeToQueue, trackRowWide;
-import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen;
+import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, playMixedAndOpen;
 import '../../widgets/download_bar.dart';
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
 import '../../widgets/format_utils.dart';
@@ -85,6 +85,17 @@ void tapOnline(BuildContext context, WidgetRef ref, YtResult r) {
   );
 }
 
+/// The online list a row belongs to; the row's `index` is its place in [songs].
+typedef OnlineListSource = ({List<YtResult> songs, PlayContext context, Object listKey});
+
+/// Tap on a row inside an album, playlist or artist list: that list plays from the row with its
+/// own context and no radio; in a Jam only the song joins the shared queue.
+Future<void> tapOnlineInList(BuildContext context, WidgetRef ref, OnlineListSource list, int index) =>
+    ref.read(playerControllerProvider).inJam
+        ? queueOnline(context, ref, list.songs[index])
+        : playMixedAndOpen(context, ref, [for (final r in list.songs) (track: null, online: r, seedTitle: null)],
+            playContext: list.context, index: index, listKey: list.listKey);
+
 /// Swipe or «In coda» on an online row; says so only when it worked.
 Future<void> queueOnline(
   BuildContext context,
@@ -113,6 +124,7 @@ class OnlineSongTile extends ConsumerWidget {
     required this.selectionKey,
     this.ownedLocally = false,
     this.number,
+    this.list,
   });
 
   final YtResult result;
@@ -125,13 +137,16 @@ class OnlineSongTile extends ConsumerWidget {
   /// Place on the record, shown instead of the picture.
   final int? number;
 
+  /// The list the row plays when tapped; null: it plays alone with similar songs.
+  final OnlineListSource? list;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pick = watchOnlinePick(
       ref,
       selectionKey,
       index,
-      play: () => tapOnline(context, ref, result),
+      play: () => list == null ? tapOnline(context, ref, result) : tapOnlineInList(context, ref, list!, index),
     );
     final inLibrary =
         ownedLocally ||

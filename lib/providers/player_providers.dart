@@ -655,10 +655,10 @@ class PlayerController {
     _handler.addToQueue(id);
   }
 
-  /// Plays [list] in order; [shuffle] turns plain shuffle on (else off), never Shuffle+ (R-18).
-  /// [listKey]: the page's own mode decides instead (D-534).
+  /// Plays [list] in order as [context] (its album or playlist); [shuffle]: plain shuffle on (else off), never Shuffle+ (R-18); with [listKey] the page's own mode decides (D-534).
   Future<void> playOnlineList(
     List<YtResult> list, {
+    required PlayContext context,
     bool shuffle = false,
     Object? listKey,
   }) async {
@@ -667,7 +667,7 @@ class PlayerController {
     await playMixed(
       [for (final r in list) (track: null, online: r, seedTitle: null)],
       index: listKey == null ? (shuffle ? _random.nextInt(list.length) : 0) : null,
-      context: const PlayContext(PlayContextKind.search),
+      context: context,
       shuffle: listKey == null ? shuffle : null,
       listKey: listKey,
     );

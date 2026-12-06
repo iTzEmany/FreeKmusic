@@ -47,6 +47,8 @@ Piattaforme: Android usa ExoPlayer via just_audio; Linux e Windows usano libmpv 
 
 `PlayContextKind {album, artist, playlist, favorites, library, search, podcast, radio, daylist}` (in `lib/data/play_context_kind.dart`, riesportato da `player_providers.dart`) è solo in aggiunta: l'indice è salvato; l'unica lettura di un indice salvato è `PlayContextKind.fromIndex` (sconosciuto = `library`).
 
+**Liste online e contesto.** Un tocco su una riga di un album, di una playlist YouTube Music o dei brani di un artista (`OnlineSongTile.list` → `tapOnlineInList`) fa `playMixed(lista, index: riga, context: album|playlist|artist + nome, listKey: chiave della pagina)`: la coda è la lista intera, nessun `SimilarQueue`/radio. Il Play delle stesse pagine (`playOnlineList`) riceve il `PlayContext` dal chiamante. Solo il brano scelto in Cerca (`playFromSearch`) ha contesto `search` e il riempimento radio. Casuale+ resta escluso da una lista di soli brani online (`ShufflePlusBlock.online`, R-18): `playMixed` lo spegne; nel Jam il tocco accoda solo il brano.
+
 ### `PlayQueue` e blocco utente
 
 Campi: `_items`, `_keys` (chiavi mai riusate), `_natural` (ordine naturale per lo shuffle), `_history` (max 100), `_user` (blocco), `_currentFromUser`, `revision`.

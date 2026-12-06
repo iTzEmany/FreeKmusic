@@ -19,6 +19,8 @@ import '../support/fake_stream_preparer.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
 
+const _album = PlayContext(PlayContextKind.album, 'Wall');
+
 void main() {
   late AppDatabase db;
   late OnlineEntries online;
@@ -132,12 +134,29 @@ void main() {
 
   test('playOnlineList replaces the queue in order; shuffle never turns Shuffle+ on', () async {
     final list = [for (var i = 0; i < 5; i++) _r('v$i')];
-    await player.playOnlineList(list);
+    await player.playOnlineList(list, context: _album);
     expect([for (final i in handler.queueIds) online.entryOf(i)?.result.id],
         ['v0', 'v1', 'v2', 'v3', 'v4']);
-    await player.playOnlineList(list, shuffle: true);
+    expect(playContextOf(handler)?.kind, PlayContextKind.album);
+    expect(playContextOf(handler)?.name, 'Wall');
+    await player.playOnlineList(list, context: _album, shuffle: true);
     expect(handler.shuffleEnabled, isTrue);
     expect(plus, isFalse);
+  });
+
+  test('a row tapped in an online album plays the album from that song, with its context and no radio', () async {
+    var radio = 0;
+    player = PlayerController(handler, null,
+        libraryIdOf: (_) async => null, similarFill: (_) async { radio++; return null; });
+    final list = [for (var i = 0; i < 4; i++) _r('v$i')];
+    await player.playMixed([for (final r in list) (track: null, online: r, seedTitle: null)],
+        index: 2, context: _album, listKey: 'album-k');
+    expect([for (final i in handler.queueIds) online.entryOf(i)?.result.id], ['v0', 'v1', 'v2', 'v3']);
+    expect(online.entryOf(handler.queueIds[handler.currentIndex])?.result.id, 'v2');
+    expect(playContextOf(handler)?.kind, PlayContextKind.album);
+    expect(playContextOf(handler)?.name, 'Wall');
+    expect(player.isPlayingList('album-k'), isTrue);
+    expect(radio, 0);
   });
 
   test('playMixed queues library and online songs in the given order; shuffle keeps the same items', () async {
@@ -302,7 +321,7 @@ void main() {
 
   test('playOnlineList with shuffle starts at a random track, not always the first', () async {
     player = PlayerController(handler, null, random: _FixedRandom(3), libraryIdOf: (_) async => null);
-    await player.playOnlineList([for (var i = 0; i < 5; i++) _r('v$i')], shuffle: true);
+    await player.playOnlineList([for (var i = 0; i < 5; i++) _r('v$i')], context: _album, shuffle: true);
     expect(online.entryOf(handler.queueIds[handler.currentIndex])?.result.id, 'v3');
   });
 
@@ -313,7 +332,7 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
     final preparer = FakeStreamPreparer(TrackRepository(db), dir)..gates['youtube:v0'] = Completer<void>();
     handler.preparer = preparer;
-    final playing = player.playOnlineList([_r('v0'), _r('v1')]);
+    final playing = player.playOnlineList([_r('v0'), _r('v1')], context: _album);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(handler.shuffleEnabled, isFalse);
     expect(plus, isFalse);
@@ -324,7 +343,7 @@ void main() {
   test('playOnlineList without shuffle un-shuffles a queue that was shuffled', () async {
     await player.setShuffle(true);
     final list = [for (var i = 0; i < 5; i++) _r('v$i')];
-    await player.playOnlineList(list);
+    await player.playOnlineList(list, context: _album);
     expect([for (final i in handler.queueIds) online.entryOf(i)?.result.id],
         ['v0', 'v1', 'v2', 'v3', 'v4']);
     expect(handler.shuffleEnabled, isFalse);

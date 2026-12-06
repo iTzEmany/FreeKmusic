@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:codecore/core/constants.dart';
 import 'package:codecore/data/repositories/artist_alias_repository.dart';
 import 'package:codecore/providers/artist_all_songs_provider.dart';
+import 'package:codecore/providers/selection_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;
 import 'package:codecore/providers/ytm_catalog_providers.dart';
@@ -95,13 +96,15 @@ class _CountingCatalog extends FakeCatalog {
 class _Ctrl implements PlayerController {
   final calls = <String>[];
   @override
+  bool inJam = false;
+  @override
   Future<void> playMixed(
     List<MixItem> items, {
     int? index,
     PlayContext? context,
     bool? shuffle,
     Object? listKey,
-  }) async => calls.add('${items.length} index=$index key=$listKey');
+  }) async => calls.add('${items.length} index=$index ${context?.kind.name}/${context?.name} key=$listKey');
   @override
   Future<ShufflePlusBlock?> cycleListShuffle(
     Object key, {
@@ -796,9 +799,30 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('artist-play')));
     await tester.tap(find.byKey(const ValueKey('artist-shuffle')));
     expect(ctrl.calls, [
-      '1 index=null key=artist:Pink Floyd',
+      '1 index=null artist/Pink Floyd key=artist:Pink Floyd',
       'toggle artist:Pink Floyd plus=false',
     ]);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a top song tapped plays the page\'s top songs from it, with the artist context', (tester) async {
+    final ctrl = _Ctrl();
+    tester.view.physicalSize = const Size(600, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(
+      tester,
+      const ArtistPageScreen(artist: _ref),
+      extraOverrides: [
+        artistPageProvider.overrideWith((ref, id) async => CatalogResult(_full, DateTime(2026, 10, 22))),
+        playerControllerProvider.overrideWithValue(ctrl),
+      ],
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Money'));
+    await tester.pump();
+    expect(ctrl.calls, ['2 index=1 artist/Pink Floyd key=${SelectionKey.ytmArtistOf(_ref.id)}']);
     await h.dispose(tester);
   });
 
