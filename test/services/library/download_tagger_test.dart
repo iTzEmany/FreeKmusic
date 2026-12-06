@@ -278,11 +278,8 @@ void main() {
       tagger.dispose();
       tagger = make();
       await tagger.resumePending();
-      // The resumed write is not awaitable: poll (a fixed sleep was flaky under load).
-      final end = DateTime.now().add(const Duration(seconds: 10));
-      while (_tags(t.path)['artist'] == null && DateTime.now().isBefore(end)) {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      }
+      // The resumed write is not awaitable: wait until its stamp is stored.
+      await waitStamped(t.id);
       expect(_tags(t.path)['artist'], 'Cesare Cremonini');
     });
 
