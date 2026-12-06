@@ -20,6 +20,7 @@ App musicale **standalone** (nessun backend) in un'unica codebase Flutter per An
 | [`architettura/piattaforme.md`](architettura/piattaforme.md) | Android, Linux, Windows, Mac: canali nativi, permessi, differenze |
 | [`architettura/ui-e-design.md`](architettura/ui-e-design.md) | Token, componenti, schermate, accessibilità, movimento, lingue |
 | [`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md) | Test, CI, guardie, misure di prestazioni, script, rilascio |
+| [`flaky.md`](flaky.md) | Test instabili sotto carico: causa e rimedio |
 
 Le **trappole** (cose che hanno già fatto perdere tempo) stanno nella sezione «Trappole» di ogni documento d'area; il vecchio elenco unico è archiviato in [`storico/gotchas.md`](storico/gotchas.md).
 
