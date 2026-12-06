@@ -5282,10 +5282,10 @@
   "memoryClearTagCopiesBody": "Les copies des fichiers originaux enregistrées avant chaque modification des tags seront supprimées : vous ne pourrez plus restaurer les tags précédents. Les titres ne changent pas.",
   "memoryTagCopiesCleared": "Copies des tags supprimées",
   "moveReasonAlreadyThere": "déjà présent avec le même contenu : non recopié",
-  "restoreNewerApp": "Cette sauvegarde vient d'une version plus récente de FreeKmusic : mets l'appli à jour et réessaie.",
+  "restoreNewerApp": "Cette sauvegarde vient d’une version plus récente de FreeKmusic : mets l’appli à jour et réessaie.",
   "memoryBeforeRestore": "Copie avant la restauration",
-  "memoryBeforeRestoreHint": "L'ancienne base de données, gardée quelques démarrages",
-  "memoryClearBeforeRestoreTitle": "Supprimer la copie d'avant la restauration ?",
-  "memoryClearBeforeRestoreBody": "La base de données d'avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.",
+  "memoryBeforeRestoreHint": "L’ancienne base de données, gardée quelques démarrages",
+  "memoryClearBeforeRestoreTitle": "Supprimer la copie d’avant la restauration ?",
+  "memoryClearBeforeRestoreBody": "La base de données d’avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.",
   "memoryBeforeRestoreCleared": "Copie supprimée"
 }

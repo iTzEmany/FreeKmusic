@@ -10104,22 +10104,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get restoreNewerApp =>
-      'Cette sauvegarde vient d\'une version plus récente de FreeKmusic : mets l\'appli à jour et réessaie.';
+      'Cette sauvegarde vient d’une version plus récente de FreeKmusic : mets l’appli à jour et réessaie.';
 
   @override
   String get memoryBeforeRestore => 'Copie avant la restauration';
 
   @override
   String get memoryBeforeRestoreHint =>
-      'L\'ancienne base de données, gardée quelques démarrages';
+      'L’ancienne base de données, gardée quelques démarrages';
 
   @override
   String get memoryClearBeforeRestoreTitle =>
-      'Supprimer la copie d\'avant la restauration ?';
+      'Supprimer la copie d’avant la restauration ?';
 
   @override
   String get memoryClearBeforeRestoreBody =>
-      'La base de données d\'avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.';
+      'La base de données d’avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.';
 
   @override
   String get memoryBeforeRestoreCleared => 'Copie supprimée';
