@@ -181,7 +181,7 @@ void main() {
     expect(zip.findFile('theme/bg.jpg')!.content, [4, 2]);
   });
 
-  test('the zip holds manifest, settings, user data, database, covers and downloads', () async {
+  test('the zip holds manifest, settings, user data, database and covers (downloads.json is not backed up)', () async {
     final dl = File(p.join(dir.path, 'downloads.json'))
       ..writeAsStringSync('{"youtube:x":"/a.mp3"}');
     final out = p.join(dir.path, 'out.zip');
@@ -197,7 +197,6 @@ void main() {
       'settings.json',
       'user_data.json',
       'codecore.sqlite',
-      'downloads.json',
       'covers/a.jpg',
       'covers/b.bin',
     });

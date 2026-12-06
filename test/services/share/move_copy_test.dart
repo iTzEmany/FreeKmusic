@@ -367,6 +367,25 @@ void main() {
     expect(parts(), isEmpty);
   });
 
+  test('a lost journal: files already there with the same size and hash are not copied again, a different one is', () async {
+    final m = manifest([
+      (0, 'a.mp3', [1, 2, 3]),
+      (0, 'b.mp3', [4, 5, 6]),
+    ], ['/old']);
+    Directory(music).createSync(recursive: true);
+    File(p.join(music, 'a.mp3')).writeAsBytesSync([1, 2, 3]);
+    File(p.join(music, 'b.mp3')).writeAsBytesSync([7, 7, 7]); // same size, other content
+    final opened = <int>[];
+    final r = await copy(onOpen: opened.add).run(m);
+    expect(r.files[0].dest, p.join(music, 'a.mp3'));
+    expect(r.files[0].note, kNoteAlreadyThere);
+    expect(opened, [1], reason: 'nothing travelled for the identical file');
+    expect(File(p.join(music, 'a (2).mp3')).existsSync(), isFalse);
+    expect(File(p.join(music, 'b.mp3')).readAsBytesSync(), [7, 7, 7]);
+    expect(r.files[1].dest, p.join(music, 'b (2).mp3'));
+    expect(r.files[1].note, contains('renamedExists'));
+  });
+
   test('collision where the free name is a directory and a failed rename leave no .part', () async {
     final m = manifest([(0, 'a.mp3', [1, 2])], ['/old']);
     Directory(p.join(music, 'a.mp3')).createSync(recursive: true);

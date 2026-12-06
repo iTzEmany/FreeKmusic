@@ -59,7 +59,7 @@ size lib/data/repositories/track_repository.dart 1558
 size lib/data/settings/settings_store.dart 1113
 size lib/providers/continue_providers.dart 877
 size lib/providers/jam_providers.dart 1081
-size lib/providers/move_providers.dart 657
+size lib/providers/move_providers.dart 656
 size lib/providers/player_providers.dart 1109
 size lib/providers/share_hub.dart 1183
 size lib/providers/shuffle_plus_providers.dart 604

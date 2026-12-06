@@ -15,7 +15,9 @@ import 'move_manifest.dart';
 
 /// Codes of [MoveFileResult.note] for a renamed file (the UI maps them to text).
 const kNoteRenamedExists = 'renamedExists',
-    kNoteRenamedRefused = 'renamedRefused';
+    kNoteRenamedRefused = 'renamedRefused',
+    // The file was already at the destination with the same size and hash (a lost or unsaved journal): not copied again.
+    kNoteAlreadyThere = 'alreadyThere';
 
 enum MoveSkip { unreadable, hashMismatch, noSpace, writeFailed, cancelled }
 
@@ -324,6 +326,17 @@ class MoveCopy {
     }
     final segs = p.posix.split(f.relPath);
     var dest = p.joinAll([dir, ...segs]);
+    if (p.isWithin(dir, dest)) {
+      final there = await _alreadyThere(f, dest);
+      if (there != null) {
+        return MoveFileResult(
+          f.n,
+          dest: dest,
+          note: kNoteAlreadyThere,
+          sha: there,
+        );
+      }
+    }
     String? note;
     for (var attempt = 0; attempt < 2; attempt++) {
       if (!p.isWithin(dir, dest)) {
@@ -428,6 +441,21 @@ class MoveCopy {
       }
     }
     return MoveFileResult(f.n, skip: MoveSkip.writeFailed);
+  }
+
+  /// The hash of a file at [dest] that is the same as [f] (size and sha256), else null; a different file keeps the safe-name path.
+  Future<String?> _alreadyThere(MoveFile f, String dest) async {
+    try {
+      final file = File(dest);
+      if (!await file.exists() || await file.length() != f.size) return null;
+      final mine = (await sha256.bind(file.openRead()).first).toString();
+      return mine == (await sha(f.n)).toLowerCase() ? mine : null;
+    } on MoveException {
+      rethrow;
+    } on Object catch (e, st) {
+      AppLog.w('move: $dest could not be compared', e, st);
+      return null;
+    }
   }
 
   /// `<name>.part` next to [dest]; a shorter `.<n>.part` when that would pass the 255-byte name limit.

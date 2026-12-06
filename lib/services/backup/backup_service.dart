@@ -168,13 +168,12 @@ class BackupService {
       final themeImages = (themeDir?.existsSync() ?? false)
           ? [for (final f in themeDir!.listSync().whereType<File>()) f.path]
           : <String>[];
-      final downloads = downloadsFile.existsSync() ? downloadsFile.path : null;
       final dislikes = (dislikesFile?.existsSync() ?? false)
           ? dislikesFile!.path
           : null;
       final tmpPath = tmp.path;
       await Isolate.run(
-        () => _zip(outPath, tmpPath, covers, themeImages, downloads, dislikes),
+        () => _zip(outPath, tmpPath, covers, themeImages, dislikes),
       );
       onProgress?.call(1);
       return BackupSummary(
@@ -294,7 +293,6 @@ void _zip(
   String tmp,
   List<String> covers,
   List<String> themeImages,
-  String? downloads,
   String? dislikes,
 ) {
   final enc = ZipFileEncoder()..create(outPath);
@@ -302,7 +300,6 @@ void _zip(
     enc.addFileSync(File(p.join(tmp, name)), name);
   }
   enc.addFileSync(File(p.join(tmp, 'codecore.sqlite')), 'codecore.sqlite');
-  if (downloads != null) enc.addFileSync(File(downloads), 'downloads.json');
   if (dislikes != null) enc.addFileSync(File(dislikes), 'dislikes.json');
   for (final c in covers) {
     final level = _alreadyCompressed.contains(p.extension(c).toLowerCase())
