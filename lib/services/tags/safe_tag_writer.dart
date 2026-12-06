@@ -4,13 +4,17 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/uuid.dart';
+import '../memory/disk_space.dart';
 import 'tag_backups.dart';
 import 'tag_reader.dart';
+import 'tag_work_journal.dart';
 import 'tag_writer.dart';
 
-/// The only way tags reach a file: write on a copy, read the copy back,
-/// compare, save the original in [backups], then swap the copy in with a
-/// rename. Any failure leaves the original untouched.
+/// The only way tags reach a file: check the free space, write on a copy, read the copy back and
+/// compare, keep the original (a [backups] entry, or `<workDir>/<id>.orig` for files just created),
+/// record it all in a [TagWorkJournal], swap the copy in with the install, then read the destination
+/// back and compare its hash. Any failure puts the original back (verified); if even that fails the
+/// journal and the copy stay and [recoverInterrupted] retries at startup.
 class SafeTagWriter {
   SafeTagWriter({
     required this.writer,
@@ -19,7 +23,14 @@ class SafeTagWriter {
     required this.backups,
     this.rename,
     this.install,
-  });
+    this.freeSpace,
+  }) {
+    journal = TagWorkJournal(
+      dir: workDir,
+      install: install ?? (a, b) => installFile(a, b, rename: rename),
+      backups: backups,
+    );
+  }
 
   final TagWriter writer;
   final TagReader reader;
@@ -32,7 +43,23 @@ class SafeTagWriter {
   /// Replaces [installFile] where a rename cannot (Android MediaStore files).
   final Future<void> Function(String from, String to)? install;
 
+  /// Free bytes where [workDir] is; null (unknown) lets the write go on. Replaceable in tests.
+  final Future<int?> Function(String dir)? freeSpace;
+
+  late final TagWorkJournal journal;
+
+  /// Room kept on top of the two copies.
+  static const spaceMargin = 16 << 20;
+  static bool _spaceUnknownLogged = false;
+
   Future<void> _queue = Future.value();
+
+  /// Startup: finishes the writes a crash interrupted (see [TagWorkJournal.recover]); queued behind the running write.
+  Future<void> recoverInterrupted() {
+    final run = _queue.then((_) => journal.recover());
+    _queue = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
+  }
 
   static String formatOf(String path) =>
       p.extension(path).replaceFirst('.', '').toLowerCase();
@@ -71,6 +98,14 @@ class SafeTagWriter {
     ));
     try {
       await workDir.create(recursive: true);
+      final size = await File(path).length();
+      final free = await (freeSpace ?? (d) async => (await diskSpaceOf(d))?.freeBytes)(workDir.path);
+      if (free == null) {
+        if (!_spaceUnknownLogged) AppLog.i('free space unknown, tag write goes on');
+        _spaceUnknownLogged = true;
+      } else if (free < 2 * size + spaceMargin) {
+        throw TagWriteException(TagWriteReason.ioError, 'not enough free space ($free bytes)');
+      }
       final before = await reader.read(path);
       await File(path).copy(tmp.path);
       await writer.write(tmp.path, changes);
@@ -79,8 +114,31 @@ class SafeTagWriter {
       if (problem != null) {
         throw TagWriteException(TagWriteReason.verifyFailed, problem);
       }
-      if (backup) await backups.add(path);
-      await (install ?? (a, b) => installFile(a, b, rename: rename))(tmp.path, path);
+      final id = newUuid();
+      final String orig;
+      if (backup) {
+        orig = backups.dataFile(await backups.add(path)).path;
+      } else {
+        orig = p.join(workDir.path, '$id.orig');
+        await File(path).copy(orig);
+      }
+      final entry = await journal.begin(id: id, dest: path, orig: orig, tmp: tmp.path);
+      try {
+        await journal.install(tmp.path, path);
+        if (!await journal.isNew(entry)) {
+          throw const TagWriteException(TagWriteReason.verifyFailed, 'file on disk differs from the tagged copy');
+        }
+      } on Object catch (e, st) {
+        AppLog.e('tag install failed, putting the original back: $path', e, st);
+        try {
+          await journal.rollback(entry);
+        } on Object catch (e2, st2) {
+          AppLog.e('original NOT restored, journal kept for the next start: $path', e2, st2);
+        }
+        if (e is TagWriteException) rethrow;
+        throw TagWriteException(TagWriteReason.ioError, e is FileSystemException ? e.message : '$e');
+      }
+      await journal.finish(entry);
       return await stampOf(path);
     } on TagWriteException catch (e) {
       AppLog.w('tag write refused for $path: ${e.reason.name} ${e.detail ?? ''}');

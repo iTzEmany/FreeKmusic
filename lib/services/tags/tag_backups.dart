@@ -2,11 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 import '../../core/uuid.dart';
 import 'tag_writer.dart';
+
+Future<String> sha256Of(String path) async => (await sha256.bind(File(path).openRead()).first).toString();
 
 /// One saved original of a file whose tags were rewritten.
 class TagBackup {
@@ -64,12 +68,18 @@ Future<FileStamp> stampOf(String path) async {
   return FileStamp(st.size, st.modified.millisecondsSinceEpoch);
 }
 
+/// Android keeps fewer originals than desktop (200 / 2 GiB): the phone's storage is smaller.
+const kAndroidTagBackupMaxCount = 50;
+const kAndroidTagBackupMaxBytes = 512 << 20;
+
 /// The last [maxCount] originals, or [maxBytes] of them, whichever is less.
 class TagBackupStore {
-  TagBackupStore(this.dir, {this.maxCount = 200, this.maxBytes = 2 << 30});
+  /// [install] puts a restored file back (MediaStore files cannot be renamed over); default [installFile].
+  TagBackupStore(this.dir, {this.maxCount = 200, this.maxBytes = 2 << 30, this.install});
 
   final Directory dir;
   final int maxCount, maxBytes;
+  final Future<void> Function(String from, String to)? install;
 
   final _changes = StreamController<void>.broadcast();
 
@@ -82,6 +92,9 @@ class TagBackupStore {
 
   File _data(String id) => File(p.join(dir.path, '$id.bak'));
   File _meta(String id) => File(p.join(dir.path, '$id.json'));
+
+  /// The saved bytes of [b].
+  File dataFile(TagBackup b) => _data(b.id);
 
   Future<TagBackup> add(String originalPath) async {
     try {
@@ -96,11 +109,11 @@ class TagBackupStore {
         createdAt: DateTime.now(),
         sizeBytes: size,
       );
-      await _meta(id).writeAsString(jsonEncode({
+      await AtomicJsonFile(_meta(id)).write({
         'path': originalPath,
         'createdAt': b.createdAt.millisecondsSinceEpoch,
         'size': size,
-      }));
+      });
       await prune(keep: id);
       _notify();
       return b;
@@ -141,21 +154,44 @@ class TagBackupStore {
     _notify();
   }
 
-  /// Puts the saved original back where it came from.
+  /// Deletes every saved original.
+  Future<void> clearAll() async {
+    for (final b in await list()) {
+      await delete(b);
+    }
+    await removeOrphans();
+    _notify();
+  }
+
+  /// `.bak` files whose `.json` is missing (a crash between the two), except those in [keep].
+  Future<void> removeOrphans({Set<String> keep = const {}}) async {
+    if (!await dir.exists()) return;
+    await for (final f in dir.list()) {
+      if (f is File && p.extension(f.path) == '.bak' && !keep.contains(f.path) && !await _meta(p.basenameWithoutExtension(f.path)).exists()) {
+        AppLog.w('tag backup without metadata removed: ${f.path}');
+        await f.delete();
+      }
+    }
+  }
+
+  /// Puts the saved original back where it came from, through the same install a tag write uses, and checks it.
   Future<FileStamp> restore(TagBackup b) async {
     if (!await _data(b.id).exists()) {
       throw const TagWriteException(TagWriteReason.notFound, 'backup missing');
     }
-    final tmp = '${b.path}.codecore-restore';
+    // In the backup folder: the music folders refuse side files on Android.
+    final tmp = File(p.join(dir.path, '${b.id}.restore'));
     try {
-      await _data(b.id).copy(tmp);
-      await installFile(tmp, b.path);
+      await _data(b.id).copy(tmp.path);
+      await (install ?? installFile)(tmp.path, b.path);
+      if (await sha256Of(b.path) != await sha256Of(_data(b.id).path)) {
+        throw const TagWriteException(TagWriteReason.verifyFailed, 'restored file differs from the backup');
+      }
     } on FileSystemException catch (e, st) {
       AppLog.e('tag backup restore failed: ${b.path}', e, st);
       throw TagWriteException(TagWriteReason.ioError, e.message);
     } finally {
-      final f = File(tmp);
-      if (await f.exists()) await f.delete();
+      if (await tmp.exists()) await tmp.delete();
     }
     return stampOf(b.path);
   }

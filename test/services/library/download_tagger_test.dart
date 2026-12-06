@@ -233,7 +233,7 @@ void main() {
     playingStream.add(null);
     // The deferred write is not awaitable: wait until its stamp is stored.
     final end = DateTime.now().add(const Duration(seconds: 5));
-    while (writer.calls < 1 && DateTime.now().isBefore(end)) {
+    while (_tags(t.path)['title'] != 'Poetica' && DateTime.now().isBefore(end)) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     expect(writer.calls, 1);
