@@ -1,5 +1,6 @@
 import 'package:codecore/services/tags/audio_metadata_tag_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metadata_god/metadata_god.dart' as mg;
 
 void main() {
   const reader = AudioMetadataTagReader();
@@ -23,6 +24,20 @@ void main() {
   test('missing file returns empty info', () async {
     final t = await reader.read('test/fixtures/nope.mp3');
     expect(t.title, isNull);
+  });
+
+  test('both readers failing is reported as failed, and no ids are read', () async {
+    var idCalls = 0;
+    final r = AudioMetadataTagReader(
+      loftyRead: (_) async => throw StateError('lofty'),
+      loftyIds: (_) async {
+        idCalls++;
+        return const mg.TrackIds();
+      },
+    );
+    final t = await r.read('test/fixtures/nope.mp3');
+    expect(t.failed, isTrue);
+    expect(idCalls, 0);
   });
 
   test('reads ReplayGain from FLAC (and not from files without it)', () async {

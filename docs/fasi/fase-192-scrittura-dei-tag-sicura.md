@@ -48,4 +48,7 @@ Codice: `android/app/src/main/kotlin/com/codecore/player/MediaPublishBridge.kt:1
 Scrivere i tag su qualche brano vero dopo aver fatto un backup completo.
 
 ## Note di deviazione
-(vuoto)
+- `replace` del ponte Android resta in modalità `"wt"` sullo stesso uri (come la copia in Music già registrata: FUSE rifiuta rinomine e file di appoggio in `Music/`): un'uccisione dell'app durante la copia lascia il file troncato. Lo coprono il giornale, l'originale verificato (`.bak` o `tagwork/<uuid>.orig`) e il ripristino all'avvio; fino ad allora il file può essere visto o scansionato troncato.
+- F-1104 per i file nuovi: la riga si crea comunque (titolo dal nome file) ma con `size`/`mtime` a 0, così la scansione successiva rilegge il file; per i file già noti la riga resta com'è. «Ripristina dai tag del file» (`TrackEditor.restoreFromFile`) con lettura fallita non cambia nulla (solo log).
+- In Memoria la riga si chiama «Copie dei tag» e il pulsante di conferma «Svuota»; passa dalla coda di `SafeTagWriter` (come il ripristino di un backup), mai in parallelo a una scrittura.
+- Verifica dell'originale prima dell'installazione (compare-and-swap), niente scritture su un percorso con un giornale in sospeso («recovery pending»), una coda per cartella `tagwork/` condivisa dalle istanze, giornali vincolanti per i `.bak` (`TagBackupStore.workDir`), recupero con cartella mancante o file cambiato dall'utente: vedi `docs/architettura/libreria-e-dati.md`.

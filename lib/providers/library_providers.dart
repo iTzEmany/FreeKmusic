@@ -500,6 +500,7 @@ final tagBackupStoreProvider = FutureProvider<TagBackupStore>(
         maxCount: isAndroid ? kAndroidTagBackupMaxCount : 200,
         maxBytes: isAndroid ? kAndroidTagBackupMaxBytes : 2 << 30,
         install: installTagged,
+        workDir: Directory(p.join(await appSupportDir(), 'tagwork')),
       ),
 );
 

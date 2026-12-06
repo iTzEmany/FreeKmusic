@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/library_providers.dart' show tagBackupStoreProvider;
+import '../../../providers/library_providers.dart' show safeTagWriterProvider;
 import '../../../providers/memory_providers.dart';
 import '../../../providers/stream_providers.dart' show streamCacheUsedProvider;
 import '../../../services/memory/app_data.dart';
@@ -163,7 +163,7 @@ class MemoryAppDataSection extends ConsumerWidget {
             title: l.memoryClearTagCopiesTitle,
             body: l.memoryClearTagCopiesBody,
             run: () async {
-              await (await ref.read(tagBackupStoreProvider.future)).clearAll();
+              await (await ref.read(safeTagWriterProvider.future)).clearBackups();
               container.invalidate(appDataUsageProvider);
               return l.memoryTagCopiesCleared;
             },

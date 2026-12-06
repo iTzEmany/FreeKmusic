@@ -52,14 +52,25 @@ class SafeTagWriter {
   static const spaceMargin = 16 << 20;
   static bool _spaceUnknownLogged = false;
 
-  Future<void> _queue = Future.value();
+  /// One queue per work folder, shared by every instance (a provider rebuild must not run a recovery
+  /// or a backup clear beside a live write).
+  static final _queues = <String, Future<void>>{};
 
-  /// Startup: finishes the writes a crash interrupted (see [TagWorkJournal.recover]); queued behind the running write.
-  Future<void> recoverInterrupted() {
-    final run = _queue.then((_) => journal.recover());
-    _queue = run.then<void>((_) {}, onError: (Object _) {});
+  Future<T> _enqueue<T>(Future<T> Function() job) {
+    final key = p.normalize(workDir.absolute.path);
+    final run = (_queues[key] ?? Future.value()).then((_) => job());
+    _queues[key] = run.then<void>((_) {}, onError: (Object _) {});
     return run;
   }
+
+  /// Startup: finishes the writes a crash interrupted (see [TagWorkJournal.recover]); queued behind the running write.
+  Future<void> recoverInterrupted() => _enqueue(journal.recover);
+
+  /// «Svuota» of the tag copies, queued so it never overlaps a write.
+  Future<void> clearBackups() => _enqueue(backups.clearAll);
+
+  /// Puts a saved original back, queued so it never overlaps a write.
+  Future<FileStamp> restoreBackup(TagBackup b) => _enqueue(() => backups.restore(b));
 
   static String formatOf(String path) =>
       p.extension(path).replaceFirst('.', '').toLowerCase();
@@ -83,15 +94,16 @@ class SafeTagWriter {
   /// One write at a time, so two edits never race on the same file.
   /// [backup] false for files Codecore just created: nothing of the user's
   /// to keep, and it must not evict their manual-edit backups.
-  Future<FileStamp> write(String path, TagChanges changes, {bool backup = true}) {
-    final run = _queue.then((_) => _write(path, changes, backup));
-    _queue = run.then<void>((_) {}, onError: (Object _) {});
-    return run;
-  }
+  Future<FileStamp> write(String path, TagChanges changes, {bool backup = true}) =>
+      _enqueue(() => _write(path, changes, backup));
 
   Future<FileStamp> _write(String path, TagChanges changes, bool backup) async {
     final why = await check(path);
     if (why != null) throw TagWriteException(why);
+    // A journal still here is a failed rollback: the file may be damaged, so its bytes are no original.
+    if ((await journal.entries()).any((e) => e.dest == path)) {
+      throw const TagWriteException(TagWriteReason.ioError, 'recovery pending');
+    }
     final tmp = File(p.join(
       workDir.path,
       '${newUuid()}.${formatOf(path)}',
@@ -123,6 +135,10 @@ class SafeTagWriter {
         await File(path).copy(orig);
       }
       final entry = await journal.begin(id: id, dest: path, orig: orig, tmp: tmp.path);
+      if (!await journal.isOriginal(entry)) {
+        await journal.finish(entry); // nothing was installed: the file is someone else's now
+        throw const TagWriteException(TagWriteReason.verifyFailed, 'file changed while the copy was made');
+      }
       try {
         await journal.install(tmp.path, path);
         if (!await journal.isNew(entry)) {

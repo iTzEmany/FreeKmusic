@@ -6,6 +6,12 @@ import '../../core/app_log.dart';
 import '../../core/files/atomic_file.dart';
 import 'tag_backups.dart';
 
+/// A kept journal whose destination was modified this long after it was written belongs to the user again.
+const kNewerUserFileMargin = Duration(minutes: 10);
+
+/// With an unreadable journal around, only work files at least this old are swept as orphans.
+const kTagWorkOrphanAge = Duration(days: 30);
+
 /// One tag write in flight: the file it replaces, the saved original, the new copy and their fingerprints.
 class TagWorkEntry {
   const TagWorkEntry({
@@ -55,8 +61,26 @@ class TagWorkJournal {
   /// Moves [from] over [to] (consumes [from]); the same install the write used.
   final Future<void> Function(String from, String to) install;
 
-  /// Its `.bak` files without `.json` are deleted by [recover].
+  /// Its `.bak` files without `.json` are deleted by [recover]; a newer user file's original is saved there.
   final TagBackupStore? backups;
+
+  /// The readable journals in [dir] (those of writes that did not finish: the caller's queue is idle).
+  Future<List<TagWorkEntry>> entries() async {
+    if (!await dir.exists()) return const [];
+    final out = <TagWorkEntry>[];
+    await for (final f in dir.list()) {
+      if (f is! File || p.extension(f.path) != '.json') continue;
+      try {
+        out.add(await _read(f));
+      } on Object {
+        continue; // recover() logs it
+      }
+    }
+    return out;
+  }
+
+  Future<TagWorkEntry> _read(File f) async =>
+      TagWorkEntry.fromJson(p.basenameWithoutExtension(f.path), (await AtomicJsonFile(f).read())! as Map<String, dynamic>);
 
   File _file(String id) => File(p.join(dir.path, '$id.json'));
 
@@ -83,6 +107,9 @@ class TagWorkJournal {
   /// The destination is the new file, byte for byte.
   Future<bool> isNew(TagWorkEntry e) => _is(e.dest, e.newSha, e.newSize);
 
+  /// The destination is still the original, byte for byte.
+  Future<bool> isOriginal(TagWorkEntry e) => _is(e.dest, e.origSha, e.origSize);
+
   /// The write is done and checked: the journal and the private original copy go.
   Future<void> finish(TagWorkEntry e) async {
     await _delete(_file(e.id).path);
@@ -92,6 +119,7 @@ class TagWorkJournal {
 
   /// Puts the original back with [install], checks it and finishes. Throws when it cannot: the journal stays.
   Future<void> rollback(TagWorkEntry e) async {
+    await _delete(e.tmp); // not needed any more, and the restore copy needs its room
     if (!await _is(e.dest, e.origSha, e.origSize)) {
       final side = File(p.join(dir.path, '${e.id}.restore${p.extension(e.dest)}'));
       try {
@@ -113,7 +141,9 @@ class TagWorkJournal {
   }
 
   /// At startup: finishes what a crash interrupted. A destination that is the new file or the original is
-  /// fine; anything else (truncated) gets the original back. Then removes work files no journal needs.
+  /// fine; a missing one is finished only when its folder is there (else the drive is probably not mounted:
+  /// kept); one changed by the user after the journal was written keeps the original as a normal backup;
+  /// anything else (truncated) gets the original back. Then removes work files no journal needs.
   Future<void> recover() async {
     if (!await dir.exists()) return;
     final keep = <String>{};
@@ -125,7 +155,7 @@ class TagWorkJournal {
     for (final f in journals) {
       final TagWorkEntry e;
       try {
-        e = TagWorkEntry.fromJson(p.basenameWithoutExtension(f.path), (await AtomicJsonFile(f).read())! as Map<String, dynamic>);
+        e = await _read(f);
       } on Object catch (err, st) {
         AppLog.e('tag work journal ${f.path} unreadable, kept', err, st);
         keep.add(f.path);
@@ -133,7 +163,18 @@ class TagWorkJournal {
         continue;
       }
       try {
-        if (!await File(e.dest).exists() || await isNew(e) || await _is(e.dest, e.origSha, e.origSize)) {
+        if (!await File(e.dest).exists()) {
+          if (await Directory(p.dirname(e.dest)).exists()) {
+            await finish(e); // the user deleted it
+          } else {
+            AppLog.w('tag write of ${e.dest}: folder not there (drive not mounted?), journal kept');
+            keep.addAll([f.path, e.orig]);
+          }
+        } else if (await isNew(e) || await isOriginal(e)) {
+          await finish(e);
+        } else if (backups != null && await _changedLater(f, e)) {
+          AppLog.w('${e.dest} changed after the interrupted tag write: original saved as a backup, file left alone');
+          if (!p.isWithin(backups!.dir.path, e.orig)) await backups!.add(e.dest, from: e.orig);
           await finish(e);
         } else {
           AppLog.w('tag write interrupted, restoring ${e.dest}');
@@ -144,10 +185,16 @@ class TagWorkJournal {
         keep.addAll([f.path, e.orig]);
       }
     }
-    if (unreadable) return; // cannot tell what is orphaned
+    final now = DateTime.now();
     await for (final f in dir.list()) {
-      if (f is File && !keep.contains(f.path)) await _delete(f.path);
+      if (f is! File || keep.contains(f.path)) continue;
+      // Cannot tell what is orphaned with an unreadable journal: only old files go.
+      if (unreadable && now.difference(await f.lastModified()) < kTagWorkOrphanAge) continue;
+      await _delete(f.path);
     }
-    await backups?.removeOrphans(keep: keep);
+    await backups?.removeOrphans();
   }
+
+  Future<bool> _changedLater(File journal, TagWorkEntry e) async =>
+      File(e.dest).lastModified().then((m) async => m.isAfter((await journal.lastModified()).add(kNewerUserFileMargin)));
 }

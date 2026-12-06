@@ -139,7 +139,9 @@ class LibraryScanner {
           continue;
         }
         try {
-          pending.add(await _toRow(folder, batch[j], infos[j], albumCovers));
+          // A new file whose read failed gets size/mtime 0 so the next scan reads it again.
+          final f = infos[j].failed ? _Found(batch[j].path, 0, 0) : batch[j];
+          pending.add(await _toRow(folder, f, infos[j], albumCovers));
           pendingGenres[batch[j].path] = infos[j].genres;
         } on Object catch (e, st) {
           AppLog.e('row build failed: ${batch[j].path}', e, st);

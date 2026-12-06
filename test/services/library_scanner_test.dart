@@ -113,12 +113,18 @@ void main() {
     expect((row.title, row.durationMs, row.sizeBytes), ('new', 2000, 4));
   });
 
-  test('a new file whose tags fail is still created with the file-name title', () async {
+  test('a new file whose tags fail is created with the file-name title and re-read by the next scan', () async {
     final d = music();
+    final folder = await folders.add(d.path);
+    final good = reader.byName['a.mp3']!;
     reader.byName['a.mp3'] = const TagInfo(failed: true);
-    await scanner.scan(await folders.add(d.path)).drain<void>();
-    final row = (await db.select(db.tracks).get()).firstWhere((t) => t.path.endsWith('a.mp3'));
+    await scanner.scan(folder).drain<void>();
+    var row = (await db.select(db.tracks).get()).firstWhere((t) => t.path.endsWith('a.mp3'));
     expect(row.title, 'a');
+    reader.byName['a.mp3'] = good;
+    await scanner.scan(folder).drain<void>();
+    row = (await db.select(db.tracks).get()).firstWhere((t) => t.path.endsWith('a.mp3'));
+    expect((row.title, row.artist, row.durationMs), ('a.mp3', 'Art', 1000));
   });
 
   test('missing root does not mark anything', () async {

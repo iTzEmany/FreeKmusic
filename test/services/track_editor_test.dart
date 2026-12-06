@@ -15,6 +15,11 @@ class _Tags implements TagReader {
       const TagInfo(title: 'File Title', artist: 'File Artist', album: 'File Album');
 }
 
+class _FailedTags implements TagReader {
+  @override
+  Future<TagInfo> read(String path, {bool withCover = true}) async => const TagInfo(failed: true);
+}
+
 class _GenreTags implements TagReader {
   @override
   Future<TagInfo> read(String path, {bool withCover = true}) async =>
@@ -108,6 +113,16 @@ void main() {
     final t = (await db.select(db.tracks).get()).single;
     await TrackEditor(db, _GenreTags()).restoreFromFile(t);
     expect(await TrackGenreRepository(db).of(t.id), ['Rock', 'Pop']);
+  });
+
+  test('restore from file keeps the row when the read failed', () async {
+    await repo.upsertBatch([row('Orig')]);
+    var t = (await db.select(db.tracks).get()).single;
+    await editor.save(t, const TrackEdit(title: 'X'));
+    t = (await db.select(db.tracks).get()).single;
+    await TrackEditor(db, _FailedTags()).restoreFromFile(t);
+    final after = (await db.select(db.tracks).get()).single;
+    expect((after.title, after.userEdited), ('X', true));
   });
 
   test('restore from file clears userEdited', () async {

@@ -14,7 +14,7 @@ class TagBackupOps {
   final Ref _ref;
 
   Future<void> restore(TagBackup b) async {
-    final stamp = await (await _ref.read(tagBackupStoreProvider.future)).restore(b);
+    final stamp = await (await _ref.read(safeTagWriterProvider.future)).restoreBackup(b);
     await stampTrack(_ref.read(databaseProvider), b.path, stamp);
   }
 }
