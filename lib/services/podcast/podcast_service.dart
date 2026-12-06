@@ -169,6 +169,7 @@ class PodcastService {
     }
     final feed = await peek(podcast.feedUrl);
     final added = await repo.upsertEpisodes(podcastId, feed.episodes);
+    await repo.pruneGone(podcastId, {for (final e in feed.episodes) e.guid}, _nowMs);
     await repo.markChecked(podcastId, _nowMs);
     await storePodcastCover(
       repo,
