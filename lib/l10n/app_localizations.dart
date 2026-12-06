@@ -15534,6 +15534,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Copia eliminata'**
   String get memoryBeforeRestoreCleared;
+
+  /// No description provided for @autoBackupHintAndroidMusic.
+  ///
+  /// In it, this message translates to:
+  /// **'Una volta a settimana salva un backup in Musica/FreeKmusic/Backup (o nella cartella che scegli), tenendo gli ultimi 3: copialo altrove per tenerlo al sicuro.'**
+  String get autoBackupHintAndroidMusic;
 }
 
 class _AppLocalizationsDelegate

@@ -20,4 +20,13 @@ void main() {
     expect(await androidBackupFolder(dir: dir), dir);
     expect(Directory(dir).existsSync(), isTrue);
   });
+
+  test('androidBackupFolder: the chosen folder wins; an unwritable one gives \'\' (nothing is written)', () async {
+    final root = await Directory.systemTemp.createTemp('bkfolder2');
+    addTearDown(() => root.delete(recursive: true));
+    final chosen = p.join(root.path, 'mine');
+    expect(await androidBackupFolder(chosen: chosen), chosen);
+    final file = File(p.join(root.path, 'f'))..writeAsStringSync('x');
+    expect(await androidBackupFolder(dir: p.join(file.path, 'sub')), '');
+  });
 }

@@ -10060,4 +10060,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Cópia excluída';
+
+  @override
+  String get autoBackupHintAndroidMusic =>
+      'Uma vez por semana guarda um backup em Música/FreeKmusic/Backup (ou na pasta que escolher), mantendo os últimos 3: copie-o para outro lugar para o manter seguro.';
 }

@@ -130,8 +130,10 @@ final autoBackupStartProvider = Provider<void>((ref) {
       final last = ref.read(backupLastAtProvider.notifier);
       // Android: the folder is made only when a backup is really due.
       final due = s.autoBackup && isBackupDue(ref.read(backupLastAtProvider), now);
-      final folder =
-          isAndroid ? await androidBackupFolder(create: due) : await ref.read(backupFolderProvider.future);
+      final folder = isAndroid
+          ? await androidBackupFolder(create: due, chosen: s.backupFolder)
+          : await ref.read(backupFolderProvider.future);
+      if (due) ref.read(autoBackupNoFolderProvider.notifier).set(folder.isEmpty);
       await runner.run(
         service: await ref.read(backupServiceProvider.future),
         enabled: s.autoBackup,

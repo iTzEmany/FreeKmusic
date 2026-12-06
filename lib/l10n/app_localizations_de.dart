@@ -10092,4 +10092,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Kopie gelöscht';
+
+  @override
+  String get autoBackupHintAndroidMusic =>
+      'Einmal pro Woche wird ein Backup in Musik/FreeKmusic/Backup (oder im gewählten Ordner) gespeichert, die letzten 3 bleiben erhalten: Kopiere es zur Sicherheit an einen anderen Ort.';
 }

@@ -5264,5 +5264,6 @@
   "memoryBeforeRestoreHint": "O banco de dados anterior, mantido por alguns inícios",
   "memoryClearBeforeRestoreTitle": "Excluir a cópia anterior à restauração?",
   "memoryClearBeforeRestoreBody": "O banco de dados como estava antes da restauração será excluído: não será possível voltar atrás. A música não muda.",
-  "memoryBeforeRestoreCleared": "Cópia excluída"
+  "memoryBeforeRestoreCleared": "Cópia excluída",
+  "autoBackupHintAndroidMusic": "Uma vez por semana guarda um backup em Música/FreeKmusic/Backup (ou na pasta que escolher), mantendo os últimos 3: copie-o para outro lugar para o manter seguro."
 }

@@ -5078,5 +5078,6 @@
   "memoryBeforeRestoreHint": "Die vorherige Datenbank, einige Starts lang aufbewahrt",
   "memoryClearBeforeRestoreTitle": "Die Kopie vor der Wiederherstellung löschen?",
   "memoryClearBeforeRestoreBody": "Die Datenbank im Zustand vor der Wiederherstellung wird gelöscht: Du kannst nicht mehr zurück. Die Musik bleibt unverändert.",
-  "memoryBeforeRestoreCleared": "Kopie gelöscht"
+  "memoryBeforeRestoreCleared": "Kopie gelöscht",
+  "autoBackupHintAndroidMusic": "Einmal pro Woche wird ein Backup in Musik/FreeKmusic/Backup (oder im gewählten Ordner) gespeichert, die letzten 3 bleiben erhalten: Kopiere es zur Sicherheit an einen anderen Ort."
 }

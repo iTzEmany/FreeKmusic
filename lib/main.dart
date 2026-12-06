@@ -68,6 +68,7 @@ import 'services/audio/playback_persistence.dart';
 import 'services/android/widget_bridge.dart';
 import 'services/android/widget_sync.dart';
 import 'services/backup/backup_service.dart' show pruneRetiredSettings;
+import 'services/backup/device_startup.dart';
 import 'services/backup/restore_service.dart';
 import 'services/daylist/daylist_store.dart' show DaylistStore, daylistFileName;
 import 'services/covers/cover_store.dart';
@@ -153,6 +154,7 @@ Future<void> main(List<String> args) async {
   } on Object catch (e, st) {
     AppLog.e('pending restore could not run', e, st);
   }
+  await applyDeviceStartupRules(prefs, Directory(await appSupportDir()));
   await pruneRetiredSettings(prefs); // at every start, restore or not (never throws)
   await flushDesktopSettings(); // the restore and the prune above now only changed memory (also if the database fails next)
 

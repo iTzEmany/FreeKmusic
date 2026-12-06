@@ -43,30 +43,36 @@ class AutoBackupLast extends Notifier<DateTime?> {
   }
 }
 
-/// Android 11+ lets the app write here with plain `dart:io`; no picker (R-241).
-const kAndroidBackupDir = '$kAndroidPrimaryRoot/Documents/FreeKmusic';
+/// D-883: the default folder of the weekly backup on Android (changeable from the Backup page).
+const kAndroidBackupDir = '$kAndroidPrimaryRoot/Music/FreeKmusic/Backup';
 
-/// Android: [kAndroidBackupDir], or (Android 10 and lower, where it is refused) the app's own
-/// external folder, which goes away with the app. With [create] false (just showing it) nothing is
-/// made: the answer is the folder already in use, else [kAndroidBackupDir].
-Future<String> androidBackupFolder({bool create = true, String dir = kAndroidBackupDir}) async {
-  if (!create) {
-    final app = p.join(await androidAppMusicDir() ?? await appSupportDir(), 'backups');
-    return !await Directory(dir).exists() && await Directory(app).exists() ? app : dir;
-  }
+/// Android: the folder the user chose, else [kAndroidBackupDir]. With [create] false (just showing it)
+/// nothing is made. When the folder cannot be made the answer is '' (nothing is written until the user
+/// chooses a folder) and [autoBackupNoFolderProvider] says so.
+Future<String> androidBackupFolder({bool create = true, String dir = kAndroidBackupDir, String chosen = ''}) async {
+  if (chosen.isNotEmpty) dir = chosen;
+  if (!create) return dir;
   try {
     await Directory(dir).create(recursive: true);
     return dir;
   } on FileSystemException catch (e) {
-    AppLog.w('Documents/FreeKmusic not writable, backups go to the app folder', e);
-    final app = p.join(await androidAppMusicDir() ?? await appSupportDir(), 'backups');
-    await Directory(app).create(recursive: true);
-    return app;
+    AppLog.w('backup folder $dir not writable: no backup until the user chooses one', e);
+    return '';
   }
 }
 
-/// Where the automatic backups go: fixed on Android, the picked folder on desktop.
-final backupFolderProvider = FutureProvider<String>(
-  (ref) async => isAndroid ? androidBackupFolder(create: false) : ref.watch(settingsProvider.select((s) => s.backupFolder)),
-  retry: (_, _) => null,
-);
+/// The weekly backup found no folder it can write to: the Backup page asks for one.
+final autoBackupNoFolderProvider = NotifierProvider<NoBackupFolder, bool>(NoBackupFolder.new);
+
+class NoBackupFolder extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool v) => state = v;
+}
+
+/// Where the automatic backups go: the picked folder, else the default on Android.
+final backupFolderProvider = FutureProvider<String>((ref) async {
+  final chosen = ref.watch(settingsProvider.select((s) => s.backupFolder));
+  return isAndroid ? androidBackupFolder(create: false, chosen: chosen) : chosen;
+}, retry: (_, _) => null);
