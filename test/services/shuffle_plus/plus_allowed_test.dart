@@ -14,8 +14,9 @@ ShufflePlusBlock? _allowed({
 );
 
 void main() {
-  test('an online album queue is blocked', () {
-    expect(_allowed(queue: [-1, -2, -3, -4, -5, -6]), ShufflePlusBlock.online);
+  test('a short all-online list (a search pick) is blocked, an album of 5 or more is not', () {
+    expect(_allowed(queue: [-1, -2, -3, -4]), ShufflePlusBlock.online);
+    expect(_allowed(queue: [-1, -2, -3, -4, -5, -6]), isNull);
   });
   test('a Jam and a radio are blocked', () {
     expect(_allowed(jam: true), ShufflePlusBlock.jam);
@@ -28,11 +29,9 @@ void main() {
     expect(_allowed(queue: [1, 2, 3, 4]), ShufflePlusBlock.shortList);
     expect(_allowed(queue: [1, 2, 3, 4, 5]), isNull);
   });
-  test('a mixed queue counts only the local tracks', () {
-    expect(
-      _allowed(queue: [1, 2, -1, -2, -3], local: 2),
-      ShufflePlusBlock.shortList,
-    );
+  test('a mixed queue counts local and online songs together', () {
+    expect(_allowed(queue: [1, 2, -1, -2], local: 2), ShufflePlusBlock.shortList);
+    expect(_allowed(queue: [1, 2, -1, -2, -3], local: 2), isNull);
   });
   test('an empty queue allows it (the Home picks the mode before Play)', () {
     expect(_allowed(queue: []), isNull);

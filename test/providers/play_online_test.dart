@@ -11,6 +11,7 @@ import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/radio/radio_station.dart';
 import 'package:codecore/services/shuffle_plus/plus_allowed.dart';
+import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -147,6 +148,50 @@ void main() {
     expect(radio, 0);
   });
 
+  List<MixItem> album(int n) => [for (var i = 0; i < n; i++) (track: null, online: _r('v$i'), seedTitle: null)];
+
+  test('playMixed of an online list: shuffle starts at a random song, the same items', () async {
+    player = PlayerController(handler, null, random: _FixedRandom(3), libraryIdOf: (_) async => null);
+    await player.playMixed(album(5), shuffle: true);
+    expect(handler.shuffleEnabled, isTrue);
+    expect(online.entryOf(handler.queueIds[handler.currentIndex])?.result.id, 'v3');
+    expect(handler.queueIds.toSet(), hasLength(5));
+  });
+
+  test('playMixed of an online list sets the modes before the first song loads', () async {
+    final dir = Directory.systemTemp.createTempSync('play_online_gate');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    handler.preparer = FakeStreamPreparer(TrackRepository(db), dir)..gates['youtube:v0'] = Completer<void>();
+    final playing = player.playMixed(album(2), shuffle: true);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(handler.shuffleEnabled, isTrue);
+    handler.preparer = FakeStreamPreparer(TrackRepository(db), dir);
+    await playing.timeout(const Duration(seconds: 1), onTimeout: () {});
+  });
+
+  test('playMixed of an online list without shuffle un-shuffles a shuffled queue, in order', () async {
+    await player.setShuffle(true);
+    await player.playMixed(album(5), shuffle: false);
+    expect([for (final i in handler.queueIds) online.entryOf(i)?.result.id], ['v0', 'v1', 'v2', 'v3', 'v4']);
+    expect(handler.shuffleEnabled, isFalse);
+  });
+
+  test('an online list with Shuffle+ chosen on its page plays with Shuffle+; a genre mix does not', () async {
+    final modes = <Object, ShuffleMode>{'k': ShuffleMode.plus};
+    player = PlayerController(handler, null,
+        shufflePlus: () => plus,
+        setShufflePlus: (on) => plus = on,
+        listMode: (k) => modes[k] ?? ShuffleMode.off,
+        libraryIdOf: (_) async => null);
+    plus = false;
+    await player.playMixed(album(6), listKey: 'k');
+    expect(plus, isTrue);
+    expect(handler.shuffleEnabled, isTrue);
+    plus = true;
+    await player.playMixed([(track: null, online: _r('g0'), seedTitle: 'Song a'), ...album(5)], listKey: 'k');
+    expect(plus, isFalse, reason: 'the genre mix brings its own suggestions');
+  });
+
   test('playMixed queues library and online songs in the given order; shuffle keeps the same items', () async {
     final tracks = [
       for (final id in ids)
@@ -158,7 +203,6 @@ void main() {
       (track: null, online: _r('s0'), seedTitle: null),
     ];
     await player.playMixed(mix);
-    expect(plus, isFalse, reason: 'the list brings its own suggestions (R-18)');
     expect(handler.queueIds.take(2), ids);
     expect(online.entryOf(handler.queueIds[2])?.result.id, 's0');
     expect(handler.queueIds, hasLength(3));
@@ -169,7 +213,7 @@ void main() {
     expect(handler.queueIds.where(ids.contains), hasLength(2));
     plus = true;
     await player.playMixed([mix[0], mix[1]]);
-    expect(plus, isTrue, reason: 'library only: Shuffle+ stays');
+    expect(plus, isTrue, reason: 'Shuffle+ stays');
   });
 
   test('playMixed: a song with a seed title enters the queue as a suggestion and is logged', () async {

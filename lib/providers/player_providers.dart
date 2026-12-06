@@ -320,9 +320,8 @@ class PlayerController {
 
   /// Play of a list that mixes library tracks and online songs (a genre page):
   /// from item [index], else like [playAll] (a random item when shuffle is on,
-  /// else the first). Shuffle+ goes off when the list has online songs, as in
-  /// the lists of R-18: the list brings its own suggestions. The
-  /// online ones enter the queue as every streamed song does; those with a
+  /// else the first). Shuffle+ goes off for a genre mix (R-18: it brings its own
+  /// suggestions); other lists, online songs included, seed it. The online ones enter the queue as every streamed song does; those with a
   /// seed title as Shuffle+ suggestions. [shuffle]: sets plain shuffle on or
   /// off. In a Jam only the picked item joins the shared queue (D-89).
   Future<void> playMixed(
@@ -369,12 +368,11 @@ class PlayerController {
       AppLog.w('mixed list not played', e, st);
       return;
     }
-    final online = items.any((i) => i.online != null);
     await _start(
       ids,
       at,
       context,
-      plus: online
+      plus: suggested.isNotEmpty
           ? false
           : mode == null
           ? null
@@ -805,7 +803,7 @@ Future<ShufflePlusBlock?> plusAllowedNow(Ref ref, {List<int>? ids}) async {
         if (!isOnlineId(i)) i,
     ]);
     return plusAllowed(
-      queueIds: ids ?? h.queueIds,
+      queueIds: ids ?? h.sourceIds ?? h.queueIds,
       jam: ref.read(jamProvider).active,
       // A list of its own is not the radio queue, whatever the context says.
       radio:

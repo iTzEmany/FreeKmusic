@@ -22,10 +22,14 @@ ShufflePlusBlock? plusAllowed({
   if (queueIds.isEmpty) {
     return null;
   }
-  if (queueIds.every(isOnlineId)) {
+  // Online songs seed Shuffle+ like library ones (an album or playlist page, R-18):
+  // only a short all-online list (a search pick) stays blocked.
+  final enough = localCount + queueIds.where(isOnlineId).length >=
+      ShufflePlusController.minSourceSize;
+  if (!enough && queueIds.every(isOnlineId)) {
     return ShufflePlusBlock.online;
   }
-  if (localCount < ShufflePlusController.minSourceSize) {
+  if (!enough) {
     return ShufflePlusBlock.shortList;
   }
   return null;
