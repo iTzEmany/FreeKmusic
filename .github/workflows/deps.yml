@@ -9,6 +9,10 @@ on:
 env:
   FLUTTER_VERSION: '3.47.9'
 
+# Minimal token: the forks job only opens or refreshes an issue.
+permissions:
+  contents: read
+
 jobs:
   report:
     name: Outdated packages
@@ -30,3 +34,33 @@ jobs:
         with:
           name: deps-report
           path: deps-report.md
+
+  forks:
+    name: Forks in third_party
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Diff against the pristine base (fails on an unlisted change)
+        run: bash scripts/check_forks.sh | tee forks.txt
+      - name: Issue when upstream is ahead
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='fork da riallineare'
+          n=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if grep -q '^AHEAD' forks.txt; then
+            body=$(printf 'Upstream is ahead of a fork in `third_party/` (see `third_party/<pkg>/MODIFICHE.md`, section «Come riallineare»):\n\n```\n%s\n```' "$(grep '^AHEAD' forks.txt)")
+            if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          elif [ -n "$n" ]; then
+            gh issue close "$n" --comment "Forks are aligned with upstream again."
+          fi
