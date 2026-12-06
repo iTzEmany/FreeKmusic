@@ -166,8 +166,19 @@ Future<void> _tour(WidgetTester tester) async {
     await settle(tester);
     await tester.scrollUntilVisible(find.text('Tutti i brani'), -300,
         scrollable: find.byType(Scrollable).last, maxScrolls: 200);
-    await tester.tap(find.text('Tutti i brani').first);
-    await settle(tester);
+    // The scrolled shortcut may sit under the tab bar and swallow the tap (the screen stayed on the library): bring it into view and retry until the BackButton shows.
+    for (var attempt = 0;
+        attempt < 5 && find.byType(BackButton).evaluate().isEmpty;
+        attempt++) {
+      await tester.ensureVisible(find.text('Tutti i brani').first);
+      await tester.tap(find.text('Tutti i brani').first, warnIfMissed: false);
+      await settle(tester);
+    }
+    await waitFor(
+      tester,
+      () => find.byType(BackButton).evaluate().isNotEmpty,
+      reason: 'no BackButton after the second «Tutti i brani»',
+    );
     await measure('Scroll Tutti i brani', () async {
       for (final dy in const <double>[-600, -600, -600, 600, 600, 600]) {
         await tester.drag(find.byType(Scrollable).last, Offset(0, dy));
