@@ -15,7 +15,7 @@ class FolderRepository {
                   path: path, addedAt: DateTime.now().millisecondsSinceEpoch),
               mode: InsertMode.insertOrIgnore,
             );
-        await _db.adoptOrHideOrphanTracks();
+        await _db.adoptOrHideOrphanTracks(hide: false);
         return (_db.select(_db.folders)..where((f) => f.path.equals(path)))
             .getSingle();
       });

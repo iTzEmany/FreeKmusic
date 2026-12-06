@@ -362,7 +362,7 @@ class AppDatabase extends _$AppDatabase {
   /// the longest registered folder holding its path (whole segments: /music/a does not hold /music/ab).
   /// With none it is hidden like a removed folder's track (D-882). Repeatable; no row is deleted.
   /// [removedFolderId] limits it to the rows of a folder just deleted («Rimuovi cartella», nested folders).
-  Future<void> adoptOrHideOrphanTracks({int? removedFolderId}) async {
+  Future<void> adoptOrHideOrphanTracks({int? removedFolderId, bool hide = true}) async {
     final folders = [
       for (final r in await customSelect('SELECT id, path FROM folders').get())
         (id: r.read<int>('id'), path: r.read<String>('path')),
@@ -394,6 +394,7 @@ class AppDatabase extends _$AppDatabase {
     for (final MapEntry(key: folderId, value: ids) in byFolder.entries) {
       await update('folder_id = ?, hidden_by_folder = 0', ids, [folderId]);
     }
-    await update('folder_id = NULL, hidden_by_folder = 1, missing = 1', hidden);
+    // [hide] false (a folder just added): a row outside every folder is left as it is, not hidden.
+    if (hide) await update('folder_id = NULL, hidden_by_folder = 1, missing = 1', hidden);
   }
 }

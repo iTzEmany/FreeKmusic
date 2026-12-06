@@ -39,6 +39,14 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test('adding a folder never hides a row that is under no folder (the app adds the default folder at start)', () async {
+    final id = await db.into(db.tracks).insert(TracksCompanion.insert(
+        path: '/elsewhere/x.mp3', title: 'x', albumKey: 'k|x', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
+    await folders.add('/new');
+    final row = await (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingle();
+    expect([row.hiddenByFolder, row.missing], [false, false]);
+  });
+
   test('remove hides the rows: none deleted, out of views and the Check, history kept; re-add brings them back', () async {
     final jazz = await folders.add('/jazz'); // no other registered folder holds it
     final r1 = await add(jazz, '/jazz/r1.mp3', 'r1');
