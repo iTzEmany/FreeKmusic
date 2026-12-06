@@ -45,6 +45,13 @@ void main() {
     hub = c.read(shareHubProvider.notifier);
   }
 
+  /// Socket teardown is real I/O: on Windows it outlasts one event-queue turn.
+  Future<void> stopped() async {
+    for (var i = 0; i < 100 && c.read(shareHubProvider).active; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
+
   tearDown(() async {
     await hub.leave(); // idempotent: the hub stops when nobody wants it
     c.dispose();
@@ -57,7 +64,7 @@ void main() {
     expect(c.read(shareHubProvider).active, isTrue);
     expect(c.read(lanClientProvider).identity, isNotNull);
     await hub.leave();
-    await pumpEventQueue();
+    await stopped();
     expect(c.read(shareHubProvider).active, isFalse);
   });
 
@@ -69,10 +76,7 @@ void main() {
     await pumpEventQueue();
     expect(c.read(shareHubProvider).active, isTrue, reason: 'one user is left');
     await hub.leave();
-    // Socket teardown is real I/O: on Windows it outlasts one event-queue turn.
-    for (var i = 0; i < 100 && c.read(shareHubProvider).active; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    await stopped();
     expect(c.read(shareHubProvider).active, isFalse);
   });
 

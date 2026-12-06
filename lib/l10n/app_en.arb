@@ -3736,7 +3736,6 @@
   "logBackup": "Automatic backup",
   "logBackupSub": "Saved in the chosen folder.",
   "autoBackupHintAndroid": "Backups go to Documents/FreeKmusic: copy them elsewhere to keep them safe.",
-  "autoBackupHintAndroidApp": "Backups go to the app's folder and are deleted if you uninstall it: copy them elsewhere to keep them safe.",
   "logBackupFailed": "Automatic backup failed",
   "qualityDownload": "Download quality",
   "qualityStream": "Streaming quality",
@@ -5067,5 +5066,16 @@
   "databaseErrorBody": "Something went wrong while opening this app’s data. Restart the app; if the error stays, reinstall the latest version or restore a backup.",
   "settingsNoticeBackup": "Settings restored from the backup copy",
   "settingsNoticePlugin": "Settings restored from the previous file",
-  "settingsNoticeReset": "Settings reset: the file was unreadable"
+  "settingsNoticeReset": "Settings reset: the file was unreadable",
+  "memoryTagCopies": "Tag copies",
+  "memoryClearTagCopiesTitle": "Delete the tag copies?",
+  "memoryClearTagCopiesBody": "The copies of the original files saved before each tag edit will be deleted: you will no longer be able to restore the previous tags. Tracks are not changed.",
+  "memoryTagCopiesCleared": "Tag copies deleted",
+  "moveReasonAlreadyThere": "already there with the same content: not copied again",
+  "restoreNewerApp": "This backup comes from a newer version of FreeKmusic: update the app and try again.",
+  "memoryBeforeRestore": "Copy before the restore",
+  "memoryBeforeRestoreHint": "The previous database, kept for a few starts",
+  "memoryClearBeforeRestoreTitle": "Delete the copy from before the restore?",
+  "memoryClearBeforeRestoreBody": "The database as it was before the restore will be deleted: you will not be able to go back. Your music does not change.",
+  "memoryBeforeRestoreCleared": "Copy deleted"
 }

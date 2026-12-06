@@ -55,6 +55,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
+  /// Pumps (the clear has fake timers too) and gives real time until [done] holds: no fixed sleep a loaded machine outruns.
+  Future<void> until(WidgetTester tester, bool Function() done) async {
+    final end = DateTime.now().add(const Duration(seconds: 20));
+    while (!done() && DateTime.now().isBefore(end)) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    }
+  }
+
   Future<void> seed(WidgetTester tester, Harness h, {int n = 2}) => tester.runAsync(() async {
     final root = Directory(p.join(tmp.path, 'offline'))..createSync();
     for (var i = 0; i < n; i++) {
@@ -133,7 +142,7 @@ void main() {
     await tester.pump();
     expect(find.text("Svuotare l'area Offline? I brani torneranno in streaming."), findsOneWidget);
     await tester.tap(find.text('Svuota').last);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await until(tester, () => Directory(p.join(tmp.path, 'offline')).listSync().isEmpty);
     await settle(tester);
     expect(await tester.runAsync(() => OfflineRepository(h.db).all()), isEmpty);
     expect(Directory(p.join(tmp.path, 'offline')).listSync(), isEmpty);
@@ -155,7 +164,7 @@ void main() {
     await tester.tap(find.text('Svuota'));
     await tester.pump();
     await tester.tap(find.text('Svuota').last);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await until(tester, () => order.isNotEmpty && Directory(p.join(tmp.path, 'offline')).listSync().isEmpty);
     await settle(tester);
     expect(order, ['halt']);
     expect(await tester.runAsync(() => OfflineRepository(h.db).all()), isEmpty);

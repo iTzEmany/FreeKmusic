@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -83,12 +84,20 @@ object SaveFileBridge {
         // The copy blocks: off the main thread.
         Thread {
             try {
+                // Input first: a missing source must not leave a 0-byte document or an open stream.
                 FileInputStream(path).use { input ->
-                    activity.contentResolver.openOutputStream(uri)!!.use { input.copyTo(it, 1 shl 16) }
+                    val out = activity.contentResolver.openOutputStream(uri)
+                    if (out == null) {
+                        main.post { result?.error("no_output", "openOutputStream returned null", null) }
+                        return@Thread
+                    }
+                    out.use { input.copyTo(it, 1 shl 16) }
                 }
                 main.post { result?.success(true) }
             } catch (e: Exception) {
                 Log.w(TAG, "copy failed", e)
+                // The user's chosen document may now be empty or partial: remove it.
+                try { DocumentsContract.deleteDocument(activity.contentResolver, uri) } catch (d: Exception) { Log.w(TAG, "empty document not removed", d) }
                 main.post { result?.error("failed", e.message, null) }
             }
         }.start()

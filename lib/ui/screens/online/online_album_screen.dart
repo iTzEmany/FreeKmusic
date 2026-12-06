@@ -8,7 +8,9 @@ import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/pending_playlist_adds.dart' show addToPlaylistTag;
 import '../../../providers/selection_providers.dart';
 import '../../../providers/import_providers.dart';
+import '../../../data/play_context_kind.dart';
 import '../../../providers/library_overlap_providers.dart';
+import '../../../providers/player_providers.dart' show PlayContext;
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart' show TrackState, trackStateProvider;
 import '../../../providers/ytm_catalog_providers.dart';
@@ -213,10 +215,9 @@ class OnlineAlbumScreen extends ConsumerWidget {
       actions: collectionActions(
         context,
         ref,
-        onPlay: songs.isEmpty ? null : () => playOrQueueOnline(context, ref, songs, listKey: _listKey),
+        onPlay: songs.isEmpty ? null : () => playOrQueueOnline(context, ref, songs, listKey: _listKey, playContext: PlayContext(PlayContextKind.album, a?.title ?? release?.title)),
         shuffleIds: const [],
         shuffleKey: _listKey,
-        shufflePlus: false,
         favorite: fav,
         onFavorite: songs.isEmpty ? null : () => _toggleFavorite(context, ref, songs),
         onShare: a == null ? null : (_) => _share(context),
@@ -239,6 +240,11 @@ class OnlineAlbumScreen extends ConsumerWidget {
     final album = data?.value;
     final overlap = ref.watch(localOverlapProvider(album?.artist?.name ?? ''));
     final songs = [for (final t in album?.tracks ?? const <YtmAlbumTrack>[]) t.result];
+    final listOf = (
+      songs: songs,
+      context: PlayContext(PlayContextKind.album, album?.title ?? release?.title),
+      listKey: _listKey,
+    );
     return OnlinePageFrame(
       title: album?.title ?? release?.title ?? '',
       selectionKey: _listKey,
@@ -265,6 +271,7 @@ class OnlineAlbumScreen extends ConsumerWidget {
               index: i,
               number: album.tracks[i].number ?? i + 1,
               selectionKey: _listKey,
+              list: listOf,
               ownedLocally: album.artist != null && overlap.owns(album.tracks[i].result),
             ),
           )

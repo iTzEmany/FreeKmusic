@@ -1,6 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/memory_providers.dart';
 import 'package:codecore/providers/playlist_delete_providers.dart';
+import 'package:codecore/services/memory/app_data.dart';
 import 'package:codecore/services/memory/disk_space.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,11 +10,36 @@ import 'package:codecore/ui/screens/memory/memory_screen.dart';
 import 'package:codecore/ui/screens/memory/memory_widgets.dart' show WeightRow;
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/widgets/format_utils.dart';
+import 'dart:io';
+
+import 'package:codecore/providers/library_providers.dart' show safeTagWriterProvider;
+import 'package:codecore/services/tags/safe_tag_writer.dart';
+import 'package:codecore/services/tags/tag_backups.dart';
+import 'package:codecore/services/tags/tag_reader.dart';
+import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/memory_fakes.dart';
+
+class _NoTags implements TagReader, TagWriter {
+  @override
+  Future<TagInfo> read(String path, {bool withCover = true}) async => const TagInfo();
+  @override
+  bool supports(String format) => false;
+  @override
+  Future<void> write(String path, TagChanges c) async {}
+}
+
+class _CountingStore extends TagBackupStore {
+  _CountingStore() : super(Directory.systemTemp);
+  int cleared = 0;
+
+  @override
+  Future<void> clearAll() async => cleared++;
+}
 
 void main() {
   late Harness h;
@@ -28,6 +54,8 @@ void main() {
     double textScale = 1,
     String playlistName = 'Gym',
     Future<void> Function(AppDatabase db)? extraSeed,
+    List<Override> extra = const [],
+    List<AppDataItem> moreAppData = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -44,7 +72,7 @@ void main() {
       tester,
       const MemoryScreen(),
       textScale: textScale,
-      extraOverrides: memoryOverrides(actions, disk),
+      extraOverrides: [...memoryOverrides(actions, disk, moreAppData: moreAppData), ...extra],
     );
     // The providers read the in-memory database for real.
     for (var i = 0; i < 5; i++) {
@@ -222,6 +250,55 @@ void main() {
       await confirm(tester, 'Annulla');
     }
     expect((actions.calls, actions.coverCalls, actions.streamCalls), (0, 0, 0));
+    await h.dispose(tester);
+  });
+
+  testWidgets('Copie dei tag: confirm deletes them, cancel keeps them', (tester) async {
+    final store = _CountingStore();
+    await open(tester, disk: memoryDisk, extra: [
+      safeTagWriterProvider.overrideWith(
+        (ref) async => SafeTagWriter(writer: _NoTags(), reader: _NoTags(), workDir: Directory.systemTemp, backups: store),
+      ),
+    ]);
+    await clearRow(tester, 'Copie dei tag');
+    expect(find.text('Eliminare le copie dei tag?'), findsOneWidget);
+    await confirm(tester, 'Annulla');
+    expect(store.cleared, 0);
+    await clearRow(tester, 'Copie dei tag');
+    await confirm(tester, 'Svuota');
+    expect(store.cleared, 1);
+    expect(find.text('Copie dei tag eliminate'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('Copia prima del ripristino: listed with its size, confirm deletes it, nothing listed without it (F-316)', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('mbr');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final db = File('${dir.path}/codecore.sqlite');
+    final copy = File('${db.path}.before-restore')..writeAsBytesSync(List.filled(3 * 1024 * 1024, 1));
+    final paths = AppDataPaths(
+      covers: Directory('${dir.path}/c'), database: db, jam: Directory('${dir.path}/j'), theme: Directory('${dir.path}/t'),
+      tagBackups: Directory('${dir.path}/tb'), searchCache: File('${dir.path}/s'), catalogCache: File('${dir.path}/k'), log: File('${dir.path}/l'),
+    );
+    expect(paths.beforeRestoreFiles.first, copy.path);
+    await open(tester, disk: memoryDisk, moreAppData: [const AppDataItem(AppDataKind.beforeRestore, 3 * mb)], extra: [
+      appDataPathsProvider.overrideWith((ref) async => paths),
+    ]);
+    expect(find.text('Copia prima del ripristino'), findsOneWidget);
+    await clearRow(tester, 'Copia prima del ripristino');
+    expect(find.text('Eliminare la copia di prima del ripristino?'), findsOneWidget);
+    await confirm(tester, 'Annulla');
+    expect(copy.existsSync(), isTrue);
+    await clearRow(tester, 'Copia prima del ripristino');
+    await confirm(tester, 'Svuota');
+    expect(copy.existsSync(), isFalse);
+    expect(find.text('Copia eliminata'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('without a copy of the database before a restore the row is not there', (tester) async {
+    await open(tester, disk: memoryDisk);
+    expect(find.text('Copia prima del ripristino'), findsNothing);
     await h.dispose(tester);
   });
 

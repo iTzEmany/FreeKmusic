@@ -30,6 +30,11 @@ Future<bool> publishesToMediaStore({MethodChannel channel = const MethodChannel(
   return sdk >= 30;
 }
 
+/// A MediaStore rewrite failed after it may have started: the destination can be damaged.
+class DamagedDestinationException extends FileSystemException {
+  const DamagedDestinationException(super.message, super.path);
+}
+
 class MediaPublisher {
   /// [volume]: the download location setting; an SD one publishes on that volume.
   MediaPublisher({MethodChannel? channel, this.volume}) : _channel = channel ?? const MethodChannel('codecore/publish');
@@ -90,6 +95,8 @@ class MediaPublisher {
       final vol = mediaVolumeOf(dest);
       return await _channel.invokeMethod<bool>('replace', {'path': dest, 'src': src, 'volume': ?vol}) ?? false;
     } on PlatformException catch (e) {
+      // `no_output` / `io`: the rewrite may have started, so [dest] may be truncated.
+      if (e.code == 'no_output' || e.code == 'io') throw DamagedDestinationException('MediaStore replace failed: ${e.message}', dest);
       throw FileSystemException('MediaStore replace failed: ${e.message}', dest);
     }
   }

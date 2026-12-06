@@ -3922,7 +3922,6 @@
   "logBackup": "Backup automático",
   "logBackupSub": "Guardado na pasta escolhida.",
   "autoBackupHintAndroid": "Os backups vão para Documentos/FreeKmusic: copia-os para outro lado para os manter seguros.",
-  "autoBackupHintAndroidApp": "Os backups vão para a pasta da app e são apagados se a desinstalares: copia-os para outro lado para os manter seguros.",
   "logBackupFailed": "Backup automático falhou",
   "qualityDownload": "Qualidade dos downloads",
   "qualityStream": "Qualidade do streaming",
@@ -5253,5 +5252,16 @@
   "databaseErrorBody": "Ocorreu um erro ao abrir os dados da app. Reinicia a app; se o erro continuar, reinstala a versão mais recente ou restaura uma cópia de segurança.",
   "settingsNoticeBackup": "Definições restauradas a partir da cópia de segurança",
   "settingsNoticePlugin": "Definições restauradas a partir do ficheiro anterior",
-  "settingsNoticeReset": "Definições repostas: o ficheiro estava ilegível"
+  "settingsNoticeReset": "Definições repostas: o ficheiro estava ilegível",
+  "memoryTagCopies": "Cópias das tags",
+  "memoryClearTagCopiesTitle": "Eliminar as cópias das tags?",
+  "memoryClearTagCopiesBody": "As cópias dos arquivos originais guardadas antes de cada alteração das tags serão eliminadas: não poderás restaurar as tags anteriores. As faixas não mudam.",
+  "memoryTagCopiesCleared": "Cópias das tags eliminadas",
+  "moveReasonAlreadyThere": "já existia com o mesmo conteúdo: não copiado de novo",
+  "restoreNewerApp": "Este backup vem de uma versão mais recente do FreeKmusic: atualize o app e tente de novo.",
+  "memoryBeforeRestore": "Cópia antes da restauração",
+  "memoryBeforeRestoreHint": "O banco de dados anterior, mantido por alguns inícios",
+  "memoryClearBeforeRestoreTitle": "Excluir a cópia anterior à restauração?",
+  "memoryClearBeforeRestoreBody": "O banco de dados como estava antes da restauração será excluído: não será possível voltar atrás. A música não muda.",
+  "memoryBeforeRestoreCleared": "Cópia excluída"
 }

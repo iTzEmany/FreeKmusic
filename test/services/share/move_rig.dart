@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -37,6 +38,9 @@ class MoveRig {
 
   /// When set, the listing of /start waits for it.
   Future<void>? snapshotGate;
+
+  /// Completes when the server's /start enters the listing (before it waits for [snapshotGate]).
+  final snapshotEntered = Completer<void>();
 
   static Future<MoveRig> create({bool withMove = true, int? schema, DeviceIdentity? a, DeviceIdentity? b}) async {
     final r = MoveRig._();
@@ -114,6 +118,7 @@ class MoveRig {
         return r.confirmWith != null ? r.confirmWith!(name) : r._confirmOk;
       },
       snapshot: () async {
+        if (!r.snapshotEntered.isCompleted) r.snapshotEntered.complete();
         await r.snapshotGate;
         return buildMoveSnapshot(r.db, podcastsDir: r.podcasts, appVersion: '1.0.0', flavor: 'full');
       },

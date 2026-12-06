@@ -320,9 +320,8 @@ class PlayerController {
 
   /// Play of a list that mixes library tracks and online songs (a genre page):
   /// from item [index], else like [playAll] (a random item when shuffle is on,
-  /// else the first). Shuffle+ goes off when the list has online songs, as in
-  /// [playOnlineList] (R-18): the list brings its own suggestions. The
-  /// online ones enter the queue as every streamed song does; those with a
+  /// else the first). Shuffle+ goes off for a genre mix (R-18: it brings its own
+  /// suggestions); other lists, online songs included, seed it. The online ones enter the queue as every streamed song does; those with a
   /// seed title as Shuffle+ suggestions. [shuffle]: sets plain shuffle on or
   /// off. In a Jam only the picked item joins the shared queue (D-89).
   Future<void> playMixed(
@@ -369,12 +368,11 @@ class PlayerController {
       AppLog.w('mixed list not played', e, st);
       return;
     }
-    final online = items.any((i) => i.online != null);
     await _start(
       ids,
       at,
       context,
-      plus: online
+      plus: suggested.isNotEmpty
           ? false
           : mode == null
           ? null
@@ -655,24 +653,6 @@ class PlayerController {
     _handler.addToQueue(id);
   }
 
-  /// Plays [list] in order; [shuffle] turns plain shuffle on (else off), never Shuffle+ (R-18).
-  /// [listKey]: the page's own mode decides instead (D-534).
-  Future<void> playOnlineList(
-    List<YtResult> list, {
-    bool shuffle = false,
-    Object? listKey,
-  }) async {
-    if (list.isEmpty) return;
-    if (inJam) return list.forEach(_onlineToJam);
-    await playMixed(
-      [for (final r in list) (track: null, online: r, seedTitle: null)],
-      index: listKey == null ? (shuffle ? _random.nextInt(list.length) : 0) : null,
-      context: const PlayContext(PlayContextKind.search),
-      shuffle: listKey == null ? shuffle : null,
-      listKey: listKey,
-    );
-  }
-
   Future<void> setVolume(double v) {
     _persistence?.setVolume(v);
     return _handler.setVolume(v);
@@ -818,12 +798,11 @@ class PlayerController {
 Future<ShufflePlusBlock?> plusAllowedNow(Ref ref, {List<int>? ids}) async {
   try {
     final h = ref.read(audioHandlerProvider);
-    final local = await ref.read(trackRepositoryProvider).getByIdsLight([
-      for (final i in ids ?? h.sourceIds ?? h.queueIds)
-        if (!isOnlineId(i)) i,
-    ]);
+    // Suggestions of a genre or smart mix are not songs of its list.
+    final all = [for (final i in ids ?? h.sourceIds ?? h.queueIds) if (h.online?[i]?.suggested != true) i];
+    final local = await ref.read(trackRepositoryProvider).getByIdsLight([for (final i in all) if (!isOnlineId(i)) i]);
     return plusAllowed(
-      queueIds: ids ?? h.queueIds,
+      queueIds: all,
       jam: ref.read(jamProvider).active,
       // A list of its own is not the radio queue, whatever the context says.
       radio:

@@ -367,6 +367,84 @@ void main() {
     expect(parts(), isEmpty);
   });
 
+  test('a lost journal: files already there with the same size and hash are not copied again, a different one is', () async {
+    final m = manifest([
+      (0, 'a.mp3', [1, 2, 3]),
+      (0, 'b.mp3', [4, 5, 6]),
+    ], ['/old']);
+    Directory(music).createSync(recursive: true);
+    File(p.join(music, 'a.mp3')).writeAsBytesSync([1, 2, 3]);
+    File(p.join(music, 'b.mp3')).writeAsBytesSync([7, 7, 7]); // same size, other content
+    final opened = <int>[];
+    final r = await copy(onOpen: opened.add).run(m);
+    expect(r.files[0].dest, p.join(music, 'a.mp3'));
+    expect(r.files[0].note, kNoteAlreadyThere);
+    expect(opened, [1], reason: 'nothing travelled for the identical file');
+    expect(File(p.join(music, 'a (2).mp3')).existsSync(), isFalse);
+    expect(File(p.join(music, 'b.mp3')).readAsBytesSync(), [7, 7, 7]);
+    expect(r.files[1].dest, p.join(music, 'b (2).mp3'));
+    expect(r.files[1].note, contains('renamedExists'));
+  });
+
+  group('a lost journal: the old device cannot give the sha of a file already there', () {
+    MoveCopy withSha(Future<String> Function(int n) sha) => MoveCopy(
+      sha: sha,
+      openFile: (n) => Stream.value(data[n]!),
+      musicRoot: music,
+      podcastsDir: pod,
+      freeSpace: (_) async => null,
+    );
+    MoveManifest two() {
+      final m = manifest([
+        (0, 'a.mp3', [1, 2, 3]),
+        (0, 'b.mp3', [4, 5, 6]),
+      ], ['/old']);
+      Directory(music).createSync(recursive: true);
+      File(p.join(music, 'a.mp3')).writeAsBytesSync([1, 2, 3]);
+      return m;
+    }
+
+    test('failed: only that file is skipped as unreadable, the move goes on', () async {
+      final r = await withSha((n) async {
+        if (n == 0) throw const MoveException(MoveFailure.failed);
+        return sha256.convert(data[n]!).toString();
+      }).run(two());
+      expect(r.files[0].skip, MoveSkip.unreadable);
+      expect(File(p.join(music, 'a.mp3')).readAsBytesSync(), [1, 2, 3]);
+      expect(r.files[1].dest, p.join(music, 'b.mp3'));
+    });
+
+    for (final c in [
+      (MoveFailure.refused, MoveFailure.stopped),
+      (MoveFailure.unreachable, MoveFailure.unreachable),
+    ]) {
+      test('${c.$1.name} ends the move as ${c.$2.name}', () async {
+        await expectLater(
+          withSha((n) async => throw MoveException(c.$1)).run(two()),
+          throwsA(isA<MoveException>().having((e) => e.failure, 'failure', c.$2)),
+        );
+      });
+    }
+
+    test('an upper-case sha still matches, and the adopted file keeps its sha for the journal', () async {
+      final m = two();
+      final r = await withSha((n) async => sha256.convert(data[n]!).toString().toUpperCase()).run(m);
+      expect(r.files[0].note, kNoteAlreadyThere);
+      expect(r.files[0].sha, sha256.convert([1, 2, 3]).toString());
+    });
+
+    test('a link at the destination is never adopted, even with the same content', () async {
+      final m = two();
+      final outside = File(p.join(tmp.path, 'outside.mp3'))..writeAsBytesSync([1, 2, 3]);
+      File(p.join(music, 'a.mp3')).deleteSync();
+      Link(p.join(music, 'a.mp3')).createSync(outside.path);
+      final r = await withSha((n) async => sha256.convert(data[n]!).toString()).run(m);
+      expect(r.files[0].note, isNot(kNoteAlreadyThere));
+      expect(r.files[0].dest, isNot(p.join(music, 'a.mp3')));
+      expect(outside.readAsBytesSync(), [1, 2, 3]);
+    });
+  });
+
   test('collision where the free name is a directory and a failed rename leave no .part', () async {
     final m = manifest([(0, 'a.mp3', [1, 2])], ['/old']);
     Directory(p.join(music, 'a.mp3')).createSync(recursive: true);

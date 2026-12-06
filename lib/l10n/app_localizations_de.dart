@@ -7747,10 +7747,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Backups landen in Dokumente/FreeKmusic: Kopiere sie an einen anderen Ort, um sie zu sichern.';
 
   @override
-  String get autoBackupHintAndroidApp =>
-      'Backups landen im App-Ordner und werden beim Deinstallieren gelöscht: Kopiere sie an einen anderen Ort, um sie zu sichern.';
-
-  @override
   String get logBackupFailed => 'Automatisches Backup fehlgeschlagen';
 
   @override
@@ -10053,4 +10049,43 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsNoticeReset =>
       'Einstellungen zurückgesetzt: Die Datei war nicht lesbar';
+
+  @override
+  String get memoryTagCopies => 'Tag-Kopien';
+
+  @override
+  String get memoryClearTagCopiesTitle => 'Tag-Kopien löschen?';
+
+  @override
+  String get memoryClearTagCopiesBody =>
+      'Die vor jeder Tag-Änderung gesicherten Originaldateien werden gelöscht: Die früheren Tags lassen sich nicht mehr wiederherstellen. Die Titel bleiben unverändert.';
+
+  @override
+  String get memoryTagCopiesCleared => 'Tag-Kopien gelöscht';
+
+  @override
+  String get moveReasonAlreadyThere =>
+      'bereits vorhanden, gleicher Inhalt: nicht erneut kopiert';
+
+  @override
+  String get restoreNewerApp =>
+      'Dieses Backup stammt von einer neueren FreeKmusic-Version: Aktualisiere die App und versuche es erneut.';
+
+  @override
+  String get memoryBeforeRestore => 'Kopie vor der Wiederherstellung';
+
+  @override
+  String get memoryBeforeRestoreHint =>
+      'Die vorherige Datenbank, einige Starts lang aufbewahrt';
+
+  @override
+  String get memoryClearBeforeRestoreTitle =>
+      'Die Kopie vor der Wiederherstellung löschen?';
+
+  @override
+  String get memoryClearBeforeRestoreBody =>
+      'Die Datenbank im Zustand vor der Wiederherstellung wird gelöscht: Du kannst nicht mehr zurück. Die Musik bleibt unverändert.';
+
+  @override
+  String get memoryBeforeRestoreCleared => 'Kopie gelöscht';
 }

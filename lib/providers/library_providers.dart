@@ -495,7 +495,13 @@ final tagWriterProvider = Provider<TagWriter>((ref) => MetadataGodTagWriter());
 
 final tagBackupStoreProvider = FutureProvider<TagBackupStore>(
   (ref) async =>
-      TagBackupStore(Directory(p.join(await appSupportDir(), 'tag_backups'))),
+      TagBackupStore(
+        Directory(p.join(await appSupportDir(), 'tag_backups')),
+        maxCount: isAndroid ? kAndroidTagBackupMaxCount : 200,
+        maxBytes: isAndroid ? kAndroidTagBackupMaxBytes : 2 << 30,
+        install: installTagged,
+        workDir: Directory(p.join(await appSupportDir(), 'tagwork')),
+      ),
 );
 
 final safeTagWriterProvider = FutureProvider<SafeTagWriter>((ref) async {

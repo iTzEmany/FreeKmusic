@@ -228,13 +228,13 @@ void main() {
     final c = open();
     expect((await daylist(c))!.slotIndex, 4);
     clock = () => DateTime(2026, 11, 9, 22, 0, 1);
-    final end = DateTime.now().add(const Duration(seconds: 10));
+    final end = DateTime.now().add(const Duration(seconds: 40));
     while (c.read(daylistProvider).value?.slotIndex != 5 &&
         DateTime.now().isBefore(end)) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     expect(c.read(daylistProvider).value?.slotIndex, 5);
-  });
+  }, timeout: const Timeout(Duration(seconds: 60))); // real 1 s timer + builds: exits at once when done, the margin is for a loaded machine
 
   test(
     'changing a slot makes the daylist again; so does regenerate()',

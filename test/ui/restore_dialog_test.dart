@@ -1,3 +1,5 @@
+import 'package:codecore/l10n/app_localizations.dart';
+import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:codecore/ui/screens/settings/restore_dialog.dart';
 import 'package:flutter/material.dart';
@@ -42,5 +44,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(result(), RestoreChoice.merge);
     await h.dispose(tester);
+  });
+
+  test('each refusal has its own message: newer app → update, anything else → not a backup (193.3)', () {
+    final l = AppLocalizationsIt();
+    final newer = restoreRefusedMessage(l, const RestoreException('x', reason: RestoreReason.newerApp));
+    final foreign = restoreRefusedMessage(l, const RestoreException('x'));
+    expect(newer, contains('aggiorna'));
+    expect(foreign, l.restoreNotBackup);
+    expect(newer, isNot(foreign));
+    for (final loc in AppLocalizations.supportedLocales) {
+      final lx = lookupAppLocalizations(loc);
+      expect(lx.restoreNewerApp, isNotEmpty, reason: '$loc');
+      expect(lx.restoreNewerApp, isNot(lx.restoreNotBackup), reason: '$loc');
+    }
   });
 }

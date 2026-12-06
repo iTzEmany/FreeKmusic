@@ -97,6 +97,36 @@ void main() {
     },
   );
 
+  test('a failed tag read on a rescan keeps the row; a later readable scan updates it', () async {
+    final d = music();
+    final folder = await folders.add(d.path);
+    await scanner.scan(folder).drain<void>();
+    final a = File(p.join(d.path, 'a.mp3'))..writeAsBytesSync([0, 1, 2, 3]);
+    reader.byName['a.mp3'] = const TagInfo(failed: true);
+    await scanner.scan(folder).drain<void>();
+    var row = (await db.select(db.tracks).get()).firstWhere((t) => t.path == a.path);
+    expect((row.title, row.artist, row.durationMs, row.sizeBytes), ('a.mp3', 'Art', 1000, 2));
+
+    reader.byName['a.mp3'] = const TagInfo(title: 'new', artist: 'Art', durationMs: 2000);
+    await scanner.scan(folder).drain<void>();
+    row = (await db.select(db.tracks).get()).firstWhere((t) => t.path == a.path);
+    expect((row.title, row.durationMs, row.sizeBytes), ('new', 2000, 4));
+  });
+
+  test('a new file whose tags fail is created with the file-name title and re-read by the next scan', () async {
+    final d = music();
+    final folder = await folders.add(d.path);
+    final good = reader.byName['a.mp3']!;
+    reader.byName['a.mp3'] = const TagInfo(failed: true);
+    await scanner.scan(folder).drain<void>();
+    var row = (await db.select(db.tracks).get()).firstWhere((t) => t.path.endsWith('a.mp3'));
+    expect(row.title, 'a');
+    reader.byName['a.mp3'] = good;
+    await scanner.scan(folder).drain<void>();
+    row = (await db.select(db.tracks).get()).firstWhere((t) => t.path.endsWith('a.mp3'));
+    expect((row.title, row.artist, row.durationMs), ('a.mp3', 'Art', 1000));
+  });
+
   test('missing root does not mark anything', () async {
     final d = music();
     final folder = await folders.add(d.path);

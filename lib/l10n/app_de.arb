@@ -3736,7 +3736,6 @@
   "logBackup": "Automatisches Backup",
   "logBackupSub": "Im gewählten Ordner gespeichert.",
   "autoBackupHintAndroid": "Backups landen in Dokumente/FreeKmusic: Kopiere sie an einen anderen Ort, um sie zu sichern.",
-  "autoBackupHintAndroidApp": "Backups landen im App-Ordner und werden beim Deinstallieren gelöscht: Kopiere sie an einen anderen Ort, um sie zu sichern.",
   "logBackupFailed": "Automatisches Backup fehlgeschlagen",
   "qualityDownload": "Download-Qualität",
   "qualityStream": "Streaming-Qualität",
@@ -5067,5 +5066,16 @@
   "databaseErrorBody": "Beim Öffnen der App-Daten ist ein Fehler aufgetreten. Starte die App neu; bleibt der Fehler, installiere die neueste Version erneut oder stelle eine Sicherung wieder her.",
   "settingsNoticeBackup": "Einstellungen aus der Sicherungskopie wiederhergestellt",
   "settingsNoticePlugin": "Einstellungen aus der vorherigen Datei wiederhergestellt",
-  "settingsNoticeReset": "Einstellungen zurückgesetzt: Die Datei war nicht lesbar"
+  "settingsNoticeReset": "Einstellungen zurückgesetzt: Die Datei war nicht lesbar",
+  "memoryTagCopies": "Tag-Kopien",
+  "memoryClearTagCopiesTitle": "Tag-Kopien löschen?",
+  "memoryClearTagCopiesBody": "Die vor jeder Tag-Änderung gesicherten Originaldateien werden gelöscht: Die früheren Tags lassen sich nicht mehr wiederherstellen. Die Titel bleiben unverändert.",
+  "memoryTagCopiesCleared": "Tag-Kopien gelöscht",
+  "moveReasonAlreadyThere": "bereits vorhanden, gleicher Inhalt: nicht erneut kopiert",
+  "restoreNewerApp": "Dieses Backup stammt von einer neueren FreeKmusic-Version: Aktualisiere die App und versuche es erneut.",
+  "memoryBeforeRestore": "Kopie vor der Wiederherstellung",
+  "memoryBeforeRestoreHint": "Die vorherige Datenbank, einige Starts lang aufbewahrt",
+  "memoryClearBeforeRestoreTitle": "Die Kopie vor der Wiederherstellung löschen?",
+  "memoryClearBeforeRestoreBody": "Die Datenbank im Zustand vor der Wiederherstellung wird gelöscht: Du kannst nicht mehr zurück. Die Musik bleibt unverändert.",
+  "memoryBeforeRestoreCleared": "Kopie gelöscht"
 }

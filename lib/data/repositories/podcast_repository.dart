@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../../services/podcast/podcast_models.dart';
 import '../../services/stream/stream_key.dart';
 import '../db/app_database.dart';
+import 'podcast_prune.dart';
 import 'track_kinds.dart';
 
 /// A podcast with what the list shows next to it.
@@ -113,7 +114,7 @@ class PodcastRepository {
               durationMs: Value(info.duration?.inMilliseconds),
               mimeType: Value(info.mimeType),
               sizeBytes: Value(info.sizeBytes),
-              description: Value(info.description),
+              description: Value(capDescription(info.description)),
               link: Value(info.link),
             ),
           );
@@ -128,7 +129,7 @@ class PodcastRepository {
               durationMs: Value(info.duration?.inMilliseconds),
               mimeType: Value(info.mimeType),
               sizeBytes: Value(info.sizeBytes),
-              description: Value(info.description),
+              description: Value(capDescription(info.description)),
               link: Value(info.link),
             ),
           );
@@ -180,12 +181,11 @@ class PodcastRepository {
     }
   }
 
+  Future<int> pruneGone(int id, Set<String> guids, int nowMs) => pruneGoneEpisodes(_db, id, guids, nowMs);
+
   /// The `guid` of every episode the podcast has.
   Future<Set<String>> episodeGuids(int podcastId) async => {
-    for (final e in await (_db.select(
-      _db.podcastEpisodes,
-    )..where((e) => e.podcastId.equals(podcastId))).get())
-      e.guid,
+    for (final e in await (_db.select(_db.podcastEpisodes)..where((e) => e.podcastId.equals(podcastId))).get()) e.guid,
   };
 
   bool _changed(PodcastEpisode e, PodcastEpisodeInfo i) =>
@@ -195,7 +195,7 @@ class PodcastRepository {
       e.durationMs != i.duration?.inMilliseconds ||
       e.mimeType != i.mimeType ||
       e.sizeBytes != i.sizeBytes ||
-      e.description != i.description ||
+      e.description != capDescription(i.description) ||
       e.link != i.link;
 
   /// Which of [trackIds] a playlist holds or the heart marks: those rows outlive the file (R107).

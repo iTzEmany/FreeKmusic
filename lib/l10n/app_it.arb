@@ -4448,7 +4448,6 @@
   "logBackup": "Backup automatico",
   "logBackupSub": "Salvato nella cartella scelta.",
   "autoBackupHintAndroid": "I backup vanno in Documenti/FreeKmusic: copiali altrove per tenerli al sicuro.",
-  "autoBackupHintAndroidApp": "I backup vanno nella cartella dell'app e si cancellano se la disinstalli: copiali altrove per tenerli al sicuro.",
   "logBackupFailed": "Backup automatico non riuscito",
   "qualityDownload": "Qualità download",
   "qualityStream": "Qualità streaming",
@@ -5789,5 +5788,16 @@
   "databaseErrorBody": "Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.",
   "settingsNoticeBackup": "Impostazioni ripristinate dalla copia di riserva",
   "settingsNoticePlugin": "Impostazioni ripristinate dal file precedente",
-  "settingsNoticeReset": "Impostazioni azzerate: il file era illeggibile"
+  "settingsNoticeReset": "Impostazioni azzerate: il file era illeggibile",
+  "memoryTagCopies": "Copie dei tag",
+  "memoryClearTagCopiesTitle": "Eliminare le copie dei tag?",
+  "memoryClearTagCopiesBody": "Le copie dei file originali prima di ogni modifica ai tag verranno eliminate: non potrai più ripristinare i tag precedenti. I brani non cambiano.",
+  "memoryTagCopiesCleared": "Copie dei tag eliminate",
+  "moveReasonAlreadyThere": "già presente con lo stesso contenuto: non copiato di nuovo",
+  "restoreNewerApp": "Questo backup arriva da una versione più recente di FreeKmusic: aggiorna l'app e riprova.",
+  "memoryBeforeRestore": "Copia prima del ripristino",
+  "memoryBeforeRestoreHint": "Il database di prima, tenuto per qualche avvio",
+  "memoryClearBeforeRestoreTitle": "Eliminare la copia di prima del ripristino?",
+  "memoryClearBeforeRestoreBody": "Il database com'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.",
+  "memoryBeforeRestoreCleared": "Copia eliminata"
 }

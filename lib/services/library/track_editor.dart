@@ -205,6 +205,10 @@ class TrackEditor {
   Future<void> restoreFromFile(Track track) async {
     if (track.kind == kStreamKind) return; // no file to read
     final t = await _tags.read(track.path, withCover: false);
+    if (t.failed) {
+      AppLog.w('restore from file: tags of ${track.path} not readable, row unchanged');
+      return;
+    }
     final dir = p.dirname(track.path);
     final key = computeAlbumKey(
       albumArtist: t.albumArtist,

@@ -12,6 +12,7 @@ import android.provider.MediaStore
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.IOException
 
 /**
  * `codecore/publish`: `publish({path})` copies a finished download from the
@@ -25,6 +26,9 @@ import java.io.File
 object MediaPublishBridge {
     private const val DIR = "FreeKmusic"
     private val main = Handler(Looper.getMainLooper())
+
+    /** An error with the code sent to Dart as is. */
+    private class BridgeError(val code: String, message: String) : Exception(message)
 
     fun register(messenger: BinaryMessenger, context: Context) {
         MethodChannel(messenger, "codecore/publish").setMethodCallHandler { call, result ->
@@ -51,6 +55,8 @@ object MediaPublishBridge {
                     try {
                         val done = replace(context, File(path), File(src), call.argument<String>("volume") ?: MediaStore.VOLUME_EXTERNAL_PRIMARY)
                         main.post { result.success(done) }
+                    } catch (e: BridgeError) {
+                        main.post { result.error(e.code, e.message, null) }
                     } catch (e: Exception) {
                         main.post { result.error("replace", e.message, null) }
                     }
@@ -69,6 +75,8 @@ object MediaPublishBridge {
                         publishIn(context, File(path), if (sub.isEmpty()) DIR else "$DIR/$sub", File(path).name, vol)
                     }
                     main.post { result.success(out) }
+                } catch (e: BridgeError) {
+                    main.post { result.error(e.code, e.message, null) }
                 } catch (e: Exception) {
                     main.post { result.error("publish", e.message, null) }
                 }
@@ -89,6 +97,8 @@ object MediaPublishBridge {
      * Rewrites the bytes of the app's own MediaStore entry at [path] with [src]
      * (same uri and path: FUSE refuses renames and side files in Music). False
      * when no entry of this app is there: the caller falls back to a rename.
+     * `no_output` (no stream) or `io` (copy failed) mean the destination may be
+     * damaged: the caller restores the original.
      */
     private fun replace(context: Context, path: File, src: File, volume: String): Boolean {
         val resolver = context.contentResolver
@@ -98,9 +108,12 @@ object MediaPublishBridge {
         } ?: return false
         val uri = ContentUris.withAppendedId(base, id)
         try {
-            resolver.openOutputStream(uri, "wt")!!.use { out -> src.inputStream().use { it.copyTo(out) } }
+            val out = resolver.openOutputStream(uri, "wt") ?: throw BridgeError("no_output", "openOutputStream returned null")
+            out.use { o -> src.inputStream().use { it.copyTo(o) } }
         } catch (e: SecurityException) {
             return false // not this app's entry
+        } catch (e: IOException) {
+            throw BridgeError("io", e.message ?: "copy failed")
         }
         return true
     }
@@ -132,7 +145,8 @@ object MediaPublishBridge {
         val uri = resolver.insert(MediaStore.Audio.Media.getContentUri(volume), values)
             ?: throw IllegalStateException("MediaStore refused the insert")
         try {
-            resolver.openOutputStream(uri)!!.use { out -> src.inputStream().use { it.copyTo(out) } }
+            val out = resolver.openOutputStream(uri) ?: throw BridgeError("no_output", "openOutputStream returned null")
+            out.use { o -> src.inputStream().use { it.copyTo(o) } }
             resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
         } catch (e: Exception) {
             resolver.delete(uri, null, null)

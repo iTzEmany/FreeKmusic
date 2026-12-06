@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show FileSystemException;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,10 +129,14 @@ final autoBackupStartProvider = Provider<void>((ref) {
     );
     try {
       final last = ref.read(backupLastAtProvider.notifier);
-      // Android: the folder is made only when a backup is really due.
       final due = s.autoBackup && isBackupDue(ref.read(backupLastAtProvider), now);
-      final folder =
-          isAndroid ? await androidBackupFolder(create: due) : await ref.read(backupFolderProvider.future);
+      // Android: the folder is made only when a backup is really due.
+      final folder = isAndroid
+          ? await androidBackupFolder(create: due)
+          : await ref.read(backupFolderProvider.future);
+      // A due backup with nothing writable is an error in the Registro, not a silent skip.
+      if (due) ref.read(autoBackupNoFolderProvider.notifier).set(folder.isEmpty);
+      if (due && folder.isEmpty) throw const FileSystemException('no writable backup folder');
       await runner.run(
         service: await ref.read(backupServiceProvider.future),
         enabled: s.autoBackup,

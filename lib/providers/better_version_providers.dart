@@ -46,7 +46,8 @@ final betterVersionServiceProvider = Provider<BetterVersionService>((ref) {
   );
 });
 
-/// Once settled: drops what is 30 days old in `trash/` and `better/`. Watched from the root.
+/// Once settled: drops what is 30 days old in `trash/` and `better/`, and finishes the tag writes a crash
+/// interrupted (original put back, work files removed). Watched from the root.
 final trashSweepStartProvider = Provider<void>((ref) {
   final trash = ref.read(appTrashProvider);
   ref.read(startupSettledProvider.future).then((_) async {
@@ -55,6 +56,11 @@ final trashSweepStartProvider = Provider<void>((ref) {
       await trash.sweep();
     } on Object catch (e, st) {
       AppLog.w('trash sweep failed', e, st);
+    }
+    try {
+      await (await ref.read(safeTagWriterProvider.future)).recoverInterrupted();
+    } on Object catch (e, st) {
+      AppLog.e('tag write recovery failed', e, st);
     }
   });
 });

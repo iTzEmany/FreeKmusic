@@ -59,8 +59,8 @@ size lib/data/repositories/track_repository.dart 1558
 size lib/data/settings/settings_store.dart 1113
 size lib/providers/continue_providers.dart 877
 size lib/providers/jam_providers.dart 1081
-size lib/providers/move_providers.dart 657
-size lib/providers/player_providers.dart 1109
+size lib/providers/move_providers.dart 656
+size lib/providers/player_providers.dart 1088
 size lib/providers/share_hub.dart 1183
 size lib/providers/shuffle_plus_providers.dart 604
 size lib/services/audio/codecore_audio_handler.dart 2488
@@ -74,11 +74,11 @@ size lib/services/online/musicbrainz_client.dart 746
 size lib/services/online/smart_search.dart 694
 size lib/services/recognition/track_recognizer.dart 675
 size lib/services/share/offers.dart 690
-size lib/services/shuffle_plus/shuffle_plus_controller.dart 667
+size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
 size lib/services/stream/stream_preparer.dart 667
 size lib/ui/screens/library/library_screen.dart 779
 size lib/ui/screens/now_playing/now_playing_cards.dart 733
-size lib/ui/screens/now_playing/now_playing_screen.dart 723
+size lib/ui/screens/now_playing/now_playing_screen.dart 714
 size lib/ui/screens/now_playing/queue_sheet.dart 638
 size lib/ui/screens/podcast/podcast_detail_screen.dart 635
 size lib/ui/screens/settings/settings_pages.dart 748

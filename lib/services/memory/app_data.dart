@@ -20,6 +20,7 @@ enum AppDataKind {
   suggestions,
   blurCopies,
   tagBackups,
+  beforeRestore,
   log,
   podcasts,
   radio,
@@ -79,6 +80,11 @@ class AppDataPaths {
     '${database.path}-shm',
   ];
 
+  /// What a «Sostituisci» restore kept of the previous database (F-316): the copy, its side files and start counter.
+  List<String> get beforeRestoreFiles => [
+    for (final s in ['', '-journal', '-wal', '-shm']) '${database.path}.before-restore$s',
+  ];
+
   /// The log and its one rotated copy.
   List<String> get logFiles => [log.path, '${log.path}.1'];
 }
@@ -128,6 +134,7 @@ Future<List<AppDataItem>> measureAppData(
     ),
     AppDataItem(AppDataKind.blurCopies, await blur),
     AppDataItem(AppDataKind.tagBackups, await tags),
+    AppDataItem(AppDataKind.beforeRestore, await _filesSize(paths.beforeRestoreFiles)),
     AppDataItem(AppDataKind.log, await _filesSize(paths.logFiles)),
     AppDataItem(AppDataKind.podcasts, podcastBytes),
     if (paths.radio != null)

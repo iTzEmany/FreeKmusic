@@ -3736,7 +3736,6 @@
   "logBackup": "Copia de seguridad automática",
   "logBackupSub": "Guardada en la carpeta elegida.",
   "autoBackupHintAndroid": "Las copias van a Documentos/FreeKmusic: cópialas a otro sitio para tenerlas a salvo.",
-  "autoBackupHintAndroidApp": "Las copias van a la carpeta de la app y se borran si la desinstalas: cópialas a otro sitio para tenerlas a salvo.",
   "logBackupFailed": "Copia de seguridad automática fallida",
   "qualityDownload": "Calidad de descarga",
   "qualityStream": "Calidad del streaming",
@@ -5067,5 +5066,16 @@
   "databaseErrorBody": "Se produjo un error al abrir los datos de la app. Reinicia la app; si el error continúa, reinstala la versión más reciente o restaura una copia de seguridad.",
   "settingsNoticeBackup": "Ajustes restaurados desde la copia de seguridad",
   "settingsNoticePlugin": "Ajustes restaurados desde el archivo anterior",
-  "settingsNoticeReset": "Ajustes restablecidos: el archivo no se podía leer"
+  "settingsNoticeReset": "Ajustes restablecidos: el archivo no se podía leer",
+  "memoryTagCopies": "Copias de etiquetas",
+  "memoryClearTagCopiesTitle": "¿Eliminar las copias de etiquetas?",
+  "memoryClearTagCopiesBody": "Se eliminarán las copias de los archivos originales guardadas antes de cada cambio de etiquetas: ya no podrás restaurar las etiquetas anteriores. Las canciones no cambian.",
+  "memoryTagCopiesCleared": "Copias de etiquetas eliminadas",
+  "moveReasonAlreadyThere": "ya estaba con el mismo contenido: no se copió de nuevo",
+  "restoreNewerApp": "Esta copia viene de una versión más reciente de FreeKmusic: actualiza la app e inténtalo de nuevo.",
+  "memoryBeforeRestore": "Copia antes de la restauración",
+  "memoryBeforeRestoreHint": "La base de datos anterior, guardada unos arranques",
+  "memoryClearBeforeRestoreTitle": "¿Eliminar la copia anterior a la restauración?",
+  "memoryClearBeforeRestoreBody": "La base de datos como estaba antes de la restauración se eliminará: no podrás volver atrás. La música no cambia.",
+  "memoryBeforeRestoreCleared": "Copia eliminada"
 }

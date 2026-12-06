@@ -412,17 +412,16 @@ class ShufflePlusController {
       return;
     }
     if (listEquals(src, _source)) return;
+    final prev = _source;
+    final rebound = prev != null && prev.length == src.length && Iterable<int>.generate(src.length).every((i) => prev[i] == src[i] || (isOnlineId(prev[i]) && !isOnlineId(src[i]))); // a downloaded song swapped for its row: same list
     _source = src;
-    pool.clear();
-    _seeds = [];
-    _suggestedWithSeeds = 0;
-    _resetBlock();
+    if (!rebound) { pool.clear(); _seeds = []; _suggestedWithSeeds = 0; _resetBlock(); }
     _sourceTracks = await loadTracks(src);
     _eligible =
-        _sourceTracks.where((t) => !t.missing && isLibraryTrack(t)).length >=
+        _sourceTracks.where((t) => !t.missing && isLibraryTrack(t)).length + sourceOnline(src, online).length >=
         minSourceSize;
     final cur = _current;
-    _played = cur == null || isOnlineId(cur) ? 0 : 1;
+    if (!rebound) _played = cur != null && src.contains(cur) ? 1 : 0;
   }
 
   /// Fills every free slot of the plan, one suggestion after the other.
@@ -447,7 +446,7 @@ class ShufflePlusController {
     config().every.clamp(3, 10),
     playedSinceLast: _played,
     max: maxAhead,
-    skip: host.userAhead,
+    skip: host.userAhead, source: _source?.toSet(),
   );
 
   /// True when one more was inserted (the plan may have more slots).
@@ -622,7 +621,7 @@ class ShufflePlusController {
         final hasSong = page.items.any(
           (i) => i.isSeed && i.kind == RadioKind.song,
         );
-        if (!seed.fetched && !hasSong && !seed.searchOnly) {
+        if (!seed.fetched && !hasSong && !seed.searchOnly && seed.source != null) {
           // The id was a video clip's: look the song up and ask again later.
           seed.searchOnly = true;
           seed.videoId = null;
@@ -632,7 +631,7 @@ class ShufflePlusController {
           return;
         }
         seed.fetched = true;
-        pool.addPage(seed.key, seed.track.title, page);
+        pool.addPage(seed.key, seed.title, page);
         return;
       }
       // Every seed is dry or unknown: other seeds next time.
@@ -658,9 +657,7 @@ class ShufflePlusController {
   void _newSeeds() {
     pool.clear();
     _suggestedWithSeeds = 0;
-    _seeds = [
-      for (final t in chooseSeeds(_sourceTracks, random: _random)) RadioSeed(t),
-    ];
+    _seeds = chooseMixedSeeds(_sourceTracks, sourceOnline(_source!, online), random: _random);
   }
 }
 

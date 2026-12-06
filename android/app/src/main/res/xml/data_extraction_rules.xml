@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Include-only (D-871), same set for cloud and transfer; see backup_rules.xml. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="file" path="datastore/FlutterSharedPreferences.preferences_pb"/>
+        <include domain="root" path="app_flutter/codecore.sqlite"/>
+        <include domain="root" path="shared_prefs/FlutterSharedPreferences.xml"/>
     </cloud-backup>
     <device-transfer>
-        <exclude domain="file" path="datastore/FlutterSharedPreferences.preferences_pb"/>
+        <include domain="root" path="app_flutter/codecore.sqlite"/>
+        <include domain="root" path="shared_prefs/FlutterSharedPreferences.xml"/>
     </device-transfer>
 </data-extraction-rules>
