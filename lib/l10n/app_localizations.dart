@@ -12265,12 +12265,6 @@ abstract class AppLocalizations {
   /// **'I backup vanno in Documenti/FreeKmusic: copiali altrove per tenerli al sicuro.'**
   String get autoBackupHintAndroid;
 
-  /// No description provided for @autoBackupHintAndroidApp.
-  ///
-  /// In it, this message translates to:
-  /// **'I backup vanno nella cartella dell\'app e si cancellano se la disinstalli: copiali altrove per tenerli al sicuro.'**
-  String get autoBackupHintAndroidApp;
-
   /// No description provided for @logBackupFailed.
   ///
   /// In it, this message translates to:
@@ -15492,6 +15486,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Copie dei tag eliminate'**
   String get memoryTagCopiesCleared;
+
+  /// No description provided for @moveReasonAlreadyThere.
+  ///
+  /// In it, this message translates to:
+  /// **'già presente con lo stesso contenuto: non copiato di nuovo'**
+  String get moveReasonAlreadyThere;
+
+  /// No description provided for @restoreNewerApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo backup arriva da una versione più recente di FreeKmusic: aggiorna l\'app e riprova.'**
+  String get restoreNewerApp;
+
+  /// No description provided for @memoryBeforeRestore.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia prima del ripristino'**
+  String get memoryBeforeRestore;
+
+  /// No description provided for @memoryBeforeRestoreHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database di prima, tenuto per qualche avvio'**
+  String get memoryBeforeRestoreHint;
+
+  /// No description provided for @memoryClearBeforeRestoreTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la copia di prima del ripristino?'**
+  String get memoryClearBeforeRestoreTitle;
+
+  /// No description provided for @memoryClearBeforeRestoreBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database com\'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.'**
+  String get memoryClearBeforeRestoreBody;
+
+  /// No description provided for @memoryBeforeRestoreCleared.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia eliminata'**
+  String get memoryBeforeRestoreCleared;
 }
 
 class _AppLocalizationsDelegate

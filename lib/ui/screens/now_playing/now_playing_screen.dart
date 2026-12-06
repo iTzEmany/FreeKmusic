@@ -139,26 +139,17 @@ bool _playerOnTop(BuildContext context) {
   return onTop;
 }
 
-Future<void> playOnlineListAndOpen(
-  BuildContext context,
-  WidgetRef ref,
-  List<YtResult> list, {
-  Object? listKey,
-}) => _playAndOpen(
-  context,
-  ref.read(playerControllerProvider).playOnlineList(list, listKey: listKey),
-);
-
 /// Play of a list of library and online songs (a link page): opens the player in loading.
 Future<void> playMixedAndOpen(
   BuildContext context,
   WidgetRef ref,
   List<MixItem> items, {
   required PlayContext playContext,
+  int? index,
   Object? listKey,
 }) => _playAndOpen(
   context,
-  ref.read(playerControllerProvider).playMixed(items, context: playContext, listKey: listKey),
+  ref.read(playerControllerProvider).playMixed(items, index: index, context: playContext, listKey: listKey),
 );
 
 Future<void> _playAndOpen(BuildContext context, Future<void> playing) {

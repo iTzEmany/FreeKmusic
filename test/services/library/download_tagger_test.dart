@@ -278,7 +278,8 @@ void main() {
       tagger.dispose();
       tagger = make();
       await tagger.resumePending();
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // The resumed write is not awaitable: wait until its stamp is stored.
+      await waitStamped(t.id);
       expect(_tags(t.path)['artist'], 'Cesare Cremonini');
     });
 

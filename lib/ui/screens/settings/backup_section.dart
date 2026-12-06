@@ -123,7 +123,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   } on RestoreException catch (e) {
     AppLog.w('restore refused', e);
     if (!context.mounted) return;
-    showMsg(context, l.restoreNotBackup);
+    showMsg(context, restoreRefusedMessage(l, e));
   } on Object catch (e, st) {
     AppLog.e('restore failed', e, st);
     if (!context.mounted) return;

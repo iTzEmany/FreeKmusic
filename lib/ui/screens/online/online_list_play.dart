@@ -12,11 +12,12 @@ import '../now_playing/now_playing_screen.dart';
 /// Play / Shuffle of an online list: opens the player in loading; the controller
 /// queues the list in the Jam instead when one is on (D-89), then no player opens.
 void playOrQueueOnline(BuildContext context, WidgetRef ref, List<YtResult> songs,
-    {required Object listKey}) {
+    {required Object listKey, required PlayContext playContext}) {
   if (songs.isEmpty) return;
   unawaited(ref.read(playerControllerProvider).inJam
       ? queueOnlineList(context, ref, songs)
-      : playOnlineListAndOpen(context, ref, songs, listKey: listKey));
+      : playMixedAndOpen(context, ref, [for (final r in songs) (track: null, online: r, seedTitle: null)],
+          playContext: playContext, listKey: listKey));
 }
 
 Future<void> queueOnlineList(BuildContext context, WidgetRef ref, List<YtResult> songs) async {

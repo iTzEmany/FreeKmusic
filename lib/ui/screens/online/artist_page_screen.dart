@@ -203,7 +203,7 @@ class ArtistPageScreen extends ConsumerWidget {
             if (shelf.songs.isEmpty) break;
             final start = songs.length;
             songs.addAll(shelf.songs);
-            slivers.addAll(_songs(context, head, shelf, start, overlap));
+            slivers.addAll(_songs(context, head, shelf, start, overlap, songs));
           case YtmReleaseShelf():
             if (shelf.releases.isEmpty) break;
             slivers.add(
@@ -348,6 +348,7 @@ class ArtistPageScreen extends ConsumerWidget {
     YtmSongShelf shelf,
     int start,
     LibraryOverlap overlap,
+    List<YtResult> allSongs,
   ) {
     final l = context.l10n;
     final link = shelf.allSongs;
@@ -375,6 +376,11 @@ class ArtistPageScreen extends ConsumerWidget {
           index: start + i,
           selectionKey: SelectionKey.ytmArtistOf(artist.id),
           ownedLocally: overlap.owns(shelf.songs[i]),
+          list: (
+            songs: allSongs,
+            context: PlayContext(PlayContextKind.artist, artist.name),
+            listKey: SelectionKey.ytmArtistOf(artist.id),
+          ),
         ),
       ),
     ];

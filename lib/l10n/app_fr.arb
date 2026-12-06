@@ -3946,7 +3946,6 @@
   "logBackup": "Sauvegarde automatique",
   "logBackupSub": "Enregistrée dans le dossier choisi.",
   "autoBackupHintAndroid": "Les sauvegardes vont dans Documents/FreeKmusic : copiez-les ailleurs pour les garder en sécurité.",
-  "autoBackupHintAndroidApp": "Les sauvegardes vont dans le dossier de l’app et sont supprimées si vous la désinstallez : copiez-les ailleurs pour les garder en sécurité.",
   "logBackupFailed": "Échec de la sauvegarde automatique",
   "qualityDownload": "Qualité des téléchargements",
   "qualityStream": "Qualité du streaming",
@@ -5281,5 +5280,12 @@
   "memoryTagCopies": "Copies des tags",
   "memoryClearTagCopiesTitle": "Supprimer les copies des tags ?",
   "memoryClearTagCopiesBody": "Les copies des fichiers originaux enregistrées avant chaque modification des tags seront supprimées : vous ne pourrez plus restaurer les tags précédents. Les titres ne changent pas.",
-  "memoryTagCopiesCleared": "Copies des tags supprimées"
+  "memoryTagCopiesCleared": "Copies des tags supprimées",
+  "moveReasonAlreadyThere": "déjà présent avec le même contenu : non recopié",
+  "restoreNewerApp": "Cette sauvegarde vient d’une version plus récente de FreeKmusic : mets l’appli à jour et réessaie.",
+  "memoryBeforeRestore": "Copie avant la restauration",
+  "memoryBeforeRestoreHint": "L’ancienne base de données, gardée quelques démarrages",
+  "memoryClearBeforeRestoreTitle": "Supprimer la copie d’avant la restauration ?",
+  "memoryClearBeforeRestoreBody": "La base de données d’avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.",
+  "memoryBeforeRestoreCleared": "Copie supprimée"
 }

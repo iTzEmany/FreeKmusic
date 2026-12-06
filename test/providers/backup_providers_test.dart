@@ -20,4 +20,22 @@ void main() {
     expect(await androidBackupFolder(dir: dir), dir);
     expect(Directory(dir).existsSync(), isTrue);
   });
+
+  test('androidBackupFolder: the default is Documents/FreeKmusic; an unwritable folder gives \'\'', () async {
+    expect(kAndroidBackupDir, endsWith('/Documents/FreeKmusic'));
+    expect(await androidBackupFolder(create: false), kAndroidBackupDir);
+    final root = await Directory.systemTemp.createTemp('bkfolder2');
+    addTearDown(() => root.delete(recursive: true));
+    final file = File(p.join(root.path, 'f'))..writeAsStringSync('x');
+    expect(await androidBackupFolder(dir: p.join(file.path, 'sub')), '');
+  });
+
+  test('desktop: the default folder is under Documents', () async {
+    final root = await Directory.systemTemp.createTemp('bkdesk');
+    addTearDown(() => root.delete(recursive: true));
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) async => root.path);
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    expect(await desktopDefaultBackupDir(), p.join(root.path, 'FreeKmusic', 'Backup'));
+  });
 }

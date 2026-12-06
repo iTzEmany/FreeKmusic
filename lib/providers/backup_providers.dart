@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import '../data/settings/key_value_store.dart';
 
 import '../core/app_log.dart';
@@ -43,30 +44,42 @@ class AutoBackupLast extends Notifier<DateTime?> {
   }
 }
 
-/// Android 11+ lets the app write here with plain `dart:io`; no picker (R-241).
+/// The weekly backup folder on Android: Documents/FreeKmusic (MediaStore refuses non-media files in
+/// Music/, so D-883's Music/FreeKmusic/Backup is impossible). Fixed: the SAF path of an older version
+/// cannot be written with dart:io, so a stored folder is ignored.
 const kAndroidBackupDir = '$kAndroidPrimaryRoot/Documents/FreeKmusic';
 
-/// Android: [kAndroidBackupDir], or (Android 10 and lower, where it is refused) the app's own
-/// external folder, which goes away with the app. With [create] false (just showing it) nothing is
-/// made: the answer is the folder already in use, else [kAndroidBackupDir].
+/// Android: [dir] (made unless [create] is false, i.e. just showing it). When the folder cannot be made
+/// the answer is '' (nothing is written) and [autoBackupNoFolderProvider] says so.
 Future<String> androidBackupFolder({bool create = true, String dir = kAndroidBackupDir}) async {
-  if (!create) {
-    final app = p.join(await androidAppMusicDir() ?? await appSupportDir(), 'backups');
-    return !await Directory(dir).exists() && await Directory(app).exists() ? app : dir;
-  }
+  if (!create) return dir;
   try {
     await Directory(dir).create(recursive: true);
     return dir;
   } on FileSystemException catch (e) {
-    AppLog.w('Documents/FreeKmusic not writable, backups go to the app folder', e);
-    final app = p.join(await androidAppMusicDir() ?? await appSupportDir(), 'backups');
-    await Directory(app).create(recursive: true);
-    return app;
+    AppLog.w('backup folder $dir not writable: no backup until the user chooses one', e);
+    return '';
   }
 }
 
-/// Where the automatic backups go: fixed on Android, the picked folder on desktop.
-final backupFolderProvider = FutureProvider<String>(
-  (ref) async => isAndroid ? androidBackupFolder(create: false) : ref.watch(settingsProvider.select((s) => s.backupFolder)),
-  retry: (_, _) => null,
-);
+/// Desktop: the folder a new install backs up to when none was picked.
+Future<String> desktopDefaultBackupDir() async =>
+    p.join((await getApplicationDocumentsDirectory()).path, 'FreeKmusic', 'Backup');
+
+/// The weekly backup found no folder it can write to: the Backup page asks for one.
+final autoBackupNoFolderProvider = NotifierProvider<NoBackupFolder, bool>(NoBackupFolder.new);
+
+class NoBackupFolder extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool v) => state = v;
+}
+
+/// Where the automatic backups go: Android, the fixed folder; desktop, the picked folder
+/// else the app's default.
+final backupFolderProvider = FutureProvider<String>((ref) async {
+  final chosen = ref.watch(settingsProvider.select((s) => s.backupFolder));
+  if (!isAndroid) return chosen.isNotEmpty ? chosen : desktopDefaultBackupDir();
+  return androidBackupFolder(create: false);
+}, retry: (_, _) => null);

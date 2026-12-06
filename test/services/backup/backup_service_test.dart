@@ -181,7 +181,7 @@ void main() {
     expect(zip.findFile('theme/bg.jpg')!.content, [4, 2]);
   });
 
-  test('the zip holds manifest, settings, user data, database, covers and downloads', () async {
+  test('the zip holds manifest, settings, user data, database and covers (downloads.json is not backed up)', () async {
     final dl = File(p.join(dir.path, 'downloads.json'))
       ..writeAsStringSync('{"youtube:x":"/a.mp3"}');
     final out = p.join(dir.path, 'out.zip');
@@ -197,7 +197,6 @@ void main() {
       'settings.json',
       'user_data.json',
       'codecore.sqlite',
-      'downloads.json',
       'covers/a.jpg',
       'covers/b.bin',
     });
@@ -564,6 +563,12 @@ void main() {
       await run(null);
       expect(names().contains(name(0)), isTrue);
       expect(names().length, 3);
+    });
+
+    test('desktop: a folder that does not exist yet (the app default) is made', () async {
+      final fresh = p.join(dir.path, 'Documents', 'FreeKmusic', 'Backup');
+      expect(await run(null, folder: fresh), isTrue);
+      expect(File(p.join(fresh, name(0))).existsSync(), isTrue);
     });
 
     test('a failed write leaves the earlier zips intact and no partial zip', () async {

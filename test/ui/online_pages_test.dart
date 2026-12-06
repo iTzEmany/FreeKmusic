@@ -1,4 +1,5 @@
 import 'package:codecore/providers/import_providers.dart';
+import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/services/import/import_options.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/services/online/youtube_service.dart' show YtResult;
@@ -36,6 +37,19 @@ final _album = YtmAlbum(
     YtmAlbumTrack(3, ytmSong('c', 'Another Brick', seconds: 191)),
   ],
 );
+
+class _Ctrl implements PlayerController {
+  _Ctrl(this.calls);
+  final List<String> calls;
+  @override
+  bool inJam = false;
+  @override
+  Future<void> playMixed(List<MixItem> items,
+          {int? index, PlayContext? context, bool? shuffle, Object? listKey}) async =>
+      calls.add('mixed ${items.map((i) => i.online!.id).join(',')} at=$index ${context?.kind.name}/${context?.name}');
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
 
 class _RecordingImports implements PlaylistImportService {
   ImportOptions? options;
@@ -146,6 +160,23 @@ void main() {
     for (var i = 0; i < 5; i++) {
       expect(find.text('Song $i'), findsOneWidget);
     }
+    await h.dispose(tester);
+  });
+
+  testWidgets('a row of the artist song list plays the whole list from that row, as the artist', (tester) async {
+    final calls = <String>[];
+    final h = await show(
+      tester,
+      const ArtistSongsScreen(artist: _pink, title: 'Brani', link: YtmBrowseLink('VLOLAK', null)),
+      [
+        artistSongsProvider.overrideWith((ref, key) async => CatalogResult(
+            [for (var i = 0; i < 3; i++) ytmSong('s$i', 'Song $i', seconds: 100 + i)], DateTime(2026, 10, 22))),
+        playerControllerProvider.overrideWithValue(_Ctrl(calls)),
+      ],
+    );
+    await tester.tap(find.text('Song 1'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(calls, ['mixed s0,s1,s2 at=1 artist/Pink Floyd']);
     await h.dispose(tester);
   });
 

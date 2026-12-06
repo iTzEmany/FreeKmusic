@@ -74,19 +74,20 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
       };
 
   /// Play of an external page: the rows ready now; the others join the queue as they arrive.
-  void _playExternal(CollectionPage page, List<YtResult> songs, String listKey) {
+  void _playExternal(CollectionPage page, List<YtResult> songs, String listKey, [int? row]) {
     final ready = [
       for (var i = 0; i < page.matches.length; i++)
         if (page.matches[i] is TrackReady) i,
     ];
     if (ready.isEmpty) return;
     if (ref.read(playerControllerProvider).inJam) {
-      playOrQueueOnline(context, ref, songs, listKey: listKey);
+      playOrQueueOnline(context, ref, songs, listKey: listKey, playContext: _contextOf(page.collection));
       return;
     }
     _queued = ready.toSet();
+    // [row]: a tapped row starts there (its place among the ready ones).
     unawaited(playMixedAndOpen(context, ref, [for (final i in ready) _mix(page.matches[i])],
-        playContext: _contextOf(page.collection), listKey: listKey));
+        playContext: _contextOf(page.collection), listKey: listKey, index: row == null ? null : ready.indexOf(row)));
   }
 
   /// Rows matched after Play go to the end of the queue while it still comes from this page (D-525).
@@ -217,10 +218,9 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
             ? null
             : _external
                 ? playExternal
-                : () => playOrQueueOnline(context, ref, songs, listKey: listKey),
+                : () => playOrQueueOnline(context, ref, songs, listKey: listKey, playContext: _contextOf(c)),
         shuffleIds: const [],
         shuffleKey: listKey,
-        shufflePlus: false,
         favorite: fav,
         onFavorite: () => _toggleFavorite(c, matches),
         // Rows still being matched would be left out of the copy.
@@ -296,7 +296,16 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
             itemCount: data.matches.length,
             itemBuilder: (_, i) => switch (data.matches[i]) {
               TrackReadyOnline(:final result) =>
-                OnlineSongTile(result: result, index: slot[i]!, selectionKey: listKey),
+                OnlineSongTile(
+                  result: result,
+                  index: slot[i]!,
+                  selectionKey: listKey,
+                  list: _external ? null : (songs: songs, context: _contextOf(c!), listKey: listKey),
+                  // In a Jam the default tap queues just this song.
+                  onTap: _external && !ref.read(playerControllerProvider).inJam
+                      ? () => _playExternal(data, songs, listKey, i)
+                      : null,
+                ),
               TrackReadyLibrary(:final track) => TrackRow(
                   track: track,
                   onTap: () => unawaited(playFromSearchNotice(context, ref, track: track)),

@@ -169,6 +169,11 @@ class PodcastService {
     }
     final feed = await peek(podcast.feedUrl);
     final added = await repo.upsertEpisodes(podcastId, feed.episodes);
+    try {
+      await repo.pruneGone(podcastId, {for (final e in feed.episodes) e.guid}, _nowMs);
+    } on Object catch (e, st) {
+      AppLog.w('podcast $podcastId: gone episodes not pruned', e, st); // never fails the refresh
+    }
     await repo.markChecked(podcastId, _nowMs);
     await storePodcastCover(
       repo,

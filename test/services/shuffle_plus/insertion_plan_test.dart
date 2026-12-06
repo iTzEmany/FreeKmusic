@@ -47,4 +47,10 @@ void main() {
       5,
     ]);
   });
+
+  test('online ids of the source list are songs, not filled slots', () {
+    const album = [-1, -2, -3, -4, -5, -6];
+    expect(plusPlan(album, 0, 4), isEmpty, reason: 'every one counts as a filled slot');
+    expect(plusPlan(album, 0, 4, source: album.toSet()), [3]);
+  });
 }
