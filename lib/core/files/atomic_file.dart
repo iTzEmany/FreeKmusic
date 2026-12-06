@@ -43,7 +43,7 @@ class AtomicJsonFile {
     return done;
   }
 
-  /// The decoded content; null when the file does not exist. Throws [FormatException] when it is not JSON.
+  /// The decoded content; null when the file does not exist. Throws [FormatException] when it is not JSON (or is `null`).
   Future<Object?> read() => _read(file);
 
   /// Same for the `.bak` copy.
@@ -51,7 +51,7 @@ class AtomicJsonFile {
 
   static Future<Object?> _read(File f) async {
     if (!await f.exists()) return null;
-    return jsonDecode(utf8.decode(await f.readAsBytes()));
+    return jsonDecode(utf8.decode(await f.readAsBytes())) ?? (throw const FormatException('null document'));
   }
 
   /// Copies the current file to `.bak` (atomically, after the pending writes); false when there is no file.

@@ -400,6 +400,32 @@ void main() {
       expect((s.volume, s.shuffle, s.repeat), (0.3, true, PlayRepeat.one));
     });
 
+    test('an online-only queue keeps userAhead and listKey of the old session too', () async {
+      await store.writePlayback(SavedPlayback(queueIds: ids, index: 0, userAhead: 2, listKey: 'old-key'));
+      final online = OnlineEntries();
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
+          onError: (_) {}, online: online, preparer: FakeStreamPreparer(TrackRepository(db), dir));
+      final oid = online.register(const YtResult(id: 'v1', title: 'T', channel: 'C', duration: Duration(minutes: 3)));
+      await h!.playQueue([oid], 0);
+      final p = PlaybackPersistence(h!, store)..listKey = (() => 'new-key');
+      await p.flush();
+      final s = store.readPlayback();
+      expect((s.userAhead, s.listKey), (2, 'old-key'));
+    });
+
+    test('a flush during restore keeps the restored position', () async {
+      await store.writePlayback(SavedPlayback(queueIds: ids, index: 1, positionMs: 42000));
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+      final p = PlaybackPersistence(h!, store);
+      final r = p.restore();
+      while (h!.queueIds.isEmpty) {
+        await Future<void>.delayed(Duration.zero); // restore is in flight: the queue is set, the load is not done
+      }
+      await p.flush();
+      expect(store.readPlayback().positionMs, 42000);
+      await r;
+    });
+
     test('an empty queue is saved: a restart does not bring the old queue back', () async {
       await store.writePlayback(SavedPlayback(queueIds: ids, index: 1));
       h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});

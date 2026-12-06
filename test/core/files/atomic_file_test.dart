@@ -62,4 +62,19 @@ void main() {
     await j.write({'v': 2});
     expect(await j.readBackup(), {'v': 1});
   });
+
+  test('makeBackup waits for a slow write queued before it: the .bak holds the new content', () async {
+    final j = AtomicJsonFile(file);
+    await j.write({'v': 1});
+    j.beforeRename = () => Future<void>.delayed(const Duration(milliseconds: 150));
+    final w = j.write({'v': 2});
+    final b = j.makeBackup();
+    await Future.wait([w, b]);
+    expect(await j.readBackup(), {'v': 2});
+  });
+
+  test('a file holding JSON null is a bad document (FormatException), not a missing one', () async {
+    file.writeAsStringSync('null');
+    await expectLater(AtomicJsonFile(file).read(), throwsFormatException);
+  });
 }

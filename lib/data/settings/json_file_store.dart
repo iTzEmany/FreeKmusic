@@ -182,6 +182,7 @@ class JsonFileStore implements KeyValueStore {
   }
 
   static Object? _clean(Object? v) => switch (v) {
+    double() when !v.isFinite => null, // jsonEncode would throw on it and block every later save
     bool() || int() || double() || String() => v,
     List() when v.every((e) => e is String) => v.cast<String>().toList(),
     _ => null,
@@ -207,6 +208,8 @@ class JsonFileStore implements KeyValueStore {
   static const _maxRetry = Duration(seconds: 30);
 
   Timer? _timer;
+  Future<void>? _writing; // the write in flight: flush and close wait for it
+  DateTime? _retryAt; // while writes fail, no attempt before this (the backoff already scheduled)
   DateTime? _dirtySince;
   DateTime _lastSave = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -229,11 +232,16 @@ class JsonFileStore implements KeyValueStore {
     }
     final cap = since.add(_maxDelay);
     if (at.isAfter(cap)) at = cap;
+    if (_failures > 0 && _retryAt != null && _retryAt!.isAfter(at)) at = _retryAt!;
     _timer?.cancel();
     _timer = Timer(at.difference(now), () => flush().ignore()); // flush logs its own failures
   }
 
   Future<bool> _set(String key, Object value) async {
+    if (value is double && !value.isFinite) {
+      AppLog.w('settings: non-finite double refused for "$key"');
+      return false;
+    }
     _values[key] = value;
     _changed();
     return true;
@@ -281,9 +289,22 @@ class JsonFileStore implements KeyValueStore {
   Future<void> flush({bool force = false}) async {
     _timer?.cancel();
     _timer = null;
+    while (_writing != null) {
+      await _writing;
+    }
     if (_dirtySince == null && !force) return;
     _dirtySince = null;
     _lastSave = _now();
+    final w = _writeNow();
+    _writing = w;
+    try {
+      await w;
+    } finally {
+      _writing = null;
+    }
+  }
+
+  Future<void> _writeNow() async {
     try {
       await _writer(_json);
       _failures = 0;
@@ -292,14 +313,18 @@ class JsonFileStore implements KeyValueStore {
       _dirtySince = _now(); // the 5 s cap restarts: it must not make the retry immediate
       if (_closed) return;
       final wait = _debounce * (1 << (_failures < 10 ? _failures : 10));
+      final capped = wait > _maxRetry ? _maxRetry : wait;
+      _retryAt = _now().add(capped);
       _timer?.cancel();
-      _timer = Timer(wait > _maxRetry ? _maxRetry : wait, () => flush().ignore());
+      _timer = Timer(capped, () => flush().ignore());
     }
   }
 
   /// Saves what is pending and stops the timer for good (a later change stays in memory).
   Future<void> close() async {
-    await flush();
+    do {
+      await flush();
+    } while (_dirtySince != null && _failures == 0); // a change made during the write is saved too
     _closed = true;
     _timer?.cancel(); // a failed last write must not retry after close
   }
