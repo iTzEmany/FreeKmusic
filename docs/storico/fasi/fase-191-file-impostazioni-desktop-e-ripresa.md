@@ -51,6 +51,7 @@ Una macchina Windows vera: avvio, riavvio con il file danneggiato a mano.
 - Rollback (domanda aperta 7, accettato): la 1.9.0 su PC rilegge il vecchio `shared_preferences.json`, fermo al giorno dell'aggiornamento. Va scritto nelle note di versione al rilascio.
 - 191.5: `persistence.start()` parte dopo il `restore`, non prima: gli stati intermedi del ripristino sovrascriverebbero la sessione.
 - F-1300 corretto anche dal lato del salvataggio (posizione di una voce online salvata 0): una posizione sbagliata già salvata si ripristina male una volta.
-- Una coda di sole voci online non salva neppure un cambio di volume.
+- Una coda di sole voci online tiene gli id e la posizione dell'ultima coda vera, ma salva volume, casuale e ripetizione; una coda vuota si salva vuota.
+- Accettati: alla chiusura forzata (SIGTERM, uscita dal sistema) si possono perdere fino a 5 s di impostazioni; una sessione con un campo sbagliato si scarta intera e valgono le chiavi vecchie.
 - Il collegamento dei `flush` in `main.dart` (osservatore del ciclo di vita, uscita, riavvio, aggiornamento) non ha test automatico oltre a 191.3.
 - 191.3: il test d'integrazione (`desktop_flow_test.dart`, secondo `testWidgets`) prova il file reale con `JsonFileStore` + `SettingsStore`, non l'interfaccia; passa sotto Xvfb. Il job Windows della CI esegue `flutter test` su `test/` (atomic_file_test, json_file_store_test); Windows vera resta in «Tocca a te».
