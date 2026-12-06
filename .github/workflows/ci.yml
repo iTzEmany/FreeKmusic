@@ -7,11 +7,6 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      integration:
-        description: Run the integration tests on an Android emulator (about 30 min)
-        type: boolean
-        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -319,49 +314,6 @@ jobs:
           name: freekmusic-windows-x64
           path: freekmusic-windows-x64.zip
           if-no-files-found: error
-
-  # The five integration tests (integration_test/, the same as
-  # scripts/integration.sh) on an emulator: only when asked, they are slow.
-  # Never on a phone with real data: same package name.
-  integration-android:
-    name: Integration (Android emulator)
-    needs: check
-    if: github.event_name == 'workflow_dispatch' && inputs.integration
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - name: Hardware acceleration for the emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - run: flutter pub get
-      # The emulator is x86_64, the release ABIs are not. `flutter test -d` only
-      # finds the app to install (its package name) in an APK built beforehand.
-      - name: Debug APK for the emulator
-        env:
-          CODECORE_X64: '1'
-        run: flutter build apk --debug --target-platform android-x64
-      - name: Integration tests
-        env:
-          CODECORE_X64: '1'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          script: scripts/integration.sh emulator-5554
 
   # macOS and iOS: only a trial build, run by hand. No release, no signing.
   build-apple:

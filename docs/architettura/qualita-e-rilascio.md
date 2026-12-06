@@ -42,7 +42,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 
 | File | Quando | Che cosa fa |
 |---|---|---|
-| `ci.yml` | Push su `master`, tag `v*`, PR, avvio a mano (`integration`) | Job `check`, `test-windows`, `build-*`, `integration-android`, `integration-linux`, `build-apple`. `integration-linux` (non bloccante, D-733): `integration_test/desktop_flow_test.dart` sull'app Linux vera sotto Xvfb (barra laterale, scansione, play, tasto destro, selezione, scorciatoie, ridimensionamento); saltato sulle PR di sola documentazione; resta fuori dai check obbligatori di `master` finché non ha due settimane verdi. |
+| `ci.yml` | Push su `master`, tag `v*`, PR, avvio a mano | Job `check`, `test-windows`, `build-*`, `integration-linux`, `build-apple`. `integration-linux` (non bloccante, D-733): `integration_test/desktop_flow_test.dart` sull'app Linux vera sotto Xvfb (barra laterale, scansione, play, tasto destro, selezione, scorciatoie, ridimensionamento); saltato sulle PR di sola documentazione; resta fuori dai check obbligatori di `master` finché non ha due settimane verdi. |
 | `release.yml` | Tag `v*` o avvio a mano | Pacchetti per ogni piattaforma e pubblicazione. |
 | `deps.yml` | Settimanale | Solo un rapporto sulle dipendenze. |
 | notturno (test live) | Pianificato | `flutter test` su `test/live/*` (senza `curiosity_survey`). |
@@ -82,7 +82,7 @@ I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LI
 - `check` ("Analyze and test") è il check obbligatorio di `master`. Se la PR cambia solo documenti, salta la toolchain. Altrimenti controlla che `build_runner` e `gen-l10n` non producano differenze, lancia `check_docs_links.py` e `check_perf_labels.py`, poi `flutter analyze` e `flutter test`. Carica `test/goldens/failures` se i golden falliscono.
 - `test-windows` dipende da `check`.
 - `build-android`, `build-linux`, `build-windows` girano solo su tag o avvio a mano.
-- `integration-android` gira solo a mano con l'input `integration`: emulatore API 34 e `scripts/integration.sh`.
+- `integration-android.yml` (workflow a parte, non obbligatorio): ogni lunedì, sulle PR che toccano `integration_test/**`, `lib/main.dart` o il workflow, e a mano; emulatore API 34 e `scripts/integration.sh`.
 - `build-apple` ("macOS / iOS (trial)") gira solo a mano, con `continue-on-error`: `flutter build macos --debug` e `flutter build ios --debug --no-codesign`. Serve a tenere compilabili i due runner, non produce una release.
 
 ### `release.yml`
