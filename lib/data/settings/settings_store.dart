@@ -13,8 +13,6 @@ import '../../services/daylist/daylist_slots.dart';
 import '../../services/daylist/mood_table.dart';
 import '../../services/online/youtube_service.dart' show AudioQuality, DownloadFormat;
 import '../../services/recognition/track_identity.dart' show kRecogVersion;
-import '../repositories/not_duplicate_repository.dart' show NotDuplicatePrefs;
-import '../repositories/track_marks_repository.dart' show TrackMarksPrefs;
 
 export 'mobile_data_migration.dart';
 
@@ -544,7 +542,7 @@ const moveOfferSeenKey = 'moveOfferSeen';
 /// Device-bound: outside the backup, and checked against the playlists before use.
 const savedOnlinePlaylistPrefix = 'savedOnlinePlaylist.';
 
-class SettingsStore implements TrackMarksPrefs, NotDuplicatePrefs {
+class SettingsStore {
   SettingsStore(this._prefs);
 
   String? readSavedOnlinePlaylist(String sourceUrl) => _prefs.getString('$savedOnlinePlaylistPrefix$sourceUrl');
@@ -1027,74 +1025,39 @@ class SettingsStore implements TrackMarksPrefs, NotDuplicatePrefs {
       : _prefs.setInt('releasesRetryAt', ms);
 
   /// Duplicate groups the user marked «not duplicates» (`DuplicateGroup.key`).
-  @override
   Set<String> readNotDuplicates() =>
       (_prefs.getStringList('notDuplicates') ?? const []).toSet();
 
-  @override
-  Future<void> writeNotDuplicates(Set<String> keys) =>
-      _prefs.setStringList('notDuplicates', keys.toList()..sort());
-
   /// Tracks the user marked «va bene così» in «Da revisionare» (track ids).
-  @override
   Set<int> readReviewDismissed() =>
       (_prefs.getStringList('reviewDismissed') ?? const [])
           .map(int.tryParse)
           .whereType<int>()
           .toSet();
 
-  @override
-  Future<void> writeReviewDismissed(Set<int> ids) => _prefs.setStringList(
-    'reviewDismissed',
-    [for (final i in ids.toList()..sort()) '$i'],
-  );
-
   /// Tracks the second opinion of YouTube Music already looked at, so opening
   /// «Da revisionare» does not ask again (track ids).
-  @override
   Set<int> readReviewChecked() =>
       (_prefs.getStringList('reviewChecked') ?? const [])
           .map(int.tryParse)
           .whereType<int>()
           .toSet();
 
-  @override
-  Future<void> writeReviewChecked(Set<int> ids) => _prefs.setStringList(
-    'reviewChecked',
-    [for (final i in ids.toList()..sort()) '$i'],
-  );
-
   /// Tracks whose synced lyrics are switched off: the plain text is shown (track ids).
-  @override
   Set<int> readUnsyncedLyrics() =>
       (_prefs.getStringList(unsyncedLyricsKey) ?? const [])
           .map(int.tryParse)
           .whereType<int>()
           .toSet();
 
-  @override
-  Future<void> writeUnsyncedLyrics(Set<int> ids) => _prefs.setStringList(
-    unsyncedLyricsKey,
-    [for (final i in ids.toList()..sort()) '$i'],
-  );
-
   /// Tracks whose lyrics were typed or pasted in the editor (track ids).
-  @override
   Set<int> readHandWrittenLyrics() =>
       (_prefs.getStringList(handWrittenLyricsKey) ?? const [])
           .map(int.tryParse)
           .whereType<int>()
           .toSet();
 
-  @override
-  Future<void> writeHandWrittenLyrics(Set<int> ids) => ids.isEmpty
-      ? _prefs.remove(handWrittenLyricsKey)
-      : _prefs.setStringList(handWrittenLyricsKey, [
-          for (final i in ids.toList()..sort()) '$i',
-        ]);
-
   /// Transliterations typed by hand: track id -> text, one line per lyrics line.
-  @override
   Map<int, String> readManualRomanizations() {
     try {
       final raw = _prefs.getString(manualRomanizationKey);
@@ -1112,14 +1075,6 @@ class SettingsStore implements TrackMarksPrefs, NotDuplicatePrefs {
     }
     return const {};
   }
-
-  @override
-  Future<void> writeManualRomanizations(Map<int, String> texts) => texts.isEmpty
-      ? _prefs.remove(manualRomanizationKey)
-      : _prefs.setString(
-          manualRomanizationKey,
-          jsonEncode({for (final e in texts.entries) '${e.key}': e.value}),
-        );
 
   DaylistConfig readDaylistConfig() =>
       DaylistConfig.fromJsonString(_prefs.getString(daylistSlotsKey));

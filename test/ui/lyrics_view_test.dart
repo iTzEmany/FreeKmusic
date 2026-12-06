@@ -78,7 +78,7 @@ void main() {
     });
     // Typed transliterations live in the database now (F-306).
     await tester.runAsync(
-      () => TrackMarksRepository(h.db, prefs: () => h.store).addMissingRomanizations(manual),
+      () => TrackMarksRepository(h.db).addMissingRomanizations(manual),
     );
     h.romanization = state;
     await h.pump(

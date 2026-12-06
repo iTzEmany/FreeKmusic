@@ -13,7 +13,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/settings/jam_secret_store.dart';
-import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey;
+import '../../data/settings/legacy_id_prefs_import.dart' show idKeyedPrefKeys, idPrefsImportedKey;
 import '../import/import_options.dart' show importDownloadTooPrefix;
 import '../../data/settings/settings_store.dart'
     show
@@ -39,12 +39,15 @@ const kRetiredSettingKeys = <String>{
   'shazamAutoDownload', // 182.2: «Scarica i brani da Shazam»
   'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt', // 182.3: the Exportify reminder
   'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly', // 185.1: became `mobileData.*`
+  ...idKeyedPrefKeys, // 189.4: live in the database; `LegacyIdPrefsImport` copies then removes them, they are never exported
 };
 
 const _mobileOldKeys = {'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly'};
 
 /// Removes the retired keys (or [keys], for tests) that are present; never touches any other key and never throws on an odd value.
-Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String> keys = kRetiredSettingKeys}) async {
+Future<void> pruneRetiredSettings(SharedPreferences prefs, {Set<String>? keys}) async {
+  // The six per-track keys stay until `LegacyIdPrefsImport` has copied them into the database (it removes them).
+  keys ??= kRetiredSettingKeys.difference(idKeyedPrefKeys.toSet());
   // First: the old mobile-data switches feed the new keys before they are removed (D-863); if that failed they stay for the next start.
   final migrated = await migrateMobileData(prefs);
   final gone = <String>[];
@@ -120,7 +123,7 @@ class BackupSummary {
 /// kept (`{"key": {"t": "bool", "v": true}}`).
 Map<String, Object?> settingsToJson(SharedPreferences prefs) => {
   for (final k in prefs.getKeys())
-    if (!_staysOnDevice(k))
+    if (!_staysOnDevice(k) && !idKeyedPrefKeys.contains(k))
       k: switch (prefs.get(k)) {
         final bool v => {'t': 'bool', 'v': v},
         final int v => {'t': 'int', 'v': v},

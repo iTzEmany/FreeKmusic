@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/chinese_dictionary_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
@@ -253,9 +254,7 @@ void main() {
       final undoSave = await ops.save(id, 'mine');
       expect(c.read(manualRomanizationProvider), {id: 'mine'});
       expect((await settled(id)).lines, ['mine']);
-      expect((await SettingsStore.open()).readManualRomanizations(), {
-        id: 'mine',
-      }, reason: 'saved in the settings, which the backup carries');
+      expect(await TrackMarksRepository(db).romanizations(), {id: 'mine'}, reason: 'saved in the database');
 
       final undoDelete = await ops.delete(id);
       expect(c.read(manualRomanizationProvider), isEmpty);

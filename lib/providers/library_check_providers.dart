@@ -12,7 +12,6 @@ import 'library_health_providers.dart'
 import 'online_providers.dart';
 import 'review_providers.dart';
 import 'second_opinion_providers.dart';
-import 'settings_providers.dart';
 import 'track_ops.dart';
 
 export '../data/repositories/library_check_repository.dart'
@@ -22,10 +21,7 @@ export 'library_health_providers.dart'
     show AvailabilityStatus, streamAvailabilityProvider;
 
 final libraryCheckRepositoryProvider = Provider<LibraryCheckRepository>(
-  (ref) => LibraryCheckRepository(
-    ref.watch(databaseProvider),
-    ref.watch(settingsStoreProvider),
-  ),
+  (ref) => LibraryCheckRepository(ref.watch(databaseProvider)),
 );
 
 /// The sections whose rows are tracks of the library (the ones that make a track «not in order»).

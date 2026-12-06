@@ -13,7 +13,6 @@ import '../data/repositories/tag_repository.dart';
 import '../data/repositories/playlist_repository.dart';
 import '../data/repositories/track_repository.dart';
 import 'database_provider.dart';
-import 'settings_store_provider.dart';
 export 'database_provider.dart';
 import 'playlist_delete_providers.dart' show PlaylistKind, PlaylistRef, pendingPlaylistDeletesProvider;
 
@@ -50,11 +49,11 @@ final playHistoryRepositoryProvider = Provider<PlayHistoryRepository>(
 );
 
 final trackRepositoryProvider = Provider<TrackRepository>(
-  (ref) => TrackRepository(ref.watch(databaseProvider), prefs: () => ref.read(settingsStoreProvider)),
+  (ref) => TrackRepository(ref.watch(databaseProvider)),
 );
 
 final notDuplicateRepositoryProvider = Provider<NotDuplicateRepository>(
-  (ref) => NotDuplicateRepository(ref.watch(databaseProvider), prefs: () => ref.read(settingsStoreProvider)),
+  (ref) => NotDuplicateRepository(ref.watch(databaseProvider)),
 );
 
 final folderRepositoryProvider = Provider<FolderRepository>(

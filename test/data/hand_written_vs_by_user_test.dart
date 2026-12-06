@@ -1,5 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/settings/settings_store.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/backup_queries.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:drift/drift.dart' show Value;
@@ -22,30 +22,27 @@ void main() {
 
   test('setting one record does not set the other', () async {
     final a = await track('a'), b = await track('b');
-    SharedPreferences.setMockInitialValues({});
-    final store = SettingsStore(await SharedPreferences.getInstance());
+    final marks = TrackMarksRepository(db);
 
-    await store.writeHandWrittenLyrics({a}); // what track_ops.saveLyricsText writes next to the DB flag
-    expect(await byUser(a), isFalse, reason: 'the preference alone says nothing to the enrichment');
+    await marks.setMark(a, TrackMark.lyricsHandWritten, true); // what track_ops.saveLyricsText writes next to the DB flag
+    expect(await byUser(a), isFalse, reason: 'the mark alone says nothing to the enrichment');
 
     await db.into(db.trackEnrich).insert(TrackEnrichCompanion.insert(trackId: Value(b), lyricsByUser: const Value(true)));
     expect(await byUser(b), isTrue);
-    expect(store.readHandWrittenLyrics(), {a}, reason: 'the DB flag alone does not mark the track as typed in the editor');
+    expect(await marks.marked(TrackMark.lyricsHandWritten), {a}, reason: 'the DB flag alone does not mark the track as typed in the editor');
   });
 
   test('they diverge: the DB flag survives a library change the preference ids do not follow, and the backup carries both apart', () async {
     final a = await track('a');
     await db.into(db.trackEnrich).insert(TrackEnrichCompanion.insert(trackId: Value(a), lyricsByUser: const Value(true)));
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final store = SettingsStore(prefs);
-    await store.writeHandWrittenLyrics({a, 999}); // 999: a track that no longer exists, nothing prunes it
-    expect(store.readHandWrittenLyrics(), {a, 999});
+    final marks = TrackMarksRepository(db);
+    await marks.setMark(a, TrackMark.lyricsHandWritten, true);
     expect((await db.select(db.tracks).get()).map((t) => t.id), [a]);
 
-    // The prefs set travels in settings.json (ids!) and, per track, as `handWritten` in user_data.json; the DB flag travels with the database.
-    expect(settingsToJson(prefs)['handWrittenLyrics'], {'t': 'list', 'v': ['$a', '999']});
-    final data = await collectUserData(db, handWritten: store.readHandWrittenLyrics());
+    // The mark travels per track as `handWritten` in user_data.json (no id list in settings.json since 189.4); the DB flag travels with the database.
+    SharedPreferences.setMockInitialValues({});
+    expect(settingsToJson(await SharedPreferences.getInstance()).containsKey('handWrittenLyrics'), isFalse);
+    final data = await collectUserData(db, handWritten: await marks.marked(TrackMark.lyricsHandWritten));
     expect([for (final t in data.tracks) t.handWritten], [true]);
   });
 

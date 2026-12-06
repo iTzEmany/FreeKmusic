@@ -36,9 +36,9 @@ void main() {
         (await h.db.select(h.db.tracks).get()).single.id,
       ], 0);
     });
-    // The marks live in the database now (F-306); the preferences are only its mirror.
+    // The marks live in the database now (F-306).
     await tester.runAsync(
-      () => TrackMarksRepository(h.db, prefs: () => h.store).setMarks(unsynced, TrackMark.lyricsUnsynced, true),
+      () => TrackMarksRepository(h.db).setMarks(unsynced, TrackMark.lyricsUnsynced, true),
     );
     await h.pump(tester, const LyricsScreen());
     await tester.pump(const Duration(milliseconds: 200));
@@ -190,7 +190,7 @@ void main() {
     await menu(tester, 'Modifica testo');
     await tester.tap(find.byKey(const ValueKey('lyrics-save')));
     await tester.pumpAndSettle();
-    expect(h.store.readUnsyncedLyrics(), isEmpty);
+    expect(await tester.runAsync(() => TrackMarksRepository(h.db).marked(TrackMark.lyricsUnsynced)), isEmpty);
     await h.dispose(tester);
   });
 
@@ -204,7 +204,7 @@ void main() {
         unsynced: {1},
       );
       await menu(tester, 'Elimina testo');
-      expect(h.store.readUnsyncedLyrics(), isEmpty);
+      expect(await tester.runAsync(() => TrackMarksRepository(h.db).marked(TrackMark.lyricsUnsynced)), isEmpty);
       expect((await stored(tester, h)).$1.lyricsSynced, isNull);
       await tester.tap(find.text('Annulla'));
       await tester.pumpAndSettle();
@@ -215,7 +215,7 @@ void main() {
         isFalse,
         reason: 'it was not the user\'s text before',
       );
-      expect(h.store.readUnsyncedLyrics(), {1});
+      expect(await tester.runAsync(() => TrackMarksRepository(h.db).marked(TrackMark.lyricsUnsynced)), {1});
       await h.dispose(tester);
     },
   );

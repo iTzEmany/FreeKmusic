@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/data/settings/legacy_id_prefs_import.dart' show idKeyedPrefKeys;
 import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys, kRetiredSettingKeys;
 import 'package:codecore/services/backup/restore_service.dart' show kMergeSkippedKeys;
 import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
@@ -79,6 +80,7 @@ const _retired = {
   'lastQueueIds', 'lastQueueUser', 'lastIndex', 'lastPositionMs', 'volume', 'shuffle', 'repeat',
   'lastContextKind', 'lastContextName', 'lastListKey',
   'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly',
+  'manualRomanization', 'handWrittenLyrics', 'unsyncedLyrics', 'reviewDismissed', 'reviewChecked', 'notDuplicates', // 189.4: live in the database
 };
 
 /// Removed in phase 182: no code reads them, `kRetiredSettingKeys` prunes them (a 1.9.0 backup still holds them).
@@ -196,7 +198,8 @@ void main() {
     final live = {..._synced, ..._deviceBound, ..._backupOnly}.difference(_retired);
     expect(kRetiredSettingKeys.intersection(live), isEmpty);
     expect(_retired.containsAll(kRetiredSettingKeys), isTrue);
-    expect(kRetiredSettingKeys, _removed);
+    // The six per-track keys stay classed id-bound (the merge skips them); since 189.4 they are retired too.
+    expect(kRetiredSettingKeys, {..._removed, ...idKeyedPrefKeys});
   });
 
   test('the retiring keys are all classified, and the 1.9.0 fixture holds every classified key', () {

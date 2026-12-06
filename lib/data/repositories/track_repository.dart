@@ -18,7 +18,6 @@ import '../db/app_database.dart';
 import '../db/tables.dart' show TombstoneKind;
 import 'duplicate_repository.dart';
 import 'not_duplicate_repository.dart';
-import 'track_marks_repository.dart' show TrackMarksPrefs;
 import 'artist_info_repository.dart' show ArtistInfoRepository;
 import 'hidden_playlists.dart';
 import 'light_tracks.dart';
@@ -39,10 +38,7 @@ typedef LyricsSnapshot = ({
 });
 
 class TrackRepository {
-  /// [prefs]: where a merge writes the per-track preferences it moves (F-306).
-  TrackRepository(this._db, {this._prefs});
-
-  final TrackMarksPrefs Function()? _prefs;
+  TrackRepository(this._db);
 
   final AppDatabase _db;
 
@@ -226,12 +222,11 @@ class TrackRepository {
   /// after this returns. [onMerged] gets (deleted shadow id, [id]) once committed, so queues can follow.
   Future<Track?> demoteToStream(int id, String key, {void Function(int gone, int keep)? onMerged}) async {
     int? gone;
-    final after = <Future<void> Function()>[];
     final before = await _db.transaction(() async {
     final row = await getById(id);
     if (row == null || row.kind != kMusicKind) return null;
     // The track was streamed before: its shadow row (same path) would collide; its listens move here.
-    gone = await mergeStreamRow(key, id, afterCommit: after);
+    gone = await mergeStreamRow(key, id);
     var albumKey = streamAlbumKey(albumArtist: row.albumArtist, artist: row.artist, album: row.album);
     // A generic album would lump unrelated tracks together; a hand-picked key is kept.
     if (row.userEdited) {
@@ -258,7 +253,6 @@ class TrackRepository {
     await settleMovedCover(row, albumKey);
     return row;
     });
-    await Future.forEach(after, (f) => f()); // the preferences, once committed
     if (gone != null) {
       try {
         onMerged?.call(gone!, id);
@@ -290,11 +284,10 @@ class TrackRepository {
   /// counts, lyrics and curiosities move to [keepId] (as in `DuplicateRepository.merge`)
   /// and the shadow row goes. Returns the id of the deleted shadow row (a queue may still
   /// hold it), or null when there was nothing to merge.
-  /// [afterCommit]: see `DuplicateRepository.merge`.
-  Future<int?> mergeStreamRow(String key, int keepId, {List<Future<void> Function()>? afterCommit}) async {
+  Future<int?> mergeStreamRow(String key, int keepId) async {
     final shadow = await streamRow(key);
     if (shadow == null || shadow.id == keepId) return null;
-    await DuplicateRepository(_db, prefs: _prefs).merge(keepId, [shadow.id], afterCommit: afterCommit);
+    await DuplicateRepository(_db).merge(keepId, [shadow.id]);
     await NotDuplicateRepository(_db).moveInto(keepId, shadow.id); // the delete below would cascade them away
     // The album's YouTube Music id: the kept row's own value wins, the shadow's fills a gap.
     final id = shadow.albumBrowseId;
@@ -314,14 +307,13 @@ class TrackRepository {
   /// [onMerged] gets (deleted shadow id, [id]) once committed.
   Future<bool> rekeyStream(int id, String newKey, {void Function(int gone, int keep)? onMerged}) async {
     int? gone;
-    final after = <Future<void> Function()>[];
     final moved = await _db.transaction(() async {
     final row = await getById(id);
     final oldKey = row == null || row.kind != kStreamKind ? null : keyOfStreamPath(row.path);
     if (oldKey == null || oldKey == newKey) return false;
     final other = await byPath(streamPathOf(newKey));
     if (other != null && other.kind != kStreamKind) return false;
-    gone = await mergeStreamRow(newKey, id, afterCommit: after);
+    gone = await mergeStreamRow(newKey, id);
     final keep = other != null && other.userEdited; // the existing row's hand-made metadata survives
     // Only the row's own key follows; a shared or hand-picked album key stays.
     final albumKey = keep ? other.albumKey : (row!.albumKey == 'stream|$oldKey' ? 'stream|$newKey' : row.albumKey);
@@ -350,7 +342,6 @@ class TrackRepository {
     await settleMovedCover(row, albumKey);
     return true;
     });
-    await Future.forEach(after, (f) => f()); // the preferences, once committed
     if (gone != null) {
       try {
         onMerged?.call(gone!, id);

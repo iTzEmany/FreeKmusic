@@ -69,7 +69,7 @@ class _MergeSpy extends TrackRepository {
   _MergeSpy(super.db);
   final merged = <String>[];
   @override
-  Future<int?> mergeStreamRow(String key, int keepId, {List<Future<void> Function()>? afterCommit}) async {
+  Future<int?> mergeStreamRow(String key, int keepId) async {
     merged.add(key);
     return null;
   }

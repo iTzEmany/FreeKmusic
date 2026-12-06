@@ -96,26 +96,14 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'handWrittenLyrics': ['4', 'x', '4'],
       });
-      var store = await SettingsStore.open();
+      final store = await SettingsStore.open();
       expect(store.readHandWrittenLyrics(), {4});
-      await store.writeHandWrittenLyrics({9, 2});
-      store = await SettingsStore.open();
-      expect(store.readHandWrittenLyrics(), {2, 9});
-      await store.writeHandWrittenLyrics({});
-      expect(
-        (await SharedPreferences.getInstance()).containsKey(
-          'handWrittenLyrics',
-        ),
-        isFalse,
-      );
     },
   );
 
   test('manualRomanization: texts round trip; wrong types read as empty, without throwing', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'manualRomanization': '{"3":"a\\nb"}'});
     var store = await SettingsStore.open();
-    await store.writeManualRomanizations({3: 'a\nb'});
-    store = await SettingsStore.open();
     expect(store.readManualRomanizations(), {3: 'a\nb'});
     for (final bad in <Object>[5, '[1]', '{"1":5}', 'not json']) {
       SharedPreferences.setMockInitialValues({'manualRomanization': bad});
@@ -140,7 +128,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       var store = await SettingsStore.open();
       expect(store.readUnsyncedLyrics(), isEmpty);
-      await store.writeUnsyncedLyrics({7, 3});
+      SharedPreferences.setMockInitialValues({'unsyncedLyrics': ['7', '3']});
       store = await SettingsStore.open();
       expect(store.readUnsyncedLyrics(), {3, 7});
     },
@@ -413,10 +401,9 @@ void main() {
 
   test('the groups the user said are not duplicates are remembered', () async {
     SharedPreferences.setMockInitialValues({});
-    final store = await SettingsStore.open();
-    expect(store.readNotDuplicates(), isEmpty);
-    await store.writeNotDuplicates({'3,4', '1,2'});
-    expect(store.readNotDuplicates(), {'1,2', '3,4'});
+    expect((await SettingsStore.open()).readNotDuplicates(), isEmpty);
+    SharedPreferences.setMockInitialValues({'notDuplicates': ['3,4', '1,2']});
+    expect((await SettingsStore.open()).readNotDuplicates(), {'1,2', '3,4'});
   });
 
   test('Shuffle+ is off, one in 4, no mobile data by default; its choices are saved and kept within 3–10', () async {
