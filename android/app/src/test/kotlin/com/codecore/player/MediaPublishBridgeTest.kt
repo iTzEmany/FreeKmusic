@@ -8,7 +8,7 @@ import org.junit.Test
 /**
  * Characterization of MediaPublishBridge's write path. The object cannot be loaded on the JVM
  * (static Handler/Looper, no Robolectric or mock library in the build), so the pinned shape is
- * read from the source, like the CHAR-DEFECT tests on the Dart side.
+ * read from the source, like the characterization tests on the Dart side.
  */
 class MediaPublishBridgeTest {
     private val src: String = listOf(
@@ -17,19 +17,15 @@ class MediaPublishBridgeTest {
     ).map { File(it) }.first { it.exists() }.readText()
 
     @Test
-    fun nullOutputStreamIsForcedWithBangBang() {
-        // CHAR-DEFECT F-301: flips on purpose in phase 192
-        // A null stream from openOutputStream is an NPE today (both publish and replace).
-        val forced = Regex("""openOutputStream\([^)]*\)!!""").findAll(src).count()
-        assertEquals(2, forced)
+    fun nullOutputStreamIsAnErrorNotAnNpe() {
+        assertEquals(0, Regex("""openOutputStream\([^)]*\)!!""").findAll(src).count())
+        assertEquals(2, Regex("""BridgeError\("no_output"""").findAll(src).count())
     }
 
     @Test
-    fun replaceTruncatesBeforeTheCopy() {
-        // CHAR-DEFECT F-301: flips on purpose in phase 192
-        // "wt" truncates the entry when the stream opens, then the copy starts: a crash in between loses the file.
+    fun replaceCopyFailureIsReportedAsIo() {
         val open = src.indexOf("""openOutputStream(uri, "wt")""")
-        val copy = src.indexOf("copyTo(out)", open)
-        assertTrue(open in 0 until copy)
+        val io = src.indexOf("""BridgeError("io"""", open)
+        assertTrue(open in 0 until io)
     }
 }

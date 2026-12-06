@@ -83,9 +83,12 @@ object SaveFileBridge {
         // The copy blocks: off the main thread.
         Thread {
             try {
-                FileInputStream(path).use { input ->
-                    activity.contentResolver.openOutputStream(uri)!!.use { input.copyTo(it, 1 shl 16) }
+                val out = activity.contentResolver.openOutputStream(uri)
+                if (out == null) {
+                    main.post { result?.error("no_output", "openOutputStream returned null", null) }
+                    return@Thread
                 }
+                FileInputStream(path).use { input -> out.use { input.copyTo(it, 1 shl 16) } }
                 main.post { result?.success(true) }
             } catch (e: Exception) {
                 Log.w(TAG, "copy failed", e)
