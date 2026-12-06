@@ -133,8 +133,15 @@ class LibraryScanner {
       final batch = changed.sublist(i, end);
       final infos = await _readBatch(batch.map((f) => f.path).toList());
       for (var j = 0; j < batch.length; j++) {
+        // A failed read of a known file keeps its row and old size/mtime, so the next scan retries.
+        if (infos[j].failed && index.containsKey(batch[j].path)) {
+          AppLog.w('tag read failed, row kept: ${batch[j].path}');
+          continue;
+        }
         try {
-          pending.add(await _toRow(folder, batch[j], infos[j], albumCovers));
+          // A new file whose read failed gets size/mtime 0 so the next scan reads it again.
+          final f = infos[j].failed ? _Found(batch[j].path, 0, 0) : batch[j];
+          pending.add(await _toRow(folder, f, infos[j], albumCovers));
           pendingGenres[batch[j].path] = infos[j].genres;
         } on Object catch (e, st) {
           AppLog.e('row build failed: ${batch[j].path}', e, st);

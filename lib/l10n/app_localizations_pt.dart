@@ -10021,4 +10021,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsNoticeReset =>
       'Definições repostas: o ficheiro estava ilegível';
+
+  @override
+  String get memoryTagCopies => 'Cópias das tags';
+
+  @override
+  String get memoryClearTagCopiesTitle => 'Eliminar as cópias das tags?';
+
+  @override
+  String get memoryClearTagCopiesBody =>
+      'As cópias dos arquivos originais guardadas antes de cada alteração das tags serão eliminadas: não poderás restaurar as tags anteriores. As faixas não mudam.';
+
+  @override
+  String get memoryTagCopiesCleared => 'Cópias das tags eliminadas';
 }

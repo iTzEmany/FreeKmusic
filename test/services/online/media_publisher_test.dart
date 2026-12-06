@@ -98,6 +98,18 @@ void main() {
       );
     });
 
+    test('a replace that may have started (io / no_output) is a DamagedDestinationException', () async {
+      debugIsAndroidOverride = true;
+      debugAndroidSdk = 33;
+      for (final code in ['io', 'no_output']) {
+        answer((_) => throw PlatformException(code: code));
+        await expectLater(
+          installTagged(work.path, dest, publisher: MediaPublisher(channel: channel)),
+          throwsA(isA<DamagedDestinationException>()),
+        );
+      }
+    });
+
     test('desktop: plain rename, the channel is never asked', () async {
       debugIsAndroidOverride = false;
       answer((_) => true);

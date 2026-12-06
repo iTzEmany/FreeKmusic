@@ -10053,4 +10053,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsNoticeReset =>
       'Einstellungen zurückgesetzt: Die Datei war nicht lesbar';
+
+  @override
+  String get memoryTagCopies => 'Tag-Kopien';
+
+  @override
+  String get memoryClearTagCopiesTitle => 'Tag-Kopien löschen?';
+
+  @override
+  String get memoryClearTagCopiesBody =>
+      'Die vor jeder Tag-Änderung gesicherten Originaldateien werden gelöscht: Die früheren Tags lassen sich nicht mehr wiederherstellen. Die Titel bleiben unverändert.';
+
+  @override
+  String get memoryTagCopiesCleared => 'Tag-Kopien gelöscht';
 }

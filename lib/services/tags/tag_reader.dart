@@ -19,6 +19,7 @@ class TagInfo {
     this.replayGainDb,
     this.isrc,
     this.mbid,
+    this.failed = false,
   });
 
   final String? title, artist, albumArtist, album, genre, isrc, mbid;
@@ -27,6 +28,9 @@ class TagInfo {
   final List<int>? coverBytes;
   final String? coverMime;
   final List<String> _genres;
+
+  /// Both readers threw: the fields are empty because the read failed, not because the file has no tags.
+  final bool failed;
 
   /// Every genre in tag order, separators already split; the first is [genre].
   /// Without an explicit list it is made from [genre].

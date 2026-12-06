@@ -5789,5 +5789,9 @@
   "databaseErrorBody": "Si è verificato un errore aprendo i dati dell’app. Riavvia l’app; se l’errore resta, reinstalla la versione più recente o ripristina un backup.",
   "settingsNoticeBackup": "Impostazioni ripristinate dalla copia di riserva",
   "settingsNoticePlugin": "Impostazioni ripristinate dal file precedente",
-  "settingsNoticeReset": "Impostazioni azzerate: il file era illeggibile"
+  "settingsNoticeReset": "Impostazioni azzerate: il file era illeggibile",
+  "memoryTagCopies": "Copie dei tag",
+  "memoryClearTagCopiesTitle": "Eliminare le copie dei tag?",
+  "memoryClearTagCopiesBody": "Le copie dei file originali prima di ogni modifica ai tag verranno eliminate: non potrai più ripristinare i tag precedenti. I brani non cambiano.",
+  "memoryTagCopiesCleared": "Copie dei tag eliminate"
 }

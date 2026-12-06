@@ -5067,5 +5067,9 @@
   "databaseErrorBody": "Something went wrong while opening this app’s data. Restart the app; if the error stays, reinstall the latest version or restore a backup.",
   "settingsNoticeBackup": "Settings restored from the backup copy",
   "settingsNoticePlugin": "Settings restored from the previous file",
-  "settingsNoticeReset": "Settings reset: the file was unreadable"
+  "settingsNoticeReset": "Settings reset: the file was unreadable",
+  "memoryTagCopies": "Tag copies",
+  "memoryClearTagCopiesTitle": "Delete the tag copies?",
+  "memoryClearTagCopiesBody": "The copies of the original files saved before each tag edit will be deleted: you will no longer be able to restore the previous tags. Tracks are not changed.",
+  "memoryTagCopiesCleared": "Tag copies deleted"
 }

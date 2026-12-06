@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/library_providers.dart' show safeTagWriterProvider;
 import '../../../providers/memory_providers.dart';
 import '../../../providers/stream_providers.dart' show streamCacheUsedProvider;
 import '../../../services/memory/app_data.dart';
@@ -95,6 +96,7 @@ class MemoryAppDataSection extends ConsumerWidget {
     final general = of((i) => clearableKinds.contains(i.kind));
     final covers = of((i) => i.kind == AppDataKind.covers);
     final stream = ref.watch(streamCacheUsedProvider).value ?? 0;
+    final tagCopies = of((i) => i.kind == AppDataKind.tagBackups);
     final actions = ref.read(memoryActionsProvider);
     // The container outlives the page: popping Memoria mid-clear must not fail the invalidate.
     final container = ProviderScope.containerOf(context);
@@ -151,6 +153,22 @@ class MemoryAppDataSection extends ConsumerWidget {
             },
           ),
         ),
+        _cacheRow(
+          context,
+          l.memoryTagCopies,
+          l.memoryTagBackupsHint,
+          tagCopies,
+          () => _confirmAndRun(
+            context,
+            title: l.memoryClearTagCopiesTitle,
+            body: l.memoryClearTagCopiesBody,
+            run: () async {
+              await (await ref.read(safeTagWriterProvider.future)).clearBackups();
+              container.invalidate(appDataUsageProvider);
+              return l.memoryTagCopiesCleared;
+            },
+          ),
+        ),
       ],
     );
   }
@@ -163,7 +181,7 @@ class MemoryAppDataSection extends ConsumerWidget {
   ) {
     final rows = <({String title, String? meta, int bytes})>[
       for (final i in items)
-        if (!clearableKinds.contains(i.kind) && i.kind != AppDataKind.covers)
+        if (!clearableKinds.contains(i.kind) && i.kind != AppDataKind.covers && i.kind != AppDataKind.tagBackups)
           (
             title: _label(l, i.kind),
             meta: switch (i.kind) {

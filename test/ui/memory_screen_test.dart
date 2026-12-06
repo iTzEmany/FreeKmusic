@@ -9,11 +9,36 @@ import 'package:codecore/ui/screens/memory/memory_screen.dart';
 import 'package:codecore/ui/screens/memory/memory_widgets.dart' show WeightRow;
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/widgets/format_utils.dart';
+import 'dart:io';
+
+import 'package:codecore/providers/library_providers.dart' show safeTagWriterProvider;
+import 'package:codecore/services/tags/safe_tag_writer.dart';
+import 'package:codecore/services/tags/tag_backups.dart';
+import 'package:codecore/services/tags/tag_reader.dart';
+import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/memory_fakes.dart';
+
+class _NoTags implements TagReader, TagWriter {
+  @override
+  Future<TagInfo> read(String path, {bool withCover = true}) async => const TagInfo();
+  @override
+  bool supports(String format) => false;
+  @override
+  Future<void> write(String path, TagChanges c) async {}
+}
+
+class _CountingStore extends TagBackupStore {
+  _CountingStore() : super(Directory.systemTemp);
+  int cleared = 0;
+
+  @override
+  Future<void> clearAll() async => cleared++;
+}
 
 void main() {
   late Harness h;
@@ -28,6 +53,7 @@ void main() {
     double textScale = 1,
     String playlistName = 'Gym',
     Future<void> Function(AppDatabase db)? extraSeed,
+    List<Override> extra = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -44,7 +70,7 @@ void main() {
       tester,
       const MemoryScreen(),
       textScale: textScale,
-      extraOverrides: memoryOverrides(actions, disk),
+      extraOverrides: [...memoryOverrides(actions, disk), ...extra],
     );
     // The providers read the in-memory database for real.
     for (var i = 0; i < 5; i++) {
@@ -222,6 +248,24 @@ void main() {
       await confirm(tester, 'Annulla');
     }
     expect((actions.calls, actions.coverCalls, actions.streamCalls), (0, 0, 0));
+    await h.dispose(tester);
+  });
+
+  testWidgets('Copie dei tag: confirm deletes them, cancel keeps them', (tester) async {
+    final store = _CountingStore();
+    await open(tester, disk: memoryDisk, extra: [
+      safeTagWriterProvider.overrideWith(
+        (ref) async => SafeTagWriter(writer: _NoTags(), reader: _NoTags(), workDir: Directory.systemTemp, backups: store),
+      ),
+    ]);
+    await clearRow(tester, 'Copie dei tag');
+    expect(find.text('Eliminare le copie dei tag?'), findsOneWidget);
+    await confirm(tester, 'Annulla');
+    expect(store.cleared, 0);
+    await clearRow(tester, 'Copie dei tag');
+    await confirm(tester, 'Svuota');
+    expect(store.cleared, 1);
+    expect(find.text('Copie dei tag eliminate'), findsOneWidget);
     await h.dispose(tester);
   });
 
