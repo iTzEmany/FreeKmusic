@@ -123,7 +123,7 @@ class BackupSummary {
 /// kept (`{"key": {"t": "bool", "v": true}}`).
 Map<String, Object?> settingsToJson(SharedPreferences prefs) => {
   for (final k in prefs.getKeys())
-    if (!_staysOnDevice(k) && !kRetiredSettingKeys.contains(k))
+    if (!_staysOnDevice(k) && !idKeyedPrefKeys.contains(k))
       k: switch (prefs.get(k)) {
         final bool v => {'t': 'bool', 'v': v},
         final int v => {'t': 'int', 'v': v},

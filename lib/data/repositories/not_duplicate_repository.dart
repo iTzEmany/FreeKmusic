@@ -67,11 +67,8 @@ class NotDuplicateRepository {
     updates: {_db.notDuplicatePairs},
   );
 
-  /// The whole table becomes exactly [pairs] (the copy from the preferences); the caller holds the transaction.
-  Future<void> replaceAll(Set<TrackPair> pairs) async {
-    await _db.delete(_db.notDuplicatePairs).go();
-    await _insert(pairs);
-  }
+  /// Adds [pairs] (a pair already there stays); the legacy import's merge.
+  Future<void> addAll(Set<TrackPair> pairs) => _insert(pairs);
 
   Future<void> _insert(Set<TrackPair> pairs) => _db.batch((b) => b.insertAll(
     _db.notDuplicatePairs,

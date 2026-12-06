@@ -99,12 +99,15 @@ void main() {
       await c.read(backupOpsProvider).merge(File(zip));
       expect(c.read(manualRomanizationProvider), {1: 'mine'});
       expect(c.read(handWrittenLyricsProvider), {1});
+      expect(await TrackMarksRepository(target).romanizations(), {1: 'mine'}, reason: 'persisted in the database');
+      expect(await TrackMarksRepository(target).marked(TrackMark.lyricsHandWritten), {1});
       // One already here is never overwritten.
       await c.read(manualRomanizationProvider.notifier).addMissing({
         1: 'other',
         2: 'new',
       });
       expect(c.read(manualRomanizationProvider), {1: 'mine', 2: 'new'});
+      expect(await TrackMarksRepository(target).romanizations(), {1: 'mine'}, reason: 'track 2 is not in this library: no row');
     },
   );
 

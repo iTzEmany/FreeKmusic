@@ -62,10 +62,10 @@ void main() {
     expect(await repo.count(), 0);
   });
 
-  test('replaceAll leaves exactly the given pairs', () async {
-    await repo.dismiss(ids);
-    await repo.replaceAll({(ids[0], ids[3])});
-    expect(await repo.pairs(), {(ids[0], ids[3])});
+  test('addAll adds pairs and keeps the ones already there', () async {
+    await repo.dismiss([ids[0], ids[1]]);
+    await repo.addAll({(ids[0], ids[1]), (ids[0], ids[3])});
+    expect(await repo.pairs(), {(ids[0], ids[1]), (ids[0], ids[3])});
   });
 
   test('track marks: set, clear, read back; the row goes with the track', () async {

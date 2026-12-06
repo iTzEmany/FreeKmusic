@@ -116,39 +116,4 @@ class TrackMarksRepository {
     variables: [Variable<int>(trackId), value, Variable<int>(trackId)],
     updates: {_db.trackUserMarks},
   );
-
-  /// The whole table becomes exactly these values (the copy from the preferences); the caller holds the transaction.
-  Future<void> replaceAll({
-    required Map<int, String> romanizations,
-    required Map<TrackMark, Set<int>> marks,
-  }) async {
-    final ids = {...romanizations.keys, for (final s in marks.values) ...s};
-    await _db.delete(_db.trackUserMarks).go();
-    await _db.batch((b) => b.insertAll(_db.trackUserMarks, [
-      for (final id in ids)
-        TrackUserMarksCompanion.insert(
-          trackId: Value(id),
-          romanization: Value(romanizations[id]),
-          lyricsHandWritten: Value(marks[TrackMark.lyricsHandWritten]?.contains(id) ?? false),
-          lyricsUnsynced: Value(marks[TrackMark.lyricsUnsynced]?.contains(id) ?? false),
-          reviewDismissed: Value(marks[TrackMark.reviewDismissed]?.contains(id) ?? false),
-          reviewChecked: Value(marks[TrackMark.reviewChecked]?.contains(id) ?? false),
-        ),
-    ]));
-  }
-
-  /// How many tracks have a transliteration, and how many have each mark (the import's check).
-  Future<({int romanizations, Map<TrackMark, int> marks})> counts() async {
-    final r = await _db
-        .customSelect(
-          'SELECT COUNT(romanization) AS roman, '
-          '${[for (final m in TrackMark.values) 'COALESCE(SUM(${m.column}), 0) AS ${m.column}'].join(', ')} '
-          'FROM track_user_marks',
-        )
-        .getSingle();
-    return (
-      romanizations: r.read<int>('roman'),
-      marks: {for (final m in TrackMark.values) m: r.read<int>(m.column)},
-    );
-  }
 }

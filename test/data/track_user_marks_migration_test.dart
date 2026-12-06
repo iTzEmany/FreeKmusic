@@ -90,26 +90,12 @@ void main() {
     expect(prefs.getKeys(), {idPrefsImportedKey});
   });
 
-  test('flag 29 but the database misses data of the keys: nothing is removed, retried at the next start', () async {
+  test('flag 29 and a key holds something the database lacks: the cleanup merges once and rechecks (no stuck state)', () async {
     final prefs = await prefs19(extra: {idPrefsImportedKey: 29}); // tables empty
-    final before = _sixOf(prefs);
-    expect(await LegacyIdPrefsImport(db, prefs).run(), isFalse);
-    expect(_sixOf(prefs), before);
-    expect(await _tableDump(db), {'marks': <Object>[], 'pairs': <Object>[]});
-    // The next start, after the data reached the database (here: a forced copy), cleans.
-    expect(await LegacyIdPrefsImport(db, prefs).run(force: true), isTrue);
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
     expect(prefs.getKeys(), {idPrefsImportedKey});
-  });
-
-  test('a mismatch on one key keeps what is there (a pair missing from the database)', () async {
-    final prefs = await prefs19();
-    await LegacyIdPrefsImport(db, prefs).run();
-    await db.customStatement('DELETE FROM not_duplicate_pairs WHERE track_a = 1 AND track_b = 2');
-    await prefs.setStringList('notDuplicates', ['1,2,3']);
-    await prefs.setStringList('reviewChecked', ['5']);
-    expect(await LegacyIdPrefsImport(db, prefs).run(), isFalse);
-    expect(prefs.getStringList('notDuplicates'), ['1,2,3']);
-    expect(prefs.getStringList('reviewChecked'), ['5']);
+    expect((await _tableDump(db))['pairs'], hasLength(4));
+    expect(await TrackMarksRepository(db).marked(TrackMark.lyricsUnsynced), {2});
   });
 
   test('idempotent: a start after the cleanup changes nothing and a v29+ restore (no keys, flag cleared) never empties the database', () async {
@@ -141,7 +127,8 @@ void main() {
     }
     expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
     expect(prefs.getInt(idPrefsImportedKey), 29);
-    expect(await TrackMarksRepository(db).romanizations(), {1: 'an nyeong', 2: ''}, reason: 'replaced, not merged');
+    expect(await TrackMarksRepository(db).romanizations(), {1: 'an nyeong', 2: '', 6: 'earlier'}, reason: 'merged: what the tables had stays');
+    expect(await NotDuplicateRepository(db).pairs(), containsAll([(4, 6), (1, 2)]));
   });
 
   test('a check that does not match leaves the flag unset (retried at the next start)', () async {
@@ -171,11 +158,72 @@ void main() {
     });
   }
 
-  test('a value of the wrong type is a failure, not an empty copy: flag unset, nothing written', () async {
+  test('one unreadable key (wrong type) is logged and empty: the other five copy and all six are pruned', () async {
     final prefs = await prefs19(extra: {'notDuplicates': 'not a list'});
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(prefs.getKeys(), {idPrefsImportedKey});
+    expect(await TrackMarksRepository(db).marked(TrackMark.reviewChecked), {5, 6});
+    expect(await TrackMarksRepository(db).romanizations(), {1: 'an nyeong', 2: ''});
+    expect(await NotDuplicateRepository(db).pairs(), isEmpty);
+  });
+
+  test('unreadable manualRomanization (bad JSON, or not a string) is dropped too; the other keys copy', () async {
+    for (final bad in <Object>['not json', 5, '[1]']) {
+      final prefs = await prefs19(extra: {'manualRomanization': bad});
+      await db.customStatement('DELETE FROM track_user_marks');
+      expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue, reason: '$bad');
+      expect(prefs.getKeys(), {idPrefsImportedKey}, reason: '$bad');
+      expect(await TrackMarksRepository(db).romanizations(), isEmpty);
+      expect(await TrackMarksRepository(db).marked(TrackMark.lyricsHandWritten), {1, 3});
+    }
+  });
+
+  test('a flag of the wrong type is treated as unset (it does not block forever)', () async {
+    final prefs = await prefs19(extra: {idPrefsImportedKey: 'oops'});
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(prefs.getInt(idPrefsImportedKey), 29);
+    expect(prefs.getKeys(), {idPrefsImportedKey});
+    expect(await TrackMarksRepository(db).marked(TrackMark.reviewDismissed), {4, 5});
+  });
+
+  test('partial keys never erase the tables: only reviewDismissed is left, a forced run keeps the rest and adds', () async {
+    final marks = TrackMarksRepository(db);
+    await marks.setRomanization(1, 'kept');
+    await marks.setMark(3, TrackMark.lyricsHandWritten, true);
+    await NotDuplicateRepository(db).dismiss([1, 2]);
+    SharedPreferences.setMockInitialValues({'reviewDismissed': ['5']});
+    final prefs = await SharedPreferences.getInstance();
+    expect(await LegacyIdPrefsImport(db, prefs).run(force: true), isTrue);
+    expect(await marks.romanizations(), {1: 'kept'});
+    expect(await marks.marked(TrackMark.lyricsHandWritten), {3});
+    expect(await marks.marked(TrackMark.reviewDismissed), {5});
+    expect(await NotDuplicateRepository(db).pairs(), {(1, 2)});
+    expect(prefs.getKeys(), {idPrefsImportedKey});
+  });
+
+  test('a restored 1.9.1-style backup (the keys plus a database that holds more) keeps the database\'s extra rows', () async {
+    final marks = TrackMarksRepository(db);
+    await marks.setRomanization(6, 'only in db');
+    await marks.setMark(6, TrackMark.reviewChecked, true);
+    await NotDuplicateRepository(db).dismiss([5, 6]);
+    final prefs = await prefs19(); // a restore cleared the flag; the backup's settings brought the keys
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(await marks.romanizations(), {1: 'an nyeong', 2: '', 6: 'only in db'});
+    expect(await marks.marked(TrackMark.reviewChecked), {5, 6});
+    expect(await NotDuplicateRepository(db).pairs(), {(1, 2), (1, 3), (2, 3), (5, 6)});
+  });
+
+  test('a romanization of the preferences overwrites the database one; if the write is lost the keys stay (text mismatch)', () async {
+    final prefs = await prefs19(extra: {idPrefsImportedKey: 29, 'manualRomanization': '{"1":"new text"}'});
+    await TrackMarksRepository(db).setRomanization(1, 'old text');
+    await db.customStatement('CREATE TRIGGER ignore_upd BEFORE UPDATE ON track_user_marks BEGIN SELECT RAISE(IGNORE); END');
     expect(await LegacyIdPrefsImport(db, prefs).run(), isFalse);
-    expect(prefs.containsKey(idPrefsImportedKey), isFalse);
-    expect(await _tableDump(db), {'marks': <Object>[], 'pairs': <Object>[]});
+    expect(prefs.containsKey('manualRomanization'), isTrue);
+    expect(await TrackMarksRepository(db).romanizations(), {1: 'old text'});
+    await db.customStatement('DROP TRIGGER ignore_upd');
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue);
+    expect(await TrackMarksRepository(db).romanizations(), {1: 'new text'});
+    expect(prefs.getKeys(), {idPrefsImportedKey});
   });
 
   test('a second run is idempotent; with the flag set nothing is read again unless forced', () async {
@@ -186,10 +234,13 @@ void main() {
     expect(await _tableDump(db), first);
     // A 1.9.0 wrote the key meanwhile: without force the flag wins, with force (v29 step ran again) it is copied.
     await prefs.setStringList('unsyncedLyrics', ['2', '6']);
-    await LegacyIdPrefsImport(db, prefs).run();
-    expect(await TrackMarksRepository(db).marked(TrackMark.lyricsUnsynced), {2});
-    await LegacyIdPrefsImport(db, prefs).run(force: true);
+    expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue); // the cleanup merges it in
     expect(await TrackMarksRepository(db).marked(TrackMark.lyricsUnsynced), {2, 6});
+    final withSix = await _tableDump(db);
+    await prefs.setStringList('unsyncedLyrics', ['2', '6']);
+    await LegacyIdPrefsImport(db, prefs).run(force: true);
+    expect(await _tableDump(db), withSix, reason: 'the full tables, not only one mark');
+    expect(withSix['pairs'], first['pairs']);
   });
 
   test('no preferences: empty tables, flag set', () async {

@@ -73,7 +73,12 @@ void main() {
     final (db, prefs) = await replace(_v28, {});
     expect(prefs.getStringList('notDuplicates'), ['1,2'], reason: 'the restore applies the settings as written');
     expect(await LegacyIdPrefsImport(db, prefs).run(), isTrue); // main does this at the same start
-    expect(await TrackMarksRepository(db).marked(TrackMark.reviewDismissed), {3});
+    final marks = TrackMarksRepository(db);
+    expect(await marks.romanizations(), {2: 'la la'});
+    expect(await marks.marked(TrackMark.lyricsHandWritten), {2});
+    expect(await marks.marked(TrackMark.lyricsUnsynced), {1});
+    expect(await marks.marked(TrackMark.reviewDismissed), {3});
+    expect(await marks.marked(TrackMark.reviewChecked), {4});
     expect(await NotDuplicateRepository(db).pairs(), {(1, 2)});
     for (final k in idKeyedPrefKeys) {
       expect(prefs.containsKey(k), isFalse, reason: k);
