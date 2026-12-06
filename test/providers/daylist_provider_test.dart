@@ -222,18 +222,20 @@ void main() {
 
   test('the slot changes while the app runs: the daylist is made again at the change', () async {
     await addTracks(40);
-    // The clock stands still until the first build is done, so a slow build under
-    // load cannot cross the slot edge by itself; then it jumps past it.
-    clock = () => DateTime(2026, 11, 9, 21, 59, 59);
+    // Not frozen (a build slower than the 1 s timer would livelock on it); with no timer the only build is the first (slot 4), so slot 5 can only come from the timer's rebuild.
+    var calls = 0;
+    clock = () => ++calls == 1
+        ? DateTime(2026, 11, 9, 21, 59, 59)
+        : DateTime(2026, 11, 9, 22, 0, 1);
     final c = open();
-    expect((await daylist(c))!.slotIndex, 4);
-    clock = () => DateTime(2026, 11, 9, 22, 0, 1);
+    c.listen(daylistProvider, (_, _) {});
     final end = DateTime.now().add(const Duration(seconds: 40));
     while (c.read(daylistProvider).value?.slotIndex != 5 &&
         DateTime.now().isBefore(end)) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     expect(c.read(daylistProvider).value?.slotIndex, 5);
+    expect(calls, greaterThanOrEqualTo(2));
   }, timeout: const Timeout(Duration(seconds: 60))); // real 1 s timer + builds: exits at once when done, the margin is for a loaded machine
 
   test(
