@@ -1,7 +1,7 @@
 # Modifiche a metadata_god
 
 Base: `metadata_god` 1.1.0 (pub.dev). Collegata in `pubspec.yaml` con `path: third_party/metadata_god`.
-Il controllo `scripts/check_forks.sh` fallisce se un file diverso dalla base non compare qui tra apici inversi
+Il controllo `scripts/check_forks.sh` fallisce se un file diverso dalla base non compare qui in un elenco puntato (`- `percorso`: perché`) tra apici inversi
 (una voce che finisce con `/` copre la cartella). Artefatti (`target/`, `build/`, `.dart_tool/`) ignorati.
 
 ## Patch alla base (Gradle 9 e versioni fissate)

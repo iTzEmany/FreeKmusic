@@ -15,7 +15,8 @@ for dir in third_party/*; do
   basedir="$HOME/.pub-cache/hosted/pub.dev/$pkg-$base"
   [ -d "$basedir" ] || dart pub cache add "$pkg" --version "$base" >/dev/null 2>&1
   [ -d "$basedir" ] || { echo "FAIL $pkg: base $base not in the pub cache"; fail=1; continue; }
-  listed=$(grep -o '`[^`]*`' "$notes" | tr -d '`')
+  # File-list bullets only: "- `path`, `path2`: why" -> the backticked tokens before the first ": ".
+  listed=$(grep '^- `' "$notes" | sed 's/: .*//' | grep -o '`[^`]*`' | tr -d '`')
   # Build artifacts and generated trees are not modifications.
   while IFS= read -r line; do
     case "$line" in

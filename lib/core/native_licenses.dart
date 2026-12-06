@@ -15,6 +15,7 @@ const nativeLicenseComponents = <String, String>{
   'rusty-chromaprint': 'mit',
   'flutter_rust_bridge': 'mit',
   'symphonia': 'mpl-2.0',
+  'libsodium': 'isc',
 };
 
 /// Shows each native component in Flutter's license page.
