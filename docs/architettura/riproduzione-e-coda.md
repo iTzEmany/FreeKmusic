@@ -137,6 +137,7 @@ Regole del blocco:
 ### Riprese e persistenza
 
 - `PlaybackPersistence`: debounce 2 s; `savedQueue` scarta gli id online; salva `lastQueueUser`; `restore(applyPlus)`. All'avvio `restore` poi `start` (dopo il primo frame).
+- **Sessione in una chiave (fase 191.4-191.5, F-1301, F-1300, F-1303)**: `playbackSession` è un JSON `{ids, index, positionMs, contesto…}` scritto con una sola `set`; in lettura vale la chiave nuova, se manca le 10 chiavi vecchie (tolte in una versione successiva, `kRetiredSettingKeys`; una 1.9.0 al ritorno trova l'ultima coda salvata). Una coda di sole voci online/radio **non scrive** (né coda né volume): l'ultima coda reale resta. La posizione di una voce corrente online si salva 0, così `restore()` non la applica al brano di libreria successivo (F-1300; una posizione sbagliata già salvata si ripristina male una volta). Salvataggio anche alla pausa (`flush()`) e all'uscita. `start()` parte **subito dopo** il `restore`, non prima: partendo prima, gli stati intermedi del ripristino sovrascriverebbero la sessione.
 - `resume_point.dart`: `kResumeThreshold` 20 min (sotto non si salva), `kResumeEdge` 30 s, `kResumeRewind` 5 s, `kResumeSaveEvery` 15 s, `kSeekConfirm`; funzioni `resumePointFor`, `resumeStartFor`, `isPastEnd`.
 - Posizione in `tracks.resume_position_ms`. Un episodio con posizione salvata compare in «Riprendi».
 
