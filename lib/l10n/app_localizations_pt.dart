@@ -10034,4 +10034,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryTagCopiesCleared => 'Cópias das tags eliminadas';
+
+  @override
+  String get moveReasonAlreadyThere =>
+      'já existia com o mesmo conteúdo: não copiado de novo';
+
+  @override
+  String get restoreNewerApp =>
+      'Este backup vem de uma versão mais recente do FreeKmusic: atualize o app e tente de novo.';
+
+  @override
+  String get memoryBeforeRestore => 'Cópia antes da restauração';
+
+  @override
+  String get memoryBeforeRestoreHint =>
+      'O banco de dados anterior, mantido por alguns inícios';
+
+  @override
+  String get memoryClearBeforeRestoreTitle =>
+      'Excluir a cópia anterior à restauração?';
+
+  @override
+  String get memoryClearBeforeRestoreBody =>
+      'O banco de dados como estava antes da restauração será excluído: não será possível voltar atrás. A música não muda.';
+
+  @override
+  String get memoryBeforeRestoreCleared => 'Cópia excluída';
 }

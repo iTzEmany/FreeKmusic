@@ -5257,5 +5257,12 @@
   "memoryTagCopies": "Cópias das tags",
   "memoryClearTagCopiesTitle": "Eliminar as cópias das tags?",
   "memoryClearTagCopiesBody": "As cópias dos arquivos originais guardadas antes de cada alteração das tags serão eliminadas: não poderás restaurar as tags anteriores. As faixas não mudam.",
-  "memoryTagCopiesCleared": "Cópias das tags eliminadas"
+  "memoryTagCopiesCleared": "Cópias das tags eliminadas",
+  "moveReasonAlreadyThere": "já existia com o mesmo conteúdo: não copiado de novo",
+  "restoreNewerApp": "Este backup vem de uma versão mais recente do FreeKmusic: atualize o app e tente de novo.",
+  "memoryBeforeRestore": "Cópia antes da restauração",
+  "memoryBeforeRestoreHint": "O banco de dados anterior, mantido por alguns inícios",
+  "memoryClearBeforeRestoreTitle": "Excluir a cópia anterior à restauração?",
+  "memoryClearBeforeRestoreBody": "O banco de dados como estava antes da restauração será excluído: não será possível voltar atrás. A música não muda.",
+  "memoryBeforeRestoreCleared": "Cópia excluída"
 }

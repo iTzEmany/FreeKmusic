@@ -8,6 +8,7 @@ import '../../core/paths.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/backup/restore_service.dart';
+import 'settings/restore_dialog.dart' show restoreRefusedMessage;
 
 /// Opens (and migrates) [db] at start-up. Null when it opened; otherwise the screen to show instead of the app
 /// (D-892): nothing else starts, so nothing writes to the file.
@@ -67,7 +68,7 @@ class _DatabaseErrorAppState extends State<DatabaseErrorApp> {
       status = l.restoreRestartNeeded;
     } on RestoreException catch (e) {
       AppLog.w('restore refused', e);
-      status = l.restoreNotBackup;
+      status = restoreRefusedMessage(l, e);
     } on Object catch (e, st) {
       AppLog.e('restore failed', e, st);
       status = l.restoreFailed;

@@ -7,6 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart' show safeTagWriterProvider;
 import '../../../providers/memory_providers.dart';
 import '../../../providers/stream_providers.dart' show streamCacheUsedProvider;
+import '../../../services/backup/restore_service.dart' show deleteBeforeRestoreCopy;
 import '../../../services/memory/app_data.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
@@ -26,6 +27,7 @@ String _label(AppLocalizations l, AppDataKind k) => switch (k) {
   AppDataKind.suggestions => l.memorySuggestions,
   AppDataKind.blurCopies => l.memoryBlurCopies,
   AppDataKind.tagBackups => l.memoryTagBackups,
+  AppDataKind.beforeRestore => l.memoryBeforeRestore,
   AppDataKind.log => l.memoryLog,
   AppDataKind.podcasts => l.memoryPodcasts,
   AppDataKind.radio => l.memoryRadio,
@@ -97,6 +99,7 @@ class MemoryAppDataSection extends ConsumerWidget {
     final covers = of((i) => i.kind == AppDataKind.covers);
     final stream = ref.watch(streamCacheUsedProvider).value ?? 0;
     final tagCopies = of((i) => i.kind == AppDataKind.tagBackups);
+    final beforeRestore = of((i) => i.kind == AppDataKind.beforeRestore);
     final actions = ref.read(memoryActionsProvider);
     // The container outlives the page: popping Memoria mid-clear must not fail the invalidate.
     final container = ProviderScope.containerOf(context);
@@ -169,6 +172,23 @@ class MemoryAppDataSection extends ConsumerWidget {
             },
           ),
         ),
+        if (beforeRestore > 0)
+          _cacheRow(
+            context,
+            l.memoryBeforeRestore,
+            l.memoryBeforeRestoreHint,
+            beforeRestore,
+            () => _confirmAndRun(
+              context,
+              title: l.memoryClearBeforeRestoreTitle,
+              body: l.memoryClearBeforeRestoreBody,
+              run: () async {
+                deleteBeforeRestoreCopy((await ref.read(appDataPathsProvider.future)).database);
+                container.invalidate(appDataUsageProvider);
+                return l.memoryBeforeRestoreCleared;
+              },
+            ),
+          ),
       ],
     );
   }
@@ -181,7 +201,10 @@ class MemoryAppDataSection extends ConsumerWidget {
   ) {
     final rows = <({String title, String? meta, int bytes})>[
       for (final i in items)
-        if (!clearableKinds.contains(i.kind) && i.kind != AppDataKind.covers && i.kind != AppDataKind.tagBackups)
+        if (!clearableKinds.contains(i.kind) &&
+            i.kind != AppDataKind.covers &&
+            i.kind != AppDataKind.tagBackups &&
+            i.kind != AppDataKind.beforeRestore)
           (
             title: _label(l, i.kind),
             meta: switch (i.kind) {

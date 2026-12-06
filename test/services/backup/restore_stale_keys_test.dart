@@ -8,8 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Characterization (phase 181.5, F-307/F-308): what «Sostituisci» leaves behind and how a failed apply or a newer backup behaves today.
+// F-307/F-308 (flipped in 193.3): what «Sostituisci» removes before the backup's settings arrive, how a failed apply is retried and why a backup is refused.
 final _v14 = File('test/fixtures/backup/v14_backup.zip');
+final _v28 = File('test/fixtures/backup/v28_backup.zip');
 
 void main() {
   late Directory dir;
@@ -26,8 +27,7 @@ void main() {
     dbFile: dbFile, staging: staging, prefs: prefs, coversDir: Directory(p.join(dir.path, 'covers')), schemaVersion: kSchemaVersion,
   );
 
-  test('«Sostituisci» keeps the id-bound keys of the replaced database when the backup has none', () async {
-    // CHAR-DEFECT F-307: flips on purpose in phase 193 (the six per-track keys flipped in 189, F-306)
+  test('«Sostituisci» removes every id-bound key of the replaced database when the backup has none (F-307)', () async {
     final stale = <String, Object>{
       'reviewDismissed': ['99'],
       'reviewChecked': ['98'],
@@ -40,8 +40,7 @@ void main() {
       'lastContextName': 'Old playlist',
       'lastListKey': 'old',
       'jamAside': '{}',
-      'offlinePlaylists': ['s:9'],
-      // These are the ones the restore does clear (D-424, D-472, F-306).
+      'offlinePlaylists': ['s:9', 'p:keep-me'],
       'playlistSorts': '{"9":"alpha:asc"}',
       'unsyncedLyrics': ['99'],
       'handWrittenLyrics': ['99'],
@@ -52,13 +51,19 @@ void main() {
     await stageFullRestore(_v14, staging);
     expect(await apply(prefs), isTrue);
 
-    const cleared = {'playlistSorts', 'unsyncedLyrics', 'handWrittenLyrics', 'manualRomanization', 'reviewDismissed', 'reviewChecked', 'notDuplicates'};
-    for (final k in cleared) {
-      expect(prefs.containsKey(k), isFalse, reason: '$k is cleared today');
+    for (final k in stale.keys.where((k) => k != 'offlinePlaylists')) {
+      expect(prefs.containsKey(k), isFalse, reason: '$k names ids of the database that was replaced');
     }
-    for (final k in stale.keys.where((k) => !cleared.contains(k))) {
-      expect(prefs.get(k), stale[k], reason: '$k still names ids of the database that was replaced');
-    }
+    expect(prefs.getStringList('offlinePlaylists'), ['p:keep-me'], reason: 'only the `s:<id>` marks go; `p:<uuid>` ones are portable');
+  });
+
+  test('«Sostituisci» keeps the timers of this device (jamLatencyMs) and takes the ids the backup itself carries', () async {
+    SharedPreferences.setMockInitialValues({'deviceId': 'this-device', 'jamLatencyMs': 120, 'lastQueueIds': ['7']});
+    final prefs = await SharedPreferences.getInstance();
+    await stageFullRestore(_v28, staging);
+    expect(await apply(prefs), isTrue);
+    expect(prefs.getInt('jamLatencyMs'), 120);
+    expect(prefs.getStringList('lastQueueIds'), ['1', '2', '3'], reason: 'the backup\'s own queue arrives after the removal');
   });
 
   test('«Sostituisci» from a backup without a session drops this device\'s playbackSession (F-1301)', () async {
@@ -69,8 +74,7 @@ void main() {
     expect(prefs.containsKey('playbackSession'), isFalse, reason: 'else it would win over the backup\'s lastQueueIds');
   });
 
-  test('applyPendingRestore loses the staging at the first error: no second try, the old database stays', () async {
-    // CHAR-DEFECT F-308: flips on purpose in phase 193
+  test('a staged copy that is no database is refused before the swap: the old database stays and the staging goes', () async {
     SharedPreferences.setMockInitialValues({'deviceId': 'this-device', 'theme': 'light'});
     final prefs = await SharedPreferences.getInstance();
     dbFile.writeAsStringSync('current database');
@@ -78,10 +82,43 @@ void main() {
     File(p.join(staging.path, 'codecore.sqlite')).writeAsStringSync('this is not a database');
 
     expect(await apply(prefs), isFalse);
-    expect(staging.existsSync(), isFalse, reason: 'the staged copy is deleted on the first failure');
+    expect(staging.existsSync(), isFalse, reason: 'nothing was replaced: nothing to retry');
     expect(dbFile.readAsStringSync(), 'current database', reason: 'the rollback keeps the original');
     expect(prefs.getString('theme'), 'light');
-    expect(await apply(prefs), isFalse, reason: 'nothing is left to retry at the next start');
+  });
+
+  test('a step after the swap that fails keeps the staging; the next start finishes it (F-308)', () async {
+    SharedPreferences.setMockInitialValues({'deviceId': 'this-device', 'theme': 'light'});
+    final prefs = await SharedPreferences.getInstance();
+    await stageFullRestore(_v14, staging);
+    final settings = File(p.join(staging.path, 'settings.json'));
+    final good = settings.readAsStringSync();
+    settings.writeAsStringSync('{ not json');
+
+    expect(await apply(prefs), isFalse);
+    expect(staging.existsSync(), isTrue, reason: 'the settings are still to be applied');
+    expect(dbFile.existsSync(), isTrue, reason: 'the database already is the restored one');
+
+    settings.writeAsStringSync(good);
+    final dbBytes = dbFile.readAsBytesSync();
+    expect(await apply(prefs), isTrue);
+    expect(staging.existsSync(), isFalse);
+    expect(dbFile.readAsBytesSync(), dbBytes, reason: 'the retry does not swap the database again');
+    expect(File('${dbFile.path}.before-restore').existsSync(), isFalse, reason: 'there was no database before');
+    expect(prefs.getString('theme'), isNot('light'), reason: 'the backup\'s settings arrived on the retry');
+  });
+
+  test('a step that keeps failing is given up after three starts', () async {
+    SharedPreferences.setMockInitialValues({'deviceId': 'this-device'});
+    final prefs = await SharedPreferences.getInstance();
+    await stageFullRestore(_v14, staging);
+    File(p.join(staging.path, 'settings.json')).writeAsStringSync('{ not json');
+    for (var i = 0; i < 2; i++) {
+      expect(await apply(prefs), isFalse);
+      expect(staging.existsSync(), isTrue, reason: 'try ${i + 1}');
+    }
+    expect(await apply(prefs), isFalse);
+    expect(staging.existsSync(), isFalse, reason: 'the third failure ends it');
   });
 
   test('a half-extracted staging (no ready marker) is deleted at start-up and nothing is applied', () async {
@@ -93,8 +130,7 @@ void main() {
     expect(staging.existsSync(), isFalse);
   });
 
-  test('a backup of a newer schema is refused with the same RestoreException as a non-backup', () async {
-    // CHAR-DEFECT F-308: flips on purpose in phase 193
+  test('a backup of a newer schema is refused with another reason than a non-backup (F-308)', () async {
     Future<File> forged(String name, Map<String, Object?> manifest) async {
       final a = Archive()..addFile(ArchiveFile.bytes('manifest.json', utf8.encode(jsonEncode(manifest))));
       return File(p.join(dir.path, name))..writeAsBytesSync(ZipEncoder().encode(a));
@@ -113,14 +149,21 @@ void main() {
     } on RestoreException catch (e) {
       b = e;
     }
-    expect(a!.message, contains('newer app'));
-    expect(b!.message, contains('manifest.json missing'));
-    // The Settings page catches `RestoreException` and shows `restoreNotBackup` for both: the type cannot tell them apart.
-    expect(a.runtimeType, b.runtimeType);
+    expect(a!.reason, RestoreReason.newerApp);
+    expect(b!.reason, RestoreReason.notBackup);
+    final future = await forged('format.zip', {'backupFormat': 99, 'schemaVersion': 1});
+    await expectLater(
+      inspectBackup(future, deviceId: 'x', schemaVersion: kSchemaVersion),
+      throwsA(isA<RestoreException>().having((e) => e.reason, 'reason', RestoreReason.newerApp)),
+    );
+    final foreign = await forged('foreign.zip', {'hello': 'world'});
+    await expectLater(
+      inspectBackup(foreign, deviceId: 'x', schemaVersion: kSchemaVersion),
+      throwsA(isA<RestoreException>().having((e) => e.reason, 'reason', RestoreReason.notBackup)),
+    );
   });
 
   test('a staged database newer than the app is not applied and its staging is deleted', () async {
-    // CHAR-DEFECT F-308: flips on purpose in phase 193
     SharedPreferences.setMockInitialValues({'deviceId': 'this-device'});
     final prefs = await SharedPreferences.getInstance();
     dbFile.writeAsStringSync('current database');

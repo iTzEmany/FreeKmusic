@@ -5071,5 +5071,12 @@
   "memoryTagCopies": "Tag copies",
   "memoryClearTagCopiesTitle": "Delete the tag copies?",
   "memoryClearTagCopiesBody": "The copies of the original files saved before each tag edit will be deleted: you will no longer be able to restore the previous tags. Tracks are not changed.",
-  "memoryTagCopiesCleared": "Tag copies deleted"
+  "memoryTagCopiesCleared": "Tag copies deleted",
+  "moveReasonAlreadyThere": "already there with the same content: not copied again",
+  "restoreNewerApp": "This backup comes from a newer version of FreeKmusic: update the app and try again.",
+  "memoryBeforeRestore": "Copy before the restore",
+  "memoryBeforeRestoreHint": "The previous database, kept for a few starts",
+  "memoryClearBeforeRestoreTitle": "Delete the copy from before the restore?",
+  "memoryClearBeforeRestoreBody": "The database as it was before the restore will be deleted: you will not be able to go back. Your music does not change.",
+  "memoryBeforeRestoreCleared": "Copy deleted"
 }

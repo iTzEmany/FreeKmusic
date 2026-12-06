@@ -5071,5 +5071,12 @@
   "memoryTagCopies": "Copias de etiquetas",
   "memoryClearTagCopiesTitle": "¿Eliminar las copias de etiquetas?",
   "memoryClearTagCopiesBody": "Se eliminarán las copias de los archivos originales guardadas antes de cada cambio de etiquetas: ya no podrás restaurar las etiquetas anteriores. Las canciones no cambian.",
-  "memoryTagCopiesCleared": "Copias de etiquetas eliminadas"
+  "memoryTagCopiesCleared": "Copias de etiquetas eliminadas",
+  "moveReasonAlreadyThere": "ya estaba con el mismo contenido: no se copió de nuevo",
+  "restoreNewerApp": "Esta copia viene de una versión más reciente de FreeKmusic: actualiza la app e inténtalo de nuevo.",
+  "memoryBeforeRestore": "Copia antes de la restauración",
+  "memoryBeforeRestoreHint": "La base de datos anterior, guardada unos arranques",
+  "memoryClearBeforeRestoreTitle": "¿Eliminar la copia anterior a la restauración?",
+  "memoryClearBeforeRestoreBody": "La base de datos como estaba antes de la restauración se eliminará: no podrás volver atrás. La música no cambia.",
+  "memoryBeforeRestoreCleared": "Copia eliminada"
 }

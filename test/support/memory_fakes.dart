@@ -59,17 +59,18 @@ Future<void> seedMemory(AppDatabase db, {String playlistName = 'Gym', String suf
   await db.into(db.playlistTracks).insert(PlaylistTracksCompanion.insert(playlistId: pid, trackId: tid, position: 0));
 }
 
-List<Override> memoryOverrides(FakeMemoryActions actions, DiskSpace? disk) => [
+List<Override> memoryOverrides(FakeMemoryActions actions, DiskSpace? disk, {List<AppDataItem> moreAppData = const []}) => [
       navIndexProvider.overrideWith(MemoryTab.new),
       memoryActionsProvider.overrideWithValue(actions),
       musicDiskSpaceProvider.overrideWith((ref) async => disk),
       streamCacheUsedProvider.overrideWith((ref) async => 30 * mb),
-      appDataUsageProvider.overrideWith((ref) async => const [
+      appDataUsageProvider.overrideWith((ref) async => [
             AppDataItem(AppDataKind.covers, 52 * mb, detailBytes: 8 * mb),
             AppDataItem(AppDataKind.database, 4 * mb),
             AppDataItem(AppDataKind.imageMemory, 20 * mb),
             AppDataItem(AppDataKind.jamCache, 0),
             AppDataItem(AppDataKind.tagBackups, 200 * 1024),
             AppDataItem(AppDataKind.log, 500 * 1024),
+            ...moreAppData,
           ]),
     ];
