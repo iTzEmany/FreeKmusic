@@ -7737,10 +7737,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las copias van a Documentos/FreeKmusic: cópialas a otro sitio para tenerlas a salvo.';
 
   @override
-  String get autoBackupHintAndroidApp =>
-      'Las copias van a la carpeta de la app y se borran si la desinstalas: cópialas a otro sitio para tenerlas a salvo.';
-
-  @override
   String get logBackupFailed => 'Copia de seguridad automática fallida';
 
   @override
@@ -10081,14 +10077,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Copia eliminada';
-
-  @override
-  String get autoBackupHintAndroidMusic =>
-      'Una vez a la semana guarda una copia en Música/FreeKmusic/Backup (o en la carpeta que elijas), conservando las últimas 3: cópiala a otro sitio para tenerla a salvo.';
-
-  @override
-  String get autoBackupFolderMusic => 'Música/FreeKmusic/Backup';
-
-  @override
-  String get autoBackupFolderDocs => 'Documentos/FreeKmusic';
 }

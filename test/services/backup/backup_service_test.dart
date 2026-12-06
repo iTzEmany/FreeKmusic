@@ -7,8 +7,6 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/services/backup/backup_service.dart';
-import 'package:codecore/services/backup/backup_store.dart';
-import 'package:flutter/services.dart';
 import 'package:codecore/services/offline/offline_store.dart';
 import 'package:codecore/services/backup/restore_service.dart' show mergeBackup;
 import 'package:drift/drift.dart' show Value;
@@ -565,83 +563,6 @@ void main() {
       await run(null);
       expect(names().contains(name(0)), isTrue);
       expect(names().length, 3);
-    });
-
-    group('through MediaStore (Android 11+, D-883)', () {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      const ch = MethodChannel('codecore/backupstore');
-      final entries = <String>[];
-      final calls = <String>[];
-      var refuse = false;
-
-      setUp(() {
-        entries.clear();
-        calls.clear();
-        refuse = false;
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(ch, (c) async {
-          calls.add(c.method);
-          switch (c.method) {
-            case 'publish':
-              if (refuse) throw PlatformException(code: 'refused', message: 'no Music for zip');
-              expect(File(c.arguments['path'] as String).existsSync(), isTrue, reason: 'written from the finished temp zip');
-              entries.add(c.arguments['name'] as String);
-              return null;
-            case 'list':
-              return [...entries, 'notes.zip'];
-            case 'delete':
-              entries.remove(c.arguments['name']);
-              return null;
-          }
-          return null;
-        });
-      });
-      tearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(ch, null));
-
-      Future<bool> viaStore({String fallback = ''}) async {
-        var fell = false;
-        final ok = await runAutoBackupIfDue(
-          service: service(),
-          enabled: true,
-          folder: p.join(dir.path, 'never-made'),
-          lastAt: null,
-          now: now,
-          saveLastAt: (d) async => saved = d,
-          onError: (e, _) => errors.add(e),
-          store: BackupStore(),
-          fallbackFolder: fallback,
-          onFallback: () => fell = true,
-        );
-        expect(fell, refuse && ok);
-        return ok;
-      }
-
-      test('the zip goes to the store, not to the folder; rotation keeps 3 and touches only auto zips', () async {
-        entries.addAll([name(7), name(14), name(21)]);
-        expect(await viaStore(), isTrue);
-        expect(entries..sort(), [name(14), name(7), name(0)]..sort());
-        expect(Directory(p.join(dir.path, 'never-made')).existsSync(), isFalse);
-        expect(saved, now);
-      });
-
-      test('a refused insert falls back to the Documents folder and the backup is made there', () async {
-        refuse = true;
-        final docs = p.join(dir.path, 'Documents', 'FreeKmusic');
-        for (final d in [7, 14, 21]) {
-          Directory(docs).createSync(recursive: true);
-          File(p.join(docs, name(d))).writeAsStringSync('old');
-        }
-        expect(await viaStore(fallback: docs), isTrue);
-        expect(Directory(docs).listSync().map((e) => p.basename(e.path)).toList()..sort(), [name(14), name(7), name(0)]..sort());
-        expect(errors, isEmpty);
-        expect(saved, now);
-      });
-
-      test('a refusal with nowhere to fall back reports an error', () async {
-        refuse = true;
-        expect(await viaStore(), isFalse);
-        expect(errors, hasLength(1));
-        expect(saved, isNull);
-      });
     });
 
     test('desktop: a folder that does not exist yet (the app default) is made', () async {

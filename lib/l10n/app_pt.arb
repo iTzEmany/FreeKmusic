@@ -3922,7 +3922,6 @@
   "logBackup": "Backup automático",
   "logBackupSub": "Guardado na pasta escolhida.",
   "autoBackupHintAndroid": "Os backups vão para Documentos/FreeKmusic: copia-os para outro lado para os manter seguros.",
-  "autoBackupHintAndroidApp": "Os backups vão para a pasta da app e são apagados se a desinstalares: copia-os para outro lado para os manter seguros.",
   "logBackupFailed": "Backup automático falhou",
   "qualityDownload": "Qualidade dos downloads",
   "qualityStream": "Qualidade do streaming",
@@ -5264,8 +5263,5 @@
   "memoryBeforeRestoreHint": "O banco de dados anterior, mantido por alguns inícios",
   "memoryClearBeforeRestoreTitle": "Excluir a cópia anterior à restauração?",
   "memoryClearBeforeRestoreBody": "O banco de dados como estava antes da restauração será excluído: não será possível voltar atrás. A música não muda.",
-  "memoryBeforeRestoreCleared": "Cópia excluída",
-  "autoBackupHintAndroidMusic": "Uma vez por semana guarda um backup em Música/FreeKmusic/Backup (ou na pasta que escolher), mantendo os últimos 3: copie-o para outro lugar para o manter seguro.",
-  "autoBackupFolderMusic": "Música/FreeKmusic/Backup",
-  "autoBackupFolderDocs": "Documentos/FreeKmusic"
+  "memoryBeforeRestoreCleared": "Cópia excluída"
 }

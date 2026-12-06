@@ -14,7 +14,6 @@ import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/settings/pref_keys.dart';
 import '../../data/settings/settings_store.dart' show migrateMobileData;
-import 'backup_store.dart';
 
 export '../../data/settings/pref_keys.dart' show isDeviceBound, kDeviceBoundKeys, kRetiredSettingKeys;
 
@@ -226,9 +225,6 @@ List<String> staleAutoBackups(Iterable<String> names, String keep) =>
 /// is renamed into place only when complete, so a failure leaves no partial zip and no
 /// existing one truncated. Returns whether a backup was made; a failure goes to
 /// [onError] (and AppLog) and leaves [saveLastAt] uncalled.
-/// With a [store] (Android 11+, D-883) the zip is made in a temp folder and handed to MediaStore;
-/// if it refuses the insert, [fallbackFolder] (written with dart:io) is used instead, once logged,
-/// and [onFallback] tells the page. [folder] may be empty only with a [store].
 Future<bool> runAutoBackupIfDue({
   required BackupService service,
   required bool enabled,
@@ -237,40 +233,10 @@ Future<bool> runAutoBackupIfDue({
   required DateTime now,
   required Future<void> Function(DateTime) saveLastAt,
   required void Function(Object error, StackTrace st) onError,
-  BackupStore? store,
-  String fallbackFolder = '',
-  void Function()? onFallback,
 }) async {
-  if (!enabled || (folder.isEmpty && store == null) || !isBackupDue(lastAt, now)) return false;
+  if (!enabled || folder.isEmpty || !isBackupDue(lastAt, now)) return false;
   final name = autoBackupName(now);
   try {
-    if (store != null) {
-      final tmp = await Directory.systemTemp.createTemp('autobackup');
-      try {
-        final zip = p.join(tmp.path, name);
-        await service.createBackup(zip);
-        try {
-          await store.publish(zip, name);
-          await saveLastAt(now);
-          for (final n in staleAutoBackups(await store.list(), name)) {
-            await store.delete(n);
-          }
-          return true;
-        } on BackupStoreRefused catch (e, st) {
-          AppLog.w('MediaStore refused the backup entry: falling back to $fallbackFolder', e, st);
-          if (fallbackFolder.isEmpty) rethrow;
-          await Directory(fallbackFolder).create(recursive: true);
-          await File(zip).copy(p.join(fallbackFolder, '$name.part'));
-          await File(p.join(fallbackFolder, '$name.part')).rename(p.join(fallbackFolder, name));
-          onFallback?.call();
-          await saveLastAt(now);
-          await _rotateFolder(fallbackFolder, name);
-          return true;
-        }
-      } finally {
-        await tmp.delete(recursive: true);
-      }
-    }
     await Directory(folder).create(recursive: true);
     final part = File(p.join(folder, '$name.part'));
     await part.create();
@@ -314,9 +280,6 @@ class AutoBackupRunner {
     required DateTime now,
     required Future<void> Function(DateTime) saveLastAt,
     required void Function(Object error, StackTrace st) onError,
-    BackupStore? store,
-    String fallbackFolder = '',
-    void Function()? onFallback,
   }) async {
     if (_failed) return false;
     final ok = await runAutoBackupIfDue(
@@ -326,9 +289,6 @@ class AutoBackupRunner {
       lastAt: lastAt,
       now: now,
       saveLastAt: saveLastAt,
-      store: store,
-      fallbackFolder: fallbackFolder,
-      onFallback: onFallback,
       onError: (e, st) {
         _failed = true;
         onError(e, st);

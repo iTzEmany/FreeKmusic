@@ -21,9 +21,8 @@ void main() {
     expect(Directory(dir).existsSync(), isTrue);
   });
 
-  test('androidBackupFolder: only Documents/FreeKmusic can be chosen (a SAF path is dropped); an unwritable folder gives \'\'', () async {
-    expect(await androidBackupFolder(create: false, chosen: kAndroidDocsBackupDir), kAndroidDocsBackupDir);
-    expect(await androidBackupFolder(create: false, chosen: '/storage/emulated/0/Other'), kAndroidBackupDir);
+  test('androidBackupFolder: the default is Documents/FreeKmusic; an unwritable folder gives \'\'', () async {
+    expect(kAndroidBackupDir, endsWith('/Documents/FreeKmusic'));
     expect(await androidBackupFolder(create: false), kAndroidBackupDir);
     final root = await Directory.systemTemp.createTemp('bkfolder2');
     addTearDown(() => root.delete(recursive: true));

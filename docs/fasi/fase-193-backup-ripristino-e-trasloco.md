@@ -49,4 +49,4 @@ Codice: `AndroidManifest.xml:28-29`, `res/xml/backup_rules.xml`, `data_extractio
 Un backup completo e un ripristino su un telefono vero (e la cartella del backup settimanale).
 
 ## Note di deviazione
-(vuoto)
+- D-883 prevedeva `Music/FreeKmusic/Backup`: non è possibile (MediaStore rifiuta lo zip in `Music/`, `Primary directory Music not allowed`, Mi A3 Android 11, 6 dic 2026); i backup restano in `Documents/FreeKmusic`.

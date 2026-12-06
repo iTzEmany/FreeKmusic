@@ -3736,7 +3736,6 @@
   "logBackup": "Automatisches Backup",
   "logBackupSub": "Im gewählten Ordner gespeichert.",
   "autoBackupHintAndroid": "Backups landen in Dokumente/FreeKmusic: Kopiere sie an einen anderen Ort, um sie zu sichern.",
-  "autoBackupHintAndroidApp": "Backups landen im App-Ordner und werden beim Deinstallieren gelöscht: Kopiere sie an einen anderen Ort, um sie zu sichern.",
   "logBackupFailed": "Automatisches Backup fehlgeschlagen",
   "qualityDownload": "Download-Qualität",
   "qualityStream": "Streaming-Qualität",
@@ -5078,8 +5077,5 @@
   "memoryBeforeRestoreHint": "Die vorherige Datenbank, einige Starts lang aufbewahrt",
   "memoryClearBeforeRestoreTitle": "Die Kopie vor der Wiederherstellung löschen?",
   "memoryClearBeforeRestoreBody": "Die Datenbank im Zustand vor der Wiederherstellung wird gelöscht: Du kannst nicht mehr zurück. Die Musik bleibt unverändert.",
-  "memoryBeforeRestoreCleared": "Kopie gelöscht",
-  "autoBackupHintAndroidMusic": "Einmal pro Woche wird ein Backup in Musik/FreeKmusic/Backup (oder im gewählten Ordner) gespeichert, die letzten 3 bleiben erhalten: Kopiere es zur Sicherheit an einen anderen Ort.",
-  "autoBackupFolderMusic": "Musik/FreeKmusic/Backup",
-  "autoBackupFolderDocs": "Dokumente/FreeKmusic"
+  "memoryBeforeRestoreCleared": "Kopie gelöscht"
 }

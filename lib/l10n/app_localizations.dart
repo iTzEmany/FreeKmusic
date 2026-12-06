@@ -12265,12 +12265,6 @@ abstract class AppLocalizations {
   /// **'I backup vanno in Documenti/FreeKmusic: copiali altrove per tenerli al sicuro.'**
   String get autoBackupHintAndroid;
 
-  /// No description provided for @autoBackupHintAndroidApp.
-  ///
-  /// In it, this message translates to:
-  /// **'I backup vanno nella cartella dell\'app e si cancellano se la disinstalli: copiali altrove per tenerli al sicuro.'**
-  String get autoBackupHintAndroidApp;
-
   /// No description provided for @logBackupFailed.
   ///
   /// In it, this message translates to:
@@ -15534,24 +15528,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Copia eliminata'**
   String get memoryBeforeRestoreCleared;
-
-  /// No description provided for @autoBackupHintAndroidMusic.
-  ///
-  /// In it, this message translates to:
-  /// **'Una volta a settimana salva un backup in Musica/FreeKmusic/Backup (o nella cartella che scegli), tenendo gli ultimi 3: copialo altrove per tenerlo al sicuro.'**
-  String get autoBackupHintAndroidMusic;
-
-  /// No description provided for @autoBackupFolderMusic.
-  ///
-  /// In it, this message translates to:
-  /// **'Musica/FreeKmusic/Backup'**
-  String get autoBackupFolderMusic;
-
-  /// No description provided for @autoBackupFolderDocs.
-  ///
-  /// In it, this message translates to:
-  /// **'Documenti/FreeKmusic'**
-  String get autoBackupFolderDocs;
 }
 
 class _AppLocalizationsDelegate

@@ -22,16 +22,13 @@ void main() {
     return (h, c);
   }
 
-  testWidgets('Android: the default folder is shown; the choice is Music or Documents, no system picker', (t) async {
+  testWidgets('Android: Documents/FreeKmusic is shown read-only, no dialog', (t) async {
     final (h, c) = await open(t);
-    expect(find.textContaining('Music/FreeKmusic/Backup'), findsWidgets);
+    expect(find.textContaining('Documents/FreeKmusic'), findsWidgets);
     await t.tap(find.text('Cartella del backup'));
     await t.pumpAndSettle();
-    expect(find.text('Musica/FreeKmusic/Backup'), findsOneWidget);
-    await t.tap(find.text('Documenti/FreeKmusic'));
-    await t.pumpAndSettle();
-    expect(c.read(settingsProvider).backupFolder, kAndroidDocsBackupDir);
-    expect(find.textContaining('Documents/FreeKmusic'), findsWidgets);
+    expect(find.byType(SimpleDialog), findsNothing);
+    expect(c.read(settingsProvider).backupFolder, '');
     await h.dispose(t);
   });
 
