@@ -221,7 +221,6 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
                 : () => playOrQueueOnline(context, ref, songs, listKey: listKey, playContext: _contextOf(c)),
         shuffleIds: const [],
         shuffleKey: listKey,
-        shufflePlus: false,
         favorite: fav,
         onFavorite: () => _toggleFavorite(c, matches),
         // Rows still being matched would be left out of the copy.

@@ -127,7 +127,6 @@ class _ArtistPlayRowState extends State<ArtistPlayRow> {
                 child: ShufflePill(
                   key: const ValueKey('artist-shuffle'),
                   listKey: widget.listKey,
-                  plus: false,
                 ),
               ),
             ],

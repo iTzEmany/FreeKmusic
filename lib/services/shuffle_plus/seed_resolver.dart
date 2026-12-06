@@ -88,7 +88,8 @@ String _genreOf(Track t) => t.genre?.trim().toLowerCase() ?? '';
 /// The online songs of a source list (an album, a playlist page), by queue id.
 List<YtResult> sourceOnline(List<int> source, OnlineEntries online) => [
   for (final id in source)
-    if (isOnlineId(id)) ?online[id]?.result,
+    // A Shuffle+ suggestion in the queue is not a song of the list.
+    if (isOnlineId(id) && online[id]?.suggested != true) ?online[id]?.result,
 ];
 
 /// Up to 3 radio seeds from the library songs ([chooseSeeds]) and the [online]
@@ -96,6 +97,6 @@ List<YtResult> sourceOnline(List<int> source, OnlineEntries online) => [
 List<RadioSeed> chooseMixedSeeds(List<Track> source, List<YtResult> online, {Random? random}) {
   final seeds = [for (final t in chooseSeeds(source, random: random)) RadioSeed(t)];
   if (online.isEmpty) return seeds;
-  final some = ([...online]..shuffle(random)).take(3);
+  final some = ({for (final r in online) r.id: r}.values.toList()..shuffle(random)).take(3);
   return ([...seeds, for (final r in some) RadioSeed.online(r.id, r.title)]..shuffle(random)).take(3).toList();
 }

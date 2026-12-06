@@ -218,7 +218,6 @@ class OnlineAlbumScreen extends ConsumerWidget {
         onPlay: songs.isEmpty ? null : () => playOrQueueOnline(context, ref, songs, listKey: _listKey, playContext: PlayContext(PlayContextKind.album, a?.title ?? release?.title)),
         shuffleIds: const [],
         shuffleKey: _listKey,
-        shufflePlus: false,
         favorite: fav,
         onFavorite: songs.isEmpty ? null : () => _toggleFavorite(context, ref, songs),
         onShare: a == null ? null : (_) => _share(context),

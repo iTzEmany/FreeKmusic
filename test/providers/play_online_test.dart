@@ -4,6 +4,7 @@ import 'dart:math' show Random;
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/online_entries.dart';
@@ -13,12 +14,15 @@ import 'package:codecore/services/radio/radio_station.dart';
 import 'package:codecore/services/shuffle_plus/plus_allowed.dart';
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
+
+final _refProvider = Provider<Ref>((ref) => ref);
 
 const _album = PlayContext(PlayContextKind.album, 'Wall');
 
@@ -176,20 +180,56 @@ void main() {
     expect(handler.shuffleEnabled, isFalse);
   });
 
-  test('an online list with Shuffle+ chosen on its page plays with Shuffle+; a genre mix does not', () async {
-    final modes = <Object, ShuffleMode>{'k': ShuffleMode.plus};
+  test('an online list with Shuffle+ chosen on its page (cycleListShuffle) plays with Shuffle+; a genre mix does not', () async {
+    final listModes = <Object, ShuffleMode>{};
     player = PlayerController(handler, null,
         shufflePlus: () => plus,
         setShufflePlus: (on) => plus = on,
-        listMode: (k) => modes[k] ?? ShuffleMode.off,
+        listMode: (k) => listModes[k] ?? ShuffleMode.off,
+        setListMode: (k, m) => listModes[k] = m,
         libraryIdOf: (_) async => null);
     plus = false;
+    await player.cycleListShuffle('k'); // off -> shuffle
+    await player.cycleListShuffle('k'); // shuffle -> Shuffle+
+    expect(listModes['k'], ShuffleMode.plus);
     await player.playMixed(album(6), listKey: 'k');
     expect(plus, isTrue);
     expect(handler.shuffleEnabled, isTrue);
     plus = true;
     await player.playMixed([(track: null, online: _r('g0'), seedTitle: 'Song a'), ...album(5)], listKey: 'k');
     expect(plus, isFalse, reason: 'the genre mix brings its own suggestions');
+  });
+
+  group('plusAllowedNow with online lists', () {
+    late Ref ref;
+    setUp(() {
+      final c = ProviderContainer(overrides: [
+        audioHandlerProvider.overrideWithValue(handler),
+        trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
+      ]);
+      addTearDown(c.dispose);
+      ref = c.read(_refProvider);
+    });
+
+    test('a genre mix of 2 library songs and 3 suggestions is a short list for the player button', () async {
+      await player.playMixed([
+        for (final id in ids) (track: Track(hiddenByFolder: false, saved: false, coverSource: 0, id: id, path: '/m/$id.mp3', title: 'S', albumKey: 'k', durationMs: 1, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0, userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0), online: null, seedTitle: null),
+        for (var i = 0; i < 3; i++) (track: null, online: _r('g$i'), seedTitle: 'Song a'),
+      ]);
+      expect(handler.queueIds.where(isOnlineId), hasLength(3));
+      expect(await plusAllowedNow(ref), ShufflePlusBlock.shortList);
+    });
+
+    test('an online album of 6: allowed; still allowed after play next and after «Svuota»', () async {
+      await player.playMixed(album(6));
+      expect(await plusAllowedNow(ref), isNull);
+      handler.addToQueue(ids[0]); // play next: the queue grows, the list is the same
+      expect(await plusAllowedNow(ref), isNull);
+      handler.clearUpcoming();
+      expect(handler.sourceIds, isNull);
+      expect(handler.queueIds, hasLength(1));
+      expect(await plusAllowedNow(ref), ShufflePlusBlock.online, reason: 'one online song left, no list');
+    });
   });
 
   test('playMixed queues library and online songs in the given order; shuffle keeps the same items', () async {

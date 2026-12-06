@@ -309,4 +309,19 @@ void main() {
       expect(host.queueIds.where(isOnlineId), isEmpty);
     },
   );
+
+  test('a downloaded online song swapped for its library row keeps the session; a new list resets it', () async {
+    host
+      ..queueIds = [-5, ...oldList.skip(1)]
+      ..sourceIds = [-5, ...oldList.skip(1)];
+    controller.start();
+    await until(() => controller.pool.length > 0);
+    host.sourceIds = [...oldList]; // -5 became 1
+    host.changesC.add(null);
+    await pause();
+    expect(controller.pool.length, greaterThan(0), reason: 'a rebind is not a new list');
+    newSource();
+    await pause();
+    expect(controller.pool.length, 0, reason: 'another list starts over');
+  });
 }

@@ -120,7 +120,7 @@ void main() {
     final h = await show(tester);
     await tester.tap(find.byType(ShufflePill));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(ctrl.calls, ['toggle ${SelectionKey.ytmAlbumOf('MPREb_wall')} plus=false']);
+    expect(ctrl.calls, ['toggle ${SelectionKey.ytmAlbumOf('MPREb_wall')} plus=true']);
     expect(find.byType(NowPlayingScreen), findsNothing);
     await h.dispose(tester);
   });

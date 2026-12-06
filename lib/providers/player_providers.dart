@@ -798,12 +798,11 @@ class PlayerController {
 Future<ShufflePlusBlock?> plusAllowedNow(Ref ref, {List<int>? ids}) async {
   try {
     final h = ref.read(audioHandlerProvider);
-    final local = await ref.read(trackRepositoryProvider).getByIdsLight([
-      for (final i in ids ?? h.sourceIds ?? h.queueIds)
-        if (!isOnlineId(i)) i,
-    ]);
+    // Suggestions of a genre or smart mix are not songs of its list.
+    final all = [for (final i in ids ?? h.sourceIds ?? h.queueIds) if (h.online?[i]?.suggested != true) i];
+    final local = await ref.read(trackRepositoryProvider).getByIdsLight([for (final i in all) if (!isOnlineId(i)) i]);
     return plusAllowed(
-      queueIds: ids ?? h.sourceIds ?? h.queueIds,
+      queueIds: all,
       jam: ref.read(jamProvider).active,
       // A list of its own is not the radio queue, whatever the context says.
       radio:

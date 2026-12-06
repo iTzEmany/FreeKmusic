@@ -412,17 +412,16 @@ class ShufflePlusController {
       return;
     }
     if (listEquals(src, _source)) return;
+    final prev = _source;
+    final rebound = prev != null && prev.length == src.length && Iterable<int>.generate(src.length).every((i) => prev[i] == src[i] || (isOnlineId(prev[i]) && !isOnlineId(src[i]))); // a downloaded song swapped for its row: same list
     _source = src;
-    pool.clear();
-    _seeds = [];
-    _suggestedWithSeeds = 0;
-    _resetBlock();
+    if (!rebound) { pool.clear(); _seeds = []; _suggestedWithSeeds = 0; _resetBlock(); }
     _sourceTracks = await loadTracks(src);
     _eligible =
         _sourceTracks.where((t) => !t.missing && isLibraryTrack(t)).length + sourceOnline(src, online).length >=
         minSourceSize;
     final cur = _current;
-    _played = cur != null && src.contains(cur) ? 1 : 0;
+    if (!rebound) _played = cur != null && src.contains(cur) ? 1 : 0;
   }
 
   /// Fills every free slot of the plan, one suggestion after the other.

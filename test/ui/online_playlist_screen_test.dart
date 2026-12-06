@@ -406,7 +406,7 @@ void main() {
     final h = await show(tester, _Yt(_listing()));
     await tester.tap(find.byType(ShufflePill));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(ctrl.calls, ['toggle plus=false']);
+    expect(ctrl.calls, ['toggle plus=true']);
     await h.dispose(tester);
   });
 

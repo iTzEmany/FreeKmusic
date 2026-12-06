@@ -800,7 +800,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('artist-shuffle')));
     expect(ctrl.calls, [
       '1 index=null artist/Pink Floyd key=artist:Pink Floyd',
-      'toggle artist:Pink Floyd plus=false',
+      'toggle artist:Pink Floyd plus=true',
     ]);
     await h.dispose(tester);
   });

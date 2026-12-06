@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/shuffle_plus/seed_index.dart';
@@ -156,6 +157,44 @@ void main() {
       expect(chooseSeeds([shadow]), isEmpty);
       expect(chooseSeeds([shadow.copyWith(saved: true)]), hasLength(1));
       expect(chooseSeeds(const []), isEmpty);
+    });
+  });
+
+  group('chooseMixedSeeds and sourceOnline', () {
+    YtResult v(String id) => song(id, 'T$id', 'A', 200);
+
+    test('no online songs: the library seeds; all-online: up to 3; fewer than 3: all of them', () {
+      expect(chooseMixedSeeds([track(1, 'A'), track(2, 'B')], const []).map((s) => s.source?.id), unorderedEquals([1, 2]));
+      final all = chooseMixedSeeds(const [], [for (var i = 0; i < 6; i++) v('v$i')]);
+      expect(all, hasLength(3));
+      expect(all.every((s) => s.source == null), isTrue);
+      expect(chooseMixedSeeds(const [], [v('a'), v('b')]), hasLength(2));
+      expect(chooseMixedSeeds(const [], const []), isEmpty);
+    });
+
+    test('mixed: library and online seeds both appear, 3 at most', () {
+      final lib = [for (var i = 1; i <= 5; i++) track(i, 'T$i', genre: 'G$i')];
+      final seen = <bool>{};
+      for (var s = 0; s < 40; s++) {
+        final seeds = chooseMixedSeeds(lib, [for (var i = 0; i < 5; i++) v('v$i')], random: Random(s));
+        expect(seeds, hasLength(3));
+        seen.addAll(seeds.map((x) => x.source != null));
+      }
+      expect(seen, {true, false});
+    });
+
+    test('the same video listed twice gives one seed', () {
+      for (var s = 0; s < 20; s++) {
+        final seeds = chooseMixedSeeds(const [], [v('x'), v('x'), v('x')], random: Random(s));
+        expect(seeds, hasLength(1));
+      }
+    });
+
+    test('sourceOnline leaves out Shuffle+ suggestions', () {
+      final online = OnlineEntries();
+      final own = online.register(v('own'));
+      final sug = online.register(v('sug'), seedTitle: 'S', suggested: true);
+      expect(sourceOnline([own, sug, 7], online).map((r) => r.id), ['own']);
     });
   });
 }
