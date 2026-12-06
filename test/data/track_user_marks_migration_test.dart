@@ -170,6 +170,25 @@ void main() {
     await again.close();
   });
 
+  test('a v29 database without the F-306 tables (a phase-188 build) gets them at open; a complete one does not rerun', () async {
+    final file = File(p.join(Directory.systemTemp.createTempSync('v29ensure').path, 'db.sqlite'));
+    addTearDown(() => file.parent.deleteSync(recursive: true));
+    final first = AppDatabase(NativeDatabase(file));
+    await _tracks(first, 1);
+    await first.customStatement('DROP TABLE track_user_marks');
+    await first.customStatement('DROP TABLE not_duplicate_pairs');
+    await first.close();
+    final healed = AppDatabase(NativeDatabase(file));
+    await TrackMarksRepository(healed).setMark(1, TrackMark.reviewChecked, true);
+    expect(await NotDuplicateRepository(healed).pairs(), isEmpty);
+    expect(healed.v29StepRan, isTrue, reason: 'main copies the preferences again');
+    await healed.close();
+    final complete = AppDatabase(NativeDatabase(file));
+    expect(await TrackMarksRepository(complete).marked(TrackMark.reviewChecked), {1});
+    expect(complete.v29StepRan, isFalse);
+    await complete.close();
+  });
+
   test('10 000 entries: copied and verified, timing printed', () async {
     final big = AppDatabase(NativeDatabase.memory());
     addTearDown(big.close);

@@ -1,5 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:codecore/ui/shell/side_panel.dart';
 import 'package:codecore/providers/nav_providers.dart' show SidePanel;
@@ -35,7 +36,10 @@ void main() {
         (await h.db.select(h.db.tracks).get()).single.id,
       ], 0);
     });
-    await tester.runAsync(() => h.store.writeUnsyncedLyrics(unsynced));
+    // The marks live in the database now (F-306); the preferences are only its mirror.
+    await tester.runAsync(
+      () => TrackMarksRepository(h.db, prefs: () => h.store).setMarks(unsynced, TrackMark.lyricsUnsynced, true),
+    );
     await h.pump(tester, const LyricsScreen());
     await tester.pump(const Duration(milliseconds: 200));
     return h;

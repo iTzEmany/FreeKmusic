@@ -1,5 +1,6 @@
 import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/providers/romanization_ops.dart';
 import 'package:codecore/providers/translation_providers.dart';
 import 'package:codecore/services/lyrics/romanization_resolver.dart';
@@ -75,7 +76,10 @@ void main() {
         (await h.db.select(h.db.tracks).get()).single.id,
       ], 0);
     });
-    await tester.runAsync(() => h.store.writeManualRomanizations(manual));
+    // Typed transliterations live in the database now (F-306).
+    await tester.runAsync(
+      () => TrackMarksRepository(h.db, prefs: () => h.store).addMissingRomanizations(manual),
+    );
     h.romanization = state;
     await h.pump(
       tester,

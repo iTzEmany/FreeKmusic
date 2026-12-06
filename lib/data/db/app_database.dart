@@ -332,8 +332,23 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      // A v29 database from a build before F-306 (dev and test installs of phase 188) lacks part of the step:
+      // one query checks every v29 artifact, and a missing one runs the repeatable step again.
+      if (!details.wasCreated && !v29StepRan && !await _hasV29Schema()) {
+        await transaction(() => _stepV29(createMigrator()));
+      }
     },
   );
+
+  Future<bool> _hasV29Schema() async {
+    final r = await customSelect(
+      "SELECT (SELECT COUNT(*) FROM sqlite_master WHERE name IN ('track_user_marks', 'not_duplicate_pairs', "
+      "'not_duplicate_pairs_b', 'playlist_import_items_track', 'podcast_episodes_track')) "
+      "+ (SELECT COUNT(*) FROM pragma_table_info('tracks') WHERE name = 'hidden_by_folder') "
+      "+ (SELECT COUNT(*) FROM pragma_table_info('plays') WHERE name = 'context_uuid') AS n",
+    ).getSingle();
+    return r.read<int>('n') == 7;
+  }
 
   Future<Set<String>> _columns(String table) async => {
     for (final c in await customSelect("PRAGMA table_info('$table')").get()) c.read<String>('name'),
