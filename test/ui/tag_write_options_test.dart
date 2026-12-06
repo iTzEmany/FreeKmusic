@@ -4,7 +4,9 @@ import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/tag_backup_providers.dart';
+import 'package:codecore/services/tags/safe_tag_writer.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
+import 'package:codecore/services/tags/tag_reader.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:codecore/ui/screens/cleanup/tag_backups_screen.dart';
 import 'package:codecore/ui/screens/settings/tag_write_tiles.dart';
@@ -162,7 +164,13 @@ void main() {
       await open(
         tester,
         const TagBackupsScreen(),
-        extra: [tagBackupStoreProvider.overrideWith((ref) async => store)],
+        extra: [
+          tagBackupStoreProvider.overrideWith((ref) async => store),
+          // restore runs through the writer queue (phase 192)
+          safeTagWriterProvider.overrideWith(
+            (ref) async => SafeTagWriter(writer: _NoTags(), reader: _NoTags(), workDir: Directory.systemTemp, backups: store),
+          ),
+        ],
       );
       expect(find.text('Backup dei tag'), findsOneWidget);
       expect(find.text('song.mp3'), findsOneWidget);
@@ -205,6 +213,15 @@ void main() {
 }
 
 /// In-memory store: file I/O started under FakeAsync never completes.
+class _NoTags implements TagReader, TagWriter {
+  @override
+  Future<TagInfo> read(String path, {bool withCover = true}) async => const TagInfo();
+  @override
+  bool supports(String format) => false;
+  @override
+  Future<void> write(String path, TagChanges c) async {}
+}
+
 class _FakeStore extends TagBackupStore {
   _FakeStore(this.items) : super(Directory.systemTemp);
 
