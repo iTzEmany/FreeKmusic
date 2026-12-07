@@ -34,7 +34,6 @@ class PlayCircleButton extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: label,
-        excludeFromSemantics: true,
         child: Material(
           color: cc.accent,
           shape: const CircleBorder(),
