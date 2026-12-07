@@ -8,7 +8,7 @@ import '../../core/app_log.dart';
 import 'credits.dart';
 import 'deezer_client.dart' show DeezerNetworkException;
 import 'http_client.dart';
-import 'request_budget.dart' show apiUserAgent;
+import '../net/http_factory.dart';
 
 /// The session token was refused even after a fresh session.
 class DeezerGwTokenException implements Exception {
@@ -48,14 +48,7 @@ class DeezerGwClient {
     this.onPaused,
   }) : _dio =
            dio ??
-           Dio(
-             BaseOptions(
-               connectTimeout: const Duration(seconds: 8),
-               receiveTimeout: const Duration(seconds: 15),
-               responseType: ResponseType.plain,
-               validateStatus: (_) => true,
-             ),
-           ),
+           newDio(responseType: ResponseType.plain, validateStatus: acceptAnyStatus),
        _prefs = prefs ?? openSharedPreferences,
        _now = now ?? DateTime.now;
 

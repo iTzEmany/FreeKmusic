@@ -7,7 +7,7 @@ import 'package:dio/dio.dart';
 import '../../core/app_info.dart';
 import '../../core/app_log.dart';
 import 'http_client.dart';
-import 'request_budget.dart' show apiUserAgent;
+import '../net/http_factory.dart';
 
 /// One recording AcoustID links to a fingerprint.
 class AcoustIdRecording {
@@ -42,11 +42,7 @@ class AcoustIdHit {
 class AcoustIdClient {
   AcoustIdClient([Dio? dio, RateLimiter? limiter, DateTime Function()? now])
       : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 8),
-              receiveTimeout: const Duration(seconds: 15),
-              validateStatus: (_) => true,
-            )),
+            newDio(validateStatus: acceptAnyStatus),
         _limiter = limiter ?? RateLimiter(minGap: const Duration(milliseconds: 340)),
         _now = now ?? DateTime.now;
 

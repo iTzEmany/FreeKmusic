@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../net/http_factory.dart';
 import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
 import 'innertube_json.dart';
-import 'request_budget.dart';
 import 'ytm_lyrics_parser.dart';
 import 'ytm_song_parser.dart';
 import 'ytm_radio_parser.dart';
@@ -42,11 +42,7 @@ class ArtistNotFound implements Exception {
 class InnerTubeClient {
   InnerTubeClient([Dio? dio])
       : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 8),
-              receiveTimeout: const Duration(seconds: 15),
-              validateStatus: (_) => true,
-            ));
+            newDio(validateStatus: acceptAnyStatus);
 
   final Dio _dio;
 

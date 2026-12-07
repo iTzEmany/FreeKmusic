@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../net/http_factory.dart';
 import '../../core/app_info.dart' show kReleaseRepo;
 import '../../core/app_log.dart';
 import '../online/http_client.dart' show DioWebClient;
@@ -28,12 +29,7 @@ abstract class IssueSender {
 class HttpIssueSender implements IssueSender {
   HttpIssueSender(this.endpoint, [Dio? dio])
     : _dio = dio ??
-          Dio(BaseOptions(
-            connectTimeout: const Duration(seconds: 8),
-            receiveTimeout: const Duration(seconds: 15),
-            headers: {'User-Agent': DioWebClient.userAgent},
-            validateStatus: (_) => true,
-          ));
+          newDio(userAgent: DioWebClient.userAgent, validateStatus: acceptAnyStatus);
 
   final String endpoint;
   final Dio _dio;

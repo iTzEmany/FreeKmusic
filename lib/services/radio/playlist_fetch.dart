@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../net/http_factory.dart';
 import 'stream_link.dart';
 
 /// Downloads a `.pls` / `.m3u` file for [resolveStreamLink]: the first
@@ -9,11 +10,7 @@ import 'stream_link.dart';
 /// big without being read to the end.
 Future<String> fetchPlaylistText(Uri url, {Dio? dio}) async {
   final client = dio ??
-      Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 8),
-        responseType: ResponseType.stream,
-      ));
+      newDio(receive: const Duration(seconds: 8), responseType: ResponseType.stream);
   final res = await client.getUri<ResponseBody>(url);
   final code = res.statusCode ?? 0;
   if (code < 200 || code >= 300) throw const StreamLinkException(StreamLinkError.fetchFailed);

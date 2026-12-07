@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
-import '../online/request_budget.dart' show apiUserAgent;
+import '../net/http_factory.dart';
 import 'radio_station.dart';
 
 /// Radio Browser is rate limiting us or down for maintenance (429 / 503).
@@ -68,11 +68,7 @@ class RadioBrowserClient {
         _pause = pause ?? Future<void>.delayed;
 
   /// A client with the timeouts and the identity every request of the app uses.
-  factory RadioBrowserClient.standard() => RadioBrowserClient(Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 15),
-        validateStatus: (_) => true,
-      )));
+  factory RadioBrowserClient.standard() => RadioBrowserClient(newDio(validateStatus: acceptAnyStatus));
 
   final Dio _dio;
   final Random _random;
