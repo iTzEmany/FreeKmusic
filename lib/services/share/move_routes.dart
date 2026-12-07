@@ -9,7 +9,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
-import 'lan_server.dart' show RangeResult, parseRange;
+import '../net/ranged_file_response.dart';
 import 'move_manifest.dart';
 import 'offer_node.dart' show callerFingerprint;
 
@@ -285,17 +285,8 @@ class MoveServer {
       if (!tokens.valid(token)) return Response.forbidden('forbidden');
       final file = _fileOf(n);
       if (file == null || !await file.exists()) return Response.notFound('not found');
-      final size = await file.length();
-      final range = parseRange(r.headers['range'], size);
-      if (identical(range, RangeResult.invalid)) return Response(416, headers: {'content-range': 'bytes */$size'});
-      final base = {'content-type': 'application/octet-stream', 'accept-ranges': 'bytes'};
       final idx = int.parse(n);
-      if (range.isFull) return Response.ok(_counted(idx, 0, file.openRead()), headers: {...base, 'content-length': '$size'});
-      return Response(206, body: _counted(idx, range.start, file.openRead(range.start, range.end + 1)), headers: {
-        ...base,
-        'content-length': '${range.end - range.start + 1}',
-        'content-range': 'bytes ${range.start}-${range.end}/$size',
-      });
+      return rangedFileResponse(r, file, wrap: (from, body) => _counted(idx, from, body));
     });
     return router.call;
   }
