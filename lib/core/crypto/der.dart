@@ -9,11 +9,12 @@ const kTagPrintable = 0x13, kTagUtcTime = 0x17, kTagGeneralizedTime = 0x18, kTag
 /// Tag-length-value with the shortest (definite) length form.
 Uint8List derTlv(int tag, List<int> content) {
   final n = content.length;
-  final len = n < 128
-      ? [n]
-      : n < 256
-          ? [0x81, n]
-          : [0x82, n >> 8, n & 0xff];
+  if (n > 0xffffffff) throw ArgumentError('DER: too long');
+  var k = 0; // number of length bytes
+  while (n >> (8 * k) > 0) {
+    k++;
+  }
+  final len = n < 128 ? [n] : [0x80 | k, for (var j = k - 1; j >= 0; j--) (n >> (8 * j)) & 0xff];
   return Uint8List.fromList([tag, ...len, ...content]);
 }
 
@@ -32,7 +33,7 @@ Uint8List derBitString(List<int> b) => derTlv(kTagBitString, [0, ...b]);
 
 /// Non-negative INTEGER, minimal two's complement.
 Uint8List derInt(BigInt v) {
-  assert(!v.isNegative);
+  if (v.isNegative) throw ArgumentError('DER: negative INTEGER');
   var bytes = <int>[];
   for (var x = v; x > BigInt.zero; x >>= 8) {
     bytes.insert(0, (x & BigInt.from(0xff)).toInt());
@@ -54,12 +55,12 @@ Uint8List derOid(String dotted) {
   return derTlv(kTagOid, out);
 }
 
-/// UTCTime up to 2049, GeneralizedTime after (RFC 5280).
+/// UTCTime for 1950..2049, GeneralizedTime otherwise (RFC 5280).
 Uint8List derTime(DateTime t) {
   final u = t.toUtc();
   String two(int v) => v.toString().padLeft(2, '0');
   final tail = '${two(u.month)}${two(u.day)}${two(u.hour)}${two(u.minute)}${two(u.second)}Z';
-  return u.year < 2050
+  return u.year >= 1950 && u.year < 2050
       ? derTlv(kTagUtcTime, ascii.encode('${two(u.year % 100)}$tail'))
       : derTlv(kTagGeneralizedTime, ascii.encode('${u.year}$tail'));
 }
@@ -89,15 +90,17 @@ List<DerNode> _parseAll(Uint8List d) {
   while (i < d.length) {
     if (i + 2 > d.length) throw const FormatException('DER: truncated');
     final tag = d[i], first = d[i + 1];
+    if (tag & 0x1f == 0x1f) throw const FormatException('DER: high tag number');
     var p = i + 2, len = first;
     if (first & 0x80 != 0) {
       final k = first & 0x7f;
-      if (k == 0 || k > 3 || p + k > d.length) throw const FormatException('DER: bad length');
+      if (k == 0 || k > 4 || p + k > d.length || d[p] == 0) throw const FormatException('DER: bad length');
       len = 0;
       for (var j = 0; j < k; j++) {
         len = (len << 8) | d[p++];
       }
     }
+    if (first & 0x80 != 0 && len < 128) throw const FormatException('DER: non-minimal length');
     if (p + len > d.length) throw const FormatException('DER: truncated');
     out.add(DerNode(tag, Uint8List.sublistView(d, p, p + len), Uint8List.sublistView(d, i, p + len)));
     i = p + len;

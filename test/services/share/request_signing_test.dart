@@ -1,8 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'dart:typed_data';
+
+import 'package:codecore/core/crypto/der.dart';
+import 'package:codecore/core/crypto/x509_self_signed.dart';
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/request_signing.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -24,6 +29,20 @@ void main() {
     final h = signRequest(a, 'post', '/offer/', body, now: t0);
     expect(verifyRequest(h, 'POST', '/offer/', body, now: t0), a.fingerprint);
     expect(verifyRequest(signRequest(b, 'POST', '/offer/', body, now: t0), 'POST', '/offer/', body, now: t0), b.fingerprint);
+  });
+
+  test('a validly signed certificate over 4096 bytes is refused, the same one under the cap is accepted', () {
+    final pair = generateP256KeyPair();
+    Map<String, String> headers(String san) {
+      final tbs = tbsSelfSigned(pair.publicKey, cn: 'x', org: 'x', notBefore: t0, days: 30, san: san);
+      final cert = derSeq([tbs, derSeq([derOid('1.2.840.10045.4.3.2'), derNull()]), derBitString(ecSignDer(pair.privateKey, tbs))]);
+      final ts = t0.millisecondsSinceEpoch;
+      final msg = Uint8List.fromList(utf8.encode('$ts\nPOST\n/x\n${sha256.convert(body)}'));
+      return {kCertHeader: base64.encode(cert), kTimeHeader: '$ts', kSigHeader: base64.encode(ecSignDer(pair.privateKey, msg))};
+    }
+
+    expect(verifyRequest(headers('localhost'), 'POST', '/x', body, now: t0), isNotNull);
+    expect(verifyRequest(headers('x' * 5000), 'POST', '/x', body, now: t0), isNull);
   });
 
   test('another body, method or path breaks it', () {
