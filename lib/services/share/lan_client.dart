@@ -11,7 +11,7 @@ import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
 import '../../core/text_utils.dart';
 import '../net/http_factory.dart';
-import '../online/youtube_service.dart' show DownloadProgress, uniquePath;
+import '../online/youtube_service.dart' show DownloadProgress;
 import 'device_identity.dart';
 import 'offers.dart' show OfferItem;
 import 'request_signing.dart';
@@ -301,7 +301,7 @@ class LanClient {
     }
   }
 
-  /// Writes `<name>.<ext>.part`, checks the length, then renames. The final
+  /// Writes `<name>.<ext>.job<id>.part`, checks the length, then renames. The final
   /// event carries the path. On cancel or error nothing is left behind.
   Stream<DownloadProgress> download(
     String host,
@@ -420,9 +420,9 @@ class LanClient {
     CancelToken? cancel,
   }) async* {
     await outDir.create(recursive: true);
-    final target =
-        uniquePath(outDir.path, baseName, ext, (f) => File(f).existsSync());
-    final pf = PartFile.at(target);
+    // The final name is taken now: two receptions of the same name never share a name or a `.part` (F-102).
+    final pf = await PartFile.reserve(outDir.path, baseName, ext);
+    final target = pf.target;
     IOSink? sink;
     try {
       final r = await _dio.get<ResponseBody>(

@@ -89,8 +89,8 @@ class ShareHubState {
 Future<Directory> receiveDir(String publicBase) async {
   final through = await publishesToMediaStore();
   final dir = Directory(p.join(through ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
-  // Once per session: a `.part` left by an interrupted receive in the work folder never completes.
-  if (through) await (_staleReceive ??= dir.create(recursive: true).then(removeStalePartFiles));
+  // Once per session: a `.part` left by an interrupted receive never completes (job parts are never overwritten).
+  await (_staleReceive ??= dir.create(recursive: true).then(removeStalePartFiles));
   return dir;
 }
 
