@@ -18,8 +18,9 @@ void main() {
   var clock = DateTime(2026, 10, 19, 12);
 
   // Making a key pair is the slow part: once for the whole file.
+  final idsDir = tempDirAll('pair-ids');
   setUpAll(() async {
-    final dir = tempDir('pair-ids');
+    final dir = idsDir();
     idA = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'a')));
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });

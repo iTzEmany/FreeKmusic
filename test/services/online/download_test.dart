@@ -170,6 +170,7 @@ void main() {
         t.q.add(r(id));
       }
       await waitUntil(() => t.started.length == 2);
+      await quiet(); // a late extra start would show here
       expect(t.started, ['a', 'b']);
       t.gates['a']!.complete();
       await waitUntil(() => t.started.length == 3);
@@ -189,6 +190,7 @@ void main() {
       t.q.add(r('b'));
       t.q.add(r('c'));
       await waitUntil(() => t.started.length == 2);
+      await quiet(); // a late extra start would show here
       t.q.cancel(1);
       await waitUntil(() => t.started.length == 3 && t.q.items[0].status == DownloadStatus.cancelled);
       expect(t.q.items[0].status, DownloadStatus.cancelled);
@@ -208,9 +210,11 @@ void main() {
         t.q.add(r(id));
       }
       await waitUntil(() => t.started.length == 1);
+      await quiet(); // a late extra start would show here
       expect(t.started, ['a']);
       t.q.maxParallel = 3;
       await waitUntil(() => t.started.length == 3);
+      await quiet(); // a late extra start would show here
       expect(t.started, ['a', 'b', 'c']);
       t.q.maxParallel = 1;
       await quiet();

@@ -32,8 +32,9 @@ void main() {
   late List<String> released;
   late Peer peer;
 
+  final idsDir = tempDirAll('continue-ids');
   setUpAll(() async {
-    final dir = tempDir('continue-ids');
+    final dir = idsDir();
     Future<DeviceIdentity> make(String n) => DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, n)));
     idA = await make('a');
     idB = await make('b');

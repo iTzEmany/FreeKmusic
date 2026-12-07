@@ -20,8 +20,9 @@ void main() {
   late List<int> body;
   late DateTime at;
 
+  final idsDir = tempDirAll('wire-tls');
   setUpAll(() async {
-    final tmp = tempDir('wire-tls');
+    final tmp = idsDir();
     Directory('${tmp.path}/identity').createSync();
     File('${tmp.path}/identity/cert.pem').writeAsStringSync(_read('cert.pem'));
     File('${tmp.path}/identity/key.pem').writeAsStringSync(_read('key.pem'));

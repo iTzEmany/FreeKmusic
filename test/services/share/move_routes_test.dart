@@ -19,8 +19,9 @@ void main() {
   late DeviceIdentity idA, idB;
   late MoveRig rig;
 
+  final idsDir = tempDirAll('move-ids');
   setUpAll(() async {
-    final dir = tempDir('move-ids');
+    final dir = idsDir();
     idA = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'a')));
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });

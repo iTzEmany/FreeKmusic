@@ -53,7 +53,7 @@ Track _stub() => const Track(hiddenByFolder: false,
 Future<void> _settle(WidgetTester tester) async {
   // Two rounds: the menu's reload is a chain of real I/O steps (DB, then the file signature).
   for (var i = 0; i < 2; i++) {
-    // negative wait: the real I/O chain has no observable signal common to all callers
+    // fixed wait: no observable signal for the db+stat chain
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 150)),
     );

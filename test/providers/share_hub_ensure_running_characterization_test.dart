@@ -45,18 +45,18 @@ void main() {
     ]);
     c.listen(shareHubProvider, (_, _) {});
     hub = c.read(shareHubProvider.notifier);
+    // Registered after tempDir so it runs before the dir is deleted.
+    addTearDown(() async {
+      await hub.leave(); // idempotent: the hub stops when nobody wants it
+      c.dispose();
+      messenger.setMockMethodCallHandler(pathChannel, null);
+    });
   }
 
   /// Socket teardown is real I/O: on Windows it outlasts one event-queue turn.
   Future<void> stopped() async {
     await waitUntil(() => !c.read(shareHubProvider).active, reason: 'the hub stopped');
   }
-
-  tearDown(() async {
-    await hub.leave(); // idempotent: the hub stops when nobody wants it
-    c.dispose();
-    messenger.setMockMethodCallHandler(pathChannel, null);
-  });
 
   test('enter() brings the hub up with HTTPS (identity made); leave() takes it down', () async {
     await boot();

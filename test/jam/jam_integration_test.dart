@@ -65,12 +65,12 @@ void main() {
         backoff: const Duration(milliseconds: 20),
         maxFailures: 3);
     hostJam.onRequest = (r) => hostJam.accept(r.id);
-  });
-
-  tearDown(() async {
-    await guest.dispose();
-    await hostNode.stop();
-    await guestNode.stop();
+    // Registered after tempDir so everything stops before the dir is deleted.
+    addTearDown(() async {
+      await guest.dispose();
+      await hostNode.stop();
+      await guestNode.stop();
+    });
   });
 
   Future<void> join() async {

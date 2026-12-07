@@ -27,8 +27,9 @@ void main() {
   late List<(String, TrackRequest)> wanted;
 
   // Making a key pair is the slow part: once for the whole file.
+  final idsDir = tempDirAll('sync-ids');
   setUpAll(() async {
-    final dir = tempDir('sync-ids');
+    final dir = idsDir();
     Future<DeviceIdentity> make(String n) => DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, n)));
     idA = await make('a');
     idB = await make('b');

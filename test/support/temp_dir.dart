@@ -14,3 +14,15 @@ Directory tempDir([String prefix = 'fkm_test_']) {
   });
   return dir;
 }
+
+/// A temp dir for a whole group/file: declare it at group level BEFORE the setUpAll that uses it, then call the
+/// returned getter inside that setUpAll (or any test). Removed after the last test (drains PendingWrites first).
+Directory Function() tempDirAll([String prefix = 'fkm_test_']) {
+  late Directory dir;
+  setUpAll(() => dir = Directory.systemTemp.createTempSync(prefix));
+  tearDownAll(() async {
+    await PendingWrites.drain();
+    await deleteDirRetrying(dir);
+  });
+  return () => dir;
+}

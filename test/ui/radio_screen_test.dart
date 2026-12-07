@@ -154,6 +154,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Radio Vicina Due'));
     await pumpUntil(tester, () => h.backend.loadedUris.length >= 2, reason: 'the second radio starts');
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // negative wait: the notice must not come back
+    await tester.pump();
     expect(find.text('La radio usa circa 1 MB al minuto di dati.'), findsNothing);
     await h.dispose(tester);
   });
@@ -162,6 +164,8 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Radio Vicina Uno'));
     await pumpUntil(tester, () => h.backend.loadedUris.isNotEmpty, reason: 'the radio starts');
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // negative wait: no notice may appear
+    await tester.pump();
     expect(find.text('La radio usa circa 1 MB al minuto di dati.'), findsNothing);
     await h.dispose(tester);
   });

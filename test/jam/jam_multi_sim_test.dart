@@ -93,12 +93,12 @@ void main() {
   setUp(() {
     devs = [];
     dir = tempDir('jamsim');
-  });
-
-  tearDown(() async {
-    for (final d in devs) {
-      await d.stop();
-    }
+    // Registered after tempDir so the devices stop before the dir is deleted.
+    addTearDown(() async {
+      for (final d in devs) {
+        await d.stop();
+      }
+    });
   });
 
   /// A guest accepts on behalf of its host, a host accepts itself.

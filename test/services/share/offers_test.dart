@@ -394,10 +394,11 @@ void main() {
       receiverNode = OfferNode(receiver, allowLoopback: true);
       await senderNode.start();
       await receiverNode.start();
-    });
-    tearDown(() async {
-      await senderNode.stop();
-      await receiverNode.stop();
+      // Registered after tempDir so the nodes stop before the dir is deleted.
+      addTearDown(() async {
+        await senderNode.stop();
+        await receiverNode.stop();
+      });
     });
 
     ShareEntry entry(int id, String name, List<int> bytes) {

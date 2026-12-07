@@ -303,6 +303,8 @@ void externalTests() {
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
     await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the page is saved and favourited');
     await settle(tester);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // negative wait: a second save would land here
+    await tester.pump();
     final n = await tester.runAsync(() async => (await h.db.select(h.db.playlists).get()).length);
     expect(n, 1);
     await h.dispose(tester);

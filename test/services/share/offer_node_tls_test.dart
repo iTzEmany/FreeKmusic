@@ -19,8 +19,9 @@ void main() {
   late OfferService old;
 
   // Making a key pair is the slow part: once for the whole file.
+  final idsDir = tempDirAll('tls-ids');
   setUpAll(() async {
-    final dir = tempDir('tls-ids');
+    final dir = idsDir();
     idA = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'a')));
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });

@@ -26,13 +26,14 @@ void main() {
     expect(n, 4);
   });
 
-  late Directory created;
-  test('tempDir creates a dir', () {
-    created = tempDir();
-    File('${created.path}/a.txt').writeAsStringSync('x');
-    PendingWrites.track(Future<void>.delayed(const Duration(milliseconds: 50)));
-  });
-  test('tempDir removed after the previous test', () {
-    expect(created.existsSync(), isFalse);
+  group('tempDir', () {
+    late Directory created;
+    tearDownAll(() => expect(created.existsSync(), isFalse)); // after the test's own teardowns
+    test('creates a dir that is removed after pending writes at teardown', () {
+      created = tempDir();
+      File('${created.path}/a.txt').writeAsStringSync('x');
+      PendingWrites.track(Future<void>.delayed(const Duration(milliseconds: 50)));
+      expect(created.existsSync(), isTrue);
+    });
   });
 }

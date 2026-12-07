@@ -38,8 +38,9 @@ void main() {
   late AppDatabase dbA, dbB;
   OfferNode? node;
 
+  final idsDir = tempDirAll('sync-inv');
   setUpAll(() async {
-    final dir = tempDir('sync-inv');
+    final dir = idsDir();
     idA = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'a')));
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });
