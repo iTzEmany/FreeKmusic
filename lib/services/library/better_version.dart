@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../core/import_row.dart';
 import '../../data/db/app_database.dart';
 import '../import/track_matcher.dart';
@@ -231,10 +232,10 @@ class BetterVersionService {
         }
         newWritten = true;
       } else {
-        final part = File('$newPath.part');
-        await temp.copy(part.path);
-        if (await part.length() != await temp.length()) throw const FileSystemException('size');
-        await part.rename(newPath); // same path: replaces the old file, which is in the trash
+        final part = PartFile.at(newPath);
+        await temp.copy(part.file.path);
+        if (await part.file.length() != await temp.length()) throw const FileSystemException('size');
+        await part.commit(); // same path: replaces the old file, which is in the trash
         newWritten = true;
       }
       final info = await reader.read(newPath, withCover: false);
@@ -310,8 +311,7 @@ class BetterVersionService {
           AppLog.e('replace undo: the new file stays at $newPath');
         }
       }
-      final part = File('$newPath.part');
-      if (await part.exists()) await part.delete();
+      await PartFile.at(newPath).abort();
       await trash.remove(entry);
     } on Object catch (e, st) {
       AppLog.e('replace undo failed: the old file stays in ${entry.dir}', e, st);

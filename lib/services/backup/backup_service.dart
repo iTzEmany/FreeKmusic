@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
@@ -238,13 +239,13 @@ Future<bool> runAutoBackupIfDue({
   final name = autoBackupName(now);
   try {
     await Directory(folder).create(recursive: true);
-    final part = File(p.join(folder, '$name.part'));
-    await part.create();
+    final part = PartFile.at(p.join(folder, name));
+    await part.file.create();
     try {
-      await service.createBackup(part.path);
-      await part.rename(p.join(folder, name));
+      await service.createBackup(part.file.path);
+      await part.commit();
     } on Object {
-      if (part.existsSync()) await part.delete();
+      await part.abort();
       rethrow;
     }
     await saveLastAt(now);

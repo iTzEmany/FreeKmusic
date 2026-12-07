@@ -5,6 +5,8 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/file_hash.dart';
+import '../../core/files/part_file.dart';
 import '../../core/text_utils.dart';
 import '../library/app_trash.dart' show PublishAs;
 import '../memory/disk_space.dart';
@@ -281,7 +283,7 @@ class MoveCopy {
       final file = File(dest);
       return await file.exists() &&
           await file.length() == e.size &&
-          (await sha256.bind(file.openRead()).first).toString() == want;
+          await sha256OfFileInIsolate(file.path) == want;
     } on Object catch (err, st) {
       AppLog.w('move: $dest could not be checked', err, st);
       return false;
@@ -357,7 +359,7 @@ class MoveCopy {
       }
       final through = publishAs != null && workDir != null;
       final part = through
-          ? p.join(workDir!, '${f.n}.part')
+          ? PartFile.at(p.join(workDir!, '${f.n}')).file.path
           : _partOf(dest, f.n);
       String? claimed; // the empty placeholder of a free name, ours to remove on failure
       try {
@@ -389,7 +391,7 @@ class MoveCopy {
           );
         }
         await File(dest).parent.create(recursive: true);
-        final free = await (through ? _freeName(dest) : _claim(dest));
+        final free = await (through ? _freeName(dest) : claimFreePath(dest));
         if (!through) claimed = free;
         if (free != dest) {
           note = '${note == null ? '' : '$note; '}$kNoteRenamedExists';
@@ -459,7 +461,7 @@ class MoveCopy {
       // A link could lead out of the destination roots: never adopted.
       if (await FileSystemEntity.isLink(dest)) return null;
       if (!await file.exists() || await file.length() != f.size) return null;
-      final mine = (await sha256.bind(file.openRead()).first).toString();
+      final mine = await sha256OfFileInIsolate(file.path);
       return mine == (await sha(f.n)).toLowerCase() ? mine : null;
     } on MoveException {
       rethrow;
@@ -471,24 +473,8 @@ class MoveCopy {
 
   /// `<name>.part` next to [dest]; a shorter `.<n>.part` when that would pass the 255-byte name limit.
   static String _partOf(String dest, int n) {
-    final name = '${p.basename(dest)}.part';
-    return p.join(
-      p.dirname(dest),
-      utf8.encode(name).length > 255 ? '.$n.part' : name,
-    );
-  }
-
-  /// Takes [path] or its first free « (k)» sibling by creating it exclusively (never overwrites).
-  static Future<String> _claim(String path) async {
-    for (var k = 1; ; k++) {
-      final c = k == 1 ? path : _suffixed(path, k);
-      try {
-        await File(c).create(exclusive: true);
-        return c;
-      } on FileSystemException {
-        if (!await File(c).exists() && !await Directory(c).exists()) rethrow;
-      }
-    }
+    final long = utf8.encode('${p.basename(dest)}$partSuffix').length > 255;
+    return PartFile.at(long ? p.join(p.dirname(dest), '.$n') : dest).file.path;
   }
 
   static String _suffixed(String path, int k) =>
