@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import '../db/chunked.dart';
 
 /// An episode that left the feed is dropped once it was published more than this long ago.
 const kPodcastPruneDays = 90;
@@ -41,8 +42,7 @@ Future<int> pruneGoneEpisodes(
       .get();
   final ids = [for (final e in old) if (!feedGuids.contains(e.guid)) e.id];
   var n = 0;
-  for (var i = 0; i < ids.length; i += 500) {
-    final batch = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+  for (final batch in chunked(ids)) {
     n += await (db.delete(db.podcastEpisodes)..where((e) => e.id.isIn(batch))).go();
   }
   return n;

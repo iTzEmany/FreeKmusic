@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../services/library/rules/rule_rewrite.dart';
 import '../db/app_database.dart';
+import '../db/chunked.dart';
 
 /// A tag with the number of tracks that carry it.
 class TagSummary {
@@ -102,14 +103,18 @@ class TagRepository {
   Future<Map<int, int>> countsAmong(List<int> trackIds) async {
     if (trackIds.isEmpty) return const {};
     final count = _db.trackTags.trackId.count();
-    final rows = await (_db.selectOnly(_db.trackTags)
-          ..addColumns([_db.trackTags.tagId, count])
-          ..where(_db.trackTags.trackId.isIn(trackIds))
-          ..groupBy([_db.trackTags.tagId]))
-        .get();
-    return {
-      for (final r in rows) r.read(_db.trackTags.tagId)!: r.read(count) ?? 0,
-    };
+    final out = <int, int>{};
+    for (final c in chunked(trackIds)) {
+      final rows = await (_db.selectOnly(_db.trackTags)
+            ..addColumns([_db.trackTags.tagId, count])
+            ..where(_db.trackTags.trackId.isIn(c))
+            ..groupBy([_db.trackTags.tagId]))
+          .get();
+      for (final r in rows) {
+        out.update(r.read(_db.trackTags.tagId)!, (n) => n + (r.read(count) ?? 0), ifAbsent: () => r.read(count) ?? 0);
+      }
+    }
+    return out;
   }
 
   /// Gives [tagId] to every track in one transaction (those that have it
@@ -134,8 +139,7 @@ class TagRepository {
   /// Takes [tagId] away from the tracks. Returns how many lost it.
   Future<int> unassign(List<int> trackIds, int tagId) => _db.transaction(() async {
         var removed = 0;
-        for (var i = 0; i < trackIds.length; i += 500) {
-          final chunk = trackIds.sublist(i, (i + 500).clamp(0, trackIds.length));
+        for (final chunk in chunked(trackIds)) {
           removed += await (_db.delete(_db.trackTags)
                 ..where((t) => t.tagId.equals(tagId) & t.trackId.isIn(chunk)))
               .go();

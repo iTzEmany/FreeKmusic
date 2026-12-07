@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
 import 'track_kinds.dart';
+import '../db/chunked.dart';
 
 /// A track the genre re-read goes through.
 typedef GenreRereadRow = ({
@@ -68,17 +69,10 @@ class TrackGenreRepository {
     await _db.transaction(() async {
       final old = <int, List<String>>{};
       final ids = byTrack.keys.toList();
-      for (var i = 0; i < ids.length; i += 500) {
+      for (final chunk in chunked(ids)) {
         final rows =
             await (_db.select(_db.trackGenres)
-                  ..where(
-                    (g) => g.trackId.isIn(
-                      ids.sublist(
-                        i,
-                        i + 500 > ids.length ? ids.length : i + 500,
-                      ),
-                    ),
-                  )
+                  ..where((g) => g.trackId.isIn(chunk))
                   ..orderBy([(g) => OrderingTerm.asc(g.position)]))
                 .get();
         for (final r in rows) {
@@ -89,11 +83,7 @@ class TrackGenreRepository {
         for (final e in byTrack.entries)
           if (!_same(old[e.key] ?? const [], e.value)) e.key,
       ];
-      for (var i = 0; i < changed.length; i += 500) {
-        final chunk = changed.sublist(
-          i,
-          i + 500 > changed.length ? changed.length : i + 500,
-        );
+      for (final chunk in chunked(changed)) {
         await (_db.delete(
           _db.trackGenres,
         )..where((g) => g.trackId.isIn(chunk))).go();
@@ -139,15 +129,14 @@ class TrackGenreRepository {
   Future<Map<int, ({bool userEdited, String? genre})>> editState(
     List<int> ids,
   ) async {
-    final rows =
-        await (_db.selectOnly(_db.tracks)
-              ..addColumns([
-                _db.tracks.id,
-                _db.tracks.userEdited,
-                _db.tracks.genre,
-              ])
-              ..where(_db.tracks.id.isIn(ids)))
-            .get();
+    final rows = await inChunks(
+      ids,
+      (c) =>
+          (_db.selectOnly(_db.tracks)
+                ..addColumns([_db.tracks.id, _db.tracks.userEdited, _db.tracks.genre])
+                ..where(_db.tracks.id.isIn(c)))
+              .get(),
+    );
     return {
       for (final r in rows)
         r.read(_db.tracks.id)!: (
