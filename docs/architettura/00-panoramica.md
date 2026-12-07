@@ -129,7 +129,7 @@ Aggiungerne uno è una scelta da documentare (regola: nessun pacchetto nuovo sen
 | `window_manager`, `tray_manager`, `nativeapi` | Finestra, icona nella barra di sistema e schermi su desktop. |
 | `share_plus` | Foglio di condivisione di sistema (D-670). |
 | `google_mlkit_translation` | Traduzione dei testi sul dispositivo (Android). |
-| `basic_utils` | Una sola funzione di utilità; via nella fase 196. |
+| `pointycastle` | Chiave EC P-256, certificato X.509 autofirmato e firma ECDSA dell'identità del dispositivo (`lib/core/crypto`, D-891). |
 
 ### Pacchetti poco aggiornati (verificato su pub.dev il 2026-12-07, fase 195)
 
@@ -141,7 +141,6 @@ Soglia: ultima pubblicazione oltre 18 mesi fa. Tenuti perché funzionano, non ha
 | `media_kit_libs_macos_video` 1.1.4 | 2023-09-27 | Solo binari libmpv per macOS, aggiornati insieme a `media_kit`. |
 | `windows_notification` 1.3.0 | 2024-08-20 | Unica scelta per i toast su Windows senza dipendenze native (D-919). |
 | `path` 1.9.1, `collection` 1.19.1 | 2024-10 | Pacchetti dart-lang stabili: nessuna novità da pubblicare. |
-| `basic_utils` 5.8.2 | 2025-02-23 | Esce nella fase 196. |
 | `media_kit_libs_linux` 1.2.1, `media_kit_libs_windows_video` 1.0.11 | 2025-03-24 | Solo binari libmpv, accoppiati a `media_kit` 1.2.6 (2025-12). |
 | `just_audio_media_kit` 2.1.0 | 2025-04-13 | Ponte `just_audio` verso media_kit; stabile, nessuna alternativa. |
 
