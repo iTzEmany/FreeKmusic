@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/pending_writes.dart';
 
 /// What a cached page is, which sets how long it counts as fresh.
 enum CatalogKind {
@@ -130,7 +131,7 @@ class CatalogCache {
 
   void _scheduleWrite() {
     _timer?.cancel();
-    _timer = Timer(writeDelay, () => unawaited(flush()));
+    _timer = Timer(writeDelay, () => PendingWrites.track(flush()));
   }
 
   /// Writes now (also called when the debounce fires).

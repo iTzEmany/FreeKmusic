@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/pending_writes.dart';
 import 'youtube_service.dart';
 
 /// Search results kept on disk so re-importing a playlist does not search
@@ -96,7 +97,7 @@ class SearchCache {
 
   void _scheduleWrite() {
     _timer?.cancel();
-    _timer = Timer(writeDelay, () => unawaited(flush()));
+    _timer = Timer(writeDelay, () => PendingWrites.track(flush()));
   }
 
   /// Writes now (also called when the debounce fires).
