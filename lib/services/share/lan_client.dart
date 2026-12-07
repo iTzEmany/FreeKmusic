@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../core/text_utils.dart';
 import '../net/http_factory.dart';
 import '../online/youtube_service.dart' show DownloadProgress, uniquePath;
@@ -421,7 +422,7 @@ class LanClient {
     await outDir.create(recursive: true);
     final target =
         uniquePath(outDir.path, baseName, ext, (f) => File(f).existsSync());
-    final part = File('$target.part');
+    final pf = PartFile.at(target);
     IOSink? sink;
     try {
       final r = await _dio.get<ResponseBody>(
@@ -434,7 +435,7 @@ class LanClient {
       final expected =
           int.tryParse(r.headers.value(Headers.contentLengthHeader) ?? '') ??
               fallbackSize;
-      sink = part.openWrite();
+      sink = pf.file.openWrite();
       var received = 0;
       await for (final chunk in body.stream) {
         if (cancel?.isCancelled ?? false) break;
@@ -445,23 +446,23 @@ class LanClient {
       await sink.close();
       sink = null;
       if (cancel?.isCancelled ?? false) {
-        await _deleteQuiet(part);
+        await pf.abort();
         return;
       }
       if (received != expected) {
-        await _deleteQuiet(part);
+        await pf.abort();
         throw const LanException(LanError.failed);
       }
-      await part.rename(target);
+      await pf.commit();
       yield DownloadProgress(received: received, total: expected, path: target);
     } on DioException catch (e) {
       await sink?.close();
-      await _deleteQuiet(part);
+      await pf.abort();
       if (CancelToken.isCancel(e)) return;
       throw const LanException(LanError.unreachable);
     } on Object {
       await sink?.close();
-      await _deleteQuiet(part);
+      await pf.abort();
       rethrow;
     }
   }

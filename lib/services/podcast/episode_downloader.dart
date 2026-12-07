@@ -22,6 +22,7 @@ import '../online/yt_dlp_args.dart'
 import '../online/youtube_service.dart';
 import '../tags/tag_reader.dart';
 import 'podcast_models.dart';
+import '../../core/files/part_file.dart';
 
 /// A file name that is safe on every system and unique per `guid`: the readable
 /// part of the guid, cut short, and a few letters of its hash.
@@ -129,13 +130,13 @@ class EpisodeDownloader {
     final dir = Directory(p.join(baseDir, '${podcast.id}'));
     await dir.create(recursive: true);
     final target = p.join(dir.path, '${episodeFileStem(episode.guid)}.$ext');
-    final part = File('$target.part');
+    final pf = PartFile.at(target);
     final total =
         int.tryParse(res.headers.value('content-length') ?? '') ??
         episode.sizeBytes ??
         -1;
     var received = 0;
-    final sink = part.openWrite();
+    final sink = pf.file.openWrite();
     try {
       await for (final chunk in body.stream) {
         if (cancel?.isCancelled ?? false) break;
@@ -146,26 +147,26 @@ class EpisodeDownloader {
       await sink.flush();
     } on DioException catch (e, st) {
       await sink.close();
-      await _deleteQuietly(part);
+      await pf.abort();
       if (CancelToken.isCancel(e)) return null;
       AppLog.w('episode download failed: ${episode.audioUrl}', e, st);
       throw PodcastException(PodcastErrorKind.network, e.message);
     } on Object catch (e, st) {
       await sink.close();
-      await _deleteQuietly(part);
+      await pf.abort();
       AppLog.w('episode write failed: $target', e, st);
       throw PodcastException(PodcastErrorKind.network, '$e');
     }
     await sink.close();
     if (cancel?.isCancelled ?? false) {
-      await _deleteQuietly(part);
+      await pf.abort();
       return null;
     }
     if (received == 0) {
-      await _deleteQuietly(part);
+      await pf.abort();
       throw const PodcastException(PodcastErrorKind.network, 'empty answer');
     }
-    await part.rename(target);
+    await pf.commit();
     return _register(episode, podcast, target, ext);
   }
 
@@ -338,7 +339,7 @@ class EpisodeDownloader {
     if (!await root.exists()) return 0;
     var n = 0;
     await for (final e in root.list(recursive: true, followLinks: false)) {
-      if (e is File && e.path.endsWith('.part') && _inside(e.path)) {
+      if (e is File && isPartPath(e.path) && _inside(e.path)) {
         await _deleteQuietly(e);
         n++;
       }
