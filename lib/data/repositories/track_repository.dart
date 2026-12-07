@@ -1106,13 +1106,13 @@ class TrackRepository {
   /// The visible tracks of the albums [keys], album by album, in album order.
   Future<List<Track>> tracksOfAlbums(Iterable<String> keys) async {
     final list = keys.toList();
-    final rows = await inChunks(
-      list,
+    final rows = await _db.transaction(() => inChunks(
+      list.toSet().toList(),
       (c) => (_db.select(_db.tracks)
             ..where((t) => t.albumKey.isIn(c) & t.missing.equals(false) & t.ignored.equals(false) & isLibraryRow(t))
             ..orderBy([(t) => OrderingTerm.asc(t.discNumber), (t) => OrderingTerm.asc(t.trackNumber)]))
           .get(),
-    );
+    ));
     final byAlbum = <String, List<Track>>{};
     for (final t in rows) {
       (byAlbum[t.albumKey] ??= []).add(t);

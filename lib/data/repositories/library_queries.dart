@@ -75,10 +75,10 @@ class ArtistSummary {
   final int playCount, durationMs;
 }
 
-/// The columns an [AlbumSummary] is built from (add `WHERE ... GROUP BY album_key`).
 /// The cover of an album group: the album's hand-picked one, else an automatic one, else any.
 const albumCoverSql = "COALESCE(MIN(CASE WHEN cover_source = 1 THEN cover_key END), MIN(CASE WHEN cover_source = 0 THEN cover_key END), MIN(cover_key))";
 
+/// The columns an [AlbumSummary] is built from (add `WHERE ... GROUP BY album_key`).
 const albumSelectSql = '''
 SELECT album_key,
   MIN(album) AS album,

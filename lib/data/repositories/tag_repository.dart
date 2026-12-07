@@ -104,7 +104,7 @@ class TagRepository {
     if (trackIds.isEmpty) return const {};
     final count = _db.trackTags.trackId.count();
     final out = <int, int>{};
-    for (final c in chunked(trackIds)) {
+    for (final c in chunked(trackIds.toSet().toList())) {
       final rows = await (_db.selectOnly(_db.trackTags)
             ..addColumns([_db.trackTags.tagId, count])
             ..where(_db.trackTags.trackId.isIn(c))
