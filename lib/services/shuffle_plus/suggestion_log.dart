@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/pending_writes.dart';
 import '../online/youtube_service.dart' show YtResult;
 
 /// How a suggestion ended.
@@ -172,7 +173,7 @@ class SuggestionLog {
 
   void _scheduleWrite() {
     _timer?.cancel();
-    _timer = Timer(writeDelay, () => unawaited(flush()));
+    _timer = Timer(writeDelay, () => PendingWrites.track(flush()));
   }
 
   Future<void> flush() {

@@ -1,10 +1,10 @@
 import '../core/text/song_key.dart';
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/pending_writes.dart';
 import '../core/app_log.dart';
 import '../core/artist_key.dart';
 import '../core/paths.dart';
@@ -23,7 +23,7 @@ import 'youtube_providers.dart';
 final catalogCacheProvider = Provider<CatalogCache>((ref) {
   final cache = CatalogCache(
       file: () async => File(p.join(await appSupportDir(), 'catalog_cache.json')));
-  ref.onDispose(() => unawaited(cache.flush()));
+  ref.onDispose(() => PendingWrites.track(cache.flush()));
   return cache;
 });
 

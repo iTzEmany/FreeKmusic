@@ -1,9 +1,9 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/pending_writes.dart';
 import '../core/paths.dart';
 import '../services/shuffle_plus/seed_index.dart';
 
@@ -14,7 +14,7 @@ final seedIndexProvider = Provider<SeedIndex>((ref) {
   final index = SeedIndex(
     file: () async => File(p.join(await appSupportDir(), 'seed_ids.json')),
   );
-  ref.onDispose(() => unawaited(index.flush()));
+  ref.onDispose(() => PendingWrites.track(index.flush()));
   return index;
 });
 
