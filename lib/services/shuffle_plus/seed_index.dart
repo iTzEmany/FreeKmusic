@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/pending_writes.dart';
 import '../import/track_matcher.dart' show matchTitleKey;
 import '../../core/artist_key.dart';
 
@@ -97,7 +98,7 @@ class SeedIndex {
 
   void _scheduleWrite() {
     _timer?.cancel();
-    _timer = Timer(writeDelay, () => unawaited(flush()));
+    _timer = Timer(writeDelay, () => PendingWrites.track(flush()));
   }
 
   /// Writes now (also called when the debounce fires).

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/pending_writes.dart';
 import '../../core/files/atomic_file.dart';
 import 'suggestion_log.dart';
 
@@ -225,7 +226,7 @@ class DislikeStore {
   void _changed() {
     if (!_changes.isClosed) _changes.add(null);
     _timer?.cancel();
-    _timer = Timer(writeDelay, () => unawaited(flush()));
+    _timer = Timer(writeDelay, () => PendingWrites.track(flush()));
   }
 
   Future<void> flush() {

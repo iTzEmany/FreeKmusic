@@ -1,9 +1,9 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/pending_writes.dart';
 import '../core/paths.dart';
 import '../services/shuffle_plus/suggestion_log.dart';
 
@@ -12,6 +12,6 @@ import '../services/shuffle_plus/suggestion_log.dart';
 final suggestionLogProvider = Provider<SuggestionLog>((ref) {
   final log = SuggestionLog(
       file: () async => File(p.join(await appSupportDir(), 'suggestions.json')));
-  ref.onDispose(() => unawaited(log.flush()));
+  ref.onDispose(() => PendingWrites.track(log.flush()));
   return log;
 });

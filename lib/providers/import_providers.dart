@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/pending_writes.dart';
 import '../core/paths.dart';
 import '../data/repositories/import_repository.dart';
 import '../core/constants.dart';
@@ -29,7 +30,7 @@ import 'youtube_providers.dart';
 final searchCacheProvider = Provider<SearchCache>((ref) {
   final cache = SearchCache(
       file: () async => File(p.join(await appSupportDir(), 'search_cache.json')));
-  ref.onDispose(() => unawaited(cache.flush()));
+  ref.onDispose(() => PendingWrites.track(cache.flush()));
   return cache;
 });
 

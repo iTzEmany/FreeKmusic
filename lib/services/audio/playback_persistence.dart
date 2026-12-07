@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../core/app_log.dart';
+import '../../core/pending_writes.dart';
 import '../../data/settings/settings_store.dart';
 import 'codecore_audio_handler.dart';
 import 'online_entries.dart';
@@ -132,7 +133,7 @@ class PlaybackPersistence {
   void _schedule() {
     _timer ??= Timer(const Duration(seconds: 2), () {
       _timer = null;
-      unawaited(flush());
+      PendingWrites.track(flush());
     });
   }
 

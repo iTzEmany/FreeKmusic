@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/pending_writes.dart';
 import '../core/paths.dart';
 import '../services/shuffle_plus/dislike_store.dart';
 import '../services/shuffle_plus/suggestion_gate.dart';
@@ -17,7 +18,7 @@ final dislikeStoreProvider = Provider<DislikeStore>((ref) {
     file: () async => File(p.join(await appSupportDir(), 'dislikes.json')),
   );
   unawaited(store.migrateFrom(ref.read(suggestionLogProvider)));
-  ref.onDispose(() => unawaited(store.flush()));
+  ref.onDispose(() => PendingWrites.track(store.flush()));
   return store;
 });
 

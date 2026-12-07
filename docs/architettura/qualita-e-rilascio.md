@@ -239,6 +239,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audi
 - La classe dell'activity sta nel namespace `com.codecore.player`, mentre l'applicationId è `com.freekmusic.player*`: `perf_device.py` avvia `{PKG}/com.codecore.player.MainActivity`.
 - Scrivere uno scenario di `perf_device.py`: dipende dalla semantica del mini player (`mini()`, `setup_mini()`: se cambia il mini player vanno aggiornati); le liste non tornano in cima fra uno scenario e l'altro (`dev.top()` prima di un tap su una riga in alto); la lente di ricerca della Libreria resta aperta con la query, quindi ogni scenario parte da `to_library_top`.
 - Chiusura dei lavori in background: ferma le shell e i monitor che non servono più; per aspettare usa comandi che escono da soli.
+- Scritture in background: le scritture differite degli store (e i `flush` alla dispose dei provider) passano da `PendingWrites.track` (`lib/core/pending_writes.dart`); chi chiude (test, uscita) può attenderle con `await PendingWrites.drain()`. Su Windows una scrittura ancora aperta blocca la cancellazione della cartella temporanea.
 
 ## Decisioni chiave
 
