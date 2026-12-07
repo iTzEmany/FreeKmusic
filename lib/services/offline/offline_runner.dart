@@ -151,7 +151,7 @@ class OfflineRunner {
             gate.trip();
             return false;
           }
-          final wait = _retry.nextDelay(attempt, e.kind);
+          final wait = _retry.nextDelay(attempt, retryable: isTransientYtError(e.kind));
           if (wait != null) {
             await Future<void>.delayed(wait);
             continue; // _allowed() is checked again at the top

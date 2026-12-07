@@ -267,7 +267,7 @@ class DownloadQueue {
   /// Marks [item] failed, or schedules another attempt; true when retrying.
   bool _failOrRetry(DownloadItem item, YtErrorKind kind, CancelToken token) {
     final retries = _items.firstWhere((e) => e.id == item.id).attempt;
-    final delay = token.isCancelled ? null : retryPolicy?.nextDelay(retries, kind);
+    final delay = token.isCancelled ? null : retryPolicy?.nextDelay(retries, retryable: isTransientYtError(kind));
     if (delay == null) {
       _replace(item.id,
           (x) => x.copyWith(status: DownloadStatus.failed, error: kind));
