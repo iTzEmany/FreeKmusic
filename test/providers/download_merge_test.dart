@@ -59,6 +59,14 @@ class _Settings extends SettingsNotifier {
   AppSettings build() => AppSettings(downloadLocation: dir);
 }
 
+/// Polls (real time, max 20 s) until [done] holds: a fixed pause is too short on a loaded or Windows runner.
+Future<void> _until(Future<bool> Function() done) async {
+  final end = DateTime.now().add(const Duration(seconds: 20));
+  while (!await done() && DateTime.now().isBefore(end)) {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
+
 void main() {
   test('a finished download without a shadow row still keeps its video id on the file row', () async {
     final db = AppDatabase(NativeDatabase.memory());
@@ -82,7 +90,7 @@ void main() {
     addTearDown(c.dispose);
 
     c.read(downloadsProvider.notifier).add(_r, tag: 'x');
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await _until(() async => (await db.select(db.tracks).get()).any((t) => t.videoId == _r.id));
 
     expect((await db.select(db.tracks).getSingle()).videoId, _r.id);
   });
@@ -115,7 +123,8 @@ void main() {
     addTearDown(c.dispose);
 
     c.read(downloadsProvider.notifier).add(_r, tag: 'x'); // a tag: no enrichment afterwards
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    // The swap is the last step: wait for it, not only for the file row.
+    await _until(() async => handler.queueIds.length == 2 && handler.queueIds[1] != shadow);
 
     final file = (await db.select(db.tracks).get()).singleWhere((t) => t.path.endsWith('Song.m4a'));
     expect(handler.queueIds, [playing, file.id]);
