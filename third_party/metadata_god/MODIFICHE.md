@@ -6,6 +6,7 @@ Il controllo `scripts/check_forks.sh` fallisce se un file diverso dalla base non
 
 ## Patch alla base (Gradle 9 e versioni fissate)
 - `cargokit/gradle/plugin.gradle`: `project.exec` sostituito da `ExecOperations` iniettato (rimosso in Gradle 9). Patch in `docs/patches/metadata_god-gradle9.patch`.
+- `cargokit/gradle/plugin.gradle`: `compileSdkVersion` letto solo nella parte intera (AGP 9.1.1, richiesto da Flutter 3.50.2, lo dà come `android-37.0`; fase 197).
 - `pubspec.yaml`: `flutter_rust_bridge` fissato a `2.11.1` (era `^2.11.1`), vedi `docs/patches/metadata_god-frb-pin.patch`.
 - `android/build.gradle`: `compileSdkVersion` 33 -> 37 (parte della patch Gradle 9).
 - `Cargo.lock`: lock aggiornato alle dipendenze Rust sotto.
