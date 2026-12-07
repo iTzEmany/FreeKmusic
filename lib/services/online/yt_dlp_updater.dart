@@ -1,11 +1,11 @@
 import 'dart:ffi' show Abi;
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/file_hash.dart';
 
 enum YtDlpUpdateError {
   unsupportedPlatform,
@@ -115,7 +115,7 @@ class YtDlpUpdater {
           onReceiveProgress: (got, total) {
         if (total > 0) onProgress?.call(got / total);
       });
-      final actual = (await sha256.bind(part.openRead()).first).toString();
+      final actual = await sha256OfFile(part.path);
       if (actual != expected) {
         throw YtDlpUpdateException(
             YtDlpUpdateError.hashMismatch, 'expected $expected got $actual');

@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/files/atomic_file.dart';
+import '../../core/files/file_hash.dart';
 import 'tag_backups.dart';
 
 /// A kept journal whose destination was modified this long after it was written belongs to the user again.
@@ -90,9 +91,9 @@ class TagWorkJournal {
       dest: dest,
       orig: orig,
       tmp: tmp,
-      newSha: await sha256Of(tmp),
+      newSha: await sha256OfFile(tmp),
       newSize: await File(tmp).length(),
-      origSha: await sha256Of(orig),
+      origSha: await sha256OfFile(orig),
       origSize: await File(orig).length(),
     );
     await AtomicJsonFile(_file(id)).write(e.toJson());
@@ -101,7 +102,7 @@ class TagWorkJournal {
 
   Future<bool> _is(String path, String sha, int size) async {
     final f = File(path);
-    return await f.exists() && await f.length() == size && await sha256Of(path) == sha;
+    return await f.exists() && await f.length() == size && await sha256OfFile(path) == sha;
   }
 
   /// The destination is the new file, byte for byte.

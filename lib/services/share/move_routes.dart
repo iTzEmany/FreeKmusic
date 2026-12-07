@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:crypto/crypto.dart' as crypto;
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
+import '../../core/files/file_hash.dart';
 import '../net/ranged_file_response.dart';
 import 'move_manifest.dart';
 import 'offer_node.dart' show callerFingerprint;
@@ -322,7 +322,7 @@ class MoveServer {
     final stat = await f.stat();
     final c = _shaCache[n];
     if (c != null && c.size == stat.size && c.mtime == stat.modified.millisecondsSinceEpoch) return c.sha;
-    final sha = (await crypto.sha256.bind(f.openRead()).first).toString();
+    final sha = await sha256OfFileInIsolate(f.path);
     _shaCache[n] = (size: stat.size, mtime: stat.modified.millisecondsSinceEpoch, sha: sha);
     return sha;
   }

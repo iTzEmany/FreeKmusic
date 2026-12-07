@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
+import '../../core/files/file_hash.dart';
 
 const cedictUrl =
     'https://github.com/iTzEmany/FreeKmusic/releases/download/'
@@ -31,7 +31,7 @@ Future<void> downloadCedict({
       cancelToken: cancel,
       onReceiveProgress: onProgress,
     );
-    final got = (await sha256.bind(tmp.openRead()).first).toString();
+    final got = await sha256OfFile(tmp.path);
     if (got != sha256Hex) {
       throw StateError('CC-CEDICT hash mismatch: $got');
     }

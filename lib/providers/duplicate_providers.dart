@@ -4,15 +4,16 @@ import 'dart:isolate';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
+import '../core/files/file_hash.dart';
 import '../core/platform.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/duplicate_repository.dart';
+import '../data/repositories/not_duplicate_repository.dart';
 import '../services/android/media_deleter.dart';
 import '../services/library/duplicate_cleanup.dart';
 import '../services/library/duplicate_finder.dart';
 import '../services/library/file_hasher.dart';
 import '../services/library/track_deleter.dart';
-import '../data/repositories/not_duplicate_repository.dart';
 import 'database_providers.dart';
 
 final duplicateRepositoryProvider = Provider<DuplicateRepository>(
@@ -20,7 +21,7 @@ final duplicateRepositoryProvider = Provider<DuplicateRepository>(
 );
 
 /// Reads a file's SHA-256; tests replace it.
-final duplicateHasherProvider = Provider<FileHasher>((ref) => sha256OfFile);
+final duplicateHasherProvider = Provider<FileHasher>((ref) => sha256OfFileInIsolate);
 
 /// Deletes one file; null = the real `File.delete`. Tests replace it.
 final duplicateDeleterProvider = Provider<FileDeleter?>((ref) => null);
