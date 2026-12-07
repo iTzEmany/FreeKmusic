@@ -679,6 +679,7 @@ void main() {
     await _settle(tester);
     expect(await tester.runAsync(() => h.db.select(h.db.tracks).get()), isEmpty);
     expect(tester.takeException(), isNull);
+    await tester.runAsync(() => index.settled); // the delete's index write must end before the folder goes
     await h.dispose(tester);
   });
 
