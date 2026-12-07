@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import '../net/http_factory.dart';
 import '../../core/app_log.dart';
 import '../stream/stream_cache.dart';
 import '../stream/stream_key.dart';
@@ -619,12 +620,7 @@ Future<void> _dioDownload(
   CancelToken token,
   void Function(double) onProgress,
 ) async {
-  final dio = Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
-    ),
-  );
+  final dio = newDio(connect: const Duration(seconds: 30), receive: const Duration(seconds: 30));
   try {
     await dio.download(
       url,

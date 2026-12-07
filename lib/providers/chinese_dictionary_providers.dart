@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../services/net/http_factory.dart';
 import '../core/app_log.dart';
 import '../core/paths.dart';
 import '../services/lyrics/cedict_download.dart';
@@ -22,13 +23,7 @@ final cedictPathProvider = FutureProvider<String>(
 
 /// The client of the dictionary download: timeouts and User-Agent as the other services.
 final cedictDioProvider = Provider<Dio>(
-  (ref) => Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 15),
-      headers: {'User-Agent': DioWebClient.userAgent},
-    ),
-  ),
+  (ref) => newDio(userAgent: DioWebClient.userAgent),
 );
 
 enum ChineseDictionaryStatus { notDownloaded, downloading, ready, error }

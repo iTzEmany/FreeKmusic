@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../net/http_factory.dart';
 import '../../core/app_log.dart';
 import '../online/http_client.dart';
 import 'podcast_models.dart';
@@ -11,13 +12,12 @@ import 'podcast_models.dart';
 /// by accident). Text is decoded as UTF-8, tolerating bad bytes.
 FeedFetcher dioFeedFetcher({Dio? dio, int maxBytes = maxFeedBytes}) {
   final client = dio ??
-      Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 30),
-        headers: {'User-Agent': DioWebClient.userAgent},
-        followRedirects: true,
-        validateStatus: (_) => true,
-      ));
+      newDio(
+        connect: const Duration(seconds: 10),
+        receive: const Duration(seconds: 30),
+        userAgent: DioWebClient.userAgent,
+        validateStatus: acceptAnyStatus,
+      );
   return (url) async {
     final Response<ResponseBody> res;
     try {

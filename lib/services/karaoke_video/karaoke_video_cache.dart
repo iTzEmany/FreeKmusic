@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
+import '../net/http_factory.dart';
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../stream/stream_cache.dart';
@@ -26,7 +27,7 @@ class KaraokeVideoCache {
     this.canPrefetch = _yes,
     this.clock = DateTime.now,
     this.lifetime = const Duration(minutes: 15),
-  }) : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 30)));
+  }) : _dio = dio ?? newDio(receive: const Duration(seconds: 30));
 
   final StreamCache cache;
   final KaraokeVideoSource source;

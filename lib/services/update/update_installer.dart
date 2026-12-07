@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../net/http_factory.dart';
 import '../../core/app_log.dart';
 import '../online/update_checker.dart' show UpdateAsset;
 
@@ -54,7 +55,7 @@ Future<String> _hashInIsolate(String path) =>
 
 class UpdateInstaller {
   UpdateInstaller({Dio? dio, Future<Directory> Function()? dir})
-    : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 30), receiveTimeout: const Duration(seconds: 30))),
+    : _dio = dio ?? newDio(connect: const Duration(seconds: 30), receive: const Duration(seconds: 30)),
       _dir = dir ?? updatesDir;
 
   final Dio _dio;

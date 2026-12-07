@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
 
+import '../net/http_factory.dart';
 import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
 import '../../data/db/app_database.dart';
@@ -44,13 +45,11 @@ class EpisodeDownloader {
     this.youtube,
   }) : _dio =
            dio ??
-           Dio(
-             BaseOptions(
-               connectTimeout: const Duration(seconds: 15),
-               receiveTimeout: const Duration(seconds: 60),
-               headers: {'User-Agent': DioWebClient.userAgent},
-               validateStatus: (_) => true,
-             ),
+           newDio(
+             connect: const Duration(seconds: 15),
+             receive: const Duration(seconds: 60),
+             userAgent: DioWebClient.userAgent,
+             validateStatus: acceptAnyStatus,
            );
 
   final PodcastRepository repo;
