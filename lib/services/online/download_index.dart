@@ -197,6 +197,9 @@ class DownloadIndex {
 
   Future<void> _lastWrite = Future.value();
 
+  /// Completes when the queued writes are on disk (tests await it before deleting the folder).
+  Future<void> get settled => _lastWrite;
+
   /// Writes are chained: parallel downloads must not interleave in the file.
   Future<void> add(String id, String path,
       {MediaSource source = MediaSource.youtube}) {

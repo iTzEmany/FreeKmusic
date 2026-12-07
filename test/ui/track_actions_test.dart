@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'dart:io';
 
-import 'dart:async';
 
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/data/db/app_database.dart' show Track, TracksCompanion;
@@ -679,6 +679,14 @@ void main() {
     await _settle(tester);
     expect(await tester.runAsync(() => h.db.select(h.db.tracks).get()), isEmpty);
     expect(tester.takeException(), isNull);
+    // The delete's index write is a chain of real I/O steps whose continuations run in the fake zone: pump until it ends.
+    var written = false;
+    unawaited(index.settled.then((_) => written = true));
+    for (var i = 0; i < 50 && !written; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+    }
+    expect(written, isTrue);
     await h.dispose(tester);
   });
 
