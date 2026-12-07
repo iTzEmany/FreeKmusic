@@ -65,6 +65,32 @@ void main() {
     expect((await bytes(r)).length, lessThanOrEqualTo(50));
   });
 
+  test('file changed during the read: a full response body is exactly what is left', () async {
+    final r = await get();
+    file.writeAsBytesSync(List.filled(10, 1));
+    expect(r.headers['content-length'], '100');
+    expect((await bytes(r)).length, 10);
+  });
+
+  test('one-byte ranges are 206 with one byte; several ranges are 416', () async {
+    final first = await get('bytes=0-0');
+    expect((first.statusCode, first.headers['content-range'], first.headers['content-length']), (206, 'bytes 0-0/100', '1'));
+    expect(await bytes(first), [0]);
+    final last = await get('bytes=99-99');
+    expect((last.statusCode, last.headers['content-range']), (206, 'bytes 99-99/100'));
+    expect(await bytes(last), [99]);
+    expect((await get('bytes=0-1,5-6')).statusCode, 416);
+  });
+
+  test('wrap receives offset 0 on a full response', () async {
+    int? from;
+    await rangedFileResponse(Request('GET', Uri.parse('http://x/f')), file, wrap: (f, s) {
+      from = f;
+      return s;
+    });
+    expect(from, 0);
+  });
+
   test('wrap receives the offset', () async {
     int? from;
     final r = await rangedFileResponse(

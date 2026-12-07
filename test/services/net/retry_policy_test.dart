@@ -30,6 +30,10 @@ void main() {
       expect(RetryPolicy(random: _Fixed(1)).nextDelay(1), const Duration(seconds: 24));
     });
 
+    test('a server hint is never jittered', () {
+      expect(RetryPolicy(random: _Fixed(1)).nextDelay(1, hint: const Duration(seconds: 10)), const Duration(seconds: 10));
+    });
+
     test('a non-retryable error gives up at once', () {
       expect(RetryPolicy().nextDelay(0, retryable: false), isNull);
     });
