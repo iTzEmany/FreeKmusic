@@ -253,7 +253,7 @@ ActivityState buildActivity({
       name: d.result.title,
       progress: d.status == DownloadStatus.downloading ? d.progress : null,
       done: waiting ? d.attempt : 0,
-      total: waiting ? RetryPolicy().maxRetries : 0,
+      total: waiting ? RetryPolicy().maxRetries! : 0,
       retryDelaySec: waiting ? d.retryDelay?.inSeconds : null,
       running: active,
       failed: d.status == DownloadStatus.failed,

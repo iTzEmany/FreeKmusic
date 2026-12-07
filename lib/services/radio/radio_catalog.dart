@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 import 'near_you.dart';
 import 'radio_browser_client.dart';
 import 'radio_station.dart';
@@ -140,13 +141,16 @@ _Saved? _readCountry(String path, RadioRegion? region) {
   }
 }
 
-void _writeCountry(String path, int fetchedAt, List<RadioStation> stations) {
+Future<void> _writeCountry(String path, int fetchedAt, List<RadioStation> stations) async {
   final file = File(path);
   file.parent.createSync(recursive: true);
-  final tmp = File('$path.tmp');
-  tmp.writeAsStringSync(jsonEncode({
-    'fetchedAt': fetchedAt,
-    'stations': [for (final s in stations) s.toJson()],
-  }));
-  tmp.renameSync(path);
+  await writeAtomic(
+    file,
+    utf8.encode(
+      jsonEncode({
+        'fetchedAt': fetchedAt,
+        'stations': [for (final s in stations) s.toJson()],
+      }),
+    ),
+  );
 }

@@ -8,6 +8,7 @@ import '../online/search_cache.dart' show ytResultFromJson, ytResultToJson;
 import '../online/ytm_radio_parser.dart' show RadioKind;
 import '../shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
 import 'daylist_builder.dart';
+import '../../core/files/atomic_file.dart';
 
 /// Name of the saved daylist in the data folder.
 const daylistFileName = 'daylist.json';
@@ -46,9 +47,7 @@ class DaylistStore {
     });
     try {
       final f = await file();
-      final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(json, flush: true);
-      await tmp.rename(f.path);
+      await writeAtomic(f, utf8.encode(json));
     } on IOException catch (e, st) {
       AppLog.w('daylist not saved', e, st);
     }

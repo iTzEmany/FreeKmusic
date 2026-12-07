@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:isolate';
 
-import 'package:crypto/crypto.dart' as crypto;
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/app_log.dart';
+import '../../core/files/file_hash.dart';
+import '../net/http_factory.dart';
 import '../online/update_checker.dart' show UpdateAsset;
 
 enum UpdateFailure { interrupted, corrupt, cancelled, installFailed }
@@ -48,13 +48,9 @@ Future<void> clearUpdatesDir([Future<Directory> Function()? dir]) async {
   }
 }
 
-// Top level so the isolate closure captures the path only; streamed, the file is ~100 MB.
-Future<String> _hashInIsolate(String path) =>
-    Isolate.run(() async => (await crypto.sha256.bind(File(path).openRead()).first).toString());
-
 class UpdateInstaller {
   UpdateInstaller({Dio? dio, Future<Directory> Function()? dir})
-    : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 30), receiveTimeout: const Duration(seconds: 30))),
+    : _dio = dio ?? newDio(connect: const Duration(seconds: 30), receive: const Duration(seconds: 30)),
       _dir = dir ?? updatesDir;
 
   final Dio _dio;
@@ -78,7 +74,7 @@ class UpdateInstaller {
         );
         // A release without a digest cannot be verified: not installed.
         final want = asset.sha256;
-        if (want == null || await _hashInIsolate(file.path) != want.trim().toLowerCase()) {
+        if (want == null || await sha256OfFileInIsolate(file.path) != want.trim().toLowerCase()) {
           throw const UpdateException(UpdateFailure.corrupt);
         }
         if (cancel.isCancelled) throw const UpdateException(UpdateFailure.cancelled);

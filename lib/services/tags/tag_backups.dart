@@ -2,15 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/files/atomic_file.dart';
+import '../../core/files/file_hash.dart';
 import '../../core/uuid.dart';
 import 'tag_writer.dart';
 
-Future<String> sha256Of(String path) async => (await sha256.bind(File(path).openRead()).first).toString();
 
 /// One saved original of a file whose tags were rewritten.
 class TagBackup {
@@ -223,7 +222,7 @@ class TagBackupStore {
     try {
       await _data(b.id).copy(tmp.path);
       await (install ?? installFile)(tmp.path, b.path);
-      if (await sha256Of(b.path) != await sha256Of(_data(b.id).path)) {
+      if (await sha256OfFile(b.path) != await sha256OfFile(_data(b.id).path)) {
         throw const TagWriteException(TagWriteReason.verifyFailed, 'restored file differs from the backup');
       }
     } on FileSystemException catch (e, st) {

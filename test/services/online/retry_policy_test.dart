@@ -23,31 +23,18 @@ YtResult r(String id) =>
     YtResult(id: id, title: 'Song', channel: 'Band', duration: null);
 
 void main() {
-  group('RetryPolicy', () {
-    test('3 attempts at 5, 20 and 60 s, then give up', () {
-      final p = RetryPolicy(random: _Fixed(.5), jitter: 0.2);
-      expect(p.nextDelay(0, YtErrorKind.network), const Duration(seconds: 5));
-      expect(p.nextDelay(1, YtErrorKind.changed), const Duration(seconds: 20));
-      expect(p.nextDelay(2, YtErrorKind.network), const Duration(seconds: 60));
-      expect(p.nextDelay(3, YtErrorKind.network), isNull);
-    });
-
-    test('jitter spreads the delay by ±20 %', () {
-      expect(RetryPolicy(random: _Fixed(0)).nextDelay(1, YtErrorKind.network),
-          const Duration(seconds: 16));
-      expect(RetryPolicy(random: _Fixed(1)).nextDelay(1, YtErrorKind.network),
-          const Duration(seconds: 24));
-    });
-
-    test('only transient errors are retried', () {
-      final p = RetryPolicy();
+  group('isTransientYtError', () {
+    test('only network and changed are retried', () {
+      expect(isTransientYtError(YtErrorKind.network), isTrue);
+      expect(isTransientYtError(YtErrorKind.changed), isTrue);
       for (final k in [
         YtErrorKind.rateLimited,
         YtErrorKind.unavailable,
         YtErrorKind.toolMissing,
         YtErrorKind.toolOutdated,
+        YtErrorKind.internal,
       ]) {
-        expect(p.nextDelay(0, k), isNull, reason: '$k');
+        expect(isTransientYtError(k), isFalse, reason: '$k');
       }
     });
   });

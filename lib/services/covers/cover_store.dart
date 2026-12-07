@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 import '../../data/db/app_database.dart' show Track;
 import 'cover_thumbnails.dart';
 
@@ -67,10 +68,8 @@ class CoverStore {
     final ext = (mime ?? '').toLowerCase().contains('png') ? 'png' : 'jpg';
     try {
       await dir.create(recursive: true);
-      final tmp = File(p.join(dir.path, '$key.$ext.tmp'));
-      await tmp.writeAsBytes(bytes, flush: true);
       final original = p.join(dir.path, '$key.$ext');
-      await tmp.rename(original);
+      await writeAtomic(File(original), bytes);
       _changes.add((key: key, files: (original: original, thumb: null)));
       // Made after the save returns, one at a time: a scan of hundreds of
       // albums does not wait for them. Only the key waits in line; the
@@ -91,9 +90,7 @@ class CoverStore {
     final png = await make(cover);
     if (png == null) return null;
     final path = p.join(dir.path, thumbName(key));
-    final tmp = File('$path.tmp');
-    await tmp.writeAsBytes(png, flush: true);
-    await tmp.rename(path);
+    await writeAtomic(File(path), png);
     return path;
   }
 

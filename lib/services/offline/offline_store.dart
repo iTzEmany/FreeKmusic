@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../data/repositories/offline_repository.dart';
 import '../stream/stream_key.dart';
 
@@ -27,7 +28,7 @@ class OfflineStore {
   }
 
   /// The runner's partial downloads (`.dl-*`, `<name>.part`): swept only when no download is in flight ([inFlight]).
-  static bool _inProgress(String name) => name.endsWith('.part') || name.startsWith('.dl-');
+  static bool _inProgress(String name) => isPartPath(name) || name.startsWith('.dl-');
 
   /// True when [dir] is a real directory named `offline` (not a link, not the app-support folder): the only one swept.
   static bool _sweepable(Directory dir) {
@@ -62,7 +63,7 @@ class OfflineStore {
   Future<void> _put(String streamKey, File part, int source) async {
     if (!isStreamKey(streamKey)) throw ArgumentError.value(streamKey, 'streamKey', 'not a stream key');
     final dir = await _dir();
-    final base = part.path.endsWith('.part') ? part.path.substring(0, part.path.length - 5) : part.path;
+    final base = partTarget(part.path);
     final ext = p.extension(base);
     final name = '${streamFileName(streamKey)}${ext.isEmpty ? '.audio' : ext}';
     final dest = p.join(dir.path, name);

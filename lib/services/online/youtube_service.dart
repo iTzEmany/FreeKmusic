@@ -1,10 +1,11 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:path/path.dart' as p;
 
 import '../../core/text_utils.dart';
 import 'query_cleaner.dart';
+
+export '../../core/files/unique_path.dart' show uniquePath;
 
 /// Where a result comes from. Both are searched and downloaded with yt-dlp.
 enum MediaSource { youtube, soundcloud }
@@ -234,17 +235,6 @@ String downloadBaseName(YtResult r) {
   final c = cleanSearchQuery(r.title, r.channel);
   final raw = c.artist.isEmpty ? c.title : '${c.artist} - ${c.title}';
   return sanitizeFileName(raw);
-}
-
-/// First free `<base>.<ext>`, then `<base> (2).<ext>`, ... Never overwrites.
-String uniquePath(String dir, String base, String ext, bool Function(String) exists) {
-  var candidate = p.join(dir, '$base.$ext');
-  var n = 2;
-  while (exists(candidate)) {
-    candidate = p.join(dir, '$base ($n).$ext');
-    n++;
-  }
-  return candidate;
 }
 
 /// Search + download backend. Desktop runs the `yt-dlp` executable; Android

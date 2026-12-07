@@ -315,4 +315,33 @@ void main() {
     expect(await db.visiblePlaylists(), isEmpty);
     expect(client.actions, ['accept', 'done']);
   });
+
+  test('a stream-only offer creates no Ricevuti folder (not even a relative one in the working directory)', () async {
+    final client = _Client();
+    await boot(client);
+    final o = IncomingOffer(
+      offerId: 'o1',
+      fromId: 'f',
+      fromName: 'n',
+      fromHost: '10.0.0.2',
+      fromPort: 1,
+      token: 'tok12345',
+      items: const [],
+      streams: const [StreamOffer(key: 'youtube:abcdefghijk', title: 'Live')],
+    );
+    final rel = Directory('Ricevuti');
+    final had = rel.existsSync();
+    await c.read(shareHubProvider.notifier).accept(o);
+    expect(client.outDir, isNull);
+    expect(rel.existsSync(), had);
+  });
+
+  test('a failed first sweep of the receive folder is retried by the next receive', () async {
+    await boot(_Client());
+    final pub = p.join(root.path, 'pubretry');
+    File(pub).writeAsStringSync('a file where the folder should go'); // create(recursive) fails
+    await expectLater(receiveDir(pub), throwsA(isA<FileSystemException>()));
+    File(pub).deleteSync();
+    expect((await receiveDir(pub)).existsSync(), isTrue);
+  });
 }

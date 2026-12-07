@@ -5,7 +5,9 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../data/db/app_database.dart' show Track;
+import '../net/http_factory.dart';
 import '../stream/stream_cache.dart';
 import '../stream/stream_key.dart';
 import 'karaoke_video.dart';
@@ -26,7 +28,7 @@ class KaraokeVideoCache {
     this.canPrefetch = _yes,
     this.clock = DateTime.now,
     this.lifetime = const Duration(minutes: 15),
-  }) : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 30)));
+  }) : _dio = dio ?? newDio(receive: const Duration(seconds: 30));
 
   final StreamCache cache;
   final KaraokeVideoSource source;
@@ -90,12 +92,12 @@ class KaraokeVideoCache {
     if (await cache.fileFor(key) != null) return;
     await cache.dir.create(recursive: true);
     // A `.part` in the cache folder: `open` drops it if the app dies mid-download.
-    final part = File(p.join(cache.dir.path, '${streamFileName(key)}.mp4.part'));
+    final part = PartFile.at(p.join(cache.dir.path, '${streamFileName(key)}.mp4'));
     try {
-      await _dio.download(s.url.toString(), part.path, options: Options(headers: s.headers));
-      await cache.put(key, part, trim: trim);
+      await _dio.download(s.url.toString(), part.file.path, options: Options(headers: s.headers));
+      await cache.put(key, part.file, trim: trim);
     } finally {
-      if (await part.exists()) await part.delete();
+      await part.abort();
     }
   }
 

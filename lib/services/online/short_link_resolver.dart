@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../net/http_factory.dart';
 import 'external_collection.dart';
 import 'http_client.dart';
 import 'external_links.dart';
@@ -11,13 +12,12 @@ final _spotifyInBody = RegExp(r'https://open\.spotify\.com/[^\s"\x27<>\\]+');
 class ShortLinkResolver {
   ShortLinkResolver([Dio? dio])
       : _dio = dio ??
-            Dio(BaseOptions(
+            newDio(
               followRedirects: false,
-              validateStatus: (_) => true,
-              connectTimeout: const Duration(seconds: 8),
-              receiveTimeout: const Duration(seconds: 8),
+              validateStatus: acceptAnyStatus,
+              receive: const Duration(seconds: 8),
               responseType: ResponseType.plain,
-            ));
+            );
 
   final Dio _dio;
 

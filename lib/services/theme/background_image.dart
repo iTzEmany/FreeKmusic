@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/clock.dart';
+import '../../core/files/atomic_file.dart';
 
 /// The longest side a background picture is kept at: enough for a phone or a
 /// desktop window, small enough not to weigh on memory or on start-up.
@@ -100,9 +101,7 @@ Future<String?> blurredBackground(String path, double blur) async {
     blurred = await recorder.endRecording().toImage(w, h);
     final png = await blurred.toByteData(format: ui.ImageByteFormat.png);
     if (png == null) return null;
-    final tmp = File('$out.tmp');
-    await tmp.writeAsBytes(png.buffer.asUint8List(), flush: true);
-    await tmp.rename(out);
+    await writeAtomic(File(out), png.buffer.asUint8List());
     return out;
   } on Object catch (e, st) {
     AppLog.w('background not blurred: $path', e, st);

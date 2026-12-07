@@ -207,12 +207,11 @@ Future<void> _finishRestore({
   }, after: 'prefs');
   // «Non mi piace» choices replace the current ones; a backup without the
   // file (older than fase 101) leaves them as they are, like downloads.json.
-  await step('dislikes', () {
+  await step('dislikes', () async {
     final dislikes = File(p.join(staging.path, _stagedDislikes));
     if (dislikesFile != null && dislikes.existsSync()) {
       dislikesFile.parent.createSync(recursive: true);
-      final tmp = dislikes.copySync('${dislikesFile.path}.tmp');
-      tmp.renameSync(dislikesFile.path);
+      await writeAtomic(dislikesFile, await dislikes.readAsBytes());
     }
   });
   // Both are keyed by track id, and ids are reassigned by the restored database.

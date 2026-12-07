@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../core/app_log.dart';
 import '../audio/codecore_audio_handler.dart';
 import '../audio/online_entries.dart' show isOnlineId;
+import '../net/retry_policy.dart';
 import '../online/query_match.dart' show MediaKind;
 import '../online/source_cooldown.dart';
 import '../online/youtube_service.dart';
@@ -33,7 +34,8 @@ class SimilarQueue {
     DateTime Function()? now,
     Timer Function(Duration, void Function())? schedule,
   }) : _now = now ?? DateTime.now,
-       _schedule = schedule ?? Timer.new;
+       _schedule = schedule ?? Timer.new,
+       _retry = RetryPolicy.fixed(retryAfter);
 
   final CodecoreAudioHandler handler;
   final RadioFill fill;
@@ -69,6 +71,7 @@ class SimilarQueue {
   /// Wait after a failed request, so an error never makes a tight loop.
   final Duration retryAfter;
   final DateTime Function() _now;
+  final RetryPolicy _retry;
   final Timer Function(Duration, void Function()) _schedule;
 
   final _seen = <String>{};
@@ -204,16 +207,16 @@ class SimilarQueue {
     } on YtException catch (e, st) {
       AppLog.w('similar queue stopped', e, st);
       if (e.kind == YtErrorKind.rateLimited) fill.gate.trip();
-      _backoff = _now().add(retryAfter);
+      _backoff = _now().add(_retry.nextDelay(0)!);
     } on Object catch (e, st) {
       AppLog.w('similar queue stopped', e, st);
-      _backoff = _now().add(retryAfter);
+      _backoff = _now().add(_retry.nextDelay(0)!);
     } finally {
       _busy = false;
     }
     // A short swap group holds the next one back, so queue events do not re-run its searches.
     if (swap != null && added < want && !_closed) {
-      _backoff = _now().add(retryAfter);
+      _backoff = _now().add(_retry.nextDelay(0)!);
     }
     if (!_closed && _gone()) close();
     return added;
@@ -229,14 +232,14 @@ class SimilarQueue {
     } on YtException catch (e) {
       if (e.kind != YtErrorKind.rateLimited) {
         AppLog.w('similar swap failed', e);
-        _backoff = _now().add(retryAfter);
+        _backoff = _now().add(_retry.nextDelay(0)!);
         return null;
       }
       cooldown?.trip(MediaKind.ytVideo);
       rethrow;
     } on Object catch (e, st) {
       AppLog.w('similar swap failed', e, st);
-      _backoff = _now().add(retryAfter);
+      _backoff = _now().add(_retry.nextDelay(0)!);
       return null;
     }
   }

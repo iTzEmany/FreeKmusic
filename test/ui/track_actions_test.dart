@@ -41,6 +41,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_share.dart';
+import '../support/delete_dir.dart';
 
 Track _stub() => const Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: 1, path: '/m/1.mp3', title: 'Song', artist: 'Band', album: null, albumKey: 'k',
@@ -589,7 +590,7 @@ void main() {
 
   testWidgets('the open menu of a saved stream swaps «Scarica» away by itself when its key joins the download index', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final h = await openSheet(
       tester,
@@ -610,7 +611,7 @@ void main() {
 
   testWidgets('the open menu keeps following the song after the row that opened it is gone', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final opener = ValueNotifier(true);
     final h = await openSheet(
@@ -653,7 +654,7 @@ void main() {
 
   testWidgets('an action whose label changed while the menu was open still runs, row gone', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final opener = ValueNotifier(true);
     final h = await openSheet(
@@ -722,7 +723,7 @@ void main() {
 
   testWidgets('«Libera spazio» only for a file the app downloaded (it is in the download index)', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     var h = await openSheet(tester, (t) => t, extra: [downloadIndexProvider.overrideWith((ref) async => index)]);
     expect(find.text('Libera spazio', skipOffstage: false), findsNothing, reason: 'a user file');
@@ -772,7 +773,7 @@ void main() {
     '«Aggiungi alla libreria» goes away from the open sheet when the entry joins the library (R-93)',
     (tester) async {
       final dir = Directory.systemTemp.createTempSync('dl_idx');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      addTearDown(() => deleteDirRetrying(dir));
       final index = DownloadIndex(File('${dir.path}/downloads.json'));
       final online = OnlineEntries();
       final id = online.register(
@@ -810,7 +811,7 @@ void main() {
     '«Scarica» of a streamed row goes away when its key joins the download index',
     (tester) async {
       final dir = Directory.systemTemp.createTempSync('dl_idx');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      addTearDown(() => deleteDirRetrying(dir));
       final index = DownloadIndex(File('${dir.path}/downloads.json'));
       final h = await openSheet(
         tester,
@@ -858,7 +859,7 @@ void main() {
 
   testWidgets('an online entry keeps its own menu when a library row appears at its file: no «Elimina dal dispositivo»', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final online = OnlineEntries();
     final id = online.register(const YtResult(id: 'v1', title: 'Streamed', channel: 'Chan', duration: null));
@@ -885,7 +886,7 @@ void main() {
     bool settle = true,
   }) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final file = File('${dir.path}/abc.m4a')..writeAsStringSync('x');
     await tester.runAsync(() => index.add('abc', file.path));
@@ -900,7 +901,7 @@ void main() {
 
   testWidgets('a saved stream then downloaded (row promoted): «Libera spazio» appears without the row key being watched', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final h = await openSheet(
       tester,
@@ -1069,7 +1070,7 @@ void main() {
 
   testWidgets('the row unmounted during the download check: the menu opens anyway', (tester) async {
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final loading = Completer<DownloadIndex>();
     final opener = ValueNotifier(true);
@@ -1108,7 +1109,7 @@ void main() {
     await h.dispose(tester);
 
     final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => deleteDirRetrying(dir));
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final file = File('${dir.path}/abc.m4a')..writeAsStringSync('x');
     await tester.runAsync(() => index.add('abc', file.path));

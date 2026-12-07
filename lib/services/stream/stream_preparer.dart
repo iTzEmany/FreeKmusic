@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../data/repositories/track_repository.dart';
 import '../online/query_cleaner.dart';
 import '../online/youtube_service.dart';
@@ -27,9 +28,7 @@ class StreamItem {
 /// Where a streamed track starts from: the cached [file] or the stream [url]
 /// (with the [headers] to open it with). Exactly one of the two is set.
 class StreamStart {
-  const StreamStart.file(File this.file)
-      : url = null,
-        headers = const {};
+  const StreamStart.file(File this.file) : url = null, headers = const {};
   const StreamStart.url(Uri this.url, this.headers) : file = null;
   final File? file;
   final Uri? url;
@@ -659,7 +658,7 @@ class StreamPreparer {
         throw TimeoutException('download attempt', attemptTimeout);
       });
       if (path == null) throw StateError('download ended without a file');
-      return await File(path).rename(p.join(cache.dir.path, '$name${p.extension(path)}.part'));
+      return await File(path).rename(PartFile.at(p.join(cache.dir.path, '$name${p.extension(path)}')).file.path);
     } finally {
       if (await tmp.exists()) await tmp.delete(recursive: true);
     }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../core/paths.dart';
 import '../memory/disk_space.dart';
 import 'stream_key.dart';
@@ -139,7 +140,7 @@ class StreamCache {
   Future<void> open() async {
     await dir.create(recursive: true);
     await for (final e in dir.list()) {
-      if (e is File && e.path.endsWith('.part')) await _remove(e);
+      if (e is File && isPartPath(e.path)) await _remove(e);
       // Temp folders of the preparer's interrupted downloads.
       if (e is Directory && p.basename(e.path).startsWith('.dl-')) {
         try {
@@ -316,7 +317,7 @@ class StreamCache {
       return out;
     }
     await for (final e in dir.list()) {
-      if (e is! File || e.path.endsWith('.part')) continue;
+      if (e is! File || isPartPath(e.path)) continue;
       final s = await e.stat();
       if (s.type != FileSystemEntityType.file) continue;
       out.add((file: e, size: s.size, time: s.modified));

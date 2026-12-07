@@ -5,12 +5,13 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../core/text_utils.dart';
-import '../online/youtube_service.dart' show DownloadProgress, uniquePath;
+import '../net/http_factory.dart';
+import '../online/youtube_service.dart' show DownloadProgress;
 import 'device_identity.dart';
 import 'offers.dart' show OfferItem;
 import 'request_signing.dart';
@@ -94,14 +95,23 @@ class SecureReply {
 
 const maxOfferCoverBytes = 5 * 1024 * 1024;
 
+/// Absolute ceiling of one received file: no song is this big, so a peer declaring more is refused (F-106).
+const maxReceiveBytes = 2 * 1024 * 1024 * 1024;
+
+/// A received stream is bigger than it declared, or than [maxReceiveBytes]: the transfer is cut and the `.part` removed.
+class ReceiveTooLarge implements Exception {
+  const ReceiveTooLarge(this.limit);
+
+  final int limit;
+
+  @override
+  String toString() => 'ReceiveTooLarge(limit $limit)';
+}
+
 class LanClient {
   LanClient({Dio? dio, this.identity})
       : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 8),
-              receiveTimeout: const Duration(seconds: 30),
-              validateStatus: (_) => true,
-            ));
+            newDio(receive: const Duration(seconds: 30), validateStatus: acceptAnyStatus);
 
   final Dio _dio;
 
@@ -111,15 +121,10 @@ class LanClient {
 
   /// A client for HTTPS: the certificate is accepted if it hashes to [pin]; with
   /// no pin (a device not paired) any is accepted, the call is «unverified».
-  Dio _secureDio(String? pin) {
-    final dio = Dio(_dio.options.copyWith());
-    dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..badCertificateCallback = (cert, host, port) =>
-            pin == null || DeviceIdentity.fingerprintOfDer(cert.der) == pin,
-    );
-    return dio;
-  }
+  Dio _secureDio(String? pin) => cloneDio(
+    _dio,
+    badCertificate: (cert, host, port) => pin == null || DeviceIdentity.fingerprintOfDer(cert.der) == pin,
+  );
 
   /// A signed JSON request over HTTPS that also reports which certificate the
   /// server showed. Used by pairing, where the first call has no pin yet, and
@@ -131,10 +136,10 @@ class LanClient {
   /// A signed GET over HTTPS pinned to [pin] whose body goes to [dest] (a big file). Returns the status;
   /// [dest] holds the body only for 200 (otherwise it is removed).
   Future<int> secureDownload(String host, int tlsPort, String path, File dest, {required String pin}) async {
-    final dio = Dio(_dio.options.copyWith(receiveTimeout: const Duration(minutes: 10)));
-    dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..badCertificateCallback = (cert, h, p) => DeviceIdentity.fingerprintOfDer(cert.der) == pin,
+    final dio = cloneDio(
+      _dio,
+      receive: const Duration(minutes: 10),
+      badCertificate: (cert, h, p) => DeviceIdentity.fingerprintOfDer(cert.der) == pin,
     );
     final id = identity;
     try {
@@ -183,13 +188,13 @@ class LanClient {
       {Map<String, Object?>? body, String? pin, Duration? receiveTimeout}) async {
     String? seen;
     // A big answer (`/sync/collections`) is decoded in an isolate, not in the UI thread.
-    final dio = Dio(_dio.options.copyWith())..transformer = BackgroundTransformer();
-    dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..badCertificateCallback = (cert, h, p) {
-          seen = DeviceIdentity.fingerprintOfDer(cert.der);
-          return pin == null || seen == pin;
-        },
+    final dio = cloneDio(
+      _dio,
+      transformer: BackgroundTransformer(),
+      badCertificate: (cert, h, p) {
+        seen = DeviceIdentity.fingerprintOfDer(cert.der);
+        return pin == null || seen == pin;
+      },
     );
     final text = body == null ? null : jsonEncode(body);
     final id = identity;
@@ -240,6 +245,8 @@ class LanClient {
         throw const LanException(LanError.identityChanged);
       }
       throw const LanException(LanError.unreachable);
+    } finally {
+      if (secure) dio.close(force: true); // the per-peer TLS client is not reused: do not leak it
     }
   }
 
@@ -307,7 +314,7 @@ class LanClient {
     }
   }
 
-  /// Writes `<name>.<ext>.part`, checks the length, then renames. The final
+  /// Writes `<name>.<ext>.job<id>.part`, checks the length, then renames. The final
   /// event carries the path. On cancel or error nothing is left behind.
   Stream<DownloadProgress> download(
     String host,
@@ -426,10 +433,11 @@ class LanClient {
     CancelToken? cancel,
   }) async* {
     await outDir.create(recursive: true);
-    final target =
-        uniquePath(outDir.path, baseName, ext, (f) => File(f).existsSync());
-    final part = File('$target.part');
+    // The final name is taken now: two receptions of the same name never share a name or a `.part` (F-102).
+    final pf = await PartFile.reserve(outDir.path, baseName, ext);
+    final target = pf.target;
     IOSink? sink;
+    var done = false;
     try {
       final r = await _dio.get<ResponseBody>(
         url,
@@ -441,35 +449,39 @@ class LanClient {
       final expected =
           int.tryParse(r.headers.value(Headers.contentLengthHeader) ?? '') ??
               fallbackSize;
-      sink = part.openWrite();
+      if (expected > maxReceiveBytes) {
+        await body.stream.listen(null).cancel(); // hang up instead of leaving the response open
+        throw const ReceiveTooLarge(maxReceiveBytes);
+      }
+      sink = pf.file.openWrite();
       var received = 0;
       await for (final chunk in body.stream) {
         if (cancel?.isCancelled ?? false) break;
+        if (received + chunk.length > expected) throw ReceiveTooLarge(expected); // more than it declared
         sink.add(chunk);
         received += chunk.length;
         yield DownloadProgress(received: received, total: expected);
       }
       await sink.close();
       sink = null;
-      if (cancel?.isCancelled ?? false) {
-        await _deleteQuiet(part);
-        return;
-      }
-      if (received != expected) {
-        await _deleteQuiet(part);
-        throw const LanException(LanError.failed);
-      }
-      await part.rename(target);
+      if (cancel?.isCancelled ?? false) return;
+      if (received != expected) throw const LanException(LanError.failed);
+      await pf.commit();
+      done = true;
       yield DownloadProgress(received: received, total: expected, path: target);
     } on DioException catch (e) {
-      await sink?.close();
-      await _deleteQuiet(part);
       if (CancelToken.isCancel(e)) return;
       throw const LanException(LanError.unreachable);
-    } on Object {
-      await sink?.close();
-      await _deleteQuiet(part);
-      rethrow;
+    } finally {
+      // Also reached when the consumer cancels its subscription mid-transfer.
+      if (!done) {
+        try {
+          await sink?.close();
+        } on Object catch (e, st) {
+          AppLog.w('lan: part sink not closed', e, st);
+        }
+        await pf.abort();
+      }
     }
   }
 

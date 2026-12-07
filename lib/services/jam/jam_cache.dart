@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
+import '../net/http_factory.dart';
 import 'jam_models.dart';
 import 'jam_output.dart';
 
@@ -12,7 +14,7 @@ import 'jam_output.dart';
 /// not stop the music. Wiped at the end of the Jam and on start-up.
 class JamCache {
   JamCache(this.dir, {Dio? dio, this.maxBytes = 300 * 1024 * 1024})
-      : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 5)));
+      : _dio = dio ?? newDio(connect: const Duration(seconds: 5), receive: null);
 
   final Directory dir;
   final int maxBytes;
@@ -41,23 +43,23 @@ class JamCache {
 
   Future<File?> _download(JamItem item, Uri uri, Map<String, String> h) async {
     final target = _file(item);
-    final part = File('${target.path}.part');
+    final pf = PartFile.at(target.path);
     final cancel = _cancels[item.id] = CancelToken();
     try {
       await dir.create(recursive: true);
-      await _dio.download(uri.toString(), part.path,
+      await _dio.download(uri.toString(), pf.file.path,
           options: Options(headers: h, receiveTimeout: const Duration(minutes: 5)),
           cancelToken: cancel);
-      if (await part.length() > maxBytes) {
-        await part.delete();
+      if (await pf.file.length() > maxBytes) {
+        await pf.file.delete();
         return null;
       }
-      await part.rename(target.path);
+      await pf.commit();
       return target;
     } on DioException catch (e) {
       AppLog.w('jam cache: ${item.title} failed', e);
       // The folder may be gone already (a closed session): «never throws» still holds.
-      await part.delete().then((_) {}, onError: (Object e) => AppLog.w('jam cache: partial file not deleted', e));
+      await pf.file.delete().then((_) {}, onError: (Object e) => AppLog.w('jam cache: partial file not deleted', e));
       return null;
     } on FileSystemException catch (e) {
       AppLog.w('jam cache: io error', e);

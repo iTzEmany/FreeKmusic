@@ -79,10 +79,13 @@ void main() {
       await tester.tap(find.text('Connetti'));
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.textContaining('Scarica selezionati'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
-      await tester.pump(const Duration(milliseconds: 200));
+      // receiveDir creates the folder and sweeps stale parts (real I/O) before the client runs.
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+      }
       expect(find.text('Trasferimento non riuscito'), findsOneWidget);
       expect(
         tester

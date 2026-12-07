@@ -8,6 +8,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
 import '../../data/repositories/import_repository.dart';
 import '../../data/repositories/playlist_repository.dart';
+import '../net/retry_policy.dart';
 import '../online/download_queue.dart';
 import '../stream/stream_key.dart' show isStreamKey, keyOfStreamPath, streamResultOf;
 import '../online/query_cleaner.dart';
@@ -203,17 +204,13 @@ class PlaylistImportService {
 
   /// Starts the next wait for [reason]; false when the waits are used up.
   bool _waitBeforeRetry(ImportEventKind reason) {
-    final steps = reason == ImportEventKind.rateLimited
-        ? rateLimitBackoff
-        : networkBackoff;
-    if (_retries >= steps.length) {
+    final steps = RetryPolicy(delays: reason == ImportEventKind.rateLimited ? rateLimitBackoff : networkBackoff, jitter: 0);
+    final d = steps.nextDelay(_retries);
+    if (d == null) {
       _retries = 0;
       return false;
     }
-    final d = steps[_retries++];
-    AppLog.i(
-      'import: waiting ${d.inSeconds} s (${reason.name}), try $_retries/${steps.length}',
-    );
+    AppLog.i('import: waiting ${d.inSeconds} s (${reason.name}), try ${++_retries}/${steps.maxRetries}');
     _setWait((reason: reason, until: DateTime.now().add(d)));
     return true;
   }

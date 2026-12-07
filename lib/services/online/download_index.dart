@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 import 'youtube_service.dart';
 
 /// Small `downloads.json`: `<source>:<id>` -> absolute file path. Entries
@@ -210,12 +211,8 @@ class DownloadIndex {
       try {
         await _file.parent.create(recursive: true);
         // Write beside, then rename: a reader never sees a half-written file.
-        final tmp = File('${_file.path}.tmp');
-        await tmp.writeAsString(jsonEncode(_map));
-        await tmp.rename(_file.path);
-        final sigTmp = File('${_sigFile.path}.tmp');
-        await sigTmp.writeAsString(jsonEncode(_sig));
-        await sigTmp.rename(_sigFile.path);
+        await writeAtomic(_file, utf8.encode(jsonEncode(_map)));
+        await writeAtomic(_sigFile, utf8.encode(jsonEncode(_sig)));
       } on Object catch (e, st) {
         AppLog.w('downloads index write failed', e, st);
       }

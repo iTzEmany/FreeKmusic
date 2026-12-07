@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
+import '../net/http_factory.dart';
+import '../net/retry_policy.dart';
 import '../share/offers.dart' show newToken;
 import 'jam_clock.dart';
 import 'jam_guest_link.dart';
@@ -34,14 +36,16 @@ class JamGuest implements JamGuestLink {
     this.lostAfter = const Duration(seconds: 60),
     this.backoff = const Duration(seconds: 1),
   }) : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 5),
-              receiveTimeout: jamPollWait + const Duration(seconds: 5),
-              validateStatus: (_) => true,
-            ));
+            newDio(
+              connect: const Duration(seconds: 5),
+              receive: jamPollWait + const Duration(seconds: 5),
+              validateStatus: acceptAnyStatus,
+            ),
+       _retry = RetryPolicy.linear(backoff, maxFailures);
 
   final JamHost local;
   final Dio _dio;
+  final RetryPolicy _retry;
   final Duration requestPoll, backoff;
   final int maxFailures;
 
@@ -139,7 +143,7 @@ class JamGuest implements JamGuestLink {
             return JamJoinOutcome.cancelled;
         }
       } on DioException {
-        if (++failures >= maxFailures) return JamJoinOutcome.unreachable;
+        if (_retry.nextDelay(failures++) == null) return JamJoinOutcome.unreachable;
       }
     }
     if (_cancel) {
@@ -205,12 +209,12 @@ class JamGuest implements JamGuestLink {
         }
         throw DioException(requestOptions: r.requestOptions, response: r);
       } on DioException {
-        if (++failures >= maxFailures ||
+        if (_retry.nextDelay(failures++) == null ||
             DateTime.now().difference(lastOk) > lostAfter) {
           _markLost();
           return;
         }
-        await Future<void>.delayed(backoff * failures);
+        await Future<void>.delayed(_retry.nextDelay(failures - 1)!);
       }
     }
     await _close();

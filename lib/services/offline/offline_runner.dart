@@ -5,6 +5,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../core/network_kind.dart';
 import '../online/retry_policy.dart';
 import '../online/youtube_service.dart';
@@ -135,11 +136,12 @@ class OfflineRunner {
         // A poke while next() ran had nothing to cancel: look again right before the download.
         if (!await _allowed()) return false;
         final path = await _download(job.result, tmp, cancel);
-        final part = await File(path).rename(p.join(dir.path, '$name${p.extension(path)}.part'));
+        final part = PartFile.at(p.join(dir.path, '$name${p.extension(path)}'));
+        await File(path).rename(part.file.path);
         try {
-          await store.put(key, part, source: job.candidate.source);
+          await store.put(key, part.file, source: job.candidate.source);
         } on Object {
-          if (await part.exists()) await part.delete();
+          await part.abort();
           rethrow;
         }
         return true;
@@ -151,7 +153,7 @@ class OfflineRunner {
             gate.trip();
             return false;
           }
-          final wait = _retry.nextDelay(attempt, e.kind);
+          final wait = _retry.nextDelay(attempt, retryable: isTransientYtError(e.kind));
           if (wait != null) {
             await Future<void>.delayed(wait);
             continue; // _allowed() is checked again at the top

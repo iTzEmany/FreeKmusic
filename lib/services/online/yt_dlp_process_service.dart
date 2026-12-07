@@ -6,11 +6,12 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/part_file.dart';
 import '../../core/text_utils.dart';
 import '../karaoke_video/karaoke_video_source.dart';
+import 'youtube_service.dart';
 import 'yt_dlp_args.dart';
 import 'yt_dlp_version.dart';
-import 'youtube_service.dart';
 
 /// Parses `yt-dlp -J --flat-playlist` output (a playlist or a single video).
 List<YtResult> parseYtDlpJson(String raw) {
@@ -473,7 +474,7 @@ class YtDlpProcessService implements YoutubeService {
     final base = p.basename(stem);
     await for (final e in dir.list()) {
       final name = p.basename(e.path);
-      if (e is File && name.startsWith('$base.') && !name.endsWith('.part')) {
+      if (e is File && name.startsWith('$base.') && !isPartPath(name)) {
         return e.path;
       }
     }

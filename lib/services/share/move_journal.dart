@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 import 'move_manifest.dart';
 
 /// One file of a move on the new device: [done] (copied to [dest], hash [sha256]) or skipped with a [reason].
@@ -110,17 +111,17 @@ class MoveJournal {
     _lastSaveMs = _clock.elapsedMilliseconds;
     try {
       await file.parent.create(recursive: true);
-      final tmp = File('${file.path}.tmp');
-      await tmp.writeAsString(
-        jsonEncode({
-          'phase': phase,
-          'peerId': peerId,
-          'peerName': peerName,
-          'entries': {for (final e in entries.entries) e.key: e.value.toJson()},
-        }),
-        flush: true,
+      await writeAtomic(
+        file,
+        utf8.encode(
+          jsonEncode({
+            'phase': phase,
+            'peerId': peerId,
+            'peerName': peerName,
+            'entries': {for (final e in entries.entries) e.key: e.value.toJson()},
+          }),
+        ),
       );
-      await tmp.rename(file.path);
     } on FileSystemException catch (e, st) {
       AppLog.w('move: journal not saved', e, st);
     }

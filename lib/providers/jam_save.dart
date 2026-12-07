@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/app_log.dart';
+import '../core/files/part_file.dart';
 import '../core/text_utils.dart' show sanitizeFileName;
 import '../services/jam/jam_models.dart';
 import '../services/jam/jam_online_adder.dart' show jamYtResult;
@@ -78,7 +79,7 @@ class JamSaver {
     }
     final src = _cached(i);
     if (src == null) return false;
-    File? part;
+    PartFile? part;
     try {
       final base = await resolveDownloadFolder(
         _ref.read(folderRepositoryProvider),
@@ -91,18 +92,14 @@ class JamSaver {
       }
       await base.$1.create(recursive: true);
       // Copy beside the final name and rename, so the scanner never sees half a file.
-      part = File('${out.path}.part');
-      await src.copy(part.path);
-      await part.rename(out.path);
+      part = PartFile.at(out.path);
+      await src.copy(part.file.path);
+      await part.commit();
       await _ref.read(libraryScannerProvider).scanFiles(base.$2, [out.path]).drain<void>();
       return true;
     } on FileSystemException catch (e, st) {
       AppLog.w('jam save: copy of ${i.title} failed', e, st);
-      try {
-        if (part != null && part.existsSync()) part.deleteSync();
-      } on FileSystemException catch (e2, st2) {
-        AppLog.w('jam save: could not remove the .part of ${i.title}', e2, st2);
-      }
+      await part?.abort();
       return false;
     }
   }

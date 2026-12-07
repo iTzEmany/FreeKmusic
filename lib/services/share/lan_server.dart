@@ -8,7 +8,10 @@ import 'package:shelf/shelf_io.dart' as io;
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
+import '../net/ranged_file_response.dart';
 import 'track_meta.dart';
+
+export '../net/ranged_file_response.dart' show RangeResult, parseRange;
 
 /// One shared track. The client only ever sees [id]; [path] stays server-side.
 class ShareEntry {
@@ -162,28 +165,8 @@ Handler buildShareHandler({
     if (entry == null) return Response.notFound('not found');
     final file = File(entry.path);
     if (!await file.exists()) return Response.notFound('not found');
-    final size = await file.length();
-    final range = parseRange(r.headers['range'], size);
     AppLog.i('share: ${ip(r)} file ${entry.id} range=${r.headers['range']}');
-    if (range == RangeResult.invalid) {
-      return Response(416, headers: {'content-range': 'bytes */$size'});
-    }
-    final base = {
-      'content-type': 'application/octet-stream',
-      'accept-ranges': 'bytes',
-    };
-    if (range.isFull) {
-      return Response.ok(file.openRead(),
-          headers: {...base, 'content-length': '$size'});
-    }
-    final length = range.end - range.start + 1;
-    return Response(206,
-        body: file.openRead(range.start, range.end + 1),
-        headers: {
-          ...base,
-          'content-length': '$length',
-          'content-range': 'bytes ${range.start}-${range.end}/$size',
-        });
+    return rangedFileResponse(r, file);
   });
 
   router.get('/cover/<id>', (Request r, String id) async {
@@ -211,41 +194,6 @@ Handler buildShareHandler({
 ShareEntry? _lookup(Map<int, ShareEntry> byId, String raw) {
   final id = int.tryParse(raw);
   return id == null ? null : byId[id];
-}
-
-/// Parsed `Range` header. [RangeResult.invalid] marks a 416, [isFull] no range.
-class RangeResult {
-  const RangeResult(this.start, this.end, {this.isFull = false});
-
-  static const invalid = RangeResult(-1, -1);
-  static const full = RangeResult(0, 0, isFull: true);
-
-  final int start, end;
-  final bool isFull;
-}
-
-RangeResult parseRange(String? header, int size) {
-  if (header == null || header.isEmpty) return RangeResult.full;
-  final m = RegExp(r'^bytes=(\d*)-(\d*)$').firstMatch(header.trim());
-  if (m == null || size <= 0) return RangeResult.invalid;
-  final a = m.group(1)!, b = m.group(2)!;
-  if (a.isEmpty && b.isEmpty) return RangeResult.invalid;
-  int start, end;
-  // A number too long for an int is not a range (416), never a crash.
-  final pa = int.tryParse(a), pb = int.tryParse(b);
-  if ((a.isNotEmpty && pa == null) || (b.isNotEmpty && pb == null)) return RangeResult.invalid;
-  if (a.isEmpty) {
-    final n = pb!; // suffix: last n bytes
-    if (n == 0) return RangeResult.invalid;
-    start = n >= size ? 0 : size - n;
-    end = size - 1;
-  } else {
-    start = pa!;
-    end = b.isEmpty ? size - 1 : pb!;
-    if (end >= size) end = size - 1;
-  }
-  if (start > end || start >= size) return RangeResult.invalid;
-  return RangeResult(start, end);
 }
 
 class LanServer {

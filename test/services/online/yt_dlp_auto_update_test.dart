@@ -95,7 +95,7 @@ void main() {
     expect(e.kind, YtErrorKind.internal);
     expect(ytExceptionFromStderr('java.lang.ExceptionInInitializerError').kind,
         YtErrorKind.internal);
-    expect(RetryPolicy().nextDelay(0, YtErrorKind.internal), isNull);
+    expect(isTransientYtError(YtErrorKind.internal), isFalse);
     expect(ytExceptionFromStderr("ERROR: Sign in to confirm you're not a bot").kind,
         YtErrorKind.rateLimited);
   });

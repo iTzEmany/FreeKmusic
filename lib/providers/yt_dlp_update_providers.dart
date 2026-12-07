@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../services/net/http_factory.dart';
 import '../core/app_log.dart';
 import '../core/paths.dart';
 import '../services/online/http_client.dart';
@@ -62,11 +62,7 @@ class YtDlpUpdateNotifier extends Notifier<YtDlpUpdateState> {
     state = const YtDlpUpdateState(YtDlpUpdatePhase.working);
     try {
       updater ??= YtDlpUpdater(
-        dio: Dio(BaseOptions(
-          connectTimeout: const Duration(seconds: 8),
-          receiveTimeout: const Duration(seconds: 15),
-          headers: {'User-Agent': DioWebClient.userAgent},
-        )),
+        dio: newDio(userAgent: DioWebClient.userAgent),
         binDir: await ytDlpBinDir(),
       );
       final tag = await updater.update(

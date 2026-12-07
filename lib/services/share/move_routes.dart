@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:crypto/crypto.dart' as crypto;
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
-import 'lan_server.dart' show RangeResult, parseRange;
+import '../../core/files/file_hash.dart';
+import '../net/ranged_file_response.dart';
 import 'move_manifest.dart';
 import 'offer_node.dart' show callerFingerprint;
 
@@ -285,17 +285,8 @@ class MoveServer {
       if (!tokens.valid(token)) return Response.forbidden('forbidden');
       final file = _fileOf(n);
       if (file == null || !await file.exists()) return Response.notFound('not found');
-      final size = await file.length();
-      final range = parseRange(r.headers['range'], size);
-      if (identical(range, RangeResult.invalid)) return Response(416, headers: {'content-range': 'bytes */$size'});
-      final base = {'content-type': 'application/octet-stream', 'accept-ranges': 'bytes'};
       final idx = int.parse(n);
-      if (range.isFull) return Response.ok(_counted(idx, 0, file.openRead()), headers: {...base, 'content-length': '$size'});
-      return Response(206, body: _counted(idx, range.start, file.openRead(range.start, range.end + 1)), headers: {
-        ...base,
-        'content-length': '${range.end - range.start + 1}',
-        'content-range': 'bytes ${range.start}-${range.end}/$size',
-      });
+      return rangedFileResponse(r, file, wrap: (from, body) => _counted(idx, from, body));
     });
     return router.call;
   }
@@ -331,7 +322,7 @@ class MoveServer {
     final stat = await f.stat();
     final c = _shaCache[n];
     if (c != null && c.size == stat.size && c.mtime == stat.modified.millisecondsSinceEpoch) return c.sha;
-    final sha = (await crypto.sha256.bind(f.openRead()).first).toString();
+    final sha = await sha256OfFileInIsolate(f.path);
     _shaCache[n] = (size: stat.size, mtime: stat.modified.millisecondsSinceEpoch, sha: sha);
     return sha;
   }
