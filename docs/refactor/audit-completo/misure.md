@@ -68,3 +68,33 @@ Tabella degli scenari: mediana di 3 giri (etichette `base`, `base2`, `base3`, st
 | Apri album | 506 | 3,3/8,2/18,1 | 7,2/11,9/19,1 | 3,7 % |
 
 F-1400: avvio a freddo 3,1 s in build perf (mediana di 15) contro i ~15,6 s misurati in debug: il costo era della build debug, non dell'app. Il punto debole del profilo è «Tutti i brani» (37,9 % dei frame oltre 16,7 ms, build p50 12,6 ms).
+
+## Dopo Flutter 3.50 (fase 197, 2026-12-07)
+
+Stesso Mi A3 e stessa libreria, nello stesso giorno: `f350` è il ramo della fase 197 (Flutter 3.50.2, commit `d63787a1`), `base0712` è master `63f23e1f` con Flutter 3.47.9, per separare l'SDK dallo stato del telefono (sul telefono ci sono 81 brani in più rispetto al 5/12). Un giro da 5 avvii per etichetta: `PERF_UNLOCK=… python3 scripts/perf_device.py 0d7ae9df206e --label f350|base0712 --runs 5 --no-push`. In `perf_device.py` lo scenario «Apri album» parte ora dalla scheda Album (alfabetica): «Tutto», ordinato per ascolto recente, metteva in cima gli album degli 81 brani in più. Output grezzi in `build/perf/` (fuori dal repo).
+
+| Misura | 3.47 (`base0712`) | 3.50 (`f350`) |
+|---|---|---|
+| Avvio a freddo, mediana di 5 | 2796 ms | 2698 ms (−3,5 %) |
+| Da `main` al primo frame, mediana | 621 ms | 576 ms |
+| PSS totale | 256 MB | 245 MB |
+| APK full arm64-v8a release | 102 275 109 byte (v1.9.0) | 102 258 751 byte (−0,02 %) |
+| APK lite arm64-v8a release | 41 839 592 byte (v1.9.0) | 41 832 602 byte (−0,02 %) |
+| AppImage | 112 695 800 byte (v1.9.0) | 112 949 752 byte (+0,23 %) |
+
+APK 3.50 costruiti in locale con la chiave di debug (`flutter build apk --release --split-per-abi`, lite con `CODECORE_LITE=1` e `--dart-define=CODECORE_YOUTUBE=false`, come in `release.yml`).
+
+| Scenario | raster p90 3.47 → 3.50 (ms) | > 16,7 ms 3.47 → 3.50 |
+|---|---|---|
+| Pallino schede | 16,5 → 13,5 | 11,8 % → 8,1 % |
+| Tutti i brani | 9,5 → 15,4 | 27,8 % → 20,3 % |
+| Album | 13,7 → 7,2 | 5,9 % → 0,6 % |
+| Libreria Tutto→Playlist→Album→Artisti | 12,1 → 17,3 | 6,2 % → 15,2 % |
+| Ricerca «notte» | 9,1 → 9,3 | 3,0 % → 4,0 % |
+| Scroll Libreria | 11,2 → 17,1 | 5,0 % → 14,0 % |
+| Lente Libreria | 16,0 → 17,7 | 6,8 % → 16,6 % |
+| Scroll Tutti i brani | 13,3 → 16,0 | 14,2 % → 14,8 % |
+| Cambio scheda | 14,4 → 16,5 | 7,6 % → 10,7 % |
+| Apri album | 10,2 → 17,3 | 6,0 % → 15,4 % |
+
+Soglie della fase rispettate (avvio ≤ +5 %, APK ≤ +2 %). Il raster peggiora con la 3.50 nelle viste della Libreria (p90 intorno a 17 ms, frame oltre 16,7 ms da 5-7 % a 14-16 %); un giro per etichetta, quindi da ripetere prima di cercarne la causa (in `docs/prossimi-lavori.md`).

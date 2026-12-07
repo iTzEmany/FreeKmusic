@@ -227,3 +227,9 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 ## Dalla prova a due telefoni della fase 196 (7/12)
 - Invio LAN: se il ricevente non riesce a scaricare (`offer download failed: LanException(unreachable)`, per esempio mittente senza permesso di lettura o riga di un file sparito), chi invia resta su «Invio a …, 1 brani» senza errore. Da far tornare l'esito al mittente; candidato per la fase 212 (robustezza di Continua, Jam e rete locale).
 - «Continua qui» compare solo dopo aver acceso «Mio dispositivo» per il peer in entrambi i telefoni: valutare un suggerimento nel foglio Dispositivi.
+
+## Dalla fase 197 (Flutter 3.50, 7/12)
+- **Raster nelle viste della Libreria**: con la 3.50 il raster p90 sale a ~17 ms in Libreria, Scroll Libreria, Lente e Apri album (frame oltre 16,7 ms da 5-7 % a 14-16 %), contro la 3.47 misurata lo stesso giorno (`docs/refactor/audit-completo/misure.md`, «Dopo Flutter 3.50»). Da ripetere con 3 giri per parte; se resta, profilare con DevTools (shader, `saveLayer`, clip) sulle righe della Libreria.
+- **Gradle, AGP e Kotlin**: la build Android avverte che presto serviranno Gradle ≥ 9.5.0, AGP ≥ 9.3.1 e Kotlin ≥ 2.4.20 (oggi 9.3.1, 9.1.1 e 2.4.10).
+- **`desktop_drop` 0.9**: aspetta `share_plus` con `cross_file` 0.4.
+- **`key.properties` locale**: punta al keystore nella vecchia cartella `codecore-music-player`, che non c'è più; le build release locali falliscono alla firma (la CI usa i secret).
