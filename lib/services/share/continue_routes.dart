@@ -10,7 +10,7 @@ import 'continue_limits.dart';
 import 'continue_snapshot.dart';
 import 'discovery.dart' show Peer;
 import 'lan_client.dart';
-import 'lan_server.dart' show RangeResult, parseRange;
+import '../net/ranged_file_response.dart';
 import 'offer_node.dart' show callerFingerprint;
 
 enum ContinueFailure { unreachable, refused, timeout, jam, busy, outdated, nothingPlaying, notRestored }
@@ -157,17 +157,7 @@ Handler buildContinueFileRouter(ContinueLeases leases) {
     if (path == null) return Response(found.status, body: found.status == 403 ? 'forbidden' : 'not found');
     final file = File(path);
     if (!await file.exists()) return Response.notFound('not found');
-    final size = await file.length();
-    final range = parseRange(r.headers['range'], size);
-    if (identical(range, RangeResult.invalid)) return Response(416, headers: {'content-range': 'bytes */$size'});
-    leases.served(lease);
-    final base = {'content-type': 'application/octet-stream', 'accept-ranges': 'bytes'};
-    if (range.isFull) return Response.ok(file.openRead(), headers: {...base, 'content-length': '$size'});
-    return Response(206, body: file.openRead(range.start, range.end + 1), headers: {
-      ...base,
-      'content-length': '${range.end - range.start + 1}',
-      'content-range': 'bytes ${range.start}-${range.end}/$size',
-    });
+    return rangedFileResponse(r, file, onServe: () => leases.served(lease));
   });
   return router.call;
 }
