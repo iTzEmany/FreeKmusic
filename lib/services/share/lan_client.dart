@@ -5,11 +5,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
+import '../net/http_factory.dart';
 import '../online/youtube_service.dart' show DownloadProgress, uniquePath;
 import 'device_identity.dart';
 import 'offers.dart' show OfferItem;
@@ -97,11 +97,7 @@ const maxOfferCoverBytes = 5 * 1024 * 1024;
 class LanClient {
   LanClient({Dio? dio, this.identity})
       : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 8),
-              receiveTimeout: const Duration(seconds: 30),
-              validateStatus: (_) => true,
-            ));
+            newDio(receive: const Duration(seconds: 30), validateStatus: acceptAnyStatus);
 
   final Dio _dio;
 
@@ -111,15 +107,10 @@ class LanClient {
 
   /// A client for HTTPS: the certificate is accepted if it hashes to [pin]; with
   /// no pin (a device not paired) any is accepted, the call is «unverified».
-  Dio _secureDio(String? pin) {
-    final dio = Dio(_dio.options.copyWith());
-    dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..badCertificateCallback = (cert, host, port) =>
-            pin == null || DeviceIdentity.fingerprintOfDer(cert.der) == pin,
-    );
-    return dio;
-  }
+  Dio _secureDio(String? pin) => cloneDio(
+    _dio,
+    badCertificate: (cert, host, port) => pin == null || DeviceIdentity.fingerprintOfDer(cert.der) == pin,
+  );
 
   /// A signed JSON request over HTTPS that also reports which certificate the
   /// server showed. Used by pairing, where the first call has no pin yet, and
@@ -131,10 +122,10 @@ class LanClient {
   /// A signed GET over HTTPS pinned to [pin] whose body goes to [dest] (a big file). Returns the status;
   /// [dest] holds the body only for 200 (otherwise it is removed).
   Future<int> secureDownload(String host, int tlsPort, String path, File dest, {required String pin}) async {
-    final dio = Dio(_dio.options.copyWith(receiveTimeout: const Duration(minutes: 10)));
-    dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..badCertificateCallback = (cert, h, p) => DeviceIdentity.fingerprintOfDer(cert.der) == pin,
+    final dio = cloneDio(
+      _dio,
+      receive: const Duration(minutes: 10),
+      badCertificate: (cert, h, p) => DeviceIdentity.fingerprintOfDer(cert.der) == pin,
     );
     final id = identity;
     try {
@@ -183,13 +174,13 @@ class LanClient {
       {Map<String, Object?>? body, String? pin, Duration? receiveTimeout}) async {
     String? seen;
     // A big answer (`/sync/collections`) is decoded in an isolate, not in the UI thread.
-    final dio = Dio(_dio.options.copyWith())..transformer = BackgroundTransformer();
-    dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..badCertificateCallback = (cert, h, p) {
-          seen = DeviceIdentity.fingerprintOfDer(cert.der);
-          return pin == null || seen == pin;
-        },
+    final dio = cloneDio(
+      _dio,
+      transformer: BackgroundTransformer(),
+      badCertificate: (cert, h, p) {
+        seen = DeviceIdentity.fingerprintOfDer(cert.der);
+        return pin == null || seen == pin;
+      },
     );
     final text = body == null ? null : jsonEncode(body);
     final id = identity;
@@ -240,6 +231,8 @@ class LanClient {
         throw const LanException(LanError.identityChanged);
       }
       throw const LanException(LanError.unreachable);
+    } finally {
+      if (secure) dio.close(force: true); // the per-peer TLS client is not reused: do not leak it
     }
   }
 
