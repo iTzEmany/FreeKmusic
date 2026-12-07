@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
+import '../net/http_factory.dart';
 import '../../core/app_log.dart';
 import 'jam_models.dart';
 import 'jam_output.dart';
@@ -12,7 +13,7 @@ import 'jam_output.dart';
 /// not stop the music. Wiped at the end of the Jam and on start-up.
 class JamCache {
   JamCache(this.dir, {Dio? dio, this.maxBytes = 300 * 1024 * 1024})
-      : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 5)));
+      : _dio = dio ?? newDio(connect: const Duration(seconds: 5), receive: null);
 
   final Directory dir;
   final int maxBytes;

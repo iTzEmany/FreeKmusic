@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/net/http_factory.dart';
 import '../core/app_log.dart';
 import '../data/db/app_database.dart';
 import '../services/jam/jam_cache.dart';
@@ -60,7 +61,7 @@ class JamMedia {
 
   Dio? _dio;
   Dio get _http =>
-      _dio ??= Dio(BaseOptions(connectTimeout: const Duration(seconds: 5)));
+      _dio ??= newDio(connect: const Duration(seconds: 5), receive: null);
 
   @visibleForTesting
   Uri? remoteUri(JamItem item, {String route = 'file'}) {
