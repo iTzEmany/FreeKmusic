@@ -1,8 +1,11 @@
 import '../../core/clock.dart';
+import '../../core/share/track_ref.dart';
 import '../../data/db/tables.dart' show kTombstoneMaxFuture;
 import '../../data/repositories/favorite_collections_repository.dart'
     show favoriteAlbumKey;
 import '../online/credits.dart';
+
+export '../../core/share/track_ref.dart' show TrackRef, kMaxKeyLength;
 
 /// Portable user data: everything the user created, with tracks referenced by
 /// relative path + title/artist/duration instead of the local DB id.
@@ -10,54 +13,6 @@ const kUserDataFormat = 1;
 
 Map<String, Object?> _nonNull(Map<String, Object?> m) =>
     {for (final e in m.entries) if (e.value != null) e.key: e.value};
-
-class TrackRef {
-  const TrackRef({
-    required this.title,
-    this.folder,
-    this.relPath,
-    this.artist,
-    this.durationMs = 0,
-    this.sha256,
-    this.streamKey,
-  });
-
-  /// Root folder the track was found under. For a track outside every folder
-  /// it holds the absolute file path and [relPath] is null.
-  final String? folder;
-
-  /// Path relative to [folder] (`/` separators).
-  final String? relPath;
-  final String title;
-  final String? artist;
-  final int durationMs;
-  final String? sha256;
-
-  /// `<source>:<id>` of a streamed track kept in a playlist (its shadow row, D-524);
-  /// then [folder] and [relPath] are null. Absent in older backups, and an older app
-  /// ignores it and finds the track by title and artist.
-  final String? streamKey;
-
-  Map<String, Object?> toJson() => _nonNull({
-        'streamKey': streamKey,
-        'folder': folder,
-        'relPath': relPath,
-        'title': title,
-        'artist': artist,
-        'durationMs': durationMs,
-        'sha256': sha256,
-      });
-
-  factory TrackRef.fromJson(Map<String, dynamic> j) => TrackRef(
-        folder: j['folder'] as String?,
-        relPath: j['relPath'] as String?,
-        title: j['title'] as String? ?? '',
-        artist: j['artist'] as String?,
-        durationMs: (j['durationMs'] as num?)?.toInt() ?? 0,
-        sha256: j['sha256'] as String?,
-        streamKey: j['streamKey'] as String?,
-      );
-}
 
 /// Title and tags the user changed by hand (`userEdited`).
 class TrackEditData {
@@ -469,9 +424,6 @@ class ArtistImageData {
       ? ArtistImageData(artistKey: j['artistKey'] as String, coverKey: j['coverKey'] as String)
       : null;
 }
-
-/// Longest key or title read from another device or a backup (honest ones are far shorter).
-const kMaxKeyLength = 512;
 
 /// A date from outside (epoch ms) as an int; null when it is not a finite number, is <= 0 or is more than
 /// [kTombstoneMaxFuture] ahead (a wrong clock must not win every comparison).

@@ -259,6 +259,21 @@ void main() {
           throwsA(isA<SyncException>().having((e) => e.error, 'error', SyncError.identityChanged)));
     });
 
+    test('«want» with a malformed body or track is a 400, never a 500', () async {
+      final lan = LanClient(identity: idA);
+      for (final body in <Map<String, Object?>>[
+        {'refs': 'x', 'port': 1},
+        {'refs': [{'title': 5}], 'port': 1},
+        {'refs': [{'title': 'a', 'durationMs': 'x'}], 'port': 1},
+        {'refs': [{'title': 'x' * 5000}], 'port': 1},
+        {'refs': [7], 'port': 1},
+      ]) {
+        final r = await lan.securePost('127.0.0.1', nodeB.tlsPort!, '/sync/want', body, pin: idB.fingerprint);
+        expect(r.status, 400, reason: '$body');
+      }
+      expect(wanted, isEmpty);
+    });
+
     test('hostile input is dropped: bad kinds, future or past dates, long keys, malformed entries', () async {
       final future = nowMs() + const Duration(days: 3).inMilliseconds;
       final hostile = StreamEntry.tryParse({'key': 'youtube:dQw4w9WgXcQ', 'title': 'T', 'saved': true, 'addedAt': future});

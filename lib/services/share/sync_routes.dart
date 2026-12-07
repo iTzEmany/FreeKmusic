@@ -135,11 +135,17 @@ Router buildSyncRouter({
     final info = r.context['shelf.io.connection_info'];
     final host = info is HttpConnectionInfo ? info.remoteAddress.address : '';
     if (host.isEmpty) return json(400, {'error': 'no address'});
+    final refs = <TrackRef>[];
+    for (final e in raw) {
+      final ref = TrackRef.tryParse(e);
+      if (ref == null) return json(400, {'error': 'bad track'});
+      refs.add(ref);
+    }
     final sent = await onWant(
       host,
       fp,
       TrackRequest(
-        refs: [for (final e in raw) if (e is Map<String, dynamic>) TrackRef.fromJson(e)],
+        refs: refs,
         port: body['port'] as int,
         tlsPort: tls is int ? tls : null,
       ),

@@ -2,8 +2,7 @@ import '../../data/db/tables.dart' show TombstoneKind;
 import '../backup/user_data.dart';
 import 'collection_sync.dart';
 
-/// Longest folder, path or title of a track reference (a deep path is longer than a key).
-const kMaxPathLength = 4096;
+export '../../core/share/track_ref.dart' show kMaxPathLength;
 
 /// A playlist as the other device describes it: portable track references and
 /// the `updated_at` that decides who is newer.
@@ -56,26 +55,8 @@ class RemotePlaylist {
       ? v
       : throw const FormatException('not a finite number');
 
-  static TrackRef parseTrackRef(Object? i) {
-    if (i is! Map<String, dynamic>) {
-      throw const FormatException('malformed track');
-    }
-    for (final k in const [
-      'title',
-      'artist',
-      'folder',
-      'relPath',
-      'sha256',
-      'streamKey',
-    ]) {
-      final v = i[k];
-      if (v != null && (v is! String || v.length > (k == 'title' || k == 'folder' || k == 'relPath' ? kMaxPathLength : kMaxKeyLength))) {
-        throw FormatException('malformed track $k');
-      }
-    }
-    if (i['durationMs'] != null) _finite(i['durationMs']);
-    return TrackRef.fromJson(i);
-  }
+  static TrackRef parseTrackRef(Object? i) =>
+      TrackRef.tryParse(i) ?? (throw const FormatException('malformed track'));
 }
 
 /// A playlist of this device; [trackIds] are local ids in playlist order.
