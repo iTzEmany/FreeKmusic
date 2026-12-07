@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:basic_utils/basic_utils.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/crypto/x509_self_signed.dart';
 
 /// This device's identity for the local network: a self-signed EC P-256
 /// certificate made once and kept. Its SHA-256 [fingerprint] is what a paired
@@ -94,10 +94,6 @@ class DeviceIdentity {
 }
 
 (String cert, String key) _generate() {
-  final pair = CryptoUtils.generateEcKeyPair();
-  final priv = pair.privateKey as ECPrivateKey;
-  final pub = pair.publicKey as ECPublicKey;
-  final csr = X509Utils.generateEccCsrPem({'CN': 'FreeKmusic', 'O': 'FreeKmusic'}, priv, pub);
-  final cert = X509Utils.generateSelfSignedCertificate(priv, csr, 365 * 20, sans: ['localhost']);
-  return (cert, CryptoUtils.encodeEcPrivateKeyToPem(priv));
+  final pair = generateP256KeyPair();
+  return (selfSignedCertificatePem(pair), ecPrivateKeyToPem(pair.privateKey));
 }
