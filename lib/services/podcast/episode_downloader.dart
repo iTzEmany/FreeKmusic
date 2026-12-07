@@ -276,7 +276,7 @@ class EpisodeDownloader {
           sampleRateHz: Value(info.sampleRateHz),
           hasCover: Value(podcast.coverKey != null),
           coverKey: Value(podcast.coverKey ?? CoverStore.coverKeyFor(albumKey)),
-          kind: const Value(1),
+          kind: const Value(kEpisodeKind),
         ),
       ]);
       final trackId = await tracks.idForPath(target);
@@ -315,7 +315,7 @@ class EpisodeDownloader {
     final trackId = episode?.trackId;
     if (episode == null || trackId == null) return;
     final track = await tracks.getById(trackId);
-    if (track != null && track.kind == 1) {
+    if (track != null && track.kind == kEpisodeKind) {
       if (isRemoteEpisodePath(track.path)) {
         return; // already streaming: no file to delete
       }

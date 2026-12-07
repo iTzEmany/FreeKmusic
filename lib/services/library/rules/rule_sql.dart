@@ -74,9 +74,9 @@ String _expr(RuleExpr e, int now, List<Variable> vars, Map<String, List<String>>
         RuleFlagKind.neverPlayed => 'play_count = 0',
         RuleFlagKind.hasLyrics =>
           "COALESCE(lyrics_plain, '') <> '' OR COALESCE(lyrics_synced, '') <> ''",
-        RuleFlagKind.downloadedHere => 'kind = 0 AND missing = 0',
-        RuleFlagKind.streamOnly => "kind = 2 AND NOT $_inOffline",
-        RuleFlagKind.offline => 'kind = 2 AND $_inOffline',
+        RuleFlagKind.downloadedHere => 'kind = $kMusicKind AND missing = 0',
+        RuleFlagKind.streamOnly => "kind = $kStreamKind AND NOT $_inOffline",
+        RuleFlagKind.offline => 'kind = $kStreamKind AND $_inOffline',
       };
     case RuleContains():
       return _contains(e, vars, ca);

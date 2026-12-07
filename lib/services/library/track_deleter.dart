@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import '../../data/settings/key_value_store.dart';
 import '../import/import_options.dart' show forgetImportDownloadToo;
 import 'duplicate_cleanup.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// Deletes files through the platform (Android's system dialog); returns the
 /// paths that are gone. Null where the platform has no such thing.
@@ -72,7 +73,7 @@ class TrackDeleter {
   Future<TrackDeleteReport> deleteTracks(List<Track> input) async {
     final byId = {
       for (final t in input)
-        if (t.kind == 0) t.id: t,
+        if (t.kind == kMusicKind) t.id: t,
     };
     final list = byId.values.toList();
     if (list.isEmpty) return const TrackDeleteReport(deleted: [], failed: {});

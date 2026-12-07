@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// First path segments that never travel: caches, offline copies, the trash and «better version» files.
 const kMoveExcludedDirs = {'stream_cache', 'offline', 'trash', 'better'};
@@ -131,13 +132,13 @@ Future<MoveSnapshot> buildMoveSnapshot(
   final podcastIndex = podcastsDir == null ? -1 : folders.length;
   final roots = [...folders, ?podcastsDir];
   final rows = await (db.select(db.tracks)
-        ..where((t) => t.kind.isIn(const [0, 1]) & t.missing.equals(false) & t.ignored.equals(false))
+        ..where((t) => t.kind.isIn(const [kMusicKind, kEpisodeKind]) & t.missing.equals(false) & t.ignored.equals(false))
         ..orderBy([(t) => OrderingTerm.asc(t.id)]))
       .get();
   final files = <MoveFile>[];
   final paths = <String>[];
   for (final t in rows) {
-    final podcast = t.kind == 1;
+    final podcast = t.kind == kEpisodeKind;
     final candidates = podcast ? [if (podcastIndex >= 0) podcastIndex] : [for (var i = 0; i < folders.length; i++) i];
     int? folder;
     for (final i in candidates) {

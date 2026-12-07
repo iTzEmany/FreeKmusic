@@ -1,4 +1,5 @@
 import '../../data/db/app_database.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// A row-less [Track] carrying only what a lookup reads (title, artist, album, length).
 Track syntheticTrack({
@@ -7,7 +8,7 @@ Track syntheticTrack({
   String? album,
   int durationMs = 0,
   String format = '',
-  int kind = 0,
+  int kind = kMusicKind,
 }) =>
     Track(hiddenByFolder: false, saved: false, 
       id: 0,
