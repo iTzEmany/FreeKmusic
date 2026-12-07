@@ -69,13 +69,13 @@ size lib/services/import/playlist_import_service.dart 1312
 size lib/services/jam/jam_host.dart 734
 size lib/services/jam/remote/jam_bridge_host.dart 725
 size lib/services/jam/remote/jam_protocol.dart 1090
-size lib/services/karaoke/separation_service.dart 636
+size lib/services/karaoke/separation_service.dart 625
 size lib/services/online/musicbrainz_client.dart 746
 size lib/services/online/smart_search.dart 694
 size lib/services/recognition/track_recognizer.dart 675
 size lib/services/share/offers.dart 672
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
-size lib/services/stream/stream_preparer.dart 667
+size lib/services/stream/stream_preparer.dart 666
 size lib/ui/screens/library/library_screen.dart 779
 size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 714

@@ -5,34 +5,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/app_log.dart';
-import '../core/fire_and_log.dart';
 import '../core/constants.dart' show kEnableYoutube;
+import '../core/files/part_file.dart';
+import '../core/fire_and_log.dart';
 import '../core/paths.dart';
 import '../core/platform.dart';
-import 'player_providers.dart' show audioHandlerProvider, onlineEntriesProvider;
+import '../core/storage_volumes.dart' show effectiveLocation, sdRootOf;
 import '../data/db/app_database.dart';
 import '../data/repositories/folder_repository.dart';
 import '../services/import/playlist_import_service.dart' show parseImportTag;
+import '../services/online/android_yt_dlp_service.dart';
 import '../services/online/direct_search_service.dart';
 import '../services/online/download_index.dart';
 import '../services/online/download_queue.dart';
 import '../services/online/innertube_client.dart';
-import '../core/storage_volumes.dart' show effectiveLocation, sdRootOf;
 import '../services/online/media_publisher.dart';
 import '../services/online/retry_policy.dart';
-import '../services/online/android_yt_dlp_service.dart';
+import '../services/online/youtube_service.dart';
 import '../services/online/yt_dlp_process_service.dart';
 import '../services/online/yt_dlp_version.dart';
-import '../services/online/youtube_service.dart';
 import '../services/stream/stream_promoter.dart' show StreamPromoteException;
 import 'database_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart';
+import 'pending_playlist_adds.dart' show addToPlaylistTag, parseAddToPlaylistTag;
+import 'player_providers.dart' show audioHandlerProvider, onlineEntriesProvider;
+import 'settings_providers.dart';
+import 'stream_providers.dart' show streamPromoterProvider;
 import 'yt_dlp_update_providers.dart' show locateYtDlp, ytDlpUpdateProvider;
 import 'ytm_catalog_providers.dart' show ytmCatalogProvider;
-import 'settings_providers.dart';
-import 'pending_playlist_adds.dart' show addToPlaylistTag, parseAddToPlaylistTag;
-import 'stream_providers.dart' show streamPromoterProvider;
 
 /// The videos of a pasted playlist or channel address, read once per address.
 final playlistListingProvider =
@@ -156,13 +157,7 @@ Future<Folder> libraryFolderFor(FolderRepository repo, String dir, String librar
 /// download that was interrupted (app killed) and will never be completed.
 /// Never call it while downloads are running.
 Future<void> removeStalePartFiles(Directory dir) async {
-  try {
-    await for (final e in dir.list()) {
-      if (e is File && e.path.endsWith('.part')) await e.delete();
-    }
-  } on FileSystemException catch (e, st) {
-    AppLog.w('stale .part cleanup failed: ${dir.path}', e, st);
-  }
+  await PartFile.sweep(dir);
 }
 
 class DownloadsNotifier extends Notifier<List<DownloadItem>> {

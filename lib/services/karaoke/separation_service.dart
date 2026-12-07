@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
-import '../net/http_factory.dart';
 import '../../core/app_log.dart';
+import '../../core/files/file_hash.dart';
+import '../../core/files/part_file.dart';
+import '../net/http_factory.dart';
 import '../stream/stream_cache.dart';
 import '../stream/stream_key.dart';
 
@@ -296,8 +297,8 @@ class SeparationService extends ChangeNotifier {
     _active = true;
     final baseKey = karaokeFileKey('base', key);
     final voiceKey = karaokeFileKey('voice', key);
-    File partOf(String k) =>
-        File(p.join(cache.dir.path, '${streamFileName(k)}.wav.part'));
+    PartFile partOf(String k) =>
+        PartFile.at(p.join(cache.dir.path, '${streamFileName(k)}.wav'));
     final parts = [partOf(baseKey), partOf(voiceKey)];
     try {
       _set(key, const SeparationState(SeparationPhase.model));
@@ -312,8 +313,8 @@ class SeparationService extends ChangeNotifier {
       if (stale()) return _drop(key);
       await separator.separate(
         input: input,
-        output: parts[0].path,
-        voiceOutput: parts[1].path,
+        output: parts[0].file.path,
+        voiceOutput: parts[1].file.path,
         vocals: p.join(dir.path, 'vocals.onnx'),
         accompaniment: p.join(dir.path, 'accompaniment.onnx'),
         onProgress: (f) {
@@ -327,8 +328,8 @@ class SeparationService extends ChangeNotifier {
       cache.pin(baseKey);
       final File f;
       try {
-        f = await cache.put(baseKey, parts[0], trim: false);
-        await cache.put(voiceKey, parts[1]);
+        f = await cache.put(baseKey, parts[0].file, trim: false);
+        await cache.put(voiceKey, parts[1].file);
       } finally {
         cache.unpin(baseKey);
       }
@@ -349,11 +350,7 @@ class SeparationService extends ChangeNotifier {
     } finally {
       _active = false;
       for (final part in parts) {
-        try {
-          if (await part.exists()) await part.delete();
-        } on FileSystemException catch (e, st) {
-          AppLog.w('separation: cannot delete ${part.path}', e, st);
-        }
+        await part.abort();
       }
     }
   }
@@ -407,8 +404,8 @@ class SeparationService extends ChangeNotifier {
     }
     final voice = await cache.fileFor(voiceKey);
     if (voice == null) return const MixResult(MixStatus.failed);
-    final part = File(
-      p.join(cache.dir.path, '${streamFileName(mixKey)}.wav.part'),
+    final part = PartFile.at(
+      p.join(cache.dir.path, '${streamFileName(mixKey)}.wav'),
     );
     _mixing++;
     notifyListeners();
@@ -421,9 +418,9 @@ class SeparationService extends ChangeNotifier {
         base: base.path,
         voice: voice.path,
         level: step / 20,
-        output: part.path,
+        output: part.file.path,
       );
-      final f = await cache.put(mixKey, part);
+      final f = await cache.put(mixKey, part.file);
       unawaited(cache.touch(baseKey));
       unawaited(cache.touch(voiceKey));
       return MixResult(MixStatus.file, f.path);
@@ -432,11 +429,7 @@ class SeparationService extends ChangeNotifier {
       cache.unpin(voiceKey);
       _mixing--;
       if (!_disposed) notifyListeners();
-      try {
-        if (await part.exists()) await part.delete();
-      } on FileSystemException catch (e, st) {
-        AppLog.w('separation: cannot delete ${part.path}', e, st);
-      }
+      await part.abort();
     }
   }
 
@@ -588,25 +581,21 @@ class SeparationService extends ChangeNotifier {
       final file = File(p.join(dir.path, e.key));
       final base = i++ / models.length;
       if (await file.exists()) continue;
-      final part = File('${file.path}.part');
+      final part = PartFile.at(file.path);
       try {
         await _download(
           '$_modelBase/${e.key}',
-          part.path,
+          part.file.path,
           token,
           (f) => onProgress(base + f / models.length),
         );
-        final actual = (await sha256.bind(part.openRead()).first).toString();
+        final actual = await sha256OfFile(part.file.path);
         if (actual != e.value) {
           throw StateError('${e.key}: expected ${e.value} got $actual');
         }
-        await part.rename(file.path);
+        await part.commit();
       } finally {
-        try {
-          if (await part.exists()) await part.delete();
-        } on FileSystemException catch (err, st) {
-          AppLog.w('separation: cannot delete ${part.path}', err, st);
-        }
+        await part.abort();
       }
     }
     onProgress(1);
