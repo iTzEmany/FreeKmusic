@@ -14,7 +14,6 @@ import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/screens/online/online_album_screen.dart';
 import 'package:codecore/ui/screens/youtube/online_results.dart';
 
-import 'dart:io';
 
 import 'package:codecore/providers/dislike_store_provider.dart';
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
@@ -24,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
+import '../support/temp_dir.dart';
 
 // 92.2 (source tag) and 92.3 (Artisti and Album rows) on the online results.
 
@@ -250,7 +250,7 @@ void main() {
       'a blocked artist shows the lock on the card and in the Artisti row',
       (tester) async {
         final store = DislikeStore(
-          file: () async => File('/nonexistent/dislikes.json'),
+          file: tempFileFn('dislikes.json'),
         );
         await tester.runAsync(store.load);
         store

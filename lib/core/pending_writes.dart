@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'app_log.dart';
 
 /// Tracks fire-and-forget background writes so teardown (app exit, tests) can wait for them:
@@ -20,6 +22,11 @@ class PendingWrites {
         .whenComplete(() => _pending.remove(t));
     _pending.add(t);
   }
+
+  /// Drops the tracking of every future (the writes keep running). Tests only: futures created in a widget
+  /// test's FakeAsync zone never complete in real time and would make every later [drain] wait.
+  @visibleForTesting
+  static void forgetAll() => _pending.clear();
 
   /// Waits for every tracked future, including ones added meanwhile; gives up (logging) after [timeout].
   static Future<void> drain({Duration timeout = const Duration(seconds: 2)}) async {

@@ -581,11 +581,12 @@ void main() {
     test('a download root without a trailing separator does not match a sibling folder', () async {
       final root = p.join('/Music', 'FreeKmusic'); // `\Music\...` on Windows: the prefixes use the host separator
       await repo.upsertBatch([row(p.join(root, 'a.mp3'), 'in'), row(p.join('${root}2', 'b.mp3'), 'out')]);
+      final dlFile = tempFile('downloads.json');
       final c = ProviderContainer(overrides: [
         trackRepositoryProvider.overrideWithValue(repo),
         downloadRootsProvider.overrideWithValue(AsyncData(<String>[root])),
         downloadFolderIdProvider.overrideWith((ref) async => null),
-        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(File('/nonexistent/downloads.json'))),
+        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(dlFile)),
       ]);
       addTearDown(c.dispose);
       c.listen(downloadedNoPlaylistProvider(const TrackQuery()), (_, _) {});
@@ -598,11 +599,12 @@ void main() {
         row('/d/c.mp3', 'Café', folderId: 1),
         row('/d/z.mp3', 'Zzz', folderId: 1),
       ]);
+      final dlFile = tempFile('downloads.json');
       final c = ProviderContainer(overrides: [
         trackRepositoryProvider.overrideWithValue(repo),
         downloadRootsProvider.overrideWithValue(const AsyncData(<String>[])),
         downloadFolderIdProvider.overrideWith((ref) async => 1),
-        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(File('/nonexistent/downloads.json'))),
+        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(dlFile)),
       ]);
       addTearDown(c.dispose);
       const q = TrackQuery(text: 'CAFE');

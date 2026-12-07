@@ -119,6 +119,7 @@ void main() {
         isTrue,
       );
     },
+    skip: Platform.isWindows ? 'needs a POSIX sh' : false,
   );
 
   test('Android sends the URI over the channel; a failing channel or odd path gives false', () async {

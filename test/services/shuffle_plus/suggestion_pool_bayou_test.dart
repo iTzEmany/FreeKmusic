@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import '../../support/suggestion_gate_fake.dart';
 
@@ -9,10 +8,11 @@ import 'package:codecore/services/online/ytm_radio_parser.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 Future<SuggestionCandidate?> suggest(int ms) async {
   final log = SuggestionLog(
-    file: () async => File('/nonexistent/none.json'),
+    file: tempFileFn('none.json'),
     now: () => DateTime.utc(2026, 1, 1),
     writeDelay: const Duration(days: 1),
   );

@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 const _titles = [
   'Aspetto e lingua',
@@ -117,11 +118,12 @@ void main() {
 
   testWidgets('downloads are in one page: Online has location, quality, format, parallel and rate; Library has none', (t) async {
     _size(t, 400, 3000);
+    final cedict = tempFile('cedict.gz').path;
     final h = await Harness.create(t);
     await h.pump(
       t,
       const Scaffold(body: SettingsScreen(initial: SettingsPage.online)),
-      extraOverrides: [cedictPathProvider.overrideWith((_) => '/nonexistent/cedict.gz')],
+      extraOverrides: [cedictPathProvider.overrideWith((_) => cedict)],
     );
     expect(find.text('Download'), findsOneWidget);
     expect(find.text('Qualità download'), findsOneWidget);

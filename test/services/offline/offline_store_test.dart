@@ -105,7 +105,7 @@ void main() {
     await store.clear();
     expect(sentinel.readAsStringSync(), 'keep me');
     expect(root.listSync(), isEmpty);
-  });
+  }, skip: Platform.isWindows ? 'symlinks need privileges on Windows' : false);
 
   test('a row naming a path outside the area is dropped without deleting the target', () async {
     await db.customStatement("INSERT INTO offline_files VALUES ('$k1', '${sentinel.path}', 7, 0, 1)");
@@ -205,7 +205,7 @@ void main() {
     await other.clear();
     await other.reconcile({}, atStart: true);
     expect(sentinel.existsSync(), isTrue);
-  });
+  }, skip: Platform.isWindows ? 'symlinks need privileges on Windows' : false);
 
   test('start-up sweep also takes the link of a row dropped in the same call', () async {
     await OfflineRepository(db).upsert(k1, fileName: 'youtube_aaaaaaaaaaa.m4a', bytes: 1, source: 0);
@@ -214,5 +214,5 @@ void main() {
     await store.reconcile({k1}, atStart: true);
     expect(FileSystemEntity.typeSync(link.path, followLinks: false), FileSystemEntityType.notFound);
     expect(sentinel.existsSync(), isTrue);
-  });
+  }, skip: Platform.isWindows ? 'symlinks need privileges on Windows' : false);
 }

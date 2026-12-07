@@ -442,7 +442,7 @@ void main() {
       expect(r.files[0].note, isNot(kNoteAlreadyThere));
       expect(r.files[0].dest, isNot(p.join(music, 'a.mp3')));
       expect(outside.readAsBytesSync(), [1, 2, 3]);
-    });
+    }, skip: Platform.isWindows ? 'symlinks need privileges on Windows' : false);
   });
 
   test('collision where the free name is a directory and a failed rename leave no .part', () async {

@@ -278,7 +278,7 @@ void main() {
     Process.runSync('chmod', ['700', root.path]);
     expect(n, 2);
     expect(await store.fileFor(k2), isNotNull);
-  });
+  }, skip: Platform.isWindows ? 'chmod does not make a folder read-only on Windows' : false);
 }
 
 

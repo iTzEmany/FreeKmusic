@@ -42,6 +42,8 @@ class Harness {
   Harness._(this.db, this.handler, this.backend, this.store);
 
   final AppDatabase db;
+  // Never loaded and never created (no tempDir here: its drain would wait on futures stuck in FakeAsync).
+  final _downloadsFile = File('${Directory.systemTemp.path}/fkm_harness_none_${identityHashCode(Object())}/downloads.json');
   final CodecoreAudioHandler handler;
   final FakeBackend backend;
   final SettingsStore store;
@@ -105,7 +107,7 @@ class Harness {
         smartMixProvider.overrideWith((ref, _) => const Stream.empty()),
         downloadFolderIdProvider.overrideWith((ref) async => downloadFolderId),
         // Not loaded (no file I/O on fake time); a test that needs its own passes it as an extra.
-        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(File('/nonexistent/downloads.json'))),
+        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(_downloadsFile)),
         // The real one reads the app support folder (no plugin in tests).
         romanizationProvider.overrideWith(
           (ref, id) => AsyncData(romanization),

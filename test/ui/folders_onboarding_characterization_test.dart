@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 
+// Never created or written: the scan must fail to open it (on Windows it is C:\nonexistent, absent too).
 const _gone = '/nonexistent/codecore-folders-test';
 
 Future<void> _settle(WidgetTester tester) async {

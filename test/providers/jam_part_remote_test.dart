@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -10,6 +9,7 @@ import 'package:codecore/services/jam/remote/jam_remote_items.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   late AppDatabase db;
@@ -21,6 +21,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
+    final dlFile = tempFile('dl.json');
     ids = [
       for (final t in ['Alpha', 'Beta', 'Gamma'])
         await db.into(db.tracks).insert(TracksCompanion.insert(
@@ -39,7 +40,7 @@ void main() {
       ownId: () => 'g',
       tracks: () => TrackRepository(db),
       queries: () => LibraryQueries(db),
-      downloads: () async => DownloadIndex(File('/nonexistent/dl.json')),
+      downloads: () async => DownloadIndex(dlFile),
       remoteItems: () => JamRemoteItems((t) async {
         if (throwFor.contains(t.title)) throw StateError('offline');
         return vids[t.title];
