@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math';
 import 'dart:isolate';
 
 import 'package:drift/drift.dart';
@@ -11,6 +10,7 @@ import '../../services/backup/track_resolver.dart';
 import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
 import 'track_repository.dart';
+import '../db/chunked.dart';
 
 class TablesMergeReport {
   int playsAdded = 0;
@@ -240,10 +240,7 @@ Future<void> _covers(
   if (wanted.isEmpty) return;
   // Chunks: SQLite caps the variables of one statement (32766).
   final ids = wanted.keys.toList();
-  final rows = <Track>[];
-  for (var i = 0; i < ids.length; i += 500) {
-    rows.addAll(await (db.select(db.tracks)..where((t) => t.id.isIn(ids.sublist(i, min(i + 500, ids.length))))).get());
-  }
+  final rows = await inChunks(ids, (c) => (db.select(db.tracks)..where((t) => t.id.isIn(c))).get());
   for (final t in rows) {
     if (t.hasCover || t.coverKey != null) continue;
     final r = wanted[t.id]!;

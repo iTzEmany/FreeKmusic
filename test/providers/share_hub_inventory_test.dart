@@ -114,16 +114,17 @@ void main() {
     expect(await db.select(db.deviceInventories).get(), isEmpty);
   });
 
-  test('a broken inventory still gives a plan and saves nothing', () async {
+  test('a bad entry is skipped: the plan adds nothing from it, the rest of the inventory is kept (D-976)', () async {
     await setUpHub();
     client.inventory = () => _inv([
           {'title': 5},
+          ...good,
         ]);
     final hub = c.read(shareHubProvider.notifier);
     final plan = await hub.planPlaylistSync(device());
     await hub.applyPlaylistSync(plan);
     expect(plan.toAdd, isEmpty);
-    expect(await db.select(db.deviceInventories).get(), isEmpty);
+    expect(await saved(), 1, reason: 'the good entry survives, the bad one is dropped');
   });
 
   test('a revoke during the fetch is not undone by the late save', () async {

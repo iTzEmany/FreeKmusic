@@ -1,5 +1,5 @@
+import '../../core/text/song_key.dart';
 import '../../core/audio_format.dart';
-import '../import/track_matcher.dart';
 import '../../core/artist_key.dart';
 
 /// Two durations this close (ms; 3 s, one value for the finder and the library check) are the same recording.
@@ -120,7 +120,7 @@ List<DuplicateGroup> findDuplicates(
       final first = byHash.putIfAbsent(h, () => i);
       if (first != i) union(first, i);
     }
-    final title = matchTitleKey(e.title);
+    final title = songKey(e.title);
     final artist = artistKey(e.artist);
     if (title.isNotEmpty && artist.isNotEmpty) {
       (byName['$title|$artist'] ??= []).add(i);
@@ -150,8 +150,8 @@ List<DuplicateGroup> findDuplicates(
   }
   out.sort((a, b) {
     if (a.exact != b.exact) return a.exact ? -1 : 1;
-    final byTitle = matchTitleKey(a.proposed.title)
-        .compareTo(matchTitleKey(b.proposed.title));
+    final byTitle = songKey(a.proposed.title)
+        .compareTo(songKey(b.proposed.title));
     return byTitle != 0 ? byTitle : a.proposed.id.compareTo(b.proposed.id);
   });
   return out;

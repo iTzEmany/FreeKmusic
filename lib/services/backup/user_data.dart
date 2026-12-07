@@ -1,8 +1,35 @@
+import '../../core/app_log.dart';
 import '../../core/clock.dart';
+import '../../core/share/track_ref.dart';
 import '../../data/db/tables.dart' show kTombstoneMaxFuture;
 import '../../data/repositories/favorite_collections_repository.dart'
     show favoriteAlbumKey;
 import '../online/credits.dart';
+
+export '../../core/share/track_ref.dart' show TrackRef, kMaxKeyLength;
+
+/// A backup restore never fails for one bad entry: a malformed ref is skipped and logged (no length caps: the
+/// app wrote the backup from uncapped tags).
+TrackRef? _refOrLog(Object? j) {
+  final r = TrackRef.tryParse(j, capped: false);
+  if (r == null) AppLog.w('backup: malformed track ref skipped');
+  return r;
+}
+
+/// One backup track entry, or null (logged) when it is not a map, its ref is bad or a nested field breaks.
+TrackUserData? _trackOrLog(Object? t) {
+  if (t is! Map<String, dynamic>) {
+    AppLog.w('backup: track entry is not a map, skipped');
+    return null;
+  }
+  if (_refOrLog(t['ref']) == null) return null;
+  try {
+    return TrackUserData.fromJson(t);
+  } on Object catch (e) {
+    AppLog.w('backup: malformed track entry skipped: $e');
+    return null;
+  }
+}
 
 /// Portable user data: everything the user created, with tracks referenced by
 /// relative path + title/artist/duration instead of the local DB id.
@@ -10,54 +37,6 @@ const kUserDataFormat = 1;
 
 Map<String, Object?> _nonNull(Map<String, Object?> m) =>
     {for (final e in m.entries) if (e.value != null) e.key: e.value};
-
-class TrackRef {
-  const TrackRef({
-    required this.title,
-    this.folder,
-    this.relPath,
-    this.artist,
-    this.durationMs = 0,
-    this.sha256,
-    this.streamKey,
-  });
-
-  /// Root folder the track was found under. For a track outside every folder
-  /// it holds the absolute file path and [relPath] is null.
-  final String? folder;
-
-  /// Path relative to [folder] (`/` separators).
-  final String? relPath;
-  final String title;
-  final String? artist;
-  final int durationMs;
-  final String? sha256;
-
-  /// `<source>:<id>` of a streamed track kept in a playlist (its shadow row, D-524);
-  /// then [folder] and [relPath] are null. Absent in older backups, and an older app
-  /// ignores it and finds the track by title and artist.
-  final String? streamKey;
-
-  Map<String, Object?> toJson() => _nonNull({
-        'streamKey': streamKey,
-        'folder': folder,
-        'relPath': relPath,
-        'title': title,
-        'artist': artist,
-        'durationMs': durationMs,
-        'sha256': sha256,
-      });
-
-  factory TrackRef.fromJson(Map<String, dynamic> j) => TrackRef(
-        folder: j['folder'] as String?,
-        relPath: j['relPath'] as String?,
-        title: j['title'] as String? ?? '',
-        artist: j['artist'] as String?,
-        durationMs: (j['durationMs'] as num?)?.toInt() ?? 0,
-        sha256: j['sha256'] as String?,
-        streamKey: j['streamKey'] as String?,
-      );
-}
 
 /// Title and tags the user changed by hand (`userEdited`).
 class TrackEditData {
@@ -177,22 +156,20 @@ class TrackUserData {
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
-        ref: TrackRef.fromJson(j['ref'] as Map<String, dynamic>),
-        favorite: j['favorite'] as bool? ?? false,
+        ref: TrackRef.fromJson(j['ref'] as Map<String, dynamic>, capped: false),
+        favorite: j['favorite'] == true,
         saved: j['saved'] == true,
         album: j['album'] is String ? j['album'] as String : null,
         addedAt: (j['addedAt'] is num) ? (j['addedAt'] as num).toInt() : null,
         albumBrowseId: j['albumBrowseId'] is String && _browseIdRe.hasMatch(j['albumBrowseId'] as String) ? j['albumBrowseId'] as String : null,
-        edit: j['edit'] == null
-            ? null
-            : TrackEditData.fromJson(j['edit'] as Map<String, dynamic>),
-        lyricsPlain: j['lyricsPlain'] as String?,
-        lyricsSynced: j['lyricsSynced'] as String?,
-        curiosities: j['curiosities'] as String?,
-        romanization: j['romanization'] as String?,
-        handWritten: j['handWritten'] as bool? ?? false,
-        playCount: (j['playCount'] as num?)?.toInt() ?? 0,
-        lastPlayedAt: (j['lastPlayedAt'] as num?)?.toInt(),
+        edit: j['edit'] is Map<String, dynamic> ? TrackEditData.fromJson(j['edit'] as Map<String, dynamic>) : null,
+        lyricsPlain: j['lyricsPlain'] is String ? j['lyricsPlain'] as String : null,
+        lyricsSynced: j['lyricsSynced'] is String ? j['lyricsSynced'] as String : null,
+        curiosities: j['curiosities'] is String ? j['curiosities'] as String : null,
+        romanization: j['romanization'] is String ? j['romanization'] as String : null,
+        handWritten: j['handWritten'] == true,
+        playCount: j['playCount'] is num ? (j['playCount'] as num).toInt() : 0,
+        lastPlayedAt: j['lastPlayedAt'] is num ? (j['lastPlayedAt'] as num).toInt() : null,
         credits: parseCreditList(j['credits'], max: 2000),
         details: j['details'] is Map ? TrackDetails.fromJson(j['details'] as Map) : null,
         genres: [for (final g in (j['genres'] as List? ?? const [])) if (g is String && g.trim().isNotEmpty) g],
@@ -240,7 +217,7 @@ class PlaylistData {
         uuid: j['uuid'] as String?,
         items: [
           for (final i in (j['items'] as List? ?? const []))
-            TrackRef.fromJson(i as Map<String, dynamic>),
+            ?_refOrLog(i),
         ],
       );
 }
@@ -470,9 +447,6 @@ class ArtistImageData {
       : null;
 }
 
-/// Longest key or title read from another device or a backup (honest ones are far shorter).
-const kMaxKeyLength = 512;
-
 /// A date from outside (epoch ms) as an int; null when it is not a finite number, is <= 0 or is more than
 /// [kTombstoneMaxFuture] ahead (a wrong clock must not win every comparison).
 int? sanePastDate(Object? v) {
@@ -577,7 +551,7 @@ class UserData {
       createdAt: (j['createdAt'] as num?)?.toInt() ?? 0,
       tracks: [
         for (final t in (j['tracks'] as List? ?? const []))
-          TrackUserData.fromJson(t as Map<String, dynamic>),
+          ?_trackOrLog(t),
       ],
       playlists: [
         for (final p in (j['playlists'] as List? ?? const []))

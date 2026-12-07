@@ -9,6 +9,7 @@ import '../repositories/not_duplicate_repository.dart';
 import '../repositories/track_marks_repository.dart';
 import 'pref_keys.dart';
 import 'settings_store.dart';
+import 'package:codecore/data/db/chunked.dart';
 
 /// Device-bound: the schema version whose per-track preferences are in the database (absent = copy them).
 const idPrefsImportedKey = PrefKeys.idPrefsImported;
@@ -156,8 +157,7 @@ class LegacyIdPrefsImport {
   Future<Set<int>> _existing(Set<int> ids) async {
     final list = ids.toList();
     final out = <int>{};
-    for (var i = 0; i < list.length; i += 500) {
-      final chunk = list.sublist(i, i + 500 > list.length ? list.length : i + 500);
+    for (final chunk in chunked(list)) {
       final rows = await _db
           .customSelect(
             'SELECT id FROM tracks WHERE id IN (${List.filled(chunk.length, '?').join(',')})',

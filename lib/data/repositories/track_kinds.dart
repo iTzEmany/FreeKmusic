@@ -6,6 +6,7 @@ import '../db/app_database.dart';
 /// `tracks.kind` values. Library views filter [libraryRowSql] (files, and saved streams); history and stats
 /// use [listenKinds]; a shadow row (a streamed track cached for playback) is
 /// never shown in the library.
+/// The column stays INTEGER: these values are stored, never change them (pinned by test/data/track_kind_values_test.dart).
 const kMusicKind = 0;
 const kEpisodeKind = 1;
 const kStreamKind = 2;

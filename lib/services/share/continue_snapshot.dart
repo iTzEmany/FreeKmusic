@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../audio/play_queue.dart' show PlayRepeat;
 import '../backup/user_data.dart';
-import 'continue_limits.dart' show continueFileHeader;
+import 'continue_limits.dart' show continueFileHeader, kLeaseHexLength, kSecretHexLength;
 import 'playlist_sync.dart' show RemotePlaylist;
 
 /// Most tracks an instant carries (D-775); more are cut from the start of the queue.
@@ -17,8 +17,8 @@ const kMaxContinueName = 512;
 
 /// Where the departure serves the files the arrival lacks (D-779): its HTTP port (the host is the one the
 /// arrival reached it at), the lease and its secret (header `x-continue-file`).
-final _leaseRe = RegExp(r'^[0-9a-f]{16}$');
-final _secretRe = RegExp(r'^[0-9a-f]{48}$');
+final _leaseRe = RegExp('^[0-9a-f]{$kLeaseHexLength}\$');
+final _secretRe = RegExp('^[0-9a-f]{$kSecretHexLength}\$');
 
 class ContinueLanInfo {
   const ContinueLanInfo({required this.port, required this.lease, required this.secret, this.servable});
@@ -131,7 +131,10 @@ class ContinueSnapshot {
         contextName: contextName, volume: volume, lan: l, paths: paths, dropped: dropped,
       );
 
-  TrackRef get current => tracks[index];
+  TrackRef get current {
+    assert(index < tracks.length);
+    return tracks[index];
+  }
   String get title => current.title;
   String? get artist => current.artist;
 

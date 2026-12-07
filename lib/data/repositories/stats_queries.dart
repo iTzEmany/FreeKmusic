@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import 'library_queries.dart' show albumCoverSql;
 import 'track_kinds.dart';
 import '../../core/artist_key.dart';
 
@@ -310,7 +311,7 @@ class StatsQueries {
         ? const <String, String?>{}
         : {
             for (final r in await _q(
-              'SELECT album_key, COALESCE(MIN(CASE WHEN cover_source = 1 THEN cover_key END), MIN(CASE WHEN cover_source = 0 THEN cover_key END), MIN(cover_key)) AS cover FROM tracks WHERE album_key IN '
+              'SELECT album_key, $albumCoverSql AS cover FROM tracks WHERE album_key IN '
               '(${List.filled(albumEntries.length, '?').join(',')}) GROUP BY album_key',
               [for (final e in albumEntries) Variable.withString(e.key)],
             ))

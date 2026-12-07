@@ -1,8 +1,8 @@
+import '../core/text/song_key.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../data/db/app_database.dart' show Track;
-import '../services/import/track_matcher.dart' show libraryTitleKey;
 import '../services/online/ytm_artist.dart' show YtmSongShelf;
 import 'artist_shelves_providers.dart';
 import '../services/online/youtube_service.dart' show YtResult;
@@ -71,13 +71,13 @@ final artistAllSongsProvider = FutureProvider.autoDispose
       ];
       final byTitle = <String, Track>{};
       for (final t in local.reversed) {
-        byTitle[libraryTitleKey(t.title)] = t; // first of the list wins
+        byTitle[songKey(t.title, edition: true)] = t; // first of the list wins
       }
       final used = <int>{};
       final seen = <String>{};
       final items = <MixItem>[];
       for (final r in top) {
-        final k = libraryTitleKey(r.title);
+        final k = songKey(r.title, edition: true);
         if (!seen.add(k)) continue;
         final t = byTitle[k];
         if (t == null) {

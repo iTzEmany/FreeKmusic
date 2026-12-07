@@ -191,7 +191,7 @@ class OnlineEntries {
       userEdited: false,
       missing: false,
       ignored: false,
-      kind: 0,
+      kind: kMusicKind,
       addedAt: e.addedAt.millisecondsSinceEpoch,
       playCount: 0,
     );
@@ -215,7 +215,7 @@ class OnlineEntries {
         userEdited: false,
         missing: false,
         ignored: false,
-        kind: 0,
+        kind: kMusicKind,
         addedAt: _now().millisecondsSinceEpoch,
         playCount: 0,
       );
@@ -238,7 +238,7 @@ class OnlineEntries {
         userEdited: false,
         missing: false,
         ignored: false,
-        kind: 0,
+        kind: kMusicKind,
         addedAt: e.addedAt.millisecondsSinceEpoch,
         playCount: 0,
       );

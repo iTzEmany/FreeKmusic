@@ -1,9 +1,9 @@
+import '../core/text/song_key.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../core/artist_key.dart' show matchKey;
 import '../data/db/app_database.dart' show Track;
-import '../services/import/track_matcher.dart' show libraryTitleKey;
 import '../services/online/external_collection.dart' show ExternalTrack, TrackNotFound, TrackReady, TrackReadyLibrary, TrackReadyOnline;
 import '../services/online/shared_text.dart' show ShazamShare;
 import '../services/online/youtube_service.dart' show YtResult;
@@ -89,10 +89,10 @@ class ShazamInbox {
       pid = await playlists.create(kShazamPlaylistName);
       await store.writeShazamPlaylistUuid((await playlists.uuidOf(pid))!);
     }
-    final key = '${libraryTitleKey(title)}|${matchKey(artist)}';
+    final key = '${songKey(title, edition: true)}|${matchKey(artist)}';
     final rows = await playlists.watchTracks(pid).first;
     // Before ensureStreamRow: a duplicate leaves no unused shadow row.
-    if (rows.any((t) => '${libraryTitleKey(t.title)}|${matchKey(t.artist ?? '')}' == key)) {
+    if (rows.any((t) => '${songKey(t.title, edition: true)}|${matchKey(t.artist ?? '')}' == key)) {
       return ShazamDuplicate(title);
     }
     final id = lib?.id ?? await tracks.ensureStreamRow(online!);

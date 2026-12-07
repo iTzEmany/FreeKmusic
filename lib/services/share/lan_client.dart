@@ -5,10 +5,10 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
+import '../../core/share/track_ref.dart';
 import '../../core/text_utils.dart';
 import '../net/http_factory.dart';
 import '../online/youtube_service.dart' show DownloadProgress;
@@ -45,10 +45,17 @@ class RemoteTrack {
     this.meta,
   });
 
-  factory RemoteTrack.fromJson(Map<String, dynamic> j) => RemoteTrack(
+  factory RemoteTrack.fromJson(Map<String, dynamic> j) {
+    // Same type and length checks as a track reference.
+    final ref = TrackRef.tryParse({'title': j['title'], 'artist': j['artist']});
+    if (ref == null) throw const FormatException('malformed track');
+    return RemoteTrack._(j, ref);
+  }
+
+  factory RemoteTrack._(Map<String, dynamic> j, TrackRef ref) => RemoteTrack(
         id: j['id'] as int,
-        title: j['title'] as String? ?? '',
-        artist: j['artist'] as String?,
+        title: ref.title,
+        artist: ref.artist,
         album: j['album'] as String?,
         sizeBytes: (j['sizeBytes'] as num?)?.toInt() ?? 0,
         durationMs: (j['durationMs'] as num?)?.toInt() ?? 0,
@@ -296,6 +303,16 @@ class LanClient {
     }
   }
 
+  /// One malformed entry (bad types, over-cap fields) is skipped, never fails the whole manifest.
+  static RemoteTrack? _remoteOrNull(Map<String, dynamic> e) {
+    try {
+      return RemoteTrack.fromJson(e);
+    } on Object catch (err) {
+      AppLog.w('lan: manifest entry skipped: $err');
+      return null;
+    }
+  }
+
   Future<List<RemoteTrack>> manifest(String host, int port, String pin,
       {CancelToken? cancel}) async {
     try {
@@ -306,7 +323,8 @@ class LanClient {
       if (data is! List) throw const LanException(LanError.failed);
       return [
         for (final e in data)
-          if (e is Map<String, dynamic>) RemoteTrack.fromJson(e),
+          if (e is Map<String, dynamic>)
+            ?_remoteOrNull(e),
       ];
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) rethrow;
@@ -489,5 +507,4 @@ class LanClient {
     if (await f.exists()) await f.delete();
   }
 
-  static String fileNameOf(String path) => p.basename(path);
 }

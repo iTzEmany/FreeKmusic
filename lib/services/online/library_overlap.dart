@@ -1,6 +1,6 @@
+import '../../core/text/song_key.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../../data/repositories/library_queries.dart' show ArtistSummary;
-import '../import/track_matcher.dart' show libraryTitleKey;
 import 'youtube_service.dart' show YtResult;
 import '../../core/artist_key.dart';
 
@@ -23,13 +23,13 @@ ArtistSummary? localArtistFor(String name, List<ArtistSummary> artists) {
 /// there even when they came from a file or from another video.
 class LibraryOverlap {
   LibraryOverlap(Iterable<Track> artistTracks)
-    : _titles = {for (final t in artistTracks) libraryTitleKey(t.title)};
+    : _titles = {for (final t in artistTracks) songKey(t.title, edition: true)};
 
   final Set<String> _titles;
 
   /// Same title (remaster, feat. and edition tags ignored): the artist is
   /// already the same, so the length does not matter (D-389).
-  bool owns(YtResult r) => _titles.contains(libraryTitleKey(r.title));
+  bool owns(YtResult r) => _titles.contains(songKey(r.title, edition: true));
 }
 
 /// Whether [r] is one of [artistTracks] (see [LibraryOverlap.owns]).

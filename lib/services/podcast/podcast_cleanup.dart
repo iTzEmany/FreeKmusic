@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../data/repositories/podcast_repository.dart';
 import 'episode_downloader.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// Deletes the files of episodes that were heard long enough ago, for the
 /// podcasts whose «delete heard episodes after N days» is on (off by default).
@@ -42,7 +43,7 @@ class PodcastCleanup {
         final heardAt = e.playedAt;
         if (!e.played || heardAt == null || nowMs - heardAt < limit) continue;
         if (busy.contains(t.id)) continue;
-        if (t.kind != 1 || !p.isWithin(baseDir, t.path)) {
+        if (t.kind != kEpisodeKind || !p.isWithin(baseDir, t.path)) {
           AppLog.w(
             'podcast cleanup skipped ${t.path}: not an episode file of ours',
           );

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import '../db/chunked.dart';
 
 /// The Registro on disk: one row per thing that ended, kept for [keep].
 class ActivityLogRepository {
@@ -79,12 +80,7 @@ class ActivityLogRepository {
 
   /// The rows with these [ids], [chunk] at a time (SQLite caps the variables of a query).
   Future<List<ActivityLogRow>> byIds(List<int> ids, {int chunk = 500}) async {
-    final rows = <ActivityLogRow>[];
-    for (var i = 0; i < ids.length; i += chunk) {
-      final part = ids.sublist(i, i + chunk > ids.length ? ids.length : i + chunk);
-      rows.addAll(await (_db.select(_db.activityLogRows)..where((r) => r.id.isIn(part))).get());
-    }
-    return rows;
+    return inChunks(ids, (part) => (_db.select(_db.activityLogRows)..where((r) => r.id.isIn(part))).get(), chunk);
   }
 
   /// Fires when the table changes (a row added, dropped or cleared).

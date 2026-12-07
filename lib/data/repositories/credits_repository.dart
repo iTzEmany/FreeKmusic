@@ -9,6 +9,7 @@ import '../../services/online/enrich_parts.dart';
 import '../../services/recognition/track_identity.dart';
 import '../db/app_database.dart';
 import 'light_tracks.dart';
+import '../db/chunked.dart';
 
 /// Credits and enrichment state of tracks. Writes only `track_credits` and
 /// `track_enrich`, never `tracks` (so the library list does not re-emit).
@@ -289,7 +290,7 @@ class CreditsRepository {
           final rec = decodeRec(r.read<String>('d'), id);
           if (rec?.identity != null) recs[id] = rec!;
         }
-        final tracks = await (_db.select(_db.tracks)..where((t) => t.id.isIn(recs.keys))).get();
+        final tracks = await inChunks(recs.keys, (c) => (_db.select(_db.tracks)..where((t) => t.id.isIn(c))).get());
         return [for (final t in tracks) (track: t, rec: recs[t.id]!)];
       });
 
@@ -312,8 +313,7 @@ class CreditsRepository {
     final details = <int, TrackDetails?>{};
     final all = ids.toSet().toList();
     // Chunks keep the IN list under SQLite's variable limit.
-    for (var i = 0; i < all.length; i += 500) {
-      final chunk = all.sublist(i, i + 500 > all.length ? all.length : i + 500);
+    for (final chunk in chunked(all)) {
       for (final c in await (_db.select(
         _db.trackCredits,
       )..where((c) => c.trackId.isIn(chunk))).get()) {

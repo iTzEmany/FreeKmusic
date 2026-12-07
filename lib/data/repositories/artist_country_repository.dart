@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'track_kinds.dart';
 import '../db/app_database.dart';
+import '../db/chunked.dart';
 
 /// `artist_countries` (D-390): the country of an artist, by `matchKey` of the
 /// main artist's name. A row with no country is "searched, not found".
@@ -30,8 +31,7 @@ class ArtistCountryRepository {
     final keys = artistKeys.toSet().toList();
     final out = <String, ArtistCountry>{};
     // SQLite caps the variables of one statement.
-    for (var i = 0; i < keys.length; i += 500) {
-      final chunk = keys.skip(i).take(500).toList();
+    for (final chunk in chunked(keys)) {
       final rows = await (_db.select(_db.artistCountries)..where((c) => c.artistKey.isIn(chunk))).get();
       for (final r in rows) {
         out[r.artistKey] = r;

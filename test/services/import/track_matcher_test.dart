@@ -1,3 +1,4 @@
+import 'package:codecore/core/text/song_key.dart';
 import 'package:codecore/core/import_row.dart';
 import 'package:codecore/services/import/track_matcher.dart';
 import 'package:codecore/services/online/youtube_service.dart';
@@ -49,7 +50,7 @@ void main() {
       'Idea 22 (Slowed + Reverb)': 'idea 22 slowed reverb',
     };
     for (final e in table.entries) {
-      test(e.key, () => expect(matchTitleKey(e.key), e.value));
+      test(e.key, () => expect(songKey(e.key), e.value));
     }
   });
 

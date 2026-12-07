@@ -1,5 +1,6 @@
+import '../../core/text/song_key.dart';
 import '../../core/import_row.dart' show ImportRow, LibraryEntryLite;
-import '../import/track_matcher.dart' show LibraryIndex, matchTitleKey;
+import '../import/track_matcher.dart' show LibraryIndex;
 import 'query_cleaner.dart';
 import 'query_intent.dart' show SearchIntent;
 import 'query_match.dart';
@@ -62,7 +63,7 @@ String _titleOf(YtResult r) =>
     r.artists.isNotEmpty ? r.title : cleanSearchQuery(r.title, r.channel).title;
 
 String _key(String title, String artist) =>
-    '${matchTitleKey(title)}|${artistKey(artist)}';
+    '${songKey(title)}|${artistKey(artist)}';
 
 final _dash = RegExp(r'\s[-–—]\s');
 

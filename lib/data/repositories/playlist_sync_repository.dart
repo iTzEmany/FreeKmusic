@@ -1,4 +1,3 @@
-import 'dart:math' show min;
 
 import 'package:drift/drift.dart';
 
@@ -22,6 +21,7 @@ import 'hidden_playlists.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
 import 'track_repository.dart';
+import '../db/chunked.dart';
 
 /// Reads the playlists in the shapes [planSync] needs, and writes a plan.
 class PlaylistSyncRepository {
@@ -76,7 +76,7 @@ class PlaylistSyncRepository {
   Future<List<TrackRef>> inventory() async {
     final folders = {for (final f in await _db.select(_db.folders).get()) f.id: f.path};
     final rows = await (_db.select(_db.tracks)
-          ..where((t) => t.kind.equals(0) & t.missing.equals(false) & t.ignored.equals(false))
+          ..where((t) => t.kind.equals(kMusicKind) & t.missing.equals(false) & t.ignored.equals(false))
           ..orderBy([(t) => OrderingTerm.asc(t.id)])
           ..limit(kMaxSyncItems))
         .get();
@@ -165,8 +165,7 @@ class PlaylistSyncRepository {
   Future<Map<int, TrackRef>> _refsOf(Set<int> ids) async {
     final folders = {for (final f in await _db.select(_db.folders).get()) f.id: f.path};
     final all = ids.toList(), out = <int, TrackRef>{};
-    for (var i = 0; i < all.length; i += 500) {
-      final chunk = all.sublist(i, min(i + 500, all.length));
+    for (final chunk in chunked(all)) {
       // Only the columns a reference needs: the lyrics of 20000 tracks would weigh megabytes.
       final t = _db.tracks;
       final rows = await (_db.selectOnly(t)
@@ -257,8 +256,7 @@ class PlaylistSyncRepository {
     final ids = [for (final e in remote) await idOf(e.ref)];
     final here = <int, Track>{};
     final wanted = {...ids.whereType<int>()}.toList();
-    for (var i = 0; i < wanted.length; i += 500) {
-      final chunk = wanted.sublist(i, min(i + 500, wanted.length));
+    for (final chunk in chunked(wanted)) {
       for (final t in await (_db.select(_db.tracks)..where((t) => t.id.isIn(chunk))).get()) {
         here[t.id] = t;
       }
@@ -317,8 +315,7 @@ class PlaylistSyncRepository {
   /// (as the backup restore does for the counters it brings), for the tracks [ids].
   Future<void> _refreshPlayStats(Iterable<int> ids) async {
     final all = {...ids}.toList();
-    for (var i = 0; i < all.length; i += 500) {
-      final chunk = all.sublist(i, min(i + 500, all.length));
+    for (final chunk in chunked(all)) {
       await _db.customUpdate(
         'UPDATE tracks SET '
         'play_count = MAX(play_count, (SELECT COUNT(*) FROM plays WHERE track_id = tracks.id)), '
@@ -384,7 +381,7 @@ class PlaylistSyncRepository {
     final entries = <LibraryEntryLite>[];
     final relPaths = <int, String>{};
     final hashes = <int, String>{};
-    final music = _db.select(_db.tracks)..where((t) => t.kind.equals(0));
+    final music = _db.select(_db.tracks)..where((t) => t.kind.equals(kMusicKind));
     for (final t in await music.get()) {
       entries.add(LibraryEntryLite(
           id: t.id,

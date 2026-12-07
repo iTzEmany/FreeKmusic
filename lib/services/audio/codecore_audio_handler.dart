@@ -1137,7 +1137,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _duration = d;
     _durOut.add(d);
     final t = _current;
-    if (d == null || t == null || t.kind != 1) return;
+    if (d == null || t == null || t.kind != kEpisodeKind) return;
     final ms = d.inMilliseconds;
     if (ms <= 0 || (ms - t.durationMs).abs() < 2000) return;
     _current = t.copyWith(durationMs: ms);
@@ -1503,7 +1503,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   void _forgetBookmarkOfFinished() {
     final finished = _current;
     if (finished == null || isStreamTrack(finished)) return;
-    if (finished.kind == 1) _markHeard(finished);
+    if (finished.kind == kEpisodeKind) _markHeard(finished);
     if (finished.resumePositionMs != null ||
         _savedResume[finished.id] != null) {
       unawaited(_writeResume(finished, null));
@@ -2358,7 +2358,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       return;
     }
     final length = _lengthOf(t);
-    final episode = t.kind == 1;
+    final episode = t.kind == kEpisodeKind;
     if (episode && episodeHeard(_position, length)) _markHeard(t);
     final ms = resumePointFor(_position, length, episode: episode);
     if (episode && ms != null) _markResumed(t);

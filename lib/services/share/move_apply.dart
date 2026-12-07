@@ -14,6 +14,7 @@ import '../backup/restore_service.dart';
 import '../shuffle_plus/dislike_store.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// «Sostituisci» stages the whole backup (applied at the next start, D-680); «Unisci»
 /// merges it into the live library and deletes nothing (R136).
@@ -105,7 +106,7 @@ void _remap(
       try {
         for (final r in rows) {
           final id = r['id'] as int, old = r['path'] as String;
-          final neu = r['kind'] == 1
+          final neu = r['kind'] == kEpisodeKind
               ? (byFile[_key(old)] ?? _episode(old, podcastsDir))
               : mapped(old);
           if (neu != null && neu != old) st.execute([neu, id]);
@@ -116,7 +117,7 @@ void _remap(
     }
 
     update('folders', 'SELECT id, path, 0 AS kind FROM folders');
-    update('tracks', 'SELECT id, path, kind FROM tracks WHERE kind IN (0, 1)');
+    update('tracks', 'SELECT id, path, kind FROM tracks WHERE kind IN ($kMusicKind, $kEpisodeKind)');
     for (final t in ['offline_files', 'device_inventories', 'device_tracks']) {
       final has = raw.select(
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",

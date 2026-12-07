@@ -3,10 +3,10 @@
 //     asks YouTube Music / YouTube (the raw answers, ~1 phrase per second) and saves them;
 //   TUNING_DUMP=dump.json flutter test test/live/tuning_search_live_test.dart
 //     scores a saved dump with the current code and prints the table (no network).
+import 'package:codecore/core/text/song_key.dart';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codecore/services/import/track_matcher.dart';
 import 'package:codecore/services/online/catalog_cache.dart';
 import 'package:codecore/services/online/direct_search_service.dart';
 import 'package:codecore/services/online/innertube_client.dart';
@@ -100,14 +100,14 @@ void main() {
         final songs = (c['songs'] as List).take(6).toList();
         final videos = (c['videos'] as List).take(6).toList();
         final artistCase = c['kind'] == 'artist';
-        final wantTitle = matchTitleKey('${c['title']}');
+        final wantTitle = songKey('${c['title']}');
         final wantArtists = [
           for (final a in '${c['artist']}'.split(', ')) matchKey(a),
         ];
         final ok = [
           if (!artistCase)
             for (final j in [...songs, ...videos])
-              if (matchTitleKey(ytResultFromJson(j)!.title) == wantTitle &&
+              if (songKey(ytResultFromJson(j)!.title) == wantTitle &&
                   wantArtists.any((w) => _artistOk(ytResultFromJson(j)!, w)))
                 (j as Map)['id'],
         ];
@@ -166,14 +166,14 @@ void main() {
         );
         continue;
       }
-      final wantTitle = matchTitleKey(c['title'] as String);
+      final wantTitle = songKey(c['title'] as String);
       final wantArtists = [
         for (final a in (c['artist'] as String).split(', ')) matchKey(a),
       ];
       bool isIt(SmartResult r, {bool anyArtist = false}) =>
           [r.primary, ...r.alternatives].any(
             (x) =>
-                matchTitleKey(x.title) == wantTitle &&
+                songKey(x.title) == wantTitle &&
                 (anyArtist || wantArtists.any((w) => _artistOk(x, w))),
           );
       if (env['TUNING_ROWS'] == text) {

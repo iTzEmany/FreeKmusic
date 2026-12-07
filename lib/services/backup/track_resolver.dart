@@ -1,5 +1,5 @@
+import '../../core/text/song_key.dart';
 import '../../core/import_row.dart';
-import '../import/track_matcher.dart';
 import 'user_data.dart';
 import '../../core/artist_key.dart';
 
@@ -20,7 +20,7 @@ class TrackResolver {
       }
       final sha = sha256ById[t.id];
       if (sha != null) (_bySha[sha] ??= []).add(t.id);
-      (_byTitle['${matchTitleKey(t.title)}|${artistKey(t.artist)}'] ??= []).add(
+      (_byTitle['${songKey(t.title)}|${artistKey(t.artist)}'] ??= []).add(
         t,
       );
     }
@@ -72,7 +72,7 @@ class TrackResolver {
   }
 
   int? _byMetadata(TrackRef r) {
-    final c = _byTitle['${matchTitleKey(r.title)}|${artistKey(r.artist)}'];
+    final c = _byTitle['${songKey(r.title)}|${artistKey(r.artist)}'];
     if (c == null) return null;
     final scored = <(int distance, int id)>[];
     for (final t in c) {

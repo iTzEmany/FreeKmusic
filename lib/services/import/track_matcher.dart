@@ -1,3 +1,4 @@
+import '../../core/text/song_key.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/import_row.dart';
@@ -7,90 +8,6 @@ import '../../core/artist_key.dart';
 import '../../core/match_thresholds.dart';
 
 export '../../core/match_thresholds.dart';
-
-final _remasterTail = RegExp(
-  r'\s+[-–]\s+(\d{4}\s+)?(digital\s+)?remaster(ed)?\b.*$',
-  caseSensitive: false,
-);
-final _remasterGroup = RegExp(
-  r'[\(\[][^\)\]]*remaster[^\)\]]*[\)\]]',
-  caseSensitive: false,
-);
-final _featGroup = RegExp(
-  r'[\(\[]\s*(feat|ft|featuring|with)\b[^\)\]]*[\)\]]',
-  caseSensitive: false,
-);
-final _featTail = RegExp(r'\s+[-–]\s+(feat|ft)\b.*$', caseSensitive: false);
-final _editGroup = RegExp(
-  r'[\(\[]\s*(radio edit|single version|album version|mono|stereo|explicit|remastered)\s*[\)\]]',
-  caseSensitive: false,
-);
-final _editTail = RegExp(
-  r'\s+[-–]\s+(radio edit|single version|album version|mono|stereo|mono version|stereo version)\s*$',
-  caseSensitive: false,
-);
-// Edition wrappers of the same recording («Deluxe Edition», «40th Anniversary»,
-// «Album Version»): stripped only when every word of the group is an edition
-// word, so «Spanish Edition», «Taylor's Version» or «Piano Version» stay.
-final _editionGroup = RegExp(r'[\(\[]([^\)\]]*)[\)\]]');
-final _editionTail = RegExp(r'\s+[-–]\s+([^-–]*)$');
-final _wordSplit = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
-final _numberWord = RegExp(r'^\d+(st|nd|rd|th)?$');
-const _editionOnly = {
-  'deluxe',
-  'expanded',
-  'anniversary',
-  'remaster',
-  'remastered',
-  'edition',
-  'special',
-  'bonus',
-};
-
-bool _isEdition(String inner) {
-  final w = [
-    for (final x in inner.toLowerCase().split(_wordSplit))
-      if (x.isNotEmpty) x,
-  ];
-  var real = false;
-  for (var i = 0; i < w.length; i++) {
-    if (_editionOnly.contains(w[i])) {
-      real = true;
-    } else if (w[i] == 'album' && i + 1 < w.length && w[i + 1] == 'version') {
-      real = true;
-      i++;
-    } else if (w[i] != 'the' && !_numberWord.hasMatch(w[i])) {
-      return false;
-    }
-  }
-  return real;
-}
-
-String _dropEdition(String s, RegExp re) =>
-    s.replaceAllMapped(re, (m) => _isEdition(m[1]!) ? ' ' : m[0]!);
-
-/// [matchKey] of a title without the qualifiers that do not change the
-/// recording (remaster year, feat., radio edit). `live`, `remix`... are kept.
-String matchTitleKey(String title) => matchKey(
-  title
-      .replaceAll(_remasterGroup, ' ')
-      .replaceAll(_featGroup, ' ')
-      .replaceAll(_editGroup, ' ')
-      .replaceAll(_remasterTail, '')
-      .replaceAll(_featTail, '')
-      .replaceAll(_editTail, ''),
-);
-
-/// [matchTitleKey] without edition wrappers too (deluxe, anniversary...): the
-/// key for «do I already own this song», not for ranking search results.
-String libraryTitleKey(String title) {
-  // The cap keeps the regexes cheap on an unclosed «(» in a huge title.
-  final t = title.length > 500 ? title.substring(0, 500) : title;
-  final key = matchTitleKey(
-    _dropEdition(_dropEdition(t, _editionGroup), _editionTail),
-  );
-  return key.isEmpty ? t.trim().toLowerCase() : key;
-}
 
 const _artistStop = {'and', 'feat', 'ft', 'featuring', 'with'};
 
@@ -120,7 +37,7 @@ bool _nested(Set<String> a, Set<String> b) =>
 class LibraryIndex {
   LibraryIndex(Iterable<LibraryEntryLite> tracks) {
     for (final t in tracks) {
-      _byTitle.putIfAbsent(libraryTitleKey(t.title), () => []).add((
+      _byTitle.putIfAbsent(songKey(t.title, edition: true), () => []).add((
         _artistWords(t.artist ?? ''),
         t,
       ));
@@ -199,7 +116,7 @@ class LibraryIndex {
       if (byPath != null) return byPath;
     }
     if (r.title.trim().isEmpty) return null;
-    final c = _byTitle[libraryTitleKey(r.title)];
+    final c = _byTitle[songKey(r.title, edition: true)];
     if (c == null) return null;
     final want = r.durationMs ?? 0;
     final artist = _artistWords(r.artists.join(' '));
@@ -323,7 +240,7 @@ double _bonus(ImportRow r, YtResult c) {
   final album = r.album, got = c.album;
   if (album != null &&
       got != null &&
-      matchTitleKey(album) == matchTitleKey(got)) {
+      songKey(album) == songKey(got)) {
     b += 0.04;
   }
   return b > 0.10 ? 0.10 : b;
@@ -331,8 +248,8 @@ double _bonus(ImportRow r, YtResult c) {
 
 /// 0..1: how likely [c] is the recording described by [r].
 double scoreCandidate(ImportRow r, YtResult c) {
-  final wantTitle = matchTitleKey(r.title);
-  final gotTitle = matchTitleKey(c.title);
+  final wantTitle = songKey(r.title);
+  final gotTitle = songKey(c.title);
   final title = _titleScore(wantTitle, gotTitle);
   final artist = _artistScore(r, c, gotTitle);
   final duration = _durationScore(r.durationMs, c.duration);

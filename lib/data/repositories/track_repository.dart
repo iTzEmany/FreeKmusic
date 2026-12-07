@@ -22,6 +22,7 @@ import 'artist_info_repository.dart' show ArtistInfoRepository;
 import 'hidden_playlists.dart';
 import 'light_tracks.dart';
 import 'favorite_collections_repository.dart';
+import '../db/chunked.dart';
 import 'track_genre_repository.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
@@ -129,19 +130,20 @@ class TrackRepository {
   }
 
   /// The shadow rows (`kind = 2`) among [ids], as list rows; other ids are skipped.
-  Future<List<Track>> streamRowsAmong(List<int> ids) => ids.isEmpty
-      ? Future.value(const [])
-      : lightSelect(
+  Future<List<Track>> streamRowsAmong(List<int> ids) => inChunks(
+        ids,
+        (c) => lightSelect(
           _db,
           _db.select(_db.tracks)
             // A streamed YouTube Music episode (kind 1) has the same kind of path.
             ..where(
               (t) =>
-                  t.id.isIn(ids) &
+                  t.id.isIn(c) &
                   t.kind.isIn(const [kStreamKind, kEpisodeKind]) &
                   t.path.like('stream:%'),
             ),
-        ).get();
+        ).get(),
+      );
 
   /// The shadow row (`kind = 2`) of the streamed track [key], if it has one. A podcast episode
   /// (kind 1) on the same path is not one: promote and merge never touch it.
@@ -598,7 +600,7 @@ class TrackRepository {
   Future<void> markMissing(Set<String> paths, bool missing) async {
     if (paths.isEmpty) return;
     await _db.transaction(() async {
-      for (final chunk in _chunks(paths.toList(), 500)) {
+      for (final chunk in chunked(paths.toList())) {
         await (_db.update(_db.tracks)..where((t) => t.path.isIn(chunk))).write(
           TracksCompanion(missing: Value(missing)),
         );
@@ -1102,36 +1104,29 @@ class TrackRepository {
       (_db.select(_db.tracks)..where((t) => t.id.equals(id))).getSingleOrNull();
 
   /// The visible tracks of the albums [keys], album by album, in album order.
-  Future<List<Track>> tracksOfAlbums(Iterable<String> keys) =>
-      _db.transaction(() async {
-        final out = <Track>[];
-        for (final key in keys) {
-          out.addAll(
-            await (_db.select(_db.tracks)
-                  ..where(
-                    (t) =>
-                        t.albumKey.equals(key) &
-                        t.missing.equals(false) &
-                        t.ignored.equals(false) &
-                        isLibraryRow(t),
-                  )
-                  ..orderBy([
-                    (t) => OrderingTerm.asc(t.discNumber),
-                    (t) => OrderingTerm.asc(t.trackNumber),
-                  ]))
-                .get(),
-          );
-        }
-        return out;
-      });
+  Future<List<Track>> tracksOfAlbums(Iterable<String> keys) async {
+    final list = keys.toList();
+    final rows = await _db.transaction(() => inChunks(
+      list.toSet().toList(),
+      (c) => (_db.select(_db.tracks)
+            ..where((t) => t.albumKey.isIn(c) & t.missing.equals(false) & t.ignored.equals(false) & isLibraryRow(t))
+            ..orderBy([(t) => OrderingTerm.asc(t.discNumber), (t) => OrderingTerm.asc(t.trackNumber)]))
+          .get(),
+    ));
+    final byAlbum = <String, List<Track>>{};
+    for (final t in rows) {
+      (byAlbum[t.albumKey] ??= []).add(t);
+    }
+    return [for (final k in list) ...?byAlbum[k]];
+  }
 
   /// [getByIds] as list rows (without the long texts): for the play queue.
   Future<List<Track>> getByIdsLight(List<int> ids) async {
     if (ids.isEmpty) return const [];
-    final rows = await lightSelect(
-      _db,
-      _db.select(_db.tracks)..where((t) => t.id.isIn(ids)),
-    ).get();
+    final rows = await inChunks(
+      ids,
+      (c) => lightSelect(_db, _db.select(_db.tracks)..where((t) => t.id.isIn(c))).get(),
+    );
     final byId = {for (final r in rows) r.id: r};
     return [
       for (final id in ids)
@@ -1141,9 +1136,10 @@ class TrackRepository {
 
   Future<List<Track>> getByIds(List<int> ids) async {
     if (ids.isEmpty) return const [];
-    final rows = await (_db.select(
-      _db.tracks,
-    )..where((t) => t.id.isIn(ids))).get();
+    final rows = await inChunks(
+      ids,
+      (c) => (_db.select(_db.tracks)..where((t) => t.id.isIn(c))).get(),
+    );
     final byId = {for (final r in rows) r.id: r};
     return [
       for (final id in ids)
@@ -1217,7 +1213,7 @@ class TrackRepository {
   Future<void> setIgnored(Set<int> ids, bool value) async {
     if (ids.isEmpty) return;
     await _db.transaction(() async {
-      for (final chunk in _chunks(ids.toList(), 500)) {
+      for (final chunk in chunked(ids.toList())) {
         await (_db.update(_db.tracks)..where((t) => t.id.isIn(chunk))).write(
           TracksCompanion(ignored: Value(value)),
         );
@@ -1261,7 +1257,7 @@ class TrackRepository {
                   t.resumePositionMs.isNotNull() &
                   t.missing.equals(false) &
                   t.ignored.equals(false) &
-                  t.kind.isIn(const [0, kEpisodeKind]) &
+                  t.kind.isIn(const [kMusicKind, kEpisodeKind]) &
                   // Marked as heard by hand: nothing left to resume.
                   notExistsQuery(
                     _db.select(_db.podcastEpisodes)..where(
@@ -1437,7 +1433,7 @@ class TrackRepository {
   Future<void> setFavoriteMany(List<int> ids, bool value) async {
     if (ids.isEmpty) return;
     await _db.transaction(() async {
-      for (final chunk in _chunks(ids, 500)) {
+      for (final chunk in chunked(ids)) {
         final changing = (_db.tracks.id.isIn(chunk) & _db.tracks.isFavorite.equals(!value));
         final streams = await (_db.selectOnly(_db.tracks)
               ..addColumns([_db.tracks.path])
@@ -1466,7 +1462,7 @@ class TrackRepository {
     if (ids.isEmpty) return 0;
     return _db.transaction(() async {
       var removed = 0;
-      for (final chunk in _chunks(ids, 500)) {
+      for (final chunk in chunked(ids)) {
         removed += await (_db.delete(
           _db.tracks,
         )..where((t) => t.id.isIn(chunk) & t.missing.equals(true))).go();
@@ -1482,7 +1478,7 @@ class TrackRepository {
     if (ids.isEmpty) return 0;
     return _db.transaction(() async {
       var removed = 0;
-      for (final chunk in _chunks(ids, 500)) {
+      for (final chunk in chunked(ids)) {
         // A saved streamed row leaves the library: tombstone. A file row (kind 0) never gets one.
         final t = _db.tracks;
         final streams = await (_db.selectOnly(t)
@@ -1549,10 +1545,4 @@ class TrackRepository {
 
   static String _escapeLike(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
-
-  static Iterable<List<T>> _chunks<T>(List<T> list, int size) sync* {
-    for (var i = 0; i < list.length; i += size) {
-      yield list.sublist(i, i + size > list.length ? list.length : i + size);
-    }
-  }
 }

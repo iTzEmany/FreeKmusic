@@ -30,7 +30,7 @@ class ContinueLeases {
         _byId.remove(e.key);
       }
     }
-    final id = _token(8), secret = _token(24);
+    final id = _token(kLeaseHexLength ~/ 2), secret = _token(kSecretHexLength ~/ 2);
     _byId[id] = _Lease(peerId, secret, List.unmodifiable(paths), _now().add(ttl), _now());
     onGranted?.call();
     return (id: id, secret: secret);

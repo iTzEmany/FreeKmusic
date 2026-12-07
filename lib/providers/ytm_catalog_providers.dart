@@ -1,3 +1,4 @@
+import '../core/text/song_key.dart';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +8,6 @@ import '../core/pending_writes.dart';
 import '../core/app_log.dart';
 import '../core/artist_key.dart';
 import '../core/paths.dart';
-import '../services/import/track_matcher.dart' show libraryTitleKey;
 import '../services/online/library_overlap.dart' show LibraryOverlap;
 import '../services/online/artist_link_resolver.dart';
 import '../services/online/catalog_cache.dart';
@@ -96,7 +96,7 @@ final albumMissingTracksProvider = FutureProvider.autoDispose.family<List<YtmAlb
       final hits = await catalog.searchAlbums('$title $artist', hl);
       browseId = hits
           .where((h) =>
-              libraryTitleKey(h.release.title) == libraryTitleKey(title) &&
+              songKey(h.release.title, edition: true) == songKey(title, edition: true) &&
               h.artist != null &&
               artistKey(h.artist!.name) == artistKey(artist))
           .firstOrNull

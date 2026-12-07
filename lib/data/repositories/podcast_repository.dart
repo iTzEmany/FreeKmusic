@@ -1,5 +1,3 @@
-import 'dart:math' show min;
-
 import 'package:drift/drift.dart';
 
 import '../../services/podcast/podcast_models.dart';
@@ -7,6 +5,7 @@ import '../../services/stream/stream_key.dart';
 import '../db/app_database.dart';
 import 'podcast_prune.dart';
 import 'track_kinds.dart';
+import '../db/chunked.dart';
 
 /// A podcast with what the list shows next to it.
 class PodcastSummary {
@@ -161,18 +160,13 @@ class PodcastRepository {
     }
     if (byPath.isEmpty) return;
     final t = _db.tracks;
-    final orphans = await (_db.select(t)
-          ..where(
-            (r) =>
-                r.kind.equals(kEpisodeKind) &
-                r.path.isIn(byPath.keys) &
-                r.id.isNotInQuery(
-                  _db.selectOnly(_db.podcastEpisodes)
-                    ..addColumns([_db.podcastEpisodes.trackId])
-                    ..where(_db.podcastEpisodes.trackId.isNotNull()),
-                ),
-          ))
-        .get();
+    final linkedIds = _db.selectOnly(_db.podcastEpisodes)
+      ..addColumns([_db.podcastEpisodes.trackId])
+      ..where(_db.podcastEpisodes.trackId.isNotNull());
+    final orphans = await inChunks(
+      byPath.keys,
+      (c) => (_db.select(t)..where((r) => r.kind.equals(kEpisodeKind) & r.path.isIn(c) & r.id.isNotInQuery(linkedIds))).get(),
+    );
     for (final row in orphans) {
       await setTrackId(byPath[row.path]!.id, row.id);
       await (_db.update(t)..where((r) => r.id.equals(row.id))).write(
@@ -201,18 +195,9 @@ class PodcastRepository {
   /// Which of [trackIds] a playlist holds or the heart marks: those rows outlive the file (R107).
   Future<Set<int>> _held(Iterable<int> trackIds) async {
     final t = _db.tracks;
-    final rows =
-        await (_db.selectOnly(t)
-              ..addColumns([t.id])
-              ..where(
-                t.id.isIn(trackIds) &
-                    (t.isFavorite.equals(true) |
-                        t.id.isInQuery(
-                          _db.selectOnly(_db.playlistTracks)
-                            ..addColumns([_db.playlistTracks.trackId]),
-                        )),
-              ))
-            .get();
+    final held = t.isFavorite.equals(true) |
+        t.id.isInQuery(_db.selectOnly(_db.playlistTracks)..addColumns([_db.playlistTracks.trackId]));
+    final rows = await inChunks(trackIds, (c) => (_db.selectOnly(t)..addColumns([t.id])..where(t.id.isIn(c) & held)).get());
     return {for (final r in rows) r.read(t.id)!};
   }
 
@@ -257,15 +242,16 @@ class PodcastRepository {
           if (!await backToRemote(e.id)) await keepAsMissing(id);
         }
         // A streaming row has an address, not a file: nothing to delete.
-        final rows = await (_db.select(
-          _db.tracks,
-        )..where((t) => t.id.isIn(drop) & t.kind.equals(1))).get();
+        final rows = await inChunks(
+          drop,
+          (c) => (_db.select(_db.tracks)..where((t) => t.id.isIn(c) & t.kind.equals(kEpisodeKind))).get(),
+        );
         paths.addAll(
           rows.map((t) => t.path).where((p) => !isRemoteEpisodePath(p)),
         );
-        await (_db.delete(
-          _db.tracks,
-        )..where((t) => t.id.isIn(drop) & t.kind.equals(1))).go();
+        for (final c in chunked(drop)) {
+          await (_db.delete(_db.tracks)..where((t) => t.id.isIn(c) & t.kind.equals(kEpisodeKind))).go();
+        }
       }
       await (_db.delete(
         _db.podcasts,
@@ -282,7 +268,7 @@ class PodcastRepository {
     };
     final rows = await (_db.select(
       _db.tracks,
-    )..where((t) => t.kind.equals(1))).get();
+    )..where((t) => t.kind.equals(kEpisodeKind))).get();
     final loose = [
       for (final t in rows)
         if (!linked.contains(t.id)) t,
@@ -401,10 +387,8 @@ class PodcastRepository {
     bool played, {
     required int now,
   }) => _db.transaction(() async {
-    for (var i = 0; i < episodeIds.length; i += 500) {
-      await (_db.update(_db.podcastEpisodes)..where(
-            (e) => e.id.isIn(episodeIds.sublist(i, min(i + 500, episodeIds.length))),
-          ))
+    for (final chunk in chunked(episodeIds)) {
+      await (_db.update(_db.podcastEpisodes)..where((e) => e.id.isIn(chunk)))
           .write(
             PodcastEpisodesCompanion(
               played: Value(played),
@@ -564,8 +548,7 @@ class PodcastRepository {
     return _db.transaction(() async {
       final linked = <int, Track>{}; // episode id -> its track
       final ids = episodeIds.toSet().toList();
-      for (var i = 0; i < ids.length; i += 500) {
-        final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+      for (final chunk in chunked(ids)) {
         final eps = await (_db.select(_db.podcastEpisodes)..where((e) => e.id.isIn(chunk) & e.trackId.isNotNull())).get();
         final tracks = {
           for (final t in await (_db.select(_db.tracks)..where((t) => t.id.isIn([for (final e in eps) e.trackId!]))).get()) t.id: t,
