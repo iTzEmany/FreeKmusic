@@ -10,6 +10,7 @@ import 'hidden_playlists.dart';
 import 'light_tracks.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
+import '../db/chunked.dart';
 
 class PlaylistSummary {
   const PlaylistSummary(this.playlist, this.trackCount,
@@ -165,11 +166,14 @@ class PlaylistRepository {
 
   Future<int> _addOfKinds(int playlistId, List<int> trackIds, List<int> kinds) {
     return _db.transaction(() async {
-      final refused = (await (_db.selectOnly(_db.tracks)
-                ..addColumns([_db.tracks.id])
-                ..where(_db.tracks.id.isIn(trackIds) & _db.tracks.kind.isNotIn(kinds)))
-              .map((r) => r.read(_db.tracks.id)!)
-              .get())
+      final refused = (await inChunks(
+        trackIds,
+        (c) => (_db.selectOnly(_db.tracks)
+              ..addColumns([_db.tracks.id])
+              ..where(_db.tracks.id.isIn(c) & _db.tracks.kind.isNotIn(kinds)))
+            .map((r) => r.read(_db.tracks.id)!)
+            .get(),
+      ))
           .toSet();
       if (refused.isNotEmpty) {
         AppLog.i('playlist: ${refused.length} tracks of a kind not allowed here, not added');
@@ -271,10 +275,11 @@ class PlaylistRepository {
               ..where((t) => t.playlistId.equals(playlistId))
               ..orderBy([(t) => OrderingTerm.asc(t.position)]))
             .get();
-        await (_db.delete(_db.playlistTracks)
-              ..where((t) =>
-                  t.playlistId.equals(playlistId) & t.trackId.isIn(trackIds)))
-            .go();
+        for (final c in chunked(trackIds)) {
+          await (_db.delete(_db.playlistTracks)
+                ..where((t) => t.playlistId.equals(playlistId) & t.trackId.isIn(c)))
+              .go();
+        }
         await _renumber(playlistId);
         return [for (final r in before) r.trackId];
       });
