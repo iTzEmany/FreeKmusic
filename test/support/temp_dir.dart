@@ -32,6 +32,6 @@ File tempFile(String name) => File('${tempDir().path}/$name');
 
 /// Same as [tempFile], as the `file:` provider the stores take (one fixed file per call site).
 Future<File> Function() tempFileFn(String name) {
-  final f = tempFile(name);
-  return () async => f;
+  File? f; // created on first use, so a fake built in a main/group body does not register a teardown there
+  return () async => f ??= tempFile(name);
 }

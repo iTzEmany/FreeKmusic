@@ -37,13 +37,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codecore/ui/widgets/track_actions.dart' show TrackMenuHost;
 
 import 'fake_backend.dart';
-import 'temp_dir.dart';
 
 class Harness {
   Harness._(this.db, this.handler, this.backend, this.store);
 
   final AppDatabase db;
-  final _downloadsFile = tempFile('downloads.json'); // a never-touched path under a temp dir
+  // Never loaded and never created (no tempDir here: its drain would wait on futures stuck in FakeAsync).
+  final _downloadsFile = File('${Directory.systemTemp.path}/fkm_harness_none_${identityHashCode(Object())}/downloads.json');
   final CodecoreAudioHandler handler;
   final FakeBackend backend;
   final SettingsStore store;
