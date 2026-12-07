@@ -50,7 +50,7 @@ void main() {
     final pf = await PartFile.reserve(dir.path, 'song', 'mp3');
     expect(p.basename(pf.target), 'song (2).mp3');
     await pf.abort();
-  });
+  }, skip: Platform.isWindows ? 'symlinks need privileges on Windows' : false);
 
   test('a released name is free again', () async {
     final a = await PartFile.reserve(dir.path, 'song', 'mp3');

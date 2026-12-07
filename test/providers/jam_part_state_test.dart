@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import '../support/temp_dir.dart';
 
 final _host = JamHost(deviceId: 'me', deviceName: 'PC');
 
@@ -55,6 +56,7 @@ void main() {
         final store = SettingsStore(await SharedPreferences.getInstance());
         final db = AppDatabase(NativeDatabase.memory());
         addTearDown(db.close);
+        final dlFile = tempFile('dl.json');
         final handler = CodecoreAudioHandler(
           FakeBackend(),
           PlayQueue(),
@@ -87,7 +89,7 @@ void main() {
             trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
             audioHandlerProvider.overrideWithValue(handler),
             downloadIndexProvider.overrideWith(
-              (ref) async => DownloadIndex(File('/nonexistent/dl.json')),
+              (ref) async => DownloadIndex(dlFile),
             ),
             jamCacheDirProvider.overrideWith(
               (ref) => Directory.systemTemp.createTemp('jam_part_state'),

@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -17,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_ytm.dart';
+import '../support/temp_dir.dart';
 
 const _key = (name: 'Pink Floyd', ids: 'UCpf');
 
@@ -34,7 +34,7 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     store = DislikeStore(
-      file: () async => File('/nonexistent/dislikes.json'),
+      file: tempFileFn('dislikes.json'),
       writeDelay: const Duration(days: 1), // never written (see testGate)
     );
   });

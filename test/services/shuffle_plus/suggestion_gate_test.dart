@@ -1,15 +1,15 @@
-import 'dart:io';
 
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_gate.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late SuggestionGate gate;
 
   setUp(() {
     final store = DislikeStore(
-      file: () async => File('/nonexistent/dislikes.json'),
+      file: tempFileFn('dislikes.json'),
       writeDelay: const Duration(days: 1), // never written (see testGate)
     );
     store.blockTrack(

@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import '../support/temp_dir.dart';
 
 final _host = JamHost(deviceId: 'me', deviceName: 'PC');
 
@@ -58,6 +59,7 @@ void main() {
 
   setUp(() async {
     _host.clearSession();
+    final dlFile = tempFile('dl.json');
     _noHost = false;
     SharedPreferences.setMockInitialValues({});
     final store = SettingsStore(await SharedPreferences.getInstance());
@@ -89,7 +91,7 @@ void main() {
       playbackPersistenceProvider.overrideWithValue(PlaybackPersistence(handler, store)),
       jamCacheDirProvider.overrideWith((ref) async => Directory.systemTemp.createTemp('jam_spk')),
       jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
-      downloadIndexProvider.overrideWith((ref) async => DownloadIndex(File('/nonexistent/dl.json'))),
+      downloadIndexProvider.overrideWith((ref) async => DownloadIndex(dlFile)),
     ]);
     addTearDown(c.dispose);
   });

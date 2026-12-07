@@ -37,11 +37,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codecore/ui/widgets/track_actions.dart' show TrackMenuHost;
 
 import 'fake_backend.dart';
+import 'temp_dir.dart';
 
 class Harness {
   Harness._(this.db, this.handler, this.backend, this.store);
 
   final AppDatabase db;
+  final _downloadsFile = tempFile('downloads.json'); // a never-touched path under a temp dir
   final CodecoreAudioHandler handler;
   final FakeBackend backend;
   final SettingsStore store;
@@ -105,7 +107,7 @@ class Harness {
         smartMixProvider.overrideWith((ref, _) => const Stream.empty()),
         downloadFolderIdProvider.overrideWith((ref) async => downloadFolderId),
         // Not loaded (no file I/O on fake time); a test that needs its own passes it as an extra.
-        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(File('/nonexistent/downloads.json'))),
+        downloadIndexProvider.overrideWith((ref) async => DownloadIndex(_downloadsFile)),
         // The real one reads the app support folder (no plugin in tests).
         romanizationProvider.overrideWith(
           (ref, id) => AsyncData(romanization),

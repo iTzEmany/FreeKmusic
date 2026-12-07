@@ -38,6 +38,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import '../support/temp_dir.dart';
 
 /// A remote guest whose host is the reducer: every command is applied and recorded.
 class _HostedGuest implements RemoteJamGuest {
@@ -137,6 +138,7 @@ void main() {
     final store = SettingsStore(await SharedPreferences.getInstance());
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
+    final dlFile = tempFile('dl.json');
     final handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
@@ -164,7 +166,7 @@ void main() {
         remoteJamGuestFactoryProvider.overrideWithValue((_) => guest),
         seedResolverProvider.overrideWith(
           (ref) async => SeedResolver(
-            downloads: DownloadIndex(File('/nonexistent/dl.json')),
+            downloads: DownloadIndex(dlFile),
             index: SeedIndex(
               file: () async =>
                   File('${Directory.systemTemp.path}/seed_adds.json'),

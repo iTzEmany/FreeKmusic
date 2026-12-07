@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/keep_offline_providers.dart';
@@ -12,6 +11,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 class _NoDownloads extends DownloadsNotifier {
   @override
@@ -37,7 +37,7 @@ void main() {
     await add('stream:youtube:a', 2);
     await add('stream:youtube:b', 2);
     await add('/m/d.mp3', 0);
-    final idx = DownloadIndex(File('/nonexistent/idx.json'));
+    final idx = DownloadIndex(tempFile('idx.json'));
     late _Adder adder;
     final c = ProviderContainer(overrides: [
       downloadIndexProvider.overrideWith((ref) async => idx),

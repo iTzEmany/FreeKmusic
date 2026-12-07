@@ -21,9 +21,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 class _BrokenCache extends RomanizationCache {
-  _BrokenCache() : super(file: () async => File('/nonexistent/c.json'));
+  _BrokenCache() : super(file: tempFileFn('c.json'));
 
   @override
   Future<CachedRomanization?> get(int trackId, {String? key}) =>

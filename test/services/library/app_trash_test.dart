@@ -118,7 +118,7 @@ void main() {
     Link(p.join(root, 'lnk')).createSync(outside.path);
     expect(await deleteInside([root], p.join(root, 'lnk', 'victim.mp3')), isFalse);
     expect(victim.existsSync(), isTrue);
-  });
+  }, skip: Platform.isWindows ? 'symlinks need privileges on Windows' : false);
 
   test('deleteInside refuses the root itself, outside paths and ..', () async {
     final root = p.join(support, 'trash');
