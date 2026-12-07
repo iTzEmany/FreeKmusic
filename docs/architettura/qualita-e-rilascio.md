@@ -201,6 +201,11 @@ La lista può solo restringersi. Un valore cresciuto o un'eccezione nuova fanno 
 
 Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audit-completo/misure.md).
 
+## Windows: politica e controllo notturno (D-977)
+
+- Una PR con **solo** «Test (Windows)» rosso si unisce comunque; diventa un passo di correzione da chiudere prima di ogni tag.
+- `nightly.yml` compila Windows ogni notte su `master` (`flutter build windows`, niente installer). Se fallisce apre un'issue «Nightly: build Windows rossa» (o la commenta, se è già aperta) con il link all'esecuzione; lo stesso per «Nightly: test Windows rossi su master» se l'ultimo «Test (Windows)» di `master` è rosso. Nulla si chiude da solo.
+
 ## Invarianti da non rompere
 
 - Su `master` si entra solo con PR in auto-merge (squash). Il check obbligatorio è "Analyze and test".

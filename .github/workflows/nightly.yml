@@ -8,6 +8,9 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   FLUTTER_VERSION: '3.50.2'
   # Pinned release of the official standalone yt-dlp and its published SHA-256.
@@ -56,3 +59,58 @@ jobs:
         with:
           name: live-log
           path: live.jsonl
+
+  # D-977: the MSVC compile used to run only on tags, so a break surfaced at release.
+  build-windows:
+    name: Build Windows (compile only)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter config --enable-windows-desktop
+      - run: flutter pub get
+      - run: flutter build windows --release
+
+  alert-build-windows:
+    name: Alert (build Windows)
+    needs: build-windows
+    if: failure() && needs.build-windows.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          scripts/nightly_issue.sh "Nightly: build Windows rossa" "The Windows compile failed on master: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  # Reads the latest master push run of ci.yml and alerts if its Windows test job failed.
+  alert-test-windows:
+    name: Alert (test Windows on master)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the latest master run
+        run: |
+          run=$(gh run list --workflow ci.yml --branch master --event push --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          [ -n "$run" ] || exit 0
+          c=$(gh run view "$run" --json jobs --jq '.jobs[] | select(.name == "Test (Windows)") | .conclusion')
+          echo "run $run Test (Windows): ${c:-none}"
+          if [ "$c" = failure ]; then
+            scripts/nightly_issue.sh "Nightly: test Windows rossi su master" "Test (Windows) is red on master: ${{ github.server_url }}/${{ github.repository }}/actions/runs/$run"
+          fi
