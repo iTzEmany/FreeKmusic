@@ -22,10 +22,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_share.dart';
+import '../support/wait_until.dart';
 
 Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)));
+  // In-process db and fakes: event-loop turns deliver the results, no clock needed.
+  await tester.runAsync(() => pumpEventQueue(times: 100));
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump(const Duration(milliseconds: 300));
 }
@@ -86,14 +87,14 @@ void main() {
     await _settle(tester);
     await tester.runAsync(() async {
       await tester.tap(find.byIcon(Icons.shuffle_rounded));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await waitUntil(() => h.handler.queueIds.length == 2, reason: 'the tap queues the album');
     });
     await tester.pump(const Duration(milliseconds: 100));
     expect(h.handler.shuffleEnabled, isFalse);
     expect(h.handler.queueIds, [3, 4]);
     await tester.runAsync(() async {
       await tester.tap(find.byTooltip('Riproduci'));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await waitUntil(() => h.handler.shuffleEnabled, reason: 'Riproduci shuffles');
     });
     expect(h.handler.shuffleEnabled, isTrue);
     expect(h.handler.sourceIds, isNot([3, 4]));
@@ -153,7 +154,7 @@ void main() {
     expect(visible, hasLength(2));
     await tester.runAsync(() async {
       await tester.tap(find.text(visible[1]));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await waitUntil(() => h.handler.currentIndex == 1 && h.handler.queueIds.length == visible.length, reason: 'the row plays from there');
     });
     expect(await _queueTitles(tester, h), visible);
     expect(h.handler.currentIndex, 1);
@@ -279,7 +280,7 @@ void main() {
       expect(find.text('Song 1'), findsNothing);
       await tester.runAsync(() async {
         await tester.tap(find.text('Song 2'));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await waitUntil(() => h.handler.currentTrack?.title == 'Song 2' && h.handler.queueIds.length == 4, reason: 'Song 2 plays');
       });
       expect(h.handler.currentTrack?.title, 'Song 2');
       expect(h.handler.queueIds, hasLength(4));
@@ -308,7 +309,7 @@ void main() {
       expect(find.text('Song 0'), findsNothing);
       await tester.runAsync(() async {
         await tester.tap(find.text(visible[1]));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await waitUntil(() => h.handler.currentIndex == 1 && h.handler.queueIds.length == visible.length, reason: 'the row plays from there');
       });
       expect(await _queueTitles(tester, h), visible);
       expect(h.handler.currentIndex, 1);
@@ -406,12 +407,12 @@ void main() {
     await _settle(tester);
     await tester.runAsync(() async {
       await tester.tap(find.byIcon(Icons.shuffle_rounded));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: the pill only toggles shuffle, nothing starts
     });
     expect(h.handler.shuffleEnabled, isFalse);
     await tester.runAsync(() async {
       await tester.tap(find.byTooltip('Riproduci'));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await waitUntil(() => h.handler.shuffleEnabled, reason: 'Riproduci shuffles');
     });
     expect(h.handler.shuffleEnabled, isTrue);
     await h.dispose(tester);

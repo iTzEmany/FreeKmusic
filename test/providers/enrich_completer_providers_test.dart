@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/enrich_fakes.dart';
+import '../support/wait_until.dart';
 
 class _Settings extends SettingsNotifier {
   _Settings(this.initial);
@@ -157,12 +158,7 @@ void main() {
 
   EnrichCompleterState state() => c.read(enrichCompleterProvider);
 
-  Future<void> until(bool Function() ok) async {
-    for (var i = 0; i < 300 && !ok(); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    expect(ok(), isTrue);
-  }
+  Future<void> until(bool Function() ok) => waitUntil(ok, timeout: const Duration(seconds: 30), reason: 'the completer state');
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({'recogPassDone': kRecogVersion}); // the re-pass is a test of its own
@@ -213,14 +209,14 @@ void main() {
       final notifier = completer();
       unawaited(notifier.start());
       await until(() => state().running);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: nothing must happen
       expect(r.chain.calls, 0, reason: 'the user is busy');
 
       notifier.pause();
       expect(state().paused, isTrue);
       await until(() => !state().running);
       notifier.activity = UserActivity(); // the user is idle
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: nothing must happen
       expect(
         r.chain.calls,
         0,
@@ -280,7 +276,7 @@ void main() {
       ..poll = const Duration(milliseconds: 10);
     unawaited(notifier.start());
     await until(() => state().running);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing must happen
     expect(r.chain.calls, 0);
     notifier.cancel();
     await until(() => !state().running);
@@ -306,7 +302,7 @@ void main() {
     final first = notifier.start();
     await until(() => r.chain.calls == 1);
     await until(() => r.chain.calls == 1 && state().running);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing must happen
     expect(state().running, isTrue, reason: 'the run waits for its line');
     await track(); // what a switch that came on would now ask for
     unawaited(notifier.start());
@@ -350,7 +346,7 @@ void main() {
     final sub = c.listen(enrichCompleterStartProvider, (_, _) {});
     addTearDown(sub.close);
     await until(() => state().running);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing must happen
     expect(c.read(userActivityProvider).isBusy, isTrue);
     expect(r.chain.calls, 0);
     notifier.cancel();
@@ -368,9 +364,9 @@ void main() {
     await until(() => state().running);
     await until(() => w.checks > 2);
     stop();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: nothing must happen
     final seen = w.checks;
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing must happen
     expect(w.checks, seen, reason: 'a waiting run ended');
     if (!disposed) expect(state().running, isFalse);
     expect(r.chain.calls, 0);
@@ -401,7 +397,7 @@ void main() {
       unawaited(notifier.start()); // a switch changed
       notifier.cancel();
       await until(() => !state().running);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing must happen
       expect(state().running, isFalse);
       expect(r.chain.calls, 0);
     },
@@ -476,7 +472,7 @@ void main() {
     c = open(settings: helpersOff());
     final sub = c.listen(enrichCompleterStartProvider, (_, _) {});
     addTearDown(sub.close);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: nothing must happen
     expect(r.chain.calls, 0, reason: 'no switch is on');
 
     (c.read(settingsProvider.notifier) as _Settings).put(
@@ -530,7 +526,7 @@ void main() {
     }
     final sub = c.listen(enrichCompleterStartProvider, (_, _) {});
     addTearDown(sub.close);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: nothing must happen
     return (net, sub);
   }
 
@@ -543,7 +539,7 @@ void main() {
     final (net, _) = await wired(const NetworkKind(online: false));
     expect(r.chain.calls, 0);
     net.move(const NetworkKind(metered: true));
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: nothing must happen
     expect(r.chain.calls, 0, reason: 'metered with the switch off');
     net.move(const NetworkKind());
     await until(() => r.chain.calls == 1);
@@ -554,7 +550,7 @@ void main() {
     await until(() => r.chain.calls == 1); // the settled start
     await track();
     (c.read(jamProvider.notifier) as _Jam).put(true);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: nothing must happen
     expect(r.chain.calls, 1, reason: 'during the Jam');
     (c.read(jamProvider.notifier) as _Jam).put(false);
     await until(() => r.chain.calls == 2);
@@ -573,7 +569,7 @@ void main() {
     addTearDown(sub.close);
     await until(() => r.chain.calls == 1);
     (c.read(jamProvider.notifier) as _Jam).put(true);
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(const Duration(milliseconds: 20)); // negative wait: nothing must happen
     r.chain.hold!.complete();
     await until(() => !state().running);
     expect(r.chain.calls, 1);

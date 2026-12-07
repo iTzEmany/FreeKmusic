@@ -13,6 +13,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show debugPrint, DebugPrintCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/wait_until.dart';
 
 /// Writes a file per download; each one ends when its gate is opened.
 /// streamRow waits for [gate], so a ready() on a cached file stays in flight.
@@ -105,16 +106,8 @@ class _Yt implements YoutubeService {
 
 YtResult _r(String id) => YtResult(id: id, title: 'T $id', channel: 'C', duration: null);
 StreamItem _i(String id) => StreamItem('youtube:$id', _r(id));
-/// Polls until [cond] holds (2 s at most).
-Future<void> _until(bool Function() cond) async {
-  final end = DateTime.now().add(const Duration(seconds: 2));
-  while (!cond()) {
-    if (DateTime.now().isAfter(end)) fail('condition not reached in 2 s');
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-  }
-}
 
-/// Lets the scheduler run, to prove nothing else starts.
+// negative wait: lets the scheduler run, to prove nothing else starts.
 Future<void> _quiet() => Future<void>.delayed(const Duration(milliseconds: 40));
 
 void main() {
@@ -182,16 +175,16 @@ void main() {
 
   test('4 queued tracks: never more than 2 downloads, in queue order', () async {
     prep.setQueue([for (final n in ['a', 'b', 'c', 'd']) _i(n)]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     await _quiet();
     expect(yt.started, ['a', 'b']);
     yt.finish('a');
-    await _until(() => yt.started.length == 3);
+    await waitUntil(() => yt.started.length == 3);
     yt.finish('b');
-    await _until(() => yt.started.length == 4);
+    await waitUntil(() => yt.started.length == 4);
     yt.finish('c');
     yt.finish('d');
-    await _until(() => prep.phases.value.length == 4 && prep.phases.value.values.every((v) => v == StreamPhase.ready));
+    await waitUntil(() => prep.phases.value.length == 4 && prep.phases.value.values.every((v) => v == StreamPhase.ready));
     expect(yt.started, ['a', 'b', 'c', 'd']);
     expect(yt.maxOpen, 2);
   });
@@ -242,7 +235,7 @@ void main() {
     prep.dispose();
     prep = StreamPreparer(cache: cache, tracks: tracks, youtube: yt, isMetered: () async => false, offlineFile: store.fileFor);
     prep.setQueue([_i('aaaaaaaaaaa'), _i('b')]);
-    await _until(() => yt.started.contains('b'));
+    await waitUntil(() => yt.started.contains('b'));
     await _quiet();
     expect(yt.started, ['b'], reason: 'aaaaaaaaaaa is in Offline');
   });
@@ -275,7 +268,7 @@ void main() {
   test('on Wi-Fi and 10 tracks: the current one and 3 ahead, never more', () async {
     yt.autoFinish = true;
     prep.setQueue([for (var n = 0; n < 10; n++) _i('$n')]);
-    await _until(() => yt.started.length >= 4);
+    await waitUntil(() => yt.started.length >= 4);
     await _quiet();
     expect(yt.started, ['0', '1', '2', '3']);
   });
@@ -284,7 +277,7 @@ void main() {
     onMobile = false;
     yt.autoFinish = true;
     prep.setQueue([for (var n = 0; n < 10; n++) _i('$n')]);
-    await _until(() => yt.started.length >= 4);
+    await waitUntil(() => yt.started.length >= 4);
     await _quiet();
     expect(yt.started, ['0', '1', '2', '3']);
   });
@@ -292,7 +285,7 @@ void main() {
   test('3 ahead are counted in queue positions: streams further than that are not prepared', () async {
     yt.autoFinish = true;
     prep.setQueue([for (final n in [1, 3, 4, 7, 8]) StreamItem('youtube:$n', _r('$n'), pos: n)]);
-    await _until(() => yt.started.length >= 2);
+    await waitUntil(() => yt.started.length >= 2);
     await _quiet();
     expect(yt.started, ['1', '3']);
     expect(cache.isPinned('youtube:3'), isTrue);
@@ -303,7 +296,7 @@ void main() {
     metered = true;
     yt.autoFinish = true;
     prep.setQueue([for (var n = 0; n < 10; n++) _i('$n')]);
-    await _until(() => yt.started.length >= 4);
+    await waitUntil(() => yt.started.length >= 4);
     await _quiet();
     expect(yt.started, ['0', '1', '2', '3']);
   });
@@ -434,7 +427,7 @@ void main() {
       await prep.start('youtube:a', _r('a'), keep: false);
       await prep.start('youtube:b', _r('b'), keep: false);
       final z = prep.ready('youtube:z', _r('z'));
-      await _until(() => yt.started.contains('z'));
+      await waitUntil(() => yt.started.contains('z'));
       await _quiet();
       expect(yt.maxOpen, 2);
       yt.finish('z');
@@ -493,7 +486,7 @@ void main() {
       expect(s.headers, {'User-Agent': 'ua'});
       expect(yt.optionsSeen.single.emitStreamUrl, isTrue);
       yt.finish('a');
-      await _until(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
+      await waitUntil(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
     });
 
     test('file before address: the file', () async {
@@ -528,7 +521,7 @@ void main() {
       yt.urls.add(far);
       expect(urlOf(await prep.start('youtube:a', _r('a'))), far);
       yt.finish('a');
-      await _until(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
+      await waitUntil(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
       final s = await prep.restart('youtube:a', _r('a'));
       expect(s.file, isNotNull);
       expect(yt.started, ['a']);
@@ -544,13 +537,13 @@ void main() {
       expect(yt.tokens['a']![0]!.isCancelled, isTrue);
       expect(prep.phases.value['youtube:a'], StreamPhase.downloading); // a cancel is not a failure
       yt.finish('a');
-      await _until(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
+      await waitUntil(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
     });
 
     test('the prefetch already has the address: start hands it out, no new yt-dlp', () async {
       yt.urls.add(far);
       prep.setQueue([_i('a')]);
-      await _until(() => yt.started.isNotEmpty);
+      await waitUntil(() => yt.started.isNotEmpty);
       await _quiet();
       expect(urlOf(await prep.start('youtube:a', _r('a'))), far);
       expect(yt.started, ['a']);
@@ -563,7 +556,7 @@ void main() {
       final soon = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 600;
       yt.urls.addAll(['https://v/a?expire=$soon', far]);
       prep.setQueue([_i('a')]);
-      await _until(() => yt.started.isNotEmpty);
+      await waitUntil(() => yt.started.isNotEmpty);
       await _quiet();
       shift = const Duration(minutes: 20);
       expect(urlOf(await prep.start('youtube:a', _r('a'))), far);
@@ -579,8 +572,8 @@ void main() {
       yt.silence = const Duration(milliseconds: 200); // post-processing after 100%
       prep.setQueue([_i('a')]);
       yt.autoFinish = true;
-      await _until(() => yt.started.isNotEmpty);
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await waitUntil(() => yt.started.isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 60)); // negative wait: let the post-processing silence run
       shift = const Duration(minutes: 20);
       expect((await prep.start('youtube:a', _r('a'))).file, isNotNull);
       expect(yt.started, ['a']);
@@ -619,7 +612,7 @@ void main() {
     yt.autoFinish = true;
     yt.rateLimits['a'] = 1;
     prep.setQueue([_i('a')]);
-    await _until(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
+    await waitUntil(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
     expect(yt.started, ['a', 'a']);
   });
 
@@ -643,7 +636,7 @@ void main() {
 
   test('ready() on a key already downloading starts no second download', () async {
     prep.setQueue([_i('a')]);
-    await _until(() => yt.started.contains('a'));
+    await waitUntil(() => yt.started.contains('a'));
     final f = prep.ready('youtube:a', _r('a'));
     yt.finish('a');
     await f;
@@ -652,17 +645,17 @@ void main() {
 
   test('requested jobs start in queue order: after fast skipping the current one is first', () async {
     prep.setQueue([for (final n in ['w', 'x', 'c', 'd']) _i(n)]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     // Both slots are held by requested jobs; the user then skipped to d, back to c.
     final w = prep.ready('youtube:w', _r('w'));
     final x = prep.ready('youtube:x', _r('x'));
     final d = prep.ready('youtube:d', _r('d'));
     final c = prep.ready('youtube:c', _r('c'));
     yt.finish('w');
-    await _until(() => yt.started.length == 3);
+    await waitUntil(() => yt.started.length == 3);
     expect(yt.started[2], 'c');
     yt.finish('x');
-    await _until(() => yt.started.length == 4);
+    await waitUntil(() => yt.started.length == 4);
     yt.finish('c');
     yt.finish('d');
     await Future.wait([w, x, c, d]);
@@ -670,9 +663,9 @@ void main() {
 
   test('a user pick never waits for prefetches: one yields, the total stays at 2', () async {
     prep.setQueue([_i('a'), _i('b')]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     final z = prep.ready('youtube:z', _r('z'));
-    await _until(() => yt.started.contains('z'));
+    await waitUntil(() => yt.started.contains('z'));
     await _quiet();
     expect(yt.started.first, 'a');
     expect(yt.started.skip(2).first, 'z');
@@ -683,10 +676,10 @@ void main() {
 
   test('two user picks over two prefetches: both prefetches yield, the total stays at 2', () async {
     prep.setQueue([_i('a'), _i('b')]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     final y = prep.ready('youtube:y', _r('y'));
     final z = prep.ready('youtube:z', _r('z'));
-    await _until(() => yt.started.contains('y') && yt.started.contains('z'));
+    await waitUntil(() => yt.started.contains('y') && yt.started.contains('z'));
     await _quiet();
     expect(yt.maxOpen, 2);
     yt.finish('y');
@@ -701,7 +694,7 @@ void main() {
     await _quiet();
     await _quiet();
     expect(yt.started.length, lessThan(8));
-    await _until(() => yt.started.every((id) => prep.phases.value['youtube:$id'] == StreamPhase.ready));
+    await waitUntil(() => yt.started.every((id) => prep.phases.value['youtube:$id'] == StreamPhase.ready));
     for (final id in yt.started) {
       expect(await cache.fileFor('youtube:$id'), isNotNull, reason: id);
     }
@@ -711,7 +704,7 @@ void main() {
   test('an evicted key loses its ready phase and is fetched again', () async {
     yt.autoFinish = true;
     prep.setQueue([for (final n in ['a', 'b', 'c', 'd']) _i(n)]);
-    await _until(() => ['a', 'b', 'c', 'd'].every((n) => prep.phases.value['youtube:$n'] == StreamPhase.ready));
+    await waitUntil(() => ['a', 'b', 'c', 'd'].every((n) => prep.phases.value['youtube:$n'] == StreamPhase.ready));
     // d slips out of the window of 3 ahead: still queued, no longer pinned.
     prep.setQueue([for (final n in ['a', 'b', 'c']) _i(n), StreamItem('youtube:d', _r('d'), pos: 4)]);
     final limit = cache.limitBytes;
@@ -721,7 +714,7 @@ void main() {
     expect(prep.phases.value['youtube:c'], StreamPhase.ready);
     cache.limitBytes = limit;
     prep.setQueue([for (final n in ['a', 'b', 'c', 'd']) _i(n)]);
-    await _until(() => prep.phases.value['youtube:d'] == StreamPhase.ready);
+    await waitUntil(() => prep.phases.value['youtube:d'] == StreamPhase.ready);
     expect(yt.started.where((id) => id == 'd').length, 2);
   });
 
@@ -731,7 +724,7 @@ void main() {
       yt.autoFinish = true;
       (kind == '429' ? yt.rateLimits : yt.forbidden)['a'] = 1;
       prep.setQueue([_i('a')]);
-      await _until(() => yt.started.isNotEmpty);
+      await waitUntil(() => yt.started.isNotEmpty);
       await _quiet();
       prep.setQueue([_i('a'), _i('b')]); // pumps again
       await _quiet();
@@ -744,7 +737,7 @@ void main() {
     yt.autoFinish = true;
     yt.rateLimits['a'] = 1;
     prep.setQueue([_i('a')]);
-    await _until(() => yt.started.isNotEmpty);
+    await waitUntil(() => yt.started.isNotEmpty);
     await _quiet();
     expect(prep.phases.value.containsKey('youtube:a'), isFalse);
     await prep.ready('youtube:a', _r('a')); // runs during the pause
@@ -784,8 +777,8 @@ void main() {
   test('a slow first event (extraction) is not a stall', () async {
     make(stallTimeout: const Duration(milliseconds: 30), startTimeout: const Duration(seconds: 2));
     final r = prep.ready('youtube:a', _r('a'));
-    await _until(() => yt.started.isNotEmpty);
-    await Future<void>.delayed(const Duration(milliseconds: 120));
+    await waitUntil(() => yt.started.isNotEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 120)); // negative wait: outlast the stall timeout, no stall expected
     yt.finish('a');
     expect((await r).existsSync(), isTrue);
     expect(yt.started, ['a']);
@@ -865,7 +858,7 @@ void main() {
 
   test('a prefetch that leaves the queue is cancelled, a requested one keeps running', () async {
     prep.setQueue([_i('a'), _i('b')]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     final b = prep.ready('youtube:b', _r('b')); // requested
     await _quiet(); // ready() marks its job after a cache lookup
     prep.setQueue([_i('c')]);
@@ -877,15 +870,15 @@ void main() {
 
   test('a key re-queued while its dropped download winds down gets one new job', () async {
     prep.setQueue([_i('a'), _i('b')]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     prep.setQueue([_i('b')]);
     prep.setQueue([_i('a'), _i('b')]);
-    await _until(() => yt.started.where((id) => id == 'a').length == 2);
+    await waitUntil(() => yt.started.where((id) => id == 'a').length == 2);
     await _quiet();
     expect(yt.started.where((id) => id == 'a').length, 2);
     expect(prep.phases.value['youtube:a'], StreamPhase.downloading);
     yt.finish('a');
-    await _until(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
+    await waitUntil(() => prep.phases.value['youtube:a'] == StreamPhase.ready);
   });
 
   test('a cache hit without a shadow row makes the row', () async {
@@ -899,15 +892,15 @@ void main() {
 
   test('a queue change drops stale jobs: the next one to start is the new head', () async {
     prep.setQueue([for (final n in ['a', 'b', 'c', 'd', 'e', 'f']) _i(n)]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     prep.setQueue([_i('e'), _i('f')]); // a and b are cancelled and free their slots
-    await _until(() => yt.started.length >= 3);
+    await waitUntil(() => yt.started.length >= 3);
     expect(yt.started[2], 'e');
   });
 
   test('dispose mid-download: nothing else starts and nothing is thrown', () async {
     prep.setQueue([for (final n in ['a', 'b', 'c']) _i(n)]);
-    await _until(() => yt.started.length == 2);
+    await waitUntil(() => yt.started.length == 2);
     final f = prep.ready('youtube:a', _r('a'));
     final failed = expectLater(f, throwsA(isA<StateError>()));
     prep.dispose();
@@ -921,7 +914,7 @@ void main() {
   test('current and next 3 are pinned, and unpinned when they leave the queue', () async {
     yt.autoFinish = true;
     prep.setQueue([for (final n in ['a', 'b', 'c', 'd']) _i(n)]);
-    await _until(() => ['a', 'b', 'c', 'd'].every((n) => prep.phases.value['youtube:$n'] == StreamPhase.ready));
+    await waitUntil(() => ['a', 'b', 'c', 'd'].every((n) => prep.phases.value['youtube:$n'] == StreamPhase.ready));
     Future<bool> pinned(String k) async {
       // Evict at zero limit: only pinned files survive.
       cache.limitBytes = 0;

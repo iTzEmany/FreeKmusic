@@ -14,6 +14,7 @@ import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 Track track(int id) => Track(hiddenByFolder: false, saved: false, 
   coverSource: 0,
@@ -87,8 +88,7 @@ void main() {
   late RadioGate gate;
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('genre_mix');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    dir = tempDir('genre_mix');
     final downloads = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
     for (var i = 1; i <= 40; i++) {
       await downloads.add('dl$i', '/m/$i.mp3');

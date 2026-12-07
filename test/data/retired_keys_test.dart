@@ -8,6 +8,7 @@ import 'package:codecore/services/backup/restore_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 // Phase 182.1: the mechanism is proven with a test-only key; the real list is filled by the tasks that remove a feature.
 const _gone = {'testRetiredFlag'};
@@ -65,8 +66,7 @@ void main() {
   });
 
   test('a 1.9.0 backup restores without error, and once the key is retired the prune removes it', () async {
-    final dir = Directory.systemTemp.createTempSync('retk');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('retk');
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final staging = Directory(p.join(dir.path, 'restore'));
@@ -93,8 +93,7 @@ void main() {
   });
 
   test('a 1.9.0 backup holding the keys removed in phase 182 restores without error and they are gone', () async {
-    final dir = Directory.systemTemp.createTempSync('retk');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('retk');
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final staging = Directory(p.join(dir.path, 'restore'));

@@ -9,6 +9,7 @@ import 'package:codecore/services/share/track_meta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   late JamHost host;
@@ -246,8 +247,7 @@ void main() {
   });
 
   test('serves only queued items it owns, with Range', () async {
-    final dir = Directory.systemTemp.createTempSync('jam');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('jam');
     final f = File(p.join(dir.path, 'a.mp3'))..writeAsBytesSync(List.generate(100, (i) => i));
     host.resolveFile = (item) async => item.ref == 'mine' ? f.path : null;
     final s = await startSession();
@@ -299,7 +299,7 @@ void main() {
   });
 
   test('serves the cover of queued owned items', () async {
-    final img = File(p.join(Directory.systemTemp.createTempSync('jc').path, 'c.jpg'))
+    final img = File(p.join(tempDir('jc').path, 'c.jpg'))
       ..writeAsBytesSync([1, 2, 3]);
     host.resolveCover = (item) async => item.ref == 'lib' ? img.path : null;
     final s = await startSession();

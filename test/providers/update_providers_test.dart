@@ -20,6 +20,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
+
 class _NoWeb implements WebClient {
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
@@ -185,8 +188,7 @@ void main() {
   });
 
   test('back from the permission setting: installs the same file once allowed, no new download', () async {
-    final tmp = await Directory.systemTemp.createTemp('updr');
-    addTearDown(() => tmp.delete(recursive: true));
+    final tmp = tempDir('updr');
     final file = File('${tmp.path}/$apk')..writeAsStringSync('x');
     final c = make(UpdateKind.androidFull, r: AndroidInstallResult.needsPermission, file: file);
     final n = c.read(updateDownloadProvider.notifier);
@@ -245,26 +247,22 @@ void main() {
   });
 
   test('the updates folder is emptied once the app has settled', () async {
-    final tmp = await Directory.systemTemp.createTemp('updc');
+    final tmp = tempDir('updc');
     final d = Directory('${tmp.path}/updates')..createSync();
     File('${d.path}/old.apk').writeAsStringSync('1');
     final c = ProviderContainer(overrides: [
       startupSettledProvider.overrideWith((_) async {}),
       updatesDirProvider.overrideWithValue(() async => d),
     ]);
-    addTearDown(() async {
-      c.dispose();
-      await tmp.delete(recursive: true);
-    });
+    addTearDown(c.dispose);
     c.read(updatesCleanupProvider);
     await c.read(startupSettledProvider.future);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await waitUntil(() => !d.existsSync(), reason: 'the updates folder is emptied');
     expect(d.existsSync(), isFalse);
   });
 
   File tmpFile(String name) {
-    final d = Directory.systemTemp.createTempSync('updp');
-    addTearDown(() => d.deleteSync(recursive: true));
+    final d = tempDir('updp');
     return File('${d.path}/$name')..writeAsStringSync('x');
   }
 
@@ -401,7 +399,7 @@ void main() {
   });
 
   test('the updates folder is left alone while a start is in progress', () async {
-    final tmp = await Directory.systemTemp.createTemp('updc2');
+    final tmp = tempDir('updc2');
     final d = Directory('${tmp.path}/updates')..createSync();
     final settled = Completer<void>();
     final gate = Completer<void>();
@@ -416,14 +414,11 @@ void main() {
       linkOpenerProvider.overrideWithValue(_Link(true)),
     ]);
     c.dispose();
-    addTearDown(() async {
-      c2.dispose();
-      await tmp.delete(recursive: true);
-    });
+    addTearDown(c2.dispose);
     c2.read(updatesCleanupProvider);
     final run = c2.read(updateDownloadProvider.notifier).start(info);
     settled.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: the cleanup must NOT run while a start is in progress
     expect(d.existsSync(), isTrue);
     gate.complete();
     await run;

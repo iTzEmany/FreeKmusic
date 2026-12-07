@@ -14,6 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
+
 /// 181.7 step 2: `ShareHubNotifier._ensureRunning` through `enter()`/`leave()`.
 /// Loopback sockets only (ephemeral HTTP/HTTPS ports); the discovery beacon
 /// binds its fixed UDP port, which the «busy port» case holds on purpose.
@@ -30,8 +33,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'language': 'en'});
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    root = await Directory.systemTemp.createTemp('hubrun');
-    addTearDown(() => root.delete(recursive: true));
+    root = tempDir('hubrun');
     messenger.setMockMethodCallHandler(pathChannel, (_) async {
       if (noIdentityFolder) throw PlatformException(code: 'no-folder');
       return root.path;
@@ -43,20 +45,18 @@ void main() {
     ]);
     c.listen(shareHubProvider, (_, _) {});
     hub = c.read(shareHubProvider.notifier);
+    // Registered after tempDir so it runs before the dir is deleted.
+    addTearDown(() async {
+      await hub.leave(); // idempotent: the hub stops when nobody wants it
+      c.dispose();
+      messenger.setMockMethodCallHandler(pathChannel, null);
+    });
   }
 
   /// Socket teardown is real I/O: on Windows it outlasts one event-queue turn.
   Future<void> stopped() async {
-    for (var i = 0; i < 100 && c.read(shareHubProvider).active; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    await waitUntil(() => !c.read(shareHubProvider).active, reason: 'the hub stopped');
   }
-
-  tearDown(() async {
-    await hub.leave(); // idempotent: the hub stops when nobody wants it
-    c.dispose();
-    messenger.setMockMethodCallHandler(pathChannel, null);
-  });
 
   test('enter() brings the hub up with HTTPS (identity made); leave() takes it down', () async {
     await boot();

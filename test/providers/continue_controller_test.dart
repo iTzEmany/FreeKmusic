@@ -21,6 +21,8 @@ import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/wait_until.dart';
+
 TrackRef ref(String t, {int ms = 200000}) => TrackRef(title: t, folder: '/m', relPath: '$t.mp3', durationMs: ms);
 
 class _Hub extends ShareHubNotifier {
@@ -355,7 +357,7 @@ void main() {
     final gate = Completer<void>();
     client.releaseGate = gate.future;
     final f = ctl().takeFrom('b');
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(const Duration(milliseconds: 20)); // negative wait: lets the call reach its gate (no observable signal)
     player.throwOnWrite = true; // the put-back after the unconfirmed release fails
     gate.complete();
     expect((await f).failure, ContinueFailure.timeout);
@@ -619,7 +621,7 @@ void main() {
       await take();
       expect(player.st.ids, before);
       gate.complete(); // the late write lands now
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await Future<void>.delayed(const Duration(milliseconds: 20)); // negative wait: nothing must happen
       expect(player.st.ids, before);
       await ctl().undo(); // no stale undo was set
       expect(player.st.ids, before);
@@ -630,7 +632,7 @@ void main() {
     client.remote = remoteSnap();
     await ctl().takeFrom('b');
     resolved.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(const Duration(milliseconds: 20)); // negative wait: nothing must happen
     expect(player.st.ids, before);
   });
 
@@ -814,7 +816,7 @@ void main() {
     client.failRelease = ContinueFailure.timeout;
     client.releaseGate = gate.future;
     final f = ctl().takeFrom('b');
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(const Duration(milliseconds: 20)); // negative wait: lets the call reach its gate (no observable signal)
     await ctl().undo(); // takes the «Annulla» of the arrival that is still waiting for the release
     gate.complete();
     expect((await f).failure, ContinueFailure.timeout);
@@ -926,7 +928,7 @@ void main() {
     test('polls /continue/now on a period while in the foreground; the first poll shows the pill', () async {
       client.remote = remoteSnap();
       c.read(continueProvider);
-      await Future<void>.delayed(const Duration(milliseconds: 180));
+      await waitUntil(() => client.nowCalls >= 3, reason: 'three polls');
       expect(client.nowCalls, greaterThanOrEqualTo(3));
       final s = c.read(continueSuggestionProvider)!;
       expect((s.peerId, s.peerName, s.title, s.artist.isEmpty), ('b', 'B', 'b', true));
@@ -938,11 +940,11 @@ void main() {
       final hub = c.read(shareHubProvider.notifier) as _Hub;
       final ticker = Timer.periodic(const Duration(milliseconds: 15), (_) => hub.setPeers([_peer]));
       addTearDown(ticker.cancel);
-      await Future<void>.delayed(const Duration(milliseconds: 180));
+      await waitUntil(() => client.nowCalls >= 2 && c.read(continueSuggestionProvider) != null, reason: 'two polls and the pill');
       expect(client.nowCalls, greaterThanOrEqualTo(2));
       expect(c.read(continueSuggestionProvider), isNotNull);
       client.remote = remoteSnap(playing: false);
-      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await waitUntil(() => c.read(continueSuggestionProvider) == null, reason: 'the pill goes away');
       expect(c.read(continueSuggestionProvider), isNull);
     });
 
@@ -950,7 +952,7 @@ void main() {
       client.remote = remoteSnap();
       lifecycle(AppLifecycleState.paused);
       c.read(continueProvider);
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await Future<void>.delayed(const Duration(milliseconds: 150)); // negative wait: nothing must happen
       expect(client.nowCalls, 0);
       expect(c.read(continueSuggestionProvider), isNull);
       lifecycle(AppLifecycleState.resumed);
@@ -959,7 +961,7 @@ void main() {
       lifecycle(AppLifecycleState.paused);
       await pumpEventQueue();
       final n = client.nowCalls;
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await Future<void>.delayed(const Duration(milliseconds: 150)); // negative wait: nothing must happen
       expect(client.nowCalls, n);
     });
 
@@ -967,11 +969,11 @@ void main() {
       c.read(settingsProvider.notifier).setSuggestContinueHere(false);
       client.remote = remoteSnap();
       c.read(continueProvider);
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await Future<void>.delayed(const Duration(milliseconds: 150)); // negative wait: nothing must happen
       expect(client.nowCalls, 0);
       expect(c.read(continueSuggestionProvider), isNull);
       c.read(settingsProvider.notifier).setSuggestContinueHere(true);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await waitUntil(() => c.read(continueSuggestionProvider) != null, reason: 'the pill is back');
       expect(c.read(continueSuggestionProvider), isNotNull);
     });
 
@@ -980,10 +982,10 @@ void main() {
       final gate = Completer<void>();
       client.nowGate = gate.future;
       c.read(continueProvider);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await Future<void>.delayed(const Duration(milliseconds: 200)); // negative wait: nothing must happen
       expect(client.nowCalls, 1);
       gate.complete();
-      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await waitUntil(() => client.nowCalls > 1, reason: 'the next tick after the slow refresh');
       expect(client.nowCalls, greaterThan(1));
     });
 

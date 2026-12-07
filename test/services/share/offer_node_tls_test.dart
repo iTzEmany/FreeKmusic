@@ -9,6 +9,7 @@ import 'package:codecore/services/share/request_signing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory tmp;
@@ -18,9 +19,9 @@ void main() {
   late OfferService old;
 
   // Making a key pair is the slow part: once for the whole file.
+  final idsDir = tempDirAll('tls-ids');
   setUpAll(() async {
-    final dir = Directory.systemTemp.createTempSync('tls-ids');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = idsDir();
     idA = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'a')));
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });

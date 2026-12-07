@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 // Characterization (phase 87.1): the manual order, `playlist_tracks.position`.
 
@@ -79,8 +80,7 @@ void main() {
 
   test('the manual order survives a backup and a full restore', () async {
     await ops.reorder(pl, 0, 4); // b c d e a
-    final dir = Directory.systemTemp.createTempSync('po');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('po');
     SharedPreferences.setMockInitialValues({'deviceId': 'A'});
     final prefs = await SharedPreferences.getInstance();
     final zip = File(p.join(dir.path, 'b.zip'));

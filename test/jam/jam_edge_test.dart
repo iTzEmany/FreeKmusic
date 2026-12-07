@@ -11,6 +11,7 @@ import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/jam/jam_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart';
+import '../support/temp_dir.dart';
 
 const host = 'host', guest = 'guest';
 JamItem it(String o, {int dur = 1000}) =>
@@ -218,8 +219,7 @@ void main() {
     });
 
     test('file: bad item id, invalid range, missing file', () async {
-      final dir = Directory.systemTemp.createTempSync('jamedge');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir('jamedge');
       final f = File('${dir.path}/a.mp3')..writeAsBytesSync(List.filled(10, 1));
       h.resolveFile = (i) async => i.ref == 'gone' ? '${dir.path}/zz.mp3' : f.path;
       await call('POST', 'request', body: req());
@@ -257,11 +257,8 @@ void main() {
         r.response.add([1, 2, 3]);
         await r.response.close();
       });
-      final dir = Directory.systemTemp.createTempSync('jc');
-      addTearDown(() async {
-        await srv.close(force: true);
-        dir.deleteSync(recursive: true);
-      });
+      final dir = tempDir('jc');
+      addTearDown(() => srv.close(force: true));
       final c = JamCache(Directory('${dir.path}/c'));
       const item = JamItem(id: 9, ownerDeviceId: 'p', title: 't', ext: 'mp3');
       final u = Uri.parse('http://127.0.0.1:${srv.port}/x');

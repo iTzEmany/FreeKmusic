@@ -8,6 +8,8 @@ import 'package:codecore/services/share/offers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
+import '../../support/wait_until.dart';
+import '../../support/temp_dir.dart';
 
 Map<String, Object?> offerBody({
   String id = 'offer-1',
@@ -382,7 +384,7 @@ void main() {
     late OfferService sender, receiver;
 
     setUp(() async {
-      tmp = Directory.systemTemp.createTempSync('offer');
+      tmp = tempDir('offer');
       // Loopback is only allowed explicitly, in tests.
       sender = OfferService(
           deviceId: 'a', deviceName: 'Sender', allowLoopback: true);
@@ -392,11 +394,11 @@ void main() {
       receiverNode = OfferNode(receiver, allowLoopback: true);
       await senderNode.start();
       await receiverNode.start();
-    });
-    tearDown(() async {
-      await senderNode.stop();
-      await receiverNode.stop();
-      tmp.deleteSync(recursive: true);
+      // Registered after tempDir so the nodes stop before the dir is deleted.
+      addTearDown(() async {
+        await senderNode.stop();
+        await receiverNode.stop();
+      });
     });
 
     ShareEntry entry(int id, String name, List<int> bytes) {
@@ -493,15 +495,6 @@ void main() {
     });
   });
 
-  /// Polls [done] every few ms, failing after 5 s (no fixed sleep).
-  Future<void> until(bool Function() done) async {
-    final end = DateTime.now().add(const Duration(seconds: 5));
-    while (!done()) {
-      if (DateTime.now().isAfter(end)) fail('condition not met within 5 s');
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-  }
-
   test('two devices discover each other; their own id, no magic and junk are ignored', () async {
     final a = LanDiscovery(
       deviceId: 'a',
@@ -535,7 +528,7 @@ void main() {
       await sendDatagram(s, utf8.encode(junk), 45901);
     }
     await b.start(2222);
-    await until(() => a.current.isNotEmpty && b.current.isNotEmpty);
+    await waitUntil(() => a.current.isNotEmpty && b.current.isNotEmpty);
     expect(a.current.map((p) => p.id), ['b']);
     expect(a.current.single.port, 2222);
     expect(b.current.map((p) => p.name), ['Alpha']);
@@ -560,7 +553,7 @@ void main() {
     final beacon = utf8.encode('{"m":"CODECORE/1","id":"x","name":"X","port":9}');
     await sendDatagram(s, beacon, 45903);
     await sendDatagram(s, beacon, 45904);
-    await until(() => open.current.isNotEmpty);
+    await waitUntil(() => open.current.isNotEmpty);
     expect(strict.current, isEmpty);
   });
 
@@ -593,7 +586,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     aTargets.clear();
     await b.start(2222);
-    await until(() => a.current.isNotEmpty);
+    await waitUntil(() => a.current.isNotEmpty);
     expect(a.current.single.id, 'b');
   });
 }

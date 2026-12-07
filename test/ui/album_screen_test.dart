@@ -2,7 +2,6 @@ import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'dart:io';
-import 'package:codecore/core/app_log.dart';
 
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:drift/drift.dart' show Value;
@@ -19,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   testWidgets('wide window: the album is a table and a click plays the list as shown (156.6)', (tester) async {
@@ -41,7 +41,7 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await tester.runAsync(() => pumpEventQueue(times: 100));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(TrackTable), findsOneWidget);
@@ -78,7 +78,7 @@ void main() {
       ),
     );
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+        () => pumpEventQueue(times: 100));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     // Two tracks of 3:05 in album 0.
@@ -106,7 +106,7 @@ void main() {
       ),
     );
     Future<void> settle() async {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.runAsync(() => pumpEventQueue(times: 100));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -128,15 +128,7 @@ void main() {
   });
 
   testWidgets('picking a library cover gives the album a new cover key on screen, cover_source 1', (tester) async {
-    final dir = (await tester.runAsync(Directory.systemTemp.createTemp))!;
-    // Windows: the cover file can still be open here; a leftover temp dir is harmless.
-    addTearDown(() {
-      try {
-        dir.deleteSync(recursive: true);
-      } on FileSystemException catch (e) {
-        AppLog.w('test: temp dir kept', e);
-      }
-    });
+    final dir = tempDir('album_cover');
     await tester.runAsync(() => File('${dir.path}/libkey.jpg').writeAsBytes([1, 2, 3]));
     final h = await Harness.create(tester, tracks: 4);
     h.coversDir = dir;
@@ -160,7 +152,7 @@ void main() {
     );
     Future<void> settle() async {
       for (var i = 0; i < 3; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.runAsync(() => pumpEventQueue(times: 100));
         await tester.pump(const Duration(milliseconds: 300));
       }
     }
@@ -172,13 +164,19 @@ void main() {
     await settle();
     await tester.tap(find.byKey(const ValueKey('library-cover-libkey')));
     // Several rounds: each file and DB step needs the real loop, then a pump.
-    Future<List<Track>> album0() async => (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!
-        .where((t) => t.albumKey == 'artist|album 0')
-        .toList();
-    for (var i = 0; i < 20 && (await album0()).any((t) => t.coverSource != 1); i++) {
-      await settle();
+    Future<List<Track>> rawAlbum0() async => (await h.db.select(h.db.tracks).get()).where((t) => t.albumKey == 'artist|album 0').toList();
+    // The steps continue in the fake zone: poll the db in real time and pump between checks.
+    var applied = false;
+    final end = DateTime.now().add(const Duration(seconds: 20));
+    while (!applied) {
+      applied = (await tester.runAsync(() async => (await rawAlbum0()).every((t) => t.coverSource == 1)))!;
+      if (applied) break;
+      if (DateTime.now().isAfter(end)) fail('the library cover was never applied to the album');
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 300));
     }
-    final rows = await album0();
+    await settle();
+    final rows = (await tester.runAsync(rawAlbum0))!;
     expect(rows.map((t) => t.coverSource), everyElement(1));
     final newKey = rows.first.coverKey;
     expect(newKey, isNot(anyOf(isNull, 'libkey')));
@@ -215,7 +213,7 @@ void main() {
       ],
     );
     Future<void> settle() async {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.runAsync(() => pumpEventQueue(times: 100));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -243,7 +241,7 @@ void main() {
             albumKey: 'stream|art|alb', title: 'Alb', artist: 'Art', variousArtists: false, trackCount: 1, durationMs: 1, year: null, coverKey: null),
       ),
     );
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await tester.runAsync(() => pumpEventQueue(times: 100));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
@@ -269,7 +267,7 @@ void main() {
       ),
     );
     Future<void> settle() async {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.runAsync(() => pumpEventQueue(times: 100));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -307,7 +305,7 @@ void main() {
           }),
         ],
       );
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.runAsync(() => pumpEventQueue(times: 100));
       await tester.pump(const Duration(milliseconds: 300));
       if (stream) {
         expect(find.text('Missing One'), findsOneWidget);
@@ -316,7 +314,7 @@ void main() {
         expect(find.text('Missing One'), findsNothing);
         await tester.scrollUntilVisible(find.text("Altri brani dell'album"), 200, scrollable: find.byType(Scrollable).first);
         await tester.tap(find.text("Altri brani dell'album"));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.runAsync(() => pumpEventQueue(times: 100));
         await tester.pump(const Duration(milliseconds: 300));
         await tester.scrollUntilVisible(find.text('Missing One'), 200, scrollable: find.byType(Scrollable).first);
         expect(find.text('Missing One'), findsOneWidget);

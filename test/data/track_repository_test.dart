@@ -20,6 +20,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 TracksCompanion row(
   String path,
@@ -719,8 +720,7 @@ void main() {
     test('a saved row that becomes a file is no longer saved', () async {
       final folderId = (await FolderRepository(db).add('/m')).id;
       final id = (await repo.saveStream(YtResult(id: 'p', title: 'T', channel: 'Ch', duration: null)))!;
-      final dir = Directory.systemTemp.createTempSync('promo');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir('promo');
       final file = File(p.join(dir.path, 'p.mp3'))..writeAsBytesSync([1]);
       final t = await repo.promoteStreamRow('youtube:p', file.path, folderId, file);
       expect([t!.id, t.kind, t.saved], [id, 0, false]);

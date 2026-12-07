@@ -9,6 +9,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 /// Synthetic 50 000-track library (2 000 albums, 800 artists, a dozen genres):
 /// the queries behind the main screens stay interactive. Budgets are the ones
@@ -116,8 +117,7 @@ void main() {
   });
 
   test('opening a 50 000-row database file and the first Home query', () async {
-    final dir = Directory.systemTemp.createTempSync('perf50k');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('perf50k');
     final file = File(p.join(dir.path, 'codecore.sqlite'));
     // The file is a copy of the library above, written in one go: filling it
     // on disk took most of this test's time and is not what is measured.

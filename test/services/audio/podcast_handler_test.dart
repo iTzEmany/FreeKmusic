@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -13,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import '../../support/temp_dir.dart';
 
 /// Remembers whether the old track was still playing when the address was opened.
 class _SpyBackend extends FakeBackend {
@@ -514,8 +514,7 @@ void main() {
     );
 
     test('a YouTube Music episode (kind 1, stream:) streams through the preparer and starts at its bookmark', () async {
-      final dir = Directory.systemTemp.createTempSync('ytm_ep');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir('ytm_ep');
       final preparer = FakeStreamPreparer(repo, dir);
       preparer.urls['youtube:v1'] = (
         Uri.parse('https://rr1.googlevideo.com/ep'),

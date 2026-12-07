@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/core/log_export.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 String r(String s, {String? device}) =>
     redactLog(s, home: '/home/emanuele', deviceName: device);
@@ -63,8 +64,7 @@ void main() {
   });
 
   test('buildLogReport joins the rotated files in order and redacts', () async {
-    final dir = Directory.systemTemp.createTempSync('cc_log');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('cc_log');
     File('${dir.path}/codecore.log.1').writeAsStringSync('old /home/emanuele/a\n');
     File('${dir.path}/codecore.log').writeAsStringSync('new 10.0.0.5\n');
     final out = await buildLogReport(

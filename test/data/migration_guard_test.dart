@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import '../fixtures/db/db_fixture.dart';
+import '../support/temp_dir.dart';
 
 // F-309, D-892: a database written by a newer app (user_version > kSchemaVersion) is refused, and the file is
 // not touched: no step, no PRAGMA user_version, not a byte changed. Flips the 181 test that opened it anyway.
@@ -18,8 +19,7 @@ void main() {
 
   /// The v28 fixture with one more nullable column, as a file at user_version kSchemaVersion + 1.
   File newerFile() {
-    final dir = Directory.systemTemp.createTempSync('guard_');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('guard_');
     final file = File('${dir.path}/codecore.sqlite');
     final f = loadFixture(28);
     final raw = sqlite3.open(file.path);

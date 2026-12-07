@@ -25,6 +25,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 /// Plain `test`s: the providers' streams need the real zone (not a widget test's fake time).
 class _T {
@@ -156,24 +158,10 @@ class _Net extends NetworkProbe {
 
 void main() {
   late Directory tmp;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('karaoke_auto'));
-  // Windows: a separation job may still hold a file for a moment after the test body.
-  tearDown(() async {
-    for (var i = 0; ; i++) {
-      try {
-        return tmp.deleteSync(recursive: true);
-      } on FileSystemException {
-        if (i == 40) rethrow;
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      }
-    }
-  });
+  setUp(() => tmp = tempDir('karaoke_auto'));
 
-  Future<void> until(bool Function() ok) async {
-    for (var i = 0; i < 60 && !ok(); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    }
-  }
+  Future<void> until(bool Function() ok) =>
+      waitUntil(ok, timeout: const Duration(seconds: 30), reason: 'the separation job');
 
   /// Five tracks: t0..t4, the files of [missing] do not exist.
   Future<
@@ -233,7 +221,7 @@ void main() {
     c.listen(karaokeAutoProvider, (_, _) {});
     if (on) setKaraoke(c, true);
     // The providers subscribe to the player's streams a moment after they are first read.
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await Future<void>.delayed(const Duration(milliseconds: 200)); // negative wait: no observable signal that the providers subscribed
     return (
       h: h,
       c: c,
@@ -250,7 +238,7 @@ void main() {
     final s = await setup(t);
     await t.runAsync(() async {
       await s.h.handler.playQueue([s.ids[0]], 0);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing more must happen
       expect(s.sep.inputs, isEmpty);
       setKaraoke(s.c, true);
       await until(() => s.sep.inputs.isNotEmpty);
@@ -299,7 +287,7 @@ void main() {
     });
     setKaraoke(c, true);
     c.listen(karaokeAutoProvider, (_, _) {});
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300))); // negative wait: nothing more must happen
     expect(sep.inputs, isEmpty);
     await t.runAsync(() => h.handler.play());
     await t.runAsync(() => until(() => sep.inputs.isNotEmpty));
@@ -325,7 +313,7 @@ void main() {
     final s = await setup(t, metered: true, modelMissing: true, on: true);
     await t.runAsync(() async {
       await s.h.handler.playQueue([s.ids[0]], 0);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
       expect(s.sep.inputs, isEmpty);
       s.c.read(karaokeConfirmedProvider.notifier).add(s.keys[0]);
       await until(() => s.sep.inputs.isNotEmpty);
@@ -340,10 +328,10 @@ void main() {
     await t.runAsync(() async {
       await s.svc.deleteModels();
       await s.h.handler.playQueue([s.ids[0]], 0);
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await Future<void>.delayed(const Duration(milliseconds: 400)); // negative wait: nothing more must happen
       expect(s.sep.inputs, isEmpty);
       setKaraoke(s.c, false);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await Future<void>.delayed(const Duration(milliseconds: 200)); // negative wait: nothing more must happen
       setKaraoke(s.c, true);
       await until(() => s.sep.inputs.isNotEmpty);
     });
@@ -361,7 +349,7 @@ void main() {
         ..addToQueue(s.ids[2])
         ..addToQueue(s.ids[3]);
       await until(() => s.sep.inputs.length >= 3);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
     });
     // t4 is in the automatic queue and t1 has no file: neither is separated.
     expect(s.sep.inputs, [
@@ -378,7 +366,7 @@ void main() {
       s.h.handler.addToQueue(s.ids[1]);
       s.c.read(karaokeConfirmedProvider.notifier).add(s.keys[0]);
       await until(() => s.sep.inputs.isNotEmpty);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
     });
     expect(s.sep.inputs, ['${tmp.path}/t0.mp3']);
     await s.h.dispose(t);
@@ -393,7 +381,7 @@ void main() {
         await s.h.handler.playQueue([s.ids[0]], 0);
         s.h.handler.addToQueue(s.ids[1]);
         await until(() => s.sep.inputs.length == 2);
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing more must happen
       });
       final base = karaokeFileKey('base', s.keys[1]);
       final voice = karaokeFileKey('voice', s.keys[1]);
@@ -418,7 +406,7 @@ void main() {
       await until(() => s.sep.inputs.length == 2);
       setKaraoke(s.c, false);
       await until(() => s.sep.cancels == 1);
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await Future<void>.delayed(const Duration(milliseconds: 400)); // negative wait: nothing more must happen
     });
     expect(s.sep.cancels, 1);
     expect(s.sep.inputs, hasLength(2)); // nothing restarted
@@ -434,10 +422,10 @@ void main() {
       s.h.handler.addToQueue(s.ids[1]);
       await until(() => s.sep.inputs.length == 1);
       setKaraoke(s.c, false);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
       s.sep.hold = false;
       s.sep.release();
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await Future<void>.delayed(const Duration(milliseconds: 400)); // negative wait: nothing more must happen
     });
     expect(s.sep.cancels, 0);
     expect(s.sep.inputs, ['${tmp.path}/t0.mp3']);
@@ -500,9 +488,9 @@ void main() {
     await t.runAsync(() async {
       await s.h.handler.playQueue([s.ids[0]], 0);
       await until(() => s.sep.inputs.length == 1);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await Future<void>.delayed(const Duration(milliseconds: 200)); // negative wait: nothing more must happen
       await s.svc.expire();
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await Future<void>.delayed(const Duration(milliseconds: 400)); // negative wait: nothing more must happen
     });
     expect(s.sep.inputs, hasLength(1));
     expect(await s.cache.fileFor(karaokeFileKey('base', s.keys[0])), isNotNull);
@@ -516,7 +504,7 @@ void main() {
       await s.h.handler.playQueue([s.ids[0]], 0);
       s.h.handler.addToQueue(s.ids[1]);
       await until(() => s.sep.inputs.length == 2);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing more must happen
     });
     final queued = karaokeFileKey('base', s.keys[1]);
     final current = karaokeFileKey('base', s.keys[0]);

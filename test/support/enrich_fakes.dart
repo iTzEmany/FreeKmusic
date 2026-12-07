@@ -30,6 +30,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show ApplyInterceptor, QueryInterceptor, Value;
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
+import 'delete_dir.dart';
 
 enum ItunesMode { match, empty, down, limited }
 
@@ -447,16 +448,7 @@ class EnrichRig {
 
   Future<void> dispose() async {
     await db.close();
-    // Windows locks open files: an in-flight cover write can outlive the container.
-    for (var i = 0;; i++) {
-      try {
-        tmp.deleteSync(recursive: true);
-        break;
-      } on FileSystemException {
-        if (i >= 9) rethrow;
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
-    }
+    await deleteDirRetrying(tmp); // Windows locks open files: an in-flight cover write can outlive the container
   }
 
   Future<int> add({

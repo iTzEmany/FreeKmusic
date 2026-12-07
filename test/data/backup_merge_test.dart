@@ -22,6 +22,7 @@ import 'package:codecore/services/backup/user_data.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 TrackRef ref(String name) => TrackRef(title: name, relPath: '$name.mp3', artist: 'Art', durationMs: 60000);
 
@@ -90,8 +91,7 @@ void main() {
   });
 
   test('a hand cover is taken only when its file is there; old backups leave covers alone', () async {
-    final covers = Directory.systemTemp.createTempSync('bm');
-    addTearDown(() => covers.deleteSync(recursive: true));
+    final covers = tempDir('bm');
     File('${covers.path}/manual_a.jpg').writeAsBytesSync([1]);
     final r = await mergeUserData(
         db,
@@ -111,8 +111,7 @@ void main() {
   });
 
   test('an automatic cover is linked to a local track without one (webp too); a local cover never changes', () async {
-    final covers = Directory.systemTemp.createTempSync('bm');
-    addTearDown(() => covers.deleteSync(recursive: true));
+    final covers = tempDir('bm');
     for (final f in ['auto_a.webp', 'auto_b.jpg', 'auto_c.jpg']) {
       File('${covers.path}/$f').writeAsBytesSync([1]);
     }
@@ -164,10 +163,9 @@ void main() {
             await PlaylistSyncRepository(db).resolver(), coversDir: covers);
 
     test('hostile coverKeys are ignored even when a file exists', () async {
-      final covers = Directory.systemTemp.createTempSync('bm');
+      final covers = tempDir('bm');
       final escape = File('${covers.parent.path}/escape.jpg')..writeAsBytesSync([1]);
       addTearDown(() {
-        covers.deleteSync(recursive: true);
         if (escape.existsSync()) escape.deleteSync();
       });
       File('${covers.path}/a').createSync();
@@ -181,8 +179,7 @@ void main() {
     });
 
     test('coverSource 0 with a coverKey fills a track without cover', () async {
-      final covers = Directory.systemTemp.createTempSync('bm');
-      addTearDown(() => covers.deleteSync(recursive: true));
+      final covers = tempDir('bm');
       File('${covers.path}/k.jpg').writeAsBytesSync([1]);
       await mergeCovers(covers, [TrackUserData(ref: ref('a'), coverKey: 'k')]);
       final a = await track('a');
@@ -190,8 +187,7 @@ void main() {
     });
 
     test('backup album pick does not split a locally picked album', () async {
-      final covers = Directory.systemTemp.createTempSync('bm');
-      addTearDown(() => covers.deleteSync(recursive: true));
+      final covers = tempDir('bm');
       File('${covers.path}/theirs.jpg').writeAsBytesSync([1]);
       await (db.update(db.tracks)).write(const TracksCompanion(
           coverSource: Value(1), coverKey: Value('mine'), hasCover: Value(true)));
@@ -640,8 +636,7 @@ void main() {
   });
 
   test('an artist image whose file is missing from the backup is skipped', () async {
-    final covers = Directory.systemTemp.createTempSync('artimg2');
-    addTearDown(() => covers.deleteSync(recursive: true));
+    final covers = tempDir('artimg2');
     final d = UserData.fromJson({'format': 1, 'createdAt': 1, 'artistImages': [
       {'artistKey': 'queen', 'coverKey': 'absent'},
     ]});
@@ -650,8 +645,7 @@ void main() {
   });
 
   test('an artist image travels in user data and is merged only for an artist with none, twice with the same result', () async {
-    final covers = Directory.systemTemp.createTempSync('artimg');
-    addTearDown(() => covers.deleteSync(recursive: true));
+    final covers = tempDir('artimg');
     for (final k in ['theirs', 'mine']) {
       File('${covers.path}/$k.jpg').writeAsBytesSync([1]);
     }

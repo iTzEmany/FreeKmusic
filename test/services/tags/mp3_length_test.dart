@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:codecore/services/tags/mp3_length.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 const _br1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
 const _br2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
@@ -34,8 +35,7 @@ List<int> vbr(int n, {bool crc = false}) => [
     ];
 
 ({int ms, int bps})? measure(List<int> bytes, {void Function(int)? onRead}) {
-  final dir = Directory.systemTemp.createTempSync('mp3len');
-  addTearDown(() => dir.deleteSync(recursive: true));
+  final dir = tempDir('mp3len');
   final f = File('${dir.path}/a.mp3')..writeAsBytesSync(bytes);
   return mp3Length(f.path, onRead: onRead);
 }

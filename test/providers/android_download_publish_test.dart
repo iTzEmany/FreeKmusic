@@ -22,6 +22,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
+
 const _r = YtResult(id: 'abc', title: 'Song', channel: 'Chan', duration: Duration(seconds: 200));
 const _final = '/storage/emulated/0/Music/FreeKmusic/Song.m4a';
 
@@ -67,8 +70,7 @@ void main() {
       debugIsAndroidOverride = null;
       debugAndroidSdk = null;
     });
-    final root = await Directory.systemTemp.createTemp('android_pub');
-    addTearDown(() => root.delete(recursive: true));
+    final root = tempDir('android_pub');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (c) async => root.path);
     final published = <String>[];
@@ -94,10 +96,7 @@ void main() {
     addTearDown(c.dispose);
 
     c.read(downloadsProvider.notifier).add(_r, tag: 'x');
-    // Poll: a fixed delay is too short on a slow (Windows) runner.
-    for (var i = 0; i < 100 && c.read(downloadsProvider).single.path == null; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    }
+    await waitUntil(() => c.read(downloadsProvider).single.path != null, reason: 'the download got its path');
 
     expect(yt.outDir!.path, p.join(root.path, 'download-work'));
     expect(published, [p.join(root.path, 'download-work', 'Song.m4a')]);
@@ -115,8 +114,7 @@ void main() {
       debugIsAndroidOverride = null;
       debugAndroidSdk = null;
     });
-    final root = await Directory.systemTemp.createTemp('android_pub_fail');
-    addTearDown(() => root.delete(recursive: true));
+    final root = tempDir('android_pub_fail');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (c) async => root.path);
     const channel = MethodChannel('codecore/publish');
@@ -135,7 +133,7 @@ void main() {
     ]);
     addTearDown(c.dispose);
     c.read(downloadsProvider.notifier).add(_r, tag: 'x');
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await waitUntil(() => c.read(downloadsProvider).single.error != null, reason: 'the refused publish is reported');
     expect(File('${root.path}/download-work/Song.m4a').existsSync(), isFalse);
     expect(c.read(downloadsProvider).single.error, YtErrorKind.internal);
   });
@@ -207,8 +205,7 @@ void main() {
         return '/x/S.m4a';
       });
       addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
-      final tmp = await Directory.systemTemp.createTemp('pubgone');
-      addTearDown(() => tmp.delete(recursive: true));
+      final tmp = tempDir('pubgone');
       final f = File(p.join(tmp.path, 'S.m4a'))..writeAsStringSync('x');
       await MediaPublisher(channel: channel, volume: () => effectiveLocation(sd)).publish(f.path);
       expect(args!.containsKey('volume'), isFalse);
@@ -229,8 +226,7 @@ void main() {
     });
 
     test('StreamCache.deleteAt removes only the stream_cache folder of the volume', () async {
-      final tmp = await Directory.systemTemp.createTemp('sdcache');
-      addTearDown(() => tmp.delete(recursive: true));
+      final tmp = tempDir('sdcache');
       Directory(p.join(tmp.path, 'stream_cache')).createSync();
       File(p.join(tmp.path, 'keep.txt')).writeAsStringSync('x');
       await StreamCache.deleteAt(tmp.path);
@@ -239,9 +235,8 @@ void main() {
     });
 
     test('dropLeftBehind deletes the old volume cache, never the one in use or nothing recorded', () async {
-      final a = await Directory.systemTemp.createTemp('cacheA');
-      final b = await Directory.systemTemp.createTemp('cacheB');
-      addTearDown(() => Future.wait([a.delete(recursive: true), b.delete(recursive: true)]));
+      final a = tempDir('cacheA');
+      final b = tempDir('cacheB');
       for (final d in [a, b]) {
         Directory(p.join(d.path, 'stream_cache')).createSync();
       }
@@ -265,8 +260,7 @@ void main() {
     test('Android 10: the app folder on the SD, as its own library folder', () async {
       debugIsAndroidOverride = true;
       debugAndroidSdk = 29;
-      final tmp = await Directory.systemTemp.createTemp('sd10');
-      addTearDown(() => tmp.delete(recursive: true));
+      final tmp = tempDir('sd10');
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final res = await resolveDownloadFolder(FolderRepository(db), location: p.join(tmp.path, 'files'));
@@ -294,8 +288,7 @@ void main() {
         return '/storage/ABCD-1234/Music/FreeKmusic/S.m4a';
       });
       addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
-      final tmp = await Directory.systemTemp.createTemp('pubvol');
-      addTearDown(() => tmp.delete(recursive: true));
+      final tmp = tempDir('pubvol');
       final f = File(p.join(tmp.path, 'S.m4a'))..writeAsStringSync('x');
       await MediaPublisher(channel: channel, volume: () async => '/storage/ABCD-1234/Android/data/x/files').publish(f.path);
       expect(args!['volume'], 'abcd-1234');

@@ -33,6 +33,8 @@ import 'package:path/path.dart' as p;
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 final radioJson = File('test/fixtures/innertube/ytm_radio.json')
     .readAsStringSync();
@@ -200,17 +202,12 @@ void main() {
   /// goes through file and isolate I/O, so a fixed number of event-loop
   /// turns is not enough on a loaded machine.
   Future<void> until(bool Function() done) async {
-    final end = DateTime.now().add(const Duration(seconds: 30));
-    while (!done() && DateTime.now().isBefore(end)) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-    expect(done(), isTrue, reason: 'the condition was never reached');
+    await waitUntil(done, timeout: const Duration(seconds: 30), reason: 'the condition was never reached');
     await settle();
   }
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('shuffle_plus');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    dir = tempDir('shuffle_plus');
     now = DateTime.utc(2026, 1, 1, 12);
     adapter = _Adapter();
     jam = false;
@@ -1158,7 +1155,7 @@ void main() {
     final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo,
         onError: (_) {},
         online: OnlineEntries(),
-        preparer: FakeStreamPreparer(repo, Directory.systemTemp.createTempSync('hsh')));
+        preparer: FakeStreamPreparer(repo, tempDir('hsh')));
     addTearDown(h.dispose);
     final ids = [
       for (var i = 0; i < 3; i++)

@@ -7,6 +7,7 @@ import 'package:codecore/services/jam/jam_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   late DateTime now;
@@ -197,8 +198,7 @@ void main() {
   group('FileJamSecretStore', () {
     late Directory dir;
     setUp(() async {
-      dir = await Directory.systemTemp.createTemp('jamsecrets');
-      addTearDown(() => dir.delete(recursive: true));
+      dir = tempDir('jamsecrets');
     });
 
     for (final junk in ['', '{"jamBlo', 'not json']) {
@@ -220,8 +220,7 @@ void main() {
   });
 
   test('file store round trip, own file', () async {
-    final dir = await Directory.systemTemp.createTemp('jamsecrets');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir('jamsecrets');
     await FileJamSecretStore(dir.path).write('k', 'v');
     expect(await FileJamSecretStore(dir.path).read('k'), 'v');
     expect(File('${dir.path}/jam_secrets.json').existsSync(), isTrue);

@@ -6,6 +6,7 @@ import 'package:codecore/services/jam/jam_output.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
+import '../support/temp_dir.dart';
 
 JamItem item(int id, {int size = 0}) => JamItem(
     id: id, ownerDeviceId: 'p', title: 't$id', ext: 'mp3', sizeBytes: size);
@@ -19,7 +20,7 @@ void main() {
 
   setUp(() async {
     hits = 0;
-    dir = Directory.systemTemp.createTempSync('jamcache');
+    dir = tempDir('jamcache');
     server = await io.serve((Request r) {
       hits++;
       seenToken = r.headers['x-jam-token'];
@@ -31,7 +32,6 @@ void main() {
 
   tearDown(() async {
     await server.close(force: true);
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
   test('downloads once with the token and serves from cache', () async {

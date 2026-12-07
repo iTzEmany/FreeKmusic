@@ -5,6 +5,7 @@ import 'package:codecore/services/tags/audio_metadata_tag_reader.dart';
 import 'package:codecore/services/tags/mp3_length.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metadata_god/metadata_god.dart' as mg;
+import '../../support/temp_dir.dart';
 
 // MPEG1 L3 44.1 kHz frames; the first is the Info frame claiming 9189 frames = 240.04 s.
 Future<({int? ms, int? kbps})> _read(int audioKbps, int infoKbps, {required bool id3}) async {
@@ -17,8 +18,7 @@ Future<({int? ms, int? kbps})> _read(int audioKbps, int infoKbps, {required bool
   final info = frame(infoKbps)..setAll(21, [0x49, 0x6E, 0x66, 0x6F, 0, 0, 0, 1, 0, 0, 0x23, 0xE5]);
   final audio = frame(audioKbps);
   final tag = id3 ? [0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 16, ...List.filled(16, 0)] : <int>[];
-  final dir = Directory.systemTemp.createTempSync('info_dur');
-  addTearDown(() => dir.deleteSync(recursive: true));
+  final dir = tempDir('info_dur');
   final f = File('${dir.path}/a.mp3')
     ..writeAsBytesSync([...tag, ...info, for (var i = 0; i < 9188; i++) ...audio]);
   final t = await AudioMetadataTagReader(loftyIds: (_) async => const mg.TrackIds()).read(f.path);
@@ -42,8 +42,7 @@ void main() {
     // 1100 frames alternating 160 and 32 kbps (so not CBR), then an ID3v1 tag: 1100 * 1152 / 44100 = 28.7 s.
     Uint8List frame(int idx, int kbps) =>
         Uint8List(144 * kbps * 1000 ~/ 44100)..setAll(0, [0xFF, 0xFB, idx << 4, 0xC0]);
-    final dir = Directory.systemTemp.createTempSync('vbr_dur');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('vbr_dur');
     final f = File('${dir.path}/v.mp3')
       ..writeAsBytesSync([
         for (var i = 0; i < 1100; i++) ...(i.isEven ? frame(10, 160) : frame(1, 32)),
@@ -57,8 +56,7 @@ void main() {
   });
 
   test('garbage with no frames keeps the parser value (null)', () {
-    final dir = Directory.systemTemp.createTempSync('junk_dur');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('junk_dur');
     final f = File('${dir.path}/j.mp3')..writeAsBytesSync(List.filled(3000, 0xFF));
     expect(mp3Length(f.path), isNull);
   });

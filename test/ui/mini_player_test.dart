@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -14,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_stream_preparer.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 // The horizontal swipe is covered in transitions_characterization_test.dart.
 Future<Harness> _shell(WidgetTester t, {double textScale = 1}) async {
@@ -25,7 +26,8 @@ Future<Harness> _shell(WidgetTester t, {double textScale = 1}) async {
   await t.runAsync(
       () => h.handler.playQueue(rows!.map((r) => r.id).toList(), 0));
   await h.pump(t, const AppShell(), textScale: textScale);
-  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+  await pumpUntil(t, () => find.descendant(of: find.byType(MiniPlayer), matching: find.text('Song 0')).evaluate().isNotEmpty,
+      reason: 'the mini player shows the playing track');
   for (var i = 0; i < 3; i++) {
     await t.pump(const Duration(milliseconds: 300));
   }
@@ -49,7 +51,7 @@ void main() {
     final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
     await t.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
     await h.pump(t, const Scaffold(body: MiniPlayer()));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await pumpUntil(t, () => find.widgetWithText(MarqueeText, longTitle).evaluate().isNotEmpty, reason: 'the long title shows');
     await t.pump(const Duration(milliseconds: 300));
     expect(find.widgetWithText(MarqueeText, longTitle), findsOneWidget);
     expect(t.widget<Text>(find.text(longTitle)).softWrap, isFalse);
@@ -58,8 +60,7 @@ void main() {
 
   testWidgets('mini player says «Caricamento…» while a stream loads, the artist after', (t) async {
     final h = await Harness.create(t, radio: true);
-    final dir = Directory.systemTemp.createTempSync('mini_loading');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('mini_loading');
     final online = h.handler.online!;
     final preparer = FakeStreamPreparer(TrackRepository(h.db), dir);
     final gate = preparer.gates['youtube:v1'] = Completer<void>();
@@ -70,7 +71,7 @@ void main() {
       onlineEntriesProvider.overrideWithValue(online),
     ]);
     unawaited(handler.playQueue([id], 0));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await pumpUntil(t, () => find.text('Online song').evaluate().isNotEmpty, reason: 'the online song shows');
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Online song'), findsOneWidget);
     await t.pump(const Duration(milliseconds: 300));
@@ -79,7 +80,7 @@ void main() {
     expect(find.byKey(const ValueKey('mini-loading')), findsOneWidget);
 
     gate.complete();
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await pumpUntil(t, () => find.text('Ann').evaluate().isNotEmpty, reason: 'the artist replaces the loading text');
     for (var i = 0; i < 3; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
@@ -97,7 +98,7 @@ void _favoriteSnackTest() {
   testWidgets('the mini player heart says «Aggiunto ai preferiti» with «Annulla»', (t) async {
     final h = await _shell(t);
     await t.tap(find.descendant(of: find.byType(MiniPlayer), matching: find.byTooltip('Aggiungi ai preferiti')));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await pumpUntil(t, () => find.text('Aggiunto ai preferiti').evaluate().isNotEmpty, reason: 'the snackbar shows');
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Aggiunto ai preferiti'), findsOneWidget);
     expect(find.text('Annulla'), findsOneWidget);

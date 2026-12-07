@@ -7,6 +7,7 @@ import 'package:codecore/services/share/pairing.dart';
 import 'package:codecore/services/share/pairing_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   late DeviceIdentity idA, idB;
@@ -17,9 +18,9 @@ void main() {
   var clock = DateTime(2026, 10, 19, 12);
 
   // Making a key pair is the slow part: once for the whole file.
+  final idsDir = tempDirAll('pair-ids');
   setUpAll(() async {
-    final dir = Directory.systemTemp.createTempSync('pair-ids');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = idsDir();
     idA = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'a')));
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });
@@ -137,8 +138,7 @@ void main() {
   test('another device cannot answer for a request it did not make', () async {
     final signedA = LanClient(identity: idA);
     final reqId = (await signedA.securePost('127.0.0.1', nodeB.tlsPort!, '/pair/request', {'id': 'a', 'name': 'A'})).json!['requestId'];
-    final other = Directory.systemTemp.createTempSync('pair-c');
-    addTearDown(() => other.deleteSync(recursive: true));
+    final other = tempDir('pair-c');
     final idC = await DeviceIdentity.loadOrCreate(other);
     final r = await LanClient(identity: idC).securePost('127.0.0.1', nodeB.tlsPort!, '/pair/confirm',
         {'requestId': reqId, 'proof': pairingProof(shown.single.pin, idC.fingerprint, idB.fingerprint)});

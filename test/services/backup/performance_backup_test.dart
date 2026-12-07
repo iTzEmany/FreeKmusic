@@ -7,13 +7,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   final margin = int.tryParse(Platform.environment['CODECORE_PERF_MARGIN'] ?? '') ?? 2;
 
   test('a backup of 20 000 tracks, 2 000 covers and 200 playlists is made in well under 15 s', () async {
-    final dir = Directory.systemTemp.createTempSync('bkperf');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('bkperf');
     // The library is built in memory and written out with one `VACUUM INTO`:
     // built on disk, every playlist insert was a commit with its own sync and
     // the setup took far longer than the backup being measured. The backup
