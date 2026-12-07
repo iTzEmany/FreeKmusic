@@ -5,7 +5,7 @@ import 'package:codecore/ui/screens/home/home_row.dart' show HomeBlock;
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/widgets/net_thumbnail.dart';
 import 'package:codecore/ui/screens/releases/new_releases_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

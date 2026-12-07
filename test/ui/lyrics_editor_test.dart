@@ -5,7 +5,7 @@ import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:codecore/ui/shell/side_panel.dart';
 import 'package:codecore/providers/nav_providers.dart' show SidePanel;
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

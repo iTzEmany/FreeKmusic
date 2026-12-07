@@ -7,7 +7,7 @@ import '../../../providers/selection_providers.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
 import '../playlists/playlist_dialogs.dart' show deletePlaylistWithUndo, leaveDeletedPlaylist;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../providers/device_inventory_providers.dart';
 import '../../../providers/share_providers.dart' show trustedDevicesProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

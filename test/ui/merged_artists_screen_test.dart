@@ -2,7 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/artist_alias_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/screens/settings/merged_artists_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

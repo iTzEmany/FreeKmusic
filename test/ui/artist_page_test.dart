@@ -17,7 +17,7 @@ import 'package:codecore/services/online/youtube_service.dart'
     show YtErrorKind, YtException;
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/ui/widgets/net_thumbnail.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

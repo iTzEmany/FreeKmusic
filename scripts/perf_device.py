@@ -412,7 +412,7 @@ def main():
              tabs(*('Cerca', 'Memoria', 'Home', 'Libreria') * 3))
 
     def setup_album():
-        leave_search(), tab('Libreria'), dev.tap(r'^Tutto$')
+        leave_search(), tab('Libreria'), dev.tap(r'^Album$')  # alphabetical: «Tutto» by recency can put other albums on top (197)
         pos['album'] = find(r'^Album \d+')
 
     def open_albums(timed):

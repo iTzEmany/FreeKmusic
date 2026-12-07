@@ -1,7 +1,7 @@
 import 'package:codecore/core/frame_stats.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

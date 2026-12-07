@@ -4,7 +4,7 @@ import 'package:codecore/providers/app_icon_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/app_icon/app_icon.dart';
 import 'package:codecore/ui/widgets/app_icon_sync.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

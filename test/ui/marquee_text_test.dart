@@ -1,5 +1,5 @@
 import 'package:codecore/ui/widgets/marquee_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _long = 'A very long title that cannot fit in a narrow box at all, really';

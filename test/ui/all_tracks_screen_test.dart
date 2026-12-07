@@ -9,7 +9,7 @@ import 'package:codecore/ui/widgets/play_buttons.dart';
 import 'package:codecore/ui/widgets/shrinking_header.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:codecore/providers/selection_providers.dart';
@@ -188,9 +188,9 @@ void main() {
     tester,
   ) async {
     final h = await _open(tester);
-    await tester.tap(find.byTooltip('Casuale: spenta'));
+    await tester.tap(_tooltip('Casuale: spenta'));
     await _settle(tester);
-    expect(find.byTooltip('Casuale: attiva'), findsOneWidget);
+    expect(_tooltip('Casuale: attiva'), findsOneWidget);
     expect(h.handler.queueIds, isEmpty);
     expect(h.handler.shuffleEnabled, isFalse, reason: 'not the playing queue');
     // The list's next Play applies its own mode.
@@ -397,3 +397,6 @@ void main() {
     await h.dispose(tester);
   });
 }
+
+// find.byTooltip cannot see a material_ui Tooltip that excludes its semantics.
+Finder _tooltip(String m) => find.byWidgetPredicate((w) => w is Tooltip && w.message == m);

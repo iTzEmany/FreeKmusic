@@ -5,7 +5,7 @@ import 'package:codecore/services/share/playlist_sync.dart';
 import 'package:codecore/services/share/settings_sync.dart';
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

@@ -4,7 +4,7 @@ import 'package:codecore/providers/credits_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/widgets/album_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 

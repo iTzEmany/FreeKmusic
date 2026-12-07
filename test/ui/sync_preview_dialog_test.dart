@@ -6,7 +6,7 @@ import 'package:codecore/services/share/collection_sync.dart';
 import 'package:codecore/services/share/playlist_sync.dart';
 import 'package:codecore/ui/screens/share/sync_preview_dialog.dart';
 import 'package:codecore/ui/screens/share/sync_setting_labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

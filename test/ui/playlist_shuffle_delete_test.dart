@@ -5,7 +5,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

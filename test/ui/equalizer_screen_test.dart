@@ -4,7 +4,7 @@ import 'package:codecore/providers/equalizer_providers.dart';
 import 'package:codecore/services/audio/equalizer.dart';
 import 'package:codecore/services/audio/output_route.dart';
 import 'package:codecore/ui/screens/settings/equalizer_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

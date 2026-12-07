@@ -26,7 +26,7 @@ import 'package:codecore/providers/youtube_providers.dart' show downloadIndexPro
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:path/path.dart' as p;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 

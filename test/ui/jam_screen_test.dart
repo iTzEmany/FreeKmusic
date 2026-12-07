@@ -15,7 +15,7 @@ import 'package:codecore/ui/widgets/ring_progress.dart';
 import 'package:codecore/ui/widgets/play_buttons.dart';
 import 'package:codecore/ui/widgets/seek_bar.dart';
 import 'package:codecore/ui/widgets/show_msg.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

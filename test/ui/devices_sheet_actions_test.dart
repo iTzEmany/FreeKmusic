@@ -10,7 +10,7 @@ import 'package:codecore/services/share/sync_client.dart' show SyncError, SyncEx
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/devices/devices_sheet.dart';
 import 'package:codecore/ui/widgets/track_actions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

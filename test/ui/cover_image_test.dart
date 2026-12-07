@@ -1,6 +1,6 @@
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 

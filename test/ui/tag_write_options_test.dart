@@ -12,7 +12,7 @@ import 'package:codecore/ui/screens/cleanup/tag_backups_screen.dart';
 import 'package:codecore/ui/screens/settings/tag_write_tiles.dart';
 import 'package:codecore/ui/screens/track_edit_dialog.dart';
 import 'package:codecore/ui/widgets/tag_write_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

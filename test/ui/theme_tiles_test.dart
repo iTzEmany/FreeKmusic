@@ -3,7 +3,7 @@ import 'package:codecore/providers/theme_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
 import 'package:codecore/ui/screens/settings/theme_tiles.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

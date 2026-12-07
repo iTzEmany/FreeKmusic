@@ -1,7 +1,7 @@
 import 'package:codecore/providers/library_providers.dart' show searchIndexProvider;
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/material.dart' show MaterialApp, TextField;
+import 'package:material_ui/material_ui.dart' show MaterialApp, TextField;
 import 'package:flutter_test/flutter_test.dart';
 
 // On a phone the Search field lives in the dock; tests that pump only

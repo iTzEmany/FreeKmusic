@@ -4,7 +4,7 @@ import 'package:codecore/services/shuffle_plus/shuffle_plus_controller.dart' sho
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:codecore/ui/widgets/track_row.dart' show TrackRow;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

@@ -106,6 +106,7 @@ Aggiungerne uno è una scelta da documentare (regola: nessun pacchetto nuovo sen
 | Pacchetto | Scopo |
 |---|---|
 | `flutter_riverpod` | Stato e iniezione delle dipendenze (provider). |
+| `material_ui` | Widget Material: con Flutter 3.50 `package:flutter/material.dart` è deprecato, gli import passano da `package:material_ui/material_ui.dart` (197). |
 | `drift`, `drift_flutter`, `sqlite3` | Database SQLite tipizzato; `sqlite3` apre il file direttamente (backup, import). |
 | `path_provider`, `path` | Cartelle dell'app e composizione dei percorsi. |
 | `just_audio`, `just_audio_media_kit`, `media_kit`, `media_kit_video` | Riproduzione; su desktop il backend è libmpv tramite media_kit (`media_kit_video` solo per le sue dipendenze native). |

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/shell/drop_overlay.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Item extends DropItem {

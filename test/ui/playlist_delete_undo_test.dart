@@ -10,7 +10,7 @@ import 'package:codecore/ui/screens/playlists/playlist_dialogs.dart' show delete
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

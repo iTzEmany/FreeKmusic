@@ -5,7 +5,7 @@ import 'package:codecore/providers/library_providers.dart' show ScanState;
 import 'package:codecore/providers/online_providers.dart' show EnrichJobState;
 import 'package:codecore/ui/screens/activity/activity_sheet.dart' show activityTitle;
 import 'package:codecore/ui/widgets/activity_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -12,7 +12,7 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/onboarding/onboarding_gate.dart';
 import 'package:codecore/providers/storage_providers.dart' show sdVolumesProvider;
 import 'package:codecore/ui/screens/onboarding/onboarding_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

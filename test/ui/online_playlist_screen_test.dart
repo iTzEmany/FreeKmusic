@@ -18,7 +18,7 @@ import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/ui/screens/youtube/playlist_source_sheet.dart';
 import 'package:codecore/ui/widgets/play_buttons.dart' show PlayCircleButton;
 import 'package:codecore/ui/widgets/shuffle_button.dart' show ShufflePill;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

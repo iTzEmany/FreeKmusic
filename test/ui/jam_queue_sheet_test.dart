@@ -6,7 +6,7 @@ import 'package:codecore/services/online/download_index.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/ui/screens/jam/jam_queue_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

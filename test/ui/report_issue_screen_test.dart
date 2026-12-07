@@ -5,7 +5,7 @@ import 'package:codecore/providers/issue_providers.dart';
 import 'package:codecore/services/issue/issue_sender.dart';
 import 'package:codecore/services/issue/link_opener.dart';
 import 'package:codecore/ui/screens/settings/report_issue_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

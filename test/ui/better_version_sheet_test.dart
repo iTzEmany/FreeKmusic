@@ -12,7 +12,7 @@ import 'package:codecore/services/library/app_trash.dart';
 import 'package:codecore/services/library/better_version.dart';
 import 'package:codecore/ui/screens/library/app_trash_tile.dart';
 import 'package:codecore/ui/screens/library/better_version_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

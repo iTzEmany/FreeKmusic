@@ -11,7 +11,7 @@ import 'package:codecore/services/podcast/podcast_service.dart';
 import 'package:codecore/services/podcast/ytm_podcast_sync.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:dio/dio.dart' show CancelToken;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

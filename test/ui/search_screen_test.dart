@@ -12,7 +12,7 @@ import 'package:codecore/ui/shell/bottom_bar.dart';
 import 'package:codecore/ui/theme/palette.dart' show chartGenreColors, contrastRatio;
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

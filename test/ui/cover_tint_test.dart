@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:codecore/ui/theme/cover_tint.dart';
 import 'package:codecore/ui/theme/tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Uint8List _solid(int r, int g, int b, {int n = 16}) => Uint8List.fromList([

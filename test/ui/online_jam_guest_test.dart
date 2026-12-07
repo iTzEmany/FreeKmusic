@@ -1,7 +1,7 @@
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/services/online/youtube_service.dart' show YtResult;
 import 'package:codecore/ui/screens/online/online_song_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

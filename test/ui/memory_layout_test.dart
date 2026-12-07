@@ -1,7 +1,7 @@
 import 'package:codecore/data/repositories/memory_queries.dart';
 import 'package:codecore/ui/screens/memory/folder_labels.dart';
 import 'package:codecore/ui/screens/memory/memory_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

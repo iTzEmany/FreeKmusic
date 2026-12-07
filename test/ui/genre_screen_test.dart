@@ -13,7 +13,7 @@ import 'package:codecore/ui/screens/search/genre_screen.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/db/app_database.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

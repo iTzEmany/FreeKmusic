@@ -23,7 +23,7 @@ import 'package:codecore/ui/screens/youtube/online_results.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -119,7 +119,7 @@ void main() {
     expect(meta, findsOneWidget);
     expect(tester.getTopLeft(meta).dx, tester.getTopLeft(title).dx);
     expect(find.byTooltip('Riproduci'), findsOneWidget);
-    expect(find.byTooltip('Casuale: spenta'), findsOneWidget);
+    expect(_tooltip('Casuale: spenta'), findsOneWidget);
     expect(
       tester.getTopRight(find.byTooltip('Riproduci')).dx,
       greaterThan(tester.getTopRight(title).dx),
@@ -359,3 +359,6 @@ void main() {
     await h.dispose(tester);
   });
 }
+
+// find.byTooltip cannot see a material_ui Tooltip that excludes its semantics.
+Finder _tooltip(String m) => find.byWidgetPredicate((w) => w is Tooltip && w.message == m);

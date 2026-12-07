@@ -5,7 +5,7 @@ import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/car/car_mode_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

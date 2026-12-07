@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One-line text that scrolls slowly when it does not fit (D-486). Static with
 /// «…» when it fits-or-not under reduced motion; never intercepts touches.

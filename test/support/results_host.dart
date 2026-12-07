@@ -1,6 +1,6 @@
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/ui/screens/library/library_results.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shows [LibraryResults] for what `typeSearch` puts in the shared search

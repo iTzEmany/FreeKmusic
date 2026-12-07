@@ -2,7 +2,7 @@ import 'package:codecore/providers/speaker_providers.dart';
 import 'package:codecore/services/audio/bluetooth_outputs.dart';
 import 'package:codecore/services/audio/speaker_monitor.dart';
 import 'package:codecore/ui/screens/jam/jam_outputs_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

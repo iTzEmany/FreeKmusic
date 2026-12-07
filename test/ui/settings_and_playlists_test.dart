@@ -7,7 +7,7 @@ import 'package:codecore/providers/library_check_providers.dart' show LibraryChe
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

@@ -2,7 +2,7 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

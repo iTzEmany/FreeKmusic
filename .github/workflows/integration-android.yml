@@ -19,7 +19,7 @@ concurrency:
 
 env:
   # Same version as ci.yml.
-  FLUTTER_VERSION: '3.47.9'
+  FLUTTER_VERSION: '3.50.2'
   CODECORE_PERF_MARGIN: '4'
 
 jobs:

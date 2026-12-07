@@ -1,7 +1,7 @@
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/services/export/playlist_exporter.dart';
 import 'package:codecore/ui/screens/playlists/export_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

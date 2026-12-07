@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -132,7 +132,10 @@ class _RingProgressState extends ConsumerState<RingProgress> {
     final size = widget.size;
     final inner = RingProgress.innerSize(size, stroke: widget.stroke);
     // Own layer: position ticks re-record the ring only, not the cover.
-    Widget paint({Duration? dur, double? fixed}) => RepaintBoundary(
+    // IgnorePointer sits here, below the slider Semantics: above it, Flutter 3.50
+    // blocks the node's increase/decrease actions (TalkBack swipes).
+    Widget paint({Duration? dur, double? fixed}) => IgnorePointer(
+      child: RepaintBoundary(
       child: CustomPaint(
         size: Size.square(size),
         painter: RingPainter(
@@ -143,6 +146,7 @@ class _RingProgressState extends ConsumerState<RingProgress> {
           rest: cc.surface3,
           stroke: widget.stroke,
         ),
+      ),
       ),
     );
     final ring = widget.live
@@ -196,8 +200,7 @@ class _RingProgressState extends ConsumerState<RingProgress> {
           ),
           // Above the cover so the playhead dot is not clipped by it; taps
           // still reach the cover.
-          // ignore: deprecated_member_use
-          IgnorePointer(ignoringSemantics: false, child: ring),
+          ring,
         ],
       ),
     );

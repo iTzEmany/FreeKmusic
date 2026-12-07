@@ -10,7 +10,7 @@ import 'package:codecore/providers/online_providers.dart' show EnrichJobState;
 import 'package:codecore/ui/screens/import/import_banner.dart';
 import 'package:codecore/ui/screens/import/import_review_screen.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

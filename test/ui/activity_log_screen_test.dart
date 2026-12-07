@@ -10,7 +10,7 @@ import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/ui/screens/activity/activity_log_entry.dart' show logDayLabel;
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';

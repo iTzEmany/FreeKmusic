@@ -13,7 +13,7 @@ cartella padre (`../codecore/`), usata solo come riferimento di logica.
    Le fasi chiuse, le feature, i refactor e il vecchio PROGRESS stanno in `docs/storico/` (non si aggiorna più).
 
 ## Stack (non cambiarlo senza chiedere)
-Flutter 3.47 / Dart · `flutter_riverpod` (stato) · `drift` + SQLite (DB) · `just_audio` +
+Flutter 3.50 / Dart 3.14 · `flutter_riverpod` (stato) · `drift` + SQLite (DB) · `just_audio` +
 `just_audio_media_kit` (audio) · `audio_service` (notifica Android) · `audio_metadata_reader`
 (tag, lettura) · `metadata_god` (`third_party/`, scrittura dei tag solo via `SafeTagWriter`) · `dio` (HTTP) ·
 yt-dlp (download e flusso, flavor `full`; su Android anche NewPipeExtractor; catalogo da InnerTube) · `shared_preferences` ·

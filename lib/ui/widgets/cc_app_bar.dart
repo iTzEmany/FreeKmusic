@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The one app bar. Title style, colours and elevation come from the theme.
 class CcAppBar extends StatelessWidget implements PreferredSizeWidget {

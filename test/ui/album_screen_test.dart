@@ -15,7 +15,7 @@ import 'package:codecore/ui/widgets/track_row.dart' show LiveTrackRow;
 import 'package:codecore/ui/widgets/track_table.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

@@ -7,7 +7,7 @@ import 'package:codecore/services/import/imported_playlist.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/ui/screens/import/exportify_sync_screen.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

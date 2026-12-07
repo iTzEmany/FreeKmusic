@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../theme/tokens.dart';
@@ -34,7 +34,6 @@ class PlayCircleButton extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: label,
-        excludeFromSemantics: true,
         child: Material(
           color: cc.accent,
           shape: const CircleBorder(),

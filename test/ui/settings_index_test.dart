@@ -9,7 +9,7 @@ import 'package:codecore/providers/tray_providers.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/shell/shell_keys.dart' show ShortcutAction;
 import 'package:codecore/ui/theme/custom_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

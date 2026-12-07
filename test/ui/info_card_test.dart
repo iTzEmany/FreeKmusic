@@ -9,7 +9,7 @@ import 'package:codecore/services/online/wikipedia_client.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

@@ -2,7 +2,7 @@ import 'package:codecore/core/platform.dart' show debugIsAndroidOverride;
 import 'package:codecore/providers/backup_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/settings/auto_backup_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

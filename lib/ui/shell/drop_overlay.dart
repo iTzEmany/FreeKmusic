@@ -1,7 +1,7 @@
 import 'dart:io' show FileSystemEntity;
 
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_log.dart';
 import '../../l10n/l10n_ext.dart';

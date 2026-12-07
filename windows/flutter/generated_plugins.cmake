@@ -5,10 +5,10 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_drop
   media_kit_libs_windows_video
-  media_kit_video
   permission_handler_windows
-  share_plus
   url_launcher_windows
+  share_plus
+  media_kit_video
   windows_notification
 )
 
