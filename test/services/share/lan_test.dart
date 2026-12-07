@@ -122,6 +122,13 @@ void main() {
       expect(list.map((t) => t.title), ['Ok']);
     });
 
+    test('a manifest entry with a missing or mistyped id is skipped', () async {
+      final dio = Dio()
+        ..httpClientAdapter = _FixedAdapter('[{"id":1,"title":"Ok"},{"title":"NoId"},{"id":"7","title":"StrId"},{"id":2.5,"title":"Dbl"}]');
+      final list = await LanClient(dio: dio).manifest('127.0.0.1', 1, '123456');
+      expect(list.map((t) => t.title), ['Ok']);
+    });
+
     test('hello, manifest, download', () async {
       final c = LanClient();
       expect((await c.hello('127.0.0.1', info.port)).name, 'Test PC');

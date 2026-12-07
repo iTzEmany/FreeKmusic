@@ -6,6 +6,13 @@ import 'playlist_sync.dart';
 import 'settings_sync.dart';
 import 'tables_sync.dart';
 
+/// A peer's inventory entry; one bad or over-cap track is skipped, not the whole sync.
+TrackRef? _inventoryRef(Object? t) {
+  final r = TrackRef.tryParse(t);
+  if (r == null) AppLog.w('sync: malformed inventory track skipped');
+  return r;
+}
+
 enum SyncError { notTrusted, unreachable, identityChanged, failed }
 
 class SyncException implements Exception {
@@ -134,7 +141,7 @@ class SyncClient {
     try {
       return [
         for (final t in _list(body, 'tracks'))
-          if (t is Map<String, dynamic>) TrackRef.fromJson(t),
+          ?_inventoryRef(t),
       ];
     } on Object catch (e) {
       AppLog.w('sync: malformed inventory from the other device: $e');

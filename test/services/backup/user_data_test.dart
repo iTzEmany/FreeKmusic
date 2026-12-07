@@ -56,21 +56,39 @@ void main() {
     expect(back.imports.single.rows.single.artists, 'A;Z');
   });
 
-  test('one over-cap or mistyped track ref is skipped, the rest of the backup restores', () {
+  test('one mistyped track ref is skipped, the rest of the backup restores', () {
     final j = jsonDecode(jsonEncode(sample().toJson())) as Map<String, dynamic>;
     final good = (j['tracks'] as List).single as Map<String, dynamic>;
     j['tracks'] = [
       good,
-      {...good, 'ref': {'title': 'x' * 5000}},
       {...good, 'ref': {'title': 7}},
+      'junk',
     ];
     (j['playlists'] as List).single['items'] = [
       {'title': 'ok'},
-      {'title': 'y' * 5000},
+      {'title': 7},
     ];
     final back = UserData.fromJson(j);
     expect(back.tracks, hasLength(1));
     expect(back.playlists.single.items.map((i) => i.title), ['ok']);
+  });
+
+  test('a long artist (written by the app itself) does not drop the track from a restore', () {
+    final j = jsonDecode(jsonEncode(sample().toJson())) as Map<String, dynamic>;
+    final t = (j['tracks'] as List).single as Map<String, dynamic>;
+    (t['ref'] as Map)['artist'] = 'a' * 600;
+    final back = UserData.fromJson(j).tracks.single;
+    expect(back.ref.artist, hasLength(600));
+    expect([back.favorite, back.playCount, back.lyricsPlain], [true, 3, 'la la']);
+  });
+
+  test('a valid ref with mistyped other fields keeps the entry and drops only those fields', () {
+    final j = jsonDecode(jsonEncode(sample().toJson())) as Map<String, dynamic>;
+    final t = (j['tracks'] as List).single as Map<String, dynamic>;
+    t.addAll({'lyricsPlain': 5, 'favorite': 'yes', 'playCount': 'x', 'edit': 5, 'handWritten': 1, 'lastPlayedAt': 'z'});
+    final back = UserData.fromJson(j).tracks.single;
+    expect(back.ref.title, 'B');
+    expect([back.lyricsPlain, back.favorite, back.playCount, back.edit, back.lastPlayedAt], [null, false, 0, null, null]);
   });
 
   test('an unknown future format is refused', () {

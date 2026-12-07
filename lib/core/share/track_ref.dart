@@ -45,16 +45,17 @@ class TrackRef {
       });
 
   /// Throws [FormatException] on anything [tryParse] rejects.
-  factory TrackRef.fromJson(Map<String, dynamic> j) =>
-      tryParse(j) ?? (throw const FormatException('malformed track'));
+  factory TrackRef.fromJson(Map<String, dynamic> j, {bool capped = true}) =>
+      tryParse(j, capped: capped) ?? (throw const FormatException('malformed track'));
 
   /// The one reader of a track reference from outside (LAN, backup, Continue): null when a field has the wrong
-  /// type, is over its length cap or [durationMs] is not finite.
-  static TrackRef? tryParse(Object? j) {
+  /// type, is over its length cap or [durationMs] is not finite. A backup is written by this app from uncapped
+  /// tags, so it reads with `capped: false` (the type checks stay).
+  static TrackRef? tryParse(Object? j, {bool capped = true}) {
     if (j is! Map) return null;
     String? str(String k, int max) {
       final v = j[k];
-      return v is String && v.length <= max ? v : null;
+      return v is String && (!capped || v.length <= max) ? v : null;
     }
 
     for (final e in const {

@@ -8,11 +8,27 @@ import '../online/credits.dart';
 
 export '../../core/share/track_ref.dart' show TrackRef, kMaxKeyLength;
 
-/// A backup restore never fails for one bad entry: a malformed or over-cap ref is skipped and logged.
+/// A backup restore never fails for one bad entry: a malformed ref is skipped and logged (no length caps: the
+/// app wrote the backup from uncapped tags).
 TrackRef? _refOrLog(Object? j) {
-  final r = TrackRef.tryParse(j);
+  final r = TrackRef.tryParse(j, capped: false);
   if (r == null) AppLog.w('backup: malformed track ref skipped');
   return r;
+}
+
+/// One backup track entry, or null (logged) when it is not a map, its ref is bad or a nested field breaks.
+TrackUserData? _trackOrLog(Object? t) {
+  if (t is! Map<String, dynamic>) {
+    AppLog.w('backup: track entry is not a map, skipped');
+    return null;
+  }
+  if (_refOrLog(t['ref']) == null) return null;
+  try {
+    return TrackUserData.fromJson(t);
+  } on Object catch (e) {
+    AppLog.w('backup: malformed track entry skipped: $e');
+    return null;
+  }
 }
 
 /// Portable user data: everything the user created, with tracks referenced by
@@ -140,22 +156,20 @@ class TrackUserData {
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
-        ref: TrackRef.fromJson(j['ref'] as Map<String, dynamic>),
-        favorite: j['favorite'] as bool? ?? false,
+        ref: TrackRef.fromJson(j['ref'] as Map<String, dynamic>, capped: false),
+        favorite: j['favorite'] == true,
         saved: j['saved'] == true,
         album: j['album'] is String ? j['album'] as String : null,
         addedAt: (j['addedAt'] is num) ? (j['addedAt'] as num).toInt() : null,
         albumBrowseId: j['albumBrowseId'] is String && _browseIdRe.hasMatch(j['albumBrowseId'] as String) ? j['albumBrowseId'] as String : null,
-        edit: j['edit'] == null
-            ? null
-            : TrackEditData.fromJson(j['edit'] as Map<String, dynamic>),
-        lyricsPlain: j['lyricsPlain'] as String?,
-        lyricsSynced: j['lyricsSynced'] as String?,
-        curiosities: j['curiosities'] as String?,
-        romanization: j['romanization'] as String?,
-        handWritten: j['handWritten'] as bool? ?? false,
-        playCount: (j['playCount'] as num?)?.toInt() ?? 0,
-        lastPlayedAt: (j['lastPlayedAt'] as num?)?.toInt(),
+        edit: j['edit'] is Map<String, dynamic> ? TrackEditData.fromJson(j['edit'] as Map<String, dynamic>) : null,
+        lyricsPlain: j['lyricsPlain'] is String ? j['lyricsPlain'] as String : null,
+        lyricsSynced: j['lyricsSynced'] is String ? j['lyricsSynced'] as String : null,
+        curiosities: j['curiosities'] is String ? j['curiosities'] as String : null,
+        romanization: j['romanization'] is String ? j['romanization'] as String : null,
+        handWritten: j['handWritten'] == true,
+        playCount: j['playCount'] is num ? (j['playCount'] as num).toInt() : 0,
+        lastPlayedAt: j['lastPlayedAt'] is num ? (j['lastPlayedAt'] as num).toInt() : null,
         credits: parseCreditList(j['credits'], max: 2000),
         details: j['details'] is Map ? TrackDetails.fromJson(j['details'] as Map) : null,
         genres: [for (final g in (j['genres'] as List? ?? const [])) if (g is String && g.trim().isNotEmpty) g],
@@ -537,7 +551,7 @@ class UserData {
       createdAt: (j['createdAt'] as num?)?.toInt() ?? 0,
       tracks: [
         for (final t in (j['tracks'] as List? ?? const []))
-          if (t is Map<String, dynamic> && _refOrLog(t['ref']) != null) TrackUserData.fromJson(t),
+          ?_trackOrLog(t),
       ],
       playlists: [
         for (final p in (j['playlists'] as List? ?? const []))

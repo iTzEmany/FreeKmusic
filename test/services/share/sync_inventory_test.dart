@@ -139,16 +139,17 @@ void main() {
     }
   }
 
-  test('a wrong version is no inventory; a malformed entry is a SyncException, never a TypeError', () async {
+  test('a wrong version is no inventory; a malformed or over-cap entry is skipped, never a TypeError', () async {
     expect(await bad({'v': 2, 'tracks': []}), isNull);
     expect(await bad({'tracks': []}), isNull);
     for (final t in [
       {'title': 5},
       {'folder': 5},
       {'durationMs': 'x'},
+      {'title': 't', 'artist': 'a' * 600},
     ]) {
-      final e = await bad({'v': 1, 'tracks': [t]});
-      expect(e, isA<SyncException>(), reason: '$t');
+      final r = await bad({'v': 1, 'tracks': [t, {'title': 'ok'}]});
+      expect((r! as List).length, 1, reason: '$t: only the bad entry is skipped');
     }
     final r = await bad({'v': 1, 'tracks': ['junk', {'title': 'ok'}]});
     expect((r! as List).length, 1, reason: 'a non-map entry is skipped');
