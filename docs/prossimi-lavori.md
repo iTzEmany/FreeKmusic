@@ -223,3 +223,7 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Ritardo d'avvio dei brani dalla LAN 0,5–1,5 s contro l'obiettivo di 1 s (R96, prova 172.4): misurare dove va il tempo (connessione, primo byte, `loadUri`) e valutare una connessione aperta in anticipo.
 - «Invia a un dispositivo» Linux → Mi A3 restava su «Ricezione 0/1» senza errori né log (prova 172.4): riprovare su master; un download senza corpo deve finire come fallito con una riga in `AppLog` (`share_hub.dart`, `_fetch` in `lan_client.dart`).
 - Dopo il riavvio dell'app il telefono non trovava più Linux («Nessun dispositivo trovato», prova 172.4).
+
+## Dalla prova a due telefoni della fase 196 (7/12)
+- Invio LAN: se il ricevente non riesce a scaricare (`offer download failed: LanException(unreachable)`, per esempio mittente senza permesso di lettura o riga di un file sparito), chi invia resta su «Invio a …, 1 brani» senza errore. Da far tornare l'esito al mittente; candidato per la fase 212 (robustezza di Continua, Jam e rete locale).
+- «Continua qui» compare solo dopo aver acceso «Mio dispositivo» per il peer in entrambi i telefoni: valutare un suggerimento nel foglio Dispositivi.

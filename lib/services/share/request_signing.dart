@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:basic_utils/basic_utils.dart';
 import 'package:crypto/crypto.dart';
 
+import '../../core/crypto/x509_self_signed.dart';
 import 'device_identity.dart';
 
 /// A request signed with the device's key: the proof of «who is calling».
@@ -19,8 +19,6 @@ const kSigHeader = 'x-codecore-sig';
 /// A signed request older (or from further ahead) than this is refused.
 const kSignatureWindow = Duration(minutes: 2);
 
-const _algorithm = 'SHA-256/ECDSA';
-
 Uint8List _message(int ts, String method, String path, List<int> body) =>
     Uint8List.fromList(utf8.encode('$ts\n${method.toUpperCase()}\n$path\n${sha256.convert(body)}'));
 
@@ -33,12 +31,11 @@ Map<String, String> signRequest(
   DateTime? now,
 }) {
   final ts = (now ?? DateTime.now()).millisecondsSinceEpoch;
-  final key = CryptoUtils.ecPrivateKeyFromPem(identity.keyPem);
-  final sig = CryptoUtils.ecSign(key, _message(ts, method, path, body), algorithmName: _algorithm);
+  final sig = ecSignDer(ecPrivateKeyFromPem(identity.keyPem), _message(ts, method, path, body));
   return {
     kCertHeader: base64.encode(DeviceIdentity.derFromPem(identity.certPem)),
     kTimeHeader: '$ts',
-    kSigHeader: CryptoUtils.ecSignatureToBase64(sig),
+    kSigHeader: base64.encode(sig),
   };
 }
 
@@ -59,13 +56,8 @@ String? verifyRequest(
     if (age.abs() > kSignatureWindow.inMilliseconds) return null;
     final der = base64.decode(certB64);
     if (der.length > 4096) return null;
-    final pem = '-----BEGIN CERTIFICATE-----\n${base64.encode(der)}\n-----END CERTIFICATE-----';
-    final spki = X509Utils.x509CertificateFromPem(pem).tbsCertificate?.subjectPublicKeyInfo.bytes;
-    if (spki == null) return null;
-    final pub = CryptoUtils.ecPublicKeyFromDerBytes(Uint8List.fromList([
-      for (var i = 0; i + 1 < spki.length; i += 2) int.parse(spki.substring(i, i + 2), radix: 16),
-    ]));
-    final ok = CryptoUtils.ecVerifyBase64(pub, _message(ts, method, path, body), sig, algorithm: _algorithm);
+    final pub = certificatePublicKey(der);
+    final ok = ecVerifyDer(pub, _message(ts, method, path, body), base64.decode(sig));
     return ok ? DeviceIdentity.fingerprintOfDer(der) : null;
   } on Object {
     return null; // anything malformed is simply «not proven»
