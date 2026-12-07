@@ -1,4 +1,3 @@
-import 'dart:math' show min;
 
 import 'package:drift/drift.dart';
 
@@ -6,6 +5,7 @@ import '../db/app_database.dart';
 import 'light_tracks.dart';
 import 'favorite_collections_repository.dart' show favoriteAlbumKey;
 import 'track_kinds.dart';
+import '../db/chunked.dart';
 
 enum AlbumSort { title, artist, year }
 
@@ -76,6 +76,9 @@ class ArtistSummary {
 }
 
 /// The columns an [AlbumSummary] is built from (add `WHERE ... GROUP BY album_key`).
+/// The cover of an album group: the album's hand-picked one, else an automatic one, else any.
+const albumCoverSql = "COALESCE(MIN(CASE WHEN cover_source = 1 THEN cover_key END), MIN(CASE WHEN cover_source = 0 THEN cover_key END), MIN(cover_key))";
+
 const albumSelectSql = '''
 SELECT album_key,
   MIN(album) AS album,
@@ -85,7 +88,7 @@ SELECT album_key,
   COUNT(*) AS track_count,
   SUM(duration_ms) AS duration_ms,
   MAX(year) AS year,
-  COALESCE(MIN(CASE WHEN cover_source = 1 THEN cover_key END), MIN(CASE WHEN cover_source = 0 THEN cover_key END), MIN(cover_key)) AS cover_key,
+  $albumCoverSql AS cover_key,
   MAX(last_played_at) AS last_played,
   MAX(added_at) AS added,
   SUM(play_count) AS plays,
@@ -354,8 +357,7 @@ ORDER BY g.k COLLATE NOCASE
   /// the weights of the Jam suggestions (R-102).
   Future<Map<String, int>> genreCounts(List<int> ids) async {
     final out = <String, int>{};
-    for (var i = 0; i < ids.length; i += 500) {
-      final chunk = ids.sublist(i, min(i + 500, ids.length));
+    for (final chunk in chunked(ids)) {
       final rows = await _db
           .customSelect(
             'SELECT lower(trim(genre)) AS g, COUNT(*) AS n FROM tracks '
