@@ -19,6 +19,7 @@ import 'data/settings/key_value_store.dart';
 import 'app.dart';
 import 'core/app_log.dart';
 import 'core/constants.dart' show kEnableYoutube;
+import 'core/global_error_handler.dart';
 import 'core/memory_budget.dart';
 import 'core/paths.dart';
 import 'core/permissions.dart' show hasAudioPermission;
@@ -80,6 +81,7 @@ import 'ui/screens/database_error_app.dart';
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  installGlobalErrorHandler(); // before anything can throw and before runApp
   AppLog.i('avvio');
   // A phone stays upright however it is turned; desktops are not touched.
   // Not waited for: the manifest already says portrait, and the answer comes

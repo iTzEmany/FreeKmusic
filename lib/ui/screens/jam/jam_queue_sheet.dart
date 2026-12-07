@@ -12,6 +12,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/segmented_blocks.dart';
 import 'jam_parts.dart';
+import 'jam_command.dart' show sendJamCommand;
 import 'jam_track_info_screen.dart';
 import '../../widgets/action_catalog.dart';
 
@@ -91,7 +92,7 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
               CcDims.margin,
               CcDims.gap8,
             ),
-            child: _modeRow(l, s, ctrl),
+            child: _modeRow(context, l, s, ctrl),
           ),
         ),
         if (items.isEmpty)
@@ -113,7 +114,7 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
               itemCount: items.length,
               onReorderItem: (from, to) => together
                   ? null
-                  : ctrl.send(JamCommand.move(items[from].id, to)),
+                  : sendJamCommand(context, ctrl, JamCommand.move(items[from].id, to)),
               itemBuilder: (_, i) {
                 final it = items[i];
                 final isCurrent = i == jam!.currentIndex;
@@ -129,10 +130,10 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
                       builder: (_) => JamTrackInfoScreen(itemId: it.id),
                     ),
                   ),
-                  onJump: () => ctrl.send(JamCommand.jump(it.id)),
+                  onJump: () => sendJamCommand(context, ctrl, JamCommand.jump(it.id)),
                   // Host: any item; guest: only their own, not the playing one.
                   onRemove: s.isHost || (it.ownerDeviceId == ownId && !isCurrent)
-                      ? () => ctrl.send(JamCommand.remove(it.id))
+                      ? () => sendJamCommand(context, ctrl, JamCommand.remove(it.id))
                       : null,
                 );
               },
@@ -143,7 +144,7 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
   }
 
   /// Host: active choice; guest: read only, announced as such.
-  Widget _modeRow(AppLocalizations l, JamUiState s, JamController ctrl) {
+  Widget _modeRow(BuildContext context, AppLocalizations l, JamUiState s, JamController ctrl) {
     final mode = s.jam?.mode ?? JamMode.host;
     final row = SegmentedBlocks<JamMode>(
       items: [
@@ -151,7 +152,7 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
         BlockItem(value: JamMode.together, label: l.jamModeTogether),
       ],
       selected: mode,
-      onChanged: (m) => ctrl.send(JamCommand.setMode(m)),
+      onChanged: (m) => sendJamCommand(context, ctrl, JamCommand.setMode(m)),
     );
     if (s.isHost) return row;
     final name = mode == JamMode.host ? l.jamModeHost : l.jamModeTogether;

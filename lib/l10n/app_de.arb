@@ -3722,6 +3722,8 @@
   "ytDownloadOnDevice": "Auf das Gerät herunterladen",
   "libraryFilterLabel": "Bibliotheksfilter",
   "libraryAddFailed": "Der Titel konnte nicht zur Mediathek hinzugefügt werden",
+  "libraryAddedSomeFailed": "{added} zur Mediathek hinzugefügt, {failed} fehlgeschlagen",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 Titel zur Mediathek hinzugefügt} other{{count} Titel zur Mediathek hinzugefügt}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} zur Mediathek hinzugefügt, {skipped} bereits vorhanden oder in Arbeit",
@@ -5077,5 +5079,9 @@
   "memoryBeforeRestoreHint": "Die vorherige Datenbank, einige Starts lang aufbewahrt",
   "memoryClearBeforeRestoreTitle": "Die Kopie vor der Wiederherstellung löschen?",
   "memoryClearBeforeRestoreBody": "Die Datenbank im Zustand vor der Wiederherstellung wird gelöscht: Du kannst nicht mehr zurück. Die Musik bleibt unverändert.",
-  "memoryBeforeRestoreCleared": "Kopie gelöscht"
+  "memoryBeforeRestoreCleared": "Kopie gelöscht",
+  "jamCommandUnreachable": "Host nicht erreichbar: Befehl nicht gesendet",
+  "jamCommandRefused": "Die Jam hat den Befehl abgelehnt",
+  "continueNotRestored": "Die vorherige Warteschlange konnte nicht wiederhergestellt werden",
+  "settingsNotSaved": "Die Einstellungen können nicht gespeichert werden: die letzten Änderungen gehen beim Neustart eventuell verloren"
 }

@@ -102,15 +102,19 @@ class TranslationModelsNotifier extends AsyncNotifier<List<String>> {
       await ref.read(lyricsTranslatorProvider)?.deleteModel(lang);
     } on Object catch (e, st) {
       AppLog.e('translation model delete failed', e, st);
-      state = AsyncData(await _ready());
+      final ready = await _ready();
+      if (ref.mounted) state = AsyncData(ready);
       rethrow; // the page says it (modelsDeleteFailed)
     }
+    if (!ref.mounted) return;
     state = AsyncData([
       for (final l in state.value ?? const <String>[])
         if (l != lang) l,
     ]);
+    final ready = await _ready();
+    if (!ref.mounted) return;
     state = AsyncData([
-      for (final l in await _ready())
+      for (final l in ready)
         if (l != lang) l,
     ]);
   }

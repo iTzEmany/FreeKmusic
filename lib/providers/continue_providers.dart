@@ -490,9 +490,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     _publish();
   }
 
-  void _arrived(ContinueOutcome o) {
-    if (!_arrivals.isClosed) _arrivals.add(o);
-  }
+  void _arrived(ContinueOutcome o) => !_arrivals.isClosed ? _arrivals.add(o) : null;
 
   void _publish() => state = _state([for (final p in state.peers) p.peer]);
 
@@ -647,7 +645,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
           AppLog.w('continue: the queue took too long to start, put back');
           _applyGen++; // the late apply puts back by itself if it lands
           _undo = _undoAt = null;
-          await _revert(before);
+          if (!await _revert(before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
           rethrow; // _guard shows «did not answer»: never «Continua da»
         }
         if (applied == null) {
@@ -658,7 +656,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         } on Object {
           // The other side did not confirm: both stay as they were.
           if (identical(_undo, applied.before)) _undo = _undoAt = null;
-          await _revert(applied.before);
+          if (!await _revert(applied.before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
           rethrow;
         }
         if (_listeningOnId == peerId) _listeningOnId = _listeningOnName = null;
@@ -684,19 +682,21 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     return ContinueOutcome(peerName: name);
   }
 
-  /// «Annulla»: the state from before the arrival, if the window is still open.
-  Future<void> undo() async {
+  /// «Annulla»: the state from before the arrival, if the window is still open; false when it could not be put back.
+  Future<bool> undo() async {
     final before = _undo, at = _undoAt;
     _undo = _undoAt = null;
-    if (before == null || at == null || _now().difference(at) > kContinueUndoWindow) return;
-    await _revert(before);
+    if (before == null || at == null || _now().difference(at) > kContinueUndoWindow) return true;
+    return _revert(before);
   }
 
-  Future<void> _revert(PlayerState before) async {
+  Future<bool> _revert(PlayerState before) async {
     try {
       await _player.write(before, play: before.playing).timeout(ref.read(continueApplyTimeoutProvider));
+      return true;
     } on Object catch (e, st) {
       AppLog.w('continue: could not put the queue back', e, st);
+      return false;
     }
   }
 
@@ -775,7 +775,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
           AppLog.w('continue: the queue took too long to start, put back');
           _applyGen++;
           _undo = _undoAt = null;
-          await _revert(before);
+          if (!await _revert(before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
           return false;
         }
         if (applied == null) return false;

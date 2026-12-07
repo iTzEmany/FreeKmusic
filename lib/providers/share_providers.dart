@@ -7,6 +7,7 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../data/repositories/track_kinds.dart';
 import '../data/db/app_database.dart';
 import '../services/share/lan_client.dart';
@@ -20,6 +21,7 @@ import 'device_inventory_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart' show creditsRepositoryProvider;
 import 'settings_providers.dart';
+import 'settings_save.dart';
 
 final lanClientProvider = Provider<LanClient>((ref) => LanClient());
 
@@ -187,11 +189,7 @@ class TrustedDevicesNotifier extends Notifier<TrustedDevices> {
 
   void _set(TrustedDevices next) {
     state = next;
-    ref.read(settingsStoreProvider).writeTrustedDevicesRaw(next.encode()).catchError(
-      (Object e, StackTrace st) {
-        AppLog.w('could not save the trusted devices', e, st);
-      },
-    );
+    fireAndLog(persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeTrustedDevicesRaw(next.encode()), 'the trusted devices'), 'save trusted devices');
   }
 
   void add(TrustedDevice device) => _set(state.add(device));

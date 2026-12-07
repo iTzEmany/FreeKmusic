@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
 import '../../data/settings/key_value_store.dart';
-
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
@@ -16,6 +15,7 @@ import '../online/youtube_service.dart';
 import 'exportify_reader.dart';
 import 'import_candidate.dart';
 import 'import_chain.dart';
+import 'import_crash.dart';
 import 'import_diff.dart';
 import 'eta_estimator.dart';
 import 'import_options.dart';
@@ -687,7 +687,7 @@ class PlaylistImportService {
         }
       }
     } on Object catch (e, st) {
-      AppLog.e('import loop crashed', e, st);
+      await pauseAfterCrash(e, st, _runningImports, imports, (id) => _emit(ImportEvent(ImportEventKind.failing, id)));
     } finally {
       _looping = false;
       if (_again) {

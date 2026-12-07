@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 // A transitive package of shared_preferences: the desktop store plugs into its platform interface (no new dependency).
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
@@ -202,6 +202,9 @@ class JsonFileStore implements KeyValueStore {
   /// `settings_restored_from_plugin` or `settings_reset`; null otherwise.
   final String? notice;
 
+  /// True while the last write failed (the file keeps retrying); cleared by the next good write.
+  final saveFailed = ValueNotifier<bool>(false);
+
   /// True after a read I/O error: [makeBackup] must not copy a file we could not read; cleared by a change.
   bool _blocked = false;
   int _failures = 0; // consecutive failed writes: the retry waits debounce * 2^n, up to [_maxRetry]
@@ -308,7 +311,9 @@ class JsonFileStore implements KeyValueStore {
     try {
       await _writer(_json);
       _failures = 0;
+      saveFailed.value = false;
     } on Object catch (e, st) {
+      saveFailed.value = true;
       if (_failures++ == 0) AppLog.e('settings.json not saved (retrying with a growing wait)', e, st); // once per streak
       _dirtySince = _now(); // the 5 s cap restarts: it must not make the retry immediate
       if (_closed) return;

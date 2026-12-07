@@ -17,7 +17,7 @@ import '../screens/devices/continue_ui.dart'
     show ContinueSuggestionPill, resumeHere;
 import '../screens/devices/devices_sheet.dart';
 import '../screens/jam/jam_screen.dart';
-import '../screens/jam/speaker_notices.dart';
+import '../screens/jam/jam_command.dart';
 import '../screens/now_playing/now_playing_screen.dart';
 import '../theme/tokens.dart';
 import '../widgets/artist_links.dart';

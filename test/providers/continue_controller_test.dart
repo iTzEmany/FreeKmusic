@@ -339,6 +339,30 @@ void main() {
     expect(client.released, 0);
   });
 
+  test('the initiator that cannot put its queue back says so (timeout and unconfirmed release)', () async {
+    final seen = <ContinueOutcome>[];
+    final sub = ctl().arrivals.listen(seen.add);
+    addTearDown(sub.cancel);
+    client.remote = remoteSnap();
+    player.hangWrites = true; // the apply times out, and so does the put-back
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.timeout);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.map((o) => o.failure), [ContinueFailure.notRestored]);
+
+    player.hangWrites = false;
+    seen.clear();
+    client.failRelease = ContinueFailure.timeout;
+    final gate = Completer<void>();
+    client.releaseGate = gate.future;
+    final f = ctl().takeFrom('b');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    player.throwOnWrite = true; // the put-back after the unconfirmed release fails
+    gate.complete();
+    expect((await f).failure, ContinueFailure.timeout);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.map((o) => o.failure), [ContinueFailure.notRestored]);
+  });
+
   test('skipped: missing local tracks are counted, the rest plays; a missing current moves to the next', () async {
     client.remote = remoteSnap(titles: const ['a', 'gone', 'c', 'd'], index: 1);
     final out = await ctl().takeFrom('b');
@@ -383,6 +407,22 @@ void main() {
     now = now.add(const Duration(seconds: 11));
     await ctl().undo();
     expect(player.st.ids, [11, 12, 13]);
+  });
+
+  test('F-1108 «Annulla» that cannot put the queue back says so; so does the timeout put-back', () async {
+    client.remote = remoteSnap();
+    await ctl().takeFrom('b');
+    player.throwOnWrite = true;
+    expect(await ctl().undo(), isFalse);
+    expect(await ctl().undo(), isTrue); // nothing left to undo is not a failure
+
+    final seen = <ContinueOutcome>[];
+    final sub = ctl().arrivals.listen(seen.add);
+    addTearDown(sub.cancel);
+    player.hangWrites = true; // the apply times out, and so does the put-back
+    expect(await ctl().acceptTake(remoteSnap()), isFalse);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.map((o) => o.failure), [ContinueFailure.notRestored]);
   });
 
   test('an incoming take is applied with an undo, an empty one is refused', () async {

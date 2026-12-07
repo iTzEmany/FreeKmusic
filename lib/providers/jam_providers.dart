@@ -677,8 +677,8 @@ class JamController extends Notifier<JamUiState> {
     // Local playback yields to the Jam.
     try {
       await ref.read(audioHandlerProvider).pause();
-    } on Object catch (e) {
-      AppLog.d('jam: could not pause local player', e);
+    } on Object catch (e, st) {
+      AppLog.w('jam: could not pause local player', e, st);
     }
     if (state.phase == JamPhase.ended) return;
     final dir = await ref.read(jamCacheDirProvider.future);

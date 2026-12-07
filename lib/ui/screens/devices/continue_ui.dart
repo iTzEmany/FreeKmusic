@@ -21,6 +21,7 @@ String continueFailureText(AppLocalizations l, ContinueFailure f, String name) =
   ContinueFailure.busy => l.continueFailBusy,
   ContinueFailure.outdated => l.continueFailOutdated(name),
   ContinueFailure.nothingPlaying => l.continueFailNothing,
+  ContinueFailure.notRestored => l.continueNotRestored,
 };
 
 /// «Continua» at the top of the devices sheet (mockup A). [onOutcome] runs after an outcome
@@ -178,17 +179,23 @@ class _ContinueArrivalListenerState extends ConsumerState<ContinueArrivalListene
   }
 
   void _show(ContinueOutcome o) {
-    if (!mounted || !o.ok) return;
+    if (!mounted) return;
     final l = context.l10n;
+    if (!o.ok) return showMsg(context, continueFailureText(l, o.failure!, o.peerName));
     final text = o.skipped > 0
         ? l.continueArrivedSkipped(o.peerName, l.continueSkipped(o.skipped))
         : l.continueArrived(o.peerName);
     showUndoSnack(
       context,
       text,
-      () => unawaited(ref.read(continueProvider.notifier).undo()),
+      () => unawaited(_undo()),
       duration: kContinueUndoWindow,
     );
+  }
+
+  Future<void> _undo() async {
+    final ok = await ref.read(continueProvider.notifier).undo();
+    if (!ok && mounted) showMsg(context, context.l10n.continueNotRestored);
   }
 
   @override

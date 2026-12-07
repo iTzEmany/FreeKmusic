@@ -15,6 +15,7 @@ import '../../core/platform.dart';
 import '../../providers/move_providers.dart' show moveProvider, MovePhase;
 import '../../providers/library_providers.dart';
 import '../../providers/nav_providers.dart';
+import '../../providers/settings_save.dart' show settingsSaveFailedProvider;
 import '../../providers/karaoke_providers.dart' show karaokeReminderProvider, setKaraokeOn;
 import '../../providers/permission_providers.dart';
 import '../../services/audio/codecore_audio_handler.dart' show PlaybackFailureReason;
@@ -379,6 +380,10 @@ class AppShell extends ConsumerWidget {
             ? l.playbackErrorsInRow(f.streak)
             : l.playbackError(playbackReasonText(l, f.reason), f.title ?? ''),
       );
+    });
+    // F-1109: once per streak of failed settings writes; the next change retries.
+    ref.listen(settingsSaveFailedProvider, (_, failed) {
+      if (failed) showMsg(context, context.l10n.settingsNotSaved, persist: true);
     });
     // D-685: karaoke on for 20 minutes without being used.
     ref.listen(karaokeReminderProvider, (prev, next) {

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleSta
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../core/platform.dart';
 import '../services/jam/remote/jam_beacon.dart';
 import '../services/jam/remote/jam_invite.dart';
@@ -12,6 +13,7 @@ import 'jam_gate_providers.dart';
 import 'jam_providers.dart';
 import 'jam_broker_providers.dart' show jamCryptoProvider;
 import 'settings_providers.dart';
+import 'settings_save.dart';
 import 'share_hub.dart';
 
 /// The Bluetooth beacon; inert off Android (nothing is supported there, R-146).
@@ -36,9 +38,7 @@ class JamNearbyScanNotifier extends Notifier<bool> {
 
   void set(bool v) {
     state = v;
-    ref.read(settingsStoreProvider).writeJamNearbyScan(v).catchError((Object e, StackTrace st) {
-      AppLog.w('could not save jamNearbyScan', e, st);
-    });
+    fireAndLog(persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeJamNearbyScan(v), 'jamNearbyScan'), 'save jamNearbyScan');
   }
 }
 

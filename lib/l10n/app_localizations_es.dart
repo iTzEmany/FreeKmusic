@@ -7689,6 +7689,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get libraryAddFailed => 'No se pudo añadir la canción a la biblioteca';
 
   @override
+  String libraryAddedSomeFailed(int added, int failed) {
+    return '$added añadidas a la biblioteca, $failed con error';
+  }
+
+  @override
   String libraryAddedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10077,4 +10082,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Copia eliminada';
+
+  @override
+  String get jamCommandUnreachable =>
+      'Anfitrión inaccesible: comando no enviado';
+
+  @override
+  String get jamCommandRefused => 'La Jam rechazó el comando';
+
+  @override
+  String get continueNotRestored => 'No se pudo restaurar la cola anterior';
+
+  @override
+  String get settingsNotSaved =>
+      'No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar';
 }

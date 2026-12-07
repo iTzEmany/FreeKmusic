@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_info.dart';
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../services/online/update_checker.dart';
 import '../services/update/android_update.dart';
 import '../services/update/desktop_update.dart';
@@ -17,6 +18,7 @@ import 'database_providers.dart' show trackRepositoryProvider;
 import 'issue_providers.dart' show linkOpenerProvider;
 import 'online_providers.dart';
 import 'settings_providers.dart';
+import 'settings_save.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 import 'startup_providers.dart';
 
@@ -55,9 +57,7 @@ class CheckUpdatesOnStartNotifier extends Notifier<bool> {
 
   void set(bool on) {
     state = on;
-    ref.read(settingsStoreProvider).writeCheckUpdatesOnStart(on).catchError((Object e, StackTrace st) {
-      AppLog.w('could not save the update setting', e, st);
-    });
+    fireAndLog(persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeCheckUpdatesOnStart(on), 'the update setting'), 'save update setting');
   }
 }
 

@@ -21,6 +21,7 @@ class FakeContinue extends ContinueController {
   final ContinueState initial;
   final arrivalsCtl = StreamController<ContinueOutcome>.broadcast();
   final calls = <String>[];
+  bool undoOk = true;
   Completer<void>? gate;
   @override
   ContinueState build() => initial;
@@ -41,7 +42,10 @@ class FakeContinue extends ContinueController {
     return const ContinueOutcome(failure: null, skipped: 0, peerName: 'Pc');
   }
   @override
-  Future<void> undo() async => calls.add('undo');
+  Future<bool> undo() async {
+    calls.add('undo');
+    return undoOk;
+  }
   @override
   void dismissSuggestion(String trackKey) => calls.add('dismiss:$trackKey');
   @override
@@ -160,6 +164,20 @@ void main() {
     t.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
     await t.pump();
     expect(fake.calls, ['undo']);
+    await t.pumpAndSettle(const Duration(seconds: 12));
+    await h.dispose(t);
+  });
+
+  testWidgets('arrival: a failed Annulla says the queue was not restored', (t) async {
+    final (h, fake) = await open(t);
+    fake.undoOk = false;
+    fake.arrivalsCtl.add(const ContinueOutcome(failure: null, skipped: 0, peerName: 'Pc'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    t.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Non sono riuscito a rimettere la coda di prima'), findsOneWidget);
     await t.pumpAndSettle(const Duration(seconds: 12));
     await h.dispose(t);
   });

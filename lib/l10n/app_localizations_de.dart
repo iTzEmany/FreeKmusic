@@ -7699,6 +7699,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Titel konnte nicht zur Mediathek hinzugefügt werden';
 
   @override
+  String libraryAddedSomeFailed(int added, int failed) {
+    return '$added zur Mediathek hinzugefügt, $failed fehlgeschlagen';
+  }
+
+  @override
   String libraryAddedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10088,4 +10093,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Kopie gelöscht';
+
+  @override
+  String get jamCommandUnreachable =>
+      'Host nicht erreichbar: Befehl nicht gesendet';
+
+  @override
+  String get jamCommandRefused => 'Die Jam hat den Befehl abgelehnt';
+
+  @override
+  String get continueNotRestored =>
+      'Die vorherige Warteschlange konnte nicht wiederhergestellt werden';
+
+  @override
+  String get settingsNotSaved =>
+      'Die Einstellungen können nicht gespeichert werden: die letzten Änderungen gehen beim Neustart eventuell verloren';
 }

@@ -546,6 +546,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       }
     } on Object catch (e, st) {
       AppLog.w('play from $mediaId failed', e, st);
+      if (_remote == null && _state != BackendState.playing) { playbackState.add(playbackState.value.copyWith( // the car shows an error only when idle
+          processingState: AudioProcessingState.error, errorCode: 0, errorMessage: 'play from $mediaId failed')); }
     }
   }
 
@@ -1039,9 +1041,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       _radioStale = false;
       _radioPausedAt = null;
       await _backend.play();
-    } on BackendException catch (e) {
+    } on Object catch (e, st) {
       if (token != _loadToken) return;
-      AppLog.w('radio reconnection failed: ${e.message}');
+      AppLog.w('radio reconnection failed', e, st);
       _radioBusy = false;
       _scheduleRadioRetry(radio, token);
     }
@@ -1799,6 +1801,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   void _publish(AudioProcessingState processing) {
     if (_remote != null) return; // the Jam owns the notification
+    if (processing == AudioProcessingState.error && _state != BackendState.error) processing = AudioProcessingState.idle; // a car error is not sticky
     final cur = _current;
     final loadingNow = loadingStream;
     final loadingChanged = loadingNow != _loadingStream;

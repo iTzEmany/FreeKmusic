@@ -8,6 +8,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/credits_section.dart';
 import '../../widgets/track_artists_sheet.dart';
+import 'jam_command.dart' show tellJamError;
 import 'jam_parts.dart';
 
 /// Info on a track of the shared queue: cover (own tracks), tags and lyrics from
@@ -71,9 +72,14 @@ class JamTrackInfoScreen extends ConsumerWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: FilledButton(
-              onPressed: () {
-                ref.read(jamProvider.notifier).send(JamCommand.jump(item.id));
-                Navigator.of(context).maybePop();
+              onPressed: () async {
+                final nav = Navigator.of(context);
+                final err = await ref.read(jamProvider.notifier).send(JamCommand.jump(item.id));
+                if (err == null) {
+                  await nav.maybePop();
+                } else if (context.mounted) {
+                  tellJamError(context, l, err);
+                }
               },
               child: Text(l.jamJumpHere),
             ),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../core/constants.dart' show kEnableYoutube;
 import '../core/paths.dart';
 import '../core/platform.dart';
@@ -287,7 +288,7 @@ class DownloadsNotifier extends Notifier<List<DownloadItem>> {
   /// The song is a library track now: the player's queue stops prefetching it.
   void _resyncPlayer() {
     try {
-      unawaited(ref.read(audioHandlerProvider).resyncPreparer());
+      fireAndLog(ref.read(audioHandlerProvider).resyncPreparer(), 'player resync after download');
     } on Object catch (e) {
       AppLog.d('player not told about the download', e); // no player (tests)
     }

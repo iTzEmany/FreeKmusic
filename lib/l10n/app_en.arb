@@ -3722,6 +3722,8 @@
   "ytDownloadOnDevice": "Download to the device",
   "libraryFilterLabel": "Library filter",
   "libraryAddFailed": "Could not add the song to the library",
+  "libraryAddedSomeFailed": "{added} added to the library, {failed} failed",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 song added to the library} other{{count} songs added to the library}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} added to the library, {skipped} already there or in progress",
@@ -5077,5 +5079,9 @@
   "memoryBeforeRestoreHint": "The previous database, kept for a few starts",
   "memoryClearBeforeRestoreTitle": "Delete the copy from before the restore?",
   "memoryClearBeforeRestoreBody": "The database as it was before the restore will be deleted: you will not be able to go back. Your music does not change.",
-  "memoryBeforeRestoreCleared": "Copy deleted"
+  "memoryBeforeRestoreCleared": "Copy deleted",
+  "jamCommandUnreachable": "Host unreachable: command not sent",
+  "jamCommandRefused": "The Jam refused the command",
+  "continueNotRestored": "Could not put the previous queue back",
+  "settingsNotSaved": "Cannot save the settings: the latest changes may be lost on restart"
 }

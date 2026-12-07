@@ -728,23 +728,23 @@ class SettingsStore {
   );
 
   /// Saves [s] by writing only the keys whose value differs from [old] (default: what is stored now, so a
-  /// stale copy of the settings in memory never decides what is written, F-202).
-  Future<void> writeSettings(AppSettings s, {AppSettings? old}) => _write(s, old ?? readSettings());
+  /// stale copy of the settings in memory never decides what is written, F-202). False: a key was refused.
+  Future<bool> writeSettings(AppSettings s, {AppSettings? old}) => _write(s, old ?? readSettings());
 
   /// Writes every key of [s]: for a state with nothing stored to compare with (the fixtures of the settings tests).
-  Future<void> writeAllSettings(AppSettings s) => _write(s, null);
+  Future<bool> writeAllSettings(AppSettings s) => _write(s, null);
 
-  Future<void> _write(AppSettings s, AppSettings? old) async {
-    final was = old == null ? null : _encode(old);
+  Future<bool> _write(AppSettings s, AppSettings? old) async {
+    var ok = true; final was = old == null ? null : _encode(old);
     for (final e in _encode(s).entries) {
       // Also an absent or wrong-typed key: the first save stores every setting (as 1.9.0 did, so a backup
       // carries them all) and heals a damaged value.
       if (was == null || !_same(was[e.key], e.value) || !_stored(e.key, e.value)) {
-        await _put(e.key, _keepUnknown(e.key, e.value));
+        if (!await _put(e.key, _keepUnknown(e.key, e.value))) ok = false;
       }
     }
     // The old «downloadOriginal» switch is gone: removed once, with the first save after the update.
-    if (old == null || _prefs.get(PrefKeys.downloadOriginal) != null) await _prefs.remove(PrefKeys.downloadOriginal);
+    if (old == null || _prefs.get(PrefKeys.downloadOriginal) != null) await _prefs.remove(PrefKeys.downloadOriginal); return ok;
   }
 
   /// [v] is stored under [key] with its own type (null: nothing is stored).

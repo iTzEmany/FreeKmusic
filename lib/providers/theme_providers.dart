@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart' show Brightness, WidgetsBinding, WidgetsBindingObserver, WidgetsFlutterBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../core/uuid.dart';
 import '../ui/theme/app_theme.dart';
 import '../ui/theme/tokens.dart' show CcColors;
 import 'settings_providers.dart';
+import 'settings_save.dart';
 
 /// The themes the user made, saved on every change.
 class CustomThemesNotifier extends Notifier<CustomThemes> {
@@ -15,11 +16,7 @@ class CustomThemesNotifier extends Notifier<CustomThemes> {
 
   void _set(CustomThemes next) {
     state = next;
-    ref.read(settingsStoreProvider).writeCustomThemesRaw(next.encode()).catchError(
-      (Object e, StackTrace st) {
-        AppLog.w('could not save the themes', e, st);
-      },
-    );
+    fireAndLog(persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeCustomThemesRaw(next.encode()), 'the themes'), 'save themes');
   }
 
   /// A new theme id (not used by any of the existing ones).

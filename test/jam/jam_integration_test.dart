@@ -114,6 +114,13 @@ void main() {
     noSpeaker = false;
   });
 
+  test('a network failure is unreachable, not notFound (F-1106)', () async {
+    await join();
+    await hostNode.stop();
+    final r = await guest.send(const JamCommand.play());
+    expect(r.error, JamError.unreachable);
+  });
+
   test('an unknown command reaches the guest as invalid (old host)', () async {
     final odd = JamGuest(
         local: guestJam,

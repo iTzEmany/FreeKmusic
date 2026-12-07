@@ -17,7 +17,7 @@ import '../../../providers/settings_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/skeleton.dart';
-import '../../widgets/track_actions.dart' show showOnlineActions;
+import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;
 import '../online/online_song_row.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/empty_state.dart';
@@ -206,7 +206,7 @@ class MixSuggestedRow extends ConsumerWidget {
       onTap: () => tapOnline(context, ref, result),
       onQueue: () => queueOnline(context, ref, result),
       onMore: () => showOnlineActions(context, ref, result),
-      onDownload: () => ref.read(libraryAdderProvider).add(result),
+      onDownload: () => downloadOnline(context, inLibrary: false, start: () => ref.read(libraryAdderProvider).add(result)),
     );
   }
 }

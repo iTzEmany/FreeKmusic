@@ -3932,6 +3932,8 @@
   "ytDownloadOnDevice": "Télécharger sur l’appareil",
   "libraryFilterLabel": "Filtre de la bibliothèque",
   "libraryAddFailed": "Impossible d’ajouter le titre à la bibliothèque",
+  "libraryAddedSomeFailed": "{added} ajoutés à la bibliothèque, {failed} en échec",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 titre ajouté à la bibliothèque} other{{count} titres ajoutés à la bibliothèque}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} ajoutés à la bibliothèque, {skipped} déjà présents ou en cours",
@@ -5287,5 +5289,9 @@
   "memoryBeforeRestoreHint": "L’ancienne base de données, gardée quelques démarrages",
   "memoryClearBeforeRestoreTitle": "Supprimer la copie d’avant la restauration ?",
   "memoryClearBeforeRestoreBody": "La base de données d’avant la restauration sera supprimée : tu ne pourras plus revenir en arrière. La musique ne change pas.",
-  "memoryBeforeRestoreCleared": "Copie supprimée"
+  "memoryBeforeRestoreCleared": "Copie supprimée",
+  "jamCommandUnreachable": "Hôte injoignable : commande non envoyée",
+  "jamCommandRefused": "La Jam a refusé la commande",
+  "continueNotRestored": "Impossible de remettre la file précédente",
+  "settingsNotSaved": "Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage"
 }

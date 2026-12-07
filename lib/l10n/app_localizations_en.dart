@@ -7643,6 +7643,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryAddFailed => 'Could not add the song to the library';
 
   @override
+  String libraryAddedSomeFailed(int added, int failed) {
+    return '$added added to the library, $failed failed';
+  }
+
+  @override
   String libraryAddedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10013,4 +10018,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryBeforeRestoreCleared => 'Copy deleted';
+
+  @override
+  String get jamCommandUnreachable => 'Host unreachable: command not sent';
+
+  @override
+  String get jamCommandRefused => 'The Jam refused the command';
+
+  @override
+  String get continueNotRestored => 'Could not put the previous queue back';
+
+  @override
+  String get settingsNotSaved =>
+      'Cannot save the settings: the latest changes may be lost on restart';
 }

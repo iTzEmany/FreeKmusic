@@ -407,8 +407,8 @@ Future<void> _mergeArtistAliases(AppDatabase db, UserData data) async {
     if (pair[0].isEmpty || pair[1].isEmpty || await repo.mainOf(pair[0]) == await repo.mainOf(pair[1])) continue;
     try {
       await repo.markNotSame(pair[0], pair[1]);
-    } catch (e) {
-      AppLog.w('backup: "different" pair skipped: $e');
+    } on Object catch (e, st) {
+      AppLog.w('backup: "different" pair skipped', e, st);
     }
   }
 }

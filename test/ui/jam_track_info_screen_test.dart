@@ -15,6 +15,7 @@ import 'package:codecore/services/online/lyrics_chain.dart';
 import 'package:codecore/services/online/wikipedia_client.dart';
 import 'package:codecore/services/online/credits.dart';
 import 'package:codecore/services/share/track_meta.dart';
+import 'package:codecore/ui/screens/jam/jam_command.dart' show tellJamError;
 import 'package:codecore/ui/screens/jam/jam_cards.dart' show JamInfoCard;
 import 'package:codecore/ui/screens/jam/jam_parts.dart' show jamTriviaText;
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
@@ -25,8 +26,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 
 class _FakeJam extends JamController {
-  _FakeJam(this.initial);
+  _FakeJam(this.initial, {this.error});
   final JamUiState initial;
+  final JamError? error;
   final sent = <JamCommand>[];
 
   @override
@@ -35,7 +37,7 @@ class _FakeJam extends JamController {
   @override
   Future<JamError?> send(JamCommand cmd) async {
     sent.add(cmd);
-    return null;
+    return error;
   }
 }
 
@@ -454,4 +456,71 @@ void main() {
       await h.dispose(tester);
     });
   }
+
+  testWidgets('«Salta qui» refused: the screen stays and says why', (tester) async {
+    tester.view.physicalSize = const Size(500, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...h.overrides,
+          jamProvider.overrideWith(() => _FakeJam(active(host: false), error: JamError.forbidden)),
+          jamTrackCoverProvider.overrideWith((ref, id) async => null),
+          jamTrackMetaProvider.overrideWith((ref, id) async => const TrackMeta(title: 'Seconda', artist: 'Band')),
+        ],
+        child: MaterialApp(
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const JamScreen(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Coda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Seconda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salta qui'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Info sul brano'), findsOneWidget);
+    expect(find.text('La Jam ha rifiutato il comando'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await h.dispose(tester);
+  });
+
+  testWidgets('tellJamError: a text for every error, none for success', (tester) async {
+    final shown = <JamError?, String>{
+      null: '',
+      JamError.noSpeaker: 'Collega una cassa',
+      JamError.unreachable: 'Host non raggiungibile: comando non inviato',
+      JamError.full: 'La Jam è piena',
+      JamError.ended: 'La Jam è terminata',
+      JamError.forbidden: 'La Jam ha rifiutato il comando',
+      JamError.notFound: 'La Jam ha rifiutato il comando',
+      JamError.invalid: 'La Jam ha rifiutato il comando',
+    };
+    for (final e in shown.entries) {
+      late BuildContext ctx;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: Builder(builder: (c) { ctx = c; return const SizedBox(); })),
+        ),
+      );
+      tellJamError(ctx, AppLocalizations.of(ctx), e.key);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      if (e.key == null) {
+        expect(find.byType(SnackBar), findsNothing);
+      } else {
+        expect(find.text(e.value), findsOneWidget, reason: '${e.key}');
+      }
+    }
+  });
 }

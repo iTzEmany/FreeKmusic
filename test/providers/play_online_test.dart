@@ -32,19 +32,21 @@ void main() {
   late CodecoreAudioHandler handler;
   late PlayerController player;
   late List<int> ids;
+  late List<PlaybackFailure> failures;
   late bool plus;
   int? downloaded;
   var lookupFails = false;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
+    failures = [];
     online = OnlineEntries();
     final repo = TrackRepository(db);
     handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
       repo,
-      onError: (_) {},
+      onError: failures.add,
       online: online,
       preparer: FakeStreamPreparer(repo, Directory.systemTemp.createTempSync('play_online')),
     );
@@ -405,6 +407,8 @@ void main() {
     await player.playOnline(_r('x'));
     await player.enqueueOnline(_r('x'));
     expect(handler.queueIds, ids);
+    // F-1110: the tap is not silent
+    expect(failures.map((f) => f.reason), [PlaybackFailureReason.onlineUnavailable, PlaybackFailureReason.onlineUnavailable]);
   });
 
   test('playOnline during radio plays the result alone', () async {

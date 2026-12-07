@@ -13,7 +13,7 @@ import 'lan_client.dart';
 import 'lan_server.dart' show RangeResult, parseRange;
 import 'offer_node.dart' show callerFingerprint;
 
-enum ContinueFailure { unreachable, refused, timeout, jam, busy, outdated, nothingPlaying }
+enum ContinueFailure { unreachable, refused, timeout, jam, busy, outdated, nothingPlaying, notRestored }
 
 class ContinueException implements Exception {
   const ContinueException(this.failure);

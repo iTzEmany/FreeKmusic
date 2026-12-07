@@ -3722,6 +3722,8 @@
   "ytDownloadOnDevice": "Descargar en el dispositivo",
   "libraryFilterLabel": "Filtro de la biblioteca",
   "libraryAddFailed": "No se pudo añadir la canción a la biblioteca",
+  "libraryAddedSomeFailed": "{added} añadidas a la biblioteca, {failed} con error",
+  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
   "libraryAddedMany": "{count, plural, one{1 canción añadida a la biblioteca} other{{count} canciones añadidas a la biblioteca}}",
   "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
   "libraryAddedSkipped": "{added} añadidas a la biblioteca, {skipped} ya estaban o están en curso",
@@ -5077,5 +5079,9 @@
   "memoryBeforeRestoreHint": "La base de datos anterior, guardada unos arranques",
   "memoryClearBeforeRestoreTitle": "¿Eliminar la copia anterior a la restauración?",
   "memoryClearBeforeRestoreBody": "La base de datos como estaba antes de la restauración se eliminará: no podrás volver atrás. La música no cambia.",
-  "memoryBeforeRestoreCleared": "Copia eliminada"
+  "memoryBeforeRestoreCleared": "Copia eliminada",
+  "jamCommandUnreachable": "Anfitrión inaccesible: comando no enviado",
+  "jamCommandRefused": "La Jam rechazó el comando",
+  "continueNotRestored": "No se pudo restaurar la cola anterior",
+  "settingsNotSaved": "No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar"
 }

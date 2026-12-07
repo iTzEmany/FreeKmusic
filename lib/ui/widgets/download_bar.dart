@@ -3,8 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_log.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../core/fire_and_log.dart';
+import '../../providers/library_add_providers.dart';
 import '../../providers/youtube_providers.dart' show downloadsProvider;
+import '../../services/online/youtube_service.dart' show YtResult;
+import 'show_msg.dart';
 import '../../services/online/download_queue.dart';
 import '../theme/tokens.dart';
 
@@ -172,4 +178,80 @@ class _Block extends StatelessWidget {
     alignment: Alignment.center,
     child: child,
   );
+}
+
+/// Starts a download for each of [picked] (in this order) that is not already
+/// in the library or on its way, and says how many started and how many not.
+/// The summary (and its «Riprova») needs nothing from [context] after the first await.
+Future<void> startOnlineDownloads(
+  BuildContext context,
+  WidgetRef ref,
+  Iterable<YtResult> picked,
+) {
+  final container = ProviderScope.containerOf(context);
+  return _startDownloads(ScaffoldMessenger.of(context), context.l10n, container, picked.toList());
+}
+
+Future<void> _startDownloads(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l,
+  ProviderContainer container,
+  List<YtResult> picked,
+) async {
+  final adder = container.read(libraryAdderProvider);
+  final streaming = adder.streaming;
+  final busy = {
+    for (final d in container.read(downloadsProvider))
+      if (d.status == DownloadStatus.queued ||
+          d.status == DownloadStatus.downloading ||
+          d.status == DownloadStatus.waitingRetry)
+        d.result.id,
+  };
+  var skipped = 0;
+  final adds = <Future<bool?>>[];
+  for (final r in picked) {
+    if (adder.alreadyThere(r.id, r.source) || busy.contains(r.id)) {
+      skipped++;
+      continue;
+    }
+    adds.add(_safeAdd(adder, r));
+  }
+  // Report only what was really saved: a null is a failed add.
+  final results = await Future.wait(adds);
+  final started = results.where((x) => x != null).length;
+  final failed = results.length - started;
+  if (!messenger.mounted) return;
+  if (failed > 0) {
+    showMsgOn(
+      messenger,
+      started == 0 ? l.libraryAddFailed : l.libraryAddedSomeFailed(started, failed),
+      action: SnackBarAction(
+        label: l.retry,
+        onPressed: () => fireAndLog(_startDownloads(messenger, l, container, picked), 'retry bulk download'),
+      ),
+    );
+    return;
+  }
+  showMsgOn(
+    messenger,
+    started == 0
+        ? l.ytNothingToDownload
+        : streaming
+        ? (skipped == 0
+              ? l.libraryAddedMany(started)
+              : l.libraryAddedSkipped(started, skipped))
+        : skipped == 0
+        ? l.ytDownloadsStarted(started)
+        : l.ytDownloadsSkipped(started, skipped),
+  );
+}
+
+/// One add that throws counts as a failed one instead of breaking the whole batch.
+Future<bool?> _safeAdd(LibraryAdder adder, YtResult r) async {
+  try {
+    return await adder.add(r);
+  } catch (e, st) {
+    AppLog.w('bulk add of ${r.id} failed', e, st);
+    return null;
+  }
 }
