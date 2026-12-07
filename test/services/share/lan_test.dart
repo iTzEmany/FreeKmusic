@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/lan_server.dart';
+import 'package:codecore/services/online/youtube_service.dart' show DownloadProgress;
 import 'package:codecore/services/share/offers.dart' show OfferItem;
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -209,10 +211,123 @@ void main() {
     });
   });
 
+  group('receive robustness', () {
+    late HttpServer srv;
+    late Directory out;
+    // Per test: how the fake sender answers.
+    var chunks = 5, chunkSize = 100, pauseMs = 0;
+    int? contentLength;
+    setUp(() async {
+      chunks = 5;
+      chunkSize = 100;
+      pauseMs = 0;
+      contentLength = null;
+      out = Directory(p.join(tmp.path, 'rob'));
+      srv = await HttpServer.bind('127.0.0.1', 0);
+      srv.listen((req) async {
+        try {
+          if (contentLength != null) req.response.contentLength = contentLength!;
+          for (var i = 0; i < chunks; i++) {
+            req.response.add(List.filled(chunkSize, 1));
+            await req.response.flush();
+            if (pauseMs > 0) await Future<void>.delayed(Duration(milliseconds: pauseMs));
+          }
+          await req.response.close();
+        } on Object {
+          // the client hung up
+        }
+      });
+    });
+    tearDown(() => srv.close(force: true));
+
+    OfferItem item(int size) => OfferItem(id: 1, title: 'T', artist: 'A', sizeBytes: size, ext: 'mp3');
+    Stream<DownloadProgress> receive(int size, {CancelToken? cancel}) =>
+        LanClient().downloadOfferItem('127.0.0.1', srv.port, 'o', 't', item(size), out, cancel: cancel);
+    List<String> left() => out.existsSync() ? out.listSync().map((f) => p.basename(f.path)).toList() : [];
+
+    test('a short chunked body (no Content-Length) fails and removes the .part', () async {
+      await expectLater(receive(1000).drain<void>(), throwsA(isA<LanException>()));
+      expect(left(), isEmpty);
+    });
+
+    test('Content-Length wins over the declared size', () async {
+      contentLength = 500;
+      await receive(1000).drain<void>();
+      expect(left(), ['A - T.mp3']);
+      expect(File(p.join(out.path, 'A - T.mp3')).lengthSync(), 500);
+    });
+
+    test('CancelToken cancelled mid-stream leaves the folder empty', () async {
+      chunks = 100;
+      chunkSize = 10000;
+      pauseMs = 20;
+      final cancel = CancelToken();
+      await receive(1000000, cancel: cancel).map((e) {
+        if (e.received > 0) cancel.cancel();
+        return e;
+      }).drain<void>();
+      expect(left(), isEmpty);
+    });
+
+    test('subscription cancel mid-stream leaves the folder empty', () async {
+      chunks = 20;
+      chunkSize = 100000;
+      pauseMs = 20;
+      contentLength = 2000000;
+      final first = Completer<void>();
+      final sub = receive(2000000).listen((_) {
+        if (!first.isCompleted) first.complete();
+      });
+      await first.future;
+      await sub.cancel();
+      expect(left(), isEmpty);
+    });
+
+    test('over the 2 GiB ceiling: refused, nothing left', () async {
+      contentLength = null;
+      await expectLater(receive(maxReceiveBytes + 1).drain<void>(), throwsA(isA<ReceiveTooLarge>()));
+      expect(left(), isEmpty);
+    });
+  });
+
+  test('sendOffer over TLS closes its per-call client, plain HTTP does not create one', () async {
+    final clients = <_RecClient>[];
+    await HttpOverrides.runZoned(() async {
+      await expectLater(
+        LanClient().sendOffer('127.0.0.1', 1, const {}, tlsPort: 1),
+        throwsA(isA<LanException>()),
+      );
+    }, createHttpClient: (_) {
+      final c = _RecClient();
+      clients.add(c);
+      return c;
+    });
+    expect(clients, isNotEmpty);
+    expect(clients.where((c) => c.closedForce == true), isNotEmpty);
+  });
+
   test('address parsing', () {
     expect(LanClient.parseAddress('192.168.1.5:8080')!.port, 8080);
     expect(LanClient.parseAddress('http://pc.local:9/x')!.host, 'pc.local');
     expect(LanClient.parseAddress('nonsense'), isNull);
     expect(LanClient.parseAddress('h:99999'), isNull);
   });
+}
+
+/// An HttpClient that refuses every request and remembers how it was closed.
+class _RecClient implements HttpClient {
+  bool? closedForce;
+
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) => Future.error(const SocketException('refused'));
+
+  @override
+  Future<HttpClientRequest> open(String method, String host, int port, String path) =>
+      Future.error(const SocketException('refused'));
+
+  @override
+  void close({bool force = false}) => closedForce = force;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }

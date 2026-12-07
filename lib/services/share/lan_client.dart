@@ -437,6 +437,7 @@ class LanClient {
     final pf = await PartFile.reserve(outDir.path, baseName, ext);
     final target = pf.target;
     IOSink? sink;
+    var done = false;
     try {
       final r = await _dio.get<ResponseBody>(
         url,
@@ -448,7 +449,10 @@ class LanClient {
       final expected =
           int.tryParse(r.headers.value(Headers.contentLengthHeader) ?? '') ??
               fallbackSize;
-      if (expected > maxReceiveBytes) throw const ReceiveTooLarge(maxReceiveBytes);
+      if (expected > maxReceiveBytes) {
+        await body.stream.listen(null).cancel(); // hang up instead of leaving the response open
+        throw const ReceiveTooLarge(maxReceiveBytes);
+      }
       sink = pf.file.openWrite();
       var received = 0;
       await for (final chunk in body.stream) {
@@ -460,25 +464,24 @@ class LanClient {
       }
       await sink.close();
       sink = null;
-      if (cancel?.isCancelled ?? false) {
-        await pf.abort();
-        return;
-      }
-      if (received != expected) {
-        await pf.abort();
-        throw const LanException(LanError.failed);
-      }
+      if (cancel?.isCancelled ?? false) return;
+      if (received != expected) throw const LanException(LanError.failed);
       await pf.commit();
+      done = true;
       yield DownloadProgress(received: received, total: expected, path: target);
     } on DioException catch (e) {
-      await sink?.close();
-      await pf.abort();
       if (CancelToken.isCancel(e)) return;
       throw const LanException(LanError.unreachable);
-    } on Object {
-      await sink?.close();
-      await pf.abort();
-      rethrow;
+    } finally {
+      // Also reached when the consumer cancels its subscription mid-transfer.
+      if (!done) {
+        try {
+          await sink?.close();
+        } on Object catch (e, st) {
+          AppLog.w('lan: part sink not closed', e, st);
+        }
+        await pf.abort();
+      }
     }
   }
 

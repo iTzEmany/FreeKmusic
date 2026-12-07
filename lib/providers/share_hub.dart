@@ -89,12 +89,12 @@ class ShareHubState {
 Future<Directory> receiveDir(String publicBase) async {
   final through = await publishesToMediaStore();
   final dir = Directory(p.join(through ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
-  // Once per session: a `.part` left by an interrupted receive never completes (job parts are never overwritten).
-  await (_staleReceive ??= dir.create(recursive: true).then(removeStalePartFiles));
+  // Once per session and folder (a leftover `.part` never completes); a failed sweep is not cached, the next receive retries.
+  await (_staleReceive[dir.path] ??= dir.create(recursive: true).then(removeStalePartFiles)).onError<Object>((e, st) { _staleReceive.remove(dir.path); Error.throwWithStackTrace(e, st); });
   return dir;
 }
 
-Future<void>? _staleReceive;
+final _staleReceive = <String, Future<void>>{};
 
 /// Publishes a received file (a no-op below Android 11); a refused publish drops the work copy.
 Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String path) async {
@@ -733,7 +733,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         throw const LanException(LanError.failed);
       }
       // Android 11+: scoped storage refuses files straight in Music, so receive in the work folder and publish.
-      final out = await receiveDir(base?.$1.path ?? '');
+      final out = base == null ? Directory('') : await receiveDir(base.$1.path); // streams only: no folder (an empty path = the cwd)
       Object? failure;
       StackTrace? failureSt;
       try {
