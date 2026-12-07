@@ -1,6 +1,6 @@
 # Test instabili sotto carico
 
-Test che passano da soli ma falliscono con la suite intera su una macchina carica. Regola: mai uno sleep fisso, si aspetta la condizione (polling con scadenza) e il timeout del test copre il lavoro reale.
+Test che passano da soli ma falliscono con la suite intera su una macchina carica. Regola: mai uno sleep fisso (lo vigila la regola `test-fixed-wait` del ratchet, `test/architecture/`), si aspetta la condizione (polling con scadenza) e il timeout del test copre il lavoro reale.
 
 | Test | Causa | Rimedio |
 |---|---|---|

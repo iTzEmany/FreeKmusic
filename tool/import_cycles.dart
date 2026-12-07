@@ -166,6 +166,37 @@ int unloggedUnawaited(String s) {
   return n;
 }
 
+final _fixedWait = RegExp(r'\.delayed\(\s*(?:const\s+)?Duration\(\s*(milliseconds|seconds):\s*(\d+)\s*[,)]');
+final _rawDelete = RegExp(r'\.delete(?:Sync)?\(\s*recursive:\s*true');
+
+/// Fixed `Future.delayed` of >= 40 ms with a literal Duration (milliseconds/seconds), unless labelled
+/// `// negative wait` / `// fixed wait:` on the line or the one above. One line only: multi-line calls are not seen.
+int fixedWaits(String s) {
+  final lines = s.split('\n');
+  var n = 0;
+  for (var i = 0; i < lines.length; i++) {
+    final m = _fixedWait.firstMatch(lines[i]);
+    if (m == null) continue;
+    final ms = int.parse(m[2]!) * (m[1] == 'seconds' ? 1000 : 1);
+    final label = RegExp(r'// (negative wait|fixed wait:)');
+    if (ms >= 40 && !label.hasMatch(lines[i]) && !(i > 0 && label.hasMatch(lines[i - 1]))) n++;
+  }
+  return n;
+}
+
+int rawDeletes(String s) => _rawDelete.allMatches(s).length;
+
+/// Test-side rules over test/ (not lib/): `test-fixed-wait`, `test-raw-delete`.
+void scanTests(void Function(String rule, String path, int v) put) {
+  for (final e in Directory('test').listSync(recursive: true)) {
+    if (e is! File || !e.path.endsWith('.dart')) continue;
+    final f = e.path.replaceAll('\\', '/');
+    final s = e.readAsStringSync();
+    if (!f.startsWith('test/live/') && f != 'test/support/wait_until.dart') put('test-fixed-wait', f, fixedWaits(s));
+    if (!f.startsWith('test/support/')) put('test-raw-delete', f, rawDeletes(s));
+  }
+}
+
 /// Every finding as `<rule> <path>` -> value. A fixed finding disappears; the test compares with the exceptions list.
 Map<String, int> scan() {
   final files = libFiles();
@@ -192,6 +223,7 @@ Map<String, int> scan() {
       put('prefs', f, 'SharedPreferences.getInstance()'.allMatches(s).length);
     }
   }
+  scanTests(put);
   // Ratchet on edges inside cycles: it also rises when a cycle grows, not only when a new one appears.
   put('cycles-files', 'lib', cycleCount(graph).$2);
   put('cycles-folders', 'lib/services', cycleCount(serviceFolderGraph(graph)).$2);
