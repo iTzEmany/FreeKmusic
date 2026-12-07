@@ -62,9 +62,6 @@ String continueTrackKey(String title, String? artist, String? streamKey) => stre
 
 Future<ContinueNow?> _noNow() async => null;
 
-/// Key of `/hello` that says a device speaks «Continua qui»; absent on older versions.
-const kContinueCapability = 'continue';
-
 /// The «Continua qui» routes, mounted at `/continue` on the HTTPS server only; every call needs a signer that
 /// is one of **my** devices (403 otherwise).
 ///

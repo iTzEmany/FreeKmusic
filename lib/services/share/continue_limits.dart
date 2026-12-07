@@ -25,3 +25,7 @@ const kContinueFirstFetch = Duration(minutes: 2);
 
 /// Header that carries the secret of a lease on the plain HTTP file route (like `x-jam-file`).
 const continueFileHeader = 'x-continue-file';
+
+/// Hex length of a lease id (8 random bytes) and of its secret (24 bytes): minted by the leases, checked by the snapshot.
+const kLeaseHexLength = 16;
+const kSecretHexLength = 48;
