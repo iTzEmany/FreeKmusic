@@ -8,10 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
+
 void main() {
   test('the backup list follows backups added after it was first read', () async {
-    final dir = await Directory.systemTemp.createTemp('tagbak');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir('tagbak');
     final file = File('${dir.path}/song.mp3')..writeAsStringSync('x');
     final store = TagBackupStore(Directory('${dir.path}/bak'));
     final c = ProviderContainer(
@@ -21,13 +23,12 @@ void main() {
 
     expect(await c.read(tagBackupsProvider.future), isEmpty);
     await store.add(file.path);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await waitUntil(() => c.read(tagBackupsProvider).value?.length == 1, reason: 'the list follows the new backup');
     expect(c.read(tagBackupsProvider).value, hasLength(1));
   });
 
   test('restore goes through the install, never a plain rename (MediaStore refuses it)', () async {
-    final dir = await Directory.systemTemp.createTemp('tagbak');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir('tagbak');
     final file = File('${dir.path}/song.mp3')..writeAsStringSync('original');
     var installs = 0;
     final store = TagBackupStore(Directory('${dir.path}/bak'), install: (from, to) async {
@@ -46,8 +47,7 @@ void main() {
   });
 
   test('restore refuses a result that differs from the backup', () async {
-    final dir = await Directory.systemTemp.createTemp('tagbak');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir('tagbak');
     final file = File('${dir.path}/song.mp3')..writeAsStringSync('original');
     final store = TagBackupStore(Directory('${dir.path}/bak'), install: (from, to) async => File(to).writeAsStringSync('bad'));
     final b = await store.add(file.path);
@@ -55,8 +55,7 @@ void main() {
   });
 
   test('clearAll deletes every backup and the list follows', () async {
-    final dir = await Directory.systemTemp.createTemp('tagbak');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir('tagbak');
     final file = File('${dir.path}/song.mp3')..writeAsStringSync('x');
     final store = TagBackupStore(Directory('${dir.path}/bak'));
     final c = ProviderContainer(overrides: [tagBackupStoreProvider.overrideWith((ref) async => store)]);
@@ -66,7 +65,10 @@ void main() {
     await store.add(file.path);
     expect(await store.list(), hasLength(2));
     await store.clearAll();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await waitUntil(() {
+      final v = c.read(tagBackupsProvider);
+      return v.hasValue && !v.isLoading && v.value!.isEmpty;
+    }, reason: 'the list follows clearAll');
     expect(await store.list(), isEmpty);
     expect(c.read(tagBackupsProvider).value, isEmpty);
     expect(Directory('${dir.path}/bak').listSync(), isEmpty);

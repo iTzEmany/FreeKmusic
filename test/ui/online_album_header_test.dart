@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
+import '../support/wait_until.dart';
 
 final _album = YtmAlbum(
   browseId: 'MPREb_wall',
@@ -86,7 +87,7 @@ void main() {
       playerControllerProvider.overrideWithValue(ctrl),
       downloadsProvider.overrideWith(() => downloads),
     ]);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+    await pumpUntil(tester, () => find.text('The Thin Ice').evaluate().isNotEmpty, reason: 'the album tracks show');
     await tester.pumpAndSettle();
     return h;
   }
@@ -137,13 +138,13 @@ void main() {
   testWidgets('streaming mode: «Aggiungi a playlist» saves the songs into the playlist, no download job', (tester) async {
     final h = await show(tester, mode: StorageMode.stream);
     await menu(tester, 'album-menu-playlist');
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await pumpUntil(tester, () => find.text('P1').evaluate().isNotEmpty, reason: 'the playlist sheet lists P1');
     await tester.pumpAndSettle();
     await tester.tap(find.text('P1'));
     await tester.pump();
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pumpUntil(tester, () => find.text('2 brani aggiunti a «P1»').evaluate().isNotEmpty, reason: 'the songs reach the playlist');
     await tester.pump(const Duration(milliseconds: 600));
     expect(downloads.adds, isEmpty);
     final rows = await tester.runAsync(() => h.db.select(h.db.playlistTracks).get());
@@ -159,12 +160,12 @@ void main() {
           (await h.db.select(h.db.tracks).get()).where((t) => t.saved).length,
         ]))!;
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the album is favourited');
     await tester.pumpAndSettle();
     expect(await counts(), [1, 2]);
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
     await tester.pumpAndSettle();
     expect(await counts(), [0, 2]);
     await h.dispose(tester);
@@ -192,7 +193,7 @@ void main() {
     expect(ctrl.calls, ['enqueue a', 'enqueue b']);
 
     await menu(tester, 'album-menu-playlist');
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await pumpUntil(tester, () => find.text('P1').evaluate().isNotEmpty, reason: 'the playlist sheet lists P1');
     await tester.pumpAndSettle();
     await tester.tap(find.text('P1'));
     await tester.pump();

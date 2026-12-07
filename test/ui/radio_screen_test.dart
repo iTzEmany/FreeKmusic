@@ -18,9 +18,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+  // In-memory fakes and an in-process db: event-loop turns deliver the results, no clock needed.
+  await tester.runAsync(() => pumpEventQueue(times: 100));
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump(const Duration(milliseconds: 300));
 }
@@ -135,8 +137,7 @@ void main() {
   testWidgets('a tap plays the list it came from; next goes to the next station', (tester) async {
     await open(tester);
     await tester.tap(find.text('Radio Vicina Uno'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump();
+    await pumpUntil(tester, () => h.handler.isRadio && h.backend.loadedUris.isNotEmpty, reason: 'the radio starts');
     expect(h.handler.isRadio, isTrue);
     expect(h.backend.loadedUris.single.uri.toString(), 'http://radio.test/n1');
     await tester.runAsync(h.handler.skipToNext);
@@ -147,14 +148,12 @@ void main() {
   testWidgets('on mobile data the first radio says what it costs, once', (tester) async {
     await open(tester, metered: true);
     await tester.tap(find.text('Radio Vicina Uno'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump();
+    await pumpUntil(tester, () => find.text('La radio usa circa 1 MB al minuto di dati.').evaluate().isNotEmpty, reason: 'the mobile data notice');
     expect(find.text('La radio usa circa 1 MB al minuto di dati.'), findsOneWidget);
     ScaffoldMessenger.of(tester.element(find.byType(RadioScreen))).clearSnackBars();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Radio Vicina Due'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump();
+    await pumpUntil(tester, () => h.backend.loadedUris.length >= 2, reason: 'the second radio starts');
     expect(find.text('La radio usa circa 1 MB al minuto di dati.'), findsNothing);
     await h.dispose(tester);
   });
@@ -162,8 +161,7 @@ void main() {
   testWidgets('on wifi there is no notice', (tester) async {
     await open(tester);
     await tester.tap(find.text('Radio Vicina Uno'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump();
+    await pumpUntil(tester, () => h.backend.loadedUris.isNotEmpty, reason: 'the radio starts');
     expect(find.text('La radio usa circa 1 MB al minuto di dati.'), findsNothing);
     await h.dispose(tester);
   });

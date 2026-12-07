@@ -21,6 +21,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
+
 class _Player implements PlayerController {
   List<MixItem>? items;
   bool? shuffle;
@@ -141,12 +144,9 @@ void main() {
     store = await SettingsStore.open();
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    dir = Directory.systemTemp.createTempSync('daylist_provider');
+    dir = tempDir('daylist_provider');
     // Windows can't delete an open file: let a pending dislikes write finish.
-    addTearDown(() async {
-      await dislikes.flush();
-      dir.deleteSync(recursive: true);
-    });
+    addTearDown(() => dislikes.flush());
     clock = () => lateEvening;
     suggestAsked = 0;
     offline = false;
@@ -229,11 +229,8 @@ void main() {
         : DateTime(2026, 11, 9, 22, 0, 1);
     final c = open();
     c.listen(daylistProvider, (_, _) {});
-    final end = DateTime.now().add(const Duration(seconds: 40));
-    while (c.read(daylistProvider).value?.slotIndex != 5 &&
-        DateTime.now().isBefore(end)) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    await waitUntil(() => c.read(daylistProvider).value?.slotIndex == 5,
+        timeout: const Duration(seconds: 40), reason: 'the slot flips to 5');
     expect(c.read(daylistProvider).value?.slotIndex, 5);
     expect(calls, greaterThanOrEqualTo(2));
   }, timeout: const Timeout(Duration(seconds: 60))); // real 1 s timer + builds: exits at once when done, the margin is for a loaded machine
@@ -281,14 +278,12 @@ void main() {
     unawaited(
       c.read(daylistProvider.future).then((_) {}, onError: (Object _) {}),
     );
-    while (suggestAsked == 0) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
+    await waitUntil(() => suggestAsked != 0, reason: 'the first build asked for suggestions');
     await c.read(daylistActionsProvider).regenerate();
     final fresh = (await daylist(c))!;
     expect(forced, [false, true], reason: 'the user asked for the second one');
     holdFirst!.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await Future<void>.delayed(const Duration(milliseconds: 400)); // negative wait: the old build must neither save nor win
     expect(
       ids(fresh).whereType<String>().every((id) => id.startsWith('s2_')),
       isTrue,
@@ -321,11 +316,7 @@ void main() {
     ]) {
       b.handleAppLifecycleStateChanged(st);
     }
-    final end = DateTime.now().add(const Duration(seconds: 10));
-    while (c.read(daylistProvider).value?.slotIndex != 5 &&
-        DateTime.now().isBefore(end)) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    await waitUntil(() => c.read(daylistProvider).value?.slotIndex == 5, reason: 'the resume flips the slot to 5');
     expect(c.read(daylistProvider).value?.slotIndex, 5);
   });
 
@@ -376,7 +367,7 @@ void main() {
     await dislikes.load();
     await Future<void>.delayed(
       const Duration(milliseconds: 50),
-    ); // the store listener is up
+    ); // negative wait: no observable signal that the store listener is up
     expect(
       c.read(daylistVisibleProvider)!.result.items,
       hasLength(s.result.items.length),
@@ -472,7 +463,7 @@ void main() {
       await c
           .read(daylistConfigProvider.notifier)
           .setSlot(2, other.copyWith(sharePercent: 5, enabled: false));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await Future<void>.delayed(const Duration(milliseconds: 200)); // negative wait: no rebuild must follow
       expect(suggestAsked, 1);
       expect(ids((await daylist(c))!), ids(first));
       // And a restart finds the saved one still good.

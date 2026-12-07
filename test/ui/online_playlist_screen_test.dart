@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
 import '../support/fake_youtube.dart';
+import '../support/wait_until.dart';
 
 class _Yt extends FakeYoutube {
   _Yt(this.listing);
@@ -121,7 +122,8 @@ void externalTests() {
   late Harness h;
 
   Future<void> turn(WidgetTester tester) async {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+    // In-memory streams and futures only: event-loop turns deliver them, no clock needed.
+    await tester.runAsync(() => pumpEventQueue(times: 100));
     await tester.pump(const Duration(milliseconds: 300));
   }
 
@@ -240,8 +242,7 @@ void externalTests() {
     expect(find.text('Aggiorna'), findsOneWidget);
     await tester.tap(find.text('Aggiungi alla libreria'));
     await settle(tester);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump();
+    await pumpUntil(tester, () => find.text('Salvata come «Mix»').evaluate().isNotEmpty, reason: 'the saved snackbar');
     expect(find.text('Salvata come «Mix»'), findsOneWidget);
     await h.dispose(tester);
   });
@@ -259,12 +260,12 @@ void externalTests() {
         ]))!;
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
     await settle(tester);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'saved and favourited');
     await settle(tester);
     expect(await counts(), [1, 1]);
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
     await settle(tester);
     expect(await counts(), [0, 1]);
     await h.dispose(tester);
@@ -276,17 +277,17 @@ void externalTests() {
       await emit(tester, i, i == 0 ? TrackReady.online(ytmSong('y0', 'One found')) : const TrackNotFound());
     }
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the first visit favourites the page');
     await settle(tester);
     await showExt(tester, _ext(), reopen: true);
     for (var i = 0; i < 3; i++) {
       await emit(tester, i, i == 0 ? TrackReady.online(ytmSong('y0', 'One found')) : const TrackNotFound());
     }
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the second visit finds the saved copy');
     await settle(tester);
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
     await settle(tester);
     final names = await tester.runAsync(() async => [for (final p in await h.db.select(h.db.playlists).get()) p.name]);
     expect(names, ['Mix']);
@@ -300,7 +301,7 @@ void externalTests() {
     }
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the page is saved and favourited');
     await settle(tester);
     final n = await tester.runAsync(() async => (await h.db.select(h.db.playlists).get()).length);
     expect(n, 1);
@@ -361,7 +362,7 @@ void main() {
           youtubeServiceProvider.overrideWithValue(yt),
           playerControllerProvider.overrideWithValue(ctrl),
         ]);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+    await tester.runAsync(() => pumpEventQueue(times: 100)); // in-memory fake service: event-loop turns deliver it
     await tester.pumpAndSettle();
     return h;
   }
@@ -426,7 +427,7 @@ void main() {
     expect(find.byKey(const ValueKey('error-retry')), findsOneWidget);
     yt.listing = _listing();
     await tester.tap(find.byKey(const ValueKey('error-retry')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+    await pumpUntil(tester, () => yt.reads == 2 && find.text('First song').evaluate().isNotEmpty, reason: 'the retry reads again');
     await tester.pumpAndSettle();
     expect(yt.reads, 2);
     expect(find.text('First song'), findsOneWidget);

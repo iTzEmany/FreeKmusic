@@ -21,6 +21,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 const _r = YtResult(id: 'abcdefghijk', title: 'Song', channel: 'Chan', duration: Duration(seconds: 200));
 
@@ -59,20 +61,11 @@ class _Settings extends SettingsNotifier {
   AppSettings build() => AppSettings(downloadLocation: dir);
 }
 
-/// Polls (real time, max 20 s) until [done] holds: a fixed pause is too short on a loaded or Windows runner.
-Future<void> _until(Future<bool> Function() done) async {
-  final end = DateTime.now().add(const Duration(seconds: 20));
-  while (!await done() && DateTime.now().isBefore(end)) {
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-  }
-}
-
 void main() {
   test('a finished download without a shadow row still keeps its video id on the file row', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final dir = await Directory.systemTemp.createTemp('dl_merge');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir('dl_merge');
     final tracks = TrackRepository(db);
     final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, onError: (_) {});
     addTearDown(handler.dispose);
@@ -90,7 +83,8 @@ void main() {
     addTearDown(c.dispose);
 
     c.read(downloadsProvider.notifier).add(_r, tag: 'x');
-    await _until(() async => (await db.select(db.tracks).get()).any((t) => t.videoId == _r.id));
+    await waitUntil(() async => (await db.select(db.tracks).get()).any((t) => t.videoId == _r.id),
+        timeout: const Duration(seconds: 20), reason: 'the file row carries the video id');
 
     expect((await db.select(db.tracks).getSingle()).videoId, _r.id);
   });
@@ -98,8 +92,7 @@ void main() {
   test('a finished download swaps the queue id of the shadow row and points the online entry at the file row', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final dir = await Directory.systemTemp.createTemp('dl_merge');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir('dl_merge');
     final tracks = TrackRepository(db);
     final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, onError: (_) {});
     addTearDown(handler.dispose);
@@ -124,7 +117,8 @@ void main() {
 
     c.read(downloadsProvider.notifier).add(_r, tag: 'x'); // a tag: no enrichment afterwards
     // The swap is the last step: wait for it, not only for the file row.
-    await _until(() async => handler.queueIds.length == 2 && handler.queueIds[1] != shadow);
+    await waitUntil(() => handler.queueIds.length == 2 && handler.queueIds[1] != shadow,
+        timeout: const Duration(seconds: 20), reason: 'the queue swap');
 
     final file = (await db.select(db.tracks).get()).singleWhere((t) => t.path.endsWith('Song.m4a'));
     expect(handler.queueIds, [playing, file.id]);

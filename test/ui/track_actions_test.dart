@@ -41,7 +41,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_share.dart';
-import '../support/delete_dir.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 Track _stub() => const Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: 1, path: '/m/1.mp3', title: 'Song', artist: 'Band', album: null, albumKey: 'k',
@@ -52,6 +53,7 @@ Track _stub() => const Track(hiddenByFolder: false,
 Future<void> _settle(WidgetTester tester) async {
   // Two rounds: the menu's reload is a chain of real I/O steps (DB, then the file signature).
   for (var i = 0; i < 2; i++) {
+    // negative wait: the real I/O chain has no observable signal common to all callers
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 150)),
     );
@@ -177,10 +179,7 @@ void main() {
         .first;
     final gesture = await tester.startGesture(tester.getCenter(cover));
     await tester.pump(const Duration(milliseconds: 700));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
+    await pumpUntil(tester, () => previews.length == 1 && previews.single.loaded.length == 1, reason: 'the hold starts a preview');
     expect(previews, hasLength(1), reason: 'the hold started a preview');
     expect(previews.single.loaded, hasLength(1));
     expect(
@@ -189,10 +188,7 @@ void main() {
       reason: 'the track menu belongs to the rest of the row',
     );
     await gesture.up();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
+    await pumpUntil(tester, () => previews.single.disposed, reason: 'letting go ends the preview');
     expect(previews.single.disposed, isTrue, reason: 'letting go ends it');
     expect(h.handler.currentTrack, isNull, reason: 'nothing was queued');
     await h.dispose(tester);
@@ -225,10 +221,7 @@ void main() {
       await tester.pump();
       expect(container.read(previewProvider).active, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump();
+      await pumpUntil(tester, () => !container.read(previewProvider).active, reason: 'Esc ends the preview');
       expect(container.read(previewProvider).active, isFalse, reason: 'Esc');
 
       await tester.runAsync(
@@ -237,10 +230,7 @@ void main() {
       await tester.pump();
       expect(container.read(previewProvider).active, isTrue);
       await tester.tapAt(const Offset(700, 400));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump();
+      await pumpUntil(tester, () => !container.read(previewProvider).active, reason: 'a click ends the preview');
       expect(
         container.read(previewProvider).active,
         isFalse,
@@ -589,8 +579,7 @@ void main() {
   });
 
   testWidgets('the open menu of a saved stream swaps «Scarica» away by itself when its key joins the download index', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final h = await openSheet(
       tester,
@@ -610,8 +599,7 @@ void main() {
   });
 
   testWidgets('the open menu keeps following the song after the row that opened it is gone', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final opener = ValueNotifier(true);
     final h = await openSheet(
@@ -653,8 +641,7 @@ void main() {
   });
 
   testWidgets('an action whose label changed while the menu was open still runs, row gone', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final opener = ValueNotifier(true);
     final h = await openSheet(
@@ -682,10 +669,7 @@ void main() {
     // The delete's index write is a chain of real I/O steps whose continuations run in the fake zone: pump until it ends.
     var written = false;
     unawaited(index.settled.then((_) => written = true));
-    for (var i = 0; i < 50 && !written; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump();
-    }
+    await pumpUntil(tester, () => written, timeout: const Duration(seconds: 20), reason: 'the index write ends');
     expect(written, isTrue);
     await h.dispose(tester);
   });
@@ -730,8 +714,7 @@ void main() {
   });
 
   testWidgets('«Libera spazio» only for a file the app downloaded (it is in the download index)', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     var h = await openSheet(tester, (t) => t, extra: [downloadIndexProvider.overrideWith((ref) async => index)]);
     expect(find.text('Libera spazio', skipOffstage: false), findsNothing, reason: 'a user file');
@@ -780,8 +763,7 @@ void main() {
   testWidgets(
     '«Aggiungi alla libreria» goes away from the open sheet when the entry joins the library (R-93)',
     (tester) async {
-      final dir = Directory.systemTemp.createTempSync('dl_idx');
-      addTearDown(() => deleteDirRetrying(dir));
+      final dir = tempDir('dl_idx');
       final index = DownloadIndex(File('${dir.path}/downloads.json'));
       final online = OnlineEntries();
       final id = online.register(
@@ -818,8 +800,7 @@ void main() {
   testWidgets(
     '«Scarica» of a streamed row goes away when its key joins the download index',
     (tester) async {
-      final dir = Directory.systemTemp.createTempSync('dl_idx');
-      addTearDown(() => deleteDirRetrying(dir));
+      final dir = tempDir('dl_idx');
       final index = DownloadIndex(File('${dir.path}/downloads.json'));
       final h = await openSheet(
         tester,
@@ -866,8 +847,7 @@ void main() {
   );
 
   testWidgets('an online entry keeps its own menu when a library row appears at its file: no «Elimina dal dispositivo»', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final online = OnlineEntries();
     final id = online.register(const YtResult(id: 'v1', title: 'Streamed', channel: 'Chan', duration: null));
@@ -893,8 +873,7 @@ void main() {
     bool stale = false,
     bool settle = true,
   }) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final file = File('${dir.path}/abc.m4a')..writeAsStringSync('x');
     await tester.runAsync(() => index.add('abc', file.path));
@@ -908,8 +887,7 @@ void main() {
   }
 
   testWidgets('a saved stream then downloaded (row promoted): «Libera spazio» appears without the row key being watched', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final h = await openSheet(
       tester,
@@ -965,7 +943,7 @@ void main() {
 
   testWidgets('«Libera spazio» is there from the first frame of the menu, and a double tap opens one sheet', (tester) async {
     final h = await openDownloaded(tester, settle: false);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // the pre-check (a stat)
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // negative wait: the pre-check (a stat) has no observable signal, and the test is about the very first frame
     await tester.pump(); // one frame: the sheet's first
     expect(find.text('Libera spazio', skipOffstage: false), findsOneWidget);
     await tester.tapAt(const Offset(5, 5)); // the barrier
@@ -1077,8 +1055,7 @@ void main() {
   });
 
   testWidgets('the row unmounted during the download check: the menu opens anyway', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final loading = Completer<DownloadIndex>();
     final opener = ValueNotifier(true);
@@ -1116,8 +1093,7 @@ void main() {
     expect(find.text('Libera spazio', skipOffstage: false), findsNothing);
     await h.dispose(tester);
 
-    final dir = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => deleteDirRetrying(dir));
+    final dir = tempDir('dl_idx');
     final index = DownloadIndex(File('${dir.path}/downloads.json'));
     final file = File('${dir.path}/abc.m4a')..writeAsStringSync('x');
     await tester.runAsync(() => index.add('abc', file.path));
