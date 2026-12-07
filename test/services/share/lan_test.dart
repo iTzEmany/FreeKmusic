@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/lan_server.dart';
+import 'package:codecore/services/share/offers.dart' show OfferItem;
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -158,6 +159,53 @@ void main() {
       await server.stop();
       expect(() => LanClient().hello('127.0.0.1', info.port),
           throwsA(isA<LanException>()));
+    });
+  });
+
+  group('received stream cap (F-106)', () {
+    late HttpServer srv;
+    setUp(() async {
+      srv = await HttpServer.bind('127.0.0.1', 0);
+      srv.listen((req) async {
+        try {
+          for (var i = 0; i < 50; i++) {
+            req.response.add(List.filled(100, 1)); // chunked: no Content-Length
+            await req.response.flush();
+          }
+          await req.response.close();
+        } on Object {
+          // the client hung up
+        }
+      });
+    });
+    tearDown(() => srv.close(force: true));
+
+    Future<Object?> receive(int declared, Directory out) async {
+      final item = OfferItem(id: 1, title: 'T', artist: 'A', sizeBytes: declared, ext: 'mp3');
+      try {
+        await LanClient().downloadOfferItem('127.0.0.1', srv.port, 'o', 't', item, out).drain<void>();
+      } on Object catch (e) {
+        return e;
+      }
+      return null;
+    }
+
+    test('a stream over its declared size is cut and the .part removed', () async {
+      final out = Directory(p.join(tmp.path, 'cap1'));
+      expect(await receive(1000, out), isA<ReceiveTooLarge>());
+      expect(out.listSync(), isEmpty, reason: 'no .part and no placeholder');
+    });
+
+    test('a declared size above the ceiling is refused before any byte is written', () async {
+      final out = Directory(p.join(tmp.path, 'cap2'));
+      expect(await receive(maxReceiveBytes + 1, out), isA<ReceiveTooLarge>());
+      expect(out.listSync(), isEmpty);
+    });
+
+    test('a stream of exactly its declared size is kept', () async {
+      final out = Directory(p.join(tmp.path, 'cap3'));
+      expect(await receive(5000, out), isNull);
+      expect(out.listSync().map((f) => p.basename(f.path)), ['A - T.mp3']);
     });
   });
 

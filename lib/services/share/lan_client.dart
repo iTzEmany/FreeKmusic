@@ -95,6 +95,19 @@ class SecureReply {
 
 const maxOfferCoverBytes = 5 * 1024 * 1024;
 
+/// Absolute ceiling of one received file: no song is this big, so a peer declaring more is refused (F-106).
+const maxReceiveBytes = 2 * 1024 * 1024 * 1024;
+
+/// A received stream is bigger than it declared, or than [maxReceiveBytes]: the transfer is cut and the `.part` removed.
+class ReceiveTooLarge implements Exception {
+  const ReceiveTooLarge(this.limit);
+
+  final int limit;
+
+  @override
+  String toString() => 'ReceiveTooLarge(limit $limit)';
+}
+
 class LanClient {
   LanClient({Dio? dio, this.identity})
       : _dio = dio ??
@@ -435,10 +448,12 @@ class LanClient {
       final expected =
           int.tryParse(r.headers.value(Headers.contentLengthHeader) ?? '') ??
               fallbackSize;
+      if (expected > maxReceiveBytes) throw const ReceiveTooLarge(maxReceiveBytes);
       sink = pf.file.openWrite();
       var received = 0;
       await for (final chunk in body.stream) {
         if (cancel?.isCancelled ?? false) break;
+        if (received + chunk.length > expected) throw ReceiveTooLarge(expected); // more than it declared
         sink.add(chunk);
         received += chunk.length;
         yield DownloadProgress(received: received, total: expected);
