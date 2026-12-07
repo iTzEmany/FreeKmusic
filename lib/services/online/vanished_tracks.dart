@@ -1,10 +1,10 @@
+import '../../core/text/song_key.dart';
 import '../../core/app_log.dart';
 import '../../core/artist_key.dart';
 import '../../core/import_row.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../../data/repositories/track_kinds.dart' show kStreamKind;
 import '../../data/repositories/track_repository.dart';
-import '../import/track_matcher.dart' show matchTitleKey;
 import '../stream/stream_key.dart';
 import 'youtube_service.dart';
 
@@ -85,7 +85,7 @@ class VanishedTracks {
     if (row.durationMs <= 0 || c.duration == null) return false;
     final first = (row.artist ?? '').split(', ').first;
     final cand = c.artists.isEmpty ? c.channel : c.artists.first;
-    return matchTitleKey(row.title) == matchTitleKey(c.title) &&
+    return songKey(row.title) == songKey(c.title) &&
         matchKey(first) == matchKey(cand) &&
         (row.durationMs - c.duration!.inMilliseconds).abs() <= toleranceMs;
   }

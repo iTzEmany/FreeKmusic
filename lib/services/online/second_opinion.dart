@@ -1,3 +1,4 @@
+import '../../core/text/song_key.dart';
 import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
@@ -136,7 +137,7 @@ class SecondOpinion {
       if (artist.isEmpty) {
         // Homonyms: with no artist to compare, the title must be the same and
         // no other artist may sing a song just as good a match.
-        if (matchTitleKey(r.title) != matchTitleKey(t.title)) continue;
+        if (songKey(r.title) != songKey(t.title)) continue;
         final who = matchKey(r.artists.firstOrNull ?? '');
         final rival = scored.any(
           (o) =>
@@ -169,7 +170,7 @@ class SecondOpinion {
     // belongs to a different release, so only the artist is believed.
     final differentAlbum =
         t.album != null &&
-        (r.album == null || matchTitleKey(t.album!) != matchTitleKey(r.album!));
+        (r.album == null || songKey(t.album!) != songKey(r.album!));
     String? album, cover, genre, lyrics;
     int? year, number;
     if (!differentAlbum) {
@@ -189,7 +190,7 @@ class SecondOpinion {
                 .where(
                   (x) =>
                       x.result.id == r.id ||
-                      matchTitleKey(x.result.title) == matchTitleKey(r.title),
+                      songKey(x.result.title) == songKey(r.title),
                 )
                 .firstOrNull
                 ?.number;

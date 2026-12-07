@@ -1,8 +1,8 @@
+import '../../core/text/song_key.dart';
 import '../../core/import_row.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/import_repository.dart'
     show PlaylistImportItemX;
-import 'track_matcher.dart';
 import '../../core/artist_key.dart';
 
 export '../../core/playlist_order.dart';
@@ -31,7 +31,7 @@ class ImportDiff {
 }
 
 String _titleArtistKey(String title, String primaryArtist) =>
-    '${matchTitleKey(title)}|${matchKey(primaryArtist)}';
+    '${songKey(title)}|${matchKey(primaryArtist)}';
 
 /// Matches [fresh] rows to the [old] items of a playlist, one to one: first by
 /// ISRC, then by title and main artist (so a new ISRC for the same song, as

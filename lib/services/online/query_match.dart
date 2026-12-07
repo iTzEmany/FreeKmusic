@@ -1,3 +1,4 @@
+import '../../core/text/song_key.dart';
 import '../../core/import_row.dart';
 import '../import/track_matcher.dart';
 import 'query_cleaner.dart';
@@ -156,7 +157,7 @@ double queryConfidence(
   );
   var c = (scoreCandidate(row, r) - _neutralDuration) / _scoreRange;
 
-  final gotTitle = matchTitleKey(r.title);
+  final gotTitle = songKey(r.title);
   final gotWords = gotTitle.split(' ').toSet();
   if (artist != null &&
       rest.isNotEmpty &&

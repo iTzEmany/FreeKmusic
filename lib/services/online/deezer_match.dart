@@ -1,3 +1,4 @@
+import '../../core/text/song_key.dart';
 import '../../core/import_row.dart';
 import '../import/track_matcher.dart';
 import 'deezer_models.dart';
@@ -50,11 +51,11 @@ DeezerTrack? pickDeezerTrack(DeezerWant w, List<DeezerTrack> candidates) {
     album: w.album,
     durationMs: w.durationMs,
   );
-  final wantKey = matchTitleKey(w.title);
+  final wantKey = songKey(w.title);
   DeezerTrack? best;
   var bestScore = 0.0;
   for (final t in candidates) {
-    final gotKey = matchTitleKey(t.title);
+    final gotKey = songKey(t.title);
     final rejected = otherVersions
         .where(_rejectedVersions.contains)
         .any((v) => hasPhrase(gotKey, v) && !hasPhrase(wantKey, v));
@@ -89,11 +90,11 @@ class DeezerEdition {
 
 /// A compilation or a box set is not the record the track belongs to.
 DeezerEdition checkEdition(String? localAlbum, DeezerAlbum album) {
-  final local = localAlbum == null ? '' : matchTitleKey(localAlbum);
+  final local = localAlbum == null ? '' : songKey(localAlbum);
   return DeezerEdition(
     albumUsable:
         album.recordType != 'compile' &&
         album.nbTracks <= 40 &&
-        (local.isEmpty || local == matchTitleKey(album.title)),
+        (local.isEmpty || local == songKey(album.title)),
   );
 }

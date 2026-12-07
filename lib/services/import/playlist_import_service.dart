@@ -1,3 +1,4 @@
+import '../../core/text/song_key.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
@@ -415,7 +416,7 @@ class PlaylistImportService {
     for (final imp in all) {
       for (final it in await imports.items(imp.id)) {
         final key =
-            '${matchTitleKey(it.title)}|${matchKey(it.toRow().primaryArtist)}';
+            '${songKey(it.title)}|${matchKey(it.toRow().primaryArtist)}';
         if (it.state == ImportItemStatus.notFound ||
             it.state == ImportItemStatus.skipped) {
           latest[key] = it;
@@ -545,7 +546,7 @@ class PlaylistImportService {
   }
 
   String _rowKey(ImportRow r) =>
-      '${matchTitleKey(r.title)}|${matchKey(r.primaryArtist)}';
+      '${songKey(r.title)}|${matchKey(r.primaryArtist)}';
 
   // ---- user actions -------------------------------------------------------
 
@@ -857,10 +858,10 @@ class PlaylistImportService {
         }));
     // On an album page the song is the one with the same title; a similar
     // title (the next track) must not win on artist and length alone.
-    final want = matchTitleKey(row.title);
+    final want = songKey(row.title);
     final same = [
       for (final t in tracks)
-        if (matchTitleKey(t.title) == want) t,
+        if (songKey(t.title) == want) t,
     ];
     if (same.isEmpty) return null;
     final d = decide(row, same, thresholds: _cutoffs);

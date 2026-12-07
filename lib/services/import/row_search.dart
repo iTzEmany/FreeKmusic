@@ -1,3 +1,4 @@
+import '../../core/text/song_key.dart';
 import '../../core/artist_key.dart';
 import '../../core/import_row.dart';
 import '../online/youtube_service.dart';
@@ -6,7 +7,7 @@ import 'track_matcher.dart';
 /// The three searches made for [row]: ISRC, `artist title`, `artist - title`.
 List<String> searchQueries(ImportRow row) => [
   row.isrc ?? '',
-  '${matchKey(row.primaryArtist)} ${matchTitleKey(row.title)}'.trim(),
+  '${matchKey(row.primaryArtist)} ${songKey(row.title)}'.trim(),
   '${row.primaryArtist} - ${row.title}',
 ];
 
