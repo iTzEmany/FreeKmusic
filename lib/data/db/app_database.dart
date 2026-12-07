@@ -6,6 +6,7 @@ import '../../core/clock.dart';
 import '../../core/paths.dart';
 import '../../core/uuid.dart';
 import 'tables.dart';
+import 'package:codecore/data/db/chunked.dart';
 
 part 'app_database.g.dart';
 
@@ -406,8 +407,7 @@ class AppDatabase extends _$AppDatabase {
       (home == null ? hidden : byFolder.putIfAbsent(home.id, () => [])).add(r.read<int>('id'));
     }
     Future<void> update(String set, List<int> ids, [List<int> args = const []]) async {
-      for (var i = 0; i < ids.length; i += 500) {
-        final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+      for (final chunk in chunked(ids)) {
         // customUpdate, not customStatement: open library views must see the change.
         await customUpdate(
           'UPDATE tracks SET $set WHERE id IN (${List.filled(chunk.length, '?').join(',')})',
