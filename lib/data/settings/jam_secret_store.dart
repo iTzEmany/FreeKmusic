@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 
 const jamBlockedKey = 'jamBlocked';
 const jamSuspendedKey = 'jamSuspended';
@@ -67,10 +68,8 @@ class FileJamSecretStore implements JamSecretStore {
   Future<void> _write(String key, String value) async {
     final m = await _load();
     m[key] = value;
-    final tmp = File('${_file.path}.tmp');
-    await tmp.parent.create(recursive: true);
-    await tmp.writeAsString(jsonEncode(m), flush: true);
-    await tmp.rename(_file.path);
+    await _file.parent.create(recursive: true);
+    await writeAtomic(_file, utf8.encode(jsonEncode(m)));
   }
 }
 

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 
 /// How long a «no transliteration» answer is believed before asking again.
 const kRomanizationRetryAfter = Duration(days: 30);
@@ -131,9 +132,7 @@ class RomanizationCache {
       final json = await Isolate.run(() => jsonEncode(data));
       final f = await file();
       await f.parent.create(recursive: true);
-      final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(json, flush: true);
-      await tmp.rename(f.path);
+      await writeAtomic(f, utf8.encode(json));
     } on Object catch (e, st) {
       AppLog.w('romanization cache not saved', e, st);
     }

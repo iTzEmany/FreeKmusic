@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 import 'suggestion_log.dart';
 
 class DislikedTrack {
@@ -242,15 +243,16 @@ class DislikeStore {
       final f = await file();
       await f.parent.create(recursive: true);
       // Write beside, then rename: a crash never leaves a half file.
-      final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(
-        jsonEncode({
-          'migrated': _migrated,
-          'tracks': [for (final t in _tracks) t.toJson()],
-          'artists': [for (final a in _artists) a.toJson()],
-        }),
+      await writeAtomic(
+        f,
+        utf8.encode(
+          jsonEncode({
+            'migrated': _migrated,
+            'tracks': [for (final t in _tracks) t.toJson()],
+            'artists': [for (final a in _artists) a.toJson()],
+          }),
+        ),
       );
-      await tmp.rename(f.path);
     } on Object catch (e, st) {
       AppLog.w('dislikes write failed', e, st);
     }

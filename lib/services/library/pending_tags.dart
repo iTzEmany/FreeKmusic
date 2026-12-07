@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/files/atomic_file.dart';
 
 /// Paths of downloaded files whose tags are not written yet, kept on disk so a
 /// killed app can finish them at the next start. A path leaves the set when
@@ -49,9 +50,7 @@ class PendingTags {
       final f = await _file();
       await f.parent.create(recursive: true);
       // Written aside and renamed: a kill mid-write never leaves half a file.
-      final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(jsonEncode(_paths!.toList()));
-      await tmp.rename(f.path);
+      await writeAtomic(f, utf8.encode(jsonEncode(_paths!.toList())));
     } on Object catch (e, st) {
       AppLog.w('pending tags write failed', e, st);
     }
