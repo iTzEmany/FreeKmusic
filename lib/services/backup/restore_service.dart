@@ -29,6 +29,7 @@ import '../../data/settings/settings_store.dart'
         recogPassAfterKey,
         recogPassDoneKey;
 import 'backup_service.dart';
+import '../../core/files/atomic_file.dart';
 
 part 'restore_apply.dart';
 
