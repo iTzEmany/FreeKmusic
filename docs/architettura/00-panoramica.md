@@ -99,6 +99,12 @@ Override del container: `databaseProvider`, `settingsStoreProvider`, `audioHandl
 
 `AppLog` (`lib/core/app_log.dart`): file `codecore.log`, 2 file da 1 MB (`.1`), console in debug. Mai `catch (_) {}` muto: si logga.
 
+### Aiuti condivisi: dove vive cosa (fase 198)
+
+- `lib/services/net/`: `http_factory.dart` (`newDio`, `cloneDio`: l'unico posto che crea un `Dio`), `retry_policy.dart` (`RetryPolicy`), `web_client.dart` (`WebClient`/`DioWebClient`, `RateLimiter`, `decodeJsonBody`), `request_budget.dart` (spostato qui), `ranged_file_response.dart` (`parseRange`, `rangedFileResponse`: risposte shelf con `Range`).
+- `lib/core/files/`: `part_file.dart` (`PartFile`: scrive su `<nome>.job<id>.part`; commit = fsync + rename; i nomi si riservano in memoria con `claimFreePath`, mai con un segnaposto su disco; pulizia dei `.part` orfani), `file_hash.dart` (`sha256OfFile`, `sha256OfFileInIsolate`), `unique_path.dart` (`uniquePath`), `atomic_file.dart` (`writeAtomic`).
+- Regola: il codice nuovo che scarica o scrive file o fa richieste HTTP usa questi aiuti, non un proprio `Dio` o una propria logica di file temporanei.
+
 ### Pacchetti diretti
 
 Aggiungerne uno è una scelta da documentare (regola: nessun pacchetto nuovo senza chiedere).
