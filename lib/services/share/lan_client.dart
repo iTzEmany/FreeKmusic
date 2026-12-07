@@ -304,6 +304,16 @@ class LanClient {
     }
   }
 
+  /// One malformed entry (bad types, over-cap fields) is skipped, never fails the whole manifest.
+  static RemoteTrack? _remoteOrNull(Map<String, dynamic> e) {
+    try {
+      return RemoteTrack.fromJson(e);
+    } on Object catch (err) {
+      AppLog.w('lan: manifest entry skipped: $err');
+      return null;
+    }
+  }
+
   Future<List<RemoteTrack>> manifest(String host, int port, String pin,
       {CancelToken? cancel}) async {
     try {
@@ -314,7 +324,8 @@ class LanClient {
       if (data is! List) throw const LanException(LanError.failed);
       return [
         for (final e in data)
-          if (e is Map<String, dynamic>) RemoteTrack.fromJson(e),
+          if (e is Map<String, dynamic>)
+            ?_remoteOrNull(e),
       ];
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) rethrow;

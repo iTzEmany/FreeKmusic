@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import '../../core/clock.dart';
 import '../../core/share/track_ref.dart';
 import '../../data/db/tables.dart' show kTombstoneMaxFuture;
@@ -6,6 +7,13 @@ import '../../data/repositories/favorite_collections_repository.dart'
 import '../online/credits.dart';
 
 export '../../core/share/track_ref.dart' show TrackRef, kMaxKeyLength;
+
+/// A backup restore never fails for one bad entry: a malformed or over-cap ref is skipped and logged.
+TrackRef? _refOrLog(Object? j) {
+  final r = TrackRef.tryParse(j);
+  if (r == null) AppLog.w('backup: malformed track ref skipped');
+  return r;
+}
 
 /// Portable user data: everything the user created, with tracks referenced by
 /// relative path + title/artist/duration instead of the local DB id.
@@ -195,7 +203,7 @@ class PlaylistData {
         uuid: j['uuid'] as String?,
         items: [
           for (final i in (j['items'] as List? ?? const []))
-            TrackRef.fromJson(i as Map<String, dynamic>),
+            ?_refOrLog(i),
         ],
       );
 }
@@ -529,7 +537,7 @@ class UserData {
       createdAt: (j['createdAt'] as num?)?.toInt() ?? 0,
       tracks: [
         for (final t in (j['tracks'] as List? ?? const []))
-          TrackUserData.fromJson(t as Map<String, dynamic>),
+          if (t is Map<String, dynamic> && _refOrLog(t['ref']) != null) TrackUserData.fromJson(t),
       ],
       playlists: [
         for (final p in (j['playlists'] as List? ?? const []))

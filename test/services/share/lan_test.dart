@@ -114,6 +114,14 @@ void main() {
     });
     tearDown(() => server.stop());
 
+    test('a malformed manifest entry is skipped, not an uncaught crash', () async {
+      final dio = Dio()
+        ..httpClientAdapter = _FixedAdapter(
+            '[{"id":1,"title":"Ok"},{"id":2,"title":"${'x' * 5000}"},{"id":3,"title":5}]');
+      final list = await LanClient(dio: dio).manifest('127.0.0.1', 1, '123456');
+      expect(list.map((t) => t.title), ['Ok']);
+    });
+
     test('hello, manifest, download', () async {
       final c = LanClient();
       expect((await c.hello('127.0.0.1', info.port)).name, 'Test PC');
@@ -330,4 +338,14 @@ class _RecClient implements HttpClient {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _FixedAdapter implements HttpClientAdapter {
+  _FixedAdapter(this.body);
+  final String body;
+  @override
+  Future<ResponseBody> fetch(RequestOptions o, Stream<List<int>>? s, Future<void>? c) async =>
+      ResponseBody.fromString(body, 200, headers: {Headers.contentTypeHeader: ['application/json']});
+  @override
+  void close({bool force = false}) {}
 }

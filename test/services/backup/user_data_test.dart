@@ -56,6 +56,23 @@ void main() {
     expect(back.imports.single.rows.single.artists, 'A;Z');
   });
 
+  test('one over-cap or mistyped track ref is skipped, the rest of the backup restores', () {
+    final j = jsonDecode(jsonEncode(sample().toJson())) as Map<String, dynamic>;
+    final good = (j['tracks'] as List).single as Map<String, dynamic>;
+    j['tracks'] = [
+      good,
+      {...good, 'ref': {'title': 'x' * 5000}},
+      {...good, 'ref': {'title': 7}},
+    ];
+    (j['playlists'] as List).single['items'] = [
+      {'title': 'ok'},
+      {'title': 'y' * 5000},
+    ];
+    final back = UserData.fromJson(j);
+    expect(back.tracks, hasLength(1));
+    expect(back.playlists.single.items.map((i) => i.title), ['ok']);
+  });
+
   test('an unknown future format is refused', () {
     final j = sample().toJson()..['format'] = 2;
     expect(() => UserData.fromJson(j), throwsFormatException);
