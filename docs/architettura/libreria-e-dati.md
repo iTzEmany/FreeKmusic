@@ -106,6 +106,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - Ogni vista della libreria filtra `libraryRowSql` / `isLibraryRow` (`kind = 0`, oppure `kind = 2 AND saved = 1`); le righe ombra non salvate restano invisibili. Le viste che lavorano sui file (duplicati, controllo libreria, memoria, eliminazione, generi, sincronizzazione playlist) restano `kind = 0`.
 - La riga ombra ha `path = 'stream:<key>'`, `folderId = null`, `sizeBytes = 0`, `mtimeMs = 0`.
 - Storico e statistiche usano `listenKinds = [0, 2]`.
+- Aiuti dati (fase 199): `chunked`/`inChunks` (`lib/data/db/chunked.dart`) spezzano le liste di id oltre 500 per le query `IN (...)` (ids e chiavi si deduplicano prima); `albumCoverSql` (`library_queries.dart`) sceglie la copertina di un album.
 - Le playlist accettano 0 e 2 (D-524): `addStreamTracks` e `watchTracks` (`kind IN (0,2)` solo per le playlist).
 - Ciclo di vita della riga ombra: `upsertStreamRow` la crea; dopo il download `mergeStreamRow` la fonde nella riga reale; «Libera spazio» la fa tornare ombra con `demoteToStream` (stesso id, quindi playlist, ascolti, preferito e testi restano) e `restoreRow` la rimette com'era se il file non si cancella; `rekeyStream` rinomina la chiave quando il video è sostituito; `saveStream` la crea o la segna `saved = 1` con chiave album `stream|…`; `deleteUnplayedStreamRows` toglie quelle mai ascoltate e non salvate (le salvate restano); `promoteStreamRow` rimette `saved = 0`; «Rimuovi dalla libreria» = `setSaved(false)`.
 
@@ -137,7 +138,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 ### Import di playlist
 
 - Sorgenti (`sourceKind`): exportify, tunemymusic, soundiiz, lastfm, csv, m3u, xspf. `PlaylistImportService`: `start`, `startFromResults`, `sync`, `pause`, `resume`, `cancel`, `retry`, `skip`, `download`, `startPlanned`.
-- `track_matcher` decide il collegamento (`decide`, `scoreCandidate`, `MatchThresholds`, `LibraryIndex`, `matchTitleKey`).
+- `track_matcher` decide il collegamento (`decide`, `scoreCandidate`, `MatchThresholds`, `LibraryIndex`, `songKey` di `text_utils`).
 - Stato dell'import in `playlist_imports`: 0 in corso, 1 in pausa, 2 finito, 3 annullato. Stato degli item: 0 da cercare, 1 in coda, 2 scaricato, 3 collegato, 4 da verificare, 5 non trovato, 6 fallito, 7 saltato dall'utente, 8 pianificato, 9 tolto dalla fonte.
 - All'avvio (`recoverAfterRestart`) gli import «in corso» diventano «in pausa» e gli item in coda tornano «da cercare»; `PlaylistImportService` riprende da solo quelli interrotti dalla chiusura dell'app (una sola volta), non quelli messi in pausa dall'utente (D-564).
 - Avanzamento: nelle attività «Importazione <playlist>: N di M»; nel Registro una sola riga che si aggiorna (D-565). I download dell'importazione sono visibili nelle attività.
