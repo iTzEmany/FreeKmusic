@@ -7,7 +7,6 @@ import '../../core/paths.dart';
 import '../../core/uuid.dart';
 import 'tables.dart';
 import 'package:codecore/data/db/chunked.dart';
-import '../repositories/track_kinds.dart';
 
 part 'app_database.g.dart';
 
@@ -396,7 +395,8 @@ class AppDatabase extends _$AppDatabase {
         (id: r.read<int>('id'), path: r.read<String>('path')),
     ]..sort((a, b) => b.path.length.compareTo(a.path.length));
     final orphans = await customSelect(
-      'SELECT id, path FROM tracks WHERE kind = $kMusicKind AND '
+      // kind 0 = kMusicKind (not imported: track_kinds.dart imports this file).
+      'SELECT id, path FROM tracks WHERE kind = 0 AND '
       '${removedFolderId == null ? '(folder_id IS NULL OR folder_id NOT IN (SELECT id FROM folders))' : 'folder_id = ?'}',
       variables: [if (removedFolderId != null) Variable<int>(removedFolderId)],
     ).get();

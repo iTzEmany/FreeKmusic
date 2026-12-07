@@ -1,6 +1,5 @@
 import '../../core/text/song_key.dart';
 import 'dart:async';
-
 import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
 import '../../data/settings/key_value_store.dart';

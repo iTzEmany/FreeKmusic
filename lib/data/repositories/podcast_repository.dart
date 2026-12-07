@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import '../../services/podcast/podcast_models.dart';
@@ -161,20 +160,12 @@ class PodcastRepository {
     }
     if (byPath.isEmpty) return;
     final t = _db.tracks;
+    final linkedIds = _db.selectOnly(_db.podcastEpisodes)
+      ..addColumns([_db.podcastEpisodes.trackId])
+      ..where(_db.podcastEpisodes.trackId.isNotNull());
     final orphans = await inChunks(
       byPath.keys,
-      (c) => (_db.select(t)
-            ..where(
-              (r) =>
-                  r.kind.equals(kEpisodeKind) &
-                  r.path.isIn(c) &
-                  r.id.isNotInQuery(
-                    _db.selectOnly(_db.podcastEpisodes)
-                      ..addColumns([_db.podcastEpisodes.trackId])
-                      ..where(_db.podcastEpisodes.trackId.isNotNull()),
-                  ),
-            ))
-          .get(),
+      (c) => (_db.select(t)..where((r) => r.kind.equals(kEpisodeKind) & r.path.isIn(c) & r.id.isNotInQuery(linkedIds))).get(),
     );
     for (final row in orphans) {
       await setTrackId(byPath[row.path]!.id, row.id);
@@ -204,21 +195,9 @@ class PodcastRepository {
   /// Which of [trackIds] a playlist holds or the heart marks: those rows outlive the file (R107).
   Future<Set<int>> _held(Iterable<int> trackIds) async {
     final t = _db.tracks;
-    final rows = await inChunks(
-      trackIds,
-      (c) =>
-          (_db.selectOnly(t)
-                ..addColumns([t.id])
-                ..where(
-                  t.id.isIn(c) &
-                      (t.isFavorite.equals(true) |
-                          t.id.isInQuery(
-                            _db.selectOnly(_db.playlistTracks)
-                              ..addColumns([_db.playlistTracks.trackId]),
-                          )),
-                ))
-              .get(),
-    );
+    final held = t.isFavorite.equals(true) |
+        t.id.isInQuery(_db.selectOnly(_db.playlistTracks)..addColumns([_db.playlistTracks.trackId]));
+    final rows = await inChunks(trackIds, (c) => (_db.selectOnly(t)..addColumns([t.id])..where(t.id.isIn(c) & held)).get());
     return {for (final r in rows) r.read(t.id)!};
   }
 
