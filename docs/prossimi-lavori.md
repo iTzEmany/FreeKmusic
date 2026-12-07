@@ -233,3 +233,9 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **Gradle, AGP e Kotlin**: la build Android avverte che presto serviranno Gradle ≥ 9.5.0, AGP ≥ 9.3.1 e Kotlin ≥ 2.4.20 (oggi 9.3.1, 9.1.1 e 2.4.10).
 - **`desktop_drop` 0.9**: aspetta `share_plus` con `cross_file` 0.4.
 - **`key.properties` locale**: punta al keystore nella vecchia cartella `codecore-music-player`, che non c'è più; le build release locali falliscono alla firma (la CI usa i secret).
+
+## Dalla fase 198 (aiuti di rete e file, 7/12)
+- Nomi finali oltre 255 byte: `sanitizeFileName` taglia a 120 caratteri, non a byte; un titolo di ~80+ caratteri CJK fa fallire il rename in `PartFile.commit` (già così prima della 198). Tagliare anche il nome finale a 255 byte, con un test CJK.
+- `receive_tab.dart`: se `receiveDir` fallisce il tasto non mostra nessun errore (il nuovo tentativo funziona); avvolgere la chiamata e mostrare `_error`.
+- `PartFile`: `commit` e `abort` rilasciano entrambi la prenotazione (finestra minima in cui `abort` libera il nome di un altro); controllo in `commit` e rename non atomici rispetto ad altri processi (accettato).
+- `download_merge_test` rosso a intermittenza su Windows e in locale: passo di stabilizzazione.
