@@ -1,0 +1,4 @@
+libsodium 1.0.22 (C library, built by the `sodium` package build hooks) - ISC
+Copyright (c) 2013-2026 Frank Denis <j at pureftpd dot org>
+Used under the ISC license:
+

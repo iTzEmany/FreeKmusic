@@ -1,0 +1,3 @@
+yt-dlp (downloaded/bundled on Android, Windows installer, Flatpak) - The Unlicense
+Source: https://github.com/yt-dlp/yt-dlp
+License text below.

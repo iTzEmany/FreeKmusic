@@ -1,0 +1,4 @@
+Symphonia 0.6.1 (Rust crate in third_party/metadata_god) - MPL-2.0
+Copyright (c) Philip Deljanov <https://github.com/pdeljanov/Symphonia>
+Source: https://github.com/pdeljanov/Symphonia
+License text: Mozilla Public License 2.0 below.

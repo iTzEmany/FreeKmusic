@@ -29,6 +29,7 @@ Future<void> indexReady(WidgetTester t) async {
   }
 
   await turn(); // a write reaches the index through drift's notice
+  // ignore: deprecated_member_use  (shortcut: provider.exist is announced in riverpod 3.5 but not shipped; switch when it is)
   if (!c.exists(searchIndexProvider)) return; // nothing asked for it (yet)
   Object? failure;
   var done = false;

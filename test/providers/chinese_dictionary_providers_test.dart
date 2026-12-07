@@ -247,6 +247,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     sub.close(); // the Settings page is left
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    // ignore: deprecated_member_use  (shortcut: provider.exist is announced in riverpod 3.5 but not shipped; switch when it is)
     expect(other.exists(chineseDictionaryProvider), isTrue);
     expect(
       other.read(chineseDictionaryProvider).status,
@@ -255,6 +256,7 @@ void main() {
     await n.delete(); // cancels the hanging request
     await run;
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    // ignore: deprecated_member_use  (shortcut: provider.exist is announced in riverpod 3.5 but not shipped; switch when it is)
     expect(other.exists(chineseDictionaryProvider), isFalse);
   });
 

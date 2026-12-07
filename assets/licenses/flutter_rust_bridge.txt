@@ -1,0 +1,3 @@
+flutter_rust_bridge 2.11.1 (Rust crate in third_party/metadata_god) - MIT
+Copyright (c) fzyzcjy <https://github.com/fzyzcjy/flutter_rust_bridge>
+

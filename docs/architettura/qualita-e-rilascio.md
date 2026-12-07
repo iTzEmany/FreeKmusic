@@ -36,6 +36,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 | `arb_add.py` | Aggiunge una chiave a tutti gli ARB. |
 | `package-linux.sh`, `package-appimage.sh` | Pacchetti Linux. |
 | `deps_report.sh`, `deps_report.py` | Rapporto sulle dipendenze (usato da `deps.yml`). |
+| `check_forks.sh` | Confronta ogni fork di `third_party/` con la base su pub.dev (vedi «Fork in `third_party/`»). Usato da `deps.yml`. |
 | `pulizia-auto.sh`, `sorveglia.sh`, `build_len.py` | Pulizia, sorveglianza di comandi pesanti, lunghezza della build. |
 
 ### CI (`.github/workflows/`)
@@ -44,8 +45,16 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 |---|---|---|
 | `ci.yml` | Push su `master`, tag `v*`, PR, avvio a mano | Job `check`, `test-windows`, `build-*`, `integration-linux`, `build-apple`. `integration-linux` (non bloccante, D-733): `integration_test/desktop_flow_test.dart` sull'app Linux vera sotto Xvfb (barra laterale, scansione, play, tasto destro, selezione, scorciatoie, ridimensionamento); saltato sulle PR di sola documentazione; resta fuori dai check obbligatori di `master` finché non ha due settimane verdi. |
 | `release.yml` | Tag `v*` o avvio a mano | Pacchetti per ogni piattaforma e pubblicazione. |
-| `deps.yml` | Settimanale | Solo un rapporto sulle dipendenze. |
+| `deps.yml` | Settimanale | Rapporto sulle dipendenze (job `report`) e controllo dei fork (job `forks`, apre l'issue «fork da riallineare»). |
 | notturno (test live) | Pianificato | `flutter test` su `test/live/*` (senza `curiosity_survey`). |
+
+### Fork in `third_party/` (fase 195)
+
+Ogni fork ha un `MODIFICHE.md` con la riga `Base: \`<pacchetto>\` <versione>`, l'elenco dei file cambiati, aggiunti o tolti (tra apici inversi, una riga per file con il motivo; una voce con `/` finale copre una cartella) e i passi per riallinearlo.
+- `bash scripts/check_forks.sh` fa `diff -rq` contro la base in `~/.pub-cache` (la scarica con `dart pub cache add` se manca; ignora `build/`, `.dart_tool/`, `target/`) e fallisce se un file diverso non è in elenco. Stampa anche l'ultima versione upstream (`AHEAD` se è avanti).
+- `deps.yml`, job `forks`, lo lancia ogni settimana: se upstream è avanti apre o aggiorna l'issue «fork da riallineare», quando torna allineato la chiude.
+- Modificare un fork: cambiare il file, aggiungerlo a `MODIFICHE.md`, rilanciare lo script (verde in locale prima della PR).
+- Ricette `packaging/flatpak`: non elencano pacchetti Dart (usano il bundle di `flutter build linux`); la riga `<release>` del metainfo la riscrive `release.yml` dalla versione di `pubspec.yaml`. Restano da tenere a mano mpv/libplacebo/libass/yt-dlp (fissati per hash).
 
 ### Versione
 

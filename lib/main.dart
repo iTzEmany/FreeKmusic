@@ -21,6 +21,7 @@ import 'core/app_log.dart';
 import 'core/constants.dart' show kEnableYoutube;
 import 'core/global_error_handler.dart';
 import 'core/memory_budget.dart';
+import 'core/native_licenses.dart';
 import 'core/paths.dart';
 import 'core/permissions.dart' show hasAudioPermission;
 import 'core/platform.dart';
@@ -94,6 +95,7 @@ Future<void> main(List<String> args) async {
       ]),
     );
   }
+  registerNativeLicenses();
   LicenseRegistry.addLicense(() async* {
     for (final f in const ['Figtree', 'Unbounded']) {
       yield LicenseEntryWithLineBreaks([

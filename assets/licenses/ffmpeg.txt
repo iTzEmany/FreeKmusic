@@ -1,0 +1,5 @@
+FFmpeg (Windows installer: BtbN LGPL build; Android: bundled by youtubedl-android; Flatpak/Linux: system or runtime library) - LGPL-2.1-or-later
+Copyright (c) the FFmpeg developers
+Source code: https://ffmpeg.org/ and https://github.com/BtbN/FFmpeg-Builds
+The Android build inside youtubedl-android may include GPL parts; its source is at https://github.com/yausername/youtubedl-android.
+License text: GNU Lesser General Public License v2.1 below.

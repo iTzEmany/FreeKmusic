@@ -27,6 +27,8 @@ Future<void> scanWithPermission(WidgetRef ref) async {
 
 /// The one «add folder» flow: pick, store, scan. Returns the picked folder (null when none).
 Future<String?> addFolderAndScan(WidgetRef ref) async {
+  // shortcut: deprecated getDirectoryPath (content:// URIs on Android); replace when the SAF-based API replaces it (removed in a future file_picker major).
+  // ignore: deprecated_member_use
   final path = await FilePicker.getDirectoryPath();
   if (path == null) return null;
   await ref.read(folderOpsProvider).add(path);

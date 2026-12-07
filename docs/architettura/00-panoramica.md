@@ -35,7 +35,7 @@ Dipendenze ammesse: `ui` → `providers` → `services` / `data` → `core`. Mai
 | `lib/providers/` | Riverpod: collegano servizi e repository alla UI (`player_providers`, `library_providers`, `settings_providers`, ...) |
 | `lib/ui/` | `screens`, `shell`, `theme`, `widgets`. Solo presentazione |
 | `lib/l10n/` | ARB in 6 lingue (it, en, de, es, fr, pt) |
-| `third_party/` | Una copia modificata al minimo: `audio_service` (tasto 127, D-608), con `MODIFICHE.md`, collegata da `dependency_overrides`, da riallineare a mano a ogni aggiornamento; le copie di `just_audio` e `just_audio_media_kit` sono state tolte con il filtro della voce (D-624) (c'è anche `metadata_god`, senza `MODIFICHE.md`) |
+| `third_party/` | Una copia modificata al minimo: `audio_service` (tasto 127, D-608), con `MODIFICHE.md`, collegata da `dependency_overrides`, da riallineare a mano a ogni aggiornamento; le copie di `just_audio` e `just_audio_media_kit` sono state tolte con il filtro della voce (D-624) e `metadata_god` (Gradle 9, impronte e ID dei brani), entrambe con `MODIFICHE.md`; `scripts/check_forks.sh` ne controlla le differenze dalla base (vedi `qualita-e-rilascio.md`) |
 | `lib/main.dart`, `lib/app.dart` | Avvio e radice dell'app (`CodecoreApp`) |
 | `android/app/src/main/kotlin/com/codecore/player/` | Ponti nativi Android (widget, tile, share, volume, storage, ...) |
 | `test/` | `core, data, fixtures, goldens, jam, l10n, live, providers, services, support, theme, ui` |
@@ -98,6 +98,52 @@ Override del container: `databaseProvider`, `settingsStoreProvider`, `audioHandl
 ### Log
 
 `AppLog` (`lib/core/app_log.dart`): file `codecore.log`, 2 file da 1 MB (`.1`), console in debug. Mai `catch (_) {}` muto: si logga.
+
+### Pacchetti diretti
+
+Aggiungerne uno è una scelta da documentare (regola: nessun pacchetto nuovo senza chiedere).
+
+| Pacchetto | Scopo |
+|---|---|
+| `flutter_riverpod` | Stato e iniezione delle dipendenze (provider). |
+| `drift`, `drift_flutter`, `sqlite3` | Database SQLite tipizzato; `sqlite3` apre il file direttamente (backup, import). |
+| `path_provider`, `path` | Cartelle dell'app e composizione dei percorsi. |
+| `just_audio`, `just_audio_media_kit`, `media_kit`, `media_kit_video` | Riproduzione; su desktop il backend è libmpv tramite media_kit (`media_kit_video` solo per le sue dipendenze native). |
+| `media_kit_libs_linux`, `media_kit_libs_android_video`, `media_kit_libs_windows_video`, `media_kit_libs_macos_video` | Librerie native libmpv per piattaforma. |
+| `audio_service` | Notifica e tasti multimediali su Android (fork in `third_party/`). |
+| `audio_metadata_reader` | Lettura dei tag dai file. |
+| `metadata_god` | Scrittura dei tag e impronte/ID dei brani (fork in `third_party/`; la scrittura passa solo da `SafeTagWriter`). |
+| `file_picker`, `desktop_drop` | Scelta di file e cartelle; trascinamento di file su desktop. |
+| `permission_handler` | Permessi Android (audio, notifiche). |
+| `shared_preferences` | Impostazioni semplici. |
+| `dio` | HTTP (download, catalogo online, aggiornamenti). |
+| `crypto`, `sodium` | Hash e firme di richieste; cifratura del Jam a distanza. |
+| `collection`, `intl`, `flutter_localizations` | Utilità di collezioni; formati e traduzioni (6 lingue). |
+| `shelf`, `shelf_router`, `network_info_plus` | Server HTTP locale per condivisione e Jam sulla rete locale; indirizzo di rete. |
+| `mqtt_client` | Trasporto del Jam a distanza (MQTT). |
+| `qr_flutter`, `mobile_scanner` | Generare e leggere i codici QR (condivisione, Jam). |
+| `archive` | Zip del backup e dei pacchetti importati. |
+| `xml` | Lettura di XML (feed dei podcast, importazioni). |
+| `dbus`, `smtc_windows` | MPRIS su Linux; controlli multimediali di sistema su Windows. |
+| `windows_notification` | Notifiche toast su Windows (D-919). |
+| `window_manager`, `tray_manager`, `nativeapi` | Finestra, icona nella barra di sistema e schermi su desktop. |
+| `share_plus` | Foglio di condivisione di sistema (D-670). |
+| `google_mlkit_translation` | Traduzione dei testi sul dispositivo (Android). |
+| `basic_utils` | Una sola funzione di utilità; via nella fase 196. |
+
+### Pacchetti poco aggiornati (verificato su pub.dev il 2026-12-07, fase 195)
+
+Soglia: ultima pubblicazione oltre 18 mesi fa. Tenuti perché funzionano, non hanno advisory e la sostituzione costerebbe più del rischio; si ricontrolla a ogni giro di dipendenze.
+
+| Pacchetto | Ultima pubblicazione | Perché si tiene |
+|---|---|---|
+| `qr_flutter` 4.1.0 | 2023-05-14 | Fa solo il disegno del QR; nessun codice nativo; nessuna alternativa già nello stack. |
+| `media_kit_libs_macos_video` 1.1.4 | 2023-09-27 | Solo binari libmpv per macOS, aggiornati insieme a `media_kit`. |
+| `windows_notification` 1.3.0 | 2024-08-20 | Unica scelta per i toast su Windows senza dipendenze native (D-919). |
+| `path` 1.9.1, `collection` 1.19.1 | 2024-10 | Pacchetti dart-lang stabili: nessuna novità da pubblicare. |
+| `basic_utils` 5.8.2 | 2025-02-23 | Esce nella fase 196. |
+| `media_kit_libs_linux` 1.2.1, `media_kit_libs_windows_video` 1.0.11 | 2025-03-24 | Solo binari libmpv, accoppiati a `media_kit` 1.2.6 (2025-12). |
+| `just_audio_media_kit` 2.1.0 | 2025-04-13 | Ponte `just_audio` verso media_kit; stabile, nessuna alternativa. |
 
 ## Invarianti da non rompere
 
