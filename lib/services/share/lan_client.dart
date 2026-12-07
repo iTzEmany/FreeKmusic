@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
@@ -508,5 +507,4 @@ class LanClient {
     if (await f.exists()) await f.delete();
   }
 
-  static String fileNameOf(String path) => p.basename(path);
 }

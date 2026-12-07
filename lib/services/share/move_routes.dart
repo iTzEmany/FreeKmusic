@@ -13,9 +13,6 @@ import '../net/ranged_file_response.dart';
 import 'move_manifest.dart';
 import 'offer_node.dart' show callerFingerprint;
 
-/// Key of `/hello` that says a device speaks the move; absent on older versions.
-const kMoveCapability = 'move';
-
 /// How long the secret of a move lives at most.
 const kMoveTokenTtl = Duration(hours: 12);
 
