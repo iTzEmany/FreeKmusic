@@ -16,6 +16,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 const showId = 'MPSPPLGqhp239bqQz08jpYYsrXdCXAxqD9fXP4';
 
@@ -121,8 +122,7 @@ void main() {
   test('a YouTube Music episode is downloaded with yt-dlp, audio only, and becomes a track', () async {
     final id = await sync.subscribe(showId);
     final episode = (await repo.watchEpisodes(id).first).first.episode;
-    final dir = Directory.systemTemp.createTempSync('ytmep');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('ytmep');
     final yt = _Yt();
     final downloader = EpisodeDownloader(
         repo: repo, tracks: TrackRepository(db), tags: _Tags(), baseDir: dir.path, readTagsInIsolate: false, youtube: yt);
@@ -139,8 +139,7 @@ void main() {
   test('a failed yt-dlp keeps its reason and leaves no half file; a retry starts clean', () async {
     final id = await sync.subscribe(showId);
     final episode = (await repo.watchEpisodes(id).first).first.episode;
-    final dir = Directory.systemTemp.createTempSync('ytmep');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('ytmep');
     final yt = _Yt()..failWith = const YtException(YtErrorKind.toolMissing);
     final downloader = EpisodeDownloader(
         repo: repo, tracks: TrackRepository(db), tags: _Tags(), baseDir: dir.path, readTagsInIsolate: false, youtube: yt);

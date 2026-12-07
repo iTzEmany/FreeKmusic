@@ -9,6 +9,7 @@ import 'package:codecore/services/shuffle_plus/seed_index.dart';
 import 'package:codecore/services/shuffle_plus/seed_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 Track track(int id, String title,
         {String artist = 'Pink Floyd', String? genre, int ms = 335000, bool missing = false}) =>
@@ -61,8 +62,7 @@ void main() {
       );
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('seed_test');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    dir = tempDir('seed_test');
     downloads = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
     now = DateTime.utc(2026, 1, 1);
     index = SeedIndex(

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
@@ -25,8 +26,7 @@ void main() {
       log.add(videoId: id, title: 'T$id', artist: 'A', seedTitle: 'S');
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('sug_log');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    dir = tempDir('sug_log');
     // Runs first: a write still running keeps the file open (Windows).
     addTearDown(() async {
       for (final l in opened) {

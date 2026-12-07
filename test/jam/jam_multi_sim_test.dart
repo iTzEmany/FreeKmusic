@@ -10,6 +10,7 @@ import 'package:codecore/services/share/offers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart';
+import '../support/temp_dir.dart';
 
 /// One simulated device: its own HTTP node, Jam routes and guest client.
 class Dev {
@@ -91,14 +92,13 @@ void main() {
 
   setUp(() {
     devs = [];
-    dir = Directory.systemTemp.createTempSync('jamsim');
+    dir = tempDir('jamsim');
   });
 
   tearDown(() async {
     for (final d in devs) {
       await d.stop();
     }
-    dir.deleteSync(recursive: true);
   });
 
   /// A guest accepts on behalf of its host, a host accepts itself.

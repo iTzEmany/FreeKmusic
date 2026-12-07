@@ -20,6 +20,7 @@ import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 class _Host implements ShuffleHost {
   _Host(this.queueIds, this.sourceIds);
@@ -135,8 +136,7 @@ void main() {
   Future<void> Function() prepareHook = () async {};
 
   setUp(() async {
-    final dir = Directory.systemTemp.createTempSync('shuffle_plus_src');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('shuffle_plus_src');
     now = DateTime.utc(2026, 1, 1, 12);
     libraryHook = () async {};
     prepareHook = () async {};

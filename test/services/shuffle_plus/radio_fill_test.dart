@@ -14,6 +14,7 @@ import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 YtResult song(String id) => YtResult(
   id: id,
@@ -27,8 +28,7 @@ YtResult song(String id) => YtResult(
 void main() {
   test('only the first request of the session ignores the gap; '
       'later ones wait for it, with the same continuation', () async {
-    final dir = Directory.systemTemp.createTempSync('radio_fill');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('radio_fill');
     final resolver = SeedResolver(
       downloads: DownloadIndex(File(p.join(dir.path, 'd.json'))),
       index: SeedIndex(file: () async => File(p.join(dir.path, 's.json'))),
@@ -73,8 +73,7 @@ void main() {
     late List<String> asked;
 
     setUp(() {
-      dir = Directory.systemTemp.createTempSync('radio_fill2');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      dir = tempDir('radio_fill2');
       searches = 0;
       found = [];
       asked = [];

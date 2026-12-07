@@ -9,6 +9,7 @@ import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 JamItem item(String? ref) =>
     JamItem(id: 0, ownerDeviceId: 'me', title: 't', ext: 'mp3', ref: ref);
@@ -20,7 +21,7 @@ void main() {
   late TrackRepository tracks;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('jam_lf');
+    tmp = tempDir('jam_lf');
     cache = StreamCache(Directory(p.join(tmp.path, 'c')), freeSpace: () async => null);
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
@@ -28,7 +29,6 @@ void main() {
 
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   test('yt: gives the cache file, a number the library track, anything else null', () async {

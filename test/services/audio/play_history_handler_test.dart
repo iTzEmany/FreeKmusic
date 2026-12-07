@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import '../../support/temp_dir.dart';
 
 /// Lets every pending async step run, without waiting on the wall clock.
 Future<void> settle() => pumpEventQueue();
@@ -74,8 +75,7 @@ void main() {
   });
 
   test('a streamed shadow row (kind 2) is listened to like a normal track', () async {
-    final dir = Directory.systemTemp.createTempSync('history_stream');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('history_stream');
     final repo = TrackRepository(db);
     final file = File('${dir.path}/s.m4a')..writeAsStringSync('x');
     final rowId = await repo.upsertStreamRow(

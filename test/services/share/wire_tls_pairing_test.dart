@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/request_signing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 const _dir = 'test/fixtures/wire/1.9.0/tls';
 String _read(String f) => File('$_dir/$f').readAsStringSync();
@@ -20,8 +21,7 @@ void main() {
   late DateTime at;
 
   setUpAll(() async {
-    final tmp = Directory.systemTemp.createTempSync('wire-tls');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('wire-tls');
     Directory('${tmp.path}/identity').createSync();
     File('${tmp.path}/identity/cert.pem').writeAsStringSync(_read('cert.pem'));
     File('${tmp.path}/identity/key.pem').writeAsStringSync(_read('key.pem'));

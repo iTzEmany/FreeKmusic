@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:crypto/crypto.dart';
@@ -8,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show Database, sqlite3;
 
 import '../fixtures/db/db_fixture.dart';
+import '../support/temp_dir.dart';
 
 // F-309: every step from v19 on is repeatable (a 1.9.0 puts user_version back to 28 and the step 29 runs again),
 // and the whole onUpgrade is one transaction. A database of a newer app: test/data/migration_guard_test.dart.
@@ -57,8 +57,7 @@ void main() {
     test('a failed migration from v14 leaves the file byte for byte; once fixed it migrates', () async {
       // Flipped CHAR-DEFECT F-309: the steps below 18 are still not repeatable, but user_version is now written
       // in the same transaction as the steps, so a kill can no longer leave them done with the old version.
-      final dir = Directory.systemTemp.createTempSync('idem14_');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir('idem14_');
       final file = extractV14Database(dir);
       sqlite3.open(file.path)
         ..execute(blocker)

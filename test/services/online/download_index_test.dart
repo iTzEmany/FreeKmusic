@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   test('add writes atomically: valid file, no .tmp left, reloadable', () async {
-    final tmp = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('dl_idx');
     final song = File(p.join(tmp.path, 's.m4a'))..writeAsStringSync('x');
     final file = File(p.join(tmp.path, 'downloads.json'));
     final idx = DownloadIndex(file);
@@ -20,8 +20,7 @@ void main() {
   });
 
   test('pruneGone keeps an entry that was replaced by a new download meanwhile', () async {
-    final tmp = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('dl_idx');
     final idx = DownloadIndex(File(p.join(tmp.path, 'downloads.json')));
     final fresh = File(p.join(tmp.path, 'new.m4a'))..writeAsStringSync('x');
     await idx.add('id', p.join(tmp.path, 'old.m4a')); // file never existed
@@ -32,8 +31,7 @@ void main() {
   });
 
   test('removeByPath forgets every entry of a path, also when its folder is gone', () async {
-    final tmp = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('dl_idx');
     final idx = DownloadIndex(File(p.join(tmp.path, 'downloads.json')));
     final gone = p.join(tmp.path, 'album', 'a.m4a'); // its folder does not exist: pruneGone would keep it
     await idx.add('id', gone);
@@ -44,8 +42,7 @@ void main() {
   });
 
   test('the state reads the index without touching the disk; the file check is explicit', () async {
-    final tmp = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('dl_idx');
     final song = File(p.join(tmp.path, 's.m4a'))..writeAsStringSync('x');
     final idx = DownloadIndex(File(p.join(tmp.path, 'downloads.json')));
     await idx.add('id', song.path);
@@ -59,8 +56,7 @@ void main() {
   test(
     'removeByPaths forgets only the given paths, with one reload-proof write',
     () async {
-      final tmp = Directory.systemTemp.createTempSync('dl_idx');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      final tmp = tempDir('dl_idx');
       final file = File(p.join(tmp.path, 'downloads.json'));
       final idx = DownloadIndex(file);
       await idx.add('a', '/m/a.m4a');
@@ -76,8 +72,7 @@ void main() {
   test(
     'a legacy bare-id key is found and forgotten through its youtube: key',
     () async {
-      final tmp = Directory.systemTemp.createTempSync('dl_idx');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      final tmp = tempDir('dl_idx');
       final file = File(p.join(tmp.path, 'downloads.json'))
         ..writeAsStringSync('{"bare":"/m/x.m4a"}');
       final idx = DownloadIndex(file);
@@ -89,8 +84,7 @@ void main() {
   );
 
   test('signatureMatches: false for another size, another mtime or a directory; matchesPath needs the same path', () async {
-    final tmp = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('dl_idx');
     final song = File(p.join(tmp.path, 's.m4a'))..writeAsStringSync('xx');
     final idx = DownloadIndex(File(p.join(tmp.path, 'downloads.json')));
     await idx.add('id', song.path);
@@ -125,8 +119,7 @@ void main() {
   });
 
   test('containsOnDisk forgets a file deleted outside the app, but not when its folder is gone', () async {
-    final tmp = Directory.systemTemp.createTempSync('dl_idx');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('dl_idx');
     final song = File(p.join(tmp.path, 's.m4a'))..writeAsStringSync('x');
     final idx = DownloadIndex(File(p.join(tmp.path, 'downloads.json')));
     await idx.add('id', song.path);

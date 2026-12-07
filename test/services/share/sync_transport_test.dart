@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late DeviceIdentity idA, idB, idC, idD;
@@ -27,8 +28,7 @@ void main() {
 
   // Making a key pair is the slow part: once for the whole file.
   setUpAll(() async {
-    final dir = Directory.systemTemp.createTempSync('sync-ids');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('sync-ids');
     Future<DeviceIdentity> make(String n) => DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, n)));
     idA = await make('a');
     idB = await make('b');

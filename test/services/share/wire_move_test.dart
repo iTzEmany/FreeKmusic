@@ -8,6 +8,7 @@ import 'package:codecore/services/share/move_client.dart';
 import 'package:codecore/services/share/move_journal.dart';
 import 'package:codecore/services/share/move_manifest.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 const _dir = 'test/fixtures/wire/1.9.0/move';
 String _read(String f) => File('$_dir/$f').readAsStringSync();
@@ -57,8 +58,7 @@ void main() {
   });
 
   test('the 1.9.0 journal is loaded (phase, peer, done and skipped entries) and saved back byte for byte', () async {
-    final tmp = Directory.systemTemp.createTempSync('wire-move');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir('wire-move');
     final file = File('${tmp.path}/journal.json')..writeAsStringSync(_read('journal.json'));
     final j = await MoveJournal.load(file);
     final m = MoveManifest.fromJson(jsonDecode(_read('manifest.json')))!;

@@ -13,6 +13,7 @@ import 'package:codecore/services/share/offers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart' show Handler, Request;
+import '../../support/temp_dir.dart';
 
 const _snap = ContinueSnapshot(
   tracks: [TrackRef(title: 'x', folder: '/m', relPath: 'x.mp3')],
@@ -32,8 +33,7 @@ void main() {
   late Peer peer;
 
   setUpAll(() async {
-    final dir = Directory.systemTemp.createTempSync('continue-ids');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('continue-ids');
     Future<DeviceIdentity> make(String n) => DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, n)));
     idA = await make('a');
     idB = await make('b');

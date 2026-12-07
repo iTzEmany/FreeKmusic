@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
@@ -31,8 +32,7 @@ void main() {
   });
 
   test('two devices have different identities; a certificate with another device\'s key is rejected as a pair', () async {
-    final other = Directory.systemTemp.createTempSync('ident3');
-    addTearDown(() => other.deleteSync(recursive: true));
+    final other = tempDir('ident3');
     final a = await DeviceIdentity.loadOrCreate(dir);
     final b = await DeviceIdentity.loadOrCreate(other);
     expect(b.fingerprint, isNot(a.fingerprint));

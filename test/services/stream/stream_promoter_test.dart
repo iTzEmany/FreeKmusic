@@ -27,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/wait_until.dart';
 
 const _r = YtResult(
   id: 'abcdefghijk',
@@ -113,15 +114,6 @@ Future<ProviderContainer> _notifierWith(StreamPromoter promoter,
   ]);
   addTearDown(c.dispose);
   return c;
-}
-
-/// Polls [done] instead of a fixed sleep: slow runners finish the async work later.
-Future<void> _until(FutureOr<bool> Function() done) async {
-  final end = DateTime.now().add(const Duration(seconds: 10));
-  while (!await done()) {
-    if (DateTime.now().isAfter(end)) fail('condition not met within 10s');
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-  }
 }
 
 void main() {
@@ -473,10 +465,12 @@ void main() {
     final calls = <String>[];
     final c = await _notifierWith(_FakePromoter(calls));
     final n = c.read(downloadsProvider.notifier);
+    final promoted = n.promoted.first;
     n.add(_r);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await promoted.timeout(const Duration(seconds: 10)); // the promoter finished; the in-flight key is dropped right after
+    await pumpEventQueue();
     n.add(_r);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await waitUntil(() => calls.length == 2, reason: 'second add reaches the promoter');
     expect(calls, [_key, _key]);
   });
 
@@ -488,7 +482,7 @@ void main() {
       downloadIndexProvider.overrideWith((ref) async => index),
     ]);
     c.read(downloadsProvider.notifier).add(_r, tag: 'import:1:2');
-    await _until(() => spy.merged.isNotEmpty);
+    await waitUntil(() => spy.merged.isNotEmpty);
     expect(spy.merged, [_key]);
   });
 
@@ -496,7 +490,7 @@ void main() {
     final c = await _notifierWith(
         _FakePromoter([], null, const StreamPromoteException('disk full', noSpace: true)));
     c.read(downloadsProvider.notifier).add(_r);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing may be queued
     expect(c.read(downloadsProvider), isEmpty);
   });
 
@@ -507,7 +501,7 @@ void main() {
     c.read(downloadsProvider.notifier).add(_r);
     c.dispose();
     gate.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 50)); // an unhandled error fails the test
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait: an unhandled error fails the test
   });
 
   test('an import-tagged add skips the promoter', () async {
@@ -537,7 +531,7 @@ void main() {
       // The row joining the playlist is the last step of the promote: waiting on it keeps tearDown from closing the DB mid-promote.
       Future<List<PlaylistTrack>> load() =>
           (db.select(db.playlistTracks)..where((t) => t.playlistId.equals(pl))).get();
-      await _until(() async => (await load()).isNotEmpty);
+      await waitUntil(() async => (await load()).isNotEmpty);
       expect(c.read(downloadsProvider), isEmpty);
       final rows = await load();
       expect(rows.map((e) => e.trackId), [shadowId]);
@@ -547,7 +541,7 @@ void main() {
       cache.forget(_key);
       final (c, pl) = await setup(promoter);
       c.read(downloadsProvider.notifier).add(_r, tag: addToPlaylistTag([pl]));
-      await _until(() => c.read(downloadsProvider).isNotEmpty);
+      await waitUntil(() => c.read(downloadsProvider).isNotEmpty);
       expect(c.read(downloadsProvider).single.tag, addToPlaylistTag([pl]));
     });
   });

@@ -3,7 +3,6 @@
 // the DB once per entry, so one skip costs about n reads. Today the count is
 // pinned loosely (>= n/2, <= 3n) and the time with a very wide threshold.
 // CHAR-DEFECT F-101: flips on purpose in phase 202 (task 202.5, one batched read).
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -16,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import '../../support/temp_dir.dart';
 
 /// Counts the DB reads the handler asks of the repository.
 class _CountingTracks extends TrackRepository {
@@ -40,8 +40,7 @@ void main() {
     const n = 10000;
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final dir = Directory.systemTemp.createTempSync('skip_offline');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('skip_offline');
     final repo = _CountingTracks(db);
     final online = OnlineEntries();
     final preparer = FakeStreamPreparer(repo, dir)..isOnline = () async => false;

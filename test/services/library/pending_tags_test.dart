@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:codecore/services/library/pending_tags.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   test('concurrent adds and removes leave a valid file with every expected path', () async {
-    final dir = Directory.systemTemp.createTempSync('pending');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('pending');
     final file = File(p.join(dir.path, 'pending.json'));
     final pending = PendingTags(() async => file);
     await Future.wait([
@@ -21,8 +21,7 @@ void main() {
   });
 
   test('an add and a remove of one path asked before the first read are applied in that order', () async {
-    final dir = Directory.systemTemp.createTempSync('pending');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('pending');
     final file = File(p.join(dir.path, 'pending.json'));
     var calls = 0;
     // The first read is the slowest: before the fix the remove's own read won the race.

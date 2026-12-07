@@ -13,6 +13,7 @@ import 'package:qr_flutter/qr_flutter.dart' show QrCode, QrErrorCorrectLevel;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_share.dart';
+import '../../support/temp_dir.dart';
 
 Track _t(int i, {bool stream = true, String? album}) => Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: i,
@@ -145,8 +146,7 @@ void main() {
   });
 
   test('a file name from a title with / and .. stays inside the folder', () async {
-    final dir = Directory.systemTemp.createTempSync('share_name');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('share_name');
     for (final name in ['a/../../b', '..', '../x/..', '/']) {
       final f = await writeShareM3u8(Directory('${dir.path}/own'), name, [_t(1)]);
       expect(f.parent.path, '${dir.path}/own', reason: name);

@@ -13,6 +13,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 // Two in-memory nodes over the real HTTPS routes: B holds music, A learns what B has (D-796).
 
@@ -38,8 +39,7 @@ void main() {
   OfferNode? node;
 
   setUpAll(() async {
-    final dir = Directory.systemTemp.createTempSync('sync-inv');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('sync-inv');
     idA = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'a')));
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });
@@ -124,8 +124,7 @@ void main() {
 
   test('a device that is not trusted gets 403 on /sync/inventory', () async {
     await startB();
-    final dir = Directory.systemTemp.createTempSync('sync-inv-x');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('sync-inv-x');
     final stranger = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'x')));
     final r = await LanClient(identity: stranger).secureGet('127.0.0.1', node!.tlsPort!, '/sync/inventory', pin: idB.fingerprint);
     expect(r.status, 403);

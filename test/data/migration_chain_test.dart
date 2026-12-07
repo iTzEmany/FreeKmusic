@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -7,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import '../fixtures/db/db_fixture.dart';
+import '../support/temp_dir.dart';
 
 // Every starting version migrates to the current one keeping every row, value by value. The fixtures
 // (test/fixtures/db/schema_v*.json) were produced by the code of the commit that introduced each
@@ -91,8 +91,7 @@ void main() {
   }
 
   test('from v14 (backup zip): reaches the current version keeping every row, value by value', () async {
-    final dir = Directory.systemTemp.createTempSync('chain14_');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir('chain14_');
     final file = extractV14Database(dir);
     final raw = sqlite3.open(file.path);
     final tables = [

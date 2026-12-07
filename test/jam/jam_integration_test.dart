@@ -14,6 +14,8 @@ import 'package:codecore/services/share/offers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart' as shelf;
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 /// The first state of [g] that passes [test], the one it already has included:
 /// a state that arrived before the wait would otherwise cost a whole long poll.
@@ -32,7 +34,7 @@ void main() {
   var noSpeaker = false;
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('jam_int');
+    dir = tempDir('jam_int');
     hostJam = JamHost(
         deviceId: 'host', deviceName: 'PC', allowLoopback: true,
         pollWait: const Duration(seconds: 2));
@@ -69,7 +71,6 @@ void main() {
     await guest.dispose();
     await hostNode.stop();
     await guestNode.stop();
-    dir.deleteSync(recursive: true);
   });
 
   Future<void> join() async {
@@ -258,7 +259,7 @@ void main() {
       adder.add(yt('a'));
       adder.add(yt('b'));
       await finish('b', [2]); // the second is ready first
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: the host must not list it yet
       expect(hostJam.state!.items, isEmpty);
       await finish('a', [1]);
       await reach(guest, (s) => s.items.length == 2);
@@ -304,7 +305,7 @@ void main() {
       a2.add(yt('t')); // send throws
       a2.add(yt('v')); // file vanished
       a2.add(yt('w'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await waitUntil(() => failed.length == 2 && sent.isNotEmpty);
       expect(failed.map((r) => r.id), ['t', 'v']);
       expect(sent, ['Tw']);
     });
