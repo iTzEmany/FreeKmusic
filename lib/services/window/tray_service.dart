@@ -101,12 +101,12 @@ class NativeTrayAdapter implements TrayAdapter {
       menu.addItem(item);
       _items.add(item); // held: a collected item would stop answering
     }
-    // Windows: a click on the icon shows or hides the window; on Linux the menu is all there is.
-    // The native trigger defaults to none there (cnativeapi tray_icon_windows.cpp:402): without it a right click never opens the menu.
+    // Windows: left click shows or hides the window; on Linux the menu is all there is.
+    // Right click opens the menu from Dart: the native trigger would open it inside the window procedure, outside any Open() call (cnativeapi warns), and it never showed.
     if (!Platform.isLinux) {
-      icon.setContextMenuTrigger(tray.ContextMenuTrigger.rightClicked);
       icon.addListener((e) {
         if (e is tray.TrayIconClickedEvent) onCommand(TrayCommand.toggleWindow);
+        if (e is tray.TrayIconRightClickedEvent && !icon.openContextMenu()) AppLog.w('tray menu did not open');
       });
     }
     icon.icon = image;
