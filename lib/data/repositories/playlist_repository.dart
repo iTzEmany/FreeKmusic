@@ -97,7 +97,7 @@ class PlaylistRepository {
           'WHERE x.playlist_id = p.id AND t.cover_key IS NOT NULL '
           'ORDER BY x.position LIMIT 1) AS auto_cover, '
           '(SELECT COUNT(*) FROM playlist_tracks x JOIN tracks t ON t.id = x.track_id '
-          'WHERE x.playlist_id = p.id AND t.kind IN (0, 1, 2)) AS n, '
+          'WHERE x.playlist_id = p.id AND t.kind IN ($kMusicKind, $kEpisodeKind, $kStreamKind)) AS n, '
           '(SELECT MAX(t.last_played_at) FROM playlist_tracks x JOIN tracks t '
           'ON t.id = x.track_id WHERE x.playlist_id = p.id) AS last_played, '
           '(SELECT MAX(t.added_at) FROM playlist_tracks x JOIN tracks t '
@@ -107,7 +107,7 @@ class PlaylistRepository {
           // One pass for plays and duration; a song added twice counts once.
           'LEFT JOIN (SELECT d.playlist_id, SUM(t.play_count) AS plays, SUM(t.duration_ms) AS dur '
           'FROM (SELECT DISTINCT playlist_id, track_id FROM playlist_tracks) d '
-          'JOIN tracks t ON t.id = d.track_id WHERE t.kind IN (0, 1, 2) GROUP BY d.playlist_id) agg '
+          'JOIN tracks t ON t.id = d.track_id WHERE t.kind IN ($kMusicKind, $kEpisodeKind, $kStreamKind) GROUP BY d.playlist_id) agg '
           'ON agg.playlist_id = p.id '
           // The technical playlist of «Scarica album» (see ytmAlbumSourceKind).
           'WHERE ${visiblePlaylistSql('p')} '
@@ -145,7 +145,7 @@ class PlaylistRepository {
         .customSelect(
           'SELECT ${lightTrackColumns(_db, alias: 't')} FROM $entries e '
           'JOIN tracks t ON t.id = e.track_id '
-          'WHERE e.playlist_id = ? AND t.missing = 0 AND t.ignored = 0 AND t.kind IN (0, 1, 2) '
+          'WHERE e.playlist_id = ? AND t.missing = 0 AND t.ignored = 0 AND t.kind IN ($kMusicKind, $kEpisodeKind, $kStreamKind) '
           'ORDER BY e.position',
           variables: [Variable<int>(playlistId)],
           readsFrom: {_db.playlistTracks, _db.tracks},

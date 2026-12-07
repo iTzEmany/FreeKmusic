@@ -76,7 +76,7 @@ class PlaylistSyncRepository {
   Future<List<TrackRef>> inventory() async {
     final folders = {for (final f in await _db.select(_db.folders).get()) f.id: f.path};
     final rows = await (_db.select(_db.tracks)
-          ..where((t) => t.kind.equals(0) & t.missing.equals(false) & t.ignored.equals(false))
+          ..where((t) => t.kind.equals(kMusicKind) & t.missing.equals(false) & t.ignored.equals(false))
           ..orderBy([(t) => OrderingTerm.asc(t.id)])
           ..limit(kMaxSyncItems))
         .get();
@@ -381,7 +381,7 @@ class PlaylistSyncRepository {
     final entries = <LibraryEntryLite>[];
     final relPaths = <int, String>{};
     final hashes = <int, String>{};
-    final music = _db.select(_db.tracks)..where((t) => t.kind.equals(0));
+    final music = _db.select(_db.tracks)..where((t) => t.kind.equals(kMusicKind));
     for (final t in await music.get()) {
       entries.add(LibraryEntryLite(
           id: t.id,

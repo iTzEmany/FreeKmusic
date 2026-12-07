@@ -5,6 +5,7 @@ import '../../services/library/duplicate_finder.dart';
 import '../db/app_database.dart';
 import 'credits_repository.dart';
 import 'track_marks_repository.dart';
+import 'track_kinds.dart';
 
 /// Reads for the duplicate search, and the merge of the user's data.
 class DuplicateRepository {
@@ -24,7 +25,7 @@ class DuplicateRepository {
         .customSelect(
           'SELECT id, path, title, artist, duration_ms, format, size_bytes, '
           'bitrate_kbps, sample_rate_hz, bit_depth, has_cover, user_edited, '
-          'added_at, sha256 FROM tracks WHERE missing = 0 AND ignored = 0 AND kind = 0',
+          'added_at, sha256 FROM tracks WHERE missing = 0 AND ignored = 0 AND kind = $kMusicKind',
           readsFrom: {_db.tracks},
         )
         .get();

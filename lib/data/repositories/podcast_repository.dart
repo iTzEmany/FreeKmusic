@@ -265,13 +265,13 @@ class PodcastRepository {
         // A streaming row has an address, not a file: nothing to delete.
         final rows = await inChunks(
           drop,
-          (c) => (_db.select(_db.tracks)..where((t) => t.id.isIn(c) & t.kind.equals(1))).get(),
+          (c) => (_db.select(_db.tracks)..where((t) => t.id.isIn(c) & t.kind.equals(kEpisodeKind))).get(),
         );
         paths.addAll(
           rows.map((t) => t.path).where((p) => !isRemoteEpisodePath(p)),
         );
         for (final c in chunked(drop)) {
-          await (_db.delete(_db.tracks)..where((t) => t.id.isIn(c) & t.kind.equals(1))).go();
+          await (_db.delete(_db.tracks)..where((t) => t.id.isIn(c) & t.kind.equals(kEpisodeKind))).go();
         }
       }
       await (_db.delete(
@@ -289,7 +289,7 @@ class PodcastRepository {
     };
     final rows = await (_db.select(
       _db.tracks,
-    )..where((t) => t.kind.equals(1))).get();
+    )..where((t) => t.kind.equals(kEpisodeKind))).get();
     final loose = [
       for (final t in rows)
         if (!linked.contains(t.id)) t,

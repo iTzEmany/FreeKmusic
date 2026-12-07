@@ -7,6 +7,7 @@ import '../db/app_database.dart';
 import 'duplicate_repository.dart';
 import 'light_tracks.dart';
 import 'not_duplicate_repository.dart';
+import 'track_kinds.dart';
 
 /// The sections of «Controllo libreria» (D-861, F-1006/F-1010): one rule per problem, replacing
 /// Revisione, Salute, Brani mancanti and Duplicati. See [LibraryCheckRepository] for the API.
@@ -28,7 +29,7 @@ enum LibraryCheckSection {
 /// Below this bitrate (kbps) a lossy file counts as low quality (R-353).
 const kLowQualityKbps = 128;
 
-const _base = 'kind = 0 AND ignored = 0';
+const _base = 'kind = $kMusicKind AND ignored = 0';
 
 /// SQL of the sections that are a plain filter. Missing tags: no artist, album, year or genre (title is
 /// never empty; R-347). Low quality: a lossy file under [kLowQualityKbps]. Broken: the file is there but

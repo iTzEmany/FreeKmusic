@@ -5,10 +5,11 @@ import '../db/app_database.dart';
 import 'hidden_playlists.dart';
 import 'library_queries.dart';
 import 'light_tracks.dart';
+import 'track_kinds.dart';
 
 /// Music that counts as disk use: files that exist. Hidden (merged-away)
 /// duplicates still take space, so they are counted.
-const _music = 'kind = 0 AND missing = 0';
+const _music = 'kind = $kMusicKind AND missing = 0';
 
 /// Music the user can see and act on: what the «never played» list shows.
 const _neverPlayedWhere =
@@ -195,7 +196,7 @@ class MemoryQueries {
           'COALESCE(SUM(t.size_bytes), 0) AS bytes, COUNT(t.id) AS n, '
           'COALESCE(SUM(t.duration_ms), 0) AS ms '
           'FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id '
-          'AND t.kind = 0 AND t.missing = 0 GROUP BY pt.playlist_id',
+          'AND t.kind = $kMusicKind AND t.missing = 0 GROUP BY pt.playlist_id',
           readsFrom: {_db.playlistTracks, _db.tracks},
         )
         .get();
@@ -266,7 +267,7 @@ class MemoryQueries {
       (await _db
               .customSelect(
                 'SELECT COALESCE(SUM(size_bytes), 0) AS bytes FROM tracks '
-                'WHERE kind = 1 AND missing = 0',
+                'WHERE kind = $kEpisodeKind AND missing = 0',
                 readsFrom: {_db.tracks},
               )
               .getSingle())

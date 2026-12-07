@@ -6,9 +6,13 @@ import '../db/app_database.dart';
 /// `tracks.kind` values. Library views filter [libraryRowSql] (files, and saved streams); history and stats
 /// use [listenKinds]; a shadow row (a streamed track cached for playback) is
 /// never shown in the library.
-const kMusicKind = 0;
-const kEpisodeKind = 1;
-const kStreamKind = 2;
+/// The stored value of each kind is its index (const cannot read `.index`, so the k*Kind ints repeat it, pinned by
+/// test/data/track_kind_values_test.dart): the column stays INTEGER, so never reorder.
+enum TrackKind { music, episode, stream }
+
+const kMusicKind = 0; // TrackKind.music.index
+const kEpisodeKind = 1; // TrackKind.episode.index
+const kStreamKind = 2; // TrackKind.stream.index
 const listenKinds = [kMusicKind, kStreamKind];
 
 /// An episode row (kind 1) with no file yet plays as a stream: its path is the

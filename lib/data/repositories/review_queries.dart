@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import 'light_tracks.dart';
 import '../db/chunked.dart';
+import 'track_kinds.dart';
 
 /// Why a track is listed in «Da revisionare».
 enum ReviewReason { nothingFound, noLyrics, noCover, missingData }
@@ -27,7 +28,7 @@ class ReviewQueries {
   final AppDatabase _db;
 
   Expression<bool> _where($TracksTable t, Set<int> dismissed) =>
-      t.kind.equals(0) &
+      t.kind.equals(kMusicKind) &
       t.missing.equals(false) &
       t.ignored.equals(false) &
       t.enrichStatus.isIn(const [1, 2]) &

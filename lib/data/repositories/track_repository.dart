@@ -1257,7 +1257,7 @@ class TrackRepository {
                   t.resumePositionMs.isNotNull() &
                   t.missing.equals(false) &
                   t.ignored.equals(false) &
-                  t.kind.isIn(const [0, kEpisodeKind]) &
+                  t.kind.isIn(const [kMusicKind, kEpisodeKind]) &
                   // Marked as heard by hand: nothing left to resume.
                   notExistsQuery(
                     _db.select(_db.podcastEpisodes)..where(
