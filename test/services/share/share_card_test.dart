@@ -7,7 +7,7 @@ import 'package:codecore/services/share/external_share_text.dart';
 import 'package:codecore/services/share/share_card_renderer.dart';
 import 'package:codecore/services/share/share_fragment.dart';
 import 'package:codecore/ui/widgets/share_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 

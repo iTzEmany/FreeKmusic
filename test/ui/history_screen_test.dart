@@ -5,7 +5,7 @@ import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/ui/screens/history/history_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/widgets/alpha_scroller.dart' show alphaScrollerMinItems;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

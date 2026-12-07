@@ -21,7 +21,7 @@ import 'package:codecore/services/stream/stream_preparer.dart' show StreamPhase;
 import 'package:codecore/ui/shell/side_panel.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

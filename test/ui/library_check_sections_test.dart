@@ -3,7 +3,7 @@ import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/providers/library_check_providers.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/providers/duplicate_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:codecore/services/library/file_hasher.dart' show FileHasher;
 import 'package:flutter_test/flutter_test.dart';
 

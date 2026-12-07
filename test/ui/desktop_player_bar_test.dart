@@ -2,7 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

@@ -4,7 +4,7 @@ import 'package:codecore/services/online/shared_text.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/share/share_fragment.dart';
 import 'package:codecore/ui/shell/shared_collection_import.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

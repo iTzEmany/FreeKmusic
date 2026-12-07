@@ -16,7 +16,7 @@ import 'package:codecore/ui/screens/devices/devices_sheet.dart';
 import 'package:codecore/ui/screens/jam/ble_permission.dart';
 import 'package:codecore/ui/screens/jam/speaker_notices.dart';
 import 'package:codecore/ui/screens/settings/jam_remote_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

@@ -8,7 +8,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:codecore/services/podcast/podcast_models.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/ui/screens/podcast/podcast_preview_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

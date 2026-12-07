@@ -8,7 +8,7 @@ import 'package:codecore/ui/screens/online/online_page_frame.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_screen.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

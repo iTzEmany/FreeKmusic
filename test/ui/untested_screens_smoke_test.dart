@@ -6,7 +6,7 @@ import 'package:codecore/ui/screens/onboarding/onboarding_pages.dart';
 import 'package:codecore/ui/screens/settings/daylist_settings.dart';
 import 'package:codecore/ui/screens/settings/settings_pages.dart';
 import 'package:codecore/ui/widgets/playlist_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

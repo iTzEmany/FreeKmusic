@@ -16,7 +16,7 @@ import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/ui/screens/move/move_progress.dart';
 import 'package:codecore/ui/screens/move/move_screens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

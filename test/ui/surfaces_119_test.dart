@@ -4,7 +4,7 @@ import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart'
     show NpCard, StreamCardsWait, creditsRefreshHeight;
 import 'package:codecore/ui/theme/custom_theme.dart';
 import 'package:codecore/ui/widgets/blurred_chrome.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

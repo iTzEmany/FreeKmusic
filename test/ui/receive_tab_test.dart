@@ -10,7 +10,7 @@ import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/ui/screens/share/incoming_offer_tile.dart';
 import 'package:codecore/ui/screens/share/receive_tab.dart';
 import 'package:dio/dio.dart' show CancelToken;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

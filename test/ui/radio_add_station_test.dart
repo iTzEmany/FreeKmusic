@@ -1,7 +1,7 @@
 import 'package:codecore/data/repositories/radio_repository.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/ui/screens/radio/add_station_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/platform.dart' show isDesktop;
 import '../../../data/db/app_database.dart' show Playlist, SmartPlaylist, Track;

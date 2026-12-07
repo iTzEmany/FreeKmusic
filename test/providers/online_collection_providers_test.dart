@@ -30,7 +30,7 @@ import 'dart:async';
 import 'package:codecore/services/online/external_collection.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/material.dart' show SizedBox;
+import 'package:material_ui/material_ui.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_ytm.dart';

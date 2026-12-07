@@ -13,7 +13,7 @@ import 'package:codecore/ui/screens/home/home_blocks.dart'
     show NewReleasesBlock;
 import 'package:codecore/providers/resume_providers.dart';
 import 'package:codecore/ui/screens/home/resume_rows.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -11,7 +11,7 @@ import 'package:codecore/ui/screens/playlists/add_tracks_screen.dart';
 import 'package:codecore/ui/screens/share/receive_tab.dart';
 import 'package:codecore/ui/screens/share/track_picker_screen.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

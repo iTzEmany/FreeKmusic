@@ -8,7 +8,7 @@ import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/ui/screens/settings/stream_cache_tile.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

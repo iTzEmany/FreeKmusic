@@ -4,7 +4,7 @@ import 'package:codecore/ui/screens/library/search_section_screen.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

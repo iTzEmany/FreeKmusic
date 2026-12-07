@@ -4,7 +4,7 @@ import 'package:codecore/services/update/update_installer.dart';
 import 'package:codecore/services/update/update_target.dart';
 import 'package:codecore/ui/screens/settings/update_page.dart';
 import 'package:codecore/ui/screens/settings/update_tiles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

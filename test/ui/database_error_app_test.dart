@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/services/backup/restore_service.dart' show RestoreException;
 import 'package:codecore/ui/screens/database_error_app.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // D-892: a database that does not open shows a screen instead of a blank window; from there a backup can be

@@ -1,7 +1,7 @@
 import 'package:codecore/providers/user_activity_provider.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:codecore/ui/widgets/user_activity_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

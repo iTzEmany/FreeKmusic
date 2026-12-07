@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A short list of choices in a dialog (the current one ticked); null when dismissed.
 /// Used by settings rows that show the value as a subtitle, so the title keeps the full width.

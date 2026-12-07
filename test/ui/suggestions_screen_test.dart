@@ -6,7 +6,7 @@ import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:codecore/ui/screens/now_playing/suggestions_screen.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 

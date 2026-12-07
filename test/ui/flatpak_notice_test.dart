@@ -1,6 +1,6 @@
 import 'package:codecore/services/platform/flatpak_data_notice.dart';
 import 'package:codecore/ui/screens/onboarding/onboarding_gate.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

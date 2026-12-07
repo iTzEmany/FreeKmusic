@@ -5,7 +5,7 @@ import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/ui/screens/radio/radio_labels.dart';
 import 'package:codecore/ui/screens/radio/radio_sections.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

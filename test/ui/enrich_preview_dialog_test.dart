@@ -4,7 +4,7 @@ import 'package:codecore/services/online/credits.dart';
 import 'package:codecore/services/online/enrichment_service.dart';
 import 'package:codecore/ui/screens/enrich_preview_dialog.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

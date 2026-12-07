@@ -9,7 +9,7 @@ import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/mini_player.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/widgets/marquee_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

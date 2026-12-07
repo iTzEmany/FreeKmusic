@@ -19,7 +19,7 @@ import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
 import 'package:flutter/gestures.dart' show kSecondaryButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

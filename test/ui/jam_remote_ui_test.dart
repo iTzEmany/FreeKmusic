@@ -10,7 +10,7 @@ import 'package:codecore/ui/widgets/bulk_actions.dart';
 import 'package:codecore/ui/screens/jam/jam_remote_sheets.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/screens/jam/speaker_notices.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

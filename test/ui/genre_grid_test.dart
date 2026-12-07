@@ -1,6 +1,6 @@
 import 'package:codecore/ui/theme/palette.dart' show contrastRatio;
 import 'package:codecore/ui/widgets/genre_grid.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

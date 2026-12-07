@@ -4,7 +4,7 @@ import 'package:codecore/providers/storage_providers.dart' show sdVolumesProvide
 import 'package:codecore/services/online/youtube_service.dart' show AudioQuality;
 import 'package:codecore/ui/screens/settings/download_location_tile.dart';
 import 'package:codecore/ui/screens/settings/quality_tiles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

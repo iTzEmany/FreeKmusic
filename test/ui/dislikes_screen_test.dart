@@ -4,7 +4,7 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/dislike_store_provider.dart';
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/ui/screens/settings/dislikes_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;

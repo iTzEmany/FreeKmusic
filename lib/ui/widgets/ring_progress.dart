@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -196,8 +196,7 @@ class _RingProgressState extends ConsumerState<RingProgress> {
           ),
           // Above the cover so the playhead dot is not clipped by it; taps
           // still reach the cover.
-          // ignore: deprecated_member_use
-          IgnorePointer(ignoringSemantics: false, child: ring),
+          IgnorePointer(child: ring),
         ],
       ),
     );

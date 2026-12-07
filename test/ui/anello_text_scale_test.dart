@@ -21,7 +21,7 @@ import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/screens/tags/tags_screen.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

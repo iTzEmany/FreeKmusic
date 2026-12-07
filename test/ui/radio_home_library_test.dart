@@ -6,7 +6,7 @@ import 'package:codecore/ui/screens/home/home_blocks.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

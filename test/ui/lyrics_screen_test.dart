@@ -3,7 +3,7 @@ import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

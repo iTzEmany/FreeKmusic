@@ -8,7 +8,7 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/karaoke/separation_service.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/ui/widgets/karaoke_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

@@ -9,7 +9,7 @@ import 'package:codecore/ui/widgets/play_buttons.dart';
 import 'package:codecore/ui/widgets/shrinking_header.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:codecore/providers/selection_providers.dart';

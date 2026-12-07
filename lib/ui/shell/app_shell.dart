@@ -4,7 +4,7 @@ import 'dart:ui' show DisplayFeatureType;
 
 import '../screens/share/pairing_dialogs.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kBackMouseButton, kForwardMouseButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

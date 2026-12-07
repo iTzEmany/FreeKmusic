@@ -12,7 +12,7 @@ import 'package:codecore/services/radio/radio_station.dart';
 import 'package:codecore/ui/screens/radio/radio_region_sheet.dart';
 import 'package:codecore/ui/screens/radio/radio_screen.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

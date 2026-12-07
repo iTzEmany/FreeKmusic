@@ -1,6 +1,6 @@
 import 'package:codecore/services/share/share_link.dart';
 import 'package:codecore/ui/screens/share/qr_scan_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
