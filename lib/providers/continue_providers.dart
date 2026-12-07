@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../core/constants.dart' show kEnableYoutube;
 import '../data/repositories/backup_queries.dart' show trackRefFor;
-import '../data/repositories/track_kinds.dart' show kStreamKind;
+import '../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind;
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/audio/online_entries.dart' show LanSource, isOnlineId;
 import '../services/audio/play_queue.dart' show PlayRepeat;
@@ -289,7 +289,7 @@ class _HandlerPlayer implements ContinuePlayer {
     for (final t in rows) {
       if (t.kind == kStreamKind) streams.add(addStream(t.id, keyOfStreamPath(t.path)));
     }
-    final music = [for (final t in rows) if (t.kind == 0) t];
+    final music = [for (final t in rows) if (t.kind == kMusicKind) t];
     final there = await Future.wait([for (final t in music) File(t.path).exists()]);
     await Future.wait(streams);
     return {for (var i = 0; i < music.length; i++) if (there[i]) music[i].id: music[i].path, ...out};

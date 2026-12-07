@@ -405,7 +405,7 @@ List<TrackActionGroup> trackActions(
         ),
     ]),
     TrackActionGroup(l.groupEdit, [
-      if (track.kind == 0) ...[
+      if (track.kind == kMusicKind) ...[
         TrackAction(
           Icons.image_outlined,
           l.coverChange,
@@ -474,7 +474,7 @@ List<TrackActionGroup> trackActions(
         ),
       // The file itself, not just a list: music only (episodes have their own
       // cleanup).
-      if (track.kind == 0)
+      if (track.kind == kMusicKind)
         TrackAction(Icons.delete_forever_rounded, l.deleteFromDevice, () async {
           await confirmAndDeleteTracks(outer, ref, [track]);
         }, destructive: true),

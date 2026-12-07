@@ -5,7 +5,7 @@ import '../../core/app_log.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show kStreamKind;
+import '../../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
@@ -153,7 +153,7 @@ List<TrackActionGroup> bulkActions(
 
   final music = [
     for (final t in tracks)
-      if (t.kind == 0) t,
+      if (t.kind == kMusicKind) t,
   ];
 
   Future<void> deleteFromDevice() async {
