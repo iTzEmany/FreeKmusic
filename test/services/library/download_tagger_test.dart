@@ -15,6 +15,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/delete_dir.dart';
 
 // A "file" is a JSON map of its tags; the fake reader and writer share it.
 Map<String, Object?> _tags(String path) =>
@@ -127,7 +128,7 @@ void main() {
     tagger.dispose();
     await playingStream.close();
     await db.close();
-    root.deleteSync(recursive: true);
+    await deleteDirRetrying(root);
   });
 
   // Polls the row, not the file: on Windows reading the file while it is
