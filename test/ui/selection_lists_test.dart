@@ -119,7 +119,7 @@ void main() {
     expect(meta, findsOneWidget);
     expect(tester.getTopLeft(meta).dx, tester.getTopLeft(title).dx);
     expect(find.byTooltip('Riproduci'), findsOneWidget);
-    expect(find.byTooltip('Casuale: spenta'), findsOneWidget);
+    expect(_tooltip('Casuale: spenta'), findsOneWidget);
     expect(
       tester.getTopRight(find.byTooltip('Riproduci')).dx,
       greaterThan(tester.getTopRight(title).dx),
@@ -359,3 +359,6 @@ void main() {
     await h.dispose(tester);
   });
 }
+
+// find.byTooltip cannot see a material_ui Tooltip that excludes its semantics.
+Finder _tooltip(String m) => find.byWidgetPredicate((w) => w is Tooltip && w.message == m);
