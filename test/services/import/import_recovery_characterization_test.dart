@@ -1,3 +1,5 @@
+import 'package:codecore/services/import/import_flags_store.dart';
+import 'package:codecore/data/settings/key_value_store.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -32,6 +34,7 @@ void main() {
 
   PlaylistImportService build() {
     final s = PlaylistImportService(
+      flags: ImportFlagsStore(SharedPreferencesStore.open),
       imports: imports,
       playlists: playlists,
       loadLibrary: tracks.liteEntries,
