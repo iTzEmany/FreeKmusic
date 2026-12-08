@@ -22,6 +22,7 @@ import '../radio/icy_title.dart';
 import '../../core/radio/radio_station.dart';
 import '../karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../karaoke_video/karaoke_video_gate.dart';
+import 'episode_bookmarks.dart';
 import 'listen_tracker.dart';
 import 'next_window.dart';
 import 'online_entries.dart';
@@ -314,6 +315,15 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The listening history (`plays`) is written only while this is on.
   bool recordHistory = true;
+  late final _bookmarks = EpisodeBookmarks(
+    current: () => _current,
+    position: () => _position,
+    seeking: () => _seekTo != null,
+    lengthOf: _lengthOf,
+    setResumePosition: _tracks.setResumePosition,
+    onEpisodeHeard: onEpisodeHeard,
+    onEpisodeResumed: onEpisodeResumed,
+  );
   late final _listen = ListenTracker(
     history: history,
     recordHistory: () => recordHistory,
@@ -326,8 +336,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Where a seek on a remote episode asked to go, until the player is there.
   Duration? _seekTo;
 
-  /// The track whose load or stream failed: it keeps its old bookmark.
-  int? _noSaveId;
   bool _handlingCompleted = false;
   // Set by dispose(): a load or a track end still in flight must not add to the closed streams.
   bool _disposed = false;
@@ -622,7 +630,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     // The track we are leaving keeps its place (long tracks only).
     if (!sameTrack) _listen.end();
-    _saveResume();
+    _bookmarks.save();
     _seekTo = null;
     _lastResumeSave = Duration.zero;
     // An explicit position (restoring a session) wins over the bookmark.
@@ -763,7 +771,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       }
       _resetErrors();
       _permissionReported = false;
-      _noSaveId = null;
+      _bookmarks.noSaveId = null;
       if (playNow && !_loadPaused) {
         // A karaoke video starts together with the audio (D-647): the wait looks like a stream
         // load, so a pause or ▶ meanwhile only sets the wish.
@@ -798,7 +806,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       // (the failed attempt's position 0 must not overwrite the bookmark); past that it is a failure like any other.
       if (e.interrupted && _interruptedRetries < 2) {
         _interruptedRetries++;
-        _noSaveId = track.id;
+        _bookmarks.noSaveId = track.id;
         AppLog.w('load interrupted, asking again: ${e.message}');
         await _loadCurrent(play: _playWhenReady, startAt: startAt, ended: ended, sameTrack: sameTrack, cold: cold);
         return;
@@ -1194,7 +1202,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   }) async {
     if (_disposed) return;
     if (_isQuiet(token)) {
-      _noSaveId = track?.id;
+      _bookmarks.noSaveId = track?.id;
       _stayStill('restored track not loaded: ${track?.title} ($reason)');
       return;
     }
@@ -1211,7 +1219,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       if (token != _loadToken) return;
       if (denied) {
         // D-678: no permission is not a bad file: stay paused on it, say so once.
-        _noSaveId = track.id;
+        _bookmarks.noSaveId = track.id;
         _playWhenReady = false;
         if (!_permissionReported) {
           _permissionReported = true;
@@ -1230,7 +1238,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     // What the failed track reports from here on (position 0, a seek never reached) is not a place
     // somebody listened to: its bookmark stays as it was until it plays again.
-    _noSaveId = track?.id;
+    _bookmarks.noSaveId = track?.id;
     onError(PlaybackFailure(track?.title, reason, _consecutiveErrors));
     // Idle when nothing can play any more; the count is only a bound so a repeat loop cannot spin forever.
     final allDead = _queue.items.every((i) {
@@ -1259,7 +1267,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _radioStale = false;
     _radioPausedAt = null;
     _listen.end();
-    _saveResume();
+    _bookmarks.save();
     _window?.clear();
     _loadToken++;
     await _backend.stop();
@@ -1353,7 +1361,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       return;
     }
     if (wasPlaying && s == BackendState.paused) {
-      _saveResume();
+      _bookmarks.save();
       _listen.flush();
     }
     if (s == BackendState.completed) {
@@ -1434,7 +1442,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         await _failCut(cur);
         return;
       }
-      _forgetBookmarkOfFinished();
+      _bookmarks.forgetOfFinished();
       final next = _nextInQueue(auto: true);
       final stay = _pauseAtTrackEnd;
       _pauseAtTrackEnd = false;
@@ -1458,7 +1466,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The place stays, the user is told, and the queue goes on (or stops): never stuck.
   Future<void> _failCut(Track t) async {
     AppLog.w('episode "${t.title}" stopped early at $_position');
-    _saveResume();
+    _bookmarks.save();
     await _onLoadFailure(
       PlaybackFailureReason.episodeUnavailable,
       t,
@@ -1497,24 +1505,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   int _lengthOf(Track t) =>
       t.durationMs > 0 ? t.durationMs : (_duration?.inMilliseconds ?? 0);
 
-  /// A track played to its end has no place to come back to.
-  void _forgetBookmarkOfFinished() {
-    final finished = _current;
-    if (finished == null || isStreamTrack(finished)) return;
-    if (finished.kind == kEpisodeKind) _markHeard(finished);
-    if (finished.resumePositionMs != null ||
-        _savedResume[finished.id] != null) {
-      unawaited(_writeResume(finished, null));
-    }
-  }
-
   /// The backend moved on by itself to the track prepared in the window.
   Future<void> _onAdvanced() async {
     final ended = _clock();
     _listen.end();
     final preparedFor = _window?.id;
     final prepared = _window?.consume();
-    _forgetBookmarkOfFinished();
+    _bookmarks.forgetOfFinished();
     final id = _nextInQueue(auto: true);
     // The sleep timer was set too late to stop the backend from moving on by
     // itself: the next track has started, so stop it at its very beginning.
@@ -1707,7 +1704,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         _state == BackendState.playing &&
         (p - _lastResumeSave).abs() >= kResumeSaveEvery) {
       _lastResumeSave = p;
-      _saveResume();
+      _bookmarks.save();
     }
     if (_playCounted || track == null || _state != BackendState.playing) return;
     // An online entry counts on its shadow row; radio has none (and no row yet).
@@ -1784,7 +1781,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   void _park() {
     _idleTimer = null;
     if (_disposed || _remote != null || _state == BackendState.playing) return;
-    _saveResume();
+    _bookmarks.save();
     _parked = true;
     _publish(AudioProcessingState.idle);
   }
@@ -2284,91 +2281,11 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
-  /// Stores where the current track is (only if it is long enough to matter).
-  void _saveResume() {
-    final t = _current;
-    if (t == null || isStreamTrack(t) || t.id == _noSaveId || _seekTo != null) {
-      return;
-    }
-    final length = _lengthOf(t);
-    final episode = t.kind == kEpisodeKind;
-    if (episode && episodeHeard(_position, length)) _markHeard(t);
-    final ms = resumePointFor(_position, length, episode: episode);
-    if (episode && ms != null) _markResumed(t);
-    if (ms == null &&
-        t.resumePositionMs == null &&
-        _savedResume[t.id] == null) {
-      return;
-    }
-    if (_savedResume.containsKey(t.id) && _savedResume[t.id] == ms) return;
-    unawaited(_writeResume(t, ms));
-  }
+  /// The user marked the episode [trackId] as heard by hand (see [EpisodeBookmarks.heardByHand]).
+  void episodeHeardByHand(int trackId) => _bookmarks.heardByHand(trackId);
 
-  final _heard = <int>{};
-
-  final _resumed = <int>{};
-
-  /// The user marked the episode [trackId] as heard by hand: its place is forgotten, and not
-  /// written again while this listen goes on (it would put the episode back in «Riprendi»).
-  void episodeHeardByHand(int trackId) {
-    _savedResume[trackId] = null;
-    _heard.add(trackId);
-    _resumed.remove(trackId);
-    if (_current?.id == trackId) _noSaveId = trackId;
-    unawaited(
-      _tracks.setResumePosition(trackId, null).catchError((
-        Object e,
-        StackTrace st,
-      ) {
-        AppLog.w('could not forget the place of episode $trackId', e, st);
-      }),
-    );
-  }
-
-  /// The user took the heard mark off [trackId]: this listen saves its place and ends as heard again.
-  void episodeUnheardByHand(int trackId) {
-    _heard.remove(trackId);
-    if (_noSaveId == trackId) _noSaveId = null;
-  }
-
-  void _markResumed(Track episode) {
-    if (!_resumed.add(episode.id)) return;
-    _heard.remove(episode.id);
-    _tell(onEpisodeResumed, episode, 'take the heard mark off');
-  }
-
-  /// Calls [callback]; a failure, also an asynchronous one, is logged and never reaches playback.
-  void _tell(
-    FutureOr<void> Function(int)? callback,
-    Track episode,
-    String what,
-  ) {
-    if (callback == null) return;
-    unawaited(
-      Future<void>.sync(() => callback(episode.id))
-          .catchError((Object e, StackTrace st) {
-            AppLog.w('could not $what "${episode.title}"', e, st);
-          }),
-    );
-  }
-
-  void _markHeard(Track episode) {
-    if (!_heard.add(episode.id)) return;
-    _resumed.remove(episode.id);
-    _tell(onEpisodeHeard, episode, 'mark as heard');
-  }
-
-  /// Last bookmark written per track in this session (avoids repeat writes).
-  final _savedResume = <int, int?>{};
-
-  Future<void> _writeResume(Track t, int? ms) async {
-    _savedResume[t.id] = ms;
-    try {
-      await _tracks.setResumePosition(t.id, ms);
-    } on Object catch (e, st) {
-      AppLog.w('could not save the resume position of "${t.title}"', e, st);
-    }
-  }
+  /// The user took the heard mark off [trackId].
+  void episodeUnheardByHand(int trackId) => _bookmarks.unheardByHand(trackId);
 
   Future<void> dispose() async {
     _disposed = true;
