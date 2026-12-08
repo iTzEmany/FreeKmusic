@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/app_log.dart';
+
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../core/radio/radio_station.dart';
@@ -92,9 +94,16 @@ class OnlineEntries {
 
   /// Drops the old and the surplus entries nobody refers to (see the class doc).
   void prune() {
-    final kept = keep?.call();
-    if (kept == null || _born.length < maxEntries && !_born.values.any((t) => _now().difference(t) > maxAge)) return;
     final now = _now();
+    // Cheap checks first: [keep] builds sets of the whole queue.
+    if (keep == null || _born.length < maxEntries && !_born.values.any((t) => now.difference(t) > maxAge)) return;
+    final Set<int> kept;
+    try {
+      kept = keep!();
+    } on Object catch (e, st) {
+      AppLog.w('could not read the ids in use: the registry is not pruned this time', e, st);
+      return;
+    }
     final candidates = [
       for (final e in _born.entries)
         if (!kept.contains(e.key.value) && now.difference(e.value) > grace) e,
@@ -135,6 +144,7 @@ class OnlineEntries {
     final known = _radioIds[station.id];
     if (known != null) {
       _radios[known] = RadioEntry(id: known, station: station, addedAt: _radios[known]!.addedAt);
+      _born[known] = _now(); // registered again: it gets the grace, a list may still be building
       return known;
     }
     final id = _next();

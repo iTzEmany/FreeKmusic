@@ -78,6 +78,7 @@ class PlayControls {
 
   /// [playQueue] without leaving the radio mode (the radio's own list).
   Future<void> startList(List<QueueId> ids, int index, {bool keepUser = false}) {
+    edit.forgetUndo();
     ps.source = [for (final q in ids) q.value];
     ls.deadLanHosts.clear();
     queue.setItems(ps.source!, startIndex: index, keepUser: keepUser);

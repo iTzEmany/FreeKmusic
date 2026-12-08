@@ -32,13 +32,58 @@ void main() {
     expect(e.idsOf(result('3')), isEmpty);
   });
 
-  test('the bound holds: never more than maxEntries once the grace is over', () {
+  test('the bound holds after every register, and only the surplus goes, the oldest first', () {
+    final ids = <int>[];
     for (var i = 0; i < 40; i++) {
       later(const Duration(minutes: 2));
-      e.register(result('$i'));
+      ids.add(e.register(result('$i')).value);
+      final alive = [for (var k = 0; k <= i; k++) ...e.idsOf(result('$k'))];
+      expect(alive.length, lessThanOrEqualTo(5), reason: 'after register $i');
+      expect(alive.length, i < 4 ? i + 1 : 5, reason: 'only the surplus goes, after register $i');
     }
-    final alive = [for (var i = 0; i < 40; i++) ...e.idsOf(result('$i'))];
-    expect(alive.length, lessThanOrEqualTo(5));
+    final alive = [for (var k = 0; k < 40; k++) ...e.idsOf(result('$k'))];
+    expect(alive.map((i) => i.value).toList(), ids.sublist(35)); // the oldest went first
+  });
+
+  test('a forgotten id no longer counts toward the bound', () {
+    final ids = [for (var i = 0; i < 5; i++) e.register(result('$i'))];
+    for (final id in ids.take(3)) {
+      e.forget(id);
+    }
+    later(const Duration(minutes: 5));
+    final x = e.register(result('x'));
+    expect(ids.skip(3).every((i) => e[i] != null), isTrue, reason: 'under the bound nothing else goes');
+    expect(e[x], isNotNull);
+  });
+
+  test('a station registered again gets the grace, so a list of an old and a new station survives', () {
+    const old = RadioStation(id: 'old', name: 'O', streamUrl: 'http://o');
+    const fresh = RadioStation(id: 'new', name: 'N', streamUrl: 'http://n');
+    final a = e.registerRadio(old);
+    later(const Duration(hours: 2));
+    expect(e.registerRadio(old), a);
+    final b = e.registerRadio(fresh);
+    expect(e.isRadioId(a), isTrue);
+    expect(e.isRadioId(b), isTrue);
+  });
+
+  test('a keep that throws does not make register throw, and nothing is pruned that time', () {
+    final old = e.register(result('old'));
+    later(const Duration(hours: 2));
+    e.keep = () => throw StateError('boom');
+    expect(() => e.register(result('n')), returnsNormally);
+    expect(e[old], isNotNull);
+  });
+
+  test('keep is not asked while under the bound and nothing is old', () {
+    var asked = 0;
+    e.keep = () {
+      asked++;
+      return {};
+    };
+    e.register(result('a'));
+    e.register(result('b'));
+    expect(asked, 0);
   });
 
   test('what is younger than the grace is never pruned, even over the bound', () {

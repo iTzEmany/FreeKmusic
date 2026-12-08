@@ -35,15 +35,22 @@ class QueueEditor {
   final void Function(Track track) trackChanged;
 
   List<int>? _sourceBeforeClear;
-  List<int>? _itemsBeforeClear;
+  Set<int> _undoIds = {};
+
+  /// The undo of «Svuota» or of a removal is no longer possible (a new list starts, or the undo
+  /// was used or refused): what it pinned in the registry is let go.
+  void forgetUndo() {
+    _sourceBeforeClear = null;
+    _undoIds = {};
+  }
 
   /// The ids still in use: the queue, the current track, the list playback came from and what an
-  /// undo of «Svuota» brings back. `OnlineEntries` never drops these.
+  /// undo of «Svuota» or of a removal brings back (until the next new list). `OnlineEntries` never drops these.
   Set<int> get inUse => {
         ...queue.items,
         ...?ps.source,
         ...?_sourceBeforeClear,
-        ...?_itemsBeforeClear,
+        ..._undoIds,
         if (queue.currentId != null) queue.currentId!,
         if (ps.current != null) ps.current!.id,
       };
@@ -72,7 +79,10 @@ class QueueEditor {
     return id;
   }
 
-  Future<void> removeFromQueue(int index) => _afterRemove(queue.removeAt(index));
+  Future<void> removeFromQueue(int index) {
+    if (index >= 0 && index < queue.items.length) _undoIds = {..._undoIds, queue.items[index]};
+    return _afterRemove(queue.removeAt(index));
+  }
 
   /// Takes every occurrence of [ids] out of the queue and out of the list playback started from
   /// (so «Svuota» never builds them again), for tracks about to be deleted from disk. When the
@@ -137,7 +147,10 @@ class QueueEditor {
 
   /// Takes the first occurrence of [id] out of the queue (not out of
   /// the list playback started from); when it was the playing one the next is loaded.
-  Future<void> removeQueueId(QueueId id) => _afterRemove(queue.removeId(id.value));
+  Future<void> removeQueueId(QueueId id) {
+    _undoIds = {..._undoIds, id.value};
+    return _afterRemove(queue.removeId(id.value));
+  }
 
   void moveInQueue(int from, int to) {
     queue.move(from, to);
@@ -151,7 +164,7 @@ class QueueEditor {
     final before = queue.saveState();
     queue.rebuildUpcoming(null);
     _sourceBeforeClear = ps.source;
-    _itemsBeforeClear = List.of(queue.items);
+    _undoIds = {...before.ids};
     ps.source = null;
     _changed();
     return before;
@@ -161,9 +174,11 @@ class QueueEditor {
   /// to the queue since the clear stays, after the restored entries.
   void restoreQueue(QueueState state) {
     final added = queue.items.sublist(queue.currentIndex + 1);
-    if (!queue.restoreState(state)) return;
-    ps.source = _sourceBeforeClear;
-    _itemsBeforeClear = null;
+    final source = _sourceBeforeClear;
+    final ok = queue.restoreState(state);
+    forgetUndo();
+    if (!ok) return;
+    ps.source = source;
     for (final id in added) {
       queue.insertAt(queue.items.length, id);
     }
