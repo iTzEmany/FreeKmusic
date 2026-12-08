@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/services/audio/audio_backend.dart';
 import 'package:codecore/services/audio/online_entries.dart';
@@ -132,5 +133,48 @@ void main() {
     expect(radio.wentStale(), isFalse);
     clock = clock.add(const Duration(seconds: 31));
     expect(radio.wentStale(), isTrue);
+  });
+
+  group('reconnect logs every failure (F-1112)', () {
+    late List<String> logged;
+    late DebugPrintCallback before;
+    setUp(() {
+      logged = [];
+      before = debugPrint;
+      debugPrint = (m, {wrapWidth}) => logged.add(m ?? '');
+    });
+    tearDown(() => debugPrint = before);
+
+    test('a failure before the load is logged and does not escape', () async {
+      var calls = 0;
+      final r = RadioSession(
+        backend: backend,
+        queue: queue,
+        online: () => online,
+        nowPlaying: () => entry,
+        queueRadio: () => entry,
+        loadToken: () => token,
+        startList: (ids, i) async {},
+        publishLoading: () {
+          if (calls++ == 0) throw StateError('publish failed');
+        },
+        goIdle: () {},
+        onFailure: (_) {},
+        onAirChanged: () {},
+        now: () => clock,
+      );
+      await r.reconnect(entry, token);
+      expect(logged.any((l) => l.contains('radio reconnection failed') && l.contains('publish failed')), isTrue);
+      r.cancelTimers();
+    });
+
+    test('a failure of a load that is no longer current is logged too', () async {
+      backend.failing.add(entry.station.streamUrl);
+      final done = radio.reconnect(entry, token);
+      token++;
+      await done;
+      expect(logged.any((l) => l.contains('radio reconnection failed')), isTrue);
+      expect(loadings, 1); // no new attempt for a stale load
+    });
   });
 }

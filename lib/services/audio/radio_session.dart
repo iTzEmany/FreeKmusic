@@ -192,10 +192,12 @@ class RadioSession {
     });
   }
 
+  /// Opens the stream again. Whatever goes wrong is logged (F-1112), also for a
+  /// load that is no longer current: nothing escapes to the timer or to play().
   Future<void> reconnect(RadioEntry radio, int token) async {
     busy = true;
-    publishLoading();
     try {
+      publishLoading();
       await backend.loadUri(streamUri(radio.station));
       if (token != loadToken()) return;
       busy = false;
@@ -203,10 +205,14 @@ class RadioSession {
       _pausedAt = null;
       await backend.play();
     } on Object catch (e, st) {
-      if (token != loadToken()) return;
       AppLog.w('radio reconnection failed', e, st);
+      if (token != loadToken()) return;
       busy = false;
-      scheduleRetry(radio, token);
+      try {
+        scheduleRetry(radio, token);
+      } on Object catch (e2, st2) {
+        AppLog.w('radio: could not schedule a new attempt', e2, st2);
+      }
     }
   }
 
