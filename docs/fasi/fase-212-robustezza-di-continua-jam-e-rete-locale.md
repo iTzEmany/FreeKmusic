@@ -33,3 +33,4 @@ Una Jam a distanza con un amico vero.
 
 ## Note di deviazione
 - Bug preesistenti di `accept` (`hub_offers.dart`) trovati nel passo 206, rimasti com'erano nel refactor: due `accept` in contemporanea scaricano due volte; annullare sull'ultimo elemento dà comunque «done»; `decline` non controlla lo stato dell'offerta; una `LanException` a metà file non invia «done» al mittente.
+- Ricezione manuale con PIN (prova a due telefoni del passo 206): dopo un collegamento fallito (PIN errato o blocco) la pagina mostra l'errore ma tiene la lista «Connesso a …» e il tasto di download del collegamento precedente; nessuna riga di log quando l'accesso HTTPS col PIN riesce (aggiungerla aiuta le prove).

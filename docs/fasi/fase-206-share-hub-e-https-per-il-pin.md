@@ -35,7 +35,7 @@ Codice: `lib/providers/share_hub.dart`, `lib/services/share/lan_server.dart:162,
   - Passi: potatura dopo la finestra di blocco.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/share/lan_test.dart` + `flutter analyze`
   - Fatto quando: la mappa non cresce oltre il tetto in un test con 10 000 IP.
-- [ ] 206.6 Prova a due telefoni e documento d'area (F-103)
+- [x] 206.6 Prova a due telefoni e documento d'area (F-103)
   - File: `../architettura/sync-backup-jam.md` (HTTPS, hub), `../99-rischi-e-fallback.md` se cambia un rischio.
   - Passi: Mi A3 + Redmi (solo l'app, volume 0) con un APK `v1.9.0`: collegamento manuale con PIN in entrambi i versi; ripulire.
   - Comando mirato: prova adb + `python3 scripts/check_docs_links.py`
@@ -48,4 +48,4 @@ Codice: `lib/providers/share_hub.dart`, `lib/services/share/lan_server.dart:162,
 Un collegamento manuale con PIN fra due dispositivi tuoi.
 
 ## Note di deviazione
-(vuoto)
+- 206.6 (8/12): prova su Mi A3 + Redmi riuscita in quattro versi: nuovo↔1.9.0 in HTTP con `X-Pin`, nuovo↔nuovo in HTTPS (solo la porta TLS usata), PIN errato rifiutato, blocco dopo 5 errori per circa 60 s. Due difetti minori preesistenti annotati nelle fasi 212 e 223. Limite noto: un intermediario attivo può indovinare offline il PIN (D-981).
