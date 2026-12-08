@@ -18,6 +18,7 @@ import 'import_candidate.dart';
 import 'import_chain.dart';
 import 'import_crash.dart';
 import 'import_flags_store.dart';
+import 'import_matching.dart';
 import 'import_diff.dart';
 import 'eta_estimator.dart';
 import 'import_options.dart';
@@ -111,6 +112,13 @@ class PlaylistImportService {
       Duration(minutes: 60),
     ],
   }) {
+    matching = ImportMatching(
+      imports: imports,
+      youtube: youtube,
+      loadLibrary: loadLibrary,
+      thresholds: thresholds,
+      searchGap: searchGap,
+    );
     _sub = settled.listen((i) => unawaited(_onSettled(i)));
   }
 
@@ -147,8 +155,6 @@ class PlaylistImportService {
   /// Cut-offs read at each search, so a change in the settings applies at once.
   final MatchThresholds Function()? thresholds;
 
-  MatchThresholds get _cutoffs => thresholds?.call() ?? const MatchThresholds();
-
   /// Drops cached search answers; called when a chosen video proved unavailable.
   final void Function(List<String> queries)? forgetSearches;
 
@@ -164,6 +170,7 @@ class PlaylistImportService {
   /// pauses (an import left alone at night must not stop at the first error).
   final List<Duration> networkBackoff, rateLimitBackoff;
 
+  late final ImportMatching matching;
   final _events = StreamController<ImportEvent>.broadcast();
   late final StreamSubscription<DownloadItem> _sub;
   bool _looping = false;
@@ -627,7 +634,7 @@ class PlaylistImportService {
     if (_looping) return;
     _looping = true;
     try {
-      final library = LibraryIndex(await loadLibrary());
+      final library = await matching.loadIndex();
       while (!_disposed) {
         final wait = _wait;
         if (wait != null) {
@@ -729,7 +736,7 @@ class PlaylistImportService {
       return;
     }
     // Approved in the plan screen: the choice is already made, no search.
-    final approved = _approvedChoice(item);
+    final approved = matching.approvedChoice(item);
     if (approved != null) {
       await _queueDownload(
         row,
@@ -743,17 +750,7 @@ class PlaylistImportService {
       _setStep(importId, row.index, ImportStepKind.searching);
       final MatchDecision decision;
       try {
-        // A sure match by ISRC comes first: it is one quick request. Songs
-        // from one album are then looked up on the album page, one search for
-        // all of them; only a sure match counts there, the rest goes the
-        // usual way.
-        decision = await searchRow(
-          row,
-          youtube,
-          thresholds: () => _cutoffs,
-          gap: searchGap,
-          afterIsrc: () => _fromAlbum(importId, row),
-        );
+        decision = await matching.search(importId, row);
       } finally {
         _setStep(importId, row.index, null);
       }
@@ -802,88 +799,6 @@ class PlaylistImportService {
       return;
     }
     await Future<void>.delayed(searchGap);
-  }
-
-  // ---- albums -------------------------------------------------------------
-
-  /// Rows that must share an album before it is worth looking the album up.
-  static const albumMinRows = 3;
-
-  final _albumCounts = <int, Map<String, int>>{};
-  final _albumTracks = <String, Future<List<YtResult>>>{};
-
-  String _albumKey(ImportRow r) => matchKey(r.album ?? '');
-
-  Future<Map<String, int>> _countAlbums(int importId) async {
-    final counts = <String, int>{};
-    for (final it in await imports.items(importId)) {
-      if (it.state != ImportItemStatus.pending) continue;
-      final k = _albumKey(it.toRow());
-      if (k.isNotEmpty) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }
-
-  Future<MatchDecision?> _fromAlbum(int importId, ImportRow row) async {
-    final key = _albumKey(row);
-    if (key.isEmpty) return null;
-    final counts = _albumCounts[importId] ??= await _countAlbums(importId);
-    if ((counts[key] ?? 0) < albumMinRows) return null;
-    final id = '$importId|$key';
-    final tracks = await (_albumTracks[id] ??= _loadAlbum(row)
-        .catchError((Object e) {
-          // A rate limit must be retried after the wait, not remembered.
-          if (e is YtException && e.kind == YtErrorKind.rateLimited) {
-            _albumTracks.remove(id);
-            throw e;
-          }
-          // The album page is only a shortcut: without it each song is looked
-          // up on its own (a page that took too long used to pause the import).
-          AppLog.w('import: album page for "${row.album}" not read', e);
-          return const <YtResult>[];
-        }));
-    // On an album page the song is the one with the same title; a similar
-    // title (the next track) must not win on artist and length alone.
-    final want = songKey(row.title);
-    final same = [
-      for (final t in tracks)
-        if (songKey(t.title) == want) t,
-    ];
-    if (same.isEmpty) return null;
-    final d = decide(row, same, thresholds: _cutoffs);
-    return d.kind == MatchKind.sure ? d : null;
-  }
-
-  /// The tracks of the album [row] belongs to, or none when the best album
-  /// found is not the one named in the file.
-  Future<List<YtResult>> _loadAlbum(ImportRow row) async {
-    final album = row.album!;
-    final hits = await youtube.searchAlbums(
-      '${row.primaryArtist} $album',
-      limit: 3,
-    );
-    if (hits.isEmpty) return const [];
-    await Future<void>.delayed(searchGap);
-    final tracks = await youtube.albumTracks(hits.first.id);
-    final name = matchKey(tracks.isEmpty ? '' : tracks.first.album ?? '');
-    final want = matchKey(album);
-    final same =
-        name.isNotEmpty &&
-        (name == want || name.contains(want) || want.contains(name));
-    await Future<void>.delayed(searchGap);
-    return same ? tracks : const [];
-  }
-
-  /// A row put back to «pending» by [startPlanned] still carries the candidates
-  /// it was planned with; its chosen video is the one to download.
-  ImportCandidate? _approvedChoice(PlaylistImportItem item) {
-    final id = item.videoId;
-    if (id == null || item.candidates == null) return null;
-    final all = decodeCandidates(item.candidates);
-    for (final c in all) {
-      if (c.id == id) return c;
-    }
-    return all.isEmpty ? null : all.first;
   }
 
   // ---- planning -----------------------------------------------------------
@@ -1207,10 +1122,7 @@ class PlaylistImportService {
       return true;
     }
     await imports.setStatus(importId, ImportStatus.finished);
-    // The album pages read for this block serve no other: a long import in
-    // blocks would keep every one of them for the session.
-    _albumCounts.remove(importId);
-    _albumTracks.removeWhere((k, _) => k.startsWith('$importId|'));
+    matching.forgetAlbums(importId);
     // In memory while the app stays open; from the blocks' names after a
     // restart, so the chain goes on without the user resuming every block.
     final next = _nextBlock.remove(importId) ?? await _nextBlockOf(importId);
