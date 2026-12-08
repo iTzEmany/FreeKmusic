@@ -326,8 +326,8 @@ class RemoteJamGuest implements JamGuestLink {
   void _onJoining(JamMessage msg) {
     final c = _accept;
     if (c == null || c.isCompleted) return;
-    switch (msg.type) {
-      case JamMsg.accept:
+    switch (msg) {
+      case JamAcceptMsg():
         // The host's list becomes the reserve of the bridge.
         final list = _bridge!.brokers;
         for (final b in msg.brokers) {
@@ -335,23 +335,32 @@ class RemoteJamGuest implements JamGuestLink {
         }
         _phase = _Phase.running;
         _lastHeard = _lastPing = _lastSync = _now();
-        _apply(msg.state!);
-        _befriend(msg.body);
+        _apply(msg.state);
+        _befriend(msg);
         c.complete(JamJoinOutcome.accepted);
-      case JamMsg.no:
-        c.complete(
-          msg.body['why'] == 'busy'
-              ? JamJoinOutcome.busy
-              : JamJoinOutcome.declined,
-        );
+      case JamNoMsg():
+        c.complete(msg.busy ? JamJoinOutcome.busy : JamJoinOutcome.declined);
+      // Not for this phase (host-to-guest) or never opened by a guest channel.
+      case JamStateMsg() ||
+          JamResultMsg() ||
+          JamPingMsg() ||
+          JamByeMsg() ||
+          JamTimeMsg() ||
+          JamCmdMsg() ||
+          JamGPingMsg() ||
+          JamSyncMsg() ||
+          JamLeaveMsg() ||
+          JamFriendMsg() ||
+          JamGTimeMsg():
+        break;
     }
   }
 
   /// Saves the host as a friend and sends our `AK` (nobody gives it before the accept).
-  void _befriend(Map<String, Object?> accept) {
-    final f = friends, ch = _channel, ak = unb64u(accept['ak']);
-    if (f == null || ch == null || ak == null) return;
-    final id = accept['host'] as String, name = accept['name'] as String;
+  void _befriend(JamAcceptMsg accept) {
+    final f = friends, ch = _channel, ak = accept.ak;
+    if (f == null || ch == null) return;
+    final id = accept.host, name = accept.name;
     final fkp = Uint8List.fromList(ch.keys.fkp.bytes), recognised = _recognisedId;
     unawaited(() async {
       try {
@@ -374,14 +383,13 @@ class RemoteJamGuest implements JamGuestLink {
     _lastHeard = _now();
     _syncAt = null;
     _silent = false;
-    switch (msg.type) {
-      case JamMsg.state:
-        _apply(msg.state!);
-      case JamMsg.result:
-        final req = msg.body['req'] as String;
-        final c = _pending.remove(req);
+    switch (msg) {
+      case JamStateMsg():
+        _apply(msg.state);
+      case JamResultMsg():
+        final c = _pending.remove(msg.req);
         if (c == null) break;
-        final err = msg.body['err'];
+        final err = msg.err;
         final s = _state;
         // The new state itself comes as STATE: here only whether it worked.
         c.complete(
@@ -393,16 +401,24 @@ class RemoteJamGuest implements JamGuestLink {
               ? const JamResult.fail(JamError.invalid)
               : JamResult.ok(s),
         );
-      case JamMsg.ping:
+      case JamPingMsg():
         // A STATE we never got: ask for it.
-        if ((msg.body['v'] as int) > (_state?.version ?? -1)) _sync();
-      case JamMsg.bye:
+        if (msg.v > (_state?.version ?? -1)) _sync();
+      case JamByeMsg():
         _markLost();
-      case JamMsg.time:
-        final t0 = msg.body['t0'] as int;
-        for (final c in _probes.remove(t0) ?? <Completer<int?>>[]) {
-          c.complete(msg.body['t'] as int);
+      case JamTimeMsg():
+        for (final c in _probes.remove(msg.t0) ?? <Completer<int?>>[]) {
+          c.complete(msg.t);
         }
+      case JamAcceptMsg() ||
+          JamNoMsg() ||
+          JamCmdMsg() ||
+          JamGPingMsg() ||
+          JamSyncMsg() ||
+          JamLeaveMsg() ||
+          JamFriendMsg() ||
+          JamGTimeMsg():
+        break;
     }
     _refreshLink();
   }

@@ -381,12 +381,12 @@ class JamBridgeHost {
     final m = ch.open(bytes);
     if (m == null) return;
     host.touch(id);
-    switch (m.type) {
-      case JamMsg.cmd:
-        final r = host.apply(m.command!, from: id);
+    switch (m) {
+      case JamCmdMsg():
+        final r = host.apply(m.command, from: id);
         _onChanges();
         final result = {
-          'req': m.body['req'],
+          'req': m.req,
           if (r.isOk) 'v': r.state!.version else 'err': r.error!.name,
         };
         final v = r.isOk ? r.state!.version : -1;
@@ -403,20 +403,31 @@ class JamBridgeHost {
         } else {
           _send(ch, JamMsg.result, result);
         }
-      case JamMsg.sync:
+      case JamSyncMsg():
         final st = host.state;
-        if (st != null && (m.body['v'] as int) < st.version) {
+        if (st != null && m.v < st.version) {
           _has[id] = -1; // the guest lacks it, whatever we believed
           _sendState([id]);
         } else {
           _send(ch, JamMsg.ping, {'v': st?.version ?? 0, 't': _ms}); // alive
         }
-      case JamMsg.leave:
+      case JamLeaveMsg():
         host.removeMember(id);
-      case JamMsg.friend:
-        _befriend(id, ch, m.body['ak'] as String);
-      case JamMsg.gTime:
-        _send(ch, JamMsg.time, {'t0': m.body['t0'], 't': _ms});
+      case JamFriendMsg():
+        _befriend(id, ch, m.ak);
+      case JamGTimeMsg():
+        _send(ch, JamMsg.time, {'t0': m.t0, 't': _ms});
+      // GPING needs no action here (touch above); host-to-guest types are never
+      // opened by a host channel.
+      case JamGPingMsg() ||
+          JamAcceptMsg() ||
+          JamStateMsg() ||
+          JamResultMsg() ||
+          JamPingMsg() ||
+          JamNoMsg() ||
+          JamByeMsg() ||
+          JamTimeMsg():
+        break;
     }
   }
 
@@ -491,9 +502,9 @@ class JamBridgeHost {
   }
 
   /// The guest's `AK` came after the ACCEPT: both sides save each other (R-143).
-  void _befriend(String id, JamChannel ch, String akText) {
-    final f = friends, ak = unb64u(akText);
-    if (f == null || ak == null) return;
+  void _befriend(String id, JamChannel ch, Uint8List ak) {
+    final f = friends;
+    if (f == null) return;
     // A saved entry changes only for a guest that proved it is that friend; one
     // removed since the proof (the user dropped it mid-session) does not come back.
     final proven = _proven[ch] == true, saved = f.byId(id) != null;
