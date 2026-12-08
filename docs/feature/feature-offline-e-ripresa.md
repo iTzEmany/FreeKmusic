@@ -5,7 +5,7 @@ collegando l'auto o le cuffie Bluetooth scelte la musica riparte dall'ultima cod
 Per chi: l'utente che ascolta in streaming e poi si trova senza rete (auto, viaggio), su telefono e desktop (ripresa solo Android). Perché ora: sono le due idee nuove di valore alto.
 
 Kickoff del 2026-11-30 (idee I-10, I-11 in `docs/ideas.md`). Decisioni: D-790…D-792, D-798, D-802 in `docs/decisioni.md`.
-Codice di partenza: `DownloadQueue` (`lib/services/online/download_queue.dart`), cache dello streaming (`lib/services/stream/stream_cache.dart`, D-67, D-81, D-84),
+Codice di partenza: `DownloadQueue` (`lib/services/online/ytdlp/download_queue.dart`), cache dello streaming (`lib/services/stream/stream_cache.dart`, D-67, D-81, D-84),
 `lib/core/network_kind.dart` (rete a consumo), `lib/services/memory/disk_space.dart`, liste di `media_browse_tree.dart`, daylist (`lib/services/daylist/`),
 `MainActivity.kt` (`AudioDeviceCallback`, ascoltatore A2DP), `lib/services/audio/bluetooth_outputs.dart`, ripresa della coda in `codecore_audio_handler.dart`.
 Ricerca sui limiti di Android (30/11): appunti del kickoff; i punti non verificati sono passi di verifica nelle fasi.

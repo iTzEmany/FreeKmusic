@@ -10,25 +10,37 @@ Regola base: nessuna telemetria. Si va in rete solo da azioni dell'utente o da a
 
 Tutti in `lib/services/` salvo diversa indicazione.
 
+`lib/services/online/` non ha file nella radice, solo sottocartelle (fase 201, F-109); i test stanno nelle cartelle gemelle `test/services/online/<sotto>/`:
+
+| Cartella | Contenuto |
+|---|---|
+| `catalog/` | Fonti di catalogo e di testi: Deezer (`deezer_*`), iTunes, Apple RSS, MusicBrainz, Wikipedia, Discogs, AcoustID, InnerTube, `ytm_*`, `lrclib`/`lyrics_ovh`/`netease` e `lyrics_chain`, `catalog_cache`, `cover_fetcher`, `chart_genres`, link e collezioni esterne (`external_*`, `collection_matcher`, `spotify_embed_reader`), `curiosity_*`, `library_overlap` |
+| `ytdlp/` | yt-dlp e download: `YoutubeService` e le sue realizzazioni (Android, processo, `CachedYoutubeService`), `yt_dlp_*`, `youtube_urls`, `DownloadQueue`, `DownloadIndex`, `album_download_plan`, `vanished_tracks` |
+| `enrich/` | Arricchimento e riconoscimento: `enrich_*`, `enrichment_*`, `metadata_resolver`, crediti, `second_opinion`, `channel_detector`, `track_recognizer`, `quiet_enricher`, `recog_pass_query` |
+| `search/` | Ricerca: `smart_search`, `query_*`, `merge_results`, `row_search`, `search_cache`, `direct_search_service`, filtri karaoke, `shared_text`, `short_link_resolver`, `synthetic_track` |
+| `net/` | Rete condivisa dalle altre quattro: `http_client`, `request_budget`, `budgeted_call`, `retry_policy`, `source_cooldown`, `update_checker` |
+
+Fuori da `online/`: `files/media_publisher.dart` e `lyrics/lyrics_translator(_mlkit).dart`. Nelle tabelle sotto un nome di file senza cartella sta nella cartella della riga o in quella indicata sopra.
+
 | Cosa | Dove |
 |---|---|
-| Servizio YouTube | `online/youtube_service.dart` (`YoutubeService`, `YtResult` con `indexKey`, `MediaSource {youtube, soundcloud}`), `createYtDlpService()`, `ytDlpServiceProvider`, `youtubeServiceProvider` (`DirectSearchService(ytDlp, InnerTubeClient, catalog: ytmCatalog)`), `CachedYoutubeService` |
-| yt-dlp | `online/android_yt_dlp_service.dart` (canale `codecore/ytdlp`, `searchTimeout` 45 s), `YtDlpProcessService` (desktop), `yt_dlp_updater`, `yt_dlp_args`, `yt_dlp_version`, `update_checker`; `videoUrl` (Android: `NewPipeUrl.videoUrl`, poi canale `ytdlpVideoUrl` con `videoOnlyFormat`; desktop: `buildVideoUrlArgs`) |
+| Servizio YouTube | `online/ytdlp/youtube_service.dart` (`YoutubeService`, `YtResult` con `indexKey`, `MediaSource {youtube, soundcloud}`), `createYtDlpService()`, `ytDlpServiceProvider`, `youtubeServiceProvider` (`DirectSearchService(ytDlp, InnerTubeClient, catalog: ytmCatalog)`), `CachedYoutubeService` |
+| yt-dlp | `online/ytdlp/android_yt_dlp_service.dart` (canale `codecore/ytdlp`, `searchTimeout` 45 s), `YtDlpProcessService` (desktop), `yt_dlp_updater`, `yt_dlp_args`, `yt_dlp_version`, `update_checker`; `videoUrl` (Android: `NewPipeUrl.videoUrl`, poi canale `ytdlpVideoUrl` con `videoOnlyFormat`; desktop: `buildVideoUrlArgs`) |
 | Catalogo YTM | `InnerTubeClient`, `YtmCatalog`, `CatalogCache`, `SearchCache` |
-| Limiti | `online/request_budget.dart` (`WindowLimiter`), `source_cooldown.dart` (`SourceCooldown`), `budgeted_call.dart` (`budgetedYtm`), `retry_policy`, `shuffle_plus/radio_gate.dart` (`RadioGate`) |
-| Ricerca | `online/smart_search.dart` (`SmartSearch`, `SearchNotice`), `query_intent.dart` (`QueryKind {listing, video, album, text, external}`), `youtube_urls.dart`, `merge_results`, `query_match`, `query_cleaner`; `SmartSearch.run(videoOnly:)` |
-| Link | `online/external_links.dart` (`ExternalService {deezer, spotify}`, `parseExternalLink`, `isShortLink`), `short_link_resolver`, `external_collection.dart` (`ExternalCollection`, `ExternalTrack`, `ExternalReader`, `TrackMatch`), `spotify_embed_reader`, `deezer_client` (`DeezerCollectionReader`), `deezer_gw_client`, `collection_matcher.dart` (`CollectionMatcher`), `shared_text.dart` (`routeSharedText`) |
+| Limiti | `online/net/request_budget.dart` (`WindowLimiter`), `source_cooldown.dart` (`SourceCooldown`), `budgeted_call.dart` (`budgetedYtm`), `retry_policy`, `shuffle_plus/radio_gate.dart` (`RadioGate`) |
+| Ricerca | `online/search/smart_search.dart` (`SmartSearch`, `SearchNotice`), `query_intent.dart` (`QueryKind {listing, video, album, text, external}`), `youtube_urls.dart`, `merge_results`, `query_match`, `query_cleaner`; `SmartSearch.run(videoOnly:)` |
+| Link | `online/catalog/external_links.dart` (`ExternalService {deezer, spotify}`, `parseExternalLink`, `isShortLink`), `short_link_resolver`, `external_collection.dart` (`ExternalCollection`, `ExternalTrack`, `ExternalReader`, `TrackMatch`), `spotify_embed_reader`, `deezer_client` (`DeezerCollectionReader`), `deezer_gw_client`, `collection_matcher.dart` (`CollectionMatcher`), `shared_text.dart` (`routeSharedText`) |
 | Provider link/Shazam | `providers/online_collection_providers.dart` (`OnlineCollectionRef`, `onlineCollectionProvider`, `CollectionPage`), `providers/shazam_providers.dart` |
-| Stream e cache | `stream/` (`stream_preparer`, `stream_promoter`, `stream_cache`, `stream_key`, `stream_enrich_trigger`), `online/download_index.dart` |
+| Stream e cache | `stream/` (`stream_preparer`, `stream_promoter`, `stream_cache`, `stream_key`, `stream_enrich_trigger`), `online/ytdlp/download_index.dart` |
 | Arricchimento | `online/enrich_parts`, `enrich_gather`, `enrich_engine`, `enrich_commit`, `enrich_runner`, `enrich_completer`, `enrich_writer`, `enrichment_service`, `quiet_enricher`, `metadata_resolver`, `cover_fetcher`, `second_opinion`, `credits_enricher`, `curiosity_service`, `curiosity_finder` |
 | Client dati | `wikipedia_client`, `itunes_client`, `deezer_client`, `musicbrainz_client`, `discogs_client`, `acoustid_client` |
 | Riconoscimento | `recognition/` (`TrackRecognizer`, `track_identity`, `channel_detector`, `cover_detector`, `video_id`) |
-| Testi | `online/lyrics_chain.dart` (`LyricsChain`), `lyrics/` (`lrc_parser`, `lyrics_translator(_mlkit)`, `romanization_resolver`, `hangul_romanizer`, `pinyin_dictionary`, `cedict_download`); `karaokeLyricsQuery`, `LyricsChain.find(ignoreDuration:)` |
-| Video karaoke | `karaoke_video/` (`karaoke_video.dart`: `isKaraokeVideo`, `karaokeVideoId`; `karaoke_video_source.dart`: `KaraokeVideoStream`, `KaraokeVideoSource`; `karaoke_video_cache.dart`: `KaraokeVideoCache`), `online/karaoke_filter.dart` (`karaokeResults`), `online/karaoke_channels.dart` (`kKnownKaraokeChannels`), `providers/karaoke_video_cache_providers.dart` |
+| Testi | `online/catalog/lyrics_chain.dart` (`LyricsChain`), `lyrics/` (`lrc_parser`, `lyrics_translator(_mlkit)`, `romanization_resolver`, `hangul_romanizer`, `pinyin_dictionary`, `cedict_download`); `karaokeLyricsQuery`, `LyricsChain.find(ignoreDuration:)` |
+| Video karaoke | `karaoke_video/` (`karaoke_video.dart`: `isKaraokeVideo`, `karaokeVideoId`; `karaoke_video_source.dart`: `KaraokeVideoStream`, `KaraokeVideoSource`; `karaoke_video_cache.dart`: `KaraokeVideoCache`), `online/search/karaoke_filter.dart` (`karaokeResults`), `online/search/karaoke_channels.dart` (`kKnownKaraokeChannels`), `providers/karaoke_video_cache_providers.dart` |
 | Nuove uscite | `releases/` (`ReleaseCheckController`, `release_checker`, `check_schedule`, `auto_follow_service`, `release_diff`, `release_notification_text`) |
 | Radio | `radio/` (`RadioBrowserClient`, `RadioCatalog`, `radio_prefs`, `near_you`, `icy_title`, `saved_refresh`), `data/repositories/radio_repository.dart` |
 | Provider enrich | `providers/enrich_completer_providers`, `recognition_providers`, `second_opinion_providers` |
-| Aggiornamento dall'app | `update/update_target.dart` (`detectUpdateTarget`, `pickUpdateAsset`, `selfInstalls`), `update/update_installer.dart`, `update/android_update.dart`, `update/desktop_update.dart`; `providers/update_providers.dart`; `online/update_checker.dart` (`UpdateInfo`, `UpdateAsset` con nome, URL, dimensione, `digest`) |
+| Aggiornamento dall'app | `update/update_target.dart` (`detectUpdateTarget`, `pickUpdateAsset`, `selfInstalls`), `update/update_installer.dart`, `update/android_update.dart`, `update/desktop_update.dart`; `providers/update_providers.dart`; `online/net/update_checker.dart` (`UpdateInfo`, `UpdateAsset` con nome, URL, dimensione, `digest`) |
 | Android | `android/app/src/{full,lite}/kotlin/com/codecore/player/YtDlpChannel.kt`, `full/.../NewPipeUrl.kt`, `main/.../IncomingBridge.kt` |
 
 ## Come funziona
@@ -103,7 +115,7 @@ Tutti in `lib/services/` salvo diversa indicazione.
 `LyricsChain`: LRCLIB, poi NetEase per i sincronizzati (`romalrc` per la romanizzazione), poi lyrics.ovh (D-111). Romanizzazione in `services/lyrics/` (hangul, pinyin con CC-CEDICT scaricato al primo uso dalla release `data-cedict-2026-11-08`). Traduzione con `google_mlkit_translation`. Brani strumentali (`track_enrich.instrumental`, da LRCLIB `instrumental: true` o dal titolo, D-684): niente ricerca dei testi né separazione karaoke, la vista mostra «Brano strumentale». `handWrittenLyrics` non equivale a `byUser` (D-482).
 
 ### Video karaoke (fase 131, D-631..D-639, D-646, D-649, D-651, D-661)
-- **Cerca**: quarto filtro `SourceFilter.karaoke`, solo con `kEnableYoutube`. Fa una richiesta nuova (`SmartSearch.run(videoOnly:)`, «karaoke» aggiunto alla query, chiave di cache con `|v`); gli altri tre guardano le righe già presenti. `karaokeResults` tiene i titoli con «karaoke», toglie reaction e cover/live solo se sono un'etichetta e non una parola del titolo, e mette prima i canali noti (`kKnownKaraokeChannels` in `online/karaoke_channels.dart`). Un link incollato non si filtra.
+- **Cerca**: quarto filtro `SourceFilter.karaoke`, solo con `kEnableYoutube`. Fa una richiesta nuova (`SmartSearch.run(videoOnly:)`, «karaoke» aggiunto alla query, chiave di cache con `|v`); gli altri tre guardano le righe già presenti. `karaokeResults` tiene i titoli con «karaoke», toglie reaction e cover/live solo se sono un'etichetta e non una parola del titolo, e mette prima i canali noti (`kKnownKaraokeChannels` in `online/search/karaoke_channels.dart`). Un link incollato non si filtra.
 - **Riconoscimento**: è un video karaoke un brano in streaming YouTube (`online:youtube:<id>` o riga ombra `stream:youtube:<id>`) con «karaoke» nel titolo (`isKaraokeVideo`, `karaokeVideoId`). YTM e video condividono `youtube:`: anche un «... karaoke» di YTM mostra il video (D-646). Scaricato o locale: niente video (D-636).
 - **Indirizzo**: `videoUrl` dà solo il video, 360p e al massimo 480p, avc1 se c'è. Android: NewPipe (`NewPipeUrl.videoUrl`), poi yt-dlp `-g` dal canale `ytdlpVideoUrl` con `videoOnlyFormat`. Desktop: yt-dlp (`buildVideoUrlArgs`). `expires` viene dal parametro `expire`. Nel lite risponde `toolMissing`.
 - **Cache**: `KaraokeVideoCache` scarica con `dio` in `StreamCache` con chiave `video:karaoke:youtube:<id>` (D-661). `pin` mentre suona o sta nella coda manuale; cancellato 15 minuti dopo l'ultimo uso su ogni piattaforma, controllo ogni 2 min. Precarico dei video dei brani in coda a mano, uno alla volta, con `mobilePrefetch` (eccezione `mobileData.prefetch`).
