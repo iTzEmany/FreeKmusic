@@ -32,4 +32,4 @@ Codice: `lib/services/share/continue_leases.dart`, `continue_routes.dart`, `lib/
 Una Jam a distanza con un amico vero.
 
 ## Note di deviazione
-(vuoto)
+- Bug preesistenti di `accept` (`hub_offers.dart`) trovati nel passo 206, rimasti com'erano nel refactor: due `accept` in contemporanea scaricano due volte; annullare sull'ultimo elemento dà comunque «done»; `decline` non controlla lo stato dell'offerta; una `LanException` a metà file non invia «done» al mittente.
