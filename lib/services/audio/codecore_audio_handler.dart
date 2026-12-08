@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -9,9 +8,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/play_history_repository.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/track_repository.dart';
-import '../online/ytdlp/vanished_tracks.dart' show isVideoGone;
 import '../../core/online/yt_types.dart';
-import '../../data/repositories/stream_key.dart';
 import '../stream/stream_preparer.dart';
 import 'audio_backend.dart';
 import '../../core/audio/audio_prefs.dart';
@@ -22,38 +19,23 @@ import '../karaoke_video/karaoke_video_gate.dart';
 import 'episode_bookmarks.dart';
 import 'karaoke_link.dart';
 import 'listen_tracker.dart';
+import 'load_failure_policy.dart';
+import 'load_state.dart';
 import 'next_window.dart';
 import 'online_entries.dart';
 import 'media_browse_tree.dart';
 import 'media_session_publisher.dart';
 import 'play_queue.dart';
+import 'playback_failure.dart';
 import 'playable_finder.dart';
 import 'radio_session.dart';
 import 'remote_link.dart';
 import 'remote_transport.dart';
 import 'resume_point.dart';
+import 'stream_loader.dart';
+import 'track_loader.dart';
 
-enum PlaybackFailureReason {
-  fileMissing,
-  unplayable,
-  notInLibrary,
-  onlineUnavailable,
-  episodeUnavailable,
-  ageRestricted,
-  networkUnavailable,
-  radioUnavailable,
-  permissionDenied,
-}
-
-class PlaybackFailure {
-  const PlaybackFailure(this.title, this.reason, [this.streak = 1]);
-
-  final String? title;
-  final PlaybackFailureReason reason;
-
-  /// Failures in a row so far (D-679): the UI shows one «N tracks cannot play» message, not one per track.
-  final int streak;
-}
+export 'playback_failure.dart';
 
 class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   CodecoreAudioHandler(
@@ -83,12 +65,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         _backend.position.listen((p) {
           _onPosition(p);
           // While a stream loads, the backend still reports the old track.
-          _posOut.add(_waitingStream ? Duration.zero : p);
+          _posOut.add(_ls.waitingStream ? Duration.zero : p);
         }),
       )
       ..add(_backend.duration.listen(_onBackendDuration))
       ..add(_backend.streamTitle.listen(_radio.onStreamTitle))
-      ..add(_queueController.stream.listen((_) => unawaited(_syncPreparer())));
+      ..add(_queueController.stream.listen((_) => unawaited(_streams.syncPreparer())));
     this.preparer = preparer;
     if (backend is GaplessCapable) {
       _subs.add(
@@ -99,7 +81,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
-  static const maxConsecutiveErrors = 3;
+  static const maxConsecutiveErrors = LoadFailurePolicy.maxConsecutiveErrors;
 
   /// Waits before the 1st, 2nd and 3rd new attempt when a radio stream drops.
   static const radioRetryDelays = RadioSession.retryDelays;
@@ -146,8 +128,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final next = _window?.track;
     if (_current == null ||
         (next != null && !isStreamTrack(next)) ||
-        _loadBusy ||
-        _waitingStream) {
+        _ls.loadBusy ||
+        _ls.waitingStream) {
       return;
     }
     _window?.invalidate();
@@ -157,52 +139,21 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The library track already holding an online result (a download), if any
   /// (D-81). Set by main; null: every online entry streams.
   Future<int?> Function(YtResult)? libraryIdOf;
-  int _syncToken = 0;
 
   /// [libraryIdOf] for many results at once (one DB read); null: [libraryIdOf] is asked per result.
   Future<List<int?>> Function(List<YtResult>)? libraryIdsOf;
 
   /// Tells the preparer again what is queued: a song downloaded or promoted
   /// meanwhile must not be prefetched (K-02).
-  Future<void> resyncPreparer() => _syncPreparer();
+  Future<void> resyncPreparer() => _streams.syncPreparer();
 
   /// Looks again for the shadow row of the streamed track now playing (the
-  /// player's «Riprova»): asks the preparer for the file again (a failed job
-  /// is replaced), then binds the row.
-  Future<void> retryShadow() async {
-    final token = _loadToken;
-    final id = _queue.currentId;
-    final entry = id == null ? null : online?.entryOf(id);
-    final p = preparer;
-    if (entry == null || entry.trackId != null || p == null) return;
-    final key = entry.result.indexKey;
-    try {
-      await resyncPreparer();
-      await p.ready(key, entry.result);
-    } on Object catch (e, st) {
-      AppLog.w('shadow row of $key: retry failed', e, st);
-      return;
-    }
-    await _bindShadow(key, entry.id, token);
-  }
+  /// player's «Riprova»): asks the preparer for the file again, then binds the row.
+  Future<void> retryShadow() => _streams.retryShadow();
 
   /// The queue entry now playing (an online entry keeps its own id even when
   /// its library file plays).
   int? get currentQueueId => _queue.currentId;
-
-  /// A streamed track is being fetched: the old one is paused, the backend's
-  /// events and positions are not the new track's. [play]/[pause] only set
-  /// [_playWhenReady] meanwhile.
-  bool _waitingStream = false;
-  bool _playWhenReady = true;
-
-  /// A load is under way; a pause meanwhile must stick (the old track is not the one to pause).
-  bool _loadBusy = false, _loadPaused = false;
-  int _seekGen = 0; // a newer seek or load makes the older seek's wait give way
-  bool _seekHold = false;
-
-  /// Shadow row of the online entry now playing, once the preparer made it.
-  int? _shadowId;
 
   /// Told (without waiting) each time a radio station starts, not on a
   /// reconnection: the click Radio Browser asks for, the «last played» of a
@@ -216,7 +167,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Whether audio files may be read now (null = always, desktop). Asked when a local file fails to load (D-678).
   final Future<bool> Function()? audioPermission;
-  bool _permissionReported = false;
 
   /// Told (without waiting) when a SAVED stream row cannot play because YouTube no longer has the video.
   void Function(Track row)? onStreamGone;
@@ -239,8 +189,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Told which backing-track files are in use (playing or prepared), to keep them in the cache.
   void Function(Set<String> paths)? get onKaraokeInUse => _karaoke.onInUse;
   set onKaraokeInUse(void Function(Set<String> paths)? f) => _karaoke.onInUse = f;
-  Duration? _loadStartAt; // startAt of the load in flight
-  bool _loadSameTrack = false;
 
   /// The karaoke source changed for the current track (base ready, Base/Originale, karaoke on/off):
   /// the prepared next track is made again, and the current one loads again at the same position and
@@ -249,11 +197,11 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _window?.invalidate();
     unawaited(_refreshWindow());
     if (!_karaoke.needsReload(wanted, hasCurrent: _current != null, isRadio: isRadio)) return;
-    final busy = _loadBusy;
-    await _loadCurrent(
-      play: busy ? _playWhenReady && !_loadPaused : _state == BackendState.playing,
-      startAt: busy ? _loadStartAt : _position,
-      sameTrack: busy ? _loadSameTrack : true,
+    final busy = _ls.loadBusy;
+    await _loader.loadCurrent(
+      play: busy ? _ls.playWhenReady && !_ls.loadPaused : _state == BackendState.playing,
+      startAt: busy ? _ls.loadStartAt : _position,
+      sameTrack: busy ? _ls.loadSameTrack : true,
     );
   }
 
@@ -266,26 +214,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Duration _position = Duration.zero;
   Duration? _duration;
   Track? _current;
-  int _loadToken = 0;
-  int _interruptedRetries = 0;
   // Tap-to-first-sound timing of the load in flight (logged once, see _onPosition).
-  _Timing? _timing;
-  int _consecutiveErrors = 0;
-  // LAN failures do not stop the player at maxConsecutiveErrors (a gone device fails a whole run),
-  // only when the whole queue failed (repeat-all must not loop forever).
-  int _lanErrors = 0;
-
-  /// Hosts (uri authority) that failed a LAN load in this queue: their entries fail at once from then on.
-  final _deadLanHosts = <String>{};
-  static const _lanConnectTimeout = Duration(seconds: 5);
-
-  /// The token of a start-up restore load (D-679); -1 when the last load was not one.
-  int _coldToken = -1;
-  bool _skipBack = false; // the skip that loads the next track goes backwards (Previous)
-  // The current streamed track plays from its address (not the cached file): an
-  // error there asks the preparer for a new start (R-76).
-  _UrlSession? _url;
-  bool _recoverOnPlay = false, _errorWhileLoading = false;
+  LoadTiming? _timing;
   bool _playCounted = false;
   RemoteTransport? get _remote => _link.transport;
 
@@ -294,7 +224,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   late final _bookmarks = EpisodeBookmarks(
     current: () => _current,
     position: () => _position,
-    seeking: () => _seekTo != null,
+    seeking: () => _ls.seekTo != null,
     lengthOf: _lengthOf,
     setResumePosition: _tracks.setResumePosition,
     onEpisodeHeard: onEpisodeHeard,
@@ -307,7 +237,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     speed: () => _speed,
     now: DateTime.now,
   );
-  late final _finder = PlayableFinder(
+  late final PlayableFinder _finder = PlayableFinder(
     queue: _queue,
     tracks: _tracks,
     current: () => _current,
@@ -318,24 +248,105 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     karaoke: _karaoke,
     karaokeSource: () => karaokeSource,
     videoGate: () => videoGate,
-    loadToken: () => _loadToken,
-    isQuiet: _isQuiet,
-    playWhenReady: () => _playWhenReady,
-    stayStill: _stayStill,
-    goIdle: _goIdle,
-    loadCurrent: ({required play}) => _loadCurrent(play: play),
+    loadToken: () => _ls.token,
+    isQuiet: _ls.isQuiet,
+    playWhenReady: () => _ls.playWhenReady,
+    stayStill: _failures.stayStill,
+    goIdle: _failures.goIdle,
+    loadCurrent: ({required play}) => _loader.loadCurrent(play: play),
     queueChanged: () => _queueController.add(null),
     onFailure: (title) =>
         onError(PlaybackFailure(title, PlaybackFailureReason.networkUnavailable)),
   );
-  Duration _lastResumeSave = Duration.zero;
-
-  /// Where a seek on a remote episode asked to go, until the player is there.
-  Duration? _seekTo;
-
-  bool _handlingCompleted = false;
   // Set by dispose(): a load or a track end still in flight must not add to the closed streams.
   bool _disposed = false;
+
+  final _ls = LoadState();
+
+  late final LoadFailurePolicy _failures = LoadFailurePolicy(
+    backend: _backend,
+    queue: _queue,
+    ls: _ls,
+    radio: _radio,
+    listen: _listen,
+    bookmarks: _bookmarks,
+    online: () => online,
+    current: () => _current,
+    position: () => _position,
+    lengthOf: _lengthOf,
+    disposed: () => _disposed,
+    unpark: _session.unpark,
+    publish: _publish,
+    clearWindow: () => _window?.clear(),
+    dropCurrent: () {
+      _current = null;
+      _radio.clearOnAir();
+      _position = Duration.zero;
+      _trackController.add(null);
+      mediaItem.add(null);
+    },
+    nextInQueue: _nextInQueue,
+    loadCurrent: ({required play}) => _loader.loadCurrent(play: play),
+    onError: onError,
+    audioPermission: () => audioPermission,
+    onLanFailed: () => onLanFailed,
+  );
+
+  late final StreamLoader _streams = StreamLoader(
+    backend: _backend,
+    queue: _queue,
+    tracks: _tracks,
+    finder: _finder,
+    ls: _ls,
+    online: () => online,
+    preparer: () => preparer,
+    onLoadFailure: _failures.onLoadFailure,
+    windowChanged: _windowChanged,
+    state: () => _state,
+    speed: () => _speed,
+    position: () => _position,
+    current: () => _current,
+    setTiming: (t) => _timing = t,
+  );
+
+  late final TrackLoader _loader = TrackLoader(
+    backend: _backend,
+    queue: _queue,
+    tracks: _tracks,
+    finder: _finder,
+    radio: _radio,
+    listen: _listen,
+    bookmarks: _bookmarks,
+    karaoke: _karaoke,
+    ls: _ls,
+    streams: _streams,
+    online: () => online,
+    clock: _clock,
+    state: () => _state,
+    speed: () => _speed,
+    position: () => _position,
+    setPosition: (p) => _position = p,
+    disposed: () => _disposed,
+    unpark: _session.unpark,
+    publish: _publish,
+    enterTrack: _enterTrack,
+    windowChanged: _windowChanged,
+    onLoadFailure: _failures.onLoadFailure,
+    goIdle: _failures.goIdle,
+    onLoaded: _failures.onLoaded,
+    takeInterruptedRetry: _failures.takeInterruptedRetry,
+    setTiming: (t) => _timing = t,
+    onLanFailed: () => onLanFailed,
+    onStreamGone: () => onStreamGone,
+    karaokeSource: () => karaokeSource,
+    videoGate: () => videoGate,
+  );
+
+  /// The backend's window of the next track is stale: made again.
+  void _windowChanged() {
+    _window?.invalidate();
+    unawaited(_refreshWindow());
+  }
 
   late final _session = MediaSessionPublisher(
     showItem: mediaItem.add,
@@ -352,7 +363,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     position: () => _position,
     speed: () => _speed,
     backendState: () => _state,
-    waitingStream: () => _waitingStream,
+    waitingStream: () => _ls.waitingStream,
     loadingStream: () => loadingStream,
     isRadio: () => isRadio,
     hasRemote: () => _remote != null,
@@ -371,28 +382,28 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     isRadio: () => isRadio,
     stopRadioForJam: _stopRadioForJam,
     resetIdle: _session.resetIdle,
-    forgetPlayOnRestore: () => _playOnRestore = false,
+    forgetPlayOnRestore: () => _ls.playOnRestore = false,
     current: () => _current,
     toMediaItem: _toMediaItem,
     publish: _publish,
   );
 
-  late final _radio = RadioSession(
+  late final RadioSession _radio = RadioSession(
     backend: _backend,
     queue: _queue,
     online: () => online,
     nowPlaying: () => _radioNow,
     queueRadio: () => _queueRadio,
-    loadToken: () => _loadToken,
+    loadToken: () => _ls.token,
     startList: (ids, index) {
       _source = List.of(ids);
-      _deadLanHosts.clear();
+      _ls.deadLanHosts.clear();
       _queue.setItems(ids, startIndex: index);
       _queueController.add(null);
       return _loadChosen();
     },
     publishLoading: () => _publish(AudioProcessingState.loading),
-    goIdle: () => unawaited(_goIdle()),
+    goIdle: () => unawaited(_failures.goIdle()),
     onFailure: (station) => onError(
       PlaybackFailure(station.name, PlaybackFailureReason.radioUnavailable),
     ),
@@ -490,8 +501,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   bool get wantsPlay =>
       _remote == null &&
       _queue.currentId != null &&
-      _playWhenReady &&
-      (_current != null || _loadBusy);
+      _ls.playWhenReady &&
+      (_current != null || _ls.loadBusy);
   /// A Jam or other remote transport owns playback.
   bool get hasRemote => _remote != null;
   List<int> get queueIds => List.of(_queue.items); // a snapshot: callers await while holding it
@@ -515,7 +526,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> playQueue(List<int> ids, int index) async {
     _radio.leaveMode();
     _source = List.of(ids);
-    _deadLanHosts.clear();
+    _ls.deadLanHosts.clear();
     _queue.setItems(ids, startIndex: index, keepUser: true);
     _queueController.add(null);
     await _loadChosen();
@@ -550,501 +561,29 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     Map<String, dynamic>? extras,
   ]) => _session.playFromMediaId(mediaId);
 
-  /// A track played, advanced by itself or was chosen: the run of failures starts over.
-  void _resetErrors() => _consecutiveErrors = _interruptedRetries = _lanErrors = 0;
-
   /// A track chosen by the user starts a new series of failures.
   Future<void> _loadChosen() {
-    _resetErrors();
-    return _loadCurrent(play: true);
+    _failures.resetErrors();
+    return _loader.loadCurrent(play: true);
   }
 
   /// Loads the queue paused, at [position] (used to resume after a restart).
   Future<void> restore(List<int> ids, int index, Duration position, {int userAhead = 0}) async {
     _radio.leaveMode();
     _source = List.of(ids);
-    _deadLanHosts.clear();
+    _ls.deadLanHosts.clear();
     _queue.setItems(ids, startIndex: index, alreadyShuffled: true, userAhead: userAhead);
     _queueController.add(null);
     // A play() that came first (a media key woke a killed process) is answered now.
-    await _loadCurrent(play: _playOnRestore, startAt: position, cold: !_playOnRestore);
-  }
-
-  /// [ended]: when the track before ended by itself (for the gap of the timing line).
-  Future<void> _loadCurrent({
-    required bool play,
-    Duration? startAt,
-    DateTime? ended,
-    bool sameTrack = false, // a reload of the playing track: its listen goes on
-    bool cold = false, // start-up restore: a failure is logged, not skipped nor shown (D-679)
-  }) async {
-    if (_disposed) return;
-    final plan = _beginLoad(play, startAt, ended, sameTrack, cold);
-    final token = plan.token;
-    final id = _queue.currentId;
-    if (id == null) {
-      _loadBusy = false;
-      await _goIdle();
-      return;
-    }
-    // A cold restore that fails is only logged, unless a ▶ came meanwhile (D-679).
-    _coldToken = cold ? token : -1;
-    // No await for a radio or LAN entry: it loads in this very turn, as before the split.
-    final chosen = _chooseSource(plan, id);
-    if (!(chosen is bool ? chosen : await chosen)) return;
-    _prepareTrack(plan);
-    try {
-      if (await _loadSource(plan)) await _startPlayback(plan);
-    } on Object catch (e, st) {
-      await _onLoadError(plan, e, st);
-    } finally {
-      // The cold restore is over: later cuts and stream restarts are a normal playback's (D-679).
-      if (_coldToken == token) _coldToken = -1;
-      if (token == _loadToken) {
-        _waitingStream = _loadBusy = false;
-        if (_errorWhileLoading && _url != null) _onUrlError();
-        _errorWhileLoading = false;
-      }
-    }
-  }
-
-  /// Phase 0: a newer load supersedes the old one, and the state of the wait starts over.
-  _LoadPlan _beginLoad(bool play, Duration? startAt, DateTime? ended, bool sameTrack, bool cold) {
-    final token = ++_loadToken;
-    _seekGen++;
-    _seekHold = false;
-    _loadStartAt = startAt;
-    _loadSameTrack = sameTrack;
-    final plan = _LoadPlan(token, play, startAt, ended, sameTrack, cold, _skipBack);
-    _skipBack = false;
-    _playOnRestore = false;
-    _session.unpark(); // another track: the real state is shown, the wait starts again
-    _waitingStream = false;
-    _loadBusy = true;
-    _loadPaused = false;
-    _url = null;
-    _recoverOnPlay = _errorWhileLoading = false;
-    _playWhenReady = play;
-    _radio.cancelTimers();
-    return plan;
-  }
-
-  /// Phase 1, choose the source: what the queue entry [id] is and the track to play.
-  /// False when a newer load took over or the track is not there (already reported).
-  /// A [Future] only when the library is read (a radio or LAN entry decides at once).
-  FutureOr<bool> _chooseSource(_LoadPlan plan, int id) {
-    final isOnline = isOnlineId(id);
-    final entry = isOnline ? online?.entryOf(id) : null;
-    plan.id = id;
-    plan.isOnline = isOnline;
-    plan.radio = isOnline ? online?.radioOf(id) : null;
-    plan.lan = isOnline ? online?.lanOf(id) : null;
-    if (isOnline && entry == null) return _chosen(plan, null, null, online?.trackOf(id));
-    return _lookupTrack(plan, id, entry);
-  }
-
-  Future<bool> _lookupTrack(_LoadPlan plan, int id, OnlineEntry? entry) async {
-    // Downloaded since it was queued (D-81): the library file plays, not a stream.
-    final libId = entry == null ? null : await _finder.downloadedId(entry.result);
-    final libTrack = libId == null ? null : await _tracks.getById(libId);
-    final track =
-        libTrack ??
-        (plan.isOnline ? online?.trackOf(id) : await _tracks.getById(id));
-    return _chosen(plan, libTrack == null ? entry : null, libTrack, track);
-  }
-
-  FutureOr<bool> _chosen(_LoadPlan plan, OnlineEntry? entry, Track? libTrack, Track? track) {
-    if (plan.token != _loadToken) return false;
-    if (track == null) {
-      return _onLoadFailure(PlaybackFailureReason.notInLibrary, null, plan.token, play: plan.play).then((_) => false);
-    }
-    plan.entry = entry;
-    plan.libTrack = libTrack;
-    plan.track = track;
-    return true;
-  }
-
-  /// Phase 2, prepare: the track becomes the current one and the item goes out (no await in here).
-  void _prepareTrack(_LoadPlan plan) {
-    final track = plan.track, entry = plan.entry;
-    // The track we are leaving keeps its place (long tracks only).
-    if (!plan.sameTrack) _listen.end();
-    _bookmarks.save();
-    _seekTo = null;
-    _lastResumeSave = Duration.zero;
-    // An explicit position (restoring a session) wins over the bookmark.
-    // Streams have neither a bookmark nor ReplayGain.
-    final streamKey = entry != null
-        ? entry.result.indexKey
-        : (track.kind == kStreamKind || track.kind == kEpisodeKind
-              ? keyOfStreamPath(track.path)
-              : null);
-    plan.streamKey = streamKey;
-    // A podcast episode not downloaded: the feed's address plays as it is (a YouTube Music one has a stream key).
-    plan.directUrl =
-        streamKey == null &&
-        track.kind == kEpisodeKind &&
-        isRemoteEpisodePath(track.path);
-    plan.t0 = _clock();
-    // A stream's line is set once its source is known (in the load).
-    _timing = !plan.sameTrack && plan.play && plan.radio == null && streamKey == null
-        ? plan.timingOf('track:${track.id}', 'file')
-        : null;
-    // A saved position past the end of the track (a stale one) is not used.
-    final startAt = plan.startAt;
-    final startOk =
-        startAt != null &&
-        startAt > Duration.zero &&
-        !isPastEnd(startAt, track.durationMs);
-    plan.start = startOk
-        ? startAt
-        : ((plan.isOnline && plan.libTrack == null) ||
-                  (streamKey != null && track.kind != kEpisodeKind)
-              ? null
-              : resumeStartFor(track.resumePositionMs));
-    // Before the item goes out: «Caricamento…» only while waiting for the file (no awaits up to the stream branch).
-    if (streamKey != null) {
-      _waitingStream = true;
-      _playWhenReady = plan.play;
-    }
-    _enterTrack(track, keepListen: plan.sameTrack);
-    plan.synced = _syncPreparer();
-    unawaited(plan.synced);
-    _publish(AudioProcessingState.loading);
-  }
-
-  /// Phase 3, load the audio into the backend from the source the plan names. False when a newer load took over.
-  Future<bool> _loadSource(_LoadPlan plan) async {
-    final token = plan.token, track = plan.track;
-    // A ready backing track plays instead of the file or the stream (after the «loading» state is out).
-    if (plan.radio == null && plan.lan == null) {
-      if (!await _loadKaraoke(plan)) return false;
-    } else {
-      _karaoke.set(path: null);
-    }
-    if (plan.radio != null) {
-      await _loadRadio(plan.radio!, plan.play);
-    } else if (plan.lan != null) {
-      if (!await _loadLan(plan.lan!, token)) return false;
-    } else if (plan.baseLoaded) {
-      final entry = plan.entry, streamKey = plan.streamKey;
-      if (entry != null && streamKey != null && _shadowId == null) {
-        await _bindShadow(streamKey, entry.id, token);
-      }
-    } else if (plan.streamKey != null) {
-      if (!await _loadStreamed(plan)) return false;
-    } else if (plan.directUrl) {
-      if (!await _loadDirect(track, token)) return false;
-    } else {
-      await _backend.load(track.path);
-    }
-    return token == _loadToken;
-  }
-
-  /// The backing track, if any: a base that cannot play is not a failed track (the normal path takes over).
-  Future<bool> _loadKaraoke(_LoadPlan plan) async {
-    final token = plan.token;
-    var karaoke = await karaokeSource?.call(plan.track, plan.streamKey);
-    if (token != _loadToken) return false;
-    if (karaoke != null) {
-      try {
-        await _backend.load(karaoke);
-        plan.baseLoaded = true;
-      } on BackendException catch (e, st) {
-        if (token != _loadToken) return false;
-        AppLog.w('karaoke base failed, playing the original', e, st);
-        karaoke = null;
-      }
-    }
-    _karaoke.set(path: karaoke);
-    return true;
-  }
-
-  Future<void> _loadRadio(RadioEntry radio, bool play) {
-    _radio.busy = true;
-    if (play) _radio.notifyStart(radio.station);
-    return _backend.loadUri(_radio.streamUri(radio.station));
-  }
-
-  Future<bool> _loadLan(LanSource lan, int token) async {
-    // The old track stops now, not when the other device answers.
-    if (_state == BackendState.playing) await _backend.pause();
-    if (token != _loadToken) return false;
-    // A dead device must not hold the queue for the OS connect timeout on every entry.
-    try {
-      if (_deadLanHosts.contains(lan.uri.authority)) throw const BackendException('lan device is gone');
-      await _backend.loadUri(lan.uri, headers: lan.headers).timeout(_lanConnectTimeout);
-    } on TimeoutException {
-      throw const BackendException('lan device did not answer');
-    }
-    return true;
-  }
-
-  /// A streamed track: waits for the preparer, then plays from its address or its file.
-  Future<bool> _loadStreamed(_LoadPlan plan) async {
-    final token = plan.token, play = plan.play, streamKey = plan.streamKey!;
-    final p = preparer;
-    if (p == null) throw const BackendException('no stream preparer');
-    // The old track stops now; the new one starts when its file is there.
-    _waitingStream = true;
-    _playWhenReady = play;
-    if (_state == BackendState.playing) await _backend.pause();
-    if (token != _loadToken) return false;
-    // The queue goes to the preparer first, so the current one runs first.
-    await plan.synced;
-    if (token != _loadToken) return false;
-    final entry = plan.entry;
-    final res = entry?.result ?? streamResultOfRow(streamKey, plan.track);
-    if (await _finder.skipOffline(p, streamKey, res, play: play, token: token, back: plan.back)) return false;
-    final began = await _asStream(streamKey, p.start(streamKey, res));
-    if (token != _loadToken) return false;
-    plan.playNow = _playWhenReady;
-    final fromUrl = await _loadStart(p, began, streamKey, res, entry?.id, token);
-    if (fromUrl == null) return false;
-    plan.playNow = _playWhenReady;
-    if (fromUrl) _url = _UrlSession(streamKey, res, entry?.id);
-    if (play) _timing = plan.timingOf(streamKey, fromUrl ? 'url' : 'cache');
-    return true;
-  }
-
-  /// An episode not downloaded: its feed address plays as it is.
-  Future<bool> _loadDirect(Track track, int token) async {
-    // The fragment only tells apart two episodes with one address: the server never sees it.
-    final uri = Uri.tryParse(track.path)?.removeFragment();
-    if (uri == null) throw const BackendException('bad episode address');
-    // The old track stops now, not when the network answers.
-    if (_state == BackendState.playing) await _backend.pause();
-    if (token != _loadToken) return false;
-    await _backend.loadUri(uri);
-    return true;
-  }
-
-  /// Phase 4, start: rate, place, then play or pause what was loaded.
-  Future<void> _startPlayback(_LoadPlan plan) async {
-    final token = plan.token, track = plan.track, start = plan.start;
-    // Some backends forget the rate when a new file is loaded. A live
-    // stream cannot be sped up: it plays at 1× until a track comes.
-    if (plan.radio != null) {
-      _radio.busy = false;
-      if (_speed != 1.0) await _backend.setSpeed(1.0);
-    } else if (_speed != 1.0) {
-      await _backend.setSpeed(_speed);
-    }
-    if (start != null && start > Duration.zero) {
-      await _backend.seek(start);
-      _position = start; // a paused backend emits no position
-    }
-    _resetErrors();
-    _permissionReported = false;
-    _bookmarks.noSaveId = null;
-    if (plan.playNow && !_loadPaused) {
-      // A karaoke video starts together with the audio (D-647): the wait looks like a stream
-      // load, so a pause or ▶ meanwhile only sets the wish.
-      final hold = videoGate?.beforePlay(track, start ?? Duration.zero);
-      if (hold != null) {
-        _waitingStream = true;
-        _publish(AudioProcessingState.loading);
-        await hold.timeout(const Duration(seconds: 10), onTimeout: () => AppLog.w('karaoke video late, playing anyway'));
-        if (token != _loadToken) return;
-        _waitingStream = false;
-        _publish(AudioProcessingState.ready);
-        plan.playNow = _playWhenReady;
-      }
-    }
-    // A backend that was playing keeps playing a newly loaded file.
-    if (plan.playNow && !_loadPaused) {
-      await _backend.play();
-    } else {
-      await _backend.pause();
-    }
-    _window?.invalidate(); // the load dropped the backend's window
-    unawaited(_refreshWindow());
-  }
-
-  /// A load that threw: a newer load, a retry, or the failure the user is told of.
-  Future<void> _onLoadError(_LoadPlan plan, Object e, StackTrace st) async {
-    final token = plan.token, track = plan.track, lan = plan.lan, radio = plan.radio, streamKey = plan.streamKey;
-    // A load replaced by a newer one is not a failure (just_audio: «Loading interrupted»).
-    // Only a superseded load: the text of an error says nothing (a network drop may say «interrupted»).
-    if (token != _loadToken) {
-      AppLog.d('load superseded: $e');
-      return;
-    }
-    if (e is! BackendException) Error.throwWithStackTrace(e, st);
-    // Cut by something that is not a newer request of ours: the file is not at fault, so ask again a few times
-    // (the failed attempt's position 0 must not overwrite the bookmark); past that it is a failure like any other.
-    if (e.interrupted && _interruptedRetries < 2) {
-      _interruptedRetries++;
-      _bookmarks.noSaveId = track.id;
-      AppLog.w('load interrupted, asking again: ${e.message}');
-      await _loadCurrent(play: _playWhenReady, startAt: plan.startAt, ended: plan.ended, sameTrack: plan.sameTrack, cold: plan.cold);
-      return;
-    }
-    if (e.interrupted) _interruptedRetries = 0;
-    AppLog.w('load failed: ${e.message}');
-    if (lan != null) {
-      _deadLanHosts.add(lan.uri.authority);
-      onLanFailed?.call(plan.id);
-    }
-    if (radio != null) {
-      _radio.loadFailed(radio, token);
-      return;
-    }
-    var offline = false; // the stream could not be fetched for lack of network
-    var ageGated = false; // age-restricted video with no audio-only substitute
-    if (streamKey != null && e is _StreamNotReady) {
-      offline = e.offline;
-      // The probe said online but the fetch found no network: pass over it like an offline skip.
-      if (offline && !_isQuiet(token) && await _finder.jumpToAvailable(back: plan.back, play: _playWhenReady, token: token)) return;
-      ageGated = e.ageRestricted;
-      if (e.gone && track.kind == kStreamKind && track.saved) onStreamGone?.call(track);
-      plan.playNow = _playWhenReady;
-    }
-    final streamed = streamKey != null || plan.directUrl;
-    final reason = offline
-        ? PlaybackFailureReason.networkUnavailable
-        : ageGated
-        ? PlaybackFailureReason.ageRestricted
-        : track.kind == kEpisodeKind && streamed
-        ? PlaybackFailureReason.episodeUnavailable
-        : (plan.isOnline && plan.libTrack == null) || streamed
-        ? PlaybackFailureReason.onlineUnavailable
-        : e.fileMissing
-        ? PlaybackFailureReason.fileMissing
-        : PlaybackFailureReason.unplayable;
-    await _onLoadFailure(reason, track, token, play: plan.playNow);
-  }
-
-  /// Runs [f]; a failure is logged and comes out as a [_StreamNotReady].
-  Future<T> _asStream<T>(String key, Future<T> f) async {
-    try {
-      return await f;
-    } on Object catch (e, st) {
-      AppLog.w('stream $key is not ready', e, st);
-      throw _StreamNotReady(e);
-    }
-  }
-
-  /// Gets [began] loaded: its address (opened, the file follows in the
-  /// background) or else the file (waited for). Returns where it plays from
-  /// (true: the address, false: the file), or null when a newer load took over.
-  Future<bool?> _loadStart(
-    StreamPreparer p,
-    StreamStart began,
-    String key,
-    YtResult res,
-    int? entryId,
-    int token,
-  ) async {
-    if (token != _loadToken) return null;
-    var file = began.file;
-    if (file == null) {
-      _waitingStream = false;
-      try {
-        await _backend.loadUri(began.url!, headers: began.headers);
-        if (token != _loadToken) return null;
-        // Plays count on the shadow row, which exists once the file does (the same job).
-        unawaited(
-          p
-              .ready(key, res)
-              .then(
-                (_) => _bindShadow(key, entryId, token),
-                onError: (Object e, StackTrace st) =>
-                    AppLog.w('stream $key: no file after the address', e, st),
-              ),
-        );
-        return true;
-      } on BackendException catch (e) {
-        if (token != _loadToken) return null;
-        // No message to the user: the file comes, a little later (R-75).
-        AppLog.i(
-          'stream timing key=$key fallback=${e.expired ? 'expired' : 'load-failed'}',
-        );
-        _waitingStream = true;
-      }
-    }
-    final File ready = file ?? await _asStream<File>(key, p.ready(key, res));
-    if (token != _loadToken) return null;
-    await _bindShadow(key, entryId, token);
-    if (token != _loadToken) return null;
-    _waitingStream = false;
-    await _backend.load(ready.path);
-    return token == _loadToken ? false : null;
-  }
-
-  Future<void> _bindShadow(String key, int? entryId, int token) async {
-    if (entryId == null) return;
-    try {
-      final row = await _tracks.streamRow(key);
-      if (token != _loadToken || row == null) return;
-      _shadowId = row.id;
-      online?.bindRow(entryId, row.id);
-    } on Object catch (e, st) {
-      AppLog.w('shadow row of $key unreadable: plays are not counted', e, st);
-    }
-  }
-
-  /// The address failed: recover now if the user wants to hear it, else at ▶.
-  void _onUrlError() {
-    if (_playWhenReady) {
-      unawaited(_recoverFromUrl());
-    } else {
-      _recoverOnPlay = true;
-    }
-  }
-
-  /// Tells the preparer the upcoming streamed tracks, current first. Only the
-  /// next [_lookupAhead] library ids are read from the DB to find kind-2 rows,
-  /// and only the next [_lookupAhead] online entries are checked for a download.
-  static const _lookupAhead = 30;
-  Future<void> _syncPreparer() async {
-    final p = preparer;
-    if (p == null) return;
-    final token = ++_syncToken;
-    final from = _queue.currentIndex < 0 ? 0 : _queue.currentIndex;
-    final ids = _queue.items.skip(from).toList();
-    final List<Track> rows;
-    try {
-      rows = await _tracks.streamRowsAmong(
-        [
-          for (final i in ids)
-            if (!isOnlineId(i)) i,
-        ].take(_lookupAhead).toList(),
-      );
-    } on Object catch (e, st) {
-      AppLog.w('could not read the queue for the stream preparer', e, st);
-      return;
-    }
-    if (token != _syncToken) return;
-    final byId = {for (final r in rows) r.id: r};
-    final out = <StreamItem>[];
-    var looked = 0;
-    for (var pos = 0; pos < ids.length; pos++) {
-      final id = ids[pos];
-      if (isOnlineId(id)) {
-        final r = online?.entryOf(id)?.result;
-        if (r != null &&
-            (looked++ >= _lookupAhead || await _finder.downloadedId(r) == null)) {
-          out.add(StreamItem(r.indexKey, r, pos: pos));
-        }
-        if (token != _syncToken) return;
-      } else {
-        final row = byId[id];
-        final key = row == null
-            ? null
-            : keyOfStreamPath(row.path); // streamRowsAmong: kind 2 and 1
-        if (key != null) out.add(StreamItem(key, streamResultOfRow(key, row!), pos: pos));
-      }
-    }
-    p.setQueue(out);
+    await _loader.loadCurrent(play: _ls.playOnRestore, startAt: position, cold: !_ls.playOnRestore);
   }
 
   /// A podcast file's tags or the feed often carry a wrong length: once the
   /// player knows the real one, the library row takes it.
   void _onBackendDuration(Duration? d) {
-    if (_waitingStream) return; // the old track's length
+    if (_ls.waitingStream) return; // the old track's length
     // The stream has not told its length yet: the one we know stays (K-SV-08).
-    if (d == null && _url != null && _duration != null) return;
+    if (d == null && _ls.url != null && _duration != null) return;
     if (isRadio) {
       _duration = null; // a live stream has no length
       _durOut.add(null);
@@ -1065,11 +604,11 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Makes [track] the current one (state, gain, notification).
   void _enterTrack(Track track, {bool keepListen = false}) {
     if (_disposed) return;
-    _seekTo = null;
+    _ls.seekTo = null;
     _listen.enterTrack(keepListen: keepListen);
     if (!keepListen) {
       _playCounted = false;
-      _shadowId = null;
+      _ls.shadowId = null;
     }
     _gainFactor = isStreamTrack(track) ? 1.0 : gainFactor(track.replayGainDb);
     if (_normalize) unawaited(_applyVolume());
@@ -1078,7 +617,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         ? Duration(milliseconds: track.durationMs)
         : null;
     _current = track;
-    if (_waitingStream) {
+    if (_ls.waitingStream) {
       _posOut.add(Duration.zero);
       _durOut.add(_duration);
     }
@@ -1087,107 +626,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     mediaItem.add(_toMediaItem(track));
   }
 
-  /// A load that ends with no skip and no message: logged, and the spinner stops.
-  void _stayStill(String why) {
-    AppLog.w(why);
-    _waitingStream = false;
-    _publish(AudioProcessingState.idle);
-  }
-
-  /// A cold restore that fails is only logged, unless a ▶ came meanwhile (D-679).
-  bool _isQuiet(int token) => _coldToken == token && !_playWhenReady;
-
-  /// The one exit of a failed load: stay still (cold restore), stay paused (no audio
-  /// permission), or tell the user and move on (or go idle after a run of failures).
-  Future<void> _onLoadFailure(
-    PlaybackFailureReason reason,
-    Track? track,
-    int token, {
-    bool play = true,
-  }) async {
-    if (_disposed) return;
-    if (_isQuiet(token)) {
-      _bookmarks.noSaveId = track?.id;
-      _stayStill('restored track not loaded: ${track?.title} ($reason)');
-      return;
-    }
-    final ask = audioPermission;
-    if (track != null &&
-        ask != null &&
-        (reason == PlaybackFailureReason.fileMissing || reason == PlaybackFailureReason.unplayable)) {
-      var denied = false;
-      try {
-        denied = !await ask();
-      } on Object catch (err, st) {
-        AppLog.w('audio permission check failed', err, st);
-      }
-      if (token != _loadToken) return;
-      if (denied) {
-        // D-678: no permission is not a bad file: stay paused on it, say so once.
-        _bookmarks.noSaveId = track.id;
-        _playWhenReady = false;
-        if (!_permissionReported) {
-          _permissionReported = true;
-          onError(PlaybackFailure(track.title, PlaybackFailureReason.permissionDenied));
-        }
-        await _backend.stop(); // idle, so the next ▶ loads it again
-        _stayStill('audio permission denied');
-        return;
-      }
-    }
-    final lanFail = track != null && online?.isLanId(track.id) == true;
-    if (lanFail) {
-      _lanErrors++;
-    } else {
-      _consecutiveErrors++;
-    }
-    // What the failed track reports from here on (position 0, a seek never reached) is not a place
-    // somebody listened to: its bookmark stays as it was until it plays again.
-    _bookmarks.noSaveId = track?.id;
-    onError(PlaybackFailure(track?.title, reason, _consecutiveErrors));
-    // Idle when nothing can play any more; the count is only a bound so a repeat loop cannot spin forever.
-    final allDead = _queue.items.every((i) {
-      final l = online?.lanOf(i);
-      return l != null && _deadLanHosts.contains(l.uri.authority);
-    });
-    if (_consecutiveErrors >= maxConsecutiveErrors || allDead || _lanErrors > _queue.items.length * 2) {
-      await _goIdle();
-      return;
-    }
-    final next = _nextInQueue(auto: true);
-    if (next == null) {
-      await _goIdle();
-      return;
-    }
-    await _loadCurrent(play: play);
-  }
-
-  Future<void> _goIdle() async {
-    if (_disposed) return;
-    _waitingStream = false;
-    _session.unpark();
-    _url = null;
-    _radio.reset();
-    _listen.end();
-    _bookmarks.save();
-    _window?.clear();
-    _loadToken++;
-    await _backend.stop();
-    _current = null;
-    _radio.clearOnAir();
-    _position = Duration.zero;
-    _trackController.add(null);
-    mediaItem.add(null);
-    _publish(AudioProcessingState.idle);
-  }
-
   void _onBackendState(BackendState s) {
     // The pause of a seek that waits for the karaoke video is not the user's (it is told when the wait ends).
-    if (_seekHold && (s == BackendState.paused || s == BackendState.playing)) return;
+    if (_ls.seekHold && (s == BackendState.paused || s == BackendState.playing)) return;
     final wasPlaying = _state == BackendState.playing;
     final wasLive = wasPlaying || _state == BackendState.loading;
     _state = s;
-    if (_waitingStream) {
+    if (_ls.waitingStream) {
       if (s != BackendState.completed) _publish(AudioProcessingState.loading);
       return;
     }
@@ -1197,20 +642,20 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     } else if (s == BackendState.error) {
       // A player error nobody asked about: the load that caused it reports it.
       AppLog.w('player reported an error');
-      final url = _url;
+      final url = _ls.url;
       if (url != null) {
-        if (_loadBusy) {
-          _errorWhileLoading =
+        if (_ls.loadBusy) {
+          _ls.errorWhileLoading =
               true; // the load is still going: it asks when done
         } else if (!url.recovering) {
-          _onUrlError();
+          _streams.onUrlError();
         }
-      } else if (!_loadBusy &&
+      } else if (!_ls.loadBusy &&
           _current != null &&
           PlayableFinder.isRemoteEpisode(_current!)) {
-        unawaited(_onStreamCut());
-      } else if (!_loadBusy && _current != null && online?.isLanId(_current!.id) == true) {
-        unawaited(_onLanCut());
+        unawaited(_failures.onStreamCut());
+      } else if (!_ls.loadBusy && _current != null && online?.isLanId(_current!.id) == true) {
+        unawaited(_failures.onLanCut());
       }
       return;
     }
@@ -1230,70 +675,14 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     });
   }
 
-  /// The address of the streamed track failed while playing (expired, network
-  /// change): asks the preparer again and goes on from the same position (R-76).
-  Future<void> _recoverFromUrl() async {
-    final s = _url, p = preparer;
-    final token = _loadToken;
-    if (s == null || s.recovering || p == null) return;
-    final key = s.key, r = s.res;
-    s.recovering = true;
-    _recoverOnPlay = false;
-    final pos = _position;
-    _waitingStream = true;
-    try {
-      final StreamStart began;
-      if (++s.recoveries > 2) {
-        began = StreamStart.file(
-          await _asStream<File>(key, p.ready(key, r)),
-        ); // no more addresses
-      } else {
-        began = await _asStream(key, p.restart(key, r));
-      }
-      final fromUrl = await _loadStart(p, began, key, r, s.entry, token);
-      if (fromUrl == null) return;
-      if (!fromUrl && _url == s) _url = null;
-      if (_speed != 1.0) await _backend.setSpeed(_speed);
-      if (token != _loadToken) return;
-      if (pos > Duration.zero) await _backend.seek(pos);
-      if (token != _loadToken) return;
-      _waitingStream = false;
-      if (_playWhenReady) {
-        await _backend.play();
-      } else {
-        await _backend.pause();
-      }
-      _window?.invalidate(); // the new load dropped the backend's window
-      unawaited(_refreshWindow());
-    } on Object catch (e, st) {
-      AppLog.w('stream $key could not be restarted', e, st);
-      if (token == _loadToken) {
-        _waitingStream = false;
-        await _onLoadFailure(
-          e is _StreamNotReady && e.offline
-              ? PlaybackFailureReason.networkUnavailable
-              : _current?.kind == kEpisodeKind
-              ? PlaybackFailureReason.episodeUnavailable
-              : PlaybackFailureReason.onlineUnavailable,
-          _current,
-          token,
-          play: _playWhenReady,
-        );
-      }
-    } finally {
-      s.recovering = false;
-      if (token == _loadToken) _waitingStream = false;
-    }
-  }
-
   Future<void> _onCompleted() async {
-    if (_handlingCompleted) return;
-    _handlingCompleted = true;
+    if (_ls.handlingCompleted) return;
+    _ls.handlingCompleted = true;
     final ended = _clock();
     try {
       final cur = _current;
-      if (cur != null && PlayableFinder.isRemoteEpisode(cur) && _cutShort(cur)) {
-        await _failCut(cur);
+      if (cur != null && PlayableFinder.isRemoteEpisode(cur) && _failures.cutShort(cur)) {
+        await _failures.failCut(cur);
         return;
       }
       _bookmarks.forgetOfFinished();
@@ -1301,58 +690,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       final stay = _pauseAtTrackEnd;
       _pauseAtTrackEnd = false;
       if (next == null) {
-        await _goIdle();
+        await _failures.goIdle();
       } else {
-        await _loadCurrent(play: !stay, ended: ended);
+        await _loader.loadCurrent(play: !stay, ended: ended);
       }
       if (stay) _pausedAtTrackEnd.add(null);
     } finally {
-      _handlingCompleted = false;
-    }
-  }
-
-  /// A streamed episode stopped well before its end (the network went): it is not heard.
-  bool _cutShort(Track t) {
-    final length = _lengthOf(t);
-    return length > 0 && !episodeHeard(_position, length);
-  }
-
-  /// The place stays, the user is told, and the queue goes on (or stops): never stuck.
-  Future<void> _failCut(Track t) async {
-    AppLog.w('episode "${t.title}" stopped early at $_position');
-    _bookmarks.save();
-    await _onLoadFailure(
-      PlaybackFailureReason.episodeUnavailable,
-      t,
-      _loadToken,
-      play: _playWhenReady,
-    );
-  }
-
-  /// The other device went away while a LAN entry played: skip like an unreachable track.
-  Future<void> _onLanCut() async {
-    final cur = _current;
-    if (cur == null || _handlingCompleted) return;
-    _handlingCompleted = true;
-    try {
-      final lan = online?.lanOf(cur.id);
-      if (lan != null) _deadLanHosts.add(lan.uri.authority);
-      onLanFailed?.call(cur.id);
-      await _onLoadFailure(PlaybackFailureReason.onlineUnavailable, cur, _loadToken, play: _playWhenReady);
-    } finally {
-      _handlingCompleted = false;
-    }
-  }
-
-  /// The player failed on a streamed episode that was already playing.
-  Future<void> _onStreamCut() async {
-    final cur = _current;
-    if (cur == null || _handlingCompleted) return;
-    _handlingCompleted = true;
-    try {
-      await _failCut(cur);
-    } finally {
-      _handlingCompleted = false;
+      _ls.handlingCompleted = false;
     }
   }
 
@@ -1374,28 +718,28 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     if (prepared == null || id != preparedFor) {
       // The queue changed after the window was set: play what the queue says.
       if (id == null) {
-        await _goIdle();
+        await _failures.goIdle();
       } else {
-        await _loadCurrent(play: !stay, ended: ended);
+        await _loader.loadCurrent(play: !stay, ended: ended);
       }
       if (stay) _pausedAtTrackEnd.add(null);
       return;
     }
-    _resetErrors();
-    _lastResumeSave = Duration.zero;
+    _failures.resetErrors();
+    _ls.lastResumeSave = Duration.zero;
     // The old load's late callbacks (a file arriving, a recovery) are not the new track's.
-    _loadToken++;
+    _ls.token++;
     // The gapless next track is a file: an error there is not the old address's.
-    _url = null;
-    _recoverOnPlay = _errorWhileLoading = false;
+    _ls.url = null;
+    _ls.recoverOnPlay = _ls.errorWhileLoading = false;
     _enterTrack(prepared);
     _karaoke.advanced(prepared.id);
     // An online entry joined from its cached file: plays count on its row.
     final entry = online?.entryOf(prepared.id);
     if (entry != null) {
-      unawaited(_bindShadow(entry.result.indexKey, entry.id, _loadToken));
+      unawaited(_streams.bindShadow(entry.result.indexKey, entry.id, _ls.token));
     }
-    unawaited(_syncPreparer());
+    unawaited(_streams.syncPreparer());
     if (stay) {
       await _backend.pause();
       await _backend.seek(Duration.zero);
@@ -1476,14 +820,14 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       _listen.contextListenable;
 
   void _onPosition(Duration p) {
-    if (_waitingStream) return;
+    if (_ls.waitingStream) return;
     _position = p;
-    final target = _seekTo;
-    if (target != null && (p - target).abs() <= kSeekConfirm) _seekTo = null;
+    final target = _ls.seekTo;
+    if (target != null && (p - target).abs() <= kSeekConfirm) _ls.seekTo = null;
     final timing = _timing;
     if (timing != null && _state == BackendState.playing && p > timing.pos0) {
       _timing = null;
-      if (timing.token == _loadToken) {
+      if (timing.token == _ls.token) {
         final now = _clock();
         final ms = now.difference(timing.t0).inMilliseconds;
         final end = timing.ended;
@@ -1500,13 +844,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _listen.flushIfDue();
     if (track != null &&
         _state == BackendState.playing &&
-        (p - _lastResumeSave).abs() >= kResumeSaveEvery) {
-      _lastResumeSave = p;
+        (p - _ls.lastResumeSave).abs() >= kResumeSaveEvery) {
+      _ls.lastResumeSave = p;
       _bookmarks.save();
     }
     if (_playCounted || track == null || _state != BackendState.playing) return;
     // An online entry counts on its shadow row; radio has none (and no row yet).
-    final listenId = isOnlineId(track.id) ? _shadowId : track.id;
+    final listenId = isOnlineId(track.id) ? _ls.shadowId : track.id;
     if (listenId == null) return;
     final total = _duration;
     final half = total != null && total > Duration.zero && p * 2 >= total;
@@ -1523,18 +867,15 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   String Function() loadingLabel = () => 'Caricamento…';
 
   /// A stream (not a radio) waits for its file: the UI shows a spinner (R-02).
-  bool get loadingStream => _waitingStream && !isRadio;
+  bool get loadingStream => _ls.waitingStream && !isRadio;
 
   void _publish(AudioProcessingState processing) =>
       _session.publish(processing);
 
   MediaItem _toMediaItem(Track t) => _session.toMediaItem(t);
 
-  /// A play() found nothing loaded: the queue about to be restored starts playing.
-  bool _playOnRestore = false;
-
   /// The start-up restore found no queue: a play() that waited for it is forgotten.
-  void forgetPlayOnRestore() => _playOnRestore = false;
+  void forgetPlayOnRestore() => _ls.playOnRestore = false;
 
   /// The headset and the notification's own button: «media» is one button that
   /// toggles (85, HEADSETHOOK, widget, tile); with a Jam it goes to the Jam.
@@ -1548,7 +889,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> togglePlayPause() async {
     if (_queue.currentId == null) return;
-    if (_state == BackendState.playing || (_waitingStream && _playWhenReady)) {
+    if (_state == BackendState.playing || (_ls.waitingStream && _ls.playWhenReady)) {
       await pause();
     } else {
       await play();
@@ -1560,28 +901,28 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final remote = _remote;
     if (remote != null) return remote.play();
     if (_queue.currentId == null) {
-      _playOnRestore = true;
+      _ls.playOnRestore = true;
       return;
     }
-    _loadPaused = false;
-    _playWhenReady = true;
-    if (_recoverOnPlay && _url != null) {
-      await _recoverFromUrl();
+    _ls.loadPaused = false;
+    _ls.playWhenReady = true;
+    if (_ls.recoverOnPlay && _ls.url != null) {
+      await _streams.recoverFromUrl();
       return;
     }
-    if (_waitingStream) {
-      _playWhenReady = true;
+    if (_ls.waitingStream) {
+      _ls.playWhenReady = true;
       return;
     }
     if (_current == null ||
         _state == BackendState.idle ||
         _state == BackendState.completed) {
-      await _loadCurrent(play: true);
+      await _loader.loadCurrent(play: true);
       return;
     }
     final radio = _radioNow;
     if (radio != null && _radio.wentStale()) {
-      await _radio.resume(radio, ++_loadToken);
+      await _radio.resume(radio, ++_ls.token);
       return;
     }
     // Paused on the very end (the backend never said «completed»): ▶ would end
@@ -1596,11 +937,11 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> pause() {
-    _playOnRestore = false;
-    if (_loadBusy) _loadPaused = true;
-    if (_remote == null) _playWhenReady = false;
+    _ls.playOnRestore = false;
+    if (_ls.loadBusy) _ls.loadPaused = true;
+    if (_remote == null) _ls.playWhenReady = false;
     // Nothing loaded: a pause must not publish a session out of nothing.
-    if ((_waitingStream || _current == null) && _remote == null) {
+    if ((_ls.waitingStream || _current == null) && _remote == null) {
       return Future.value();
     }
     return _remote?.pause() ?? _backend.pause();
@@ -1612,7 +953,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     if (remote != null) {
       return remote.pause(); // ending the Jam is its own button
     }
-    await _goIdle();
+    await _failures.goIdle();
   }
 
   @override
@@ -1625,15 +966,15 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     // A remote episode may not get there (no network): no place is saved until the player reports it.
     final before = _position;
     final c = _current;
-    if (c != null && PlayableFinder.isRemoteEpisode(c)) _seekTo = position;
+    if (c != null && PlayableFinder.isRemoteEpisode(c)) _ls.seekTo = position;
     _position = position;
     final wasPlaying = _state == BackendState.playing;
-    final token = _loadToken;
-    final gen = ++_seekGen;
+    final token = _ls.token;
+    final gen = ++_ls.seekGen;
     try {
       await _backend.seek(position);
     } on Object {
-      _seekTo = null;
+      _ls.seekTo = null;
       _position = before;
       rethrow;
     }
@@ -1641,21 +982,21 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     // the state shown stays «playing» (no pause/play flicker, no resume point saved).
     final hold = videoGate?.afterSeek(position);
     // An older seek's wait may still hold the audio paused: this one has nothing to wait for.
-    if (hold == null && _seekHold) {
-      _seekHold = false;
-      if (_playWhenReady && gen == _seekGen && token == _loadToken) await _backend.play();
+    if (hold == null && _ls.seekHold) {
+      _ls.seekHold = false;
+      if (_ls.playWhenReady && gen == _ls.seekGen && token == _ls.token) await _backend.play();
     }
     if (wasPlaying && hold != null) {
-      _seekHold = true;
+      _ls.seekHold = true;
       try {
         await _backend.pause();
         await hold.timeout(const Duration(seconds: 3), onTimeout: () => AppLog.w('karaoke video seek late, playing anyway'));
       } finally {
-        if (gen == _seekGen) _seekHold = false;
+        if (gen == _ls.seekGen) _ls.seekHold = false;
       }
       // A newer seek or load took over: it is the one to go on.
-      if (gen == _seekGen && token == _loadToken) {
-        if (_playWhenReady) {
+      if (gen == _ls.seekGen && token == _ls.token) {
+        if (_ls.playWhenReady) {
           await _backend.play();
         } else {
           _onBackendState(BackendState.paused); // the user paused meanwhile: show it now
@@ -1690,7 +1031,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       next = _queue.currentId;
     }
     if (next == null) {
-      await _goIdle();
+      await _failures.goIdle();
       return;
     }
     await _loadChosen();
@@ -1718,7 +1059,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         _queue.jumpTo(jump);
       } else {
         _queue.previous();
-        _skipBack = true;
+        _ls.skipBack = true;
       }
     }
     _queueController.add(null); // the block follows the new current entry
@@ -1737,7 +1078,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final wasCurrent = _queue.removeAt(index);
     _queueController.add(null);
     if (wasCurrent) {
-      await _loadCurrent(play: _state == BackendState.playing);
+      await _loader.loadCurrent(play: _state == BackendState.playing);
     } else {
       unawaited(_refreshWindow());
     }
@@ -1752,7 +1093,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> removeTracks(Set<int> ids) async {
     if (ids.isEmpty) return;
     online?.unbindRows(ids);
-    if (ids.contains(_shadowId)) _shadowId = null; // its listens would go to a deleted row
+    if (ids.contains(_ls.shadowId)) _ls.shadowId = null; // its listens would go to a deleted row
     _source = _source?.where((id) => !ids.contains(id)).toList();
     final items = List.of(_queue.items); // the loop removes from the queue
     final currentGone = _current != null && ids.contains(_current!.id);
@@ -1773,7 +1114,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     if (!removed && !currentGone) return;
     _queueController.add(null);
     if (currentGone) {
-      await _loadCurrent(play: playing);
+      await _loader.loadCurrent(play: playing);
     }
     // The gapless window may hold the next track open as well.
     await _refreshWindow();
@@ -1794,8 +1135,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// streaming. Returns whether anything changed.
   bool replaceQueueId(int oldId, int newId) {
     // A merged shadow row: its listens count on the kept row, and its online entries follow.
-    if (_shadowId == oldId) {
-      _shadowId = newId;
+    if (_ls.shadowId == oldId) {
+      _ls.shadowId = newId;
     }
     online?.rebindRow(oldId, newId);
     _source = _source?.map((i) => i == oldId ? newId : i).toList(); // like removeTracks, «Svuota» keeps following
@@ -1819,7 +1160,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final wasCurrent = _queue.removeId(id);
     _queueController.add(null);
     if (wasCurrent) {
-      await _loadCurrent(play: _state == BackendState.playing);
+      await _loader.loadCurrent(play: _state == BackendState.playing);
     } else {
       unawaited(_refreshWindow());
     }
@@ -1959,7 +1300,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// A Jam starting stops the radio, like it stops local music.
   void _stopRadioForJam() {
     _radio.resetForJam();
-    _loadToken++;
+    _ls.token++;
     unawaited(_backend.stop());
     _current = null;
     _trackController.add(null);
@@ -1989,70 +1330,4 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     await _radio.close();
     await _backend.dispose();
   }
-}
-
-/// What one load works on, from the queue entry to the start (phases of [CodecoreAudioHandler._loadCurrent]).
-class _LoadPlan {
-  _LoadPlan(this.token, this.play, this.startAt, this.ended, this.sameTrack, this.cold, this.back)
-    : playNow = play;
-  final int token;
-  final bool play, sameTrack, cold, back;
-  final Duration? startAt;
-  final DateTime? ended;
-  late DateTime t0; // taken once the track is known
-  bool playNow;
-  late int id;
-  late bool isOnline;
-  late Track track;
-  Track? libTrack;
-  OnlineEntry? entry;
-  RadioEntry? radio;
-  LanSource? lan;
-  String? streamKey;
-  bool directUrl = false;
-  bool baseLoaded = false;
-  Duration? start;
-  late Future<void> synced;
-
-  _Timing timingOf(String key, String from) => (
-    token: token,
-    key: key,
-    from: from,
-    t0: t0,
-    pos0: startAt ?? Duration.zero,
-    ended: ended,
-  );
-}
-
-typedef _Timing = ({
-  int token,
-  String key,
-  String from,
-  DateTime t0,
-  Duration pos0,
-  DateTime? ended,
-});
-
-/// The streamed track plays from its address: what a recovery (R-76) needs.
-class _UrlSession {
-  _UrlSession(this.key, this.res, this.entry);
-  final String key;
-  final YtResult res;
-  final int? entry;
-  int recoveries = 0; // after two the file is waited for
-  bool recovering = false;
-}
-
-/// The stream of a track could not be had; [offline] when the network is why.
-class _StreamNotReady extends BackendException {
-  _StreamNotReady(Object cause)
-    : offline = cause is YtException && cause.kind == YtErrorKind.network,
-      ageRestricted = isAgeRestricted(cause),
-      gone = isVideoGone(cause),
-      super('stream not ready: $cause');
-  final bool offline;
-  final bool ageRestricted;
-
-  /// The video is gone (not merely age-gated).
-  final bool gone;
 }
