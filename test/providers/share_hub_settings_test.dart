@@ -1,9 +1,9 @@
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
-import 'package:codecore/services/share/collection_sync.dart';
-import 'package:codecore/services/share/playlist_sync.dart';
-import 'package:codecore/services/share/settings_sync.dart';
+import 'package:codecore/data/sync/collection_sync.dart';
+import 'package:codecore/data/sync/playlist_sync.dart';
+import 'package:codecore/data/sync/settings_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

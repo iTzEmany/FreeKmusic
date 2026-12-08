@@ -6,7 +6,7 @@ import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/providers/podcast_providers.dart';
 import 'package:codecore/services/online/http_client.dart';
 import 'package:codecore/services/online/ytm_podcasts.dart';
-import 'package:codecore/services/podcast/podcast_models.dart';
+import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/services/podcast/podcast_service.dart';
 import 'package:codecore/services/podcast/ytm_podcast_sync.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';

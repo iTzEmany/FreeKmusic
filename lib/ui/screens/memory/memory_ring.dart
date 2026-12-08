@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../services/memory/disk_space.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 
 /// The logo ring as a gauge: music (accent), other data (muted), free space
 /// (the empty track). Without [disk] it is a full music arc and a note.

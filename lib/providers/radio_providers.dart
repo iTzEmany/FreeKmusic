@@ -11,7 +11,7 @@ import '../services/radio/radio_catalog.dart';
 import '../services/radio/playlist_fetch.dart';
 import '../services/radio/radio_prefs.dart';
 import '../services/radio/saved_refresh.dart';
-import '../services/radio/radio_station.dart';
+import '../core/radio/radio_station.dart';
 import '../services/radio/regions.dart';
 import 'database_providers.dart';
 import 'player_providers.dart';

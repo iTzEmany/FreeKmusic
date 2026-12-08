@@ -6,7 +6,7 @@ import '../../core/app_log.dart';
 import '../../core/clock.dart';
 import '../../data/repositories/credits_repository.dart';
 import 'enrich_engine.dart';
-import 'enrich_parts.dart';
+import '../../data/repositories/enrich_parts.dart';
 
 /// What one run of [EnrichRunner] did: tracks worked, and the ids that got
 /// something (`updated`) or were asked with an empty answer (`none`), per part.

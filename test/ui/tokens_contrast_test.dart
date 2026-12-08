@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 

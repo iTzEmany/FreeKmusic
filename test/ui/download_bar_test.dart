@@ -1,8 +1,8 @@
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/online/download_queue.dart';
-import 'package:codecore/services/online/youtube_service.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/online/yt_types.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/download_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

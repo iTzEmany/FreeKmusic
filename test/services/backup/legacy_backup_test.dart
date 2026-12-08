@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/library/rules/rule_parser.dart';
+import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:drift/native.dart';

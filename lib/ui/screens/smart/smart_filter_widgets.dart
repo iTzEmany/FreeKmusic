@@ -9,7 +9,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/device_inventory_providers.dart';
 import '../../../providers/filter_counts_providers.dart';
 import '../../../providers/share_providers.dart';
-import '../../../services/library/rules/rule_ast.dart';
+import '../../../data/rules/rule_ast.dart';
 import '../../../services/radio/country_names.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';

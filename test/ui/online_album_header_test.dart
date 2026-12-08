@@ -5,8 +5,8 @@ import 'package:codecore/services/shuffle_plus/plus_allowed.dart' show ShufflePl
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/download_queue.dart';
-import 'package:codecore/services/online/youtube_service.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/yt_types.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/ytm_catalog.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/online/online_album_screen.dart';

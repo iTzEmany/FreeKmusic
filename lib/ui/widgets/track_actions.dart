@@ -45,8 +45,8 @@ import '../../providers/better_version_providers.dart' show betterVersionAvailab
 import '../screens/online/artist_picker_sheet.dart';
 import '../screens/online/online_album_screen.dart';
 import '../shell/shell_nav.dart';
-import '../../services/online/youtube_service.dart' show YtResult;
-import '../../services/stream/stream_key.dart'
+import '../../core/online/yt_types.dart' show YtResult;
+import '../../data/repositories/stream_key.dart'
     show displayArtist, keyOfStreamPath, streamPathOf, streamResultOfRow;
 import '../../data/repositories/track_kinds.dart';
 import '../../providers/library_providers.dart';
@@ -55,11 +55,11 @@ import 'track_art.dart';
 import 'radio_now.dart';
 import '../screens/radio/radio_actions.dart';
 import '../../providers/radio_providers.dart' show savedRadioIdsProvider;
-import '../../services/radio/radio_station.dart';
+import '../../core/radio/radio_station.dart';
 import 'confirm.dart';
 import 'delete_tracks.dart';
 import 'favorite_actions.dart';
-import 'format_utils.dart';
+import '../../core/text/format_utils.dart';
 import 'quality_tag.dart';
 import '../../services/jam/jam_models.dart' show jamFullResult;
 import 'share_collection.dart';

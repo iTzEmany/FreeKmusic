@@ -1,5 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/ui/screens/home/resume_rows.dart';

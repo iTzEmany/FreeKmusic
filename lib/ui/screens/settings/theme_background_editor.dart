@@ -8,6 +8,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../services/theme/background_image.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../../core/theme/cc_colors.dart';
 import '../../widgets/color_picker.dart';
 import 'theme_labels.dart';
 import '../../widgets/segmented_blocks.dart';

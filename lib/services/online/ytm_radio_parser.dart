@@ -1,8 +1,8 @@
 import '../../core/text_utils.dart';
 import 'innertube_client.dart' show InnerTubeChanged;
 import 'innertube_json.dart';
-import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// What a radio row is, from the page its byline links to.
 enum RadioKind {
   /// A YouTube Music song (its byline names an album).

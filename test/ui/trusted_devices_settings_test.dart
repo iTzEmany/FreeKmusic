@@ -1,8 +1,8 @@
 import 'package:codecore/data/db/tables.dart' show TombstoneKind;
 import 'package:codecore/providers/share_hub.dart';
-import 'package:codecore/services/share/collection_sync.dart';
-import 'package:codecore/services/share/playlist_sync.dart';
-import 'package:codecore/services/share/settings_sync.dart';
+import 'package:codecore/data/sync/collection_sync.dart';
+import 'package:codecore/data/sync/playlist_sync.dart';
+import 'package:codecore/data/sync/settings_sync.dart';
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';

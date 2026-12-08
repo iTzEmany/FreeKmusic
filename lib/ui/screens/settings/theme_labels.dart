@@ -1,6 +1,6 @@
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/tokens.dart';
+import '../../../core/theme/cc_colors.dart';
 import 'package:flutter/painting.dart' show Color;
 import '../../widgets/color_picker.dart';
 

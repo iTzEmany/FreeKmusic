@@ -1,5 +1,5 @@
 import '../../../l10n/app_localizations.dart';
-import '../../../services/radio/radio_station.dart';
+import '../../../core/radio/radio_station.dart';
 import '../../../services/radio/stream_link.dart';
 
 /// Our own list of genres: the tag Radio Browser knows each one by. The

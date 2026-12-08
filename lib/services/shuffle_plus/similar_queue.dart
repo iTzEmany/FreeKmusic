@@ -6,7 +6,7 @@ import '../audio/online_entries.dart' show isOnlineId;
 import '../net/retry_policy.dart';
 import '../online/query_match.dart' show MediaKind;
 import '../online/source_cooldown.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'radio_fill.dart';
 import 'suggestion_pool.dart' show SuggestionCandidate, suggestionArtistKey;
 

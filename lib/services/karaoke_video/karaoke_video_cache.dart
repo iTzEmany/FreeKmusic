@@ -9,7 +9,7 @@ import '../../core/files/part_file.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../net/http_factory.dart';
 import '../stream/stream_cache.dart';
-import '../stream/stream_key.dart';
+import '../../data/repositories/stream_key.dart';
 import 'karaoke_video.dart';
 
 /// Stem prefix of every karaoke video in the cache: what the expiry looks at.

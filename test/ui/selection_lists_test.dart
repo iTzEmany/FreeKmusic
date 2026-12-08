@@ -15,6 +15,7 @@ import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/download_queue.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/favorites_screen.dart';

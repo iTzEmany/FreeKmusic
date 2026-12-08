@@ -18,7 +18,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/tag_write_ui.dart' show tagReasonText;
 import '../../widgets/cc_tile.dart';
 import '../../widgets/playback_reason_text.dart';
-import '../import/import_labels.dart' show importStopText;
+import '../../../providers/import_labels.dart' show importStopText;
 import '../../shell/shell_nav.dart';
 import '../settings/report_issue_screen.dart';
 import '../../widgets/action_button.dart';

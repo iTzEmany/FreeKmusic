@@ -3,7 +3,7 @@ import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/podcast_ops.dart';
 import 'package:codecore/providers/podcast_providers.dart';
-import 'package:codecore/services/podcast/podcast_models.dart';
+import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

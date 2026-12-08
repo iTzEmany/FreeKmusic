@@ -3,11 +3,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/providers/theme_providers.dart';
+import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_background_editor.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/color_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

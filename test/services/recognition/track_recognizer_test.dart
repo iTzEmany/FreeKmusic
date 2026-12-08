@@ -1,10 +1,10 @@
 import 'package:codecore/services/online/acoustid_client.dart';
 import 'package:codecore/services/online/http_client.dart' show RateLimitedException;
 import 'package:codecore/services/online/musicbrainz_client.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytm_song_parser.dart';
 import 'package:codecore/services/recognition/channel_detector.dart' show tagsDubious;
-import 'package:codecore/services/recognition/track_identity.dart';
+import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,5 +1,5 @@
 import 'package:codecore/providers/shuffle_plus_providers.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/shuffle_plus_controller.dart' show ShufflePlusPending;
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';

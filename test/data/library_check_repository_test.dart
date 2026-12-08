@@ -4,7 +4,7 @@ import 'package:codecore/data/repositories/library_check_repository.dart';
 import 'package:codecore/data/repositories/review_queries.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/library/duplicate_finder.dart';
+import 'package:codecore/data/library/duplicate_finder.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

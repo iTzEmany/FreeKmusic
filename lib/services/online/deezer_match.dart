@@ -2,8 +2,8 @@ import '../../core/text/song_key.dart';
 import '../../core/import_row.dart';
 import '../import/track_matcher.dart';
 import 'deezer_models.dart';
-import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// Max gap between the local and the Deezer length, in seconds.
 const _maxDurationGap = 3;
 

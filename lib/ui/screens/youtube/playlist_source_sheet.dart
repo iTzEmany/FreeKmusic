@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
 import '../../../providers/youtube_providers.dart';
-import '../../../services/online/youtube_service.dart';
+import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import 'online_results.dart' show ytErrorText;
 import '../../widgets/show_msg.dart';
 

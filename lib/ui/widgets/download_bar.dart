@@ -9,7 +9,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../core/fire_and_log.dart';
 import '../../providers/library_add_providers.dart';
 import '../../providers/youtube_providers.dart' show downloadsProvider;
-import '../../services/online/youtube_service.dart' show YtResult;
+import '../../core/online/yt_types.dart' show YtResult;
 import 'show_msg.dart';
 import '../../services/online/download_queue.dart';
 import '../theme/tokens.dart';

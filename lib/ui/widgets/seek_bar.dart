@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'format_utils.dart';
+import '../../core/text/format_utils.dart';
 import 'smooth_position.dart';
 
 /// Fraction (0..1) under the finger while the ring or the bar is dragged (null

@@ -1,10 +1,9 @@
 import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/settings/settings_store.dart';
-import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
+import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
 import 'package:codecore/services/audio/play_queue.dart';
-import 'package:codecore/services/online/youtube_service.dart'
-    show AudioQuality, DownloadFormat;
+import 'package:codecore/core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

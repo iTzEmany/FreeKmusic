@@ -17,7 +17,7 @@ import '../services/jam/jam_output.dart';
 import '../services/jam/jam_online_adder.dart';
 import '../services/jam/jam_part_feeder.dart' show jamPartKeyId;
 import '../services/jam/remote/jam_remote_meta.dart';
-import '../services/share/track_meta.dart';
+import '../data/sync/track_meta.dart';
 import 'database_providers.dart';
 import 'jam_providers.dart'
     show

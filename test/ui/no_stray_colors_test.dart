@@ -20,12 +20,13 @@ void main() {
   };
   final literal = RegExp(r'Color\(\s*0x|Colors\.(?!transparent\b)[a-zA-Z]');
 
-  test('no hex colour and no named material colour outside lib/ui/theme (bar a few justified files)', () {
+  test('no hex colour and no named material colour outside lib/ui/theme and lib/core/theme (bar a few justified files)', () {
     final offenders = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
       final path = f.path.replaceAll(r'\', '/');
       if (!path.endsWith('.dart') ||
           path.startsWith('lib/ui/theme/') ||
+          path.startsWith('lib/core/theme/') ||
           path.startsWith('lib/l10n/') ||
           allowed.contains(path)) {
         continue;

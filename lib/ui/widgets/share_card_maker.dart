@@ -1,26 +1,22 @@
 import 'dart:async' show TimeoutException;
 import 'dart:io';
-import 'dart:ui' show Color, Locale;
+import 'dart:ui' show Color;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
-import '../../l10n/app_localizations.dart';
 import '../../services/share/external_share_text.dart';
-import '../../services/share/share_card_renderer.dart';
+import '../share/share_card_renderer.dart';
 import '../../services/share/share_fragment.dart' show SharedKind;
 import '../theme/cover_tint.dart';
-import '../theme/tokens.dart' show CcColors;
+import '../../core/theme/cc_colors.dart';
 import 'cover_image.dart';
-import 'format_utils.dart' show formatDuration;
+import '../../core/text/format_utils.dart' show formatDuration;
 import 'share_card.dart';
-import '../../providers/settings_providers.dart';
+import '../../providers/external_share_actions.dart' show ShareCardPainter, shareL10n;
 
-/// The texts of the share in the app's language.
-AppLocalizations shareL10n(Ref ref) => lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
-
-/// The default [ShareCardMaker]: covers and tint from the library, texts in the app's language.
-ShareCardMaker shareCardMaker(
+/// The ui [ShareCardPainter]: covers and tint from the library, texts in the app's language.
+ShareCardPainter shareCardMaker(
   Ref ref,
 ) => (kind, title, subtitle, tracks) async {
   final l = shareL10n(ref);

@@ -5,9 +5,9 @@ import '../../core/import_row.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../../data/repositories/track_kinds.dart' show kStreamKind;
 import '../../data/repositories/track_repository.dart';
-import '../stream/stream_key.dart';
-import 'youtube_service.dart';
+import '../../data/repositories/stream_key.dart';
 
+import '../../core/online/yt_types.dart';
 /// [e] says the video itself is gone for good (removed, private, account terminated). `unavailable` also
 /// covers passing or personal causes (session limit, geo-block, members-only, age gate): never a reason to replace.
 bool isVideoGone(Object e) {

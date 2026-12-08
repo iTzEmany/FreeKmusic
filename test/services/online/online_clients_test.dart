@@ -1,6 +1,6 @@
 import 'package:codecore/services/online/deezer_client.dart';
 import 'package:codecore/services/online/itunes_client.dart';
-import 'package:codecore/services/online/lrc_parser.dart';
+import 'package:codecore/core/text/lrc_parser.dart';
 import 'package:codecore/services/online/lrclib_client.dart';
 import 'package:codecore/services/online/wikipedia_client.dart';
 import 'package:codecore/services/online/http_client.dart';

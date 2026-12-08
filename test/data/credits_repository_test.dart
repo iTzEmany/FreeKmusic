@@ -1,4 +1,4 @@
-import 'package:codecore/services/online/credits.dart';
+import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';

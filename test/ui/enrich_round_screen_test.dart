@@ -4,7 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/activity_log_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
-import 'package:codecore/services/online/enrich_parts.dart';
+import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/ui/screens/activity/enrich_round_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/providers/enrich_completer_providers.dart';

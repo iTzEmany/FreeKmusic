@@ -5,7 +5,7 @@ import '../../../data/db/app_database.dart';
 import '../../online/curiosity_service.dart';
 import '../../online/lyrics_chain.dart';
 import '../../online/synthetic_track.dart';
-import '../../share/track_meta.dart';
+import '../../../data/sync/track_meta.dart';
 import '../jam_models.dart';
 
 /// Lyrics and curiosities of a track nobody can be asked about (R-155): looked up

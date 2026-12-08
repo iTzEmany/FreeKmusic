@@ -1,5 +1,5 @@
 import 'package:codecore/services/lyrics/romanization_match.dart';
-import 'package:codecore/services/online/lrc_parser.dart';
+import 'package:codecore/core/text/lrc_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

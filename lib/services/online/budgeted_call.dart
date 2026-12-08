@@ -1,8 +1,7 @@
 import 'query_match.dart' show MediaKind;
 import 'request_budget.dart' show WindowLimiter;
 import 'source_cooldown.dart';
-import 'youtube_service.dart' show YtErrorKind, YtException;
-
+import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
 /// Runs [run] against YouTube Music with the shared budget (D-425): null, with
 /// [run] not called, when the source is paused after a 429 or [cost] slots are not
 /// free; a 429 from [run] pauses the source and is rethrown. Returns a [Future]

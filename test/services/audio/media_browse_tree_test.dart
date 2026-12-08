@@ -6,11 +6,11 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/data/repositories/radio_repository.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/audio/media_browse_tree.dart';
-import 'package:codecore/services/online/youtube_service.dart';
 
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

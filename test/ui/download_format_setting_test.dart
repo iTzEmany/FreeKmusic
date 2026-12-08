@@ -1,5 +1,5 @@
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:material_ui/material_ui.dart';

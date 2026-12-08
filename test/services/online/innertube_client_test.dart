@@ -5,6 +5,7 @@ import 'package:codecore/services/online/direct_search_service.dart';
 import 'package:codecore/services/online/innertube_client.dart';
 import 'package:codecore/services/online/innertube_json.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

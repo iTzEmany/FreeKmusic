@@ -5,7 +5,7 @@ import 'package:codecore/providers/share_hub.dart';
 import 'package:codecore/providers/share_providers.dart' show TrustedDevicesNotifier, trustedDevicesProvider;
 import 'package:codecore/services/share/discovery.dart';
 import 'package:codecore/services/share/offers.dart';
-import 'package:codecore/services/share/playlist_sync.dart';
+import 'package:codecore/data/sync/playlist_sync.dart';
 import 'package:codecore/services/share/sync_client.dart' show SyncError, SyncException;
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/devices/devices_sheet.dart';

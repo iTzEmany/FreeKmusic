@@ -4,7 +4,7 @@ import 'package:codecore/data/repositories/track_repository.dart'
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
-import 'package:codecore/ui/theme/custom_theme.dart';
+import 'package:codecore/core/theme/custom_theme.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

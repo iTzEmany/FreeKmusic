@@ -7,7 +7,7 @@ import '../../data/repositories/activity_log_repository.dart';
 import '../../data/repositories/credits_repository.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/track_repository.dart';
-import '../recognition/track_identity.dart';
+import '../../data/repositories/track_identity.dart';
 import '../tags/tag_writer.dart';
 import 'track_file_sync.dart' show TagFileOutcome;
 import 'track_editor.dart';

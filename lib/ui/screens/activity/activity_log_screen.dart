@@ -16,7 +16,7 @@ import '../../../data/repositories/import_repository.dart'
     show ImportStatus, PlaylistImportX;
 import '../../../providers/import_providers.dart';
 import '../../../providers/recognition_providers.dart';
-import '../../../services/recognition/track_identity.dart'
+import '../../../data/repositories/track_identity.dart'
     show Recognition, RecogSource;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';

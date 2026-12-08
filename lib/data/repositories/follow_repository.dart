@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
-import '../../services/online/ytm_artist.dart';
+import '../../core/online/ytm_artist.dart';
 import '../db/app_database.dart';
 import 'artist_alias_repository.dart';
 

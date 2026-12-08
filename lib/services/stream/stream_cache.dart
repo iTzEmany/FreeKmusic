@@ -6,7 +6,7 @@ import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
 import '../../core/paths.dart';
 import '../memory/disk_space.dart';
-import 'stream_key.dart';
+import '../../data/repositories/stream_key.dart';
 
 const _mb = 1024 * 1024;
 

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
 import '../data/repositories/tag_repository.dart';
-import '../services/library/rules/rule_ast.dart';
+import '../data/rules/rule_ast.dart';
 import 'database_providers.dart';
 
 final tagsProvider = StreamProvider<List<TagSummary>>(

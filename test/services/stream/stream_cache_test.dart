@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:codecore/services/stream/stream_cache.dart';
-import 'package:codecore/services/stream/stream_key.dart';
+import 'package:codecore/data/repositories/stream_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/online_providers.dart';
-import 'package:codecore/services/online/enrich_parts.dart';
+import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/services/online/enrich_runner.dart';
 import 'package:codecore/services/online/enrichment_service.dart';
 import 'package:codecore/data/settings/settings_store.dart';

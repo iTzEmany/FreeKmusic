@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/yt_dlp_process_service.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 

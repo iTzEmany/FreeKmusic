@@ -11,6 +11,7 @@ import 'package:codecore/services/import/track_matcher.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/innertube_client.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytm_radio_service.dart';
 import 'package:codecore/services/shuffle_plus/seed_index.dart';
 import 'package:codecore/services/shuffle_plus/seed_resolver.dart';

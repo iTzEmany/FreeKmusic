@@ -6,7 +6,7 @@ import 'package:codecore/services/covers/cover_store.dart';
 import 'package:codecore/services/online/curiosity_finder.dart';
 import 'package:codecore/services/online/curiosity_service.dart';
 import 'package:codecore/services/online/deezer_client.dart';
-import 'package:codecore/services/online/enrich_parts.dart';
+import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/services/online/enrichment_service.dart';
 import 'package:codecore/services/online/http_client.dart';
 import 'package:codecore/services/online/itunes_client.dart';

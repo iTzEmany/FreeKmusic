@@ -4,7 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/stream_providers.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/ui/screens/settings/stream_cache_tile.dart';
 import 'package:drift/native.dart';

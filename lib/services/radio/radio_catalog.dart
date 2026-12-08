@@ -8,7 +8,7 @@ import '../../core/app_log.dart';
 import '../../core/files/atomic_file.dart';
 import 'near_you.dart';
 import 'radio_browser_client.dart';
-import 'radio_station.dart';
+import '../../core/radio/radio_station.dart';
 import 'regions.dart';
 
 /// A list of stations and where it comes from.

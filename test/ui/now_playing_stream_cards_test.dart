@@ -9,14 +9,14 @@ import 'package:codecore/providers/player_providers.dart' show liveCurrentTrackP
 import 'package:codecore/providers/youtube_providers.dart'
     show downloadIndexProvider;
 import 'package:codecore/services/online/download_index.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/now_playing/credits_card.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart' show InfoCard, LyricsCard, NpCard, StreamCardsWait, UpNextCard;
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:codecore/ui/screens/now_playing/proposal_card.dart';
 import 'package:codecore/providers/nav_providers.dart' show SidePanel;
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/services/stream/stream_preparer.dart' show StreamPhase;
 import 'package:codecore/ui/shell/side_panel.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';

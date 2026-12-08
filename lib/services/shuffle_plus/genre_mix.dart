@@ -4,7 +4,7 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../import/track_matcher.dart' show LibraryIndex;
 import '../online/download_index.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../online/ytm_radio_parser.dart';
 import 'radio_fill.dart';
 import 'radio_gate.dart';

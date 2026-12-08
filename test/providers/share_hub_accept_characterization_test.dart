@@ -13,7 +13,7 @@ import 'package:codecore/providers/share_providers.dart' show lanClientProvider;
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/media_publisher.dart';
-import 'package:codecore/services/online/youtube_service.dart' show DownloadProgress;
+import 'package:codecore/core/online/yt_types.dart' show DownloadProgress;
 import 'package:codecore/services/scanner/library_scanner.dart';
 import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/offers.dart';

@@ -25,7 +25,7 @@ import 'providers/startup_providers.dart'
     show enrichCompleterStartProvider, mp3LengthFixStartProvider, permissionRescanProvider, autoBackupStartProvider;
 import 'providers/better_version_providers.dart' show trashSweepStartProvider;
 import 'providers/stream_providers.dart' show streamEnrichTriggerProvider;
-import 'providers/theme_providers.dart';
+import 'ui/theme/theme_providers.dart';
 import 'providers/update_providers.dart';
 import 'providers/youtube_providers.dart' show promoteErrorsProvider;
 import 'providers/activity_log_providers.dart';

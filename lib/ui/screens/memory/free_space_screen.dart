@@ -9,7 +9,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 
 /// «Libera spazio» (D-581): the downloads picked here go back to streams and their files are

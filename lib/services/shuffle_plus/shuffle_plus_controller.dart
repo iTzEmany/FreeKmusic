@@ -11,7 +11,7 @@ import '../audio/codecore_audio_handler.dart'
     show PlaybackFailure, PlaybackFailureReason;
 import '../audio/online_entries.dart';
 import '../import/track_matcher.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../online/ytm_radio_parser.dart';
 import '../online/ytm_radio_service.dart';
 import 'insertion_plan.dart';

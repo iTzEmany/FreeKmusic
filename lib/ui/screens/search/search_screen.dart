@@ -12,7 +12,7 @@ import '../../../services/online/chart_genres.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/ui_providers.dart';
 import '../../shell/shell_nav.dart';
-import '../../theme/palette.dart' show chartGenreColors;
+import '../../../core/theme/palette.dart' show chartGenreColors;
 import '../../theme/tokens.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/activity_button.dart';

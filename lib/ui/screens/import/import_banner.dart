@@ -5,7 +5,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import 'import_plan_screen.dart';
 import 'import_review_screen.dart';
 

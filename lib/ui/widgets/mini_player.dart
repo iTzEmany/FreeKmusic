@@ -10,7 +10,7 @@ import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/jam/jam_models.dart';
-import '../../services/radio/radio_station.dart' show RadioStation;
+import '../../core/radio/radio_station.dart' show RadioStation;
 import '../screens/devices/continue_ui.dart' show resumeHere;
 import '../screens/devices/devices_sheet.dart';
 import '../screens/jam/jam_screen.dart';

@@ -1,6 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/radio_repository.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

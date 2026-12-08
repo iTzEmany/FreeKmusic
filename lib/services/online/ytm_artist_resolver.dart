@@ -1,6 +1,6 @@
 import '../../data/repositories/artist_alias_repository.dart'
     show ArtistAliasRepository;
-import 'ytm_artist.dart';
+import '../../core/online/ytm_artist.dart';
 import '../../core/artist_key.dart';
 
 /// How many artists the choice sheet offers.

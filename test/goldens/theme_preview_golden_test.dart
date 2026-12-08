@@ -6,8 +6,8 @@ import 'dart:ui' as ui;
 
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
-import 'package:codecore/ui/theme/custom_theme.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/custom_theme.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

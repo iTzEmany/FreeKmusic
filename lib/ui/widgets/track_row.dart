@@ -17,7 +17,7 @@ import '../theme/app_theme.dart' show ccIconDensity;
 import '../theme/tokens.dart';
 import 'cover_image.dart';
 import 'favorite_actions.dart';
-import 'format_utils.dart';
+import '../../core/text/format_utils.dart';
 import 'progress_frame.dart';
 import 'ring_progress.dart' show NowPlayingDot;
 import 'online_queue_row.dart';

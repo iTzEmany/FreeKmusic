@@ -4,8 +4,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/theme/background_image.dart';
-import 'custom_theme.dart';
-import 'tokens.dart';
+import '../../core/theme/custom_theme.dart';
+import '../../core/theme/cc_colors.dart';
 
 /// The gradient of [b] from the theme's background to its end colour, or null
 /// when [b] is not a gradient.

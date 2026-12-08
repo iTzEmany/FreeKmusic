@@ -4,7 +4,7 @@ import 'package:codecore/data/repositories/import_repository.dart';
 import 'package:codecore/providers/import_providers.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/services/online/download_queue.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/import/import_detail_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';

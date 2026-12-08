@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../data/db/app_database.dart' show Track;
-import '../services/online/ytm_artist.dart' show YtmSongShelf;
+import '../core/online/ytm_artist.dart' show YtmSongShelf;
 import 'artist_shelves_providers.dart';
-import '../services/online/youtube_service.dart' show YtResult;
+import '../core/online/yt_types.dart' show YtResult;
 import '../core/artist_key.dart';
 import '../services/shuffle_plus/suggestion_pool.dart' show suggestionArtistKey;
 import 'database_providers.dart';

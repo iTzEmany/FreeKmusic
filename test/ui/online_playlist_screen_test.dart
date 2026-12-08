@@ -12,7 +12,7 @@ import 'package:codecore/ui/screens/import/import_intro_sheet.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/providers/youtube_providers.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;
 import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/ui/screens/youtube/playlist_source_sheet.dart';

@@ -5,7 +5,7 @@ import '../../core/import_row.dart';
 import '../../data/db/app_database.dart';
 import '../import/track_matcher.dart';
 import '../online/download_index.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../audio/online_entries.dart' show OnlineEntries, isOnlineId;
 import 'seed_index.dart';
 import 'suggestion_pool.dart' show RadioSeed;

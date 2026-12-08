@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/data/settings/pref_keys.dart';
 import 'package:codecore/services/backup/restore_service.dart' show kMergeSkippedKeys;
-import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
+import 'package:codecore/data/sync/settings_sync.dart' show syncedSettingKeys;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/settings_fixture.dart' show loadPrefsFixture;

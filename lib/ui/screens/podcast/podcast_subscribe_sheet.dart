@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/podcast_ops.dart';
 import '../../../providers/podcast_providers.dart';
-import '../../../services/podcast/podcast_models.dart';
+import '../../../core/podcast/podcast_models.dart';
 import '../../theme/tokens.dart';
 import 'podcast_texts.dart';
 import '../../widgets/net_thumbnail.dart';

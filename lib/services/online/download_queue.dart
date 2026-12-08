@@ -7,8 +7,8 @@ import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
 import 'retry_policy.dart';
-import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 enum DownloadStatus {
   queued,
   downloading,

@@ -1,4 +1,5 @@
 import 'package:codecore/services/audio/equalizer.dart';
+import 'package:codecore/core/audio/audio_prefs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

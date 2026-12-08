@@ -2,7 +2,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/db/app_database.dart';
 import '../theme/tokens.dart';
-import 'format_utils.dart';
+import '../../core/audio_format.dart' show isLosslessFormat;
+
+/// Quality text per docs/04 §8; never invents missing values.
+String qualityLabel(Track t) {
+  final fmt = t.format.toUpperCase();
+  if (isLosslessFormat(t.format)) {
+    final parts = <String>[];
+    if (t.bitDepth != null) parts.add('${t.bitDepth} bit');
+    if (t.sampleRateHz != null) {
+      final khz = t.sampleRateHz! / 1000;
+      final text = khz == khz.roundToDouble()
+          ? khz.toStringAsFixed(0)
+          : khz.toStringAsFixed(1);
+      parts.add('$text kHz');
+    }
+    return parts.isEmpty ? fmt : '$fmt, ${parts.join(' / ')}';
+  }
+  return t.bitrateKbps == null ? fmt : '$fmt, ${t.bitrateKbps} kbps';
+}
 
 bool isHiRes(Track t) =>
     (t.bitDepth ?? 0) >= 24 || (t.sampleRateHz ?? 0) > 48000;

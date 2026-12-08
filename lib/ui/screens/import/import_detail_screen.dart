@@ -13,11 +13,11 @@ import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/action_catalog.dart';
 import '../../widgets/keep_offline_action.dart';
 import '../../widgets/segmented_blocks.dart';
-import 'import_labels.dart';
+import '../../../providers/import_labels.dart';
 import 'import_review_screen.dart';
 import '../../widgets/cc_app_bar.dart';
 

@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/platform.dart';
 
-import 'custom_theme.dart';
-import 'palette.dart';
+import '../../core/theme/custom_theme.dart';
+import '../../core/theme/palette.dart';
 import 'tokens.dart';
+import '../../core/theme/cc_colors.dart';
 
-export 'custom_theme.dart';
+export '../../core/theme/custom_theme.dart';
 export 'theme_background.dart';
-export 'palette.dart';
+export '../../core/theme/palette.dart';
 
 /// The same page transition on every platform (D-382): the new screen fades in
 /// at full size (ease-in), no slide; none at all with «Riduci animazioni».

@@ -3,7 +3,7 @@ import 'dart:math' show min;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/audio/online_entries.dart';
-import '../services/online/youtube_service.dart';
+import '../core/online/yt_types.dart';
 import '../services/shuffle_plus/dislike_store.dart';
 import '../services/shuffle_plus/suggestion_log.dart';
 import '../services/shuffle_plus/suggestion_pool.dart' show suggestionArtistKey;

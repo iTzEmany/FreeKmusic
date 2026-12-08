@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../online/ytm_radio_parser.dart';
 import 'radio_gate.dart';
 import 'seed_resolver.dart';

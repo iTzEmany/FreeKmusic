@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/external_share_actions.dart';
 import 'package:codecore/services/share/external_share_text.dart';
-import 'package:codecore/services/share/share_card_renderer.dart';
 import 'package:codecore/services/share/share_fragment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,8 +25,8 @@ void main() {
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  ExternalShareActions actions(ShareCardMaker? maker, {bool files = true}) =>
-      ExternalShareActions(fake, () async => tmp, canShareFiles: files, cardMaker: maker);
+  ExternalShareActions actions(ShareCardPainter? maker, {bool files = true}) =>
+      ExternalShareActions(fake, () async => tmp, canShareFiles: files, cardPainter: maker);
   Future<Uint8List> png(SharedKind k, String t, String? s, List<Track> tr) async => Uint8List.fromList('png'.codeUnits);
 
   for (final kind in SharedKind.values) {

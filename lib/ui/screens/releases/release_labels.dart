@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/db/app_database.dart' show ArtistRelease;
 import '../../../data/repositories/release_repository.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../services/online/ytm_artist.dart';
-import '../../../services/releases/release_diff.dart';
+import '../../../core/online/ytm_artist.dart';
+import '../../../core/releases/release_diff.dart';
 import '../../shell/shell_nav.dart';
 import '../online/online_album_screen.dart';
 

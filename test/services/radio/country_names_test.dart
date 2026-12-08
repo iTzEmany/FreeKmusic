@@ -1,5 +1,5 @@
 import 'package:codecore/services/radio/country_names.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/ui/screens/radio/radio_labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 

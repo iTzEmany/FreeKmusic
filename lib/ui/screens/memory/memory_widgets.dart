@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 
 /// Width (at normal text size) of the size label column of a [WeightRow].
 const sizeColumnWidth = 76.0;

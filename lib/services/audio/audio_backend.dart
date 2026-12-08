@@ -2,10 +2,6 @@ import 'equalizer.dart';
 
 enum BackendState { idle, loading, ready, playing, paused, completed, error }
 
-/// How one track gives way to the next: as today (a new load), joined with no
-/// pause, or overlapped with a fade.
-enum TransitionMode { normal, gapless, crossfade }
-
 class BackendException implements Exception {
   const BackendException(this.message,
       {this.fileMissing = false, this.expired = false, this.interrupted = false});

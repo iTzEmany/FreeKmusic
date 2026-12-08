@@ -4,7 +4,7 @@ import 'package:xml/xml.dart';
 
 import '../../core/text_utils.dart';
 import '../../data/repositories/track_kinds.dart' show isHttpAddress;
-import 'podcast_models.dart';
+import '../../core/podcast/podcast_models.dart';
 
 /// Reads an RSS 2.0 podcast feed (with the `itunes:` tags) off the main
 /// isolate. Anything that is not RSS (Atom, an HTML page) is a

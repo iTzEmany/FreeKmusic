@@ -10,7 +10,7 @@ import '../../../core/platform.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
-import '../../../services/radio/radio_station.dart';
+import '../../../core/radio/radio_station.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/prompt_name.dart';
 import '../../widgets/radio_art.dart';

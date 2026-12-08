@@ -3,14 +3,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codecore/services/backup/user_data.dart';
-import 'package:codecore/services/share/collection_sync.dart';
+import 'package:codecore/data/backup/user_data.dart';
+import 'package:codecore/data/sync/collection_sync.dart';
 import 'package:codecore/services/share/lan_server.dart';
 import 'package:codecore/services/share/offers.dart';
-import 'package:codecore/services/share/playlist_sync.dart';
+import 'package:codecore/data/sync/playlist_sync.dart';
 import 'package:codecore/services/share/share_link.dart';
-import 'package:codecore/services/share/tables_sync.dart';
-import 'package:codecore/services/share/track_meta.dart';
+import 'package:codecore/data/sync/tables_sync.dart';
+import 'package:codecore/data/sync/track_meta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart';
 

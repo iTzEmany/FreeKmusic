@@ -4,7 +4,7 @@ import '../import/track_matcher.dart' show LibraryIndex;
 import 'query_cleaner.dart';
 import 'query_intent.dart' show SearchIntent;
 import 'query_match.dart';
-import 'youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../../core/artist_key.dart';
 
 /// One row of the online results: the same song found in one or both sources.

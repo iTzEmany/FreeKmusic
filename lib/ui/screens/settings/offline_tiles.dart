@@ -9,7 +9,7 @@ import '../../../providers/offline_ui_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import '../../widgets/confirm.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 
 const _minMb = 256, _maxMb = 32768, _stepMb = 256;

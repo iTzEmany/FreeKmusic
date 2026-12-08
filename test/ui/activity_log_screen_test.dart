@@ -5,7 +5,7 @@ import 'package:codecore/providers/activity_log_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/import_providers.dart';
 import 'package:codecore/providers/recognition_providers.dart';
-import 'package:codecore/services/recognition/track_identity.dart';
+import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/ui/screens/activity/activity_log_entry.dart' show logDayLabel;

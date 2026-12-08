@@ -5,8 +5,8 @@ import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
-import '../../services/backup/backup_db_reader.dart';
-import '../../services/backup/track_resolver.dart';
+import '../backup/backup_db_reader.dart';
+import '../backup/track_resolver.dart';
 import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
 import 'track_repository.dart';

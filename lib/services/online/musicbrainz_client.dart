@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
 import '../../core/clock.dart';
-import 'credits.dart';
+import '../../core/online/credits.dart';
 import 'http_client.dart';
 import 'wikipedia_client.dart';
 import '../../core/artist_key.dart';

@@ -5,7 +5,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/offline_ui_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 
 /// «Offline» at the top of the activity sheet: files kept of those wanted, and the space used on the cap (R-336).
 class OfflineSection extends ConsumerWidget {

@@ -9,7 +9,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
 import '../net/ranged_file_response.dart';
-import 'track_meta.dart';
+import '../../data/sync/track_meta.dart';
 
 export '../net/ranged_file_response.dart' show RangeResult, parseRange;
 

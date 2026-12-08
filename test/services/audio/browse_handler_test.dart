@@ -4,7 +4,7 @@ import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/radio_repository.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/player_providers.dart' show PlayContextKind, audioHandlerProvider, playContextProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

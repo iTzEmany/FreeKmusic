@@ -2,10 +2,9 @@ import 'package:intl/intl.dart';
 
 import '../../../data/repositories/library_entries.dart' show LibrarySort;
 import '../../../l10n/app_localizations.dart';
-import '../../../services/audio/audio_backend.dart' show TransitionMode;
-import '../../../services/online/youtube_service.dart'
-    show AudioQuality, DownloadFormat;
-import '../../theme/palette.dart';
+import '../../../core/audio/audio_prefs.dart' show TransitionMode;
+import '../../../core/online/yt_types.dart' show AudioQuality, DownloadFormat;
+import '../../../core/theme/palette.dart';
 import '../settings/accent_picker.dart';
 import '../settings/download_settings_tiles.dart';
 import '../settings/quality_tiles.dart';

@@ -8,7 +8,7 @@ import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/radio/radio_browser_client.dart';
 import 'package:codecore/services/radio/radio_catalog.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/ui/screens/radio/radio_region_sheet.dart';
 import 'package:codecore/ui/screens/radio/radio_screen.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';

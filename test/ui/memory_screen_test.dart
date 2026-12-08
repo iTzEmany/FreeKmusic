@@ -9,13 +9,13 @@ import 'package:codecore/ui/screens/memory/memory_ring.dart';
 import 'package:codecore/ui/screens/memory/memory_screen.dart';
 import 'package:codecore/ui/screens/memory/memory_widgets.dart' show WeightRow;
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
-import 'package:codecore/ui/widgets/format_utils.dart';
+import 'package:codecore/core/text/format_utils.dart';
 import 'dart:io';
 
 import 'package:codecore/providers/library_providers.dart' show safeTagWriterProvider;
 import 'package:codecore/services/tags/safe_tag_writer.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
-import 'package:codecore/services/tags/tag_reader.dart';
+import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

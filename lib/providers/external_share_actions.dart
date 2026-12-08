@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'dart:ui' show Rect;
+import 'dart:typed_data';
+import 'dart:ui' show Locale, Rect;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -12,20 +13,31 @@ import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../data/db/app_database.dart' show Track;
 import '../services/share/external_share.dart';
 import '../services/share/external_share_text.dart';
-import '../services/share/share_card_renderer.dart';
+import '../services/share/share_png.dart';
 import '../services/share/share_fragment.dart';
 import '../services/share/share_m3u8.dart';
 import 'external_share_provider.dart';
-import '../ui/widgets/share_card_maker.dart';
+import '../l10n/app_localizations.dart';
+import 'settings_providers.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
+
+/// Makes the share card PNG of a track, album or playlist; throws when it cannot (the caller shares text then).
+/// Defined here, drawn in lib/ui (see [shareCardPainterProvider]).
+typedef ShareCardPainter = Future<Uint8List> Function(SharedKind kind, String title, String? subtitle, List<Track> tracks);
+
+/// The share card drawer: null (no card, text only) until the app composes it with the ui one.
+final shareCardPainterProvider = Provider<ShareCardPainter?>((ref) => null);
+
+/// The texts of the share in the app's language.
+AppLocalizations shareL10n(Ref ref) => lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
 
 /// «Condividi» (D-677): the system share sheet with readable text and links, or an m3u8 above the limit (D-702).
 class ExternalShareActions {
-  ExternalShareActions(this._share, this._tempDir, {bool? canShareFiles, this.cardMaker, this.downloadedId, this.untitled})
+  ExternalShareActions(this._share, this._tempDir, {bool? canShareFiles, this.cardPainter, this.downloadedId, this.untitled})
     : _canShareFiles = canShareFiles ?? !Platform.isLinux;
 
   /// Draws the share card (D-712); null, or a failure, shares the text instead.
-  final ShareCardMaker? cardMaker;
+  final ShareCardPainter? cardPainter;
 
   /// The name of a share with no title, in the app's language (the caption); null: the fragment's own.
   final String Function()? untitled;
@@ -86,7 +98,7 @@ class ExternalShareActions {
   /// The card as a file in our own folder, or null (logged) when it cannot be drawn in time.
   Future<File?> _card(SharedKind kind, String title, String? subtitle, List<Track> tracks) async {
     try {
-      final png = await cardMaker?.call(kind, title, subtitle, tracks);
+      final png = await cardPainter?.call(kind, title, subtitle, tracks);
       return png == null ? null : await writeSharePng(await _shareDir(), title, png);
     } on Object catch (e, st) {
       AppLog.w('share card failed, sharing text', e, st);
@@ -111,7 +123,7 @@ final externalShareActionsProvider = Provider<ExternalShareActions>(
   (ref) => ExternalShareActions(
     ref.watch(externalShareProvider),
     getTemporaryDirectory,
-    cardMaker: shareCardMaker(ref),
+    cardPainter: ref.watch(shareCardPainterProvider),
     untitled: () => shareL10n(ref).shareUntitled,
     downloadedId: (path) async => (await ref.read(downloadIndexProvider.future)).idForPath(path),
   ),

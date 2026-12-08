@@ -6,10 +6,10 @@ import 'dart:io';
 
 import 'package:codecore/services/online/catalog_cache.dart';
 import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/ytm_catalog.dart';
 import 'package:codecore/services/online/yt_dlp_process_service.dart';
-import 'package:codecore/services/releases/release_diff.dart';
+import 'package:codecore/core/releases/release_diff.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

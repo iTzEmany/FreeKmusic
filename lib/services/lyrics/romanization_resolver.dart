@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart' show CancelToken;
 
 import '../../core/app_log.dart';
-import '../online/lrc_parser.dart';
+import '../../core/text/lrc_parser.dart';
 import 'hangul_romanizer.dart';
 import 'pinyin_dictionary.dart';
 import 'romanization_cache.dart';

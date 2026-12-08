@@ -1,5 +1,5 @@
 import 'package:codecore/services/online/query_match.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'smart_cases.dart';

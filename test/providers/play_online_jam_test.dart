@@ -13,7 +13,7 @@ import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/jam/jam_online_adder.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/services/stream/stream_preparer.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -17,7 +17,7 @@ import 'package:codecore/services/online/lrclib_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:codecore/services/recognition/track_identity.dart' show kRecogVersion;
+import 'package:codecore/data/repositories/track_identity.dart' show kRecogVersion;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

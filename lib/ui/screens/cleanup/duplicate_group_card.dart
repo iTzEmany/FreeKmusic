@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../services/library/duplicate_finder.dart';
+import '../../../data/library/duplicate_finder.dart';
 import '../../theme/tokens.dart';
 import 'duplicate_member_row.dart';
 

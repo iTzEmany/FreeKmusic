@@ -8,7 +8,7 @@ import '../../../providers/duplicate_providers.dart';
 import '../../../services/library/duplicate_cleanup.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 
 /// Deleting the files of merged duplicates takes two confirmations: the first
 /// lists every path, the second says how many and how much. Nothing is

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Parsers of YouTube Music text: the bullet is remote data, not UI.
 const _parsers = [
-  'lib/services/releases/release_diff.dart',
+  'lib/core/releases/release_diff.dart',
   'lib/services/online/',
 ];
 

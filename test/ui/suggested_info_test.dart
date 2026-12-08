@@ -11,7 +11,7 @@ import 'package:codecore/providers/youtube_providers.dart'
 import 'package:codecore/services/online/download_queue.dart' show DownloadItem, DownloadStatus;
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/now_playing/suggested_info.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';

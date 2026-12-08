@@ -4,13 +4,13 @@ import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
 import 'catalog_cache.dart';
 import 'innertube_client.dart';
-import 'search_cache.dart' show ytResultFromJson, ytResultToJson;
 import 'ytm_album_parser.dart';
 import 'ytm_album_search.dart';
-import 'ytm_artist.dart';
+import '../../core/online/ytm_artist.dart';
 import 'ytm_artist_parser.dart';
 import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// Field masks of the YouTube Music pages (Google's `X-Goog-FieldMask`): only
 /// what the parsers read, a page shrinks from ~600 KB to ~15 KB.
 const _search = 'contents.tabbedSearchResultsRenderer.tabs.tabRenderer.content'

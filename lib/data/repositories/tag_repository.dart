@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-import '../../services/library/rules/rule_rewrite.dart';
+import '../rules/rule_rewrite.dart';
 import '../db/app_database.dart';
 import '../db/chunked.dart';
 

@@ -7,10 +7,10 @@ import '../../../core/import_row.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
 import '../../../providers/youtube_providers.dart';
-import '../../../services/online/youtube_service.dart';
+import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../youtube/online_results.dart' show ytErrorText;
 
 /// Plain YouTube search for one CSV row; the chosen result is downloaded and

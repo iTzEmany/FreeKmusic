@@ -7,7 +7,7 @@ import 'package:codecore/services/online/download_index.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:path/path.dart' as p;
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/genre_mix.dart';
 import 'package:codecore/ui/screens/search/genre_screen.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';

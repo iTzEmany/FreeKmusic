@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../services/online/download_queue.dart';
-import '../services/online/youtube_service.dart';
+import '../core/online/yt_types.dart';
 import 'database_providers.dart';
 import 'player_providers.dart';
 import 'youtube_providers.dart';

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:codecore/services/audio/play_queue.dart';
-import 'package:codecore/services/backup/user_data.dart';
+import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/services/share/continue_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 

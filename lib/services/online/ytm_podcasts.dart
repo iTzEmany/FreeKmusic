@@ -5,7 +5,7 @@ import 'innertube_client.dart';
 import 'innertube_json.dart';
 import 'request_budget.dart';
 import 'source_cooldown.dart' show SourceCooldown;
-import 'youtube_service.dart' show YtErrorKind, YtException;
+import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
 import 'query_match.dart' show MediaKind;
 
 /// YouTube Music search filter: «Podcasts» (shows). Checked live 2026-11-06:

@@ -11,7 +11,7 @@ import 'package:codecore/providers/import_providers.dart' show searchCacheCountP
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart' show albumMissingTracksProvider;
-import 'package:codecore/services/online/ytm_artist.dart' show YtmAlbumTrack;
+import 'package:codecore/core/online/ytm_artist.dart' show YtmAlbumTrack;
 import 'package:codecore/ui/screens/home/home_screen.dart' show clockProvider;
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';

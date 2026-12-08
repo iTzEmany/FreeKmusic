@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
-import '../../services/radio/radio_station.dart';
+import '../../core/radio/radio_station.dart';
 import '../db/app_database.dart';
 
 extension SavedRadioStation on SavedRadio {

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
@@ -10,8 +9,9 @@ import '../../core/files/part_file.dart';
 import '../../data/repositories/track_repository.dart';
 import '../online/query_cleaner.dart';
 import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'stream_cache.dart';
-import 'stream_key.dart';
+import '../../data/repositories/stream_key.dart';
 
 enum StreamPhase { queued, downloading, ready, failed }
 

@@ -1,5 +1,5 @@
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/providers/theme_providers.dart';
+import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
 import 'package:codecore/ui/screens/settings/theme_tiles.dart';
 import 'package:codecore/ui/theme/app_theme.dart';

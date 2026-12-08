@@ -15,7 +15,7 @@ import '../../../services/lyrics/lyrics_shown.dart';
 import '../../../services/lyrics/romanization_resolver.dart';
 import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../../../services/online/http_client.dart';
-import '../../../services/online/lrc_parser.dart';
+import '../../../core/text/lrc_parser.dart';
 import '../../../services/online/lrclib_client.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/show_msg.dart';

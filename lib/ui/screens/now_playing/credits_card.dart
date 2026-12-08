@@ -7,7 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/credits_providers.dart';
 import '../../../providers/online_providers.dart';
 import '../../../providers/settings_providers.dart';
-import '../../../services/online/enrich_parts.dart';
+import '../../../data/repositories/enrich_parts.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/credits_section.dart';
 import '../../widgets/show_msg.dart';

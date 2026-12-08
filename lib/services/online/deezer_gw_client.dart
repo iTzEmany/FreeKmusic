@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/settings/key_value_store.dart';
 
 import '../../core/app_log.dart';
-import 'credits.dart';
+import '../../core/online/credits.dart';
 import 'deezer_client.dart' show DeezerNetworkException;
 import 'http_client.dart';
 import '../net/http_factory.dart';

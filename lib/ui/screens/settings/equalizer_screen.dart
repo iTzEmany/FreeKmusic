@@ -8,6 +8,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/equalizer_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../services/audio/equalizer.dart';
+import '../../../core/audio/audio_prefs.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/segmented_blocks.dart';

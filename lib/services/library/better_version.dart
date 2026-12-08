@@ -10,9 +10,10 @@ import '../../core/import_row.dart';
 import '../../data/db/app_database.dart';
 import '../import/track_matcher.dart';
 import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../tags/safe_tag_writer.dart' show SafeTagWriter;
 import '../tags/tag_backups.dart' show FileStamp;
-import '../tags/tag_reader.dart';
+import '../../core/tags/tag_reader.dart';
 import '../tags/tag_writer.dart';
 import 'app_trash.dart';
 

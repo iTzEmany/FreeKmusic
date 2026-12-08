@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/favorite_collections_repository.dart';
 import '../data/repositories/hidden_playlists.dart' show AppDatabasePlaylists;
-import '../services/online/youtube_service.dart' show YtResult;
-import '../services/stream/stream_key.dart' show streamPathOf;
+import '../core/online/yt_types.dart' show YtResult;
+import '../data/repositories/stream_key.dart' show streamPathOf;
 import 'library_add_providers.dart' show libraryAdderProvider, savedStreamKeysProvider;
 import '../data/repositories/library_queries.dart';
 import '../data/repositories/playlist_repository.dart';

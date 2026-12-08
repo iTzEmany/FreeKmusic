@@ -7,8 +7,8 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/backup_queries.dart' show trackRefFor;
 import '../../core/text_utils.dart';
-import '../backup/user_data.dart';
-import '../stream/stream_key.dart' show keyOfStreamPath;
+import '../../data/backup/user_data.dart';
+import '../../data/repositories/stream_key.dart' show keyOfStreamPath;
 import '../import/csv_parser.dart';
 
 /// The YouTube Music page of a streamed row (`kind = 2`, D-524/D-674), or null for any other row.

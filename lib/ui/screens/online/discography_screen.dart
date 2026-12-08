@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../providers/ytm_catalog_providers.dart';
-import '../../../services/online/ytm_artist.dart';
+import '../../../core/online/ytm_artist.dart';
 import '../../shell/shell_nav.dart';
 import 'artist_page_sections.dart';
 import 'catalog_error_view.dart';

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import '../../core/app_log.dart';
-import 'duplicate_finder.dart';
+import '../../data/library/duplicate_finder.dart';
 
 typedef FileDeleter = Future<void> Function(String path);
 

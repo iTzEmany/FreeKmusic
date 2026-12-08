@@ -6,7 +6,7 @@ import '../../../data/db/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/track_ops.dart';
-import '../../../services/online/lrc_parser.dart' show lyricsFromText, parseLrc;
+import '../../../core/text/lrc_parser.dart' show lyricsFromText, parseLrc;
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/confirm.dart';

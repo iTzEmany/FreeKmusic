@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/lan_server.dart';
-import 'package:codecore/services/online/youtube_service.dart' show DownloadProgress;
+import 'package:codecore/core/online/yt_types.dart' show DownloadProgress;
 import 'package:codecore/services/share/offers.dart' show OfferItem;
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';

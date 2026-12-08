@@ -1,6 +1,6 @@
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
+import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
 import 'package:codecore/ui/screens/settings/transition_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

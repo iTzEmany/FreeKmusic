@@ -11,7 +11,7 @@ import 'package:codecore/services/online/innertube_client.dart';
 import 'package:codecore/services/online/query_intent.dart';
 import 'package:codecore/services/online/smart_search.dart';
 import 'package:codecore/services/online/yt_dlp_process_service.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/ytm_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 

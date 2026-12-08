@@ -21,7 +21,7 @@ import 'cover_ops.dart';
 import 'library_providers.dart';
 import 'player_providers.dart' show currentTrackProvider;
 import 'stream_providers.dart';
-import '../services/stream/stream_key.dart' show keyOfStreamPath;
+import '../data/repositories/stream_key.dart' show keyOfStreamPath;
 import 'playlist_delete_providers.dart';
 import 'radio_providers.dart' show radioCatalogProvider;
 import 'shuffle_plus_providers.dart'

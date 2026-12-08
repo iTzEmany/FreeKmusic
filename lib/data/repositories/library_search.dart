@@ -1,5 +1,5 @@
 import '../../core/text_utils.dart';
-import '../../services/library/rules/rule_parser.dart';
+import '../rules/rule_parser.dart';
 import '../db/app_database.dart';
 import 'library_queries.dart';
 import 'playlist_repository.dart';

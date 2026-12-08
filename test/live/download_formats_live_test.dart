@@ -4,7 +4,7 @@
 import 'dart:io';
 
 import 'package:codecore/services/online/yt_dlp_process_service.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/tags/audio_metadata_tag_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
 

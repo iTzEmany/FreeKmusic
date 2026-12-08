@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
 import '../theme/tokens.dart';
-import 'format_utils.dart';
+import '../../core/text/format_utils.dart';
 import 'seek_bar.dart';
 import 'smooth_position.dart';
 

@@ -8,7 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/radio_providers.dart';
-import '../../services/radio/radio_station.dart';
+import '../../core/radio/radio_station.dart';
 import '../screens/radio/radio_actions.dart';
 import '../screens/radio/radio_labels.dart';
 import '../screens/radio/radio_station_sheet.dart';

@@ -3,9 +3,9 @@ import '../../data/db/app_database.dart' show FollowedArtist;
 import '../../data/repositories/follow_repository.dart';
 import '../../data/repositories/release_repository.dart';
 import '../online/innertube_client.dart' show ArtistNotFound, InnerTubeChanged;
-import '../online/youtube_service.dart' show YtErrorKind, YtException;
-import '../online/ytm_artist.dart';
-import 'release_diff.dart';
+import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
+import '../../core/online/ytm_artist.dart';
+import '../../core/releases/release_diff.dart';
 
 /// Reads the releases page of an artist (`YtmCatalog.releases`).
 typedef ReleasesFetch = Future<YtmArtistPage> Function(String artistId);

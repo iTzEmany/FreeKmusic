@@ -2,9 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/services/online/query_match.dart';
-import 'package:codecore/services/online/search_cache.dart';
-import 'package:codecore/services/online/youtube_service.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/yt_types.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/ytm_artist_parser.dart';
 
 /// One recorded search (2026-10-22): what YouTube Music and YouTube answered

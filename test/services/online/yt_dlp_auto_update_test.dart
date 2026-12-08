@@ -8,7 +8,7 @@ import 'package:codecore/services/online/yt_dlp_process_service.dart';
 import 'package:codecore/services/online/yt_dlp_updater.dart';
 import 'package:codecore/services/online/yt_dlp_version.dart';
 import 'package:codecore/services/online/retry_policy.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

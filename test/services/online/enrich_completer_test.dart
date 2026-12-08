@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/online/enrich_completer.dart';
-import 'package:codecore/services/online/enrich_parts.dart' as parts_lib;
+import 'package:codecore/data/repositories/enrich_parts.dart' as parts_lib;
 import 'package:codecore/services/online/enrich_engine.dart';
 import 'package:codecore/services/online/enrichment_service.dart';
 import 'package:codecore/services/online/lrclib_client.dart';

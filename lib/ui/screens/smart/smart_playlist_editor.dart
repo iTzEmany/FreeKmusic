@@ -10,7 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/filter_counts_providers.dart';
 import '../../../providers/settings_providers.dart';
-import '../../../services/library/rules/rule_parser.dart';
+import '../../../data/rules/rule_parser.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_sheet.dart';

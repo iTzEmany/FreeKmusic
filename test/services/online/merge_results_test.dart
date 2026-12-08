@@ -3,7 +3,7 @@ import 'package:codecore/services/import/track_matcher.dart' show LibraryIndex;
 import 'package:codecore/services/online/merge_results.dart';
 import 'package:codecore/services/online/query_intent.dart' show SearchIntent;
 import 'package:codecore/services/online/query_match.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'smart_cases.dart';

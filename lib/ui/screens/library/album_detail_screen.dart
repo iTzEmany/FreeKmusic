@@ -18,7 +18,7 @@ import '../../../providers/library_add_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart' show listKeyOf;
 import '../../../providers/ytm_catalog_providers.dart' show albumMissingTracksProvider;
-import '../../../services/online/ytm_artist.dart' show YtmAlbumTrack;
+import '../../../core/online/ytm_artist.dart' show YtmAlbumTrack;
 import '../../../services/share/share_fragment.dart' show SharedKind;
 import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart';

@@ -13,7 +13,7 @@ import '../../../services/tags/tag_writer.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/tag_write_ui.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';

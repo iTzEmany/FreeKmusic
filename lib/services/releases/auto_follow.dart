@@ -1,4 +1,4 @@
-import '../online/ytm_artist.dart';
+import '../../core/online/ytm_artist.dart';
 
 /// How many most-listened artists are followed automatically.
 const kAutoFollowCount = 15;

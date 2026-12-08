@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/services/recognition/track_identity.dart';
+import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:codecore/data/repositories/artist_info_repository.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/covers/cover_store.dart';
-import 'package:codecore/services/online/credits.dart';
+import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/services/online/curiosity_finder.dart';
 import 'package:codecore/services/online/curiosity_service.dart';
 import 'package:codecore/services/online/deezer_client.dart';

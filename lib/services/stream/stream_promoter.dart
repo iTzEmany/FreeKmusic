@@ -8,6 +8,7 @@ import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
 import '../online/download_index.dart';
 import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'stream_cache.dart';
 
 /// The cached file could not be moved; it is still in the cache.

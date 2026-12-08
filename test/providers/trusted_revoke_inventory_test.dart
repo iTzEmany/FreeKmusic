@@ -4,7 +4,7 @@ import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_providers.dart';
-import 'package:codecore/services/backup/track_resolver.dart';
+import 'package:codecore/data/backup/track_resolver.dart';
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

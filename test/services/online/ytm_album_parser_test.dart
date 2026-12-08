@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/online/innertube_client.dart';
 import 'package:codecore/services/online/ytm_album_parser.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map fixture(String name) =>

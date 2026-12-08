@@ -12,7 +12,7 @@ import '../../../services/memory/app_data.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/cover_image.dart' show coverIndexProvider;
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/section_header.dart';
 import 'memory_widgets.dart';
 import '../../widgets/show_msg.dart';

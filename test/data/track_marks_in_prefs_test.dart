@@ -2,7 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/not_duplicate_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:codecore/services/library/duplicate_finder.dart';
+import 'package:codecore/data/library/duplicate_finder.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

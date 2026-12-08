@@ -8,7 +8,7 @@ import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/startup_providers.dart';
-import 'package:codecore/services/tags/tag_reader.dart';
+import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

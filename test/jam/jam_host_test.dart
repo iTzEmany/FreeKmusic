@@ -5,7 +5,7 @@ import 'package:codecore/data/settings/jam_secret_store.dart';
 import 'package:codecore/services/jam/jam_gate.dart';
 import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/jam_models.dart';
-import 'package:codecore/services/share/track_meta.dart';
+import 'package:codecore/data/sync/track_meta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';

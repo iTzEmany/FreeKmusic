@@ -1,4 +1,4 @@
-import 'package:codecore/services/online/credits.dart' show creditNameKey;
+import 'package:codecore/core/online/credits.dart' show creditNameKey;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/screens/library/search_section_screen.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';

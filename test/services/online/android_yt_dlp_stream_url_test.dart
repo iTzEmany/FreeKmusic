@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:codecore/services/karaoke_video/karaoke_video_source.dart';
 import 'package:codecore/services/online/android_yt_dlp_service.dart';
 import 'package:codecore/services/online/yt_dlp_args.dart' show videoOnlyFormat;
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

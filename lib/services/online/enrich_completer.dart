@@ -3,7 +3,7 @@ import 'dart:async';
 import '../../core/clock.dart';
 import '../../data/repositories/credits_repository.dart';
 import 'enrich_engine.dart';
-import 'enrich_parts.dart';
+import '../../data/repositories/enrich_parts.dart';
 import 'enrich_runner.dart';
 
 export 'enrich_runner.dart' show EnrichRound;

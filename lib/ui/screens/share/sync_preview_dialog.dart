@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/db/tables.dart' show TombstoneKind;
 import '../../../l10n/l10n_ext.dart';
-import '../../../services/share/playlist_sync.dart';
+import '../../../data/sync/playlist_sync.dart';
 import 'sync_setting_labels.dart';
 
 enum SyncDecision { apply, applyAndAsk }

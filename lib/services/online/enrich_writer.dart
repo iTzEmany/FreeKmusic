@@ -7,8 +7,8 @@ import '../../data/repositories/track_genre_repository.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
-import '../tags/tag_reader.dart' show splitGenres;
-import 'enrich_parts.dart';
+import '../../core/tags/tag_reader.dart' show splitGenres;
+import '../../data/repositories/enrich_parts.dart';
 import 'enrichment_proposal.dart';
 
 /// Writes what the sources found to `tracks`. The only place that writes

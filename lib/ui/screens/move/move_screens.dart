@@ -9,7 +9,7 @@ import '../../../services/share/move_apply.dart' show MoveMode;
 import '../../../services/share/move_keepalive.dart';
 import '../../../services/share/move_routes.dart' show MoveServed;
 import '../../theme/tokens.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../settings/settings_group.dart' show SettingsGroup;
 import '../share/pairing_dialogs.dart';
 import 'move_confirm_dialog.dart';

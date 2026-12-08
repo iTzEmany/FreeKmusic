@@ -16,7 +16,7 @@ import 'jam_broker_providers.dart';
 import 'jam_gate_providers.dart';
 import 'jam_nearby_providers.dart';
 import 'settings_providers.dart';
-import 'theme_providers.dart';
+import 'custom_themes_providers.dart';
 import 'update_providers.dart';
 
 /// Backups: create, look inside, replace the library or merge into it.

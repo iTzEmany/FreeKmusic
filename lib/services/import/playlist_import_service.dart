@@ -10,9 +10,10 @@ import '../../data/repositories/import_repository.dart';
 import '../../data/repositories/playlist_repository.dart';
 import '../net/retry_policy.dart';
 import '../online/download_queue.dart';
-import '../stream/stream_key.dart' show isStreamKey, keyOfStreamPath, streamResultOf;
+import '../../data/repositories/stream_key.dart' show isStreamKey, keyOfStreamPath, streamResultOf;
 import '../online/query_cleaner.dart';
 import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'exportify_reader.dart';
 import 'import_candidate.dart';
 import 'import_chain.dart';
@@ -24,7 +25,6 @@ import 'playlist_paths.dart';
 import 'row_search.dart';
 import 'track_matcher.dart';
 import '../../core/artist_key.dart';
-
 export '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
 
 const _tagPrefix = 'import:';

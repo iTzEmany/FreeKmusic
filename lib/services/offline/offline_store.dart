@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
 import '../../data/repositories/offline_repository.dart';
-import '../stream/stream_key.dart';
+import '../../data/repositories/stream_key.dart';
 
 /// The Offline area, `<appSupportDir>/offline` (D-790, D-802): never under the music nor under `stream_cache`.
 /// Every delete is for a plain file (or a link itself, never its target) directly inside [root]; a stream key

@@ -1,4 +1,4 @@
-import '../online/lrc_parser.dart';
+import '../../core/text/lrc_parser.dart';
 
 /// Per original line: its transliteration or null. [lines] is aligned with the
 /// original lines; [total] counts the lines that could carry one (non-empty,

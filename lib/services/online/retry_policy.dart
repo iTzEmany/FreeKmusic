@@ -1,5 +1,5 @@
-import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 export '../net/retry_policy.dart';
 
 /// Only transient download errors are retried: a rate limit needs the user to wait, an

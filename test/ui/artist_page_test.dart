@@ -8,13 +8,12 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/ytm_catalog.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/screens/online/artist_page_sections.dart';
 import 'package:codecore/ui/screens/releases/follow_button.dart';
-import 'package:codecore/services/online/youtube_service.dart'
-    show YtErrorKind, YtException;
+import 'package:codecore/core/online/yt_types.dart' show YtErrorKind, YtException;
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/ui/widgets/net_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';

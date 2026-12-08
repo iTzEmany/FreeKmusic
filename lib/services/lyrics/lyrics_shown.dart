@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 
 import '../../data/db/app_database.dart';
-import '../online/lrc_parser.dart';
+import '../../core/text/lrc_parser.dart';
 
 /// Plain text of lyrics held as [plain] and/or [synced], or null.
 String? plainTextOf(String? plain, String? synced) {

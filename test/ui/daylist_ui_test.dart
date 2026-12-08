@@ -5,9 +5,9 @@ import 'package:codecore/providers/shuffle_plus_providers.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
-import 'package:codecore/services/daylist/daylist_slots.dart';
-import 'package:codecore/services/daylist/mood_table.dart';
-import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'package:codecore/core/daylist/daylist_slots.dart';
+import 'package:codecore/core/daylist/mood_table.dart';
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate;
 import 'package:codecore/services/online/ytm_radio_parser.dart' show RadioKind;

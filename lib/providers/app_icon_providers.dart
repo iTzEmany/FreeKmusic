@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/platform.dart';
 import '../services/app_icon/app_icon.dart';
 import 'settings_providers.dart';
-import 'theme_providers.dart';
+import 'custom_themes_providers.dart';
 
 final appIconChannelProvider = Provider<AppIconChannel>((ref) => MethodAppIconChannel());
 

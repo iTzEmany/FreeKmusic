@@ -1,6 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/online_providers.dart';
-import 'package:codecore/services/online/credits.dart';
+import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/services/online/enrichment_service.dart';
 import 'package:codecore/ui/screens/enrich_preview_dialog.dart';
 import 'package:dio/dio.dart';

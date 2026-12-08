@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:codecore/ui/theme/custom_theme.dart';
-import 'package:codecore/ui/theme/palette.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/custom_theme.dart';
+import 'package:codecore/core/theme/palette.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 

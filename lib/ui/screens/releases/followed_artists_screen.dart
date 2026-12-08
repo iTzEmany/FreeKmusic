@@ -10,7 +10,7 @@ import '../../../data/repositories/follow_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../providers/ytm_catalog_providers.dart';
-import '../../../services/online/ytm_artist.dart';
+import '../../../core/online/ytm_artist.dart';
 import '../../theme/tokens.dart';
 import '../../shell/shell_nav.dart';
 import '../../widgets/cc_sheet.dart';

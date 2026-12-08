@@ -1,0 +1,85 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
+
+/// Longest wait for covers and drawing: a card that is late is not worth waiting for.
+const kShareCardTimeout = Duration(seconds: 4);
+
+/// Decodes [covers] first (no card with holes), then draws the card built by [card] off screen
+/// at [size] and encodes it as PNG. Decoding and encoding run in the engine's own threads.
+Future<Uint8List> renderShareCardPng(
+  List<File> covers,
+  Size size,
+  Widget Function(List<ui.Image> images) card, {
+  Duration timeout = kShareCardTimeout,
+}) => _render(covers, size, card).timeout(timeout);
+
+Future<Uint8List> _render(List<File> covers, Size size, Widget Function(List<ui.Image>) card) async {
+  final images = <ui.Image>[];
+  ui.Image? out;
+  // What the finally below takes down (nothing may stay hooked to the engine or the focus system).
+  PipelineOwner? pipeline;
+  RenderView? view;
+  BuildOwner? build;
+  FocusManager? focus;
+  RenderObjectToWidgetElement<RenderBox>? root;
+  RenderRepaintBoundary? boundary;
+  try {
+    for (final f in covers) {
+      final codec = await ui.instantiateImageCodec(await f.readAsBytes(), targetWidth: covers.length >= 4 ? 360 : 720);
+      images.add((await codec.getNextFrame()).image);
+      codec.dispose();
+    }
+    final repaint = RenderRepaintBoundary();
+    boundary = repaint;
+    final v = RenderView(
+      view: ui.PlatformDispatcher.instance.views.first,
+      configuration: ViewConfiguration(logicalConstraints: BoxConstraints.tight(size)),
+      child: RenderPositionedBox(child: repaint),
+    );
+    view = v;
+    final pipe = PipelineOwner()..rootNode = v;
+    pipeline = pipe;
+    v.prepareInitialFrame();
+    focus = FocusManager();
+    final owner = BuildOwner(focusManager: focus);
+    build = owner;
+    final r = RenderObjectToWidgetAdapter<RenderBox>(
+      container: repaint,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: DefaultTextStyle(style: const TextStyle(decoration: TextDecoration.none), child: card(images)),
+      ),
+    ).attachToRenderTree(owner);
+    root = r;
+    owner.buildScope(r);
+    owner.finalizeTree();
+    pipe
+      ..flushLayout()
+      ..flushCompositingBits()
+      ..flushPaint();
+    out = await repaint.toImage();
+    final data = await out.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) throw StateError('share card: no PNG data');
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  } finally {
+    final b = build;
+    final r = root;
+    if (b != null && r != null && boundary != null) {
+      // An adapter without a child unmounts the cloned covers and the widgets.
+      RenderObjectToWidgetAdapter<RenderBox>(container: boundary).attachToRenderTree(b, r);
+      b.buildScope(r);
+      b.finalizeTree();
+    }
+    pipeline?.rootNode = null;
+    view?.dispose();
+    focus?.dispose();
+    out?.dispose();
+    for (final i in images) {
+      i.dispose();
+    }
+  }
+}

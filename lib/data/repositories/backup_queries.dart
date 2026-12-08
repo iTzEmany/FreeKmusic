@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' show BooleanExpressionOperators, OrderingTerm;
 import 'package:path/path.dart' as p;
 
-import '../../services/backup/user_data.dart';
-import '../../services/stream/stream_key.dart';
+import '../backup/user_data.dart';
+import 'stream_key.dart';
 import '../db/app_database.dart';
 import 'artist_info_repository.dart';
 import 'credits_repository.dart';

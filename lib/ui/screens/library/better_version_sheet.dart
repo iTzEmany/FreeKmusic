@@ -11,10 +11,11 @@ import '../../../providers/better_version_providers.dart';
 import '../../../providers/library_check_providers.dart';
 import '../../../providers/preview_providers.dart';
 import '../../../services/library/better_version.dart';
-import '../../../services/online/youtube_service.dart' show DownloadProgress;
+import '../../../core/online/yt_types.dart' show DownloadProgress;
 import '../../theme/tokens.dart';
+import '../../../core/theme/cc_colors.dart';
 import '../../widgets/cc_sheet.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 
 /// «Cerca una versione migliore» (R-353..R-356): searches and downloads, then

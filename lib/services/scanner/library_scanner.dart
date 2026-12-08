@@ -9,7 +9,7 @@ import '../../core/text_utils.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
-import '../tags/tag_reader.dart';
+import '../../core/tags/tag_reader.dart';
 import 'file_name_tags.dart';
 
 const audioExtensions = {

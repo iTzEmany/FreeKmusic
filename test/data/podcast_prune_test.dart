@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/podcast_prune.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
-import 'package:codecore/services/podcast/podcast_models.dart';
+import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

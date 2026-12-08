@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'search_cache.dart';
 import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 String _norm(String q) => q.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
 /// Answers repeated searches from [cache]. Used by the CSV import only: the

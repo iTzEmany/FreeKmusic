@@ -6,7 +6,7 @@ import '../../../../providers/duplicate_providers.dart';
 import '../../../../providers/library_check_providers.dart';
 import '../../../theme/tokens.dart';
 import '../../../widgets/error_state.dart';
-import '../../../widgets/format_utils.dart';
+import '../../../../core/text/format_utils.dart';
 import '../../../widgets/show_msg.dart';
 import '../../cleanup/delete_files_dialogs.dart';
 import '../../cleanup/duplicate_group_card.dart';

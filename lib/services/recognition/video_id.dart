@@ -1,4 +1,4 @@
-import '../stream/stream_key.dart' show keyOfStreamPath;
+import '../../data/repositories/stream_key.dart' show keyOfStreamPath;
 
 final _id = RegExp(r'^[A-Za-z0-9_-]{11}$');
 final _ytDlpSuffix = RegExp(r'\[([A-Za-z0-9_-]{11})\]\.[A-Za-z0-9]{1,5}$');

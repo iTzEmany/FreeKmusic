@@ -23,7 +23,7 @@ import 'package:codecore/ui/widgets/alpha_scroller.dart' show alphaScrollerMinIt
 import 'package:codecore/ui/widgets/cc_search_field.dart';
 import 'package:codecore/ui/widgets/library_filter_bar.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:codecore/ui/widgets/page_frame.dart';

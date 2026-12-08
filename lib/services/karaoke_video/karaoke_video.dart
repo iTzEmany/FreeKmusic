@@ -1,7 +1,7 @@
 import '../../data/db/app_database.dart' show Track;
 import '../jam/jam_models.dart' show JamItem;
 import '../online/karaoke_filter.dart' show isKaraokeTitle;
-import '../stream/stream_key.dart';
+import '../../data/repositories/stream_key.dart';
 
 export 'karaoke_video_source.dart';
 

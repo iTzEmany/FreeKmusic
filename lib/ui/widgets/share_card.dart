@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../services/share/share_fragment.dart' show SharedKind;
 import '../theme/tokens.dart';
+import '../../core/theme/cc_colors.dart';
 
 const kShareCardSize = Size(1080, 1350);
 

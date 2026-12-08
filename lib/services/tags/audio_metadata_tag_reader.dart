@@ -7,7 +7,7 @@ import 'package:metadata_god/metadata_god.dart' as mg;
 import '../../core/app_log.dart';
 import 'metadata_god_init.dart';
 import 'mp3_length.dart';
-import 'tag_reader.dart';
+import '../../core/tags/tag_reader.dart';
 
 /// The Rust (lofty) side: injectable so tests run without the native library.
 typedef LoftyRead = Future<mg.Metadata> Function(String path);

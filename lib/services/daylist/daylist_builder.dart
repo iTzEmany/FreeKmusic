@@ -14,9 +14,9 @@ import '../../core/artist_key.dart' show artistKey, matchKey;
 import '../../data/db/app_database.dart' show Track;
 import '../shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate, suggestionArtistKey;
-import '../tags/tag_reader.dart' show splitGenres;
-import 'daylist_slots.dart';
-import 'mood_table.dart';
+import '../../core/tags/tag_reader.dart' show splitGenres;
+import '../../core/daylist/daylist_slots.dart';
+import '../../core/daylist/mood_table.dart';
 
 typedef DaylistPlay = ({int trackId, DateTime playedAt});
 

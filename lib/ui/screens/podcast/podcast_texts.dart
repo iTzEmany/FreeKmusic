@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart' show BuildContext;
 
 import '../../../l10n/app_localizations.dart';
-import '../../../services/online/youtube_service.dart' show YtErrorKind;
+import '../../../core/online/yt_types.dart' show YtErrorKind;
 import '../youtube/online_results.dart' show ytErrorText;
 import '../../../services/podcast/apple_podcasts.dart' show PodcastGenre;
-import '../../../services/podcast/podcast_models.dart';
+import '../../../core/podcast/podcast_models.dart';
 
 /// Why a podcast operation failed, in words.
 String podcastErrorText(AppLocalizations l, PodcastErrorKind kind) => switch (kind) {

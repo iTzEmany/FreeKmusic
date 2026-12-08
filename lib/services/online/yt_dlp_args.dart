@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// Containers a download can end up in (without ffmpeg the audio stays as
 /// served: m4a when there is one, else opus in webm).
 const downloadExtensions = ['mp3', 'm4a', 'opus', 'ogg', 'webm'];

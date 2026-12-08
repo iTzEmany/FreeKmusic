@@ -4,9 +4,9 @@ import 'track_kinds.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/app_log.dart';
-import '../../services/online/credits.dart';
-import '../../services/online/enrich_parts.dart';
-import '../../services/recognition/track_identity.dart';
+import '../../core/online/credits.dart';
+import 'enrich_parts.dart';
+import 'track_identity.dart';
 import '../db/app_database.dart';
 import 'light_tracks.dart';
 import '../db/chunked.dart';
