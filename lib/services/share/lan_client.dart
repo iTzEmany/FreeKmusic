@@ -482,7 +482,12 @@ class LanClient {
     PinSession? session,
   }) async* {
     final dio = session?.dio(_dio, receive: const Duration(minutes: 10)) ?? _dio;
-    await outDir.create(recursive: true);
+    try {
+      await outDir.create(recursive: true);
+    } on Object {
+      if (session != null) dio.close(force: true);
+      rethrow;
+    }
     // The final name is taken now: two receptions of the same name never share a name or a `.part` (F-102).
     final pf = await PartFile.reserve(outDir.path, baseName, ext);
     final target = pf.target;
