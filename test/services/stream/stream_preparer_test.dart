@@ -14,6 +14,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show debugPrint, DebugPrintCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/delete_dir.dart';
 import '../../support/wait_until.dart';
 
 /// Writes a file per download; each one ends when its gate is opened.
@@ -171,7 +172,7 @@ void main() {
     for (var i = 0; i < 100 && yt.open > 0; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
-    await root.delete(recursive: true);
+    await deleteDirRetrying(root);
   });
 
   test('4 queued tracks: never more than 2 downloads, in queue order', () async {
