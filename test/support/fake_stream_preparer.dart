@@ -51,6 +51,9 @@ class FakeStreamPreparer implements StreamPreparer {
   Future<File?> cachedFile(String key, YtResult r) async => cached[key];
 
   @override
+  Future<bool> hasFile(String key) async => cached.containsKey(key);
+
+  @override
   void setQueue(List<StreamItem> items) {
     queues.add([for (final i in items) i.key]);
     positions.add([for (final i in items) i.pos]);

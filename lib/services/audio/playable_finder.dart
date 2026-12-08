@@ -123,6 +123,16 @@ class PlayableFinder {
   /// Queue index of the nearest entry in the direction of [back] that has a file
   /// (the library's or a cached stream), wrapping when repeating; null if none.
   Future<int?> availableIndex({required bool back}) async {
+    // The scan awaits: a queue that changed meanwhile makes the index stale, so scan again.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final revision = queue.revision;
+      final found = await _scan(back: back);
+      if (revision == queue.revision) return found;
+    }
+    return null;
+  }
+
+  Future<int?> _scan({required bool back}) async {
     final items = List.of(queue.items); // the walk awaits: a view would follow the queue
     final at = queue.currentIndex;
     final n = items.length;
@@ -140,7 +150,7 @@ class PlayableFinder {
         online: online(),
         rowsOf: tracks.getByIds,
         downloadedIds: downloadedIds,
-        hasFile: (key, res) async => await preparer()?.cachedFile(key, res) != null,
+        hasFile: (key, _) async => await preparer()?.hasFile(key) ?? false,
       );
       for (final i in chunk) {
         if (ok.contains(items[i])) return i;
@@ -271,4 +281,24 @@ Future<Set<int>> playableAmong(
     if (key != null && await hasFile(key, streamResultOfRow(key, track))) ok.add(track.id);
   }
   return ok;
+}
+
+/// The library ids of the downloads of [rs]: one path lookup per result (a failing one logs and
+/// counts as «not downloaded», the others still count) and one DB read for all the paths.
+Future<List<int?>> libraryIdsOfBatch(
+  List<YtResult> rs, {
+  required Future<String?> Function(YtResult r) pathOf,
+  required Future<Map<String, int>> Function(List<String> paths) idsForPaths,
+}) async {
+  final paths = <String?>[];
+  for (final r in rs) {
+    try {
+      paths.add(await pathOf(r));
+    } on Object catch (e, st) {
+      AppLog.w('download lookup failed: ${r.id}', e, st);
+      paths.add(null);
+    }
+  }
+  final ids = await idsForPaths([for (final p in paths) ?p]);
+  return [for (final p in paths) p == null ? null : ids[p]];
 }

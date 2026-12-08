@@ -68,6 +68,7 @@ import 'services/audio/online_entries.dart';
 import 'services/audio/mpris_controls.dart';
 import 'services/audio/smtc_controls.dart';
 import 'services/audio/play_queue.dart';
+import 'services/audio/playable_finder.dart' show libraryIdsOfBatch;
 import 'services/audio/playback_persistence.dart';
 import 'services/android/widget_bridge.dart';
 import 'services/android/widget_sync.dart';
@@ -386,9 +387,11 @@ Future<void> main(List<String> args) async {
   // The same for a whole queue walk (offline skip): one DB read per chunk.
   handler.libraryIdsOf = (rs) async {
     final index = await container.read(downloadIndexProvider.future);
-    final paths = [for (final r in rs) await index.existingPathFor(r.id, source: r.source)];
-    final ids = await container.read(trackRepositoryProvider).idsForPaths([for (final p in paths) ?p]);
-    return [for (final p in paths) p == null ? null : ids[p]];
+    return libraryIdsOfBatch(
+      rs,
+      pathOf: (r) => index.existingPathFor(r.id, source: r.source),
+      idsForPaths: container.read(trackRepositoryProvider).idsForPaths,
+    );
   };
   mpris?.setShuffle = container.read(playerControllerProvider).setShuffleFromSystem;
   // A saved stream the video of which vanished from YouTube gets its replacement (R-242).

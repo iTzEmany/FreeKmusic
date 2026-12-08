@@ -52,7 +52,7 @@ size lib/services/online/enrich/track_recognizer.dart 675
 size lib/services/online/search/smart_search.dart 694
 size lib/services/share/offers.dart 672
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
-size lib/services/stream/stream_preparer.dart 666
+size lib/services/stream/stream_preparer.dart 669
 size lib/ui/screens/library/library_screen.dart 779
 size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 714
