@@ -2,13 +2,13 @@ import 'dart:async';
 
 import '../../core/app_log.dart';
 import '../audio/codecore_audio_handler.dart';
-import '../audio/online_entries.dart' show isOnlineId;
 import '../net/retry_policy.dart';
 import '../online/query_match.dart' show MediaKind;
 import '../online/source_cooldown.dart';
 import '../../core/online/yt_types.dart';
 import 'radio_fill.dart';
 import 'suggestion_pool.dart' show SuggestionCandidate, suggestionArtistKey;
+import '../../data/repositories/track_kinds.dart';
 
 /// Songs similar to the one picked in Search, added at the end of the queue
 /// after it: a first block, then another whenever few songs are left after

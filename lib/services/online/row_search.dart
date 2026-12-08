@@ -1,8 +1,8 @@
 import '../../core/text/song_key.dart';
 import '../../core/artist_key.dart';
 import '../../core/import_row.dart';
-import '../online/youtube_service.dart';
-import 'track_matcher.dart';
+import 'youtube_service.dart';
+import '../../data/library/track_matcher.dart';
 
 /// The three searches made for [row]: ISRC, `artist title`, `artist - title`.
 List<String> searchQueries(ImportRow row) => [

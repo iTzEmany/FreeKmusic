@@ -1,5 +1,5 @@
 import '../../core/app_log.dart';
-import '../share/share_fragment.dart';
+import '../../core/share/share_fragment.dart';
 import 'external_links.dart';
 import 'youtube_urls.dart';
 

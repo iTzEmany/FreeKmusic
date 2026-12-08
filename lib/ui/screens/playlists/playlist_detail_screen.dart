@@ -14,7 +14,7 @@ import '../../../providers/playlist_ops.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart' show PlaylistShuffleKey;
-import '../../../services/share/share_fragment.dart' show SharedKind;
+import '../../../core/share/share_fragment.dart' show SharedKind;
 import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';

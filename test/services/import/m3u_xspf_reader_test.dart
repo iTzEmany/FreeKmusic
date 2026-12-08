@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:codecore/core/import_row.dart';
 import 'package:codecore/services/import/m3u_reader.dart';
-import 'package:codecore/services/import/playlist_paths.dart';
+import 'package:codecore/data/library/playlist_paths.dart';
 import 'package:codecore/services/import/playlist_reader.dart';
-import 'package:codecore/services/import/track_matcher.dart';
+import 'package:codecore/data/library/track_matcher.dart';
 import 'package:codecore/services/import/xspf_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -13,7 +13,7 @@ import '../../providers/youtube_providers.dart' show youtubeServiceProvider;
 import '../../services/online/external_collection.dart';
 import '../../services/online/shared_text.dart';
 import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
-import '../../services/share/share_fragment.dart' show SharedKind, SharedRow;
+import '../../core/share/share_fragment.dart' show SharedKind, SharedRow;
 import '../widgets/confirm.dart';
 import '../widgets/show_msg.dart';
 import 'shazam_share.dart' show openSearchWith, shortTitle;

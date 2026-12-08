@@ -1,4 +1,4 @@
-import 'package:codecore/services/online/google_thumb.dart';
+import 'package:codecore/core/online/google_thumb.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/services/online/shared_text.dart';
 import 'package:codecore/services/share/external_share_text.dart';
-import 'package:codecore/services/share/share_fragment.dart';
+import 'package:codecore/core/share/share_fragment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

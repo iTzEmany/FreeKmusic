@@ -1,11 +1,13 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/services/jam/jam_karaoke_video.dart';
 import 'package:codecore/services/karaoke_video/karaoke_video.dart';
 import 'package:codecore/services/online/karaoke_filter.dart';
 import 'package:codecore/services/online/merge_results.dart';
 import 'package:codecore/services/online/query_match.dart' show MediaKind;
 import 'package:codecore/core/online/yt_types.dart' show YtException, YtResult;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/core/online/karaoke_video_source.dart';
 
 Track track(String path, String title) => Track(hiddenByFolder: false,
   saved: false,

@@ -11,6 +11,7 @@ import '../net/http_factory.dart';
 import '../stream/stream_cache.dart';
 import '../../data/repositories/stream_key.dart';
 import 'karaoke_video.dart';
+import '../../core/online/karaoke_video_source.dart';
 
 /// Stem prefix of every karaoke video in the cache: what the expiry looks at.
 final _stemPrefix = streamFileName('video:karaoke:');

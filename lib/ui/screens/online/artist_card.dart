@@ -4,7 +4,7 @@ import '../../../core/platform.dart' show isDesktop;
 import '../../widgets/context_menu.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../services/online/google_thumb.dart';
+import '../../../core/online/google_thumb.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;

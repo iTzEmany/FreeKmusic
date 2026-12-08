@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/platform.dart' show isDesktop;
 import '../../../data/db/app_database.dart' show Playlist, SmartPlaylist, Track;
-import '../../../services/share/share_fragment.dart' show SharedKind;
+import '../../../core/share/share_fragment.dart' show SharedKind;
 import '../../widgets/action_catalog.dart';
 import '../../widgets/album_card.dart' show queueTracks;
 import '../../widgets/context_menu.dart';

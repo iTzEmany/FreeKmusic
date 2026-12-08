@@ -1,6 +1,6 @@
 import '../../core/text/song_key.dart';
 import '../../core/import_row.dart' show ImportRow, LibraryEntryLite;
-import '../import/track_matcher.dart' show LibraryIndex;
+import '../../data/library/track_matcher.dart' show LibraryIndex;
 import 'query_cleaner.dart';
 import 'query_intent.dart' show SearchIntent;
 import 'query_match.dart';

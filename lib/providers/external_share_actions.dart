@@ -14,7 +14,7 @@ import '../data/db/app_database.dart' show Track;
 import '../services/share/external_share.dart';
 import '../services/share/external_share_text.dart';
 import '../services/share/share_png.dart';
-import '../services/share/share_fragment.dart';
+import '../core/share/share_fragment.dart';
 import '../services/share/share_m3u8.dart';
 import 'external_share_provider.dart';
 import '../l10n/app_localizations.dart';

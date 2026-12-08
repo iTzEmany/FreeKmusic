@@ -23,7 +23,6 @@ import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/data/backup/track_resolver.dart';
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
-import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:path/path.dart' as p;
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +30,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/track_kinds.dart';
 
 /// One turn of the real event loop (not real time) lets drift finish what a
 /// `runAsync` write started; everything else runs on the test clock.

@@ -25,7 +25,7 @@ import 'package:codecore/services/online/lrclib_client.dart';
 import 'package:codecore/services/online/lyrics_chain.dart';
 import 'package:codecore/services/online/musicbrainz_client.dart';
 import 'package:codecore/services/online/wikipedia_client.dart';
-import 'package:codecore/services/recognition/track_recognizer.dart';
+import 'package:codecore/services/online/track_recognizer.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show ApplyInterceptor, QueryInterceptor, Value;
 import 'package:drift/native.dart';

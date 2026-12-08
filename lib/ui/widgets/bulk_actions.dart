@@ -5,14 +5,13 @@ import '../../core/app_log.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind;
+import '../../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind, isOnlineId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/playlist_ops.dart';
 import '../../providers/track_ops.dart';
-import '../../services/share/share_fragment.dart' show SharedKind;
-import '../../services/audio/online_entries.dart' show isOnlineId;
+import '../../core/share/share_fragment.dart' show SharedKind;
 import '../screens/cleanup/move_to_album_dialog.dart';
 import '../screens/playlists/playlist_dialogs.dart';
 import '../screens/tags/tags_sheet.dart';

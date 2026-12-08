@@ -1,5 +1,5 @@
 import '../../data/db/app_database.dart' show Track;
-import '../import/track_matcher.dart' show LibraryIndex;
+import '../../data/library/track_matcher.dart' show LibraryIndex;
 import '../online/merge_results.dart' show libraryMatchOf;
 import '../../core/online/yt_types.dart';
 import '../online/ytm_radio_parser.dart';

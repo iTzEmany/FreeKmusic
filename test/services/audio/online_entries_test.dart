@@ -1,6 +1,7 @@
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_kinds.dart';
 
 YtResult result(String id) => YtResult(
   id: id,

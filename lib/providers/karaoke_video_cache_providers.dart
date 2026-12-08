@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../services/karaoke_video/karaoke_video_cache.dart';
-import '../services/karaoke_video/karaoke_video_source.dart';
+import '../core/online/karaoke_video_source.dart';
 import '../services/online/android_yt_dlp_service.dart';
 import '../services/online/yt_dlp_process_service.dart';
 import 'database_providers.dart' show trackRepositoryProvider;

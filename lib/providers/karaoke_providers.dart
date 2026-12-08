@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/db/app_database.dart' show Track;
 import '../data/repositories/track_kinds.dart';
 import 'queue_tracks.dart';
-import '../services/audio/online_entries.dart' show OnlineEntries, isOnlineId;
+import '../services/audio/online_entries.dart' show OnlineEntries;
 import '../data/repositories/stream_key.dart';
 import '../core/app_log.dart';
 import '../core/paths.dart';

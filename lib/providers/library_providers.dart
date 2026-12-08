@@ -11,7 +11,7 @@ import 'package:path/path.dart' as p;
 import '../core/app_log.dart';
 import '../core/platform.dart';
 import '../core/import_row.dart' show LibraryEntryLite;
-import '../services/import/track_matcher.dart' show LibraryIndex;
+import '../data/library/track_matcher.dart' show LibraryIndex;
 import '../data/db/app_database.dart';
 import '../data/repositories/home_sections.dart';
 import '../data/repositories/library_entries.dart';

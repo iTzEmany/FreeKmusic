@@ -1,6 +1,6 @@
 // Helpers shared by the M3U and XSPF readers and by the library lookup.
 
-import '../../data/repositories/stream_key.dart' show ytIdRe;
+import '../repositories/stream_key.dart' show ytIdRe;
 
 final _windowsDrive = RegExp(r'^[A-Za-z]:[\\/]');
 

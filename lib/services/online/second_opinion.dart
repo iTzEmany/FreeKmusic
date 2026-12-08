@@ -5,7 +5,7 @@ import '../../core/app_log.dart';
 import '../../core/import_row.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_repository.dart';
-import '../import/track_matcher.dart';
+import '../../data/library/track_matcher.dart';
 import '../covers/cover_store.dart' show TrackOwnCover;
 import 'enrich_engine.dart';
 import '../../data/repositories/enrich_parts.dart';

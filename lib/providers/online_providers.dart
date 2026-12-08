@@ -40,7 +40,7 @@ import '../core/paths.dart' show appSupportDir;
 import '../services/library/track_corrections.dart';
 import '../services/library/track_file_sync.dart';
 import '../data/repositories/track_identity.dart' show Recognition;
-import '../services/recognition/track_recognizer.dart';
+import '../services/online/track_recognizer.dart';
 import '../services/tags/fingerprinter.dart';
 import '../services/tags/tag_writer.dart';
 import '../services/online/wikipedia_client.dart';

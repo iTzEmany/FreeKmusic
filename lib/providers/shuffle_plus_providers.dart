@@ -9,7 +9,7 @@ import '../data/playlist_ref.dart';
 import '../data/settings/settings_store.dart';
 import '../services/audio/codecore_audio_handler.dart';
 import '../data/db/app_database.dart' show Track;
-import '../services/import/track_matcher.dart';
+import '../data/library/track_matcher.dart';
 import '../data/rules/rule_ast.dart';
 import '../data/rules/rule_online.dart';
 import '../data/rules/rule_parser.dart' show parseRules;

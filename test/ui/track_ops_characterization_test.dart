@@ -7,7 +7,6 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/export/playlist_exporter.dart';
 import 'package:codecore/services/online/lrclib_client.dart';
 import 'package:codecore/services/online/lyrics_chain.dart';
@@ -22,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/track_kinds.dart';
 
 class _Lrclib implements LrclibClient {
   _Lrclib(this.result);

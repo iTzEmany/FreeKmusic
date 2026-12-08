@@ -1,6 +1,6 @@
 import '../../core/text_utils.dart';
 import '../../data/db/app_database.dart' show Track;
-import '../online/query_cleaner.dart';
+import 'query_cleaner.dart';
 
 /// YouTube uploaders seen as «artist» in downloaded files that no rule below
 /// can tell from a real artist. Exact names (K-RB-07), not patterns.

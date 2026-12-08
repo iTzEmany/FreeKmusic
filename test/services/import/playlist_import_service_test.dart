@@ -10,7 +10,7 @@ import 'package:codecore/services/import/import_options.dart';
 import 'package:codecore/services/import/imported_playlist.dart';
 import 'package:codecore/services/import/import_chain.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
-import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/online/download_queue.dart';
 import 'package:codecore/services/online/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';

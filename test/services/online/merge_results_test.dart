@@ -1,5 +1,5 @@
 import 'package:codecore/core/import_row.dart';
-import 'package:codecore/services/import/track_matcher.dart' show LibraryIndex;
+import 'package:codecore/data/library/track_matcher.dart' show LibraryIndex;
 import 'package:codecore/services/online/merge_results.dart';
 import 'package:codecore/services/online/query_intent.dart' show SearchIntent;
 import 'package:codecore/services/online/query_match.dart';

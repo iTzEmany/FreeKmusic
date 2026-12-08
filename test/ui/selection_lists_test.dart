@@ -9,7 +9,7 @@ import 'package:codecore/data/repositories/track_repository.dart'
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryIndexProvider;
 import 'package:codecore/providers/selection_providers.dart';
-import 'package:codecore/services/import/track_matcher.dart' show LibraryIndex;
+import 'package:codecore/data/library/track_matcher.dart' show LibraryIndex;
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/download_index.dart';

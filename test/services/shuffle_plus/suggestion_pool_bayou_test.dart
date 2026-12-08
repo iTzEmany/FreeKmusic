@@ -2,7 +2,7 @@
 import '../../support/suggestion_gate_fake.dart';
 
 import 'package:codecore/core/import_row.dart';
-import 'package:codecore/services/import/track_matcher.dart';
+import 'package:codecore/data/library/track_matcher.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytm_radio_parser.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';

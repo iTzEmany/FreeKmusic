@@ -1,6 +1,6 @@
 import '../../data/db/app_database.dart' show Track;
 import '../export/playlist_exporter.dart' show streamUrlOf;
-import 'share_fragment.dart';
+import '../../core/share/share_fragment.dart';
 
 /// Rows named in the text before the "…" (the page and the links carry the rest).
 const _maxListed = 10;

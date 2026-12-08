@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
 import '../../core/text_utils.dart';
-import '../karaoke_video/karaoke_video_source.dart';
+import '../../core/online/karaoke_video_source.dart';
 import 'youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import 'yt_dlp_args.dart';

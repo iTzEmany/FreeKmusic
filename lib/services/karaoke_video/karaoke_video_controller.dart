@@ -9,6 +9,7 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart' show Track;
 import 'karaoke_video.dart';
 import 'karaoke_video_gate.dart';
+import '../../core/online/karaoke_video_source.dart';
 
 enum KaraokeVideoStatus { none, loading, ready, failed }
 

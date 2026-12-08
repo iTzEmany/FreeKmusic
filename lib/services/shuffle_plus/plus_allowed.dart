@@ -1,5 +1,5 @@
-import '../audio/online_entries.dart';
 import 'shuffle_plus_controller.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// Why Shuffle+ is not suggesting right now (null: it is, or it is off).
 enum ShufflePlusBlock { jam, shortList, noTool, metered, stopped, online, radio }

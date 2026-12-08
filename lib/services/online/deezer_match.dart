@@ -1,6 +1,6 @@
 import '../../core/text/song_key.dart';
 import '../../core/import_row.dart';
-import '../import/track_matcher.dart';
+import '../../data/library/track_matcher.dart';
 import 'deezer_models.dart';
 
 import '../../core/online/yt_types.dart';

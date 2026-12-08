@@ -15,7 +15,7 @@ import '../../data/repositories/stream_key.dart';
 import '../stream/stream_preparer.dart';
 import 'audio_backend.dart';
 import '../../core/audio/audio_prefs.dart';
-import '../online/google_thumb.dart';
+import '../../core/online/google_thumb.dart';
 import 'crossfade_engine.dart';
 import 'equalizer.dart';
 import '../radio/icy_title.dart';

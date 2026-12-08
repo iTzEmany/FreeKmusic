@@ -19,7 +19,7 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart' show listKeyOf;
 import '../../../providers/ytm_catalog_providers.dart' show albumMissingTracksProvider;
 import '../../../core/online/ytm_artist.dart' show YtmAlbumTrack;
-import '../../../services/share/share_fragment.dart' show SharedKind;
+import '../../../core/share/share_fragment.dart' show SharedKind;
 import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';

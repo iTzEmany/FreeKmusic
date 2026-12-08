@@ -12,7 +12,7 @@ import 'package:codecore/services/online/http_client.dart';
 import 'package:codecore/services/online/itunes_client.dart';
 import 'package:codecore/services/online/lrclib_client.dart';
 import 'package:codecore/services/online/wikipedia_client.dart';
-import 'package:codecore/services/recognition/track_recognizer.dart';
+import 'package:codecore/services/online/track_recognizer.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';

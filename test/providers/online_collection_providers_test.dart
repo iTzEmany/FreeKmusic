@@ -1,7 +1,7 @@
 import 'package:codecore/data/settings/settings_store.dart' show AppSettings;
 import 'package:codecore/services/online/source_cooldown.dart';
 import 'package:codecore/services/online/request_budget.dart';
-import 'package:codecore/services/import/track_matcher.dart' show LibraryIndex;
+import 'package:codecore/data/library/track_matcher.dart' show LibraryIndex;
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/db/app_database.dart' show AppDatabase, Track, TracksCompanion;
 import 'package:codecore/data/repositories/playlist_repository.dart';

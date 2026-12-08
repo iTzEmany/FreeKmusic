@@ -3,23 +3,23 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart' show Track;
-import '../import/track_matcher.dart' show hasPhrase, otherVersions;
-import '../online/acoustid_client.dart';
-import '../online/innertube_client.dart';
-import '../online/ytm_song_parser.dart' show YtmSong, ytmMatches;
-import '../online/metadata_resolver.dart' show ResolvedMeta;
-import '../online/enrich_gather.dart' show memoPerTrack;
-import '../online/http_client.dart' show RateLimitedException;
-import '../online/musicbrainz_client.dart';
-import '../online/query_cleaner.dart';
+import '../../data/library/track_matcher.dart' show hasPhrase, otherVersions;
+import 'acoustid_client.dart';
+import 'innertube_client.dart';
+import 'ytm_song_parser.dart' show YtmSong, ytmMatches;
+import 'metadata_resolver.dart' show ResolvedMeta;
+import 'enrich_gather.dart' show memoPerTrack;
+import 'http_client.dart' show RateLimitedException;
+import 'musicbrainz_client.dart';
+import 'query_cleaner.dart';
 import '../../data/repositories/stream_key.dart' show keyOfStreamPath;
 import '../tags/fingerprinter.dart';
 import '../tags/audio_metadata_tag_reader.dart' show readTrackIds;
 import '../../core/tags/tag_reader.dart' show normalizeIsrc;
 import 'channel_detector.dart';
-import 'cover_detector.dart';
+import '../recognition/cover_detector.dart';
 import '../../data/repositories/track_identity.dart';
-import 'video_id.dart';
+import '../recognition/video_id.dart';
 import '../../core/artist_key.dart';
 
 /// AcoustID matches below this score are not the song (D-300).

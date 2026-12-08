@@ -5,7 +5,7 @@ import 'package:codecore/core/import_row.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
-import 'package:codecore/services/import/track_matcher.dart';
+import 'package:codecore/data/library/track_matcher.dart';
 import 'package:codecore/services/online/merge_results.dart';
 import 'package:codecore/services/online/query_intent.dart';
 import 'package:codecore/services/online/query_match.dart' show MediaKind;

@@ -1,6 +1,6 @@
 import 'package:codecore/core/import_row.dart';
 import 'package:codecore/services/import/playlist_reader.dart';
-import 'package:codecore/services/import/track_matcher.dart';
+import 'package:codecore/data/library/track_matcher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

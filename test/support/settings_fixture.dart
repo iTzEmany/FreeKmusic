@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
 import 'package:codecore/core/audio/audio_prefs.dart' show EqPreset;
-import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import 'package:shared_preferences/shared_preferences.dart';

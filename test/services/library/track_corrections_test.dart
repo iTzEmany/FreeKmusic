@@ -11,7 +11,7 @@ import 'package:codecore/services/library/track_editor.dart';
 import 'package:codecore/services/library/track_file_sync.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/data/repositories/track_identity.dart';
-import 'package:codecore/services/recognition/track_recognizer.dart';
+import 'package:codecore/services/online/track_recognizer.dart';
 import 'package:codecore/services/tags/safe_tag_writer.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:codecore/core/tags/tag_reader.dart';

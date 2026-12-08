@@ -20,9 +20,9 @@ import 'lyrics_chain.dart';
 import 'musicbrainz_client.dart' show MusicBrainzClient;
 import 'metadata_resolver.dart';
 import 'query_cleaner.dart';
-import '../recognition/channel_detector.dart' show tagsDubious;
+import 'channel_detector.dart' show tagsDubious;
 import '../../data/repositories/track_identity.dart';
-import '../recognition/track_recognizer.dart';
+import 'track_recognizer.dart';
 import '../../core/artist_key.dart';
 
 export 'enrich_gather.dart' show CommitResult, EnrichGather, GatherSignal;

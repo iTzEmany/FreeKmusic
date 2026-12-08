@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/data/repositories/track_identity.dart';
-import 'package:codecore/services/recognition/track_recognizer.dart';
+import 'package:codecore/services/online/track_recognizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart' show CancelToken;
 

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codecore/services/recognition/channel_detector.dart';
+import 'package:codecore/services/online/channel_detector.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

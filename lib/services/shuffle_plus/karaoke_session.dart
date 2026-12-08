@@ -2,7 +2,7 @@ import 'dart:async';
 
 import '../../core/artist_key.dart';
 import '../../core/import_row.dart';
-import '../import/track_matcher.dart';
+import '../../data/library/track_matcher.dart';
 import '../online/karaoke_filter.dart';
 import '../online/merge_results.dart' show SmartResult;
 import '../online/query_cleaner.dart';

@@ -1,4 +1,4 @@
-import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
+import 'yt_types.dart' show YtErrorKind, YtException;
 /// Address of the video-only stream of a karaoke video; [expires] from the URL's `expire` parameter.
 typedef KaraokeVideoStream = ({Uri url, Map<String, String> headers, DateTime? expires});
 

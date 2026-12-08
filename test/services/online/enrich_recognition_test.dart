@@ -8,7 +8,7 @@ import 'package:codecore/services/online/musicbrainz_client.dart';
 import 'package:codecore/services/online/wikipedia_client.dart' show Curiosity;
 import 'package:codecore/services/online/ytm_song_parser.dart';
 import 'package:codecore/data/repositories/track_identity.dart';
-import 'package:codecore/services/recognition/track_recognizer.dart';
+import 'package:codecore/services/online/track_recognizer.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show QueryExecutor, QueryInterceptor, Value;
 import 'package:flutter_test/flutter_test.dart';

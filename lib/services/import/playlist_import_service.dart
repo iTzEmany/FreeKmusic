@@ -21,9 +21,9 @@ import 'import_crash.dart';
 import 'import_diff.dart';
 import 'eta_estimator.dart';
 import 'import_options.dart';
-import 'playlist_paths.dart';
-import 'row_search.dart';
-import 'track_matcher.dart';
+import '../../data/library/playlist_paths.dart';
+import '../online/row_search.dart';
+import '../../data/library/track_matcher.dart';
 import '../../core/artist_key.dart';
 export '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
 
