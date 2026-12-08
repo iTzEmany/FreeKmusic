@@ -413,21 +413,11 @@ class JamBridgeHost {
         }
       case JamLeaveMsg():
         host.removeMember(id);
-      case JamFriendMsg():
-        _befriend(id, ch, m.ak);
-      case JamGTimeMsg():
-        _send(ch, JamMsg.time, {'t0': m.t0, 't': _ms});
-      // GPING needs no action here (touch above); host-to-guest types are never
-      // opened by a host channel.
-      case JamGPingMsg() ||
-          JamAcceptMsg() ||
-          JamStateMsg() ||
-          JamResultMsg() ||
-          JamPingMsg() ||
-          JamNoMsg() ||
-          JamByeMsg() ||
-          JamTimeMsg():
-        break;
+      case JamFriendMsg(): _befriend(id, ch, m.ak);
+      case JamGTimeMsg(): _send(ch, JamMsg.time, {'t0': m.t0, 't': _ms});
+      // GPING needs no action (touch above); host-to-guest types never reach a host channel.
+      case JamGPingMsg() || JamAcceptMsg() || JamStateMsg() || JamResultMsg() ||
+          JamPingMsg() || JamNoMsg() || JamByeMsg() || JamTimeMsg(): {}
     }
   }
 
@@ -503,8 +493,7 @@ class JamBridgeHost {
 
   /// The guest's `AK` came after the ACCEPT: both sides save each other (R-143).
   void _befriend(String id, JamChannel ch, Uint8List ak) {
-    final f = friends;
-    if (f == null) return;
+    final f = friends; if (f == null) return;
     // A saved entry changes only for a guest that proved it is that friend; one
     // removed since the proof (the user dropped it mid-session) does not come back.
     final proven = _proven[ch] == true, saved = f.byId(id) != null;
