@@ -63,7 +63,6 @@ final playlistImportServiceProvider = Provider<PlaylistImportService>((ref) {
     },
     // D-665: an import saves in streaming whatever the global mode; files only with «scarica anche».
     saveNow: ref.read(libraryAdderProvider).saveStreamNow,
-    streaming: () => true,
     flags: ImportFlagsStore(SharedPreferencesStore.open),
     enqueue: (r, tag) => downloads.add(r, tag: tag),
     cancelDownloads: downloads.cancelWhere,

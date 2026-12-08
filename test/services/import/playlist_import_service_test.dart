@@ -160,7 +160,6 @@ void main() {
   late List<ImportEvent> events;
   late PlaylistImportService service;
   Future<int?> Function(YtResult)? saveNowHook;
-  var streamingMode = false;
   String? existingFile;
   var cancelCalls = 0;
   final coverCalls = <String>[];
@@ -195,8 +194,8 @@ void main() {
       playlists: playlists,
       loadLibrary: tracks.liteEntries,
       youtube: yt,
-      saveNow: (r) async => saveNowHook?.call(r),
-      streaming: () => streamingMode,
+      // A service that saves streams exists only when a test sets the hook (then calls rebuild()).
+      saveNow: saveNowHook == null ? null : (r) async => saveNowHook!(r),
       enqueue: (r, tag) => queued.add((r, tag)),
       cancelDownloads: (_) => cancelCalls++,
       forgetSearches: forgotten.add,
@@ -272,7 +271,6 @@ void main() {
     backoff = [];
     waits = [];
     saveNowHook = null;
-    streamingMode = false;
     existingFile = null;
     service = build();
   });
@@ -524,6 +522,7 @@ void main() {
 
     test('«scarica anche» survives the restart and is forgotten when the import is cancelled', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       final id = await cutImport(ImportStatus.running);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('importDownloadToo.$id', true); // what the first run wrote
@@ -586,6 +585,7 @@ void main() {
 
     test('streaming mode: a saved row is linked, tagged, covered and enriched, nothing is queued', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       final id = await service.startFromResults('Mix', [video('a1', 'One', 'Band', 100), video('b2', 'Two', 'Band', 100)]);
       await idle();
       expect(queued, isEmpty);
@@ -607,6 +607,7 @@ void main() {
 
     test('an exported row naming a stream missing from the library is saved as is: no search, no download', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       final id = await service.start(ImportedPlaylist(name: 'Mix', rows: [
         ImportRow(index: 0, title: 'One', artists: const ['Band'], durationMs: 100000, location: 'stream:youtube:abcdefghi12'),
       ]));
@@ -619,6 +620,7 @@ void main() {
 
     test('«scarica anche» (D-665): the songs are downloaded, not saved as shadow rows', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       await service.startFromResults(
         'Mix',
         [video('a1', 'One', 'Band', 100)],
@@ -630,9 +632,9 @@ void main() {
     });
 
     test('streaming mode: a file in the index but not yet in the library is not an error: the download path links it', () async {
-      streamingMode = true;
       existingFile = '/nowhere/a1.m4a';
       saveNowHook = (r) async => null;
+      rebuild();
       final id = await service.startFromResults('Mix', [video('a1', 'One', 'Band', 100)]);
       await idle();
       expect(queued.map((q) => q.$1.id), ['a1']);
@@ -640,8 +642,8 @@ void main() {
     });
 
     test('streaming mode: a song that cannot be saved fails its item and is never downloaded', () async {
-      streamingMode = true;
       saveNowHook = (r) async => null;
+      rebuild();
       final id = await service.startFromResults('Mix', [video('a1', 'One', 'Band', 100)]);
       await idle();
       expect(queued, isEmpty);
@@ -1439,6 +1441,7 @@ void main() {
   group('«scarica anche» outlives the import finishing', () {
     test('a row picked by hand and a retry, after the finish, still download', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       yt.songs['one'] = [topic('v1', 'One', 'Band', 200)];
       final id = await service.start(csv([row(0, 'One', 'Band', 200), row(1, 'Zzz', 'Nobody', 100)]),
           options: const ImportOptions(downloadToo: true));
