@@ -21,13 +21,25 @@ Il codice vince sempre sui documenti. Le regole di lavoro sono in `../01-regole-
 
 ## Mappa del codice
 
-Dipendenze ammesse: `ui` → `providers` → `services` / `data` → `core`. Mai al contrario.
+Strati, dal più basso al più alto: `core` → `data` → `services` → `providers` → `ui`. Ogni strato importa solo da se stesso e da quelli più in basso; mai al contrario (lo controlla il cricchetto `test/architecture/ratchet_test.dart`, regola `layer`, con zero eccezioni; `test/ui/architecture_test.dart` vieta `ui/` in `services/` e `providers/`).
+
+| Strato | Può importare | Contiene |
+|---|---|---|
+| `core/` | solo `core/` (e `l10n/`) | Tipi di valore e funzioni pure, senza DB né I/O di app |
+| `data/` | `core/` | DB drift, repository, impostazioni, e quello che dipende da `data/db` (vedi sotto) |
+| `services/` | `core/`, `data/` | Logica senza UI |
+| `providers/` | `core/`, `data/`, `services/` | Riverpod; porte verso la UI (es. `ShareCardPainter`) |
+| `ui/` | tutto | Presentazione |
+
+**Dove va un tipo.** Il tipo va nello strato più basso che lo usa: se lo leggono `data/` e `services/` sta in `core/<area>/`; se serve il DB sta in `data/`; se disegna widget sta in `ui/`. Un servizio o un provider che ha bisogno di qualcosa della UI riceve una **porta** (un `typedef` o una classe astratta definita in `providers/`) che la UI implementa, collegata dove l'app compone i provider (`main.dart`, `shareCardPainterProvider`). Niente `export` di compatibilità nel vecchio posto.
+
+Esempi: `core/online/yt_types.dart` (tipi di youtube_service: `YtResult`, `DownloadOptions`, ...), `core/theme/` (`CcColors`, `Palette`, `CustomTheme`: valori puri dei temi; i widget e i token di layout restano in `ui/theme/`), `core/text/` (`format_utils`: `formatBytes`, `formatDuration`, `etaLabel`). `data/` ospita `enrich_parts`, `track_identity` e i payload di sync perché richiedono `data/db`. Le etichette dell'import (`import_labels`) stanno in `providers/` perché leggono tipi di `services/`.
 
 | Cartella | Cosa contiene |
 |---|---|
 | `tools/` | Fuori dall'app: `report-worker/` (Cloudflare Worker delle segnalazioni anonime, test con `node --test`) |
 | `docs/site/` | Pagina di condivisione su GitHub Pages (fase 145): decodifica il frammento del link nel browser, nessun dato in rete; test con `node --test test/site/` |
-| `lib/core/` | Utilità senza stato di app: `app_log`, `clock` (`nowMs()`, `nowMsOverride`), `constants` (`kEnableYoutube`), `paths`, `platform` (`isAndroid`, `isDesktop`), `storage_volumes` (volumi SD, `effectiveLocation`), `artist_key`, `text_utils` (`songKey`), `share/track_ref` (`TrackRef.tryParse`), `memory_budget`, `network_kind`, `system_volume`, `uuid`, `playlist_order` |
+| `lib/core/` | Utilità senza stato di app, `theme/`, `text/`, `online/yt_types.dart`: `app_log`, `clock` (`nowMs()`, `nowMsOverride`), `constants` (`kEnableYoutube`), `paths`, `platform` (`isAndroid`, `isDesktop`), `storage_volumes` (volumi SD, `effectiveLocation`), `artist_key`, `text_utils` (`songKey`), `share/track_ref` (`TrackRef.tryParse`), `memory_budget`, `network_kind`, `system_volume`, `uuid`, `playlist_order` |
 | `lib/data/db/` | drift: `tables.dart`, `app_database.dart` (`kSchemaVersion`, migrazioni) |
 | `lib/data/repositories/` | Query e scritture sul DB (`TrackRepository`, `PlaylistRepository`, ...). Espongono `Stream` drift |
 | `lib/data/settings/` | `SettingsStore` (SharedPreferences), `AppSettings`, segreti Jam |
