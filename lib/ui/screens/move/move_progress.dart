@@ -6,7 +6,7 @@ import 'package:flutter/semantics.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../services/share/move_eta.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 
 /// Progress of a move on either device (mockup A): the «Dati / File» stage, percent, N of M files, bytes,
 /// time left from the recent speed, the file now (new device) and, every 25%, a spoken update (R-375, R-380).

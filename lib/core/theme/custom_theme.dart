@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show immutable, mapEquals;
 import 'package:flutter/painting.dart';
 
 import 'palette.dart';
-import 'tokens.dart';
+import 'cc_colors.dart';
 
 /// The twelve colours a theme is made of (the fields of [CcColors]).
 enum CcToken {

@@ -16,7 +16,7 @@ import '../../../providers/folder_actions.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/memory_providers.dart';
 import '../../../data/settings/settings_store.dart' show StorageMode;
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../services/scanner/library_scanner.dart' show ScanProgress;
 import '../../theme/tokens.dart';

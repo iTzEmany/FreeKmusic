@@ -1,9 +1,10 @@
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/providers/theme_providers.dart';
+import 'package:codecore/ui/theme/theme_providers.dart';
+import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

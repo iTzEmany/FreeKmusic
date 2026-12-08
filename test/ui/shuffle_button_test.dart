@@ -4,7 +4,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/ui/screens/settings/shuffle_plus_tiles.dart';

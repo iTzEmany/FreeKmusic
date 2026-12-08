@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/screens/online/artist_picker_sheet.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

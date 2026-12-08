@@ -10,7 +10,7 @@ import '../../../services/import/import_candidate.dart';
 import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/cc_app_bar.dart';
 
 /// «Rivedi prima di scaricare»: for each CSV row the video that would be

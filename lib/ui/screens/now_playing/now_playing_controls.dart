@@ -14,7 +14,7 @@ import '../../../providers/sleep_timer_provider.dart';
 import '../../../services/audio/play_queue.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/duration_choice_sheet.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/play_buttons.dart';
 import '../../widgets/quality_tag.dart';
 import '../../widgets/seek_bar.dart';

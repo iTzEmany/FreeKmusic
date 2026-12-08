@@ -1,7 +1,7 @@
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/ui/screens/home/home_row.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

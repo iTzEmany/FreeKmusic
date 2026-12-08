@@ -11,7 +11,7 @@ import '../../providers/playlist_ops.dart';
 import '../../providers/import_providers.dart';
 import '../../providers/online_providers.dart' show downloadTaggerProvider;
 import '../../services/import/playlist_import_service.dart';
-import '../screens/import/import_labels.dart';
+import '../../providers/import_labels.dart';
 import 'show_msg.dart';
 
 /// Starts the import engine at app launch (running imports of the last

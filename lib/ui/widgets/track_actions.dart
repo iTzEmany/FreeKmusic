@@ -59,7 +59,7 @@ import '../../core/radio/radio_station.dart';
 import 'confirm.dart';
 import 'delete_tracks.dart';
 import 'favorite_actions.dart';
-import 'format_utils.dart';
+import '../../core/text/format_utils.dart';
 import 'quality_tag.dart';
 import '../../services/jam/jam_models.dart' show jamFullResult;
 import 'share_collection.dart';

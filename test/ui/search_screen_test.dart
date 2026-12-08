@@ -9,7 +9,7 @@ import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/shell/bottom_bar.dart';
-import 'package:codecore/ui/theme/palette.dart' show chartGenreColors, contrastRatio;
+import 'package:codecore/core/theme/palette.dart' show chartGenreColors, contrastRatio;
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:material_ui/material_ui.dart';

@@ -19,7 +19,7 @@ import '../../../services/share/offers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/yt_dlp_outdated_banner.dart';
 import '../import/import_detail_screen.dart';
 import '../library/second_opinion_log_screen.dart';

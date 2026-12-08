@@ -19,7 +19,7 @@ import '../../widgets/action_catalog.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/context_menu.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/track_actions.dart';
 import '../playlists/playlist_dialogs.dart';

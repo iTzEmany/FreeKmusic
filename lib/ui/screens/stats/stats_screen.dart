@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/history_providers.dart';
 import '../../theme/tokens.dart';
+import '../../../core/theme/cc_colors.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/section_header.dart';

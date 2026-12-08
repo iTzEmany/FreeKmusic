@@ -14,7 +14,7 @@ import '../../../providers/resume_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cover_image.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/marquee_text.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/radio_art.dart';

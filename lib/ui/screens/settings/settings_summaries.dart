@@ -8,7 +8,7 @@ import '../../../providers/daylist_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/share_providers.dart';
-import '../../../providers/theme_providers.dart';
+import '../../../providers/custom_themes_providers.dart';
 import '../../../core/audio/audio_prefs.dart' show TransitionMode;
 import '../../theme/app_theme.dart';
 import 'accent_picker.dart';

@@ -36,7 +36,7 @@ import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/cc_search_field.dart';
 import 'package:codecore/ui/screens/library/library_shortcuts.dart';
 import 'package:codecore/ui/widgets/shuffle_button.dart';

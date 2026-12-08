@@ -6,7 +6,7 @@ import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/online/online_song_row.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/context_menu.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';

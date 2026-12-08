@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 
 import '../../core/app_log.dart';
-import '../../ui/theme/custom_theme.dart';
-import '../../ui/theme/palette.dart';
+import '../../core/theme/custom_theme.dart';
+import '../../core/theme/palette.dart';
 
 /// The launcher icon on Android: one of 16 variants, `<accent>_<dark|light>`
 /// (`viola_dark` is the default). Desktop has no such thing.

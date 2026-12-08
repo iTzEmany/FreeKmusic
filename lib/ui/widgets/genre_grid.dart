@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/palette.dart' show readableOn;
+import '../../core/theme/palette.dart' show readableOn;
 import '../theme/tokens.dart';
 import 'cc_tile.dart';
 

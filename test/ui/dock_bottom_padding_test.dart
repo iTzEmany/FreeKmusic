@@ -2,7 +2,7 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
-import 'package:codecore/ui/theme/custom_theme.dart';
+import 'package:codecore/core/theme/custom_theme.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';

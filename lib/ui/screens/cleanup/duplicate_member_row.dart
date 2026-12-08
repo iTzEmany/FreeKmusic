@@ -11,7 +11,7 @@ import '../../../providers/library_providers.dart';
 import '../../../data/library/duplicate_finder.dart';
 import '../../theme/app_theme.dart' show ccIconDensity;
 import '../../theme/tokens.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../../services/files/reveal_in_folder.dart';
 import '../memory/folder_labels.dart';
 import '../../widgets/show_msg.dart';

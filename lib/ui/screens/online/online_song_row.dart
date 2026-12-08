@@ -17,7 +17,7 @@ import '../../widgets/track_row.dart' show SwipeToQueue, trackRowWide;
 import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, playMixedAndOpen;
 import '../../widgets/download_bar.dart';
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/track_row_selection.dart';
 import 'online_selection_scope.dart';

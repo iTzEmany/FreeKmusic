@@ -21,7 +21,7 @@ import '../../widgets/collection_header.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/speed_button.dart';
 import 'podcast_preview_screen.dart' show unfollowPodcast;

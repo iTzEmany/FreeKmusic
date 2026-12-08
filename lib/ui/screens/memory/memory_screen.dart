@@ -15,7 +15,7 @@ import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/error_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';

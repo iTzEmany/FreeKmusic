@@ -15,7 +15,7 @@ import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/confirm.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 
 /// The one entry of Settings → Online for models and dictionaries (D-673):

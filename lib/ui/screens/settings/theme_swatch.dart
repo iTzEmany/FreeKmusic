@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
+import '../../../core/theme/cc_colors.dart';
 
 /// Square sample of a theme: its background, an accent dot and its name.
 class ThemeSwatch extends StatelessWidget {

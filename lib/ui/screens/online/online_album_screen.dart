@@ -25,7 +25,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/collection_header.dart' show CollectionHeader, collectionActions;
 import '../../widgets/confirm.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../import/import_detail_screen.dart';
 import 'artist_page_screen.dart';

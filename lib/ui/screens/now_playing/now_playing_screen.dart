@@ -39,7 +39,7 @@ import 'proposal_card.dart';
 import 'now_playing_controls.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/ring_progress.dart';
-import '../../../providers/theme_providers.dart';
+import '../../theme/theme_providers.dart';
 import '../../theme/cover_tint.dart';
 import '../../widgets/marquee_text.dart';
 import '../../widgets/action_catalog.dart';

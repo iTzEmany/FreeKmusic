@@ -10,7 +10,7 @@ import 'package:codecore/services/import/import_options.dart'
     show importDownloadTooPrefix;
 import 'package:codecore/core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import 'package:codecore/data/sync/settings_sync.dart';
-import 'package:codecore/ui/theme/palette.dart';
+import 'package:codecore/core/theme/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

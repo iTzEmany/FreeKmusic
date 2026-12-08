@@ -1,6 +1,6 @@
 import 'package:codecore/l10n/app_localizations_en.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
-import 'package:codecore/ui/widgets/format_utils.dart';
+import 'package:codecore/core/text/format_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

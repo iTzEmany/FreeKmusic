@@ -2,7 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/selection_providers.dart';
-import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:codecore/ui/widgets/track_row_selection.dart';

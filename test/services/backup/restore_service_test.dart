@@ -8,7 +8,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
-import 'package:codecore/ui/theme/custom_theme.dart';
+import 'package:codecore/core/theme/custom_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

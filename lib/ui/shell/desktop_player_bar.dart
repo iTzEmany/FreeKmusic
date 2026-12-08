@@ -26,7 +26,7 @@ import '../widgets/quality_tag.dart';
 import '../widgets/speed_button.dart';
 import '../widgets/favorite_actions.dart';
 import '../widgets/focus_ring_button.dart';
-import '../widgets/format_utils.dart';
+import '../../core/text/format_utils.dart';
 import '../widgets/mini_player.dart' show kBarCoverHero;
 import '../widgets/play_buttons.dart';
 import '../widgets/motion.dart';

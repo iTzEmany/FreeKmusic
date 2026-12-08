@@ -37,6 +37,8 @@ import 'services/radio/radio_browser_client.dart';
 import 'data/repositories/track_repository.dart';
 import 'data/settings/legacy_id_prefs_import.dart';
 import 'data/settings/settings_store.dart';
+import 'providers/external_share_actions.dart' show shareCardPainterProvider;
+import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
 import 'providers/startup_providers.dart' show startupSettledProvider;
 import 'providers/youtube_providers.dart'
@@ -366,6 +368,7 @@ Future<void> main(List<String> args) async {
       playerErrorsProvider.overrideWithValue(errors.stream),
       coversDirProvider.overrideWithValue(covers.dir),
       streamCacheProvider.overrideWithValue(streamCache),
+      shareCardPainterProvider.overrideWith(shareCardMaker),
     ],
   );
   showSettingsNoticeOnce(); // a post-frame callback: shown once the app is up

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/tokens.dart';
+import '../../core/theme/cc_colors.dart';
 
 /// Texts shown by [CcColorPicker]; supplied by the caller (localised).
 class CcColorPickerLabels {

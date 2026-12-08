@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/theme_providers.dart';
+import '../theme/theme_providers.dart';
 import '../theme/cover_tint.dart';
 import '../theme/tokens.dart';
 

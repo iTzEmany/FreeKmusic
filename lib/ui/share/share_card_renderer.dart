@@ -4,14 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:path/path.dart' as p;
-
-import '../../core/text_utils.dart' show sanitizeFileName;
-import '../../data/db/app_database.dart' show Track;
-import 'share_fragment.dart' show SharedKind;
-
-/// Makes the share card PNG of a track, album or playlist; throws when it cannot (the caller shares text then).
-typedef ShareCardMaker = Future<Uint8List> Function(SharedKind kind, String title, String? subtitle, List<Track> tracks);
 
 /// Longest wait for covers and drawing: a card that is late is not worth waiting for.
 const kShareCardTimeout = Duration(seconds: 4);
@@ -90,11 +82,4 @@ Future<Uint8List> _render(List<File> covers, Size size, Widget Function(List<ui.
       i.dispose();
     }
   }
-}
-
-/// Writes [png] as `<name>.png` in [dir], which is ours alone: what an earlier share left there is deleted first.
-Future<File> writeSharePng(Directory dir, String name, Uint8List png) async {
-  if (await dir.exists()) await dir.delete(recursive: true);
-  await dir.create(recursive: true);
-  return File(p.join(dir.path, '${sanitizeFileName(name)}.png')).writeAsBytes(png);
 }

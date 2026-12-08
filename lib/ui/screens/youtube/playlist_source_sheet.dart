@@ -9,7 +9,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import 'online_results.dart' show ytErrorText;
 import '../../widgets/show_msg.dart';
 

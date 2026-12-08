@@ -13,8 +13,9 @@ import '../../../providers/preview_providers.dart';
 import '../../../services/library/better_version.dart';
 import '../../../core/online/yt_types.dart' show DownloadProgress;
 import '../../theme/tokens.dart';
+import '../../../core/theme/cc_colors.dart';
 import '../../widgets/cc_sheet.dart';
-import '../../widgets/format_utils.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 
 /// «Cerca una versione migliore» (R-353..R-356): searches and downloads, then

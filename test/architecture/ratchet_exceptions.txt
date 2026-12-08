@@ -31,11 +31,6 @@ build lib/ui/shell/app_shell.dart 165
 build lib/ui/widgets/playlist_sheet.dart 173
 cycles-files lib 389
 cycles-folders lib/services 32
-layer lib/providers/external_share_actions.dart 1
-layer lib/providers/import_notification_providers.dart 2
-layer lib/providers/theme_providers.dart 2
-layer lib/services/app_icon/app_icon.dart 2
-layer lib/services/backup/restore_service.dart 1
 size lib/data/db/tables.dart 690
 size lib/data/repositories/playlist_sync_repository.dart 607
 size lib/data/repositories/podcast_repository.dart 625
