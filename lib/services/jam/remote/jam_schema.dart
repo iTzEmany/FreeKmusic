@@ -56,58 +56,85 @@ extension JamProtocolSchema on JamProtocol {
   }
 
   JamMessage? _schema(int type, Map<String, Object?> b) {
-    bool str(String k, int max, {int min = 0}) =>
-        b[k] is String &&
-        (b[k] as String).length >= min &&
-        (b[k] as String).length <= max;
-    bool integer(String k) => b[k] is int;
-    bool key(String k) => unb64u(b[k])?.length == 32;
+    String? str(String k, int max, {int min = 0}) {
+      final v = b[k];
+      return v is String && v.length >= min && v.length <= max ? v : null;
+    }
+
+    int? integer(String k) => b[k] is int ? b[k] as int : null;
+    Uint8List? key(String k) {
+      final v = unb64u(b[k]);
+      return v?.length == 32 ? v : null;
+    }
+
     switch (type) {
       case JamMsg.accept:
         final s = JamState.tryParse(b['state']);
         final brokers = JamProtocol._parseBrokers(b['brokers']);
+        final host = str('host', 64, min: 1), name = str('name', 60);
+        final ak = key('ak'), t = integer('t');
         return s != null &&
-                str('host', 64, min: 1) &&
-                str('name', 60) &&
-                key('ak') &&
-                integer('t') &&
+                host != null &&
+                name != null &&
+                ak != null &&
+                t != null &&
                 brokers != null
-            ? JamMessage(type, b, state: s, brokers: brokers)
+            ? JamAcceptMsg(
+                b,
+                state: s,
+                host: host,
+                name: name,
+                ak: ak,
+                t: t,
+                brokers: brokers,
+              )
             : null;
       case JamMsg.state:
         final s = JamState.tryParse(b['state']);
-        return s == null ? null : JamMessage(type, b, state: s);
+        return s == null ? null : JamStateMsg(b, state: s);
       case JamMsg.result:
-        return str('req', 64, min: 1) &&
-                (integer('v') || str('err', 60, min: 1))
-            ? JamMessage(type, b)
+        final req = str('req', 64, min: 1), v = integer('v');
+        return req != null && (v != null || str('err', 60, min: 1) != null)
+            ? JamResultMsg(
+                b,
+                req: req,
+                v: v,
+                err: b['err'] is String ? b['err'] as String : null,
+              )
             : null;
       case JamMsg.ping:
-        return integer('v') && integer('t') ? JamMessage(type, b) : null;
+        final v = integer('v'), t = integer('t');
+        return v != null && t != null ? JamPingMsg(b, v: v, t: t) : null;
       case JamMsg.no:
         return b['why'] == 'busy' || b['why'] == 'declined'
-            ? JamMessage(type, b)
+            ? JamNoMsg(b, busy: b['why'] == 'busy')
             : null;
       case JamMsg.bye:
         return b['why'] == 'removed' || b['why'] == 'ended'
-            ? JamMessage(type, b)
+            ? JamByeMsg(b, removed: b['why'] == 'removed')
             : null;
       case JamMsg.time:
-        return integer('t0') && integer('t') ? JamMessage(type, b) : null;
+        final t0 = integer('t0'), t = integer('t');
+        return t0 != null && t != null ? JamTimeMsg(b, t0: t0, t: t) : null;
       case JamMsg.cmd:
         final c = JamCommand.tryParse(b['cmd']);
-        return c != null && str('req', 64, min: 1)
-            ? JamMessage(type, b, command: c)
+        final req = str('req', 64, min: 1);
+        return c != null && req != null
+            ? JamCmdMsg(b, command: c, req: req)
             : null;
       case JamMsg.sync:
-        return integer('v') ? JamMessage(type, b) : null;
+        final v = integer('v');
+        return v != null ? JamSyncMsg(b, v: v) : null;
       case JamMsg.gPing:
+        return JamGPingMsg(b);
       case JamMsg.leave:
-        return JamMessage(type, b);
+        return JamLeaveMsg(b);
       case JamMsg.friend:
-        return key('ak') ? JamMessage(type, b) : null;
+        final ak = key('ak');
+        return ak != null ? JamFriendMsg(b, ak: ak) : null;
       case JamMsg.gTime:
-        return integer('t0') ? JamMessage(type, b) : null;
+        final t0 = integer('t0');
+        return t0 != null ? JamGTimeMsg(b, t0: t0) : null;
     }
     return null;
   }

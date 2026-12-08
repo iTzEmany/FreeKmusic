@@ -11,6 +11,7 @@ import 'jam_crypto.dart';
 part 'jam_channel.dart';
 part 'jam_handshake.dart';
 part 'jam_codes.dart';
+part 'jam_message.dart';
 part 'jam_schema.dart';
 
 /// Remote Jam wire protocol, pure (no I/O). Formulas, labels and sizes follow
@@ -104,26 +105,6 @@ class JamHostSecrets {
     hk.dispose();
     kt.dispose();
   }
-}
-
-/// A message that passed every check. [state] / [command] are set for the
-/// types that carry them.
-class JamMessage {
-  const JamMessage(
-    this.type,
-    this.body, {
-    this.state,
-    this.command,
-    this.brokers = const [],
-  });
-
-  final int type;
-  final Map<String, Object?> body;
-  final JamState? state;
-  final JamCommand? command;
-
-  /// Validated brokers of an ACCEPT, empty for the other types.
-  final List<BrokerEntry> brokers;
 }
 
 Uint8List _u64(int v) => (ByteData(8)..setUint64(0, v)).buffer.asUint8List();
