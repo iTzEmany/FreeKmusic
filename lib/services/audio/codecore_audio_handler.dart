@@ -29,6 +29,7 @@ import 'media_session_publisher.dart';
 import 'play_queue.dart';
 import 'playable_finder.dart';
 import 'radio_session.dart';
+import 'remote_link.dart';
 import 'remote_transport.dart';
 import 'resume_point.dart';
 
@@ -286,8 +287,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   _UrlSession? _url;
   bool _recoverOnPlay = false, _errorWhileLoading = false;
   bool _playCounted = false;
-  RemoteTransport? _remote;
-  StreamSubscription<RemoteStatus>? _remoteSub;
+  RemoteTransport? get _remote => _link.transport;
 
   /// The listening history (`plays`) is written only while this is on.
   bool recordHistory = true;
@@ -363,6 +363,18 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     playStations: playStations,
     stopServiceWhenIdle: stopServiceWhenIdle,
     idleParkAfter: idleParkAfter,
+  );
+
+  late final _link = RemoteLink(
+    showItem: mediaItem.add,
+    showState: playbackState.add,
+    isRadio: () => isRadio,
+    stopRadioForJam: _stopRadioForJam,
+    resetIdle: _session.resetIdle,
+    forgetPlayOnRestore: () => _playOnRestore = false,
+    current: () => _current,
+    toMediaItem: _toMediaItem,
+    publish: _publish,
   );
 
   late final _radio = RadioSession(
@@ -1870,23 +1882,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Hands the system controls to [transport] (a Jam) until it is detached
   /// with null. The local queue and backend are not touched meanwhile.
-  void attachRemote(RemoteTransport? transport) {
-    _remoteSub?.cancel();
-    _remoteSub = null;
-    if (transport != null && isRadio) _stopRadioForJam();
-    _remote = transport;
-    _session.resetIdle();
-    _playOnRestore = false;
-    if (transport == null) {
-      // Back to what the local player says, not to what the Jam last said.
-      final t = _current;
-      mediaItem.add(t == null ? null : _toMediaItem(t));
-      _publish(t == null ? AudioProcessingState.idle : AudioProcessingState.ready);
-      return;
-    }
-    _showRemote(transport.status);
-    _remoteSub = transport.changes.listen(_showRemote);
-  }
+  void attachRemote(RemoteTransport? transport) => _link.attach(transport);
 
   /// A Jam starting stops the radio, like it stops local music.
   void _stopRadioForJam() {
@@ -1895,35 +1891,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     unawaited(_backend.stop());
     _current = null;
     _trackController.add(null);
-  }
-
-  void _showRemote(RemoteStatus s) {
-    mediaItem.add(
-      s.hasItem
-          ? MediaItem(
-              id: 'jam',
-              title: s.title!,
-              artist: s.artist,
-              album: s.album,
-              duration: s.duration,
-            )
-          : null,
-    );
-    playbackState.add(
-      PlaybackState(
-        // Never idle: that would end the system session for the whole Jam.
-        processingState: AudioProcessingState.ready,
-        playing: s.playing,
-        controls: [
-          s.playing ? MediaControl.pause : MediaControl.play,
-          if (s.canSkip) MediaControl.skipToNext,
-        ],
-        androidCompactActionIndices: s.canSkip ? const [0, 1] : const [0],
-        systemActions: const {MediaAction.seek},
-        updatePosition: s.position,
-        speed: 1,
-      ),
-    );
   }
 
   /// The user marked the episode [trackId] as heard by hand (see [EpisodeBookmarks.heardByHand]).
@@ -1937,7 +1904,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _session.cancelIdleTimer();
     _radio.cancelTimers();
     _listen.end();
-    await _remoteSub?.cancel();
+    await _link.cancel();
     preparer = null;
     for (final s in _subs) {
       await s.cancel();
