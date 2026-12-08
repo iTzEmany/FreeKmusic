@@ -1,3 +1,36 @@
+import '../../core/play_repeat.dart';
+import '../../data/settings/playback_session.dart';
+
+/// What a start-up restore brings back: the one place that chooses between the
+/// saved session [s] and the copy kept aside by a Jam left open (D-341).
+class RestorePlan {
+  RestorePlan(SavedPlayback s, ({SavedPlayback queue, bool plus})? aside)
+    : volume = s.volume,
+      repeat = s.repeat,
+      shuffle = aside?.queue.shuffle ?? s.shuffle,
+      // A copy with no queue (a host) carries only the shuffle mode.
+      queue = aside != null && aside.queue.queueIds.isNotEmpty ? aside.queue : s,
+      plus = aside?.plus,
+      contextKind = s.contextKind, // the context and list key stay the session's: the copy is the queue from before the Jam
+      contextName = s.contextName,
+      listKey = s.listKey;
+
+  final double volume;
+  final PlayRepeat repeat;
+  final bool shuffle;
+
+  /// The queue, index and position to load (empty: nothing to restore).
+  final SavedPlayback queue;
+
+  /// The copy's Shuffle+ flag; null when there is no copy.
+  final bool? plus;
+  final int? contextKind;
+  final String? contextName;
+  final String? listKey;
+
+  bool get hasQueue => queue.queueIds.isNotEmpty;
+}
+
 /// Puts a saved queue back in the player, paused at its position. Knows nothing
 /// of the handler: it gets what it needs through the constructor.
 class ResumeRestorer {

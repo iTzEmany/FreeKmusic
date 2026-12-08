@@ -4,6 +4,7 @@ import '../../core/app_log.dart';
 import '../../core/pending_writes.dart';
 import '../../data/settings/settings_store.dart';
 import 'codecore_audio_handler.dart';
+import 'resume_restorer.dart';
 import '../../data/repositories/track_kinds.dart';
 
 /// The queue as saved: online entries do not survive a restart, so they are
@@ -67,24 +68,22 @@ class PlaybackPersistence {
       AppLog.w('jam: unreadable queue kept aside', e, st);
     }
     try {
-      _volume = s.volume;
-      await _handler.setVolume(s.volume);
-      // A copy with no queue (a host) carries only the shuffle mode.
-      final q = aside != null && aside.queue.queueIds.isNotEmpty ? aside.queue : s;
-      _handler.setShuffleAndRepeat(shuffle: aside?.queue.shuffle ?? s.shuffle, repeat: s.repeat);
-      if (q.queueIds.isNotEmpty) {
-        // The copy kept aside is the queue from before the Jam: same context as [s].
-        _handler.setPlayContext(s.contextKind, s.contextName);
+      final plan = RestorePlan(s, aside);
+      _volume = plan.volume;
+      await _handler.setVolume(plan.volume);
+      _handler.setShuffleAndRepeat(shuffle: plan.shuffle, repeat: plan.repeat);
+      if (plan.hasQueue) {
+        final q = plan.queue;
+        _handler.setPlayContext(plan.contextKind, plan.contextName);
         _position = Duration(milliseconds: q.positionMs); // start() may already run: a flush finds the restored place
-        await _handler.restore(q.queueIds, q.index, Duration(milliseconds: q.positionMs),
-            userAhead: q.userAhead);
-        final key = s.listKey;
+        await _handler.restore(q.queueIds, q.index, _position, userAhead: q.userAhead);
+        final key = plan.listKey;
         if (key != null) applyListKey?.call(key, q.queueIds);
         if (aside != null) {
           await flush(); // the disk follows the queue now back
         }
       }
-      if (aside != null) applyPlus?.call(aside.plus);
+      if (plan.plus != null) applyPlus?.call(plan.plus!);
     } finally {
       _handler.forgetPlayOnRestore();
       await dropAside();
