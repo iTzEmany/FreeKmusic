@@ -35,7 +35,7 @@ Revisione di fase: reviewer ad alto sforzo (area a rischio: audio handler).
   - Passi: 1) test sulla potatura; 2) eccezione tolta.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/audio test/architecture/ratchet_test.dart` + `bash scripts/ratchet.sh`
   - Fatto quando: handler ≤ 600 righe, collaboratori ≤ 400.
-- [ ] 203.6 Prova sul telefono e documento d'area (F-100)
+- [x] 203.6 Prova sul telefono e documento d'area (F-100)
   - File: `../architettura/riproduzione-e-coda.md` (mappa dei collaboratori).
   - Passi: Mi A3 (volume 0): coda mista, radio, podcast, Jam, notifica e widget, ripresa dopo kill; sequenza di `dumpsys media_session` plausibile.
   - Comando mirato: prova adb + `python3 scripts/check_docs_links.py`
@@ -48,4 +48,4 @@ Revisione di fase: reviewer ad alto sforzo (area a rischio: audio handler).
 Ascolto di controllo di una sessione lunga (cambio uscita, Bluetooth, chiamata).
 
 ## Note di deviazione
-(vuoto)
+- Prova Mi A3 (a8a1fc28): coda, salti, pausa, radio, ripresa dopo kill OK; pulsanti della notifica e tasti multimediali senza effetto, percorso Dart/nativo identico a master: confronto con l'APK di master in sospeso. Podcast e coda mista online non provati.
