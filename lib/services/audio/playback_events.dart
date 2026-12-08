@@ -1,0 +1,283 @@
+import 'dart:async';
+
+import 'package:audio_service/audio_service.dart' show AudioProcessingState;
+
+import '../../core/app_log.dart';
+import '../../data/db/app_database.dart';
+import '../../data/repositories/track_kinds.dart';
+import '../../data/repositories/track_repository.dart';
+import 'audio_backend.dart';
+import 'episode_bookmarks.dart';
+import 'karaoke_link.dart';
+import 'listen_tracker.dart';
+import 'load_failure_policy.dart';
+import 'load_state.dart';
+import 'online_entries.dart';
+import 'playable_finder.dart';
+import 'player_state.dart';
+import 'queue_editor.dart';
+import 'radio_session.dart';
+import 'resume_point.dart';
+import 'stream_loader.dart';
+import 'track_loader.dart';
+import 'volume_control.dart';
+import 'window_control.dart';
+
+/// What the backend tells (state, length, position, a track that ended or joined the next one)
+/// and what the player does about it: the track now playing, its listen, the play count, the
+/// resume point, the next load. Knows nothing of the handler: it gets what it needs through the constructor.
+class PlaybackEvents {
+  PlaybackEvents({
+    required this.backend,
+    required this.tracks,
+    required this.ps,
+    required this.ls,
+    required this.edit,
+    required this.win,
+    required this.volume,
+    required this.radio,
+    required this.listen,
+    required this.bookmarks,
+    required this.karaoke,
+    required this.failures,
+    required this.loader,
+    required this.streams,
+    required this.online,
+    required this.clock,
+    required this.radioNow,
+    required this.disposed,
+    required this.publish,
+    required this.showTrack,
+  });
+
+  final AudioBackend backend;
+  final TrackRepository tracks;
+  final PlayerState ps;
+  final LoadState ls;
+  final QueueEditor edit;
+  final WindowControl win;
+  final VolumeControl volume;
+  final RadioSession radio;
+  final ListenTracker listen;
+  final EpisodeBookmarks bookmarks;
+  final KaraokeLink karaoke;
+  final LoadFailurePolicy failures;
+  final TrackLoader loader;
+  final StreamLoader streams;
+  final OnlineEntries? Function() online;
+  final DateTime Function() clock;
+  final RadioEntry? Function() radioNow;
+  final bool Function() disposed;
+  final void Function(AudioProcessingState processing) publish;
+
+  /// The track now playing changed: screens and the session show it.
+  final void Function(Track track) showTrack;
+
+  final positionOut = StreamController<Duration>.broadcast();
+  final durationOut = StreamController<Duration?>.broadcast();
+
+  /// The backend's position, as the player shows it: while a stream loads the backend still
+  /// reports the old track.
+  void onBackendPosition(Duration p) {
+    onPosition(p);
+    positionOut.add(ls.waitingStream ? Duration.zero : p);
+  }
+
+  /// A podcast file's tags or the feed often carry a wrong length: once the
+  /// player knows the real one, the library row takes it.
+  void onBackendDuration(Duration? d) {
+    if (ls.waitingStream) return; // the old track's length
+    // The stream has not told its length yet: the one we know stays (K-SV-08).
+    if (d == null && ls.url != null && ps.duration != null) return;
+    if (radioNow() != null) {
+      ps.duration = null; // a live stream has no length
+      durationOut.add(null);
+      return;
+    }
+    ps.duration = d;
+    durationOut.add(d);
+    final t = ps.current;
+    if (d == null || t == null || t.kind != kEpisodeKind) return;
+    final ms = d.inMilliseconds;
+    if (ms <= 0 || (ms - t.durationMs).abs() < 2000) return;
+    ps.current = t.copyWith(durationMs: ms);
+    tracks.setDurationMs(t.id, ms).catchError((Object e, StackTrace st) {
+      AppLog.w('could not save the length of "${t.title}"', e, st);
+    });
+  }
+
+  /// Makes [track] the current one (state, gain, notification).
+  void enterTrack(Track track, {bool keepListen = false}) {
+    if (disposed()) return;
+    ls.seekTo = null;
+    listen.enterTrack(keepListen: keepListen);
+    if (!keepListen) {
+      ps.playCounted = false;
+      ls.shadowId = null;
+    }
+    volume.enterTrack(track);
+    ps.position = Duration.zero;
+    ps.duration = track.durationMs > 0 ? Duration(milliseconds: track.durationMs) : null;
+    ps.current = track;
+    if (ls.waitingStream) {
+      positionOut.add(Duration.zero);
+      durationOut.add(ps.duration);
+    }
+    radio.clearOnAir();
+    showTrack(track);
+  }
+
+  void onBackendState(BackendState s) {
+    // The pause of a seek that waits for the karaoke video is not the user's (it is told when the wait ends).
+    if (ls.seekHold && (s == BackendState.paused || s == BackendState.playing)) return;
+    final wasPlaying = ps.backend == BackendState.playing;
+    final wasLive = wasPlaying || ps.backend == BackendState.loading;
+    ps.backend = s;
+    if (ls.waitingStream) {
+      if (s != BackendState.completed) publish(AudioProcessingState.loading);
+      return;
+    }
+    final station = radioNow();
+    final current = ps.current;
+    if (station != null) {
+      if (radio.onBackendState(station, s, wasPlaying: wasPlaying, wasLive: wasLive)) return;
+    } else if (s == BackendState.error) {
+      // A player error nobody asked about: the load that caused it reports it.
+      AppLog.w('player reported an error');
+      final url = ls.url;
+      if (url != null) {
+        if (ls.loadBusy) {
+          ls.errorWhileLoading = true; // the load is still going: it asks when done
+        } else if (!url.recovering) {
+          streams.onUrlError();
+        }
+      } else if (!ls.loadBusy && current != null && PlayableFinder.isRemoteEpisode(current)) {
+        unawaited(failures.onStreamCut());
+      } else if (!ls.loadBusy && current != null && online()?.isLanId(current.queueId) == true) {
+        unawaited(failures.onLanCut());
+      }
+      return;
+    }
+    if (wasPlaying && s == BackendState.paused) {
+      bookmarks.save();
+      listen.flush();
+    }
+    if (s == BackendState.completed) {
+      unawaited(_onCompleted());
+      return;
+    }
+    publish(switch (s) {
+      BackendState.idle => AudioProcessingState.idle,
+      BackendState.loading => AudioProcessingState.loading,
+      BackendState.error => AudioProcessingState.error,
+      _ => AudioProcessingState.ready,
+    });
+  }
+
+  Future<void> _onCompleted() async {
+    if (ls.handlingCompleted) return;
+    ls.handlingCompleted = true;
+    final ended = clock();
+    try {
+      final cur = ps.current;
+      if (cur != null && PlayableFinder.isRemoteEpisode(cur) && failures.cutShort(cur)) {
+        await failures.failCut(cur);
+        return;
+      }
+      bookmarks.forgetOfFinished();
+      final next = edit.nextInQueue(auto: true);
+      final stay = win.takePauseAtTrackEnd();
+      if (next == null) {
+        await failures.goIdle();
+      } else {
+        await loader.loadCurrent(play: !stay, ended: ended);
+      }
+      if (stay) win.pausedAtTrackEnd.add(null);
+    } finally {
+      ls.handlingCompleted = false;
+    }
+  }
+
+  /// The backend moved on by itself to the track prepared in the window.
+  Future<void> onAdvanced() async {
+    final ended = clock();
+    listen.end();
+    final preparedFor = win.window?.id;
+    final prepared = win.window?.consume();
+    bookmarks.forgetOfFinished();
+    final id = edit.nextInQueue(auto: true);
+    // The sleep timer was set too late to stop the backend from moving on by
+    // itself: the next track has started, so stop it at its very beginning.
+    final stay = win.takePauseAtTrackEnd();
+    if (prepared == null || id != preparedFor) {
+      // The queue changed after the window was set: play what the queue says.
+      if (id == null) {
+        await failures.goIdle();
+      } else {
+        await loader.loadCurrent(play: !stay, ended: ended);
+      }
+      if (stay) win.pausedAtTrackEnd.add(null);
+      return;
+    }
+    failures.resetErrors();
+    ls.lastResumeSave = Duration.zero;
+    // The old load's late callbacks (a file arriving, a recovery) are not the new track's.
+    ls.token++;
+    // The gapless next track is a file: an error there is not the old address's.
+    ls.url = null;
+    ls.recoverOnPlay = ls.errorWhileLoading = false;
+    enterTrack(prepared);
+    karaoke.advanced(prepared.id);
+    // An online entry joined from its cached file: plays count on its row.
+    final entry = online()?.entryOf(QueueId(prepared.id));
+    if (entry != null) {
+      unawaited(streams.bindShadow(entry.result.indexKey, entry.id, ls.token));
+    }
+    unawaited(streams.syncPreparer());
+    if (stay) {
+      await backend.pause();
+      await backend.seek(Duration.zero);
+      win.pausedAtTrackEnd.add(null);
+    }
+    publish(AudioProcessingState.ready);
+    await win.refresh();
+  }
+
+  void onPosition(Duration p) {
+    if (ls.waitingStream) return;
+    ps.position = p;
+    final target = ls.seekTo;
+    if (target != null && (p - target).abs() <= kSeekConfirm) ls.seekTo = null;
+    final timing = ps.timing;
+    if (timing != null && ps.backend == BackendState.playing && p > timing.pos0) {
+      ps.timing = null;
+      if (timing.token == ls.token) {
+        final now = clock();
+        final ms = now.difference(timing.t0).inMilliseconds;
+        final end = timing.ended;
+        final gap = end == null ? '' : ' gap=${now.difference(end).inMilliseconds}';
+        AppLog.i('stream timing key=${timing.key} play=$ms from=${timing.from}$gap');
+      }
+    }
+    final track = ps.current;
+    listen.tick(p);
+    listen.flushIfDue();
+    if (track != null && ps.backend == BackendState.playing && (p - ls.lastResumeSave).abs() >= kResumeSaveEvery) {
+      ls.lastResumeSave = p;
+      bookmarks.save();
+    }
+    if (ps.playCounted || track == null || ps.backend != BackendState.playing) return;
+    // An online entry counts on its shadow row; radio has none (and no row yet).
+    final listenId = track.queueId.isOnline ? ls.shadowId : track.id;
+    if (listenId == null) return;
+    final total = ps.duration;
+    final half = total != null && total > Duration.zero && p * 2 >= total;
+    if (half || p >= const Duration(seconds: 30)) {
+      ps.playCounted = true;
+      tracks.registerPlay(listenId).catchError((Object e, StackTrace st) {
+        AppLog.w('registerPlay failed', e, st);
+      });
+      listen.begin(track, listenId);
+    }
+  }
+}

@@ -21,9 +21,8 @@ import 'radio_session.dart';
 import 'resume_point.dart';
 import 'stream_loader.dart';
 
-/// Loads the queue's current entry into the backend, in phases: choose the source,
-/// prepare the track, load the audio, start it. Knows nothing of the handler:
-/// it gets what it needs through the constructor.
+/// Loads the queue's current entry into the backend, in phases: choose the source, prepare the
+/// track, load the audio, start it. Knows nothing of the handler: it gets what it needs from its constructor.
 class TrackLoader {
   TrackLoader({
     required this.backend,

@@ -1,43 +1,48 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 
-import '../../core/app_log.dart';
+import '../../core/audio/audio_prefs.dart';
+import '../../core/audio/queue_id.dart';
+import '../../core/online/yt_types.dart';
+import '../../core/radio/radio_station.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/play_history_repository.dart';
-import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/track_repository.dart';
-import '../../core/online/yt_types.dart';
+import '../karaoke_video/karaoke_video_gate.dart';
 import '../stream/stream_preparer.dart';
 import 'audio_backend.dart';
-import '../../core/audio/audio_prefs.dart';
-import 'crossfade_engine.dart';
-import 'equalizer.dart';
-import '../../core/radio/radio_station.dart';
-import '../karaoke_video/karaoke_video_gate.dart';
 import 'episode_bookmarks.dart';
+import 'equalizer.dart';
 import 'karaoke_link.dart';
 import 'listen_tracker.dart';
 import 'load_failure_policy.dart';
 import 'load_state.dart';
-import 'next_window.dart';
-import 'online_entries.dart';
 import 'media_browse_tree.dart';
 import 'media_session_publisher.dart';
+import 'next_window.dart';
+import 'online_entries.dart';
+import 'play_controls.dart';
 import 'play_queue.dart';
-import 'playback_failure.dart';
 import 'playable_finder.dart';
+import 'playback_events.dart';
+import 'playback_failure.dart';
+import 'player_state.dart';
+import 'queue_editor.dart';
 import 'radio_session.dart';
 import 'remote_link.dart';
-import 'resume_restorer.dart';
 import 'remote_transport.dart';
-import 'resume_point.dart';
+import 'resume_restorer.dart';
 import 'stream_loader.dart';
 import 'track_loader.dart';
+import 'volume_control.dart';
+import 'window_control.dart';
 
 export 'playback_failure.dart';
 
+/// The player the system and the app talk to. A facade: each group of behavior (loading, failures,
+/// the session shown to the system, the queue edits, the backend's events, the transport buttons,
+/// volume, the next-track window, restore, the Jam link) lives in its own collaborator in this folder.
 class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   CodecoreAudioHandler(
     AudioBackend backend,
@@ -57,28 +62,17 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     this.idleParkAfter = const Duration(minutes: 30),
   }) : _clock = clock ?? DateTime.now,
        _backend = backend,
-       _window = backend is GaplessCapable
-           ? NextWindow(_queue, backend as GaplessCapable)
-           : null {
+       _window = backend is GaplessCapable ? NextWindow(_queue, backend as GaplessCapable) : null {
     _subs
-      ..add(_backend.state.listen(_onBackendState))
-      ..add(
-        _backend.position.listen((p) {
-          _onPosition(p);
-          // While a stream loads, the backend still reports the old track.
-          _posOut.add(_ls.waitingStream ? Duration.zero : p);
-        }),
-      )
-      ..add(_backend.duration.listen(_onBackendDuration))
+      ..add(_backend.state.listen(_ev.onBackendState))
+      ..add(_backend.position.listen(_ev.onBackendPosition))
+      ..add(_backend.duration.listen(_ev.onBackendDuration))
       ..add(_backend.streamTitle.listen(_radio.onStreamTitle))
       ..add(_queueController.stream.listen((_) => unawaited(_streams.syncPreparer())));
     this.preparer = preparer;
+    online?.keep = () => _edit.inUse; // the registry never drops what is queued or playing
     if (backend is GaplessCapable) {
-      _subs.add(
-        (backend as GaplessCapable).advanced.listen(
-          (_) => unawaited(_onAdvanced()),
-        ),
-      );
+      _subs.add((backend as GaplessCapable).advanced.listen((_) => unawaited(_ev.onAdvanced())));
     }
   }
 
@@ -89,6 +83,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// A radio paused for longer has lost its stream: resuming connects again.
   static const radioResumeAfter = RadioSession.resumeAfter;
+
+  /// Playback speed limits (the handler keeps the speed so every new track gets it again).
+  static const minSpeed = 0.5, maxSpeed = 2.0;
+
+  /// ReplayGain factor of a track's gain in dB (see [VolumeControl.gainFactor]).
+  static double gainFactor(double? db) => VolumeControl.gainFactor(db);
 
   /// Android: after [idleParkAfter] paused the session goes `idle`, which stops
   /// the service and removes the notification (R-228). Elsewhere there is no service to stop.
@@ -116,26 +116,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Set by main once the providers exist, before any queue is restored.
   StreamPreparer? get preparer => _preparer;
   set preparer(StreamPreparer? p) {
-    _preparer?.phases.removeListener(_onPhases);
+    _preparer?.phases.removeListener(_win.onPhases);
     _preparer = p;
-    p?.phases.addListener(_onPhases);
+    p?.phases.addListener(_win.onPhases);
   }
 
   StreamPreparer? _preparer;
-
-  // The file of what follows may arrive while the current track plays (R-80), or move
-  // (a download): a library track in the window stays, a cached one is looked up again.
-  void _onPhases() {
-    final next = _window?.track;
-    if (_current == null ||
-        (next != null && !isStreamTrack(next)) ||
-        _ls.loadBusy ||
-        _ls.waitingStream) {
-      return;
-    }
-    _window?.invalidate();
-    unawaited(_refreshWindow());
-  }
 
   /// The library track already holding an online result (a download), if any
   /// (D-81). Set by main; null: every online entry streams.
@@ -195,13 +181,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// the prepared next track is made again, and the current one loads again at the same position and
   /// play state when it plays something other than [wanted] (the base file, null = its own file).
   Future<void> karaokeChanged(String? wanted) async {
-    _window?.invalidate();
-    unawaited(_refreshWindow());
-    if (!_karaoke.needsReload(wanted, hasCurrent: _current != null, isRadio: isRadio)) return;
+    _win.changed();
+    if (!_karaoke.needsReload(wanted, hasCurrent: _ps.current != null, isRadio: isRadio)) return;
     final busy = _ls.loadBusy;
     await _loader.loadCurrent(
-      play: busy ? _ls.playWhenReady && !_ls.loadPaused : _state == BackendState.playing,
-      startAt: busy ? _ls.loadStartAt : _position,
+      play: busy ? _ls.playWhenReady && !_ls.loadPaused : _ps.backend == BackendState.playing,
+      startAt: busy ? _ls.loadStartAt : _ps.position,
       sameTrack: busy ? _ls.loadSameTrack : true,
     );
   }
@@ -211,22 +196,20 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   final _trackController = StreamController<Track?>.broadcast();
   final _queueController = StreamController<void>.broadcast();
 
-  BackendState _state = BackendState.idle;
-  Duration _position = Duration.zero;
-  Duration? _duration;
-  Track? _current;
-  // Tap-to-first-sound timing of the load in flight (logged once, see _onPosition).
-  LoadTiming? _timing;
-  bool _playCounted = false;
+  final _ps = PlayerState();
+  final _ls = LoadState();
   RemoteTransport? get _remote => _link.transport;
 
   /// The listening history (`plays`) is written only while this is on.
   bool recordHistory = true;
+  // Set by dispose(): a load or a track end still in flight must not add to the closed streams.
+  bool _disposed = false;
+
   late final _bookmarks = EpisodeBookmarks(
-    current: () => _current,
-    position: () => _position,
+    current: () => _ps.current,
+    position: () => _ps.position,
     seeking: () => _ls.seekTo != null,
-    lengthOf: _lengthOf,
+    lengthOf: _ps.lengthOf,
     setResumePosition: _tracks.setResumePosition,
     onEpisodeHeard: onEpisodeHeard,
     onEpisodeResumed: onEpisodeResumed,
@@ -234,197 +217,121 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   late final _listen = ListenTracker(
     history: history,
     recordHistory: () => recordHistory,
-    isPlaying: () => _state == BackendState.playing,
-    speed: () => _speed,
+    isPlaying: () => _ps.backend == BackendState.playing,
+    speed: () => _ps.speed,
     now: DateTime.now,
   );
-  late final PlayableFinder _finder = PlayableFinder(
-    queue: _queue,
-    tracks: _tracks,
-    current: () => _current,
-    online: () => online,
-    preparer: () => preparer,
-    libraryIdOf: () => libraryIdOf,
-    libraryIdsOf: () => libraryIdsOf,
-    karaoke: _karaoke,
-    karaokeSource: () => karaokeSource,
-    videoGate: () => videoGate,
-    loadToken: () => _ls.token,
-    isQuiet: _ls.isQuiet,
-    playWhenReady: () => _ls.playWhenReady,
-    stayStill: _failures.stayStill,
-    goIdle: _failures.goIdle,
-    loadCurrent: ({required play}) => _loader.loadCurrent(play: play),
-    queueChanged: () => _queueController.add(null),
-    onFailure: (title) =>
-        onError(PlaybackFailure(title, PlaybackFailureReason.networkUnavailable)),
-  );
-  // Set by dispose(): a load or a track end still in flight must not add to the closed streams.
-  bool _disposed = false;
 
-  final _ls = LoadState();
+  // The collaborators: each gets values and functions, never the handler.
+  late final PlayableFinder _finder = PlayableFinder(
+    queue: _queue, tracks: _tracks, current: () => _ps.current, online: () => online, preparer: () => preparer,
+    libraryIdOf: () => libraryIdOf, libraryIdsOf: () => libraryIdsOf, karaoke: _karaoke,
+    karaokeSource: () => karaokeSource, videoGate: () => videoGate, loadToken: () => _ls.token, isQuiet: _ls.isQuiet,
+    playWhenReady: () => _ls.playWhenReady, stayStill: _failures.stayStill, goIdle: _failures.goIdle,
+    loadCurrent: _load, queueChanged: () => _queueController.add(null),
+    onFailure: (title) => onError(PlaybackFailure(title, PlaybackFailureReason.networkUnavailable)),
+  );
+
+  Future<void> _load({required bool play}) => _loader.loadCurrent(play: play);
 
   late final LoadFailurePolicy _failures = LoadFailurePolicy(
-    backend: _backend,
-    queue: _queue,
-    ls: _ls,
-    radio: _radio,
-    listen: _listen,
-    bookmarks: _bookmarks,
-    online: () => online,
-    current: () => _current,
-    position: () => _position,
-    lengthOf: _lengthOf,
-    disposed: () => _disposed,
-    unpark: _session.unpark,
-    publish: _publish,
-    clearWindow: () => _window?.clear(),
+    backend: _backend, queue: _queue, ls: _ls, radio: _radio, listen: _listen, bookmarks: _bookmarks,
+    online: () => online, current: () => _ps.current, position: () => _ps.position, lengthOf: _ps.lengthOf,
+    disposed: () => _disposed, unpark: _session.unpark, publish: _publish, clearWindow: () => _window?.clear(),
     dropCurrent: () {
-      _current = null;
+      _ps.current = null;
       _radio.clearOnAir();
-      _position = Duration.zero;
+      _ps.position = Duration.zero;
       _trackController.add(null);
       mediaItem.add(null);
     },
-    nextInQueue: _nextInQueue,
-    loadCurrent: ({required play}) => _loader.loadCurrent(play: play),
-    onError: onError,
-    audioPermission: () => audioPermission,
+    nextInQueue: ({bool auto = false}) => _edit.nextInQueue(auto: auto), loadCurrent: _load, onError: onError, audioPermission: () => audioPermission,
     onLanFailed: () => onLanFailed,
   );
 
   late final StreamLoader _streams = StreamLoader(
-    backend: _backend,
-    queue: _queue,
-    tracks: _tracks,
-    finder: _finder,
-    ls: _ls,
-    online: () => online,
-    preparer: () => preparer,
-    onLoadFailure: _failures.onLoadFailure,
-    windowChanged: _windowChanged,
-    state: () => _state,
-    speed: () => _speed,
-    position: () => _position,
-    current: () => _current,
-    setTiming: (t) => _timing = t,
+    backend: _backend, queue: _queue, tracks: _tracks, finder: _finder, ls: _ls, online: () => online,
+    preparer: () => preparer, onLoadFailure: _failures.onLoadFailure, windowChanged: _win.changed,
+    state: () => _ps.backend, speed: () => _ps.speed, position: () => _ps.position, current: () => _ps.current,
+    setTiming: (t) => _ps.timing = t,
   );
 
   late final TrackLoader _loader = TrackLoader(
-    backend: _backend,
-    queue: _queue,
-    tracks: _tracks,
-    finder: _finder,
-    radio: _radio,
-    listen: _listen,
-    bookmarks: _bookmarks,
-    karaoke: _karaoke,
-    ls: _ls,
-    streams: _streams,
-    online: () => online,
-    clock: _clock,
-    state: () => _state,
-    speed: () => _speed,
-    position: () => _position,
-    setPosition: (p) => _position = p,
-    disposed: () => _disposed,
-    unpark: _session.unpark,
-    publish: _publish,
-    enterTrack: _enterTrack,
-    windowChanged: _windowChanged,
-    onLoadFailure: _failures.onLoadFailure,
-    goIdle: _failures.goIdle,
-    onLoaded: _failures.onLoaded,
-    takeInterruptedRetry: _failures.takeInterruptedRetry,
-    setTiming: (t) => _timing = t,
-    onLanFailed: () => onLanFailed,
-    onStreamGone: () => onStreamGone,
-    karaokeSource: () => karaokeSource,
-    videoGate: () => videoGate,
+    backend: _backend, queue: _queue, tracks: _tracks, finder: _finder, radio: _radio, listen: _listen,
+    bookmarks: _bookmarks, karaoke: _karaoke, ls: _ls, streams: _streams, online: () => online, clock: _clock,
+    state: () => _ps.backend, speed: () => _ps.speed, position: () => _ps.position,
+    setPosition: (p) => _ps.position = p, disposed: () => _disposed, unpark: _session.unpark, publish: _publish,
+    enterTrack: (t, {keepListen = false}) => _ev.enterTrack(t, keepListen: keepListen), windowChanged: _win.changed, onLoadFailure: _failures.onLoadFailure,
+    goIdle: _failures.goIdle, onLoaded: _failures.onLoaded, takeInterruptedRetry: _failures.takeInterruptedRetry,
+    setTiming: (t) => _ps.timing = t, onLanFailed: () => onLanFailed, onStreamGone: () => onStreamGone,
+    karaokeSource: () => karaokeSource, videoGate: () => videoGate,
   );
 
-  /// The backend's window of the next track is stale: made again.
-  void _windowChanged() {
-    _window?.invalidate();
-    unawaited(_refreshWindow());
-  }
-
   late final _session = MediaSessionPublisher(
-    showItem: mediaItem.add,
-    showState: playbackState.add,
-    lastState: () => playbackState.value,
-    queue: _queue,
-    online: () => online,
-    browse: () => browse,
-    coverPathFor: (t) => coverPathFor?.call(t),
-    loadingLabel: () => loadingLabel(),
-    onAir: () => _radio.onAir,
-    current: () => _current,
-    duration: () => _duration,
-    position: () => _position,
-    speed: () => _speed,
-    backendState: () => _state,
-    waitingStream: () => _ls.waitingStream,
-    loadingStream: () => loadingStream,
-    isRadio: () => isRadio,
-    hasRemote: () => _remote != null,
-    disposed: () => _disposed,
-    saveBookmarks: () => _bookmarks.save(),
-    setPlayContext: (kind, name) => setPlayContext(kind, name),
-    playQueue: playQueue,
-    playStations: playStations,
-    stopServiceWhenIdle: stopServiceWhenIdle,
-    idleParkAfter: idleParkAfter,
+    showItem: mediaItem.add, showState: playbackState.add, lastState: () => playbackState.value, queue: _queue,
+    online: () => online, browse: () => browse, coverPathFor: (t) => coverPathFor?.call(t),
+    loadingLabel: () => loadingLabel(), onAir: () => _radio.onAir, current: () => _ps.current,
+    duration: () => _ps.duration, position: () => _ps.position, speed: () => _ps.speed, backendState: () => _ps.backend,
+    waitingStream: () => _ls.waitingStream, loadingStream: () => loadingStream, isRadio: () => isRadio,
+    hasRemote: () => _remote != null, disposed: () => _disposed, saveBookmarks: () => _bookmarks.save(),
+    setPlayContext: (kind, name) => setPlayContext(kind, name), playQueue: playQueue, playStations: playStations,
+    stopServiceWhenIdle: stopServiceWhenIdle, idleParkAfter: idleParkAfter,
   );
 
   late final _link = RemoteLink(
-    showItem: mediaItem.add,
-    showState: playbackState.add,
-    isRadio: () => isRadio,
-    stopRadioForJam: _stopRadioForJam,
-    resetIdle: _session.resetIdle,
-    forgetPlayOnRestore: () => _ls.playOnRestore = false,
-    current: () => _current,
-    toMediaItem: _toMediaItem,
-    publish: _publish,
+    showItem: mediaItem.add, showState: playbackState.add, isRadio: () => isRadio, stopRadioForJam: _stopRadioForJam,
+    resetIdle: _session.resetIdle, forgetPlayOnRestore: () => _ls.playOnRestore = false, current: () => _ps.current,
+    toMediaItem: _toMediaItem, publish: _publish,
   );
 
   late final _restorer = ResumeRestorer(
-    leaveRadio: _radio.leaveMode, setSource: (ids) => _source = ids, queueChanged: () => _queueController.add(null),
-    forgetDeadLanHosts: () => _ls.deadLanHosts.clear(), playOnRestore: () => _ls.playOnRestore, loadCurrent: _loader.loadCurrent,
+    leaveRadio: _radio.leaveMode, setSource: (ids) => _ps.source = ids, queueChanged: () => _queueController.add(null),
+    forgetDeadLanHosts: () => _ls.deadLanHosts.clear(), playOnRestore: () => _ls.playOnRestore,
+    loadCurrent: _loader.loadCurrent,
     setItems: (ids, i, ahead) => _queue.setItems(ids, startIndex: i, alreadyShuffled: true, userAhead: ahead),
   );
 
+  late final _edit = QueueEditor(
+    queue: _queue, ls: _ls, ps: _ps, online: () => online, queueChanged: () => _queueController.add(null),
+    refreshWindow: () => _win.refresh(), loadCurrent: _load, trackChanged: _showTrack,
+  );
+
+  late final WindowControl _win = WindowControl(
+    window: _window, backend: _backend, ps: _ps, ls: _ls, resolve: (id) => _finder.nextFile(id), volumeFor: (t) => _vol.volumeFor(t),
+  );
+
+  late final VolumeControl _vol = VolumeControl(backend: _backend, windowVolumeChanged: () => _win.volumeChanged());
+
+  late final _ev = PlaybackEvents(
+    backend: _backend, tracks: _tracks, ps: _ps, ls: _ls, edit: _edit, win: _win, volume: _vol, radio: _radio,
+    listen: _listen, bookmarks: _bookmarks, karaoke: _karaoke, failures: _failures, loader: _loader, streams: _streams,
+    online: () => online, clock: _clock, radioNow: () => _radioNow, disposed: () => _disposed, publish: _publish,
+    showTrack: _showTrack,
+  );
+
+  late final _ctl = PlayControls(
+    backend: _backend, queue: _queue, ps: _ps, ls: _ls, edit: _edit, finder: _finder, loader: _loader,
+    streams: _streams, radio: _radio, failures: _failures, win: _win, remote: () => _remote, radioNow: () => _radioNow,
+    queueRadio: () => _queueRadio, videoGate: () => videoGate, queueChanged: () => _queueController.add(null),
+    republish: () => _publish(playbackState.value.processingState),
+    showPaused: () => _ev.onBackendState(BackendState.paused),
+  );
+
   late final RadioSession _radio = RadioSession(
-    backend: _backend,
-    queue: _queue,
-    online: () => online,
-    nowPlaying: () => _radioNow,
-    queueRadio: () => _queueRadio,
-    loadToken: () => _ls.token,
-    startList: (ids, index) {
-      _source = [for (final q in ids) q.value];
-      _ls.deadLanHosts.clear();
-      _queue.setItems(_source!, startIndex: index);
-      _queueController.add(null);
-      return _loadChosen();
-    },
-    publishLoading: () => _publish(AudioProcessingState.loading),
-    goIdle: () => unawaited(_failures.goIdle()),
-    onFailure: (station) => onError(
-      PlaybackFailure(station.name, PlaybackFailureReason.radioUnavailable),
-    ),
+    backend: _backend, queue: _queue, online: () => online, nowPlaying: () => _radioNow, queueRadio: () => _queueRadio,
+    loadToken: () => _ls.token, startList: (ids, index) => _ctl.startList(ids, index),
+    publishLoading: () => _publish(AudioProcessingState.loading), goIdle: () => unawaited(_failures.goIdle()),
+    onFailure: (station) => onError(PlaybackFailure(station.name, PlaybackFailureReason.radioUnavailable)),
     onAirChanged: () {
-      final t = _current;
+      final t = _ps.current;
       if (t != null && _remote == null) mediaItem.add(_toMediaItem(t));
     },
-    now: () => _clock(),
-    onRadioStart: onRadioStart,
+    now: () => _clock(), onRadioStart: onRadioStart,
   );
 
   /// The station playing now, if the current entry is a radio.
   RadioEntry? get _radioNow {
-    final id = _current?.id;
+    final id = _ps.current?.id;
     return id == null || !QueueId(id).isOnline ? null : online?.radioOf(QueueId(id));
   }
 
@@ -432,7 +339,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   bool get isRadio => _radioNow != null;
 
   /// The station the queue points at, even while nothing is loaded (after an
-  /// error or while switching): navigation must not depend on `_current`.
+  /// error or while switching): navigation must not depend on the current track.
   RadioEntry? get _queueRadio {
     final id = _queue.currentId;
     return id == null ? null : online?.radioOf(QueueId(id));
@@ -443,73 +350,61 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Stream<String?> get onAirStream => _radio.onAirStream;
 
   /// Sleep timer "end of track": the next track is loaded but not started.
-  bool get pauseAtTrackEnd => _pauseAtTrackEnd;
-  set pauseAtTrackEnd(bool value) {
-    _pauseAtTrackEnd = value;
-    unawaited(_refreshWindow()); // nothing may follow on its own
-  }
-
-  bool _pauseAtTrackEnd = false;
+  bool get pauseAtTrackEnd => _win.pauseAtTrackEnd;
+  set pauseAtTrackEnd(bool value) => _win.pauseAtTrackEnd = value;
 
   /// Fires when [pauseAtTrackEnd] has been honoured (or playback ended with
   /// it on), so the sleep timer can clear its state.
-  Stream<void> get pausedAtTrackEnd => _pausedAtTrackEnd.stream;
-  final _pausedAtTrackEnd = StreamController<void>.broadcast();
+  Stream<void> get pausedAtTrackEnd => _win.pausedAtTrackEnd.stream;
 
-  TransitionMode _transition = TransitionMode.normal;
-  TransitionMode get transition => _transition;
+  TransitionMode get transition => _win.transition;
 
-  /// In the crossfade, tracks of the same album follow each other plainly.
-  bool _plainInAlbum = false;
-  int _crossfadeSeconds = 6;
+  /// Chooses how tracks follow each other. Takes effect from the next join.
+  Future<void> setTransition(TransitionMode mode, {bool plainInAlbum = false, int crossfadeSeconds = 6}) =>
+      _win.setTransition(mode, plainInAlbum: plainInAlbum, crossfadeSeconds: crossfadeSeconds);
 
-  /// Playback speed, kept by the handler so every new track gets it again.
-  static const minSpeed = 0.5, maxSpeed = 2.0;
-  double _speed = 1.0;
-  double get speed => _speed;
-
-  double _baseVolume = 1.0;
-  double get volume => _baseVolume;
-  final _volumeController = StreamController<double>.broadcast();
-  final _volumeRequests = StreamController<double>.broadcast();
+  double get speed => _ps.speed;
+  double get volume => _vol.base;
 
   /// Every change of the base volume (slider, sleep-timer fade, MPRIS).
-  Stream<double> get volumeStream => _volumeController.stream;
+  Stream<double> get volumeStream => _vol.changes.stream;
 
   /// Volume asked from outside the app (MPRIS): the UI owner applies it so
   /// the slider and the saved setting follow.
-  Stream<double> get volumeRequests => _volumeRequests.stream;
+  Stream<double> get volumeRequests => _vol.requests.stream;
+  void requestVolume(double v) => _vol.request(v);
+  Future<void> setVolume(double v) => _vol.set(v);
 
-  void requestVolume(double v) {
-    if (_volumeRequests.hasListener) {
-      _volumeRequests.add(v);
-    } else {
-      unawaited(setVolume(v));
-    }
+  /// ReplayGain: scale the volume down for loud tracks (never above 1.0).
+  Future<void> setNormalize(bool enabled) => _vol.setNormalize(enabled);
+
+  /// 0.5×–2×, tone unchanged (mpv `scaletempo`, ExoPlayer pitch 1.0).
+  @override
+  Future<void> setSpeed(double value) async {
+    final v = value.clamp(minSpeed, maxSpeed).toDouble();
+    if (v == _ps.speed) return;
+    _ps.speed = v;
+    // A live stream stays at 1×; the rate comes back with the next track.
+    if (!isRadio) await _backend.setSpeed(v);
+    _publish(playbackState.value.processingState);
   }
-
-  bool _normalize = false;
-  double _gainFactor = 1.0;
 
   /// The main player's equalizer, or null where there is none.
   Equalizer? get equalizer => _backend.equalizer;
 
-  Track? get currentTrack => _current;
+  Track? get currentTrack => _ps.current;
   Stream<Track?> get currentTrackStream => _trackController.stream;
   Stream<void> get queueChanges => _queueController.stream;
-  final _posOut = StreamController<Duration>.broadcast();
-  final _durOut = StreamController<Duration?>.broadcast();
-  Stream<Duration> get positionStream => _posOut.stream;
-  Stream<Duration?> get durationStream => _durOut.stream;
-  BackendState get backendState => _state;
-  bool get isPlaying => _state == BackendState.playing;
+  Stream<Duration> get positionStream => _ev.positionOut.stream;
+  Stream<Duration?> get durationStream => _ev.durationOut.stream;
+  BackendState get backendState => _ps.backend;
+  bool get isPlaying => _ps.backend == BackendState.playing;
+
   /// Local playback is asked to run (also while loading or just resumed), not
   /// only what the backend reports now.
   bool get wantsPlay =>
-      _remote == null &&
-      _queue.currentId != null &&
-      _ls.playWhenReady &&
-      (_current != null || _ls.loadBusy);
+      _remote == null && _queue.currentId != null && _ls.playWhenReady && (_ps.current != null || _ls.loadBusy);
+
   /// A Jam or other remote transport owns playback.
   bool get hasRemote => _remote != null;
   List<QueueId> get queueIds => [for (final i in _queue.items) QueueId(i)]; // a snapshot: callers await while holding it
@@ -517,295 +412,41 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   int get currentIndex => _queue.currentIndex;
   int get userAhead => _queue.userAhead;
   bool get currentFromUser => _queue.currentFromUser;
-  bool get hasNext =>
-      _queue.hasNext || (_queueRadio != null && _queue.items.length > 1);
+  bool get hasNext => _queue.hasNext || (_queueRadio != null && _queue.items.length > 1);
   bool get shuffleEnabled => _queue.shuffle;
   PlayRepeat get repeatMode => _queue.repeat;
 
-  /// The list playback was started from (a playlist, an album, the search
+  /// The list playback was started from, if any (a playlist, an album, the search
   /// results…): «Svuota» builds what follows again from it.
-  List<int>? _source;
+  List<QueueId>? get sourceIds => _ps.source == null ? null : List.unmodifiable([for (final i in _ps.source!) QueueId(i)]);
 
-  /// The list playback was started from, if any.
-  List<QueueId>? get sourceIds => _source == null ? null : List.unmodifiable([for (final i in _source!) QueueId(i)]);
-
-  Future<void> playQueue(List<QueueId> queue, int index) async {
-    _radio.leaveMode();
-    _source = [for (final q in queue) q.value];
-    _ls.deadLanHosts.clear();
-    _queue.setItems(_source!, startIndex: index, keepUser: true);
-    _queueController.add(null);
-    await _loadChosen();
-  }
+  Future<void> playQueue(List<QueueId> queue, int index) => _ctl.playQueue(queue, index);
 
   /// Plays [stations] from [index]; shuffle and repeat are set aside until something else plays.
-  Future<void> playStations(List<RadioStation> stations, int index) =>
-      _radio.playStations(stations, index);
+  Future<void> playStations(List<RadioStation> stations, int index) => _radio.playStations(stations, index);
 
   /// What Android Auto and other media browsers see (set at start-up).
   MediaBrowseTree? browse;
 
   @override
-  Future<List<MediaItem>> getChildren(
-    String parentMediaId, [
-    Map<String, dynamic>? options,
-  ]) => _session.getChildren(parentMediaId);
+  Future<List<MediaItem>> getChildren(String parentMediaId, [Map<String, dynamic>? options]) =>
+      _session.getChildren(parentMediaId);
 
   @override
-  Future<MediaItem?> getMediaItem(String mediaId) =>
-      _session.getMediaItem(mediaId);
+  Future<MediaItem?> getMediaItem(String mediaId) => _session.getMediaItem(mediaId);
 
   @override
-  Future<List<MediaItem>> search(
-    String query, [
-    Map<String, dynamic>? extras,
-  ]) => _session.search(query);
+  Future<List<MediaItem>> search(String query, [Map<String, dynamic>? extras]) => _session.search(query);
 
   @override
-  Future<void> playFromMediaId(
-    String mediaId, [
-    Map<String, dynamic>? extras,
-  ]) => _session.playFromMediaId(mediaId);
-
-  /// A track chosen by the user starts a new series of failures.
-  Future<void> _loadChosen() {
-    _failures.resetErrors();
-    return _loader.loadCurrent(play: true);
-  }
+  Future<void> playFromMediaId(String mediaId, [Map<String, dynamic>? extras]) => _session.playFromMediaId(mediaId);
 
   /// Loads the queue paused, at [position] (used to resume after a restart).
-  Future<void> restore(List<QueueId> ids, int index, Duration position, {int userAhead = 0}) => _restorer.restore([for (final q in ids) q.value], index, position, userAhead: userAhead);
-
-  /// A podcast file's tags or the feed often carry a wrong length: once the
-  /// player knows the real one, the library row takes it.
-  void _onBackendDuration(Duration? d) {
-    if (_ls.waitingStream) return; // the old track's length
-    // The stream has not told its length yet: the one we know stays (K-SV-08).
-    if (d == null && _ls.url != null && _duration != null) return;
-    if (isRadio) {
-      _duration = null; // a live stream has no length
-      _durOut.add(null);
-      return;
-    }
-    _duration = d;
-    _durOut.add(d);
-    final t = _current;
-    if (d == null || t == null || t.kind != kEpisodeKind) return;
-    final ms = d.inMilliseconds;
-    if (ms <= 0 || (ms - t.durationMs).abs() < 2000) return;
-    _current = t.copyWith(durationMs: ms);
-    _tracks.setDurationMs(t.id, ms).catchError((Object e, StackTrace st) {
-      AppLog.w('could not save the length of "${t.title}"', e, st);
-    });
-  }
-
-  /// Makes [track] the current one (state, gain, notification).
-  void _enterTrack(Track track, {bool keepListen = false}) {
-    if (_disposed) return;
-    _ls.seekTo = null;
-    _listen.enterTrack(keepListen: keepListen);
-    if (!keepListen) {
-      _playCounted = false;
-      _ls.shadowId = null;
-    }
-    _gainFactor = isStreamTrack(track) ? 1.0 : gainFactor(track.replayGainDb);
-    if (_normalize) unawaited(_applyVolume());
-    _position = Duration.zero;
-    _duration = track.durationMs > 0
-        ? Duration(milliseconds: track.durationMs)
-        : null;
-    _current = track;
-    if (_ls.waitingStream) {
-      _posOut.add(Duration.zero);
-      _durOut.add(_duration);
-    }
-    _radio.clearOnAir();
-    _trackController.add(track);
-    mediaItem.add(_toMediaItem(track));
-  }
-
-  void _onBackendState(BackendState s) {
-    // The pause of a seek that waits for the karaoke video is not the user's (it is told when the wait ends).
-    if (_ls.seekHold && (s == BackendState.paused || s == BackendState.playing)) return;
-    final wasPlaying = _state == BackendState.playing;
-    final wasLive = wasPlaying || _state == BackendState.loading;
-    _state = s;
-    if (_ls.waitingStream) {
-      if (s != BackendState.completed) _publish(AudioProcessingState.loading);
-      return;
-    }
-    final radio = _radioNow;
-    if (radio != null) {
-      if (_radio.onBackendState(radio, s, wasPlaying: wasPlaying, wasLive: wasLive)) return;
-    } else if (s == BackendState.error) {
-      // A player error nobody asked about: the load that caused it reports it.
-      AppLog.w('player reported an error');
-      final url = _ls.url;
-      if (url != null) {
-        if (_ls.loadBusy) {
-          _ls.errorWhileLoading =
-              true; // the load is still going: it asks when done
-        } else if (!url.recovering) {
-          _streams.onUrlError();
-        }
-      } else if (!_ls.loadBusy &&
-          _current != null &&
-          PlayableFinder.isRemoteEpisode(_current!)) {
-        unawaited(_failures.onStreamCut());
-      } else if (!_ls.loadBusy && _current != null && online?.isLanId(_current!.queueId) == true) {
-        unawaited(_failures.onLanCut());
-      }
-      return;
-    }
-    if (wasPlaying && s == BackendState.paused) {
-      _bookmarks.save();
-      _listen.flush();
-    }
-    if (s == BackendState.completed) {
-      unawaited(_onCompleted());
-      return;
-    }
-    _publish(switch (s) {
-      BackendState.idle => AudioProcessingState.idle,
-      BackendState.loading => AudioProcessingState.loading,
-      BackendState.error => AudioProcessingState.error,
-      _ => AudioProcessingState.ready,
-    });
-  }
-
-  Future<void> _onCompleted() async {
-    if (_ls.handlingCompleted) return;
-    _ls.handlingCompleted = true;
-    final ended = _clock();
-    try {
-      final cur = _current;
-      if (cur != null && PlayableFinder.isRemoteEpisode(cur) && _failures.cutShort(cur)) {
-        await _failures.failCut(cur);
-        return;
-      }
-      _bookmarks.forgetOfFinished();
-      final next = _nextInQueue(auto: true);
-      final stay = _pauseAtTrackEnd;
-      _pauseAtTrackEnd = false;
-      if (next == null) {
-        await _failures.goIdle();
-      } else {
-        await _loader.loadCurrent(play: !stay, ended: ended);
-      }
-      if (stay) _pausedAtTrackEnd.add(null);
-    } finally {
-      _ls.handlingCompleted = false;
-    }
-  }
-
-  int _lengthOf(Track t) =>
-      t.durationMs > 0 ? t.durationMs : (_duration?.inMilliseconds ?? 0);
-
-  /// The backend moved on by itself to the track prepared in the window.
-  Future<void> _onAdvanced() async {
-    final ended = _clock();
-    _listen.end();
-    final preparedFor = _window?.id;
-    final prepared = _window?.consume();
-    _bookmarks.forgetOfFinished();
-    final id = _nextInQueue(auto: true);
-    // The sleep timer was set too late to stop the backend from moving on by
-    // itself: the next track has started, so stop it at its very beginning.
-    final stay = _pauseAtTrackEnd;
-    _pauseAtTrackEnd = false;
-    if (prepared == null || id != preparedFor) {
-      // The queue changed after the window was set: play what the queue says.
-      if (id == null) {
-        await _failures.goIdle();
-      } else {
-        await _loader.loadCurrent(play: !stay, ended: ended);
-      }
-      if (stay) _pausedAtTrackEnd.add(null);
-      return;
-    }
-    _failures.resetErrors();
-    _ls.lastResumeSave = Duration.zero;
-    // The old load's late callbacks (a file arriving, a recovery) are not the new track's.
-    _ls.token++;
-    // The gapless next track is a file: an error there is not the old address's.
-    _ls.url = null;
-    _ls.recoverOnPlay = _ls.errorWhileLoading = false;
-    _enterTrack(prepared);
-    _karaoke.advanced(prepared.id);
-    // An online entry joined from its cached file: plays count on its row.
-    final entry = online?.entryOf(QueueId(prepared.id));
-    if (entry != null) {
-      unawaited(_streams.bindShadow(entry.result.indexKey, entry.id, _ls.token));
-    }
-    unawaited(_streams.syncPreparer());
-    if (stay) {
-      await _backend.pause();
-      await _backend.seek(Duration.zero);
-      _pausedAtTrackEnd.add(null);
-    }
-    _publish(AudioProcessingState.ready);
-    await _refreshWindow();
-  }
-
-  double _volumeFor(Track t) =>
-      (_baseVolume *
-              (_normalize && !isStreamTrack(t)
-                  ? gainFactor(t.replayGainDb)
-                  : 1.0))
-          .clamp(0, 1)
-          .toDouble();
-
-  Future<void> _refreshWindow() async {
-    final window = _window;
-    final current = _current;
-    if (current == null) return;
-    if (window == null) return;
-    try {
-      await window.refresh(
-        current,
-        enabled: _transition != TransitionMode.normal && !_pauseAtTrackEnd,
-        volumeFor: _volumeFor,
-        overlap: (a, b) =>
-            _transition == TransitionMode.crossfade &&
-            !(_plainInAlbum &&
-                a.albumKey == b.albumKey &&
-                // Online entries have no album key: two of them are not «the same album».
-                (a.albumKey.isNotEmpty ||
-                    (!isStreamTrack(a) && !isStreamTrack(b)))),
-        resolve: _finder.nextFile,
-      );
-    } on Object catch (e, st) {
-      AppLog.w('could not prepare the next track', e, st);
-    }
-  }
-
-  /// Chooses how tracks follow each other. Takes effect from the next join.
-  Future<void> setTransition(
-    TransitionMode mode, {
-    bool plainInAlbum = false,
-    int crossfadeSeconds = 6,
-  }) async {
-    if (mode == _transition &&
-        plainInAlbum == _plainInAlbum &&
-        crossfadeSeconds == _crossfadeSeconds) {
-      return;
-    }
-    _transition = mode;
-    _plainInAlbum = plainInAlbum;
-    _crossfadeSeconds = crossfadeSeconds;
-    final engine = _backend;
-    if (engine is CrossfadeEngine) {
-      engine.crossfade = mode == TransitionMode.crossfade
-          ? Duration(seconds: crossfadeSeconds)
-          : null;
-    }
-    _window?.invalidate();
-    await _refreshWindow();
-  }
+  Future<void> restore(List<QueueId> ids, int index, Duration position, {int userAhead = 0}) =>
+      _restorer.restore([for (final q in ids) q.value], index, position, userAhead: userAhead);
 
   /// Where the listen being recorded came from (`PlayContextKind.index`).
-  void setPlayContext(int? kind, String? name, [String? uuid]) =>
-      _listen.setContext(kind, name, uuid);
+  void setPlayContext(int? kind, String? name, [String? uuid]) => _listen.setContext(kind, name, uuid);
 
   /// Uuid of the playlist the context is (F-313), when it is one.
   String? get playContextUuid => _listen.contextUuid;
@@ -814,52 +455,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   ({int kind, String? name})? get playContext => _listen.context;
 
   /// [playContext] as a listenable, for the providers that follow it.
-  ValueListenable<({int kind, String? name})?> get playContextListenable =>
-      _listen.contextListenable;
-
-  void _onPosition(Duration p) {
-    if (_ls.waitingStream) return;
-    _position = p;
-    final target = _ls.seekTo;
-    if (target != null && (p - target).abs() <= kSeekConfirm) _ls.seekTo = null;
-    final timing = _timing;
-    if (timing != null && _state == BackendState.playing && p > timing.pos0) {
-      _timing = null;
-      if (timing.token == _ls.token) {
-        final now = _clock();
-        final ms = now.difference(timing.t0).inMilliseconds;
-        final end = timing.ended;
-        final gap = end == null
-            ? ''
-            : ' gap=${now.difference(end).inMilliseconds}';
-        AppLog.i(
-          'stream timing key=${timing.key} play=$ms from=${timing.from}$gap',
-        );
-      }
-    }
-    final track = _current;
-    _listen.tick(p);
-    _listen.flushIfDue();
-    if (track != null &&
-        _state == BackendState.playing &&
-        (p - _ls.lastResumeSave).abs() >= kResumeSaveEvery) {
-      _ls.lastResumeSave = p;
-      _bookmarks.save();
-    }
-    if (_playCounted || track == null || _state != BackendState.playing) return;
-    // An online entry counts on its shadow row; radio has none (and no row yet).
-    final listenId = track.queueId.isOnline ? _ls.shadowId : track.id;
-    if (listenId == null) return;
-    final total = _duration;
-    final half = total != null && total > Duration.zero && p * 2 >= total;
-    if (half || p >= const Duration(seconds: 30)) {
-      _playCounted = true;
-      _tracks.registerPlay(listenId).catchError((Object e, StackTrace st) {
-        AppLog.w('registerPlay failed', e, st);
-      });
-      _listen.begin(track, listenId);
-    }
-  }
+  ValueListenable<({int kind, String? name})?> get playContextListenable => _listen.contextListenable;
 
   /// The notification subtitle while a stream loads (the app sets the localized text).
   String Function() loadingLabel = () => 'Caricamento…';
@@ -867,10 +463,15 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// A stream (not a radio) waits for its file: the UI shows a spinner (R-02).
   bool get loadingStream => _ls.waitingStream && !isRadio;
 
-  void _publish(AudioProcessingState processing) =>
-      _session.publish(processing);
+  void _publish(AudioProcessingState processing) => _session.publish(processing);
 
   MediaItem _toMediaItem(Track t) => _session.toMediaItem(t);
+
+  /// The current track changed: screens and the session show it.
+  void _showTrack(Track t) {
+    _trackController.add(t);
+    mediaItem.add(_toMediaItem(t));
+  }
 
   /// The start-up restore found no queue: a play() that waited for it is forgotten.
   void forgetPlayOnRestore() => _ls.playOnRestore = false;
@@ -879,418 +480,52 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// toggles (85, HEADSETHOOK, widget, tile); with a Jam it goes to the Jam.
   @override
   Future<void> click([MediaButton button = MediaButton.media]) {
-    if (button != MediaButton.media || _remote != null) {
-      return super.click(button);
-    }
+    if (button != MediaButton.media || _remote != null) return super.click(button);
     return _queue.currentId == null ? play() : togglePlayPause();
   }
 
-  Future<void> togglePlayPause() async {
-    if (_queue.currentId == null) return;
-    if (_state == BackendState.playing || (_ls.waitingStream && _ls.playWhenReady)) {
-      await pause();
-    } else {
-      await play();
-    }
-  }
-
+  Future<void> togglePlayPause() => _ctl.togglePlayPause();
   @override
-  Future<void> play() async {
-    final remote = _remote;
-    if (remote != null) return remote.play();
-    if (_queue.currentId == null) {
-      _ls.playOnRestore = true;
-      return;
-    }
-    _ls.loadPaused = false;
-    _ls.playWhenReady = true;
-    if (_ls.recoverOnPlay && _ls.url != null) {
-      await _streams.recoverFromUrl();
-      return;
-    }
-    if (_ls.waitingStream) {
-      _ls.playWhenReady = true;
-      return;
-    }
-    if (_current == null ||
-        _state == BackendState.idle ||
-        _state == BackendState.completed) {
-      await _loader.loadCurrent(play: true);
-      return;
-    }
-    final radio = _radioNow;
-    if (radio != null && _radio.wentStale()) {
-      await _radio.resume(radio, ++_ls.token);
-      return;
-    }
-    // Paused on the very end (the backend never said «completed»): ▶ would end
-    // the last track again at once and empty the player. Start it over.
-    final total = _duration;
-    if (total != null &&
-        _position >= total - const Duration(milliseconds: 500)) {
-      await seek(Duration.zero);
-    }
-    await _backend.play();
-  }
-
+  Future<void> play() => _ctl.play();
   @override
-  Future<void> pause() {
-    _ls.playOnRestore = false;
-    if (_ls.loadBusy) _ls.loadPaused = true;
-    if (_remote == null) _ls.playWhenReady = false;
-    // Nothing loaded: a pause must not publish a session out of nothing.
-    if ((_ls.waitingStream || _current == null) && _remote == null) {
-      return Future.value();
-    }
-    return _remote?.pause() ?? _backend.pause();
-  }
-
+  Future<void> pause() => _ctl.pause();
   @override
-  Future<void> stop() async {
-    final remote = _remote;
-    if (remote != null) {
-      return remote.pause(); // ending the Jam is its own button
-    }
-    await _failures.goIdle();
-  }
-
+  Future<void> stop() => _ctl.stop();
   @override
-  Future<void> seek(Duration position) async {
-    final remote = _remote;
-    if (remote != null) return remote.seek(position);
-    if (isRadio || loadingStream) {
-      return; // live, or the old file is still loaded
-    }
-    // A remote episode may not get there (no network): no place is saved until the player reports it.
-    final before = _position;
-    final c = _current;
-    if (c != null && PlayableFinder.isRemoteEpisode(c)) _ls.seekTo = position;
-    _position = position;
-    final wasPlaying = _state == BackendState.playing;
-    final token = _ls.token;
-    final gen = ++_ls.seekGen;
-    try {
-      await _backend.seek(position);
-    } on Object {
-      _ls.seekTo = null;
-      _position = before;
-      rethrow;
-    }
-    // The karaoke video catches up with the new place before the audio goes on (D-647). While it does,
-    // the state shown stays «playing» (no pause/play flicker, no resume point saved).
-    final hold = videoGate?.afterSeek(position);
-    // An older seek's wait may still hold the audio paused: this one has nothing to wait for.
-    if (hold == null && _ls.seekHold) {
-      _ls.seekHold = false;
-      if (_ls.playWhenReady && gen == _ls.seekGen && token == _ls.token) await _backend.play();
-    }
-    if (wasPlaying && hold != null) {
-      _ls.seekHold = true;
-      try {
-        await _backend.pause();
-        await hold.timeout(const Duration(seconds: 3), onTimeout: () => AppLog.w('karaoke video seek late, playing anyway'));
-      } finally {
-        if (gen == _ls.seekGen) _ls.seekHold = false;
-      }
-      // A newer seek or load took over: it is the one to go on.
-      if (gen == _ls.seekGen && token == _ls.token) {
-        if (_ls.playWhenReady) {
-          await _backend.play();
-        } else {
-          _onBackendState(BackendState.paused); // the user paused meanwhile: show it now
-        }
-      }
-    }
-    _publish(playbackState.value.processingState);
-  }
-
-  /// `PlayQueue.next`, telling the lists when a shuffled lap restarts.
-  int? _nextInQueue({bool auto = false}) {
-    final lap = _queue.shuffle &&
-        _queue.currentIndex == _queue.items.length - 1 &&
-        !(auto && _queue.repeat == PlayRepeat.one);
-    final id = _queue.next(auto: auto);
-    if (lap && id != null) _queueController.add(null); // a new lap reshuffled everything
-    return id;
-  }
-
+  Future<void> seek(Duration position) => _ctl.seek(position);
   @override
-  Future<void> skipToNext() async {
-    final remote = _remote;
-    if (remote != null) return remote.next();
-    if (_queue.currentId == null) return;
-    final jump = await _finder.offlineSkipTarget(back: false);
-    if (jump == -1) return;
-    if (jump != null) _queue.jumpTo(jump);
-    var next = jump != null ? _queue.currentId : _nextInQueue();
-    // Past the last station the list starts again.
-    if (next == null && _queueRadio != null && _queue.items.length > 1) {
-      _queue.jumpTo(0);
-      next = _queue.currentId;
-    }
-    if (next == null) {
-      await _failures.goIdle();
-      return;
-    }
-    await _loadChosen();
-  }
-
+  Future<void> skipToNext() => _ctl.skipToNext();
   @override
-  Future<void> skipToPrevious() async {
-    final remote = _remote;
-    if (remote != null) {
-      await remote.previous();
-      return;
-    }
-    if (_queue.currentId == null) return;
-    if (_queueRadio != null) {
-      // A live station has no start to go back to: the previous one, wrapping.
-      final n = _queue.items.length;
-      if (n > 1) _queue.jumpTo((_queue.currentIndex - 1 + n) % n);
-    } else if (_position > const Duration(seconds: 3)) {
-      await seek(Duration.zero);
-      return;
-    } else {
-      final jump = await _finder.offlineSkipTarget(back: true);
-      if (jump == -1) return;
-      if (jump != null) {
-        _queue.jumpTo(jump);
-      } else {
-        _queue.previous();
-        _ls.skipBack = true;
-      }
-    }
-    _queueController.add(null); // the block follows the new current entry
-    await _loadChosen();
-  }
-
+  Future<void> skipToPrevious() => _ctl.skipToPrevious();
   @override
-  Future<void> skipToQueueItem(int index) async {
-    _queue.jumpTo(index);
-    // The block moved behind the new current entry: lists must see the new order.
-    _queueController.add(null);
-    await _loadChosen();
-  }
+  Future<void> skipToQueueItem(int index) => _ctl.skipToQueueItem(index);
 
-  Future<void> removeFromQueue(int index) async {
-    final wasCurrent = _queue.removeAt(index);
-    _queueController.add(null);
-    if (wasCurrent) {
-      await _loader.loadCurrent(play: _state == BackendState.playing);
-    } else {
-      unawaited(_refreshWindow());
-    }
-  }
-
-  /// Takes every occurrence of [ids] out of the queue and out of the list
-  /// playback started from (so «Svuota» never builds them again), for tracks
-  /// about to be deleted from disk. When the playing one is among them the
-  /// next one is loaded, keeping play/pause (or playback stops with an empty
-  /// queue). Completes once the player has let go of the files: on Windows a
-  /// file that is open cannot be deleted.
-  Future<void> removeTracks(Set<int> ids) async {
-    if (ids.isEmpty) return;
-    online?.unbindRows(ids);
-    if (ids.contains(_ls.shadowId)) _ls.shadowId = null; // its listens would go to a deleted row
-    _source = _source?.where((id) => !ids.contains(id)).toList();
-    final items = List.of(_queue.items); // the loop removes from the queue
-    final currentGone = _current != null && ids.contains(_current!.id);
-    final playing = _state == BackendState.playing;
-    // An online entry playing its library file goes with it, or it would reload.
-    final qid = _queue.currentId;
-    final gone = currentGone && qid != null && QueueId(qid).isOnline
-        ? {...ids, qid}
-        : ids;
-    var removed = false;
-    // From the end, so the natural indices still to visit do not shift.
-    for (var i = items.length - 1; i >= 0; i--) {
-      if (!gone.contains(items[i])) continue;
-      _queue.removeAt(i);
-      removed = true;
-    }
-    if (_queue.isEmpty) _source = null;
-    if (!removed && !currentGone) return;
-    _queueController.add(null);
-    if (currentGone) {
-      await _loader.loadCurrent(play: playing);
-    }
-    // The gapless window may hold the next track open as well.
-    await _refreshWindow();
-  }
-
-  /// Puts the online (or library) entry [id] at [index] of the play order;
-  /// the current track keeps playing. Returns the index actually used.
-  int insertAt(int index, QueueId id) {
-    if (_queue.isEmpty) _source = null;
-    final at = _queue.insertAt(index, id.value);
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-    return at;
-  }
-
-  /// Swaps the stream entry [oldId] for the library track [newId] (it was
-  /// downloaded) at the same place of the queue. The entry now playing keeps
-  /// streaming. Returns whether anything changed.
-  bool replaceQueueId(QueueId old, QueueId replacement) {
-    final oldId = old.value, newId = replacement.value;
-    // A merged shadow row: its listens count on the kept row, and its online entries follow.
-    if (_ls.shadowId == oldId) {
-      _ls.shadowId = newId;
-    }
-    online?.rebindRow(oldId, newId);
-    _source = _source?.map((i) => i == oldId ? newId : i).toList(); // like removeTracks, «Svuota» keeps following
-    // Only a library row (id > 0) is merged under the playing track; an online entry keeps streaming under its id.
-    final merged = oldId > 0;
-    final cur = _current;
-    if (merged && cur != null && cur.id == oldId) {
-      _current = cur.copyWith(id: newId); // the listen counts on the kept row
-      _trackController.add(_current);
-      mediaItem.add(_toMediaItem(_current!));
-    }
-    if (_queue.replaceId(oldId, newId, includeCurrent: merged) == 0) return false;
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-    return true;
-  }
-
-  /// Takes the first occurrence of [id] out of the queue (not out of
-  /// [sourceIds]); when it was the playing one the next is loaded.
-  Future<void> removeQueueId(QueueId id) async {
-    final wasCurrent = _queue.removeId(id.value);
-    _queueController.add(null);
-    if (wasCurrent) {
-      await _loader.loadCurrent(play: _state == BackendState.playing);
-    } else {
-      unawaited(_refreshWindow());
-    }
-  }
-
-  void moveInQueue(int from, int to) {
-    _queue.move(from, to);
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-  }
+  Future<void> removeFromQueue(int index) => _edit.removeFromQueue(index);
+  Future<void> removeTracks(Set<int> ids) => _edit.removeTracks(ids);
+  int insertAt(int index, QueueId id) => _edit.insertAt(index, id);
+  bool replaceQueueId(QueueId old, QueueId replacement) => _edit.replaceQueueId(old, replacement);
+  Future<void> removeQueueId(QueueId id) => _edit.removeQueueId(id);
+  void moveInQueue(int from, int to) => _edit.moveInQueue(from, to);
 
   /// «Svuota»: everything after the current track is dropped (D-865).
   /// Returns the queue as it was, for an undo; null with nothing playing.
-  QueueState? clearUpcoming() {
-    if (_queue.currentId == null) return null;
-    final before = _queue.saveState();
-    _queue.rebuildUpcoming(null);
-    _sourceBeforeClear = _source;
-    _source = null;
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-    return before;
-  }
+  QueueState? clearUpcoming() => _edit.clearUpcoming();
 
-  List<int>? _sourceBeforeClear;
-
-  /// Undoes [clearUpcoming] while the same track still plays; what was added
-  /// to the queue since the clear stays, after the restored entries.
-  void restoreQueue(QueueState state) {
-    final added = _queue.items.sublist(_queue.currentIndex + 1);
-    if (!_queue.restoreState(state)) return;
-    _source = _sourceBeforeClear;
-    for (final id in added) {
-      _queue.insertAt(_queue.items.length, id);
-    }
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-  }
+  /// Undoes [clearUpcoming] while the same track still plays.
+  void restoreQueue(QueueState state) => _edit.restoreQueue(state);
 
   /// Undo of a queue removal: see [PlayQueue.putBack].
-  void putBackInQueue(int index, QueueId id, {required bool user}) {
-    if (_queue.isEmpty) _source = null;
-    _queue.putBack(index, id.value, user: user);
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-  }
-
-  void addToQueue(QueueId id) {
-    if (_queue.isEmpty) _source = null;
-    _queue.enqueue(id.value);
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-  }
+  void putBackInQueue(int index, QueueId id, {required bool user}) => _edit.putBackInQueue(index, id, user: user);
+  void addToQueue(QueueId id) => _edit.addToQueue(id);
 
   @override
-  Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
-    if (isRadio) return; // a list of stations is never shuffled
-    _queue.shuffle = shuffleMode != AudioServiceShuffleMode.none;
-    _queueController.add(null);
-    unawaited(_refreshWindow());
-    _publish(playbackState.value.processingState);
-  }
+  Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) => _ctl.setShuffleMode(shuffleMode);
 
   @override
-  Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async {
-    if (isRadio) return;
-    _queue.repeat = switch (repeatMode) {
-      AudioServiceRepeatMode.none => PlayRepeat.off,
-      AudioServiceRepeatMode.one => PlayRepeat.one,
-      _ => PlayRepeat.all,
-    };
-    unawaited(_refreshWindow());
-    _publish(playbackState.value.processingState);
-  }
+  Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) => _ctl.setRepeatMode(repeatMode);
 
-  void setShuffleAndRepeat({
-    required bool shuffle,
-    required PlayRepeat repeat,
-  }) {
-    final reshuffled = _queue.shuffle != shuffle;
-    _queue.shuffle = shuffle;
-    _queue.repeat = repeat;
-    if (reshuffled) _queueController.add(null);
-    unawaited(_refreshWindow());
-  }
-
-  /// 0.5×–2×, tone unchanged (mpv `scaletempo`, ExoPlayer pitch 1.0).
-  @override
-  Future<void> setSpeed(double value) async {
-    final v = value.clamp(minSpeed, maxSpeed).toDouble();
-    if (v == _speed) return;
-    _speed = v;
-    // A live stream stays at 1×; the rate comes back with the next track.
-    if (!isRadio) await _backend.setSpeed(v);
-    _publish(playbackState.value.processingState);
-  }
-
-  Future<void> setVolume(double v) {
-    _baseVolume = v.clamp(0, 1).toDouble();
-    _volumeController.add(_baseVolume);
-    _volumeChangedForWindow();
-    return _applyVolume();
-  }
-
-  /// ReplayGain: scale the volume down for loud tracks (never above 1.0).
-  Future<void> setNormalize(bool enabled) {
-    _normalize = enabled;
-    _volumeChangedForWindow();
-    return _applyVolume();
-  }
-
-  /// The next track is announced with its own volume: tell the backend again.
-  void _volumeChangedForWindow() {
-    final window = _window;
-    if (window == null ||
-        window.track == null ||
-        _transition != TransitionMode.crossfade) {
-      return; // only a crossfade plays the next track before its turn
-    }
-    window.invalidate();
-    unawaited(_refreshWindow());
-  }
-
-  static double gainFactor(double? db) =>
-      db == null ? 1.0 : (db >= 0 ? 1.0 : _pow10(db / 20));
-
-  static double _pow10(double x) => math.exp(x * math.ln10);
-
-  Future<void> _applyVolume() => _backend.setVolume(
-    (_baseVolume * (_normalize ? _gainFactor : 1.0)).clamp(0, 1),
-  );
+  void setShuffleAndRepeat({required bool shuffle, required PlayRepeat repeat}) =>
+      _ctl.setShuffleAndRepeat(shuffle: shuffle, repeat: repeat);
 
   /// Hands the system controls to [transport] (a Jam) until it is detached
   /// with null. The local queue and backend are not touched meanwhile.
@@ -1301,7 +536,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _radio.resetForJam();
     _ls.token++;
     unawaited(_backend.stop());
-    _current = null;
+    _ps.current = null;
     _trackController.add(null);
   }
 
@@ -1321,11 +556,11 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     for (final s in _subs) {
       await s.cancel();
     }
-    await _posOut.close();
-    await _durOut.close();
+    await _ev.positionOut.close();
+    await _ev.durationOut.close();
     await _trackController.close();
     await _queueController.close();
-    await _pausedAtTrackEnd.close();
+    await _win.pausedAtTrackEnd.close();
     await _radio.close();
     await _backend.dispose();
   }

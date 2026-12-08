@@ -61,17 +61,51 @@ class LanSource {
 /// In-memory registry of the online entries of this session. Never written to
 /// the database; ids are never reused, even after [forget].
 /// Negative ids also hold radio stations and LAN sources (another device's file, «Continua qui»).
+///
+/// It cannot grow without bound (F-124): a registration that finds [maxEntries] entries,
+/// or any older than [maxAge], drops the unreferenced ones. Never dropped: what [keep] names (the
+/// queue, the current track, the list playback came from, what an undo may bring back) and what is
+/// younger than [grace] (a list being registered before it reaches the queue).
 class OnlineEntries {
-  OnlineEntries({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  OnlineEntries({DateTime Function()? now, this.maxEntries = 2000, this.maxAge = const Duration(hours: 12), this.grace = const Duration(minutes: 2)})
+      : _now = now ?? DateTime.now;
 
   final DateTime Function() _now;
+  final int maxEntries;
+  final Duration maxAge, grace;
+
+  /// The ids still in use outside the registry; null: none known, nothing is pruned.
+  Set<int> Function()? keep;
+  final Map<QueueId, DateTime> _born = {};
   final Map<QueueId, OnlineEntry> _entries = {};
   final Map<QueueId, RadioEntry> _radios = {};
   final Map<String, QueueId> _radioIds = {};
   final Map<QueueId, LanSource> _lans = {};
   int _last = 0;
 
-  QueueId _next() => QueueId(--_last);
+  QueueId _next() {
+    prune();
+    final id = QueueId(--_last);
+    _born[id] = _now();
+    return id;
+  }
+
+  /// Drops the old and the surplus entries nobody refers to (see the class doc).
+  void prune() {
+    final kept = keep?.call();
+    if (kept == null || _born.length < maxEntries && !_born.values.any((t) => _now().difference(t) > maxAge)) return;
+    final now = _now();
+    final candidates = [
+      for (final e in _born.entries)
+        if (!kept.contains(e.key.value) && now.difference(e.value) > grace) e,
+    ]..sort((a, b) => a.value.compareTo(b.value)); // the oldest first
+    var left = _born.length;
+    for (final e in candidates) {
+      if (left < maxEntries && now.difference(e.value) <= maxAge) break;
+      forget(e.key);
+      left--;
+    }
+  }
 
   QueueId registerLan(LanSource s) {
     final id = _next();
@@ -154,6 +188,7 @@ class OnlineEntries {
   OnlineEntry? entryOf(QueueId id) => _entries[id];
 
   void forget(QueueId id) {
+    _born.remove(id);
     _entries.remove(id);
     _lans.remove(id);
     final radio = _radios.remove(id);

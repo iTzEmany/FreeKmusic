@@ -41,7 +41,6 @@ size lib/providers/move_providers.dart 656
 size lib/providers/player_providers.dart 1088
 size lib/providers/share_hub.dart 1183
 size lib/providers/shuffle_plus_providers.dart 604
-size lib/services/audio/codecore_audio_handler.dart 1332
 size lib/services/import/playlist_import_service.dart 1312
 size lib/services/jam/jam_host.dart 734
 size lib/services/jam/remote/jam_bridge_host.dart 725
@@ -457,14 +456,18 @@ unawaited lib/providers/track_ops.dart 1
 unawaited lib/providers/update_providers.dart 1
 unawaited lib/providers/youtube_providers.dart 2
 unawaited lib/services/android/widget_sync.dart 1
-unawaited lib/services/audio/codecore_audio_handler.dart 28
+unawaited lib/services/audio/codecore_audio_handler.dart 4
 unawaited lib/services/audio/crossfade_engine.dart 3
 unawaited lib/services/audio/mpris_controls.dart 6
+unawaited lib/services/audio/playback_events.dart 5
 unawaited lib/services/audio/preview_player.dart 2
+unawaited lib/services/audio/queue_editor.dart 2
 unawaited lib/services/audio/resume_on_connect.dart 2
 unawaited lib/services/audio/smtc_controls.dart 5
 unawaited lib/services/audio/stream_loader.dart 2
 unawaited lib/services/audio/track_loader.dart 1
+unawaited lib/services/audio/volume_control.dart 2
+unawaited lib/services/audio/window_control.dart 1
 unawaited lib/services/files/folder_opener.dart 2
 unawaited lib/services/import/playlist_import_service.dart 2
 unawaited lib/services/jam/jam_clock.dart 2
