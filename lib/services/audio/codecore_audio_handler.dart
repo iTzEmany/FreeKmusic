@@ -15,7 +15,6 @@ import '../../data/repositories/stream_key.dart';
 import '../stream/stream_preparer.dart';
 import 'audio_backend.dart';
 import '../../core/audio/audio_prefs.dart';
-import '../../core/online/google_thumb.dart';
 import 'crossfade_engine.dart';
 import 'equalizer.dart';
 import '../../core/radio/radio_station.dart';
@@ -26,6 +25,7 @@ import 'listen_tracker.dart';
 import 'next_window.dart';
 import 'online_entries.dart';
 import 'media_browse_tree.dart';
+import 'media_session_publisher.dart';
 import 'play_queue.dart';
 import 'playable_finder.dart';
 import 'radio_session.dart';
@@ -337,6 +337,34 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   // Set by dispose(): a load or a track end still in flight must not add to the closed streams.
   bool _disposed = false;
 
+  late final _session = MediaSessionPublisher(
+    showItem: mediaItem.add,
+    showState: playbackState.add,
+    lastState: () => playbackState.value,
+    queue: _queue,
+    online: () => online,
+    browse: () => browse,
+    coverPathFor: (t) => coverPathFor?.call(t),
+    loadingLabel: () => loadingLabel(),
+    onAir: () => _radio.onAir,
+    current: () => _current,
+    duration: () => _duration,
+    position: () => _position,
+    speed: () => _speed,
+    backendState: () => _state,
+    waitingStream: () => _waitingStream,
+    loadingStream: () => loadingStream,
+    isRadio: () => isRadio,
+    hasRemote: () => _remote != null,
+    disposed: () => _disposed,
+    saveBookmarks: () => _bookmarks.save(),
+    setPlayContext: (kind, name) => setPlayContext(kind, name),
+    playQueue: playQueue,
+    playStations: playStations,
+    stopServiceWhenIdle: stopServiceWhenIdle,
+    idleParkAfter: idleParkAfter,
+  );
+
   late final _radio = RadioSession(
     backend: _backend,
     queue: _queue,
@@ -492,63 +520,23 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<List<MediaItem>> getChildren(
     String parentMediaId, [
     Map<String, dynamic>? options,
-  ]) async {
-    try {
-      return await browse?.children(parentMediaId) ?? const [];
-    } on Object catch (e, st) {
-      AppLog.w('browse $parentMediaId failed', e, st);
-      return const [];
-    }
-  }
+  ]) => _session.getChildren(parentMediaId);
 
   @override
-  Future<MediaItem?> getMediaItem(String mediaId) async {
-    try {
-      return await browse?.item(mediaId);
-    } on Object catch (e, st) {
-      AppLog.w('browse item $mediaId failed', e, st);
-      return null;
-    }
-  }
+  Future<MediaItem?> getMediaItem(String mediaId) =>
+      _session.getMediaItem(mediaId);
 
   @override
   Future<List<MediaItem>> search(
     String query, [
     Map<String, dynamic>? extras,
-  ]) async {
-    try {
-      return await browse?.search(query) ?? const [];
-    } on Object catch (e, st) {
-      AppLog.w('browse search failed', e, st);
-      return const [];
-    }
-  }
+  ]) => _session.search(query);
 
   @override
   Future<void> playFromMediaId(
     String mediaId, [
     Map<String, dynamic>? extras,
-  ]) async {
-    try {
-      // A list of the car's menu is not the last one of the app; an id that
-      // resolves to nothing leaves the context alone.
-      final radio = await browse?.resolveRadio(mediaId);
-      if (radio != null) {
-        setPlayContext(null, null);
-        await playStations(radio.stations, radio.index);
-        return;
-      }
-      final r = await browse?.resolve(mediaId);
-      if (r != null) {
-        setPlayContext(null, null);
-        await playQueue(r.ids, r.index);
-      }
-    } on Object catch (e, st) {
-      AppLog.w('play from $mediaId failed', e, st);
-      if (_remote == null && _state != BackendState.playing) { playbackState.add(playbackState.value.copyWith( // the car shows an error only when idle
-          processingState: AudioProcessingState.error, errorCode: 0, errorMessage: 'play from $mediaId failed')); }
-    }
-  }
+  ]) => _session.playFromMediaId(mediaId);
 
   /// A track played, advanced by itself or was chosen: the run of failures starts over.
   void _resetErrors() => _consecutiveErrors = _interruptedRetries = _lanErrors = 0;
@@ -587,7 +575,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final back = _skipBack;
     _skipBack = false;
     _playOnRestore = false;
-    _parked = false; // another track: the real state is shown, the wait starts again
+    _session.unpark(); // another track: the real state is shown, the wait starts again
     _waitingStream = false;
     _loadBusy = true;
     _loadPaused = false;
@@ -1093,7 +1081,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> _goIdle() async {
     if (_disposed) return;
     _waitingStream = false;
-    _parked = false;
+    _session.unpark();
     _url = null;
     _radio.reset();
     _listen.end();
@@ -1107,42 +1095,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _trackController.add(null);
     mediaItem.add(null);
     _publish(AudioProcessingState.idle);
-  }
-
-  MediaItem _toMediaItem(Track t) {
-    final radio = isOnlineId(t.id) ? online?.radioOf(t.id) : null;
-    if (radio != null) {
-      final icon = radio.station.faviconUrl;
-      return MediaItem(
-        id: 'radio:${radio.station.id}',
-        title: _radio.onAir ?? radio.station.name,
-        artist: _radio.onAir == null ? null : radio.station.name,
-        artUri: icon.isEmpty ? null : Uri.tryParse(icon),
-        extras: const {'online': true, 'radio': true},
-      );
-    }
-    final entry = isOnlineId(t.id) ? online?.entryOf(t.id) : null;
-    if (entry != null) {
-      final thumb = entry.result.thumbnailUrl;
-      return MediaItem(
-        id: 'online:${entry.result.id}',
-        title: t.title,
-        artist: loadingStream ? loadingLabel() : t.artist,
-        album: t.album,
-        duration: _duration,
-        artUri: thumb == null ? null : Uri.tryParse(googleThumbAt(thumb, 544)),
-        extras: const {'online': true},
-      );
-    }
-    final cover = coverPathFor?.call(t);
-    return MediaItem(
-      id: '${t.id}',
-      title: t.title,
-      artist: loadingStream ? loadingLabel() : t.artist,
-      album: t.album,
-      duration: _duration,
-      artUri: cover == null ? null : Uri.file(cover),
-    );
   }
 
   void _onBackendState(BackendState s) {
@@ -1486,70 +1438,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The notification subtitle while a stream loads (the app sets the localized text).
   String Function() loadingLabel = () => 'Caricamento…';
 
-  bool _loadingStream = false;
-
   /// A stream (not a radio) waits for its file: the UI shows a spinner (R-02).
   bool get loadingStream => _waitingStream && !isRadio;
 
-  void _publish(AudioProcessingState processing) {
-    if (_remote != null) return; // the Jam owns the notification
-    if (processing == AudioProcessingState.error && _state != BackendState.error) processing = AudioProcessingState.idle; // a car error is not sticky
-    final cur = _current;
-    final loadingNow = loadingStream;
-    final loadingChanged = loadingNow != _loadingStream;
-    _loadingStream = loadingNow;
-    final playing = _state == BackendState.playing;
-    final live = isRadio;
-    if (playing) _parked = false;
-    if (stopServiceWhenIdle &&
-        !playing &&
-        cur != null &&
-        !_waitingStream &&
-        !_parked) {
-      _idleTimer ??= Timer(idleParkAfter, _park);
-    } else {
-      _idleTimer?.cancel();
-      _idleTimer = null;
-    }
-    playbackState.add(
-      PlaybackState(
-        processingState: _parked ? AudioProcessingState.idle : processing,
-        playing: playing,
-        controls: [
-          MediaControl.skipToPrevious,
-          playing ? MediaControl.pause : MediaControl.play,
-          MediaControl.skipToNext,
-        ],
-        androidCompactActionIndices: const [0, 1, 2],
-        systemActions: live ? const {} : const {MediaAction.seek},
-        updatePosition: _position,
-        speed: live ? 1.0 : _speed,
-        queueIndex: _queue.currentIndex < 0 ? null : _queue.currentIndex,
-        shuffleMode: _queue.shuffle
-            ? AudioServiceShuffleMode.all
-            : AudioServiceShuffleMode.none,
-        repeatMode: switch (_queue.repeat) {
-          PlayRepeat.off => AudioServiceRepeatMode.none,
-          PlayRepeat.all => AudioServiceRepeatMode.all,
-          PlayRepeat.one => AudioServiceRepeatMode.one,
-        },
-      ),
-    );
-    if (loadingChanged && cur != null) mediaItem.add(_toMediaItem(cur));
-  }
+  void _publish(AudioProcessingState processing) =>
+      _session.publish(processing);
 
-  /// Paused for long: `idle` makes audio_service stop the service and drop the
-  /// notification, while queue, track and place stay (R-228). Play wakes it up.
-  void _park() {
-    _idleTimer = null;
-    if (_disposed || _remote != null || _state == BackendState.playing) return;
-    _bookmarks.save();
-    _parked = true;
-    _publish(AudioProcessingState.idle);
-  }
-
-  Timer? _idleTimer;
-  bool _parked = false;
+  MediaItem _toMediaItem(Track t) => _session.toMediaItem(t);
 
   /// A play() found nothing loaded: the queue about to be restored starts playing.
   bool _playOnRestore = false;
@@ -1980,9 +1875,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _remoteSub = null;
     if (transport != null && isRadio) _stopRadioForJam();
     _remote = transport;
-    _idleTimer?.cancel();
-    _idleTimer = null;
-    _parked = false;
+    _session.resetIdle();
     _playOnRestore = false;
     if (transport == null) {
       // Back to what the local player says, not to what the Jam last said.
@@ -2041,7 +1934,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> dispose() async {
     _disposed = true;
-    _idleTimer?.cancel();
+    _session.cancelIdleTimer();
     _radio.cancelTimers();
     _listen.end();
     await _remoteSub?.cancel();
