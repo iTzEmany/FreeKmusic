@@ -123,7 +123,7 @@ class PlayableFinder {
   /// Queue index of the nearest entry in the direction of [back] that has a file
   /// (the library's or a cached stream), wrapping when repeating; null if none.
   Future<int?> availableIndex({required bool back}) async {
-    final items = queue.items;
+    final items = List.of(queue.items); // the walk awaits: a view would follow the queue
     final at = queue.currentIndex;
     final n = items.length;
     final wrap = queue.repeat != PlayRepeat.off;

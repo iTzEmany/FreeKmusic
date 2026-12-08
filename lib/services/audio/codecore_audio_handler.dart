@@ -454,8 +454,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       (_current != null || _loadBusy);
   /// A Jam or other remote transport owns playback.
   bool get hasRemote => _remote != null;
-  List<int> get queueIds => _queue.items;
-  List<int> get queueKeys => _queue.keys;
+  List<int> get queueIds => List.of(_queue.items); // a snapshot: callers await while holding it
+  List<int> get queueKeys => List.of(_queue.keys);
   int get currentIndex => _queue.currentIndex;
   int get userAhead => _queue.userAhead;
   bool get currentFromUser => _queue.currentFromUser;
@@ -1775,7 +1775,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     online?.unbindRows(ids);
     if (ids.contains(_shadowId)) _shadowId = null; // its listens would go to a deleted row
     _source = _source?.where((id) => !ids.contains(id)).toList();
-    final items = _queue.items;
+    final items = List.of(_queue.items); // the loop removes from the queue
     final currentGone = _current != null && ids.contains(_current!.id);
     final playing = _state == BackendState.playing;
     // An online entry playing its library file goes with it, or it would reload.
