@@ -450,7 +450,7 @@ void main() {
   group('shuffle shows the queue in the order it plays', () {
     test('items is the play order and next() walks it', () {
       final q = make(List.generate(12, (i) => i), start: 3)..shuffle = true;
-      final listed = q.items;
+      final listed = List.of(q.items);
       expect(listed[q.currentIndex], 3);
       for (var i = q.currentIndex + 1; i < listed.length; i++) {
         expect(
@@ -564,7 +564,7 @@ void main() {
                 if (q.items.length > q.currentIndex + 1) {
                   final i = q.currentIndex + 1 + ops.nextInt(q.items.length - q.currentIndex - 1);
                   final user = i <= q.currentIndex + q.userAhead;
-                  final before = q.items;
+                  final before = List.of(q.items);
                   final ahead = q.userAhead;
                   final id = q.items[i];
                   q.removeAt(i);

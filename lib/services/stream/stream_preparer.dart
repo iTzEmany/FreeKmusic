@@ -284,6 +284,9 @@ class StreamPreparer {
   /// The cached file of [key] (with its shadow row), or null: no download starts.
   Future<File?> cachedFile(String key, YtResult r) => _cached(key, r);
 
+  /// Whether [key] has a file (Offline store or cache), with no side effect: no touch, no row, no phase.
+  Future<bool> hasFile(String key) async => await _offlineOf(key) != null || await cache.fileFor(key) != null;
+
   /// The Offline file of [key]; a failing lookup logs and counts as none (the cache is still tried).
   Future<File?> _offlineOf(String key) async {
     try {

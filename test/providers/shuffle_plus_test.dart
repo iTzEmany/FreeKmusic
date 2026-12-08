@@ -420,7 +420,7 @@ void main() {
     metered = true;
     cfg = const ShufflePlusConfig(enabled: true, unmeteredOnly: false);
     controller.start();
-    await settle();
+    await until(() => adapter.sent.isNotEmpty);
     expect(adapter.sent, hasLength(1));
   });
 
@@ -1021,7 +1021,7 @@ void main() {
     'a new list drops the pool: the next suggestion asks for a new radio',
     () async {
       controller.start();
-      await settle();
+      await until(() => adapter.sent.isNotEmpty);
       expect(adapter.sent, hasLength(1));
       host.sourceIds = [for (var i = 1; i <= 8; i++) i];
       now = now.add(const Duration(minutes: 2));
@@ -1045,7 +1045,7 @@ void main() {
       final notices = <ShufflePlusNotice>[];
       controller.notices.listen(notices.add);
       controller.start();
-      await settle();
+      await until(() => adapter.sent.isNotEmpty && notices.isNotEmpty);
       expect(adapter.sent, hasLength(1));
       expect(notices, [ShufflePlusNotice.rateLimited]);
       expect(controller.rateLimited, isTrue);

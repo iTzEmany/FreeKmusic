@@ -1,10 +1,13 @@
 // Characterization of the cost of an offline skip with nothing playable
 // (F-101): `_availableIndex` walks the whole queue and `_plainNextFile` reads
-// the DB once per entry, so one skip costs about n reads. Today the count is
-// pinned loosely (>= n/2, <= 3n) and the time with a very wide threshold.
-// CHAR-DEFECT F-101: flips on purpose in phase 202 (task 202.5, one batched read).
+// the DB once per entry, so one skip used to cost about n reads.
+// DOCUMENTED FLIP F-101 (phase 202, task 202.5): the walk now asks one batched
+// predicate (`playableAmong`) per chunk of `PlayableFinder.walkChunk` entries,
+// so the skip over 10 000 entries costs about n/200 reads (the old assertion
+// was reads >= n/2). The threshold for 10 000 entries is written below: <= 100.
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/stream_key.dart' show streamPathOf;
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/online_entries.dart';
@@ -32,11 +35,16 @@ class _CountingTracks extends TrackRepository {
     reads++;
     return super.streamRow(key);
   }
+
+  @override
+  Future<Map<String, int>> idsForPaths(List<String> paths) {
+    reads++; // one batched read
+    return super.idsForPaths(paths);
+  }
 }
 
 void main() {
-  test('CHAR-DEFECT F-101: an offline skip over 10 000 unplayable entries reads the DB per entry', () async {
-    // CHAR-DEFECT F-101: flips on purpose in phase 202 (task 202.5)
+  test('F-101: an offline skip over 10 000 unplayable entries reads the DB in batches', () async {
     const n = 10000;
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -51,6 +59,12 @@ void main() {
     addTearDown(h.dispose);
     // The «already downloaded?» lookup of every entry is one DB read (as in main).
     h.libraryIdOf = (r) async => (await repo.streamRow(r.indexKey))?.id;
+    // The same lookup for a whole walk: one batched read (as main wires it).
+    h.libraryIdsOf = (rs) async {
+      final paths = [for (final r in rs) streamPathOf(r.indexKey)];
+      final ids = await repo.idsForPaths(paths);
+      return [for (final p in paths) ids[p]];
+    };
     // Online entries with nothing in the cache: none of them can play offline.
     final queue = [
       for (var i = 0; i < n; i++)
@@ -66,11 +80,9 @@ void main() {
     sw.stop();
     // Nothing can play: one network failure is told, the queue stays put.
     expect(failures.map((f) => f.reason), [PlaybackFailureReason.networkUnavailable]);
-    // Today: the walk is awaited entry by entry; record it loosely.
     // ignore: avoid_print
     print('offline skip over $n: reads=${repo.reads} time=${sw.elapsedMilliseconds}ms');
-    expect(repo.reads, greaterThanOrEqualTo(n ~/ 2)); // about one read per entry
-    expect(repo.reads, lessThanOrEqualTo(3 * n));
+    expect(repo.reads, lessThanOrEqualTo(100)); // was about n (10 000)
     expect(sw.elapsed, lessThan(const Duration(seconds: 60)));
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

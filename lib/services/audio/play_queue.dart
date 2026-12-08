@@ -1,3 +1,4 @@
+import 'dart:collection' show UnmodifiableListView;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -71,10 +72,12 @@ class PlayQueue {
     _revision++;
   }
 
-  List<int> get items => List.unmodifiable(_items);
+  /// A read-only view, not a copy: it follows the queue, so a caller that awaits
+  /// while holding it takes a copy first.
+  List<int> get items => UnmodifiableListView(_items);
 
   /// One stable key per entry of [items] (the same track may sit twice).
-  List<int> get keys => List.unmodifiable(_keys);
+  List<int> get keys => UnmodifiableListView(_keys);
   int get currentIndex => _pos;
   int? get currentId => _pos < 0 ? null : _items[_pos];
   bool get isEmpty => _items.isEmpty;
@@ -106,8 +109,8 @@ class PlayQueue {
 
   bool get currentFromUser => _currentFromUser;
 
-  /// Ids in the order they will be played (the same as [items]).
-  List<int> get playOrder => items;
+  /// Ids in the order they will be played (the same as [items], as a snapshot).
+  List<int> get playOrder => List.of(_items);
 
   int _newKey() => _serial++;
 

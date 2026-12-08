@@ -33,7 +33,7 @@ cycles-files lib 389
 size lib/data/db/tables.dart 690
 size lib/data/repositories/playlist_sync_repository.dart 607
 size lib/data/repositories/podcast_repository.dart 625
-size lib/data/repositories/track_repository.dart 1548
+size lib/data/repositories/track_repository.dart 1547
 size lib/data/settings/settings_store.dart 1112
 size lib/providers/continue_providers.dart 877
 size lib/providers/jam_providers.dart 1081
@@ -41,7 +41,7 @@ size lib/providers/move_providers.dart 656
 size lib/providers/player_providers.dart 1088
 size lib/providers/share_hub.dart 1183
 size lib/providers/shuffle_plus_providers.dart 604
-size lib/services/audio/codecore_audio_handler.dart 2491
+size lib/services/audio/codecore_audio_handler.dart 2093
 size lib/services/import/playlist_import_service.dart 1312
 size lib/services/jam/jam_host.dart 734
 size lib/services/jam/remote/jam_bridge_host.dart 725
@@ -52,7 +52,7 @@ size lib/services/online/enrich/track_recognizer.dart 675
 size lib/services/online/search/smart_search.dart 694
 size lib/services/share/offers.dart 672
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
-size lib/services/stream/stream_preparer.dart 666
+size lib/services/stream/stream_preparer.dart 669
 size lib/ui/screens/library/library_screen.dart 779
 size lib/ui/screens/now_playing/now_playing_cards.dart 733
 size lib/ui/screens/now_playing/now_playing_screen.dart 714
@@ -457,7 +457,7 @@ unawaited lib/providers/track_ops.dart 1
 unawaited lib/providers/update_providers.dart 1
 unawaited lib/providers/youtube_providers.dart 2
 unawaited lib/services/android/widget_sync.dart 1
-unawaited lib/services/audio/codecore_audio_handler.dart 35
+unawaited lib/services/audio/codecore_audio_handler.dart 32
 unawaited lib/services/audio/crossfade_engine.dart 3
 unawaited lib/services/audio/mpris_controls.dart 6
 unawaited lib/services/audio/preview_player.dart 2
