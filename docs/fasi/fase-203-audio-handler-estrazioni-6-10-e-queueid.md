@@ -30,7 +30,7 @@ Revisione di fase: reviewer ad alto sforzo (area a rischio: audio handler).
   - Passi: 1) tipi; 2) `OnlineEntries`; 3) handler e coda; 4) API di scrittura; 5) i ~50 `isOnlineId(` spariscono uno per file.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/audio test/providers test/data` + `flutter analyze`
   - Fatto quando: `grep -rn "isOnlineId(" lib` vuoto; nessun `int` nudo come id di coda nelle API pubbliche del handler.
-- [ ] 203.5 Registro degli id potato (F-124) e chiusura del cricchetto per il file
+- [x] 203.5 Registro degli id potato (F-124) e chiusura del cricchetto per il file
   - File: registro degli id online/LAN/radio (potatura per età/dimensione), `ratchet_exceptions.txt` (il handler esce dall'elenco: facciata ≤ 600), `misure.md`.
   - Passi: 1) test sulla potatura; 2) eccezione tolta.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/audio test/architecture/ratchet_test.dart` + `bash scripts/ratchet.sh`
