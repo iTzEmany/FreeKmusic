@@ -39,7 +39,6 @@ size lib/providers/continue_providers.dart 877
 size lib/providers/jam_providers.dart 1081
 size lib/providers/move_providers.dart 656
 size lib/providers/player_providers.dart 1088
-size lib/providers/share_hub.dart 1183
 size lib/providers/shuffle_plus_providers.dart 604
 size lib/services/jam/jam_host.dart 734
 size lib/services/jam/remote/jam_bridge_host.dart 725
@@ -48,7 +47,6 @@ size lib/services/karaoke/separation_service.dart 625
 size lib/services/online/catalog/musicbrainz_client.dart 746
 size lib/services/online/enrich/track_recognizer.dart 675
 size lib/services/online/search/smart_search.dart 694
-size lib/services/share/offers.dart 672
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
 size lib/services/stream/stream_preparer.dart 669
 size lib/ui/screens/library/library_screen.dart 779
@@ -448,7 +446,7 @@ unawaited lib/providers/preview_providers.dart 2
 unawaited lib/providers/releases_providers.dart 1
 unawaited lib/providers/resume_on_connect_providers.dart 5
 unawaited lib/providers/review_providers.dart 1
-unawaited lib/providers/share_hub.dart 5
+unawaited lib/providers/share_hub.dart 4
 unawaited lib/providers/shuffle_plus_providers.dart 1
 unawaited lib/providers/speaker_providers.dart 2
 unawaited lib/providers/track_ops.dart 1

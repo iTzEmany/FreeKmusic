@@ -7,21 +7,15 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
-import '../../core/text_utils.dart';
-import '../../data/repositories/stream_key.dart' show isStreamKey;
 import '../net/ranged_file_response.dart';
 import 'lan_server.dart';
+import 'offer_models.dart';
 import 'offer_node.dart' show callerFingerprint;
-import '../../data/sync/track_meta.dart';
 
+export 'offer_models.dart';
 export 'offer_node.dart' show OfferNode, callerFingerprint, kCallerKey;
 
-const _audioExts = {
-  'mp3', 'flac', 'wav', 'ogg', 'oga', 'opus', 'm4a', 'aac', 'aiff', 'aif',
-  'wma', 'webm',
-};
 
-const maxOfferItems = 500;
 const offerTtl = Duration(minutes: 10);
 
 /// [all] cut in runs of [size] (a playlist over the limit travels as several offers, D-762).
@@ -50,180 +44,6 @@ String newToken([Random? random]) {
   return List.generate(16, (_) => r.nextInt(256))
       .map((v) => v.toRadixString(16).padLeft(2, '0'))
       .join();
-}
-
-class OfferItem {
-  const OfferItem({
-    required this.id,
-    required this.title,
-    this.artist,
-    this.album,
-    required this.sizeBytes,
-    required this.ext,
-    this.meta,
-    this.hasCover = false,
-  });
-
-  final int id;
-  final String title;
-  final String? artist, album;
-  final int sizeBytes;
-  final String ext;
-  final TrackMeta? meta;
-  final bool hasCover;
-
-  Map<String, Object?> toJson() => {
-        'id': id,
-        'title': title,
-        'artist': artist,
-        'album': album,
-        'sizeBytes': sizeBytes,
-        'ext': ext,
-        if (meta != null) 'meta': meta!.toJson(),
-        if (hasCover) 'hasCover': true,
-      };
-
-  /// Strict parsing of untrusted input; returns null for anything odd.
-  static OfferItem? tryParse(Object? raw) {
-    if (raw is! Map) return null;
-    final id = raw['id'];
-    final size = raw['sizeBytes'];
-    final ext = raw['ext'];
-    final title = raw['title'];
-    if (id is! int || size is! int || ext is! String || title is! String) {
-      return null;
-    }
-    final e = ext.toLowerCase();
-    if (!_audioExts.contains(e) || size < 0) return null;
-    String? clip(Object? v, int max) =>
-        v is String ? (v.length > max ? v.substring(0, max) : v) : null;
-    return OfferItem(
-      id: id,
-      title: clip(title, 200) ?? '',
-      artist: clip(raw['artist'], 200),
-      album: clip(raw['album'], 200),
-      sizeBytes: size,
-      ext: e,
-      meta: TrackMeta.tryParse(raw['meta']),
-      hasCover: raw['hasCover'] == true,
-    );
-  }
-
-  /// `Artist - Title`, sanitised; never a path.
-  String get baseName => sanitizeFileName(
-      artist == null || artist!.isEmpty ? title : '$artist - $title');
-}
-
-/// A saved stream offered without a file (D-674): the receiver saves the row.
-/// Travels in the optional `streams` list, which older versions never read.
-const _maxStreamMs = 24 * 3600 * 1000;
-
-class StreamOffer {
-  const StreamOffer({required this.key, required this.title, this.artist, this.album, this.durationMs = 0, this.meta, this.shadow = false});
-
-  final String key, title;
-  final String? artist, album;
-  final int durationMs;
-  final TrackMeta? meta;
-
-  /// Not saved on the sender (a shadow row of a playlist, D-761): the receiver keeps it only inside the playlist.
-  /// Never on the wire: shadow rows travel in `playlist.shadow`.
-  final bool shadow;
-
-  Map<String, Object?> toJson() => {
-        'key': key,
-        'title': title,
-        'artist': artist,
-        'album': album,
-        'durationMs': durationMs,
-        if (meta != null) 'meta': meta!.toJson(),
-      };
-
-  /// Strict parsing of untrusted input; null for anything odd.
-  static StreamOffer? tryParse(Object? raw, {bool shadow = false}) {
-    if (raw is! Map) return null;
-    final key = raw['key'], title = raw['title'], dur = raw['durationMs'];
-    if (key is! String || title is! String || title.isEmpty || !isStreamKey(key)) return null;
-    String? clip(Object? v) => v is String ? (v.length > 200 ? v.substring(0, 200) : v) : null;
-    return StreamOffer(
-      key: key,
-      title: clip(title) ?? '',
-      artist: clip(raw['artist']),
-      album: clip(raw['album']),
-      durationMs: dur is int && dur >= 0 && dur <= _maxStreamMs ? dur : 0,
-      meta: TrackMeta.tryParse(raw['meta']),
-      shadow: shadow,
-    );
-  }
-}
-
-/// Control, zero-width and bidi-override characters: never part of a name shown to the user.
-final _invisible = RegExp('[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]');
-
-/// One element of the playlist order: a file of `items` (by id) or a stream of `streams` (by key).
-typedef OfferRef = ({int? item, String? stream});
-
-/// The playlist an offer comes from (D-760): optional `playlist` field, which older versions never read.
-/// Wire: `{"key": "token", "name": "...", "part": 1, "parts": 1, "order": [{"item": 12}, {"stream": "youtube:abc"}],
-/// "shadow": [<stream offer>, ...]}`; `shadow` (unsaved rows, D-761) only when not empty, so older versions never see them.
-/// A playlist over [maxOfferItems] travels as `parts` offers with the same `key` (D-762).
-class OfferPlaylist {
-  const OfferPlaylist({required this.key, required this.name, this.part = 1, this.parts = 1, required this.order, this.shadow = const []});
-
-  final String key, name;
-  final int part, parts;
-  final List<OfferRef> order;
-
-  /// Stream rows not saved on the sender; the order may cite them like the offer's `streams`.
-  final List<StreamOffer> shadow;
-
-  Map<String, Object?> toJson() => {
-        'key': key,
-        'name': name,
-        'part': part,
-        'parts': parts,
-        'order': [
-          for (final r in order)
-            if (r.item != null) {'item': r.item} else {'stream': r.stream},
-        ],
-        if (shadow.isNotEmpty) 'shadow': [for (final s in shadow) s.toJson()],
-      };
-
-  /// Strict parsing of untrusted input: null for anything odd (the offer then stays a plain one).
-  /// The order may cite ids of [itemIds] and keys of [streamKeys] or of the shadow list; any other element
-  /// (unknown type, missing target) is skipped, so a newer sender can add kinds.
-  static OfferPlaylist? tryParse(Object? raw, {required Set<int> itemIds, required Set<String> streamKeys}) {
-    if (raw is! Map) return null;
-    final key = raw['key'], name = raw['name'], part = raw['part'], parts = raw['parts'], order = raw['order'];
-    if (key is! String || key.isEmpty || key.length > 64) return null;
-    if (name is! String || name.length > 200) return null;
-    final clean = name.replaceAll(_invisible, '').trim();
-    if (clean.isEmpty) return null;
-    if (part is! int || parts is! int || parts < 1 || parts > 1000 || part < 1 || part > parts) return null;
-    if (order is! List || order.length > maxOfferItems) return null;
-    final rawShadow = raw['shadow'];
-    final known = {...streamKeys};
-    final candidates = <String, StreamOffer>{
-      if (rawShadow is List)
-        for (final r in rawShadow.take(maxOfferItems))
-          if (StreamOffer.tryParse(r, shadow: true) case final s? when !known.contains(s.key)) s.key: s,
-    };
-    final seen = {...known, ...candidates.keys};
-    final refs = <OfferRef>[];
-    for (final e in order) {
-      if (e is! Map) continue;
-      final item = e['item'], stream = e['stream'];
-      if (item is int && stream == null && itemIds.contains(item)) {
-        refs.add((item: item, stream: null));
-      } else if (stream is String && item == null && seen.contains(stream)) {
-        refs.add((item: null, stream: stream));
-      }
-    }
-    // Only the shadow rows the order cites are kept.
-    final cited = {for (final r in refs) ?r.stream};
-    final shadow = [for (final s in candidates.values) if (cited.contains(s.key)) s];
-    return OfferPlaylist(key: key, name: clean, part: part, parts: parts, order: refs, shadow: shadow);
-  }
 }
 
 enum OfferStatus { pending, accepted, declined, cancelled, expired, done, failed }
@@ -464,207 +284,210 @@ class OfferService {
     return diff == 0;
   }
 
-  Router buildRouter({String Function(Request)? clientIp}) {
-    final router = Router();
+  Router buildRouter({String Function(Request)? clientIp}) => Router()
+    ..post('/', (Request r) => _onOffer(r, clientIp))
+    ..post('/<id>/cancel', _onCancel)
+    ..post('/<id>/accept', _onAccept)
+    ..post('/<id>/decline', _onDecline)
+    ..post('/<id>/done', _onDone)
+    ..get('/<id>/cover/<n>', _onCover)
+    ..get('/<id>/file/<n>', _onFile);
 
-    // Receiver: someone offers files.
-    router.post('/', (Request r) async {
-      final ip = _ip(r, clientIp);
-      if (!isLocalNetworkAddress(ip, allowLoopback: allowLoopback)) {
-        AppLog.w('offer: refused non-local $ip');
-        return Response.forbidden('local network only');
-      }
-      expire();
-      final times = _recent.putIfAbsent(ip, () => []);
-      final cutoff = _now().subtract(const Duration(minutes: 1));
-      times.removeWhere((t) => t.isBefore(cutoff));
-      final pending =
-          incoming.values.where((o) => o.status == OfferStatus.pending).length;
-      final limited = times.length >= maxOffersPerMinute || pending >= maxPendingIncoming;
-      Object? body;
-      // Over the limits only the next part of a playlist already being received gets in (D-762).
-      var exempt = false;
-      try {
-        body = jsonDecode(await r.readAsString());
-        final b = body;
-        final pl = b is Map ? b['playlist'] : null;
-        if (limited && b is Map && pl is Map) {
-          final fromId = b['fromId'], key = pl['key'], part = pl['part'], parts = pl['parts'];
-          exempt = fromId is String &&
-              key is String &&
-              part is int &&
-              parts is int &&
-              (acceptsPart?.call(fromId, ip, callerFingerprint(r), key, part, parts) ?? false);
-        }
-      } on FormatException {
-        return limited ? Response(429, body: 'too many offers') : Response(400, body: 'bad json');
-      }
-      if (limited && !exempt) return Response(429, body: 'too many offers');
-      if (body is! Map) return Response(400, body: 'bad request');
-      final offerId = body['offerId'], fromId = body['fromId'];
-      final fromName = body['fromName'], port = body['port'];
-      final token = body['token'], rawItems = body['items'];
-      final tlsRaw = body['tlsPort'];
-      // Optional and lenient: a bad entry is skipped, an absent list is no streams.
-      final rawStreams = body['streams'];
-      final streams = <StreamOffer>[
-        if (rawStreams is List)
-          for (final raw in rawStreams.take(maxOfferItems))
-            ?StreamOffer.tryParse(raw),
-      ];
-      final tlsPort = tlsRaw is int && tlsRaw > 0 && tlsRaw < 65536 ? tlsRaw : null;
-      if (offerId is! String ||
-          fromId is! String ||
-          fromName is! String ||
-          port is! int ||
-          token is! String ||
-          rawItems is! List ||
-          offerId.isEmpty ||
-          offerId.length > 64 ||
-          token.length < 8 ||
-          token.length > 64 ||
-          port < 1 ||
-          port > 65535 ||
-          rawItems.length + streams.length > maxOfferItems) {
-        return Response(400, body: 'bad request');
-      }
-      final items = <OfferItem>[];
-      for (final raw in rawItems) {
-        final it = OfferItem.tryParse(raw);
-        if (it != null) items.add(it);
-      }
-      if (items.length != rawItems.length) {
-        return Response(400, body: 'invalid items');
-      }
-      // Optional and lenient: a bad field is no playlist, the offer stays valid.
-      final playlist = OfferPlaylist.tryParse(
-        body['playlist'],
-        itemIds: {for (final i in items) i.id},
-        streamKeys: {for (final s in streams) s.key},
-      );
-      // Shadow rows exist only inside a valid playlist (D-761); the receiver sees them with the other streams.
-      final shadow = playlist?.shadow ?? const <StreamOffer>[];
-      if (rawItems.length + streams.length + shadow.length > maxOfferItems) return Response(400, body: 'bad request');
-      if (rawItems.isEmpty && streams.isEmpty && shadow.isEmpty) return Response(400, body: 'bad request');
-      if (incoming.containsKey(offerId)) {
-        return Response(409, body: 'duplicate');
-      }
-      if (!exempt) times.add(_now());
-      final offer = IncomingOffer(
-        offerId: offerId,
-        fromId: fromId,
-        // The name is only a label; it is shown, never trusted.
-        fromName: fromName.length > 60 ? fromName.substring(0, 60) : fromName,
-        // Where to pull from: the observed address, not a claimed one.
-        fromHost: ip,
-        fromPort: port,
-        fromTlsPort: tlsPort,
-        callerFingerprint: callerFingerprint(r),
-        token: token,
-        items: items,
-        streams: [...streams, ...shadow],
-        playlist: playlist,
-        receivedAt: _now(),
-      );
-      incoming[offerId] = offer;
-      notify();
-      AppLog.i('offer: ${items.length} items from $ip');
-      onIncoming?.call(offer);
-      return Response(202,
-          body: jsonEncode({'status': 'pending'}),
-          headers: {'content-type': 'application/json'});
-    });
-
-    // Receiver: the sender withdraws a pending offer.
-    router.post('/<id>/cancel', (Request r, String id) {
-      final o = incoming[id];
-      if (o == null) return Response.notFound('not found');
-      if (!_tokenOk(o.token, r.headers['x-token'])) {
-        return Response(401, body: 'unauthorized');
-      }
-      if (o.status == OfferStatus.pending) {
-        o.status = OfferStatus.cancelled;
-        onCancelled?.call(o);
-      }
-      notify();
-      return Response.ok('ok');
-    });
-
-    OutgoingOffer? authorised(Request r, String id) {
-      final o = outgoing[id];
-      if (o == null || !_tokenOk(o.token, r.headers['x-token'])) return null;
-      return o;
+  /// Receiver: someone offers files.
+  Future<Response> _onOffer(Request r, String Function(Request)? clientIp) async {
+    final ip = _ip(r, clientIp);
+    if (!isLocalNetworkAddress(ip, allowLoopback: allowLoopback)) {
+      AppLog.w('offer: refused non-local $ip');
+      return Response.forbidden('local network only');
     }
-
-    // Sender: the receiver answers.
-    router.post('/<id>/accept', (Request r, String id) {
-      expire();
-      final o = authorised(r, id);
-      if (o == null) return Response(401, body: 'unauthorized');
-      if (o.status != OfferStatus.pending) {
-        return Response(409, body: 'not pending');
+    expire();
+    final times = _recent.putIfAbsent(ip, () => []);
+    final cutoff = _now().subtract(const Duration(minutes: 1));
+    times.removeWhere((t) => t.isBefore(cutoff));
+    final pending =
+        incoming.values.where((o) => o.status == OfferStatus.pending).length;
+    final limited = times.length >= maxOffersPerMinute || pending >= maxPendingIncoming;
+    Object? body;
+    // Over the limits only the next part of a playlist already being received gets in (D-762).
+    var exempt = false;
+    try {
+      body = jsonDecode(await r.readAsString());
+      final b = body;
+      final pl = b is Map ? b['playlist'] : null;
+      if (limited && b is Map && pl is Map) {
+        final fromId = b['fromId'], key = pl['key'], part = pl['part'], parts = pl['parts'];
+        exempt = fromId is String &&
+            key is String &&
+            part is int &&
+            parts is int &&
+            (acceptsPart?.call(fromId, ip, callerFingerprint(r), key, part, parts) ?? false);
       }
-      o.status = OfferStatus.accepted;
-      _touch(o);
-      notify();
-      return Response.ok('ok');
-    });
+    } on FormatException {
+      return limited ? Response(429, body: 'too many offers') : Response(400, body: 'bad json');
+    }
+    if (limited && !exempt) return Response(429, body: 'too many offers');
+    if (body is! Map) return Response(400, body: 'bad request');
+    final offerId = body['offerId'], fromId = body['fromId'];
+    final fromName = body['fromName'], port = body['port'];
+    final token = body['token'], rawItems = body['items'];
+    final tlsRaw = body['tlsPort'];
+    // Optional and lenient: a bad entry is skipped, an absent list is no streams.
+    final rawStreams = body['streams'];
+    final streams = <StreamOffer>[
+      if (rawStreams is List)
+        for (final raw in rawStreams.take(maxOfferItems))
+          ?StreamOffer.tryParse(raw),
+    ];
+    final tlsPort = tlsRaw is int && tlsRaw > 0 && tlsRaw < 65536 ? tlsRaw : null;
+    if (offerId is! String ||
+        fromId is! String ||
+        fromName is! String ||
+        port is! int ||
+        token is! String ||
+        rawItems is! List ||
+        offerId.isEmpty ||
+        offerId.length > 64 ||
+        token.length < 8 ||
+        token.length > 64 ||
+        port < 1 ||
+        port > 65535 ||
+        rawItems.length + streams.length > maxOfferItems) {
+      return Response(400, body: 'bad request');
+    }
+    final items = <OfferItem>[];
+    for (final raw in rawItems) {
+      final it = OfferItem.tryParse(raw);
+      if (it != null) items.add(it);
+    }
+    if (items.length != rawItems.length) {
+      return Response(400, body: 'invalid items');
+    }
+    // Optional and lenient: a bad field is no playlist, the offer stays valid.
+    final playlist = OfferPlaylist.tryParse(
+      body['playlist'],
+      itemIds: {for (final i in items) i.id},
+      streamKeys: {for (final s in streams) s.key},
+    );
+    // Shadow rows exist only inside a valid playlist (D-761); the receiver sees them with the other streams.
+    final shadow = playlist?.shadow ?? const <StreamOffer>[];
+    if (rawItems.length + streams.length + shadow.length > maxOfferItems) return Response(400, body: 'bad request');
+    if (rawItems.isEmpty && streams.isEmpty && shadow.isEmpty) return Response(400, body: 'bad request');
+    if (incoming.containsKey(offerId)) {
+      return Response(409, body: 'duplicate');
+    }
+    if (!exempt) times.add(_now());
+    final offer = IncomingOffer(
+      offerId: offerId,
+      fromId: fromId,
+      // The name is only a label; it is shown, never trusted.
+      fromName: fromName.length > 60 ? fromName.substring(0, 60) : fromName,
+      // Where to pull from: the observed address, not a claimed one.
+      fromHost: ip,
+      fromPort: port,
+      fromTlsPort: tlsPort,
+      callerFingerprint: callerFingerprint(r),
+      token: token,
+      items: items,
+      streams: [...streams, ...shadow],
+      playlist: playlist,
+      receivedAt: _now(),
+    );
+    incoming[offerId] = offer;
+    notify();
+    AppLog.i('offer: ${items.length} items from $ip');
+    onIncoming?.call(offer);
+    return Response(202,
+        body: jsonEncode({'status': 'pending'}),
+        headers: {'content-type': 'application/json'});
+  }
 
-    router.post('/<id>/decline', (Request r, String id) {
-      final o = authorised(r, id);
-      if (o == null) return Response(401, body: 'unauthorized');
-      if (o.status == OfferStatus.pending) o.status = OfferStatus.declined;
-      notify();
-      return Response.ok('ok');
-    });
+  /// Receiver: the sender withdraws a pending offer.
+  Response _onCancel(Request r, String id) {
+    final o = incoming[id];
+    if (o == null) return Response.notFound('not found');
+    if (!_tokenOk(o.token, r.headers['x-token'])) {
+      return Response(401, body: 'unauthorized');
+    }
+    if (o.status == OfferStatus.pending) {
+      o.status = OfferStatus.cancelled;
+      onCancelled?.call(o);
+    }
+    notify();
+    return Response.ok('ok');
+  }
 
-    router.post('/<id>/done', (Request r, String id) {
-      final o = authorised(r, id);
-      if (o == null) return Response(401, body: 'unauthorized');
-      if (o.status == OfferStatus.accepted) o.status = OfferStatus.done;
-      _touch(o);
-      notify();
-      return Response.ok('ok');
-    });
+  OutgoingOffer? _authorised(Request r, String id) {
+    final o = outgoing[id];
+    if (o == null || !_tokenOk(o.token, r.headers['x-token'])) return null;
+    return o;
+  }
 
-    // Sender: the cover of one item of an accepted offer.
-    router.get('/<id>/cover/<n>', (Request r, String id, String n) async {
-      expire();
-      final o = authorised(r, id);
-      if (o == null) return Response(401, body: 'unauthorized');
-      if (o.status != OfferStatus.accepted) {
-        return Response.forbidden('offer not accepted');
-      }
-      _touch(o);
-      final itemId = int.tryParse(n);
-      final cover = itemId == null ? null : o.entries[itemId]?.coverPath;
-      if (cover == null) return Response.notFound('not found');
-      final file = File(cover);
-      if (!await file.exists()) return Response.notFound('not found');
-      return Response.ok(file.openRead(), headers: {
-        'content-type': cover.endsWith('.png') ? 'image/png' : 'image/jpeg',
-        'content-length': '${await file.length()}',
-      });
-    });
+  /// Sender: the receiver answers.
+  Response _onAccept(Request r, String id) {
+    expire();
+    final o = _authorised(r, id);
+    if (o == null) return Response(401, body: 'unauthorized');
+    if (o.status != OfferStatus.pending) {
+      return Response(409, body: 'not pending');
+    }
+    o.status = OfferStatus.accepted;
+    _touch(o);
+    notify();
+    return Response.ok('ok');
+  }
 
-    // Sender: stream one file of an accepted offer.
-    router.get('/<id>/file/<n>', (Request r, String id, String n) async {
-      expire();
-      final o = authorised(r, id);
-      if (o == null) return Response(401, body: 'unauthorized');
-      if (o.status != OfferStatus.accepted) {
-        return Response.forbidden('offer not accepted');
-      }
-      _touch(o);
-      final itemId = int.tryParse(n);
-      final entry = itemId == null ? null : o.entries[itemId];
-      if (entry == null) return Response.notFound('not found');
-      final file = File(entry.path);
-      if (!await file.exists()) return Response.notFound('not found');
-      return rangedFileResponse(r, file);
-    });
+  Response _onDecline(Request r, String id) {
+    final o = _authorised(r, id);
+    if (o == null) return Response(401, body: 'unauthorized');
+    if (o.status == OfferStatus.pending) o.status = OfferStatus.declined;
+    notify();
+    return Response.ok('ok');
+  }
 
-    return router;
+  Response _onDone(Request r, String id) {
+    final o = _authorised(r, id);
+    if (o == null) return Response(401, body: 'unauthorized');
+    if (o.status == OfferStatus.accepted) o.status = OfferStatus.done;
+    _touch(o);
+    notify();
+    return Response.ok('ok');
+  }
+
+  /// Sender: the cover of one item of an accepted offer.
+  Future<Response> _onCover(Request r, String id, String n) async {
+    expire();
+    final o = _authorised(r, id);
+    if (o == null) return Response(401, body: 'unauthorized');
+    if (o.status != OfferStatus.accepted) {
+      return Response.forbidden('offer not accepted');
+    }
+    _touch(o);
+    final itemId = int.tryParse(n);
+    final cover = itemId == null ? null : o.entries[itemId]?.coverPath;
+    if (cover == null) return Response.notFound('not found');
+    final file = File(cover);
+    if (!await file.exists()) return Response.notFound('not found');
+    return Response.ok(file.openRead(), headers: {
+      'content-type': cover.endsWith('.png') ? 'image/png' : 'image/jpeg',
+      'content-length': '${await file.length()}',
+    });
+  }
+
+  /// Sender: stream one file of an accepted offer.
+  Future<Response> _onFile(Request r, String id, String n) async {
+    expire();
+    final o = _authorised(r, id);
+    if (o == null) return Response(401, body: 'unauthorized');
+    if (o.status != OfferStatus.accepted) {
+      return Response.forbidden('offer not accepted');
+    }
+    _touch(o);
+    final itemId = int.tryParse(n);
+    final entry = itemId == null ? null : o.entries[itemId];
+    if (entry == null) return Response.notFound('not found');
+    final file = File(entry.path);
+    if (!await file.exists()) return Response.notFound('not found');
+    return rangedFileResponse(r, file);
   }
 }
 

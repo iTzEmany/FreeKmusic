@@ -3,16 +3,14 @@ import 'dart:io';
 import 'package:shelf/shelf.dart' show Handler;
 
 import '../../core/app_log.dart';
-import '../jam/jam_host.dart';
 import 'device_identity.dart';
 import 'discovery.dart';
 import 'offers.dart';
 
 /// What [HubServer.start] brought up; the owner keeps it until it stops it.
 class HubRunning {
-  const HubRunning({required this.service, required this.jam, required this.node, required this.discovery});
+  const HubRunning({required this.service, required this.node, required this.discovery});
   final OfferService service;
-  final JamHost jam;
   final OfferNode node;
   final LanDiscovery discovery;
 }
@@ -31,12 +29,12 @@ class HubServer {
   /// The identity is known (null = none could be made): the LAN client signs with it before the node starts.
   final void Function(DeviceIdentity? identity) identityLoaded;
 
-  /// Starts the node for [service] and [jam]. [routes] get the identity (null without one: plain HTTP only).
+  /// Starts the node for [service]; [disposeJam] ends the Jam endpoint when the owner went away meanwhile. [routes] get the identity (null without one: plain HTTP only).
   /// Null when the owner went away meanwhile (everything started is stopped again). Errors (busy port, TLS that does
   /// not start) go to the caller.
   Future<HubRunning?> start({
     required OfferService service,
-    required JamHost jam,
+    required void Function() disposeJam,
     required Map<String, Handler> extraRoutes,
     required Map<String, Handler> Function(DeviceIdentity identity) secureRoutes,
     String? speakerJamName,
@@ -69,9 +67,9 @@ class HubServer {
       await discovery.dispose();
       await node.stop();
       service.dispose();
-      jam.dispose();
+      disposeJam();
       return null;
     }
-    return HubRunning(service: service, jam: jam, node: node, discovery: discovery);
+    return HubRunning(service: service, node: node, discovery: discovery);
   }
 }
