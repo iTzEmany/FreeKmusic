@@ -7,6 +7,7 @@ Misurate il 2026-12-05 sul commit `00a9af2c` (branch `test/181-rete-di-sicurezza
 | `flutter analyze`: problemi | 0 | `flutter analyze` | 2026-12-05 | 00a9af2c |
 | File in `lib/` > 600 righe (esclusi `*.g.dart` e `l10n`) | 33 file | `find lib -name '*.dart' ! -name '*.g.dart' ! -name 'app_localizations*.dart' ! -path '*/l10n/*' -exec wc -l {} + \| awk '$2!="total" && $1>600' \| wc -l` | 2026-12-05 | 00a9af2c |
 | File più grande | `lib/services/audio/codecore_audio_handler.dart`, 2475 righe | `find lib -name '*.dart' ! -name '*.g.dart' ! -name 'app_localizations*.dart' ! -path '*/l10n/*' -exec wc -l {} + \| grep -v ' total$' \| sort -rn \| head -n 1` | 2026-12-05 | 00a9af2c |
+| `codecore_audio_handler.dart` dopo i 5 passi della fase 202 (ListenTracker, EpisodeBookmarks, RadioSession, KaraokeLink, PlayableFinder) | 2093 righe (da 2475; i cinque collaboratori: 828 righe in tutto) | `wc -l lib/services/audio/codecore_audio_handler.dart` | 2026-12-08 | 87bd1401 |
 | Metodi `build` > 150 righe | 15 file | `dart tool/import_cycles.dart --all \| grep -c '^build '` | 2026-12-05 | eb39a1b1 |
 | Cicli di import | fra file: 12 (399 archi dentro i cicli); fra cartelle di `services/`: 1 (43 archi) | `dart tool/import_cycles.dart` | 2026-12-05 | eb39a1b1 |
 | Catch muti | 0 | `perl -0ne '$n++ while /catch \(\w+\)\s*\{\s*\}/g; END{print $n+0}' $(find lib -name '*.dart')` | 2026-12-05 | 00a9af2c |

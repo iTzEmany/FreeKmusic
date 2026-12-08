@@ -14,6 +14,7 @@ Lo stack audio, la coda (`PlayQueue`) con il blocco dell'utente, shuffle e ripet
 | Finestra del prossimo | `services/audio/next_window.dart` (`NextWindow`: `refresh`, `consume`, `invalidate`) |
 | Coda | `services/audio/play_queue.dart` (`PlayQueue`) |
 | Handler | `services/audio/codecore_audio_handler.dart` (`CodecoreAudioHandler extends BaseAudioHandler with SeekHandler`) |
+| Collaboratori del handler (fase 202) | `services/audio/listen_tracker.dart`, `episode_bookmarks.dart`, `radio_session.dart`, `karaoke_link.dart`, `playable_finder.dart` (vedi «Collaboratori del handler») |
 | Persistenza | `services/audio/playback_persistence.dart` (`PlaybackPersistence`) |
 | Riprese | `services/audio/resume_point.dart` |
 | Voci online/radio | `services/audio/online_entries.dart` (`OnlineEntries`, `OnlineEntry`, `RadioEntry`) |
@@ -84,6 +85,20 @@ Regole del blocco:
 - `RadioFill` passa da `RadioGate`: `minGap` 1 min, pausa 15 min dopo un 429.
 - `SuggestionPool`, `SuggestionGate`, `SuggestionLog` e `DislikeStore` (`dislikes.json`) filtrano e ricordano i suggerimenti.
 - **Playlist intelligenti con brani simili (fase 164, D-756..D-758)**: `smartMixProvider` (gemello di `genreMixProvider`, `shuffle_plus_providers.dart`) mescola ai brani di `smartTracksProvider` righe online con `genreMix` (uno ogni 2, al massimo 9; stessi motivi di stop: Jam, rete a consumo, offline, yt-dlp mancante, troppe richieste). Semi solo dai brani della playlist; ogni candidato passa `genreMix(accept: …)` → `RadioFill.take`, dove `accept` è `onlineMatches(regole, YtResult)` (`services/library/rules/rule_online.dart`); il limite di brani della playlist conta solo quelli della libreria. Si ricalcola quando le regole cambiano. Regole di `onlineMatches`: si verificano artista e artista dell'album (il canale senza « - Topic» se mancano gli artisti), album, durata e testo libero (su titolo, artisti e album); album o durata mancanti nel risultato non si verificano; genere, anno, nazionalità, etichetta, bpm e i campi di sola libreria sono **ignorati**: contano come rispettati anche sotto «Non», e un `RuleAnd` di soli termini ignorati è ignorato; in un `RuleOr` un lato ignorato rende vera l'alternativa; `RuleNot` di un termine ignorato resta ignorato (il «Non» vale sull'insieme, non sul singolo termine). L'interruttore per playlist è `AppSettings.smartMixOff` (insieme di id col mix spento; acceso di base): fuori dalla sync (`kMergeSkippedKeys`) e dal ripristino completo (azzerato), voce tolta con la playlist; si salva con «Salva» dell'editor. Il Casuale+ della coda non cambia.
+
+### Collaboratori del handler (fase 202)
+
+`CodecoreAudioHandler` cede le responsabilità isolate a cinque classi che non conoscono il handler: ognuna riceve nel costruttore solo le funzioni che le servono (la «porta») e il handler ha gli stessi metodi pubblici di prima, che delegano. Timer e sottoscrizioni si fermano ancora in `dispose`.
+
+| Collaboratore | Cosa possiede | Porta (costruttore) |
+|---|---|---|
+| `ListenTracker` | il tempo davvero ascoltato del brano, la riga in `plays`, il contesto della lista (`playContext`, uuid) | `history`, `recordHistory`, `isPlaying`, `speed`, `now` |
+| `EpisodeBookmarks` | il punto di ripresa degli episodi, «ascoltato a mano», l'avviso a 95 % | `current`, `position`, `seeking`, `lengthOf`, `setResumePosition`, `onEpisodeHeard`, `onEpisodeResumed` |
+| `RadioSession` | le stazioni come coda, il testo «in onda», i nuovi tentativi dopo una caduta, la radio lasciata in pausa | `backend`, `queue`, `online`, `nowPlaying`, `queueRadio`, `loadToken`, `startList`, `publishLoading`, `goIdle`, `onFailure`, `onAirChanged`, `now` |
+| `KaraokeLink` | il file base che il brano suona e quello dato alla finestra gapless, `onInUse` per la cache | nessuna (stato puro: `set`, `advanced`, `clearNext`, `needsReload`) |
+| `PlayableFinder` | cosa può suonare: il file di una voce (`plainNextFile`, `nextFile`), il salto offline (`skipOffline`, `availableIndex`, `jumpToAvailable`, `offlineSkipTarget`), la ricerca «scaricato?» | `queue`, `tracks`, `current`, `online`, `preparer`, `libraryIdOf`/`libraryIdsOf`, `karaoke`, `karaokeSource`, `videoGate`, `loadToken`, `isQuiet`, `playWhenReady`, `stayStill`, `goIdle`, `loadCurrent`, `queueChanged`, `onFailure` |
+
+Un solo predicato a lotti, `playableAmong` (in `playable_finder.dart`), dice quali id della coda hanno un file senza rete: lo usano il salto offline (a blocchi di 200 voci) e `queueOfflineOutProvider` (F-101). `PlayQueue.items` e `keys` sono viste non modificabili, non copie (F-126): chi aspetta (`await`) tenendole ne fa prima una copia (`queueIds`, `queueKeys`, `availableIndex`, `removeTracks`). Il handler è sceso da 2475 a 2093 righe (`../refactor/audit-completo/misure.md`); i passi 6-10 sono la fase 203.
 
 ### Gapless e crossfade
 
@@ -181,6 +196,7 @@ Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95
 - **`PlayContextKind` solo in coda (fase 142)**: l'indice è salvato (prefs `lastContextKind`, `plays.context`); un valore sconosciuto (da una versione più nuova) si legge come `library` (`PlayContextKind.fromIndex`, usata da `playContextOf` e dalla ripresa). La daylist suona con `daylist`. Un indice sconosciuto letto come `library` viene riscritto come `library.index` alla prima ripresa della coda: il tipo originale si perde.
 - **Limite errori e ripristino a freddo (fase 135)**: il limite è `>=` (prima `>` lasciava 4 errori); ogni ramo che salta o mostra un errore in `_loadCurrent` (anche `_skipOffline`, `_jumpToAvailable`, `notInLibrary`) deve rispettare `cold`, e ogni ramo che esce senza caricare deve ripubblicare `idle` (altrimenti lo spinner resta acceso).
 - **Caricamento «interrotto» da nessuno (fase 161)**: con due `setFilePath`/`setAudioSource` ravvicinati mentre il player nativo si sta ancora attivando (il primo della sessione, es. doppio clic su una riga), just_audio resta incastrato: anche l'ultimo caricamento e tutti i successivi finiscono «Loading interrupted», finché non passa uno `stop()`. `JustAudioBackend._setSource` lo fa una volta (se nessun caricamento più recente è in corso) e il gestore non conta mai una `BackendException.interrupted` come brano non riproducibile (la ripete al massimo 2 volte, poi va a riposo).
+- **`PlayQueue.items` è una vista (fase 202, F-126)**: segue la coda. Un ciclo che toglie voci o un `await` a metà lettura deve partire da `List.of(queue.items)`; `queueIds` e `queueKeys` del handler restano copie.
 - **Promemoria karaoke**: `karaokeInUseProvider` riceve un Set nuovo a ogni brano; chi lo ascolta per un timer usa `.select((s) => s.isEmpty)` (fase 135).
 
 Dalle vecchie trappole (archivio `../storico/gotchas.md`):
