@@ -41,7 +41,7 @@ size lib/providers/move_providers.dart 656
 size lib/providers/player_providers.dart 1088
 size lib/providers/share_hub.dart 1183
 size lib/providers/shuffle_plus_providers.dart 604
-size lib/services/import/playlist_import_service.dart 1211
+size lib/services/import/playlist_import_service.dart 1014
 size lib/services/jam/jam_host.dart 734
 size lib/services/jam/remote/jam_bridge_host.dart 725
 size lib/services/jam/remote/jam_protocol.dart 1090

@@ -4,7 +4,6 @@ import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
-import '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
 import '../../data/repositories/import_repository.dart';
 import '../../data/repositories/playlist_repository.dart';
 import '../net/retry_policy.dart';
@@ -17,6 +16,8 @@ import 'exportify_reader.dart';
 import 'import_candidate.dart';
 import 'import_chain.dart';
 import 'import_crash.dart';
+import 'import_downloads.dart';
+import 'import_events.dart';
 import 'import_flags_store.dart';
 import 'import_matching.dart';
 import 'import_diff.dart';
@@ -27,51 +28,7 @@ import '../online/search/row_search.dart';
 import '../../data/library/track_matcher.dart';
 import '../../core/artist_key.dart';
 export '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
-
-const _tagPrefix = 'import:';
-
-String importTag(int importId, int rowIndex) =>
-    '$_tagPrefix$importId:$rowIndex';
-
-/// `(importId, rowIndex)` of a download tag made by [importTag], else null.
-(int, int)? parseImportTag(String? tag) {
-  if (tag == null || !tag.startsWith(_tagPrefix)) return null;
-  final parts = tag.substring(_tagPrefix.length).split(':');
-  if (parts.length != 2) return null;
-  final a = int.tryParse(parts[0]), b = int.tryParse(parts[1]);
-  return a == null || b == null ? null : (a, b);
-}
-
-enum ImportEventKind {
-  planned,
-  rateLimited,
-  network,
-  toolMissing,
-  toolOutdated,
-  failing,
-  completed,
-}
-
-class ImportEvent {
-  const ImportEvent(this.kind, this.importId);
-
-  final ImportEventKind kind;
-  final int importId;
-}
-
-/// What the engine is doing on one row that no status in the database says:
-/// searching it, or putting the playlist's tags and cover on the file.
-enum ImportStepKind { searching, enriching }
-
-/// The rows in a step, by (import id, row index).
-typedef ImportSteps = Map<(int, int), ImportStepKind>;
-
-/// The engine waits before it tries again: YouTube asked to slow down
-/// ([ImportEventKind.rateLimited]) or the network is gone ([ImportEventKind.network]).
-typedef ImportWait = ({ImportEventKind reason, DateTime until});
-
-/// A downloaded file this far (ms) from the CSV length is asked about.
-const durationMismatchMs = 10000;
+export 'import_events.dart';
 
 /// Turns the rows of a CSV into a playlist: links what the library already
 /// has, searches the rest, downloads it and puts it at its place.
@@ -112,6 +69,21 @@ class PlaylistImportService {
       Duration(minutes: 60),
     ],
   }) {
+    downloads = ImportDownloads(
+      imports: imports,
+      playlists: playlists,
+      flags: flags,
+      enqueue: enqueue,
+      trackIdForPath: trackIdForPath,
+      pathForVideo: pathForVideo,
+      applyTags: applyTags,
+      setStep: _setStep,
+      onLinked: (id) => _eta(id).rowDone(linked: true),
+      saveNow: saveNow,
+      trackDurationMs: trackDurationMs,
+      fetchCover: fetchCover,
+      enrichLater: enrichLater,
+    );
     matching = ImportMatching(
       imports: imports,
       youtube: youtube,
@@ -171,6 +143,7 @@ class PlaylistImportService {
   final List<Duration> networkBackoff, rateLimitBackoff;
 
   late final ImportMatching matching;
+  late final ImportDownloads downloads;
   final _events = StreamController<ImportEvent>.broadcast();
   late final StreamSubscription<DownloadItem> _sub;
   bool _looping = false;
@@ -595,7 +568,7 @@ class PlaylistImportService {
   Future<void> download(int importId, int rowIndex, YtResult result) async {
     final it = await imports.item(importId, rowIndex);
     if (it == null) return;
-    await _queueDownload(it.toRow(), importId, result);
+    await downloads.queue(it.toRow(), importId, result);
     final imp = await imports.get(importId);
     if (imp != null && imp.state != ImportStatus.running) {
       await imports.setStatus(importId, ImportStatus.running);
@@ -704,7 +677,7 @@ class PlaylistImportService {
     final row = item.toRow();
     final hit = library.find(row);
     if (hit != null) {
-      await _link(importId, row, hit.id);
+      await downloads.link(importId, row, hit.id);
       return;
     }
     final imp = await imports.get(importId);
@@ -722,7 +695,7 @@ class PlaylistImportService {
     // An export of this app names the stream (`stream:<key>`): saved as is, no search and no network.
     final key = item.location == null ? null : keyOfStreamPath(item.location!);
     if (key != null && isStreamKey(key)) {
-      await _queueDownload(
+      await downloads.queue(
         row,
         importId,
         streamResultOf(
@@ -738,7 +711,7 @@ class PlaylistImportService {
     // Approved in the plan screen: the choice is already made, no search.
     final approved = matching.approvedChoice(item);
     if (approved != null) {
-      await _queueDownload(
+      await downloads.queue(
         row,
         importId,
         approved.toYtResult(),
@@ -768,7 +741,7 @@ class PlaylistImportService {
             score: Value(decision.best!.score),
           );
         case MatchKind.sure:
-          await _queueDownload(
+          await downloads.queue(
             row,
             importId,
             decision.best!.result,
@@ -874,103 +847,6 @@ class PlaylistImportService {
     }
   }
 
-  Future<void> _link(int importId, ImportRow row, int trackId) async {
-    _eta(importId).rowDone(linked: true);
-    await imports.setItem(
-      importId,
-      row.index,
-      status: ImportItemStatus.linked,
-      trackId: Value(trackId),
-    );
-    final imp = await imports.get(importId);
-    if (imp != null) {
-      await playlists.placeImported(
-        imp.playlistId,
-        importId,
-        row.index,
-        trackId,
-      );
-    }
-  }
-
-  /// A streaming-mode import saved the row [trackId] instead of downloading: it gets what a
-  /// finished download gets (CSV tags, place in the playlist, cover, enrichment).
-  Future<void> _tagSaved(int importId, ImportRow row, int trackId) async {
-    final imp = await imports.get(importId);
-    try {
-      await applyTags(
-        trackId,
-        imp?.sourceKind == ytmAlbumSourceKind ? row.withTrackNumber(row.index + 1) : row,
-      );
-    } on Object catch (e, st) {
-      AppLog.w('import: could not apply CSV tags to saved track $trackId', e, st);
-    }
-    await _link(importId, row, trackId);
-    if (imp != null) await _coverFor(imp, row, trackId);
-    enrichLater?.call(trackId);
-  }
-
-  Future<void> _queueDownload(
-    ImportRow row,
-    int importId,
-    YtResult r, {
-    double? score,
-  }) async {
-    final existing = await pathForVideo(r);
-    if (existing != null) {
-      final id = await trackIdForPath(existing);
-      if (id != null) {
-        await _link(importId, row, id);
-        return;
-      }
-    }
-    // Without «scarica anche» the row is saved (streaming), with it the file is downloaded as always. A file
-    // the index has but no row (scan pending) cannot be saved as a stream: the download path links it.
-    final downloadToo = existing != null || await flags.wantsDownloadToo(importId);
-    final saved = downloadToo ? null : await saveNow?.call(r);
-    if (saved != null) {
-      await _tagSaved(importId, row, saved);
-      return;
-    }
-    if (!downloadToo && saveNow != null) {
-      AppLog.w('import: ${r.indexKey} could not be saved in streaming mode, item failed');
-      await imports.setItem(importId, row.index, status: ImportItemStatus.failed);
-      return;
-    }
-    final imp = await imports.get(importId);
-    final total = imp == null || !imp.numberFiles
-        ? 0
-        : await imports.maxRowIndexForPlaylist(imp.playlistId) + 1;
-    await imports.setItem(
-      importId,
-      row.index,
-      status: ImportItemStatus.queued,
-      videoId: Value(r.id),
-      candidates: const Value(null),
-      score: Value(score),
-    );
-    enqueue(
-      YtResult(
-        id: r.id,
-        title: r.title,
-        channel: r.channel,
-        duration: r.duration,
-        thumbnailUrl: r.thumbnailUrl,
-        artists: r.artists,
-        album: r.album,
-        source: r.source,
-        webpageUrl: r.webpageUrl,
-        downloadName: importDownloadName(
-          row,
-          number: imp?.numberFiles ?? false,
-          total: total,
-        ),
-        subdir: imp?.folderPath,
-      ),
-      importTag(importId, row.index),
-    );
-  }
-
   Future<void> _onSettled(DownloadItem item) async {
     final ref = parseImportTag(item.tag);
     if (ref == null || _disposed) return;
@@ -984,7 +860,7 @@ class PlaylistImportService {
         case DownloadStatus.done:
           _retries = 0;
           _eta(importId).rowDone();
-          await _finishDownload(imp, it, item.path);
+          await downloads.finish(imp, it, item.path);
         case DownloadStatus.failed
             when item.error == YtErrorKind.rateLimited &&
                 _waitBeforeRetry(ImportEventKind.rateLimited):
@@ -1026,79 +902,6 @@ class PlaylistImportService {
     } on Object catch (e, st) {
       AppLog.e('import: handling a finished download failed', e, st);
     }
-  }
-
-  Future<void> _finishDownload(
-    PlaylistImport imp,
-    PlaylistImportItem it,
-    String? path,
-  ) async {
-    final trackId = path == null ? null : await trackIdForPath(path);
-    if (trackId == null) {
-      await imports.setItem(
-        imp.id,
-        it.rowIndex,
-        status: ImportItemStatus.failed,
-      );
-      return;
-    }
-    _setStep(imp.id, it.rowIndex, ImportStepKind.enriching);
-    try {
-      await _tagAndPlace(imp, it, trackId);
-    } finally {
-      _setStep(imp.id, it.rowIndex, null);
-    }
-    enrichLater?.call(trackId);
-  }
-
-  /// The CSV tags, the place in the playlist, the length check and the cover.
-  Future<void> _tagAndPlace(
-    PlaylistImport imp,
-    PlaylistImportItem it,
-    int trackId,
-  ) async {
-    try {
-      // The rows of an album import are in the album's order: that is the track number.
-      await applyTags(
-        trackId,
-        imp.sourceKind == ytmAlbumSourceKind
-            ? it.toRow().withTrackNumber(it.rowIndex + 1)
-            : it.toRow(),
-      );
-    } on Object catch (e, st) {
-      AppLog.w('import: could not apply CSV tags to track $trackId', e, st);
-    }
-    await playlists.placeImported(imp.playlistId, imp.id, it.rowIndex, trackId);
-    // The file stays and the track stays in the playlist; a very different
-    // length just asks the user to confirm it was the right version.
-    final off = await _lengthIsOff(it, trackId);
-    await imports.setItem(
-      imp.id,
-      it.rowIndex,
-      status: off ? ImportItemStatus.review : ImportItemStatus.downloaded,
-      trackId: Value(trackId),
-      note: off ? const Value(ImportNote.lengthOff) : const Value.absent(),
-    );
-    await _coverFor(imp, it.toRow(), trackId);
-  }
-
-  Future<void> _coverFor(PlaylistImport imp, ImportRow row, int trackId) async {
-    if (imp.fetchCovers && fetchCover != null && row.album != null) {
-      try {
-        await fetchCover!(trackId, row);
-      } on Object catch (e, st) {
-        // A missing cover must never fail the import.
-        AppLog.w('import: cover lookup failed for "${row.title}"', e, st);
-      }
-    }
-  }
-
-  Future<bool> _lengthIsOff(PlaylistImportItem it, int trackId) async {
-    final want = it.durationMs;
-    final read = trackDurationMs;
-    if (want == null || want <= 0 || read == null) return false;
-    final got = await read(trackId);
-    return got != null && got > 0 && (got - want).abs() > durationMismatchMs;
   }
 
   /// The user confirms a downloaded file whose length differed from the CSV.
