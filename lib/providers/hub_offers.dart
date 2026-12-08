@@ -263,7 +263,8 @@ class HubOffers {
     }
   }
 
-  /// «done» to the sender, also when a file failed mid-way (D-848); informational only.
+  /// «done» to the sender, also when a file failed mid-way (D-848) except on a [LanException] (that path sends none);
+  /// informational only.
   Future<void> _sendDone(IncomingOffer o, LanClient client) async {
     try {
       await client.offerAction(o.fromHost, o.fromPort, o.offerId, 'done', o.token,

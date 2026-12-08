@@ -28,6 +28,7 @@ class _Client extends LanClient {
     int port,
     String pin, {
     CancelToken? cancel,
+    int? tlsPort,
   }) async => const [
     RemoteTrack(id: 1, title: 'Song', sizeBytes: 1, durationMs: 1, ext: 'mp3'),
   ];
