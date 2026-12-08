@@ -934,7 +934,7 @@ void main() {
     await settle();
     await play(3);
     host.finishAndAdvance(toTheEnd: false);
-    await settle();
+    await until(() => log.recent.any((r) => r.outcome == SuggestionOutcome.heard));
     final outcomes = log.recent.map((r) => r.outcome).toList();
     expect(
       outcomes.first,
@@ -1067,10 +1067,10 @@ void main() {
   test('radio requests are at least a minute apart', () async {
     adapter.status = 500; // unreadable: falls to the (empty) yt-dlp mix
     controller.start();
-    await settle();
+    await until(() => adapter.sent.isNotEmpty);
     final first = adapter.sent.length;
     controller.poke();
-    await settle();
+    await settle(); // negative wait: nothing more must be sent
     expect(adapter.sent.length, first);
   });
 
