@@ -172,16 +172,16 @@ class PlayerController {
   /// Only for the queue that was restored: [ids] must still be the source (the
   /// user may have started another one while it loaded).
   void restoreListKey(String key, List<int> ids) {
-    if (key != libraryListKey || !listEquals(_handler.sourceIds, ids)) return;
+    if (key != libraryListKey || !listEquals(_handler.sourceIds?.map((q) => q.value).toList(), ids)) return;
     _listKey = key;
-    _listKeySource = _handler.sourceIds;
+    _listKeySource = _handler.sourceIds?.map((q) => q.value).toList();
   }
 
   /// Is the list [key] the one playing? A key is the page's own (a Play that
   /// passed it, also a row tap of a playlist page) or the hash of the list's
   /// ids ([listKeyOf]), so a row tap of the other pages counts too (D-534).
   bool isPlayingList(Object key) {
-    final src = _handler.sourceIds;
+    final src = _handler.sourceIds?.map((q) => q.value).toList();
     if (src == null) return false;
     // The Home's lock survives what only shrinks or reorders its queue (a track
     // removed, the queue given back after a Jam): the same logical queue.
@@ -274,9 +274,9 @@ class PlayerController {
     _stopSimilar();
     _handler.setPlayContext(context?.kind.index, context?.name, context?.uuid);
     _requestNotificationPermissionOnce();
-    final load = _handler.playQueue(ids, at);
+    final load = _handler.playQueue([for (final i in ids) QueueId(i)], at);
     _listKey = listKey;
-    _listKeySource = _handler.sourceIds;
+    _listKeySource = _handler.sourceIds?.map((q) => q.value).toList();
     if (plus != null) setShufflePlus?.call(plus);
     if (shuffle != null) await setShuffle(shuffle);
     await load;
@@ -360,7 +360,7 @@ class PlayerController {
             i.track?.id ?? (await _idOf(i.online!, seedTitle: i.seedTitle))!;
         ids.add(id);
         final seed = i.seedTitle;
-        if (i.track == null && seed != null && isOnlineId(id)) {
+        if (i.track == null && seed != null && QueueId(id).isOnline) {
           suggested.add((i.online!, seed));
         }
       }
@@ -409,12 +409,12 @@ class PlayerController {
   /// false when there is none (D-364). A failure is logged and still answers
   /// true: something was there to play, so the caller must not start another.
   Future<bool> resumeLastQueue() async {
-    final ids = List.of(_handler.queueIds);
+    final ids = [for (final q in _handler.queueIds) q.value];
     if (ids.isEmpty) return false;
     if (inJam) return true; // the Jam queue is shared (D-89)
     try {
       final stations = [
-        for (final i in ids) _handler.online?.radioOf(i)?.station,
+        for (final i in ids) _handler.online?.radioOf(QueueId(i))?.station,
       ];
       if (stations.every((s) => s != null)) {
         await playStations(
@@ -464,7 +464,7 @@ class PlayerController {
   Future<void> removeFromQueue(int index) => _handler.removeFromQueue(index);
   Future<void> removeTracks(Set<int> ids) => _handler.removeTracks(ids);
   void putBackInQueue(int index, int id, {required bool user}) =>
-      _handler.putBackInQueue(index, id, user: user);
+      _handler.putBackInQueue(index, QueueId(id), user: user);
   void reorderQueue(int from, int to) {
     _handler.moveInQueue(from, to);
   }
@@ -479,7 +479,7 @@ class PlayerController {
 
   Future<JamAddResult?> addToQueue(int trackId) async {
     if (inJam) return addToJam?.call([trackId]);
-    _handler.addToQueue(trackId);
+    _handler.addToQueue(QueueId(trackId));
     return null;
   }
 
@@ -493,7 +493,7 @@ class PlayerController {
       r,
       seedTitle: seedTitle,
       suggested: seedTitle != null,
-    );
+    )?.value;
   }
 
   /// Plays [id] alone, with the search context (empty queue, or radio: no stations to insert among).
@@ -521,7 +521,7 @@ class PlayerController {
     if (_handler.queueIds.isEmpty || _handler.isRadio) return _playAlone(id);
     _requestNotificationPermissionOnce();
     // insertAt puts it past the user block; the jump then keeps the block right after it.
-    final at = _handler.insertAt(_handler.currentIndex + 1, id);
+    final at = _handler.insertAt(_handler.currentIndex + 1, QueueId(id));
     await _handler.skipToQueueItem(at);
   }
 
@@ -613,7 +613,7 @@ class PlayerController {
   Future<int?> _similarId(YtResult r, String seedTitle) async {
     final lib = await libraryIdOf?.call(r) ?? await libraryMatchIdOf?.call(r);
     return lib ??
-        _handler.online?.register(r, seedTitle: seedTitle, suggested: true);
+        _handler.online?.register(r, seedTitle: seedTitle, suggested: true).value;
   }
 
   /// In a Jam: before any id lookup (library and negative ids mean nothing to guests); returns once accepted.
@@ -629,7 +629,7 @@ class PlayerController {
   /// user block, in call order (the id lookups of [appendOnline] would interleave otherwise).
   Future<void> _append(Future<int?> Function() id) => _appendTail = _appendTail.then((_) async {
         final n = await id();
-        if (n != null) _handler.insertAt(_handler.queueIds.length, n);
+        if (n != null) _handler.insertAt(_handler.queueIds.length, QueueId(n));
       });
 
   Future<void> appendTrack(int trackId) async {
@@ -650,7 +650,7 @@ class PlayerController {
     final id = await _idOrLog(r);
     if (id == null) return;
     if (_handler.isRadio) return _playAlone(id);
-    _handler.addToQueue(id);
+    _handler.addToQueue(QueueId(id));
   }
 
   Future<void> setVolume(double v) {
@@ -799,8 +799,8 @@ Future<ShufflePlusBlock?> plusAllowedNow(Ref ref, {List<int>? ids}) async {
   try {
     final h = ref.read(audioHandlerProvider);
     // Suggestions of a genre or smart mix are not songs of its list.
-    final all = [for (final i in ids ?? h.sourceIds ?? h.queueIds) if (h.online?[i]?.suggested != true) i];
-    final local = await ref.read(trackRepositoryProvider).getByIdsLight([for (final i in all) if (!isOnlineId(i)) i]);
+    final all = [for (final i in ids ?? (h.sourceIds ?? h.queueIds).map((q) => q.value)) if (h.online?[QueueId(i)]?.suggested != true) i];
+    final local = await ref.read(trackRepositoryProvider).getByIdsLight([for (final i in all) if (!QueueId(i).isOnline) i]);
     return plusAllowed(
       queueIds: all,
       jam: ref.read(jamProvider).active,
@@ -833,7 +833,7 @@ final shadowWaitProvider = StreamProvider.autoDispose.family<ShadowWait, int>((
 ) {
   final h = ref.watch(audioHandlerProvider);
   final phases = h.preparer?.phases;
-  final key = h.online?.entryOf(id)?.result.indexKey;
+  final key = h.online?.entryOf(QueueId(id))?.result.indexKey;
   final c = StreamController<ShadowWait>();
   var capped = false;
   void emit() {
@@ -1027,19 +1027,19 @@ final playerFailuresProvider = StreamProvider<PlaybackFailure>(
 final _shadowRowId = StreamProvider<int?>((ref) async* {
   final id = ref.watch(currentTrackProvider.select((t) => t.value?.id));
   final entries = ref.watch(onlineEntriesProvider);
-  if (entries == null || id == null || !isOnlineId(id)) {
+  if (entries == null || id == null || !QueueId(id).isOnline) {
     yield null;
     return;
   }
-  if (entries.entryOf(id) == null) {
+  if (entries.entryOf(QueueId(id)) == null) {
     yield null;
     return;
   }
   // Listen before the first yield: a bind in between must not be lost.
-  final out = StreamController<int?>()..add(entries.entryOf(id)?.trackId);
+  final out = StreamController<int?>()..add(entries.entryOf(QueueId(id))?.trackId);
   final sub = entries.bound
       .where((i) => i == id)
-      .listen((_) => out.add(entries.entryOf(id)?.trackId));
+      .listen((_) => out.add(entries.entryOf(QueueId(id))?.trackId));
   ref.onDispose(() {
     sub.cancel();
     out.close();
@@ -1065,7 +1065,7 @@ final currentShadowRowProvider = Provider<Track?>((ref) {
   final row = ref.watch(_shadowRowStream).value;
   final rowId = id == null
       ? null
-      : ref.watch(onlineEntriesProvider)?.entryOf(id)?.trackId;
+      : ref.watch(onlineEntriesProvider)?.entryOf(QueueId(id))?.trackId;
   return row != null && row.id == rowId ? row : null;
 });
 
@@ -1076,7 +1076,7 @@ final liveCurrentTrackProvider = StreamProvider<Track?>((ref) async* {
     yield null;
     return;
   }
-  if (!isOnlineId(id)) {
+  if (!QueueId(id).isOnline) {
     yield* ref.watch(trackRepositoryProvider).watchById(id);
     return;
   }
@@ -1084,5 +1084,5 @@ final liveCurrentTrackProvider = StreamProvider<Track?>((ref) async* {
   // shadow row; then the row's data (lyrics and trivia appear as enrichment
   // ends) under the entry's own negative id, so the online menus and cover keep working.
   final row = ref.watch(currentShadowRowProvider);
-  yield row?.copyWith(id: id) ?? ref.read(onlineEntriesProvider)?.trackOf(id);
+  yield row?.copyWith(id: id) ?? ref.read(onlineEntriesProvider)?.trackOf(QueueId(id));
 });

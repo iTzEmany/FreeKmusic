@@ -95,9 +95,9 @@ final streamEnrichTriggerProvider = Provider<StreamEnrichTrigger>((ref) {
     final t = ref.read(currentTrackProvider).value;
     final row = t == null
         ? null
-        : isOnlineId(t.id)
+        : t.queueId.isOnline
             // Not currentShadowRowProvider: read inside a listener it can still hold the previous track's row.
-            ? ref.read(onlineEntriesProvider)?.entryOf(t.id)?.trackId
+            ? ref.read(onlineEntriesProvider)?.entryOf(QueueId(t.id))?.trackId
             : t.kind == kStreamKind
                 ? t.id
                 : null;
@@ -128,7 +128,7 @@ final streamPromoterProvider = Provider<StreamPromoter>((ref) => StreamPromoter(
               ? downloadWorkDir()
               : (await resolveDownloadFolder(ref.read(folderRepositoryProvider), location: ref.read(settingsProvider).downloadLocation))!.$1
           : null,
-      onShadowMerged: (gone, keep) => ref.read(audioHandlerProvider).replaceQueueId(gone, keep),
+      onShadowMerged: (gone, keep) => ref.read(audioHandlerProvider).replaceQueueId(QueueId(gone), QueueId(keep)),
     ));
 
 /// Whether the device has a network now (always true off Android). AutoDispose: a missed
@@ -166,9 +166,9 @@ final queueOfflineOutProvider = FutureProvider.autoDispose<Set<int>?>((ref) asyn
   for (final t in queue) {
     if (playable.contains(t.id)) continue;
     final String? key;
-    if (isOnlineId(t.id)) {
-      key = online?.entryOf(t.id)?.result.indexKey;
-      if (key != null && online?.trackOf(t.id) == null && await hasFile(key)) continue; // playableAmong skips a track-less entry
+    if (t.queueId.isOnline) {
+      key = online?.entryOf(QueueId(t.id))?.result.indexKey;
+      if (key != null && online?.trackOf(QueueId(t.id)) == null && await hasFile(key)) continue; // playableAmong skips a track-less entry
     } else {
       key = t.kind == kStreamKind ? keyOfStreamPath(t.path) : null;
     }

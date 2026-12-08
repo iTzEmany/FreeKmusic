@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/l10n/app_localizations.dart';
@@ -110,7 +111,7 @@ void main() {
     addTearDown(t.view.reset);
     final h = await Harness.create(t, tracks: 3);
     final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
-    await t.runAsync(() => h.handler.playQueue([for (final r in rows!) r.id], 1));
+    await t.runAsync(() => h.handler.playQueue([for (final r in rows!) QueueId(r.id)], 1));
     await h.pump(t, const AppShell(), extraOverrides: extra);
     return h;
   }

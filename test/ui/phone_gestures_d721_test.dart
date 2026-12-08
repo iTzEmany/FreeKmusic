@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Contract D-721 (150.3): the phone gestures as they are TODAY. The refactor
 // of the desktop UI must leave each of them as it is. One short test per gesture.
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
@@ -125,7 +126,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 6);
     final all = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in all) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids, 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
     await h.pump(
       tester,
       Scaffold(body: QueueSheet(scrollController: ScrollController())),
@@ -202,7 +203,7 @@ void main() {
     final spy = _Spy();
     final h = await Harness.create(tester, tracks: 2);
     final all = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
-    await tester.runAsync(() => h.handler.playQueue([all.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(all.first.id)], 0));
     await h.pump(
       tester,
       const NowPlayingScreen(),

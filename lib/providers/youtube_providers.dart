@@ -35,6 +35,7 @@ import 'settings_providers.dart';
 import 'stream_providers.dart' show streamPromoterProvider;
 import 'yt_dlp_update_providers.dart' show locateYtDlp, ytDlpUpdateProvider;
 import 'ytm_catalog_providers.dart' show ytmCatalogProvider;
+import '../core/audio/queue_id.dart';
 
 /// The videos of a pasted playlist or channel address, read once per address.
 final playlistListingProvider =
@@ -270,10 +271,10 @@ class DownloadsNotifier extends Notifier<List<DownloadItem>> {
       final gone = id == null ? null : await tracks.mergeStreamRow(r.indexKey, id);
       if (id == null) return;
       await tracks.setVideoId(id, r.indexKey);
-      if (gone != null) ref.read(audioHandlerProvider).replaceQueueId(gone, id);
+      if (gone != null) ref.read(audioHandlerProvider).replaceQueueId(QueueId(gone), QueueId(id));
       // The entry now playing keeps streaming: point it at the library row, also when no shadow row existed.
       final online = ref.read(onlineEntriesProvider);
-      for (final e in online?.idsOf(r) ?? const <int>[]) {
+      for (final e in online?.idsOf(r) ?? const <QueueId>[]) {
         online!.bindRow(e, id);
       }
     } on Object catch (e, st) {

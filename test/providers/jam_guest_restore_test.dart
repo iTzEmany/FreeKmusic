@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -83,7 +84,7 @@ void main() {
     ]);
     addTearDown(c.dispose);
     // Restored paused, as at app start: the position stream stays silent.
-    await handler.restore(ids.take(3).toList(), 1, const Duration(minutes: 1));
+    await handler.restore([for (final i in ids.take(3).toList()) QueueId(i)], 1, const Duration(minutes: 1));
     await persistence.flush();
     c.read(jamProvider);
   });
@@ -94,7 +95,7 @@ void main() {
   Future<void> enterAndChange([JamRole role = JamRole.guest]) async {
     await c.read(jamProvider.notifier).debugBegin(role, jamState);
     // The Jam (or the app, meanwhile) leaves another queue behind.
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     // Whatever the disk holds now differs from the restored queue.
     await store.writePlayback(SavedPlayback(queueIds: [ids[3]], positionMs: 5000));
     backend.seeks.clear();
@@ -115,23 +116,23 @@ void main() {
     await c.read(jamProvider.notifier).end();
     expectBack();
     // The disk follows the player again.
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await c.read(playbackPersistenceProvider)!.flush();
     expect(store.readPlayback().queueIds, [ids[3]]);
   });
 
   test('a Jam that cannot start gives the queue and the disk back', () async {
     cacheFails = true;
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await store.writePlayback(SavedPlayback(queueIds: [ids[3]]));
-    await handler.restore(ids.take(3).toList(), 1, const Duration(minutes: 1));
+    await handler.restore([for (final i in ids.take(3).toList()) QueueId(i)], 1, const Duration(minutes: 1));
     backend.seeks.clear();
     await expectLater(
         c.read(jamProvider.notifier).debugBegin(JamRole.guest, jamState),
         throwsStateError);
     expect(c.read(jamProvider).phase, JamPhase.ended);
     expectBack();
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await c.read(playbackPersistenceProvider)!.flush();
     expect(store.readPlayback().queueIds, [ids[3]]);
   });
@@ -141,7 +142,7 @@ void main() {
     final h = p.hold(Duration.zero);
     p.release(Duration.zero);
     await h;
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await p.flush();
     expect(store.readPlayback().queueIds, [ids[3]]);
   });
@@ -167,7 +168,7 @@ void main() {
 
   test('a host keeps its own queue untouched and the disk free', () async {
     await c.read(jamProvider.notifier).debugBegin(JamRole.host, jamState);
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await c.read(jamProvider.notifier).debugFinish();
     expect(handler.queueIds, [ids[3]]);
     expect(store.readPlayback().queueIds, ids.take(3));
@@ -177,7 +178,7 @@ void main() {
 
   test('a restart mid-Jam finds the queue from before the Jam', () async {
     await c.read(jamProvider.notifier).debugBegin(JamRole.guest, jamState);
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await c.read(playbackPersistenceProvider)!.flush();
     final saved = store.readPlayback();
     expect(saved.queueIds, ids.take(3));
@@ -203,7 +204,7 @@ void main() {
     // Track 1 is already in the Jam, after the current one.
     await c.read(jamProvider.notifier).debugBegin(
         JamRole.guest, together([other, mine('${ids[1]}', id: 1)], 0));
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await c.read(jamProvider.notifier).end();
     expect(handler.queueIds, [ids[1], ids[2], ids[0]]);
     expect(handler.currentIndex, 0);
@@ -215,7 +216,7 @@ void main() {
     await c.read(jamProvider.notifier).debugBegin(
         JamRole.guest,
         together([for (final (n, i) in [ids[1], ids[2], ids[0]].indexed) mine('$i', id: n)], 2));
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await c.read(jamProvider.notifier).end();
     expectBack();
   });
@@ -230,7 +231,7 @@ void main() {
   });
 
   test('a host with an empty queue still has a feeder (suggestions)', () async {
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await c.read(jamProvider.notifier).debugBegin(JamRole.host, together(const [], -1));
     expect(c.read(jamProvider.notifier).debugFeeder, isNotNull);
   });

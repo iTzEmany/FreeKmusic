@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/favorite_collections_repository.dart';
@@ -70,7 +71,7 @@ void main() {
       (tester) async {
     _phone(tester);
     final h = await Harness.create(tester, tracks: 4);
-    await tester.runAsync(() => h.handler.playQueue([3, 4], 0)); // another list
+    await tester.runAsync(() => h.handler.playQueue([QueueId(3), QueueId(4)], 0)); // another list
     await h.pump(
         tester,
         const AlbumDetailScreen(

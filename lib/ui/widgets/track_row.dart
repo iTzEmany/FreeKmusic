@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show kStreamKind, isOnlineId;
+import '../../data/repositories/track_kinds.dart' show kStreamKind, TrackQueueId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
 import '../../core/platform.dart';
@@ -664,7 +664,7 @@ class LiveTrackRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (isOnlineId(track.id)) {
+    if (track.queueId.isOnline) {
       final online = OnlineQueueRow(
         track: track,
         onTap: onTap,

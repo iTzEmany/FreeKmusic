@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
@@ -25,7 +26,7 @@ Future<Harness> _shell(WidgetTester t) async {
   addTearDown(t.view.reset);
   final h = await Harness.create(t, tracks: 2);
   final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
-  await t.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+  await t.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
   await h.pump(t, const AppShell());
   await _settle(t);
   return h;

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -92,7 +93,7 @@ void main() {
   }
 
   test('a short episode is bookmarked while playing (a song of that length would not be)', () async {
-    await handler.playQueue([episodeId], 0);
+    await handler.playQueue([QueueId(episodeId)], 0);
     await at(const Duration(seconds: 5));
     expect(
       await saved(episodeId),
@@ -102,7 +103,7 @@ void main() {
     await at(const Duration(minutes: 3));
     expect(await saved(episodeId), const Duration(minutes: 3).inMilliseconds);
 
-    await handler.playQueue([songId], 0);
+    await handler.playQueue([QueueId(songId)], 0);
     await at(const Duration(minutes: 3));
     expect(await saved(songId), isNull);
   });
@@ -110,7 +111,7 @@ void main() {
   test(
     'an episode takes the length the player measures; a song keeps its own',
     () async {
-      await handler.playQueue([episodeId], 0);
+      await handler.playQueue([QueueId(episodeId)], 0);
       backend.durC.add(const Duration(minutes: 11));
       await settle();
       expect(
@@ -118,7 +119,7 @@ void main() {
         const Duration(minutes: 11).inMilliseconds,
       );
 
-      await handler.playQueue([songId], 0);
+      await handler.playQueue([QueueId(songId)], 0);
       backend.durC.add(const Duration(minutes: 3));
       await settle();
       expect((await repo.getById(songId))!.durationMs, ten);
@@ -128,7 +129,7 @@ void main() {
   test(
     'pausing keeps the exact place, and the next play starts 5 seconds earlier',
     () async {
-      await handler.playQueue([episodeId], 0);
+      await handler.playQueue([QueueId(episodeId)], 0);
       await at(const Duration(minutes: 4, seconds: 20));
       await handler.pause();
       await settle();
@@ -137,7 +138,7 @@ void main() {
         const Duration(minutes: 4, seconds: 20).inMilliseconds,
       );
 
-      await handler.playQueue([episodeId], 0);
+      await handler.playQueue([QueueId(episodeId)], 0);
       await settle();
       expect(backend.seeks.last, const Duration(minutes: 4, seconds: 15));
     },
@@ -146,7 +147,7 @@ void main() {
   test(
     'it counts as heard once, past 95 %, and the bookmark is cleared',
     () async {
-      await handler.playQueue([episodeId], 0);
+      await handler.playQueue([QueueId(episodeId)], 0);
       await at(const Duration(minutes: 9)); // 90 %
       expect(heard, isEmpty);
       await at(const Duration(minutes: 9, seconds: 40)); // 96.7 %
@@ -161,7 +162,7 @@ void main() {
   test(
     'playing it to the end counts as heard, even if no save came near the end',
     () async {
-      await handler.playQueue([episodeId, songId], 0);
+      await handler.playQueue([QueueId(episodeId), QueueId(songId)], 0);
       await at(const Duration(minutes: 2));
       // The last 15-second save was a while ago; then the end arrives.
       backend.posC.add(const Duration(minutes: 9, seconds: 59));
@@ -173,7 +174,7 @@ void main() {
   );
 
   test('music never reports anything, however it ends', () async {
-    await handler.playQueue([songId], 0);
+    await handler.playQueue([QueueId(songId)], 0);
     await at(const Duration(minutes: 9, seconds: 50));
     backend.stateC.add(BackendState.completed);
     await settle();
@@ -181,7 +182,7 @@ void main() {
   });
 
   test('another episode is reported on its own', () async {
-    await handler.playQueue([episodeId, otherEpisodeId], 0);
+    await handler.playQueue([QueueId(episodeId), QueueId(otherEpisodeId)], 0);
     await at(const Duration(minutes: 9, seconds: 50));
     await handler.skipToNext();
     await settle();
@@ -200,7 +201,7 @@ void main() {
       onError: (_) {},
       onEpisodeHeard: (_) => throw StateError('db closed'),
     );
-    await handler.playQueue([episodeId], 0);
+    await handler.playQueue([QueueId(episodeId)], 0);
     await at(const Duration(minutes: 9, seconds: 50));
     await handler.pause();
     await settle();
@@ -231,7 +232,7 @@ void main() {
     });
 
     test('plays from its address and keeps the bookmark', () async {
-      await handler.playQueue([remoteId], 0);
+      await handler.playQueue([QueueId(remoteId)], 0);
       await settle();
       expect(backend.loadedUris.single.uri, Uri.parse(url));
       expect(backend.loaded, isEmpty, reason: 'no file to open');
@@ -247,9 +248,9 @@ void main() {
         await (db.update(db.tracks)..where((t) => t.id.equals(remoteId))).write(
           const TracksCompanion(resumePositionMs: Value(20 * 60 * 1000)),
         );
-        await handler.playQueue([songId], 0);
+        await handler.playQueue([QueueId(songId)], 0);
         await settle();
-        await handler.playQueue([remoteId], 0);
+        await handler.playQueue([QueueId(remoteId)], 0);
         await settle();
         expect(backend.seeks.last, const Duration(minutes: 19, seconds: 55));
       },
@@ -267,7 +268,7 @@ void main() {
           repo,
           onError: failures.add,
         );
-        await handler.playQueue([remoteId, songId], 0);
+        await handler.playQueue([QueueId(remoteId), QueueId(songId)], 0);
         await settle();
         expect(
           failures.map((f) => f.reason),
@@ -315,18 +316,18 @@ void main() {
     test('the old track stops before the address is opened', () async {
       final spy = _SpyBackend();
       await fresh(with_: spy);
-      await handler.playQueue([songId], 0);
+      await handler.playQueue([QueueId(songId)], 0);
       await settle();
       await handler.play();
       await settle();
-      await handler.playQueue([remoteId], 0);
+      await handler.playQueue([QueueId(remoteId)], 0);
       await settle();
       expect(spy.playingAtLoadUri, isFalse);
     });
 
     test('a queue of remote episodes goes from one to the next, none prepared as a file', () async {
       final second = await remote('second');
-      await handler.playQueue([remoteId, second], 0);
+      await handler.playQueue([QueueId(remoteId), QueueId(second)], 0);
       await settle();
       await handler.skipToNext();
       await settle();
@@ -338,7 +339,7 @@ void main() {
     });
 
     test('repeat one plays the episode from its address again', () async {
-      await handler.playQueue([remoteId], 0);
+      await handler.playQueue([QueueId(remoteId)], 0);
       await handler.setRepeatMode(AudioServiceRepeatMode.one);
       await settle();
       await at(const Duration(minutes: 59));
@@ -350,7 +351,7 @@ void main() {
 
     test('a stream that ends early (the network went) keeps the place, is not heard and says so', () async {
       final failures = await fresh();
-      await handler.playQueue([remoteId, songId], 0);
+      await handler.playQueue([QueueId(remoteId), QueueId(songId)], 0);
       await settle();
       await at(const Duration(minutes: 5));
       backend.stateC.add(BackendState.completed);
@@ -366,7 +367,7 @@ void main() {
       'a stream that ends at its end is heard and forgets the place',
       () async {
         final failures = await fresh();
-        await handler.playQueue([remoteId], 0);
+        await handler.playQueue([QueueId(remoteId)], 0);
         await settle();
         await at(const Duration(minutes: 59, seconds: 50));
         backend.stateC.add(BackendState.completed);
@@ -379,7 +380,7 @@ void main() {
 
     test('a player error half way keeps the place and moves on with a message, not stuck', () async {
       final failures = await fresh();
-      await handler.playQueue([remoteId, songId], 0);
+      await handler.playQueue([QueueId(remoteId), QueueId(songId)], 0);
       await settle();
       await at(const Duration(minutes: 8));
       backend.stateC.add(BackendState.error);
@@ -393,7 +394,7 @@ void main() {
 
     test('a restored stream that played and was paused fails loudly afterwards, not in silence (D-679)', () async {
       final failures = await fresh();
-      await handler.restore([remoteId, songId], 0, Duration.zero);
+      await handler.restore([QueueId(remoteId), QueueId(songId)], 0, Duration.zero);
       await settle();
       await handler.play();
       await settle();
@@ -408,7 +409,7 @@ void main() {
     test('marked as heard by hand while playing: the place is forgotten and not written again', () async {
       final resumed = <int>[];
       await fresh(resumed: resumed.add);
-      await handler.playQueue([remoteId], 0);
+      await handler.playQueue([QueueId(remoteId)], 0);
       await settle();
       await at(const Duration(minutes: 5));
       await handler.pause();
@@ -432,7 +433,7 @@ void main() {
 
     test('marked as heard by hand and then as not heard: the place is written again and the end counts', () async {
       await fresh();
-      await handler.playQueue([remoteId], 0);
+      await handler.playQueue([QueueId(remoteId)], 0);
       await settle();
       handler.episodeHeardByHand(remoteId);
       handler.episodeUnheardByHand(remoteId);
@@ -459,7 +460,7 @@ void main() {
         test('an episode that cannot be opened keeps its bookmark and says «episode»', () async {
           backend.failing.add(url);
           final failures = await fresh();
-          await handler.playQueue([remoteId], 0);
+          await handler.playQueue([QueueId(remoteId)], 0);
           await settle();
           expect(failures.map((f) => f.reason), [
             PlaybackFailureReason.episodeUnavailable,
@@ -470,7 +471,7 @@ void main() {
         test('a seek that never arrives, then the failure: the bookmark is not the seek, nor 0:15', () async {
           final slow = _GatedSeekBackend();
           final failures = await fresh(with_: slow);
-          await handler.playQueue([remoteId], 0);
+          await handler.playQueue([QueueId(remoteId)], 0);
           await settle();
           slow.gate = Completer<void>();
           unawaited(handler.seek(const Duration(minutes: 46, seconds: 8)));
@@ -498,7 +499,7 @@ void main() {
           () async {
             final slow = _GatedSeekBackend();
             await fresh(with_: slow);
-            await handler.playQueue([remoteId], 0);
+            await handler.playQueue([QueueId(remoteId)], 0);
             await settle();
             await handler.seek(const Duration(minutes: 46, seconds: 8));
             slow.stateC.add(BackendState.playing);
@@ -537,7 +538,7 @@ void main() {
               resumePositionMs: const Value(30 * 60 * 1000),
             ),
           );
-      await handler.playQueue([ytm], 0);
+      await handler.playQueue([QueueId(ytm)], 0);
       await settle();
       expect(backend.loadedUris.single.uri.host, 'rr1.googlevideo.com');
       expect(backend.seeks.last, const Duration(minutes: 29, seconds: 55));
@@ -555,7 +556,7 @@ void main() {
     test('listening again to an episode marked as heard takes the mark away, once, and it can be heard again', () async {
       final resumed = <int>[];
       await fresh(resumed: resumed.add);
-      await handler.playQueue([remoteId], 0);
+      await handler.playQueue([QueueId(remoteId)], 0);
       await settle();
       await at(const Duration(minutes: 2));
       await at(const Duration(minutes: 3));

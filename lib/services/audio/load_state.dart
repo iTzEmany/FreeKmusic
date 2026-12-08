@@ -1,3 +1,4 @@
+import '../../core/audio/queue_id.dart';
 import '../../core/online/yt_types.dart';
 import '../../data/db/app_database.dart';
 import 'online_entries.dart';
@@ -99,7 +100,7 @@ class UrlSession {
   UrlSession(this.key, this.res, this.entry);
   final String key;
   final YtResult res;
-  final int? entry;
+  final QueueId? entry;
   int recoveries = 0; // after two the file is waited for
   bool recovering = false;
 }

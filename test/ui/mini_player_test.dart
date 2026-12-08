@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -24,7 +25,7 @@ Future<Harness> _shell(WidgetTester t, {double textScale = 1}) async {
   final h = await Harness.create(t, tracks: 2);
   final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
   await t.runAsync(
-      () => h.handler.playQueue(rows!.map((r) => r.id).toList(), 0));
+      () => h.handler.playQueue([for (final i in rows!.map((r) => r.id).toList()) QueueId(i)], 0));
   await h.pump(t, const AppShell(), textScale: textScale);
   await pumpUntil(t, () => find.descendant(of: find.byType(MiniPlayer), matching: find.text('Song 0')).evaluate().isNotEmpty,
       reason: 'the mini player shows the playing track');
@@ -49,7 +50,7 @@ void main() {
     final h = await Harness.create(t, tracks: 1);
     await t.runAsync(() => h.db.update(h.db.tracks).write(TracksCompanion(title: Value(longTitle))));
     final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
-    await t.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await t.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(t, const Scaffold(body: MiniPlayer()));
     await pumpUntil(t, () => find.widgetWithText(MarqueeText, longTitle).evaluate().isNotEmpty, reason: 'the long title shows');
     await t.pump(const Duration(milliseconds: 300));

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import '../support/suggestion_gate_fake.dart';
@@ -136,7 +137,7 @@ void main() {
       maxRegistering = max(maxRegistering, ++registering);
       await hold?.call();
       registering--;
-      return online.register(r, seedTitle: t, suggested: true);
+      return online.register(r, seedTitle: t, suggested: true).value;
     },
     onSuggested: (r, t) => suggested.add(r.id),
     onClosed: () => closed++,
@@ -244,7 +245,7 @@ void main() {
         return t;
       },
     );
-    await handler.playQueue([lib[0].id], 0);
+    await handler.playQueue([QueueId(lib[0].id)], 0);
   });
   tearDown(() async {
     player.dispose();
@@ -330,7 +331,7 @@ void main() {
   test('few songs after the current one: another block is asked', () async {
     final id = online.register(_r('s'));
     await handler.playQueue([id], 0);
-    final s = sessionFor(id, 's');
+    final s = sessionFor(id.value, 's');
     expect(await s.start(), isTrue);
     expect(handler.queueIds.length, 4);
     now = now.add(const Duration(minutes: 2));
@@ -351,7 +352,7 @@ void main() {
     () async {
       final id = online.register(_r('s'));
       await handler.playQueue([id], 0);
-      final s = sessionFor(id, 's');
+      final s = sessionFor(id.value, 's');
       await s.start();
       await handler.skipToQueueItem(2);
       await pumpEventQueue();
@@ -474,10 +475,10 @@ void main() {
     () async {
       final id = online.register(_r('s'));
       await handler.playQueue([id], 0);
-      final s = sessionFor(id, 's');
+      final s = sessionFor(id.value, 's');
       await s.start();
       await handler.skipToQueueItem(1); // the current entry is never swapped
-      expect(handler.replaceQueueId(id, lib[1].id), isTrue);
+      expect(handler.replaceQueueId(id, QueueId(lib[1].id)), isTrue);
       now = now.add(const Duration(minutes: 2));
       await handler.skipToQueueItem(2);
       await pumpEventQueue();
@@ -491,12 +492,12 @@ void main() {
   test('with a wait pending a new queue closes at once, once, and cancels the timer', () async {
     final id = online.register(_r('s'));
     await handler.playQueue([id], 0);
-    final s = sessionFor(id, 's');
+    final s = sessionFor(id.value, 's');
     await s.start();
     await handler.skipToQueueItem(2);
     await pumpEventQueue();
     expect(timers.single.isActive, isTrue); // inside the gap
-    await handler.playQueue([lib[0].id], 0);
+    await handler.playQueue([QueueId(lib[0].id)], 0);
     await pumpEventQueue();
     expect(s.closed, isTrue);
     expect(timers.single.isActive, isFalse);
@@ -509,11 +510,11 @@ void main() {
     () async {
       final id = online.register(_r('s'));
       await handler.playQueue([id], 0);
-      final s = sessionFor(id, 's');
+      final s = sessionFor(id.value, 's');
       await s.start();
       await handler.skipToQueueItem(2);
       await pumpEventQueue();
-      handler.insertAt(handler.queueIds.length, lib[0].id);
+      handler.insertAt(handler.queueIds.length, QueueId(lib[0].id));
       await handler.skipToQueueItem(3);
       await pumpEventQueue();
       expect(asked.length, 1);
@@ -529,7 +530,7 @@ void main() {
       await handler.playQueue([id], 0);
       var first = true;
       final s = sessionFor(
-        id,
+        id.value,
         's',
         hold: () {
           if (!first) return null;
@@ -552,13 +553,13 @@ void main() {
     final id = online.register(_r('s'));
     await handler.playQueue([id], 0);
     final gateOpen = Completer<void>();
-    final s = sessionFor(id, 's', hold: () => holdRegister?.future);
+    final s = sessionFor(id.value, 's', hold: () => holdRegister?.future);
     await s.start();
     now = now.add(const Duration(minutes: 2));
     holdRegister = gateOpen;
     await handler.skipToQueueItem(2); // starts a refill, stuck at its lookup
     await pumpEventQueue();
-    handler.insertAt(handler.queueIds.length, lib[0].id);
+    handler.insertAt(handler.queueIds.length, QueueId(lib[0].id));
     await handler.skipToQueueItem(3);
     await pumpEventQueue();
     gateOpen.complete();
@@ -572,7 +573,7 @@ void main() {
     () async {
       final id = online.register(_r('s'));
       await handler.playQueue([id], 0);
-      final s = sessionFor(id, 's', retryAfter: const Duration(minutes: 7));
+      final s = sessionFor(id.value, 's', retryAfter: const Duration(minutes: 7));
       await s.start();
       now = now.add(const Duration(minutes: 2));
       radioError = StateError('boom');
@@ -590,7 +591,7 @@ void main() {
     await handler.playQueue([id], 0);
     autoAdvance = true;
     failOnCall = 2;
-    final s = sessionFor(id, 's', block: 10, low: 20);
+    final s = sessionFor(id.value, 's', block: 10, low: 20);
     expect(await s.start(), isTrue); // 3 songs, then the second page fails
     await pumpEventQueue();
     expect(asked.length, 2); // low is huge, yet nothing more is asked now

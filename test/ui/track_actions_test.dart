@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -247,7 +248,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 4);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     await tester.runAsync(
-      () => h.handler.playQueue([for (final t in rows!) t.id], 1),
+      () => h.handler.playQueue([for (final t in rows!) QueueId(t.id)], 1),
     );
     await h.pump(
       tester,
@@ -262,7 +263,7 @@ void main() {
     expect(find.text('Song 3'), findsOneWidget);
 
     // «Svuota» drops everything after Song 1 (phase 187, D-865); «Annulla» is offered.
-    h.handler.addToQueue(rows!.first.id);
+    h.handler.addToQueue(QueueId(rows!.first.id));
     await _settle(tester);
     await tester.tap(find.text('Svuota'));
     await _settle(tester);
@@ -1081,7 +1082,7 @@ void main() {
     await h.dispose(tester);
 
     h = await openDownloaded(tester);
-    await tester.runAsync(() => h.handler.playQueue([1], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(1)], 0));
     ProviderScope.containerOf(tester.element(find.text('Aggiungi a playlist…'))).invalidate(downloadIndexProvider); // rebuilds the menu
     await _settle(tester);
     expect(find.text('Libera spazio', skipOffstage: false), findsNothing, reason: 'it is playing');

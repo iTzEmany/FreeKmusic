@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
@@ -60,7 +61,7 @@ void main() {
     Future<String> status() async => (await prop('PlaybackStatus') as DBusString).value;
 
     expect(await status(), 'Stopped');
-    await handler.playQueue([1, 2], 0);
+    await handler.playQueue([QueueId(1), QueueId(2)], 0);
     await _until(status, 'Playing');
     expect(await status(), 'Playing');
     final meta = (await prop('Metadata') as DBusDict).children;

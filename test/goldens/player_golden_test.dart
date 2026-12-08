@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Golden tests of the player states of phase 81: nothing playing, streamed
 // cards waiting, queue with suggestions on their way. Linux only.
 //   flutter test --update-goldens test/goldens/player_golden_test.dart
@@ -28,7 +29,7 @@ class _Pending extends ShufflePlusPendingNotifier {
 
 /// The seed queue played to its end: nothing plays, the last queue is kept.
 Future<void> _endQueue(Shot s) => s.tester.runAsync(() async {
-  await s.h.handler.playQueue(s.seed.trackIds.take(3).toList(), 0);
+  await s.h.handler.playQueue([for (final i in s.seed.trackIds.take(3).toList()) QueueId(i)], 0);
   for (var i = 0; i < 3; i++) {
     await s.h.handler.skipToNext();
   }
@@ -90,7 +91,7 @@ void main() {
                 await s.h.store.writeSettings(
                   s.h.store.readSettings().copyWith(karaokeOn: true),
                 );
-                await s.h.handler.playQueue(s.seed.trackIds.take(3).toList(), 0);
+                await s.h.handler.playQueue([for (final i in s.seed.trackIds.take(3).toList()) QueueId(i)], 0);
               });
               await s.show(
                 const NowPlayingScreen(),
@@ -106,7 +107,7 @@ void main() {
           'queue_incoming',
           (tester) => withGoldenShot(tester, size, (s) async {
             await tester.runAsync(
-              () => s.h.handler.playQueue(s.seed.trackIds.take(5).toList(), 1),
+              () => s.h.handler.playQueue([for (final i in s.seed.trackIds.take(5).toList()) QueueId(i)], 1),
             );
             await s.show(
               Scaffold(body: QueueSheet(scrollController: ScrollController())),

@@ -8,6 +8,7 @@ import '../core/online/yt_types.dart';
 import 'database_providers.dart';
 import 'player_providers.dart';
 import 'youtube_providers.dart';
+import '../core/audio/queue_id.dart';
 
 const _prefix = 'addto:';
 final _id = RegExp(r'^[1-9][0-9]*$');
@@ -79,8 +80,8 @@ final pendingPlaylistAddsProvider = Provider<PendingPlaylistAdds>((ref) {
     replaceStream: (result, trackId) {
       final online = ref.read(onlineEntriesProvider);
       final handler = ref.read(audioHandlerProvider);
-      for (final old in online?.idsOf(result) ?? const <int>[]) {
-        handler.replaceQueueId(old, trackId);
+      for (final old in online?.idsOf(result) ?? const <QueueId>[]) {
+        handler.replaceQueueId(old, QueueId(trackId));
       }
     },
   );

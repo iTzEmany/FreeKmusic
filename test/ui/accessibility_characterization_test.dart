@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // System accessibility flags and large text: the flags are followed (D-14),
 // the text scale is capped at 2.0 (D-31), car mode stays usable at 200 %.
 import 'package:codecore/app.dart';
@@ -29,7 +30,7 @@ Future<Harness> _playing(WidgetTester tester) async {
   final ids = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!
       .map((t) => t.id)
       .toList();
-  await tester.runAsync(() => h.handler.playQueue(ids, 0));
+  await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
   return h;
 }
 

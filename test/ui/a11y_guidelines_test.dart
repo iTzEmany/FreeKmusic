@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Flutter's accessibility guidelines on the main screens, as they are TODAY
 // (38.6). Every failure is listed in an exception map, so the test is green now
 // and goes red when a NEW failure appears; phase 40 shrinks the maps.
@@ -96,7 +97,7 @@ void main() {
           final ids = (await tester.runAsync(
             () => h.db.select(h.db.tracks).get(),
           ))!.map((t) => t.id).toList();
-          await tester.runAsync(() => h.handler.playQueue(ids, 0));
+          await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
           await h.pump(
             tester,
             screen,

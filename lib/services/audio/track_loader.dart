@@ -96,7 +96,7 @@ class TrackLoader {
   /// Whether a load cut by something other than a newer request may be asked again (twice at most).
   final bool Function() takeInterruptedRetry;
   final void Function(LoadTiming? timing) setTiming;
-  final void Function(int id)? Function() onLanFailed;
+  final void Function(QueueId id)? Function() onLanFailed;
   final void Function(Track row)? Function() onStreamGone;
   final Future<String?> Function(Track track, String? streamKey)? Function() karaokeSource;
   final KaraokeVideoGate? Function() videoGate;
@@ -169,13 +169,13 @@ class TrackLoader {
   /// False when a newer load took over or the track is not there (already reported).
   /// A [Future] only when the library is read (a radio or LAN entry decides at once).
   FutureOr<bool> _chooseSource(LoadPlan plan, int id) {
-    final isOnline = isOnlineId(id);
-    final entry = isOnline ? online()?.entryOf(id) : null;
+    final isOnline = QueueId(id).isOnline;
+    final entry = isOnline ? online()?.entryOf(QueueId(id)) : null;
     plan.id = id;
     plan.isOnline = isOnline;
-    plan.radio = isOnline ? online()?.radioOf(id) : null;
-    plan.lan = isOnline ? online()?.lanOf(id) : null;
-    if (isOnline && entry == null) return _chosen(plan, null, null, online()?.trackOf(id));
+    plan.radio = isOnline ? online()?.radioOf(QueueId(id)) : null;
+    plan.lan = isOnline ? online()?.lanOf(QueueId(id)) : null;
+    if (isOnline && entry == null) return _chosen(plan, null, null, online()?.trackOf(QueueId(id)));
     return _lookupTrack(plan, id, entry);
   }
 
@@ -185,7 +185,7 @@ class TrackLoader {
     final libTrack = libId == null ? null : await tracks.getById(libId);
     final track =
         libTrack ??
-        (plan.isOnline ? online()?.trackOf(id) : await tracks.getById(id));
+        (plan.isOnline ? online()?.trackOf(QueueId(id)) : await tracks.getById(id));
     return _chosen(plan, libTrack == null ? entry : null, libTrack, track);
   }
 
@@ -367,7 +367,7 @@ class TrackLoader {
     AppLog.w('load failed: ${e.message}');
     if (lan != null) {
       ls.deadLanHosts.add(lan.uri.authority);
-      onLanFailed()?.call(plan.id);
+      onLanFailed()?.call(QueueId(plan.id));
     }
     if (station != null) {
       radio.loadFailed(station, token);

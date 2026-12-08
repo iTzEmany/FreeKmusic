@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Golden tests of the main screens at 100 % and 150 % text, phone and desktop.
 // Generated and compared on Linux only (fonts and rasterisation differ elsewhere).
 //   flutter test --update-goldens test/goldens     # after an intended change
@@ -151,7 +152,7 @@ void main() {
                             resumePositionMs: const Value(60000),
                             lastPlayedAt: Value(1000 + i)));
                   }
-                  await s.h.handler.playQueue(s.seed.trackIds.take(6).toList(), 2);
+                  await s.h.handler.playQueue([for (final i in s.seed.trackIds.take(6).toList()) QueueId(i)], 2);
                 });
                 // Taller than the usual phone so the fan clears the dock.
                 tester.view.physicalSize = const Size(360, 1150) * size.dpr;
@@ -191,7 +192,7 @@ void main() {
             }));
 
         testWidgets('now_playing', (tester) => withGoldenShot(tester, size, (s) async {
-              await tester.runAsync(() => s.h.handler.playQueue(s.seed.trackIds, 12));
+              await tester.runAsync(() => s.h.handler.playQueue([for (final i in s.seed.trackIds) QueueId(i)], 12));
               await s.show(const NowPlayingScreen(), textScale: scale);
               await s.expectGolden('${tag}_now_playing.png');
             }));
@@ -443,7 +444,7 @@ void main() {
               await (s.h.db.update(s.h.db.tracks)..where((t) => t.id.equals(id))).write(
                   TracksCompanion(resumePositionMs: const Value(60000), lastPlayedAt: Value(1000 + i)));
             }
-            await s.h.handler.playQueue(s.seed.trackIds.take(6).toList(), 2);
+            await s.h.handler.playQueue([for (final i in s.seed.trackIds.take(6).toList()) QueueId(i)], 2);
           });
           tester.view.physicalSize = const Size(360, 1150) * s.size.dpr;
           await s.show(const AppShell(),

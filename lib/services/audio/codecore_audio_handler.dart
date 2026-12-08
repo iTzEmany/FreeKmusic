@@ -154,7 +154,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The queue entry now playing (an online entry keeps its own id even when
   /// its library file plays).
-  int? get currentQueueId => _queue.currentId;
+  QueueId? get currentQueueId => switch (_queue.currentId) { final id? => QueueId(id), null => null };
 
   /// Told (without waiting) each time a radio station starts, not on a
   /// reconnection: the click Radio Browser asks for, the «last played» of a
@@ -173,7 +173,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   void Function(Track row)? onStreamGone;
 
   /// A LAN entry («Continua qui») could not be loaded or broke while playing; called once per failure.
-  void Function(int id)? onLanFailed;
+  void Function(QueueId id)? onLanFailed;
 
   /// The «Alta qualità» karaoke hook: the backing-track file to play instead of [track]'s own
   /// (null = the normal path). [streamKey] is the stream cache key for a streamed track.
@@ -403,9 +403,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     queueRadio: () => _queueRadio,
     loadToken: () => _ls.token,
     startList: (ids, index) {
-      _source = List.of(ids);
+      _source = [for (final q in ids) q.value];
       _ls.deadLanHosts.clear();
-      _queue.setItems(ids, startIndex: index);
+      _queue.setItems(_source!, startIndex: index);
       _queueController.add(null);
       return _loadChosen();
     },
@@ -425,7 +425,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The station playing now, if the current entry is a radio.
   RadioEntry? get _radioNow {
     final id = _current?.id;
-    return id == null || !isOnlineId(id) ? null : online?.radioOf(id);
+    return id == null || !QueueId(id).isOnline ? null : online?.radioOf(QueueId(id));
   }
 
   /// Whether the current entry is a live radio (no length, no seeking).
@@ -435,7 +435,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// error or while switching): navigation must not depend on `_current`.
   RadioEntry? get _queueRadio {
     final id = _queue.currentId;
-    return id == null ? null : online?.radioOf(id);
+    return id == null ? null : online?.radioOf(QueueId(id));
   }
 
   /// What the station says is on air, or null.
@@ -512,7 +512,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       (_current != null || _ls.loadBusy);
   /// A Jam or other remote transport owns playback.
   bool get hasRemote => _remote != null;
-  List<int> get queueIds => List.of(_queue.items); // a snapshot: callers await while holding it
+  List<QueueId> get queueIds => [for (final i in _queue.items) QueueId(i)]; // a snapshot: callers await while holding it
   List<int> get queueKeys => List.of(_queue.keys);
   int get currentIndex => _queue.currentIndex;
   int get userAhead => _queue.userAhead;
@@ -527,14 +527,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   List<int>? _source;
 
   /// The list playback was started from, if any.
-  List<int>? get sourceIds =>
-      _source == null ? null : List.unmodifiable(_source!);
+  List<QueueId>? get sourceIds => _source == null ? null : List.unmodifiable([for (final i in _source!) QueueId(i)]);
 
-  Future<void> playQueue(List<int> ids, int index) async {
+  Future<void> playQueue(List<QueueId> queue, int index) async {
     _radio.leaveMode();
-    _source = List.of(ids);
+    _source = [for (final q in queue) q.value];
     _ls.deadLanHosts.clear();
-    _queue.setItems(ids, startIndex: index, keepUser: true);
+    _queue.setItems(_source!, startIndex: index, keepUser: true);
     _queueController.add(null);
     await _loadChosen();
   }
@@ -575,7 +574,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Loads the queue paused, at [position] (used to resume after a restart).
-  Future<void> restore(List<int> ids, int index, Duration position, {int userAhead = 0}) => _restorer.restore(ids, index, position, userAhead: userAhead);
+  Future<void> restore(List<QueueId> ids, int index, Duration position, {int userAhead = 0}) => _restorer.restore([for (final q in ids) q.value], index, position, userAhead: userAhead);
 
   /// A podcast file's tags or the feed often carry a wrong length: once the
   /// player knows the real one, the library row takes it.
@@ -653,7 +652,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
           _current != null &&
           PlayableFinder.isRemoteEpisode(_current!)) {
         unawaited(_failures.onStreamCut());
-      } else if (!_ls.loadBusy && _current != null && online?.isLanId(_current!.id) == true) {
+      } else if (!_ls.loadBusy && _current != null && online?.isLanId(_current!.queueId) == true) {
         unawaited(_failures.onLanCut());
       }
       return;
@@ -734,7 +733,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _enterTrack(prepared);
     _karaoke.advanced(prepared.id);
     // An online entry joined from its cached file: plays count on its row.
-    final entry = online?.entryOf(prepared.id);
+    final entry = online?.entryOf(QueueId(prepared.id));
     if (entry != null) {
       unawaited(_streams.bindShadow(entry.result.indexKey, entry.id, _ls.token));
     }
@@ -849,7 +848,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     if (_playCounted || track == null || _state != BackendState.playing) return;
     // An online entry counts on its shadow row; radio has none (and no row yet).
-    final listenId = isOnlineId(track.id) ? _ls.shadowId : track.id;
+    final listenId = track.queueId.isOnline ? _ls.shadowId : track.id;
     if (listenId == null) return;
     final total = _duration;
     final half = total != null && total > Duration.zero && p * 2 >= total;
@@ -1099,7 +1098,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final playing = _state == BackendState.playing;
     // An online entry playing its library file goes with it, or it would reload.
     final qid = _queue.currentId;
-    final gone = currentGone && qid != null && isOnlineId(qid)
+    final gone = currentGone && qid != null && QueueId(qid).isOnline
         ? {...ids, qid}
         : ids;
     var removed = false;
@@ -1121,9 +1120,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Puts the online (or library) entry [id] at [index] of the play order;
   /// the current track keeps playing. Returns the index actually used.
-  int insertAt(int index, int id) {
+  int insertAt(int index, QueueId id) {
     if (_queue.isEmpty) _source = null;
-    final at = _queue.insertAt(index, id);
+    final at = _queue.insertAt(index, id.value);
     _queueController.add(null);
     unawaited(_refreshWindow());
     return at;
@@ -1132,7 +1131,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Swaps the stream entry [oldId] for the library track [newId] (it was
   /// downloaded) at the same place of the queue. The entry now playing keeps
   /// streaming. Returns whether anything changed.
-  bool replaceQueueId(int oldId, int newId) {
+  bool replaceQueueId(QueueId old, QueueId replacement) {
+    final oldId = old.value, newId = replacement.value;
     // A merged shadow row: its listens count on the kept row, and its online entries follow.
     if (_ls.shadowId == oldId) {
       _ls.shadowId = newId;
@@ -1155,8 +1155,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Takes the first occurrence of [id] out of the queue (not out of
   /// [sourceIds]); when it was the playing one the next is loaded.
-  Future<void> removeQueueId(int id) async {
-    final wasCurrent = _queue.removeId(id);
+  Future<void> removeQueueId(QueueId id) async {
+    final wasCurrent = _queue.removeId(id.value);
     _queueController.add(null);
     if (wasCurrent) {
       await _loader.loadCurrent(play: _state == BackendState.playing);
@@ -1200,16 +1200,16 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Undo of a queue removal: see [PlayQueue.putBack].
-  void putBackInQueue(int index, int id, {required bool user}) {
+  void putBackInQueue(int index, QueueId id, {required bool user}) {
     if (_queue.isEmpty) _source = null;
-    _queue.putBack(index, id, user: user);
+    _queue.putBack(index, id.value, user: user);
     _queueController.add(null);
     unawaited(_refreshWindow());
   }
 
-  void addToQueue(int trackId) {
+  void addToQueue(QueueId id) {
     if (_queue.isEmpty) _source = null;
-    _queue.enqueue(trackId);
+    _queue.enqueue(id.value);
     _queueController.add(null);
     unawaited(_refreshWindow());
   }

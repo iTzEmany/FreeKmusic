@@ -39,6 +39,7 @@ import 'smart_search_providers.dart' show smartSearchEngineProvider;
 import 'ytm_catalog_providers.dart' show ytmLanguageProvider;
 import 'stream_providers.dart';
 import 'youtube_providers.dart';
+import '../core/audio/queue_id.dart';
 
 export '../services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;
 export '../services/shuffle_plus/shuffle_mode.dart' show ShuffleMode;
@@ -112,11 +113,11 @@ class HandlerShuffleHost implements ShuffleHost {
   final CodecoreAudioHandler _h;
 
   @override
-  List<int> get queueIds => _h.queueIds;
+  List<int> get queueIds => [for (final q in _h.queueIds) q.value];
   @override
   int get currentIndex => _h.currentIndex;
   @override
-  List<int>? get sourceIds => _h.sourceIds;
+  List<int>? get sourceIds => _h.sourceIds?.map((q) => q.value).toList();
   @override
   bool get shuffleEnabled => _h.shuffleEnabled;
   @override
@@ -158,14 +159,13 @@ class HandlerShuffleHost implements ShuffleHost {
   Stream<PlaybackFailure> get failures => _failures;
   Stream<PlaybackFailure> _failures = const Stream.empty();
 
-  /// Failures come from the handler's `onError`, which `main` routes to
-  /// [playerErrorsProvider].
+  /// Failures come from the handler's `onError`, which `main` routes to [playerErrorsProvider].
   void listenFailures(Stream<PlaybackFailure> s) => _failures = s;
 
   @override
-  void insertAt(int index, int id) => _h.insertAt(index, id);
+  void insertAt(int index, int id) => _h.insertAt(index, QueueId(id));
   @override
-  Future<void> removeQueueId(int id) => _h.removeQueueId(id);
+  Future<void> removeQueueId(int id) => _h.removeQueueId(QueueId(id));
 }
 
 /// A suggestion is queued as soon as its stream address is known (D-352);
@@ -187,7 +187,7 @@ final shufflePlusEnrichProvider =
         final preparer = ref.read(streamPreparerProvider);
         final tracks = ref.read(trackRepositoryProvider);
         final end = DateTime.now().add(within);
-        for (var e = online?.entryOf(id); e != null; e = online?.entryOf(id)) {
+        for (var e = online?.entryOf(QueueId(id)); e != null; e = online?.entryOf(QueueId(id))) {
           final key = e.result.indexKey;
           final row = await tracks.streamRow(key);
           if (row != null) {

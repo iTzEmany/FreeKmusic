@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' show Random;
@@ -19,7 +20,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
-import 'package:codecore/data/repositories/track_kinds.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
 
@@ -76,7 +76,7 @@ void main() {
         return downloaded;
       },
     );
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
   });
   tearDown(() async {
     await handler.dispose();
@@ -100,7 +100,7 @@ void main() {
     final q = handler.queueIds;
     expect(q.length, 6);
     expect(q.sublist(0, 3), [ids[0], ids[1], ids[1]]);
-    expect(q[3] < 0 && q[5] < 0 && q[4] == ids[0], isTrue);
+    expect(q[3].value < 0 && q[5].value < 0 && q[4] == ids[0], isTrue);
     expect(handler.userAhead, 1);
   });
 
@@ -109,16 +109,16 @@ void main() {
     final q = handler.queueIds;
     expect(q.length, 3);
     expect([q[0], q[2]], ids);
-    expect(isOnlineId(q[1]), isTrue);
+    expect(QueueId(q[1].value).isOnline, isTrue);
     expect(handler.currentIndex, 1);
   });
 
   test('playOnline con un blocco suona il risultato online', () async {
     final c = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/c.mp3', title: 'Song c', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
-    handler.addToQueue(c);
+    handler.addToQueue(QueueId(c));
     await player.playOnline(_r('x'));
-    expect(isOnlineId(handler.queueIds[handler.currentIndex]), isTrue);
+    expect(QueueId(handler.queueIds[handler.currentIndex].value).isOnline, isTrue);
     expect(handler.queueIds[handler.currentIndex + 1], c, reason: 'the block stays right after');
     expect(handler.userAhead, 1);
   });
@@ -134,7 +134,7 @@ void main() {
   test('enqueueOnline goes right after the current track', () async {
     await player.enqueueOnline(_r('e'));
     final q = handler.queueIds;
-    expect(isOnlineId(q[1]), isTrue);
+    expect(QueueId(q[1].value).isOnline, isTrue);
     expect(q.length, 3);
     expect(handler.currentIndex, 0);
     expect(q[0], ids[0]);
@@ -219,14 +219,14 @@ void main() {
         for (final id in ids) (track: Track(hiddenByFolder: false, saved: false, coverSource: 0, id: id, path: '/m/$id.mp3', title: 'S', albumKey: 'k', durationMs: 1, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0, userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0), online: null, seedTitle: null),
         for (var i = 0; i < 3; i++) (track: null, online: _r('g$i'), seedTitle: 'Song a'),
       ]);
-      expect(handler.queueIds.where(isOnlineId), hasLength(3));
+      expect(handler.queueIds.where((i) => QueueId(i.value).isOnline), hasLength(3));
       expect(await plusAllowedNow(ref), ShufflePlusBlock.shortList);
     });
 
     test('an online album of 6: allowed; still allowed after play next and after «Svuota»', () async {
       await player.playMixed(album(6));
       expect(await plusAllowedNow(ref), isNull);
-      handler.addToQueue(ids[0]); // play next: the queue grows, the list is the same
+      handler.addToQueue(QueueId(ids[0])); // play next: the queue grows, the list is the same
       expect(await plusAllowedNow(ref), isNull);
       handler.clearUpcoming();
       expect(handler.sourceIds, isNull);
@@ -252,7 +252,7 @@ void main() {
     await player.setShuffle(true);
     await player.playMixed(mix);
     expect(handler.queueIds.toSet(), hasLength(3));
-    expect(handler.queueIds.where((i) => isOnlineId(i)), hasLength(1));
+    expect(handler.queueIds.where((i) => QueueId(i.value).isOnline), hasLength(1));
     expect(handler.queueIds.where(ids.contains), hasLength(2));
     plus = true;
     await player.playMixed([mix[0], mix[1]]);
@@ -269,7 +269,7 @@ void main() {
       (track: null, online: _r('s0'), seedTitle: 'Song a'),
       (track: null, online: _r('s1'), seedTitle: null),
     ]);
-    final entries = [for (final i in handler.queueIds.where(isOnlineId)) online.entryOf(i)!];
+    final entries = [for (final i in handler.queueIds.where((i) => QueueId(i.value).isOnline)) online.entryOf(i)!];
     expect([for (final e in entries) (e.result.id, e.suggested, e.seedTitle)],
         [('s0', true, 'Song a'), ('s1', false, null)]);
     expect(logged, ['s0<Song a']);
@@ -355,7 +355,7 @@ void main() {
         [const RadioStation(id: 's', name: 'S', streamUrl: 'http://x')], 0,
         context: const PlayContext(PlayContextKind.search));
     final station = handler.queueIds.single;
-    await handler.playQueue([station, ids[0]], 0);
+    await handler.playQueue([station, QueueId(ids[0])], 0);
     await player.resumeLastQueue();
     expect(playContextOf(handler)?.kind, PlayContextKind.search);
     expect(handler.queueIds, [station, ids[0]]);

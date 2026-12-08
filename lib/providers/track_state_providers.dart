@@ -17,7 +17,7 @@ String trackStateKey(Track t, {String? streamKey}) =>
     streamKey ??
     (t.kind == kStreamKind ? keyOfStreamPath(t.path) : null) ??
     // The synthetic track of an online entry: `online:<source>:<id>` is the stream key.
-    (isOnlineId(t.id) && t.path.startsWith(_onlinePrefix) ? t.path.substring(_onlinePrefix.length) : null) ??
+    (t.queueId.isOnline && t.path.startsWith(_onlinePrefix) ? t.path.substring(_onlinePrefix.length) : null) ??
     '#${t.id}';
 
 const _onlinePrefix = 'online:';

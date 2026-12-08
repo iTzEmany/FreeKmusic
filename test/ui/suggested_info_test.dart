@@ -89,7 +89,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: SuggestedInfo(track: _Track(id), onDislike: onDislike),
+            body: SuggestedInfo(track: _Track(id.value), onDislike: onDislike),
           ),
         ),
       ),

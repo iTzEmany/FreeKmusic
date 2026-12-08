@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
@@ -33,7 +34,7 @@ void main() {
             ),
           );
       await h.handler.playQueue([
-        (await h.db.select(h.db.tracks).get()).single.id,
+        QueueId((await h.db.select(h.db.tracks).get()).single.id),
       ], 0);
     });
     // The marks live in the database now (F-306).
@@ -248,7 +249,7 @@ void main() {
           .update(h.db.tracks)
           .write(const TracksCompanion(lyricsPlain: Value('Hello')));
       await h.handler.playQueue([
-        (await h.db.select(h.db.tracks).get()).single.id,
+        QueueId((await h.db.select(h.db.tracks).get()).single.id),
       ], 0);
     });
     await h.pump(

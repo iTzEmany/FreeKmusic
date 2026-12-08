@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:audio_service/audio_service.dart' show AudioProcessingState, AudioServiceShuffleMode;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -101,7 +102,7 @@ void main() {
     expect(handler.playbackState.value.processingState, isNot(AudioProcessingState.error));
 
     final ids = (await TrackRepository(db).musicLight()).map((t) => t.id).toList();
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.play();
     expect(handler.playbackState.value.playing, isTrue);
     await handler.playFromMediaId('radio:x');

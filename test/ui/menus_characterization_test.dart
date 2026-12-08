@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Characterization (38.5): the PopupMenuButton menus of lib/ui, one enum per menu (42.5);
 // the values read are the enum names. Whoever changes a menu updates its test in the same step.
 //
@@ -576,7 +577,7 @@ void main() {
       _phone(tester);
       final h = await Harness.create(tester, tracks: 2);
       final rows = await _tracks(tester, h);
-      await tester.runAsync(() => h.handler.playQueue([rows.first.id], 0));
+      await tester.runAsync(() => h.handler.playQueue([QueueId(rows.first.id)], 0));
       await h.pump(tester, const NowPlayingScreen(desktop: false));
       await _settle(tester);
       final chip = find.byKey(const Key('np-sleep-chip'));
@@ -691,7 +692,7 @@ void main() {
       final h = await Harness.create(tester, tracks: 3);
       final rows = await _tracks(tester, h);
       await tester.runAsync(
-        () => h.handler.playQueue([for (final t in rows) t.id], 0),
+        () => h.handler.playQueue([for (final t in rows) QueueId(t.id)], 0),
       );
       final sc = ScrollController();
       addTearDown(sc.dispose);

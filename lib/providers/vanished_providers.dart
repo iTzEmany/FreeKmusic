@@ -14,6 +14,7 @@ import 'player_providers.dart' show audioHandlerProvider;
 import 'settings_providers.dart' show settingsProvider;
 import 'smart_search_providers.dart' show linkMatchLimiterProvider, sourceCooldownProvider;
 import 'youtube_providers.dart' show downloadIndexProvider, youtubeServiceProvider;
+import '../core/audio/queue_id.dart';
 
 /// Replaces the saved streams that YouTube dropped (R-242); `main` calls `handle` when the player reports one.
 final vanishedTracksProvider = Provider<VanishedTracks>((ref) {
@@ -21,7 +22,7 @@ final vanishedTracksProvider = Provider<VanishedTracks>((ref) {
   final log = ActivityLogRepository(ref.watch(databaseProvider));
   return VanishedTracks(
     tracks: tracks,
-    onShadowMerged: (gone, keep) => ref.read(audioHandlerProvider).replaceQueueId(gone, keep),
+    onShadowMerged: (gone, keep) => ref.read(audioHandlerProvider).replaceQueueId(QueueId(gone), QueueId(keep)),
     hasFile: (key) async => await (await ref.read(downloadIndexProvider.future)).existingPathForKey(key) != null,
     search: (row) async {
       // One matcher per search: the library is not consulted, every YouTube Music call is budgeted.

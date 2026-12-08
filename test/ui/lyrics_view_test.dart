@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
@@ -73,7 +74,7 @@ void main() {
             ),
           );
       await h.handler.playQueue([
-        (await h.db.select(h.db.tracks).get()).single.id,
+        QueueId((await h.db.select(h.db.tracks).get()).single.id),
       ], 0);
     });
     // Typed transliterations live in the database now (F-306).

@@ -182,7 +182,7 @@ Future<List<Track>> jamSeedTracks(
   CodecoreAudioHandler handler,
   TrackRepository repo,
 ) async {
-  final ids = rotateQueueFromCurrent(handler.queueIds, handler.currentIndex);
+  final ids = rotateQueueFromCurrent([for (final q in handler.queueIds) q.value], handler.currentIndex);
   return [
     for (final t in await repo.getByIds(ids))
       if (!t.missing) t,

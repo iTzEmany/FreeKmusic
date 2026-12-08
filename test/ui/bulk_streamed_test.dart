@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -122,7 +123,7 @@ void main() {
 
   testWidgets('queue: the four rows go in order after the current one (R-305)', (tester) async {
     await open(tester);
-    await tester.runAsync(() => h.handler.playQueue([picked[0].id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(picked[0].id)], 0));
     await act(tester, 'Aggiungi in coda');
     expect(h.handler.queueIds, [picked[0].id, ...[for (final t in picked) t.id]]);
     await h.dispose(tester);

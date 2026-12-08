@@ -333,7 +333,7 @@ class ShufflePlusController {
   }
 
   Future<void> _finish(int id) async {
-    final entry = online[id];
+    final entry = online[QueueId(id)];
     final pos = _maxPos.remove(id) ?? Duration.zero;
     final length = _duration.remove(id);
     if (entry != null) {
@@ -353,7 +353,7 @@ class ShufflePlusController {
   Future<void> _drop(int id) async {
     _mine.remove(id);
     await host.removeQueueId(id);
-    online.forget(id);
+    online.forget(QueueId(id));
   }
 
   /// Suggestions the user took out of the queue.
@@ -362,12 +362,12 @@ class ShufflePlusController {
     for (final id in _mine.toList()) {
       if (ids.contains(id) || id == _curId) continue;
       _mine.remove(id);
-      final entry = online[id];
+      final entry = online[QueueId(id)];
       if (entry != null &&
           log.latest(entry.result.id)?.outcome == SuggestionOutcome.queued) {
         log.setOutcome(entry.result.id, SuggestionOutcome.skipped);
       }
-      online.forget(id);
+      online.forget(QueueId(id));
     }
   }
 
@@ -413,7 +413,7 @@ class ShufflePlusController {
     }
     if (listEquals(src, _source)) return;
     final prev = _source;
-    final rebound = prev != null && prev.length == src.length && Iterable<int>.generate(src.length).every((i) => prev[i] == src[i] || (isOnlineId(prev[i]) && !isOnlineId(src[i]))); // a downloaded song swapped for its row: same list
+    final rebound = prev != null && prev.length == src.length && Iterable<int>.generate(src.length).every((i) => prev[i] == src[i] || (QueueId(prev[i]).isOnline && !QueueId(src[i]).isOnline)); // a downloaded song swapped for its row: same list
     _source = src;
     if (!rebound) { pool.clear(); _seeds = []; _suggestedWithSeeds = 0; _resetBlock(); }
     _sourceTracks = await loadTracks(src);
@@ -506,14 +506,14 @@ class ShufflePlusController {
       seedTitle: candidate.seedTitle,
       suggested: true,
     );
-    _mine.add(id);
+    _mine.add(id.value);
     log.addSuggestion(r, candidate.seedTitle);
     _lastArtists
       ..add(suggestionArtistKey(r))
       ..removeRange(0, max(0, _lastArtists.length - 2));
     _suggestedWithSeeds++;
-    host.insertAt(at, id);
-    _block.add(id);
+    host.insertAt(at, id.value);
+    _block.add(id.value);
     if (_block.length >= blockSize) {
       // Not awaited: the rest of the engine (a skip, Shuffle+ turned off) goes on.
       final gen = ++_enrichGen;
@@ -569,7 +569,7 @@ class ShufflePlusController {
     await filter.load();
     final queued = {
       for (final id in host.queueIds)
-        if (isOnlineId(id)) ?online[id]?.result.id,
+        if (QueueId(id).isOnline) ?online[QueueId(id)]?.result.id,
     };
     return pool.take(
       inLibrary: inLibraryTest(hasDownload: hasDownload, library: _library),

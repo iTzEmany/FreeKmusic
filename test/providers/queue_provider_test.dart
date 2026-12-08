@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -60,7 +61,7 @@ void main() {
         duration: null,
         artists: ['Ann'],
       ),
-    );
+    ).value;
     c = ProviderContainer(
       overrides: [
         audioHandlerProvider.overrideWithValue(handler),
@@ -77,7 +78,7 @@ void main() {
   test(
     'the queue lists an online entry in its position with its title',
     () async {
-      await handler.playQueue([ids[0], onlineId, ids[1], ids[2]], 0);
+      await handler.playQueue([QueueId(ids[0]), QueueId(onlineId), QueueId(ids[1]), QueueId(ids[2])], 0);
       c.listen(queueProvider, (_, _) {});
       final queue = await c.read(queueProvider.future);
       expect(
@@ -90,7 +91,7 @@ void main() {
   test(
     'the current track provider gives the synthetic track for an online id',
     () async {
-      await handler.playQueue([onlineId, ids[0]], 0);
+      await handler.playQueue([QueueId(onlineId), QueueId(ids[0])], 0);
       c.listen(currentTrackProvider, (_, _) {});
       c.listen(liveCurrentTrackProvider, (_, _) {});
       await pumpEventQueue();
@@ -102,7 +103,7 @@ void main() {
   );
 
   test('the Jam seed leaves online entries out', () async {
-    await handler.playQueue([ids[0], onlineId, ids[1]], 0);
+    await handler.playQueue([QueueId(ids[0]), QueueId(onlineId), QueueId(ids[1])], 0);
     final seed = await jamSeedTracks(handler, TrackRepository(db));
     expect([for (final t in seed) t.title], ['Song a', 'Song b']);
   });

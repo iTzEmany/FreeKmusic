@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Seek on the ring and the bars: the arc geometry (fractionAt, the 40 deg gap),
 // seekDragProvider while dragging, seek only on release. Born as the phase 58
 // safety net; complements ring_progress_test.dart and seek_bar_test.dart.
@@ -166,7 +167,7 @@ void main() {
       final spy = _Spy();
       final h = await Harness.create(tester, tracks: 2);
       final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-      await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+      await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
       await h.pump(
         tester,
         const AppShell(),

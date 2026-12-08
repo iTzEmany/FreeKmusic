@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/core/platform.dart';
@@ -119,7 +120,7 @@ void main() {
     addTearDown(c.dispose);
     c.read(volumeProvider);
     c.read(volumeZeroPauseProvider);
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
   });
 
@@ -204,7 +205,7 @@ void main() {
   test('another track while at zero clears the flag', () async {
     setVol(0);
     await settle();
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     await settle();
     expect(flag(), isFalse);
   });
@@ -287,7 +288,7 @@ void main() {
 
   test('zero while a track is loading keeps it from starting', () async {
     backend.gate = Completer<void>();
-    final f = handler.playQueue(ids, 1);
+    final f = handler.playQueue([for (final i in ids) QueueId(i)], 1);
     await settle();
     setVol(0);
     await settle();

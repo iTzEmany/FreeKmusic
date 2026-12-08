@@ -8,7 +8,7 @@ import '../online/net/source_cooldown.dart';
 import '../../core/online/yt_types.dart';
 import 'radio_fill.dart';
 import 'suggestion_pool.dart' show SuggestionCandidate, suggestionArtistKey;
-import '../../data/repositories/track_kinds.dart';
+import '../../core/audio/queue_id.dart';
 
 /// Songs similar to the one picked in Search, added at the end of the queue
 /// after it: a first block, then another whenever few songs are left after
@@ -186,21 +186,21 @@ class SimilarQueue {
         if (id == null) continue;
         _seen.add(c.result.id);
         // A «Non mi piace» may have come in during [register]; a library track is never filtered.
-        if (isOnlineId(id) &&
+        if (QueueId(id).isOnline &&
             !fill.filter.allows(
               c.result.id,
               suggestionArtistKey(c.result),
               fill.pool.positionsOf(c0.result.id),
             )) {
-          handler.online?.forget(id);
+          handler.online?.forget(QueueId(id));
           continue;
         }
         // Two videos can match the same library track.
-        if (!isOnlineId(id) && _ids.contains(id)) continue;
+        if (!QueueId(id).isOnline && _ids.contains(id)) continue;
         _ids.add(id);
-        handler.insertAt(handler.queueIds.length, id);
+        handler.insertAt(handler.queueIds.length, QueueId(id));
         // Logged once queued; a library track is no suggestion to remember.
-        if (isOnlineId(id)) onSuggested(c.result, c.seedTitle);
+        if (QueueId(id).isOnline) onSuggested(c.result, c.seedTitle);
         added++;
         if (added >= want) break;
       }

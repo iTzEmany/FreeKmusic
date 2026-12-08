@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -459,13 +460,13 @@ void main() {
 
     test('the lock follows the restored key, not another restored queue', () async {
       handler.setShuffleAndRepeat(shuffle: true, repeat: PlayRepeat.off);
-      await handler.restore([for (final t in tracks) t.id], 0, Duration.zero);
+      await handler.restore([for (final t in tracks) QueueId(t.id)], 0, Duration.zero);
       expect(home.isPlayingList(libraryListKey), isFalse);
       await home.setShuffleFromSystem(false);
       expect(handler.shuffleEnabled, isFalse, reason: 'another list restored: not locked');
 
       handler.setShuffleAndRepeat(shuffle: true, repeat: PlayRepeat.off);
-      home.restoreListKey(libraryListKey, handler.sourceIds!);
+      home.restoreListKey(libraryListKey, [for (final i in handler.sourceIds!) i.value]);
       expect(home.isPlayingList(libraryListKey), isTrue);
       await home.setShuffleFromSystem(false);
       expect(handler.shuffleEnabled, isTrue);
@@ -492,13 +493,13 @@ void main() {
     test('a queue of other songs is not the Home\'s even with the key left over', () async {
       await home.playAll(tracks, listKey: libraryListKey);
       await pumpEventQueue();
-      await handler.restore([-5, -6], 0, Duration.zero);
+      await handler.restore([QueueId(-5), QueueId(-6)], 0, Duration.zero);
       expect(home.isPlayingList(libraryListKey), isFalse);
     });
 
     test('restoreListKey takes only the Home key for the queue that is really there', () async {
       final ids = [for (final t in tracks) t.id];
-      await handler.restore(ids, 0, Duration.zero);
+      await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
       home.restoreListKey('k', ids);
       expect(home.isPlayingList('k'), isFalse);
       home.restoreListKey(libraryListKey, [ids.first]); // the user started another meanwhile

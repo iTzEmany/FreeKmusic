@@ -69,7 +69,7 @@ class StreamLoader {
   Future<void> retryShadow() async {
     final token = ls.token;
     final id = queue.currentId;
-    final entry = id == null ? null : online()?.entryOf(id);
+    final entry = id == null ? null : online()?.entryOf(QueueId(id));
     final p = preparer();
     if (entry == null || entry.trackId != null || p == null) return;
     final key = entry.result.indexKey;
@@ -157,7 +157,7 @@ class StreamLoader {
     StreamStart began,
     String key,
     YtResult res,
-    int? entryId,
+    QueueId? entryId,
     int token,
   ) async {
     if (token != ls.token) return null;
@@ -196,7 +196,7 @@ class StreamLoader {
     return token == ls.token ? false : null;
   }
 
-  Future<void> bindShadow(String key, int? entryId, int token) async {
+  Future<void> bindShadow(String key, QueueId? entryId, int token) async {
     if (entryId == null) return;
     try {
       final row = await tracks.streamRow(key);
@@ -232,7 +232,7 @@ class StreamLoader {
       rows = await tracks.streamRowsAmong(
         [
           for (final i in ids)
-            if (!isOnlineId(i)) i,
+            if (!QueueId(i).isOnline) i,
         ].take(_lookupAhead).toList(),
       );
     } on Object catch (e, st) {
@@ -245,8 +245,8 @@ class StreamLoader {
     var looked = 0;
     for (var pos = 0; pos < ids.length; pos++) {
       final id = ids[pos];
-      if (isOnlineId(id)) {
-        final r = online()?.entryOf(id)?.result;
+      if (QueueId(id).isOnline) {
+        final r = online()?.entryOf(QueueId(id))?.result;
         if (r != null &&
             (looked++ >= _lookupAhead || await finder.downloadedId(r) == null)) {
           out.add(StreamItem(r.indexKey, r, pos: pos));

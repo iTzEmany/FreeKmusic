@@ -52,7 +52,7 @@ void main() {
         artists: ['Calcutta'],
       ),
       suggested: true,
-    );
+    ).value;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

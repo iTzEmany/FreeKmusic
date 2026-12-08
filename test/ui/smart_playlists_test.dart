@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -30,7 +31,6 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
-import 'package:codecore/data/repositories/track_kinds.dart';
 
 /// One turn of the real event loop (not real time) lets drift finish what a
 /// `runAsync` write started; everything else runs on the test clock.
@@ -166,7 +166,7 @@ void main() {
 
     testWidgets('mix on: Play queues the list as shown, the suggested song after the second one', (tester) async {
       await mixedQueue(tester, () => tester.tap(find.byTooltip('Riproduci')));
-      expect([for (final id in h.handler.queueIds) isOnlineId(id)], [false, false, true, false, false]);
+      expect([for (final id in h.handler.queueIds) QueueId(id.value).isOnline], [false, false, true, false, false]);
       expect(h.handler.online!.entryOf(h.handler.queueIds[2])!.result.id, 'a');
       await h.dispose(tester);
     });
@@ -175,7 +175,7 @@ void main() {
       await mixedQueue(tester, () async {
         await tester.tap(find.text('Song 2'));
       });
-      expect([for (final id in h.handler.queueIds) isOnlineId(id)], [false, false, true, false, false]);
+      expect([for (final id in h.handler.queueIds) QueueId(id.value).isOnline], [false, false, true, false, false]);
       expect(h.handler.currentIndex, 3);
       final all = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
       expect(h.handler.queueIds[3], all.firstWhere((t) => t.title == 'Song 2').id);

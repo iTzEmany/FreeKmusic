@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/data/repositories/tag_repository.dart';
 import 'package:codecore/providers/jam_providers.dart';
@@ -87,7 +88,7 @@ void main() {
         final ids = [for (final r in await h.db.select(h.db.tracks).get()) r.id];
         final tag = await TagRepository(h.db).create('Live');
         await TagRepository(h.db).assign(ids, tag);
-        await h.handler.playQueue(ids, 0);
+        await h.handler.playQueue([for (final i in ids) QueueId(i)], 0);
         return PodcastRepository(h.db).subscribe(
           'https://x/feed',
           const PodcastFeed(title: 'Un podcast con un titolo molto lungo', author: 'Autrice Lunga', episodes: []),

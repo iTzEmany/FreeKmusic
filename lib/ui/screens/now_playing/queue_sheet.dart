@@ -201,7 +201,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
               variant: TrackRowVariant.queue,
               current: false, // the playing entry is the header's, not a row
               reorderIndex: i,
-              inLibrary: similar && !isOnlineId(t.id),
+              inLibrary: similar && !t.queueId.isOnline,
               onTap: () => ctrl.jumpToQueueIndex(first + i),
             ),
           ),
@@ -326,7 +326,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
             title: similar.title,
             loading: similar.loading,
             total: upcoming.length,
-            owned: upcoming.where((t) => !isOnlineId(t.id)).length,
+            owned: upcoming.where((t) => !t.queueId.isOnline).length,
           );
     // With a block, the second header sits above the first entry after it.
     final rest = upcoming.length - block;

@@ -194,7 +194,7 @@ void main() {
       final online = OnlineEntries();
       final own = online.register(v('own'));
       final sug = online.register(v('sug'), seedTitle: 'S', suggested: true);
-      expect(sourceOnline([own, sug, 7], online).map((r) => r.id), ['own']);
+      expect(sourceOnline([own.value, sug.value, 7], online).map((r) => r.id), ['own']);
     });
   });
 }

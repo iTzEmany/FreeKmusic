@@ -54,13 +54,13 @@ Future<bool> isInstrumentalTrack(
   OnlineEntries? online,
 }) async {
   if (isInstrumentalTitle(t.title)) return true;
-  final id = isOnlineId(t.id) ? online?.entryOf(t.id)?.trackId : t.id;
+  final id = t.queueId.isOnline ? online?.entryOf(QueueId(t.id))?.trackId : t.id;
   return id != null && await repo().isInstrumental(id) == true;
 }
 
 /// Sets or clears the instrumental flag of [t]; an online entry without a shadow row has none to set.
 Future<void> setInstrumentalFlag(WidgetRef ref, Track t, bool value) async {
-  final id = isOnlineId(t.id) ? ref.read(onlineEntriesProvider)?.entryOf(t.id)?.trackId : t.id;
+  final id = t.queueId.isOnline ? ref.read(onlineEntriesProvider)?.entryOf(QueueId(t.id))?.trackId : t.id;
   if (id != null) await ref.read(trackRepositoryProvider).setInstrumental(id, value);
   ref.invalidate(instrumentalProvider(t));
 }
@@ -78,7 +78,7 @@ final karaokeBypassProvider = Provider<bool>((ref) {
   final t = ref.watch(currentTrackProvider).value;
   if (t == null) return false;
   if (isKaraokeVideo(t)) return true; // D-639: its audio is already the backing track
-  final radio = ref.watch(onlineEntriesProvider)?.isRadioId(t.id) == true;
+  final radio = ref.watch(onlineEntriesProvider)?.isRadioId(QueueId(t.id)) == true;
   return radio ||
       t.kind == kEpisodeKind ||
       ref.watch(audioHandlerProvider).isRadio;
@@ -133,7 +133,7 @@ final karaokeTargetProvider = FutureProvider<KaraokeTarget?>((ref) async {
   if (await isInstrumentalTrack(() => ref.read(trackRepositoryProvider), t, online: ref.read(onlineEntriesProvider))) {
     return null;
   }
-  final entry = ref.watch(onlineEntriesProvider)?.entryOf(t.id);
+  final entry = ref.watch(onlineEntriesProvider)?.entryOf(QueueId(t.id));
   final streamKey = entry?.result.indexKey ?? keyOfStreamPath(t.path);
   final key = await _karaokeKey(t, streamKey);
   if (key == null) return null;
@@ -372,9 +372,9 @@ final karaokeAutoProvider = Provider<void>((ref) {
 
   Future<KaraokeTarget?> queuedTarget(Track t) async {
     final online = ref.read(onlineEntriesProvider);
-    if (t.kind == kEpisodeKind || isKaraokeVideo(t) || online?.isRadioId(t.id) == true) return null;
+    if (t.kind == kEpisodeKind || isKaraokeVideo(t) || online?.isRadioId(QueueId(t.id)) == true) return null;
     if (await isInstrumentalTrack(() => ref.read(trackRepositoryProvider), t, online: online)) return null;
-    final entry = online?.entryOf(t.id);
+    final entry = online?.entryOf(QueueId(t.id));
     final streamKey = entry?.result.indexKey ?? keyOfStreamPath(t.path);
     final key = await _karaokeKey(t, streamKey);
     if (key == null) return null;

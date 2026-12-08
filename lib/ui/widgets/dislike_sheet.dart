@@ -10,6 +10,7 @@ import '../../providers/suggestion_actions.dart';
 import '../../core/online/yt_types.dart' show YtResult;
 import 'cc_sheet.dart';
 import 'show_msg.dart';
+import '../../core/audio/queue_id.dart';
 
 /// «Non ti piace il brano o l'artista?» for the queue entry [queueId]: two
 /// choices, then a 4 s notice whose «Annulla» unblocks and restarts the song (D-446).
@@ -18,7 +19,7 @@ Future<void> showDislikeSheet(
   WidgetRef ref,
   int queueId,
 ) async {
-  final r = ref.read(onlineEntriesProvider)?[queueId]?.result;
+  final r = ref.read(onlineEntriesProvider)?[QueueId(queueId)]?.result;
   if (r == null) return;
   final actions = ref.read(suggestionActionsProvider);
   return _dislikeFlow(context, r, (artist) async {

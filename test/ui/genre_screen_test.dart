@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -16,7 +17,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
-import 'package:codecore/data/repositories/track_kinds.dart';
 
 final _noMix = genreMixProvider.overrideWith(
   (ref, genre) => const Stream.empty(),
@@ -195,19 +195,19 @@ void main() {
         );
         await tester.pump();
       }
-      final kinds = [for (final id in h.handler.queueIds) isOnlineId(id)];
+      final kinds = [for (final id in h.handler.queueIds) QueueId(id.value).isOnline];
       expect(kinds, [false, false, true, false, false, true]);
       expect(
         [
           for (final id in h.handler.queueIds)
-            if (isOnlineId(id)) h.handler.online!.entryOf(id)!.result.id,
+            if (QueueId(id.value).isOnline) h.handler.online!.entryOf(id)!.result.id,
         ],
         ['a', 'b'],
       );
       // In the queue they carry the «Suggerito» badge, with the song they came from.
       final entries = [
         for (final id in h.handler.queueIds)
-          if (isOnlineId(id)) h.handler.online!.entryOf(id)!,
+          if (QueueId(id.value).isOnline) h.handler.online!.entryOf(id)!,
       ];
       expect([for (final e in entries) e.suggested], [true, true]);
       expect([for (final e in entries) e.seedTitle], ['Song 0', 'Song 3']);
@@ -242,7 +242,7 @@ void main() {
       );
       await tester.pump();
     }
-    expect([for (final id in h.handler.queueIds) isOnlineId(id)], [
+    expect([for (final id in h.handler.queueIds) QueueId(id.value).isOnline], [
       false,
       false,
       true,

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -46,7 +47,7 @@ void main() {
   });
 
   test('the base becomes ready mid-track: it loads at the same position, still playing', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     expect(backend.loaded.last, '/m/a.mp3');
     expect(handler.karaokePath, isNull);
     backend.posC.add(const Duration(seconds: 42));
@@ -65,7 +66,7 @@ void main() {
   });
 
   test('a paused track stays paused after the switch', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.pause();
     backend.posC.add(const Duration(seconds: 10));
     await pumpEventQueue();
@@ -77,7 +78,7 @@ void main() {
 
   test('gapless prepares the next track with the base when it has one', () async {
     useBase = true;
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.setTransition(TransitionMode.gapless);
     await pumpEventQueue();
     expect(backend.nextPath, '/cache/b.wav');
@@ -87,7 +88,7 @@ void main() {
   });
 
   test('a reload after 30 s does not count the play again', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     backend.posC.add(const Duration(seconds: 60));
     await pumpEventQueue();
     expect((await TrackRepository(db).getById(ids[0]))!.playCount, 1);
@@ -102,7 +103,7 @@ void main() {
 
   test('karaoke off: the gapless next track goes back to its own file', () async {
     useBase = true;
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.setTransition(TransitionMode.gapless);
     await pumpEventQueue();
     expect(backend.nextPath, '/cache/b.wav');
@@ -113,7 +114,7 @@ void main() {
   });
 
   test('a second switch during a load keeps the position and the play state', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     backend.posC.add(const Duration(seconds: 42));
     await pumpEventQueue();
     final gate = Completer<void>();

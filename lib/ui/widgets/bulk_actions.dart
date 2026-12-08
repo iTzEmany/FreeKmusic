@@ -5,7 +5,7 @@ import '../../core/app_log.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind, isOnlineId;
+import '../../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind, TrackQueueId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
@@ -49,7 +49,7 @@ List<TrackActionGroup> bulkActions(
   // of a playlist can still be played, queued and taken out of the playlist.
   final playable = [
     for (final t in picked)
-      if (!isOnlineId(t.id)) t,
+      if (!t.queueId.isOnline) t,
   ];
   final tracks = [
     for (final t in picked)

@@ -216,8 +216,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     if (!_cardsReady) return const [SizedBox(height: _cardsPlaceholderHeight)];
     // A streamed track gets the cards of its shadow row (real id); a radio none.
     final radio =
-        online && ref.watch(onlineEntriesProvider)?.isRadioId(track.id) == true;
-    final row = isOnlineId(track.id)
+        online && ref.watch(onlineEntriesProvider)?.isRadioId(QueueId(track.id)) == true;
+    final row = track.queueId.isOnline
         ? ref.watch(currentShadowRowProvider)
         : track;
     final wait = !radio && row == null;
@@ -661,7 +661,7 @@ class _TitleRow extends ConsumerWidget {
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final radio = this.radio;
-    final fav = isOnlineId(track.id) ? ref.watch(currentShadowRowProvider) : track;
+    final fav = track.queueId.isOnline ? ref.watch(currentShadowRowProvider) : track;
     final texts = radio == null ? null : radioTexts(l, radio, onAir);
     return Row(
       children: [

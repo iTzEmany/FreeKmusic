@@ -8,11 +8,13 @@ import 'audio_backend.dart';
 import 'episode_bookmarks.dart';
 import 'listen_tracker.dart';
 import 'load_state.dart';
+import '../../data/repositories/track_kinds.dart' show TrackQueueId;
 import 'online_entries.dart';
 import 'play_queue.dart';
 import 'playback_failure.dart';
 import 'radio_session.dart';
 import 'resume_point.dart';
+import '../../core/audio/queue_id.dart';
 
 /// What a failed load, a cut stream and the end of the queue lead to: stay still, tell the user,
 /// move on or go idle, with the counters that bound a run of failures. Knows nothing of the
@@ -65,7 +67,7 @@ class LoadFailurePolicy {
   final Future<void> Function({required bool play}) loadCurrent;
   final void Function(PlaybackFailure failure) onError;
   final Future<bool> Function()? Function() audioPermission;
-  final void Function(int id)? Function() onLanFailed;
+  final void Function(QueueId id)? Function() onLanFailed;
 
   int consecutiveErrors = 0;
 
@@ -139,7 +141,7 @@ class LoadFailurePolicy {
         return;
       }
     }
-    final lanFail = track != null && online()?.isLanId(track.id) == true;
+    final lanFail = track != null && online()?.isLanId(QueueId(track.id)) == true;
     if (lanFail) {
       lanErrors++;
     } else {
@@ -151,7 +153,7 @@ class LoadFailurePolicy {
     onError(PlaybackFailure(track?.title, reason, consecutiveErrors));
     // Idle when nothing can play any more; the count is only a bound so a repeat loop cannot spin forever.
     final allDead = queue.items.every((i) {
-      final l = online()?.lanOf(i);
+      final l = online()?.lanOf(QueueId(i));
       return l != null && ls.deadLanHosts.contains(l.uri.authority);
     });
     if (consecutiveErrors >= maxConsecutiveErrors || allDead || lanErrors > queue.items.length * 2) {
@@ -205,9 +207,9 @@ class LoadFailurePolicy {
     if (cur == null || ls.handlingCompleted) return;
     ls.handlingCompleted = true;
     try {
-      final lan = online()?.lanOf(cur.id);
+      final lan = online()?.lanOf(QueueId(cur.id));
       if (lan != null) ls.deadLanHosts.add(lan.uri.authority);
-      onLanFailed()?.call(cur.id);
+      onLanFailed()?.call(cur.queueId);
       await onLoadFailure(PlaybackFailureReason.onlineUnavailable, cur, ls.token, play: ls.playWhenReady);
     } finally {
       ls.handlingCompleted = false;

@@ -176,12 +176,12 @@ void main() {
     await tester.runAsync(() async {
       await (h.db.update(h.db.tracks)..where((t) => t.id.equals(rows[1].id)))
           .write(const TracksCompanion(kind: Value(kEpisodeKind)));
-      await h.handler.playQueue([rows[0].id], 0);
+      await h.handler.playQueue([QueueId(rows[0].id)], 0);
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     expect(c.read(karaokeBypassProvider), isFalse);
     await tester.runAsync(() async {
-      await h.handler.playQueue([rows[1].id], 0);
+      await h.handler.playQueue([QueueId(rows[1].id)], 0);
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     expect(c.read(currentTrackProvider).value?.kind, kEpisodeKind);

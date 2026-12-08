@@ -1,4 +1,4 @@
-import '../../data/repositories/track_kinds.dart';
+import '../../core/audio/queue_id.dart';
 
 /// Where suggestions go in the play order [items]: indices in the list as it
 /// will be after inserting them, ascending.
@@ -25,7 +25,7 @@ List<int> plusPlan(
   var count = playedSinceLast, filled = 0, pos = currentIndex + skip;
   for (var i = currentIndex + 1 + skip; i < items.length && filled < max; i++) {
     pos++;
-    if (isOnlineId(items[i]) && !(source?.contains(items[i]) ?? false)) {
+    if (QueueId(items[i]).isOnline && !(source?.contains(items[i]) ?? false)) {
       count = 0;
       filled++;
     } else if (count >= every - 1) {

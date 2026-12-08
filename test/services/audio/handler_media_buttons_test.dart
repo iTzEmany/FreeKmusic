@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -69,7 +70,7 @@ void main() {
   const emptyJam = RemoteStatus();
 
   test('the headset button pauses what plays and plays what is paused', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.click();
     expect(backend.playing, isFalse);
     await handler.click();
@@ -90,7 +91,7 @@ void main() {
   });
 
   test('next and previous buttons move the queue', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.click(MediaButton.next);
     expect(handler.currentTrack?.title, 'b');
     await handler.click(MediaButton.previous);
@@ -105,7 +106,7 @@ void main() {
   });
 
   test('the headset button goes to the Jam, not to the local queue', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await handler.play();
     final calls = <String>[];
     handler.attachRemote(_RecordingJam(calls));
@@ -115,7 +116,7 @@ void main() {
   });
 
   test('pause when already paused stays paused', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await handler.pause();
     await handler.pause();
     await pumpEventQueue();
@@ -124,7 +125,7 @@ void main() {
   });
 
   test('pause when stopped stays stopped', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.stop();
     await handler.pause();
     await pumpEventQueue();
@@ -141,7 +142,7 @@ void main() {
   });
 
   test('after a Jam that ended empty, the local track keeps the session alive', () async {
-    await handler.restore(ids, 1, const Duration(seconds: 7));
+    await handler.restore([for (final i in ids) QueueId(i)], 1, const Duration(seconds: 7));
     handler.attachRemote(_Jam(emptyJam));
     handler.attachRemote(null);
     final s = handler.playbackState.value;
@@ -166,7 +167,7 @@ void main() {
       expect(s.systemActions, contains(MediaAction.seek));
     }
 
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     expectButtons();
     handler.attachRemote(_Jam(emptyJam));
     handler.attachRemote(null);
@@ -178,7 +179,7 @@ void main() {
 
   test('play with nothing loaded plays the saved queue once it is restored', () async {
     await handler.play(); // the headset button woke the process: no queue yet
-    await handler.restore(ids, 1, const Duration(seconds: 42));
+    await handler.restore([for (final i in ids) QueueId(i)], 1, const Duration(seconds: 42));
     expect(handler.currentTrack?.title, 'b');
     expect(backend.playing, isTrue);
     expect(backend.seeks.last, const Duration(seconds: 42));
@@ -186,15 +187,15 @@ void main() {
 
   test('click with nothing loaded plays the saved queue once it is restored', () async {
     await handler.click();
-    await handler.restore(ids, 1, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
     expect(backend.playing, isTrue);
   });
 
   test('a play that found nothing is forgotten once something else is loaded', () async {
     await handler.play();
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.pause();
-    await handler.restore(ids, 1, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
     expect(backend.playing, isFalse);
   });
 
@@ -202,14 +203,14 @@ void main() {
     await handler.play();
     handler.attachRemote(_Jam(emptyJam));
     handler.attachRemote(null);
-    await handler.restore(ids, 1, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
     expect(backend.playing, isFalse);
   });
 
   test('a pause before the restore cancels the play that was waiting', () async {
     await handler.play();
     await handler.pause();
-    await handler.restore(ids, 1, const Duration(seconds: 42));
+    await handler.restore([for (final i in ids) QueueId(i)], 1, const Duration(seconds: 42));
     expect(backend.playing, isFalse);
   });
 }

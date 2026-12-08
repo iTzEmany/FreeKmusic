@@ -6,11 +6,12 @@ import '../../core/app_log.dart';
 import '../../core/online/google_thumb.dart';
 import '../../core/radio/radio_station.dart';
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show isOnlineId;
+import '../../data/repositories/track_kinds.dart' show TrackQueueId;
 import 'audio_backend.dart';
 import 'media_browse_tree.dart';
 import 'online_entries.dart';
 import 'play_queue.dart';
+import '../../core/audio/queue_id.dart';
 
 /// What the system sees of the player: the media item, the playback state and
 /// the Android Auto browse tree, plus the idle park (R-228). Knows nothing of
@@ -65,7 +66,7 @@ class MediaSessionPublisher {
   final bool Function() disposed;
   final void Function() saveBookmarks;
   final void Function(int? kind, String? name) setPlayContext;
-  final Future<void> Function(List<int> ids, int index) playQueue;
+  final Future<void> Function(List<QueueId> ids, int index) playQueue;
   final Future<void> Function(List<RadioStation> stations, int index)
   playStations;
   final bool stopServiceWhenIdle;
@@ -91,7 +92,7 @@ class MediaSessionPublisher {
 
   MediaItem toMediaItem(Track t) {
     final o = online();
-    final radio = isOnlineId(t.id) ? o?.radioOf(t.id) : null;
+    final radio = t.queueId.isOnline ? o?.radioOf(QueueId(t.id)) : null;
     if (radio != null) {
       final icon = radio.station.faviconUrl;
       final air = onAir();
@@ -103,7 +104,7 @@ class MediaSessionPublisher {
         extras: const {'online': true, 'radio': true},
       );
     }
-    final entry = isOnlineId(t.id) ? o?.entryOf(t.id) : null;
+    final entry = t.queueId.isOnline ? o?.entryOf(QueueId(t.id)) : null;
     if (entry != null) {
       final thumb = entry.result.thumbnailUrl;
       return MediaItem(
@@ -224,7 +225,7 @@ class MediaSessionPublisher {
       final r = await browse()?.resolve(mediaId);
       if (r != null) {
         setPlayContext(null, null);
-        await playQueue(r.ids, r.index);
+        await playQueue([for (final i in r.ids) QueueId(i)], r.index);
       }
     } on Object catch (e, st) {
       AppLog.w('play from $mediaId failed', e, st);

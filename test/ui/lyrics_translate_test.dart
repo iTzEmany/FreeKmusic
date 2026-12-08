@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/translation_providers.dart';
@@ -101,7 +102,7 @@ void main() {
       await (h.db.update(h.db.tracks))
           .write(const TracksCompanion(lyricsPlain: Value('Hello')));
       final rows = await h.db.select(h.db.tracks).get();
-      await h.handler.playQueue([rows.single.id], 0);
+      await h.handler.playQueue([QueueId(rows.single.id)], 0);
     });
     await h.pump(tester, const LyricsScreen());
     await tester.pump(const Duration(milliseconds: 200));
@@ -122,7 +123,7 @@ void main() {
         ),
       );
       final rows = await h.db.select(h.db.tracks).get();
-      await h.handler.playQueue([rows.single.id], 0);
+      await h.handler.playQueue([QueueId(rows.single.id)], 0);
     });
     await h.pump(
       tester,
@@ -157,7 +158,7 @@ void main() {
       await (h.db.update(h.db.tracks))
           .write(const TracksCompanion(lyricsPlain: Value('Hello there')));
       final rows = await h.db.select(h.db.tracks).get();
-      await h.handler.playQueue([rows.single.id], 0);
+      await h.handler.playQueue([QueueId(rows.single.id)], 0);
     });
     await h.pump(
       tester,

@@ -11,6 +11,7 @@ import 'track_actions.dart';
 import 'radio_now.dart';
 import 'track_art.dart';
 import 'action_catalog.dart';
+import '../../core/audio/queue_id.dart';
 
 /// «Suggerito»: the small cloud and the word, shown wherever a streamed
 /// entry is listed.
@@ -66,7 +67,7 @@ class OnlineQueueRow extends ConsumerWidget {
     final i = reorderIndex;
     final radio = radioOfTrack(ref, track);
     final suggested =
-        ref.watch(onlineEntriesProvider)?[track.id]?.suggested ?? false;
+        ref.watch(onlineEntriesProvider)?[QueueId(track.id)]?.suggested ?? false;
     return InkWell(
       onTap: onTap,
       onLongPress: () => showTrackActions(context, track),

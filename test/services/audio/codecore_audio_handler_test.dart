@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:just_audio/just_audio.dart' show PlayerInterruptedException;
@@ -53,7 +54,7 @@ void main() {
   });
 
   test('playQueue loads and plays the chosen track', () async {
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     await settle();
     expect(backend.loaded.last, '/m/b.mp3');
     expect(handler.isPlaying, true);
@@ -61,14 +62,14 @@ void main() {
   });
 
   test('completion advances to the next track', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     backend.stateC.add(BackendState.completed);
     await settle();
     expect(backend.loaded.last, '/m/b.mp3');
   });
 
   test('repeat off at last track goes idle', () async {
-    await handler.playQueue(ids, 2);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 2);
     backend.stateC.add(BackendState.completed);
     await settle();
     expect(handler.currentTrack, isNull);
@@ -77,7 +78,7 @@ void main() {
   });
 
   test('play on the very end of the last track starts it over', () async {
-    await handler.playQueue(ids, 2);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 2);
     await settle();
     backend.posC.add(const Duration(milliseconds: 100000));
     backend.stateC.add(BackendState.paused);
@@ -89,14 +90,14 @@ void main() {
   });
 
   test('«Svuota» clears after the current track; undo restores it and keeps what was added since', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     final before = handler.clearUpcoming();
     expect(before, isNotNull);
     expect(handler.queueIds, [ids[0]]);
     expect(handler.hasNext, isFalse);
     expect(handler.sourceIds, isNull);
-    handler.addToQueue(ids[2]);
+    handler.addToQueue(QueueId(ids[2]));
     handler.restoreQueue(before!);
     expect(handler.queueIds, [...ids, ids[2]], reason: 'old upcoming, then the track added after the clear');
     expect(handler.sourceIds, ids);
@@ -104,10 +105,10 @@ void main() {
   });
 
   test('a new context keeps the block right after the new current track (D-488)', () async {
-    await handler.playQueue([ids[0], ids[1]], 0);
+    await handler.playQueue([QueueId(ids[0]), QueueId(ids[1])], 0);
     await settle();
-    handler.addToQueue(ids[2]);
-    await handler.playQueue([ids[1], ids[0]], 0);
+    handler.addToQueue(QueueId(ids[2]));
+    await handler.playQueue([QueueId(ids[1]), QueueId(ids[0])], 0);
     await settle();
     expect(handler.queueIds, [ids[1], ids[2], ids[0]]);
     expect(handler.userAhead, 1);
@@ -127,11 +128,11 @@ void main() {
           ));
     }
     final all = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    await handler.playQueue(all.sublist(0, 3), 0);
+    await handler.playQueue([for (final i in all.sublist(0, 3)) QueueId(i)], 0);
     await settle();
-    handler.addToQueue(all[3]);
-    handler.addToQueue(all[4]);
-    handler.addToQueue(all[5]);
+    handler.addToQueue(QueueId(all[3]));
+    handler.addToQueue(QueueId(all[4]));
+    handler.addToQueue(QueueId(all[5]));
     expect(handler.queueIds, [all[0], all[3], all[4], all[5], all[1], all[2]]);
     var changes = 0;
     final sub = handler.queueChanges.listen((_) => changes++);
@@ -153,7 +154,7 @@ void main() {
   test('a shuffled repeat-all lap restarting tells the lists, by skip and by itself', () async {
     await handler.setRepeatMode(AudioServiceRepeatMode.all);
     await handler.setShuffleMode(AudioServiceShuffleMode.all);
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     var changes = 0;
     final sub = handler.queueChanges.listen((_) => changes++);
@@ -184,7 +185,7 @@ void main() {
       const RadioStation(id: 'b', name: 'B', streamUrl: 'http://r.test/b'),
     ], 0);
     await settle();
-    h.addToQueue(ids[2]);
+    h.addToQueue(QueueId(ids[2]));
     var changes = 0;
     final sub = h.queueChanges.listen((_) => changes++);
     addTearDown(sub.cancel);
@@ -197,9 +198,9 @@ void main() {
     final h = CodecoreAudioHandler(backend, PlayQueue(), repo,
         onError: errors.add, online: OnlineEntries());
     addTearDown(h.dispose);
-    await h.playQueue(ids, 0);
+    await h.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
-    h.addToQueue(ids[2]);
+    h.addToQueue(QueueId(ids[2]));
     expect(h.userAhead, 1);
     await h.playStations(
         [const RadioStation(id: 'a', name: 'A', streamUrl: 'http://r.test/a')], 0);
@@ -209,9 +210,9 @@ void main() {
   });
 
   test('removeTracks drops every occurrence, also from the list it was started from', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
-    handler.addToQueue(ids[1]);
+    handler.addToQueue(QueueId(ids[1]));
 
     await handler.removeTracks({ids[1]});
 
@@ -221,7 +222,7 @@ void main() {
   });
 
   test('removeTracks of the playing track loads the next one and keeps playing', () async {
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     await settle();
 
     await handler.removeTracks({ids[1]});
@@ -234,7 +235,7 @@ void main() {
 
   test('load error reports and skips to next', () async {
     backend.failing.add('/m/b.mp3');
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     await settle();
     expect(errors.single.title, 'b');
     expect(errors.single.reason, PlaybackFailureReason.fileMissing);
@@ -265,7 +266,7 @@ void main() {
 
   test('a failed load emits a PlaybackFailure with the reason and moves to the next track', () async {
     backend.failMessages['/m/a.mp3'] = 'boom';
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     expect(errors.single.title, 'a');
     expect(errors.single.reason, isNot(PlaybackFailureReason.fileMissing));
@@ -278,7 +279,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       backend.failing.add('/x/$i.mp3');
     }
-    await handler.playQueue(xs, 0);
+    await handler.playQueue([for (final i in xs) QueueId(i)], 0);
     await settle();
     expect(errors.length, CodecoreAudioHandler.maxConsecutiveErrors);
     expect(errors.map((e) => e.title), ['x0', 'x1', 'x2']);
@@ -296,7 +297,7 @@ void main() {
       for (final i in [0, 1, 3, 4]) {
         backend.failing.add('/x/$i.mp3');
       }
-      await handler.playQueue(xs, 0);
+      await handler.playQueue([for (final i in xs) QueueId(i)], 0);
       await settle();
       expect(handler.currentTrack!.title, 'x2');
       backend.stateC.add(BackendState.completed);
@@ -316,7 +317,7 @@ void main() {
       var granted = false;
       await withPermission(() async => granted);
       backend.failing.addAll(['/m/a.mp3', '/m/b.mp3']);
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await settle();
       expect(errors.map((e) => e.reason), [PlaybackFailureReason.permissionDenied]);
       expect(backend.loaded, isEmpty); // no skip to b or c
@@ -341,7 +342,7 @@ void main() {
     test('an unplayable file without the permission is reported as permissionDenied', () async {
       await withPermission(() async => false);
       backend.failMessages['/m/a.mp3'] = 'boom';
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await settle();
       expect(errors.single.reason, PlaybackFailureReason.permissionDenied);
     });
@@ -351,7 +352,7 @@ void main() {
       await withPermission(() async => granted);
       await repo.setResumePosition(ids[0], 600000);
       backend.failing.add('/m/a.mp3');
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await settle();
       expect(backend.playing, isFalse);
       expect(backend.stopCalls, 1);
@@ -367,9 +368,9 @@ void main() {
       final gate = Completer<bool>();
       await withPermission(() => gate.future);
       backend.failing.add('/m/a.mp3');
-      final first = handler.playQueue(ids, 0);
+      final first = handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await settle();
-      await handler.playQueue(ids, 1);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 1);
       await settle();
       gate.complete(false);
       await first;
@@ -382,7 +383,7 @@ void main() {
     test('a failing permission check counts as an ordinary load error', () async {
       await withPermission(() async => throw StateError('channel'));
       backend.failing.add('/m/a.mp3');
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await settle();
       expect(errors.single.reason, PlaybackFailureReason.fileMissing);
       expect(backend.loaded.last, '/m/b.mp3');
@@ -392,7 +393,7 @@ void main() {
       await withPermission(() async => false);
       await repo.setResumePosition(ids[0], 600000);
       backend.failing.add('/m/a.mp3');
-      await handler.restore(ids, 0, Duration.zero);
+      await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
       await settle();
       expect(errors, isEmpty);
       expect(handler.playbackState.value.processingState, isNot(AudioProcessingState.loading));
@@ -402,7 +403,7 @@ void main() {
     test('with the permission granted a failing file behaves as before', () async {
       await withPermission(() async => true);
       backend.failing.add('/m/a.mp3');
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await settle();
       expect(errors.single.reason, PlaybackFailureReason.fileMissing);
       expect(backend.loaded.last, '/m/b.mp3');
@@ -414,7 +415,7 @@ void main() {
     for (var i = 0; i < 8; i++) {
       backend.failing.add('/x/$i.mp3');
     }
-    await handler.playQueue(xs, 0);
+    await handler.playQueue([for (final i in xs) QueueId(i)], 0);
     await settle();
     errors.clear();
     await handler.skipToQueueItem(4);
@@ -431,9 +432,9 @@ void main() {
     final b = _SlowBackend('/m/a.mp3', slow.future);
     await handler.dispose();
     handler = CodecoreAudioHandler(b, PlayQueue(), repo, onError: errors.add);
-    final first = handler.playQueue(ids, 0);
+    final first = handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     await settle();
     slow.completeError(PlayerInterruptedException('Loading interrupted'));
     await first;
@@ -445,7 +446,7 @@ void main() {
 
   test('a current load cut by another request is asked again, not skipped as unplayable', () async {
     backend.interruptedOnce.add('/m/a.mp3');
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     expect(errors, isEmpty);
     expect(backend.loaded, ['/m/a.mp3']);
@@ -455,7 +456,7 @@ void main() {
   test('interrupted 3 times: the bookmark stays and the failure is reported', () async {
     await repo.setResumePosition(ids[0], 600000);
     backend.interruptedAlways.add('/m/a.mp3');
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     expect(errors.first.title, 'a');
     expect((await repo.getById(ids[0]))!.resumePositionMs, 600000);
@@ -463,7 +464,7 @@ void main() {
 
   test('a current-load error whose text says «interrupted» still fails and skips', () async {
     backend.failMessages['/m/a.mp3'] = 'unplayable stream: connection interrupted by peer';
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     expect(errors.first.title, 'a');
     expect(backend.loaded.last, '/m/b.mp3');
@@ -484,7 +485,7 @@ void main() {
       extra.add(id);
       backend.failing.add('/x/$i.mp3');
     }
-    await handler.playQueue(extra, 0);
+    await handler.playQueue([for (final i in extra) QueueId(i)], 0);
     await settle();
     expect(errors.length, CodecoreAudioHandler.maxConsecutiveErrors);
     expect(handler.currentTrack, isNull);
@@ -493,7 +494,7 @@ void main() {
   test('togglePlayPause follows real backend state', () async {
     await handler.togglePlayPause();
     expect(backend.loaded, isEmpty);
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     await handler.togglePlayPause();
     await settle();
@@ -504,7 +505,7 @@ void main() {
   });
 
   test('play count increments once after half the track', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     backend.posC.add(const Duration(seconds: 60));
     backend.posC.add(const Duration(seconds: 61));
@@ -515,7 +516,7 @@ void main() {
   });
 
   test('pauseAtTrackEnd loads the next track without playing', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     handler.pauseAtTrackEnd = true;
     backend.stateC.add(BackendState.completed);
@@ -528,7 +529,7 @@ void main() {
   test('pauseAtTrackEnd pauses even when the backend keeps playing new files',
       () async {
     backend.playingSurvivesLoad = true;
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     handler.pauseAtTrackEnd = true;
     final done = handler.pausedAtTrackEnd.first;
@@ -541,7 +542,7 @@ void main() {
   });
 
   test('pauseAtTrackEnd on the last track ends playback and says so', () async {
-    await handler.playQueue(ids, 2);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 2);
     await settle();
     handler.pauseAtTrackEnd = true;
     final done = handler.pausedAtTrackEnd.first;
@@ -567,7 +568,7 @@ void main() {
             )),
     ];
     await handler.setShuffleMode(AudioServiceShuffleMode.all);
-    await handler.playQueue(more, 2);
+    await handler.playQueue([for (final i in more) QueueId(i)], 2);
     await settle();
     final shown = handler.queueIds;
     for (var i = 1; i <= 3; i++) {
@@ -581,7 +582,7 @@ void main() {
 
   group('speed', () {
     test('goes to the backend and to the published state', () async {
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await handler.setSpeed(1.5);
       expect(backend.speed, 1.5);
       expect(handler.speed, 1.5);
@@ -603,7 +604,7 @@ void main() {
 
     test('survives a track change on a backend that forgets it', () async {
       backend.forgetSpeedOnLoad = true;
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await handler.setSpeed(1.5);
       await handler.skipToNext();
       await settle();
@@ -612,7 +613,7 @@ void main() {
     });
 
     test('1× needs no extra call when nothing was changed', () async {
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       expect(backend.speedCalls, isEmpty);
     });
   });
@@ -642,7 +643,7 @@ void main() {
     });
 
     test('saves while playing, at most every 15 seconds', () async {
-      await handler.playQueue([longId], 0);
+      await handler.playQueue([QueueId(longId)], 0);
       await at(const Duration(seconds: 40));
       expect(await saved(longId), 40000);
       await at(const Duration(seconds: 50)); // only 10 s later
@@ -652,7 +653,7 @@ void main() {
     });
 
     test('pausing saves the exact place', () async {
-      await handler.playQueue([longId], 0);
+      await handler.playQueue([QueueId(longId)], 0);
       await at(const Duration(minutes: 12, seconds: 3));
       await handler.pause();
       await settle();
@@ -661,20 +662,20 @@ void main() {
 
     test('next time it starts 5 seconds before the saved point', () async {
       await repo.setResumePosition(longId, 600000);
-      await handler.playQueue([longId], 0);
+      await handler.playQueue([QueueId(longId)], 0);
       await settle();
       expect(backend.seeks.last, const Duration(minutes: 9, seconds: 55));
     });
 
     test('an explicit position (restoring the last session) wins', () async {
       await repo.setResumePosition(longId, 600000);
-      await handler.restore([longId], 0, const Duration(minutes: 3));
+      await handler.restore([QueueId(longId)], 0, const Duration(minutes: 3));
       await settle();
       expect(backend.seeks.last, const Duration(minutes: 3));
     });
 
     test('leaving the track for another one keeps its place', () async {
-      await handler.playQueue([longId, shortId], 0);
+      await handler.playQueue([QueueId(longId), QueueId(shortId)], 0);
       await at(const Duration(minutes: 20));
       await handler.skipToNext();
       await settle();
@@ -683,7 +684,7 @@ void main() {
 
     test('finishing the track clears the bookmark', () async {
       await repo.setResumePosition(longId, 600000);
-      await handler.playQueue([longId, shortId], 0);
+      await handler.playQueue([QueueId(longId), QueueId(shortId)], 0);
       await at(const Duration(minutes: 59, seconds: 50));
       backend.stateC.add(BackendState.completed);
       await settle();
@@ -691,7 +692,7 @@ void main() {
     });
 
     test('the last 30 seconds clear it too', () async {
-      await handler.playQueue([longId], 0);
+      await handler.playQueue([QueueId(longId)], 0);
       await at(const Duration(minutes: 30));
       expect(await saved(longId), isNotNull);
       await at(const Duration(minutes: 59, seconds: 45));
@@ -701,7 +702,7 @@ void main() {
     });
 
     test('short tracks are never bookmarked', () async {
-      await handler.playQueue([shortId], 0);
+      await handler.playQueue([QueueId(shortId)], 0);
       await at(const Duration(seconds: 60));
       await handler.pause();
       await settle();

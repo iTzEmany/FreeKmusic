@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/database_providers.dart';
@@ -72,7 +73,7 @@ void main() {
   Future<Track> track(int id) async => (await TrackRepository(db).getById(id))!;
 
   test('the main player pauses while previewing and plays again after', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     expect(handler.isPlaying, isTrue);
     await c.read(previewProvider.notifier).start(await track(ids[2]));
     await settle();
@@ -87,7 +88,7 @@ void main() {
   });
 
   test('if the main player was paused it stays paused', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.pause();
     await settle();
     await c.read(previewProvider.notifier).start(await track(ids[1]));
@@ -98,7 +99,7 @@ void main() {
   });
 
   test('the queue, the current track and the play counts do not change', () async {
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     final queue = List.of(handler.queueIds);
     final index = handler.currentIndex;
     final current = handler.currentTrack!.id;
@@ -114,7 +115,7 @@ void main() {
   });
 
   test('previewing another track while one plays keeps a single resume', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     final n = c.read(previewProvider.notifier);
     await n.start(await track(ids[1]));
     await n.start(await track(ids[2]));
@@ -126,7 +127,7 @@ void main() {
   });
 
   test('the preview ending by itself gives the music back', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await c.read(previewProvider.notifier).start(await track(ids[1]));
     previews.single.stateC.add(BackendState.completed);
     await settle();
@@ -138,7 +139,7 @@ void main() {
     final jam = container(jam: true);
     addTearDown(jam.dispose);
     jam.listen(previewProvider, (_, _) {});
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await jam.read(previewProvider.notifier).start(await track(ids[1]));
     await settle();
     expect(previews, isEmpty);
@@ -154,7 +155,7 @@ void main() {
     ]);
     addTearDown(bad.dispose);
     bad.listen(previewProvider, (_, _) {});
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await bad.read(previewProvider.notifier).start(await track(ids[1]));
     await settle();
     expect(handler.isPlaying, isTrue);

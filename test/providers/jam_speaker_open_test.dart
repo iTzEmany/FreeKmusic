@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -194,7 +195,7 @@ void main() {
           receivedAt: DateTime.now()));
 
   test('waiting and closing leave the playing queue untouched', () async {
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     final seeks = backend.seeks.length;
     final jam = c.read(jamProvider.notifier);
     void expectUntouched() {
@@ -211,10 +212,10 @@ void main() {
   });
 
   test('the Jam is seeded with the queue at the moment of the request', () async {
-    await handler.playQueue(ids.take(2).toList(), 0);
+    await handler.playQueue([for (final i in ids.take(2).toList()) QueueId(i)], 0);
     final jam = c.read(jamProvider.notifier);
     await jam.openSpeakerJam();
-    await handler.playQueue(ids, 2);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 2);
     await jam.acceptRequest(req());
     final titles = [for (final i in c.read(jamProvider).jam!.items) i.title];
     expect(titles, ['Song 2', 'Song 3', 'Song 0', 'Song 1']);
@@ -299,7 +300,7 @@ void main() {
 
   test('a 300-track seed in «Coda insieme» puts 180 in the Jam, the rest stays in the part', () async {
     final many = await manyTracks(300);
-    await handler.playQueue(many, 0);
+    await handler.playQueue([for (final i in many) QueueId(i)], 0);
     _host.open();
     _host.apply(const JamCommand.setMode(JamMode.together));
     final jam = c.read(jamProvider.notifier);

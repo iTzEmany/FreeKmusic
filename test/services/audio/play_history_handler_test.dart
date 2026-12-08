@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -64,7 +65,7 @@ void main() {
   Future<List<Play>> plays() => db.select(db.plays).get();
 
   test('forty seconds of play make one row with the time really played', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 40);
     await settle();
     final row = (await plays()).single;
@@ -85,7 +86,7 @@ void main() {
         onError: (_) {},
         history: PlayHistoryRepository(db),
         preparer: FakeStreamPreparer(repo, dir));
-    await handler.playQueue([rowId], 0);
+    await handler.playQueue([QueueId(rowId)], 0);
     await play(0, 40);
     await handler.stop();
     await settle();
@@ -94,7 +95,7 @@ void main() {
   });
 
   test('a seek forward does not inflate the time', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 10);
     await play(100, 110); // jumped ahead 90 s
     await handler.skipToNext();
@@ -104,7 +105,7 @@ void main() {
   });
 
   test('a track skipped after ten seconds leaves no row', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 10);
     await handler.skipToNext();
     await settle();
@@ -112,7 +113,7 @@ void main() {
   });
 
   test('pausing writes the time so far', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 35);
     await handler.pause();
     await settle();
@@ -120,7 +121,7 @@ void main() {
   });
 
   test('time not spent playing is not counted', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 20);
     await handler.pause();
     await settle();
@@ -134,7 +135,7 @@ void main() {
   });
 
   test('at 2× the time is wall-clock time, half of the music', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.setSpeed(2);
     await play(0, 60, step: 2); // 60 s of music in 30 s
     await handler.skipToNext();
@@ -144,7 +145,7 @@ void main() {
 
   test('the context the queue came from is recorded', () async {
     handler.setPlayContext(2, 'Mix', 'u-1');
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 35);
     await settle();
     final row = (await plays()).single;
@@ -155,7 +156,7 @@ void main() {
 
   test('with the history switched off nothing is written, but the play count still grows', () async {
     handler.recordHistory = false;
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 35);
     await handler.skipToNext();
     await settle();
@@ -164,7 +165,7 @@ void main() {
   });
 
   test('the next track gets its own row, and the first keeps its own time', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 35);
     backend.stateC.add(BackendState.completed);
     await settle();
@@ -180,7 +181,7 @@ void main() {
   test('a history that fails never stops the music', () async {
     await handler.dispose();
     await build(history: _BrokenHistory(db));
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 35);
     await settle();
     expect(handler.isPlaying, isTrue);
@@ -195,12 +196,12 @@ void main() {
         path: '/app/podcasts/1/e.mp3', title: 'Episode', albumKey: 'k2', format: 'mp3',
         sizeBytes: 1, mtimeMs: 1, addedAt: 1, durationMs: const Value(2000000),
         kind: const Value(1)));
-    await handler.playQueue([epId], 0);
+    await handler.playQueue([QueueId(epId)], 0);
     await play(0, 60);
     await settle();
     expect(await plays(), isEmpty);
     // The next music track still counts.
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 40);
     await settle();
     expect((await plays()).single.trackId, ids[0]);

@@ -30,16 +30,16 @@ class TrackArt extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Shadow rows (kind 2, positive id) have a real cover; only registry ids are online.
-    if (!isOnlineId(track.id)) {
+    if (!track.queueId.isOnline) {
       return CoverImage(coverKey: track.coverKey, size: size, radius: radius, heroTag: heroTag, semanticLabel: semanticLabel);
     }
     final online = ref.watch(onlineEntriesProvider);
-    final radio = online?.radioOf(track.id)?.station;
+    final radio = online?.radioOf(QueueId(track.id))?.station;
     if (radio != null) {
       final art = RadioArt(station: radio, size: size, radius: radius);
       return coverSemantics(heroTag == null ? art : coverHero(heroTag!, art), semanticLabel);
     }
-    final url = online?[track.id]?.result.thumbnailUrl;
+    final url = online?[QueueId(track.id)]?.result.thumbnailUrl;
     final px = (size * MediaQuery.devicePixelRatioOf(context)).round();
     Widget image = NetThumbnail(
       url: url == null ? null : googleThumbAt(url, px),

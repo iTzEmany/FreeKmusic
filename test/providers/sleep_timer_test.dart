@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/sleep_timer_provider.dart';
@@ -66,7 +67,7 @@ void main() {
     ]);
     addTearDown(c.dispose);
     c.read(sleepTimerProvider); // alive, listening
-    await handler.playQueue([id], 0);
+    await handler.playQueue([QueueId(id)], 0);
     c.read(sleepTimerProvider.notifier).startAtTrackEnd();
     expect(c.read(sleepTimerProvider).active, true);
 

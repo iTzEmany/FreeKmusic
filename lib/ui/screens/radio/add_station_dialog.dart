@@ -1,3 +1,4 @@
+import '../../../data/repositories/track_kinds.dart' show TrackQueueId;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -89,7 +90,7 @@ class _AddStationDialogState extends ConsumerState<AddStationDialog> {
     _stopTimer?.cancel();
     final handler = ref.read(audioHandlerProvider);
     if (handler.isRadio && handler.currentTrack != null) {
-      final entry = ref.read(onlineEntriesProvider)?.radioOf(handler.currentTrack!.id);
+      final entry = ref.read(onlineEntriesProvider)?.radioOf(handler.currentTrack!.queueId);
       if (entry?.station.id == kRadioTestId) unawaited(ref.read(playerControllerProvider).pause());
     }
   }

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/l10n/l10n_ext.dart';
 import 'package:codecore/ui/widgets/shuffle_plus_text.dart';
 import 'package:audio_service/audio_service.dart';
@@ -30,7 +31,7 @@ void main() {
     (tester) async {
       final h = await Harness.create(tester, tracks: 2);
       // The pill's own list is the one playing: it shows the player's mode.
-      await tester.runAsync(() => h.handler.playQueue([1, 2], 0));
+      await tester.runAsync(() => h.handler.playQueue([QueueId(1), QueueId(2)], 0));
       await h.pump(tester, const Scaffold(body: ShufflePill(ids: [1, 2])));
       final c = ProviderScope.containerOf(
         tester.element(find.byType(ShufflePill)),
@@ -189,7 +190,7 @@ void main() {
     if (context != null) {
       h.handler.setPlayContext(context.index, null);
     }
-    await tester.runAsync(() => h.handler.playQueue(queue, 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in queue) QueueId(i)], 0));
     return c;
   }
 
@@ -208,7 +209,7 @@ void main() {
             YtResult(id: 'v$i', title: 'T$i', channel: 'C', duration: null),
           ),
       ];
-      final c = await start(tester, h, ids);
+      final c = await start(tester, h, [for (final i in ids) i.value]);
       expect(await cycle(tester, c, 3), want);
       await h.dispose(tester);
     });
@@ -243,7 +244,7 @@ void main() {
     final all = await localIds(tester, h);
     final c = await start(tester, h, all.take(4).toList());
     expect(await cycle(tester, c, 3), blocked);
-    await tester.runAsync(() => h.handler.playQueue(all, 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in all) QueueId(i)], 0));
     expect(await cycle(tester, c, 2), [ShuffleMode.plus, ShuffleMode.off]);
     expect(await cycle(tester, c, 3), full);
     await h.dispose(tester);
@@ -259,7 +260,7 @@ void main() {
     await h.pump(tester, Scaffold(body: control));
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
     c.read(shufflePlusConfigProvider);
-    await tester.runAsync(() => h.handler.playQueue(queue, 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in queue) QueueId(i)], 0));
     return c;
   }
 

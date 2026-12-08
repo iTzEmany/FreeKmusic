@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/providers/suggestion_actions.dart';
@@ -32,7 +33,7 @@ void main() {
   setUp(() async {
     dir = Directory.systemTemp.createTempSync('actions');
     online = OnlineEntries();
-    id = online.register(_song, seedTitle: 'Seed');
+    id = online.register(_song, seedTitle: 'Seed').value;
     log = SuggestionLog(
       file: () async => File(p.join(dir.path, 'suggestions.json')),
       writeDelay: const Duration(days: 1),
@@ -112,7 +113,7 @@ void main() {
         const YtResult(id: 'v4', title: 'D', channel: 'Else', duration: null),
         suggested: true,
       );
-      queue = [id, own, other, stranger];
+      queue = [id, own.value, other.value, stranger.value];
       await actions.dislikeArtist(id);
       expect(store.artistBlocked('chan'), isTrue);
       expect(queue, [own, stranger]);
@@ -138,7 +139,7 @@ void main() {
         const YtResult(id: 'v4', title: 'D', channel: 'Else', duration: null),
         suggested: true,
       );
-      queue = [other, stranger];
+      queue = [other.value, stranger.value];
       final undo = await actions.dislikeResult(listed, artist: true);
       expect(store.artistBlocked('chan'), isTrue);
       expect(log.latest('v9')?.outcome, SuggestionOutcome.disliked);
@@ -160,7 +161,7 @@ void main() {
       final stranger = online.register(
         const YtResult(id: 'v4', title: 'D', channel: 'Else', duration: null),
       );
-      queue = [stranger, id, other];
+      queue = [stranger.value, id, other.value];
       current = id;
       final undo = await actions.dislikeArtist(id);
       expect(queue, [stranger]);
@@ -182,7 +183,7 @@ void main() {
   });
 
   test('an entry the registry forgot downloads nothing', () async {
-    online.forget(id);
+    online.forget(QueueId(id));
     expect(await actions.downloadEntry(id), isNull);
     expect(downloads, isEmpty);
   });
@@ -190,7 +191,7 @@ void main() {
   int reg(String vid, String chan, {bool suggested = true}) => online.register(
     YtResult(id: vid, title: vid, channel: chan, duration: null),
     suggested: suggested,
-  );
+  ).value;
 
   test(
     'undo with entries removed from non-contiguous places puts each back',
@@ -239,10 +240,10 @@ void main() {
     final other = reg('v2', 'Chan');
     queue = [id, other];
     final undo = await actions.dislikeArtist(id);
-    online.forget(other); // Shuffle+ forgets what the user took out
+    online.forget(QueueId(other)); // Shuffle+ forgets what the user took out
     await actions.undo(undo);
     expect(queue, hasLength(2));
-    final back = online[queue.last]!;
+    final back = online[QueueId(queue.last)]!;
     expect(back.result.id, 'v2');
     expect(back.suggested, isTrue);
   });
@@ -254,8 +255,8 @@ void main() {
         const YtResult(id: 'z', title: 'Z', channel: '!!!', duration: null),
         suggested: true,
       );
-      queue = [bang, id];
-      final undo = await actions.dislikeArtist(bang);
+      queue = [bang.value, id];
+      final undo = await actions.dislikeArtist(bang.value);
       expect(store.artists, isEmpty);
       expect(queue, [bang, id]);
       expect(undo.removed, isEmpty);

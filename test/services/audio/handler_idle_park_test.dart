@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -85,11 +86,11 @@ void main() {
   test('paused for long enough, the session goes idle but queue, track and place stay', () async {
     await handler.dispose();
     handler = build(park: _long);
-    await handler.restore(ids, 1, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
     expect(processing(), AudioProcessingState.ready, reason: 'not before the wait is over');
     await handler.dispose();
     handler = build();
-    await handler.restore(ids, 1, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
     backend.posC.add(const Duration(minutes: 42));
     await pumpEventQueue();
     await _past();
@@ -103,7 +104,7 @@ void main() {
   });
 
   test('play after the park goes on from the same place', () async {
-    await handler.restore(ids, 1, const Duration(minutes: 5));
+    await handler.restore([for (final i in ids) QueueId(i)], 1, const Duration(minutes: 5));
     await _past();
     expect(processing(), AudioProcessingState.idle);
     final loads = backend.loaded.length, seeks = backend.seeks.length;
@@ -117,7 +118,7 @@ void main() {
   });
 
   test('playing keeps the session; pausing starts the wait again', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await handler.play();
     await _past();
     expect(processing(), AudioProcessingState.ready);
@@ -127,7 +128,7 @@ void main() {
   });
 
   test('a Jam attached never lets it park', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     handler.attachRemote(_Jam());
     await _past();
     expect(processing(), AudioProcessingState.ready);
@@ -139,7 +140,7 @@ void main() {
   test('a Jam attached and detached before the wait is over does not park', () async {
     await handler.dispose();
     handler = build(park: const Duration(seconds: 1));
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     expect(processing(), AudioProcessingState.ready);
     handler.attachRemote(_Jam());
     handler.attachRemote(null);
@@ -147,7 +148,7 @@ void main() {
   });
 
   test('a backend event after the park does not wake the session', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await _past();
     expect(processing(), AudioProcessingState.idle);
     backend.stateC.add(BackendState.paused);
@@ -156,7 +157,7 @@ void main() {
   });
 
   test('another track becoming current while parked wakes the session, and it parks again', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await _past();
     expect(processing(), AudioProcessingState.idle);
     await handler.removeFromQueue(0);
@@ -171,7 +172,7 @@ void main() {
     final id = online.register(const YtResult(
         id: 'v1', title: 'Song', channel: 'Chan', duration: Duration(minutes: 3)));
     final gate = preparer.gates['youtube:v1'] = Completer<void>();
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     final started = handler.playQueue([id], 0);
     await pumpEventQueue();
     expect(handler.loadingStream, isTrue);
@@ -184,7 +185,7 @@ void main() {
   test('on the desktop it never parks', () async {
     await handler.dispose();
     handler = build(stopWhenIdle: false);
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await _past();
     expect(processing(), AudioProcessingState.ready);
   });

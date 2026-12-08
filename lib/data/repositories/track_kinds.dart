@@ -3,6 +3,9 @@ import 'package:drift/drift.dart';
 import '../../core/text_utils.dart' show computeAlbumKey;
 import '../db/app_database.dart';
 
+export '../../core/audio/queue_id.dart' show QueueId, TrackId;
+import 'track_kinds.dart';
+
 /// `tracks.kind` values. Library views filter [libraryRowSql] (files, and saved streams); history and stats
 /// use [listenKinds]; a shadow row (a streamed track cached for playback) is
 /// never shown in the library.
@@ -12,11 +15,13 @@ const kEpisodeKind = 1;
 const kStreamKind = 2;
 const listenKinds = [kMusicKind, kStreamKind];
 
-/// Online entries in the queue have negative ids; library tracks are > 0.
-bool isOnlineId(int id) => id < 0;
+extension TrackQueueId on Track {
+  /// This track's id as a play-queue id (negative for an online entry, radio station or LAN source).
+  QueueId get queueId => QueueId(id);
+}
 
 /// A track that plays from the stream cache: a registry entry or a shadow row.
-bool isStreamTrack(Track t) => isOnlineId(t.id) || t.kind == kStreamKind;
+bool isStreamTrack(Track t) => t.queueId.isOnline || t.kind == kStreamKind;
 
 /// An episode row (kind 1) with no file yet plays as a stream: its path is the
 /// audio address (`http(s)://`), or `stream:<key>` for a YouTube Music one.
