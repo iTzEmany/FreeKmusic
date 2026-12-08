@@ -66,4 +66,34 @@ void main() {
       expect(log, isEmpty);
     });
   });
+
+  test('after reset the sweep still reacts to a later revoke', () {
+    fakeAsync((fa) {
+      make();
+      sweep.leases.grant(paths: ['/a'], peerId: 'p');
+      sweep.reset();
+      log.clear();
+      sweep.leases.revoke(sweep.leases.grant(paths: ['/b'], peerId: 'p').id);
+      expect(log, ['idle']);
+    });
+  });
+
+  test('revoking one of two leases is not idle and keeps the timer', () {
+    fakeAsync((fa) {
+      make();
+      final a = sweep.leases.grant(paths: ['/a'], peerId: 'p').id;
+      sweep.leases.grant(paths: ['/b'], peerId: 'q');
+      sweep.leases.revoke(a);
+      expect(log, isEmpty);
+      expect(fa.periodicTimerCount, 1);
+    });
+  });
+
+  test('the last revoke with nobody served sends no notice, only idle', () {
+    fakeAsync((fa) {
+      make();
+      sweep.leases.revoke(sweep.leases.grant(paths: ['/a'], peerId: 'p').id);
+      expect(log, ['idle']);
+    });
+  });
 }
