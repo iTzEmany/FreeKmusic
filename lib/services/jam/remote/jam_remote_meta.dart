@@ -2,9 +2,9 @@ import 'dart:async';
 
 import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart';
-import '../../online/curiosity_service.dart';
-import '../../online/lyrics_chain.dart';
-import '../../online/synthetic_track.dart';
+import '../../online/catalog/curiosity_service.dart';
+import '../../online/catalog/lyrics_chain.dart';
+import '../../online/search/synthetic_track.dart';
 import '../../../data/sync/track_meta.dart';
 import '../jam_models.dart';
 

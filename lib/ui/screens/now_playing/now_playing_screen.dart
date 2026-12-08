@@ -16,7 +16,6 @@ import '../../../core/radio/radio_station.dart' show RadioStation;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/karaoke_video_providers.dart';
-import '../../../services/audio/online_entries.dart' show isOnlineId;
 import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../../../core/online/yt_types.dart' show YtResult;
 import '../../widgets/artist_links.dart';
@@ -43,6 +42,7 @@ import '../../theme/theme_providers.dart';
 import '../../theme/cover_tint.dart';
 import '../../widgets/marquee_text.dart';
 import '../../widgets/action_catalog.dart';
+import '../../../data/repositories/track_kinds.dart';
 
 const _playerRouteName = 'now-playing';
 const _wideBreakpoint = 900.0;

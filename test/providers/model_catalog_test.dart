@@ -7,7 +7,7 @@ import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/providers/model_catalog_providers.dart';
 import 'package:codecore/providers/translation_providers.dart';
 import 'package:codecore/services/karaoke/separation_service.dart';
-import 'package:codecore/services/online/lyrics_translator.dart';
+import 'package:codecore/services/lyrics/lyrics_translator.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';

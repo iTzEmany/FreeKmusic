@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import '../net/http_factory.dart';
 import '../../core/app_info.dart' show kReleaseRepo;
 import '../../core/app_log.dart';
-import '../online/http_client.dart' show DioWebClient;
+import '../online/net/http_client.dart' show DioWebClient;
 
 /// sent: created (url is the issue, or the repo's issue list when the answer
 /// had no valid one); rateLimited: HTTP 429; rejected: any other answer (not

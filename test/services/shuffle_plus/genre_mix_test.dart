@@ -3,9 +3,9 @@ import 'dart:io';
 import '../../support/suggestion_gate_fake.dart';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/services/online/ytm_radio_parser.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_parser.dart';
 import 'package:codecore/services/shuffle_plus/genre_mix.dart';
 import 'package:codecore/services/shuffle_plus/radio_gate.dart';
 import 'package:codecore/services/shuffle_plus/seed_index.dart';

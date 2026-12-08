@@ -1,7 +1,7 @@
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/ui/widgets/yt_dlp_outdated_banner.dart';
 import 'package:codecore/providers/yt_dlp_update_providers.dart';
-import 'package:codecore/services/online/yt_dlp_updater.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_updater.dart';
 import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +29,7 @@ void main() {
   });
 
   // Which versions count as old (unreadable ones do not) is in
-  // test/services/online/yt_dlp_version_test.dart.
+  // test/services/online/ytdlp/yt_dlp_version_test.dart.
   testWidgets('a recent yt-dlp shows nothing', (tester) async {
     await show(tester, '2026.08.19');
     expect(find.textContaining('troppo vecchio'), findsNothing);

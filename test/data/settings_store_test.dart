@@ -1,4 +1,4 @@
-import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;

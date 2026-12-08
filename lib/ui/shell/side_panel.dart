@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/player_providers.dart';
-import '../../services/audio/online_entries.dart' show isOnlineId;
 import '../screens/lyrics/lyrics_menu.dart';
 import '../screens/lyrics/lyrics_screen.dart';
 import '../screens/now_playing/now_playing_cards.dart';
 import '../screens/now_playing/queue_sheet.dart';
 import '../theme/tokens.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// 320 px column on the right: queue, lyrics or track info.
 class SidePanelView extends ConsumerStatefulWidget {

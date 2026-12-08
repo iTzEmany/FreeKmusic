@@ -1,5 +1,5 @@
 import 'package:codecore/providers/update_providers.dart';
-import 'package:codecore/services/online/update_checker.dart';
+import 'package:codecore/services/online/net/update_checker.dart';
 import 'package:codecore/services/update/update_installer.dart';
 import 'package:codecore/services/update/update_target.dart';
 import 'package:codecore/ui/screens/settings/update_page.dart';

@@ -9,7 +9,7 @@ import '../data/repositories/track_repository.dart';
 import '../services/jam/jam_models.dart';
 import '../services/jam/jam_part_feeder.dart';
 import '../services/jam/remote/jam_remote_items.dart';
-import '../services/online/download_index.dart';
+import '../services/online/ytdlp/download_index.dart';
 import '../services/jam/jam_suggestion.dart';
 
 /// The Jam item of library track [t] owned by [ownId]; null when its format cannot go in a Jam.

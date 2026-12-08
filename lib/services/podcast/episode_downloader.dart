@@ -16,10 +16,10 @@ import '../../data/repositories/podcast_repository.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
-import '../online/http_client.dart';
-import '../online/yt_dlp_args.dart'
+import '../online/net/http_client.dart';
+import '../online/ytdlp/yt_dlp_args.dart'
     show downloadExtensions, podcastAudioSelector;
-import '../online/youtube_service.dart';
+import '../online/ytdlp/youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import '../../core/tags/tag_reader.dart';
 import '../../core/podcast/podcast_models.dart';

@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
-import 'package:codecore/services/online/http_client.dart';
+import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/podcast/feed_fetcher.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/services/podcast/podcast_service.dart';
-import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/ytm_podcasts.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
+import 'package:codecore/services/online/catalog/ytm_podcasts.dart';
 import 'package:codecore/services/podcast/ytm_podcast_sync.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';

@@ -7,7 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
 import '../../../core/text/lrc_parser.dart';
-import '../../../services/online/lyrics_translator.dart';
+import '../../../services/lyrics/lyrics_translator.dart';
 import '../../widgets/show_msg.dart';
 
 /// Source language picked last time, so the next track starts from it.

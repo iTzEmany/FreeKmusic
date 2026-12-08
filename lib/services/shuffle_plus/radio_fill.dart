@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import '../../core/online/yt_types.dart';
-import '../online/ytm_radio_parser.dart';
+import '../online/catalog/ytm_radio_parser.dart';
 import 'radio_gate.dart';
 import 'seed_resolver.dart';
 import 'suggestion_gate.dart';

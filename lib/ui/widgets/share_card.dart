@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../services/share/share_fragment.dart' show SharedKind;
+import '../../core/share/share_fragment.dart' show SharedKind;
 import '../theme/tokens.dart';
 import '../../core/theme/cc_colors.dart';
 

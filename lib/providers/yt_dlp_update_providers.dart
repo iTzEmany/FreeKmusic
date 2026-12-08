@@ -6,10 +6,10 @@ import 'package:path/path.dart' as p;
 import '../services/net/http_factory.dart';
 import '../core/app_log.dart';
 import '../core/paths.dart';
-import '../services/online/http_client.dart';
-import '../services/online/yt_dlp_process_service.dart';
-import '../services/online/yt_dlp_updater.dart';
-import '../services/online/yt_dlp_version.dart';
+import '../services/online/net/http_client.dart';
+import '../services/online/ytdlp/yt_dlp_process_service.dart';
+import '../services/online/ytdlp/yt_dlp_updater.dart';
+import '../services/online/ytdlp/yt_dlp_version.dart';
 import 'youtube_providers.dart';
 
 Future<String> ytDlpBinDir() async => p.join(await appSupportDir(), 'bin');

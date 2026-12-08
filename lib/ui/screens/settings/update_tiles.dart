@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/update_providers.dart';
-import '../../../services/online/update_checker.dart';
+import '../../../services/online/net/update_checker.dart';
 import '../../widgets/show_msg.dart' show CcSnackContent;
 import 'update_page.dart';
 import 'whats_new_page.dart';

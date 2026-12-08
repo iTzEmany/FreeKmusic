@@ -11,7 +11,7 @@ import '../core/constants.dart' show kEnableYoutube;
 import '../core/paths.dart';
 import '../l10n/app_localizations.dart' show lookupAppLocalizations;
 import '../core/platform.dart' show isAndroid, resolveDefaultFolders;
-import '../services/online/media_publisher.dart';
+import '../services/files/media_publisher.dart';
 import '../services/share/move_apply.dart';
 import '../services/share/move_client.dart';
 import '../services/share/move_copy.dart';

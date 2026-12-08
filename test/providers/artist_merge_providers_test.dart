@@ -3,13 +3,13 @@ import 'package:codecore/providers/artist_merge_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
-import 'package:codecore/services/online/artist_link_resolver.dart';
-import 'package:codecore/services/online/request_budget.dart'
+import 'package:codecore/services/online/catalog/artist_link_resolver.dart';
+import 'package:codecore/services/online/net/request_budget.dart'
     show WindowLimiter;
-import 'package:codecore/services/online/source_cooldown.dart';
+import 'package:codecore/services/online/net/source_cooldown.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/services/online/ytm_catalog.dart';
-import 'package:codecore/services/online/query_match.dart' show MediaKind;
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
+import 'package:codecore/services/online/search/query_match.dart' show MediaKind;
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:drift/native.dart';
 import 'package:dio/dio.dart' show CancelToken;

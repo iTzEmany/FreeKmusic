@@ -12,7 +12,7 @@ import 'package:codecore/providers/share_hub.dart';
 import 'package:codecore/providers/share_providers.dart' show lanClientProvider;
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
 import 'package:codecore/services/share/lan_client.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 // ignore: depend_on_referenced_packages
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

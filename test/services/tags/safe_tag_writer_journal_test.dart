@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codecore/services/online/media_publisher.dart';
+import 'package:codecore/services/files/media_publisher.dart';
 import 'package:codecore/services/tags/safe_tag_writer.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:codecore/core/tags/tag_reader.dart';

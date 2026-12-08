@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:codecore/services/online/update_checker.dart';
+import 'package:codecore/services/online/net/update_checker.dart';
 import 'package:codecore/services/update/update_target.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
 import 'package:codecore/providers/podcast_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
-import 'package:codecore/services/online/query_match.dart' show MediaKind;
+import 'package:codecore/services/online/search/query_match.dart' show MediaKind;
 import 'package:codecore/core/online/yt_types.dart' show YtErrorKind, YtException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 
-import 'package:codecore/services/online/catalog_cache.dart';
-import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/services/online/catalog/catalog_cache.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/services/online/ytm_album_search.dart' show YtmAlbumHit;
+import 'package:codecore/services/online/catalog/ytm_album_search.dart' show YtmAlbumHit;
 import 'package:codecore/core/online/ytm_artist.dart';
-import 'package:codecore/services/online/ytm_catalog.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:dio/dio.dart' show CancelToken;
 
 /// A catalog whose card lookup is decided by the test; nothing else is used.

@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_info.dart';
 import '../core/app_log.dart';
 import '../core/fire_and_log.dart';
-import '../services/online/update_checker.dart';
+import '../services/online/net/update_checker.dart';
 import '../services/update/android_update.dart';
 import '../services/update/desktop_update.dart';
 import '../services/update/update_installer.dart';

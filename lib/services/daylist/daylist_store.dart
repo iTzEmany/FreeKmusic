@@ -5,7 +5,7 @@ import 'dart:io';
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../../core/online/yt_types.dart' show ytResultFromJson, ytResultToJson;
-import '../online/ytm_radio_parser.dart' show RadioKind;
+import '../online/catalog/ytm_radio_parser.dart' show RadioKind;
 import '../shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
 import 'daylist_builder.dart';
 import '../../core/files/atomic_file.dart';

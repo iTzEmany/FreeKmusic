@@ -8,12 +8,12 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/audio/play_queue.dart';
-import 'package:codecore/services/import/track_matcher.dart';
-import 'package:codecore/services/online/download_index.dart';
-import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/data/library/track_matcher.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/services/online/ytm_radio_service.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_service.dart';
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/services/shuffle_plus/radio_gate.dart';
 import 'package:codecore/services/shuffle_plus/seed_index.dart';
@@ -36,6 +36,7 @@ import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
+import 'package:codecore/data/repositories/track_kinds.dart';
 
 final radioJson = File('test/fixtures/innertube/ytm_radio.json')
     .readAsStringSync();

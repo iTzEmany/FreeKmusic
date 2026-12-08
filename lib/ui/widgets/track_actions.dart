@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import '../../services/audio/online_entries.dart';
 import '../../services/files/reveal_in_folder.dart';
 import 'cc_sheet.dart';
 import 'dislike_sheet.dart';
 import 'cover_picker_sheet.dart';
 import '../../providers/cover_ops.dart';
 import 'track_artists_sheet.dart';
-import '../../services/online/artist_link_resolver.dart';
+import '../../services/online/catalog/artist_link_resolver.dart';
 
 
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +19,7 @@ import '../../core/platform.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/equalizer_providers.dart';
-import '../../services/share/share_fragment.dart' show SharedKind;
+import '../../core/share/share_fragment.dart' show SharedKind;
 import '../../providers/library_add_providers.dart';
 import '../../providers/pending_playlist_adds.dart' show addToPlaylistTag;
 import '../../providers/settings_providers.dart' show settingsProvider;

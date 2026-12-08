@@ -13,7 +13,7 @@ import 'package:codecore/providers/romanization_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/lyrics/romanization_cache.dart';
 import 'package:codecore/services/lyrics/romanization_resolver.dart';
-import 'package:codecore/services/online/netease_lyrics_client.dart';
+import 'package:codecore/services/online/catalog/netease_lyrics_client.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';

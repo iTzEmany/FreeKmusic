@@ -7,17 +7,17 @@ import 'package:codecore/core/text/song_key.dart';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codecore/services/online/catalog_cache.dart';
-import 'package:codecore/services/online/direct_search_service.dart';
-import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/merge_results.dart';
-import 'package:codecore/services/online/query_intent.dart';
-import 'package:codecore/services/online/query_match.dart';
+import 'package:codecore/services/online/catalog/catalog_cache.dart';
+import 'package:codecore/services/online/search/direct_search_service.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
+import 'package:codecore/services/online/search/merge_results.dart';
+import 'package:codecore/services/online/search/query_intent.dart';
+import 'package:codecore/services/online/search/query_match.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/services/online/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
-import 'package:codecore/services/online/ytm_artist_parser.dart';
-import 'package:codecore/services/online/ytm_catalog.dart';
+import 'package:codecore/services/online/catalog/ytm_artist_parser.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/core/artist_key.dart';
 

@@ -5,7 +5,7 @@ import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/player_providers.dart' show onlineEntriesProvider;
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

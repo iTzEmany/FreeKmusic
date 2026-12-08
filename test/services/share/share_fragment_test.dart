@@ -4,7 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:codecore/services/share/share_fragment.dart';
+import 'package:codecore/core/share/share_fragment.dart';
 
 String _b64(List<int> b) => base64Url.encode(b).replaceAll('=', '');
 String _frag(String payload) => _b64(gzip.encode(utf8.encode(payload)));

@@ -13,7 +13,7 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/providers/startup_providers.dart';
 import 'package:codecore/providers/user_activity_provider.dart';
-import 'package:codecore/services/online/lrclib_client.dart';
+import 'package:codecore/services/online/catalog/lrclib_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

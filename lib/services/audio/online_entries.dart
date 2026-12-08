@@ -6,12 +6,6 @@ import '../../core/radio/radio_station.dart';
 import '../../data/repositories/stream_key.dart' show displayArtist;
 
 import '../../core/online/yt_types.dart';
-/// Online entries in the queue have negative ids; library tracks are > 0.
-bool isOnlineId(int id) => id < 0;
-
-/// A track that plays from the stream cache: a registry entry or a shadow row.
-bool isStreamTrack(Track t) => isOnlineId(t.id) || t.kind == kStreamKind;
-
 /// One streamed (not owned) track: what to play and why it is there.
 class OnlineEntry {
   const OnlineEntry({

@@ -4,7 +4,7 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart' show kMusicKind;
 import '../../data/repositories/track_repository.dart';
-import '../online/download_index.dart';
+import '../online/ytdlp/download_index.dart';
 import 'duplicate_cleanup.dart' show FileDeleter;
 
 /// A file the app downloaded itself ([key] = `<source>:<id>` in the download index): the only kind

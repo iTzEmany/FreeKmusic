@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/app_log.dart';
 import '../../core/files/file_hash.dart';
 import '../net/http_factory.dart';
-import '../online/update_checker.dart' show UpdateAsset;
+import '../online/net/update_checker.dart' show UpdateAsset;
 
 enum UpdateFailure { interrupted, corrupt, cancelled, installFailed }
 

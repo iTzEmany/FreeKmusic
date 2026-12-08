@@ -13,9 +13,9 @@ import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProb
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/download_index.dart';
-import 'package:codecore/services/online/download_queue.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/data/repositories/track_repository.dart';

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../services/online/ytm_album_search.dart';
+import '../../../services/online/catalog/ytm_album_search.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;

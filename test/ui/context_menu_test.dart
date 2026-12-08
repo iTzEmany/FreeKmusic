@@ -1,7 +1,7 @@
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/youtube_providers.dart';
-import 'package:codecore/services/online/download_queue.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/online/online_song_row.dart';
 import 'package:codecore/ui/widgets/track_row.dart';

@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/track_kinds.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
 

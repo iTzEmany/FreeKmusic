@@ -15,7 +15,7 @@ import '../../../providers/selection_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/ytm_catalog_providers.dart';
-import '../../../services/online/library_overlap.dart';
+import '../../../services/online/catalog/library_overlap.dart';
 import '../../../core/online/yt_types.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../shell/shell_nav.dart';

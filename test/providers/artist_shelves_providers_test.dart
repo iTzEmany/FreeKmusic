@@ -1,7 +1,7 @@
 import 'package:codecore/providers/artist_shelves_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
-import 'package:codecore/services/online/ytm_catalog.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

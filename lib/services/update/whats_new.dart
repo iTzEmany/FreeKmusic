@@ -1,6 +1,6 @@
 import '../../core/app_log.dart';
 import '../../data/settings/settings_store.dart';
-import '../online/update_checker.dart';
+import '../online/net/update_checker.dart';
 import 'release_notes.dart';
 
 /// Decides when «Aggiornata alla X» shows. Pure: the preferences, the «has the app any data»

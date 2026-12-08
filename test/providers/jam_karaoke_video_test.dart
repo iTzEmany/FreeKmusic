@@ -5,7 +5,7 @@ import 'package:codecore/providers/karaoke_video_cache_providers.dart';
 import 'package:codecore/providers/karaoke_video_providers.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/karaoke_video/karaoke_video_cache.dart';
-import 'package:codecore/services/karaoke_video/karaoke_video_source.dart';
+import 'package:codecore/core/online/karaoke_video_source.dart';
 import 'package:codecore/services/karaoke_video/karaoke_video_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

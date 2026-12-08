@@ -47,7 +47,7 @@ import '../../providers/open_files_providers.dart' show openFilesProvider;
 import '../../providers/exportify_providers.dart' show incomingAudioProvider, incomingPathProvider, incomingTextProvider;
 import '../../providers/releases_providers.dart' show launchTargetProvider;
 import '../screens/import/import_flow.dart' show openImportFile;
-import '../../services/online/shared_text.dart';
+import '../../services/online/search/shared_text.dart';
 import 'shell_nav.dart';
 import 'shortcuts_overlay.dart' show showShortcutsOverlay;
 import '../../l10n/l10n_ext.dart';

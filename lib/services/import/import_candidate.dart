@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../../core/online/yt_types.dart';
-import 'track_matcher.dart';
+import '../../data/library/track_matcher.dart';
 
 /// A search result kept in the DB while the user has to choose.
 class ImportCandidate {

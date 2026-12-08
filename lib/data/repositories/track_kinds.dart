@@ -12,6 +12,12 @@ const kEpisodeKind = 1;
 const kStreamKind = 2;
 const listenKinds = [kMusicKind, kStreamKind];
 
+/// Online entries in the queue have negative ids; library tracks are > 0.
+bool isOnlineId(int id) => id < 0;
+
+/// A track that plays from the stream cache: a registry entry or a shadow row.
+bool isStreamTrack(Track t) => isOnlineId(t.id) || t.kind == kStreamKind;
+
 /// An episode row (kind 1) with no file yet plays as a stream: its path is the
 /// audio address (`http(s)://`), or `stream:<key>` for a YouTube Music one.
 /// Downloading it later rewrites the path to the local file.

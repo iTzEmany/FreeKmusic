@@ -1,5 +1,5 @@
 import 'imported_playlist.dart';
-import 'playlist_paths.dart';
+import '../../data/library/playlist_paths.dart';
 
 final _trackBlock = RegExp(r'<track\b[^>]*>(.*?)</track>', dotAll: true);
 

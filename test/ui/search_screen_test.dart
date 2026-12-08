@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/providers/online_collection_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/services/online/chart_genres.dart';
+import 'package:codecore/services/online/catalog/chart_genres.dart';
 import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';

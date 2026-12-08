@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import '../../services/audio/online_entries.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
@@ -8,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show kStreamKind;
+import '../../data/repositories/track_kinds.dart' show kStreamKind, isOnlineId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
 import '../../core/platform.dart';

@@ -2,8 +2,8 @@
 //   CODECORE_LIVE=1 [YTDLP=/path/to/yt-dlp] flutter test test/live/yt_playlist_live_test.dart
 import 'dart:io';
 
-import 'package:codecore/services/online/yt_dlp_process_service.dart';
-import 'package:codecore/services/online/youtube_urls.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/ytdlp/youtube_urls.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

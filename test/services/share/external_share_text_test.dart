@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/external_share_actions.dart';
 import 'package:codecore/services/share/external_share_text.dart';
-import 'package:codecore/services/share/share_fragment.dart';
+import 'package:codecore/core/share/share_fragment.dart';
 import 'package:codecore/services/share/share_m3u8.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';

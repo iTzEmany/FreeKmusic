@@ -11,7 +11,7 @@ import '../../../services/import/exportify_reader.dart'
 import '../../../services/import/exportify_zip.dart';
 import '../../../services/import/imported_playlist.dart';
 import '../../../services/import/read_import_file.dart';
-import '../../../services/import/track_matcher.dart';
+import '../../../data/library/track_matcher.dart';
 import 'exportify_sync_screen.dart';
 import 'import_intro_sheet.dart';
 import 'import_preview_dialog.dart';

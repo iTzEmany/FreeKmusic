@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
-import '../../../services/audio/online_entries.dart' show isOnlineId;
 import '../../../providers/stream_providers.dart' show queueOfflineOutProvider;
 import '../../../providers/shuffle_plus_providers.dart'
     show shufflePlusPendingProvider;
@@ -22,6 +21,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/track_row.dart';
 import 'suggestions_screen.dart';
+import '../../../data/repositories/track_kinds.dart';
 
 /// The queue as a draggable modal sheet (Now Playing, desktop bar).
 Future<void> showQueueSheet(BuildContext context) => showCcSheet<void>(

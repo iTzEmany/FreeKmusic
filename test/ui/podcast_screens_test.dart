@@ -7,7 +7,7 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/providers/podcast_ops.dart';
 import 'package:codecore/providers/podcast_providers.dart';
-import 'package:codecore/services/online/http_client.dart';
+import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtErrorKind;
 import 'package:codecore/services/podcast/episode_downloader.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';

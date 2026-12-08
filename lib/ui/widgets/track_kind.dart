@@ -1,6 +1,5 @@
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
-import '../../services/audio/online_entries.dart' show isOnlineId;
 
 /// Where a track comes from. Radio stations share the streamed ids: telling
 /// them apart needs the queue's entries (see `radioOfTrack`), not the id.

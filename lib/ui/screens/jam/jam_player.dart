@@ -9,7 +9,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/karaoke_video_providers.dart';
 import '../../../services/jam/jam_models.dart';
-import '../../../services/karaoke_video/karaoke_video.dart' show jamKaraokeVideoId;
+import '../../../services/jam/jam_karaoke_video.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/karaoke_video_view.dart';

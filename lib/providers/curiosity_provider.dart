@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart' show Track;
-import '../services/online/curiosity_service.dart';
+import '../services/online/catalog/curiosity_service.dart';
 import 'online_providers.dart';
 import 'settings_providers.dart';
 
-export '../services/online/curiosity_service.dart' show CuriosityOutcome;
+export '../services/online/catalog/curiosity_service.dart' show CuriosityOutcome;
 
 /// The curiosity search of one track (by id): loading while it runs, then how it
 /// went (null before the first search). The results are saved in the DB here.

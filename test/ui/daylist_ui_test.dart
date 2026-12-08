@@ -10,7 +10,7 @@ import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate;
-import 'package:codecore/services/online/ytm_radio_parser.dart' show RadioKind;
+import 'package:codecore/services/online/catalog/ytm_radio_parser.dart' show RadioKind;
 import 'package:codecore/ui/screens/daylist/daylist_labels.dart'
     show genreDisplay;
 import 'package:codecore/ui/screens/daylist/daylist_card.dart';

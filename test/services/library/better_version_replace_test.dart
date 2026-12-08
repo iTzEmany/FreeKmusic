@@ -5,7 +5,7 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/library/app_trash.dart';
 import 'package:codecore/services/library/better_version.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:codecore/services/tags/tag_writer.dart';

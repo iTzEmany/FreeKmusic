@@ -1,16 +1,16 @@
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shazam_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
-import 'package:codecore/services/online/collection_matcher.dart';
-import 'package:codecore/services/online/download_queue.dart' show DownloadItem;
-import 'package:codecore/services/online/external_collection.dart';
-import 'package:codecore/services/online/shared_text.dart';
+import 'package:codecore/services/online/catalog/collection_matcher.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart' show DownloadItem;
+import 'package:codecore/services/online/catalog/external_collection.dart';
+import 'package:codecore/services/online/search/shared_text.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';

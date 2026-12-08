@@ -2,7 +2,7 @@
 // survive a save, and the invariants of AppSettings hold one field at a time.
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/backup/backup_service.dart' show pruneRetiredSettings, settingsToJson, applySettingsJson;
-import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

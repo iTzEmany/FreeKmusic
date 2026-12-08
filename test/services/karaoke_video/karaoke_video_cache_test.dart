@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/karaoke_video/karaoke_video_cache.dart';
-import 'package:codecore/services/karaoke_video/karaoke_video_source.dart';
+import 'package:codecore/core/online/karaoke_video_source.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';

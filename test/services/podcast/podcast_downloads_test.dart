@@ -7,7 +7,7 @@ import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/online_providers.dart' show EnrichJobState;
 import 'package:codecore/providers/podcast_providers.dart';
-import 'package:codecore/services/online/download_queue.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/services/podcast/episode_downloader.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/services/share/offers.dart';

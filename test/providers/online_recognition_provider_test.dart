@@ -1,6 +1,6 @@
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/data/repositories/track_identity.dart';
-import 'package:codecore/services/recognition/track_recognizer.dart';
+import 'package:codecore/services/online/enrich/track_recognizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../data/db/app_database.dart' show Track;
 import '../data/repositories/track_kinds.dart' show kStreamKind;
-import '../services/online/download_queue.dart' show DownloadStatus;
+import '../services/online/ytdlp/download_queue.dart' show DownloadStatus;
 import '../core/online/yt_types.dart' show YtResult;
 import '../data/repositories/stream_key.dart';
 import 'database_providers.dart';

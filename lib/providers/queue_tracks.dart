@@ -2,6 +2,7 @@ import '../data/db/app_database.dart';
 import '../data/repositories/track_repository.dart';
 import '../services/audio/codecore_audio_handler.dart';
 import '../services/audio/online_entries.dart';
+import '../data/repositories/track_kinds.dart';
 
 /// The on-screen queue: one track per position that can be shown. Library ids
 /// come from the database, online ids (negative) from the registry as

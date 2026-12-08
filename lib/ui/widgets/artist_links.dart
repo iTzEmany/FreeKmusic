@@ -5,7 +5,7 @@ import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart' show artistsProvider;
 import '../../providers/player_providers.dart';
-import '../../services/online/artist_link_resolver.dart';
+import '../../services/online/catalog/artist_link_resolver.dart';
 import 'artist_link_open.dart';
 
 /// The credited artists of [track], one tappable zone per name; separators are

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart' show Track;
-import '../services/online/collection_matcher.dart';
-import '../services/online/merge_results.dart';
-import '../services/online/request_budget.dart';
-import '../services/online/query_match.dart' show libraryArtistKey;
-import '../services/online/smart_search.dart';
-import '../services/online/source_cooldown.dart';
+import '../services/online/catalog/collection_matcher.dart';
+import '../services/online/search/merge_results.dart';
+import '../services/online/net/request_budget.dart';
+import '../services/online/search/query_match.dart' show libraryArtistKey;
+import '../services/online/search/smart_search.dart';
+import '../services/online/net/source_cooldown.dart';
 import 'database_providers.dart' show trackRepositoryProvider;
 import 'library_providers.dart' show artistsProvider, libraryIndexProvider;
 import 'settings_providers.dart' show settingsProvider;

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/online/download_queue.dart';
-import '../services/online/retry_policy.dart';
+import '../services/online/ytdlp/download_queue.dart';
+import '../services/online/net/retry_policy.dart';
 import '../services/share/offers.dart';
 import 'duplicate_providers.dart';
 import 'enrich_completer_providers.dart';

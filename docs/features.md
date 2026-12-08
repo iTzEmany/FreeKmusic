@@ -118,7 +118,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-088 | Ricerche recenti | `lib/ui/screens/search/search_screen.dart:86` | Elenco con rimozione di una voce; nelle impostazioni sincronizzabili | fase 11 d4ca85f0 2026-10-16 | recentSearches |
 | FE-089 | Pagina di un genere (classifiche e mix) | `lib/ui/screens/search/genre_screen.dart:96 (GenreScreen)` | Classifica del genere per paese e «Mix del genere» che parte come coda | fase 11 d4ca85f0 2026-10-16 | chartCountry |
 | FE-090 | Incolla un link (Ctrl+L, PC) | `lib/ui/shell/shell_keys.dart:175` | Apre la ricerca con il link dagli appunti | D-718 · b82cec8f 2026-10-21 |  |
-| FE-091 | Ricerca intelligente e cache delle ricerche | `lib/services/online/smart_search.dart` | Abbina query a brano/artista/album, con cache locale delle risposte | 32 bdff42cc 2026-10-22 |  |
+| FE-091 | Ricerca intelligente e cache delle ricerche | `lib/services/online/search/smart_search.dart` | Abbina query a brano/artista/album, con cache locale delle risposte | 32 bdff42cc 2026-10-22 |  |
 | FE-276 | Risultati della libreria mentre si scrive | `lib/ui/screens/search/search_screen.dart` | Risultati a ogni tasto (250 ms) con la riga «Cerca online: <testo>» in cima; la rete parte solo con Invio o con un tocco su quella riga | D-866, D-881 · 187 f9ef4cad 2026-12-05 | |
 
 ## Online, YouTube e streaming
@@ -138,7 +138,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-102 | Brani da Shazam | `lib/ui/shell/shazam_share.dart` | «Condividi» da Shazam salva il brano nella playlist «Da Shazam» (senza interruttore di download, tolto in fase 182: D-867) | D-515 · 116 1fdfb083 2026-11-10 | shazamPlaylistUuid |
 | FE-103 | Avviso legale di YouTube | `lib/ui/screens/youtube/online_results.dart:374` | Nota mostrata la prima volta e icona di informazione | 32 684f6b46 2026-10-22 | ytNoticeSeen |
 | FE-104 | Aggiornamento di yt-dlp (banner e pulsante) | `lib/ui/widgets/yt_dlp_update_button.dart` | Quando lo strumento è vecchio propone l'aggiornamento | fase 14 ab42017d 2026-10-16 |  |
-| FE-105 | Catalogo e cache del catalogo | `lib/services/online/catalog_cache.dart` | Risposte di InnerTube tenute in cache | 30 e4981ec4 2026-10-22 |  |
+| FE-105 | Catalogo e cache del catalogo | `lib/services/online/catalog/catalog_cache.dart` | Risposte di InnerTube tenute in cache | 30 e4981ec4 2026-10-22 |  |
 | FE-106 | Dove tieni la musica (dispositivo o streaming) | `lib/ui/screens/settings/settings_pages.dart:396` | Brani salvati in streaming oppure file sul dispositivo; streaming di default | D-575, D-665 · anello 5ef79b00 2026-10-22 | storageMode, storageModeD665 |
 | FE-107 | Qualità di streaming | `lib/ui/screens/settings/quality_tiles.dart:18 (QualityTile)` | Bassa, media, alta | 126 76a16eef 2026-11-17 | streamQuality |
 | FE-108 | Cache di streaming | `lib/ui/screens/settings/stream_cache_tile.dart` | Limite in MB nelle Impostazioni; «Svuota» è in Memoria > Cache > Brani in streaming, con conferma (il brano in corso e la coda restano); la cache del volume precedente viene tolta all'avvio | 45 1c5348a5 2026-10-25 | streamCacheMb, streamCacheVolume |
@@ -157,12 +157,12 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-119 | Download in coda | `lib/services/online/download_queue.dart` | Coda con parallelismo, limite di banda, riprova, barra di avanzamento | fase 5 a300ef89 2026-10-14 | downloadParallel, downloadRateLimitKBps |
+| FE-119 | Download in coda | `lib/services/online/ytdlp/download_queue.dart` | Coda con parallelismo, limite di banda, riprova, barra di avanzamento | fase 5 a300ef89 2026-10-14 | downloadParallel, downloadRateLimitKBps |
 | FE-120 | Barra di download | `lib/ui/widgets/download_bar.dart` | Avanzamento nel menu e nelle pagine | 139 0fb0aa9a 2026-11-23 |  |
 | FE-121 | Impostazioni download (formato, parallelo, banda) | `lib/ui/screens/settings/download_settings_tiles.dart:109 (DownloadSettingsTiles)` | M4A/MP3, 1-3 insieme, limite KB/s | fase 14 0080a3d7 2026-10-16 | downloadFormat, downloadParallel, downloadRateLimitKBps |
 | FE-122 | Qualità dei download | `lib/ui/screens/settings/quality_tiles.dart:18 (QualityTile)` | Bassa, media, alta | 126 76a16eef 2026-11-17 | downloadQuality |
 | FE-123 | Cartella dei download | `lib/ui/screens/settings/download_location_tile.dart` | Su Android scelta del volume; su PC cartella a scelta | 126 76a16eef 2026-11-17 | downloadLocation |
-| FE-124 | Scarica album e piano di scarico | `lib/services/online/album_download_plan.dart` | «Scarica album» mancante da YouTube Music con conferma | 30 8fd92441 2026-10-22 |  |
+| FE-124 | Scarica album e piano di scarico | `lib/services/online/ytdlp/album_download_plan.dart` | «Scarica album» mancante da YouTube Music con conferma | 30 8fd92441 2026-10-22 |  |
 | FE-125 | Offline automatico; «Offline» di playlist, playlist smart e album (unisce le ex FE-126: unita in FE-125) | `lib/ui/screens/settings/offline_tiles.dart:18 (OfflineTiles)`; `lib/ui/widgets/offline_choice.dart` | Tiene scaricate le liste scelte (Preferiti, Daylist, recenti) fino a un limite; per playlist e album «Per sempre» (download veri) o «Gestiti da soli» (area gestita) | D-790, D-862, D-913 · 175 80e68e4f 2026-12-02 | offlineAuto, offlineLists, offlineCapMb, offlineBatteryNoticeSeen, offlinePlaylists |
 | FE-127 | Esecutore dell'offline (job) | `lib/providers/offline_providers.dart:268` | Riempie l'area offline con l'app aperta o in riproduzione, solo con «Offline automatico» | 175 80e68e4f 2026-12-02 | offlineAuto, offlineLists, offlineCapMb, offlinePlaylists |
 | FE-128 | Sezione offline nel Registro | `lib/ui/screens/activity/offline_section.dart` | Avanzamento del riempimento | 175 80e68e4f 2026-12-02 |  |
@@ -178,7 +178,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-133 | Traslitterazione (editor e automatica) | `lib/ui/screens/lyrics/lyrics_romanization_editor.dart:20 (RomanizationEditorScreen)` | Pinyin, hangul e altri; modifiche a mano | D-456, D-475 · 106 f469c488 2026-11-09 | romanization, manualRomanization (per brano nel DB `track_user_marks`; dalla 189.4 non più nelle preferenze) |
 | FE-134 | Traduzione dei testi | `lib/ui/screens/lyrics/lyrics_translate_flow.dart` | Scarica il modello (ML Kit) e traduce sul dispositivo | fase 22 f36e9e47 2026-10-19 |  |
 | FE-135 | Modelli e dizionari | `lib/ui/screens/settings/models_screen.dart:22 (ModelsScreen)` | Scarica o elimina CC-CEDICT e il modello karaoke | D-476 · 144 a949a0cc 2026-11-24 |  |
-| FE-136 | Cerca i testi in rete (catena) | `lib/services/online/lyrics_chain.dart` | LRCLIB, NetEase, lyrics.ovh in ordine, solo se «Testi automatici» | 52 f56f2c18 2026-10-26 | autoLyrics |
+| FE-136 | Cerca i testi in rete (catena) | `lib/services/online/catalog/lyrics_chain.dart` | LRCLIB, NetEase, lyrics.ovh in ordine, solo se «Testi automatici» | 52 f56f2c18 2026-10-26 | autoLyrics |
 | FE-137 | Karaoke (voce tolta) | `lib/ui/widgets/karaoke_sheet.dart` | Livello della voce, attiva/disattiva; separazione sul dispositivo | 128 4b1e9792 2026-11-17 | karaokeOn, karaokeLevel, showKaraoke |
 | FE-138 | Mostra il karaoke | `lib/ui/screens/settings/settings_pages.dart:300` | Interruttore (solo con il motore di separazione) | anello 5ef79b00 2026-10-22 | showKaraoke |
 | FE-139 | Karaoke automatico e base | `lib/providers/karaoke_providers.dart:362` | Applica la base karaoke ai brani successivi | 127 64740b1b 2026-11-17 | karaokeOn |
@@ -288,10 +288,10 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-212 | Anteprima di arricchimento | `lib/ui/screens/enrich_preview_dialog.dart` | Mostra cosa cambierebbe prima di applicare | fase 5 c999ae1a 2026-10-14 |  |
 | FE-213 | Arricchisci la libreria | `lib/ui/screens/settings/enrich_library_tile.dart` | Avvia o ferma il giro sull'intera libreria | PR #73 970907d8 2026-10-31 | enrichMark |
 | FE-214 | Completamento in background (job) | `lib/providers/startup_providers.dart:38` | Arricchisce la libreria dopo la scansione e a ogni cambio di impostazione | D-276 · fase 53 4e6847ca 2026-10-26 | autoEnrich, mobileData, mobileData.enrich, enrichMark |
-| FE-215 | Passata di riconoscimento (job) | `lib/services/recognition/track_recognizer.dart` | Riconosce i brani senza dati fidati; una sola passata per versione | 69d 7d107d43 2026-11-02 | recogPassAfter, recogPassDone |
+| FE-215 | Passata di riconoscimento (job) | `lib/services/online/enrich/track_recognizer.dart` | Riconosce i brani senza dati fidati; una sola passata per versione | 69d 7d107d43 2026-11-02 | recogPassAfter, recogPassDone |
 | FE-216 | Paese degli artisti (job) | `lib/providers/artist_country_providers.dart` | Trova da dove vengono gli artisti, solo con l'arricchimento acceso | fase 93 a4854033 2026-11-06 | autoEnrich |
 | FE-217 | Arricchimento automatico, testi, curiosità, Deezer, AcoustID, crediti | `lib/ui/screens/settings/settings_pages.dart:455` | Interruttori per ciò che l'app può cercare in rete | D-276 · anello 5ef79b00 2026-10-22 | autoEnrich, autoLyrics, autoCuriosities, mobileData.enrich, deezerMeta, acoustId, creditsDetails |
-| FE-218 | Curiosità su brano e artista | `lib/services/online/curiosity_service.dart` | Scheda con una curiosità (Discogs, Wikipedia, YouTube Music) | 52 f56f2c18 2026-10-26 | autoCuriosities |
+| FE-218 | Curiosità su brano e artista | `lib/services/online/catalog/curiosity_service.dart` | Scheda con una curiosità (Discogs, Wikipedia, YouTube Music) | 52 f56f2c18 2026-10-26 | autoCuriosities |
 | FE-219 | Arricchimento al volo dei brani in streaming | `lib/services/stream/stream_enrich_trigger.dart` | Appena il brano ha la sua riga | D-351 · fase 75 b51e3e42 2026-11-03 | autoEnrich |
 | FE-220 | Eliminazione dei duplicati e unione album | `lib/ui/screens/cleanup/album_merge_dialog.dart` | Unisce album con lo stesso nome | fase 21 0f282c69 2026-10-17 |  |
 

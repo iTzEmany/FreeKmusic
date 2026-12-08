@@ -1,7 +1,7 @@
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/second_opinion_providers.dart';
-import 'package:codecore/services/online/enrichment_service.dart' show EnrichField;
-import 'package:codecore/services/online/second_opinion.dart';
+import 'package:codecore/services/online/enrich/enrichment_service.dart' show EnrichField;
+import 'package:codecore/services/online/enrich/second_opinion.dart';
 import 'package:codecore/ui/screens/library/second_opinion_log_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

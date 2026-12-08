@@ -8,7 +8,7 @@ import '../../../providers/library_providers.dart' show searchTracksProvider;
 import '../../../providers/online_collection_providers.dart' show OnlineCollectionRef;
 import '../../../providers/player_providers.dart';
 import '../../../data/db/app_database.dart' show Track;
-import '../../../services/online/chart_genres.dart';
+import '../../../services/online/catalog/chart_genres.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/ui_providers.dart';
 import '../../shell/shell_nav.dart';

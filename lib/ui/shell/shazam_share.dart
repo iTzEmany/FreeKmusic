@@ -6,7 +6,7 @@ import '../../providers/player_providers.dart';
 import '../../providers/shazam_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/ui_providers.dart';
-import '../../services/online/shared_text.dart' show ShazamShare;
+import '../../services/online/search/shared_text.dart' show ShazamShare;
 import '../widgets/show_msg.dart';
 import 'shell_nav.dart';
 

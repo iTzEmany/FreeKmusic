@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import '../../core/app_log.dart';
-import '../online/vanished_tracks.dart' show isVideoGone;
+import '../online/ytdlp/vanished_tracks.dart' show isVideoGone;
 import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
 /// Checks saved streamed tracks one by one and collects the ones YouTube no longer has (R-348).
 /// Only a certain «video unavailable / removed» answer counts ([isVideoGone]); a network error or

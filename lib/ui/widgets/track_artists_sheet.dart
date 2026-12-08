@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
-import '../../services/online/artist_link_resolver.dart';
+import '../../services/online/catalog/artist_link_resolver.dart';
 import '../theme/tokens.dart';
 import 'artist_link_open.dart';
 import 'cc_sheet.dart';

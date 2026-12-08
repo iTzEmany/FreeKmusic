@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
 import '../data/repositories/activity_log_repository.dart';
-import '../services/online/collection_matcher.dart';
-import '../services/online/external_collection.dart';
-import '../services/online/vanished_tracks.dart';
+import '../services/online/catalog/collection_matcher.dart';
+import '../services/online/catalog/external_collection.dart';
+import '../services/online/ytdlp/vanished_tracks.dart';
 import '../core/online/yt_types.dart';
 import '../data/repositories/stream_key.dart' show keyOfStreamPath;
 import 'database_providers.dart';

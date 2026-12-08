@@ -11,7 +11,7 @@ import '../../providers/library_add_providers.dart';
 import '../../providers/youtube_providers.dart' show downloadsProvider;
 import '../../core/online/yt_types.dart' show YtResult;
 import 'show_msg.dart';
-import '../../services/online/download_queue.dart';
+import '../../services/online/ytdlp/download_queue.dart';
 import '../theme/tokens.dart';
 
 /// The one widget that shows the download of a song (D-697).

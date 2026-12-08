@@ -1,8 +1,8 @@
 import '../../data/db/app_database.dart' show Track;
-import '../import/track_matcher.dart' show LibraryIndex;
-import '../online/merge_results.dart' show libraryMatchOf;
+import '../../data/library/track_matcher.dart' show LibraryIndex;
+import '../online/search/merge_results.dart' show libraryMatchOf;
 import '../../core/online/yt_types.dart';
-import '../online/ytm_radio_parser.dart';
+import '../online/catalog/ytm_radio_parser.dart';
 import 'suggestion_gate.dart';
 import 'suggestion_log.dart';
 import '../../core/artist_key.dart';

@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_log.dart';
 import '../../services/share/external_share_text.dart';
 import '../share/share_card_renderer.dart';
-import '../../services/share/share_fragment.dart' show SharedKind;
+import '../../core/share/share_fragment.dart' show SharedKind;
 import '../theme/cover_tint.dart';
 import '../../core/theme/cc_colors.dart';
 import 'cover_image.dart';

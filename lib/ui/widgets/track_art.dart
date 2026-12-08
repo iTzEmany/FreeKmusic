@@ -1,14 +1,14 @@
-import '../../services/audio/online_entries.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
 import '../../providers/player_providers.dart';
-import '../../services/online/google_thumb.dart';
+import '../../core/online/google_thumb.dart';
 import '../theme/tokens.dart';
 import 'cover_image.dart';
 import 'net_thumbnail.dart';
 import 'radio_art.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// The picture of a track: the cover of a library track, the thumbnail of
 /// the registry for a streamed one (negative id).

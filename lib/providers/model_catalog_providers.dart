@@ -4,7 +4,7 @@ import '../core/app_log.dart';
 import '../services/karaoke/separation_service.dart'
     show kKaraokeModelMegabytes;
 import '../services/lyrics/cedict_download.dart';
-import '../services/online/lyrics_translator.dart';
+import '../services/lyrics/lyrics_translator.dart';
 import 'chinese_dictionary_providers.dart';
 import 'karaoke_providers.dart';
 import 'translation_providers.dart';

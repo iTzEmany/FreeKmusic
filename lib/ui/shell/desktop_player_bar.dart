@@ -10,7 +10,6 @@ import '../../providers/jam_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/track_ops.dart' show trackOpsProvider;
-import '../../services/audio/online_entries.dart' show isOnlineId;
 import '../../services/audio/play_queue.dart';
 import '../../services/jam/jam_models.dart';
 import '../screens/devices/continue_ui.dart'
@@ -41,6 +40,7 @@ import '../widgets/smooth_position.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import '../widgets/shuffle_button.dart';
 import '../widgets/marquee_text.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// The 80 px player of the desktop layout (replaces the mini-player).
 class DesktopPlayerBar extends ConsumerWidget {

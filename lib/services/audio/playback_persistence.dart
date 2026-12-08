@@ -4,7 +4,7 @@ import '../../core/app_log.dart';
 import '../../core/pending_writes.dart';
 import '../../data/settings/settings_store.dart';
 import 'codecore_audio_handler.dart';
-import 'online_entries.dart';
+import '../../data/repositories/track_kinds.dart';
 
 /// The queue as saved: online entries do not survive a restart, so they are
 /// dropped. [index] points to the current library track, or, when the current

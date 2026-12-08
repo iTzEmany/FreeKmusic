@@ -1,5 +1,5 @@
 import 'imported_playlist.dart';
-import 'playlist_paths.dart';
+import '../../data/library/playlist_paths.dart';
 
 /// `.m3u` / `.m3u8`: `#EXTINF:<seconds>,<Artist - Title>` before each path.
 /// Web streams keep only their label; unreadable lines are counted in `skipped`.

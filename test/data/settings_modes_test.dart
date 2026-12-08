@@ -1,6 +1,6 @@
 // 190.5 (F-1203, F-1204, F-1205): saved modes are enums named like the strings saved before, and AppSettings keeps its invariants.
 import 'package:codecore/data/settings/settings_store.dart';
-import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -3,7 +3,7 @@ import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/update_providers.dart';
-import 'package:codecore/services/online/http_client.dart';
+import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/providers/startup_providers.dart';
 import 'package:dio/dio.dart' show CancelToken;

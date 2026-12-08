@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../services/online/external_collection.dart';
+import '../../../services/online/catalog/external_collection.dart';
 import '../../theme/tokens.dart';
 
 String _line(ExternalTrack t) => [t.title, if (t.artists.isNotEmpty) t.artists.join(', ')].join(', ');

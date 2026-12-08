@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../data/settings/settings_store.dart' show AppSettings;
 import '../../../providers/settings_providers.dart';
-import '../../../services/import/track_matcher.dart';
+import '../../../data/library/track_matcher.dart';
 import '../../widgets/show_msg.dart';
 
 /// Rows of the «Avanzate» group: how sure a CSV match must be.

@@ -7,7 +7,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/library_queries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/selection_providers.dart';
-import '../../../services/online/credit_roles.dart';
+import '../../../services/online/enrich/credit_roles.dart';
 import '../../../providers/credits_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';

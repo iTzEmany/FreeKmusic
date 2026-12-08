@@ -7,6 +7,7 @@ import 'package:codecore/services/karaoke_video/karaoke_video_controller.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit_video/media_kit_video.dart' show VideoController;
+import 'package:codecore/core/online/karaoke_video_source.dart';
 
 var _ports = <FakePort>[];
 var _states = <KaraokeVideoState>[];

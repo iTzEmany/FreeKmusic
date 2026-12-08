@@ -2,7 +2,7 @@ import 'dart:io';
 
 import '../../core/constants.dart' show kEnableYoutube;
 import '../../core/platform.dart' show isAndroid;
-import '../online/update_checker.dart' show UpdateAsset;
+import '../online/net/update_checker.dart' show UpdateAsset;
 
 enum UpdateKind { androidFull, androidLite, windows, appImage, deb, flatpak, linuxZip, macos }
 

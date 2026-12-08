@@ -1,5 +1,5 @@
-import 'package:codecore/services/online/http_client.dart';
-import 'package:codecore/services/online/update_checker.dart';
+import 'package:codecore/services/online/net/http_client.dart';
+import 'package:codecore/services/online/net/update_checker.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_test/flutter_test.dart';
 

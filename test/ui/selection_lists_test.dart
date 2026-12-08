@@ -9,12 +9,12 @@ import 'package:codecore/data/repositories/track_repository.dart'
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryIndexProvider;
 import 'package:codecore/providers/selection_providers.dart';
-import 'package:codecore/services/import/track_matcher.dart' show LibraryIndex;
+import 'package:codecore/data/library/track_matcher.dart' show LibraryIndex;
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
-import 'package:codecore/services/online/download_index.dart';
-import 'package:codecore/services/online/download_queue.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';

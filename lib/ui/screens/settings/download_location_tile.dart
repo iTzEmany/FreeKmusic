@@ -8,7 +8,7 @@ import '../../../providers/storage_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../core/storage_volumes.dart' show sdRootOf;
 import '../../widgets/choice_dialog.dart';
-import '../../../services/online/media_publisher.dart' show publishesToMediaStore;
+import '../../../services/files/media_publisher.dart' show publishesToMediaStore;
 
 /// D-579: where downloads (and the stream cache) go. Android: internal or the SD
 /// card, only with a card; desktop: the fixed folder (D-666).

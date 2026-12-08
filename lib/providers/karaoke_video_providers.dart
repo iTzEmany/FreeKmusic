@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/jam/jam_models.dart' show JamState;
+import '../services/jam/jam_karaoke_video.dart';
 import '../services/karaoke_video/karaoke_video.dart';
 import '../services/karaoke_video/karaoke_video_controller.dart';
 import 'jam_providers.dart';

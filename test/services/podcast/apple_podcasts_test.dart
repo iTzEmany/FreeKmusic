@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codecore/services/online/http_client.dart';
+import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/podcast/apple_podcasts.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:dio/dio.dart' show CancelToken;

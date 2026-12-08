@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:codecore/providers/online_providers.dart';
-import 'package:codecore/services/online/http_client.dart';
+import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/ui/widgets/cover_picker_sheet.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:dio/dio.dart';

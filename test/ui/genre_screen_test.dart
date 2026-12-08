@@ -3,10 +3,9 @@ import 'dart:io';
 
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:path/path.dart' as p;
-import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/genre_mix.dart';
 import 'package:codecore/ui/screens/search/genre_screen.dart';
@@ -17,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/track_kinds.dart';
 
 final _noMix = genreMixProvider.overrideWith(
   (ref, genre) => const Stream.empty(),

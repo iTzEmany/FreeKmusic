@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codecore/services/online/request_budget.dart' show apiUserAgent;
+import 'package:codecore/services/online/net/request_budget.dart' show apiUserAgent;
 import 'package:codecore/services/radio/radio_browser_client.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
