@@ -122,10 +122,15 @@ class TrackLoader {
     ls.coldToken = cold ? token : -1;
     // No await for a radio or LAN entry: it loads in this very turn, as before the split.
     final chosen = _chooseSource(plan, id);
-    if (!(chosen is bool ? chosen : await chosen)) return;
+    if (chosen is bool) {
+      if (!chosen) return;
+    } else {
+      // The check lives in a helper: a microtask may have started a newer load before we resume.
+      if (!await chosen || token != ls.token) return;
+    }
     _prepareTrack(plan);
     try {
-      if (await _loadSource(plan)) await _startPlayback(plan);
+      if (await _loadSource(plan) && token == ls.token) await _startPlayback(plan);
     } on Object catch (e, st) {
       await _onLoadError(plan, e, st);
     } finally {
@@ -251,7 +256,7 @@ class TrackLoader {
     final token = plan.token, track = plan.track;
     // A ready backing track plays instead of the file or the stream (after the «loading» state is out).
     if (plan.radio == null && plan.lan == null) {
-      if (!await _loadKaraoke(plan)) return false;
+      if (!await _loadKaraoke(plan) || token != ls.token) return false;
     } else {
       karaoke.set(path: null);
     }
@@ -337,6 +342,8 @@ class TrackLoader {
       await backend.pause();
     }
     windowChanged(); // the load dropped the backend's window
+    // Loaded and started: a backend error from here on is a playback error, not a load one.
+    if (token == ls.token) ls.waitingStream = ls.loadBusy = false;
   }
 
   /// A load that threw: a newer load, a retry, or the failure the user is told of.

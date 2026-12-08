@@ -189,7 +189,7 @@ class LoadFailurePolicy {
 
   /// The place stays, the user is told, and the queue goes on (or stops): never stuck.
   Future<void> failCut(Track t) async {
-    AppLog.w('episode "${t.title}" stopped early at $position()');
+    AppLog.w('episode "${t.title}" stopped early at ${position()}');
     bookmarks.save();
     await onLoadFailure(
       PlaybackFailureReason.episodeUnavailable,
