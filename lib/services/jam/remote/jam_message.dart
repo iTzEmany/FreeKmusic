@@ -1,11 +1,12 @@
 part of 'jam_wire.dart';
 
 /// A message that passed every check (parse, don't validate): one subclass per
-/// [JamMsg] type, with its fields already typed. [type] and [body] stay as
-/// getters; [body] is the JSON as it came on the wire.
+/// [JamMsg] type, with its fields already typed. Production code reads those
+/// fields; [body], the JSON as it came on the wire, is for tests only.
 sealed class JamMessage {
   const JamMessage(this.body);
 
+  @visibleForTesting
   final Map<String, Object?> body;
 
   int get type;

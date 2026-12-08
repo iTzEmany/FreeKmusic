@@ -3,6 +3,8 @@ import 'dart:io' show ZLibCodec, ZLibDecoder;
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../../../core/app_log.dart';
 import '../jam_models.dart';
 import 'broker_entry.dart';

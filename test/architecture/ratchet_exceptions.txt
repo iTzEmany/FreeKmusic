@@ -44,7 +44,6 @@ size lib/providers/shuffle_plus_providers.dart 604
 size lib/services/import/playlist_import_service.dart 1312
 size lib/services/jam/jam_host.dart 734
 size lib/services/jam/remote/jam_bridge_host.dart 725
-size lib/services/jam/remote/jam_protocol.dart 1090
 size lib/services/karaoke/separation_service.dart 625
 size lib/services/online/catalog/musicbrainz_client.dart 746
 size lib/services/online/enrich/track_recognizer.dart 675
