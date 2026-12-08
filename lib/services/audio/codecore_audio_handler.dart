@@ -19,7 +19,6 @@ import '../../core/online/google_thumb.dart';
 import 'crossfade_engine.dart';
 import 'equalizer.dart';
 import '../../core/radio/radio_station.dart';
-import '../karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../karaoke_video/karaoke_video_gate.dart';
 import 'episode_bookmarks.dart';
 import 'karaoke_link.dart';
@@ -28,6 +27,7 @@ import 'next_window.dart';
 import 'online_entries.dart';
 import 'media_browse_tree.dart';
 import 'play_queue.dart';
+import 'playable_finder.dart';
 import 'radio_session.dart';
 import 'remote_transport.dart';
 import 'resume_point.dart';
@@ -320,6 +320,26 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     isPlaying: () => _state == BackendState.playing,
     speed: () => _speed,
     now: DateTime.now,
+  );
+  late final _finder = PlayableFinder(
+    queue: _queue,
+    tracks: _tracks,
+    current: () => _current,
+    online: () => online,
+    preparer: () => preparer,
+    downloadedId: _downloadedId,
+    karaoke: _karaoke,
+    karaokeSource: () => karaokeSource,
+    videoGate: () => videoGate,
+    loadToken: () => _loadToken,
+    isQuiet: _isQuiet,
+    playWhenReady: () => _playWhenReady,
+    stayStill: _stayStill,
+    goIdle: _goIdle,
+    loadCurrent: ({required play}) => _loadCurrent(play: play),
+    queueChanged: () => _queueController.add(null),
+    onFailure: (title) =>
+        onError(PlaybackFailure(title, PlaybackFailureReason.networkUnavailable)),
   );
   Duration _lastResumeSave = Duration.zero;
 
@@ -713,7 +733,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         await synced;
         if (token != _loadToken) return;
         final res = entry?.result ?? streamResultOfRow(streamKey, track);
-        if (await _skipOffline(p, streamKey, res, play: play, token: token, back: back)) return;
+        if (await _finder.skipOffline(p, streamKey, res, play: play, token: token, back: back)) return;
         final began = await _asStream(streamKey, p.start(streamKey, res));
         if (token != _loadToken) return;
         playNow = _playWhenReady;
@@ -808,7 +828,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       if (streamKey != null && e is _StreamNotReady) {
         offline = e.offline;
         // The probe said online but the fetch found no network: pass over it like an offline skip.
-        if (offline && !_isQuiet(token) && await _jumpToAvailable(back: back, play: _playWhenReady, token: token)) return;
+        if (offline && !_isQuiet(token) && await _finder.jumpToAvailable(back: back, play: _playWhenReady, token: token)) return;
         ageGated = e.ageRestricted;
         if (e.gone && track.kind == kStreamKind && track.saved) onStreamGone?.call(track);
         playNow = _playWhenReady;
@@ -834,63 +854,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         _errorWhileLoading = false;
       }
     }
-  }
-
-  /// With no network (the probe's state: no network I/O here), a stream not in the
-  /// cache is passed over to the nearest queue entry that can play (D-577); true
-  /// when it was. With none left the player stops with one network failure.
-  Future<bool> _skipOffline(StreamPreparer p, String key, YtResult res, {required bool play, required int token, required bool back}) async {
-    if (await p.cachedFile(key, res) != null || await p.isOnline()) return false;
-    if (token != _loadToken) return true;
-    if (_isQuiet(token)) {
-      _stayStill('restored stream not cached and offline');
-      return true;
-    }
-    if (await _jumpToAvailable(back: back, play: _playWhenReady, token: token)) return true;
-    if (token != _loadToken) return true;
-    onError(PlaybackFailure(_current?.title, PlaybackFailureReason.networkUnavailable));
-    await _goIdle();
-    return true;
-  }
-
-  /// Queue index of the nearest entry in the direction of [back] that has a file
-  /// (the library's or a cached stream), wrapping when repeating; null if none.
-  Future<int?> _availableIndex({required bool back}) async {
-    final items = _queue.items;
-    final at = _queue.currentIndex;
-    final n = items.length;
-    final wrap = _queue.repeat != PlayRepeat.off;
-    for (var k = 1; k < n; k++) {
-      final j = back ? at - k : at + k;
-      if ((j < 0 || j >= n) && !wrap) break;
-      final i = (j % n + n) % n;
-      if (await _plainNextFile(items[i]) != null) return i;
-    }
-    return null;
-  }
-
-  /// Moves to [_availableIndex] and loads it; false (nothing changed) when there is none.
-  Future<bool> _jumpToAvailable({required bool back, required bool play, required int token}) async {
-    final i = await _availableIndex(back: back);
-    if (token != _loadToken) return true;
-    if (i == null) return false;
-    _queue.jumpTo(i);
-    _queueController.add(null);
-    await _loadCurrent(play: play);
-    return true;
-  }
-
-  /// A skip with no network: the index to go to, or null after telling the user once
-  /// that nothing ahead can play (the current track keeps playing).
-  Future<int?> _offlineSkipTarget({required bool back}) async {
-    final p = preparer;
-    if (p == null || await p.isOnline()) return null;
-    final i = await _availableIndex(back: back);
-    if (i == null) {
-      onError(PlaybackFailure(_current?.title, PlaybackFailureReason.networkUnavailable));
-      return -1;
-    }
-    return i;
   }
 
   /// Runs [f]; a failure is logged and comes out as a [_StreamNotReady].
@@ -1221,7 +1184,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         }
       } else if (!_loadBusy &&
           _current != null &&
-          _isRemoteEpisode(_current!)) {
+          PlayableFinder.isRemoteEpisode(_current!)) {
         unawaited(_onStreamCut());
       } else if (!_loadBusy && _current != null && online?.isLanId(_current!.id) == true) {
         unawaited(_onLanCut());
@@ -1306,7 +1269,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final ended = _clock();
     try {
       final cur = _current;
-      if (cur != null && _isRemoteEpisode(cur) && _cutShort(cur)) {
+      if (cur != null && PlayableFinder.isRemoteEpisode(cur) && _cutShort(cur)) {
         await _failCut(cur);
         return;
       }
@@ -1427,62 +1390,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
           .clamp(0, 1)
           .toDouble();
 
-  /// What the window may prepare for queue id [id]: a track with a file (the
-  /// library's, or a streamed one in the cache), else null: a plain load (R-80).
-  Future<({Track track, String path})?> _nextFile(int id) async {
-    final found = await _plainNextFile(id);
-    // A karaoke video waits for its first frame: it goes through _loadCurrent, not the gapless window.
-    if (found != null && videoGate != null && isKaraokeVideo(found.track)) {
-      _karaoke.clearNext();
-      return null;
-    }
-    final hook = karaokeSource;
-    if (found == null || hook == null) {
-      _karaoke.clearNext();
-      return found;
-    }
-    final entry = online?.entryOf(id);
-    final key = isStreamTrack(found.track) || _isRemoteEpisode(found.track)
-        ? entry?.result.indexKey ?? keyOfStreamPath(found.track.path)
-        : null;
-    final base = await hook(found.track, key);
-    _karaoke.set(next: base == null ? null : (id: found.track.id, path: base));
-    if (base == null) return found;
-    return (track: found.track, path: base);
-  }
-
-  Future<({Track track, String path})?> _plainNextFile(int id) async {
-    final cur = _current;
-    if (cur != null &&
-        cur.id == id &&
-        !isStreamTrack(cur) &&
-        !_isRemoteEpisode(cur)) {
-      return (track: cur, path: cur.path); // repeat one
-    }
-    final entry = online?.entryOf(id);
-    if (isOnlineId(id) && entry == null) return null; // radio or forgotten
-    final libId = entry == null ? null : await _downloadedId(entry.result);
-    final lib = libId == null ? null : await _tracks.getById(libId);
-    if (lib != null) return (track: lib, path: lib.path);
-    final track = entry == null
-        ? await _tracks.getById(id)
-        : online?.trackOf(id);
-    if (track == null) return null;
-    if (!isStreamTrack(track) && !_isRemoteEpisode(track)) {
-      return (track: track, path: track.path);
-    }
-    final key = entry?.result.indexKey ?? keyOfStreamPath(track.path);
-    final res =
-        entry?.result ?? (key == null ? null : streamResultOfRow(key, track));
-    final file = key == null || res == null
-        ? null
-        : await preparer?.cachedFile(key, res);
-    return file == null ? null : (track: track, path: file.path);
-  }
-
-  bool _isRemoteEpisode(Track t) =>
-      t.kind == kEpisodeKind && isRemoteEpisodePath(t.path);
-
   Future<void> _refreshWindow() async {
     final window = _window;
     final current = _current;
@@ -1500,7 +1407,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
                 // Online entries have no album key: two of them are not «the same album».
                 (a.albumKey.isNotEmpty ||
                     (!isStreamTrack(a) && !isStreamTrack(b)))),
-        resolve: _nextFile,
+        resolve: _finder.nextFile,
       );
     } on Object catch (e, st) {
       AppLog.w('could not prepare the next track', e, st);
@@ -1752,7 +1659,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     // A remote episode may not get there (no network): no place is saved until the player reports it.
     final before = _position;
     final c = _current;
-    if (c != null && _isRemoteEpisode(c)) _seekTo = position;
+    if (c != null && PlayableFinder.isRemoteEpisode(c)) _seekTo = position;
     _position = position;
     final wasPlaying = _state == BackendState.playing;
     final token = _loadToken;
@@ -1807,7 +1714,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final remote = _remote;
     if (remote != null) return remote.next();
     if (_queue.currentId == null) return;
-    final jump = await _offlineSkipTarget(back: false);
+    final jump = await _finder.offlineSkipTarget(back: false);
     if (jump == -1) return;
     if (jump != null) _queue.jumpTo(jump);
     var next = jump != null ? _queue.currentId : _nextInQueue();
@@ -1839,7 +1746,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       await seek(Duration.zero);
       return;
     } else {
-      final jump = await _offlineSkipTarget(back: true);
+      final jump = await _finder.offlineSkipTarget(back: true);
       if (jump == -1) return;
       if (jump != null) {
         _queue.jumpTo(jump);
