@@ -176,8 +176,12 @@ class RadioSession {
   void scheduleRetry(RadioEntry radio, int token) {
     if (_retries >= retryDelays.length) {
       _retries = 0;
-      onFailure(radio.station);
-      goIdle();
+      try {
+        onFailure(radio.station);
+      } on Object catch (e, st) {
+        AppLog.w('radio: failure hook failed', e, st);
+      }
+      goIdle(); // also when the failure could not be told
       return;
     }
     final delay = retryDelays[_retries++];
@@ -212,6 +216,7 @@ class RadioSession {
         scheduleRetry(radio, token);
       } on Object catch (e2, st2) {
         AppLog.w('radio: could not schedule a new attempt', e2, st2);
+        goIdle(); // no timer is pending: without this the player would stay «loading» for good
       }
     }
   }

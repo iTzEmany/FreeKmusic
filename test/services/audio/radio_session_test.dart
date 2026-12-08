@@ -29,6 +29,7 @@ void main() {
   late List<(List<int>, int)> started;
   late DateTime clock;
   late RadioSession radio;
+  late RadioEntry? queued; // what the queue points at
 
   setUp(() {
     backend = FakeBackend();
@@ -41,12 +42,13 @@ void main() {
     failures = [];
     started = [];
     clock = DateTime(2026);
+    queued = entry;
     radio = RadioSession(
       backend: backend,
       queue: queue,
       online: () => online,
       nowPlaying: () => entry,
-      queueRadio: () => entry,
+      queueRadio: () => queued,
       loadToken: () => token,
       startList: (ids, i) async => started.add((ids, i)),
       publishLoading: () => loadings++,
@@ -135,6 +137,180 @@ void main() {
     expect(radio.wentStale(), isTrue);
   });
 
+  RadioSession build({void Function()? publishLoading, void Function(RadioStation)? onFailure}) => RadioSession(
+        backend: backend,
+        queue: queue,
+        online: () => online,
+        nowPlaying: () => entry,
+        queueRadio: () => queued,
+        loadToken: () => token,
+        startList: (ids, i) async {},
+        publishLoading: publishLoading ?? () => loadings++,
+        goIdle: () => idles++,
+        onFailure: onFailure ?? (s) => failures.add(s.id),
+        onAirChanged: () {},
+        now: () => clock,
+      );
+
+  void drop({bool live = true}) => radio.onBackendState(entry, BackendState.error, wasPlaying: true, wasLive: live);
+
+  test('a second drop while a retry is pending does not start a second one', () {
+    fakeAsync((fa) {
+      drop();
+      drop();
+      fa.elapse(const Duration(seconds: 2));
+      fa.flushMicrotasks();
+      expect(backend.loadedUris, hasLength(1));
+      expect(loadings, 2); // one «loading» for the schedule, one for the reconnection
+    });
+  });
+
+  test('a drop while a load or reconnection is in flight is not new', () {
+    fakeAsync((fa) {
+      radio.busy = true;
+      drop();
+      fa.elapse(const Duration(seconds: 3));
+      expect(loadings, 0);
+      expect(backend.loadedUris, isEmpty);
+    });
+  });
+
+  test('a late drop of a station already left does not retry it', () {
+    fakeAsync((fa) {
+      queued = online.radioOf(online.registerRadio(station('b')));
+      drop();
+      fa.elapse(const Duration(seconds: 3));
+      expect(loadings, 0);
+      expect(backend.loadedUris, isEmpty);
+    });
+  });
+
+  test('a stream that plays for 10 s earns a fresh set of attempts', () {
+    fakeAsync((fa) {
+      radio.loadFailed(entry, token); // 1 attempt used
+      fa.elapse(const Duration(seconds: 2));
+      fa.flushMicrotasks();
+      radio.onBackendState(entry, BackendState.playing, wasPlaying: false, wasLive: true);
+      fa.elapse(const Duration(seconds: 10));
+      backend.failing.add(entry.station.streamUrl);
+      radio.reconnect(entry, token); // fails: with 3 fresh attempts the next ones come after 2, 5 and 15 s
+      fa.elapse(const Duration(seconds: 21));
+      fa.flushMicrotasks();
+      expect(failures, isEmpty);
+      fa.elapse(const Duration(seconds: 1));
+      fa.flushMicrotasks();
+      expect(failures, ['a']);
+    });
+  });
+
+  test('a stream that drops before 10 s does not earn them', () {
+    fakeAsync((fa) {
+      radio.loadFailed(entry, token); // 1 attempt used
+      fa.elapse(const Duration(seconds: 2));
+      fa.flushMicrotasks();
+      radio.onBackendState(entry, BackendState.playing, wasPlaying: false, wasLive: true);
+      fa.elapse(const Duration(seconds: 9));
+      radio.onBackendState(entry, BackendState.paused, wasPlaying: true, wasLive: true); // the timer is cancelled
+      fa.elapse(const Duration(seconds: 5));
+      backend.failing.add(entry.station.streamUrl);
+      radio.reconnect(entry, token);
+      fa.elapse(const Duration(seconds: 21));
+      fa.flushMicrotasks();
+      expect(failures, ['a']);
+    });
+  });
+
+  test('resume() cancels a pending retry and starts with fresh attempts', () {
+    fakeAsync((fa) {
+      radio.loadFailed(entry, token); // a retry in 2 s, 1 attempt used
+      radio.resume(entry, token);
+      fa.flushMicrotasks();
+      expect(backend.loadedUris, hasLength(1));
+      fa.elapse(const Duration(seconds: 3));
+      fa.flushMicrotasks();
+      expect(backend.loadedUris, hasLength(1), reason: 'the old timer is gone');
+    });
+    fakeAsync((fa) {
+      backend.loadedUris.clear();
+      backend.failing.add(entry.station.streamUrl);
+      radio.loadFailed(entry, token); // 1 attempt used
+      radio.resume(entry, token); // fails: the next attempt is the first of a fresh set: 2 s
+      fa.flushMicrotasks();
+      backend.failing.clear();
+      fa.elapse(const Duration(seconds: 2));
+      fa.flushMicrotasks();
+      expect(backend.loadedUris, hasLength(1));
+    });
+  });
+
+  test('resetForJam stops the timers and attempts and drops the on-air text', () {
+    fakeAsync((fa) {
+      radio.onStreamTitle('Queen - Radio Ga Ga');
+      radio.loadFailed(entry, token);
+      radio.resetForJam();
+      fa.elapse(const Duration(seconds: 3));
+      expect(backend.loadedUris, isEmpty);
+      expect(radio.onAir, isNull);
+      expect(radio.busy, isFalse);
+    });
+  });
+
+  test('reset forgets a stale stream and the pause', () {
+    radio.onBackendState(entry, BackendState.paused, wasPlaying: true, wasLive: true);
+    radio.onBackendState(entry, BackendState.completed, wasPlaying: false, wasLive: false); // stale
+    clock = clock.add(const Duration(minutes: 5));
+    expect(radio.wentStale(), isTrue);
+    radio.reset();
+    expect(radio.wentStale(), isFalse);
+  });
+
+  test('a reconnection superseded while loading does not play', () async {
+    final done = radio.reconnect(entry, token);
+    token++;
+    await done;
+    expect(backend.playing, isFalse);
+    expect(radio.busy, isTrue, reason: 'the newer load owns the flag');
+  });
+
+  test('playStations twice keeps the shuffle and repeat of before the first radio', () async {
+    queue.shuffle = true;
+    queue.repeat = PlayRepeat.all;
+    await radio.playStations([station('a')], 0);
+    await radio.playStations([station('b')], 0);
+    radio.leaveMode();
+    expect(queue.shuffle, isTrue);
+    expect(queue.repeat, PlayRepeat.all);
+  });
+
+  test('paused for exactly 30 s is not stale yet; a pause that was not playing is not counted', () {
+    radio.onBackendState(entry, BackendState.paused, wasPlaying: true, wasLive: true);
+    clock = clock.add(RadioSession.resumeAfter);
+    expect(radio.wentStale(), isFalse);
+    radio.reset();
+    radio.onBackendState(entry, BackendState.paused, wasPlaying: false, wasLive: true);
+    clock = clock.add(const Duration(minutes: 5));
+    expect(radio.wentStale(), isFalse);
+  });
+
+  test('giving up goes idle even when telling the failure throws', () {
+    fakeAsync((fa) {
+      backend.failing.add(entry.station.streamUrl);
+      final r = build(onFailure: (_) => throw StateError('hook failed'));
+      r.loadFailed(entry, token);
+      fa.elapse(const Duration(seconds: 2));
+      fa.elapse(const Duration(seconds: 5));
+      fa.elapse(const Duration(seconds: 15));
+      fa.flushMicrotasks();
+      expect(idles, 1);
+    });
+  });
+
+  test('a new attempt that cannot be scheduled goes idle instead of hanging on «loading»', () async {
+    final r = build(publishLoading: () => throw StateError('publish failed'));
+    await r.reconnect(entry, token);
+    expect(idles, 1);
+  });
+
   group('reconnect logs every failure (F-1112)', () {
     late List<String> logged;
     late DebugPrintCallback before;
@@ -163,9 +339,9 @@ void main() {
         onAirChanged: () {},
         now: () => clock,
       );
+      addTearDown(r.cancelTimers); // the retry Timer is real: it must not outlive a failing expect
       await r.reconnect(entry, token);
       expect(logged.any((l) => l.contains('radio reconnection failed') && l.contains('publish failed')), isTrue);
-      r.cancelTimers();
     });
 
     test('a failure of a load that is no longer current is logged too', () async {
