@@ -10,7 +10,8 @@ Tutto ciò che parla con altri dispositivi o esce dal dispositivo: condivisione 
 |---|---|---|
 | `discovery.dart` | `LanDiscovery`, `Peer`, `discoveryMagic`, `discoveryPort` | Beacon UDP in broadcast, senza segreti. Solo mittenti di rete locale. |
 | `net_prefix.dart` | | Prefisso reale della sottorete (broadcast diretto). Su Android lo legge `MainActivity` via canale `codecore/audio` (D-227). |
-| `lan_server.dart` | `LanServer`, `LanGuard`, `ShareEntry`, `parseRange` | Condivisione con PIN: il client vede solo `id`, il `path` resta sul server. Supporta `Range`. |
+| `lan_server.dart` | `LanServer`, `LanGuard`, `ShareEntry`, `parseRange` | Condivisione con PIN: il client vede solo `id`, il `path` resta sul server. Supporta `Range`. Con un'identità apre anche una porta HTTPS (D-868). `LanGuard` tiene una tabella per IP potata dopo la finestra di blocco, con tetto fisso (`maxTracked`, 1024). |
+| `lan_pin_tls.dart` | `pinProof`, `PinSessions`, `PinSession`, `pinLogin`, `constantTimeEquals` | PIN su HTTPS: prova HMAC e gettone di sessione (vedi «PIN della condivisione manuale»). |
 | `lan_client.dart` | `LanClient`, `LanError`, `RemoteTrack` | Client della condivisione. Ha anche `secureGet`/`securePost` con impronta fissata. |
 | `offers.dart` | `OfferService`, `IncomingOffer`, `OutgoingOffer`, `OfferStatus` | Offerte di brani («ti mando questi»), fino a `maxOfferItems`, scadenza `offerTtl`. |
 | `offer_node.dart` | `OfferNode` | Unico endpoint del dispositivo: HTTP (`/hello`, `/offer`, `/jam`) e, con un'identità, HTTPS (`/pair`, `/sync`). Filtro `_localOnly` e `_signedCaller`. |
@@ -29,7 +30,7 @@ Tutto ciò che parla con altri dispositivi o esce dal dispositivo: condivisione 
 | `share_notifier.dart` | `ShareNotifier`, `AndroidShareNotifier` | Servizio in primo piano e notifiche (canale `codecore/share`). |
 
 Stato e orchestrazione:
-- `lib/providers/share_hub.dart`: `ShareHubNotifier` possiede nodo, scoperta, abbinamenti, offerte; monta `/pair` e `/sync` come `secureRoutes` (il metodo `_secureRoutes` di `share_hub.dart`). Tiene anche i conteggi `holdJam`/`releaseJam` del servizio in primo piano.
+- `lib/providers/share_hub.dart`: `ShareHubNotifier` coordina e delega a collaboratori che ricevono funzioni, mai il notifier: `HubServer` (`services/share/hub_server.dart`: identità, nodo, scoperta), `LeaseSweep` (`services/share/lease_sweep.dart`), `HubOffers`, `HubPairing`, `HubSync`, `HubSending`, `HubNotices` (`providers/hub_*.dart`). Possiede nodo, scoperta, abbinamenti, offerte; monta `/pair` e `/sync` come `secureRoutes` (il metodo `_secureRoutes` di `share_hub.dart`). Tiene anche i conteggi `holdJam`/`releaseJam` del servizio in primo piano.
 - `lib/providers/share_providers.dart`: `lanServerProvider`, `ShareController`, `TrustedDevicesNotifier`, `ownIdentityProvider`.
 - Dati: `lib/data/repositories/playlist_sync_repository.dart` (`PlaylistSyncRepository`: `export`, `local`, `resolver`, `plan`, `apply`).
 - UI: `lib/ui/screens/share/` (`share_screen.dart` = «Collegamento manuale», `manual_share.dart`, `receive_tab.dart`, `track_picker_screen.dart`, `sync_flow.dart`, `sync_preview_dialog.dart`, `pairing_dialogs.dart`, `qr_scan_screen.dart`), `lib/ui/screens/devices/` (`devices_sheet.dart`, `peer_card.dart`, `sent_requests.dart`), `lib/ui/screens/settings/trusted_devices_tiles.dart`.
@@ -87,6 +88,8 @@ Stato e orchestrazione:
 `OfferNode` apre una porta HTTP e, se ha un'identità, una porta HTTPS. L'HTTP serve `/hello`, `/offer` e `/jam` (file e Jam: ExoPlayer e mpv non verificano un certificato autofirmato, R61). L'HTTPS serve `/pair` e `/sync`. `/hello` annuncia `tlsPort` e `fingerprint` (`v` vale 3 con identità, 2 senza). Ogni richiesta passa dal filtro «solo rete locale» (`isLocalNetworkAddress`).
 
 ### Abbinamento
+**PIN della condivisione manuale (D-868).** `LanServer` con identità apre due porte: HTTP (come la 1.9.0: `X-Pin` in chiaro, per i client vecchi, D-860) e HTTPS con la stessa identità. `/hello` (HTTP) annuncia `tlsPort` e `fingerprint`: un client nuovo che li vede passa all'HTTPS, altrimenti (server 1.9.0 o senza identità) ricade sull'HTTP di prima; così si riconosce chi è vecchio. Su HTTPS: `GET /pin/nonce` dà un nonce a uso singolo (30 s); il client risponde a `POST /pin/auth` con `HMAC-SHA256(PIN, "pin-v1|nonce|impronta_server")`, dove l'impronta è quella del certificato che ha visto: un intermediario con un altro certificato riceve una prova inutile sul vero server. Il server restituisce un gettone casuale (`x-pin-session`) che `/manifest`, `/file`, `/cover` esigono; il client fissa l'impronta vista. `X-Pin` su HTTPS non apre nulla. Un solo `LanGuard` per le due porte (5 errori = 60 s di blocco, anche misti). Limiti noti: un intermediario attivo che fa da relè può indovinare un PIN di 6 cifre offline dalla prova che riceve; chi può togliere `tlsPort` dal `/hello` in chiaro costringe un client nuovo all'HTTP (stesso rischio della 1.9.0, accettato per compatibilità).
+
 Il dispositivo A mostra un PIN, B lo digita (o legge un QR). B calcola `HMAC-SHA256(PIN, impronta_iniziatore | impronta_risponditore)` sulle impronte che ha visto: un intermediario con un altro certificato non riesce a far tornare la prova. Limiti in `pairing.dart`: 2 minuti di vita, 5 tentativi, 3 richieste al minuto. A conferma l'utente tocca «Conferma» e i due si salvano in `TrustedDevices`.
 
 ### Richieste fidate
