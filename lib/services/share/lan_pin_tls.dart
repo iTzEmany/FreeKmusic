@@ -10,7 +10,8 @@ import 'device_identity.dart';
 /// PIN mode over HTTPS (D-868). The PIN never travels: the client proves it with
 /// `HMAC-SHA256(PIN, "pin-v1|nonce|serverFp")` where `nonce` is fresh from the server and `serverFp` is the
 /// certificate fingerprint the client saw. The client sends the proof only on a connection whose certificate matches the one of the nonce call, so a relay
-/// gets nothing. Known limit: an active relay can still try PINs online (LanGuard limits it).
+/// that swaps certificates gets nothing. Known limit: the nonce call trusts the first certificate it sees, so an active
+/// relay answering both calls with its own certificate gets a proof it can brute-force offline (6 digits, no LanGuard).
 String pinProof(String pin, String nonce, String serverFp) =>
     Hmac(sha256, utf8.encode(pin)).convert(utf8.encode('pin-v1|$nonce|$serverFp')).toString();
 
