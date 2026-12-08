@@ -1,76 +1,31 @@
-import '../../core/text/song_key.dart';
 import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
-import 'package:path/path.dart' as p;
-import '../../data/settings/key_value_store.dart';
+
 import '../../core/app_log.dart';
+import '../../core/online/yt_types.dart';
 import '../../data/db/app_database.dart';
-import '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
+import '../../data/library/track_matcher.dart';
 import '../../data/repositories/import_repository.dart';
 import '../../data/repositories/playlist_repository.dart';
-import '../net/retry_policy.dart';
-import '../online/ytdlp/download_queue.dart';
-import '../../data/repositories/stream_key.dart' show isStreamKey, keyOfStreamPath, streamResultOf;
 import '../online/search/query_cleaner.dart';
+import '../online/ytdlp/download_queue.dart';
 import '../online/ytdlp/youtube_service.dart';
-import '../../core/online/yt_types.dart';
-import 'exportify_reader.dart';
 import 'import_candidate.dart';
 import 'import_chain.dart';
-import 'import_crash.dart';
 import 'import_diff.dart';
-import 'eta_estimator.dart';
+import 'import_downloads.dart';
+import 'import_events.dart';
+import 'import_flags_store.dart';
+import 'import_matching.dart';
 import 'import_options.dart';
-import '../../data/library/playlist_paths.dart';
-import '../online/search/row_search.dart';
-import '../../data/library/track_matcher.dart';
-import '../../core/artist_key.dart';
+import 'import_progress.dart';
+import 'import_runner.dart';
+import 'import_sync.dart';
+import 'import_waits.dart';
+import 'imported_playlist.dart';
 export '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
-
-const _tagPrefix = 'import:';
-
-String importTag(int importId, int rowIndex) =>
-    '$_tagPrefix$importId:$rowIndex';
-
-/// `(importId, rowIndex)` of a download tag made by [importTag], else null.
-(int, int)? parseImportTag(String? tag) {
-  if (tag == null || !tag.startsWith(_tagPrefix)) return null;
-  final parts = tag.substring(_tagPrefix.length).split(':');
-  if (parts.length != 2) return null;
-  final a = int.tryParse(parts[0]), b = int.tryParse(parts[1]);
-  return a == null || b == null ? null : (a, b);
-}
-
-enum ImportEventKind {
-  planned,
-  rateLimited,
-  network,
-  toolMissing,
-  toolOutdated,
-  failing,
-  completed,
-}
-
-class ImportEvent {
-  const ImportEvent(this.kind, this.importId);
-
-  final ImportEventKind kind;
-  final int importId;
-}
-
-/// What the engine is doing on one row that no status in the database says:
-/// searching it, or putting the playlist's tags and cover on the file.
-enum ImportStepKind { searching, enriching }
-
-/// The rows in a step, by (import id, row index).
-typedef ImportSteps = Map<(int, int), ImportStepKind>;
-
-/// The engine waits before it tries again: YouTube asked to slow down
-/// ([ImportEventKind.rateLimited]) or the network is gone ([ImportEventKind.network]).
-typedef ImportWait = ({ImportEventKind reason, DateTime until});
-
-/// A downloaded file this far (ms) from the CSV length is asked about.
-const durationMismatchMs = 10000;
+export 'import_events.dart';
 
 /// Turns the rows of a CSV into a playlist: links what the library already
 /// has, searches the rest, downloads it and puts it at its place.
@@ -86,12 +41,12 @@ class PlaylistImportService {
     required this.trackIdForPath,
     required this.pathForVideo,
     required this.applyTags,
+    required this.flags,
     this.forgetSearches,
     this.trackDurationMs,
     this.fetchCover,
     this.enrichLater,
     this.saveNow,
-    this.streaming,
     this.thresholds,
     this.youtubeEnabled = true,
     this.searchGap = const Duration(milliseconds: 1500),
@@ -111,7 +66,47 @@ class PlaylistImportService {
       Duration(minutes: 60),
     ],
   }) {
-    _sub = settled.listen((i) => unawaited(_onSettled(i)));
+    _waits = ImportWaits(networkBackoff: networkBackoff, rateLimitBackoff: rateLimitBackoff);
+    downloads = ImportDownloads(
+      imports: imports,
+      playlists: playlists,
+      flags: flags,
+      enqueue: enqueue,
+      trackIdForPath: trackIdForPath,
+      pathForVideo: pathForVideo,
+      applyTags: applyTags,
+      setStep: _steps.set,
+      onLinked: (id) => _etas.of(id).rowDone(linked: true),
+      saveNow: saveNow,
+      trackDurationMs: trackDurationMs,
+      fetchCover: fetchCover,
+      enrichLater: enrichLater,
+    );
+    matching = ImportMatching(
+      imports: imports,
+      youtube: youtube,
+      loadLibrary: loadLibrary,
+      thresholds: thresholds,
+      searchGap: searchGap,
+    );
+    _runner = ImportRunner(
+      imports: imports,
+      matching: matching,
+      downloads: downloads,
+      waits: _waits,
+      steps: _steps,
+      etas: _etas,
+      nextBlock: _nextBlock,
+      settled: settled,
+      emit: _emit,
+      resume: resume,
+      forgetSearches: forgetSearches,
+      youtubeEnabled: youtubeEnabled,
+      searchGap: searchGap,
+      pollDelay: pollDelay,
+      maxInFlight: maxInFlight,
+    );
+    _sync = ImportSyncReader(imports: imports, playlists: playlists);
   }
 
   final ImportRepository imports;
@@ -126,6 +121,9 @@ class PlaylistImportService {
   final Future<void> Function(int trackId, ImportRow row) applyTags;
   final bool youtubeEnabled;
 
+  /// Per-import device flags («scarica anche»).
+  final ImportFlagsStore flags;
+
   /// Length of the downloaded file as read by the scanner; without it the
   /// «wrong length» check is skipped.
   final Future<int?> Function(int trackId)? trackDurationMs;
@@ -137,17 +135,12 @@ class PlaylistImportService {
   /// tags), once the CSV tags are on it.
   final void Function(int trackId)? enrichLater;
 
-  /// Streaming mode: saves [YtResult] as a library row without a file and returns its id
-  /// (null: download it instead).
+  /// Saves [YtResult] as a library row without a file and returns its id. With it, a song that cannot be
+  /// saved is a failed item, never a download (unless «scarica anche»); without it every row downloads.
   final Future<int?> Function(YtResult r)? saveNow;
-
-  /// Whether the app is in streaming mode: a failed [saveNow] is then a failed item, never a download.
-  final bool Function()? streaming;
 
   /// Cut-offs read at each search, so a change in the settings applies at once.
   final MatchThresholds Function()? thresholds;
-
-  MatchThresholds get _cutoffs => thresholds?.call() ?? const MatchThresholds();
 
   /// Drops cached search answers; called when a chosen video proved unavailable.
   final void Function(List<String> queries)? forgetSearches;
@@ -164,78 +157,38 @@ class PlaylistImportService {
   /// pauses (an import left alone at night must not stop at the first error).
   final List<Duration> networkBackoff, rateLimitBackoff;
 
+  late final ImportMatching matching;
+  late final ImportDownloads downloads;
+  late final ImportWaits _waits;
+  late final ImportRunner _runner;
+  late final ImportSyncReader _sync;
   final _events = StreamController<ImportEvent>.broadcast();
-  late final StreamSubscription<DownloadItem> _sub;
-  bool _looping = false;
-  bool _again = false;
-  bool _disposed = false;
-  int _failStreak = 0;
+  final _steps = ImportStepTracker();
+  final _etas = ImportEtas();
+
+  /// Import -> the block that starts when it finishes (lost on restart: the
+  /// blocks are then paused, and resumed by hand like any paused import).
+  final _nextBlock = <int, int>{};
 
   Stream<ImportEvent> get events => _events.stream;
 
-  final _stepChanges = StreamController<ImportSteps>.broadcast();
-  final ImportSteps _steps = {};
-
   /// The rows being searched or enriched right now (a search and the tags of
   /// finished downloads go on at the same time).
-  ImportSteps get currentSteps => Map.unmodifiable(_steps);
-  Stream<ImportSteps> get steps => _stepChanges.stream;
-
-  void _setStep(int importId, int rowIndex, ImportStepKind? kind) {
-    final key = (importId, rowIndex);
-    if (kind == null ? _steps.remove(key) == null : _steps[key] == kind) return;
-    if (kind != null) _steps[key] = kind;
-    if (!_stepChanges.isClosed) _stepChanges.add(currentSteps);
-  }
-
-  final _waitChanges = StreamController<ImportWait?>.broadcast();
-  ImportWait? _wait;
-  int _retries = 0;
-  Completer<void>? _wake;
+  ImportSteps get currentSteps => _steps.current;
+  Stream<ImportSteps> get steps => _steps.changes;
 
   /// What the engine waits for before it tries again (null = not waiting).
-  ImportWait? get currentWait => _wait;
-  Stream<ImportWait?> get waits => _waitChanges.stream;
+  ImportWait? get currentWait => _waits.current;
+  Stream<ImportWait?> get waits => _waits.changes;
 
-  void _setWait(ImportWait? wait) {
-    _wait = wait;
-    if (!_waitChanges.isClosed) _waitChanges.add(wait);
-  }
-
-  /// Starts the next wait for [reason]; false when the waits are used up.
-  bool _waitBeforeRetry(ImportEventKind reason) {
-    final steps = RetryPolicy(delays: reason == ImportEventKind.rateLimited ? rateLimitBackoff : networkBackoff, jitter: 0);
-    final d = steps.nextDelay(_retries);
-    if (d == null) {
-      _retries = 0;
-      return false;
-    }
-    AppLog.i('import: waiting ${d.inSeconds} s (${reason.name}), try ${++_retries}/${steps.maxRetries}');
-    _setWait((reason: reason, until: DateTime.now().add(d)));
-    return true;
-  }
-
-  Future<void> _sleepUntil(DateTime until) async {
-    final d = until.difference(DateTime.now());
-    if (d <= Duration.zero) return;
-    final wake = _wake = Completer<void>();
-    await Future.any([Future<void>.delayed(d), wake.future]);
-    _wake = null;
-  }
-
-  /// Ends a wait at once (the user resumed, paused or cancelled).
-  void _wakeUp() {
-    final w = _wake;
-    if (w != null && !w.isCompleted) w.complete();
-  }
+  /// Time left for [left] more rows of an import; null until it has a pace.
+  Duration? etaFor(int importId, int left) => _etas.remaining(importId, left);
 
   void dispose() {
-    _disposed = true;
-    _wakeUp();
-    _sub.cancel();
+    _runner.dispose();
     _events.close();
-    _stepChanges.close();
-    _waitChanges.close();
+    _steps.close();
+    _waits.close();
   }
 
   /// Creates the playlist (or reuses [intoPlaylistId]) and starts the import.
@@ -251,9 +204,9 @@ class PlaylistImportService {
   }) async {
     final label = (name?.trim().isNotEmpty ?? false) ? name!.trim() : csv.name;
     final playlistId = intoPlaylistId ?? await playlists.create(label);
-    var rows = _withAbsoluteLocations(csv);
+    var rows = ImportSyncReader.withAbsoluteLocations(csv);
     if (intoPlaylistId != null) {
-      rows = await _withoutAlreadyImported(intoPlaylistId, rows);
+      rows = await _sync.withoutAlreadyImported(intoPlaylistId, rows);
     }
     final size = blockSize != null && blockSize > 0 ? blockSize : rows.length;
     final blocks = rows.isEmpty || rows.length <= size
@@ -277,7 +230,7 @@ class PlaylistImportService {
         planFirst: options.planFirst,
         fetchCovers: options.fetchCovers,
       );
-      if (options.downloadToo) await _rememberDownloadToo(id);
+      if (options.downloadToo) await flags.rememberDownloadToo(id);
       first ??= id;
       if (previous != null) {
         // Waits for the block before it: the playlist order stays right.
@@ -286,12 +239,12 @@ class PlaylistImportService {
       }
       previous = id;
     }
-    _eta(first!).start();
+    _etas.of(first!).start();
     if (rows.isEmpty) {
       await imports.setStatus(first, ImportStatus.finished);
       _emit(ImportEvent(ImportEventKind.completed, first));
     } else {
-      _kick();
+      _runner.kick();
     }
     return first;
   }
@@ -329,13 +282,13 @@ class PlaylistImportService {
           ),
       },
     );
-    if (options.downloadToo) await _rememberDownloadToo(id);
-    _eta(id).start();
+    if (options.downloadToo) await flags.rememberDownloadToo(id);
+    _etas.of(id).start();
     if (rows.isEmpty) {
       await imports.setStatus(id, ImportStatus.finished);
       _emit(ImportEvent(ImportEventKind.completed, id));
     } else {
-      _kick();
+      _runner.kick();
     }
     return id;
   }
@@ -356,87 +309,11 @@ class PlaylistImportService {
     );
   }
 
-  final _etas = <int, EtaEstimator>{};
-
-  EtaEstimator _eta(int importId) =>
-      _etas.putIfAbsent(importId, EtaEstimator.new);
-
-  /// Time left for [left] more rows of an import; null until it has a pace.
-  Duration? etaFor(int importId, int left) => _etas[importId]?.remaining(left);
-
-  /// Import -> the block that starts when it finishes (lost on restart: the
-  /// blocks are then paused, and resumed by hand like any paused import).
-  final _nextBlock = <int, int>{};
-
-  /// Imports whose rows are also downloaded (D-665, «scarica anche»): kept in the preferences, one key per
-  /// import, so a restart does not turn the choice into plain streaming. Removed when the import is cancelled.
-  static String _downloadTooKey(int id) => '$importDownloadTooPrefix$id';
-
-  Future<void> _rememberDownloadToo(int id) async =>
-      (await openSharedPreferences()).setBool(_downloadTooKey(id), true);
-
-  Future<bool> _wantsDownloadToo(int id) async =>
-      (await openSharedPreferences()).getBool(_downloadTooKey(id)) ?? false;
-
-  Future<void> _forgetDownloadToo(int id) async =>
-      (await openSharedPreferences()).remove(_downloadTooKey(id));
-
   // ---- sync ---------------------------------------------------------------
-
-  /// The tracks of [playlistId] that an earlier import put there, one item per
-  /// track (the latest import wins), in their old row order.
-  Future<List<PlaylistImportItem>> _trackedItems(int playlistId) async {
-    final inPlaylist = (await playlists.watchTracks(playlistId).first)
-        .map((t) => t.id)
-        .toSet();
-    final all = await imports.forPlaylist(playlistId)
-      ..sort((a, b) => a.id.compareTo(b.id));
-    final latest = <int, PlaylistImportItem>{};
-    for (final imp in all) {
-      for (final it in await imports.items(imp.id)) {
-        final t = it.trackId;
-        if (t != null &&
-            inPlaylist.contains(t) &&
-            it.state != ImportItemStatus.removed) {
-          latest[t] = it;
-        }
-      }
-    }
-    return latest.values.toList()
-      ..sort((a, b) => a.rowIndex.compareTo(b.rowIndex));
-  }
-
-  /// Rows of earlier imports of [playlistId] that ended «not found» or
-  /// «skipped» (the latest import wins): a sync does not count them as new.
-  Future<List<PlaylistImportItem>> _parkedItems(int playlistId) async {
-    final all = await imports.forPlaylist(playlistId)
-      ..sort((a, b) => a.id.compareTo(b.id));
-    final latest = <String, PlaylistImportItem>{};
-    for (final imp in all) {
-      for (final it in await imports.items(imp.id)) {
-        final key =
-            '${songKey(it.title)}|${matchKey(it.toRow().primaryArtist)}';
-        if (it.state == ImportItemStatus.notFound ||
-            it.state == ImportItemStatus.skipped) {
-          latest[key] = it;
-        } else {
-          latest.remove(key);
-        }
-      }
-    }
-    return latest.values.toList();
-  }
-
-  Future<ImportDiff> _diffFor(ImportedPlaylist csv, int playlistId) async =>
-      diffImport(
-        await _trackedItems(playlistId),
-        _withAbsoluteLocations(csv),
-        parked: await _parkedItems(playlistId),
-      );
 
   /// What a sync of [csv] into [playlistId] would add and take out.
   Future<ImportDiff> previewSync(ImportedPlaylist csv, int playlistId) =>
-      _diffFor(csv, playlistId);
+      _sync.diffFor(csv, playlistId);
 
   /// Makes [playlistId] follow [csv]: new rows are imported, rows that left the
   /// file leave the playlist (their files and library entries stay), and the
@@ -446,8 +323,8 @@ class PlaylistImportService {
     int playlistId, {
     ImportOptions options = const ImportOptions(),
   }) async {
-    final rows = _withAbsoluteLocations(csv);
-    final diff = await _diffFor(csv, playlistId);
+    final rows = ImportSyncReader.withAbsoluteLocations(csv);
+    final diff = await _sync.diffFor(csv, playlistId);
     for (final gone in diff.removed) {
       await playlists.removeTrack(playlistId, gone.trackId!);
       await imports.setItem(
@@ -493,59 +370,16 @@ class PlaylistImportService {
     await playlists.reorderBy(playlistId, {
       for (final k in diff.kept) k.old.trackId!: k.fresh.index,
     });
-    if (options.downloadToo) await _rememberDownloadToo(id);
-    _eta(id).start();
+    if (options.downloadToo) await flags.rememberDownloadToo(id);
+    _etas.of(id).start();
     if (diff.added.isEmpty) {
       await imports.setStatus(id, ImportStatus.finished);
       _emit(ImportEvent(ImportEventKind.completed, id));
     } else {
-      _kick();
+      _runner.kick();
     }
     return id;
   }
-
-  /// Relative entries of a playlist file are saved relative to its folder, so
-  /// resuming later does not depend on where the file was.
-  List<ImportRow> _withAbsoluteLocations(ImportedPlaylist list) {
-    final base = list.baseDir;
-    if (base == null) return list.rows;
-    return [
-      for (final r in list.rows)
-        r.location != null && !r.location!.startsWith('stream:') && !isAbsoluteLocalPath(r.location!)
-            ? r.withLocation(
-                p.posix.normalize(
-                  '${base.replaceAll(r'\', '/')}/${r.location}',
-                ),
-              )
-            : r,
-    ];
-  }
-
-  Future<List<ImportRow>> _withoutAlreadyImported(
-    int playlistId,
-    List<ImportRow> rows,
-  ) async {
-    final inPlaylist = (await playlists.watchTracks(playlistId).first)
-        .map((t) => t.id)
-        .toSet();
-    final isrcs = <String>{}, keys = <String>{};
-    for (final imp in await imports.forPlaylist(playlistId)) {
-      for (final it in await imports.items(imp.id)) {
-        if (it.trackId == null || !inPlaylist.contains(it.trackId)) continue;
-        if (it.isrc != null) isrcs.add(it.isrc!);
-        keys.add(_rowKey(it.toRow()));
-      }
-    }
-    return [
-      for (final r in rows)
-        if (!(r.isrc != null && isrcs.contains(r.isrc)) &&
-            !keys.contains(_rowKey(r)))
-          r,
-    ];
-  }
-
-  String _rowKey(ImportRow r) =>
-      '${songKey(r.title)}|${matchKey(r.primaryArtist)}';
 
   // ---- user actions -------------------------------------------------------
 
@@ -553,20 +387,20 @@ class PlaylistImportService {
     final imp = await imports.get(importId);
     if (imp?.state == ImportStatus.running) {
       await imports.setStatus(importId, ImportStatus.paused);
-      _etas[importId]?.pause();
+      _etas.pause(importId);
     }
-    _wakeUp();
+    _waits.wakeUp();
   }
 
   Future<void> resume(int importId) async {
     final imp = await imports.get(importId);
     if (imp == null || imp.state != ImportStatus.paused) return;
     await imports.setStatus(importId, ImportStatus.running);
-    _eta(importId).start();
+    _etas.of(importId).start();
     // «Riprendi» during a wait means «try now».
-    _retries = 0;
-    _wakeUp();
-    _kick();
+    _waits.resetRetries();
+    _waits.wakeUp();
+    _runner.kick();
   }
 
   /// Stops searching and drops the downloads still waiting; tracks already
@@ -574,9 +408,9 @@ class PlaylistImportService {
   Future<void> cancel(int importId) async {
     _nextBlock.remove(importId);
     await imports.setStatus(importId, ImportStatus.cancelled);
-    await _forgetDownloadToo(importId);
+    await flags.forgetDownloadToo(importId);
     cancelDownloads((i) => parseImportTag(i.tag)?.$1 == importId);
-    _wakeUp();
+    _waits.wakeUp();
   }
 
   /// "Retry all": rows not found or failed are searched again.
@@ -586,7 +420,7 @@ class PlaylistImportService {
       ImportItemStatus.failed,
     });
     await imports.setStatus(importId, ImportStatus.running);
-    _kick();
+    _runner.kick();
   }
 
   Future<void> skip(int importId, int rowIndex) => imports.setItem(
@@ -601,7 +435,7 @@ class PlaylistImportService {
   Future<void> download(int importId, int rowIndex, YtResult result) async {
     final it = await imports.item(importId, rowIndex);
     if (it == null) return;
-    await _queueDownload(it.toRow(), importId, result);
+    await downloads.queue(it.toRow(), importId, result);
     final imp = await imports.get(importId);
     if (imp != null && imp.state != ImportStatus.running) {
       await imports.setStatus(importId, ImportStatus.running);
@@ -616,287 +450,11 @@ class PlaylistImportService {
   Future<void> recoverAfterRestart() async {
     if (_recovered) return; // the shell may rebuild its listener mid-session
     _recovered = true;
-    final cut = [for (final i in await _runningImports()) i.id];
+    final cut = [for (final i in await _runner.runningImports()) i.id];
     await imports.recoverAfterRestart();
     for (final id in cut) {
       await resume(id);
     }
-  }
-
-  // ---- engine -------------------------------------------------------------
-
-  void _kick() {
-    if (_disposed) return;
-    // A loop about to end may have read the imports before this change: it
-    // goes round once more instead of leaving a resumed import waiting.
-    if (_looping) {
-      _again = true;
-      return;
-    }
-    unawaited(_loop());
-  }
-
-  Future<void> _loop() async {
-    if (_looping) return;
-    _looping = true;
-    try {
-      final library = LibraryIndex(await loadLibrary());
-      while (!_disposed) {
-        final wait = _wait;
-        if (wait != null) {
-          await _sleepUntil(wait.until);
-          _setWait(null);
-          continue;
-        }
-        final running = await _runningImports();
-        if (running.isEmpty) break;
-        var worked = false, waiting = false;
-        for (final imp in running) {
-          final item = await imports.nextPending(imp.id);
-          if (item == null) {
-            // A finished import may have woken the next block: look again.
-            if (await _checkFinished(imp.id)) worked = true;
-            continue;
-          }
-          final counts = await imports.counts(imp.id);
-          if ((counts[ImportItemStatus.queued] ?? 0) >= maxInFlight) {
-            waiting = true;
-            continue;
-          }
-          try {
-            await _process(imp.id, item, library);
-          } on Object catch (e, st) {
-            // One row that goes wrong must not stop the whole import.
-            AppLog.e('import: row ${item.rowIndex} of ${imp.id} failed', e, st);
-            await imports.setItem(
-              imp.id,
-              item.rowIndex,
-              status: ImportItemStatus.failed,
-            );
-          }
-          worked = true;
-          break;
-        }
-        // Only waiting for downloads to leave the queue: look again soon.
-        if (!worked) {
-          if (!waiting) break;
-          await Future<void>.delayed(pollDelay);
-        }
-      }
-    } on Object catch (e, st) {
-      await pauseAfterCrash(e, st, _runningImports, imports, (id) => _emit(ImportEvent(ImportEventKind.failing, id)));
-    } finally {
-      _looping = false;
-      if (_again) {
-        _again = false;
-        _kick();
-      }
-    }
-  }
-
-  Future<List<PlaylistImport>> _runningImports() async {
-    final all = await imports.watchUnfinished().first;
-    return [
-      for (final i in all)
-        if (i.state == ImportStatus.running) i,
-    ];
-  }
-
-  Future<void> _process(
-    int importId,
-    PlaylistImportItem item,
-    LibraryIndex library,
-  ) async {
-    final row = item.toRow();
-    final hit = library.find(row);
-    if (hit != null) {
-      await _link(importId, row, hit.id);
-      return;
-    }
-    final imp = await imports.get(importId);
-    if (!youtubeEnabled || (imp?.linkOnly ?? false)) {
-      await imports.setItem(
-        importId,
-        row.index,
-        status: ImportItemStatus.notFound,
-        note: Value(
-          youtubeEnabled ? ImportNote.linkOnly : ImportNote.youtubeOff,
-        ),
-      );
-      return;
-    }
-    // An export of this app names the stream (`stream:<key>`): saved as is, no search and no network.
-    final key = item.location == null ? null : keyOfStreamPath(item.location!);
-    if (key != null && isStreamKey(key)) {
-      await _queueDownload(
-        row,
-        importId,
-        streamResultOf(
-          key,
-          title: row.title,
-          artist: row.artists.isEmpty ? null : row.artists.join(', '),
-          album: row.album,
-          durationMs: row.durationMs ?? 0,
-        ),
-      );
-      return;
-    }
-    // Approved in the plan screen: the choice is already made, no search.
-    final approved = _approvedChoice(item);
-    if (approved != null) {
-      await _queueDownload(
-        row,
-        importId,
-        approved.toYtResult(),
-        score: item.score,
-      );
-      return;
-    }
-    try {
-      _setStep(importId, row.index, ImportStepKind.searching);
-      final MatchDecision decision;
-      try {
-        // A sure match by ISRC comes first: it is one quick request. Songs
-        // from one album are then looked up on the album page, one search for
-        // all of them; only a sure match counts there, the rest goes the
-        // usual way.
-        decision = await searchRow(
-          row,
-          youtube,
-          thresholds: () => _cutoffs,
-          gap: searchGap,
-          afterIsrc: () => _fromAlbum(importId, row),
-        );
-      } finally {
-        _setStep(importId, row.index, null);
-      }
-      _failStreak = 0;
-      _retries = 0;
-      switch (decision.kind) {
-        case MatchKind.sure when imp?.planFirst ?? false:
-          _eta(importId).rowDone();
-          await imports.setItem(
-            importId,
-            row.index,
-            status: ImportItemStatus.planned,
-            videoId: Value(decision.best!.result.id),
-            candidates: Value(encodeCandidates(decision.top)),
-            score: Value(decision.best!.score),
-          );
-        case MatchKind.sure:
-          await _queueDownload(
-            row,
-            importId,
-            decision.best!.result,
-            score: decision.best!.score,
-          );
-        case MatchKind.review:
-          _eta(importId).rowDone();
-          await imports.setItem(
-            importId,
-            row.index,
-            status: ImportItemStatus.review,
-            candidates: Value(encodeCandidates(decision.top)),
-            score: Value(decision.best!.score),
-            note: const Value(ImportNote.lowScore),
-          );
-        case MatchKind.notFound:
-          _eta(importId).rowDone();
-          await imports.setItem(
-            importId,
-            row.index,
-            status: ImportItemStatus.notFound,
-            note: const Value(ImportNote.noResults),
-          );
-      }
-    } on YtException catch (e, st) {
-      AppLog.w('import search failed for "${row.title}"', e, st);
-      await _onSearchError(importId, row, e);
-      return;
-    }
-    await Future<void>.delayed(searchGap);
-  }
-
-  // ---- albums -------------------------------------------------------------
-
-  /// Rows that must share an album before it is worth looking the album up.
-  static const albumMinRows = 3;
-
-  final _albumCounts = <int, Map<String, int>>{};
-  final _albumTracks = <String, Future<List<YtResult>>>{};
-
-  String _albumKey(ImportRow r) => matchKey(r.album ?? '');
-
-  Future<Map<String, int>> _countAlbums(int importId) async {
-    final counts = <String, int>{};
-    for (final it in await imports.items(importId)) {
-      if (it.state != ImportItemStatus.pending) continue;
-      final k = _albumKey(it.toRow());
-      if (k.isNotEmpty) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }
-
-  Future<MatchDecision?> _fromAlbum(int importId, ImportRow row) async {
-    final key = _albumKey(row);
-    if (key.isEmpty) return null;
-    final counts = _albumCounts[importId] ??= await _countAlbums(importId);
-    if ((counts[key] ?? 0) < albumMinRows) return null;
-    final id = '$importId|$key';
-    final tracks = await (_albumTracks[id] ??= _loadAlbum(row)
-        .catchError((Object e) {
-          // A rate limit must be retried after the wait, not remembered.
-          if (e is YtException && e.kind == YtErrorKind.rateLimited) {
-            _albumTracks.remove(id);
-            throw e;
-          }
-          // The album page is only a shortcut: without it each song is looked
-          // up on its own (a page that took too long used to pause the import).
-          AppLog.w('import: album page for "${row.album}" not read', e);
-          return const <YtResult>[];
-        }));
-    // On an album page the song is the one with the same title; a similar
-    // title (the next track) must not win on artist and length alone.
-    final want = songKey(row.title);
-    final same = [
-      for (final t in tracks)
-        if (songKey(t.title) == want) t,
-    ];
-    if (same.isEmpty) return null;
-    final d = decide(row, same, thresholds: _cutoffs);
-    return d.kind == MatchKind.sure ? d : null;
-  }
-
-  /// The tracks of the album [row] belongs to, or none when the best album
-  /// found is not the one named in the file.
-  Future<List<YtResult>> _loadAlbum(ImportRow row) async {
-    final album = row.album!;
-    final hits = await youtube.searchAlbums(
-      '${row.primaryArtist} $album',
-      limit: 3,
-    );
-    if (hits.isEmpty) return const [];
-    await Future<void>.delayed(searchGap);
-    final tracks = await youtube.albumTracks(hits.first.id);
-    final name = matchKey(tracks.isEmpty ? '' : tracks.first.album ?? '');
-    final want = matchKey(album);
-    final same =
-        name.isNotEmpty &&
-        (name == want || name.contains(want) || want.contains(name));
-    await Future<void>.delayed(searchGap);
-    return same ? tracks : const [];
-  }
-
-  /// A row put back to «pending» by [startPlanned] still carries the candidates
-  /// it was planned with; its chosen video is the one to download.
-  ImportCandidate? _approvedChoice(PlaylistImportItem item) {
-    final id = item.videoId;
-    if (id == null || item.candidates == null) return null;
-    final all = decodeCandidates(item.candidates);
-    for (final c in all) {
-      if (c.id == id) return c;
-    }
-    return all.isEmpty ? null : all.first;
   }
 
   // ---- planning -----------------------------------------------------------
@@ -928,319 +486,14 @@ class PlaylistImportService {
       n++;
     }
     await imports.setStatus(importId, ImportStatus.running);
-    _eta(importId).start();
-    _kick();
+    _etas.of(importId).start();
+    _runner.kick();
     return n;
-  }
-
-  Future<void> _onSearchError(
-    int importId,
-    ImportRow row,
-    YtException e,
-  ) async {
-    ImportEventKind? stop;
-    switch (e.kind) {
-      // The row stays to do: the engine waits and searches it again.
-      case YtErrorKind.rateLimited:
-        if (_waitBeforeRetry(ImportEventKind.rateLimited)) return;
-        stop = ImportEventKind.rateLimited;
-      case YtErrorKind.network:
-        if (_waitBeforeRetry(ImportEventKind.network)) return;
-        stop = ImportEventKind.network;
-      case YtErrorKind.toolMissing:
-        stop = ImportEventKind.toolMissing;
-      case YtErrorKind.toolOutdated:
-        stop = ImportEventKind.toolOutdated;
-      case YtErrorKind.unavailable:
-      case YtErrorKind.changed:
-      case YtErrorKind.internal:
-        _failStreak++;
-        await imports.setItem(
-          importId,
-          row.index,
-          status: ImportItemStatus.failed,
-        );
-        if (_failStreak >= 3) {
-          _failStreak = 0;
-          stop = ImportEventKind.failing;
-        }
-    }
-    if (stop != null) {
-      await imports.setStatus(importId, ImportStatus.paused);
-      _etas[importId]?.pause();
-      _emit(ImportEvent(stop, importId));
-    }
-  }
-
-  Future<void> _link(int importId, ImportRow row, int trackId) async {
-    _eta(importId).rowDone(linked: true);
-    await imports.setItem(
-      importId,
-      row.index,
-      status: ImportItemStatus.linked,
-      trackId: Value(trackId),
-    );
-    final imp = await imports.get(importId);
-    if (imp != null) {
-      await playlists.placeImported(
-        imp.playlistId,
-        importId,
-        row.index,
-        trackId,
-      );
-    }
-  }
-
-  /// A streaming-mode import saved the row [trackId] instead of downloading: it gets what a
-  /// finished download gets (CSV tags, place in the playlist, cover, enrichment).
-  Future<void> _tagSaved(int importId, ImportRow row, int trackId) async {
-    final imp = await imports.get(importId);
-    try {
-      await applyTags(
-        trackId,
-        imp?.sourceKind == ytmAlbumSourceKind ? row.withTrackNumber(row.index + 1) : row,
-      );
-    } on Object catch (e, st) {
-      AppLog.w('import: could not apply CSV tags to saved track $trackId', e, st);
-    }
-    await _link(importId, row, trackId);
-    if (imp != null) await _coverFor(imp, row, trackId);
-    enrichLater?.call(trackId);
-  }
-
-  Future<void> _queueDownload(
-    ImportRow row,
-    int importId,
-    YtResult r, {
-    double? score,
-  }) async {
-    final existing = await pathForVideo(r);
-    if (existing != null) {
-      final id = await trackIdForPath(existing);
-      if (id != null) {
-        await _link(importId, row, id);
-        return;
-      }
-    }
-    // Without «scarica anche» the row is saved (streaming), with it the file is downloaded as always. A file
-    // the index has but no row (scan pending) cannot be saved as a stream: the download path links it.
-    final downloadToo = existing != null || await _wantsDownloadToo(importId);
-    final saved = downloadToo ? null : await saveNow?.call(r);
-    if (saved != null) {
-      await _tagSaved(importId, row, saved);
-      return;
-    }
-    if (!downloadToo && (streaming?.call() ?? false)) {
-      AppLog.w('import: ${r.indexKey} could not be saved in streaming mode, item failed');
-      await imports.setItem(importId, row.index, status: ImportItemStatus.failed);
-      return;
-    }
-    final imp = await imports.get(importId);
-    final total = imp == null || !imp.numberFiles
-        ? 0
-        : await imports.maxRowIndexForPlaylist(imp.playlistId) + 1;
-    await imports.setItem(
-      importId,
-      row.index,
-      status: ImportItemStatus.queued,
-      videoId: Value(r.id),
-      candidates: const Value(null),
-      score: Value(score),
-    );
-    enqueue(
-      YtResult(
-        id: r.id,
-        title: r.title,
-        channel: r.channel,
-        duration: r.duration,
-        thumbnailUrl: r.thumbnailUrl,
-        artists: r.artists,
-        album: r.album,
-        source: r.source,
-        webpageUrl: r.webpageUrl,
-        downloadName: importDownloadName(
-          row,
-          number: imp?.numberFiles ?? false,
-          total: total,
-        ),
-        subdir: imp?.folderPath,
-      ),
-      importTag(importId, row.index),
-    );
-  }
-
-  Future<void> _onSettled(DownloadItem item) async {
-    final ref = parseImportTag(item.tag);
-    if (ref == null || _disposed) return;
-    final (importId, rowIndex) = ref;
-    try {
-      final imp = await imports.get(importId);
-      final it = await imports.item(importId, rowIndex);
-      if (imp == null || it == null) return;
-      if (imp.state == ImportStatus.cancelled) return;
-      switch (item.status) {
-        case DownloadStatus.done:
-          _retries = 0;
-          _eta(importId).rowDone();
-          await _finishDownload(imp, it, item.path);
-        case DownloadStatus.failed
-            when item.error == YtErrorKind.rateLimited &&
-                _waitBeforeRetry(ImportEventKind.rateLimited):
-          // YouTube asked to slow down: the song is done again after the wait.
-          await imports.setItem(
-            importId,
-            rowIndex,
-            status: ImportItemStatus.pending,
-          );
-        case DownloadStatus.failed:
-          _eta(importId).rowDone();
-          await imports.setItem(
-            importId,
-            rowIndex,
-            status: ImportItemStatus.failed,
-            note: const Value(ImportNote.downloadFailed),
-          );
-          if (item.error == YtErrorKind.unavailable) {
-            forgetSearches?.call(searchQueries(it.toRow()));
-          }
-          if (item.error == YtErrorKind.rateLimited) {
-            await imports.setStatus(importId, ImportStatus.paused);
-            _etas[importId]?.pause();
-            _emit(ImportEvent(ImportEventKind.rateLimited, importId));
-          }
-        case DownloadStatus.cancelled:
-          await imports.setItem(
-            importId,
-            rowIndex,
-            status: ImportItemStatus.failed,
-          );
-        case DownloadStatus.queued:
-        case DownloadStatus.downloading:
-        case DownloadStatus.waitingRetry:
-          return;
-      }
-      await _checkFinished(importId);
-      _kick();
-    } on Object catch (e, st) {
-      AppLog.e('import: handling a finished download failed', e, st);
-    }
-  }
-
-  Future<void> _finishDownload(
-    PlaylistImport imp,
-    PlaylistImportItem it,
-    String? path,
-  ) async {
-    final trackId = path == null ? null : await trackIdForPath(path);
-    if (trackId == null) {
-      await imports.setItem(
-        imp.id,
-        it.rowIndex,
-        status: ImportItemStatus.failed,
-      );
-      return;
-    }
-    _setStep(imp.id, it.rowIndex, ImportStepKind.enriching);
-    try {
-      await _tagAndPlace(imp, it, trackId);
-    } finally {
-      _setStep(imp.id, it.rowIndex, null);
-    }
-    enrichLater?.call(trackId);
-  }
-
-  /// The CSV tags, the place in the playlist, the length check and the cover.
-  Future<void> _tagAndPlace(
-    PlaylistImport imp,
-    PlaylistImportItem it,
-    int trackId,
-  ) async {
-    try {
-      // The rows of an album import are in the album's order: that is the track number.
-      await applyTags(
-        trackId,
-        imp.sourceKind == ytmAlbumSourceKind
-            ? it.toRow().withTrackNumber(it.rowIndex + 1)
-            : it.toRow(),
-      );
-    } on Object catch (e, st) {
-      AppLog.w('import: could not apply CSV tags to track $trackId', e, st);
-    }
-    await playlists.placeImported(imp.playlistId, imp.id, it.rowIndex, trackId);
-    // The file stays and the track stays in the playlist; a very different
-    // length just asks the user to confirm it was the right version.
-    final off = await _lengthIsOff(it, trackId);
-    await imports.setItem(
-      imp.id,
-      it.rowIndex,
-      status: off ? ImportItemStatus.review : ImportItemStatus.downloaded,
-      trackId: Value(trackId),
-      note: off ? const Value(ImportNote.lengthOff) : const Value.absent(),
-    );
-    await _coverFor(imp, it.toRow(), trackId);
-  }
-
-  Future<void> _coverFor(PlaylistImport imp, ImportRow row, int trackId) async {
-    if (imp.fetchCovers && fetchCover != null && row.album != null) {
-      try {
-        await fetchCover!(trackId, row);
-      } on Object catch (e, st) {
-        // A missing cover must never fail the import.
-        AppLog.w('import: cover lookup failed for "${row.title}"', e, st);
-      }
-    }
-  }
-
-  Future<bool> _lengthIsOff(PlaylistImportItem it, int trackId) async {
-    final want = it.durationMs;
-    final read = trackDurationMs;
-    if (want == null || want <= 0 || read == null) return false;
-    final got = await read(trackId);
-    return got != null && got > 0 && (got - want).abs() > durationMismatchMs;
   }
 
   /// The user confirms a downloaded file whose length differed from the CSV.
   Future<void> keepDownloaded(int importId, int rowIndex) =>
       imports.setItem(importId, rowIndex, status: ImportItemStatus.downloaded);
-
-  /// Finishes (or pauses for planning) an import with nothing left to do;
-  /// true when its state changed.
-  Future<bool> _checkFinished(int importId) async {
-    final imp = await imports.get(importId);
-    if (imp == null || imp.state != ImportStatus.running) return false;
-    final c = await imports.counts(importId);
-    if ((c[ImportItemStatus.pending] ?? 0) != 0 ||
-        (c[ImportItemStatus.queued] ?? 0) != 0) {
-      return false;
-    }
-    if ((c[ImportItemStatus.planned] ?? 0) > 0) {
-      await imports.setStatus(importId, ImportStatus.paused);
-      _etas[importId]?.pause();
-      _emit(ImportEvent(ImportEventKind.planned, importId));
-      return true;
-    }
-    await imports.setStatus(importId, ImportStatus.finished);
-    // The album pages read for this block serve no other: a long import in
-    // blocks would keep every one of them for the session.
-    _albumCounts.remove(importId);
-    _albumTracks.removeWhere((k, _) => k.startsWith('$importId|'));
-    // In memory while the app stays open; from the blocks' names after a
-    // restart, so the chain goes on without the user resuming every block.
-    final next = _nextBlock.remove(importId) ?? await _nextBlockOf(importId);
-    if (next != null) {
-      await resume(next);
-    } else {
-      // Once for the whole import, not for every block.
-      _emit(ImportEvent(ImportEventKind.completed, importId));
-    }
-    return true;
-  }
-
-  Future<int?> _nextBlockOf(int importId) async {
-    final imp = await imports.get(importId);
-    if (imp == null) return null;
-    return nextBlockAfter(imp, await imports.forPlaylist(imp.playlistId))?.id;
-  }
 
   /// The blocks [importId] belongs to, in order (just itself when the import
   /// was made in one piece).

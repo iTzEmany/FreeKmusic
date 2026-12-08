@@ -1,3 +1,5 @@
+import 'package:codecore/services/import/import_flags_store.dart';
+import 'package:codecore/data/settings/key_value_store.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -158,13 +160,14 @@ void main() {
   late List<ImportEvent> events;
   late PlaylistImportService service;
   Future<int?> Function(YtResult)? saveNowHook;
-  var streamingMode = false;
   String? existingFile;
   var cancelCalls = 0;
   final coverCalls = <String>[];
   var coverFails = false;
   final forgotten = <List<String>>[];
   var enabled = true;
+  ImportFlagsStore? flagsOverride;
+  var tagsFail = false;
   var maxInFlight = 3;
   // No wait by default: a network error or a rate limit pauses at once.
   var backoff = <Duration>[];
@@ -188,12 +191,13 @@ void main() {
 
   PlaylistImportService build() {
     final s = PlaylistImportService(
+      flags: flagsOverride ?? ImportFlagsStore(SharedPreferencesStore.open),
       imports: imports,
       playlists: playlists,
       loadLibrary: tracks.liteEntries,
       youtube: yt,
-      saveNow: (r) async => saveNowHook?.call(r),
-      streaming: () => streamingMode,
+      // A service that saves streams exists only when a test sets the hook (then calls rebuild()).
+      saveNow: saveNowHook == null ? null : (r) async => saveNowHook!(r),
       enqueue: (r, tag) => queued.add((r, tag)),
       cancelDownloads: (_) => cancelCalls++,
       forgetSearches: forgotten.add,
@@ -202,6 +206,7 @@ void main() {
       trackIdForPath: tracks.idForPath,
       pathForVideo: (_) async => existingFile,
       applyTags: (id, r) async {
+        if (tagsFail) throw StateError('tags');
         tagged.add('$id:${r.title}');
         trackNumbers.add(r.trackNumber);
         stepsDuringTags.add(service.currentSteps);
@@ -265,11 +270,12 @@ void main() {
     coverFails = false;
     forgotten.clear();
     enabled = true;
+    flagsOverride = null;
+    tagsFail = false;
     maxInFlight = 3;
     backoff = [];
     waits = [];
     saveNowHook = null;
-    streamingMode = false;
     existingFile = null;
     service = build();
   });
@@ -521,6 +527,7 @@ void main() {
 
     test('«scarica anche» survives the restart and is forgotten when the import is cancelled', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       final id = await cutImport(ImportStatus.running);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('importDownloadToo.$id', true); // what the first run wrote
@@ -583,6 +590,7 @@ void main() {
 
     test('streaming mode: a saved row is linked, tagged, covered and enriched, nothing is queued', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       final id = await service.startFromResults('Mix', [video('a1', 'One', 'Band', 100), video('b2', 'Two', 'Band', 100)]);
       await idle();
       expect(queued, isEmpty);
@@ -604,6 +612,7 @@ void main() {
 
     test('an exported row naming a stream missing from the library is saved as is: no search, no download', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       final id = await service.start(ImportedPlaylist(name: 'Mix', rows: [
         ImportRow(index: 0, title: 'One', artists: const ['Band'], durationMs: 100000, location: 'stream:youtube:abcdefghi12'),
       ]));
@@ -616,6 +625,7 @@ void main() {
 
     test('«scarica anche» (D-665): the songs are downloaded, not saved as shadow rows', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       await service.startFromResults(
         'Mix',
         [video('a1', 'One', 'Band', 100)],
@@ -627,9 +637,9 @@ void main() {
     });
 
     test('streaming mode: a file in the index but not yet in the library is not an error: the download path links it', () async {
-      streamingMode = true;
       existingFile = '/nowhere/a1.m4a';
       saveNowHook = (r) async => null;
+      rebuild();
       final id = await service.startFromResults('Mix', [video('a1', 'One', 'Band', 100)]);
       await idle();
       expect(queued.map((q) => q.$1.id), ['a1']);
@@ -637,8 +647,8 @@ void main() {
     });
 
     test('streaming mode: a song that cannot be saved fails its item and is never downloaded', () async {
-      streamingMode = true;
       saveNowHook = (r) async => null;
+      rebuild();
       final id = await service.startFromResults('Mix', [video('a1', 'One', 'Band', 100)]);
       await idle();
       expect(queued, isEmpty);
@@ -925,6 +935,7 @@ void main() {
     test('a stricter «sure» sends the same match to review', () async {
       yt.songs['one'] = [topic('v1', 'One', 'Band', 200)];
       final strict = PlaylistImportService(
+        flags: ImportFlagsStore(SharedPreferencesStore.open),
         imports: imports,
         playlists: playlists,
         loadLibrary: tracks.liteEntries,
@@ -1435,6 +1446,7 @@ void main() {
   group('«scarica anche» outlives the import finishing', () {
     test('a row picked by hand and a retry, after the finish, still download', () async {
       saveNowHook = (r) => tracks.saveStream(r);
+      rebuild();
       yt.songs['one'] = [topic('v1', 'One', 'Band', 200)];
       final id = await service.start(csv([row(0, 'One', 'Band', 200), row(1, 'Zzz', 'Nobody', 100)]),
           options: const ImportOptions(downloadToo: true));
@@ -1465,5 +1477,107 @@ void main() {
     ));
     await idle();
     expect((await imports.item(id, 0))!.trackId, rid);
+  });
+
+  group('hardening (204 fix round)', () {
+    DownloadItem dl(int id, DownloadStatus st, {YtErrorKind? error, String? path}) => DownloadItem(
+        id: 1,
+        result: queued.first.$1,
+        status: st,
+        error: error,
+        path: path,
+        tag: importTag(id, 0));
+
+    Future<int> startOne({ImportOptions options = const ImportOptions(), int seconds = 200}) async {
+      yt.songs['one'] = [topic('v1', 'One', 'Band', seconds)];
+      final id = await service.start(csv([row(0, 'One', 'Band', seconds)]), options: options);
+      await idle();
+      return id;
+    }
+
+    final throwingFlags = ImportFlagsStore(() async => throw StateError('prefs gone'));
+
+    test('cancel still drops the downloads when the flags store throws', () async {
+      flagsOverride = throwingFlags;
+      rebuild();
+      final id = await startOne();
+      await service.cancel(id);
+      expect(cancelCalls, 1);
+      expect((await imports.get(id))!.state, ImportStatus.cancelled);
+    });
+
+    test('start with «scarica anche» and a throwing flags store still kicks the import', () async {
+      flagsOverride = throwingFlags;
+      rebuild();
+      final id = await startOne(options: const ImportOptions(downloadToo: true));
+      expect((await imports.item(id, 0))!.state, isNot(ImportItemStatus.pending));
+    });
+
+    test('a download refused for rate limit with no wait left pauses the import', () async {
+      final id = await startOne();
+      settled.add(dl(id, DownloadStatus.failed, error: YtErrorKind.rateLimited));
+      await idle();
+      expect((await imports.get(id))!.state, ImportStatus.paused);
+      expect((await imports.item(id, 0))!.state, ImportItemStatus.failed);
+      expect(events.map((e) => e.kind), contains(ImportEventKind.rateLimited));
+    });
+
+    test('a cancelled download settles its row as failed', () async {
+      final id = await startOne();
+      settled.add(dl(id, DownloadStatus.cancelled));
+      await idle();
+      expect((await imports.item(id, 0))!.state, ImportItemStatus.failed);
+    });
+
+    test('a download finishing after the import was cancelled is ignored', () async {
+      final id = await startOne();
+      await service.cancel(id);
+      await addTrack('/m/late.mp3', 'late', 'x', 200);
+      settled.add(dl(id, DownloadStatus.done, path: '/m/late.mp3'));
+      await idle();
+      expect((await imports.item(id, 0))!.state, ImportItemStatus.queued);
+      expect(tagged, isEmpty);
+    });
+
+    test('a finished download whose file is unknown to the library fails the row', () async {
+      final id = await startOne();
+      settled.add(dl(id, DownloadStatus.done, path: '/m/nowhere.mp3'));
+      await idle();
+      expect((await imports.item(id, 0))!.state, ImportItemStatus.failed);
+    });
+
+    test('tags that cannot be written do not stop the row from finishing', () async {
+      tagsFail = true;
+      final id = await startOne();
+      await finish(importTag(id, 0), '/m/one.mp3');
+      expect((await imports.item(id, 0))!.state, ImportItemStatus.downloaded);
+    });
+
+    group('length check boundaries (want 200 s, limit 10 s)', () {
+      Future<ImportItemStatus> settleWith(int seconds, {int want = 200}) async {
+        final id = await startOne(seconds: want);
+        await finish(importTag(id, 0), '/m/one.mp3', seconds: seconds);
+        return (await imports.item(id, 0))!.state;
+      }
+
+      test('exactly at the limit is fine, either side', () async {
+        expect(await settleWith(210), ImportItemStatus.downloaded);
+      });
+      test('shorter by exactly the limit is fine', () async {
+        expect(await settleWith(190), ImportItemStatus.downloaded);
+      });
+      test('just over the limit asks for review', () async {
+        expect(await settleWith(211), ImportItemStatus.review);
+      });
+      test('much shorter asks for review (absolute difference)', () async {
+        expect(await settleWith(100), ImportItemStatus.review);
+      });
+      test('a file with unknown length (0) is not flagged', () async {
+        expect(await settleWith(0), ImportItemStatus.downloaded);
+      });
+      test('a CSV row without length is not flagged', () async {
+        expect(await settleWith(100, want: 0), ImportItemStatus.downloaded);
+      });
+    });
   });
 }

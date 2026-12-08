@@ -1,6 +1,8 @@
 // Opt-in: talks to YouTube as the app does (direct search, yt-dlp for the
 // rest). DIRECT=0 searches with yt-dlp alone, to compare time and decisions.
 //   CODECORE_LIVE=1 YTDLP=/path/to/yt-dlp flutter test test/live/import_live_test.dart
+import 'package:codecore/services/import/import_flags_store.dart';
+import 'package:codecore/data/settings/key_value_store.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -30,6 +32,7 @@ void main() {
     final YoutubeService yt = direct ? DirectSearchService(ytDlp, InnerTubeClient()) : ytDlp;
     final queued = <String>[];
     final service = PlaylistImportService(
+      flags: ImportFlagsStore(SharedPreferencesStore.open),
       imports: imports,
       playlists: PlaylistRepository(db),
       loadLibrary: tracks.liteEntries,

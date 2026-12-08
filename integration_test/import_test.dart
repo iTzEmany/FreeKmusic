@@ -2,7 +2,9 @@ import 'package:codecore/data/db/app_database.dart' show TracksCompanion;
 import 'package:codecore/data/repositories/import_repository.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/settings/key_value_store.dart';
 import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/services/import/import_flags_store.dart';
 import 'package:codecore/services/import/imported_playlist.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:drift/drift.dart' show Value;
@@ -26,6 +28,7 @@ void main() {
     final playlists = c.read(playlistRepositoryProvider);
     final yt = NoNetworkYoutube();
     final service = PlaylistImportService(
+      flags: ImportFlagsStore(SharedPreferencesStore.open),
       imports: ImportRepository(app.db),
       playlists: playlists,
       loadLibrary: tracks.liteEntries,
