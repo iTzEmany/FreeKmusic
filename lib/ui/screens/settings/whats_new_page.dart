@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../services/online/update_checker.dart';
+import '../../../services/online/net/update_checker.dart';
 import '../../../services/update/release_notes.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/release_notes_view.dart';

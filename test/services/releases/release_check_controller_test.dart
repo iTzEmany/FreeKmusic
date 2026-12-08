@@ -9,7 +9,7 @@ import 'package:codecore/data/repositories/release_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
-import 'package:codecore/services/online/ytm_artist_parser.dart';
+import 'package:codecore/services/online/catalog/ytm_artist_parser.dart';
 import 'package:codecore/services/releases/release_check_controller.dart';
 import 'package:codecore/services/releases/release_checker.dart';
 import 'package:drift/native.dart';

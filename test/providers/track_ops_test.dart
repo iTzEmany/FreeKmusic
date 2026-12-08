@@ -11,7 +11,7 @@ import 'package:codecore/providers/tag_ops.dart';
 import 'package:codecore/providers/track_ops.dart';
 import 'package:codecore/providers/library_add_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'dart:io';
 import 'package:path/path.dart' as p;

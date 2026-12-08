@@ -8,7 +8,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';
 import '../../../providers/youtube_providers.dart';
-import '../../../services/online/download_queue.dart';
+import '../../../services/online/ytdlp/download_queue.dart';
 import '../../../core/online/yt_types.dart';
 import '../../../providers/player_providers.dart';
 import '../../theme/tokens.dart';

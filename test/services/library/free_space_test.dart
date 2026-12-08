@@ -4,7 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/library/free_space.dart';
 import 'package:codecore/services/library/duplicate_cleanup.dart' show FileDeleter;
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';

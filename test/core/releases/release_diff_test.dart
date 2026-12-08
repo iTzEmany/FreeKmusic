@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/core/online/ytm_artist.dart';
-import 'package:codecore/services/online/ytm_artist_parser.dart';
+import 'package:codecore/services/online/catalog/ytm_artist_parser.dart';
 import 'package:codecore/core/releases/release_diff.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../data/repositories/podcast_repository.dart';
-import '../online/http_client.dart';
+import '../online/net/http_client.dart';
 import 'apple_podcasts.dart';
 import 'podcast_cover.dart';
 import '../../core/podcast/podcast_models.dart';

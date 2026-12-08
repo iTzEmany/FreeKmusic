@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/seed_index.dart';
 import 'package:codecore/services/shuffle_plus/seed_resolver.dart';

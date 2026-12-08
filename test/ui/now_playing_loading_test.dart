@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/youtube_providers.dart'
     show downloadIndexProvider;
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:material_ui/material_ui.dart';

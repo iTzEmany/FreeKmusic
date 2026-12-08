@@ -9,7 +9,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/play_history_repository.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/track_repository.dart';
-import '../online/vanished_tracks.dart' show isVideoGone;
+import '../online/ytdlp/vanished_tracks.dart' show isVideoGone;
 import '../../core/online/yt_types.dart';
 import '../../data/repositories/stream_key.dart';
 import '../stream/stream_preparer.dart';

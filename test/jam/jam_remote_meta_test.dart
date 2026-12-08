@@ -1,11 +1,11 @@
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/jam/remote/jam_remote_meta.dart';
-import 'package:codecore/services/online/curiosity_finder.dart';
-import 'package:codecore/services/online/curiosity_service.dart';
-import 'package:codecore/services/online/lrclib_client.dart';
-import 'package:codecore/services/online/lyrics_chain.dart';
-import 'package:codecore/services/online/wikipedia_client.dart';
+import 'package:codecore/services/online/catalog/curiosity_finder.dart';
+import 'package:codecore/services/online/catalog/curiosity_service.dart';
+import 'package:codecore/services/online/catalog/lrclib_client.dart';
+import 'package:codecore/services/online/catalog/lyrics_chain.dart';
+import 'package:codecore/services/online/catalog/wikipedia_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

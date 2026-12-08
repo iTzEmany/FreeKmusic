@@ -4,7 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/services/jam/jam_models.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

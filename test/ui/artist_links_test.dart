@@ -6,7 +6,7 @@ import 'package:codecore/providers/player_providers.dart' show onlineEntriesProv
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
-import 'package:codecore/services/online/artist_link_resolver.dart';
+import 'package:codecore/services/online/catalog/artist_link_resolver.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';

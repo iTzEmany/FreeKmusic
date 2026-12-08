@@ -10,7 +10,7 @@ import '../core/platform.dart';
 import '../l10n/app_localizations.dart';
 import '../services/import/import_chain.dart';
 import '../services/import/playlist_import_service.dart';
-import '../services/online/download_queue.dart';
+import '../services/online/ytdlp/download_queue.dart';
 import 'import_labels.dart';
 import '../core/text/format_utils.dart';
 import '../services/notifications/desktop_notifier.dart';

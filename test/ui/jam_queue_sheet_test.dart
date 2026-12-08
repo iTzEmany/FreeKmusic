@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/ui/screens/jam/jam_queue_sheet.dart';

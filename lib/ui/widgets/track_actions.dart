@@ -6,7 +6,7 @@ import 'dislike_sheet.dart';
 import 'cover_picker_sheet.dart';
 import '../../providers/cover_ops.dart';
 import 'track_artists_sheet.dart';
-import '../../services/online/artist_link_resolver.dart';
+import '../../services/online/catalog/artist_link_resolver.dart';
 
 
 import 'package:material_ui/material_ui.dart';

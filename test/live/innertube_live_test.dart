@@ -4,7 +4,7 @@
 //   CODECORE_LIVE=1 flutter test test/live/innertube_live_test.dart
 import 'dart:io';
 
-import 'package:codecore/services/online/innertube_client.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

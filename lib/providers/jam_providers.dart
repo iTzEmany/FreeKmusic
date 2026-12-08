@@ -27,7 +27,7 @@ import '../services/jam/jam_output.dart';
 import '../services/jam/jam_part_feeder.dart';
 import '../services/jam/jam_state.dart';
 import '../services/jam/remote/jam_remote_items.dart';
-import '../services/online/download_index.dart';
+import '../services/online/ytdlp/download_index.dart';
 import '../core/online/yt_types.dart' show YtResult;
 import '../data/sync/track_meta.dart';
 import '../services/stream/stream_cache.dart';

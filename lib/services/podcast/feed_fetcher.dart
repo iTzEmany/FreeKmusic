@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../net/http_factory.dart';
 import '../../core/app_log.dart';
-import '../online/http_client.dart';
+import '../online/net/http_client.dart';
 import '../../core/podcast/podcast_models.dart';
 
 /// The real [FeedFetcher]: a GET that reads the answer as a stream and stops

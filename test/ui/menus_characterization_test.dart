@@ -12,7 +12,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/providers/podcast_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
-import 'package:codecore/services/online/http_client.dart';
+import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/podcast/episode_downloader.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/services/podcast/podcast_service.dart';

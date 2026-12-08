@@ -3,7 +3,7 @@ import '../l10n/app_localizations.dart';
 import '../services/import/import_options.dart';
 import '../services/import/import_row_phase.dart';
 import '../services/import/playlist_import_service.dart';
-import '../services/online/download_queue.dart';
+import '../services/online/ytdlp/download_queue.dart';
 
 /// Text for the codes kept in the database.
 String importStatusLabel(AppLocalizations l, ImportItemStatus s) => switch (s) {

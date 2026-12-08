@@ -16,7 +16,7 @@ import 'package:codecore/data/repositories/track_genre_repository.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
 import 'package:codecore/data/repositories/sync_tombstone_repository.dart';
 import 'package:codecore/data/repositories/release_repository.dart';
-import 'package:codecore/services/online/ytm_artist_parser.dart';
+import 'package:codecore/services/online/catalog/ytm_artist_parser.dart';
 import 'package:codecore/services/releases/release_checker.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value, driftRuntimeOptions;

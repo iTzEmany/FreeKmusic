@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart' show Track;
-import 'package:codecore/services/online/acoustid_client.dart';
-import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/itunes_client.dart';
-import 'package:codecore/services/online/metadata_resolver.dart';
-import 'package:codecore/services/online/musicbrainz_client.dart';
+import 'package:codecore/services/online/catalog/acoustid_client.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
+import 'package:codecore/services/online/catalog/itunes_client.dart';
+import 'package:codecore/services/online/enrich/metadata_resolver.dart';
+import 'package:codecore/services/online/catalog/musicbrainz_client.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/services/online/ytm_song_parser.dart';
-import 'package:codecore/services/online/track_recognizer.dart';
+import 'package:codecore/services/online/catalog/ytm_song_parser.dart';
+import 'package:codecore/services/online/enrich/track_recognizer.dart';
 import 'package:codecore/services/tags/fingerprinter.dart';
 import 'package:dio/dio.dart' show CancelToken;
 

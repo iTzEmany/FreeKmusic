@@ -13,7 +13,7 @@ import '../data/playlist_ref.dart';
 import '../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
 import '../data/settings/settings_store.dart' show AppSettings, OfflineList;
 import '../services/daylist/daylist_builder.dart' show DaylistItem;
-import '../services/online/download_queue.dart' show DownloadStatus;
+import '../services/online/ytdlp/download_queue.dart' show DownloadStatus;
 import '../data/repositories/library_queries.dart' show LibraryQueries;
 import '../data/repositories/offline_repository.dart';
 import '../data/repositories/track_kinds.dart';

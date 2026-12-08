@@ -7,7 +7,7 @@ import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/services/offline/offline_plan.dart';
 import 'package:codecore/services/offline/offline_runner.dart';
 import 'package:codecore/services/offline/offline_store.dart';
-import 'package:codecore/services/online/retry_policy.dart';
+import 'package:codecore/services/online/net/retry_policy.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/radio_gate.dart';
 import 'package:dio/dio.dart' show CancelToken;

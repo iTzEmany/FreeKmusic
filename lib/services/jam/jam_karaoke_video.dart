@@ -1,4 +1,4 @@
-import '../online/karaoke_filter.dart' show isKaraokeTitle;
+import '../online/search/karaoke_filter.dart' show isKaraokeTitle;
 import 'jam_models.dart' show JamItem;
 
 /// The video of a Jam item: only a streamed YouTube karaoke one; a library or downloaded item never has one (D-636).

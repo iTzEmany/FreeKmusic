@@ -12,10 +12,10 @@ import 'package:codecore/services/import/csv_profiles.dart';
 import 'package:codecore/services/import/imported_playlist.dart';
 import 'package:codecore/services/import/import_candidate.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
-import 'package:codecore/services/online/direct_search_service.dart';
-import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/youtube_service.dart';
-import 'package:codecore/services/online/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/search/direct_search_service.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

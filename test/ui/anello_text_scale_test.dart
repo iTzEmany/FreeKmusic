@@ -5,7 +5,7 @@ import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
-import 'package:codecore/services/online/ytm_catalog.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';

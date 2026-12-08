@@ -9,7 +9,7 @@ import '../../core/files/part_file.dart';
 import '../../core/import_row.dart';
 import '../../data/db/app_database.dart';
 import '../../data/library/track_matcher.dart';
-import '../online/youtube_service.dart';
+import '../online/ytdlp/youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import '../tags/safe_tag_writer.dart' show SafeTagWriter;
 import '../tags/tag_backups.dart' show FileStamp;

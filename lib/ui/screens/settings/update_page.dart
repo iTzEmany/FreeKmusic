@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_info.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/update_providers.dart';
-import '../../../services/online/update_checker.dart';
+import '../../../services/online/net/update_checker.dart';
 import '../../../services/update/release_notes.dart';
 import '../../../services/update/update_installer.dart' show UpdateFailure;
 import '../../../services/update/update_target.dart';

@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../core/platform.dart';
-import '../services/online/lyrics_translator.dart';
-import '../services/online/lyrics_translator_mlkit.dart';
+import '../services/lyrics/lyrics_translator.dart';
+import '../services/lyrics/lyrics_translator_mlkit.dart';
 
 /// The on-device translator, or null where there is none (everything but
 /// Android): the UI hides every translation entry then.

@@ -2,7 +2,7 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart' show FollowedArtist;
 import '../../data/repositories/follow_repository.dart';
 import '../../data/repositories/release_repository.dart';
-import '../online/innertube_client.dart' show ArtistNotFound, InnerTubeChanged;
+import '../online/catalog/innertube_client.dart' show ArtistNotFound, InnerTubeChanged;
 import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
 import '../../core/online/ytm_artist.dart';
 import '../../core/releases/release_diff.dart';

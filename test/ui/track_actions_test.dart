@@ -18,8 +18,8 @@ import 'package:codecore/providers/better_version_providers.dart' show betterVer
 import 'package:codecore/providers/library_add_providers.dart'
     show trackRowLookupProvider;
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/download_queue.dart' show DownloadItem, DownloadStatus;
-import 'package:codecore/services/online/download_index.dart'
+import 'package:codecore/services/online/ytdlp/download_queue.dart' show DownloadItem, DownloadStatus;
+import 'package:codecore/services/online/ytdlp/download_index.dart'
     show DownloadIndex;
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/core/theme/cc_colors.dart';

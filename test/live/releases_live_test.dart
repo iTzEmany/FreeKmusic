@@ -4,11 +4,11 @@
 //   CODECORE_LIVE=1 flutter test test/live/releases_live_test.dart
 import 'dart:io';
 
-import 'package:codecore/services/online/catalog_cache.dart';
-import 'package:codecore/services/online/innertube_client.dart';
+import 'package:codecore/services/online/catalog/catalog_cache.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
-import 'package:codecore/services/online/ytm_catalog.dart';
-import 'package:codecore/services/online/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/core/releases/release_diff.dart';
 import 'package:flutter_test/flutter_test.dart';
 

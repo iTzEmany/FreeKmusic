@@ -2,7 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/import_repository.dart';
 import 'package:codecore/services/import/import_row_phase.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
-import 'package:codecore/services/online/download_queue.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';

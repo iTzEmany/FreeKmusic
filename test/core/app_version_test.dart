@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:codecore/core/app_info.dart';
-import 'package:codecore/services/online/update_checker.dart' show compareVersions;
+import 'package:codecore/services/online/net/update_checker.dart' show compareVersions;
 import 'package:codecore/services/update/release_notes.dart' show parseReleaseNotes;
 import 'package:flutter_test/flutter_test.dart';
 

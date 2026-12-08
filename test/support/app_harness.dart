@@ -1,5 +1,5 @@
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/providers/romanization_providers.dart';
 import 'package:codecore/services/lyrics/romanization_resolver.dart';
 import 'package:codecore/providers/artist_merge_providers.dart';

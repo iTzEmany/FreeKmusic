@@ -1,5 +1,5 @@
 import '../../data/db/app_database.dart' show Track;
-import '../online/karaoke_filter.dart' show isKaraokeTitle;
+import '../online/search/karaoke_filter.dart' show isKaraokeTitle;
 import '../../data/repositories/stream_key.dart';
 
 

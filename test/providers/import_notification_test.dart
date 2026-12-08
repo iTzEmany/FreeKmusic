@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/import_notification_providers.dart';
 import 'package:codecore/providers/import_providers.dart';
-import 'package:codecore/services/online/download_queue.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:flutter_test/flutter_test.dart';

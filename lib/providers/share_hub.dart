@@ -43,7 +43,7 @@ import '../data/sync/settings_sync.dart';
 import '../services/share/trusted_devices.dart';
 import '../services/share/share_notifier.dart';
 import '../core/paths.dart';
-import '../services/online/media_publisher.dart';
+import '../services/files/media_publisher.dart';
 import '../core/platform.dart';
 import 'database_providers.dart';
 import 'desktop_notifier_providers.dart';

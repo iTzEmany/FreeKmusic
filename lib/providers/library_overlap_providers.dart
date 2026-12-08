@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/online/library_overlap.dart';
+import '../services/online/catalog/library_overlap.dart';
 import 'library_providers.dart';
 
 /// The library's songs of the artist called [name] (as YouTube Music writes

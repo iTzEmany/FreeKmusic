@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/yt_dlp_update_providers.dart';
-import '../../services/online/yt_dlp_updater.dart';
+import '../../services/online/ytdlp/yt_dlp_updater.dart';
 
 /// One line about the update in progress or its outcome; null when idle.
 String? ytDlpUpdateMessage(AppLocalizations l, YtDlpUpdateState st) =>

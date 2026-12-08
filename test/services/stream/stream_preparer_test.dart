@@ -5,7 +5,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/services/offline/offline_store.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/services/stream/stream_preparer.dart';

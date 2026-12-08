@@ -8,7 +8,7 @@ import '../../../providers/import_providers.dart';
 import '../../../providers/online_providers.dart';
 import '../../../services/import/import_row_phase.dart';
 import '../../../services/import/playlist_import_service.dart' show ImportWait;
-import '../../../services/online/download_queue.dart';
+import '../../../services/online/ytdlp/download_queue.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';

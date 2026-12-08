@@ -2,7 +2,7 @@
 //   CODECORE_LIVE=1 flutter test test/live/album_live_test.dart
 import 'dart:io';
 
-import 'package:codecore/services/online/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

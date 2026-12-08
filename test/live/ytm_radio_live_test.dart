@@ -5,10 +5,10 @@
 //   CODECORE_LIVE=1 flutter test test/live/ytm_radio_live_test.dart
 import 'dart:io';
 
-import 'package:codecore/services/online/innertube_client.dart';
-import 'package:codecore/services/online/yt_dlp_process_service.dart';
-import 'package:codecore/services/online/ytm_radio_parser.dart';
-import 'package:codecore/services/online/ytm_radio_service.dart';
+import 'package:codecore/services/online/catalog/innertube_client.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_parser.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// «Mother» (Pink Floyd, The Wall): the id of the song, not of a video.

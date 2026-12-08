@@ -1,18 +1,18 @@
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
-import 'package:codecore/services/online/external_links.dart';
-import 'package:codecore/services/online/external_collection.dart';
-import 'package:codecore/services/online/collection_matcher.dart';
+import 'package:codecore/services/online/catalog/external_links.dart';
+import 'package:codecore/services/online/catalog/external_collection.dart';
+import 'package:codecore/services/online/catalog/collection_matcher.dart';
 import 'package:codecore/providers/online_collection_providers.dart';
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'dart:async';
 
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
-import 'package:codecore/services/online/merge_results.dart';
-import 'package:codecore/services/online/query_intent.dart';
-import 'package:codecore/services/online/query_match.dart' show MediaKind;
-import 'package:codecore/services/online/smart_search.dart';
+import 'package:codecore/services/online/search/merge_results.dart';
+import 'package:codecore/services/online/search/query_intent.dart';
+import 'package:codecore/services/online/search/query_match.dart' show MediaKind;
+import 'package:codecore/services/online/search/smart_search.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/screens/online/album_card.dart';

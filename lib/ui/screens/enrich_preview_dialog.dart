@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/online_providers.dart';
-import '../../services/online/enrichment_service.dart';
+import '../../services/online/enrich/enrichment_service.dart';
 import '../widgets/credits_section.dart';
 import '../widgets/net_thumbnail.dart';
 

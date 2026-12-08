@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../services/covers/cover_store.dart';
-import '../services/online/http_client.dart';
+import '../services/online/net/http_client.dart';
 import 'online_providers.dart';
 
 /// Each proposal is a download of a big image: few per source.

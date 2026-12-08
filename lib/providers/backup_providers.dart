@@ -10,7 +10,7 @@ import '../core/paths.dart';
 import '../core/platform.dart';
 import '../core/storage_volumes.dart' show kAndroidPrimaryRoot;
 import '../services/backup/backup_service.dart';
-import '../services/online/download_index.dart';
+import '../services/online/ytdlp/download_index.dart';
 import 'database_providers.dart';
 import 'settings_providers.dart';
 

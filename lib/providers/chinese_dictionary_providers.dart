@@ -10,7 +10,7 @@ import '../core/app_log.dart';
 import '../core/paths.dart';
 import '../services/lyrics/cedict_download.dart';
 import '../services/lyrics/pinyin_dictionary.dart';
-import '../services/online/http_client.dart' show DioWebClient;
+import '../services/online/net/http_client.dart' show DioWebClient;
 
 /// `<appSupportDir>/cedict/…txt.gz`; overridden in tests.
 final cedictPathProvider = FutureProvider<String>(

@@ -8,7 +8,7 @@ import 'library_providers.dart' show scanStateProvider;
 import 'player_providers.dart' show audioHandlerProvider, onlineEntriesProvider;
 import '../services/library/free_space.dart';
 import 'database_providers.dart';
-import '../services/online/download_queue.dart' show DownloadStatus;
+import '../services/online/ytdlp/download_queue.dart' show DownloadStatus;
 import 'youtube_providers.dart' show downloadIndexProvider, downloadsProvider;
 
 /// «Libera spazio»: converts downloads back to streams and deletes the files.

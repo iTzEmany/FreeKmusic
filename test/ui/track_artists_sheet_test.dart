@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/l10n/l10n_ext.dart';
-import 'package:codecore/services/online/artist_link_resolver.dart';
+import 'package:codecore/services/online/catalog/artist_link_resolver.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/widgets/track_artists_sheet.dart';

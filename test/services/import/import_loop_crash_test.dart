@@ -6,7 +6,7 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/import/import_crash.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
-import 'package:codecore/services/online/download_queue.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

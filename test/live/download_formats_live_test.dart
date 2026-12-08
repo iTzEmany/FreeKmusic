@@ -3,7 +3,7 @@
 //   CODECORE_LIVE=1 flutter test test/live/download_formats_live_test.dart
 import 'dart:io';
 
-import 'package:codecore/services/online/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/tags/audio_metadata_tag_reader.dart';
 import 'package:flutter_test/flutter_test.dart';

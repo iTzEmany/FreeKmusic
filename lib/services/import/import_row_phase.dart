@@ -1,6 +1,6 @@
 import '../../data/db/app_database.dart';
 import '../../data/repositories/import_repository.dart';
-import '../online/download_queue.dart';
+import '../online/ytdlp/download_queue.dart';
 import 'playlist_import_service.dart';
 
 /// Where one song of an import is, as the import screen shows it: the state

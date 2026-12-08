@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/youtube_providers.dart' show youtubeServiceProvider;
-import 'package:codecore/services/online/shared_text.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/services/online/search/shared_text.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/share/share_fragment.dart';
 import 'package:codecore/ui/shell/shared_collection_import.dart';

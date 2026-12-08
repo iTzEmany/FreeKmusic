@@ -8,7 +8,7 @@ import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/providers/player_providers.dart' show liveCurrentTrackProvider, onlineEntriesProvider, playerControllerProvider, shadowWaitProvider;
 import 'package:codecore/providers/youtube_providers.dart'
     show downloadIndexProvider;
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/now_playing/credits_card.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart' show InfoCard, LyricsCard, NpCard, StreamCardsWait, UpNextCard;

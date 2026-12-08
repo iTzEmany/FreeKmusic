@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../data/repositories/artist_alias_repository.dart'
     show ArtistAliasRepository;
-import '../services/online/budgeted_call.dart';
+import '../services/online/net/budgeted_call.dart';
 import '../core/online/ytm_artist.dart';
-import '../services/online/ytm_artist_resolver.dart'
+import '../services/online/catalog/ytm_artist_resolver.dart'
     show YtmArtistPick, artistNameKeys, pickYtmArtistWithAliases;
 import 'database_providers.dart';
 import 'releases_providers.dart' show followRepositoryProvider;

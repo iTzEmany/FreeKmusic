@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
 import '../../core/network_kind.dart';
-import '../online/retry_policy.dart';
+import '../online/net/retry_policy.dart';
 import '../../core/online/yt_types.dart';
 import '../shuffle_plus/radio_gate.dart';
 import '../../data/repositories/stream_key.dart';

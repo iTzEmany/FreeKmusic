@@ -28,7 +28,7 @@ import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/jam/jam_state.dart';
 import 'package:codecore/services/jam/remote/jam_invite.dart';
 import 'package:codecore/services/jam/remote/remote_jam_guest.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/seed_index.dart';
 import 'package:codecore/services/shuffle_plus/seed_resolver.dart';

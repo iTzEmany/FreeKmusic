@@ -12,8 +12,8 @@ import '../audio/codecore_audio_handler.dart'
 import '../audio/online_entries.dart';
 import '../../data/library/track_matcher.dart';
 import '../../core/online/yt_types.dart';
-import '../online/ytm_radio_parser.dart';
-import '../online/ytm_radio_service.dart';
+import '../online/catalog/ytm_radio_parser.dart';
+import '../online/catalog/ytm_radio_service.dart';
 import 'insertion_plan.dart';
 import 'radio_gate.dart';
 import 'seed_resolver.dart';

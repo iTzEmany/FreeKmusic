@@ -14,7 +14,7 @@ import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/providers/vanished_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

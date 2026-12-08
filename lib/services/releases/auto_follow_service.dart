@@ -5,7 +5,7 @@ import '../../data/repositories/follow_repository.dart';
 import '../../data/repositories/stats_queries.dart';
 import '../../core/online/yt_types.dart';
 import '../../core/online/ytm_artist.dart';
-import '../online/ytm_artist_resolver.dart';
+import '../online/catalog/ytm_artist_resolver.dart';
 import 'auto_follow.dart';
 
 /// Looks for artists on YouTube Music by name.

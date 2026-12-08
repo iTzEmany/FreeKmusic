@@ -16,7 +16,7 @@ import '../../../providers/track_state_providers.dart' show TrackState, trackSta
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../services/import/import_options.dart';
 import '../../../services/import/playlist_import_service.dart' show ytmAlbumSourceKind;
-import '../../../services/online/album_download_plan.dart';
+import '../../../services/online/ytdlp/album_download_plan.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../../core/online/yt_types.dart' show YtResult;
 import '../../shell/shell_nav.dart';

@@ -10,7 +10,7 @@ import '../core/paths.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/podcast_repository.dart';
 import '../services/covers/cover_store.dart';
-import '../services/online/http_client.dart';
+import '../services/online/net/http_client.dart';
 import '../core/online/yt_types.dart' show YtErrorKind;
 import '../services/podcast/episode_downloader.dart';
 import '../services/podcast/apple_podcasts.dart';
@@ -19,7 +19,7 @@ import '../services/podcast/podcast_cleanup.dart';
 import '../services/podcast/podcast_cover.dart';
 import '../core/podcast/podcast_models.dart';
 import '../services/podcast/podcast_service.dart';
-import '../services/online/ytm_podcasts.dart';
+import '../services/online/catalog/ytm_podcasts.dart';
 import '../services/podcast/ytm_podcast_sync.dart'
     show YtmPodcastSync, ytmShowFeedUrl;
 import 'database_providers.dart';

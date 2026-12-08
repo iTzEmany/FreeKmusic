@@ -1,6 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
-import 'package:codecore/services/online/track_recognizer.dart';
+import 'package:codecore/services/online/enrich/track_recognizer.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/data/settings/settings_store.dart';

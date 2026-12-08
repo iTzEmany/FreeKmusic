@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
-import 'package:codecore/services/online/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:path/path.dart' as p;
 import 'package:codecore/core/online/yt_types.dart';

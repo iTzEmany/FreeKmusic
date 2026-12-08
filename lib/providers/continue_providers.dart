@@ -13,7 +13,7 @@ import '../services/audio/online_entries.dart' show LanSource;
 import '../services/audio/play_queue.dart' show PlayRepeat;
 import '../data/backup/track_resolver.dart';
 import '../data/backup/user_data.dart';
-import '../services/online/download_index.dart' show DownloadIndex;
+import '../services/online/ytdlp/download_index.dart' show DownloadIndex;
 import '../services/share/continue_limits.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/continue_snapshot.dart';

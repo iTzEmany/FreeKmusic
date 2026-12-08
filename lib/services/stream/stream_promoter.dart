@@ -6,8 +6,8 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart' show Folder, Track;
 import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
-import '../online/download_index.dart';
-import '../online/youtube_service.dart';
+import '../online/ytdlp/download_index.dart';
+import '../online/ytdlp/youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import 'stream_cache.dart';
 

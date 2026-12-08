@@ -1,7 +1,7 @@
 import '../../core/app_log.dart';
 import '../../data/repositories/podcast_repository.dart';
 import '../../core/online/yt_types.dart' show YtException;
-import '../online/ytm_podcasts.dart';
+import '../online/catalog/ytm_podcasts.dart';
 import 'podcast_cover.dart';
 import '../../core/podcast/podcast_models.dart';
 

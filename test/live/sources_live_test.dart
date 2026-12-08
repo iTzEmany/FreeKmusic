@@ -2,9 +2,9 @@
 //   CODECORE_LIVE=1 flutter test test/live/sources_live_test.dart
 import 'dart:io';
 
-import 'package:codecore/services/online/http_client.dart';
-import 'package:codecore/services/online/itunes_client.dart';
-import 'package:codecore/services/online/lrclib_client.dart';
+import 'package:codecore/services/online/net/http_client.dart';
+import 'package:codecore/services/online/catalog/itunes_client.dart';
+import 'package:codecore/services/online/catalog/lrclib_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
