@@ -9,6 +9,8 @@ import '../core/paths.dart';
 import '../data/repositories/import_repository.dart';
 import '../core/constants.dart';
 import '../data/db/app_database.dart';
+import '../data/settings/key_value_store.dart';
+import '../services/import/import_flags_store.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../services/import/import_chain.dart';
 import '../services/import/playlist_import_service.dart';
@@ -62,6 +64,7 @@ final playlistImportServiceProvider = Provider<PlaylistImportService>((ref) {
     // D-665: an import saves in streaming whatever the global mode; files only with «scarica anche».
     saveNow: ref.read(libraryAdderProvider).saveStreamNow,
     streaming: () => true,
+    flags: ImportFlagsStore(SharedPreferencesStore.open),
     enqueue: (r, tag) => downloads.add(r, tag: tag),
     cancelDownloads: downloads.cancelWhere,
     settled: downloads.settled,

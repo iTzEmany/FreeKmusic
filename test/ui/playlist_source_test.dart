@@ -1,3 +1,5 @@
+import 'package:codecore/services/import/import_flags_store.dart';
+import 'package:codecore/data/settings/key_value_store.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -94,6 +96,7 @@ void main() {
     queued = [];
     yt = _Yt();
     service = PlaylistImportService(
+      flags: ImportFlagsStore(SharedPreferencesStore.open),
       imports: ImportRepository(h.db),
       playlists: PlaylistRepository(h.db),
       loadLibrary: () async => const [],

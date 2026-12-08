@@ -1,3 +1,5 @@
+import 'package:codecore/services/import/import_flags_store.dart';
+import 'package:codecore/data/settings/key_value_store.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -188,6 +190,7 @@ void main() {
 
   PlaylistImportService build() {
     final s = PlaylistImportService(
+      flags: ImportFlagsStore(SharedPreferencesStore.open),
       imports: imports,
       playlists: playlists,
       loadLibrary: tracks.liteEntries,
@@ -925,6 +928,7 @@ void main() {
     test('a stricter «sure» sends the same match to review', () async {
       yt.songs['one'] = [topic('v1', 'One', 'Band', 200)];
       final strict = PlaylistImportService(
+        flags: ImportFlagsStore(SharedPreferencesStore.open),
         imports: imports,
         playlists: playlists,
         loadLibrary: tracks.liteEntries,

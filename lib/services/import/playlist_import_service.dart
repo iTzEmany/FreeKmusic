@@ -2,7 +2,6 @@ import '../../core/text/song_key.dart';
 import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
-import '../../data/settings/key_value_store.dart';
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/hidden_playlists.dart' show ytmAlbumSourceKind;
@@ -18,6 +17,7 @@ import 'exportify_reader.dart';
 import 'import_candidate.dart';
 import 'import_chain.dart';
 import 'import_crash.dart';
+import 'import_flags_store.dart';
 import 'import_diff.dart';
 import 'eta_estimator.dart';
 import 'import_options.dart';
@@ -86,6 +86,7 @@ class PlaylistImportService {
     required this.trackIdForPath,
     required this.pathForVideo,
     required this.applyTags,
+    required this.flags,
     this.forgetSearches,
     this.trackDurationMs,
     this.fetchCover,
@@ -125,6 +126,9 @@ class PlaylistImportService {
   final Future<String?> Function(YtResult video) pathForVideo;
   final Future<void> Function(int trackId, ImportRow row) applyTags;
   final bool youtubeEnabled;
+
+  /// Per-import device flags («scarica anche»).
+  final ImportFlagsStore flags;
 
   /// Length of the downloaded file as read by the scanner; without it the
   /// «wrong length» check is skipped.
@@ -277,7 +281,7 @@ class PlaylistImportService {
         planFirst: options.planFirst,
         fetchCovers: options.fetchCovers,
       );
-      if (options.downloadToo) await _rememberDownloadToo(id);
+      if (options.downloadToo) await flags.rememberDownloadToo(id);
       first ??= id;
       if (previous != null) {
         // Waits for the block before it: the playlist order stays right.
@@ -329,7 +333,7 @@ class PlaylistImportService {
           ),
       },
     );
-    if (options.downloadToo) await _rememberDownloadToo(id);
+    if (options.downloadToo) await flags.rememberDownloadToo(id);
     _eta(id).start();
     if (rows.isEmpty) {
       await imports.setStatus(id, ImportStatus.finished);
@@ -367,19 +371,6 @@ class PlaylistImportService {
   /// Import -> the block that starts when it finishes (lost on restart: the
   /// blocks are then paused, and resumed by hand like any paused import).
   final _nextBlock = <int, int>{};
-
-  /// Imports whose rows are also downloaded (D-665, «scarica anche»): kept in the preferences, one key per
-  /// import, so a restart does not turn the choice into plain streaming. Removed when the import is cancelled.
-  static String _downloadTooKey(int id) => '$importDownloadTooPrefix$id';
-
-  Future<void> _rememberDownloadToo(int id) async =>
-      (await openSharedPreferences()).setBool(_downloadTooKey(id), true);
-
-  Future<bool> _wantsDownloadToo(int id) async =>
-      (await openSharedPreferences()).getBool(_downloadTooKey(id)) ?? false;
-
-  Future<void> _forgetDownloadToo(int id) async =>
-      (await openSharedPreferences()).remove(_downloadTooKey(id));
 
   // ---- sync ---------------------------------------------------------------
 
@@ -493,7 +484,7 @@ class PlaylistImportService {
     await playlists.reorderBy(playlistId, {
       for (final k in diff.kept) k.old.trackId!: k.fresh.index,
     });
-    if (options.downloadToo) await _rememberDownloadToo(id);
+    if (options.downloadToo) await flags.rememberDownloadToo(id);
     _eta(id).start();
     if (diff.added.isEmpty) {
       await imports.setStatus(id, ImportStatus.finished);
@@ -574,7 +565,7 @@ class PlaylistImportService {
   Future<void> cancel(int importId) async {
     _nextBlock.remove(importId);
     await imports.setStatus(importId, ImportStatus.cancelled);
-    await _forgetDownloadToo(importId);
+    await flags.forgetDownloadToo(importId);
     cancelDownloads((i) => parseImportTag(i.tag)?.$1 == importId);
     _wakeUp();
   }
@@ -1024,7 +1015,7 @@ class PlaylistImportService {
     }
     // Without «scarica anche» the row is saved (streaming), with it the file is downloaded as always. A file
     // the index has but no row (scan pending) cannot be saved as a stream: the download path links it.
-    final downloadToo = existing != null || await _wantsDownloadToo(importId);
+    final downloadToo = existing != null || await flags.wantsDownloadToo(importId);
     final saved = downloadToo ? null : await saveNow?.call(r);
     if (saved != null) {
       await _tagSaved(importId, row, saved);
