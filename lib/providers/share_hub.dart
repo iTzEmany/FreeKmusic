@@ -381,6 +381,10 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       _service = service;
       _node = running.node;
       _discovery = discovery;
+      // A Jam started after the beacon was built and before _discovery was set would be lost otherwise.
+      discovery
+        ..speakerJamName = _speakerJamName
+        ..speakerJamRid = _speakerJamRid;
       _peerSub = discovery.peers.listen((_) => _publish());
       _changeSub = service.changes.listen((_) {
         _notices.clearStale();
