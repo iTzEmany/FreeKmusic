@@ -22,6 +22,7 @@ import '../../core/radio/radio_station.dart';
 import '../karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../karaoke_video/karaoke_video_gate.dart';
 import 'episode_bookmarks.dart';
+import 'karaoke_link.dart';
 import 'listen_tracker.dart';
 import 'next_window.dart';
 import 'online_entries.dart';
@@ -243,20 +244,14 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The karaoke video's hold on the audio (D-647): null, or a null answer, means no wait.
   KaraokeVideoGate? videoGate;
 
+  final _karaoke = KaraokeLink();
+
   /// The backing track the current item plays, or null when it plays its own file.
-  String? get karaokePath => _karaokePath;
-  String? _karaokePath;
-  ({int id, String path})? _nextKaraoke; // the one the gapless window was given
+  String? get karaokePath => _karaoke.path;
 
   /// Told which backing-track files are in use (playing or prepared), to keep them in the cache.
-  void Function(Set<String> paths)? onKaraokeInUse;
-  void _setKaraoke({Object? path = _keep, Object? next = _keep}) {
-    if (path != _keep) _karaokePath = path as String?;
-    if (next != _keep) _nextKaraoke = next as ({int id, String path})?;
-    onKaraokeInUse?.call({?_karaokePath, ?_nextKaraoke?.path});
-  }
-
-  static const Object _keep = Object();
+  void Function(Set<String> paths)? get onKaraokeInUse => _karaoke.onInUse;
+  set onKaraokeInUse(void Function(Set<String> paths)? f) => _karaoke.onInUse = f;
   Duration? _loadStartAt; // startAt of the load in flight
   bool _loadSameTrack = false;
 
@@ -266,7 +261,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> karaokeChanged(String? wanted) async {
     _window?.invalidate();
     unawaited(_refreshWindow());
-    if (_current == null || isRadio || wanted == _karaokePath) return;
+    if (!_karaoke.needsReload(wanted, hasCurrent: _current != null, isRadio: isRadio)) return;
     final busy = _loadBusy;
     await _loadCurrent(
       play: busy ? _playWhenReady && !_loadPaused : _state == BackendState.playing,
@@ -686,7 +681,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
           karaoke = null;
         }
       }
-      _setKaraoke(path: karaoke);
+      _karaoke.set(path: karaoke);
       if (radio != null) {
         _radio.busy = true;
         if (play) _radio.notifyStart(radio.station);
@@ -1408,7 +1403,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _url = null;
     _recoverOnPlay = _errorWhileLoading = false;
     _enterTrack(prepared);
-    _setKaraoke(path: _nextKaraoke?.id == prepared.id ? _nextKaraoke?.path : null, next: null);
+    _karaoke.advanced(prepared.id);
     // An online entry joined from its cached file: plays count on its row.
     final entry = online?.entryOf(prepared.id);
     if (entry != null) {
@@ -1438,12 +1433,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final found = await _plainNextFile(id);
     // A karaoke video waits for its first frame: it goes through _loadCurrent, not the gapless window.
     if (found != null && videoGate != null && isKaraokeVideo(found.track)) {
-      if (_nextKaraoke != null) _setKaraoke(next: null);
+      _karaoke.clearNext();
       return null;
     }
     final hook = karaokeSource;
     if (found == null || hook == null) {
-      if (_nextKaraoke != null) _setKaraoke(next: null);
+      _karaoke.clearNext();
       return found;
     }
     final entry = online?.entryOf(id);
@@ -1451,7 +1446,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
         ? entry?.result.indexKey ?? keyOfStreamPath(found.track.path)
         : null;
     final base = await hook(found.track, key);
-    _setKaraoke(next: base == null ? null : (id: found.track.id, path: base));
+    _karaoke.set(next: base == null ? null : (id: found.track.id, path: base));
     if (base == null) return found;
     return (track: found.track, path: base);
   }
