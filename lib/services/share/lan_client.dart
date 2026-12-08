@@ -13,6 +13,7 @@ import '../../core/text_utils.dart';
 import '../net/http_factory.dart';
 import '../../core/online/yt_types.dart' show DownloadProgress;
 import 'device_identity.dart';
+import 'lan_pin_tls.dart';
 import 'offers.dart' show OfferItem;
 import 'request_signing.dart';
 import '../../data/sync/track_meta.dart';
@@ -121,6 +122,10 @@ class LanClient {
             newDio(receive: const Duration(seconds: 30), validateStatus: acceptAnyStatus);
 
   final Dio _dio;
+
+  /// PIN sessions over HTTPS by `host:port` of the plain endpoint, opened by [manifest] when the server advertises a
+  /// `tlsPort`; [download] and [downloadCover] use them. No entry = plain HTTP with `X-Pin` (a 1.9.0 server).
+  final _pinSessions = <String, PinSession>{};
 
   /// Signs the requests sent over HTTPS (so the receiver knows who calls). Set
   /// once the identity has been loaded.
@@ -313,11 +318,29 @@ class LanClient {
     }
   }
 
+  /// With [tlsPort] (from [hello]) the PIN is proven over HTTPS and never sent; without it the 1.9.0 way (`X-Pin`).
   Future<List<RemoteTrack>> manifest(String host, int port, String pin,
-      {CancelToken? cancel}) async {
+      {CancelToken? cancel, int? tlsPort}) async {
+    final key = '$host:$port';
+    _pinSessions.remove(key);
+    PinSession? session;
+    if (tlsPort != null) {
+      try {
+        session = await pinLogin(_dio, host, tlsPort, pin);
+      } on PinLoginException catch (e) {
+        throw LanException(switch (e.error) {
+          PinLoginError.unreachable => LanError.unreachable,
+          PinLoginError.wrongPin => LanError.wrongPin,
+          PinLoginError.blocked => LanError.blocked,
+          PinLoginError.failed => LanError.failed,
+        });
+      }
+    }
+    if (session != null) _pinSessions[key] = session;
+    final dio = session?.dio(_dio) ?? _dio;
     try {
-      final r = await _dio.get<Object?>('http://$host:$port/manifest',
-          options: _options(pin), cancelToken: cancel);
+      final r = await dio.get<Object?>(session?.url('/manifest') ?? 'http://$host:$port/manifest',
+          options: session == null ? _options(pin) : Options(headers: session.headers), cancelToken: cancel);
       if (r.statusCode != 200) _fail(r);
       final data = r.data;
       if (data is! List) throw const LanException(LanError.failed);
@@ -329,6 +352,8 @@ class LanClient {
     } on DioException catch (e) {
       if (CancelToken.isCancel(e)) rethrow;
       throw const LanException(LanError.unreachable);
+    } finally {
+      if (session != null) dio.close(force: true);
     }
   }
 
@@ -343,8 +368,9 @@ class LanClient {
     CancelToken? cancel,
   }) =>
       _fetch(
-        url: 'http://$host:$port/file/${track.id}',
-        headers: {'X-Pin': pin},
+        url: _pinSessions['$host:$port']?.url('/file/${track.id}') ?? 'http://$host:$port/file/${track.id}',
+        headers: _pinSessions['$host:$port']?.headers ?? {'X-Pin': pin},
+        session: _pinSessions['$host:$port'],
         baseName: track.baseName,
         ext: track.ext,
         fallbackSize: track.sizeBytes,
@@ -383,13 +409,15 @@ class LanClient {
   /// [downloadOfferCover].
   Future<({Uint8List bytes, String mime})?> downloadCover(
           String host, int port, String pin, int trackId) =>
-      _fetchCover('http://$host:$port/cover/$trackId', {'X-Pin': pin},
-          'cover $trackId');
+      _fetchCover(_pinSessions['$host:$port']?.url('/cover/$trackId') ?? 'http://$host:$port/cover/$trackId',
+          _pinSessions['$host:$port']?.headers ?? {'X-Pin': pin}, 'cover $trackId',
+          session: _pinSessions['$host:$port']);
 
   Future<({Uint8List bytes, String mime})?> _fetchCover(
-      String url, Map<String, String> headers, String label) async {
+      String url, Map<String, String> headers, String label, {PinSession? session}) async {
+    final dio = session?.dio(_dio) ?? _dio;
     try {
-      final r = await _dio.get<ResponseBody>(
+      final r = await dio.get<ResponseBody>(
         url,
         options: Options(
             headers: headers,
@@ -417,6 +445,8 @@ class LanClient {
     } on Object catch (e) {
       AppLog.w('$label failed: $e');
       return null;
+    } finally {
+      if (session != null) dio.close(force: true);
     }
   }
 
@@ -449,7 +479,9 @@ class LanClient {
     required int fallbackSize,
     required Directory outDir,
     CancelToken? cancel,
+    PinSession? session,
   }) async* {
+    final dio = session?.dio(_dio, receive: const Duration(minutes: 10)) ?? _dio;
     await outDir.create(recursive: true);
     // The final name is taken now: two receptions of the same name never share a name or a `.part` (F-102).
     final pf = await PartFile.reserve(outDir.path, baseName, ext);
@@ -457,7 +489,7 @@ class LanClient {
     IOSink? sink;
     var done = false;
     try {
-      final r = await _dio.get<ResponseBody>(
+      final r = await dio.get<ResponseBody>(
         url,
         options: Options(headers: headers, responseType: ResponseType.stream),
         cancelToken: cancel,
@@ -491,6 +523,7 @@ class LanClient {
       if (CancelToken.isCancel(e)) return;
       throw const LanException(LanError.unreachable);
     } finally {
+      if (session != null) dio.close(force: true);
       // Also reached when the consumer cancels its subscription mid-transfer.
       if (!done) {
         try {

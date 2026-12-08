@@ -10,6 +10,8 @@ import 'package:shelf_router/shelf_router.dart';
 import '../../core/app_log.dart';
 import '../net/ranged_file_response.dart';
 import '../../data/sync/track_meta.dart';
+import 'device_identity.dart';
+import 'lan_pin_tls.dart';
 
 export '../net/ranged_file_response.dart' show RangeResult, parseRange;
 
@@ -60,53 +62,76 @@ class ShareEntry {
 
 typedef ShareInfo = ({String host, int port, String pin});
 
+class _Strikes {
+  int count = 0;
+  DateTime last;
+  DateTime? blockedUntil;
+  _Strikes(this.last);
+}
+
 class LanGuard {
   LanGuard({
     required this.pin,
     this.maxFailures = 5,
     this.blockFor = const Duration(seconds: 60),
+    this.maxTracked = 1024,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
   final String pin;
   final int maxFailures;
   final Duration blockFor;
+
+  /// Hard cap of the per-IP table (F-104): past it the oldest failure-only entries go first, a blocked IP last.
+  final int maxTracked;
   final DateTime Function() _now;
-  final _failures = <String, int>{};
-  final _blockedUntil = <String, DateTime>{};
+  final _strikes = <String, _Strikes>{}; // insertion order = age
+
+  int get trackedCount => _strikes.length;
 
   bool isBlocked(String ip) {
-    final until = _blockedUntil[ip];
+    final s = _strikes[ip];
+    final until = s?.blockedUntil;
     if (until == null) return false;
     if (_now().isAfter(until)) {
-      _blockedUntil.remove(ip);
-      _failures.remove(ip);
+      _strikes.remove(ip);
       return false;
     }
     return true;
   }
 
   /// True when [given] is the right PIN; counts failures per IP.
-  bool check(String ip, String? given) {
+  bool check(String ip, String? given) =>
+      attempt(ip, given != null && given.length == pin.length && constantTimeEquals(given, pin));
+
+  /// Records one attempt of [ip] (already judged by the caller): false when blocked or [ok] is false.
+  bool attempt(String ip, bool ok) {
     if (isBlocked(ip)) return false;
-    // Constant-ish time compare for a short secret.
-    final ok = given != null && given.length == pin.length && _same(given);
     if (ok) {
-      _failures.remove(ip);
+      _strikes.remove(ip);
       return true;
     }
-    final n = (_failures[ip] ?? 0) + 1;
-    _failures[ip] = n;
-    if (n >= maxFailures) _blockedUntil[ip] = _now().add(blockFor);
+    final now = _now();
+    var s = _strikes.remove(ip); // re-inserted at the end
+    // A failure older than the window no longer counts.
+    if (s == null || now.difference(s.last) > blockFor) s = _Strikes(now);
+    s.last = now;
+    s.count++;
+    if (s.count >= maxFailures) s.blockedUntil = now.add(blockFor);
+    _strikes[ip] = s;
+    if (_strikes.length > maxTracked) _prune(now);
     return false;
   }
 
-  bool _same(String given) {
-    var diff = 0;
-    for (var i = 0; i < pin.length; i++) {
-      diff |= pin.codeUnitAt(i) ^ given.codeUnitAt(i);
+  void _prune(DateTime now) {
+    _strikes.removeWhere((_, s) => s.blockedUntil == null ? now.difference(s.last) > blockFor : now.isAfter(s.blockedUntil!));
+    // Still over the cap: oldest failure-only entries, then (hard cap) the oldest blocked.
+    for (final blocked in [false, true]) {
+      for (final k in [for (final e in _strikes.entries) if ((e.value.blockedUntil != null) == blocked) e.key]) {
+        if (_strikes.length <= maxTracked) return;
+        _strikes.remove(k);
+      }
     }
-    return diff == 0;
   }
 }
 
@@ -117,6 +142,9 @@ Handler buildShareHandler({
   required String deviceName,
   void Function()? onActivity,
   String Function(Request)? clientIp,
+  PinSessions? sessions,
+  int? tlsPort,
+  String? fingerprint,
 }) {
   // The PIN browse mode serves files only: a stream entry has none.
   entries = [for (final e in entries) if (e.streamKey == null) e];
@@ -135,7 +163,11 @@ Handler buildShareHandler({
       AppLog.w('share: $who blocked');
       return Response(429, body: 'blocked');
     }
-    if (!guard.check(who, r.headers['x-pin'])) {
+    // Over HTTPS (sessions set) the PIN is proven by `/pin/auth`; requests carry the session token it returned.
+    final ok = sessions == null
+        ? guard.check(who, r.headers['x-pin'])
+        : guard.attempt(who, sessions.validToken(r.headers[kPinSessionHeader]));
+    if (!ok) {
       AppLog.w('share: $who bad PIN for ${r.url.path}');
       return Response(401, body: 'unauthorized');
     }
@@ -144,10 +176,36 @@ Handler buildShareHandler({
 
   router.get('/hello', (Request r) {
     return Response.ok(
-      jsonEncode({'app': 'codecore', 'name': deviceName, 'v': 1}),
+      // `tlsPort` tells a new client that PIN mode over HTTPS exists (1.9.0 servers do not send it).
+      jsonEncode({'app': 'codecore', 'name': deviceName, 'v': 1, 'tlsPort': ?tlsPort, 'fingerprint': ?fingerprint}),
       headers: {'content-type': 'application/json'},
     );
   });
+
+  if (sessions != null) {
+    router.get('/pin/nonce', (Request r) {
+      if (guard.isBlocked(ip(r))) return Response(429, body: 'blocked');
+      return Response.ok(jsonEncode({'nonce': sessions.issueNonce()}), headers: {'content-type': 'application/json'});
+    });
+    router.post('/pin/auth', (Request r) async {
+      final who = ip(r);
+      if (guard.isBlocked(who)) return Response(429, body: 'blocked');
+      Object? j;
+      try {
+        j = jsonDecode(await r.readAsString());
+      } on FormatException {
+        j = null;
+      }
+      final m = j is Map ? j : const {};
+      final nonce = m['nonce'], proof = m['proof'];
+      final token = sessions.login(nonce is String ? nonce : null, proof is String ? proof : null);
+      if (!guard.attempt(who, token != null)) {
+        AppLog.w('share: $who bad PIN proof');
+        return Response(guard.isBlocked(who) ? 429 : 401, body: 'unauthorized');
+      }
+      return Response.ok(jsonEncode({'token': token}), headers: {'content-type': 'application/json'});
+    });
+  }
 
   router.get('/manifest', (Request r) {
     final d = denied(r);
@@ -200,7 +258,7 @@ class LanServer {
   LanServer({this.idleTimeout = const Duration(minutes: 10)});
 
   final Duration idleTimeout;
-  HttpServer? _server;
+  HttpServer? _server, _secure;
   Timer? _idle;
   void Function()? onIdleStop;
 
@@ -215,17 +273,28 @@ class LanServer {
     required List<ShareEntry> entries,
     required String host,
     required String deviceName,
+    DeviceIdentity? identity,
   }) async {
     await stop();
     final pin = generatePin();
-    final handler = buildShareHandler(
-      entries: entries,
-      guard: LanGuard(pin: pin),
-      deviceName: deviceName,
-      onActivity: _touch,
-    );
-    // Bound to all interfaces only while sharing.
-    final server = await io.serve(handler, InternetAddress.anyIPv4, 0);
+    // One guard for both ports: brute force counts the same over HTTP and HTTPS.
+    final guard = LanGuard(pin: pin);
+    Handler handler({PinSessions? sessions, int? tlsPort}) => buildShareHandler(
+          entries: entries,
+          guard: guard,
+          deviceName: deviceName,
+          onActivity: _touch,
+          sessions: sessions,
+          tlsPort: tlsPort,
+          fingerprint: identity?.fingerprint,
+        );
+    // Bound to all interfaces only while sharing. HTTPS first: the plain /hello announces its port. Without an
+    // identity (could not be made) it is plain HTTP only, as in 1.9.0.
+    if (identity != null) {
+      _secure = await HttpServer.bindSecure(InternetAddress.anyIPv4, 0, identity.context());
+      io.serveRequests(_secure!, handler(sessions: PinSessions(pin: pin, fingerprint: identity.fingerprint)));
+    }
+    final server = await io.serve(handler(tlsPort: _secure?.port), InternetAddress.anyIPv4, 0);
     _server = server;
     _touch();
     AppLog.i('share: started on port ${server.port}');
@@ -244,8 +313,9 @@ class LanServer {
   Future<void> stop() async {
     _idle?.cancel();
     _idle = null;
-    final s = _server;
-    _server = null;
+    final s = _server, t = _secure;
+    _server = _secure = null;
+    await t?.close(force: true);
     if (s != null) {
       await s.close(force: true);
       AppLog.i('share: stopped');

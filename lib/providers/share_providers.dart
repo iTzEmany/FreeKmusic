@@ -165,6 +165,7 @@ class ShareController {
           entries: entries,
           host: host,
           deviceName: _ref.read(deviceNameProvider),
+          identity: await _ref.read(ownIdentityProvider.future),
         );
   }
 
