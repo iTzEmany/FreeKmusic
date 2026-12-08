@@ -8,7 +8,7 @@ import '../../../providers/import_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/youtube_providers.dart';
 import '../../../providers/yt_dlp_update_providers.dart';
-import '../../../services/online/youtube_service.dart' show DownloadFormat;
+import '../../../core/online/yt_types.dart' show DownloadFormat;
 import '../../theme/tokens.dart';
 import '../../widgets/choice_dialog.dart';
 import '../../widgets/segmented_blocks.dart';

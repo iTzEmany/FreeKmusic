@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/online/ytm_artist.dart' show YtmArtistRef;
+import '../core/online/ytm_artist.dart' show YtmArtistRef;
 import 'releases_providers.dart';
 
 /// Followed artists and the releases they bring.

@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:codecore/services/online/download_queue.dart';
 import 'package:codecore/services/online/retry_policy.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_test/flutter_test.dart';
 

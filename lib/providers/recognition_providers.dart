@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
-import '../services/recognition/track_identity.dart';
+import '../data/repositories/track_identity.dart';
 import 'online_providers.dart';
 
 /// The recognition of one track (proposal, cover); null when it has none.

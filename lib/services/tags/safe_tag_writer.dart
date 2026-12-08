@@ -6,7 +6,7 @@ import '../../core/app_log.dart';
 import '../../core/uuid.dart';
 import '../memory/disk_space.dart';
 import 'tag_backups.dart';
-import 'tag_reader.dart';
+import '../../core/tags/tag_reader.dart';
 import 'tag_work_journal.dart';
 import 'tag_writer.dart';
 

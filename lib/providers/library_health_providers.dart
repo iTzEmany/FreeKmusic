@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/track_kinds.dart';
 import '../services/library/stream_availability.dart';
-import '../services/online/youtube_service.dart';
-import '../services/stream/stream_key.dart';
+import '../core/online/yt_types.dart';
+import '../data/repositories/stream_key.dart';
 import 'database_providers.dart';
 import 'youtube_providers.dart';
 

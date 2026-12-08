@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'track_matcher.dart';
 
 /// A search result kept in the DB while the user has to choose.

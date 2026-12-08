@@ -2,7 +2,7 @@ import '../../core/text/song_key.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/import_row.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'playlist_paths.dart';
 import '../../core/artist_key.dart';
 import '../../core/match_thresholds.dart';

@@ -11,8 +11,8 @@ import '../../../providers/smart_search_providers.dart'
 import '../../../services/online/budgeted_call.dart';
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../services/online/innertube_client.dart';
-import '../../../services/online/youtube_service.dart';
-import '../../../services/online/ytm_artist.dart';
+import '../../../core/online/yt_types.dart';
+import '../../../core/online/ytm_artist.dart';
 import '../../../services/online/ytm_artist_resolver.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/net_thumbnail.dart';

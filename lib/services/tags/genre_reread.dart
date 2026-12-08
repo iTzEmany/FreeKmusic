@@ -2,7 +2,7 @@ import 'dart:async';
 
 import '../../core/app_log.dart';
 import '../../data/repositories/track_genre_repository.dart';
-import 'tag_reader.dart';
+import '../../core/tags/tag_reader.dart';
 
 /// Bump to read every file again (the way genres are split changed).
 const kGenreRereadVersion = 1;

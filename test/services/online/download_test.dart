@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:codecore/services/online/download_queue.dart';
 import 'package:codecore/services/online/retry_policy.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../support/wait_until.dart';
 import '../../support/temp_dir.dart';

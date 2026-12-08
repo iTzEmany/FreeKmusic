@@ -1,4 +1,4 @@
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/ytm_artist_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 

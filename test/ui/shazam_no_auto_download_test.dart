@@ -6,7 +6,7 @@ import 'package:codecore/services/online/collection_matcher.dart';
 import 'package:codecore/services/online/download_queue.dart' show DownloadItem;
 import 'package:codecore/services/online/external_collection.dart';
 import 'package:codecore/services/online/shared_text.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

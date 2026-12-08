@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../providers/player_providers.dart';
-import '../../../services/online/youtube_service.dart' show YtResult;
+import '../../../core/online/yt_types.dart' show YtResult;
 import '../../widgets/show_msg.dart';
 import '../now_playing/now_playing_screen.dart';
 

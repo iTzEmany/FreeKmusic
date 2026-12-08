@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/filter_counts_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/library/rules/rule_parser.dart';
+import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/filter_counts_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

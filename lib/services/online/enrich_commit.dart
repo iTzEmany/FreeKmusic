@@ -4,7 +4,7 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/credits_repository.dart'
     show CreditsRepository, decodeRec, mergeDetails;
-import '../recognition/track_identity.dart';
+import '../../data/repositories/track_identity.dart';
 import '../../data/repositories/track_repository.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../covers/cover_store.dart';
@@ -12,7 +12,7 @@ import 'cover_fetcher.dart';
 import 'credits_enricher.dart';
 import 'curiosity_service.dart';
 import 'enrich_gather.dart';
-import 'enrich_parts.dart';
+import '../../data/repositories/enrich_parts.dart';
 import 'enrich_writer.dart';
 import 'enrichment_proposal.dart';
 import 'lrclib_client.dart' show LyricsResult;

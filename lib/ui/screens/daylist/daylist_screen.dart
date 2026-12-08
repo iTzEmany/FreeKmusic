@@ -5,7 +5,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
 import '../../../services/daylist/daylist_builder.dart' show DaylistItem;
 import '../../../data/db/app_database.dart' show Track;
-import '../../../services/online/youtube_service.dart' show YtResult;
+import '../../../core/online/yt_types.dart' show YtResult;
 import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart' show ccIconDensity;
 import '../../theme/tokens.dart';

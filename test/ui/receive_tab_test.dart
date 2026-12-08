@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_providers.dart' show lanClientProvider;
-import 'package:codecore/services/online/youtube_service.dart'
-    show DownloadProgress;
+import 'package:codecore/core/online/yt_types.dart' show DownloadProgress;
 import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/ui/screens/share/incoming_offer_tile.dart';

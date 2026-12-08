@@ -20,7 +20,7 @@ import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey
 import '../../data/settings/pref_keys.dart';
 import '../../ui/theme/custom_theme.dart';
 import '../shuffle_plus/dislike_store.dart';
-import 'user_data.dart';
+import '../../data/backup/user_data.dart';
 import '../../data/settings/settings_store.dart'
     show
         genreRereadAfterKey,

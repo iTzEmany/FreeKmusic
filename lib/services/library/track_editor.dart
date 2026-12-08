@@ -8,7 +8,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/favorite_collections_repository.dart';
 import '../../data/repositories/track_genre_repository.dart';
 import '../../data/repositories/track_repository.dart';
-import '../tags/tag_reader.dart';
+import '../../core/tags/tag_reader.dart';
 import '../tags/tag_writer.dart';
 import 'track_file_sync.dart';
 

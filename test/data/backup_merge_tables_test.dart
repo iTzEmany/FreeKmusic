@@ -4,7 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/backup_merge_helpers.dart';
 import 'package:codecore/data/repositories/backup_merge_tables.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
-import 'package:codecore/services/stream/stream_key.dart';
+import 'package:codecore/data/repositories/stream_key.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

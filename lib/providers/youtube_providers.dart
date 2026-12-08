@@ -22,6 +22,7 @@ import '../services/online/innertube_client.dart';
 import '../services/online/media_publisher.dart';
 import '../services/online/retry_policy.dart';
 import '../services/online/youtube_service.dart';
+import '../core/online/yt_types.dart';
 import '../services/online/yt_dlp_process_service.dart';
 import '../services/online/yt_dlp_version.dart';
 import '../services/stream/stream_promoter.dart' show StreamPromoteException;

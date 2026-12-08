@@ -1,5 +1,5 @@
 import 'package:codecore/data/repositories/credits_repository.dart';
-import 'package:codecore/services/online/credits.dart';
+import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -18,7 +18,7 @@ import 'package:codecore/data/repositories/sync_tombstone_repository.dart';
 import 'package:codecore/data/repositories/release_repository.dart';
 import 'package:codecore/services/online/ytm_artist_parser.dart';
 import 'package:codecore/services/releases/release_checker.dart';
-import 'package:codecore/services/backup/user_data.dart';
+import 'package:codecore/data/backup/user_data.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

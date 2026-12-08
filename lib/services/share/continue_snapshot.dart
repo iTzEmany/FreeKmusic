@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import '../audio/play_queue.dart' show PlayRepeat;
-import '../backup/user_data.dart';
+import '../../data/backup/user_data.dart';
 import 'continue_limits.dart' show continueFileHeader, kLeaseHexLength, kSecretHexLength;
-import 'playlist_sync.dart' show RemotePlaylist;
+import '../../data/sync/playlist_sync.dart' show RemotePlaylist;
 
 /// Most tracks an instant carries (D-775); more are cut from the start of the queue.
 const kMaxContinueTracks = 5000;

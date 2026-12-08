@@ -1,5 +1,5 @@
 import '../../data/repositories/track_kinds.dart' show isHttpAddress;
-import '../stream/stream_key.dart' show ytIdRe;
+import '../../data/repositories/stream_key.dart' show ytIdRe;
 
 /// Text to share for an episode: «title · podcast» and an address. A YouTube Music episode (`source` 1) shares its
 /// `music.youtube.com` page, built from [key] (`youtube:<id>` or the bare id); else the feed's page [link] when it is

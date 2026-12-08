@@ -7,7 +7,7 @@ import 'package:codecore/services/jam/jam_guest.dart';
 import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/jam/jam_online_adder.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/services/share/offers.dart';

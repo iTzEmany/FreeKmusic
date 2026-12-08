@@ -8,6 +8,7 @@ import 'package:codecore/services/online/query_match.dart';
 import 'package:codecore/services/online/request_budget.dart';
 import 'package:codecore/services/online/source_cooldown.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeYoutube implements YoutubeService {

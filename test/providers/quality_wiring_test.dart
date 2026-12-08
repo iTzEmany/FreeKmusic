@@ -10,6 +10,7 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/scanner/library_scanner.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/native.dart';

@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
 import '../net/http_factory.dart';
-import 'radio_station.dart';
+import '../../core/radio/radio_station.dart';
 
 /// Radio Browser is rate limiting us or down for maintenance (429 / 503).
 class RadioUnavailable implements Exception {

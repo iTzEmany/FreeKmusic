@@ -1,6 +1,6 @@
 import 'package:codecore/providers/online_providers.dart' show autoParts;
 import 'package:codecore/services/online/enrich_engine.dart' show GatherSignal;
-import 'package:codecore/services/online/enrich_parts.dart';
+import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/services/online/enrich_runner.dart';
 import 'package:flutter_test/flutter_test.dart';
 

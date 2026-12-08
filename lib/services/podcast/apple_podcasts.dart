@@ -1,6 +1,6 @@
 import '../../core/app_log.dart';
 import '../online/http_client.dart';
-import 'podcast_models.dart';
+import '../../core/podcast/podcast_models.dart';
 
 /// A podcast category of the Apple directory (name as Apple gives it).
 class PodcastGenre {

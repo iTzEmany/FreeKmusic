@@ -1,7 +1,7 @@
 import 'package:codecore/core/platform.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/storage_providers.dart' show sdVolumesProvider;
-import 'package:codecore/services/online/youtube_service.dart' show AudioQuality;
+import 'package:codecore/core/online/yt_types.dart' show AudioQuality;
 import 'package:codecore/ui/screens/settings/download_location_tile.dart';
 import 'package:codecore/ui/screens/settings/quality_tiles.dart';
 import 'package:material_ui/material_ui.dart';

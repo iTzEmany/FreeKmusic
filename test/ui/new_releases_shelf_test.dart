@@ -1,5 +1,5 @@
 import 'package:codecore/providers/ytm_catalog_providers.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/ytm_catalog.dart';
 import 'package:codecore/ui/screens/home/home_row.dart' show HomeBlock;
 import 'package:codecore/ui/screens/home/home_screen.dart';

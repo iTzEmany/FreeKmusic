@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/playlist_ops.dart';
 import 'package:codecore/services/backup/backup_service.dart';

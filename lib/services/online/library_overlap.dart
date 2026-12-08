@@ -1,7 +1,7 @@
 import '../../core/text/song_key.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../../data/repositories/library_queries.dart' show ArtistSummary;
-import 'youtube_service.dart' show YtResult;
+import '../../core/online/yt_types.dart' show YtResult;
 import '../../core/artist_key.dart';
 
 /// The library artist that is [name] on YouTube Music: same main artist once

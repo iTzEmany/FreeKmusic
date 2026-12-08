@@ -15,6 +15,7 @@ import 'request_budget.dart';
 import 'source_cooldown.dart';
 import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// Resolves the songs of an [ExternalCollection] one at a time, in page order:
 /// the library first (no network), then YouTube Music with the Exportify rules
 /// ([searchRow]). Every YouTube Music request goes through [budgetedYtm] with

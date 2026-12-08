@@ -4,7 +4,7 @@ import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../services/online/external_collection.dart';
 import '../../../services/online/innertube_client.dart';
-import '../../../services/online/youtube_service.dart';
+import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../youtube/online_results.dart' show ytErrorText;
 

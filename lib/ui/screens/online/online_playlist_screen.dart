@@ -14,7 +14,7 @@ import '../../../providers/ui_providers.dart' show searchPrefillProvider;
 import '../../../services/online/external_collection.dart';
 import '../../../services/online/external_links.dart';
 import '../../../services/radio/country_names.dart' show countryNameIn;
-import '../../../services/online/youtube_service.dart' show YtResult;
+import '../../../core/online/yt_types.dart' show YtResult;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../search/chart_genre_labels.dart';

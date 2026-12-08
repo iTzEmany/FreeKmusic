@@ -1,5 +1,5 @@
 import 'package:codecore/providers/online_providers.dart' show ytmQuiet;
-import 'package:codecore/services/online/youtube_service.dart' show YtException, YtErrorKind;
+import 'package:codecore/core/online/yt_types.dart' show YtException, YtErrorKind;
 import 'package:codecore/services/online/curiosity_finder.dart';
 import 'package:codecore/services/online/enrich_gather.dart' show withTrackMemo;
 import 'package:codecore/services/online/discogs_client.dart';

@@ -15,7 +15,7 @@ import 'dart:io';
 import 'package:codecore/providers/library_providers.dart' show safeTagWriterProvider;
 import 'package:codecore/services/tags/safe_tag_writer.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
-import 'package:codecore/services/tags/tag_reader.dart';
+import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

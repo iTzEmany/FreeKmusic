@@ -2,6 +2,7 @@ import 'package:codecore/services/online/merge_results.dart';
 import 'package:codecore/services/online/query_match.dart' show MediaKind;
 import 'package:codecore/services/online/smart_search.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytm_catalog.dart';
 import 'package:codecore/services/shuffle_plus/karaoke_session.dart';
 import 'package:flutter_test/flutter_test.dart';

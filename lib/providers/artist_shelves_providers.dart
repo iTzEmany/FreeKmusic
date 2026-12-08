@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/online/ytm_artist.dart';
+import '../core/online/ytm_artist.dart';
 import 'ytm_catalog_providers.dart' show artistPageProvider;
 import '../core/artist_key.dart';
 

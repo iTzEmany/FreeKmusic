@@ -12,10 +12,10 @@ import '../core/constants.dart';
 import '../core/paths.dart';
 import '../data/repositories/track_genre_repository.dart';
 import '../services/daylist/daylist_builder.dart';
-import '../services/daylist/daylist_slots.dart';
+import '../core/daylist/daylist_slots.dart';
 import '../services/daylist/daylist_store.dart';
-import '../services/daylist/mood_table.dart';
-import '../services/online/youtube_service.dart' show YtErrorKind, YtException;
+import '../core/daylist/mood_table.dart';
+import '../core/online/yt_types.dart' show YtErrorKind, YtException;
 import '../services/shuffle_plus/dislike_store.dart';
 import '../services/shuffle_plus/radio_fill.dart';
 import '../services/shuffle_plus/suggestion_pool.dart'

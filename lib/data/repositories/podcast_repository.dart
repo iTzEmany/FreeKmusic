@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
-import '../../services/podcast/podcast_models.dart';
-import '../../services/stream/stream_key.dart';
+import '../../core/podcast/podcast_models.dart';
+import 'stream_key.dart';
 import '../db/app_database.dart';
 import 'podcast_prune.dart';
 import 'track_kinds.dart';

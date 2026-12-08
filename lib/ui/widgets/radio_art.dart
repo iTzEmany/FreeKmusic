@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/radio/radio_station.dart';
+import '../../core/radio/radio_station.dart';
 import '../theme/tokens.dart';
 import 'net_thumbnail.dart';
 

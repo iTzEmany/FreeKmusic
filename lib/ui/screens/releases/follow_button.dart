@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/releases_providers.dart';
-import '../../../services/online/ytm_artist.dart';
+import '../../../core/online/ytm_artist.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../online/artist_picker_sheet.dart' show lookupYtmArtist;

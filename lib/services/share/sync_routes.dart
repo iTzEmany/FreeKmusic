@@ -5,11 +5,11 @@ import 'dart:io' show HttpConnectionInfo;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
-import '../backup/user_data.dart';
-import 'collection_sync.dart';
+import '../../data/backup/user_data.dart';
+import '../../data/sync/collection_sync.dart';
 import 'offer_node.dart' show callerFingerprint;
-import 'playlist_sync.dart';
-import 'tables_sync.dart';
+import '../../data/sync/playlist_sync.dart';
+import '../../data/sync/tables_sync.dart';
 
 // Top level so the isolate's closure holds nothing but [body] (the router's callbacks cannot cross isolates).
 Future<String> _encodeOffThread(Object body) => Isolate.run(() => jsonEncode(body));

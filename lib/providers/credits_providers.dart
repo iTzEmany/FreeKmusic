@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
-import '../services/library/rules/rule_parser.dart' show hasOperators;
-import '../services/online/credits.dart';
+import '../data/rules/rule_parser.dart' show hasOperators;
+import '../core/online/credits.dart';
 import 'library_providers.dart';
 import 'online_providers.dart';
 

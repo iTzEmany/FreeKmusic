@@ -11,7 +11,7 @@ import 'package:codecore/data/repositories/credits_repository.dart'
     show mergeDetails;
 import 'package:codecore/providers/library_check_providers.dart'
     show LibraryCheckSection;
-import 'package:codecore/services/recognition/track_identity.dart';
+import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/screens/activity/proposals_screen.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';

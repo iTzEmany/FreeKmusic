@@ -1,8 +1,8 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/services/online/artist_link_resolver.dart';
-import 'package:codecore/services/online/youtube_service.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/yt_types.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

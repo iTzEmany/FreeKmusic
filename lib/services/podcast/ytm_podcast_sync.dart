@@ -1,9 +1,9 @@
 import '../../core/app_log.dart';
 import '../../data/repositories/podcast_repository.dart';
-import '../online/youtube_service.dart' show YtException;
+import '../../core/online/yt_types.dart' show YtException;
 import '../online/ytm_podcasts.dart';
 import 'podcast_cover.dart';
-import 'podcast_models.dart';
+import '../../core/podcast/podcast_models.dart';
 
 /// The address a YouTube Music show is stored under (`feedUrl` is unique).
 String ytmShowFeedUrl(String showId) =>

@@ -3,7 +3,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/online/cover_fetcher.dart' show CoverResult;
 import 'package:codecore/services/online/enrich_commit.dart';
 import 'package:codecore/services/online/enrich_gather.dart';
-import 'package:codecore/services/online/enrich_parts.dart';
+import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/services/online/enrich_writer.dart';
 import 'package:codecore/services/online/itunes_client.dart';
 import 'package:codecore/services/online/metadata_resolver.dart';

@@ -8,11 +8,11 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
-import '../stream/stream_key.dart' show isStreamKey;
+import '../../data/repositories/stream_key.dart' show isStreamKey;
 import '../net/ranged_file_response.dart';
 import 'lan_server.dart';
 import 'offer_node.dart' show callerFingerprint;
-import 'track_meta.dart';
+import '../../data/sync/track_meta.dart';
 
 export 'offer_node.dart' show OfferNode, callerFingerprint, kCallerKey;
 

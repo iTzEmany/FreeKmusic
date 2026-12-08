@@ -12,13 +12,13 @@ import '../online/enrich_gather.dart' show memoPerTrack;
 import '../online/http_client.dart' show RateLimitedException;
 import '../online/musicbrainz_client.dart';
 import '../online/query_cleaner.dart';
-import '../stream/stream_key.dart' show keyOfStreamPath;
+import '../../data/repositories/stream_key.dart' show keyOfStreamPath;
 import '../tags/fingerprinter.dart';
 import '../tags/audio_metadata_tag_reader.dart' show readTrackIds;
-import '../tags/tag_reader.dart' show normalizeIsrc;
+import '../../core/tags/tag_reader.dart' show normalizeIsrc;
 import 'channel_detector.dart';
 import 'cover_detector.dart';
-import 'track_identity.dart';
+import '../../data/repositories/track_identity.dart';
 import 'video_id.dart';
 import '../../core/artist_key.dart';
 

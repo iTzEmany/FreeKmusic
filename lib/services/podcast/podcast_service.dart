@@ -7,7 +7,7 @@ import '../../data/repositories/podcast_repository.dart';
 import '../online/http_client.dart';
 import 'apple_podcasts.dart';
 import 'podcast_cover.dart';
-import 'podcast_models.dart';
+import '../../core/podcast/podcast_models.dart';
 import 'ytm_podcast_sync.dart';
 
 /// A podcast is worth refreshing when it was last checked this long ago.

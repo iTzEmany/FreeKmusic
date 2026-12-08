@@ -15,6 +15,7 @@ import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_promoter.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

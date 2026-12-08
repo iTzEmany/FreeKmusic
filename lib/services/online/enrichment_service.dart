@@ -7,7 +7,7 @@ import '../../data/repositories/track_repository.dart';
 import 'cover_fetcher.dart';
 import 'credits_enricher.dart';
 import 'enrich_gather.dart' show withTrackMemo;
-import 'enrich_parts.dart';
+import '../../data/repositories/enrich_parts.dart';
 import 'enrich_writer.dart';
 import 'enrichment_proposal.dart';
 import 'http_client.dart';
@@ -18,7 +18,7 @@ import 'query_cleaner.dart';
 import 'wikipedia_client.dart';
 
 export 'credits_enricher.dart' show CreditsPart;
-export 'enrich_parts.dart' show AskMode, EnrichField, EnrichPart, PartOutcome;
+export '../../data/repositories/enrich_parts.dart' show AskMode, EnrichField, EnrichPart, PartOutcome;
 export 'enrichment_proposal.dart' show EnrichmentProposal;
 
 bool _never() => false;

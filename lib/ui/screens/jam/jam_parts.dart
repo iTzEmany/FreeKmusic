@@ -14,7 +14,7 @@ import '../../../providers/youtube_providers.dart' show downloadIndexProvider;
 import '../../../services/jam/jam_models.dart';
 import '../../../services/jam/jam_online_adder.dart' show jamYtResult;
 import '../../../services/online/artist_link_resolver.dart';
-import '../../../services/online/youtube_service.dart' show MediaSource, downloadIndexKey, smallVideoThumbnail;
+import '../../../core/online/yt_types.dart' show MediaSource, downloadIndexKey, smallVideoThumbnail;
 import '../../theme/tokens.dart';
 import '../../widgets/artist_avatar.dart';
 import '../../widgets/cover_image.dart';

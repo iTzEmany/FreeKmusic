@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
-import '../tags/tag_reader.dart';
+import '../../core/tags/tag_reader.dart';
 import '../tags/tag_writer.dart';
 import 'pending_tags.dart';
 import 'track_file_sync.dart';

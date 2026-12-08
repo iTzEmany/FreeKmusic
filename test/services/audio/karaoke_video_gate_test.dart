@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
+import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/karaoke_video/karaoke_video_gate.dart';
 import 'package:drift/drift.dart' show Value;

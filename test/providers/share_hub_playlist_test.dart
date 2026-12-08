@@ -25,7 +25,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/services/share/playlist_parts.dart';
 import 'package:codecore/services/share/received_playlist.dart';
-import 'package:codecore/services/stream/stream_key.dart' show streamResultOf;
+import 'package:codecore/data/repositories/stream_key.dart' show streamResultOf;
 import 'package:codecore/services/share/discovery.dart' show Peer;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';

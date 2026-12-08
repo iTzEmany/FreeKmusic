@@ -4,7 +4,7 @@ import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/library/rules/rule_parser.dart';
+import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

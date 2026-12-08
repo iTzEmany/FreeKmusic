@@ -9,7 +9,7 @@ import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';
 import '../../../providers/youtube_providers.dart';
 import '../../../services/online/download_queue.dart';
-import '../../../services/online/youtube_service.dart';
+import '../../../core/online/yt_types.dart';
 import '../../../providers/player_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;

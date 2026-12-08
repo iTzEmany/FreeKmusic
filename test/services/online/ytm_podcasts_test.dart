@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/online/innertube_client.dart';
 import 'package:codecore/services/online/request_budget.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytm_podcasts.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';

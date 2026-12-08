@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/services/online/library_overlap.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Track _track(String title, {int? durationMs}) => Track(hiddenByFolder: false, saved: false, coverSource: 0, 

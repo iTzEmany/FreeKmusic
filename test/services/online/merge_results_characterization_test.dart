@@ -1,7 +1,7 @@
 import 'package:codecore/services/online/merge_results.dart';
 import 'package:codecore/services/online/query_match.dart';
 import 'package:codecore/services/online/ytm_artist_parser.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'merge_results_test.dart' show song, video, ytm, yt;

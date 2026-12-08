@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:flutter_test/flutter_test.dart';

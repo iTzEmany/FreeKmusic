@@ -10,7 +10,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
 import '../../../services/export/save_file.dart';
 import '../../../services/import/import_candidate.dart';
-import '../../../services/online/youtube_service.dart';
+import '../../../core/online/yt_types.dart';
 import '../../../services/import/import_outcome.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';

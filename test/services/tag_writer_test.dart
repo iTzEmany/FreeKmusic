@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/services/tags/safe_tag_writer.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
-import 'package:codecore/services/tags/tag_reader.dart';
+import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -3,7 +3,7 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/shazam_providers.dart';
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/services/online/shared_text.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/shell/shazam_share.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

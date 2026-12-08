@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:codecore/services/online/cached_youtube_service.dart';
 import 'package:codecore/services/online/search_cache.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_test/flutter_test.dart';
 

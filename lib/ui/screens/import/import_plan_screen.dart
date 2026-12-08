@@ -7,7 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
 import '../../../providers/track_state_providers.dart' show TrackState, trackStateProvider;
 import '../../../services/import/import_candidate.dart';
-import '../../../services/online/youtube_service.dart';
+import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/format_utils.dart';

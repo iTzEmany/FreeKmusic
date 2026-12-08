@@ -1,7 +1,7 @@
 import 'package:codecore/core/network_kind.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/podcast/podcast_background.dart';
-import 'package:codecore/services/podcast/podcast_models.dart';
+import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/services/podcast/podcast_service.dart';
 // ignore: depend_on_referenced_packages -- ships with flutter_test; fakeAsync is the spec's clock (187.1)
 import 'package:fake_async/fake_async.dart';

@@ -1,9 +1,9 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/services/android/release_notifier.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/releases/release_checker.dart';
-import 'package:codecore/services/releases/release_diff.dart';
+import 'package:codecore/core/releases/release_diff.dart';
 import 'package:codecore/services/releases/release_notification_text.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

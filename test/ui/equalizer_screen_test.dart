@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:codecore/providers/equalizer_providers.dart';
 import 'package:codecore/services/audio/equalizer.dart';
+import 'package:codecore/core/audio/audio_prefs.dart';
 import 'package:codecore/services/audio/output_route.dart';
 import 'package:codecore/ui/screens/settings/equalizer_screen.dart';
 import 'package:material_ui/material_ui.dart';

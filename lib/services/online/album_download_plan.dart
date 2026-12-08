@@ -1,7 +1,7 @@
 import '../../core/text_utils.dart' show sanitizeFileName;
-import 'ytm_artist.dart';
-import 'youtube_service.dart';
+import '../../core/online/ytm_artist.dart';
 
+import '../../core/online/yt_types.dart';
 /// Roughly what a minute of M4A weighs.
 const _bytesPerMinute = 1024 * 1024;
 

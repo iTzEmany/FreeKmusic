@@ -3,8 +3,8 @@ import '../../data/repositories/library_queries.dart';
 import '../audio/online_entries.dart' show isOnlineId;
 import '../../data/repositories/track_kinds.dart';
 import 'query_cleaner.dart';
-import 'youtube_service.dart';
-import 'ytm_artist.dart';
+import '../../core/online/yt_types.dart';
+import '../../core/online/ytm_artist.dart';
 import 'ytm_artist_resolver.dart';
 
 /// A credited artist: [sep] is the original text that follows the name

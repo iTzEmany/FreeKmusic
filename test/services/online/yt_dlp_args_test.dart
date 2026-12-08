@@ -1,5 +1,5 @@
 import 'package:codecore/services/online/yt_dlp_args.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<String> args({

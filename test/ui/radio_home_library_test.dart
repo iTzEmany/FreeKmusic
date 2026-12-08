@@ -1,7 +1,7 @@
 import 'package:codecore/data/repositories/radio_repository.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/services/radio/radio_catalog.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/ui/screens/home/home_blocks.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_screen.dart';

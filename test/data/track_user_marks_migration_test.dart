@@ -7,7 +7,7 @@ import 'package:codecore/data/settings/legacy_id_prefs_import.dart';
 import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys;
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:codecore/services/share/move_apply.dart';
-import 'package:codecore/services/share/settings_sync.dart' show syncedSettingKeys;
+import 'package:codecore/data/sync/settings_sync.dart' show syncedSettingKeys;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

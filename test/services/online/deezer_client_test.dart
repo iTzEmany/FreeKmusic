@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/services/online/deezer_client.dart';
-import 'package:codecore/services/online/credits.dart';
+import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/services/online/deezer_models.dart';
 import 'package:codecore/services/online/external_collection.dart';
 import 'package:codecore/services/online/external_links.dart';

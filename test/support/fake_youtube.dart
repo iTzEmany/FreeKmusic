@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:dio/dio.dart' show CancelToken;
 
 import 'fake_ytm.dart';

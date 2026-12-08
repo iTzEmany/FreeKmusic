@@ -8,7 +8,7 @@ import 'package:shelf_router/shelf_router.dart';
 import '../../core/app_log.dart';
 import '../net/ranged_file_response.dart';
 import '../share/offers.dart';
-import '../share/track_meta.dart';
+import '../../data/sync/track_meta.dart';
 import 'jam_gate.dart';
 import 'jam_models.dart';
 import 'jam_turns.dart';

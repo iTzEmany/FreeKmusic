@@ -1,6 +1,6 @@
 import '../../core/app_log.dart';
 import '../../core/files/file_hash.dart';
-import 'duplicate_finder.dart';
+import '../../data/library/duplicate_finder.dart';
 
 typedef FileHasher = Future<String> Function(String path);
 

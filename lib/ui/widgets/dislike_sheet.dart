@@ -7,7 +7,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../providers/dislike_store_provider.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/suggestion_actions.dart';
-import '../../services/online/youtube_service.dart' show YtResult;
+import '../../core/online/yt_types.dart' show YtResult;
 import 'cc_sheet.dart';
 import 'show_msg.dart';
 

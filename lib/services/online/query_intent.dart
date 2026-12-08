@@ -1,6 +1,6 @@
 import 'external_links.dart';
 import 'youtube_urls.dart';
-import 'ytm_artist.dart';
+import '../../core/online/ytm_artist.dart';
 import '../../core/artist_key.dart';
 
 /// What the text typed in the online search is.

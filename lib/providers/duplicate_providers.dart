@@ -11,7 +11,7 @@ import '../data/repositories/duplicate_repository.dart';
 import '../data/repositories/not_duplicate_repository.dart';
 import '../services/android/media_deleter.dart';
 import '../services/library/duplicate_cleanup.dart';
-import '../services/library/duplicate_finder.dart';
+import '../data/library/duplicate_finder.dart';
 import '../services/library/file_hasher.dart';
 import '../services/library/track_deleter.dart';
 import 'database_providers.dart';

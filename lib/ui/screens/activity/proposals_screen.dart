@@ -8,7 +8,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/online_providers.dart';
 import '../../../providers/recognition_providers.dart';
 import '../../../services/library/track_corrections.dart';
-import '../../../services/recognition/track_identity.dart';
+import '../../../data/repositories/track_identity.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_tile.dart';

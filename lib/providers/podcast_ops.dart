@@ -10,7 +10,7 @@ import 'activity_providers.dart';
 import 'player_providers.dart';
 import 'podcast_discover_providers.dart';
 import 'podcast_providers.dart';
-import '../services/podcast/podcast_models.dart' show kPodcastSourceYtm;
+import '../core/podcast/podcast_models.dart' show kPodcastSourceYtm;
 
 /// Per-podcast and per-episode user choices.
 class PodcastOps {

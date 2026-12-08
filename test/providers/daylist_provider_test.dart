@@ -10,7 +10,7 @@ import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytm_radio_parser.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
 import 'package:drift/drift.dart' show Value;

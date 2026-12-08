@@ -20,8 +20,9 @@ import '../online/http_client.dart';
 import '../online/yt_dlp_args.dart'
     show downloadExtensions, podcastAudioSelector;
 import '../online/youtube_service.dart';
-import '../tags/tag_reader.dart';
-import 'podcast_models.dart';
+import '../../core/online/yt_types.dart';
+import '../../core/tags/tag_reader.dart';
+import '../../core/podcast/podcast_models.dart';
 import '../../core/files/part_file.dart';
 
 /// A file name that is safe on every system and unique per `guid`: the readable

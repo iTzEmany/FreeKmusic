@@ -8,7 +8,7 @@ import '../../data/repositories/track_repository.dart';
 import '../../data/repositories/offline_repository.dart';
 import '../../data/repositories/podcast_repository.dart';
 import '../../data/repositories/track_kinds.dart' show isLibraryTrack;
-import '../radio/radio_station.dart';
+import '../../core/radio/radio_station.dart';
 
 /// Android Auto (and any other media browser) asks for lists of this many
 /// entries at most.

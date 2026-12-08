@@ -1,6 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/follow_repository.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/screens/releases/follow_button.dart';
 import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
 import 'package:codecore/ui/theme/tokens.dart';

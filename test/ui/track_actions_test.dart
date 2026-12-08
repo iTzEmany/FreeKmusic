@@ -21,7 +21,7 @@ import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/online/download_queue.dart' show DownloadItem, DownloadStatus;
 import 'package:codecore/services/online/download_index.dart'
     show DownloadIndex;
-import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/track_actions.dart';
 import 'package:drift/drift.dart' show Value;

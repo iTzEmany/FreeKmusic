@@ -1,6 +1,7 @@
 import '../../core/app_log.dart';
 import 'innertube_client.dart';
 import 'youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'ytm_radio_parser.dart';
 
 /// The radio of a song: read directly from YouTube Music and, when that

@@ -4,7 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/services/library/track_corrections.dart';
-import 'package:codecore/services/recognition/track_identity.dart';
+import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/screens/activity/proposals_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart';

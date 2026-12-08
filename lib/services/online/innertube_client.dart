@@ -9,8 +9,8 @@ import 'innertube_json.dart';
 import 'ytm_lyrics_parser.dart';
 import 'ytm_song_parser.dart';
 import 'ytm_radio_parser.dart';
-import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// The answer of a direct search was not what this client knows how to read
 /// (YouTube changed its format, or refused in an unexpected way): the caller
 /// searches with yt-dlp instead.

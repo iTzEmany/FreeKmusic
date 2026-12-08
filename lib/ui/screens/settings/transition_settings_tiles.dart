@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
-import '../../../services/audio/audio_backend.dart' show TransitionMode;
+import '../../../core/audio/audio_prefs.dart' show TransitionMode;
 import '../../widgets/segmented_blocks.dart';
 
 String transitionLabel(AppLocalizations l, TransitionMode m) => switch (m) {

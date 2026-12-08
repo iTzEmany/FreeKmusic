@@ -11,6 +11,7 @@ import 'yt_dlp_process_service.dart';
 import '../karaoke_video/karaoke_video_source.dart';
 import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// yt-dlp embedded in the Android app (see MainActivity.kt).
 class AndroidYtDlpService implements YoutubeService {
   AndroidYtDlpService() {

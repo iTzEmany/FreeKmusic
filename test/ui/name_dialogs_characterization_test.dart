@@ -4,7 +4,7 @@
 // unlimited text to the shared, stricter rules, pinned here.
 import 'package:codecore/data/repositories/radio_repository.dart';
 import 'package:codecore/providers/radio_providers.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/ui/screens/radio/radio_station_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

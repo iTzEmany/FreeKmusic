@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/providers/online_collection_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/online/chart_genres.dart';

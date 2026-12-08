@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:codecore/services/library/duplicate_cleanup.dart';
-import 'package:codecore/services/library/duplicate_finder.dart';
+import 'package:codecore/data/library/duplicate_finder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 

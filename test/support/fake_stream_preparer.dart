@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback;
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_preparer.dart';
 
 /// A phases notifier that counts its listeners (hasListeners is protected).

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
-import 'credits.dart';
+import '../../core/online/credits.dart';
 import 'deezer_models.dart';
 import 'external_collection.dart';
 import 'external_links.dart';

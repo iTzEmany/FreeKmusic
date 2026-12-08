@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
-import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/shuffle_plus_controller.dart'
     show ShufflePlusPending;
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';

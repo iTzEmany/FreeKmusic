@@ -2,7 +2,7 @@ import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 
-import '../../services/library/duplicate_finder.dart';
+import '../library/duplicate_finder.dart';
 import '../db/app_database.dart';
 import 'duplicate_repository.dart';
 import 'light_tracks.dart';

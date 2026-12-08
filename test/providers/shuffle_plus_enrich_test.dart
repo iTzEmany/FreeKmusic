@@ -8,7 +8,7 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_preparer.dart' show StreamPhase;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

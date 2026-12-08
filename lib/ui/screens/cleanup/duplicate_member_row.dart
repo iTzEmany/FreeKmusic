@@ -8,7 +8,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/memory_queries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
-import '../../../services/library/duplicate_finder.dart';
+import '../../../data/library/duplicate_finder.dart';
 import '../../theme/app_theme.dart' show ccIconDensity;
 import '../../theme/tokens.dart';
 import '../../widgets/format_utils.dart';

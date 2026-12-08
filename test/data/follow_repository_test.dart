@@ -2,8 +2,8 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/artist_alias_repository.dart';
 import 'package:codecore/data/repositories/follow_repository.dart';
 import 'package:codecore/data/repositories/release_repository.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
-import 'package:codecore/services/releases/release_diff.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
+import 'package:codecore/core/releases/release_diff.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

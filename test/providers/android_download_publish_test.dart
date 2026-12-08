@@ -15,6 +15,7 @@ import 'package:codecore/services/online/download_index.dart';
 import 'package:codecore/core/storage_volumes.dart';
 import 'package:codecore/services/online/media_publisher.dart';
 import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/native.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/services.dart';

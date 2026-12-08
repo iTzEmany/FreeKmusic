@@ -1,10 +1,10 @@
 import '../../core/text_utils.dart';
 import 'innertube_client.dart' show InnerTubeChanged;
 import 'innertube_json.dart';
-import 'ytm_artist.dart';
+import '../../core/online/ytm_artist.dart';
 import 'ytm_artist_parser.dart';
-import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 final _year = RegExp(r'^\d{4}$');
 
 /// An album page (`browse` of an `MPREb_…` id). The record's artist (from the

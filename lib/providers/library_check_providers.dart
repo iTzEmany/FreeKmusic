@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/library_check_repository.dart';
 import '../data/repositories/track_kinds.dart';
-import '../services/library/duplicate_finder.dart';
+import '../data/library/duplicate_finder.dart';
 import 'better_version_providers.dart' show appTrashEntriesProvider;
 import 'database_providers.dart';
 import 'duplicate_providers.dart';
@@ -16,7 +16,7 @@ import 'track_ops.dart';
 
 export '../data/repositories/library_check_repository.dart'
     show LibraryCheckSection;
-export '../services/library/duplicate_finder.dart' show DuplicateGroup;
+export '../data/library/duplicate_finder.dart' show DuplicateGroup;
 export 'library_health_providers.dart'
     show AvailabilityStatus, streamAvailabilityProvider;
 

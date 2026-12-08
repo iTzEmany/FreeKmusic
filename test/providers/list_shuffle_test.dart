@@ -9,7 +9,7 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show ShuffleMode, libraryListKey, listKeyOf, listShuffleProvider;
-import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:codecore/services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;
 import 'package:codecore/services/audio/codecore_audio_handler.dart';

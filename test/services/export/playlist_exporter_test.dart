@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/services/backup/user_data.dart';
+import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/services/export/playlist_exporter.dart';
 import 'package:codecore/services/import/csv_parser.dart';
 import 'package:codecore/services/import/csv_profiles.dart';

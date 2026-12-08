@@ -2,9 +2,9 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/ytm_catalog.dart' show CatalogResult;
-import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/online/ytm_album_search.dart' show YtmAlbumHit;
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

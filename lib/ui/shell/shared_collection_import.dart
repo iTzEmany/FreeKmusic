@@ -12,7 +12,7 @@ import '../../providers/smart_search_providers.dart' show collectionMatcherProvi
 import '../../providers/youtube_providers.dart' show youtubeServiceProvider;
 import '../../services/online/external_collection.dart';
 import '../../services/online/shared_text.dart';
-import '../../services/online/youtube_service.dart' show YtErrorKind, YtException;
+import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
 import '../../services/share/share_fragment.dart' show SharedKind, SharedRow;
 import '../widgets/confirm.dart';
 import '../widgets/show_msg.dart';

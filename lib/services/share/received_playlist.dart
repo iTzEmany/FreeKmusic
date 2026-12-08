@@ -2,9 +2,9 @@ import '../../core/app_log.dart';
 import '../../data/repositories/credits_repository.dart';
 import '../../data/repositories/playlist_repository.dart';
 import '../../data/repositories/track_repository.dart';
-import '../backup/track_resolver.dart';
-import '../backup/user_data.dart' show TrackRef;
-import '../stream/stream_key.dart' show streamResultOf;
+import '../../data/backup/track_resolver.dart';
+import '../../data/backup/user_data.dart' show TrackRef;
+import '../../data/repositories/stream_key.dart' show streamResultOf;
 import 'offers.dart';
 
 /// Writes the playlist of an accepted offer (D-760): the elements in the sender's order, each as the row it has

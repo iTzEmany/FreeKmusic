@@ -9,7 +9,7 @@ import '../../../providers/podcast_discover_providers.dart';
 import '../../../providers/podcast_ops.dart';
 import '../../../data/repositories/podcast_repository.dart' show EpisodeRow;
 import '../../../providers/podcast_providers.dart';
-import '../../../services/podcast/podcast_models.dart';
+import '../../../core/podcast/podcast_models.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/error_state.dart';

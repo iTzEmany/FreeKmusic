@@ -8,9 +8,9 @@ import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
 import '../../core/network_kind.dart';
 import '../online/retry_policy.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../shuffle_plus/radio_gate.dart';
-import '../stream/stream_key.dart';
+import '../../data/repositories/stream_key.dart';
 import 'offline_plan.dart';
 import 'offline_store.dart';
 

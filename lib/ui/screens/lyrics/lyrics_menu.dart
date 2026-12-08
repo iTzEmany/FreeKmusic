@@ -11,7 +11,7 @@ import '../../../providers/track_ops.dart';
 import '../../../services/lyrics/romanization_resolver.dart'
     show RomanizationStatus;
 import '../../../services/lyrics/script_detect.dart' show hasCjk;
-import '../../../services/online/lrc_parser.dart';
+import '../../../core/text/lrc_parser.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/show_msg.dart';
 import 'lyrics_editor.dart';

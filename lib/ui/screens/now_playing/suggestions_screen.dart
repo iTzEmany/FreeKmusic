@@ -8,7 +8,7 @@ import '../../../providers/shuffle_plus_providers.dart';
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';
 import '../../../providers/youtube_providers.dart';
-import '../../../services/online/youtube_service.dart';
+import '../../../core/online/yt_types.dart';
 import '../../../services/shuffle_plus/suggestion_log.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/show_msg.dart';

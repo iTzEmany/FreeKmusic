@@ -13,12 +13,12 @@ import '../../../providers/smart_search_providers.dart'
     show ownedTracksProvider;
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';
-import '../../../services/online/youtube_service.dart' show downloadIndexKey;
+import '../../../core/online/yt_types.dart' show downloadIndexKey;
 import '../../../providers/youtube_providers.dart';
 import '../../../services/online/merge_results.dart';
 import '../../../services/online/query_match.dart' show MediaKind;
 import '../../../services/online/smart_search.dart';
-import '../../../services/online/ytm_artist.dart';
+import '../../../core/online/ytm_artist.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_header.dart';

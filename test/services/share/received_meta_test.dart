@@ -1,5 +1,5 @@
 import 'package:codecore/data/repositories/credits_repository.dart';
-import 'package:codecore/services/online/credits.dart';
+import 'package:codecore/core/online/credits.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -10,7 +10,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/covers/cover_store.dart';
 import 'package:codecore/services/share/offers.dart' show StreamOffer;
 import 'package:codecore/services/share/received_meta.dart';
-import 'package:codecore/services/share/track_meta.dart';
+import 'package:codecore/data/sync/track_meta.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

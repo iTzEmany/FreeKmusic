@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-import '../../services/library/rules/rule_parser.dart';
+import '../rules/rule_parser.dart';
 import '../db/app_database.dart';
 import 'track_repository.dart';
 

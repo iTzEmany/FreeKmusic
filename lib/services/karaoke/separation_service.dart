@@ -11,7 +11,7 @@ import '../../core/files/file_hash.dart';
 import '../../core/files/part_file.dart';
 import '../net/http_factory.dart';
 import '../stream/stream_cache.dart';
-import '../stream/stream_key.dart';
+import '../../data/repositories/stream_key.dart';
 
 const _modelDir = 'spleeter-2stems-7001ba31';
 

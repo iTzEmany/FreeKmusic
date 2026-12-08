@@ -11,11 +11,11 @@ import '../../core/files/part_file.dart';
 import '../../core/share/track_ref.dart';
 import '../../core/text_utils.dart';
 import '../net/http_factory.dart';
-import '../online/youtube_service.dart' show DownloadProgress;
+import '../../core/online/yt_types.dart' show DownloadProgress;
 import 'device_identity.dart';
 import 'offers.dart' show OfferItem;
 import 'request_signing.dart';
-import 'track_meta.dart';
+import '../../data/sync/track_meta.dart';
 
 class RemoteInfo {
   const RemoteInfo(this.name, {this.tlsPort, this.fingerprint, this.continueHere = false, this.moveHere = false});

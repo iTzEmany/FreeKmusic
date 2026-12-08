@@ -15,7 +15,7 @@ import '../../../providers/episode_selection_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/podcast_providers.dart';
 import '../../../providers/visible_episodes_provider.dart';
-import '../../../services/podcast/podcast_models.dart';
+import '../../../core/podcast/podcast_models.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/confirm.dart';

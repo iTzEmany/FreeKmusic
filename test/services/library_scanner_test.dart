@@ -5,7 +5,7 @@ import 'package:codecore/data/repositories/folder_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/covers/cover_store.dart';
 import 'package:codecore/services/scanner/library_scanner.dart';
-import 'package:codecore/services/tags/tag_reader.dart';
+import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;

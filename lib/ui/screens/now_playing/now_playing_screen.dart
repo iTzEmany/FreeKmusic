@@ -12,13 +12,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../services/radio/radio_station.dart' show RadioStation;
+import '../../../core/radio/radio_station.dart' show RadioStation;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/karaoke_video_providers.dart';
 import '../../../services/audio/online_entries.dart' show isOnlineId;
 import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
-import '../../../services/online/youtube_service.dart' show YtResult;
+import '../../../core/online/yt_types.dart' show YtResult;
 import '../../widgets/artist_links.dart';
 import '../../widgets/empty_player.dart';
 import '../../widgets/karaoke_video_view.dart';

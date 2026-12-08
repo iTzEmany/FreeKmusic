@@ -9,9 +9,9 @@ import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/services/online/synthetic_track.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

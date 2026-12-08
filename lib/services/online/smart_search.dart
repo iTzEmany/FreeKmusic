@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:dio/dio.dart' show CancelToken;
 
 import '../../core/app_log.dart';
@@ -10,8 +9,9 @@ import 'query_match.dart';
 import 'request_budget.dart';
 import 'source_cooldown.dart';
 import 'youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'ytm_album_search.dart' show YtmAlbumHit;
-import 'ytm_artist.dart';
+import '../../core/online/ytm_artist.dart';
 import 'ytm_catalog.dart';
 import '../../core/artist_key.dart';
 

@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/library_providers.dart';
-import 'package:codecore/services/library/duplicate_finder.dart';
+import 'package:codecore/data/library/duplicate_finder.dart';
 import 'package:codecore/ui/screens/cleanup/duplicate_member_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';

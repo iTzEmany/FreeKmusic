@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/settings/settings_store.dart';
-import 'package:codecore/services/share/settings_sync.dart';
+import 'package:codecore/data/sync/settings_sync.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> _fixture() =>

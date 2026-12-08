@@ -6,7 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/online_providers.dart';
 import '../../../providers/recognition_providers.dart';
-import '../../../services/recognition/track_identity.dart' show RecogSource;
+import '../../../data/repositories/track_identity.dart' show RecogSource;
 import '../../widgets/action_button.dart';
 import 'now_playing_cards.dart';
 

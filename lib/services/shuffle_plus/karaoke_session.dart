@@ -7,7 +7,7 @@ import '../online/karaoke_filter.dart';
 import '../online/merge_results.dart' show SmartResult;
 import '../online/query_cleaner.dart';
 import '../online/smart_search.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import 'suggestion_pool.dart' show RadioSeed;
 
 /// A smart search: the rows of [query] (videos alone when [videoOnly]).

@@ -1,6 +1,6 @@
 import '../../../core/artist_key.dart' show matchKey;
 import '../../../l10n/app_localizations.dart';
-import '../../../services/daylist/mood_table.dart';
+import '../../../core/daylist/mood_table.dart';
 
 /// Name of the slot at [i] (0 early morning ... 7 late night).
 String daylistSlotName(AppLocalizations l, int i) => switch (i) {

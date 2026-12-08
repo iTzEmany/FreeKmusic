@@ -2,8 +2,8 @@ import '../../core/text/song_key.dart';
 import '../../core/import_row.dart';
 import '../import/track_matcher.dart';
 import 'query_cleaner.dart';
-import 'youtube_service.dart';
-import 'ytm_artist.dart';
+import '../../core/online/yt_types.dart';
+import '../../core/online/ytm_artist.dart';
 import '../../core/artist_key.dart';
 
 /// Where a result of the online search comes from.

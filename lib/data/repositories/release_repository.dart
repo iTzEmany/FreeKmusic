@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
-import '../../services/releases/release_diff.dart';
+import '../../core/releases/release_diff.dart';
 import '../db/app_database.dart';
 
 /// A stored release with its artist, as Home and «Nuove uscite» list it.

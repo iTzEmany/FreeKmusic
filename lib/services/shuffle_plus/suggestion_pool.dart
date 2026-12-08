@@ -1,7 +1,7 @@
 import '../../data/db/app_database.dart' show Track;
 import '../import/track_matcher.dart' show LibraryIndex;
 import '../online/merge_results.dart' show libraryMatchOf;
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../online/ytm_radio_parser.dart';
 import 'suggestion_gate.dart';
 import 'suggestion_log.dart';

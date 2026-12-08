@@ -5,10 +5,10 @@ import '../../core/clock.dart';
 import '../../data/repositories/credits_repository.dart';
 import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
-import '../online/youtube_service.dart' show YtResult;
-import '../stream/stream_key.dart' show streamResultOf;
+import '../../core/online/yt_types.dart' show YtResult;
+import '../../data/repositories/stream_key.dart' show streamResultOf;
 import 'offers.dart' show StreamOffer;
-import 'track_meta.dart';
+import '../../data/sync/track_meta.dart';
 
 typedef ReceivedCover = ({Uint8List bytes, String mime});
 

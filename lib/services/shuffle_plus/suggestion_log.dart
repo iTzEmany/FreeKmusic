@@ -4,8 +4,7 @@ import 'dart:io';
 
 import '../../core/app_log.dart';
 import '../../core/pending_writes.dart';
-import '../online/youtube_service.dart' show YtResult;
-
+import '../../core/online/yt_types.dart' show YtResult;
 /// How a suggestion ended.
 enum SuggestionOutcome { queued, skipped, heard, downloaded, disliked }
 

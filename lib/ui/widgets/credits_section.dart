@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../services/online/artist_link_resolver.dart';
 import '../../services/online/credit_roles.dart';
-import '../../services/online/credits.dart';
+import '../../core/online/credits.dart';
 import '../theme/tokens.dart';
 import 'artist_link_open.dart';
 

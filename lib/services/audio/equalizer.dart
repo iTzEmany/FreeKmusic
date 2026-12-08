@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../core/audio/audio_prefs.dart';
 
 /// Layout of an equalizer: centre frequency of each band and the gain limits
 /// of the device (Android typically offers 5 bands within ±15 dB).
@@ -24,8 +25,6 @@ abstract class Equalizer {
   /// are clamped.
   Future<void> setGains(List<double> gainsDb);
 }
-
-enum EqPreset { flat, bass, voice, treble, custom }
 
 /// Reference curves on ten octave bands, in dB.
 const _referenceHz = [31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0];

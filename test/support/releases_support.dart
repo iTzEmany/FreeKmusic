@@ -4,10 +4,10 @@ import 'package:codecore/data/repositories/follow_repository.dart';
 import 'package:codecore/data/repositories/release_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/releases_providers.dart';
-import 'package:codecore/services/online/ytm_artist.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/releases/release_check_controller.dart';
 import 'package:codecore/services/releases/release_checker.dart';
-import 'package:codecore/services/releases/release_diff.dart';
+import 'package:codecore/core/releases/release_diff.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 /// A check controller whose pages come from [fetch] (every id asked for goes

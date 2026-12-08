@@ -7,7 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
-import '../../../services/radio/radio_station.dart';
+import '../../../core/radio/radio_station.dart';
 import '../../../services/radio/stream_link.dart';
 import 'radio_labels.dart';
 import '../../widgets/show_msg.dart';

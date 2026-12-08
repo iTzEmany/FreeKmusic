@@ -1,14 +1,14 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart' show decodeRec, mergeDetails;
-import 'package:codecore/data/repositories/recog_pass_query.dart';
+import 'package:codecore/services/online/recog_pass_query.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/backup/backup_service.dart' show kDeviceBoundKeys;
 import 'package:codecore/services/online/enrich_completer.dart';
 import 'package:codecore/services/online/enrich_runner.dart' show RecogPassIds;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:codecore/services/online/enrich_parts.dart';
+import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/services/online/ytm_song_parser.dart';
-import 'package:codecore/services/recognition/track_identity.dart';
+import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/radio/near_you.dart';
 import 'package:codecore/services/radio/radio_browser_client.dart';
-import 'package:codecore/services/radio/radio_station.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/services/radio/regions.dart';
 import 'package:flutter_test/flutter_test.dart';
 

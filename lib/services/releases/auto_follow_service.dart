@@ -3,8 +3,8 @@ import '../../data/db/app_database.dart' show FollowedArtist, ArtistLookup;
 import '../../data/repositories/artist_alias_repository.dart' show ArtistAliasRepository;
 import '../../data/repositories/follow_repository.dart';
 import '../../data/repositories/stats_queries.dart';
-import '../online/youtube_service.dart';
-import '../online/ytm_artist.dart';
+import '../../core/online/yt_types.dart';
+import '../../core/online/ytm_artist.dart';
 import '../online/ytm_artist_resolver.dart';
 import 'auto_follow.dart';
 

@@ -9,7 +9,7 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/covers/cover_store.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

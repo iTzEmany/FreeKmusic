@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
-import '../../services/library/duplicate_finder.dart';
+import '../library/duplicate_finder.dart';
 import '../db/app_database.dart';
 import 'credits_repository.dart';
 import 'track_marks_repository.dart';

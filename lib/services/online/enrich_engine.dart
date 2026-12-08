@@ -13,7 +13,7 @@ import 'credits_enricher.dart';
 import 'curiosity_service.dart';
 import 'enrich_commit.dart';
 import 'enrich_gather.dart';
-import 'enrich_parts.dart';
+import '../../data/repositories/enrich_parts.dart';
 import 'enrich_writer.dart';
 import 'http_client.dart' show RateLimiter;
 import 'lyrics_chain.dart';
@@ -21,7 +21,7 @@ import 'musicbrainz_client.dart' show MusicBrainzClient;
 import 'metadata_resolver.dart';
 import 'query_cleaner.dart';
 import '../recognition/channel_detector.dart' show tagsDubious;
-import '../recognition/track_identity.dart';
+import '../../data/repositories/track_identity.dart';
 import '../recognition/track_recognizer.dart';
 import '../../core/artist_key.dart';
 

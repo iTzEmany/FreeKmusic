@@ -11,8 +11,8 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/review_queries.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/services/library/rules/rule_ast.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/data/rules/rule_ast.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/artist_country_repository.dart';
 import 'package:codecore/data/repositories/track_genre_repository.dart';
@@ -23,7 +23,7 @@ import 'package:codecore/services/library/track_deleter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:codecore/services/stream/stream_key.dart' show streamResultOf;
+import 'package:codecore/data/repositories/stream_key.dart' show streamResultOf;
 import 'package:flutter_test/flutter_test.dart';
 
 // K-02: a shadow row (kind = 2) of a streamed track, even played and tagged,

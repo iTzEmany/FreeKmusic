@@ -3,12 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/settings/settings_store.dart';
-import 'package:codecore/services/audio/audio_backend.dart' show TransitionMode;
-import 'package:codecore/services/audio/equalizer.dart' show EqPreset;
+import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
+import 'package:codecore/core/audio/audio_prefs.dart' show EqPreset;
 import 'package:codecore/services/import/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
-import 'package:codecore/services/online/youtube_service.dart'
-    show AudioQuality, DownloadFormat;
+import 'package:codecore/core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Every `AppSettings` field away from its default (shared with settings_roundtrip_test).

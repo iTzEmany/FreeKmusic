@@ -6,7 +6,7 @@ import '../../core/clock.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/credits_repository.dart';
 import '../../data/repositories/track_repository.dart';
-import 'credits.dart';
+import '../../core/online/credits.dart';
 import 'deezer_client.dart';
 import 'deezer_gw_client.dart';
 import 'deezer_models.dart';

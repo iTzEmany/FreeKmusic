@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
-import '../online/youtube_service.dart';
+import '../../core/online/yt_types.dart';
 import '../stream/stream_cache.dart';
-import '../stream/stream_key.dart' show displayArtist;
+import '../../data/repositories/stream_key.dart' show displayArtist;
 import 'jam_models.dart';
 
 /// Queues online tracks into the Jam from this device: each one downloads into

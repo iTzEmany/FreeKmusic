@@ -3,8 +3,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import '../../core/import_row.dart';
 import '../../data/db/app_database.dart' show Track;
 import 'external_links.dart';
-import 'youtube_service.dart' show YtResult;
-
+import '../../core/online/yt_types.dart' show YtResult;
 enum CollectionKind { playlist, album }
 
 /// A list of songs that lives outside the library (a YouTube playlist today;

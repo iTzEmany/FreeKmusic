@@ -6,7 +6,7 @@ import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/visible_episodes_provider.dart';
-import 'package:codecore/services/podcast/podcast_models.dart';
+import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

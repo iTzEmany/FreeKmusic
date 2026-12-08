@@ -2,10 +2,10 @@ import 'dart:async';
 
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
-import '../radio/radio_station.dart';
-import '../stream/stream_key.dart' show displayArtist;
-import '../online/youtube_service.dart';
+import '../../core/radio/radio_station.dart';
+import '../../data/repositories/stream_key.dart' show displayArtist;
 
+import '../../core/online/yt_types.dart';
 /// Online entries in the queue have negative ids; library tracks are > 0.
 bool isOnlineId(int id) => id < 0;
 

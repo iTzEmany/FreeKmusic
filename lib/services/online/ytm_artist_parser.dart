@@ -1,9 +1,9 @@
 import '../../core/text_utils.dart';
 import 'innertube_client.dart' show ArtistNotFound, InnerTubeChanged;
 import 'innertube_json.dart';
-import 'ytm_artist.dart';
-import 'youtube_service.dart';
+import '../../core/online/ytm_artist.dart';
 
+import '../../core/online/yt_types.dart';
 const _artistType = 'MUSIC_PAGE_TYPE_ARTIST';
 const _albumType = 'MUSIC_PAGE_TYPE_ALBUM';
 

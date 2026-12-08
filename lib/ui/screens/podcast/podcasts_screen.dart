@@ -8,7 +8,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/podcast_discover_providers.dart';
 import '../../../providers/podcast_ops.dart';
 import '../../../providers/podcast_providers.dart';
-import '../../../services/podcast/podcast_models.dart';
+import '../../../core/podcast/podcast_models.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';

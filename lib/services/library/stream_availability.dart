@@ -2,8 +2,7 @@ import 'dart:async';
 
 import '../../core/app_log.dart';
 import '../online/vanished_tracks.dart' show isVideoGone;
-import '../online/youtube_service.dart' show YtErrorKind, YtException;
-
+import '../../core/online/yt_types.dart' show YtErrorKind, YtException;
 /// Checks saved streamed tracks one by one and collects the ones YouTube no longer has (R-348).
 /// Only a certain «video unavailable / removed» answer counts ([isVideoGone]); a network error or
 /// anything else leaves the track «not checked». A 429 stops the whole run. Result in memory only.

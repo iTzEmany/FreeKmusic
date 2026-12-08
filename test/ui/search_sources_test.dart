@@ -7,7 +7,7 @@ import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/online/collection_matcher.dart';
 import 'package:codecore/services/online/external_collection.dart';
 import 'package:codecore/services/online/external_links.dart';
-import 'package:codecore/services/online/youtube_service.dart' show YtResult;
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/providers/ytm_catalog_providers.dart';

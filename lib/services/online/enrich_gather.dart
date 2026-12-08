@@ -7,11 +7,11 @@ import '../../data/db/app_database.dart';
 import 'cover_fetcher.dart';
 import 'credits_enricher.dart';
 import 'curiosity_service.dart';
-import 'enrich_parts.dart';
+import '../../data/repositories/enrich_parts.dart';
 import 'http_client.dart';
 import 'metadata_resolver.dart';
 import 'musicbrainz_client.dart' show MusicBrainzUnavailable;
-import '../recognition/track_identity.dart';
+import '../../data/repositories/track_identity.dart';
 
 /// How a [EnrichGather] went, for the runner's «nobody answers» count: the
 /// sources [answered] (or refused: a source that says «too many requests» is

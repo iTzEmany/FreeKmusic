@@ -1,10 +1,10 @@
 import '../../core/app_log.dart';
-import '../backup/user_data.dart';
-import 'collection_sync.dart';
+import '../../data/backup/user_data.dart';
+import '../../data/sync/collection_sync.dart';
 import 'lan_client.dart';
-import 'playlist_sync.dart';
-import 'settings_sync.dart';
-import 'tables_sync.dart';
+import '../../data/sync/playlist_sync.dart';
+import '../../data/sync/settings_sync.dart';
+import '../../data/sync/tables_sync.dart';
 
 /// A peer's inventory entry; one bad or over-cap track is skipped, not the whole sync.
 TrackRef? _inventoryRef(Object? t) {

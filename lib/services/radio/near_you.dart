@@ -1,4 +1,4 @@
-import 'radio_station.dart';
+import '../../core/radio/radio_station.dart';
 import 'regions.dart';
 import '../../core/artist_key.dart';
 

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
-import '../../services/backup/track_resolver.dart';
-import '../../services/backup/user_data.dart';
+import '../backup/track_resolver.dart';
+import '../backup/user_data.dart';
 import '../db/app_database.dart';
 
 /// Another device of mine as last seen at sync: what it holds, matched to this library (D-796).

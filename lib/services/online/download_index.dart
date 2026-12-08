@@ -5,8 +5,8 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/files/atomic_file.dart';
-import 'youtube_service.dart';
 
+import '../../core/online/yt_types.dart';
 /// Small `downloads.json`: `<source>:<id>` -> absolute file path. Entries
 /// written before sources existed have the bare YouTube video id as key and
 /// still count as `youtube:<id>`.

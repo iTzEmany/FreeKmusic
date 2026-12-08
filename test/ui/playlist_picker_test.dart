@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/library_add_providers.dart';
 import 'package:codecore/providers/playlist_delete_providers.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/ui/screens/playlists/playlist_picker.dart';
 import 'package:codecore/ui/widgets/action_catalog.dart';
 import 'package:codecore/ui/widgets/track_actions.dart';

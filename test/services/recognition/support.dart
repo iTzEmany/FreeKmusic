@@ -7,7 +7,7 @@ import 'package:codecore/services/online/innertube_client.dart';
 import 'package:codecore/services/online/itunes_client.dart';
 import 'package:codecore/services/online/metadata_resolver.dart';
 import 'package:codecore/services/online/musicbrainz_client.dart';
-import 'package:codecore/services/online/youtube_service.dart';
+import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytm_song_parser.dart';
 import 'package:codecore/services/recognition/track_recognizer.dart';
 import 'package:codecore/services/tags/fingerprinter.dart';

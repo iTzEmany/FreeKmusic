@@ -10,7 +10,7 @@ import '../../../providers/radio_providers.dart';
 import '../../../providers/ui_providers.dart' show searchPrefillProvider;
 import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart' show networkProbeProvider;
-import '../../../services/radio/radio_station.dart';
+import '../../../core/radio/radio_station.dart';
 import '../../shell/shell_nav.dart';
 import '../../widgets/show_msg.dart';
 

@@ -1,4 +1,4 @@
-import '../../../services/library/rules/rule_ast.dart';
+import '../../../data/rules/rule_ast.dart';
 
 /// How a card is edited.
 enum FilterKind { list, text, number, age, flag, device }
