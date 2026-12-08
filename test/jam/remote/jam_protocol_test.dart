@@ -673,6 +673,32 @@ void main() {
     expect(g.open(bomb), isNull);
     expect(lines.single, contains('inflate=1'));
   });
+
+  test('envelope size: 49 bytes is dropped as size, 50 gets to the AEAD', () {
+    final (_, g) = pair();
+    Uint8List env(int n) => Uint8List(n)
+      ..[0] = 1
+      ..[1] = JamMsg.ping;
+    expect(g.open(env(49)), isNull);
+    expect(lines.single, contains('size=1'));
+    clock = clock.add(const Duration(seconds: 61)); // one log line a minute
+    expect(g.open(env(50)), isNull);
+    expect(lines.last, contains('auth=1'));
+  });
+
+  test('inflated body exactly at maxInflated opens, one byte more is dropped', () {
+    final (h, g) = pair();
+    Uint8List ping(int total, int ctr) {
+      const head = '{"v":1,"t":1,"pad":"', tail = '"}';
+      return _forge(h.keys.kH2g, JamMsg.ping, ctr, 'h2g',
+          '$head${'a' * (total - head.length - tail.length)}$tail', hostCrypto,
+          compress: true);
+    }
+
+    expect(g.open(ping(512 * 1024, 5)), isNotNull);
+    expect(g.open(ping(512 * 1024 + 1, 6)), isNull);
+    expect(lines.single, contains('inflate=1'));
+  });
 }
 
 /// An envelope with valid AEAD but a hand-made body.

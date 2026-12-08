@@ -53,7 +53,7 @@ Stato e orchestrazione:
 |---|---|---|
 | `jam_models.dart` | `JamState`, `JamMode` (`host`, `together`) | Stato condiviso, con `version`, `participants`, `speaker`. |
 | `jam_state.dart` | `applyCommand` | Riduttore puro con i permessi. |
-| `jam_host.dart` | `JamHost`, `jamTokenHeader`, `jamFileHeader` | Rotte `/jam` montate da `OfferNode`; long polling. |
+| `jam_host.dart` | `JamHost`, `jamTokenHeader`, `jamFileHeader` | Rotte `/jam` montate da `OfferNode`; long polling. Un metodo gestore per rotta in `jam_host_routes.dart` (`part`, estensione `JamHostRoutes`, `buildRouter`). |
 | `jam_guest.dart`, `jam_guest_link.dart` | `JamGuest`, `JamGuestLink` | Ospite in LAN; `JamGuestLink` è ciò che vede `JamController`. |
 | `jam_output.dart`, `jam_sync.dart`, `jam_clock.dart` | `JamOutput`, `JamSyncController`, `JamClock` | Uscita su un `AudioBackend` proprio e sincronia fra uscite. |
 | `jam_gate.dart` | `JamGate` | 2 richieste al minuto per id, Sospendi, Blocca. |
@@ -69,7 +69,13 @@ Stato e orchestrazione:
 ### Jam a distanza (`lib/services/jam/remote/`)
 | File | Simbolo | Ruolo |
 |---|---|---|
-| `jam_protocol.dart` | `JamWire`, `JamMsg`, `JamProtocol`, `JamDropLog` | Protocollo puro, senza I/O. |
+| `jam_protocol.dart` | (barile di `export`) | Punto d'ingresso unico: gli importatori non cambiano. Compatibile col filo della 1.9.0 (D-860, fixture `wire_jam_*`). |
+| `jam_wire.dart` | `JamWire`, `JamMsg`, `JamProtocol`, `JamDropLog`, `JamHostSecrets` | Radice della libreria (puro, senza I/O): costanti, derivazioni, topic, normalizzazione del codice. Le altre sono `part`. |
+| `jam_channel.dart` | `JamChannel` | Coppia di direzioni di una sessione: contatori, chiavi, buste (seal/open). |
+| `jam_handshake.dart` | `JamPairKeys`, `JamHostRequest`, `JamGuestRequest` | Richiesta guest→host: costruzione, apertura con le prove, chiavi della coppia. |
+| `jam_codes.dart` | `JamQr`, `JamAdvert`, `JamCodeInfo`, `JamCodeKeys` | QR, annunci Bluetooth, lobby e CODE. |
+| `jam_schema.dart` | `packState`, `packStateOffThread` | Corpo: padding, zlib, JSON, schema che costruisce il messaggio; dimensione dello STATE. |
+| `jam_message.dart` | `JamMessage` (`sealed`) e una sottoclasse per `JamMsg` (`JamAcceptMsg`, `JamStateMsg`, …) | Messaggio già tipizzato (parse, non validate); `switch` esaustivo in guest e ponte. `body` solo per i test. |
 | `jam_crypto.dart` | `JamCrypto`, `SodiumJamCrypto`, `JamKey` | Cifratura: X25519, HKDF, XChaCha20-Poly1305 (`sodium`, D-252). |
 | `mqtt_link.dart` | `MqttClientLink`, `connectWithQuickRetry` | Trasporto MQTT (`mqtt_client`, D-251). |
 | `broker_entry.dart`, `broker_probe.dart` | `kDefaultJamBrokers`, `decodeBrokers` | Broker: emqx (indice 0), poi HiveMQ (D-383). |
@@ -181,7 +187,7 @@ Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, prese
   | `codecore.caller` | `offer_node.dart` (interno) |
   | `x-jam-token`, `x-jam-file` | `jam_host.dart` |
   | `codecore-jam-c1!` (sale del codice) | `JamWire.codeSalt` |
-  | `ccj1/…` e `'ccj1 $label'` (contesto HKDF) | `JamProtocol`, `jam_protocol.dart` |
+  | `ccj1/…` e `'ccj1 $label'` (contesto HKDF) | `JamProtocol`, `jam_wire.dart` e parti |
   | Canali `codecore/share`, `codecore/jam_beacon`, `codecore/save`, `codecore/audio` | Dart e Kotlin devono restare allineati |
   | `codecore.sqlite` nel backup | `backup_service.dart`, `restore_service.dart` |
 - Le formule, le etichette e le dimensioni del protocollo remoto seguono [`feature-jam-distanza.md`](../storico/feature/feature-jam-distanza.md) alla lettera. Un cambio è una nuova decisione (K-JD-03). `JamWire.version` vale 1.

@@ -315,6 +315,21 @@ void main() {
     expect((await call('GET', 'wrong/cover/1', headers: auth)).statusCode, 401);
   });
 
+  test('cover content-type follows the extension', () async {
+    final dir = tempDir('jc');
+    final png = File(p.join(dir.path, 'c.png'))..writeAsBytesSync([1]);
+    final jpg = File(p.join(dir.path, 'c.jpg'))..writeAsBytesSync([1]);
+    host.resolveCover = (item) async => item.ref == 'png' ? png.path : jpg.path;
+    final s = await startSession();
+    final auth = {'x-jam-file': host.fileToken!};
+    for (final ref in ['png', 'jpg']) {
+      host.apply(JamCommand.add(
+          JamItem(id: 0, ownerDeviceId: 'host', title: ref, ext: 'mp3', ref: ref)));
+    }
+    expect((await call('GET', '${s.sid}/cover/1', headers: auth)).headers['content-type'], 'image/png');
+    expect((await call('GET', '${s.sid}/cover/2', headers: auth)).headers['content-type'], 'image/jpeg');
+  });
+
   test('the guest that plays for the speaker leaves: speakerAway, the host takes over (D-220)', () {
     host.open();
     host.makeSpeaker();
