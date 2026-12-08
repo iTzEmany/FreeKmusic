@@ -158,22 +158,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<int?> Function(YtResult)? libraryIdOf;
   int _syncToken = 0;
 
-  /// [libraryIdOf] that never throws: an unreadable index means «not downloaded».
-  Future<int?> _downloadedId(YtResult r) async {
-    try {
-      final id = await libraryIdOf?.call(r);
-      _lookupWarned = false;
-      return id;
-    } on Object catch (e, st) {
-      if (!_lookupWarned) {
-        AppLog.w('download lookup failed: online entries stream', e, st);
-      }
-      _lookupWarned = true; // one line per failure streak, not per entry
-      return null;
-    }
-  }
-
-  bool _lookupWarned = false;
+  /// [libraryIdOf] for many results at once (one DB read); null: [libraryIdOf] is asked per result.
+  Future<List<int?>> Function(List<YtResult>)? libraryIdsOf;
 
   /// Tells the preparer again what is queued: a song downloaded or promoted
   /// meanwhile must not be prefetched (K-02).
@@ -327,7 +313,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     current: () => _current,
     online: () => online,
     preparer: () => preparer,
-    downloadedId: _downloadedId,
+    libraryIdOf: () => libraryIdOf,
+    libraryIdsOf: () => libraryIdsOf,
     karaoke: _karaoke,
     karaokeSource: () => karaokeSource,
     videoGate: () => videoGate,
@@ -621,7 +608,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     final radio = isOnline ? online?.radioOf(id) : null;
     final lan = isOnline ? online?.lanOf(id) : null;
     // Downloaded since it was queued (D-81): the library file plays, not a stream.
-    final libId = entry == null ? null : await _downloadedId(entry.result);
+    final libId = entry == null ? null : await _finder.downloadedId(entry.result);
     final libTrack = libId == null ? null : await _tracks.getById(libId);
     if (libTrack != null) entry = null;
     final track =
@@ -965,7 +952,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       if (isOnlineId(id)) {
         final r = online?.entryOf(id)?.result;
         if (r != null &&
-            (looked++ >= _lookupAhead || await _downloadedId(r) == null)) {
+            (looked++ >= _lookupAhead || await _finder.downloadedId(r) == null)) {
           out.add(StreamItem(r.indexKey, r, pos: pos));
         }
         if (token != _syncToken) return;

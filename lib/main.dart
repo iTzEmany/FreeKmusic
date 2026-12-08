@@ -42,7 +42,7 @@ import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
 import 'providers/startup_providers.dart' show startupSettledProvider;
 import 'providers/youtube_providers.dart'
-    show createYtDlpService, ytDlpServiceProvider;
+    show createYtDlpService, downloadIndexProvider, ytDlpServiceProvider;
 import 'providers/karaoke_video_providers.dart';
 import 'providers/library_providers.dart';
 import 'providers/open_files_providers.dart' show openFilesProvider;
@@ -383,6 +383,13 @@ Future<void> main(List<String> args) async {
   }
   // A queued online entry downloaded meanwhile plays its library file (D-81).
   handler.libraryIdOf = container.read(playerControllerProvider).libraryIdOf;
+  // The same for a whole queue walk (offline skip): one DB read per chunk.
+  handler.libraryIdsOf = (rs) async {
+    final index = await container.read(downloadIndexProvider.future);
+    final paths = [for (final r in rs) await index.existingPathFor(r.id, source: r.source)];
+    final ids = await container.read(trackRepositoryProvider).idsForPaths([for (final p in paths) ?p]);
+    return [for (final p in paths) p == null ? null : ids[p]];
+  };
   mpris?.setShuffle = container.read(playerControllerProvider).setShuffleFromSystem;
   // A saved stream the video of which vanished from YouTube gets its replacement (R-242).
   handler.onStreamGone = (t) => unawaited(container.read(vanishedTracksProvider).handle(t));

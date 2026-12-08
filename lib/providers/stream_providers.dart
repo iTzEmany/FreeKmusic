@@ -7,11 +7,11 @@ import '../core/platform.dart';
 import '../data/repositories/track_repository.dart';
 import '../data/repositories/track_kinds.dart';
 import '../services/audio/codecore_audio_handler.dart' show CodecoreAudioHandler;
+import '../services/audio/playable_finder.dart' show playableAmong;
 import '../core/online/yt_types.dart' show YtResult;
 import '../services/files/media_publisher.dart';
 import '../services/stream/stream_enrich_trigger.dart';
 import '../services/stream/stream_cache.dart';
-import '../data/repositories/stream_key.dart' show keyOfStreamPath;
 import '../services/stream/stream_preparer.dart';
 import '../services/stream/stream_promoter.dart';
 import 'database_providers.dart';
@@ -149,26 +149,30 @@ final queueOfflineOutProvider = FutureProvider.autoDispose<Set<int>?>((ref) asyn
   final cache = ref.watch(streamCacheProvider);
   final offline = ref.watch(offlineStoreLookupProvider);
   final handler = ref.read(audioHandlerProvider);
-  final out = <int>{};
-  for (final t in queue) {
-    // A downloaded entry plays from its library file.
-    final entry = isOnlineId(t.id) ? online?.entryOf(t.id) : null;
-    if (entry != null && await _downloaded(handler, entry.result)) continue;
-    final key = isOnlineId(t.id)
-        ? entry?.result.indexKey
-        : t.kind == kStreamKind
-            ? keyOfStreamPath(t.path)
-            : null;
-    if (key != null && await offline?.fileFor(key) == null && await cache.fileFor(key) == null) out.add(t.id);
-  }
-  return out;
+  final playable = await playableAmong(
+    [for (final t in queue) t.id],
+    online: online,
+    rowsOf: (ids) async {
+      final want = ids.toSet();
+      return [for (final t in queue) if (want.contains(t.id)) t];
+    },
+    downloadedIds: (rs) async => [for (final r in rs) await _downloaded(handler, r)],
+    hasFile: (key, _) async => await offline?.fileFor(key) != null || await cache.fileFor(key) != null,
+  );
+  // Only streamed entries can be «out»: a radio or a library track has no cache key to miss.
+  return {
+    for (final t in queue)
+      if (!playable.contains(t.id) &&
+          (isOnlineId(t.id) ? online?.entryOf(t.id) != null : t.kind == kStreamKind))
+        t.id,
+  };
 });
 
-Future<bool> _downloaded(CodecoreAudioHandler handler, YtResult r) async {
+Future<int?> _downloaded(CodecoreAudioHandler handler, YtResult r) async {
   try {
-    return await handler.libraryIdOf?.call(r) != null;
+    return await handler.libraryIdOf?.call(r);
   } on Object catch (e, st) {
     AppLog.w('download lookup failed: offline queue', e, st);
-    return false;
+    return null;
   }
 }

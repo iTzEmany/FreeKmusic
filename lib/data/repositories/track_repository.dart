@@ -1317,13 +1317,12 @@ class TrackRepository {
     ];
   }
 
-  Future<int?> idForPath(String path) async {
-    final rows = await lightSelect(
-      _db,
-      _db.select(_db.tracks)..where((r) => r.path.equals(path)),
-    ).get();
-    return rows.firstOrNull?.id;
-  }
+  /// The ids of the rows at [paths], one read per chunk; a path with no row is left out.
+  Future<Map<String, int>> idsForPaths(List<String> paths) async => {
+        for (final r in await inChunks(paths, (c) => lightSelect(_db, _db.select(_db.tracks)..where((r) => r.path.isIn(c))).get())) r.path: r.id,
+      };
+
+  Future<int?> idForPath(String path) async => (await idsForPaths([path]))[path];
 
   /// Marks a track as edited by hand (its tags then survive a rescan) or not.
   Future<void> setUserEdited(int id, bool value) =>

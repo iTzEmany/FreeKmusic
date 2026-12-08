@@ -37,7 +37,8 @@ void main() {
       current: () => null,
       online: () => null,
       preparer: () => preparer,
-      downloadedId: (_) async => null,
+      libraryIdOf: () => null,
+      libraryIdsOf: () => null,
       karaoke: KaraokeLink(),
       karaokeSource: () => null,
       videoGate: () => null,
@@ -71,5 +72,21 @@ void main() {
     offline = true;
     expect(await finder.offlineSkipTarget(back: false), 1);
     expect(failures, isEmpty);
+  });
+
+  test('playableAmong: library rows play, unknown ids and radio do not; one rows read', () async {
+    var rowReads = 0;
+    final ok = await playableAmong(
+      [...ids, 99999, 1 << 40],
+      online: null,
+      rowsOf: (c) {
+        rowReads++;
+        return repo.getByIds(c);
+      },
+      downloadedIds: (rs) async => [for (final _ in rs) null],
+      hasFile: (_, _) async => false,
+    );
+    expect(ok, ids.toSet());
+    expect(rowReads, 1);
   });
 }

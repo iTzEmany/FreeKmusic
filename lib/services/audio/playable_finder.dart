@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import '../../core/app_log.dart';
 import '../../core/online/yt_types.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/stream_key.dart';
@@ -20,7 +23,8 @@ class PlayableFinder {
     required this.current,
     required this.online,
     required this.preparer,
-    required this.downloadedId,
+    required this.libraryIdOf,
+    required this.libraryIdsOf,
     required this.karaoke,
     required this.karaokeSource,
     required this.videoGate,
@@ -40,8 +44,42 @@ class PlayableFinder {
   final OnlineEntries? Function() online;
   final StreamPreparer? Function() preparer;
 
-  /// The library row an online result was downloaded to, if any.
-  final Future<int?> Function(YtResult r) downloadedId;
+  /// The library row an online result was downloaded to, if any; and the same for many at once.
+  final Future<int?> Function(YtResult)? Function() libraryIdOf;
+  final Future<List<int?>> Function(List<YtResult>)? Function() libraryIdsOf;
+  bool _lookupWarned = false;
+
+  /// [libraryIdOf] that never throws: an unreadable index means «not downloaded».
+  Future<int?> downloadedId(YtResult r) async {
+    try {
+      final id = await libraryIdOf()?.call(r);
+      _lookupWarned = false;
+      return id;
+    } on Object catch (e, st) {
+      _lookupFailed(e, st);
+      return null;
+    }
+  }
+
+  /// [downloadedId] for many results (one DB read when the batch lookup is set).
+  Future<List<int?>> downloadedIds(List<YtResult> rs) async {
+    final batch = libraryIdsOf();
+    if (batch == null) return [for (final r in rs) await downloadedId(r)];
+    try {
+      final ids = await batch(rs);
+      _lookupWarned = false;
+      return ids;
+    } on Object catch (e, st) {
+      _lookupFailed(e, st);
+      return List.filled(rs.length, null);
+    }
+  }
+
+  void _lookupFailed(Object e, StackTrace st) {
+    if (!_lookupWarned) AppLog.w('download lookup failed: online entries stream', e, st);
+    _lookupWarned = true; // one line per failure streak, not per entry
+  }
+
   final KaraokeLink karaoke;
   final Future<String?> Function(Track track, String? streamKey)? Function() karaokeSource;
   final KaraokeVideoGate? Function() videoGate;
@@ -79,6 +117,9 @@ class PlayableFinder {
     return true;
   }
 
+  /// How many queue entries one batched check looks at; the walk stops at the first chunk with a hit.
+  static const walkChunk = 200;
+
   /// Queue index of the nearest entry in the direction of [back] that has a file
   /// (the library's or a cached stream), wrapping when repeating; null if none.
   Future<int?> availableIndex({required bool back}) async {
@@ -86,11 +127,24 @@ class PlayableFinder {
     final at = queue.currentIndex;
     final n = items.length;
     final wrap = queue.repeat != PlayRepeat.off;
+    final walk = <int>[];
     for (var k = 1; k < n; k++) {
       final j = back ? at - k : at + k;
       if ((j < 0 || j >= n) && !wrap) break;
-      final i = (j % n + n) % n;
-      if (await plainNextFile(items[i]) != null) return i;
+      walk.add((j % n + n) % n);
+    }
+    for (var from = 0; from < walk.length; from += walkChunk) {
+      final chunk = walk.sublist(from, math.min(from + walkChunk, walk.length));
+      final ok = await playableAmong(
+        [for (final i in chunk) items[i]],
+        online: online(),
+        rowsOf: tracks.getByIds,
+        downloadedIds: downloadedIds,
+        hasFile: (key, res) async => await preparer()?.cachedFile(key, res) != null,
+      );
+      for (final i in chunk) {
+        if (ok.contains(items[i])) return i;
+      }
     }
     return null;
   }
@@ -171,4 +225,50 @@ class PlayableFinder {
         : await preparer()?.cachedFile(key, res);
     return file == null ? null : (track: track, path: file.path);
   }
+}
+
+/// Which of the queue ids [ids] have a file to play with no network: a library
+/// track, a download, or a streamed one in the cache or the Offline store. One
+/// batched read per kind instead of one per entry (F-101); the queue sheet uses
+/// it too. Radio and forgotten online entries have no file.
+Future<Set<int>> playableAmong(
+  List<int> ids, {
+  required OnlineEntries? online,
+  required Future<List<Track>> Function(List<int> ids) rowsOf,
+  required Future<List<int?>> Function(List<YtResult> rs) downloadedIds,
+  required Future<bool> Function(String key, YtResult res) hasFile,
+}) async {
+  final ok = <int>{};
+  final onlineIds = <int>[];
+  final plainIds = <int>[];
+  for (final id in ids) {
+    if (!isOnlineId(id)) {
+      plainIds.add(id);
+    } else if (online?.entryOf(id) != null) {
+      onlineIds.add(id);
+    }
+  }
+  final downloaded = await downloadedIds([for (final id in onlineIds) online!.entryOf(id)!.result]);
+  for (var i = 0; i < onlineIds.length; i++) {
+    final id = onlineIds[i];
+    if (downloaded[i] != null) {
+      ok.add(id);
+      continue;
+    }
+    final track = online!.trackOf(id);
+    final res = online.entryOf(id)!.result;
+    if (track == null) continue;
+    if ((!isStreamTrack(track) && !PlayableFinder.isRemoteEpisode(track)) || await hasFile(res.indexKey, res)) {
+      ok.add(id);
+    }
+  }
+  for (final track in await rowsOf(plainIds)) {
+    if (!isStreamTrack(track) && !PlayableFinder.isRemoteEpisode(track)) {
+      ok.add(track.id);
+      continue;
+    }
+    final key = keyOfStreamPath(track.path);
+    if (key != null && await hasFile(key, streamResultOfRow(key, track))) ok.add(track.id);
+  }
+  return ok;
 }
