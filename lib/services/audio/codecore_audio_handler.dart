@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
@@ -22,6 +22,7 @@ import '../radio/icy_title.dart';
 import '../../core/radio/radio_station.dart';
 import '../karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../karaoke_video/karaoke_video_gate.dart';
+import 'listen_tracker.dart';
 import 'next_window.dart';
 import 'online_entries.dart';
 import 'media_browse_tree.dart';
@@ -313,14 +314,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The listening history (`plays`) is written only while this is on.
   bool recordHistory = true;
-  final _context = ValueNotifier<({int kind, String? name})?>(null);
-
-  // The listen being timed: the row (once it counted as played), the time
-  // really spent playing the current track and the last position seen.
-  Future<int?>? _playRow;
-  int _playedMs = 0;
-  int _flushedMs = 0;
-  Duration? _lastTick;
+  late final _listen = ListenTracker(
+    history: history,
+    recordHistory: () => recordHistory,
+    isPlaying: () => _state == BackendState.playing,
+    speed: () => _speed,
+    now: DateTime.now,
+  );
   Duration _lastResumeSave = Duration.zero;
 
   /// Where a seek on a remote episode asked to go, until the player is there.
@@ -621,7 +621,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       return;
     }
     // The track we are leaving keeps its place (long tracks only).
-    if (!sameTrack) _endListen();
+    if (!sameTrack) _listen.end();
     _saveResume();
     _seekTo = null;
     _lastResumeSave = Duration.zero;
@@ -1150,11 +1150,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   void _enterTrack(Track track, {bool keepListen = false}) {
     if (_disposed) return;
     _seekTo = null;
-    _lastTick = null;
+    _listen.enterTrack(keepListen: keepListen);
     if (!keepListen) {
       _playCounted = false;
-      _playedMs = 0;
-      _flushedMs = 0;
       _shadowId = null;
     }
     _gainFactor = isStreamTrack(track) ? 1.0 : gainFactor(track.replayGainDb);
@@ -1260,7 +1258,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _radioRetries = 0;
     _radioStale = false;
     _radioPausedAt = null;
-    _endListen();
+    _listen.end();
     _saveResume();
     _window?.clear();
     _loadToken++;
@@ -1356,7 +1354,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     if (wasPlaying && s == BackendState.paused) {
       _saveResume();
-      _flushListen();
+      _listen.flush();
     }
     if (s == BackendState.completed) {
       unawaited(_onCompleted());
@@ -1513,7 +1511,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The backend moved on by itself to the track prepared in the window.
   Future<void> _onAdvanced() async {
     final ended = _clock();
-    _endListen();
+    _listen.end();
     final preparedFor = _window?.id;
     final prepared = _window?.consume();
     _forgetBookmarkOfFinished();
@@ -1668,84 +1666,19 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     await _refreshWindow();
   }
 
-  /// Time really spent playing the current track: the position moving on while
-  /// playing (a seek is a jump, not time; at 2× it is half the music).
-  void _tickPlayed(Duration p) {
-    final prev = _lastTick;
-    _lastTick = p;
-    if (prev == null || _state != BackendState.playing) return;
-    final d = p - prev;
-    if (d > Duration.zero && d < const Duration(seconds: 3)) {
-      _playedMs += (d.inMilliseconds / _speed).round();
-    }
-  }
-
   /// Where the listen being recorded came from (`PlayContextKind.index`).
-  void setPlayContext(int? kind, String? name, [String? uuid]) {
-    // shortcut: the uuid is not saved with the queue; after a restart plays carry the name only.
-    playContextUuid = kind == null ? null : uuid;
-    _context.value = kind == null ? null : (kind: kind, name: name);
-  }
+  void setPlayContext(int? kind, String? name, [String? uuid]) =>
+      _listen.setContext(kind, name, uuid);
 
   /// Uuid of the playlist the context is (F-313), when it is one.
-  String? playContextUuid;
+  String? get playContextUuid => _listen.contextUuid;
 
-  /// The context of the list started last (null: none); the one source, so a
-  /// new controller still resumes the queue with its name (D-364).
-  ({int kind, String? name})? get playContext => _context.value;
+  /// The context of the list started last (null: none).
+  ({int kind, String? name})? get playContext => _listen.context;
 
   /// [playContext] as a listenable, for the providers that follow it.
   ValueListenable<({int kind, String? name})?> get playContextListenable =>
-      _context;
-
-  /// The track just counted as played: opens its row in the history.
-  void _beginListen(Track track, int listenId) {
-    final repo = history;
-    // Podcast episodes are not music: they stay out of the history and the recap.
-    if (repo == null || !recordHistory || !listenKinds.contains(track.kind)) {
-      return;
-    }
-    _flushedMs = _playedMs;
-    _playRow = repo
-        .start(
-          listenId,
-          DateTime.now().millisecondsSinceEpoch,
-          context: _context.value?.kind,
-          contextName: _context.value?.name,
-          contextUuid: playContextUuid,
-          msPlayed: _playedMs,
-        )
-        .then<int?>((id) => id)
-        .catchError((Object e, StackTrace st) {
-          AppLog.w('could not record the listen', e, st);
-          return null;
-        });
-  }
-
-  /// Writes the time played so far into the row (it only grows).
-  void _flushListen() {
-    final row = _playRow;
-    if (row == null || _playedMs == _flushedMs) return;
-    final ms = _playedMs;
-    _flushedMs = ms;
-    unawaited(
-      row
-          .then((id) async {
-            if (id != null) await history!.finish(id, ms);
-          })
-          .catchError((Object e, StackTrace st) {
-            AppLog.w('could not update the listen', e, st);
-          }),
-    );
-  }
-
-  void _endListen() {
-    _flushListen();
-    _playRow = null;
-    _playedMs = 0;
-    _flushedMs = 0;
-    _lastTick = null;
-  }
+      _listen.contextListenable;
 
   void _onPosition(Duration p) {
     if (_waitingStream) return;
@@ -1768,8 +1701,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       }
     }
     final track = _current;
-    _tickPlayed(p);
-    if (_playRow != null && _playedMs - _flushedMs >= 30000) _flushListen();
+    _listen.tick(p);
+    _listen.flushIfDue();
     if (track != null &&
         _state == BackendState.playing &&
         (p - _lastResumeSave).abs() >= kResumeSaveEvery) {
@@ -1787,7 +1720,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
       _tracks.registerPlay(listenId).catchError((Object e, StackTrace st) {
         AppLog.w('registerPlay failed', e, st);
       });
-      _beginListen(track, listenId);
+      _listen.begin(track, listenId);
     }
   }
 
@@ -2441,7 +2374,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _disposed = true;
     _idleTimer?.cancel();
     _cancelRadioTimers();
-    _endListen();
+    _listen.end();
     await _remoteSub?.cancel();
     preparer = null;
     for (final s in _subs) {
