@@ -5,6 +5,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/daylist_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/providers/offline_lookup_provider.dart';
 import 'package:codecore/providers/offline_providers.dart';
 import 'package:codecore/providers/offline_ui_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
@@ -72,6 +73,13 @@ class _Handler implements CodecoreAudioHandler {
   Future<int?> Function(YtResult)? libraryIdOf;
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+/// An entries registry whose synthetic track is gone (the entry is still there).
+class _NoTrackEntries extends OnlineEntries {
+  bool hidden = false;
+  @override
+  Track? trackOf(int id) => hidden ? null : super.trackOf(id);
 }
 
 class _Yt implements YoutubeService {
@@ -217,6 +225,48 @@ void main() {
     await c.read(offlineStoreProvider).put(key, part, source: 0);
     c.listen(networkOnlineProvider, (_, _) {});
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(await c.read(queueOfflineOutProvider.future), {b});
+  });
+
+  Future<ProviderContainer> offlineQueue(OnlineEntries online, StreamCache cache, List<Track> queue) async {
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      networkProbeProvider.overrideWithValue(_Net(const NetworkKind(online: false))),
+      streamCacheProvider.overrideWithValue(cache),
+      offlineStoreLookupProvider.overrideWithValue(null),
+      onlineEntriesProvider.overrideWithValue(online),
+      audioHandlerProvider.overrideWithValue(_Handler()),
+      queueProvider.overrideWith((ref) => Stream.value(queue)),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(networkOnlineProvider, (_, _) {});
+    await c.read(networkOnlineProvider.future);
+    return c;
+  }
+
+  Future<StreamCache> openCache() async {
+    final cache = StreamCache(Directory(p.join(tmp.path, 'cq')), freeSpace: () async => null);
+    await cache.open();
+    return cache;
+  }
+
+  test('offline queue: a streamed row whose path has no cache key is never out', () async {
+    final tid = await TrackRepository(db).ensureStreamRow(const YtResult(id: 'ccccccccccc', title: 'C', channel: 'C', duration: null));
+    await (db.update(db.tracks)..where((t) => t.id.equals(tid))).write(const TracksCompanion(path: Value('no-key-here')));
+    final row = await (db.select(db.tracks)..where((t) => t.id.equals(tid))).getSingle();
+    final c = await offlineQueue(OnlineEntries(), await openCache(), [row]);
+    expect(await c.read(queueOfflineOutProvider.future), isEmpty);
+  });
+
+  test('offline queue: an online entry with a cached file but no synthetic track is not out', () async {
+    final online = _NoTrackEntries();
+    final a = online.register(const YtResult(id: 'aaaaaaaaaaa', title: 'A', channel: 'C', duration: null));
+    final b = online.register(const YtResult(id: 'bbbbbbbbbbb', title: 'B', channel: 'C', duration: null));
+    final cache = await openCache();
+    await cache.put('youtube:aaaaaaaaaaa', File(p.join(tmp.path, 'q.m4a.part'))..writeAsBytesSync([1]));
+    final queue = [online.trackOf(a)!, online.trackOf(b)!];
+    online.hidden = true;
+    final c = await offlineQueue(online, cache, queue);
     expect(await c.read(queueOfflineOutProvider.future), {b});
   });
 

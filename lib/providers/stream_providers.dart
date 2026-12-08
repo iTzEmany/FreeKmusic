@@ -8,6 +8,7 @@ import '../data/repositories/track_repository.dart';
 import '../data/repositories/track_kinds.dart';
 import '../services/audio/codecore_audio_handler.dart' show CodecoreAudioHandler;
 import '../services/audio/playable_finder.dart' show playableAmong;
+import '../data/repositories/stream_key.dart' show keyOfStreamPath;
 import '../core/online/yt_types.dart' show YtResult;
 import '../services/files/media_publisher.dart';
 import '../services/stream/stream_enrich_trigger.dart';
@@ -149,6 +150,7 @@ final queueOfflineOutProvider = FutureProvider.autoDispose<Set<int>?>((ref) asyn
   final cache = ref.watch(streamCacheProvider);
   final offline = ref.watch(offlineStoreLookupProvider);
   final handler = ref.read(audioHandlerProvider);
+  Future<bool> hasFile(String key) async => await offline?.fileFor(key) != null || await cache.fileFor(key) != null;
   final playable = await playableAmong(
     [for (final t in queue) t.id],
     online: online,
@@ -157,15 +159,22 @@ final queueOfflineOutProvider = FutureProvider.autoDispose<Set<int>?>((ref) asyn
       return [for (final t in queue) if (want.contains(t.id)) t];
     },
     downloadedIds: (rs) async => [for (final r in rs) await _downloaded(handler, r)],
-    hasFile: (key, _) async => await offline?.fileFor(key) != null || await cache.fileFor(key) != null,
+    hasFile: (key, _) => hasFile(key),
   );
-  // Only streamed entries can be «out»: a radio or a library track has no cache key to miss.
-  return {
-    for (final t in queue)
-      if (!playable.contains(t.id) &&
-          (isOnlineId(t.id) ? online?.entryOf(t.id) != null : t.kind == kStreamKind))
-        t.id,
-  };
+  // Only a streamed entry with a cache key can be «out»: a radio, a library track or a row with no key has none to miss.
+  final out = <int>{};
+  for (final t in queue) {
+    if (playable.contains(t.id)) continue;
+    final String? key;
+    if (isOnlineId(t.id)) {
+      key = online?.entryOf(t.id)?.result.indexKey;
+      if (key != null && online?.trackOf(t.id) == null && await hasFile(key)) continue; // playableAmong skips a track-less entry
+    } else {
+      key = t.kind == kStreamKind ? keyOfStreamPath(t.path) : null;
+    }
+    if (key != null) out.add(t.id);
+  }
+  return out;
 });
 
 Future<int?> _downloaded(CodecoreAudioHandler handler, YtResult r) async {
