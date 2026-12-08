@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Synced lyrics, the queue sheet and the tag / activity / devices sheets
 // (born as the 38.4 safety net). Whoever changes the behaviour updates these
 // tests in the same step.
@@ -257,7 +258,7 @@ void main() {
       _phone(tester);
       final h = await Harness.create(tester, tracks: 6);
       final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
-      await tester.runAsync(() => h.handler.playQueue([for (final t in rows) t.id], 0));
+      await tester.runAsync(() => h.handler.playQueue([for (final t in rows) QueueId(t.id)], 0));
       final sc = ScrollController();
       addTearDown(sc.dispose);
       await h.pump(tester, Scaffold(body: QueueSheet(scrollController: sc)));

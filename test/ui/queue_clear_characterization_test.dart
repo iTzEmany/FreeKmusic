@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,9 +21,9 @@ void main() {
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
     // Played from the whole library (no source list), plus two «Aggiungi in coda».
-    await tester.runAsync(() => h.handler.playQueue(ids.sublist(0, 93), 0));
-    h.handler.addToQueue(ids[93]);
-    h.handler.addToQueue(ids[94]);
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids.sublist(0, 93)) QueueId(i)], 0));
+    h.handler.addToQueue(QueueId(ids[93]));
+    h.handler.addToQueue(QueueId(ids[94]));
     expect(h.handler.queueIds.length, 95);
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     await _settle(tester);
@@ -51,7 +52,7 @@ void main() {
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
     // Playing a; upcoming: a again (a repeat of the playing one), b, b (repeat).
-    await tester.runAsync(() => h.handler.playQueue([ids[0], ids[0], ids[1], ids[1]], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(ids[0]), QueueId(ids[0]), QueueId(ids[1]), QueueId(ids[1])], 0));
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     await _settle(tester);
 

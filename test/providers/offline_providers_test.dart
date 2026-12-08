@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/core/network_kind.dart';
@@ -79,7 +80,7 @@ class _Handler implements CodecoreAudioHandler {
 class _NoTrackEntries extends OnlineEntries {
   bool hidden = false;
   @override
-  Track? trackOf(int id) => hidden ? null : super.trackOf(id);
+  Track? trackOf(QueueId id) => hidden ? null : super.trackOf(id);
 }
 
 class _Yt implements YoutubeService {
@@ -264,7 +265,7 @@ void main() {
     final b = online.register(const YtResult(id: 'bbbbbbbbbbb', title: 'B', channel: 'C', duration: null));
     final cache = await openCache();
     await cache.put('youtube:aaaaaaaaaaa', File(p.join(tmp.path, 'q.m4a.part'))..writeAsBytesSync([1]));
-    final queue = [online.trackOf(a)!, online.trackOf(b)!];
+    final queue = [online.trackOf(QueueId(a.value))!, online.trackOf(QueueId(b.value))!];
     online.hidden = true;
     final c = await offlineQueue(online, cache, queue);
     expect(await c.read(queueOfflineOutProvider.future), {b});

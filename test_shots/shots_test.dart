@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/services/jam/jam_models.dart';
@@ -67,14 +68,14 @@ void main() {
 
       testWidgets('shell_playing', (tester) => withShot(tester, size, (s) async {
             await tester.runAsync(
-                () => s.h.handler.playQueue(s.seed.trackIds, 3));
+                () => s.h.handler.playQueue([for (final i in s.seed.trackIds) QueueId(i)], 3));
             await s.show(const AppShell());
             await s.expectShot('shell_playing');
           }));
 
       testWidgets('now_playing', (tester) => withShot(tester, size, (s) async {
             await tester.runAsync(
-                () => s.h.handler.playQueue(s.seed.trackIds, 12));
+                () => s.h.handler.playQueue([for (final i in s.seed.trackIds) QueueId(i)], 12));
             await s.show(const NowPlayingScreen());
             await s.expectShot('now_playing');
           }));
@@ -91,7 +92,7 @@ void main() {
 
       testWidgets('now_playing_light', (tester) => withShot(tester, size, (s) async {
             await tester.runAsync(
-                () => s.h.handler.playQueue(s.seed.trackIds, 12));
+                () => s.h.handler.playQueue([for (final i in s.seed.trackIds) QueueId(i)], 12));
             await s.show(const NowPlayingScreen(),
                 theme: AppThemeId.chiaro, accent: CcAccent.verde);
             await s.expectShot('now_playing_light');
@@ -99,7 +100,7 @@ void main() {
 
       testWidgets('shell_playing_light', (tester) => withShot(tester, size, (s) async {
             await tester.runAsync(
-                () => s.h.handler.playQueue(s.seed.trackIds, 3));
+                () => s.h.handler.playQueue([for (final i in s.seed.trackIds) QueueId(i)], 3));
             await s.show(const AppShell(),
                 theme: AppThemeId.chiaro, accent: CcAccent.arancio);
             await s.expectShot('shell_playing_light');
@@ -136,7 +137,7 @@ void main() {
               (tester) => withShot(tester, size, (s) async {
                     tester.view.physicalSize = Size(w, w < 1200 ? 800 : 900);
                     await tester.runAsync(
-                        () => s.h.handler.playQueue(s.seed.trackIds, 3));
+                        () => s.h.handler.playQueue([for (final i in s.seed.trackIds) QueueId(i)], 3));
                     await s.show(const AppShell());
                     await s.expectShot('shell_wide_${w.round()}');
                   }));

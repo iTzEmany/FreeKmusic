@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
@@ -30,7 +31,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 6);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids, 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     await _settle(tester);
 
@@ -41,7 +42,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     // An import adds a track and another one is removed, mid-drag.
-    h.handler.addToQueue(ids.first);
+    h.handler.addToQueue(QueueId(ids.first));
     await tester.runAsync(() => h.handler.removeFromQueue(4));
     await _settle(tester);
     await g.moveBy(const Offset(0, 80));
@@ -53,7 +54,7 @@ void main() {
     final order = h.handler.queueIds;
     expect(order.length, 6);
     expect(order.first, ids.first);
-    expect(order.indexOf(ids[1]), greaterThan(1), reason: 'Song 1 moved down');
+    expect(order.indexOf(QueueId(ids[1])), greaterThan(1), reason: 'Song 1 moved down');
 
     // The dragged entry vanishes mid-drag: the move is cancelled.
     final before = h.handler.queueIds;
@@ -77,13 +78,13 @@ void main() {
     final h = await Harness.create(tester, tracks: 6);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids.take(4).toList(), 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(4).toList()) QueueId(i)], 0));
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     await _settle(tester);
     expect(find.text('Prossimi'), findsOneWidget);
     expect(find.text('Prossimi in coda'), findsNothing);
 
-    h.handler.addToQueue(ids[4]);
+    h.handler.addToQueue(QueueId(ids[4]));
     await _settle(tester);
     expect(h.handler.userAhead, 1);
     expect(find.text('Prossimi in coda'), findsOneWidget);
@@ -114,11 +115,11 @@ void main() {
     final h = await Harness.create(tester, tracks: 6);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids.take(4).toList(), 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(4).toList()) QueueId(i)], 0));
     final sem = tester.ensureSemantics();
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
-    h.handler.addToQueue(ids[4]);
-    h.handler.addToQueue(ids[5]);
+    h.handler.addToQueue(QueueId(ids[4]));
+    h.handler.addToQueue(QueueId(ids[5]));
     await _settle(tester);
     expect(find.textContaining('5 brani', findRichText: true), findsOneWidget, reason: 'sheet header: everything after the current');
     expect(find.text('2 brani'), findsOneWidget, reason: 'block');
@@ -146,11 +147,11 @@ void main() {
     final h = await Harness.create(tester, tracks: 6);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids.take(3).toList(), 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(3).toList()) QueueId(i)], 0));
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
-    h.handler.addToQueue(ids[3]);
-    h.handler.addToQueue(ids[4]);
-    h.handler.addToQueue(ids[5]);
+    h.handler.addToQueue(QueueId(ids[3]));
+    h.handler.addToQueue(QueueId(ids[4]));
+    h.handler.addToQueue(QueueId(ids[5]));
     await _settle(tester);
     expect(h.handler.userAhead, 3);
 
@@ -184,12 +185,12 @@ void main() {
       final h = await Harness.create(tester, tracks: 6);
       final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
       final ids = [for (final t in rows) t.id];
-      await tester.runAsync(() => h.handler.playQueue(ids.take(4).toList(), 0));
+      await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(4).toList()) QueueId(i)], 0));
       await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())),
           extraOverrides: [
             if (similar) similarSeedProvider.overrideWith((_) => (title: 'Seed', loading: false)),
           ]);
-      h.handler.addToQueue(ids[4]);
+      h.handler.addToQueue(QueueId(ids[4]));
       await _settle(tester);
       final header = find.text(similar ? 'Simili a «Seed»' : 'Poi');
       expect(header, findsOneWidget);
@@ -208,9 +209,9 @@ void main() {
     final h = await Harness.create(tester, tracks: 6);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids.take(4).toList(), 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(4).toList()) QueueId(i)], 0));
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
-    h.handler.addToQueue(ids[4]);
+    h.handler.addToQueue(QueueId(ids[4]));
     await _settle(tester);
     expect(find.text('Poi'), findsOneWidget);
 
@@ -236,10 +237,10 @@ void main() {
     final h = await Harness.create(tester, tracks: 9);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids.take(5).toList(), 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(5).toList()) QueueId(i)], 0));
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     for (final id in ids.skip(5)) {
-      h.handler.addToQueue(id);
+      h.handler.addToQueue(QueueId(id));
     }
     await _settle(tester);
     expect(h.handler.userAhead, 4);
@@ -268,7 +269,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 6);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids.take(5).toList(), 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(5).toList()) QueueId(i)], 0));
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     await _settle(tester);
     final from = tester.getCenter(find.byIcon(Icons.drag_handle_rounded).at(0));
@@ -284,7 +285,7 @@ void main() {
     // Live again: a track added now shows up.
     final handles = find.byIcon(Icons.drag_handle_rounded);
     expect(handles, findsNWidgets(4));
-    h.handler.addToQueue(ids[5]);
+    h.handler.addToQueue(QueueId(ids[5]));
     await _settle(tester);
     expect(handles, findsNWidgets(5));
     await h.dispose(tester);
@@ -296,7 +297,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 20);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
-    await tester.runAsync(() => h.handler.playQueue([for (final t in rows) t.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final t in rows) QueueId(t.id)], 0));
     await h.pump(
       tester,
       MediaQuery(
@@ -333,7 +334,7 @@ void main() {
       final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
       final ids = [for (final t in rows) t.id];
       final titles = [for (final t in rows) t.title];
-      await tester.runAsync(() => h.handler.playQueue(ids.take(queue).toList(), 0));
+      await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(queue).toList()) QueueId(i)], 0));
       await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
       await _settle(tester);
       return (h, ids, titles);
@@ -364,8 +365,8 @@ void main() {
 
     testWidgets('undo of a block row puts it back in the block', (tester) async {
       final (h, ids, titles) = await setup(tester, tracks: 6, queue: 4);
-      h.handler.addToQueue(ids[4]);
-      h.handler.addToQueue(ids[5]);
+      h.handler.addToQueue(QueueId(ids[4]));
+      h.handler.addToQueue(QueueId(ids[5]));
       await _settle(tester);
       expect(h.handler.userAhead, 2);
       final before = h.handler.queueIds;
@@ -384,14 +385,14 @@ void main() {
       await tester.runAsync(() => h.handler.skipToNext());
       await _settle(tester);
       await undo(tester);
-      expect(h.handler.queueIds.indexOf(ids[1]), greaterThan(h.handler.currentIndex));
+      expect(h.handler.queueIds.indexOf(QueueId(ids[1])), greaterThan(h.handler.currentIndex));
       expect(tester.takeException(), isNull);
       await h.dispose(tester);
     });
 
     testWidgets('swiping one copy of a duplicated track leaves the other shown', (tester) async {
       final (h, ids, titles) = await setup(tester, queue: 4);
-      h.handler.addToQueue(ids[2]);
+      h.handler.addToQueue(QueueId(ids[2]));
       await _settle(tester);
       expect(find.text(titles[2]), findsNWidgets(2));
       await swipe(tester, titles[2]);

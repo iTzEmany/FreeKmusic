@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Characterization of what CodecoreAudioHandler PUBLISHES to the system
 // session: every `playbackState` and `mediaItem` emission, in order, in six
 // scenarios (start, skip, URL error, end of queue, radio dropping, remote
@@ -116,7 +117,7 @@ void main() {
   test('start: a queue loads, plays, reports its position', () async {
     final h = make();
     final rec = _Rec(h);
-    await h.playQueue(ids, 0);
+    await h.playQueue([for (final i in ids) QueueId(i)], 0);
     backend.stateC.add(BackendState.playing);
     backend.durC.add(const Duration(seconds: 200));
     backend.posC.add(const Duration(seconds: 1));
@@ -128,7 +129,7 @@ void main() {
 
   test('skip: next, then previous', () async {
     final h = make();
-    await h.playQueue(ids, 0);
+    await h.playQueue([for (final i in ids) QueueId(i)], 0);
     backend.stateC.add(BackendState.playing);
     await pumpEventQueue();
     final rec = _Rec(h);
@@ -152,7 +153,7 @@ void main() {
         duration: const Duration(minutes: 3)));
     final h = make(online: online, preparer: preparer);
     final rec = _Rec(h);
-    await h.playQueue([vid, ids[0]], 0);
+    await h.playQueue([vid, QueueId(ids[0])], 0);
     await pumpEventQueue();
     await rec.stop();
     final reasons = failures.map((f) => f.reason.name).toList();
@@ -162,7 +163,7 @@ void main() {
 
   test('end of queue: the last track completes', () async {
     final h = make();
-    await h.playQueue(ids, 2);
+    await h.playQueue([for (final i in ids) QueueId(i)], 2);
     backend.stateC.add(BackendState.playing);
     await pumpEventQueue();
     final rec = _Rec(h);
@@ -193,7 +194,7 @@ void main() {
 
   test('remote Jam: attach, status changes, detach', () async {
     final h = make();
-    await h.playQueue(ids, 0);
+    await h.playQueue([for (final i in ids) QueueId(i)], 0);
     backend.stateC.add(BackendState.playing);
     await pumpEventQueue();
     final rec = _Rec(h);

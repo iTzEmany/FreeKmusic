@@ -1,5 +1,5 @@
 import 'shuffle_plus_controller.dart';
-import '../../data/repositories/track_kinds.dart';
+import '../../core/audio/queue_id.dart';
 
 /// Why Shuffle+ is not suggesting right now (null: it is, or it is off).
 enum ShufflePlusBlock { jam, shortList, noTool, metered, stopped, online, radio }
@@ -24,9 +24,9 @@ ShufflePlusBlock? plusAllowed({
   }
   // Online songs seed Shuffle+ like library ones (an album or playlist page, R-18):
   // only a short all-online list (a search pick) stays blocked.
-  final enough = localCount + queueIds.where(isOnlineId).length >=
+  final enough = localCount + queueIds.where((i) => QueueId(i).isOnline).length >=
       ShufflePlusController.minSourceSize;
-  if (!enough && queueIds.every(isOnlineId)) {
+  if (!enough && queueIds.every((i) => QueueId(i).isOnline)) {
     return ShufflePlusBlock.online;
   }
   if (!enough) {

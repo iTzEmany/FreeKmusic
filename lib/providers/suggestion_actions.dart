@@ -12,6 +12,7 @@ import 'library_add_providers.dart';
 import 'pending_playlist_adds.dart';
 import 'player_providers.dart';
 import 'shuffle_plus_providers.dart';
+import '../core/audio/queue_id.dart';
 
 /// What [SuggestionActions.undo] needs to put a «Non mi piace» back.
 class DislikeUndo {
@@ -68,7 +69,7 @@ class SuggestionActions {
   /// Starts the download (the song joins the library when it arrives) or, with
   /// the file already cached, adds it at once. Null: no such entry; true: added at once.
   Future<bool?> downloadEntry(int id) async {
-    final r = online?[id]?.result;
+    final r = online?[QueueId(id)]?.result;
     if (r == null) return null;
     log.setOutcome(r.id, SuggestionOutcome.downloaded);
     return download(r);
@@ -77,7 +78,7 @@ class SuggestionActions {
   /// Downloads it and adds it to every playlist of [playlistIds] when the file is ready (at once
   /// if cached). Null: no such entry; true: added at once.
   Future<bool?> addToPlaylist(int id, List<int> playlistIds) async {
-    final r = online?[id]?.result;
+    final r = online?[QueueId(id)]?.result;
     if (r == null) return null;
     log.setOutcome(r.id, SuggestionOutcome.downloaded);
     return download(r, tag: addToPlaylistTag(playlistIds));
@@ -85,14 +86,14 @@ class SuggestionActions {
 
   /// «Non mi piace» on the queue entry [queueId]: see [dislikeResult].
   Future<DislikeUndo> dislikeTrack(int queueId) async {
-    final r = online?[queueId]?.result;
+    final r = online?[QueueId(queueId)]?.result;
     return r == null
         ? DislikeUndo()
         : dislikeResult(r, artist: false, queueId: queueId);
   }
 
   Future<DislikeUndo> dislikeArtist(int queueId) async {
-    final r = online?[queueId]?.result;
+    final r = online?[QueueId(queueId)]?.result;
     return r == null
         ? DislikeUndo()
         : dislikeResult(r, artist: true, queueId: queueId);
@@ -132,7 +133,7 @@ class SuggestionActions {
     final ids = {
       ?queueId,
       for (final id in queueIds())
-        if (online?[id] case final e?
+        if (online?[QueueId(id)] case final e?
             when e.suggested &&
                 (artist
                     ? suggestionArtistKey(e.result) == key
@@ -169,12 +170,12 @@ class SuggestionActions {
       // Shuffle+ forgets entries the user took out: register the song again
       // (a new id, same data and suggested flag).
       final en = e.entry;
-      if (online != null && en != null && online![id] == null) {
+      if (online != null && en != null && online![QueueId(id)] == null) {
         id = online!.register(
           en.result,
           seedTitle: en.seedTitle,
           suggested: en.suggested,
-        );
+        ).value;
       }
       back.add(id);
       // The queue may have shrunk meanwhile.
@@ -201,7 +202,7 @@ class SuggestionActions {
             index: i,
             id: queue[i],
             wasCurrent: queue[i] == current,
-            entry: online?[queue[i]],
+            entry: online?[QueueId(queue[i])],
           ),
     ];
     for (final e in removed.where((e) => !e.wasCurrent)) {
@@ -224,10 +225,10 @@ final suggestionActionsProvider = Provider<SuggestionActions>((ref) {
     store: ref.watch(dislikeStoreProvider),
     download: (r, {tag}) =>
         ref.read(libraryAdderProvider).add(r, tag: tag),
-    removeQueueId: handler.removeQueueId,
-    queueIds: () => handler.queueIds,
-    currentQueueId: () => handler.currentQueueId,
-    insertAt: handler.insertAt,
+    removeQueueId: (id) => handler.removeQueueId(QueueId(id)),
+    queueIds: () => [for (final q in handler.queueIds) q.value],
+    currentQueueId: () => handler.currentQueueId?.value,
+    insertAt: (index, id) => handler.insertAt(index, QueueId(id)),
     playIndex: handler.skipToQueueItem,
   );
 });

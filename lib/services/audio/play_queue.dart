@@ -25,6 +25,9 @@ class QueueState {
   final bool _currentFromUser;
 
   int? get currentId => _pos < 0 ? null : _items[_pos];
+
+  /// Every id the saved queue holds.
+  Set<int> get ids => {..._items};
 }
 
 /// Pure queue logic. [items] is always the order the tracks will play in:

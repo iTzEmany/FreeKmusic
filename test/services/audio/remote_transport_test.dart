@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
@@ -94,7 +95,7 @@ void main() {
   });
 
   test('the notification shows the Jam while it is attached', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     handler.attachRemote(FakeRemote(playing));
     expect(handler.mediaItem.value!.title, 'Jam song');
     expect(handler.mediaItem.value!.artist, 'Band');
@@ -115,7 +116,7 @@ void main() {
   });
 
   test('the buttons go to the Jam and never to the local player', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     final loadedBefore = backend.loaded.length;
     final remote = FakeRemote(playing);
     handler.attachRemote(remote);
@@ -174,7 +175,7 @@ void main() {
   });
 
   test('local player events do not overwrite the Jam while attached', () async {
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     handler.attachRemote(FakeRemote(playing));
     backend.stateC.add(BackendState.paused);
     await settle();
@@ -183,7 +184,7 @@ void main() {
   });
 
   test('detaching gives the notification back to the local player', () async {
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     handler.attachRemote(FakeRemote(playing));
     handler.attachRemote(null);
     expect(handler.mediaItem.value!.title, 'b');

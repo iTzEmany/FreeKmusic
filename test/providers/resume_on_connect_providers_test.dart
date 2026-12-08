@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/platform.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -99,7 +100,7 @@ void main() {
       onError: (_) {},
     );
     if (queue) {
-      await handler.playQueue([id], 0);
+      await handler.playQueue([QueueId(id)], 0);
       await handler.pause();
     }
     final store = await SettingsStore.open();

@@ -38,7 +38,7 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
         ref.watch(liveCurrentTrackProvider).value ??
         ref.watch(currentTrackProvider).value;
     // A streamed track shows the info of its shadow row (real id).
-    final info = track != null && isOnlineId(track.id)
+    final info = track != null && track.queueId.isOnline
         ? ref.watch(currentShadowRowProvider)
         : track;
     // The lyrics page reads a streamed track on its shadow row too.
@@ -62,7 +62,7 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
         info == null
             // A streamed track waits for its row (D-350); nothing for a radio or no track.
             ? track == null ||
-                      ref.watch(onlineEntriesProvider)?.isRadioId(track.id) ==
+                      ref.watch(onlineEntriesProvider)?.isRadioId(QueueId(track.id)) ==
                           true
                   ? const SizedBox.shrink()
                   : ListView(

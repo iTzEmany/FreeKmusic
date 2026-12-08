@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:codecore/ui/widgets/mini_player.dart';
@@ -21,7 +22,7 @@ Future<void> _endedQueue(WidgetTester t, Harness h) async {
   final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
   final ids = [for (final r in rows!) r.id];
   await t.runAsync(() async {
-    await h.handler.playQueue(ids, 0);
+    await h.handler.playQueue([for (final i in ids) QueueId(i)], 0);
     for (var i = 0; i < ids.length; i++) {
       await h.handler.skipToNext();
     }
@@ -68,7 +69,7 @@ void main() {
     final h = await Harness.create(t, tracks: 3);
     await t.runAsync(() async {
       final rows = await h.db.select(h.db.tracks).get();
-      await h.handler.playQueue([rows.first.id], 0);
+      await h.handler.playQueue([QueueId(rows.first.id)], 0);
       await h.handler.skipToNext();
       await (h.db.delete(h.db.tracks)..where((r) => r.id.equals(rows.first.id))).go();
     });

@@ -1,7 +1,7 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:codecore/data/repositories/track_kinds.dart';
 
 YtResult result(String id) => YtResult(
   id: id,
@@ -20,8 +20,8 @@ void main() {
     e.forget(b);
     final c = e.register(result('c'));
     expect({a, b, c}.length, 3);
-    expect([a, b, c].every(isOnlineId), isTrue);
-    expect(isOnlineId(5), isFalse);
+    expect([a, b, c].every((i) => QueueId(i.value).isOnline), isTrue);
+    expect(QueueId(5).isOnline, isFalse);
     expect(e[b], isNull);
     expect(e[a]!.result.id, 'a');
   });
@@ -42,7 +42,7 @@ void main() {
   });
 
   test('trackOf of an unknown id is null', () {
-    expect(OnlineEntries().trackOf(-7), isNull);
+    expect(OnlineEntries().trackOf(QueueId(-7)), isNull);
   });
 
   test(
@@ -67,7 +67,7 @@ void main() {
     final l1 = e.registerLan(s);
     final l2 = e.registerLan(s);
     expect({a, l1, l2}.length, 3);
-    expect(isOnlineId(l1), isTrue);
+    expect(QueueId(l1.value).isOnline, isTrue);
     expect(e.isLanId(l1), isTrue);
     expect(e.isLanId(a), isFalse);
     expect(e.lanOf(l1), same(s));
@@ -76,6 +76,6 @@ void main() {
     e.forget(l1);
     expect(e.lanOf(l1), isNull);
     expect(e.trackOf(l1), isNull);
-    expect(e.registerLan(s), lessThan(l2));
+    expect(e.registerLan(s).value, lessThan(l2.value));
   });
 }

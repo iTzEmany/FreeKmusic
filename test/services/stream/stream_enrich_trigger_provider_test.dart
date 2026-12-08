@@ -57,7 +57,7 @@ void main() {
   test('a row that arrives while paused (no position tick) enriches it', () async {
     final row = await rig.add(kind: kStreamKind, path: 'youtube:v1');
     final id = online.register(result());
-    cur.add(track(id));
+    cur.add(track(id.value));
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(rig.chain.calls, 0);
     online.bindRow(id, row);
@@ -69,10 +69,10 @@ void main() {
 
   test('an entry without a row and a radio enrich nothing', () async {
     final id = online.register(result());
-    await play(track(id));
+    await play(track(id.value));
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final radio = online.registerRadio(const RadioStation(id: 'r', name: 'R', streamUrl: 'http://x'));
-    cur.add(track(radio));
+    cur.add(track(radio.value));
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(rig.chain.calls, 0);
   });

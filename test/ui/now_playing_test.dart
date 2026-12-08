@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -61,7 +62,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     final ids = rows!.map((t) => t.id).toList();
-    await tester.runAsync(() => h.handler.playQueue(ids, 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
     await h.pump(tester, const NowPlayingScreen());
     expect(find.text('Song 0'), findsOneWidget);
     expect(find.text('Artist'), findsOneWidget);
@@ -106,7 +107,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 1);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen(), extraOverrides: [
       if (voice) karaokeButtonVisibleProvider.overrideWithValue(true),
       if (bypass) karaokeBypassProvider.overrideWithValue(true),
@@ -120,7 +121,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 1);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen(desktop: true));
     await _settle(tester);
     expect(tester.takeException(), isNull);
@@ -207,7 +208,7 @@ void main() {
           .write(TracksCompanion(title: Value(longTitle))),
     );
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen());
     await _settle(tester);
     expect(find.widgetWithText(MarqueeText, longTitle), findsOneWidget);
@@ -221,7 +222,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen());
     h.handler.setPlayContext(PlayContextKind.album.index, 'Album 0');
     await tester.pump(const Duration(milliseconds: 300));
@@ -238,7 +239,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     // Open Now Playing from the mini-player (tap on the title).
@@ -262,7 +263,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen());
     expect(
       find.descendant(
@@ -283,7 +284,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen());
     final scaffold = tester.widget<Scaffold>(
       find
@@ -307,7 +308,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(
       tester,
       const NowPlayingScreen(),
@@ -339,7 +340,7 @@ void main() {
       addTearDown(tester.view.reset);
       final h = await Harness.create(tester, tracks: 2);
       final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-      await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+      await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
       await h.pump(
         tester,
         const NowPlayingScreen(),
@@ -429,7 +430,7 @@ void main() {
       );
       final h = await Harness.create(tester, tracks: 2);
       final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-      await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+      await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
       await h.pump(tester, const AppShell());
       await _settle(tester);
       await tester.tap(find.text('Song 0').last);
@@ -468,7 +469,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     await tester.tap(find.text('Song 0').last);
@@ -499,7 +500,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, NowPlayingScreen(desktop: desktop));
     return h;
   }
@@ -511,7 +512,7 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     final w = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => w.db.select(w.db.tracks).get());
-    await tester.runAsync(() => w.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => w.handler.playQueue([QueueId(rows!.first.id)], 0));
     await w.pump(tester, const NowPlayingScreen(desktop: true));
     expect(find.byType(RingProgress), findsNothing);
     expect(find.byType(SeekBar), findsOneWidget);
@@ -551,7 +552,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen(desktop: true));
     final button = tester.getRect(find.byTooltip('Altre azioni'));
     await tester.tap(find.byTooltip('Altre azioni'));
@@ -578,7 +579,7 @@ void main() {
       );
       return r;
     }))!;
-    await tester.runAsync(() => h.handler.playQueue([row.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(row.id)], 0));
     await h.pump(tester, const NowPlayingScreen());
     await tester.tap(find.byTooltip('Aggiungi ai preferiti'));
     await _settle(tester);
@@ -643,7 +644,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     await tester.runAsync(
-      () => h.handler.playQueue(rows!.map((t) => t.id).toList(), 0),
+      () => h.handler.playQueue([for (final i in rows!.map((t) => t.id).toList()) QueueId(i)], 0),
     );
     await h.pump(tester, const NowPlayingScreen());
     final cards = tester.getRect(find.byType(UpNextCard));
@@ -735,7 +736,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen());
     Future<bool> favorite() async => (await tester.runAsync(
       () => (h.db.select(h.db.tracks)..where((r) => r.id.equals(rows!.first.id))).getSingle(),
@@ -757,7 +758,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 1);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(
       tester,
       Scaffold(

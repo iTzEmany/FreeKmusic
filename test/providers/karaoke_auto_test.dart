@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -237,7 +238,7 @@ void main() {
     final t = _T();
     final s = await setup(t);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing more must happen
       expect(s.sep.inputs, isEmpty);
       setKaraoke(s.c, true);
@@ -251,7 +252,7 @@ void main() {
     final t = _T();
     final s = await setup(t, on: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await until(() => s.sep.inputs.isNotEmpty);
     });
     expect(s.sep.inputs, ['${tmp.path}/t0.mp3']);
@@ -270,7 +271,7 @@ void main() {
       await (h.db.update(h.db.tracks)..where((r) => r.id.equals(rows[0].id)))
           .write(TracksCompanion(path: Value(f.path)));
       // Restored, not playing: loaded and paused.
-      await h.handler.playQueue([rows[0].id], 0);
+      await h.handler.playQueue([QueueId(rows[0].id)], 0);
       await h.handler.pause();
     });
     final c = ProviderContainer(
@@ -299,9 +300,9 @@ void main() {
     final t = _T();
     final s = await setup(t, on: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await until(() => s.sep.inputs.length == 1);
-      await s.h.handler.playQueue([s.ids[1]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[1])], 0);
       await until(() => s.sep.inputs.length == 2);
     });
     expect(s.sep.inputs.last, '${tmp.path}/t1.mp3');
@@ -312,7 +313,7 @@ void main() {
     final t = _T();
     final s = await setup(t, metered: true, modelMissing: true, on: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
       expect(s.sep.inputs, isEmpty);
       s.c.read(karaokeConfirmedProvider.notifier).add(s.keys[0]);
@@ -327,7 +328,7 @@ void main() {
     final s = await setup(t, modelMissing: true, on: true);
     await t.runAsync(() async {
       await s.svc.deleteModels();
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await Future<void>.delayed(const Duration(milliseconds: 400)); // negative wait: nothing more must happen
       expect(s.sep.inputs, isEmpty);
       setKaraoke(s.c, false);
@@ -343,11 +344,11 @@ void main() {
     final t = _T();
     final s = await setup(t, on: true, missing: {1});
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0], s.ids[4]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0]), QueueId(s.ids[4])], 0);
       s.h.handler
-        ..addToQueue(s.ids[1])
-        ..addToQueue(s.ids[2])
-        ..addToQueue(s.ids[3]);
+        ..addToQueue(QueueId(s.ids[1]))
+        ..addToQueue(QueueId(s.ids[2]))
+        ..addToQueue(QueueId(s.ids[3]));
       await until(() => s.sep.inputs.length >= 3);
       await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
     });
@@ -362,8 +363,8 @@ void main() {
     final t = _T();
     final s = await setup(t, metered: false, modelMissing: true, on: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
-      s.h.handler.addToQueue(s.ids[1]);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
+      s.h.handler.addToQueue(QueueId(s.ids[1]));
       s.c.read(karaokeConfirmedProvider.notifier).add(s.keys[0]);
       await until(() => s.sep.inputs.isNotEmpty);
       await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
@@ -378,8 +379,8 @@ void main() {
       final t = _T();
       final s = await setup(t, on: true);
       await t.runAsync(() async {
-        await s.h.handler.playQueue([s.ids[0]], 0);
-        s.h.handler.addToQueue(s.ids[1]);
+        await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
+        s.h.handler.addToQueue(QueueId(s.ids[1]));
         await until(() => s.sep.inputs.length == 2);
         await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing more must happen
       });
@@ -399,10 +400,10 @@ void main() {
     final t = _T();
     final s = await setup(t, on: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await until(() => s.sep.inputs.length == 1);
       s.sep.hold = true;
-      s.h.handler.addToQueue(s.ids[1]);
+      s.h.handler.addToQueue(QueueId(s.ids[1]));
       await until(() => s.sep.inputs.length == 2);
       setKaraoke(s.c, false);
       await until(() => s.sep.cancels == 1);
@@ -418,8 +419,8 @@ void main() {
     final t = _T();
     final s = await setup(t, on: true, hold: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
-      s.h.handler.addToQueue(s.ids[1]);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
+      s.h.handler.addToQueue(QueueId(s.ids[1]));
       await until(() => s.sep.inputs.length == 1);
       setKaraoke(s.c, false);
       await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait: nothing more must happen
@@ -438,10 +439,10 @@ void main() {
       final t = _T();
       final s = await setup(t, on: true);
       await t.runAsync(() async {
-        await s.h.handler.playQueue([s.ids[0]], 0);
+        await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
         await until(() => s.sep.inputs.length == 1);
         s.sep.hold = true;
-        s.h.handler.addToQueue(s.ids[1]);
+        s.h.handler.addToQueue(QueueId(s.ids[1]));
         await until(() => s.sep.inputs.length == 2);
         final r = await s.svc
             .mixFor(s.keys[0], 0)
@@ -460,13 +461,13 @@ void main() {
     final t = _T();
     final s = await setup(t, on: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await until(() => s.sep.inputs.length == 1);
       s.sep.hold = true;
-      s.h.handler.addToQueue(s.ids[1]);
+      s.h.handler.addToQueue(QueueId(s.ids[1]));
       await until(() => s.sep.inputs.length == 2);
-      await s.h.handler.playQueue([s.ids[2]], 0);
-      s.h.handler.addToQueue(s.ids[1]);
+      await s.h.handler.playQueue([QueueId(s.ids[2])], 0);
+      s.h.handler.addToQueue(QueueId(s.ids[1]));
       await until(() => s.sep.inputs.length == 3);
       s.sep.hold = false;
       s.sep.release();
@@ -486,7 +487,7 @@ void main() {
       clock: () => DateTime.now().add(const Duration(hours: 1)),
     );
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       await until(() => s.sep.inputs.length == 1);
       await Future<void>.delayed(const Duration(milliseconds: 200)); // negative wait: nothing more must happen
       await s.svc.expire();
@@ -501,8 +502,8 @@ void main() {
     final t = _T();
     final s = await setup(t, on: true);
     await t.runAsync(() async {
-      await s.h.handler.playQueue([s.ids[0]], 0);
-      s.h.handler.addToQueue(s.ids[1]);
+      await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
+      s.h.handler.addToQueue(QueueId(s.ids[1]));
       await until(() => s.sep.inputs.length == 2);
       await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing more must happen
     });

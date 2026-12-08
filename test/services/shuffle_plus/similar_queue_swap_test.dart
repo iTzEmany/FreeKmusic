@@ -82,7 +82,7 @@ void main() {
     seedVideoId: 's',
     register: (r, t) async {
       registered.add(r.id);
-      return online.register(r, seedTitle: t, suggested: true);
+      return online.register(r, seedTitle: t, suggested: true).value;
     },
     onSuggested: (r, t) => suggested.add(r.id),
     onClosed: () => closed++,
@@ -126,7 +126,7 @@ void main() {
   Future<int> seed() async {
     final id = online.register(_r('s'));
     await handler.playQueue([id], 0);
-    return id;
+    return id.value;
   }
 
   test('swap == null: the first block is `block` songs, untouched', () async {

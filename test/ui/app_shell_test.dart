@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart';
@@ -103,7 +104,7 @@ void main() {
     addTearDown(t.view.reset);
     final h = await Harness.create(t, tracks: 3);
     final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
-    await t.runAsync(() => h.handler.playQueue([for (final r in rows!) r.id], 0));
+    await t.runAsync(() => h.handler.playQueue([for (final r in rows!) QueueId(r.id)], 0));
     await h.pump(t, const AppShell());
     await _settle(t);
     await t.tap(find.byIcon(Icons.queue_music_rounded).last); // the panel starts closed
@@ -395,7 +396,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     expect(find.byType(NavigationRail), findsNothing);
@@ -432,7 +433,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     expect(find.byType(SidePanelView), findsNothing);
@@ -504,7 +505,7 @@ void main() {
     _phone(tester);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     // The InkWell's own Focus sits right above its MouseRegion.
@@ -991,7 +992,7 @@ void main() {
     _phone(t);
     final h = await Harness.create(t, tracks: 2);
     final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
-    await t.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await t.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(t, const AppShell());
     await _settle(t);
     expect(find.byType(MiniPlayer), findsOneWidget);
@@ -1038,7 +1039,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-    await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     Finder inBar(Finder f) =>

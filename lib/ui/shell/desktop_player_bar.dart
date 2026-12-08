@@ -155,7 +155,7 @@ class _TrackInfo extends ConsumerWidget {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
     final radio = radioOfTrack(ref, track);
-    final fav = isOnlineId(track.id)
+    final fav = track.queueId.isOnline
         ? ref.watch(currentShadowRowProvider)
         : track;
     final onAir = radio == null ? null : ref.watch(onAirProvider).value;

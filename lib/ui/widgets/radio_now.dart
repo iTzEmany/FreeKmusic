@@ -14,15 +14,16 @@ import '../screens/radio/radio_labels.dart';
 import '../screens/radio/radio_station_sheet.dart';
 import '../theme/app_theme.dart' show ccIconDensity;
 import '../theme/tokens.dart';
+import '../../core/audio/queue_id.dart';
 
 /// The station behind [track], or null when it is not a radio entry.
 /// Watches the registry, so a screen rebuilds if the entry changes.
 RadioStation? radioOfTrack(WidgetRef ref, Track track) =>
-    track.trackKind == TrackKind.online ? ref.watch(onlineEntriesProvider)?.radioOf(track.id)?.station : null;
+    track.trackKind == TrackKind.online ? ref.watch(onlineEntriesProvider)?.radioOf(QueueId(track.id))?.station : null;
 
 /// Same, for code that only reads (menus).
 RadioStation? radioOfTrackRead(WidgetRef ref, Track track) =>
-    track.trackKind == TrackKind.online ? ref.read(onlineEntriesProvider)?.radioOf(track.id)?.station : null;
+    track.trackKind == TrackKind.online ? ref.read(onlineEntriesProvider)?.radioOf(QueueId(track.id))?.station : null;
 
 /// What the screens write for a station: the title on air (or the name) and
 /// the line below it (the name when something is on air, else «In diretta»).

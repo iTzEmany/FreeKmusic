@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:drift/drift.dart' show Value;
@@ -25,7 +26,7 @@ void main() {
       await t.runAsync(() => h.db.update(h.db.tracks).write(const TracksCompanion(kind: Value(kStreamKind))));
     }
     final rows = await t.runAsync(() => h.db.select(h.db.tracks).get());
-    await t.runAsync(() => h.handler.playQueue([for (final r in rows!) r.id], 0));
+    await t.runAsync(() => h.handler.playQueue([for (final r in rows!) QueueId(r.id)], 0));
     await h.pump(
       t,
       const Scaffold(

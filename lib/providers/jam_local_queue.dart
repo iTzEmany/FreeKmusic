@@ -11,6 +11,7 @@ import '../services/audio/resume_point.dart' show isPastEnd;
 import 'player_providers.dart';
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart' show ShuffleMode;
+import '../core/audio/queue_id.dart';
 
 /// A guest's own queue from before the Jam (R-90), kept in memory and aside on disk,
 /// and put back when the Jam is left. A host keeps its queue: only the shuffle mode.
@@ -42,7 +43,7 @@ class JamLocalQueue {
     // audio_service extrapolates a playing position: past the track's end it is stale.
     if (isPastEnd(position, handler.currentTrack?.durationMs ?? 0)) position = Duration.zero;
     saved = (
-      ids: List.of(handler.queueIds),
+      ids: [for (final q in handler.queueIds) q.value],
       index: handler.currentIndex < 0 ? 0 : handler.currentIndex,
       position: position,
     );
@@ -121,7 +122,7 @@ class JamLocalQueue {
     }
     if (give != null) {
       try {
-        await handler?.restore(give.ids, give.index, give.position);
+        await handler?.restore([for (final i in give.ids) QueueId(i)], give.index, give.position);
       } on Object catch (e, st) {
         AppLog.w('jam: could not restore the local queue', e, st);
       }

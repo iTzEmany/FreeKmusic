@@ -14,6 +14,7 @@ import '../playlists/playlist_picker.dart';
 import 'now_playing_controls.dart' show npEdge;
 import '../../widgets/show_msg.dart';
 import '../../widgets/action_catalog.dart';
+import '../../../core/audio/queue_id.dart';
 
 /// «Suggerito · simile a «…»» with download, add to a playlist and «Non mi piace».
 class SuggestedInfo extends ConsumerWidget {
@@ -28,7 +29,7 @@ class SuggestedInfo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
-    final entry = ref.watch(onlineEntriesProvider)?[track.id];
+    final entry = ref.watch(onlineEntriesProvider)?[QueueId(track.id)];
     final seed = entry?.seedTitle;
     final actions = ref.read(suggestionActionsProvider);
     final key = entry?.result.indexKey;

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -122,7 +123,7 @@ void main() {
     final id = online.register(result('v1'));
     preparer.urls['youtube:v1'] = (Uri.parse('https://rr1.googlevideo.com/v1'), const {});
     final lines = await timingLines(() async {
-      await handler.playQueue([ids.first, id], 0);
+      await handler.playQueue([QueueId(ids.first), id], 0);
       backend.stateC.add(BackendState.completed);
       await settle();
       backend.stateC.add(BackendState.playing);
@@ -134,7 +135,7 @@ void main() {
 
   test('the first sound of a library track logs from=file', () async {
     final lines = await timingLines(() async {
-      await handler.playQueue([ids.first], 0);
+      await handler.playQueue([QueueId(ids.first)], 0);
       backend.stateC.add(BackendState.playing);
       backend.posC.add(const Duration(seconds: 1));
       await settle();
@@ -247,7 +248,7 @@ void main() {
   test('deleting the library file of a playing online entry takes the entry out too', () async {
     handler.libraryIdOf = (_) async => ids[1];
     final id = online.register(result('v1'));
-    await handler.playQueue([id, ids[0]], 0);
+    await handler.playQueue([id, QueueId(ids[0])], 0);
     expect(handler.currentTrack?.id, ids[1]);
     await handler.removeTracks({ids[1]});
     expect(handler.queueIds, [ids[0]]);
@@ -257,7 +258,7 @@ void main() {
   test('deleting the row an entry is bound to leaves the entry unbound, still in the queue', () async {
     final id = online.register(result('v1'));
     online.bindRow(id, ids[1]);
-    await handler.playQueue([ids[0], id], 0);
+    await handler.playQueue([QueueId(ids[0]), id], 0);
     await handler.removeTracks({ids[1]});
     expect(online[id]?.trackId, isNull);
     expect(handler.queueIds, [ids[0], id]);
@@ -291,7 +292,7 @@ void main() {
     final kept = ids.first;
     await TrackRepository(db).mergeStreamRow('youtube:v1', kept);
     expect(online[id]?.trackId, shadow);
-    handler.replaceQueueId(shadow, kept);
+    handler.replaceQueueId(QueueId(shadow), QueueId(kept));
     expect(online[id]?.trackId, kept, reason: 'the online entries follow');
     await listenTo(100);
     await settle();
@@ -304,7 +305,7 @@ void main() {
     await handler.playQueue([id], 0);
     await settle();
     expect(handler.currentTrack?.id, id);
-    expect(handler.replaceQueueId(id, ids[1]), isFalse);
+    expect(handler.replaceQueueId(id, QueueId(ids[1])), isFalse);
     expect(handler.currentTrack?.id, id);
     expect(handler.queueIds, [id]);
   });
@@ -315,10 +316,10 @@ void main() {
     await handler.playQueue([id], 0);
     await settle();
     final shadow = (await waitShadowRow(db)).id;
-    await handler.playQueue([shadow, ids[0]], 0);
+    await handler.playQueue([QueueId(shadow), QueueId(ids[0])], 0);
     await settle();
     await TrackRepository(db).mergeStreamRow('youtube:v1', ids[1]);
-    handler.replaceQueueId(shadow, ids[1]);
+    handler.replaceQueueId(QueueId(shadow), QueueId(ids[1]));
     expect(handler.queueIds, [ids[1], ids[0]]);
     await handler.skipToNext();
     await settle();
@@ -329,11 +330,11 @@ void main() {
   });
 
   test('replaceQueueId also follows the list playback started from, and the library track now playing', () async {
-    await handler.playQueue([ids[0]], 0);
+    await handler.playQueue([QueueId(ids[0])], 0);
     await settle();
     backend.stateC.add(BackendState.playing);
     await settle();
-    handler.replaceQueueId(ids[0], ids[1]);
+    handler.replaceQueueId(QueueId(ids[0]), QueueId(ids[1]));
     expect(handler.sourceIds, [ids[1]]);
     await listenTo(100);
     await settle();
@@ -341,11 +342,11 @@ void main() {
   });
 
   test('merging the library track now playing tells the listeners the new id', () async {
-    await handler.playQueue([ids[0]], 0);
+    await handler.playQueue([QueueId(ids[0])], 0);
     await settle();
     final seen = <int?>[];
     final sub = handler.currentTrackStream.listen((t) => seen.add(t?.id));
-    handler.replaceQueueId(ids[0], ids[1]);
+    handler.replaceQueueId(QueueId(ids[0]), QueueId(ids[1]));
     await settle();
     await sub.cancel();
     expect(seen, [ids[1]]);
@@ -354,7 +355,7 @@ void main() {
 
   test('resyncPreparer drops an entry downloaded after it was queued', () async {
     final e = [online.register(result('v1')), online.register(result('v2'))];
-    await handler.playQueue([ids[0], ...e], 0);
+    await handler.playQueue([QueueId(ids[0]), ...e], 0);
     await settle();
     expect(preparer.queues.last, ['youtube:v1', 'youtube:v2']);
     handler.libraryIdOf = (r) async => r.id == 'v2' ? ids[1] : null;
@@ -385,7 +386,7 @@ void main() {
   test('a row of kind 2 plays through the preparer with the key of its path', () async {
     final file = File('${dir.path}/x.m4a')..writeAsStringSync('x');
     final rowId = await TrackRepository(db).upsertStreamRow('youtube:v9', result('v9'), file);
-    await handler.playQueue([rowId], 0);
+    await handler.playQueue([QueueId(rowId)], 0);
     expect(preparer.asked, ['youtube:v9']);
     expect(backend.loaded.single, endsWith('youtube_v9.m4a'));
   });
@@ -393,7 +394,7 @@ void main() {
   test('a preparer that fails skips the entry; too many failures end in idle', () async {
     final bad = [for (final n in ['1', '2', '3', '4', '5']) online.register(result(n))];
     preparer.failing.addAll([for (final n in ['1', '2', '3', '4', '5']) 'youtube:$n']);
-    await handler.playQueue([...bad, ids[0]], 0);
+    await handler.playQueue([...bad, QueueId(ids[0])], 0);
     await settle();
     expect(failures.length, CodecoreAudioHandler.maxConsecutiveErrors); // D-679
     expect(failures.first.reason, PlaybackFailureReason.onlineUnavailable);
@@ -416,12 +417,12 @@ void main() {
     for (final k in cachedKeys) {
       preparer.cached['youtube:$k'] = File('${dir.path}/$k.m4a')..writeAsStringSync('x');
     }
-    return [for (final n in names) online.register(result(n))];
+    return [for (final n in names) online.register(result(n)).value];
   }
 
   test('offline: streams not in the cache are skipped, silently, to the next available one', () async {
     final q = offlineQueue(['1', '2', '3', '4', 'c1'], {'c1'});
-    await handler.playQueue(q, 0);
+    await handler.playQueue([for (final i in q) QueueId(i)], 0);
     await settle();
     expect(failures, isEmpty);
     expect(preparer.asked, ['youtube:c1']);
@@ -430,14 +431,14 @@ void main() {
 
   test('offline: no DNS or download is tried for a track the probe already knows is unreachable', () async {
     final q = offlineQueue(['1', 'c1'], {'c1'});
-    await handler.playQueue(q, 0);
+    await handler.playQueue([for (final i in q) QueueId(i)], 0);
     await settle();
     expect(preparer.asked, isNot(contains('youtube:1')));
   });
 
   test('offline with nothing available in the queue: one network failure, then idle', () async {
     final q = offlineQueue(['1', '2'], {});
-    await handler.playQueue(q, 0);
+    await handler.playQueue([for (final i in q) QueueId(i)], 0);
     await settle();
     expect(failures.single.reason, PlaybackFailureReason.networkUnavailable);
     expect(handler.playbackState.value.processingState, AudioProcessingState.idle);
@@ -446,7 +447,7 @@ void main() {
   test('offline with repeat all and nothing in the cache: one failure, no endless loop', () async {
     final q = offlineQueue(['1', '2', '3'], {});
     await handler.setRepeatMode(AudioServiceRepeatMode.all);
-    await handler.playQueue(q, 1);
+    await handler.playQueue([for (final i in q) QueueId(i)], 1);
     await settle();
     expect(failures.length, 1);
     expect(handler.playbackState.value.processingState, AudioProcessingState.idle);
@@ -455,7 +456,7 @@ void main() {
   test('offline with repeat one on [uncached, cached]: the cached one plays, no error', () async {
     final q = offlineQueue(['1', 'c2'], {'c2'});
     await handler.setRepeatMode(AudioServiceRepeatMode.one);
-    await handler.playQueue(q, 0);
+    await handler.playQueue([for (final i in q) QueueId(i)], 0);
     await settle();
     expect(failures, isEmpty);
     expect(handler.currentTrack?.id, q.last);
@@ -463,7 +464,7 @@ void main() {
 
   test('offline: Previous from the last of [cached, uncached, cached] reaches the first', () async {
     final q = offlineQueue(['c1', '2', 'c3'], {'c1', 'c3'});
-    await handler.playQueue(q, 2);
+    await handler.playQueue([for (final i in q) QueueId(i)], 2);
     await settle();
     await handler.skipToPrevious();
     await settle();
@@ -473,7 +474,7 @@ void main() {
 
   test('offline: Next with nothing available ahead keeps the playing track and says so once', () async {
     final q = offlineQueue(['c1', '2'], {'c1'});
-    await handler.playQueue(q, 0);
+    await handler.playQueue([for (final i in q) QueueId(i)], 0);
     await settle();
     final loaded = backend.loaded.length;
     await handler.skipToNext();
@@ -499,9 +500,9 @@ void main() {
     final q = offlineQueue(['1', 'c2'], {'c2'});
     final gate = Completer<bool>();
     preparer.isOnline = () => gate.future;
-    unawaited(handler.playQueue(q, 0));
+    unawaited(handler.playQueue([for (final i in q) QueueId(i)], 0));
     await settle();
-    await handler.playQueue([ids[0]], 0);
+    await handler.playQueue([QueueId(ids[0])], 0);
     gate.complete(false);
     await settle();
     expect(handler.currentTrack?.id, ids[0]);
@@ -510,7 +511,7 @@ void main() {
 
   test('the preparer gets the queue position of each stream, counted from the current track', () async {
     final s = [for (final n in ['1', '2', '3', '4', '5']) online.register(result(n))];
-    await handler.playQueue([ids[0], s[0], ids[1], s[1], s[2], s[3]], 0);
+    await handler.playQueue([QueueId(ids[0]), s[0], QueueId(ids[1]), s[1], s[2], s[3]], 0);
     await settle();
     expect(preparer.positions.last, [1, 3, 4, 5]);
   });
@@ -519,7 +520,7 @@ void main() {
     final id = online.register(result('v1'));
     preparer.failing.add('youtube:v1');
     preparer.failure = const YtException(YtErrorKind.unavailable, 'ERROR: Sign in to confirm your age');
-    await handler.playQueue([id, ids[0]], 0);
+    await handler.playQueue([id, QueueId(ids[0])], 0);
     await settle();
     expect(failures.single.reason, PlaybackFailureReason.ageRestricted);
   });
@@ -528,7 +529,7 @@ void main() {
     final id = online.register(result('v1'));
     preparer.failing.add('youtube:v1');
     preparer.failure = const YtException(YtErrorKind.unavailable);
-    await handler.playQueue([id, ids[0]], 0);
+    await handler.playQueue([id, QueueId(ids[0])], 0);
     await settle();
     expect(failures.single.reason, PlaybackFailureReason.onlineUnavailable);
   });
@@ -539,21 +540,21 @@ void main() {
     final rowId = await repo.upsertStreamRow('youtube:v9', result('v9'), file);
     preparer.failing.add('youtube:v9');
     preparer.failure = const YtException(YtErrorKind.unavailable, 'ERROR: [youtube] v9: Video unavailable');
-    await handler.playQueue([rowId, ids[0]], 0);
+    await handler.playQueue([QueueId(rowId), QueueId(ids[0])], 0);
     await settle();
     expect(gone, isEmpty, reason: 'a shadow row that is not saved');
     await repo.setSaved('youtube:v9', true);
-    await handler.playQueue([rowId, ids[0]], 0);
+    await handler.playQueue([QueueId(rowId), QueueId(ids[0])], 0);
     await settle();
     expect(gone.map((t) => t.id), [rowId]);
     preparer.failure = const YtException(YtErrorKind.unavailable, 'ERROR: Sign in to confirm your age');
-    await handler.playQueue([rowId, ids[0]], 0);
+    await handler.playQueue([QueueId(rowId), QueueId(ids[0])], 0);
     await settle();
     preparer.failure = const YtException(YtErrorKind.unavailable, "ERROR: [youtube] v9: This content isn't available, try again later.");
-    await handler.playQueue([rowId, ids[0]], 0);
+    await handler.playQueue([QueueId(rowId), QueueId(ids[0])], 0);
     await settle();
     preparer.failure = const YtException(YtErrorKind.network);
-    await handler.playQueue([rowId, ids[0]], 0);
+    await handler.playQueue([QueueId(rowId), QueueId(ids[0])], 0);
     await settle();
     expect(gone.length, 1);
   });
@@ -561,7 +562,7 @@ void main() {
   test('one failure skips to the next track', () async {
     final id = online.register(result('v1'));
     preparer.failing.add('youtube:v1');
-    await handler.playQueue([id, ids[0]], 0);
+    await handler.playQueue([id, QueueId(ids[0])], 0);
     await settle();
     expect(failures.single.reason, PlaybackFailureReason.onlineUnavailable);
     expect(handler.currentTrack?.id, ids[0]);
@@ -570,7 +571,7 @@ void main() {
   test('the next track still downloading at the end stays loading, then plays by itself', () async {
     final id = online.register(result('v2'));
     final gate = preparer.gates['youtube:v2'] = Completer<void>();
-    await handler.playQueue([ids[0], id], 0);
+    await handler.playQueue([QueueId(ids[0]), id], 0);
     backend.stateC.add(BackendState.completed);
     await settle();
     expect(handler.currentTrack?.id, id);
@@ -588,7 +589,7 @@ void main() {
 
   test('the player never sets a streamed track as the backend next track', () async {
     final id = online.register(result('v2'));
-    await handler.playQueue([ids[0], id], 0);
+    await handler.playQueue([QueueId(ids[0]), id], 0);
     await settle();
     expect(backend.nextCalls.whereType<String>(), isEmpty);
   });
@@ -607,7 +608,7 @@ void main() {
     final row = await shadowRow('s1');
     await handler.setNormalize(true);
     await handler.setTransition(TransitionMode.gapless);
-    await handler.playQueue([row, ids[1]], 0);
+    await handler.playQueue([QueueId(row), QueueId(ids[1])], 0);
     await settle();
     expect(backend.volumes.last, 1.0);
     expect(backend.seeks, isEmpty);
@@ -618,7 +619,7 @@ void main() {
 
   test('a shadow row played to its end keeps its bookmark untouched', () async {
     final row = await shadowRow('s2');
-    await handler.playQueue([row, ids[1]], 0);
+    await handler.playQueue([QueueId(row), QueueId(ids[1])], 0);
     await listenTo(100);
     backend.stateC.add(BackendState.completed);
     await settle();
@@ -698,7 +699,7 @@ void main() {
   test('the old track pauses while the file comes; A ending meanwhile does not skip B', () async {
     final id = online.register(result('v2'));
     final gate = preparer.gates['youtube:v2'] = Completer<void>();
-    await handler.playQueue([ids[0], id], 0);
+    await handler.playQueue([QueueId(ids[0]), id], 0);
     backend.playing = true;
     backend.stateC.add(BackendState.playing);
     await settle();
@@ -771,7 +772,7 @@ void main() {
   test('while a stream loads the position is 0 and the length the result\'s, not the old track\'s', () async {
     final id = online.register(result('v2'));
     final gate = preparer.gates['youtube:v2'] = Completer<void>();
-    await handler.playQueue([ids[0]], 0);
+    await handler.playQueue([QueueId(ids[0])], 0);
     final pos = <Duration>[], dur = <Duration?>[];
     final subs = [handler.positionStream.listen(pos.add), handler.durationStream.listen(dur.add)];
     final started = handler.playQueue([id], 0);
@@ -802,7 +803,7 @@ void main() {
   test('a failed cold restore stays on its track: no skip, no failure event (D-679)', () async {
     final bad = online.register(result('v1'));
     preparer.failing.add('youtube:v1');
-    await handler.restore([bad, ids[0]], 0, Duration.zero);
+    await handler.restore([bad, QueueId(ids[0])], 0, Duration.zero);
     await settle();
     expect(failures, isEmpty);
     expect(handler.queueIds, [bad, ids[0]]);
@@ -818,7 +819,7 @@ void main() {
     test('with a file after it, the queue stays on the stream row', () async {
       final s = await streamRow();
       preparer.isOnline = () async => false;
-      await handler.restore([s, ids[0]], 0, Duration.zero);
+      await handler.restore([QueueId(s), QueueId(ids[0])], 0, Duration.zero);
       await settle();
       expect(failures, isEmpty);
       expect(handler.currentIndex, 0);
@@ -829,7 +830,7 @@ void main() {
     test('alone, the track is not cleared and nothing is reported', () async {
       final s = await streamRow();
       preparer.isOnline = () async => false;
-      await handler.restore([s], 0, Duration.zero);
+      await handler.restore([QueueId(s)], 0, Duration.zero);
       await settle();
       expect(failures, isEmpty);
       expect(handler.currentIndex, 0);
@@ -840,7 +841,7 @@ void main() {
       final s = await streamRow();
       final gate = preparer.gates['youtube:v1'] = Completer<void>();
       preparer.failing.add('youtube:v1');
-      final r = handler.restore([s, ids[0]], 0, Duration.zero);
+      final r = handler.restore([QueueId(s), QueueId(ids[0])], 0, Duration.zero);
       await settle();
       await handler.play();
       gate.complete();
@@ -857,7 +858,7 @@ void main() {
       final bad = online.register(result('v1'));
       preparer.failing.add('youtube:v1');
       preparer.failure = down;
-      await handler.restore([bad, ids[0]], 0, Duration.zero);
+      await handler.restore([bad, QueueId(ids[0])], 0, Duration.zero);
       await settle();
       expect(failures, isEmpty);
       expect(handler.currentIndex, 0);
@@ -868,7 +869,7 @@ void main() {
       final bad = online.register(result('v1'));
       preparer.failing.add('youtube:v1');
       preparer.failure = down;
-      await handler.playQueue([bad, ids[0]], 0);
+      await handler.playQueue([bad, QueueId(ids[0])], 0);
       await settle();
       expect(failures, isEmpty);
       expect(handler.currentIndex, 1);
@@ -881,7 +882,7 @@ void main() {
       preparer.failing.add('youtube:v1');
       preparer.failure = down;
       final gate = preparer.gates['youtube:v1'] = Completer<void>();
-      final r = handler.playQueue([bad, ids[0]], 0);
+      final r = handler.playQueue([bad, QueueId(ids[0])], 0);
       await settle();
       await handler.pause();
       gate.complete();
@@ -897,7 +898,7 @@ void main() {
     final bad = online.register(result('v1'));
     preparer.failing.add('youtube:v1');
     final gate = preparer.gates['youtube:v1'] = Completer<void>();
-    final r = handler.playQueue([bad, ids[0]], 0);
+    final r = handler.playQueue([bad, QueueId(ids[0])], 0);
     await settle();
     await handler.pause();
     gate.complete();
@@ -909,7 +910,7 @@ void main() {
   });
 
   test('a cold restore whose current track is gone from the library stays quiet', () async {
-    await handler.restore([9999, ids[0]], 0, Duration.zero);
+    await handler.restore([QueueId(9999), QueueId(ids[0])], 0, Duration.zero);
     await settle();
     expect(failures, isEmpty);
     expect(backend.playing, isFalse);
@@ -918,18 +919,18 @@ void main() {
   test('replaceQueueId swaps a stream entry for a library track in place', () async {
     final s1 = online.register(result('v1'));
     final s2 = online.register(result('v2'));
-    await handler.playQueue([ids[0], s1, s2], 0);
-    expect(handler.replaceQueueId(s1, ids[1]), isTrue);
+    await handler.playQueue([QueueId(ids[0]), s1, s2], 0);
+    expect(handler.replaceQueueId(s1, QueueId(ids[1])), isTrue);
     expect(handler.queueIds, [ids[0], ids[1], s2]);
     // The entry now playing keeps streaming.
     await handler.skipToQueueItem(2);
     await settle();
-    expect(handler.replaceQueueId(s2, ids[1]), isFalse);
-    expect(handler.replaceQueueId(-99, ids[1]), isFalse);
+    expect(handler.replaceQueueId(s2, QueueId(ids[1])), isFalse);
+    expect(handler.replaceQueueId(QueueId(-99), QueueId(ids[1])), isFalse);
   });
 
   test('an entry missing from the registry is skipped as not in library', () async {
-    await handler.playQueue([-99, ids[0]], 0);
+    await handler.playQueue([QueueId(-99), QueueId(ids[0])], 0);
     await settle();
     expect(failures.single.reason, PlaybackFailureReason.notInLibrary);
     expect(handler.currentTrack?.id, ids[0]);
@@ -978,7 +979,7 @@ void main() {
   test('skipping from a loading stream to a local track clears the flag', () async {
     final id = online.register(result('v1'));
     preparer.gates['youtube:v1'] = Completer<void>();
-    unawaited(handler.playQueue([id, ids[0]], 0));
+    unawaited(handler.playQueue([id, QueueId(ids[0])], 0));
     await settle();
     expect(handler.loadingStream, isTrue);
     await handler.skipToNext();
@@ -1001,7 +1002,7 @@ void main() {
 
   test('insertAt and removeQueueId change the queue and tell the listeners', () async {
     final id = online.register(result('v2'));
-    await handler.playQueue([ids[0], ids[1]], 0);
+    await handler.playQueue([QueueId(ids[0]), QueueId(ids[1])], 0);
     var changes = 0;
     final sub = handler.queueChanges.listen((_) => changes++);
     handler.insertAt(1, id);

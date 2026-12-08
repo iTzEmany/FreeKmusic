@@ -216,7 +216,7 @@ void main() {
       );
       return row.id;
     }))!;
-    await t.runAsync(() => h.handler.playQueue([id], 0));
+    await t.runAsync(() => h.handler.playQueue([QueueId(id)], 0));
     await h.pump(t, const NowPlayingScreen());
     await _wait(t);
 

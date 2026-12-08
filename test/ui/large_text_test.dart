@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/ui/screens/history/history_screen.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
@@ -67,7 +68,7 @@ void main() {
       final h = await Harness.create(tester, tracks: 2);
       final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
       await tester.runAsync(
-          () => h.handler.playQueue(rows!.map((t) => t.id).toList(), 0));
+          () => h.handler.playQueue([for (final i in rows!.map((t) => t.id).toList()) QueueId(i)], 0));
       for (final lang in langs) {
         // The language is switched in place: the screen keeps what it loaded
         // and lays every text out again (the same texts as a fresh mount).

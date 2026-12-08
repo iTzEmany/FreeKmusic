@@ -659,7 +659,7 @@ void main() {
         final titles = await tester.runAsync(
           () async => [
             for (final id in h.handler.queueIds)
-              (await TrackRepository(h.db).getById(id))!.title,
+              (await TrackRepository(h.db).getById(id.value))!.title,
           ],
         );
         // The queue is what is shown (newest first) from the tapped one on (D-788).
@@ -809,7 +809,7 @@ void main() {
         final titles = await tester.runAsync(
           () async => [
             for (final id in h.handler.queueIds)
-              (await TrackRepository(h.db).getById(id))!.title,
+              (await TrackRepository(h.db).getById(id.value))!.title,
           ],
         );
         expect(titles, ['Middle episode', 'Oldest episode']);
@@ -922,7 +922,7 @@ void main() {
         final queued = await tester.runAsync(
           () async => [
             for (final id in h.handler.queueIds)
-              (await TrackRepository(h.db).getById(id))!.title,
+              (await TrackRepository(h.db).getById(id.value))!.title,
           ],
         );
         expect(queued, ['Middle episode', 'Oldest episode']);

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Goldens added by the «ui-fluida» safety net (38.6): they pin today's look of
 // Home on desktop, mini player + dock, and car mode at 100 % and 200 % text.
 // Linux only, like screens_golden_test.dart.
@@ -38,7 +39,7 @@ void main() {
   final clock = clockProvider.overrideWithValue(() => DateTime(2026, 1, 1, 14));
 
   testWidgets('home on desktop', (tester) => withGoldenShot(tester, ShotSize.desktop, (s) async {
-        await tester.runAsync(() => s.h.handler.playQueue(s.seed.trackIds.take(6).toList(), 2));
+        await tester.runAsync(() => s.h.handler.playQueue([for (final i in s.seed.trackIds.take(6).toList()) QueueId(i)], 2));
         await s.show(const AppShell(), extra: [clock]);
         await s.expectGolden('desktop_100_home.png');
       }));
@@ -46,7 +47,7 @@ void main() {
   for (final scale in const [1.0, 2.0]) {
     final tag = (scale * 100).round();
     testWidgets('mini player and dock at $tag %', (tester) => withGoldenShot(tester, ShotSize.phone, (s) async {
-          await tester.runAsync(() => s.h.handler.playQueue(s.seed.trackIds.take(6).toList(), 2));
+          await tester.runAsync(() => s.h.handler.playQueue([for (final i in s.seed.trackIds.take(6).toList()) QueueId(i)], 2));
           await s.show(const AppShell(), textScale: scale, extra: [clock]);
           // At 200 % the mini player overflows (pinned in
           // accessibility_characterization_test); drain it so the capture works.
@@ -55,7 +56,7 @@ void main() {
         }));
 
     testWidgets('car mode at $tag %', (tester) => withGoldenShot(tester, ShotSize.phone, (s) async {
-          await tester.runAsync(() => s.h.handler.playQueue(s.seed.trackIds.take(6).toList(), 2));
+          await tester.runAsync(() => s.h.handler.playQueue([for (final i in s.seed.trackIds.take(6).toList()) QueueId(i)], 2));
           await s.show(const CarModeScreen(), textScale: scale);
           await s.expectGolden('phone_${tag}_car_mode.png');
         }));

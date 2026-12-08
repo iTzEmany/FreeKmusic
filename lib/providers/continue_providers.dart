@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../core/constants.dart' show kEnableYoutube;
 import '../data/repositories/backup_queries.dart' show trackRefFor;
-import '../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind, isOnlineId;
+import '../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind, QueueId;
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/audio/online_entries.dart' show LanSource;
 import '../services/audio/play_queue.dart' show PlayRepeat;
@@ -229,7 +229,7 @@ class _HandlerPlayer implements ContinuePlayer {
   PlayerState read() {
     final h = _ref.read(audioHandlerProvider);
     return PlayerState(
-      ids: List.of(h.queueIds),
+      ids: [for (final q in h.queueIds) q.value],
       index: h.currentIndex < 0 ? 0 : h.currentIndex,
       position: h.playbackState.value.position,
       playing: h.isPlaying,
@@ -247,11 +247,11 @@ class _HandlerPlayer implements ContinuePlayer {
     final online = _ref.read(onlineEntriesProvider);
     final local = <int>[];
     for (final id in ids) {
-      if (!isOnlineId(id)) {
+      if (!QueueId(id).isOnline) {
         local.add(id);
         continue;
       }
-      final r = online?.entryOf(id)?.result; // a radio station has none
+      final r = online?.entryOf(QueueId(id))?.result; // a radio station has none
       if (r != null) {
         out[id] = TrackRef(
             streamKey: r.indexKey, title: r.title, artist: displayArtist(r), durationMs: r.duration?.inMilliseconds ?? 0);
@@ -282,9 +282,9 @@ class _HandlerPlayer implements ContinuePlayer {
     }
     final streams = <Future<void>>[
       for (final id in ids)
-        if (isOnlineId(id)) addStream(id, online?.entryOf(id)?.result.indexKey),
+        if (QueueId(id).isOnline) addStream(id, online?.entryOf(QueueId(id))?.result.indexKey),
     ];
-    final rows = await _ref.read(trackRepositoryProvider).getByIdsLight([for (final i in ids) if (!isOnlineId(i)) i]);
+    final rows = await _ref.read(trackRepositoryProvider).getByIdsLight([for (final i in ids) if (!QueueId(i).isOnline) i]);
     // Music files (kind 0) are served as they are; a saved stream only when downloaded; an episode never.
     for (final t in rows) {
       if (t.kind == kStreamKind) streams.add(addStream(t.id, keyOfStreamPath(t.path)));
@@ -296,13 +296,13 @@ class _HandlerPlayer implements ContinuePlayer {
   }
 
   @override
-  int registerLan(LanSource s) => _ref.read(onlineEntriesProvider)!.registerLan(s);
+  int registerLan(LanSource s) => _ref.read(onlineEntriesProvider)!.registerLan(s).value;
 
   @override
-  void forgetLan(int id) => _ref.read(onlineEntriesProvider)?.forget(id);
+  void forgetLan(int id) => _ref.read(onlineEntriesProvider)?.forget(QueueId(id));
 
   @override
-  set onLanFailed(void Function(int id)? f) => _ref.read(audioHandlerProvider).onLanFailed = f;
+  set onLanFailed(void Function(int id)? f) => _ref.read(audioHandlerProvider).onLanFailed = f == null ? null : (id) => f(id.value);
 
   @override
   Future<List<ContinueTrack>> resolve(List<TrackRef> refs) async {
@@ -317,7 +317,7 @@ class _HandlerPlayer implements ContinuePlayer {
       for (var i = 0; i < refs.length; i++)
         if (refs[i].streamKey case final key? when canStream && isStreamKey(key))
           ContinueOnline(online.register(streamResultOf(key,
-              title: refs[i].title, artist: refs[i].artist, durationMs: refs[i].durationMs)))
+              title: refs[i].title, artist: refs[i].artist, durationMs: refs[i].durationMs)).value)
         else if (local[i] case final id?)
           ContinueLocal(id)
         else
@@ -334,7 +334,7 @@ class _HandlerPlayer implements ContinuePlayer {
     h.setShuffleAndRepeat(shuffle: s.shuffle, repeat: s.repeat);
     h.setPlayContext(s.context?.kind, s.context?.name);
     h.forgetPlayOnRestore(); // a play() from before the start-up restore must not fire here
-    await h.restore(s.ids, s.index, s.position, userAhead: s.userAhead);
+    await h.restore([for (final i in s.ids) QueueId(i)], s.index, s.position, userAhead: s.userAhead);
     if (play) await h.play();
   }
 

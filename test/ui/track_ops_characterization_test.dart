@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Characterization (38.5, points 2-3): multi-track actions, favourites, the
 // queries that live in widgets (setLyrics, pathsById) and the rule that
 // tells a streamed entry from a library row. Whoever changes the behaviour
@@ -21,7 +22,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
-import 'package:codecore/data/repositories/track_kinds.dart';
 
 class _Lrclib implements LrclibClient {
   _Lrclib(this.result);
@@ -260,6 +260,6 @@ void main() {
       1: false,
       2147483647: false,
     };
-    table.forEach((id, online) => expect(isOnlineId(id), online, reason: 'id $id'));
+    table.forEach((id, online) => expect(QueueId(id).isOnline, online, reason: 'id $id'));
   });
 }

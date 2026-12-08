@@ -263,7 +263,7 @@ void main() {
       for (var i = 0; i < 100 && h.handler.queueIds.isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       }
-      return h.handler.queueIds.toList();
+      return [for (final q in h.handler.queueIds.toList()) q.value];
     }
 
     final byTitle = {

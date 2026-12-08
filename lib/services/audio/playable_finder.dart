@@ -197,7 +197,7 @@ class PlayableFinder {
       karaoke.clearNext();
       return found;
     }
-    final entry = online()?.entryOf(id);
+    final entry = online()?.entryOf(QueueId(id));
     final key = isStreamTrack(found.track) || isRemoteEpisode(found.track)
         ? entry?.result.indexKey ?? keyOfStreamPath(found.track.path)
         : null;
@@ -215,14 +215,14 @@ class PlayableFinder {
         !isRemoteEpisode(cur)) {
       return (track: cur, path: cur.path); // repeat one
     }
-    final entry = online()?.entryOf(id);
-    if (isOnlineId(id) && entry == null) return null; // radio or forgotten
+    final entry = online()?.entryOf(QueueId(id));
+    if (QueueId(id).isOnline && entry == null) return null; // radio or forgotten
     final libId = entry == null ? null : await downloadedId(entry.result);
     final lib = libId == null ? null : await tracks.getById(libId);
     if (lib != null) return (track: lib, path: lib.path);
     final track = entry == null
         ? await tracks.getById(id)
-        : online()?.trackOf(id);
+        : online()?.trackOf(QueueId(id));
     if (track == null) return null;
     if (!isStreamTrack(track) && !isRemoteEpisode(track)) {
       return (track: track, path: track.path);
@@ -252,21 +252,21 @@ Future<Set<int>> playableAmong(
   final onlineIds = <int>[];
   final plainIds = <int>[];
   for (final id in ids) {
-    if (!isOnlineId(id)) {
+    if (!QueueId(id).isOnline) {
       plainIds.add(id);
-    } else if (online?.entryOf(id) != null) {
+    } else if (online?.entryOf(QueueId(id)) != null) {
       onlineIds.add(id);
     }
   }
-  final downloaded = await downloadedIds([for (final id in onlineIds) online!.entryOf(id)!.result]);
+  final downloaded = await downloadedIds([for (final id in onlineIds) online!.entryOf(QueueId(id))!.result]);
   for (var i = 0; i < onlineIds.length; i++) {
     final id = onlineIds[i];
     if (downloaded[i] != null) {
       ok.add(id);
       continue;
     }
-    final track = online!.trackOf(id);
-    final res = online.entryOf(id)!.result;
+    final track = online!.trackOf(QueueId(id));
+    final res = online.entryOf(QueueId(id))!.result;
     if (track == null) continue;
     if ((!isStreamTrack(track) && !PlayableFinder.isRemoteEpisode(track)) || await hasFile(res.indexKey, res)) {
       ok.add(id);

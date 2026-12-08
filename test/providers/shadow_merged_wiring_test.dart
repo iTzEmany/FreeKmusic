@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -23,8 +24,8 @@ import 'package:flutter_test/flutter_test.dart';
 class _Handler implements CodecoreAudioHandler {
   final merged = <(int, int)>[];
   @override
-  bool replaceQueueId(int oldId, int newId) {
-    merged.add((oldId, newId));
+  bool replaceQueueId(QueueId oldId, QueueId newId) {
+    merged.add((oldId.value, newId.value));
     return true;
   }
 

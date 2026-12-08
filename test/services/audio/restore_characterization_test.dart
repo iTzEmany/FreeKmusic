@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Characterization of the resume path (PlaybackPersistence.flush + restore +
 // CodecoreAudioHandler.restore) as of today, defects included:
 //  - F-1300 (fixed in 191.5): the position of an ONLINE current entry is no longer saved against the library track that follows it.
@@ -43,9 +44,9 @@ void main() {
     ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
     vid = online.register(YtResult(
         id: 'v1', title: 'Song', channel: 'C', artists: const ['A'], album: 'B',
-        duration: const Duration(minutes: 3)));
+        duration: const Duration(minutes: 3))).value;
     radio = online.registerRadio(
-        const RadioStation(id: 'r', name: 'Radio r', streamUrl: 'http://radio.test/r'));
+        const RadioStation(id: 'r', name: 'Radio r', streamUrl: 'http://radio.test/r')).value;
     handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
         onError: (_) {}, online: online);
     persistence = PlaybackPersistence(handler, store);
@@ -57,7 +58,7 @@ void main() {
   });
 
   test('a mixed queue is saved without its online and radio entries', () async {
-    await handler.restore([ids[0], vid, ids[1], radio, ids[2]], 2, Duration.zero);
+    await handler.restore([QueueId(ids[0]), QueueId(vid), QueueId(ids[1]), QueueId(radio), QueueId(ids[2])], 2, Duration.zero);
     await persistence.flush();
     final s = store.readPlayback();
     expect(s.queueIds, ids);
@@ -76,7 +77,7 @@ void main() {
   });
 
   test('F-1300: the position of an online current is not saved against the next library track', () async {
-    await handler.restore([ids[0], vid, ids[1]], 1, Duration.zero);
+    await handler.restore([QueueId(ids[0]), QueueId(vid), QueueId(ids[1])], 1, Duration.zero);
     persistence.start();
     backend.posC.add(const Duration(seconds: 130)); // 2:10 into the online song
     await pumpEventQueue();
@@ -94,10 +95,10 @@ void main() {
   });
 
   test('F-1301: a queue of only online entries does not replace the last library queue', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await persistence.flush();
     expect(store.readPlayback().queueIds, ids);
-    await handler.restore([vid, radio], 0, Duration.zero);
+    await handler.restore([QueueId(vid), QueueId(radio)], 0, Duration.zero);
     await persistence.flush();
     expect(store.readPlayback().queueIds, ids); // the library queue survives
     final h2 = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
@@ -107,7 +108,7 @@ void main() {
   });
 
   test('F-1303: a pause saves the position at once, without waiting for the debounce', () async {
-    await handler.restore(ids, 0, Duration.zero);
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     persistence.start();
     await handler.play();
     backend.posC.add(const Duration(seconds: 77));

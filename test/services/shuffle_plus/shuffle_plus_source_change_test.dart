@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import '../../support/suggestion_gate_fake.dart';
@@ -22,7 +23,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/temp_dir.dart';
-import 'package:codecore/data/repositories/track_kinds.dart';
 
 class _Host implements ShuffleHost {
   _Host(this.queueIds, this.sourceIds);
@@ -219,7 +219,7 @@ void main() {
     gate.complete();
     await pause();
     expect(
-      host.queueIds.where(isOnlineId),
+      host.queueIds.where((i) => QueueId(i).isOnline),
       isEmpty,
       reason: 'nothing of the old list',
     );
@@ -308,7 +308,7 @@ void main() {
       newSource(quiet: true);
       gate.complete();
       await pause();
-      expect(host.queueIds.where(isOnlineId), isEmpty);
+      expect(host.queueIds.where((i) => QueueId(i).isOnline), isEmpty);
     },
   );
 

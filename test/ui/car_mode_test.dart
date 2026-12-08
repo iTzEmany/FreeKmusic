@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/ui/screens/car/car_mode_screen.dart';
@@ -42,7 +43,7 @@ void main() {
       _phone(tester, scale: scale);
       final h = await Harness.create(tester, tracks: 2);
       final ids = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!.map((t) => t.id).toList();
-      await tester.runAsync(() => h.handler.playQueue(ids, 0));
+      await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
       await h.pump(tester, const CarModeScreen());
       await _settle(tester);
       expect(find.text('Song 0'), findsOneWidget);

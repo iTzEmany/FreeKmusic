@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Baseline goldens of nine desktop screens at 1000, 1440 and 1920 px, plus a few
 // phone screens at 360 dp. Linux only.
 //   flutter test --update-goldens test/goldens/desktop_widths_golden_test.dart
@@ -53,7 +54,7 @@ Future<void> _home(Shot s, WidgetTester tester, String file) async {
       await (s.h.db.update(s.h.db.tracks)..where((t) => t.id.equals(id)))
           .write(TracksCompanion(resumePositionMs: const Value(60000), lastPlayedAt: Value(1000 + i)));
     }
-    await s.h.handler.playQueue(s.seed.trackIds.take(6).toList(), 2);
+    await s.h.handler.playQueue([for (final i in s.seed.trackIds.take(6).toList()) QueueId(i)], 2);
   });
   await s.show(const AppShell(), extra: [_clock]);
   await s.expectGolden(file);
@@ -130,7 +131,7 @@ final _screens = <String, _Screen>{
     await s.expectGolden(f);
   },
   'player': (s, t, f) async {
-    await t.runAsync(() => s.h.handler.playQueue(s.seed.trackIds, 12));
+    await t.runAsync(() => s.h.handler.playQueue([for (final i in s.seed.trackIds) QueueId(i)], 12));
     await s.show(const NowPlayingScreen());
     await s.expectGolden(f);
   },

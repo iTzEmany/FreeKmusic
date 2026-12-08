@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/services/audio/audio_backend.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -58,7 +59,7 @@ void main() {
     queue = PlayQueue();
     handler = CodecoreAudioHandler(backend, queue, TrackRepository(db),
         onError: failures.add, online: online)
-      ..onLanFailed = lanFailed.add;
+      ..onLanFailed = (id) => lanFailed.add(id.value);
   });
   tearDown(() async {
     await handler.dispose();
@@ -67,19 +68,19 @@ void main() {
 
   test('a LAN entry loads its exact uri and headers and is not persisted', () async {
     final id = online.registerLan(src('1'));
-    await handler.playQueue([id, libraryId], 0);
+    await handler.playQueue([id, QueueId(libraryId)], 0);
     final l = backend.loadedUris.single;
     expect(l.uri.toString(), 'http://192.168.1.5:8080/t/1');
     expect(l.headers, {'X-Token': 'tok1'});
     expect(backend.loaded, isEmpty);
     expect(handler.mediaItem.value!.title, 'Lan 1');
-    expect(savedQueue([id, libraryId], 0).ids, [libraryId]);
+    expect(savedQueue([id.value, libraryId], 0).ids, [libraryId]);
   });
 
   test('a load failure reports once and moves to the next track', () async {
     final bad = online.registerLan(src('bad'));
     backend.failing.add(src('bad').uri.toString());
-    await handler.playQueue([bad, libraryId], 0);
+    await handler.playQueue([bad, QueueId(libraryId)], 0);
     expect(lanFailed, [bad]);
     expect(failures.single.reason, PlaybackFailureReason.onlineUnavailable);
     expect(backend.loaded, ['/m/a.mp3']);
@@ -96,7 +97,7 @@ void main() {
     for (var i = 0; i < 4; i++) {
       backend.failing.add(src('d$i').uri.toString());
     }
-    await handler.playQueue([...ids, libraryId], 0);
+    await handler.playQueue([...ids, QueueId(libraryId)], 0);
     expect(lanFailed, ids);
     expect(backend.loaded, ['/m/a.mp3']);
     expect(backend.playing, isTrue);
@@ -104,7 +105,7 @@ void main() {
 
   test('a backend error while a LAN entry plays reports once and skips to the next', () async {
     final id = online.registerLan(src('1'));
-    await handler.playQueue([id, libraryId], 0);
+    await handler.playQueue([id, QueueId(libraryId)], 0);
     await handler.play();
     backend.stateC.add(BackendState.error);
     await pumpEventQueue();
@@ -125,7 +126,7 @@ void main() {
   });
 
   test('the playing track is paused before the LAN load', () async {
-    await handler.playQueue([libraryId], 0);
+    await handler.playQueue([QueueId(libraryId)], 0);
     await handler.play();
     backend.log.clear();
     final id = online.registerLan(src('1'));
@@ -147,12 +148,12 @@ void main() {
       for (var i = 0; i < n; i++) {
         backend.failing.add(src('x$i').uri.toString());
       }
-      return ids;
+      return [for (final q in ids) q.value];
     }
 
     test('a local entry plays and the host is tried once', () async {
       final l = await lans(3);
-      await handler.playQueue([l[0], l[1], l[2], libraryId, local2], 0);
+      await handler.playQueue([QueueId(l[0]), QueueId(l[1]), QueueId(l[2]), QueueId(libraryId), QueueId(local2)], 0);
       expect(backend.loaded, ['/m/a.mp3']);
       expect(backend.failedUris, 1);
       expect(lanFailed, l);
@@ -162,7 +163,7 @@ void main() {
       final l = await lans(3);
       queue.shuffle = true;
       queue.repeat = PlayRepeat.all;
-      await handler.playQueue([libraryId, l[0], libraryId, l[1], l[2], libraryId], 1);
+      await handler.playQueue([QueueId(libraryId), QueueId(l[0]), QueueId(libraryId), QueueId(l[1]), QueueId(l[2]), QueueId(libraryId)], 1);
       expect(backend.loaded, ['/m/a.mp3']);
       expect(backend.playing, isTrue);
       expect(backend.failedUris, 1);
@@ -170,7 +171,7 @@ void main() {
 
     test('an all-dead queue goes idle', () async {
       final l = await lans(3);
-      await handler.playQueue(l, 0);
+      await handler.playQueue([for (final i in l) QueueId(i)], 0);
       expect(backend.loaded, isEmpty);
       expect(handler.mediaItem.value, isNull);
       expect(backend.failedUris, 1);
@@ -178,7 +179,7 @@ void main() {
 
     test('manual Next from a failed entry kept paused moves on', () async {
       final l = await lans(2);
-      await handler.playQueue([libraryId, l[0], l[1], local2], 1);
+      await handler.playQueue([QueueId(libraryId), QueueId(l[0]), QueueId(l[1]), QueueId(local2)], 1);
       await handler.pause();
       await handler.skipToNext();
       expect(backend.loaded.last, '/m/b.mp3');

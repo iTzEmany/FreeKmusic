@@ -4,7 +4,8 @@ import '../../core/app_log.dart';
 import '../../core/pending_writes.dart';
 import '../../data/settings/settings_store.dart';
 import 'codecore_audio_handler.dart';
-import '../../data/repositories/track_kinds.dart';
+import 'resume_restorer.dart';
+import '../../core/audio/queue_id.dart';
 
 /// The queue as saved: online entries do not survive a restart, so they are
 /// dropped. [index] points to the current library track, or, when the current
@@ -19,19 +20,19 @@ import '../../data/repositories/track_kinds.dart';
 }) {
   final kept = [
     for (final id in ids)
-      if (!isOnlineId(id)) id,
+      if (!QueueId(id).isOnline) id,
   ];
   if (kept.isEmpty) return (ids: kept, index: 0, userAhead: 0);
   var at = 0;
   for (var i = 0; i < ids.length && i < index; i++) {
-    if (!isOnlineId(ids[i])) at++;
+    if (!QueueId(ids[i]).isOnline) at++;
   }
   var ahead = ids
       .skip(index + 1)
       .take(userAhead)
-      .where((id) => !isOnlineId(id))
+      .where((id) => !QueueId(id).isOnline)
       .length;
-  if (ahead > 0 && index < ids.length && isOnlineId(ids[index])) ahead--;
+  if (ahead > 0 && index < ids.length && QueueId(ids[index]).isOnline) ahead--;
   return (ids: kept, index: at.clamp(0, kept.length - 1), userAhead: ahead);
 }
 
@@ -67,24 +68,22 @@ class PlaybackPersistence {
       AppLog.w('jam: unreadable queue kept aside', e, st);
     }
     try {
-      _volume = s.volume;
-      await _handler.setVolume(s.volume);
-      // A copy with no queue (a host) carries only the shuffle mode.
-      final q = aside != null && aside.queue.queueIds.isNotEmpty ? aside.queue : s;
-      _handler.setShuffleAndRepeat(shuffle: aside?.queue.shuffle ?? s.shuffle, repeat: s.repeat);
-      if (q.queueIds.isNotEmpty) {
-        // The copy kept aside is the queue from before the Jam: same context as [s].
-        _handler.setPlayContext(s.contextKind, s.contextName);
+      final plan = RestorePlan(s, aside);
+      _volume = plan.volume;
+      await _handler.setVolume(plan.volume);
+      _handler.setShuffleAndRepeat(shuffle: plan.shuffle, repeat: plan.repeat);
+      if (plan.hasQueue) {
+        final q = plan.queue;
+        _handler.setPlayContext(plan.contextKind, plan.contextName);
         _position = Duration(milliseconds: q.positionMs); // start() may already run: a flush finds the restored place
-        await _handler.restore(q.queueIds, q.index, Duration(milliseconds: q.positionMs),
-            userAhead: q.userAhead);
-        final key = s.listKey;
+        await _handler.restore([for (final i in q.queueIds) QueueId(i)], q.index, _position, userAhead: q.userAhead);
+        final key = plan.listKey;
         if (key != null) applyListKey?.call(key, q.queueIds);
         if (aside != null) {
           await flush(); // the disk follows the queue now back
         }
       }
-      if (aside != null) applyPlus?.call(aside.plus);
+      if (plan.plus != null) applyPlus?.call(plan.plus!);
     } finally {
       _handler.forgetPlayOnRestore();
       await dropAside();
@@ -156,7 +155,7 @@ class PlaybackPersistence {
     if (_held) return;
     try {
       final ids = _handler.queueIds, cur = _handler.currentIndex < 0 ? 0 : _handler.currentIndex;
-      final q = savedQueue(ids, cur, userAhead: _handler.userAhead);
+      final q = savedQueue([for (final i in ids) i.value], cur, userAhead: _handler.userAhead);
       // Only online/radio entries: the last real queue stays on disk (F-1301), but volume, shuffle and repeat
       // are still saved. An EMPTY queue is saved as it is.
       if (ids.isNotEmpty && q.ids.isEmpty) {
@@ -176,7 +175,7 @@ class PlaybackPersistence {
         return;
       }
       // The position of an online current is not the library track's that the index then points to (F-1300).
-      final onlineCurrent = cur < ids.length && isOnlineId(ids[cur]);
+      final onlineCurrent = cur < ids.length && ids[cur].isOnline;
       await _store.writePlayback(SavedPlayback(
         queueIds: q.ids,
         index: q.index,

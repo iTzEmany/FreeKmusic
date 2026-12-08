@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/audio/queue_id.dart';
 import '../../core/app_log.dart';
 import '../../core/radio/radio_station.dart';
 import '../radio/icy_title.dart';
@@ -50,7 +51,7 @@ class RadioSession {
   final int Function() loadToken;
 
   /// Makes [ids] the playing list from [index] and loads it.
-  final Future<void> Function(List<int> ids, int index) startList;
+  final Future<void> Function(List<QueueId> ids, int index) startList;
   final void Function() publishLoading;
   final void Function() goIdle;
   final void Function(RadioStation station) onFailure;

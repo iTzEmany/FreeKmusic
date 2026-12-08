@@ -65,7 +65,7 @@ List<ArtistName> onlineArtists(YtResult r) {
 /// known, otherwise its own `artist` text.
 List<ArtistName> artistsOfTrack(Track t, YtResult? online,
         {bool Function(String name)? isLibraryArtist}) =>
-    online != null && (isOnlineId(t.id) || t.kind == kStreamKind)
+    online != null && (t.queueId.isOnline || t.kind == kStreamKind)
         ? onlineArtists(online)
         : libraryArtists(t, isLibraryArtist: isLibraryArtist);
 

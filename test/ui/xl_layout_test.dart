@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:codecore/providers/nav_providers.dart';
@@ -45,7 +46,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 4);
     await h.pump(tester, const AppShell());
     await _settle(tester);
-    await tester.runAsync(() => h.handler.playQueue([1, 2, 3, 4], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(1), QueueId(2), QueueId(3), QueueId(4)], 0));
     await _settle(tester);
     expect(find.byType(SidePanelView), findsNothing, reason: 'closed by default');
     _panel(tester).toggle(SidePanel.queue);
@@ -59,7 +60,7 @@ void main() {
   testWidgets('at 1600×1000 everything fits, with the panel open', (tester) async {
     _size(tester, 1600, 1000);
     final h = await Harness.create(tester, tracks: 12);
-    await tester.runAsync(() => h.handler.playQueue([1, 2, 3, 4, 5], 1));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(1), QueueId(2), QueueId(3), QueueId(4), QueueId(5)], 1));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     _panel(tester).toggle(SidePanel.queue);
@@ -73,7 +74,7 @@ void main() {
   testWidgets('below 1200 px the panel is 320 px wide', (tester) async {
     _size(tester, 1100, 800);
     final h = await Harness.create(tester, tracks: 4);
-    await tester.runAsync(() => h.handler.playQueue([1, 2, 3, 4], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(1), QueueId(2), QueueId(3), QueueId(4)], 0));
     await h.pump(tester, const AppShell());
     await _settle(tester);
     expect(find.byType(SidePanelView), findsNothing);
@@ -123,7 +124,7 @@ void main() {
     testWidgets('the player bar fits at ${w.round()} px (the volume slider gives way)', (tester) async {
       _size(tester, w, 800);
       final h = await Harness.create(tester, tracks: 4);
-      await tester.runAsync(() => h.handler.playQueue([1, 2, 3, 4], 0));
+      await tester.runAsync(() => h.handler.playQueue([QueueId(1), QueueId(2), QueueId(3), QueueId(4)], 0));
       await h.pump(tester, const AppShell());
       await _settle(tester);
       expect(tester.takeException(), isNull);

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Phase 59.4 / 59.6: the ring and the bar share one drag state and one position;
 // a screen reader meets one slider.
 import 'package:codecore/l10n/app_localizations.dart';
@@ -142,7 +143,7 @@ void main() {
       final handle = tester.ensureSemantics();
       final h = await Harness.create(tester, tracks: 2);
       final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-      await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+      await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
       await h.pump(tester, const NowPlayingScreen(), extraOverrides: [
         durationProvider.overrideWith((_) => Stream.value(_dur)),
       ]);

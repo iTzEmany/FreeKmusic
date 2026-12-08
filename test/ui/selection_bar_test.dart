@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -180,7 +181,7 @@ void main() {
 
   testWidgets('«Aggiungi in coda» also follows the order of the taps', (tester) async {
     await open(tester);
-    await tester.runAsync(() => h.handler.playQueue([tracks[0].id], 0));
+    await tester.runAsync(() => h.handler.playQueue([QueueId(tracks[0].id)], 0));
     await pick(tester, [3, 1, 2]);
     await tester.tap(find.byTooltip('Azioni'));
     await settle(tester);

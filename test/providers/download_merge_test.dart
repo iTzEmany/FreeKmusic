@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -100,7 +101,7 @@ void main() {
     final shadow = (await tracks.saveStream(_r))!;
     final playing = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/z.mp3', title: 'Z', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
-    await handler.playQueue([playing, shadow], 0); // the playing entry is never swapped
+    await handler.playQueue([QueueId(playing), QueueId(shadow)], 0); // the playing entry is never swapped
     final online = OnlineEntries();
     final entry = online.register(_r);
     final c = ProviderContainer(overrides: [

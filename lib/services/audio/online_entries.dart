@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/app_log.dart';
+
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../core/radio/radio_station.dart';
@@ -17,7 +19,7 @@ class OnlineEntry {
     this.suggested = false,
   });
 
-  final int id;
+  final QueueId id;
 
   /// The shadow row (`kind = 2`) of this track, once the preparer made it.
   final int? trackId;
@@ -35,7 +37,7 @@ class OnlineEntry {
 class RadioEntry {
   const RadioEntry({required this.id, required this.station, required this.addedAt});
 
-  final int id;
+  final QueueId id;
   final RadioStation station;
   final DateTime addedAt;
 }
@@ -61,28 +63,71 @@ class LanSource {
 /// In-memory registry of the online entries of this session. Never written to
 /// the database; ids are never reused, even after [forget].
 /// Negative ids also hold radio stations and LAN sources (another device's file, «Continua qui»).
+///
+/// It cannot grow without bound (F-124): a registration that finds [maxEntries] entries,
+/// or any older than [maxAge], drops the unreferenced ones. Never dropped: what [keep] names (the
+/// queue, the current track, the list playback came from, what an undo may bring back) and what is
+/// younger than [grace] (a list being registered before it reaches the queue).
 class OnlineEntries {
-  OnlineEntries({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  OnlineEntries({DateTime Function()? now, this.maxEntries = 2000, this.maxAge = const Duration(hours: 12), this.grace = const Duration(minutes: 2)})
+      : _now = now ?? DateTime.now;
 
   final DateTime Function() _now;
-  final Map<int, OnlineEntry> _entries = {};
-  final Map<int, RadioEntry> _radios = {};
-  final Map<String, int> _radioIds = {};
-  final Map<int, LanSource> _lans = {};
+  final int maxEntries;
+  final Duration maxAge, grace;
+
+  /// The ids still in use outside the registry; null: none known, nothing is pruned.
+  Set<int> Function()? keep;
+  final Map<QueueId, DateTime> _born = {};
+  final Map<QueueId, OnlineEntry> _entries = {};
+  final Map<QueueId, RadioEntry> _radios = {};
+  final Map<String, QueueId> _radioIds = {};
+  final Map<QueueId, LanSource> _lans = {};
   int _last = 0;
 
-  int registerLan(LanSource s) {
-    final id = --_last;
+  QueueId _next() {
+    prune();
+    final id = QueueId(--_last);
+    _born[id] = _now();
+    return id;
+  }
+
+  /// Drops the old and the surplus entries nobody refers to (see the class doc).
+  void prune() {
+    final now = _now();
+    // Cheap checks first: [keep] builds sets of the whole queue.
+    if (keep == null || _born.length < maxEntries && !_born.values.any((t) => now.difference(t) > maxAge)) return;
+    final Set<int> kept;
+    try {
+      kept = keep!();
+    } on Object catch (e, st) {
+      AppLog.w('could not read the ids in use: the registry is not pruned this time', e, st);
+      return;
+    }
+    final candidates = [
+      for (final e in _born.entries)
+        if (!kept.contains(e.key.value) && now.difference(e.value) > grace) e,
+    ]..sort((a, b) => a.value.compareTo(b.value)); // the oldest first
+    var left = _born.length;
+    for (final e in candidates) {
+      if (left < maxEntries && now.difference(e.value) <= maxAge) break;
+      forget(e.key);
+      left--;
+    }
+  }
+
+  QueueId registerLan(LanSource s) {
+    final id = _next();
     _lans[id] = s;
     return id;
   }
 
-  LanSource? lanOf(int id) => _lans[id];
+  LanSource? lanOf(QueueId id) => _lans[id];
 
-  bool isLanId(int id) => _lans.containsKey(id);
+  bool isLanId(QueueId id) => _lans.containsKey(id);
 
-  int register(YtResult result, {String? seedTitle, bool suggested = false}) {
-    final id = --_last;
+  QueueId register(YtResult result, {String? seedTitle, bool suggested = false}) {
+    final id = _next();
     _entries[id] = OnlineEntry(
       id: id,
       result: result,
@@ -95,28 +140,29 @@ class OnlineEntries {
 
   /// Registers [station] and returns its id; the same station keeps its id
   /// for the session, so a queue built twice from one list stays the same.
-  int registerRadio(RadioStation station) {
+  QueueId registerRadio(RadioStation station) {
     final known = _radioIds[station.id];
     if (known != null) {
       _radios[known] = RadioEntry(id: known, station: station, addedAt: _radios[known]!.addedAt);
+      _born[known] = _now(); // registered again: it gets the grace, a list may still be building
       return known;
     }
-    final id = --_last;
+    final id = _next();
     _radioIds[station.id] = id;
     _radios[id] = RadioEntry(id: id, station: station, addedAt: _now());
     return id;
   }
 
-  bool isRadioId(int id) => _radios.containsKey(id);
+  bool isRadioId(QueueId id) => _radios.containsKey(id);
 
-  RadioEntry? radioOf(int id) => _radios[id];
+  RadioEntry? radioOf(QueueId id) => _radios[id];
 
-  final _bound = StreamController<int>.broadcast();
+  final _bound = StreamController<QueueId>.broadcast();
 
   /// Ids of the entries that just got their shadow row.
-  Stream<int> get bound => _bound.stream;
+  Stream<QueueId> get bound => _bound.stream;
 
-  void bindRow(int id, int rowId) {
+  void bindRow(QueueId id, int rowId) {
     final e = _entries[id];
     if (e == null) return;
     _entries[id] = OnlineEntry(
@@ -139,19 +185,20 @@ class OnlineEntries {
     }
   }
 
-  OnlineEntry? operator [](int id) => _entries[id];
+  OnlineEntry? operator [](QueueId id) => _entries[id];
 
   /// The ids of the stream entries registered for [r] (one video can be
   /// suggested, and so registered, more than once).
-  List<int> idsOf(YtResult r) => [
+  List<QueueId> idsOf(YtResult r) => [
         for (final e in _entries.values)
           if (e.result.indexKey == r.indexKey) e.id
       ];
 
   /// Same as `[]`, readable after a `?.` or `?` in an expression.
-  OnlineEntry? entryOf(int id) => _entries[id];
+  OnlineEntry? entryOf(QueueId id) => _entries[id];
 
-  void forget(int id) {
+  void forget(QueueId id) {
+    _born.remove(id);
     _entries.remove(id);
     _lans.remove(id);
     final radio = _radios.remove(id);
@@ -159,7 +206,7 @@ class OnlineEntries {
   }
 
   /// A synthetic track for screens, notification and MPRIS. Never stored.
-  Track? trackOf(int id) {
+  Track? trackOf(QueueId id) {
     final radio = _radios[id];
     if (radio != null) return _radioTrack(radio);
     final lan = _lans[id];
@@ -168,7 +215,7 @@ class OnlineEntries {
     if (e == null) return null;
     final r = e.result;
     return Track(hiddenByFolder: false, saved: false, coverSource: 0, 
-      id: id,
+      id: id.value,
       path: 'online:${r.source.name}:${r.id}',
       title: r.title,
       artist: displayArtist(r),
@@ -191,9 +238,9 @@ class OnlineEntries {
     );
   }
 
-  Track _lanTrack(int id, LanSource s) => Track(hiddenByFolder: false, saved: false, coverSource: 0,
-        id: id,
-        path: 'lan:$id',
+  Track _lanTrack(QueueId id, LanSource s) => Track(hiddenByFolder: false, saved: false, coverSource: 0,
+        id: id.value,
+        path: 'lan:${id.value}',
         title: s.title,
         artist: s.artist ?? '',
         album: s.album ?? '',
@@ -215,7 +262,7 @@ class OnlineEntries {
       );
 
   Track _radioTrack(RadioEntry e) => Track(hiddenByFolder: false, saved: false, coverSource: 0, 
-        id: e.id,
+        id: e.id.value,
         path: 'online:radio:${e.station.id}',
         title: e.station.name,
         artist: '',

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
@@ -30,7 +31,7 @@ void main() {
       final h = await Harness.create(tester, tracks: 2);
       if (e.value.$2) {
         final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-        await tester.runAsync(() => h.handler.playQueue(rows!.map((t) => t.id).toList(), 0));
+        await tester.runAsync(() => h.handler.playQueue([for (final i in rows!.map((t) => t.id).toList()) QueueId(i)], 0));
       }
       await h.pump(
         tester,

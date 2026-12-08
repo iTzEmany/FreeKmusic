@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -111,10 +112,10 @@ void main() {
   Future<void> startIn(ShuffleMode m) async {
     handler.setShuffleAndRepeat(shuffle: m != ShuffleMode.off, repeat: PlayRepeat.off);
     c.read(settingsProvider.notifier).update((s) => s.copyWith(shufflePlus: m == ShuffleMode.plus));
-    await handler.restore(ids.take(3).toList(), 1, const Duration(minutes: 1));
+    await handler.restore([for (final i in ids.take(3).toList()) QueueId(i)], 1, const Duration(minutes: 1));
     await c.read(playbackPersistenceProvider)!.flush();
     await pumpEventQueue();
-    before = List.of(handler.queueIds);
+    before = List.of([for (final q in handler.queueIds) q.value]);
     expect(mode(), m);
   }
 
@@ -138,7 +139,7 @@ void main() {
       await startIn(m);
       final jam = c.read(jamProvider.notifier);
       await jam.debugBegin(JamRole.guest, jamState);
-      await handler.playQueue([ids[3]], 0);
+      await handler.playQueue([QueueId(ids[3])], 0);
       await pumpEventQueue();
       await jam.end();
       await pumpEventQueue();
@@ -160,13 +161,13 @@ void main() {
 
   test('a guest who leaves finds the block\'s tracks in the same order, as normal entries', () async {
     await startIn(ShuffleMode.off);
-    handler.addToQueue(ids[3]);
-    handler.addToQueue(ids[0]);
+    handler.addToQueue(QueueId(ids[3]));
+    handler.addToQueue(QueueId(ids[0]));
     await c.read(playbackPersistenceProvider)!.flush();
-    before = List.of(handler.queueIds);
+    before = List.of([for (final q in handler.queueIds) q.value]);
     final jam = c.read(jamProvider.notifier);
     await jam.debugBegin(JamRole.guest, jamState);
-    await handler.playQueue([ids[2]], 0);
+    await handler.playQueue([QueueId(ids[2])], 0);
     await pumpEventQueue();
     await jam.end();
     await pumpEventQueue();
@@ -184,7 +185,7 @@ void main() {
   test('the app closed in «Coda dell\'host» reopens on the queue and mode «Esci» would give', () async {
     await startIn(ShuffleMode.plus);
     await c.read(jamProvider.notifier).debugBegin(JamRole.guest, jamState);
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await pumpEventQueue(); // the Jam's own player state drops «+» from the settings
     final h = await reopen();
     bool? plus;
@@ -200,7 +201,7 @@ void main() {
     await startIn(ShuffleMode.plus);
     final jam = c.read(jamProvider.notifier);
     await jam.debugBegin(JamRole.guest, together([other, mine(1)], 0));
-    await handler.playQueue([ids[3]], 0);
+    await handler.playQueue([QueueId(ids[3])], 0);
     await pumpEventQueue();
     // The part changes meanwhile: our track 1 was played, the Jam moves on.
     jam.debugState(together([other, mine(1)], 1));
@@ -266,7 +267,7 @@ void main() {
   });
 
   test('a position exactly at the end of the track is not restored', () async {
-    await handler.restore([ids[0]], 0, const Duration(milliseconds: 190000));
+    await handler.restore([QueueId(ids[0])], 0, const Duration(milliseconds: 190000));
     expect(backend.seeks, isEmpty);
   });
 
@@ -282,7 +283,7 @@ void main() {
   });
 
   test('a position past the end of the track is not restored', () async {
-    await handler.restore([ids[0]], 0, const Duration(minutes: 4, seconds: 7));
+    await handler.restore([QueueId(ids[0])], 0, const Duration(minutes: 4, seconds: 7));
     expect(backend.seeks.where((d) => d > const Duration(milliseconds: 190000)), isEmpty);
     expect(handler.playbackState.value.position, Duration.zero);
   });
@@ -295,7 +296,7 @@ void main() {
     await pumpEventQueue();
     expect(handler.queueIds, before);
     jam.reset();
-    await handler.playQueue([ids[3]], 0); // what the user plays between the two Jams
+    await handler.playQueue([QueueId(ids[3])], 0); // what the user plays between the two Jams
     await pumpEventQueue();
     await jam.debugBegin(JamRole.host, jamState);
     await pumpEventQueue();

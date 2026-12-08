@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Transitions (born as the 38.3 safety net of the "ui fluida" refactor): push and
 // pop of the player, TabFade, mini player swipe thresholds, cover Hero counts.
 import 'package:codecore/providers/nav_providers.dart';
@@ -34,7 +35,7 @@ Future<Harness> _shellPlaying(WidgetTester tester, Size s) async {
   final h = await Harness.create(tester, tracks: 2);
   final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
   final ids = rows!.map((t) => t.id).toList();
-  await tester.runAsync(() => h.handler.playQueue(ids, 0));
+  await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
   await h.pump(tester, const AppShell());
   await _settle(tester);
   return h;

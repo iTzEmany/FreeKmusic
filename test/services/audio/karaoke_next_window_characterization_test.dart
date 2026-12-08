@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 // Characterization of two small corners, as of today:
 //  - karaokeChanged with a missing origin (the base file is not there: the hook
 //    answers null) and a change that arrives while a load is in flight.
@@ -45,7 +46,7 @@ void main() {
 
     test('a missing origin: the hook answers null, the own file reloads in place', () async {
       handler.karaokeSource = (t, _) async => null; // base not there
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       backend.posC.add(const Duration(seconds: 30));
       await pumpEventQueue();
       final before = backend.loaded.length;
@@ -65,7 +66,7 @@ void main() {
         if (held) await gate.future;
         return null;
       };
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       held = true;
       final skip = handler.skipToNext(); // loads b; waits in the hook
       await pumpEventQueue();

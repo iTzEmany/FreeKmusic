@@ -50,7 +50,7 @@ void main() {
       nowPlaying: () => entry,
       queueRadio: () => queued,
       loadToken: () => token,
-      startList: (ids, i) async => started.add((ids, i)),
+      startList: (ids, i) async => started.add(([for (final q in ids) q.value], i)),
       publishLoading: () => loadings++,
       goIdle: () => idles++,
       onFailure: (s) => failures.add(s.id),

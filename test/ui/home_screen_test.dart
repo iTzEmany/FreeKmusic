@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/services/radio/radio_catalog.dart' show RadioList;
 import 'package:codecore/data/repositories/track_repository.dart' show SortOption, TrackRepository;
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
@@ -182,7 +183,7 @@ void main() {
           .map((t) => t.id)
           .toList();
       // Only 2 tracks are in the queue, but the button works on the library.
-      await tester.runAsync(() => h.handler.playQueue(ids.take(2).toList(), 0));
+      await tester.runAsync(() => h.handler.playQueue([for (final i in ids.take(2).toList()) QueueId(i)], 0));
       final c = ProviderScope.containerOf(
         tester.element(find.byType(HomeScreen)),
       );

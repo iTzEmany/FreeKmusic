@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
@@ -29,7 +30,7 @@ void main() {
     addTearDown(h.dispose);
     final id = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/0.mp3', title: 'S0', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 0));
-    await h.restore([id], 0, Duration.zero);
+    await h.restore([QueueId(id)], 0, Duration.zero);
     final adapter = FakeTrayAdapter();
     final tray = TrayService(
       host: FakeWindowHost(),

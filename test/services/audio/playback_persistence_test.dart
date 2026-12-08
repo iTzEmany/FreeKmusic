@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
@@ -59,7 +60,7 @@ void main() {
         path: '/m/0.mp3', title: 'S0', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 0));
     await h.play(); // the media key came before the (empty) restore
     await PlaybackPersistence(h, store).restore();
-    await h.restore([id], 0, Duration.zero); // e.g. the end of a Jam
+    await h.restore([QueueId(id)], 0, Duration.zero); // e.g. the end of a Jam
     expect(backend.playing, isFalse);
   });
 
@@ -78,7 +79,7 @@ void main() {
     final first = open();
     addTearDown(first.dispose);
     first.setPlayContext(PlayContextKind.playlist.index, 'Mix');
-    await first.restore(ids, 0, Duration.zero);
+    await first.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
     await PlaybackPersistence(first, store).flush();
 
     final second = open(); // the restart
@@ -171,9 +172,9 @@ void main() {
     }
 
     final a = open();
-    await a.playQueue(ids, 0);
-    a.addToQueue(ids[3]);
-    a.addToQueue(ids[2]);
+    await a.playQueue([for (final i in ids) QueueId(i)], 0);
+    a.addToQueue(QueueId(ids[3]));
+    a.addToQueue(QueueId(ids[2]));
     await PlaybackPersistence(a, store).flush();
     expect(store.readPlayback().userAhead, 2);
 
@@ -313,7 +314,7 @@ void main() {
         final first = open();
         addTearDown(first.dispose);
         first.setPlayContext(kind.index, name);
-        await first.restore(ids, 1, Duration.zero);
+        await first.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
         first.setShuffleAndRepeat(shuffle: shuffle, repeat: PlayRepeat.all);
         await PlaybackPersistence(first, store).flush();
         final saved = store.readPlayback(); // the session key, written in one set

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -36,7 +37,6 @@ import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
-import 'package:codecore/data/repositories/track_kinds.dart';
 
 final radioJson = File('test/fixtures/innertube/ytm_radio.json')
     .readAsStringSync();
@@ -279,7 +279,7 @@ void main() {
   Future<List<bool>> play(int songs) async {
     final seen = <bool>[];
     for (var i = 0; i < songs; i++) {
-      seen.add(isOnlineId(host.queueIds[host.currentIndex]));
+      seen.add(QueueId(host.queueIds[host.currentIndex]).isOnline);
       host.finishAndAdvance();
       await settle();
     }
@@ -294,14 +294,14 @@ void main() {
       ..clear()
       ..addAll([for (var i = 1; i <= 11; i++) i]);
     controller.start();
-    await until(() => host.queueIds.any(isOnlineId));
+    await until(() => host.queueIds.any((i) => QueueId(i).isOnline));
     await play();
     await settle();
-    await host.removeQueueId(host.queueIds.firstWhere(isOnlineId));
+    await host.removeQueueId(host.queueIds.firstWhere((i) => QueueId(i).isOnline));
     host.queueIds.addAll([for (var i = 12; i <= 40; i++) i]);
     host.change();
-    await until(() => host.queueIds.any(isOnlineId));
-    return host.queueIds.indexWhere(isOnlineId);
+    await until(() => host.queueIds.any((i) => QueueId(i).isOnline));
+    return host.queueIds.indexWhere((i) => QueueId(i).isOnline);
   }
 
   test('a library song skipped before its last 3 s does not bring the '
@@ -326,19 +326,19 @@ void main() {
       host.real!.enqueue(id);
     }
     controller.start();
-    await until(() => host.queueIds.any(isOnlineId));
+    await until(() => host.queueIds.any((i) => QueueId(i).isOnline));
   }
 
   /// Takes the suggestion out, lengthens the queue and returns how far from
   /// the current song the new suggestion lands (it tells the songs counted).
   Future<int> replanDistance() async {
-    await host.removeQueueId(host.queueIds.firstWhere(isOnlineId));
+    await host.removeQueueId(host.queueIds.firstWhere((i) => QueueId(i).isOnline));
     for (var i = 12; i <= 40; i++) {
       host.real!.insertAt(host.queueIds.length, i);
     }
     host.change();
-    await until(() => host.queueIds.any(isOnlineId));
-    return host.queueIds.indexWhere(isOnlineId) - host.currentIndex;
+    await until(() => host.queueIds.any((i) => QueueId(i).isOnline));
+    return host.queueIds.indexWhere((i) => QueueId(i).isOnline) - host.currentIndex;
   }
 
   test('a song of the queue block does not count as a listen, even if '
@@ -354,7 +354,7 @@ void main() {
 
   test('the suggestion is planned after the queue block', () async {
     await startReal(block: [50, 51]);
-    expect(host.queueIds.indexWhere(isOnlineId), 11);
+    expect(host.queueIds.indexWhere((i) => QueueId(i).isOnline), 11);
   });
 
   test('a block entry skipped early gives no refund', () async {
@@ -446,9 +446,9 @@ void main() {
     ];
     host.queueIds
       ..clear()
-      ..addAll(ids);
-    host.sourceIds = [...ids];
-    return ids;
+      ..addAll([for (final q in ids) q.value]);
+    host.sourceIds = [for (final q in ids) q.value];
+    return [for (final q in ids) q.value];
   }
 
   test('an online album seeds Shuffle+ with its own songs and gets suggestions', () async {
@@ -492,10 +492,10 @@ void main() {
     host.sourceIds = [...library];
     host.currentIndex = 5;
     controller.start();
-    await until(() => host.queueIds.where(isOnlineId).length == 3);
+    await until(() => host.queueIds.where((i) => QueueId(i).isOnline).length == 3);
     final at = [
       for (var i = 0; i < host.queueIds.length; i++)
-        if (isOnlineId(host.queueIds[i])) i,
+        if (QueueId(host.queueIds[i]).isOnline) i,
     ];
     expect(at, [8, 12, 16], reason: 'no track change needed');
     expect(host.currentIndex, 5);
@@ -515,7 +515,7 @@ void main() {
     host.finishAndAdvance();
     await settle();
     expect(
-      host.queueIds.take(host.currentIndex).where(isOnlineId),
+      host.queueIds.take(host.currentIndex).where((i) => QueueId(i).isOnline),
       isEmpty,
       reason: 'passed suggestions are taken out',
     );
@@ -529,10 +529,10 @@ void main() {
     host.sourceIds = [...library];
     host.currentIndex = 5;
     controller.start();
-    await until(() => host.queueIds.where(isOnlineId).length == 3);
+    await until(() => host.queueIds.where((i) => QueueId(i).isOnline).length == 3);
     final keys = [
-      for (final id in host.queueIds.where(isOnlineId))
-        suggestionArtistKey(online[id]!.result),
+      for (final id in host.queueIds.where((i) => QueueId(i).isOnline))
+        suggestionArtistKey(online[QueueId(id)]!.result),
     ];
     controller.dispose();
 
@@ -542,8 +542,8 @@ void main() {
     await settle();
     await settle();
     final now = [
-      for (final id in host.queueIds.where(isOnlineId))
-        suggestionArtistKey(online[id]!.result),
+      for (final id in host.queueIds.where((i) => QueueId(i).isOnline))
+        suggestionArtistKey(online[QueueId(id)]!.result),
     ];
     expect(now.where(keys.contains), isEmpty);
   });
@@ -566,7 +566,7 @@ void main() {
       await until(() => prepared.isNotEmpty);
       await settle();
       await settle();
-      expect(host.queueIds.where(isOnlineId), isEmpty);
+      expect(host.queueIds.where((i) => QueueId(i).isOnline), isEmpty);
     },
   );
 
@@ -640,7 +640,7 @@ void main() {
       return c.read(shufflePlusPrepareProvider)(r);
     };
     controller.start();
-    await until(() => host.queueIds.where(isOnlineId).length == 3);
+    await until(() => host.queueIds.where((i) => QueueId(i).isOnline).length == 3);
     expect(fake.asked, isEmpty);
   });
 
@@ -657,7 +657,7 @@ void main() {
     host.currentIndex = 5;
     controller.start();
     await until(() => enriched.isNotEmpty);
-    final first = host.queueIds.where(isOnlineId).toList();
+    final first = host.queueIds.where((i) => QueueId(i).isOnline).toList();
     expect(enriched.single, first);
     expect(first, hasLength(3));
     for (var i = 0; i < 5; i++) {
@@ -681,10 +681,10 @@ void main() {
     host.currentIndex = 5;
     controller.start();
     await until(() => enriched.isNotEmpty);
-    expect(host.queueIds.where(isOnlineId), hasLength(3));
+    expect(host.queueIds.where((i) => QueueId(i).isOnline), hasLength(3));
     cfg = const ShufflePlusConfig();
     controller.poke();
-    await until(() => host.queueIds.where(isOnlineId).isEmpty);
+    await until(() => host.queueIds.where((i) => QueueId(i).isOnline).isEmpty);
   });
 
   test('off then on during an enrichment: suggestions resume at once, the next block is new', () async {
@@ -701,7 +701,7 @@ void main() {
     await until(() => enriched.isNotEmpty);
     cfg = const ShufflePlusConfig();
     controller.poke();
-    await until(() => host.queueIds.where(isOnlineId).isEmpty);
+    await until(() => host.queueIds.where((i) => QueueId(i).isOnline).isEmpty);
     cfg = const ShufflePlusConfig(enabled: true);
     controller.poke();
     await until(() => enriched.length == 2);
@@ -740,7 +740,7 @@ void main() {
       ),
       reason: 'it only goes down',
     );
-    final block = host.queueIds.where(isOnlineId).toSet();
+    final block = host.queueIds.where((i) => QueueId(i).isOnline).toSet();
     expect(controller.pending.value, ShufflePlusPending(enriching: block));
     enrich.complete();
     await until(() => controller.pending.value.enriching.isEmpty);
@@ -891,7 +891,7 @@ void main() {
       );
       expect(log.recent, isEmpty);
       gate.complete();
-      await until(() => host.queueIds.where(isOnlineId).length == 3);
+      await until(() => host.queueIds.where((i) => QueueId(i).isOnline).length == 3);
     },
   );
 
@@ -904,12 +904,12 @@ void main() {
         if (calls++ == 0) throw TimeoutException('slow');
       };
       controller.start();
-      await until(() => host.queueIds.any(isOnlineId));
-      await until(() => host.queueIds.where(isOnlineId).length == 3);
+      await until(() => host.queueIds.any((i) => QueueId(i).isOnline));
+      await until(() => host.queueIds.where((i) => QueueId(i).isOnline).length == 3);
       expect(prepared, hasLength(4));
       final queued = host.queueIds
-          .where(isOnlineId)
-          .map((id) => online[id]!.result.id);
+          .where((i) => QueueId(i).isOnline)
+          .map((id) => online[QueueId(id)]!.result.id);
       expect(queued, prepared.skip(1));
     },
   );
@@ -954,10 +954,10 @@ void main() {
         ..addAll([for (var i = 1; i <= 20; i++) i]);
       host.currentIndex = 5;
       controller.start();
-      await until(() => host.queueIds.where(isOnlineId).length == 3);
+      await until(() => host.queueIds.where((i) => QueueId(i).isOnline).length == 3);
       host.shuffleEnabled = false;
       host.change();
-      await until(() => host.queueIds.every((id) => !isOnlineId(id)));
+      await until(() => host.queueIds.every((id) => !QueueId(id).isOnline));
       expect(host.queueIds, [for (var i = 1; i <= 20; i++) i]);
       expect(host.queueIds[host.currentIndex], 6, reason: 'the current stays');
     },
@@ -971,15 +971,15 @@ void main() {
           ..setItems([for (var i = 1; i <= 20; i++) i])
           ..shuffle = true;
         controller.start();
-        await until(() => host.queueIds.where(isOnlineId).length == 3);
+        await until(() => host.queueIds.where((i) => QueueId(i).isOnline).length == 3);
         for (var i = 0; i < 6; i++) {
           host.finishAndAdvance();
           await settle();
         }
-        await until(() => host.queueIds.where(isOnlineId).isNotEmpty);
+        await until(() => host.queueIds.where((i) => QueueId(i).isOnline).isNotEmpty);
         host.real!.shuffle = false;
         host.change();
-        await until(() => host.queueIds.where(isOnlineId).isEmpty);
+        await until(() => host.queueIds.where((i) => QueueId(i).isOnline).isEmpty);
       },
     );
   }
@@ -998,7 +998,7 @@ void main() {
       gate.complete();
       await settle();
       expect(host.inserts, 0);
-      expect(host.queueIds.where(isOnlineId), isEmpty);
+      expect(host.queueIds.where((i) => QueueId(i).isOnline), isEmpty);
     },
   );
 
@@ -1010,11 +1010,11 @@ void main() {
     };
     controller.start();
     await until(() => calls == 2);
-    expect(host.queueIds.where(isOnlineId), hasLength(1));
+    expect(host.queueIds.where((i) => QueueId(i).isOnline), hasLength(1));
     host.shuffleEnabled = false;
     gate.complete();
     await settle();
-    expect(host.queueIds.where(isOnlineId), isEmpty);
+    expect(host.queueIds.where((i) => QueueId(i).isOnline), isEmpty);
   });
 
   test(
@@ -1026,7 +1026,7 @@ void main() {
       host.sourceIds = [for (var i = 1; i <= 8; i++) i];
       now = now.add(const Duration(minutes: 2));
       // The suggestions are used up: the free slots need new rows.
-      for (final id in host.queueIds.where(isOnlineId).toList()) {
+      for (final id in host.queueIds.where((i) => QueueId(i).isOnline).toList()) {
         await host.removeQueueId(id);
       }
       await until(() => adapter.sent.length >= 2);
@@ -1134,7 +1134,7 @@ void main() {
       ..setItems([for (var i = 1; i <= 11; i++) i], alreadyShuffled: true);
     host.real!.enqueue(copyOf ?? 50);
     controller.start();
-    await until(() => host.queueIds.any(isOnlineId));
+    await until(() => host.queueIds.any((i) => QueueId(i).isOnline));
     host.finishAndAdvance(toTheEnd: false);
     await settle();
     host.finishAndAdvance();
@@ -1165,9 +1165,9 @@ void main() {
             path: '/m/$i.mp3', title: 'S$i', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: i)),
     ];
     final plusHost = HandlerShuffleHost(h);
-    await h.playQueue([ids[0], ids[1]], 0);
+    await h.playQueue([QueueId(ids[0]), QueueId(ids[1])], 0);
     expect(plusHost.userAhead, 0);
-    h.addToQueue(ids[2]);
+    h.addToQueue(QueueId(ids[2]));
     expect(plusHost.userAhead, 1);
     expect(plusHost.currentFromUser, isFalse);
     await h.skipToNext();

@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -26,7 +27,7 @@ class _HookRepo extends TrackRepository {
 class _Entries extends OnlineEntries {
   bool hidden = false;
   @override
-  Track? trackOf(int id) => hidden ? null : super.trackOf(id);
+  Track? trackOf(QueueId id) => hidden ? null : super.trackOf(id);
 }
 
 void main() {
@@ -207,7 +208,7 @@ void main() {
     final entries = OnlineEntries();
     final a = entries.register(const YtResult(id: 'aaaaaaaaaaa', title: 'A', channel: 'C', duration: null));
     final b = entries.register(const YtResult(id: 'bbbbbbbbbbb', title: 'B', channel: 'C', duration: null));
-    queue.setItems([ids[0], b, a]);
+    queue.setItems([ids[0], b.value, a.value]);
     final f = build(entries: entries, libraryIdOf: (r) async => r.id == 'aaaaaaaaaaa' ? ids[1] : null);
     expect(await f.availableIndex(back: false), 2);
   });
@@ -217,9 +218,9 @@ void main() {
     late int dl, cached, none;
     setUp(() {
       entries = _Entries();
-      dl = entries.register(const YtResult(id: 'dl', title: 'D', channel: 'C', duration: null));
-      cached = entries.register(const YtResult(id: 'cached', title: 'C', channel: 'C', duration: null));
-      none = entries.register(const YtResult(id: 'none', title: 'N', channel: 'C', duration: null));
+      dl = entries.register(const YtResult(id: 'dl', title: 'D', channel: 'C', duration: null)).value;
+      cached = entries.register(const YtResult(id: 'cached', title: 'C', channel: 'C', duration: null)).value;
+      none = entries.register(const YtResult(id: 'none', title: 'N', channel: 'C', duration: null)).value;
     });
 
     Future<Set<int>> ask() => playableAmong(

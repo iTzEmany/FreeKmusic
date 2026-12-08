@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 import 'dart:math' show Random;
 
@@ -86,7 +87,7 @@ void main() {
         return downloaded;
       },
     );
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
   });
   tearDown(() async {
     await handler.dispose();
@@ -140,7 +141,7 @@ void main() {
   });
 
   test('in a Jam Shuffle+ of a list and resuming the last queue leave the local queue alone', () async {
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     await player.playShufflePlus(ids);
     expect(await player.resumeLastQueue(), isTrue);
     expect(handler.currentIndex, 1, reason: 'not restarted from its first song');

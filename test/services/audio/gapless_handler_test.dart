@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -66,14 +67,14 @@ void main() {
   });
 
   Future<void> startGapless({int at = 0}) async {
-    await handler.playQueue(ids, at);
+    await handler.playQueue([for (final i in ids) QueueId(i)], at);
     await handler.setTransition(TransitionMode.gapless);
     await settle();
   }
 
   test('normal mode never touches the backend window', () async {
-    await handler.playQueue(ids, 0);
-    handler.insertAt(handler.currentIndex + 1, extra);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
+    handler.insertAt(handler.currentIndex + 1, QueueId(extra));
     handler.pauseAtTrackEnd = true;
     await settle();
     expect(backend.nextCalls, isEmpty);
@@ -142,7 +143,7 @@ void main() {
 
   test('an insert right after the current replaces what was prepared', () async {
     await startGapless();
-    handler.insertAt(handler.currentIndex + 1, extra);
+    handler.insertAt(handler.currentIndex + 1, QueueId(extra));
     await settle();
     expect(backend.nextPath, '/m/d.mp3');
     backend.advance();
@@ -152,7 +153,7 @@ void main() {
 
   test('a join the queue no longer expects plays what the queue says', () async {
     await startGapless();
-    handler.insertAt(handler.currentIndex + 1, extra);
+    handler.insertAt(handler.currentIndex + 1, QueueId(extra));
     backend.advance(); // before the window could be refreshed
     await settle();
     expect(handler.currentTrack!.title, 'd');
@@ -213,7 +214,7 @@ void main() {
   });
 
   test('a next track missing from the library: the join falls back to the normal path', () async {
-    await handler.playQueue([ids[0], 9999, ids[2]], 0);
+    await handler.playQueue([QueueId(ids[0]), QueueId(9999), QueueId(ids[2])], 0);
     await handler.setTransition(TransitionMode.gapless);
     await settle();
     expect(backend.nextPath, isNull);
@@ -225,7 +226,7 @@ void main() {
 
   test('a track with a saved place is joined through a normal load', () async {
     final book = await insert('book', ms: 3600000, resume: 1800000);
-    await handler.playQueue([ids[0], book], 0);
+    await handler.playQueue([QueueId(ids[0]), QueueId(book)], 0);
     await handler.setTransition(TransitionMode.gapless);
     await settle();
     expect(backend.nextPath, isNull);
@@ -257,7 +258,7 @@ void main() {
   test('crossfade asks for an overlap, except inside an album when told so', () async {
     final x = await insert('x', album: 'same');
     final y = await insert('y', album: 'same');
-    await handler.playQueue([x, y, ids[0]], 0);
+    await handler.playQueue([QueueId(x), QueueId(y), QueueId(ids[0])], 0);
     await handler.setTransition(TransitionMode.crossfade);
     await settle();
     expect(backend.nextOverlap, isTrue);
@@ -291,7 +292,7 @@ void main() {
     tearDown(() => fader.dispose());
 
     Future<void> aboutToFade() async {
-      await fader.playQueue(ids, 0);
+      await fader.playQueue([for (final i in ids) QueueId(i)], 0);
       await fader.setTransition(TransitionMode.crossfade, crossfadeSeconds: 6);
       await settle();
       players[0].durC.add(const Duration(seconds: 100));
@@ -390,8 +391,8 @@ void main() {
       online = OnlineEntries();
       prep = FakeStreamPreparer(repo, dir);
       h = CodecoreAudioHandler(fb, queue, repo, onError: errors.add, online: online, preparer: prep);
-      a = online.register(res('v1'));
-      b = online.register(res('v2'));
+      a = online.register(res('v1')).value;
+      b = online.register(res('v2')).value;
       prep.urls['youtube:v1'] = (addr, const {});
     });
     tearDown(() async {
@@ -402,7 +403,7 @@ void main() {
     File cacheB() => prep.cached['youtube:v2'] = File('${dir.path}/youtube_v2.m4a')..writeAsStringSync('x');
 
     Future<void> start() async {
-      await h.playQueue([a, b], 0);
+      await h.playQueue([QueueId(a), QueueId(b)], 0);
       await h.setTransition(TransitionMode.gapless);
       await settle();
     }
@@ -473,7 +474,7 @@ void main() {
     test('the next track survives the load of an address-streamed current one', () async {
       final slow = _SlowStart(repo, dir)..urls['youtube:v1'] = (addr, const {});
       h.preparer = slow;
-      final started = h.playQueue([a, ids.first], 0);
+      final started = h.playQueue([QueueId(a), QueueId(ids.first)], 0);
       await h.setTransition(TransitionMode.gapless);
       await settle();
       slow.gate.complete();
@@ -483,7 +484,7 @@ void main() {
     });
 
     test('the next track survives a recovery of the address', () async {
-      await h.playQueue([a, ids.first], 0);
+      await h.playQueue([QueueId(a), QueueId(ids.first)], 0);
       await h.setTransition(TransitionMode.gapless);
       await settle();
       expect(fb.nextPath, '/m/a.mp3');
@@ -510,7 +511,7 @@ void main() {
       );
       addTearDown(fader.dispose);
       final file = cacheB();
-      await fader.playQueue([a, b], 0);
+      await fader.playQueue([QueueId(a), QueueId(b)], 0);
       await fader.setTransition(TransitionMode.crossfade, crossfadeSeconds: 6);
       await settle();
       players[0].durC.add(const Duration(seconds: 100));

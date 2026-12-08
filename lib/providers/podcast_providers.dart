@@ -358,6 +358,6 @@ final podcastMaintenanceProvider = FutureProvider.autoDispose<int>((ref) async {
     repo: ref.read(podcastRepositoryProvider),
     downloader: downloader,
     baseDir: base,
-    inUse: () => {...handler.queueIds, ?handler.currentTrack?.id},
+    inUse: () => {for (final q in handler.queueIds) q.value, ?handler.currentTrack?.id},
   ).run();
 });

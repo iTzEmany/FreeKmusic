@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -78,7 +79,7 @@ void main() {
   });
 
   test('no play() before the video is ready; the audio starts when it is', () async {
-    final started = handler.playQueue(ids, 0);
+    final started = handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await pumpEventQueue();
     expect(backend.loaded.last, '/m/a.mp3');
     expect(backend.played, isEmpty);
@@ -89,7 +90,7 @@ void main() {
 
   test('a video that is never ready: the audio starts after 10 s', () {
     fakeAsync((fa) {
-      unawaited(handler.playQueue(ids, 0));
+      unawaited(handler.playQueue([for (final i in ids) QueueId(i)], 0));
       fa.flushMicrotasks();
       fa.elapse(const Duration(seconds: 9));
       expect(backend.played, isEmpty);
@@ -116,7 +117,7 @@ void main() {
       YtResult(id: 'v1', title: title, channel: 'C', artists: const ['A'], album: 'B', duration: const Duration(minutes: 3));
 
   test('a pause during the video wait stays a pause', () async {
-    final started = handler.playQueue(ids, 0);
+    final started = handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await pumpEventQueue();
     expect(backend.played, isEmpty);
     await handler.pause();
@@ -128,7 +129,7 @@ void main() {
   });
 
   test('▶ again during the wait (after a pause) plays when the video is there', () async {
-    final started = handler.playQueue(ids, 0);
+    final started = handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await pumpEventQueue();
     await handler.pause();
     await handler.play();
@@ -139,7 +140,7 @@ void main() {
   });
 
   test('a pause that comes while the track is loading, before the wait: no wait, no play', () async {
-    final started = handler.playQueue(ids, 0);
+    final started = handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.pause();
     gate.hold.complete();
     await started;
@@ -167,14 +168,14 @@ void main() {
     await (db.update(db.tracks)..where((t) => t.id.equals(ids[0])))
         .write(const TracksCompanion(resumePositionMs: Value(40000)));
     gate.hold.complete();
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     expect(gate.lastStart, greaterThan(const Duration(seconds: 30)));
   });
 
   test('the gapless window does not take a karaoke video (it goes through the wait)', () async {
     final (h, online) = streaming();
     final karaoke = online.register(video('Hello (Karaoke Version)'));
-    await h.playQueue([ids[1], karaoke], 0);
+    await h.playQueue([QueueId(ids[1]), karaoke], 0);
     await h.setTransition(TransitionMode.gapless);
     await pumpEventQueue();
     expect(backend.loaded.last, '/m/b.mp3');
@@ -185,21 +186,21 @@ void main() {
     final (h, online) = streaming();
     h.karaokeSource = (t, _) async => null;
     final karaoke = online.register(video('Hello (Karaoke Version)'));
-    await h.playQueue([ids[1], karaoke], 0);
+    await h.playQueue([QueueId(ids[1]), karaoke], 0);
     await h.setTransition(TransitionMode.gapless);
     await pumpEventQueue();
     expect(backend.nextPath, isNull);
   });
 
   test('a normal track does not wait', () async {
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     expect(backend.played, ['/m/b.mp3']);
   });
 
   test('another track loaded during the wait: the old one never plays', () async {
-    final first = handler.playQueue(ids, 0);
+    final first = handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await pumpEventQueue();
-    await handler.playQueue(ids, 1);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 1);
     gate.hold.complete();
     await first;
     expect(backend.played, ['/m/b.mp3']);
@@ -208,7 +209,7 @@ void main() {
   group('seek', () {
     setUp(() async {
       gate.hold.complete();
-      await handler.playQueue(ids, 0);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await pumpEventQueue();
       backend.played.clear();
     });
@@ -282,7 +283,7 @@ void main() {
     test('another track during the wait: the new one is not restarted', () async {
       final seeking = handler.seek(const Duration(seconds: 30));
       await pumpEventQueue();
-      await handler.playQueue(ids, 1);
+      await handler.playQueue([for (final i in ids) QueueId(i)], 1);
       final plays = backend.played.length;
       gate.seekHold.complete();
       await seeking;

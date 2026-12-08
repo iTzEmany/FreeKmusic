@@ -89,7 +89,7 @@ String _genreOf(Track t) => t.genre?.trim().toLowerCase() ?? '';
 List<YtResult> sourceOnline(List<int> source, OnlineEntries online) => [
   for (final id in source)
     // A Shuffle+ suggestion in the queue is not a song of the list.
-    if (isOnlineId(id) && online[id]?.suggested != true) ?online[id]?.result,
+    if (QueueId(id).isOnline && online[QueueId(id)]?.suggested != true) ?online[QueueId(id)]?.result,
 ];
 
 /// Up to 3 radio seeds from the library songs ([chooseSeeds]) and the [online]

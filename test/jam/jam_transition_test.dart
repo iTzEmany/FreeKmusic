@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -110,7 +111,7 @@ void main() {
           ));
     }
     final ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    await handler.playQueue(ids, 0);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await handler.setTransition(TransitionMode.crossfade);
     await settle();
     expect(players[0].playing, isTrue);

@@ -101,7 +101,7 @@ bool Function(String) _inLibrary(WidgetRef ref) =>
     isLibraryArtistIn(ref.read(artistsProvider).value ?? const []);
 
 bool entryInLibrary(WidgetRef ref, int id) {
-  final r = ref.read(onlineEntriesProvider)?[id]?.result;
+  final r = ref.read(onlineEntriesProvider)?[QueueId(id)]?.result;
   return r != null && ref.read(trackStateProvider(r.indexKey)) != TrackState.online;
 }
 
@@ -119,7 +119,7 @@ List<TrackActionGroup> onlineTrackActions(
   final l = outer.l10n;
   final actions = ref.read(suggestionActionsProvider);
   void snack(String text) => showMsg(outer, text);
-  final entry = ref.read(onlineEntriesProvider)?[track.id];
+  final entry = ref.read(onlineEntriesProvider)?[QueueId(track.id)];
   final saved = entry != null && ref.read(trackStateProvider(entry.result.indexKey)) == TrackState.savedStream;
 
   final groups = [
@@ -166,7 +166,7 @@ List<TrackActionGroup> onlineTrackActions(
           ref,
           artistsOfTrack(
             track,
-            ref.read(onlineEntriesProvider)?[track.id]?.result,
+            ref.read(onlineEntriesProvider)?[QueueId(track.id)]?.result,
             isLibraryArtist: _inLibrary(ref),
           ),
         ),
@@ -178,7 +178,7 @@ List<TrackActionGroup> onlineTrackActions(
         _shareAction(outer, ref, track.copyWith(kind: kStreamKind, path: 'stream:${entry.result.indexKey}'), anchor),
       ]),
     TrackActionGroup(l.groupQueue, [
-      if (ref.read(onlineEntriesProvider)?[track.id]?.suggested ?? false)
+      if (ref.read(onlineEntriesProvider)?[QueueId(track.id)]?.suggested ?? false)
         TrackAction(
           Icons.thumb_down_outlined,
           l.suggestionDislike,
@@ -266,7 +266,7 @@ List<TrackActionGroup> trackActions(
 }) {
   final radio = radioOfTrackRead(ref, track);
   if (radio != null) return radioTrackActions(outer, ref, track, radio);
-  if (isOnlineId(track.id)) return onlineTrackActions(outer, ref, track, row: row, anchor: anchor);
+  if (track.queueId.isOnline) return onlineTrackActions(outer, ref, track, row: row, anchor: anchor);
   final l = outer.l10n;
   final ctrl = ref.read(playerControllerProvider);
 
@@ -298,7 +298,7 @@ List<TrackActionGroup> trackActions(
   // The same rule as `freeSpaceCandidates`: the very file the app downloaded, not the one playing.
   // Not from `state`: the row's `#id` key may have no listener (an autoDispose read reads «online»).
   final playingId = ref.read(audioHandlerProvider).currentTrack?.id;
-  final playingRow = playingId == null ? null : ref.read(onlineEntriesProvider)?[playingId]?.trackId;
+  final playingRow = playingId == null ? null : ref.read(onlineEntriesProvider)?[QueueId(playingId)]?.trackId;
   final inDownloads = track.kind == kMusicKind &&
       !track.missing &&
       playingId != track.id &&
@@ -575,7 +575,7 @@ Future<void> showTrackActions(
 
   // The menu follows the state of the song, not the Track it was opened with: a download
   // or a save swaps it for the library row and the groups are rebuilt (D-697).
-  final entryKey = container.read(onlineEntriesProvider)?[track.id]?.result.indexKey;
+  final entryKey = container.read(onlineEntriesProvider)?[QueueId(track.id)]?.result.indexKey;
   final key = trackStateKey(track, streamKey: entryKey);
 
   var live = track;
@@ -603,7 +603,7 @@ Future<void> showTrackActions(
       if (n != calls) return;
       // An online entry (negative id) stays itself: the library row is another thing to act on.
       if (row != null) {
-        if (isOnlineId(track.id)) {
+        if (track.queueId.isOnline) {
           liveRow = row;
         } else {
           live = row;
@@ -623,13 +623,13 @@ Future<void> showTrackActions(
   ProviderSubscription<dynamic>? sub;
   ProviderSubscription<dynamic>? indexSub;
   try {
-    if (!(key.startsWith('#') && isOnlineId(track.id))) {
+    if (!(key.startsWith('#') && track.queueId.isOnline)) {
       sub = container.listen(trackStateProvider(key), (_, _) => follow());
     }
     // «Libera spazio» reads the download index (a user's file is not in it): keep it loaded and follow it.
     indexSub = container.listen(downloadIndexProvider, (_, _) => follow());
     // The row of an entry saved before the sheet opened, and a later change of «Libera spazio».
-    if (track.kind == kMusicKind || container.read(onlineEntriesProvider)?[track.id]?.trackId != null) unawaited(follow());
+    if (track.kind == kMusicKind || container.read(onlineEntriesProvider)?[QueueId(track.id)]?.trackId != null) unawaited(follow());
     if (!sheetContext.mounted) return;
     await showTrackActionGroups(
       sheetContext,

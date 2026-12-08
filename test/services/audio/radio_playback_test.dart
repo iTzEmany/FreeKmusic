@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
@@ -193,7 +194,7 @@ void main() {
     await handler.setSpeed(1.5);
     await handler.playStations([station('a')], 0);
     expect(backend.speed, 1.0);
-    await handler.playQueue([libraryId], 0);
+    await handler.playQueue([QueueId(libraryId)], 0);
     expect(backend.speed, 1.5);
     expect(backend.loaded, ['/m/a.mp3']);
     expect(handler.isRadio, isFalse);
@@ -208,13 +209,13 @@ void main() {
     expect(handler.repeatMode, PlayRepeat.off);
     await handler.setShuffleMode(AudioServiceShuffleMode.all); // ignored
     expect(handler.shuffleEnabled, isFalse);
-    await handler.playQueue([libraryId], 0);
+    await handler.playQueue([QueueId(libraryId)], 0);
     expect(handler.shuffleEnabled, isTrue);
     expect(handler.repeatMode, PlayRepeat.all);
   });
 
   test('library playback is unchanged: file load, play row, no radio hooks', () async {
-    await handler.playQueue([libraryId], 0);
+    await handler.playQueue([QueueId(libraryId)], 0);
     expect(backend.loaded, ['/m/a.mp3']);
     expect(backend.loadedUris, isEmpty);
     expect(started, isEmpty);

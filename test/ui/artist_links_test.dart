@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -58,7 +59,7 @@ Future<Harness> _play(WidgetTester tester, String artist, Widget page) async {
         .write(TracksCompanion(artist: Value(name))));
   }
   rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
-  await tester.runAsync(() => h.handler.playQueue([rows!.first.id], 0));
+  await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
   await h.pump(tester, page, extraOverrides: [
     artistLinkResolverProvider.overrideWithValue(_resolver),
     // The online page would hit the network.

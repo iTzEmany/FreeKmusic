@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/shuffle_plus_controller.dart' show ShufflePlusPending;
@@ -37,7 +38,7 @@ void main() {
       seedTitle: 'Seed',
       suggested: true,
     );
-    await tester.runAsync(() => h.handler.playQueue([for (final t in rows) t.id, online], 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final t in rows) QueueId(t.id), online], 0));
     await h.pump(
       tester,
       Scaffold(body: QueueSheet(scrollController: ScrollController())),
@@ -78,7 +79,7 @@ void main() {
     double opacity() => tester.widget<Opacity>(find.ancestor(of: find.text('Streamed'), matching: find.byType(Opacity)).first).opacity;
     expect(opacity(), 1);
 
-    pending.set(ShufflePlusPending(enriching: {h.handler.queueIds.last}));
+    pending.set(ShufflePlusPending(enriching: {h.handler.queueIds.last.value}));
     await tester.pump(const Duration(milliseconds: 50));
     expect(opacity(), lessThan(1));
 
@@ -104,7 +105,7 @@ void main() {
     h = await Harness.create(tester, tracks: 4);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     final ids = [for (final t in rows) t.id];
-    await tester.runAsync(() => h.handler.playQueue(ids, 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
     await h.pump(
       tester,
       Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => showQueueSheet(c), child: const Text('open')))),
@@ -129,7 +130,7 @@ void main() {
     addTearDown(tester.view.reset);
     h = await Harness.create(tester, tracks: 4);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
-    await tester.runAsync(() => h.handler.playQueue([for (final t in rows) t.id], 0));
+    await tester.runAsync(() => h.handler.playQueue([for (final t in rows) QueueId(t.id)], 0));
     await h.pump(
       tester,
       Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => showQueueSheet(c), child: const Text('open')))),

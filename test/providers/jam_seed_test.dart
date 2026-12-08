@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/jam_providers.dart';
@@ -40,7 +41,7 @@ void main() {
 
     expect(await jamSeedTracks(handler, repo), isEmpty);
 
-    await handler.playQueue(ids, 2);
+    await handler.playQueue([for (final i in ids) QueueId(i)], 2);
     final seed = await jamSeedTracks(handler, repo);
     expect([for (final t in seed) t.title],
         ['Song 2', 'Song 3', 'Song 0', 'Song 1']);

@@ -7,6 +7,7 @@ import '../../providers/library_providers.dart' show artistsProvider;
 import '../../providers/player_providers.dart';
 import '../../services/online/catalog/artist_link_resolver.dart';
 import 'artist_link_open.dart';
+import '../../core/audio/queue_id.dart';
 
 /// The credited artists of [track], one tappable zone per name; separators are
 /// plain text. Streamed tracks use the artists of their YouTube Music result.
@@ -21,7 +22,7 @@ class ArtistLinks extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final online = ref.watch(onlineEntriesProvider)?[track.id]?.result;
+    final online = ref.watch(onlineEntriesProvider)?[QueueId(track.id)]?.result;
     final inLibrary =
         isLibraryArtistIn(ref.watch(artistsProvider).value ?? const []);
     final artists = artistsOfTrack(track, online, isLibraryArtist: inLibrary);

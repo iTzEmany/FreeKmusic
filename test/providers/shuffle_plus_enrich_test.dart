@@ -49,7 +49,7 @@ void main() {
   test('a suggestion is enriched once its file has made the row', () async {
     final id = online.register(r, suggested: true);
     var done = false;
-    unawaited(c.read(shufflePlusEnrichProvider)([id], const Duration(seconds: 5)).then((_) => done = true));
+    unawaited(c.read(shufflePlusEnrichProvider)([id.value], const Duration(seconds: 5)).then((_) => done = true));
     await pumpEventQueue();
     expect(done, isFalse, reason: 'no row yet');
     await rig.add(kind: kStreamKind, path: 'stream:${r.indexKey}');
@@ -64,7 +64,7 @@ void main() {
 
   test('a forgotten entry ends the wait without any phase change', () async {
     final id = online.register(r, suggested: true);
-    final run = c.read(shufflePlusEnrichProvider)([id], const Duration(seconds: 5));
+    final run = c.read(shufflePlusEnrichProvider)([id.value], const Duration(seconds: 5));
     await pumpEventQueue();
     online.forget(id);
     await run.timeout(const Duration(milliseconds: 1500)); // no phase change wakes it
@@ -73,7 +73,7 @@ void main() {
 
   test('a download that failed ends the wait', () async {
     final id = online.register(r, suggested: true);
-    final run = c.read(shufflePlusEnrichProvider)([id], const Duration(seconds: 5));
+    final run = c.read(shufflePlusEnrichProvider)([id.value], const Duration(seconds: 5));
     await pumpEventQueue();
     preparer.phases.value = {r.indexKey: StreamPhase.failed};
     await run.timeout(const Duration(seconds: 2));
@@ -82,7 +82,7 @@ void main() {
 
   test('a row that never comes: the wait ends at its own time limit', () async {
     final id = online.register(r, suggested: true);
-    await c.read(shufflePlusEnrichProvider)([id], const Duration(milliseconds: 100)).timeout(const Duration(seconds: 3));
+    await c.read(shufflePlusEnrichProvider)([id.value], const Duration(milliseconds: 100)).timeout(const Duration(seconds: 3));
     expect(rig.chain.calls, 0);
   });
 }

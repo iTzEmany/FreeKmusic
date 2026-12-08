@@ -1,3 +1,4 @@
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/providers/online_providers.dart';
@@ -27,7 +28,7 @@ void main() {
           ),
         );
         final rows = await h.db.select(h.db.tracks).get();
-        await h.handler.playQueue([rows.single.id], 0);
+        await h.handler.playQueue([QueueId(rows.single.id)], 0);
       });
       await h.pump(tester, const LyricsScreen());
       await tester.pump(const Duration(milliseconds: 200));
@@ -56,7 +57,7 @@ void main() {
         ),
       );
       final rows = await h.db.select(h.db.tracks).get();
-      await h.handler.playQueue([rows.single.id], 0);
+      await h.handler.playQueue([QueueId(rows.single.id)], 0);
     });
     await h.pump(tester, const LyricsScreen());
     await tester.pump(const Duration(milliseconds: 300));
@@ -77,7 +78,7 @@ void main() {
     final chain = FakeChain(EnrichWeb());
     await tester.runAsync(() async {
       await h.handler.playQueue([
-        (await h.db.select(h.db.tracks).get()).single.id,
+        QueueId((await h.db.select(h.db.tracks).get()).single.id),
       ], 0);
     });
     await h.pump(
