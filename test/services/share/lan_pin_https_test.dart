@@ -116,12 +116,12 @@ void main() {
     expect((await raw('POST', '/pin/auth', json: {'nonce': nonce, 'proof': forRelay})).status, 401);
     // The nonce is spent even by a wrong proof: the right one no longer works with it.
     final right = pinProof(info.pin, nonce, id.fingerprint);
-    expect((await raw('POST', '/pin/auth', json: {'nonce': nonce, 'proof': right})).status, 401);
+    expect((await raw('POST', '/pin/auth', json: {'nonce': nonce, 'proof': right})).status, 409); // spent: stale, no strike
     // A fresh nonce with the right proof works once, and its proof cannot be replayed.
     final n2 = jsonDecode((await raw('GET', '/pin/nonce')).body)['nonce'] as String;
     final ok = {'nonce': n2, 'proof': pinProof(info.pin, n2, id.fingerprint)};
     expect((await raw('POST', '/pin/auth', json: ok)).status, 200);
-    expect((await raw('POST', '/pin/auth', json: ok)).status, 401);
+    expect((await raw('POST', '/pin/auth', json: ok)).status, 409);
   });
 
   test('over HTTPS neither the bare PIN header nor a missing token open the manifest', () async {

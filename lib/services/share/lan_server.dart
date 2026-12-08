@@ -185,19 +185,28 @@ Handler buildShareHandler({
   if (sessions != null) {
     router.get('/pin/nonce', (Request r) {
       if (guard.isBlocked(ip(r))) return Response(429, body: 'blocked');
-      return Response.ok(jsonEncode({'nonce': sessions.issueNonce()}), headers: {'content-type': 'application/json'});
+      return Response.ok(jsonEncode({'nonce': sessions.issueNonce(ip(r))}), headers: {'content-type': 'application/json'});
     });
     router.post('/pin/auth', (Request r) async {
       final who = ip(r);
       if (guard.isBlocked(who)) return Response(429, body: 'blocked');
+      // The body is a nonce and a proof: 4 KB is plenty, more is refused before it is read in full.
+      final len = r.contentLength;
+      if (len != null && len > 4096) return Response(413, body: 'too large');
+      final bytes = <int>[];
+      await for (final c in r.read()) {
+        bytes.addAll(c);
+        if (bytes.length > 4096) return Response(413, body: 'too large');
+      }
       Object? j;
       try {
-        j = jsonDecode(await r.readAsString());
+        j = jsonDecode(utf8.decode(bytes));
       } on FormatException {
         j = null;
       }
       final m = j is Map ? j : const {};
       final nonce = m['nonce'], proof = m['proof'];
+      if (!sessions.isLive(nonce is String ? nonce : null)) return Response(409, body: 'stale nonce');
       final token = sessions.login(nonce is String ? nonce : null, proof is String ? proof : null);
       if (!guard.attempt(who, token != null)) {
         AppLog.w('share: $who bad PIN proof');
@@ -291,8 +300,13 @@ class LanServer {
     // Bound to all interfaces only while sharing. HTTPS first: the plain /hello announces its port. Without an
     // identity (could not be made) it is plain HTTP only, as in 1.9.0.
     if (identity != null) {
-      _secure = await HttpServer.bindSecure(InternetAddress.anyIPv4, 0, identity.context());
-      io.serveRequests(_secure!, handler(sessions: PinSessions(pin: pin, fingerprint: identity.fingerprint)));
+      try {
+        _secure = await HttpServer.bindSecure(InternetAddress.anyIPv4, 0, identity.context());
+        io.serveRequests(_secure!, handler(sessions: PinSessions(pin: pin, fingerprint: identity.fingerprint)));
+      } on Object catch (e, st) {
+        _secure = null;
+        AppLog.w('share: HTTPS not started, plain HTTP only', e, st);
+      }
     }
     final server = await io.serve(handler(tlsPort: _secure?.port), InternetAddress.anyIPv4, 0);
     _server = server;
