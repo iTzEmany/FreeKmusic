@@ -29,6 +29,7 @@ import '../services/share/received_meta.dart';
 import '../services/share/pairing.dart';
 import '../services/share/pairing_client.dart';
 import '../services/share/continue_leases.dart';
+import '../services/share/hub_server.dart';
 import '../services/share/lease_sweep.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/move_manifest.dart';
@@ -206,6 +207,15 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     if (ref.read(settingsProvider).receiveFromLan) return _startReceiveService();
     return _platform.stopService();
   }
+
+  late final _server = HubServer(
+    mounted: () => ref.mounted,
+    appSupport: appSupportDir,
+    identityLoaded: (identity) {
+      ref.read(lanClientProvider).identity = identity;
+      _identity = identity;
+    },
+  );
 
   late final _lease = LeaseSweep(
     mounted: () => ref.mounted,
@@ -445,47 +455,23 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
       )
         ..onRequest = _surfaceJamRequest
         ..onAutoAccept = (r) => onJamAction?.call(r, true);
-      // HTTPS needs the device identity; without it (it could not be made) the
-      // hub runs plain HTTP as before (R59).
-      DeviceIdentity? identity;
-      try {
-        identity = await DeviceIdentity.loadOrCreate(Directory(await appSupportDir()));
-        if (identity.regenerated) {
-          AppLog.w('device identity was remade: paired devices must pair again');
-        }
-      } on Object catch (e, st) {
-        AppLog.w('no device identity: plain HTTP only', e, st);
-      }
-      ref.read(lanClientProvider).identity = identity;
-      _identity = identity;
-      final node = OfferNode(
-        service,
+      final running = await _server.start(
+        service: service,
+        jam: jam,
         extraRoutes: {
           '/jam': jam.buildRouter().call,
           '/continue': buildContinueFileRouter(leases),
           '/move': moveServer.fileRouter,
         },
-        identity: identity,
-        secureRoutes: identity == null ? const {} : _secureRoutes(identity, service),
+        secureRoutes: (identity) => _secureRoutes(identity, service),
+        speakerJamName: _speakerJamName,
+        speakerJamRid: _speakerJamRid,
       );
-      final port = await node.start();
-      final discovery = LanDiscovery(
-        deviceId: service.deviceId,
-        deviceName: service.deviceName,
-      );
-      discovery.speakerJamName = _speakerJamName;
-      discovery.speakerJamRid = _speakerJamRid;
-      await discovery.start(port, tlsPort: node.tlsPort);
-      if (!ref.mounted) {
-        await discovery.dispose();
-        await node.stop();
-        service.dispose();
-        jam.dispose();
-        return;
-      }
+      if (running == null) return;
+      final discovery = running.discovery;
       _jam = jam;
       _service = service;
-      _node = node;
+      _node = running.node;
       _discovery = discovery;
       _peerSub = discovery.peers.listen((_) => _publish());
       _changeSub = service.changes.listen((_) {
