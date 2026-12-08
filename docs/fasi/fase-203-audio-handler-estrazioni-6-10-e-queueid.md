@@ -48,4 +48,4 @@ Revisione di fase: reviewer ad alto sforzo (area a rischio: audio handler).
 Ascolto di controllo di una sessione lunga (cambio uscita, Bluetooth, chiamata).
 
 ## Note di deviazione
-- Prova Mi A3 (a8a1fc28): coda, salti, pausa, radio, ripresa dopo kill OK; pulsanti della notifica e tasti multimediali senza effetto, percorso Dart/nativo identico a master: confronto con l'APK di master in sospeso. Podcast e coda mista online non provati.
+- Prova Mi A3: coda, salti, pausa, radio, ripresa dopo kill OK (a8a1fc28). Pulsanti della notifica e tasti multimediali: senza effetto su quella build, ma OK su master 9a900812 (due giri, anche dopo force-stop) e su 646cc9a3: nessuna regressione. Podcast e coda mista online non provati.
