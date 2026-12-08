@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import '../core/app_log.dart';
 import '../data/db/app_database.dart' show Folder;
 import '../data/repositories/folder_repository.dart';
-import '../data/repositories/track_repository.dart' show TrackRepository;
 import '../data/repositories/credits_repository.dart';
 import '../data/repositories/playlist_sync_repository.dart';
 import '../services/covers/cover_store.dart';

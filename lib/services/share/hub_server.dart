@@ -37,8 +37,8 @@ class HubServer {
     required void Function() disposeJam,
     required Map<String, Handler> extraRoutes,
     required Map<String, Handler> Function(DeviceIdentity identity) secureRoutes,
-    String? speakerJamName,
-    String? speakerJamRid,
+    String? Function()? speakerJamName,
+    String? Function()? speakerJamRid,
   }) async {
     // HTTPS needs the device identity; without it (it could not be made) the
     // hub runs plain HTTP as before (R59).
@@ -60,8 +60,9 @@ class HubServer {
     );
     final port = await node.start();
     final discovery = LanDiscovery(deviceId: service.deviceId, deviceName: service.deviceName);
-    discovery.speakerJamName = speakerJamName;
-    discovery.speakerJamRid = speakerJamRid;
+    // Read now, after the awaits above: a Jam name set while the hub was starting is announced.
+    discovery.speakerJamName = speakerJamName?.call();
+    discovery.speakerJamRid = speakerJamRid?.call();
     await discovery.start(port, tlsPort: node.tlsPort);
     if (!mounted()) {
       await discovery.dispose();

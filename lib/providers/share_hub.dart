@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Locale;
-import 'package:path/path.dart' as p;
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,7 +50,6 @@ import 'youtube_providers.dart' show downloadIndexProvider, publishReceived, rec
 export 'youtube_providers.dart' show publishReceived, receiveDir;
 import 'library_providers.dart';
 import 'online_providers.dart' show afterReceive, creditsRepositoryProvider;
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'share_providers.dart';
 import 'startup_providers.dart';
 
@@ -156,7 +154,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   late final _pairing = HubPairing(
     trusted: () => ref.read(trustedDevicesProvider),
-    addTrusted: ref.read(trustedDevicesProvider.notifier).add,
+    addTrusted: (d) => ref.read(trustedDevicesProvider.notifier).add(d),
     lan: () => ref.read(lanClientProvider),
     ensureRunning: _ensureRunning,
     identity: () => _identity,
@@ -374,8 +372,8 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           '/move': moveServer.fileRouter,
         },
         secureRoutes: (identity) => _secureRoutes(identity, service),
-        speakerJamName: _speakerJamName,
-        speakerJamRid: _speakerJamRid,
+        speakerJamName: () => _speakerJamName,
+        speakerJamRid: () => _speakerJamRid,
       );
       if (running == null) return;
       final discovery = running.discovery;
