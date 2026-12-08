@@ -30,6 +30,7 @@ import 'playback_failure.dart';
 import 'playable_finder.dart';
 import 'radio_session.dart';
 import 'remote_link.dart';
+import 'resume_restorer.dart';
 import 'remote_transport.dart';
 import 'resume_point.dart';
 import 'stream_loader.dart';
@@ -388,6 +389,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     publish: _publish,
   );
 
+  late final _restorer = ResumeRestorer(
+    leaveRadio: _radio.leaveMode, setSource: (ids) => _source = ids, queueChanged: () => _queueController.add(null),
+    forgetDeadLanHosts: () => _ls.deadLanHosts.clear(), playOnRestore: () => _ls.playOnRestore, loadCurrent: _loader.loadCurrent,
+    setItems: (ids, i, ahead) => _queue.setItems(ids, startIndex: i, alreadyShuffled: true, userAhead: ahead),
+  );
+
   late final RadioSession _radio = RadioSession(
     backend: _backend,
     queue: _queue,
@@ -568,15 +575,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Loads the queue paused, at [position] (used to resume after a restart).
-  Future<void> restore(List<int> ids, int index, Duration position, {int userAhead = 0}) async {
-    _radio.leaveMode();
-    _source = List.of(ids);
-    _ls.deadLanHosts.clear();
-    _queue.setItems(ids, startIndex: index, alreadyShuffled: true, userAhead: userAhead);
-    _queueController.add(null);
-    // A play() that came first (a media key woke a killed process) is answered now.
-    await _loader.loadCurrent(play: _ls.playOnRestore, startAt: position, cold: !_ls.playOnRestore);
-  }
+  Future<void> restore(List<int> ids, int index, Duration position, {int userAhead = 0}) => _restorer.restore(ids, index, position, userAhead: userAhead);
 
   /// A podcast file's tags or the feed often carry a wrong length: once the
   /// player knows the real one, the library row takes it.
