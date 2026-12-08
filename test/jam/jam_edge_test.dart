@@ -336,6 +336,27 @@ void leaveTests() {
             body: {...inv, 'host': '8.8.8.8'}, hd: {'x-jam-token': a.token}))
         .statusCode, 400);
   });
+
+  test('invite bounds: port 1..65535, id up to 64, name cut at 60', () async {
+    final h = JamHost(deviceId: 'host', deviceName: 'PC', maxParticipants: 20);
+    final handler = h.buildRouter(clientIp: (_) => '192.168.1.5').call;
+    final a = h.addMember(id: 'a', name: 'A', host: '192.168.1.6', port: 1000)!;
+    Future<int> invite(Map<String, Object?> body) async => (await handler(
+            Request('POST', Uri.parse('http://x/${a.sid}/invite'),
+                body: jsonEncode(body), headers: {'x-jam-token': a.token})))
+        .statusCode;
+    Map<String, Object?> inv({Object? id = 'b', Object? name = 'B', Object? port = 1001}) =>
+        {'id': id, 'name': name, 'host': '192.168.1.7', 'port': port};
+    expect(await invite(inv(port: 0)), 400);
+    expect(await invite(inv(port: 65536)), 400);
+    expect(await invite(inv(port: 1)), 200);
+    expect(await invite(inv(id: 'p', port: 65535)), 200);
+    expect(await invite(inv(id: 'x' * 65)), 400);
+    expect(await invite(inv(id: 'x' * 64)), 200);
+    expect(await invite(inv(id: 'n', name: 'N' * 61)), 200);
+    final n = h.state!.participants.firstWhere((p) => p.id == 'n');
+    expect(n.name, 'N' * 60);
+  });
 }
 
 void goneOwnerTests() {

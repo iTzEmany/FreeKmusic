@@ -524,6 +524,32 @@ void main() {
     hostPull();
     expect(inbox.any((m) => m.type == JamMsg.leave), isTrue);
   });
+
+  test('PING with the version we already have sends no SYNC', () async {
+    await joined();
+    hostPull();
+    final before = inbox.where((m) => m.type == JamMsg.sync).length;
+    hostSend(JamMsg.ping, {'v': 1, 't': 1}); // joined() holds version 1
+    await pump();
+    hostPull();
+    expect(inbox.where((m) => m.type == JamMsg.sync).length, before);
+    hostSend(JamMsg.ping, {'v': 2, 't': 1}); // a newer one does ask
+    await pump();
+    hostPull();
+    expect(inbox.where((m) => m.type == JamMsg.sync).length, before + 1);
+  });
+
+  test('send: RESULT with an unknown error name maps to invalid', () async {
+    await joined();
+    final f = guest.send(const JamCommand.play());
+    await pump();
+    hostPull();
+    hostSend(JamMsg.result, {
+      'req': inbox.last.body['req'],
+      'err': 'no-such-error',
+    });
+    expect((await f).error, JamError.invalid);
+  });
 }
 
 /// Any call fails: only the Argon2id derivation is reached in its test.
