@@ -1,7 +1,17 @@
 part of 'player_controller.dart';
 
 /// The shuffle button and its cycles (Shuffle+ and the lists' «Casuale»).
-extension PlayerShuffle on PlayerController {
+mixin _PlayerShuffle {
+  CodecoreAudioHandler get _handler;
+  bool Function()? get shufflePlus;
+  void Function(bool)? get setShufflePlus;
+  Future<ShufflePlusBlock?> Function(List<int>? ids)? get plusBlock;
+  ShuffleMode Function(Object key)? get listMode;
+  void Function(Object key, ShuffleMode mode)? get setListMode;
+  bool isPlayingList(Object key);
+  Future<void> get _cycle;
+  set _cycle(Future<void> v);
+
   /// The shuffle button of a list: on or off, never starts playback.
   /// The system's Shuffle property (MPRIS): the buttons' rule, so a turn-off
   /// on the Home queue is refused (D-767).

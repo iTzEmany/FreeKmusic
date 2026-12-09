@@ -14,7 +14,7 @@ import 'shuffle_plus_providers.dart' show plusAllowedNow, karaokeOriginalProvide
 import 'suggestion_log_provider.dart';
 
 export '../data/play_context_kind.dart';
-export 'player_controller.dart' show MixItem, PlayerController, PlayFromSearch, PlayerShuffle;
+export 'player_controller.dart' show MixItem, PlayerController;
 
 /// The queue that played last, when nothing plays (D-364): how many songs and
 /// the one it would start with.

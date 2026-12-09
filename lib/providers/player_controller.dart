@@ -35,7 +35,7 @@ part 'player_shuffle.dart';
 /// song (it shows «Suggerito» in the queue).
 typedef MixItem = ({Track? track, YtResult? online, String? seedTitle});
 
-class PlayerController {
+class PlayerController with _PlayFromSearch, _PlayerShuffle {
   PlayerController(
     this._handler,
     this._persistence, {
@@ -81,7 +81,9 @@ class PlayerController {
   final Random _random;
 
   /// The Shuffle+ flag of the settings, and a way to change it.
+  @override
   final bool Function()? shufflePlus;
+  @override
   final void Function(bool)? setShufflePlus;
 
   /// The library track already holding [YtResult] (a download), if any.
@@ -92,6 +94,7 @@ class PlayerController {
   final bool Function()? jamActive;
 
   /// Returns how many of the ids got in (a full Jam refuses).
+  @override
   final Future<JamAddResult> Function(List<int>)? addToJam;
 
   /// The shared queue refuses every add now (online adds cannot tell later).
@@ -101,11 +104,14 @@ class PlayerController {
 
   /// Why Shuffle+ is out of the cycle for [ids] (the list the button plays) or,
   /// without ids, for the current queue (null: it is in).
+  @override
   final Future<ShufflePlusBlock?> Function(List<int>? ids)? plusBlock;
 
   /// The mode chosen on the page of the list [key] for its own next Play, and
   /// a way to change it (D-534); without them every list is «off».
+  @override
   final ShuffleMode Function(Object key)? listMode;
+  @override
   final void Function(Object key, ShuffleMode mode)? setListMode;
 
   /// The list started last through a keyed Play and the queue it made.
@@ -124,6 +130,7 @@ class PlayerController {
   /// Is the list [key] the one playing? A key is the page's own (a Play that
   /// passed it, also a row tap of a playlist page) or the hash of the list's
   /// ids ([listKeyOf]), so a row tap of the other pages counts too (D-534).
+  @override
   bool isPlayingList(Object key) {
     final src = _handler.sourceIds?.map((q) => q.value).toList();
     if (src == null) return false;
@@ -141,6 +148,7 @@ class PlayerController {
   final void Function(YtResult r, String seedTitle)? onSuggested;
 
   /// The similar-songs session of a Search pick (D-429, D-467).
+  @override
   late final SimilarSession _similar;
 
   /// The title of the song whose similar songs keep filling the queue; null
@@ -150,10 +158,12 @@ class PlayerController {
   /// True while the first block of similar songs is still being asked.
   ValueNotifier<bool> get similarLoading => _similar.loading;
 
+  @override
   bool get inJam => jamActive?.call() ?? false;
 
   void dispose() => _similar.dispose();
 
+  @override
   final CodecoreAudioHandler _handler;
   final PlaybackPersistence? _persistence;
   bool _askedNotifications = false;
@@ -165,6 +175,7 @@ class PlayerController {
   /// queue from [at]. [plus] / [shuffle] set Shuffle+ / plain shuffle once the
   /// queue is set (null: leave it), without waiting for the first track: a
   /// stream takes minutes to load, and the new queue must not be shuffled twice.
+  @override
   Future<void> _start(
     List<int> ids,
     int at,
@@ -402,6 +413,7 @@ class PlayerController {
   Future<void> _playAlone(int id) =>
       _start([id], 0, const PlayContext(PlayContextKind.search));
 
+  @override
   Future<int?> _idOrLog(YtResult r) async {
     int? id;
     try {
@@ -428,6 +440,7 @@ class PlayerController {
   }
 
   /// In a Jam: before any id lookup (library and negative ids mean nothing to guests); returns once accepted.
+  @override
   void _onlineToJam(YtResult r) {
     if (addOnlineToJam?.call(r) != true) {
       AppLog.w('jam: ${r.indexKey} not accepted');
@@ -469,6 +482,7 @@ class PlayerController {
     return _handler.setVolume(v);
   }
 
+  @override
   Future<void> _cycle = Future<void>.value();
 
   void _requestNotificationPermissionOnce() {

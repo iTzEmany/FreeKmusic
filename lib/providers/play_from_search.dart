@@ -1,6 +1,18 @@
 part of 'player_controller.dart';
 
-extension PlayFromSearch on PlayerController {
+mixin _PlayFromSearch {
+  bool get inJam;
+  Future<JamAddResult> Function(List<int>)? get addToJam;
+  SimilarSession get _similar;
+  void _onlineToJam(YtResult r);
+  Future<int?> _idOrLog(YtResult r);
+  Future<void> _start(
+    List<int> ids,
+    int at,
+    PlayContext? context, {
+    bool? shuffle,
+  });
+
   /// A pick in Search (D-429): [track] (library) or [online] plays at once,
   /// alone; then the songs similar to it follow, from the radio, library and
   /// online mixed, and keep coming while it plays (D-467). The old queue is
