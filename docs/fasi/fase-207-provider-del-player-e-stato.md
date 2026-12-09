@@ -25,7 +25,7 @@ Codice: `lib/providers/{player_providers,shuffle_plus_providers,jam_providers,co
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/providers test/jam` + `flutter analyze`
   - Fatto quando: tutti ≤ 600; ratchet aggiornato.
 - [x] 207.4 Unioni `sealed` e stati con costruttori per fase (F-1206, F-1207, F-1208, F-1212)
-  - File: `sealed class LibraryEntry` (`PlaylistEntry`, `SmartEntry`, `AlbumEntry`, `ArtistEntry`), `sealed class ActivityRef` (`DownloadRef`, `ImportRef`, `TransferRef`, `PodcastDownloadRef`) + `enum ActivityStatus`, costruttori espliciti per stato di `DownloadItem`, flag `clearX` o costruttori per fase in `MoveState`, `JamUiState`, `SmartSearchState`.
+  - File: `sealed class LibraryEntry` (`PlaylistEntry`, `SmartEntry`, `AlbumEntry`, `ArtistEntry`), `sealed class ActivityRef` (`DownloadRef`, `ImportRef`, `TransferRef`, `PodcastDownloadRef`) + `enum ActivityStatus`, costruttori espliciti per stato di `DownloadItem`, costruttori per fase in `SmartSearchState` (`MoveState` e `JamUiState` tengono `copyWith`).
   - Passi: modelli solo in memoria; `switch` esaustivi, via i `!`.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/providers test/ui/activity_test.dart test/ui/library_screen_test.dart` + `flutter analyze`
   - Fatto quando: nessun `ref as X` o `Object?` sul tipo di attività.
@@ -48,7 +48,7 @@ Niente.
 ## Note di deviazione
 - `ActivityStatus` è un getter derivato dai flag booleani, che restano nei dati (nessun cambio al formato né ai test dell'attività).
 - `SmartSearchState` ha solo il costruttore `failed` (cricchetto sulla dimensione dei file); le altre fasi restano con il costruttore base.
-- `DownloadItem`: le transizioni per stato (`queued`, `downloading`, ...) azzerano errore e ritardo di nuovo tentativo quando l'elemento torna in coda o parte.
+- `DownloadItem`: le transizioni per stato (`queued`, `downloading`, ...) azzerano errore e ritardo di nuovo tentativo quando l'elemento torna in coda o parte, l'errore quando finisce (`done`) e il ritardo quando fallisce (`failed`); il progresso resta quello di prima.
 - 207.5, F-221: i sei notifier che copiano una preferenza (`jamBrokers`, `jamAutoAcceptFriends`, `jamNearbyScan`, `checkUpdatesOnStart`, `daylistConfig`, `moodTable`) leggono chiavi del `SettingsStore` che non fanno parte di `AppSettings`: `settingsProvider.select` non le vede. Restano come sono; `BackupOps` li invalida già dopo l'unione di un backup. Gli altri quattro dell'elenco (exportify, review, second_opinion, `SettingsNotifier`) non copiano più una preferenza o sono il provider delle impostazioni stesso.
 - 207.5, F-219: i repository costruiti dentro `services/` e `data/` a partire da un `db` ricevuto (editor, correzioni, backup) restano: non sono raggiungibili dal grafo e non hanno stato.
 - 207.5, F-216: `suggestion_log_provider` ha già test indiretti (`genre_mix_provider_test`, `smart_mix_provider_test`); `light_tracks` non esiste più.

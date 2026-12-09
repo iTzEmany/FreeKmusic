@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 class _Player implements PlayerController {
   final played = <List<Track>>[];
@@ -46,7 +47,7 @@ void main() {
     final file = File(p.join(tempDir().path, 'song.mp3'))..writeAsBytesSync([0, 1, 2]);
 
     await c.read(openFilesProvider).handle([file.path]);
-    await Future<void>.delayed(Duration.zero);
+    await waitUntil(() => outside.isNotEmpty, reason: 'offered to the library');
 
     final rows = await db.select(db.tracks).get();
     expect(rows.single.path, file.path);

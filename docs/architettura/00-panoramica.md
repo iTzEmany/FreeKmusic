@@ -97,7 +97,7 @@ Nessun file di `lib/providers/` supera 600 righe (D-873) e i cicli di import non
 | | `continue_models.dart`, `continue_player.dart` | modelli e porte; `HandlerContinuePlayer` sopra handler, libreria e registro online |
 | Trasloco | `move_providers.dart`, `move_models.dart` | controller; `MoveState` con costruttori per fase e modelli |
 
-Gli stati con più fasi (`MoveState`, `JamUiState`, `SmartSearchState`, `DownloadItem`) hanno costruttori o transizioni per fase, non `copyWith` libero; `LibraryEntry` e `ActivityRef` sono `sealed`. I repository stanno nel grafo (`database_providers.dart` e i file `*_providers.dart` d'area): `main` sovrascrive `trackRepositoryProvider`, `playlistRepositoryProvider`, `libraryQueriesProvider`, `playHistoryRepositoryProvider`, `podcastRepositoryProvider`, `offlineRepositoryProvider`, `radioRepositoryProvider` con le istanze che l'audio handler già usa.
+`DownloadItem` non ha `copyWith` libero: solo transizioni per stato (`queued`, `downloading`, `done`, ...); `MoveState`, `JamUiState` e `SmartSearchState` tengono il loro `copyWith`; `LibraryEntry` e `ActivityRef` sono `sealed`. I repository stanno nel grafo (`database_providers.dart` e i file `*_providers.dart` d'area): `main` sovrascrive `trackRepositoryProvider`, `playlistRepositoryProvider`, `libraryQueriesProvider`, `playHistoryRepositoryProvider`, `podcastRepositoryProvider`, `offlineRepositoryProvider`, `radioRepositoryProvider` con le istanze che l'audio handler già usa.
 
 ### Impostazioni
 
