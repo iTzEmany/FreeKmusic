@@ -535,10 +535,6 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
   }
 }
 
-final activityLogRepositoryProvider = Provider<ActivityLogRepository>(
-  (ref) => ActivityLogRepository(ref.watch(databaseProvider)),
-);
-
 final activityLogProvider =
     NotifierProvider<ActivityLogNotifier, ActivityLogState>(
       ActivityLogNotifier.new,

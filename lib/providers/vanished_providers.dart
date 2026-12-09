@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
-import '../data/repositories/activity_log_repository.dart';
 import '../services/online/catalog/collection_matcher.dart';
 import '../services/online/catalog/external_collection.dart';
 import '../services/online/ytdlp/vanished_tracks.dart';
@@ -19,7 +18,7 @@ import '../core/audio/queue_id.dart';
 /// Replaces the saved streams that YouTube dropped (R-242); `main` calls `handle` when the player reports one.
 final vanishedTracksProvider = Provider<VanishedTracks>((ref) {
   final tracks = ref.watch(trackRepositoryProvider);
-  final log = ActivityLogRepository(ref.watch(databaseProvider));
+  final log = ref.watch(activityLogRepositoryProvider);
   return VanishedTracks(
     tracks: tracks,
     onShadowMerged: (gone, keep) => ref.read(audioHandlerProvider).replaceQueueId(QueueId(gone), QueueId(keep)),

@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
+import '../data/repositories/activity_log_repository.dart';
 import '../data/repositories/artist_alias_repository.dart';
+import '../data/repositories/artist_country_repository.dart';
+import '../data/repositories/track_genre_repository.dart';
 import '../data/repositories/favorite_collections_repository.dart';
 import '../data/repositories/folder_repository.dart';
 import '../data/repositories/import_repository.dart';
@@ -83,3 +86,15 @@ final playlistTracksProvider = StreamProvider.family<List<Track>, int>(
 
 /// Schema version of the open database (backups are checked against it).
 final schemaVersionProvider = Provider<int>((ref) => ref.watch(databaseProvider).schemaVersion);
+
+final activityLogRepositoryProvider = Provider<ActivityLogRepository>(
+  (ref) => ActivityLogRepository(ref.watch(databaseProvider)),
+);
+
+final trackGenreRepositoryProvider = Provider<TrackGenreRepository>(
+  (ref) => TrackGenreRepository(ref.watch(databaseProvider)),
+);
+
+final artistCountryRepositoryProvider = Provider<ArtistCountryRepository>(
+  (ref) => ArtistCountryRepository(ref.watch(databaseProvider)),
+);

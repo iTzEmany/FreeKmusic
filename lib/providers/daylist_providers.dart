@@ -10,7 +10,6 @@ import 'package:path/path.dart' as p;
 import '../core/app_log.dart';
 import '../core/constants.dart';
 import '../core/paths.dart';
-import '../data/repositories/track_genre_repository.dart';
 import '../services/daylist/daylist_builder.dart';
 import '../core/daylist/daylist_slots.dart';
 import '../services/daylist/daylist_store.dart';
@@ -255,7 +254,6 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
     final store = DaylistStore(r.read(daylistFileProvider));
     final tracks = r.read(trackRepositoryProvider);
     final stats = r.read(statsQueriesProvider);
-    final db = r.read(databaseProvider);
     final saved = await store.load(
       key: key,
       until: next,
@@ -265,7 +263,7 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
 
     final library = await tracks.musicLight();
     final plays = await stats.listensSince(now.subtract(daylistHistory));
-    final genres = await TrackGenreRepository(db).musicGenres();
+    final genres = await r.read(trackGenreRepositoryProvider).musicGenres();
     final plan = await DaylistBuilder.planInIsolate(
       config: config,
       moods: moods,

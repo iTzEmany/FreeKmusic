@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
-import '../data/repositories/artist_country_repository.dart';
 import '../services/online/catalog/artist_country_finder.dart';
 import '../services/online/catalog/musicbrainz_client.dart' show WikidataClient;
 import 'activity_log_providers.dart';
@@ -52,7 +51,7 @@ final artistCountryStartProvider = Provider<void>((ref) {
     try {
       if (!await allowed()) return;
       final report = await ArtistCountryFinder(
-        repo: ArtistCountryRepository(ref.read(databaseProvider)),
+        repo: ref.read(artistCountryRepositoryProvider),
         mb: ref.read(musicBrainzClientProvider),
         wikidata: WikidataClient(ref.read(webClientProvider)),
         allowed: allowed,
