@@ -173,7 +173,7 @@ class ShareController {
 
   /// Gives a received file the sender's metadata and cover (never throws).
   Future<void> applyReceived(String path, TrackMeta? meta, {Future<ReceivedCover?> Function()? fetchCover}) =>
-      applyReceivedPackage(_ref.read(trackRepositoryProvider), _ref.read(coverStoreProvider), path, meta,
+      applyReceivedPackage(_ref.read(trackRepositoryProvider), _ref.read(trackWriteRepositoryProvider), _ref.read(coverRowsRepositoryProvider), _ref.read(coverStoreProvider), path, meta,
           fetchCover: fetchCover, credits: _ref.read(creditsRepositoryProvider));
 }
 

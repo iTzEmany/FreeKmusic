@@ -24,6 +24,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Backend extends FakeBackend {
   Completer<void>? gate; // holds load() while set
@@ -110,7 +112,7 @@ void main() {
     ];
     backend = _Backend();
     handler = CodecoreAudioHandler(
-        backend, PlayQueue(), TrackRepository(db),
+        backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {});
     addTearDown(handler.dispose);
     c = ProviderContainer(overrides: [

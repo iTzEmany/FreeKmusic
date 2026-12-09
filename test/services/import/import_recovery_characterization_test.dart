@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'playlist_import_service_test.dart' show FakeYoutube, row, topic;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// 181.7 step 1: what the import engine does today around restarts, user
 /// actions, sync and failures (D-564). The Registro line (D-565) is pinned in
@@ -25,6 +26,7 @@ void main() {
   late ImportRepository imports;
   late PlaylistRepository playlists;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late FakeYoutube yt;
   late StreamController<DownloadItem> settled;
   late List<(YtResult, String)> queued;
@@ -76,6 +78,7 @@ void main() {
     imports = ImportRepository(db);
     playlists = PlaylistRepository(db);
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     yt = FakeYoutube();
     settled = StreamController<DownloadItem>.broadcast();
     queued = [];
@@ -181,7 +184,7 @@ void main() {
 
   test('sync with songs gone from the source marks them removed, leaves the library alone', () async {
     for (final t in ['A', 'B']) {
-      await tracks.upsertBatch([
+      await trackWrites.upsertBatch([
         TracksCompanion.insert(
             path: '/m/$t.mp3', title: t, albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1)
       ]);

@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Jam implements RemoteTransport {
   @override
@@ -52,7 +54,7 @@ void main() {
   late CodecoreAudioHandler handler;
 
   CodecoreAudioHandler build({bool stopWhenIdle = true, Duration park = _park}) => CodecoreAudioHandler(
-      backend, PlayQueue(), TrackRepository(db),
+      backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       online: online,
       preparer: preparer,
@@ -72,7 +74,7 @@ void main() {
           durationMs: const Value(3 * 60 * 60 * 1000)));
     }
     ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    preparer = FakeStreamPreparer(TrackRepository(db), dir);
+    preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
     handler = build();
   });
   tearDown(() async {

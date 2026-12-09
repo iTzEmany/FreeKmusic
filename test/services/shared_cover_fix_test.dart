@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
 import 'package:codecore/core/text_utils.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/folder_repository.dart';
@@ -13,6 +14,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Reader implements TagReader {
   _Reader(this.byName);
@@ -26,6 +28,7 @@ void main() {
   late Directory tmp;
   late AppDatabase db;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late CoverStore store;
   late _Reader reader;
   late LibraryScanner scanner;
@@ -36,9 +39,10 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('sharedcover');
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     store = CoverStore(Directory(p.join(tmp.path, 'covers')));
     reader = _Reader({'a.mp3': pic, 'b.mp3': pic});
-    scanner = LibraryScanner(reader, tracks, store, useIsolate: false);
+    scanner = LibraryScanner(reader, trackWrites, store, coverRows: CoverRowsRepository(db), useIsolate: false);
   });
   tearDown(() async {
     await db.close();
@@ -84,7 +88,7 @@ void main() {
       [9, 9],
       'image/jpeg',
     ))!;
-    Future<void> add(String name, int source) => tracks.upsertBatch([
+    Future<void> add(String name, int source) => trackWrites.upsertBatch([
           TracksCompanion.insert(
             path: p.join(d.path, name),
             title: name,
@@ -101,7 +105,7 @@ void main() {
     await add('a.mp3', 0);
     await add('b.mp3', 2);
     final n = await SharedCoverFix(
-      tracks,
+      CoverRowsRepository(db),
       scanner,
       await SharedPreferences.getInstance(),
     ).runOnce();

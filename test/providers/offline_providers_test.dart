@@ -20,7 +20,6 @@ import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart' show CodecoreAudioHandler;
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
@@ -28,6 +27,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 
 class _Net extends NetworkProbe {
@@ -109,7 +109,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     tmp = Directory.systemTemp.createTempSync('offp');
     yt = _Yt();
-    final id = await TrackRepository(db).ensureStreamRow(
+    final id = await StreamRowRepository(db).ensureStreamRow(
         const YtResult(id: 'aaaaaaaaaaa', title: 'A', channel: 'C', duration: Duration(minutes: 3)));
     await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(isFavorite: Value(true)));
   });
@@ -187,7 +187,7 @@ void main() {
   });
 
   Future<void> savedAlbumTrack(String id, String albumKey) async {
-    final tid = await TrackRepository(db).ensureStreamRow(YtResult(id: id, title: id, channel: 'C', duration: const Duration(minutes: 3)));
+    final tid = await StreamRowRepository(db).ensureStreamRow(YtResult(id: id, title: id, channel: 'C', duration: const Duration(minutes: 3)));
     await (db.update(db.tracks)..where((t) => t.id.equals(tid))).write(TracksCompanion(albumKey: Value(albumKey), saved: const Value(true), isFavorite: const Value(false)));
   }
 
@@ -252,7 +252,7 @@ void main() {
   }
 
   test('offline queue: a streamed row whose path has no cache key is never out', () async {
-    final tid = await TrackRepository(db).ensureStreamRow(const YtResult(id: 'ccccccccccc', title: 'C', channel: 'C', duration: null));
+    final tid = await StreamRowRepository(db).ensureStreamRow(const YtResult(id: 'ccccccccccc', title: 'C', channel: 'C', duration: null));
     await (db.update(db.tracks)..where((t) => t.id.equals(tid))).write(const TracksCompanion(path: Value('no-key-here')));
     final row = await (db.select(db.tracks)..where((t) => t.id.equals(tid))).getSingle();
     final c = await offlineQueue(OnlineEntries(), await openCache(), [row]);

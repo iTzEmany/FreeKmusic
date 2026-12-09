@@ -14,6 +14,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/temp_dir.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 // Two in-memory nodes over the real HTTPS routes: B holds music, A learns what B has (D-796).
 
@@ -50,12 +51,12 @@ void main() {
     dbB = AppDatabase(NativeDatabase.memory());
     // Same files under other roots; 'd' is a renamed copy (same tags, another file name).
     final fa = await _folder(dbA, '/devA/Music'), fb = await _folder(dbB, '/devB/Music');
-    await TrackRepository(dbA).upsertBatch([
+    await TrackWriteRepository(dbA).upsertBatch([
       _t('/devA/Music', fa, 'a.mp3', 'a'),
       _t('/devA/Music', fa, 'd_copy.mp3', 'd'),
       _t('/devA/Music', fa, 'only_here.mp3', 'only here'),
     ]);
-    await TrackRepository(dbB).upsertBatch([
+    await TrackWriteRepository(dbB).upsertBatch([
       _t('/devB/Music', fb, 'a.mp3', 'a'),
       _t('/devB/Music', fb, 'd.mp3', 'd'),
       _t('/devB/Music', fb, 'only_there.mp3', 'only there'),

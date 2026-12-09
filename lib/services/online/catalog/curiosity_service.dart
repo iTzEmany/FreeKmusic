@@ -3,11 +3,11 @@ import 'package:dio/dio.dart' show CancelToken;
 import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart' show Track;
 import '../../../data/repositories/artist_info_repository.dart';
-import '../../../data/repositories/track_repository.dart';
 import 'curiosity_finder.dart';
 import '../net/http_client.dart';
 import 'musicbrainz_client.dart' show MusicBrainzUnavailable;
 import '../search/query_cleaner.dart';
+import '../../../data/repositories/lyrics_repository.dart';
 
 /// What the last search could not do, per part: `songLimited` / `artistLimited`
 /// = Wikipedia refused (too many requests) or MusicBrainz is resting, so «nothing found» would be a lie.
@@ -47,12 +47,12 @@ class CuriosityLookup {
 class CuriosityService {
   CuriosityService({
     required this.finder,
-    required this.tracks,
+    required this.lyrics,
     required this.artistInfos,
   });
 
   final CuriosityFinder finder;
-  final TrackRepository tracks;
+  final LyricsRepository lyrics;
   final ArtistInfoRepository artistInfos;
 
   /// Asks the sources and writes nothing: [save] does, so a caller can put
@@ -125,7 +125,7 @@ class CuriosityService {
       // older version could have saved the artist's page as the song's. A part
       // that could not be asked is left as it was.
       if (l.pair.songError == null) {
-        await tracks.setCuriosities(
+        await lyrics.setCuriosities(
           trackId,
           song == null ? null : '${song.text}\n${song.source}',
         );

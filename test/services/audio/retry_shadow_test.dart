@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -32,9 +34,9 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     dir = Directory.systemTemp.createTempSync('retry_shadow');
-    preparer = FakeStreamPreparer(TrackRepository(db), dir);
+    preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
     online = OnlineEntries();
-    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {}, online: online, preparer: preparer);
+    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {}, online: online, preparer: preparer);
     // Plays from an address: the file (and so the row) is not there yet.
     preparer.urls['youtube:v1'] = (Uri.parse('https://rr1.googlevideo.com/first'), const {});
     id = online.register(const YtResult(id: 'v1', title: 'Song', channel: 'C', artists: ['A'], duration: Duration(minutes: 3))).value;
@@ -70,7 +72,7 @@ void main() {
   test('a failed retry does not look for the row', () async {
     // The row exists, but the preparer fails: the retry must stop before binding it.
     final f = File('${dir.path}/row.m4a')..writeAsStringSync('x');
-    await TrackRepository(db).upsertStreamRow('youtube:v1', online.entryOf(QueueId(id))!.result, f);
+    await StreamRowRepository(db).upsertStreamRow('youtube:v1', online.entryOf(QueueId(id))!.result, f);
     preparer.gates.remove('youtube:v1');
     preparer.failing.add('youtube:v1');
     await handler.retryShadow();

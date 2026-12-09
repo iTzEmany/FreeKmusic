@@ -8,6 +8,8 @@ import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -96,7 +98,7 @@ void main() {
     });
 
     test('listens of a shadow row (a streamed track) are in the history', () async {
-      final shadow = await TrackRepository(db).upsertStreamRow(
+      final shadow = await StreamRowRepository(db).upsertStreamRow(
           'youtube:abc',
           const YtResult(id: 'abc', title: 'S', channel: 'C', duration: null),
           File('pubspec.yaml'));
@@ -118,7 +120,7 @@ void main() {
 
     test('clear forgets the listens but not the play counts', () async {
       await repo.start(ids[0], 1000);
-      await TrackRepository(db).registerPlay(ids[0]);
+      await TrackWriteRepository(db).registerPlay(ids[0]);
       expect(await repo.clear(), 1);
       expect(await repo.count(), 0);
       expect((await TrackRepository(db).getById(ids[0]))!.playCount, 1);

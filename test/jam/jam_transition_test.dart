@@ -14,6 +14,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Gapless and crossfade (phase 18) belong to the local player: the Jam keeps
 /// its single backend and its own sync, whatever the transition setting is.
@@ -95,7 +97,7 @@ void main() {
         return f;
       }),
       PlayQueue(),
-      TrackRepository(db),
+      TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
     );
     addTearDown(handler.dispose);

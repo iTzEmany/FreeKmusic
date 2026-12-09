@@ -163,7 +163,7 @@ final creditsRepositoryProvider = Provider(
 final curiosityServiceProvider = Provider(
   (ref) => CuriosityService(
     finder: ref.watch(curiosityFinderProvider),
-    tracks: ref.watch(trackRepositoryProvider),
+    lyrics: ref.watch(lyricsRepositoryProvider),
     artistInfos: ref.watch(artistInfoRepositoryProvider),
   ),
 );
@@ -183,7 +183,7 @@ final coverFetcherProvider = Provider(
   (ref) => CoverFetcher(
     covers: ref.watch(coverStoreProvider),
     web: ref.watch(webClientProvider),
-    tracks: ref.watch(trackRepositoryProvider),
+    coverRows: ref.watch(coverRowsRepositoryProvider),
     itunes: ref.watch(itunesClientProvider),
     deezer: ref.watch(deezerClientProvider),
     useDeezer: () => ref.read(settingsProvider).deezerMeta,

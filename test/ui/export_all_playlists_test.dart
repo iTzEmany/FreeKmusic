@@ -22,7 +22,7 @@ void main() {
       var archive = await buildPlaylistsArchive(ref,
           format: ExportFormat.m3u8, relativePaths: false, favoritesName: 'Preferiti');
       final without = [for (final f in archive.files) f.name];
-      await ref.read(trackRepositoryProvider).setFavorite(ids.last.id, true);
+      await ref.read(trackWriteRepositoryProvider).setFavorite(ids.last.id, true);
       archive = await buildPlaylistsArchive(ref,
           format: ExportFormat.m3u8, relativePaths: false, favoritesName: 'Preferiti');
       return (without, [for (final f in archive.files) f.name]);

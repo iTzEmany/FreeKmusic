@@ -8,7 +8,6 @@ import 'package:codecore/data/repositories/backup_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:codecore/data/backup/user_data.dart';
@@ -18,6 +17,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 // D-524: a playlist saved from a page holds shadow rows (kind 2); they travel in the
 // portable data as their stream key and come back as new shadow rows.
@@ -39,10 +39,10 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     await addLibrary(db, 'a');
     await addLibrary(db, 'c');
-    final tracks = TrackRepository(db);
-    final s1 = await tracks.ensureStreamRow(const YtResult(
+    final streamRows = StreamRowRepository(db);
+    final s1 = await streamRows.ensureStreamRow(const YtResult(
         id: 'vvvvvvvvvv1', title: 'Stream one', channel: 'Ch', duration: Duration(seconds: 90), artists: ['Art']));
-    final s2 = await tracks.ensureStreamRow(const YtResult(id: 'vvvvvvvvvv2', title: 'Stream two', channel: 'Ch', duration: null));
+    final s2 = await streamRows.ensureStreamRow(const YtResult(id: 'vvvvvvvvvv2', title: 'Stream two', channel: 'Ch', duration: null));
     final pl = PlaylistRepository(db);
     final id = await pl.create('Saved');
     await pl.addStreamTracks(id, [await idOf(db, 'a'), s1, await idOf(db, 'c'), s2]);
@@ -76,7 +76,7 @@ void main() {
     expect(report.playlistsCreated, 1);
     expect(report.playlistItemsSkipped, 0);
     expect(await playlist(here, 'Saved'), await playlist(src, 'Saved'));
-    final row = (await TrackRepository(here).streamRow('youtube:vvvvvvvvvv1'))!;
+    final row = (await StreamRowRepository(here).streamRow('youtube:vvvvvvvvvv1'))!;
     expect((row.kind, row.title, row.artist, row.durationMs), (kStreamKind, 'Stream one', 'Art', 90000));
   });
 
@@ -134,7 +134,7 @@ void main() {
   test('a key with an unknown source leaves no stray shadow row; an episode path is skipped', () async {
     final here = AppDatabase(NativeDatabase.memory());
     addTearDown(here.close);
-    await TrackRepository(here).ensureStreamRow(YtResult(id: 'eeeeeeeeee1', title: 'Ep', channel: 'C', duration: Duration.zero));
+    await StreamRowRepository(here).ensureStreamRow(YtResult(id: 'eeeeeeeeee1', title: 'Ep', channel: 'C', duration: Duration.zero));
     await here.customStatement("UPDATE tracks SET kind = 1 WHERE path = 'stream:youtube:eeeeeeeeee1'");
     final data = UserData(createdAt: 1, playlists: [
       const PlaylistData(name: 'X', createdAt: 1, uuid: 'u1', items: [
@@ -171,14 +171,14 @@ void main() {
   group('saved stream rows (D-607)', () {
     Future<AppDatabase> savedSource() async {
       final db = AppDatabase(NativeDatabase.memory());
-      final tracks = TrackRepository(db);
-      await tracks.saveStream(const YtResult(
+      final streamRows = StreamRowRepository(db);
+      await streamRows.saveStream(const YtResult(
           id: 'vvvvvvvvvv1', title: 'Stream one', channel: 'Ch', duration: Duration(seconds: 90), artists: ['Art'], album: 'Alb', albumId: 'MPREb_x'));
-      await tracks.ensureStreamRow(const YtResult(id: 'vvvvvvvvvv2', title: 'Unsaved', channel: 'Ch', duration: null));
+      await streamRows.ensureStreamRow(const YtResult(id: 'vvvvvvvvvv2', title: 'Unsaved', channel: 'Ch', duration: null));
       await db.customStatement("UPDATE tracks SET is_favorite = 1, play_count = 4, last_played_at = 99, added_at = 1234 WHERE path = 'stream:youtube:vvvvvvvvvv1'");
       final pl = PlaylistRepository(db);
       final id = await pl.create('Mix');
-      await pl.addStreamTracks(id, [(await tracks.streamRow('youtube:vvvvvvvvvv1'))!.id]);
+      await pl.addStreamTracks(id, [(await streamRows.streamRow('youtube:vvvvvvvvvv1'))!.id]);
       return db;
     }
 
@@ -204,11 +204,11 @@ void main() {
       final here = AppDatabase(NativeDatabase.memory());
       addTearDown(here.close);
       await mergeUserData(here, data, await PlaylistSyncRepository(here).resolver());
-      final row = (await TrackRepository(here).streamRow('youtube:vvvvvvvvvv1'))!;
+      final row = (await StreamRowRepository(here).streamRow('youtube:vvvvvvvvvv1'))!;
       expect((row.saved, row.isFavorite, row.playCount, row.lastPlayedAt), (true, true, 4, 99));
       expect((row.album, row.albumKey, row.addedAt), ('Alb', 'stream|art|alb', 1234));
       expect(row.albumBrowseId, 'MPREb_x');
-      expect((await TrackRepository(here).streamRow('youtube:vvvvvvvvvv2')), isNull);
+      expect((await StreamRowRepository(here).streamRow('youtube:vvvvvvvvvv2')), isNull);
       expect(await playlist(here, 'Mix'), await playlist(src, 'Mix'));
       final saved = await (here.select(here.tracks)..where((t) => isLibraryRow(t))).get();
       expect(saved, hasLength(1));
@@ -230,9 +230,9 @@ void main() {
       final here = AppDatabase(NativeDatabase.memory());
       addTearDown(here.close);
       await mergeUserData(here, data, await PlaylistSyncRepository(here).resolver());
-      final eeeeeeeeee1 = (await TrackRepository(here).streamRow('youtube:eeeeeeeeee1'))!;
+      final eeeeeeeeee1 = (await StreamRowRepository(here).streamRow('youtube:eeeeeeeeee1'))!;
       expect((eeeeeeeeee1.saved, eeeeeeeeee1.albumKey), (true, 'stream|art|alb'));
-      expect((await TrackRepository(here).streamRow('youtube:eeeeeeeeee2'))!.saved, false);
+      expect((await StreamRowRepository(here).streamRow('youtube:eeeeeeeeee2'))!.saved, false);
     });
 
     test('saved:true on a file ref does not abort the restore', () async {
@@ -279,7 +279,7 @@ void main() {
       final here = AppDatabase(NativeDatabase.memory());
       addTearDown(here.close);
       await mergeUserData(here, old, await PlaylistSyncRepository(here).resolver());
-      final row = (await TrackRepository(here).streamRow('youtube:vvvvvvvvvv1'))!;
+      final row = (await StreamRowRepository(here).streamRow('youtube:vvvvvvvvvv1'))!;
       expect((row.saved, row.isFavorite), (false, true));
     });
   });

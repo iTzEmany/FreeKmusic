@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -47,7 +49,7 @@ void main() {
         duration: const Duration(minutes: 3))).value;
     radio = online.registerRadio(
         const RadioStation(id: 'r', name: 'Radio r', streamUrl: 'http://radio.test/r')).value;
-    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {}, online: online);
     persistence = PlaybackPersistence(handler, store);
   });
@@ -87,7 +89,7 @@ void main() {
     expect(s.index, 1); // the library track that followed the online one
     expect(s.positionMs, 0); // ... from its start, not at the online song's 2:10
     // A new process restores b, paused at its start.
-    final h2 = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
+    final h2 = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(h2.dispose);
     await PlaybackPersistence(h2, store).restore();
     expect(h2.currentTrack?.title, 'b');
@@ -101,7 +103,7 @@ void main() {
     await handler.restore([QueueId(vid), QueueId(radio)], 0, Duration.zero);
     await persistence.flush();
     expect(store.readPlayback().queueIds, ids); // the library queue survives
-    final h2 = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
+    final h2 = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(h2.dispose);
     await PlaybackPersistence(h2, store).restore();
     expect(h2.queueIds, ids);

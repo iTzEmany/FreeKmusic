@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/artist_info_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/providers/player_providers.dart' show playerControllerProvider;
 import 'package:codecore/providers/player_streams.dart' show liveCurrentTrackProvider, onlineEntriesProvider, shadowWaitProvider;
@@ -28,6 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 const _station = RadioStation(id: 'a', name: 'Radio Alfa', streamUrl: 'http://radio.test/a');
 
@@ -65,7 +65,7 @@ Future<(Harness, Directory, FakeStreamPreparer, WidgetRef Function())> _open(Wid
   final h = await Harness.create(t, radio: true);
   final dir = Directory.systemTemp.createTempSync('np_stream_cards');
   addTearDown(() => dir.deleteSync(recursive: true));
-  final preparer = FakeStreamPreparer(TrackRepository(h.db), dir);
+  final preparer = FakeStreamPreparer(StreamRowRepository(h.db), dir);
   h.handler.preparer = preparer;
   late WidgetRef ref;
   await h.pump(
@@ -191,7 +191,7 @@ void main() {
     await t.tap(find.text('go'));
     await _wait(t);
     final file = File('${dir.path}/other.m4a')..writeAsStringSync('x');
-    final newId = (await t.runAsync(() => TrackRepository(h.db).upsertStreamRow('youtube:v9', _r2, file)))!;
+    final newId = (await t.runAsync(() => StreamRowRepository(h.db).upsertStreamRow('youtube:v9', _r2, file)))!;
     await t.runAsync(() => (h.db.update(h.db.tracks)..where((r) => r.id.equals(newId))).write(
       const TracksCompanion(lyricsPlain: Value('Testo della libreria')),
     ));

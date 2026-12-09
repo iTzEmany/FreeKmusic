@@ -21,6 +21,10 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../support/temp_dir.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion row(
   String path,
@@ -43,43 +47,51 @@ YtResult yt(String id) => YtResult(id: id, title: 'S\$id', channel: 'Ch', durati
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late CoverRowsRepository coverRows;
+  late LyricsRepository lyricsRepo;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    coverRows = CoverRowsRepository(db);
+    lyricsRepo = LyricsRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
   });
   tearDown(() => db.close());
 
   test('setVideoId keeps a YouTube id on a file row only: other sources and malformed ids leave it alone', () async {
-    await repo.upsertBatch([row('/a.mp3', 'A')]);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
     final id = (await db.select(db.tracks).getSingle()).id;
-    await repo.setVideoId(id, 'soundcloud:123');
-    await repo.setVideoId(id, 'youtube:short');
+    await streamRows.setVideoId(id, 'soundcloud:123');
+    await streamRows.setVideoId(id, 'youtube:short');
     expect((await repo.getById(id))!.videoId, isNull);
-    await repo.setVideoId(id, 'youtube:dQw4w9WgXcQ');
+    await streamRows.setVideoId(id, 'youtube:dQw4w9WgXcQ');
     expect((await repo.getById(id))!.videoId, 'dQw4w9WgXcQ');
   });
 
   test('setVideoId touches only the given row', () async {
-    await repo.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
     final rows = await db.select(db.tracks).get();
-    await repo.setVideoId(rows.first.id, 'youtube:dQw4w9WgXcQ');
+    await streamRows.setVideoId(rows.first.id, 'youtube:dQw4w9WgXcQ');
     expect((await repo.getById(rows.last.id))!.videoId, isNull);
   });
 
   test('hasAny: false on an empty table, true with a single row', () async {
     expect(await repo.hasAny(), isFalse);
-    await repo.upsertBatch([row('/a.mp3', 'A')]);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
     expect(await repo.hasAny(), isTrue);
   });
 
   test('upsert twice keeps one row and preserves favorite', () async {
-    await repo.upsertBatch([row('/a.mp3', 'A')]);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
     final id = (await db.select(db.tracks).getSingle()).id;
     await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(
       const TracksCompanion(isFavorite: Value(true)),
     );
-    await repo.upsertBatch([row('/a.mp3', 'A2', mtime: 9)]);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A2', mtime: 9)]);
     final t = await db.select(db.tracks).getSingle();
     expect(t.title, 'A2');
     expect(t.mtimeMs, 9);
@@ -88,18 +100,18 @@ void main() {
   });
 
   test('userEdited keeps title', () async {
-    await repo.upsertBatch([row('/a.mp3', 'A')]);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
     await db
         .update(db.tracks)
         .write(
           const TracksCompanion(userEdited: Value(true), title: Value('Mine')),
         );
-    await repo.upsertBatch([row('/a.mp3', 'FromFile')]);
+    await trackWrites.upsertBatch([row('/a.mp3', 'FromFile')]);
     expect((await db.select(db.tracks).getSingle()).title, 'Mine');
   });
 
   test('search treats % literally', () async {
-    await repo.upsertBatch([
+    await trackWrites.upsertBatch([
       row('/a.mp3', '100% Pure'),
       row('/b.mp3', 'Other'),
     ]);
@@ -111,7 +123,7 @@ void main() {
 
   // Was accent-sensitive in 107.3; flipped in 110.5 (D-500).
   test('the Library list search ignores accents: "e" finds "Café"', () async {
-    await repo.upsertBatch([row('/c.mp3', 'Café'), row('/d.mp3', 'Zzz')]);
+    await trackWrites.upsertBatch([row('/c.mp3', 'Café'), row('/d.mp3', 'Zzz')]);
     final c = ProviderContainer(
       overrides: [trackRepositoryProvider.overrideWithValue(repo)],
     );
@@ -122,8 +134,8 @@ void main() {
   });
 
   test('missing excluded, getByIds keeps order', () async {
-    await repo.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
-    await repo.markMissing({'/b.mp3'}, true);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
+    await trackWrites.markMissing({'/b.mp3'}, true);
     expect((await repo.watchTracks().first).length, 1);
     final all = await db.select(db.tracks).get();
     final ids = all.map((t) => t.id).toList().reversed.toList();
@@ -131,26 +143,26 @@ void main() {
   });
 
   test('setFavoriteMany flips a whole batch and nothing else', () async {
-    await repo.upsertBatch([row('/a', 'a'), row('/b', 'b'), row('/c', 'c')]);
+    await trackWrites.upsertBatch([row('/a', 'a'), row('/b', 'b'), row('/c', 'c')]);
     final ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    await repo.setFavoriteMany([ids[0], ids[1]], true);
+    await trackWrites.setFavoriteMany([ids[0], ids[1]], true);
     expect((await repo.getByIds(ids)).map((t) => t.isFavorite), [
       true,
       true,
       false,
     ]);
-    await repo.setFavoriteMany([ids[1]], false);
+    await trackWrites.setFavoriteMany([ids[1]], false);
     expect((await repo.getByIds(ids)).map((t) => t.isFavorite), [
       true,
       false,
       false,
     ]);
-    await repo.setFavoriteMany(const [], true); // nothing to do
+    await trackWrites.setFavoriteMany(const [], true); // nothing to do
   });
 
   group('rekeyStream (R-242)', () {
     Future<int> saved(String id) async {
-      final rowId = (await repo.saveStream(yt(id)))!;
+      final rowId = (await streamRows.saveStream(yt(id)))!;
       await (db.update(db.tracks)..where((t) => t.id.equals(rowId))).write(
         const TracksCompanion(isFavorite: Value(true), playCount: Value(7)),
       );
@@ -159,75 +171,75 @@ void main() {
 
     test('the same row moves to the new key and keeps its id, plays and favourite', () async {
       final id = await saved('old');
-      expect(await repo.rekeyStream(id, 'youtube:new'), true);
+      expect(await streamRows.rekeyStream(id, 'youtube:new'), true);
       final t = (await repo.getById(id))!;
       expect([t.path, t.albumKey, t.saved, t.isFavorite, t.playCount], ['stream:youtube:new', 'stream|youtube:new', true, true, 7]);
-      expect(await repo.streamRow('youtube:old'), null);
+      expect(await streamRows.streamRow('youtube:old'), null);
     });
 
     test('the merge reports the deleted shadow row and the kept one', () async {
       final id = await saved('old');
-      final shadow = await repo.ensureStreamRow(yt('new'));
+      final shadow = await streamRows.ensureStreamRow(yt('new'));
       final merged = <(int, int)>[];
-      await repo.rekeyStream(id, 'youtube:new', onMerged: (g, k) => merged.add((g, k)));
+      await streamRows.rekeyStream(id, 'youtube:new', onMerged: (g, k) => merged.add((g, k)));
       expect(merged, [(shadow, id)]);
     });
 
     test('a callback that throws after the merge does not undo it nor fail the call', () async {
       final id = await saved('old');
-      final shadow = await repo.ensureStreamRow(yt('new'));
-      expect(await repo.rekeyStream(id, 'youtube:new', onMerged: (g, k) => throw StateError('boom')), true);
+      final shadow = await streamRows.ensureStreamRow(yt('new'));
+      expect(await streamRows.rekeyStream(id, 'youtube:new', onMerged: (g, k) => throw StateError('boom')), true);
       expect(await repo.getById(shadow), null);
       expect((await repo.getById(id))!.path, 'stream:youtube:new');
     });
 
     test('a shadow row already at the new key is merged into the moved row', () async {
       final id = await saved('old');
-      final shadow = await repo.ensureStreamRow(yt('new'));
-      expect(await repo.rekeyStream(id, 'youtube:new'), true);
+      final shadow = await streamRows.ensureStreamRow(yt('new'));
+      expect(await streamRows.rekeyStream(id, 'youtube:new'), true);
       expect(await repo.getById(shadow), null);
       expect((await repo.getById(id))!.path, 'stream:youtube:new');
     });
 
     test('a hand-edited row already at the new key keeps its title, artist and album', () async {
       final id = await saved('old');
-      final shadow = await repo.ensureStreamRow(yt('new'));
+      final shadow = await streamRows.ensureStreamRow(yt('new'));
       await (db.update(db.tracks)..where((t) => t.id.equals(shadow))).write(
         const TracksCompanion(title: Value('Mine'), artist: Value('Me'), album: Value('Al'), userEdited: Value(true), albumKey: Value('stream|mine')),
       );
-      expect(await repo.rekeyStream(id, 'youtube:new'), true);
+      expect(await streamRows.rekeyStream(id, 'youtube:new'), true);
       final t = (await repo.getById(id))!;
       expect([t.title, t.artist, t.album, t.albumKey, t.userEdited], ['Mine', 'Me', 'Al', 'stream|mine', true]);
     });
 
     test('not a stream row, or the same key: nothing changes', () async {
-      await repo.upsertBatch([row('/a.mp3', 'a')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'a')]);
       final file = (await repo.byPath('/a.mp3'))!.id;
-      expect(await repo.rekeyStream(file, 'youtube:x'), false);
+      expect(await streamRows.rekeyStream(file, 'youtube:x'), false);
       final id = await saved('old');
-      expect(await repo.rekeyStream(id, 'youtube:old'), false);
-      expect(await repo.rekeyStream(9999, 'youtube:x'), false);
+      expect(await streamRows.rekeyStream(id, 'youtube:old'), false);
+      expect(await streamRows.rekeyStream(9999, 'youtube:x'), false);
     });
   });
 
   test(
     'deleteMissingTracks removes only the tracks whose file is gone',
     () async {
-      await repo.upsertBatch([row('/a', 'a'), row('/b', 'b'), row('/c', 'c')]);
+      await trackWrites.upsertBatch([row('/a', 'a'), row('/b', 'b'), row('/c', 'c')]);
       final ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-      await repo.markMissing({'/a', '/b'}, true);
+      await trackWrites.markMissing({'/a', '/b'}, true);
       expect(
-        await repo.deleteMissingTracks(ids),
+        await trackWrites.deleteMissingTracks(ids),
         2,
         reason: 'c is still there',
       );
       expect((await db.select(db.tracks).get()).map((t) => t.title), ['c']);
-      expect(await repo.deleteMissingTracks(const []), 0);
+      expect(await trackWrites.deleteMissingTracks(const []), 0);
     },
   );
 
   test('watchResumable: tracks and episodes left in the middle, never kind 2, newest first, limited', () async {
-    await repo.upsertBatch([for (var i = 0; i < 6; i++) row('/$i.mp3', 'T$i')]);
+    await trackWrites.upsertBatch([for (var i = 0; i < 6; i++) row('/$i.mp3', 'T$i')]);
     final ids = [for (final t in await db.select(db.tracks).get()) t.id];
     Future<void> set(
       int id,
@@ -366,20 +378,20 @@ void main() {
           ),
         );
     expect(
-      await repo.fileIndexForFolder(folderId),
+      await trackWrites.fileIndexForFolder(folderId),
       isEmpty,
       reason: 'the scan only marks what is in its index',
     );
-    expect(await repo.missingPathsForFolder(folderId), isEmpty);
+    expect(await trackWrites.missingPathsForFolder(folderId), isEmpty);
     expect(await repo.watchMissing().first, isEmpty);
   });
 
   test(
     'setLyrics byUser marks the text as the user\'s; otherwise no mark',
     () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await db.select(db.tracks).getSingle()).id;
-      await repo.setLyrics(id, plain: 'x');
+      await lyricsRepo.setLyrics(id, plain: 'x');
       expect(await db.select(db.trackEnrich).get(), isEmpty);
       await db
           .into(db.trackEnrich)
@@ -389,11 +401,11 @@ void main() {
               creditsNoneAt: const Value(7),
             ),
           );
-      await repo.setLyrics(id, plain: 'y', byUser: true);
+      await lyricsRepo.setLyrics(id, plain: 'y', byUser: true);
       expect((await db.select(db.trackEnrich).getSingle()).creditsNoneAt, 7);
       expect((await db.select(db.trackEnrich).getSingle()).lyricsByUser, true);
       expect((await db.select(db.tracks).getSingle()).lyricsPlain, 'y');
-      await repo.setLyrics(id, plain: 'z');
+      await lyricsRepo.setLyrics(id, plain: 'z');
       expect((await db.select(db.trackEnrich).getSingle()).lyricsByUser, true);
     },
   );
@@ -401,10 +413,10 @@ void main() {
   test(
     'a rescan with a new mtime and another cover keeps a track pick',
     () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await repo.byPath('/a.mp3'))!.id;
-      await repo.setManualCover(id, 'mine');
-      await repo.upsertBatch([
+      await coverRows.setManualCover(id, 'mine');
+      await trackWrites.upsertBatch([
         row(
           '/a.mp3',
           'A',
@@ -417,14 +429,14 @@ void main() {
   );
 
   test('a row that enters an album with a hand-picked cover takes its key and source', () async {
-    await repo.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
-    await repo.setManualAlbumCover('k', 'pick');
+    await trackWrites.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
+    await coverRows.setManualAlbumCover('k', 'pick');
     final entering = row('/b.mp3', 'B', mtime: 9).copyWith(
       coverKey: const Value('pick'),
       hasCover: const Value(true),
       coverSource: const Value(1),
     );
-    await repo.upsertBatch([
+    await trackWrites.upsertBatch([
       entering,
       row(
         '/c.mp3',
@@ -448,7 +460,7 @@ void main() {
     });
 
     test('keeps favourites and smart playlists, drops the rest', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         row('/d/fav.mp3', 'fav', folderId: 1),
         row('/d/smart.mp3', 'smart', folderId: 1),
         row('/d/pl.mp3', 'inPlaylist', folderId: 1),
@@ -484,7 +496,7 @@ void main() {
         (await (db.select(db.tracks)..where((t) => t.title.equals(title))).getSingle()).id;
 
     test('missing and ignored tracks are out, the sort is respected', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         row('/d/b.mp3', 'b', folderId: 1),
         row('/d/a.mp3', 'a', folderId: 1),
         row('/d/m.mp3', 'm', folderId: 1),
@@ -505,7 +517,7 @@ void main() {
     });
 
     test('follows playlist_tracks alone, and the count agrees', () async {
-      await repo.upsertBatch([row('/d/a.mp3', 'a', folderId: 1)]);
+      await trackWrites.upsertBatch([row('/d/a.mp3', 'a', folderId: 1)]);
       final pls = PlaylistRepository(db);
       final lists = <int>[];
       final counts = <int>[];
@@ -531,7 +543,7 @@ void main() {
     });
 
     test('a hidden «Scarica album» playlist does not count as a playlist', () async {
-      await repo.upsertBatch([row('/d/a.mp3', 'a', folderId: 1)]);
+      await trackWrites.upsertBatch([row('/d/a.mp3', 'a', folderId: 1)]);
       final pls = PlaylistRepository(db);
       final pl = await pls.create('album');
       await pls.addTracks(pl, [await idOf('a')]);
@@ -548,7 +560,7 @@ void main() {
     });
 
     test('downloaded by path prefix or by index path, whatever the folder', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         row('/m/FreeKmusic/new.mp3', 'new', folderId: 2),
         row('/old/Music/old.mp3', 'old', folderId: 2),
         row('/lib/idx.mp3', 'idx', folderId: 2),
@@ -561,7 +573,7 @@ void main() {
     });
 
     test('a prefix with an emoji, quotes or spaces still matches', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         row('/home/u/🎵 Music/FreeKmusic/a.mp3', 'a'),
         row("/home/o'brien/Musica \"x\"/FreeKmusic/b.mp3", 'b'),
       ]);
@@ -573,14 +585,14 @@ void main() {
     });
 
     test('a download index bigger than the SQL variable limit still works', () async {
-      await repo.upsertBatch([row('/x/1.mp3', 'a')]);
+      await trackWrites.upsertBatch([row('/x/1.mp3', 'a')]);
       final l = await repo.watchDownloadedWithoutPlaylist(paths: {for (var i = 0; i < 40000; i++) '/x/$i.mp3'}).first;
       expect(l.map((t) => t.title), ['a']);
     });
 
     test('a download root without a trailing separator does not match a sibling folder', () async {
       final root = p.join('/Music', 'FreeKmusic'); // `\Music\...` on Windows: the prefixes use the host separator
-      await repo.upsertBatch([row(p.join(root, 'a.mp3'), 'in'), row(p.join('${root}2', 'b.mp3'), 'out')]);
+      await trackWrites.upsertBatch([row(p.join(root, 'a.mp3'), 'in'), row(p.join('${root}2', 'b.mp3'), 'out')]);
       final dlFile = tempFile('downloads.json');
       final c = ProviderContainer(overrides: [
         trackRepositoryProvider.overrideWithValue(repo),
@@ -595,7 +607,7 @@ void main() {
     });
 
     test('the provider search ignores accents', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         row('/d/c.mp3', 'Café', folderId: 1),
         row('/d/z.mp3', 'Zzz', folderId: 1),
       ]);
@@ -632,14 +644,14 @@ void main() {
     YtResult yt(String id) => YtResult(id: id, title: 'S$id', channel: 'Ch', duration: null);
 
     test('cache cleanup keeps a shadow row in a playlist, drops the unplayed ones outside', () async {
-      final inList = await repo.ensureStreamRow(yt('in'));
-      final outside = await repo.ensureStreamRow(yt('out'));
-      final played = await repo.ensureStreamRow(yt('played'));
+      final inList = await streamRows.ensureStreamRow(yt('in'));
+      final outside = await streamRows.ensureStreamRow(yt('out'));
+      final played = await streamRows.ensureStreamRow(yt('played'));
       await db.into(db.plays).insert(PlaysCompanion.insert(trackId: played, playedAt: 1));
       final pl = PlaylistRepository(db);
       final p = await pl.create('Mix');
       await pl.addStreamTracks(p, [inList]);
-      expect(await repo.deleteUnplayedStreamRows(), 1);
+      expect(await streamRows.deleteUnplayedStreamRows(), 1);
       expect(await repo.getById(outside), equals(null));
       expect((await repo.getById(inList))?.id, inList);
       expect((await repo.getById(played))?.id, played);
@@ -647,122 +659,122 @@ void main() {
     });
 
     test('cache cleanup keeps a hearted shadow row (a favourite travels in the sync)', () async {
-      final hearted = await repo.ensureStreamRow(yt('hearted'));
-      final plain = await repo.ensureStreamRow(yt('plain'));
-      await repo.setFavoriteMany([hearted], true);
-      expect(await repo.deleteUnplayedStreamRows(), 1);
+      final hearted = await streamRows.ensureStreamRow(yt('hearted'));
+      final plain = await streamRows.ensureStreamRow(yt('plain'));
+      await trackWrites.setFavoriteMany([hearted], true);
+      expect(await streamRows.deleteUnplayedStreamRows(), 1);
       expect(await repo.getById(plain), equals(null));
       expect((await repo.getById(hearted))?.isFavorite, isTrue);
     });
 
     test('saveStream makes a saved shadow row with an album key, setSaved toggles, a saved row is kept', () async {
       final r = YtResult(id: 'a', title: 'T', channel: 'Ch', duration: null, artists: ['Art'], album: 'Alb');
-      final id = await repo.saveStream(r);
+      final id = await streamRows.saveStream(r);
       var t = (await repo.getById(id!))!;
       expect([t.kind, t.saved, t.albumKey], [2, true, 'stream|art|alb']);
-      expect(await repo.deleteUnplayedStreamRows(), 0);
-      await repo.setSaved(r.indexKey, false);
+      expect(await streamRows.deleteUnplayedStreamRows(), 0);
+      await streamRows.setSaved(r.indexKey, false);
       expect((await repo.getById(id))!.saved, isFalse);
-      expect(await repo.deleteUnplayedStreamRows(), 1);
+      expect(await streamRows.deleteUnplayedStreamRows(), 1);
     });
 
     test('saveStream on an existing row: new addedAt, album and first artist filled in, key from them', () async {
       final bare = YtResult(id: 'b', title: 'T', channel: 'Ch', duration: null);
-      final id = await repo.ensureStreamRow(bare);
+      final id = await streamRows.ensureStreamRow(bare);
       await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(addedAt: Value(1)));
       final r = YtResult(id: 'b', title: 'T', channel: 'Ch', duration: null, artists: ['Art', 'Feat'], album: 'Alb');
-      expect(await repo.saveStream(r), id);
+      expect(await streamRows.saveStream(r), id);
       final t = (await repo.getById(id))!;
       expect([t.artist, t.album, t.albumKey], ['Art', 'Alb', 'stream|art|alb']);
       expect(t.addedAt, greaterThan(1));
       // Saving again keeps the date.
       await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(addedAt: Value(1)));
-      await repo.saveStream(r);
+      await streamRows.saveStream(r);
       expect((await repo.getById(id))!.addedAt, 1);
     });
 
     test('saveStream with no album keeps the album key; an episode on the path is not saved', () async {
       final r = YtResult(id: 'n', title: 'T', channel: 'Ch', duration: null);
-      final id = await repo.saveStream(r);
+      final id = await streamRows.saveStream(r);
       expect((await repo.getById(id!))!.albumKey, 'stream|youtube:n');
       final ep = YtResult(id: 'e', title: 'E', channel: 'Ch', duration: null);
-      final epId = await repo.ensureStreamRow(ep);
+      final epId = await streamRows.ensureStreamRow(ep);
       await (db.update(db.tracks)..where((t) => t.id.equals(epId))).write(const TracksCompanion(kind: Value(1)));
-      expect(await repo.saveStream(ep), equals(null));
+      expect(await streamRows.saveStream(ep), equals(null));
       expect((await repo.getById(epId))!.saved, isFalse);
-      expect(await repo.setSaved(ep.indexKey, true), 0);
-      expect(await repo.setSaved(r.indexKey, false), 1);
+      expect(await streamRows.setSaved(ep.indexKey, true), 0);
+      expect(await streamRows.setSaved(r.indexKey, false), 1);
     });
 
     test('saveStream keeps the fields and the album key of a row edited by hand', () async {
-      final id = await repo.ensureStreamRow(YtResult(id: 'u', title: 'T', channel: 'Ch', duration: null));
+      final id = await streamRows.ensureStreamRow(YtResult(id: 'u', title: 'T', channel: 'Ch', duration: null));
       await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(
           userEdited: Value(true), artist: Value('Mine'), album: Value(''), albumKey: Value('stream|hand|pick')));
-      await repo.saveStream(YtResult(id: 'u', title: 'T', channel: 'Ch', duration: null, artists: ['Art'], album: 'Alb'));
+      await streamRows.saveStream(YtResult(id: 'u', title: 'T', channel: 'Ch', duration: null, artists: ['Art'], album: 'Alb'));
       final t = (await repo.getById(id))!;
       expect([t.saved, t.artist, t.album, t.albumKey], [true, 'Mine', '', 'stream|hand|pick']);
     });
 
     test('saveStream takes the channel as artist when the result has no artists, and moves a hand-picked cover', () async {
-      final id = await repo.ensureStreamRow(YtResult(id: 'c', title: 'T', channel: 'Ch', duration: null));
+      final id = await streamRows.ensureStreamRow(YtResult(id: 'c', title: 'T', channel: 'Ch', duration: null));
       await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(
           artist: Value(''), coverSource: Value(1), coverKey: Value('pick'), hasCover: Value(true)));
-      await repo.saveStream(YtResult(id: 'c', title: 'T', channel: 'Ch', duration: null, album: 'Alb'));
+      await streamRows.saveStream(YtResult(id: 'c', title: 'T', channel: 'Ch', duration: null, album: 'Alb'));
       final t = (await repo.getById(id))!;
       expect([t.artist, t.albumKey, t.coverSource, t.coverKey], ['Ch', 'stream|ch|alb', 0, null]);
     });
 
     test('favoriteStreamKeys lists favourite shadow rows only', () async {
-      await repo.ensureStreamRow(YtResult(id: 'f1', title: 'A', channel: 'Ch', duration: null));
-      await repo.ensureStreamRow(YtResult(id: 'f2', title: 'B', channel: 'Ch', duration: null));
+      await streamRows.ensureStreamRow(YtResult(id: 'f1', title: 'A', channel: 'Ch', duration: null));
+      await streamRows.ensureStreamRow(YtResult(id: 'f2', title: 'B', channel: 'Ch', duration: null));
       await db.customStatement("UPDATE tracks SET is_favorite = 1 WHERE path = 'stream:youtube:f1'");
-      expect(await repo.favoriteStreamKeys(), {'youtube:f1'});
+      expect(await streamRows.favoriteStreamKeys(), {'youtube:f1'});
     });
 
     test('a saved row that becomes a file is no longer saved', () async {
       final folderId = (await FolderRepository(db).add('/m')).id;
-      final id = (await repo.saveStream(YtResult(id: 'p', title: 'T', channel: 'Ch', duration: null)))!;
+      final id = (await streamRows.saveStream(YtResult(id: 'p', title: 'T', channel: 'Ch', duration: null)))!;
       final dir = tempDir('promo');
       final file = File(p.join(dir.path, 'p.mp3'))..writeAsBytesSync([1]);
-      final t = await repo.promoteStreamRow('youtube:p', file.path, folderId, file);
+      final t = await streamRows.promoteStreamRow('youtube:p', file.path, folderId, file);
       expect([t!.id, t.kind, t.saved], [id, 0, false]);
     });
 
     test('downloading a streamed track keeps its place in the playlist', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A'), row('/c.mp3', 'C'), row('/b.mp3', 'B')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A'), row('/c.mp3', 'C'), row('/b.mp3', 'B')]);
       final lib = {for (final t in await db.select(db.tracks).get()) t.title: t.id};
-      final shadow = await repo.ensureStreamRow(yt('b'));
+      final shadow = await streamRows.ensureStreamRow(yt('b'));
       final pl = PlaylistRepository(db);
       final p = await pl.create('Mix');
       await pl.addStreamTracks(p, [lib['A']!, shadow, lib['C']!]);
-      await repo.mergeStreamRow('youtube:b', lib['B']!);
+      await streamRows.mergeStreamRow('youtube:b', lib['B']!);
       expect((await pl.watchTracks(p).first).map((t) => t.id), [lib['A'], lib['B'], lib['C']]);
-      expect(await repo.streamRow('youtube:b'), equals(null));
+      expect(await streamRows.streamRow('youtube:b'), equals(null));
     });
   });
 
   group('albumBrowseId survives', () {
     test('mergeStreamRow: the shadow fills a gap, the kept value is not overwritten', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A'), row('/b.mp3', 'B')]);
       final lib = {for (final t in await db.select(db.tracks).get()) t.title: t.id};
-      await repo.ensureStreamRow(yt('a'));
-      await repo.ensureStreamRow(yt('b'));
+      await streamRows.ensureStreamRow(yt('a'));
+      await streamRows.ensureStreamRow(yt('b'));
       await db.customStatement("UPDATE tracks SET album_browse_id = 'MPREa' WHERE path = 'stream:youtube:a'");
       await db.customStatement("UPDATE tracks SET album_browse_id = 'MPREb' WHERE path = 'stream:youtube:b'");
       await db.customStatement("UPDATE tracks SET album_browse_id = 'MPREmine' WHERE title = 'B'");
-      await repo.mergeStreamRow('youtube:a', lib['A']!);
-      await repo.mergeStreamRow('youtube:b', lib['B']!);
+      await streamRows.mergeStreamRow('youtube:a', lib['A']!);
+      await streamRows.mergeStreamRow('youtube:b', lib['B']!);
       expect((await repo.getById(lib['A']!))!.albumBrowseId, 'MPREa');
       expect((await repo.getById(lib['B']!))!.albumBrowseId, 'MPREmine');
     });
 
     test('mergeStreamRow leaves a user-edited row alone', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await db.select(db.tracks).getSingle()).id;
-      await repo.ensureStreamRow(yt('a'));
+      await streamRows.ensureStreamRow(yt('a'));
       await db.customStatement("UPDATE tracks SET album_browse_id = 'MPREa' WHERE path = 'stream:youtube:a'");
       await db.customStatement('UPDATE tracks SET user_edited = 1 WHERE id = $id');
-      await repo.mergeStreamRow('youtube:a', id);
+      await streamRows.mergeStreamRow('youtube:a', id);
       expect((await repo.getById(id))!.albumBrowseId, null);
     });
   });
@@ -770,7 +782,7 @@ void main() {
   group('demoteToStream', () {
     test('keeps id, playlist row, plays, favourite and lyrics; sets path, kind and saved', () async {
       final folderId = (await FolderRepository(db).add('/m')).id;
-      await repo.upsertBatch([row('/m/a.mp3', 'A', folderId: folderId)]);
+      await trackWrites.upsertBatch([row('/m/a.mp3', 'A', folderId: folderId)]);
       final id = (await db.select(db.tracks).getSingle()).id;
       await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(
         const TracksCompanion(isFavorite: Value(true), lyricsPlain: Value('la la'), artist: Value('Art'), album: Value('Alb')),
@@ -780,7 +792,7 @@ void main() {
       final plId = await pl.create('Mix');
       await pl.addTracks(plId, [id]);
 
-      final before = await repo.demoteToStream(id, 'youtube:a');
+      final before = await streamRows.demoteToStream(id, 'youtube:a');
 
       expect(before!.path, '/m/a.mp3');
       final t = (await repo.getById(id))!;
@@ -789,57 +801,57 @@ void main() {
       expect([t.isFavorite, t.lyricsPlain], [true, 'la la']);
       expect(await db.select(db.plays).get(), hasLength(1));
       expect((await pl.watchTracks(plId).first).map((x) => x.id), [id]);
-      expect(await repo.streamRow('youtube:a'), isNot(equals(null)));
+      expect(await streamRows.streamRow('youtube:a'), isNot(equals(null)));
     });
 
     test('the merge of the streamed copy is reported once committed', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await db.select(db.tracks).getSingle()).id;
-      final shadow = await repo.ensureStreamRow(yt('a'));
+      final shadow = await streamRows.ensureStreamRow(yt('a'));
       final merged = <(int, int)>[];
-      await repo.demoteToStream(id, 'youtube:a', onMerged: (g, k) => merged.add((g, k)));
+      await streamRows.demoteToStream(id, 'youtube:a', onMerged: (g, k) => merged.add((g, k)));
       expect(merged, [(shadow, id)]);
     });
 
     test('a callback that throws after the merge does not undo it nor fail the call', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await db.select(db.tracks).getSingle()).id;
-      final shadow = await repo.ensureStreamRow(yt('a'));
-      expect(await repo.demoteToStream(id, 'youtube:a', onMerged: (g, k) => throw StateError('boom')), isA<Track>());
+      final shadow = await streamRows.ensureStreamRow(yt('a'));
+      expect(await streamRows.demoteToStream(id, 'youtube:a', onMerged: (g, k) => throw StateError('boom')), isA<Track>());
       expect(await repo.getById(shadow), null);
       expect((await repo.getById(id))!.kind, 2);
     });
 
     test('a favourite album follows the row to its stream album key', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await db.select(db.tracks).getSingle()).id;
       await db.customStatement("UPDATE tracks SET user_edited = 1, album_key = 'hand' WHERE id = $id");
       await FavoriteCollectionsRepository(db).add('album', 'hand');
-      await repo.demoteToStream(id, 'youtube:a');
+      await streamRows.demoteToStream(id, 'youtube:a');
       // The hand-picked key stays (with the stream prefix): the album does not split and the favourite stays.
       expect((await repo.getById(id))!.albumKey, 'stream|hand');
       expect(await FavoriteCollectionsRepository(db).watch('album').first, ['hand']);
     });
 
     test('a stream row is not demoted, and restoreRow puts the file row back', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await db.select(db.tracks).getSingle()).id;
-      final shadow = await repo.ensureStreamRow(yt('s'));
-      expect(await repo.demoteToStream(shadow, 'youtube:s'), equals(null));
-      final before = (await repo.demoteToStream(id, 'youtube:a'))!;
-      await repo.restoreRow(before);
+      final shadow = await streamRows.ensureStreamRow(yt('s'));
+      expect(await streamRows.demoteToStream(shadow, 'youtube:s'), equals(null));
+      final before = (await streamRows.demoteToStream(id, 'youtube:a'))!;
+      await streamRows.restoreRow(before);
       final t = (await repo.getById(id))!;
       expect([t.path, t.kind, t.saved], ['/a.mp3', 0, false]);
     });
 
     test('restoreRow puts the favourite back on the file album', () async {
-      await repo.upsertBatch([row('/a.mp3', 'A')]);
+      await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
       final id = (await db.select(db.tracks).getSingle()).id;
       final favs = FavoriteCollectionsRepository(db);
       await favs.add('album', 'k');
-      final before = (await repo.demoteToStream(id, 'youtube:a'))!; // no artist or album: the key becomes stream|youtube:a
+      final before = (await streamRows.demoteToStream(id, 'youtube:a'))!; // no artist or album: the key becomes stream|youtube:a
       expect(await favs.watch('album').first, ['youtube:a']);
-      await repo.restoreRow(before);
+      await streamRows.restoreRow(before);
       expect(await favs.watch('album').first, ['k']);
     });
   });
@@ -884,18 +896,18 @@ void main() {
 
     test('a deletion made here at or after the arrival stops it; on a tie the arriving item stays', () async {
       await deleted('savedStream', 500);
-      expect(await repo.ingestStream(r(), at: 499), isNull);
+      expect(await streamRows.ingestStream(r(), at: 499), isNull);
       expect(
-        await repo.streamRow(key),
+        await streamRows.streamRow(key),
         isNull,
         reason: 'no row is made for what is discarded',
       );
       expect(
-        await repo.ingestStream(r(), at: 0),
+        await streamRows.ingestStream(r(), at: 0),
         isNull,
         reason: 'no date = older than any deletion',
       );
-      final id = await repo.ingestStream(r(), at: 500);
+      final id = await streamRows.ingestStream(r(), at: 500);
       expect(id, isNotNull);
       expect(
         await SyncTombstoneRepository(db).deletedAt('savedStream', key),
@@ -905,15 +917,15 @@ void main() {
     });
 
     test('a saved row takes the date of the arrival once; an unknown date (0) keeps the date of now; saved twice does not redate', () async {
-      final id = await repo.ingestStream(r(), at: 0);
+      final id = await streamRows.ingestStream(r(), at: 0);
       expect((await repo.getById(id!))!.addedAt, 10000);
-      await repo.setSaved(key, false);
+      await streamRows.setSaved(key, false);
       clock = 20000;
-      await repo.ingestStream(r(), at: 15000);
-      expect((await repo.streamRow(key))!.addedAt, 15000);
-      await repo.ingestStream(r(), at: 16000);
+      await streamRows.ingestStream(r(), at: 15000);
+      expect((await streamRows.streamRow(key))!.addedAt, 15000);
+      await streamRows.ingestStream(r(), at: 16000);
       expect(
-        (await repo.streamRow(key))!.addedAt,
+        (await streamRows.streamRow(key))!.addedAt,
         15000,
         reason: 'it was saved already: the date stays',
       );
@@ -921,16 +933,16 @@ void main() {
 
     test('a heart is judged by the favoriteStream tombstone, a save by the savedStream one', () async {
       await deleted('favoriteStream', 500);
-      expect(await repo.ingestStream(r(), at: 100, save: false), isNull);
-      expect(await repo.streamRow(key), isNull);
-      final saved = await repo.ingestStream(r(), at: 100);
+      expect(await streamRows.ingestStream(r(), at: 100, save: false), isNull);
+      expect(await streamRows.streamRow(key), isNull);
+      final saved = await streamRows.ingestStream(r(), at: 100);
       expect(
         saved,
         isNotNull,
         reason: 'the heart tombstone says nothing about saving',
       );
-      await repo.setSaved(key, false); // leaves its own savedStream tombstone
-      final hearted = await repo.ingestStream(r(), at: 1000, save: false);
+      await streamRows.setSaved(key, false); // leaves its own savedStream tombstone
+      final hearted = await streamRows.ingestStream(r(), at: 1000, save: false);
       expect(
         hearted,
         saved,
@@ -945,11 +957,11 @@ void main() {
 
     test('a file already here (hasFile) writes nothing; an episode on the same path is never a streamed row', () async {
       expect(
-        await repo.ingestStream(r(), at: 100, hasFile: (k) => k == key),
+        await streamRows.ingestStream(r(), at: 100, hasFile: (k) => k == key),
         isNull,
       );
       expect(
-        await repo.ingestStream(
+        await streamRows.ingestStream(
           r(),
           at: 100,
           save: false,
@@ -957,7 +969,7 @@ void main() {
         ),
         isNull,
       );
-      expect(await repo.streamRow(key), isNull);
+      expect(await streamRows.streamRow(key), isNull);
       await db
           .into(db.tracks)
           .insert(
@@ -972,8 +984,8 @@ void main() {
               kind: const Value(1),
             ),
           );
-      expect(await repo.ingestStream(r(), at: 100), isNull);
-      expect(await repo.ingestStream(r(), at: 100, save: false), isNull);
+      expect(await streamRows.ingestStream(r(), at: 100), isNull);
+      expect(await streamRows.ingestStream(r(), at: 100, save: false), isNull);
     });
   });
 }

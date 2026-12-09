@@ -31,6 +31,8 @@ import 'package:drift/drift.dart' show ApplyInterceptor, QueryInterceptor, Value
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'delete_dir.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
 
 enum ItunesMode { match, empty, down, limited }
 
@@ -322,7 +324,7 @@ class FakeFinder implements CuriosityFinder {
   final fetcher = CoverFetcher(
     covers: covers,
     web: web,
-    tracks: tracks,
+    coverRows: CoverRowsRepository(db),
     itunes: itunes,
     deezer: deezer,
     useDeezer: useDeezer ?? () => false,
@@ -406,7 +408,7 @@ class EnrichRig {
       lyricsChain: r.chain,
       curiosities: CuriosityService(
         finder: r.finder,
-        tracks: r.repo,
+        lyrics: LyricsRepository(r.db),
         artistInfos: ArtistInfoRepository(r.db),
       ),
       wikipedia: WikipediaClient(r.web),

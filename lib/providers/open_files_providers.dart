@@ -47,7 +47,7 @@ final openFilesProvider = Provider<OpenFiles>((ref) {
     },
     addExternal: (path) async {
       final st = await File(path).stat();
-      final repo = ref.read(trackRepositoryProvider);
+      final repo = ref.read(trackWriteRepositoryProvider);
       // A kind-1 row (like a downloaded episode): playable, outside the library lists.
       await repo.upsertBatch([
         TracksCompanion.insert(
@@ -61,7 +61,7 @@ final openFilesProvider = Provider<OpenFiles>((ref) {
           kind: const Value(kEpisodeKind),
         ),
       ]);
-      return repo.byPath(path);
+      return ref.read(trackRepositoryProvider).byPath(path);
     },
     onOutside: (paths) => ref.read(_outsideController).add(paths),
     onPortal: (paths) => ref.read(_portalController).add(paths),

@@ -3,9 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
-import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
 import 'library_scanner.dart';
+import '../../data/repositories/cover_rows_repository.dart';
 
 /// One-off: downloads once shared the cover of their «unknown|dir» key and kept it after
 /// getting a real album. Each such row takes the cover of its own album, or none. Hand-picked
@@ -15,7 +15,7 @@ class SharedCoverFix {
 
   static const flag = 'sharedUnknownCoverFix1';
 
-  final TrackRepository _tracks;
+  final CoverRowsRepository _tracks;
   final LibraryScanner _scanner;
   final SharedPreferences _prefs;
   static bool _running = false;

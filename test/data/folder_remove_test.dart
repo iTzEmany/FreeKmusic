@@ -7,12 +7,14 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 // «Rimuovi cartella» hides the folder's tracks (D-882); adding it again brings them back.
 void main() {
   late AppDatabase db;
   late FolderRepository folders;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late Folder music;
   late Folder rock;
   late Folder pop;
@@ -23,7 +25,7 @@ void main() {
   ));
 
   // What a scan of [f] does for a file it finds.
-  Future<void> scan(Folder f, String path) => tracks.upsertBatch([
+  Future<void> scan(Folder f, String path) => trackWrites.upsertBatch([
     TracksCompanion.insert(path: path, title: 't', albumKey: 'x', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1, folderId: Value(f.id)),
   ]);
 
@@ -31,6 +33,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     folders = FolderRepository(db);
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     music = await folders.add('/music');
     rock = await folders.add('/music/rock'); // nested in /music
     pop = await folders.add('/pop');
@@ -53,7 +56,7 @@ void main() {
     final pl = PlaylistRepository(db);
     final plId = await pl.create('mine');
     await pl.addTracks(plId, [r1, p1]);
-    await tracks.setFavoriteMany([r1], true);
+    await trackWrites.setFavoriteMany([r1], true);
     await db.into(db.plays).insert(PlaysCompanion.insert(trackId: r1, playedAt: 5));
     final check = LibraryCheckRepository(db);
     expect(await tracks.watchCount().first, 2);

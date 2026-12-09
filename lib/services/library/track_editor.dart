@@ -7,10 +7,10 @@ import '../../core/text_utils.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/favorite_collections_repository.dart';
 import '../../data/repositories/track_genre_repository.dart';
-import '../../data/repositories/track_repository.dart';
 import '../../core/tags/tag_reader.dart';
 import '../tags/tag_writer.dart';
 import 'track_file_sync.dart';
+import '../../data/repositories/cover_rows_repository.dart';
 
 class TrackEdit {
   const TrackEdit({
@@ -138,7 +138,7 @@ class TrackEditor {
       await FavoriteCollectionsRepository(_db)
           .followAlbumKey(track.albumKey, key);
     });
-    await TrackRepository(_db).settleMovedCover(track, key);
+    await CoverRowsRepository(_db).settleMovedCover(track, key);
   }
 
   /// Puts [tracks] in the album [album] by [albumArtist] (merging with it if
@@ -154,7 +154,7 @@ class TrackEditor {
   }) async {
     final al = _blankToNull(album);
     final aa = _blankToNull(albumArtist);
-    final repo = TrackRepository(_db);
+    final repo = CoverRowsRepository(_db);
     final favs = FavoriteCollectionsRepository(_db);
     await _db.transaction(() async {
       // A hand-picked album cover travels with [cover]; a hand-picked track one never changes.
@@ -233,6 +233,6 @@ class TrackEditor {
       await TrackGenreRepository(_db).replace(track.id, t.genres);
       await FavoriteCollectionsRepository(_db).followAlbumKey(track.albumKey, key);
     });
-    await TrackRepository(_db).settleMovedCover(track, key);
+    await CoverRowsRepository(_db).settleMovedCover(track, key);
   }
 }

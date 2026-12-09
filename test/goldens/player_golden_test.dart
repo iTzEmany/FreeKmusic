@@ -2,11 +2,11 @@ import 'package:codecore/core/audio/queue_id.dart';
 // Golden tests of the player states of phase 81: nothing playing, streamed
 // cards waiting, queue with suggestions on their way. Linux only.
 //   flutter test --update-goldens test/goldens/player_golden_test.dart
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/providers/karaoke_providers.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/shuffle_plus_controller.dart'
@@ -60,8 +60,7 @@ void main() {
         testWidgets(
           'now_playing_waiting',
           (tester) => withGoldenShot(tester, size, radio: true, (s) async {
-            final preparer = FakeStreamPreparer(
-              TrackRepository(s.h.db),
+            final preparer = FakeStreamPreparer(StreamRowRepository(s.h.db),
               s.coversDir,
             );
             s.h.handler.preparer = preparer;

@@ -187,11 +187,11 @@ final shufflePlusEnrichProvider =
       Future<void> one(int id, Duration within) async {
         final online = ref.read(onlineEntriesProvider);
         final preparer = ref.read(streamPreparerProvider);
-        final tracks = ref.read(trackRepositoryProvider);
+        final streamRows = ref.read(streamRowRepositoryProvider);
         final end = DateTime.now().add(within);
         for (var e = online?.entryOf(QueueId(id)); e != null; e = online?.entryOf(QueueId(id))) {
           final key = e.result.indexKey;
-          final row = await tracks.streamRow(key);
+          final row = await streamRows.streamRow(key);
           if (row != null) {
             AppLog.i('shuffle+ enrich of $id row=${row.id}');
             return ref.read(streamEnrichRowProvider)(row.id);
@@ -220,7 +220,7 @@ final shufflePlusEnrichProvider =
           }
           try {
             // Re-check after listening: the row may have landed meanwhile.
-            if (await tracks.streamRow(key) == null) {
+            if (await streamRows.streamRow(key) == null) {
               // A short wake-up too: a forgotten entry changes no phase.
               final left = end.difference(DateTime.now());
               await next.future.timeout(

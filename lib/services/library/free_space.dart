@@ -6,6 +6,7 @@ import '../../data/repositories/track_kinds.dart' show kMusicKind;
 import '../../data/repositories/track_repository.dart';
 import '../online/ytdlp/download_index.dart';
 import 'duplicate_cleanup.dart' show FileDeleter;
+import '../../data/repositories/stream_row_repository.dart';
 
 /// A file the app downloaded itself ([key] = `<source>:<id>` in the download index): the only kind
 /// «Libera spazio» may offer (a file the app did not download is never touched).
@@ -33,6 +34,7 @@ class FreeSpaceReport {
 class FreeSpaceService {
   FreeSpaceService({
     required this.tracks,
+    required this.streamRows,
     required this.index,
     FileDeleter? deleter,
     this.platform,
@@ -46,6 +48,7 @@ class FreeSpaceService {
        _nowMs = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final TrackRepository tracks;
+  final StreamRowRepository streamRows;
   final DownloadIndex index;
   final FileDeleter _deleter;
 
@@ -109,7 +112,7 @@ class FreeSpaceService {
     final notDemoted = <int>[];
     for (final c in todo) {
       try {
-        if (await tracks.demoteToStream(c.track.id, c.key, onMerged: onShadowMerged) == null) continue;
+        if (await streamRows.demoteToStream(c.track.id, c.key, onMerged: onShadowMerged) == null) continue;
       } on Object catch (e, st) {
         AppLog.w('free space: row not demoted: ${c.track.path}', e, st);
         notDemoted.add(c.track.id);
@@ -135,7 +138,7 @@ class FreeSpaceService {
     for (final c in demoted) {
       if (await File(c.track.path).exists()) {
         try {
-          await tracks.restoreRow(c.track);
+          await streamRows.restoreRow(c.track);
         } on Object catch (e, st) {
           AppLog.w('free space: row not restored: ${c.track.path}', e, st);
         }

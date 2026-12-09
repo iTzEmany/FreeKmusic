@@ -16,6 +16,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/enrich_fakes.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Fake Deezer (by ISRC) and a silent iTunes; remembers the Deezer calls.
 class _Web implements WebClient {
@@ -65,6 +66,7 @@ class _Web implements WebClient {
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late TrackWriteRepository trackWrites;
   late Directory tmp;
   late _Web web;
   late EnrichEngine engine;
@@ -74,6 +76,7 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('recv_dz');
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     web = _Web();
     deezerOn = true;
     final svcStack = enrichStack(
@@ -108,7 +111,7 @@ void main() {
   // Same call the download enricher makes: metadata only, no lyrics.
   Future<Track> receiveAndEnrich(TrackMeta meta) async {
     final id = (await repo.byPath('/a/x.mp3'))!.id;
-    await repo.applyReceivedMeta(id, meta);
+    await trackWrites.applyReceivedMeta(id, meta);
     await engine.completeOne(id, {EnrichPart.meta});
     return (await repo.getById(id))!;
   }

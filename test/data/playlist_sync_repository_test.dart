@@ -14,6 +14,8 @@ import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart' show Value, Variable, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// A device: its own DB, its music folder at [root] and the files in [names].
 class _Device {
@@ -22,7 +24,7 @@ class _Device {
     sync = PlaylistSyncRepository(db);
     seed = () async {
       final folder = await db.into(db.folders).insert(FoldersCompanion.insert(path: root, addedAt: 1));
-      await TrackRepository(db).upsertBatch([
+      await TrackWriteRepository(db).upsertBatch([
         for (final n in names)
           TracksCompanion.insert(
               path: '$root/$n.mp3', title: n, albumKey: 'k', format: 'mp3',
@@ -225,7 +227,7 @@ void main() {
       log = [];
       oldPrint = debugPrint;
       debugPrint = (m, {wrapWidth}) => log.add(m ?? '');
-      shadow = await TrackRepository(phone.db).ensureStreamRow(const YtResult(id: 'v1', title: 'Streamed', channel: 'Ch', duration: null));
+      shadow = await StreamRowRepository(phone.db).ensureStreamRow(const YtResult(id: 'v1', title: 'Streamed', channel: 'Ch', duration: null));
       await phone.playlists.addStreamTracks((await phone.sync.local()).single.id, [shadow]);
       await phone.setStamp('Road', 1000);
     });
@@ -240,7 +242,7 @@ void main() {
     test('a replacement from the other device keeps them, after the synced tracks', () async {
       await pc.sync.apply(await pc.planFrom(phone));
       final list = (await pc.sync.local()).single.id;
-      final pcShadow = await TrackRepository(pc.db).ensureStreamRow(const YtResult(id: 'v9', title: 'PC stream', channel: 'Ch', duration: null));
+      final pcShadow = await StreamRowRepository(pc.db).ensureStreamRow(const YtResult(id: 'v9', title: 'PC stream', channel: 'Ch', duration: null));
       await pc.playlists.addStreamTracks(list, [pcShadow]);
       await pc.playlists.reorder(list, 1, 0); // b, a, shadow
       await pc.setStamp('Road', 1000);
@@ -426,12 +428,13 @@ void main() {
     });
 
     test('a heart taken away leaves favorited_at in the row, but the stream entry carries no heart nor date', () async {
-      final tracks = TrackRepository(phone.db);
-      await tracks.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      final id = (await tracks.streamRow(keyA))!.id;
-      await tracks.setFavoriteMany([id], true);
-      await tracks.setFavoriteMany([id], false);
-      final row = (await tracks.streamRow(keyA))!;
+      final tracksStreams = StreamRowRepository(phone.db);
+      final tracksWrites = TrackWriteRepository(phone.db);
+      await tracksStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      final id = (await tracksStreams.streamRow(keyA))!.id;
+      await tracksWrites.setFavoriteMany([id], true);
+      await tracksWrites.setFavoriteMany([id], false);
+      final row = (await tracksStreams.streamRow(keyA))!;
       expect(row.isFavorite, isFalse);
       expect(row.favoritedAt, isNotNull);
       final e = (await phone.sync.streams()).single;
@@ -439,70 +442,71 @@ void main() {
     });
 
     test('saved and hearted streamed tracks converge with their dates; a deletion travels only to an own device', () async {
-      final tracks = TrackRepository(phone.db);
-      await tracks.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      final savedAt = (await tracks.streamRow(keyA))!.addedAt;
-      final idB = await tracks.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B'));
+      final tracksStreams = StreamRowRepository(phone.db);
+      final tracksWrites = TrackWriteRepository(phone.db);
+      await tracksStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      final savedAt = (await tracksStreams.streamRow(keyA))!.addedAt;
+      final idB = await tracksStreams.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B'));
       tick();
-      await tracks.setFavoriteMany([idB], true);
-      final heartAt = (await tracks.streamRow(keyB))!.favoritedAt;
+      await tracksWrites.setFavoriteMany([idB], true);
+      final heartAt = (await tracksStreams.streamRow(keyB))!.favoritedAt;
       final before = await libraryRows(pc);
 
       await pc.applyAll(await pc.planFrom(phone));
-      final mine = TrackRepository(pc.db);
-      final a = (await mine.streamRow(keyA))!, b = (await mine.streamRow(keyB))!;
+      final mineStreams = StreamRowRepository(pc.db);
+      final a = (await mineStreams.streamRow(keyA))!, b = (await mineStreams.streamRow(keyB))!;
       expect((a.saved, a.addedAt, a.title), (true, savedAt, 'Song A'));
       expect((b.saved, b.isFavorite, b.favoritedAt), (false, true, heartAt));
       expect((await pc.planFrom(phone)).isEmpty, isTrue);
       expect(await libraryRows(pc), before);
 
       tick();
-      await tracks.setSaved(keyA, false);
+      await tracksStreams.setSaved(keyA, false);
       tick();
-      await tracks.setFavoriteMany([idB], false);
+      await tracksWrites.setFavoriteMany([idB], false);
       await pc.applyAll(await pc.planFrom(phone));
       expect(
-        (await mine.streamRow(keyA))!.saved,
+        (await mineStreams.streamRow(keyA))!.saved,
         isTrue,
         reason: 'not «mine»: nothing is removed',
       );
       expect(await deletedAt(pc, 'savedStream', keyA), isNull);
 
       await pc.applyAll(await pc.planFrom(phone, mine: true));
-      expect((await mine.streamRow(keyA))!.saved, isFalse);
-      expect((await mine.streamRow(keyB))!.isFavorite, isFalse);
+      expect((await mineStreams.streamRow(keyA))!.saved, isFalse);
+      expect((await mineStreams.streamRow(keyB))!.isFavorite, isFalse);
       expect(await deletedAt(pc, 'savedStream', keyA), await deletedAt(phone, 'savedStream', keyA));
       expect(await libraryRows(pc), before, reason: 'no library row (kind 0) touched');
       expect((await pc.planFrom(phone, mine: true)).isEmpty, isTrue);
     });
 
     test('what was deleted here is not brought back by any device, unless it is newer than the deletion', () async {
-      final theirs = TrackRepository(phone.db);
-      await theirs.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      final theirsStreams = StreamRowRepository(phone.db);
+      await theirsStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
       await pc.applyAll(await pc.planFrom(phone));
       tick();
-      await TrackRepository(pc.db).setSaved(keyA, false); // the person removes it here
+      await StreamRowRepository(pc.db).setSaved(keyA, false); // the person removes it here
 
       for (final mine in [false, true]) {
         final plan = await pc.planFrom(phone, mine: mine);
         expect(plan.collections.saves, isEmpty, reason: 'mine=$mine');
         await pc.applyAll(plan);
-        expect((await TrackRepository(pc.db).streamRow(keyA))!.saved, isFalse);
+        expect((await StreamRowRepository(pc.db).streamRow(keyA))!.saved, isFalse);
       }
       // Saved again there, later: it is a new decision and comes back, and the tombstone goes.
       tick();
-      await theirs.setSaved(keyA, false);
+      await theirsStreams.setSaved(keyA, false);
       tick();
-      await theirs.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await theirsStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
       await pc.applyAll(await pc.planFrom(phone));
-      expect((await TrackRepository(pc.db).streamRow(keyA))!.saved, isTrue);
+      expect((await StreamRowRepository(pc.db).streamRow(keyA))!.saved, isTrue);
       expect(await deletedAt(pc, 'savedStream', keyA), isNull);
     });
 
     test('apply is the single door for streamed rows: a track already downloaded gets no row, a deletion made after the plan wins', () async {
-      final theirs = TrackRepository(phone.db);
-      await theirs.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      await theirs.saveStream(yt('bbbbbbbbbbb', 'Song B'));
+      final theirsStreams = StreamRowRepository(phone.db);
+      await theirsStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await theirsStreams.saveStream(yt('bbbbbbbbbbb', 'Song B'));
       final plan = await pc.planFrom(phone); // planned without knowing about a file
       tick();
       await SyncTombstoneRepository(pc.db).record(
@@ -511,12 +515,12 @@ void main() {
       ); // deleted here after the plan, before the confirmation
       await pc.applyAll(plan, hasFile: (k) => k == keyA);
       expect(
-        await TrackRepository(pc.db).streamRow(keyA),
+        await StreamRowRepository(pc.db).streamRow(keyA),
         isNull,
         reason: 'the file is already here',
       );
       expect(
-        (await TrackRepository(pc.db).streamRow(keyB))?.saved ?? false,
+        (await StreamRowRepository(pc.db).streamRow(keyB))?.saved ?? false,
         isFalse,
       );
     });
@@ -554,15 +558,15 @@ void main() {
       final uuid = (await phone.sync.local()).single.uuid;
       await FavoriteCollectionsRepository(phone.db)
           .add('album', 'art|alb', addedAt: tick());
-      await TrackRepository(phone.db).saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await StreamRowRepository(phone.db).saveStream(yt('aaaaaaaaaaa', 'Song A'));
       await pc.sync.apply(await pc.planFrom(phone));
       expect(await pc.titlesOf('Road'), ['a', 'b']);
       expect(await pc.sync.favorites(), isEmpty);
-      expect(await TrackRepository(pc.db).streamRow(keyA), isNull);
+      expect(await StreamRowRepository(pc.db).streamRow(keyA), isNull);
 
       await pc.applyAll(await pc.planFrom(phone));
       expect((await pc.sync.favorites()).single.key, 'art|alb');
-      expect((await TrackRepository(pc.db).streamRow(keyA))!.saved, isTrue);
+      expect((await StreamRowRepository(pc.db).streamRow(keyA))!.saved, isTrue);
 
       await deleteRoad(phone);
       await pc.sync.apply(await pc.planFrom(phone, mine: true));
@@ -581,10 +585,11 @@ void main() {
     });
 
     test('a streamed key that is an episode here is not planned: a later plan is empty', () async {
-      final theirs = TrackRepository(phone.db);
-      await theirs.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      await theirs.setFavoriteMany([
-        await theirs.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
+      final theirsStreams = StreamRowRepository(phone.db);
+      final theirsWrites = TrackWriteRepository(phone.db);
+      await theirsStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await theirsWrites.setFavoriteMany([
+        await theirsStreams.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
       ], true);
       for (final k in [keyA, keyB]) {
         await pc.db
@@ -614,11 +619,12 @@ void main() {
     });
 
     test('a newer deletion known here after the plan stops every kind of addition, a tie lets it in', () async {
-      final theirs = TrackRepository(phone.db);
+      final theirsStreams = StreamRowRepository(phone.db);
+      final theirsWrites = TrackWriteRepository(phone.db);
       final uuid = (await phone.sync.local()).single.uuid;
-      await theirs.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      await theirs.setFavoriteMany([
-        await theirs.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
+      await theirsStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await theirsWrites.setFavoriteMany([
+        await theirsStreams.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
       ], true);
       await FavoriteCollectionsRepository(phone.db)
           .add('album', 'art|alb', addedAt: tick());
@@ -635,8 +641,8 @@ void main() {
       await pc.applyAll(plan);
       expect(await pc.sync.local(), isEmpty);
       expect(await pc.sync.favorites(), isEmpty);
-      expect(await TrackRepository(pc.db).streamRow(keyA), isNull);
-      expect(await TrackRepository(pc.db).streamRow(keyB), isNull);
+      expect(await StreamRowRepository(pc.db).streamRow(keyA), isNull);
+      expect(await StreamRowRepository(pc.db).streamRow(keyB), isNull);
 
       // On a tie with the deletion the arriving item stays, and its tombstone goes.
       final at = (await phone.sync.local()).single.updatedAt;
@@ -677,9 +683,9 @@ void main() {
       );
       await pc.applyAll(SyncPlan(const [], tie));
       expect((await pc.sync.favorites()).single.key, 'art|alb');
-      expect((await TrackRepository(pc.db).streamRow(keyA))!.saved, isTrue);
+      expect((await StreamRowRepository(pc.db).streamRow(keyA))!.saved, isTrue);
       expect(
-        (await TrackRepository(pc.db).streamRow(keyB))!.isFavorite,
+        (await StreamRowRepository(pc.db).streamRow(keyB))!.isFavorite,
         isTrue,
       );
       expect(
@@ -690,22 +696,24 @@ void main() {
     });
 
     test('a heart keeps the newer of the two dates when the plan is old; an older one takes the date of the plan', () async {
-      final theirs = TrackRepository(phone.db);
-      await theirs.setFavoriteMany([
-        await theirs.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
+      final theirsStreams = StreamRowRepository(phone.db);
+      final theirsWrites = TrackWriteRepository(phone.db);
+      await theirsWrites.setFavoriteMany([
+        await theirsStreams.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
       ], true);
       final plan = await pc.planFrom(
         phone,
       ); // pc has no heart yet: it will get one
       tick();
-      final mine = TrackRepository(pc.db);
-      await mine.setFavoriteMany([
-        await mine.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
+      final mineStreams = StreamRowRepository(pc.db);
+      final mineWrites = TrackWriteRepository(pc.db);
+      await mineWrites.setFavoriteMany([
+        await mineStreams.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
       ], true); // hearted here meanwhile, more recently
-      final newer = (await mine.streamRow(keyB))!.favoritedAt!;
+      final newer = (await mineStreams.streamRow(keyB))!.favoritedAt!;
       await pc.applyAll(plan);
       expect(
-        (await mine.streamRow(keyB))!.favoritedAt,
+        (await mineStreams.streamRow(keyB))!.favoritedAt,
         newer,
         reason: 'a local heart with a later date keeps it',
       );
@@ -716,22 +724,23 @@ void main() {
       );
       await pc.applyAll(SyncPlan(const [], plan.collections));
       expect(
-        (await mine.streamRow(keyB))!.favoritedAt,
-        (await theirs.streamRow(keyB))!.favoritedAt,
+        (await mineStreams.streamRow(keyB))!.favoritedAt,
+        (await theirsStreams.streamRow(keyB))!.favoritedAt,
       );
     });
 
     test(
       'a heart that arrives takes the file check and the tombstone with it',
       () async {
-        final theirs = TrackRepository(phone.db);
-        await theirs.setFavoriteMany([
-          await theirs.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
+        final theirsStreams = StreamRowRepository(phone.db);
+        final theirsWrites = TrackWriteRepository(phone.db);
+        await theirsWrites.setFavoriteMany([
+          await theirsStreams.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
         ], true);
         final plan = await pc.planFrom(phone);
         await pc.applyAll(plan, hasFile: (k) => k == keyB);
         expect(
-          await TrackRepository(pc.db).streamRow(keyB),
+          await StreamRowRepository(pc.db).streamRow(keyB),
           isNull,
           reason: 'it is a file here',
         );
@@ -739,7 +748,7 @@ void main() {
             .record('favoriteStream', keyB, at: 1);
         await pc.applyAll(SyncPlan(const [], plan.collections));
         expect(
-          (await TrackRepository(pc.db).streamRow(keyB))!.isFavorite,
+          (await StreamRowRepository(pc.db).streamRow(keyB))!.isFavorite,
           isTrue,
         );
         expect(await deletedAt(pc, 'favoriteStream', keyB), isNull);
@@ -781,9 +790,10 @@ void main() {
       final fav = FavoriteCollectionsRepository(pc.db);
       await fav.add('album', 'art|alb', addedAt: 1000);
       await fav.add('playlist', uuid, addedAt: 1000);
-      final tracks = TrackRepository(pc.db);
-      final id = await tracks.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      await tracks.setFavoriteMany([id!], true);
+      final tracksStreams = StreamRowRepository(pc.db);
+      final tracksWrites = TrackWriteRepository(pc.db);
+      final id = await tracksStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await tracksWrites.setFavoriteMany([id!], true);
       await pc.db.customUpdate(
         'UPDATE tracks SET added_at = 1000, favorited_at = 1000 WHERE id = ?',
         variables: [Variable.withInt(id)],
@@ -802,7 +812,7 @@ void main() {
         ),
       );
       Future<List<String>> state() async {
-        final row = (await tracks.streamRow(keyA))!;
+        final row = (await tracksStreams.streamRow(keyA))!;
         return [
           for (final f in await pc.sync.favorites()) '${f.kind}:${f.key}',
           '${(await pc.sync.local()).length}pl',
@@ -857,8 +867,8 @@ void main() {
       );
       expect(await state(), isNot(contains('saved')));
       await delete('favoriteStream', keyA, 2000);
-      expect((await tracks.streamRow(keyA))!.favoritedAt, isNull);
-      expect((await tracks.streamRow(keyA))!.isFavorite, isFalse);
+      expect((await tracksStreams.streamRow(keyA))!.favoritedAt, isNull);
+      expect((await tracksStreams.streamRow(keyA))!.isFavorite, isFalse);
       await delete('favoriteAlbum', 'art|alb', 2000);
       expect(await pc.sync.favorites(), isEmpty);
       await fav.add('playlist', uuid, addedAt: 1000);
@@ -874,7 +884,8 @@ void main() {
 
     test('a heart without a date is older than any deletion; an episode row keeps its flags', () async {
       final tracks = TrackRepository(pc.db);
-      final id = await tracks.ensureStreamRow(yt('aaaaaaaaaaa', 'Song A'));
+      final tracksStreams = StreamRowRepository(pc.db);
+      final id = await tracksStreams.ensureStreamRow(yt('aaaaaaaaaaa', 'Song A'));
       await pc.db.customUpdate(
         'UPDATE tracks SET is_favorite = 1, favorited_at = NULL WHERE id = ?',
         variables: [Variable.withInt(id)],
@@ -917,10 +928,11 @@ void main() {
       await fav.add('album', 'art|alb', addedAt: 2);
       expect((await phone.sync.favorites()).map((f) => f.key), ['art|alb']);
 
-      final tracks = TrackRepository(phone.db);
-      await tracks.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      await tracks.setFavoriteMany([
-        await tracks.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
+      final tracksStreams = StreamRowRepository(phone.db);
+      final tracksWrites = TrackWriteRepository(phone.db);
+      await tracksStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await tracksWrites.setFavoriteMany([
+        await tracksStreams.ensureStreamRow(yt('bbbbbbbbbbb', 'Song B')),
       ], true);
       final out = {for (final s in await phone.sync.streams()) s.key: s};
       expect((out[keyA]!.saved, out[keyA]!.favorite), (true, false));
@@ -965,15 +977,16 @@ void main() {
 
     test('the remote unsave leaves the heart here; the removal of a favourite playlist leaves the playlist', () async {
       final uuid = (await phone.sync.local()).single.uuid;
-      final theirs = TrackRepository(phone.db);
-      await theirs.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      final theirsStreams = StreamRowRepository(phone.db);
+      await theirsStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
       await FavoriteCollectionsRepository(phone.db)
           .add('playlist', uuid, addedAt: tick());
       await pc.applyAll(await pc.planFrom(phone));
-      final mine = TrackRepository(pc.db);
-      await mine.setFavoriteMany([(await mine.streamRow(keyA))!.id], true);
+      final mineStreams = StreamRowRepository(pc.db);
+      final mineWrites = TrackWriteRepository(pc.db);
+      await mineWrites.setFavoriteMany([(await mineStreams.streamRow(keyA))!.id], true);
       tick();
-      await theirs.setSaved(keyA, false);
+      await theirsStreams.setSaved(keyA, false);
       await FavoriteCollectionsRepository(phone.db).remove('playlist', uuid);
 
       final plan = await pc.planFrom(phone, mine: true);
@@ -982,7 +995,7 @@ void main() {
         unorderedEquals(['savedStream', 'favoritePlaylist']),
       );
       await pc.applyAll(plan);
-      final row = (await mine.streamRow(keyA))!;
+      final row = (await mineStreams.streamRow(keyA))!;
       expect((row.saved, row.isFavorite), (false, true));
       expect(
         await FavoriteCollectionsRepository(pc.db)
@@ -995,16 +1008,17 @@ void main() {
     test('two own devices that each added and deleted things end up equal after one sync each way', () async {
       final fa = FavoriteCollectionsRepository(phone.db),
           fb = FavoriteCollectionsRepository(pc.db);
-      final ta = TrackRepository(phone.db), tb = TrackRepository(pc.db);
+      final taStreams = StreamRowRepository(phone.db), tbStreams = StreamRowRepository(pc.db);
+      final tbWrites = TrackWriteRepository(pc.db);
       await pc.applyAll(await pc.planFrom(phone));
       final uuid = (await phone.sync.local()).single.uuid;
       await fa.add('album', 'art|one', addedAt: tick());
       await fb.add('album', 'art|two', addedAt: tick());
-      await ta.saveStream(yt('aaaaaaaaaaa', 'Song A'));
-      await tb.saveStream(yt('bbbbbbbbbbb', 'Song B'));
+      await taStreams.saveStream(yt('aaaaaaaaaaa', 'Song A'));
+      await tbStreams.saveStream(yt('bbbbbbbbbbb', 'Song B'));
       await fa.add('playlist', uuid, addedAt: tick());
-      await tb.setFavoriteMany([
-        await tb.ensureStreamRow(yt('ccccccccccc', 'Song C')),
+      await tbWrites.setFavoriteMany([
+        await tbStreams.ensureStreamRow(yt('ccccccccccc', 'Song C')),
       ], true);
       await pc.playlists.create('Only PC');
       tick();

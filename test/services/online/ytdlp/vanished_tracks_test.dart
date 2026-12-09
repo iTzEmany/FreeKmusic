@@ -6,6 +6,7 @@ import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 YtResult yt(String id, {String title = 'Time', String artist = 'Pink Floyd', int sec = 413}) =>
     YtResult(id: id, title: title, channel: artist, artists: [artist], duration: Duration(seconds: sec));
@@ -13,6 +14,7 @@ YtResult yt(String id, {String title = 'Time', String artist = 'Pink Floyd', int
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late StreamRowRepository streamRows;
   late int id;
   late List<ImportRow> asked;
   late List<(String, YtResult?)> logged;
@@ -24,7 +26,7 @@ void main() {
   void Function(int, int)? onMerged;
 
   VanishedTracks make() => VanishedTracks(
-        tracks: repo,
+        tracks: repo, streamRows: StreamRowRepository(db),
         onShadowMerged: (g, k) => onMerged?.call(g, k),
         hasFile: (k) async => fileFor.contains(k),
         search: (row) async {
@@ -40,13 +42,14 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
     asked = [];
     logged = [];
     found = null;
     searchError = null;
     fileFor = {};
     onMerged = null;
-    id = (await repo.saveStream(yt('old')))!;
+    id = (await streamRows.saveStream(yt('old')))!;
     await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(playCount: Value(3)));
   });
   tearDown(() => db.close());
@@ -62,7 +65,7 @@ void main() {
 
   test('a shadow row at the new key is merged: the callback gets it, and one that throws changes nothing', () async {
     found = yt('new', sec: 415);
-    final shadow = await repo.ensureStreamRow(yt('new', sec: 415));
+    final shadow = await streamRows.ensureStreamRow(yt('new', sec: 415));
     final merged = <(int, int)>[];
     onMerged = (g, k) {
       merged.add((g, k));
@@ -120,7 +123,7 @@ void main() {
   });
 
   test('only saved stream rows are touched', () async {
-    await repo.setSaved('youtube:old', false);
+    await streamRows.setSaved('youtube:old', false);
     found = yt('new');
     expect(await make().handle(await row()), false);
     expect(asked, isEmpty);

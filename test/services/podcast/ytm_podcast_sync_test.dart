@@ -18,6 +18,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/temp_dir.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 const showId = 'MPSPPLGqhp239bqQz08jpYYsrXdCXAxqD9fXP4';
 
@@ -126,7 +127,7 @@ void main() {
     final dir = tempDir('ytmep');
     final yt = _Yt();
     final downloader = EpisodeDownloader(
-        repo: repo, tracks: TrackRepository(db), tags: _Tags(), baseDir: dir.path, readTagsInIsolate: false, youtube: yt);
+        repo: repo, tracks: TrackRepository(db), trackWrites: TrackWriteRepository(db), tags: _Tags(), baseDir: dir.path, readTagsInIsolate: false, youtube: yt);
     final trackId = await downloader.download(episode.id);
     expect(trackId, isNotNull);
     expect(yt.options!.selector, podcastAudioSelector);
@@ -143,7 +144,7 @@ void main() {
     final dir = tempDir('ytmep');
     final yt = _Yt()..failWith = const YtException(YtErrorKind.toolMissing);
     final downloader = EpisodeDownloader(
-        repo: repo, tracks: TrackRepository(db), tags: _Tags(), baseDir: dir.path, readTagsInIsolate: false, youtube: yt);
+        repo: repo, tracks: TrackRepository(db), trackWrites: TrackWriteRepository(db), tags: _Tags(), baseDir: dir.path, readTagsInIsolate: false, youtube: yt);
     await expectLater(
         downloader.download(episode.id),
         throwsA(isA<PodcastException>().having((e) => e.yt, 'yt', YtErrorKind.toolMissing)));

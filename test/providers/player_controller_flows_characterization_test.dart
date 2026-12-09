@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// 181.7 step 3: the four ways the app starts and edits a queue, as
 /// `PlayerController` does them today, and `listPlayingProvider` following
@@ -50,7 +52,7 @@ void main() {
           durationMs: const Value(100000)));
     }
     tracks = await db.select(db.tracks).get();
-    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     plus = false;
     block = null;
     ctrl = PlayerController(handler, null,
@@ -217,7 +219,7 @@ void main() {
     });
 
     test('with nothing playing «Svuota» returns null', () async {
-      final fresh = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+      final fresh = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
       addTearDown(fresh.dispose);
       expect(PlayerController(fresh, null).clearUpcoming(), isNull);
     });

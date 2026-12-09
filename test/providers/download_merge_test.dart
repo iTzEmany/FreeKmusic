@@ -25,6 +25,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_backend.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 const _r = YtResult(id: 'abcdefghijk', title: 'Song', channel: 'Chan', duration: Duration(seconds: 200));
 
@@ -69,7 +71,7 @@ void main() {
     addTearDown(db.close);
     final dir = tempDir('dl_merge');
     final tracks = TrackRepository(db);
-    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, onError: (_) {});
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
@@ -96,9 +98,10 @@ void main() {
     addTearDown(db.close);
     final dir = tempDir('dl_merge');
     final tracks = TrackRepository(db);
-    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, onError: (_) {});
+    final streamRows = StreamRowRepository(db);
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
-    final shadow = (await tracks.saveStream(_r))!;
+    final shadow = (await streamRows.saveStream(_r))!;
     final playing = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/z.mp3', title: 'Z', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
     await handler.playQueue([QueueId(playing), QueueId(shadow)], 0); // the playing entry is never swapped

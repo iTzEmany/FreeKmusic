@@ -17,6 +17,8 @@ import 'dart:io';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   test('library-only queues are saved as they are', () {
@@ -55,7 +57,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final backend = FakeBackend();
-    final h = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
+    final h = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(h.dispose);
     final id = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/0.mp3', title: 'S0', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 0));
@@ -71,7 +73,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     CodecoreAudioHandler open() =>
-        CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+        CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     final ids = [
       for (var i = 0; i < 2; i++)
         await db.into(db.tracks).insert(TracksCompanion.insert(
@@ -149,7 +151,7 @@ void main() {
       'lastIndex': 1,
       'lastPositionMs': 0,
     });
-    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(h.dispose);
     await PlaybackPersistence(h, SettingsStore(await SharedPreferences.getInstance())).restore();
     expect(h.queueIds, [ids[2], ids[0], ids[1]]);
@@ -167,7 +169,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final store = SettingsStore(await SharedPreferences.getInstance());
     CodecoreAudioHandler open() {
-      final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+      final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
       addTearDown(h.dispose);
       return h;
     }
@@ -228,7 +230,7 @@ void main() {
       final h = CodecoreAudioHandler(
         backend,
         PlayQueue(),
-        TrackRepository(db),
+        TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {},
       );
       addTearDown(h.dispose);
@@ -277,7 +279,7 @@ void main() {
       final h = CodecoreAudioHandler(
         backend,
         PlayQueue(),
-        TrackRepository(db),
+        TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: errors.add,
       );
       addTearDown(h.dispose);
@@ -311,7 +313,7 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         final store = SettingsStore(prefs);
         CodecoreAudioHandler open() =>
-            CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+            CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
         final first = open();
         addTearDown(first.dispose);
         first.setPlayContext(kind.index, name);
@@ -344,7 +346,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'lastQueueIds': ['$id'], 'lastListKey': 5});
     final store = SettingsStore(await SharedPreferences.getInstance());
     expect(store.readPlayback().listKey, isNull);
-    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(h.dispose);
     String? back;
     await PlaybackPersistence(h, store).restore(applyListKey: (k, ids) => back = k);
@@ -389,8 +391,8 @@ void main() {
     test('an online-only queue keeps the stored queue but saves volume, shuffle and repeat', () async {
       await store.writePlayback(SavedPlayback(queueIds: ids, index: 2, positionMs: 777, contextName: 'Mix'));
       final online = OnlineEntries();
-      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
-          onError: (_) {}, online: online, preparer: FakeStreamPreparer(TrackRepository(db), dir));
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
+          onError: (_) {}, online: online, preparer: FakeStreamPreparer(StreamRowRepository(db), dir));
       final oid = online.register(const YtResult(id: 'v1', title: 'T', channel: 'C', duration: Duration(minutes: 3)));
       await h!.playQueue([oid], 0);
       h!.setShuffleAndRepeat(shuffle: true, repeat: PlayRepeat.one);
@@ -405,8 +407,8 @@ void main() {
     test('an online-only queue keeps userAhead and listKey of the old session too', () async {
       await store.writePlayback(SavedPlayback(queueIds: ids, index: 0, userAhead: 2, listKey: 'old-key'));
       final online = OnlineEntries();
-      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
-          onError: (_) {}, online: online, preparer: FakeStreamPreparer(TrackRepository(db), dir));
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
+          onError: (_) {}, online: online, preparer: FakeStreamPreparer(StreamRowRepository(db), dir));
       final oid = online.register(const YtResult(id: 'v1', title: 'T', channel: 'C', duration: Duration(minutes: 3)));
       await h!.playQueue([oid], 0);
       final p = PlaybackPersistence(h!, store)..listKey = (() => 'new-key');
@@ -417,7 +419,7 @@ void main() {
 
     test('a flush during restore keeps the restored position', () async {
       await store.writePlayback(SavedPlayback(queueIds: ids, index: 1, positionMs: 42000));
-      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
       final p = PlaybackPersistence(h!, store);
       final r = p.restore();
       while (h!.queueIds.isEmpty) {
@@ -430,7 +432,7 @@ void main() {
 
     test('an empty queue is saved: a restart does not bring the old queue back', () async {
       await store.writePlayback(SavedPlayback(queueIds: ids, index: 1));
-      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+      h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
       expect(h!.queueIds, isEmpty);
       await PlaybackPersistence(h!, store).flush();
       expect(store.readPlayback().queueIds, isEmpty);

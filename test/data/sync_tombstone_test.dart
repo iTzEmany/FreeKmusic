@@ -10,12 +10,16 @@ import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
   late FavoriteCollectionsRepository favs;
   late PlaylistRepository lists;
   late TrackRepository tracks;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
   late SyncTombstoneRepository tombs;
 
   setUp(() {
@@ -23,6 +27,8 @@ void main() {
     favs = FavoriteCollectionsRepository(db);
     lists = PlaylistRepository(db);
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
     tombs = SyncTombstoneRepository(db);
   });
   tearDown(() => db.close());
@@ -89,91 +95,91 @@ void main() {
 
   test('unsaving a saved stream leaves savedStream, saving again (and saveStream) clears it; a never-saved row leaves none', () async {
     final r = yt('a');
-    await tracks.saveStream(r);
-    await tracks.setSaved(r.indexKey, false);
+    await streamRows.saveStream(r);
+    await streamRows.setSaved(r.indexKey, false);
     expect(await left(), {'savedStream:youtube:a'});
-    await tracks.setSaved(r.indexKey, false);
-    await tracks.saveStream(r);
+    await streamRows.setSaved(r.indexKey, false);
+    await streamRows.saveStream(r);
     expect(await left(), isEmpty);
-    await tracks.ensureStreamRow(yt('b'));
-    await tracks.setSaved('youtube:b', false);
+    await streamRows.ensureStreamRow(yt('b'));
+    await streamRows.setSaved('youtube:b', false);
     expect(await left(), isEmpty);
   });
 
   test('deleting a saved stream row leaves savedStream; a local row (kind 0) and an unsaved shadow row leave nothing', () async {
-    final saved = (await tracks.saveStream(yt('s')))!;
-    final shadow = await tracks.ensureStreamRow(yt('u'));
+    final saved = (await streamRows.saveStream(yt('s')))!;
+    final shadow = await streamRows.ensureStreamRow(yt('u'));
     final file = await local('/music/a.mp3');
-    await tracks.deleteTrack(file);
-    await tracks.deleteTracks([shadow]);
+    await trackWrites.deleteTrack(file);
+    await trackWrites.deleteTracks([shadow]);
     expect(await left(), isEmpty);
-    await tracks.deleteTracks([saved]);
+    await trackWrites.deleteTracks([saved]);
     expect(await left(), {'savedStream:youtube:s'});
   });
 
   test('un-hearting a streamed row leaves favoriteStream, hearting dates it and clears it; local rows leave nothing', () async {
-    final s = await tracks.ensureStreamRow(yt('h'));
+    final s = await streamRows.ensureStreamRow(yt('h'));
     final file = await local('/music/b.mp3');
-    await tracks.setFavoriteMany([s, file], true);
+    await trackWrites.setFavoriteMany([s, file], true);
     expect((await tracks.getById(s))!.favoritedAt, isNotNull);
     expect(await left(), isEmpty);
-    await tracks.setFavorite(s, false);
-    await tracks.setFavorite(file, false);
+    await trackWrites.setFavorite(s, false);
+    await trackWrites.setFavorite(file, false);
     expect(await left(), {'favoriteStream:youtube:h'});
-    await tracks.setFavorite(s, true);
+    await trackWrites.setFavorite(s, true);
     expect(await left(), isEmpty);
-    await tracks.setFavorite(s, false);
-    await tracks.setFavorite(s, false);
+    await trackWrites.setFavorite(s, false);
+    await trackWrites.setFavorite(s, false);
     expect(await left(), {'favoriteStream:youtube:h'});
   });
 
   test('deleting a streamed row that was only hearted leaves favoriteStream; saved and hearted leaves both', () async {
-    final h = await tracks.ensureStreamRow(yt('h'));
-    await tracks.setFavorite(h, true);
-    final both = (await tracks.saveStream(yt('b')))!;
-    await tracks.setFavorite(both, true);
-    await tracks.deleteTracks([h, both]);
+    final h = await streamRows.ensureStreamRow(yt('h'));
+    await trackWrites.setFavorite(h, true);
+    final both = (await streamRows.saveStream(yt('b')))!;
+    await trackWrites.setFavorite(both, true);
+    await trackWrites.deleteTracks([h, both]);
     expect(await left(), {'favoriteStream:youtube:h', 'savedStream:youtube:b', 'favoriteStream:youtube:b'});
   });
 
   test('a heart already there keeps its favorited_at', () async {
-    final s = await tracks.ensureStreamRow(yt('h'));
-    await tracks.setFavorite(s, true);
+    final s = await streamRows.ensureStreamRow(yt('h'));
+    await trackWrites.setFavorite(s, true);
     await db.customUpdate('UPDATE tracks SET favorited_at = 7 WHERE id = ?', variables: [Variable.withInt(s)]);
-    await tracks.setFavoriteMany([s], true);
+    await trackWrites.setFavoriteMany([s], true);
     expect((await tracks.getById(s))!.favoritedAt, 7);
   });
 
   test('setFavoriteMany rolls back with its transaction', () async {
-    final s = await tracks.ensureStreamRow(yt('h'));
-    await tracks.setFavorite(s, true);
+    final s = await streamRows.ensureStreamRow(yt('h'));
+    await trackWrites.setFavorite(s, true);
     await db.customStatement("CREATE TRIGGER no_upd BEFORE UPDATE OF is_favorite ON tracks BEGIN SELECT RAISE(ABORT, 'no'); END");
-    await expectLater(tracks.setFavoriteMany([s], false), throwsA(anything));
+    await expectLater(trackWrites.setFavoriteMany([s], false), throwsA(anything));
     expect(await left(), isEmpty);
   });
 
   test('deleteTracks rolls back the tombstone when the delete fails', () async {
-    final saved = (await tracks.saveStream(yt('s')))!;
+    final saved = (await streamRows.saveStream(yt('s')))!;
     await db.customStatement("CREATE TRIGGER no_del_t BEFORE DELETE ON tracks BEGIN SELECT RAISE(ABORT, 'no'); END");
-    await expectLater(tracks.deleteTracks([saved]), throwsA(anything));
+    await expectLater(trackWrites.deleteTracks([saved]), throwsA(anything));
     expect(await left(), isEmpty);
   });
 
   test('rekeyStream: the old key of a saved and hearted row gets both tombstones, the new key none', () async {
-    final id = (await tracks.saveStream(yt('o')))!;
-    await tracks.setFavorite(id, true);
+    final id = (await streamRows.saveStream(yt('o')))!;
+    await trackWrites.setFavorite(id, true);
     await tombs.record('savedStream', 'youtube:n', at: 1);
     await tombs.record('favoriteStream', 'youtube:n', at: 1);
-    expect(await tracks.rekeyStream(id, 'youtube:n'), isTrue);
+    expect(await streamRows.rekeyStream(id, 'youtube:n'), isTrue);
     expect(await left(), {'savedStream:youtube:o', 'favoriteStream:youtube:o'});
   });
 
   test('demoteToStream clears the tombstones of the key (saved, hearted)', () async {
     final file = await local('/music/d.mp3');
-    await tracks.setFavorite(file, true);
+    await trackWrites.setFavorite(file, true);
     await tombs.record('savedStream', 'youtube:d');
     await tombs.record('favoriteStream', 'youtube:d');
-    await tracks.demoteToStream(file, 'youtube:d');
+    await streamRows.demoteToStream(file, 'youtube:d');
     expect(await left(), isEmpty);
   });
 
@@ -190,9 +196,9 @@ void main() {
   });
 
   test('a backup merge dates a new heart, clears favoriteStream, and a recreated playlist clears its tombstone', () async {
-    final s = await tracks.ensureStreamRow(yt('abcdefghijk'));
-    await tracks.setFavorite(s, true);
-    await tracks.setFavorite(s, false);
+    final s = await streamRows.ensureStreamRow(yt('abcdefghijk'));
+    await trackWrites.setFavorite(s, true);
+    await trackWrites.setFavorite(s, false);
     expect(await left(), {'favoriteStream:youtube:abcdefghijk'});
     await tombs.record('playlist', 'u-1');
     final file = await local('/music/m.mp3');

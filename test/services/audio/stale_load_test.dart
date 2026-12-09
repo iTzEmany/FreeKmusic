@@ -15,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
 import '../../support/temp_dir.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// A backend whose loads wait for a gate, so a newer load can start while an older one awaits.
 class GatedBackend extends FakeBackend {
@@ -52,9 +54,9 @@ void main() {
           path: '/m/$n.mp3', title: n, albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1, durationMs: const Value(100000)));
     }
     ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    preparer = FakeStreamPreparer(TrackRepository(db), dir);
+    preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
     online = OnlineEntries();
-    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {}, online: online, preparer: preparer);
+    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {}, online: online, preparer: preparer);
   });
   tearDown(() async {
     await handler.dispose();

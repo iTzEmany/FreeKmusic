@@ -4,7 +4,6 @@ import 'package:codecore/core/audio/queue_id.dart';
 // tells a streamed entry from a library row. Whoever changes the behaviour
 // updates these tests in the same step.
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
@@ -22,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Lrclib implements LrclibClient {
   _Lrclib(this.result);
@@ -81,7 +81,7 @@ void main() {
     testWidgets('on a mixed pick «add to favourites» touches only the ones that were not, and undo reverts those', (tester) async {
       final h = await Harness.create(tester, tracks: 3);
       var rows = await _all(tester, h);
-      await tester.runAsync(() => TrackRepository(h.db).setFavorite(rows[0].id, true));
+      await tester.runAsync(() => TrackWriteRepository(h.db).setFavorite(rows[0].id, true));
       rows = await _all(tester, h);
       await runFavorites(tester, h, rows);
       expect([for (final t in await _all(tester, h)) t.isFavorite], [true, true, true]);
@@ -95,7 +95,7 @@ void main() {
 
     testWidgets('when every pick is a favourite the same action removes them', (tester) async {
       final h = await Harness.create(tester, tracks: 2);
-      await tester.runAsync(() => TrackRepository(h.db).setFavoriteMany([for (final t in [1, 2]) t], true));
+      await tester.runAsync(() => TrackWriteRepository(h.db).setFavoriteMany([for (final t in [1, 2]) t], true));
       await runFavorites(tester, h, await _all(tester, h));
       expect([for (final t in await _all(tester, h)) t.isFavorite], [false, false]);
       expect(find.text('2 brani tolti dai preferiti'), findsOneWidget);

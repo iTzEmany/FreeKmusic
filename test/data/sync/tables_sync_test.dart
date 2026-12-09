@@ -11,6 +11,7 @@ import 'package:codecore/data/sync/tables_sync.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// A device: its own DB, its music folder at [root] and the files in [names].
 class _Device {
@@ -27,7 +28,7 @@ class _Device {
     final folder = await db
         .into(db.folders)
         .insert(FoldersCompanion.insert(path: root, addedAt: 1));
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       for (final n in names)
         TracksCompanion.insert(
           path: '$root/$n.mp3',

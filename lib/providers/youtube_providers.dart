@@ -293,10 +293,11 @@ class DownloadsNotifier extends Notifier<List<DownloadItem>> {
   Future<void> _mergeShadowRow(YtResult r, String path) async {
     try {
       final tracks = ref.read(trackRepositoryProvider);
+      final streamRows = ref.read(streamRowRepositoryProvider);
       final id = await tracks.idForPath(path);
-      final gone = id == null ? null : await tracks.mergeStreamRow(r.indexKey, id);
+      final gone = id == null ? null : await streamRows.mergeStreamRow(r.indexKey, id);
       if (id == null) return;
-      await tracks.setVideoId(id, r.indexKey);
+      await streamRows.setVideoId(id, r.indexKey);
       if (gone != null) ref.read(audioHandlerProvider).replaceQueueId(QueueId(gone), QueueId(id));
       // The entry now playing keeps streaming: point it at the library row, also when no shadow row existed.
       final online = ref.read(onlineEntriesProvider);

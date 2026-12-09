@@ -31,6 +31,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// One turn of the real event loop (not real time) lets drift finish what a
 /// `runAsync` write started; everything else runs on the test clock.
@@ -108,7 +110,7 @@ void main() {
       h = await Harness.create(tester, tracks: 2);
       repo = SmartPlaylistRepository(h.db, TrackRepository(h.db));
       const r = YtResult(id: 'v', title: 'Online one', channel: 'artist', duration: Duration(seconds: 9));
-      await tester.runAsync(() => TrackRepository(h.db).ensureStreamRow(r));
+      await tester.runAsync(() => StreamRowRepository(h.db).ensureStreamRow(r));
       final id = await make(tester, 'Tutti', 'artista:artist');
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
@@ -207,7 +209,7 @@ void main() {
       await h.pump(tester, SmartPlaylistScreen(id: id));
       await _settle(tester);
       expect(_row('Song 2'), findsNothing);
-      await tester.runAsync(() => TrackRepository(h.db).setFavorite(tracks[2].id, true));
+      await tester.runAsync(() => TrackWriteRepository(h.db).setFavorite(tracks[2].id, true));
       await _settle(tester);
       expect(_row('Song 2'), findsOneWidget);
       await h.dispose(tester);

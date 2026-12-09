@@ -1,4 +1,5 @@
 import 'package:codecore/core/audio/queue_id.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -74,7 +75,7 @@ void main() {
     queue = PlayQueue()..setItems(ids);
     failures = [];
     offline = false;
-    preparer = FakeStreamPreparer(repo, tempDir('finder'))..isOnline = () async => !offline;
+    preparer = FakeStreamPreparer(StreamRowRepository(db), tempDir('finder'))..isOnline = () async => !offline;
     finder = build();
   });
   tearDown(() => db.close());
@@ -242,7 +243,7 @@ void main() {
   });
 
   test('playableAmong: a streamed library row plays when its key has a file', () async {
-    final tid = await repo.ensureStreamRow(const YtResult(id: 'ccccccccccc', title: 'C', channel: 'C', duration: null));
+    final tid = await StreamRowRepository(db).ensureStreamRow(const YtResult(id: 'ccccccccccc', title: 'C', channel: 'C', duration: null));
     Future<Set<int>> ask(bool has) => playableAmong([tid], online: null, rowsOf: repo.getByIds, downloadedIds: (rs) async => [], hasFile: (_, _) async => has);
     expect(await ask(true), {tid});
     expect(await ask(false), isEmpty);

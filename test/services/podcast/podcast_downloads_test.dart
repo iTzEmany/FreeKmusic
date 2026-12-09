@@ -16,11 +16,12 @@ import 'package:drift/native.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Stands in for the real downloader: each episode finishes when its gate opens.
 class _Gated extends EpisodeDownloader {
-  _Gated(PodcastRepository repo, TrackRepository tracks)
-      : super(repo: repo, tracks: tracks, tags: _NoTags(), baseDir: '/tmp/none');
+  _Gated(PodcastRepository repo, TrackRepository tracks, TrackWriteRepository writes)
+      : super(repo: repo, tracks: tracks, trackWrites: writes, tags: _NoTags(), baseDir: '/tmp/none');
 
   final gates = <int, Completer<int?>>{};
   final started = <int>[];
@@ -51,7 +52,7 @@ void main() {
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    downloader = _Gated(PodcastRepository(db), TrackRepository(db));
+    downloader = _Gated(PodcastRepository(db), TrackRepository(db), TrackWriteRepository(db));
     c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       episodeDownloaderProvider.overrideWith((ref) async => downloader),

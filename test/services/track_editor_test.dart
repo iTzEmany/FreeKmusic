@@ -8,6 +8,8 @@ import 'package:codecore/core/text_utils.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Tags implements TagReader {
   @override
@@ -29,6 +31,8 @@ class _GenreTags implements TagReader {
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late CoverRowsRepository coverRows;
+  late TrackWriteRepository trackWrites;
   late TrackEditor editor;
 
   TracksCompanion row(String title, {int mtime = 1}) => TracksCompanion.insert(
@@ -44,12 +48,14 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    coverRows = CoverRowsRepository(db);
+    trackWrites = TrackWriteRepository(db);
     editor = TrackEditor(db, _Tags());
   });
   tearDown(() => db.close());
 
   test('a hand-edited genre rewrites track_genres; an unchanged one leaves the tag list alone', () async {
-    await repo.upsertBatch([row('Orig')]);
+    await trackWrites.upsertBatch([row('Orig')]);
     final t = (await db.select(db.tracks).get()).single;
     final genres = TrackGenreRepository(db);
     await genres.replace(t.id, ['Rock', 'Pop', 'Soul']);
@@ -64,7 +70,7 @@ void main() {
   });
 
   test('a favourite album follows its rename; with another track still on the old album it stays', () async {
-    await repo.upsertBatch([
+    await trackWrites.upsertBatch([
       row('One').copyWith(path: const Value('/m/1.mp3')),
       row('Two').copyWith(path: const Value('/m/2.mp3')),
     ]);
@@ -96,11 +102,11 @@ void main() {
   });
 
   test('edit survives rescan (unchanged and modified file)', () async {
-    await repo.upsertBatch([row('Orig')]);
+    await trackWrites.upsertBatch([row('Orig')]);
     var t = (await db.select(db.tracks).get()).single;
     await editor.save(
         t, const TrackEdit(title: 'Unknown Pleasures', artist: 'Joy', album: 'Alb'));
-    await repo.upsertBatch([row('FromFile', mtime: 5)]);
+    await trackWrites.upsertBatch([row('FromFile', mtime: 5)]);
     t = (await db.select(db.tracks).get()).single;
     expect(t.title, 'Unknown Pleasures');
     expect(t.artist, 'Joy');
@@ -109,14 +115,14 @@ void main() {
   });
 
   test('restore from file puts every genre of the file in track_genres', () async {
-    await repo.upsertBatch([row('Orig')]);
+    await trackWrites.upsertBatch([row('Orig')]);
     final t = (await db.select(db.tracks).get()).single;
     await TrackEditor(db, _GenreTags()).restoreFromFile(t);
     expect(await TrackGenreRepository(db).of(t.id), ['Rock', 'Pop']);
   });
 
   test('restore from file keeps the row when the read failed', () async {
-    await repo.upsertBatch([row('Orig')]);
+    await trackWrites.upsertBatch([row('Orig')]);
     var t = (await db.select(db.tracks).get()).single;
     await editor.save(t, const TrackEdit(title: 'X'));
     t = (await db.select(db.tracks).get()).single;
@@ -126,7 +132,7 @@ void main() {
   });
 
   test('restore from file clears userEdited', () async {
-    await repo.upsertBatch([row('Orig')]);
+    await trackWrites.upsertBatch([row('Orig')]);
     var t = (await db.select(db.tracks).get()).single;
     await editor.save(t, const TrackEdit(title: 'X'));
     t = (await db.select(db.tracks).get()).single;
@@ -158,7 +164,7 @@ void main() {
     Future<List<Track>> all() => (db.select(db.tracks)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
 
     test('two albums with different keys end up with one key and the main cover', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         album('/m/1.mp3', 'One', 'Queen', 'Greatest Hits', cover: 'main'),
         album('/m/2.mp3', 'Two', 'Queen', 'Greatest Hits', cover: 'main'),
         album('/m/3.mp3', 'Three', 'Queen & Friends', 'Greatest Hits (Remaster)', cover: 'other'),
@@ -177,7 +183,7 @@ void main() {
     });
 
     test('moving some tracks out of an album makes two albums; a name that exists merges', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         album('/m/1.mp3', 'One', 'Band', 'Live'),
         album('/m/2.mp3', 'Two', 'Band', 'Live'),
         album('/m/3.mp3', 'Three', 'Band', 'Live'),
@@ -192,7 +198,7 @@ void main() {
     });
 
     test('restoreMany puts every field back, including a track that was not edited', () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         album('/m/1.mp3', 'One', 'Queen', 'A', cover: 'c1'),
         album('/m/2.mp3', 'Two', 'Queen', 'B', cover: 'c2'),
       ]);
@@ -210,7 +216,7 @@ void main() {
     });
 
     test('Undo of a move puts the favourite back on the old album', () async {
-      await repo.upsertBatch([album('/m/1.mp3', 'One', 'Queen', 'A')]);
+      await trackWrites.upsertBatch([album('/m/1.mp3', 'One', 'Queen', 'A')]);
       final before = await all();
       final favs = FavoriteCollectionsRepository(db);
       await favs.add('album', before.single.albumKey);
@@ -221,9 +227,9 @@ void main() {
     });
 
     test('an edit made this way survives a rescan', () async {
-      await repo.upsertBatch([album('/m/1.mp3', 'One', 'Band', 'Old')]);
+      await trackWrites.upsertBatch([album('/m/1.mp3', 'One', 'Band', 'Old')]);
       await editor.saveMany(await all(), album: 'New', albumArtist: 'Band');
-      await repo.upsertBatch([album('/m/1.mp3', 'One', 'Band', 'Old').copyWith(mtimeMs: const Value(9))]);
+      await trackWrites.upsertBatch([album('/m/1.mp3', 'One', 'Band', 'Old').copyWith(mtimeMs: const Value(9))]);
       expect((await all()).single.albumKey, 'band|new');
     });
   });
@@ -244,9 +250,9 @@ void main() {
     Future<Track> at(String path) => repo.byPath(path).then((t) => t!);
 
     test('merging with a main cover leaves track covers alone and sets the source; undo restores it', () async {
-      await repo.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', 'y', cover: 'auto-y')]);
-      await repo.setManualCover((await at('/m/2.mp3')).id, 'mine');
-      await repo.setManualAlbumCover('y', 'pick-y');
+      await trackWrites.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', 'y', cover: 'auto-y')]);
+      await coverRows.setManualCover((await at('/m/2.mp3')).id, 'mine');
+      await coverRows.setManualAlbumCover('y', 'pick-y');
       final before = [await at('/m/1.mp3'), await at('/m/2.mp3'), await at('/m/3.mp3')];
       final saved = await editor.saveMany(before,
           album: 'x', albumArtist: '', cover: (hasCover: true, coverKey: 'pick-y'));
@@ -260,8 +266,8 @@ void main() {
     final zKey = computeAlbumKey(albumArtist: null, artist: 'Band', album: 'z', directory: '/m');
 
     test('a row with an album cover that moves to another album takes that album\'s cover', () async {
-      await repo.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', zKey, cover: 'auto-z')]);
-      await repo.setManualAlbumCover('x', 'pick-x');
+      await trackWrites.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', zKey, cover: 'auto-z')]);
+      await coverRows.setManualAlbumCover('x', 'pick-x');
       await editor.saveMany([await at('/m/1.mp3')], album: 'z', albumArtist: '');
       final moved = await at('/m/1.mp3');
       expect([moved.albumKey, moved.coverKey, moved.coverSource], [zKey, 'auto-z', 0]);
@@ -271,7 +277,7 @@ void main() {
         computeAlbumKey(albumArtist: null, artist: artist, album: album, directory: '/m');
 
     test('restoreFromFile: the favourite follows the album key the file tags give', () async {
-      await repo.upsertBatch([r('/m/1.mp3', 'x')]);
+      await trackWrites.upsertBatch([r('/m/1.mp3', 'x')]);
       final favs = FavoriteCollectionsRepository(db);
       await favs.add('album', 'x');
       await editor.restoreFromFile(await at('/m/1.mp3'));
@@ -279,8 +285,8 @@ void main() {
     });
 
     test('restoreFromFile moves an album-cover row out of the album and leaves the pick behind', () async {
-      await repo.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x')]);
-      await repo.setManualAlbumCover('x', 'pick-x');
+      await trackWrites.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x')]);
+      await coverRows.setManualAlbumCover('x', 'pick-x');
       await editor.restoreFromFile(await at('/m/1.mp3'));
       final t = await at('/m/1.mp3');
       expect(t.albumKey, keyOf('File Artist', 'File Album'));
@@ -289,8 +295,8 @@ void main() {
     });
 
     test('save() to another album takes that album\'s automatic cover', () async {
-      await repo.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', keyOf('Band', 'other'), cover: 'auto-o')]);
-      await repo.setManualAlbumCover('x', 'pick-x');
+      await trackWrites.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', keyOf('Band', 'other'), cover: 'auto-o')]);
+      await coverRows.setManualAlbumCover('x', 'pick-x');
       await editor.save(await at('/m/1.mp3'), const TrackEdit(title: 't', artist: 'Band', album: 'other'));
       final t = await at('/m/1.mp3');
       expect([t.coverKey, t.coverSource], ['auto-o', 0]);
@@ -298,9 +304,9 @@ void main() {
 
     test('saveMany into an album with a hand-picked cover takes that pick', () async {
       final zk = keyOf('Band', 'zk');
-      await repo.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', zk, cover: 'az')]);
-      await repo.setManualAlbumCover('x', 'pick-x');
-      await repo.setManualAlbumCover(zk, 'pick-z');
+      await trackWrites.upsertBatch([r('/m/1.mp3', 'x', cover: 'auto-x'), r('/m/2.mp3', 'x', cover: 'auto-x'), r('/m/3.mp3', zk, cover: 'az')]);
+      await coverRows.setManualAlbumCover('x', 'pick-x');
+      await coverRows.setManualAlbumCover(zk, 'pick-z');
       await editor.saveMany([await at('/m/1.mp3')], album: 'zk', albumArtist: '');
       final t = await at('/m/1.mp3');
       expect([t.coverKey, t.coverSource], ['pick-z', 1]);

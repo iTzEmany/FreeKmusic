@@ -5,19 +5,19 @@ import '../../../core/text_utils.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/track_genre_repository.dart';
 import '../../../data/repositories/track_kinds.dart';
-import '../../../data/repositories/track_repository.dart';
 import '../../covers/cover_store.dart';
 import '../../../core/tags/tag_reader.dart' show splitGenres;
 import '../../../data/repositories/enrich_parts.dart';
 import 'enrichment_proposal.dart';
+import '../../../data/repositories/cover_rows_repository.dart';
 
 /// Writes what the sources found to `tracks`. The only place that writes
 /// `tracks.enrich_status`.
 class EnrichWriter {
-  EnrichWriter(this._db, this._tracks);
+  EnrichWriter(this._db) : _covers = CoverRowsRepository(_db);
 
   final AppDatabase _db;
-  final TrackRepository _tracks;
+  final CoverRowsRepository _covers;
 
   Future<void> writeStatus(int trackId, EnrichStatus status) =>
       (_db.update(_db.tracks)..where((t) => t.id.equals(trackId))).write(
@@ -68,13 +68,13 @@ class EnrichWriter {
       );
       if (genre != null) await TrackGenreRepository(_db).write(t.id, splitGenres([genre], slash: false));
     });
-    await _tracks.settleMovedCover(t, key);
+    await _covers.settleMovedCover(t, key);
     // The shared «unknown|dir» cover is not this album's: leave the row bare so its real one is fetched.
     if (key != t.albumKey &&
         t.albumKey.startsWith('unknown|') &&
         t.coverSource == 0 &&
         t.coverKey == CoverStore.coverKeyFor(t.albumKey)) {
-      await _tracks.setAutoCover(t.id, null);
+      await _covers.setAutoCover(t.id, null);
     }
     final wrote = [title, artist, album, year, genre, disc, isrc, number, plain, synced, curiosity]
         .any((v) => v != null);

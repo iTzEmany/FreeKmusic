@@ -9,6 +9,8 @@ import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 PodcastEpisodeInfo _ep(String guid, String url) =>
     PodcastEpisodeInfo(guid: guid, title: 'T $guid', audioUrl: url);
@@ -17,11 +19,15 @@ void main() {
   late AppDatabase db;
   late PodcastRepository repo;
   late TrackRepository tracks;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     repo = PodcastRepository(db);
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
   });
   tearDown(() => db.close());
 
@@ -72,7 +78,7 @@ void main() {
       expect(t.albumKey, 'podcast|$pid');
       expect(t.artist, 'Show https://music.youtube.com/browse/M1');
       expect(
-        await tracks.streamRow('youtube:v1'),
+        await streamRows.streamRow('youtube:v1'),
         isNull,
         reason: 'no longer a shadow row: promote and merge leave it alone',
       );
@@ -85,7 +91,7 @@ void main() {
       )..writeAsBytesSync([1, 2, 3]);
       addTearDown(f.deleteSync);
       const r = YtResult(id: 'x', title: 't', channel: 'c', duration: null);
-      expect(await tracks.upsertStreamRow('youtube:x', r, f), id);
+      expect(await streamRows.upsertStreamRow('youtube:x', r, f), id);
       final t = (await tracks.getById(id))!;
       expect(
         [t.kind, t.sizeBytes, t.format],
@@ -97,8 +103,8 @@ void main() {
     test('streamRow only finds kind 2', () async {
       await insertTrack('stream:youtube:e', kind: 1);
       await insertTrack('stream:youtube:s', kind: 2);
-      expect(await tracks.streamRow('youtube:e'), isNull);
-      expect(await tracks.streamRow('youtube:s'), isNotNull);
+      expect(await streamRows.streamRow('youtube:e'), isNull);
+      expect(await streamRows.streamRow('youtube:s'), isNotNull);
     });
 
     test('streamRowsAmong: kind 2 and kind 1 `stream:`, not a kind 1 address nor music', () async {
@@ -106,7 +112,7 @@ void main() {
       final ytm = await insertTrack('stream:youtube:e');
       final http = await insertTrack('https://x/e.mp3');
       final music = await insertTrack('/m/a.mp3', kind: 0);
-      final ids = (await tracks.streamRowsAmong([shadow, ytm, http, music]))
+      final ids = (await streamRows.streamRowsAmong([shadow, ytm, http, music]))
           .map((t) => t.id)
           .toSet();
       expect(ids, {shadow, ytm});
@@ -243,7 +249,7 @@ void main() {
       final pid = await show('https://x/feed', [_ep('a', 'https://x/a.mp3')]);
       final id = await epId(pid, 'a');
       final row = (await repo.playableTrack(id))!;
-      await tracks.setResumePosition(row.id, 5000);
+      await trackWrites.setResumePosition(row.id, 5000);
       await (db.update(db.tracks)..where((t) => t.id.equals(row.id))).write(
         const TracksCompanion(lastPlayedAt: Value(9)),
       );

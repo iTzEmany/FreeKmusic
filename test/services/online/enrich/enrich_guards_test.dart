@@ -1,4 +1,5 @@
 import 'package:codecore/core/clock.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/covers/cover_store.dart';
 import 'package:codecore/services/online/catalog/curiosity_finder.dart';
@@ -292,7 +293,7 @@ void main() {
       () async {
         final id = await r.add();
         r.chain.during = () =>
-            r.repo.setLyrics(id, plain: 'mine', byUser: true);
+            LyricsRepository(r.db).setLyrics(id, plain: 'mine', byUser: true);
         await r.engine.completeOne(id, {EnrichPart.lyrics, EnrichPart.synced});
         final t = (await r.repo.getById(id))!;
         expect([t.lyricsPlain, t.lyricsSynced], ['mine', null]);
@@ -337,7 +338,7 @@ void main() {
     test('only a synced text saved by the user meanwhile: the plain one is not added', () async {
       final id = await r.add();
       r.chain.during = () =>
-          r.repo.setLyrics(id, synced: '[00:01.00]mine', byUser: true);
+          LyricsRepository(r.db).setLyrics(id, synced: '[00:01.00]mine', byUser: true);
       await r.engine.completeOne(id, {EnrichPart.lyrics, EnrichPart.synced});
       final t = (await r.repo.getById(id))!;
       expect([t.lyricsPlain, t.lyricsSynced], [null, '[00:01.00]mine']);

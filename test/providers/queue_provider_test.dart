@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -32,10 +34,10 @@ void main() {
     handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
-      repo,
+      repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       online: online,
-      preparer: FakeStreamPreparer(repo, Directory.systemTemp.createTempSync('queue_provider')),
+      preparer: FakeStreamPreparer(StreamRowRepository(db), Directory.systemTemp.createTempSync('queue_provider')),
     );
     ids = [
       for (final n in ['a', 'b', 'c'])

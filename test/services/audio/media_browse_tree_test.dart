@@ -14,16 +14,20 @@ import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
   late MediaBrowseTree tree;
   late PlaylistRepository playlists;
   late TrackRepository tracks;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
   late RadioRepository radios;
 
   Future<void> seed(int n, {String album = 'k1', String prefix = 'T', bool fav = false}) =>
-      tracks.upsertBatch([
+      trackWrites.upsertBatch([
         for (var i = 0; i < n; i++)
           TracksCompanion.insert(
             path: '/m/$prefix$i.mp3', title: '$prefix$i', albumKey: album, format: 'mp3',
@@ -37,6 +41,8 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
     playlists = PlaylistRepository(db);
     radios = RadioRepository(db);
     tree = MediaBrowseTree(
@@ -71,7 +77,7 @@ void main() {
   test('a playlist with a streamed row counts and lists it too (D-674)', () async {
     await seed(2);
     final ids = [for (final p in ['T0', 'T1']) (await tracks.idForPath('/m/$p.mp3'))!];
-    final shadow = await tracks.ensureStreamRow(YtResult(id: 'v1', title: 'S', channel: 'Ch', duration: Duration.zero));
+    final shadow = await streamRows.ensureStreamRow(YtResult(id: 'v1', title: 'S', channel: 'Ch', duration: Duration.zero));
     final list = await playlists.create('Road');
     await playlists.addStreamTracks(list, [ids[0], shadow, ids[1]]);
 
@@ -196,11 +202,11 @@ void main() {
           publishedAt: Value(100 + i), trackId: Value(t)));
     }
     // Offline: a streamed row whose file is kept.
-    await tracks.upsertStreamRow('youtube:v1',
+    await streamRows.upsertStreamRow('youtube:v1',
         YtResult(id: 'v1', title: 'Streamed', channel: 'C', duration: const Duration(minutes: 3)), File('${Directory.systemTemp.path}/x'));
     await OfflineRepository(db).upsert('youtube:v1', fileName: 'x', bytes: 1, source: 0);
     final full = MediaBrowseTree(DbBrowseSource(tracks, LibraryQueries(db), playlists, radios,
-        PodcastRepository(db), OfflineRepository(db), () async => [ids[2], 999, ids[0]]));
+        PodcastRepository(db), OfflineRepository(db), () async => [ids[2], 999, ids[0]], StreamRowRepository(db)));
 
     expect((await full.children('podcast')).map((i) => i.title), ['Ep1', 'Ep0']);
     expect((await full.children('daylist')).map((i) => i.title), ['T2', 'T0'], reason: 'a gone id is skipped, order kept');
@@ -219,7 +225,7 @@ void main() {
     await seed(kBrowseLimit + 5);
     final all = await tracks.watchTracks(sort: SortOption.title).first;
     final ids = [for (final t in all) t.id];
-    await tracks.markMissing({all.first.path}, true);
+    await trackWrites.markMissing({all.first.path}, true);
     // Podcast: more episodes than the limit, the first one missing.
     final pod = await db.into(db.podcasts).insert(
         PodcastsCompanion.insert(feedUrl: 'http://f', title: 'Show', addedAt: 1));
@@ -234,14 +240,14 @@ void main() {
     // Offline: more rows than the limit, plus a key with no stream row.
     final offline = OfflineRepository(db);
     for (var i = 0; i < kBrowseLimit + 3; i++) {
-      await tracks.upsertStreamRow('youtube:v$i',
+      await streamRows.upsertStreamRow('youtube:v$i',
           YtResult(id: 'v$i', title: 'S$i', channel: 'C', duration: const Duration(minutes: 1)),
           File('${Directory.systemTemp.path}/x'));
       await offline.upsert('youtube:v$i', fileName: 'x', bytes: 1, source: 0);
     }
     await offline.upsert('youtube:ghost', fileName: 'x', bytes: 1, source: 0);
     final full = MediaBrowseTree(DbBrowseSource(tracks, LibraryQueries(db), playlists, radios,
-        PodcastRepository(db), offline, () async => ids));
+        PodcastRepository(db), offline, () async => ids, StreamRowRepository(db)));
 
     expect(await full.children('daylist'), hasLength(kBrowseLimit));
     expect((await full.children('daylist')).map((i) => i.title), isNot(contains(all.first.title)),

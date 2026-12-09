@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/library/app_trash.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late Directory tmp;
@@ -24,7 +24,7 @@ void main() {
     await Directory(music).create(recursive: true);
     await File(p.join(music, 'Song.mp3')).writeAsString('old-bytes');
     db = AppDatabase(NativeDatabase.memory());
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       TracksCompanion.insert(
         path: p.join(music, 'Song.mp3'),
         title: 'Song',
@@ -249,7 +249,7 @@ void main() {
     await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(
       TracksCompanion(path: Value(p.join(music, 'Song.m4a'))),
     );
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       TracksCompanion.insert(path: track.path, title: 'X', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1),
     ]);
     final r = await trash().restore(e);

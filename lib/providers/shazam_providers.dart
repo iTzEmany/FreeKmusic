@@ -76,7 +76,7 @@ class ShazamInbox {
   }
 
   Future<ShazamResult> _write(TrackReady m) async {
-    final tracks = _ref.read(trackRepositoryProvider);
+    final streamRows = _ref.read(streamRowRepositoryProvider);
     final playlists = _ref.read(playlistRepositoryProvider);
     final store = _ref.read(settingsStoreProvider);
     final (title, artist, online, lib) = switch (m) {
@@ -95,7 +95,7 @@ class ShazamInbox {
     if (rows.any((t) => '${songKey(t.title, edition: true)}|${matchKey(t.artist ?? '')}' == key)) {
       return ShazamDuplicate(title);
     }
-    final id = lib?.id ?? await tracks.ensureStreamRow(online!);
+    final id = lib?.id ?? await streamRows.ensureStreamRow(online!);
     if (!await playlists.addAtTop(pid, id)) return ShazamDuplicate(title); // same id
     return ShazamAdded(title, online: online, track: lib);
   }

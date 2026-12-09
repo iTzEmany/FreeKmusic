@@ -8,6 +8,7 @@ import '../../../data/repositories/track_repository.dart';
 import '../../../data/repositories/stream_key.dart';
 
 import '../../../core/online/yt_types.dart';
+import '../../../data/repositories/stream_row_repository.dart';
 /// [e] says the video itself is gone for good (removed, private, account terminated). `unavailable` also
 /// covers passing or personal causes (session limit, geo-block, members-only, age gate): never a reason to replace.
 bool isVideoGone(Object e) {
@@ -25,11 +26,12 @@ bool isVideoGone(Object e) {
 /// again and, only when title, artist and duration (±[toleranceMs]) agree, moves the SAME row to
 /// the new key. Otherwise it only logs. [search] runs under the shared YouTube Music budget.
 class VanishedTracks {
-  VanishedTracks({required this.tracks, required this.search, required this.log, this.hasFile, this.onShadowMerged});
+  VanishedTracks({required this.tracks, required this.streamRows, required this.search, required this.log, this.hasFile, this.onShadowMerged});
 
   static const toleranceMs = 2000;
 
   final TrackRepository tracks;
+  final StreamRowRepository streamRows;
 
   /// The best candidate for [row], or null (the app wires `searchRow` under `budgetedYtm`).
   final Future<YtResult?> Function(ImportRow row) search;
@@ -68,7 +70,7 @@ class VanishedTracks {
         return false;
       }
       final ok = found != null && _same(row, found) && !(await hasFile?.call(found.indexKey) ?? false);
-      final moved = ok && await tracks.rekeyStream(row.id, found.indexKey, onMerged: onShadowMerged);
+      final moved = ok && await streamRows.rekeyStream(row.id, found.indexKey, onMerged: onShadowMerged);
       done = true;
       await log(row, moved ? found : null);
       return moved;

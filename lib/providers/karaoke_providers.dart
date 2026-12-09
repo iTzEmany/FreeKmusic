@@ -11,7 +11,6 @@ import '../data/repositories/stream_key.dart';
 import '../core/app_log.dart';
 import '../core/paths.dart';
 import '../core/platform.dart';
-import '../data/repositories/track_repository.dart' show TrackRepository;
 import '../services/karaoke/separation_service.dart';
 import '../data/repositories/enrich_parts.dart' show isInstrumentalTitle;
 import '../services/karaoke_video/karaoke_video.dart';
@@ -21,9 +20,10 @@ import 'stream_providers.dart' show streamCacheProvider;
 
 import 'dart:io' show Directory, File, FileSystemEntityType;
 
-import 'database_providers.dart' show trackRepositoryProvider;
+import 'database_providers.dart' show trackRepositoryProvider, lyricsRepositoryProvider;
 import 'jam_providers.dart';
 import 'settings_providers.dart';
+import '../data/repositories/lyrics_repository.dart';
 
 /// The saved karaoke state: on/off and the voice level (the «Voce» slider, fase 130).
 class KaraokeState {
@@ -49,7 +49,7 @@ void setKaraokeOn(WidgetRef ref, bool on) => ref
 /// An instrumental track: LRCLIB said so, or its title does (D-684). No lyrics search, no karaoke.
 /// An online entry (negative id) reads the flag of its shadow row, if it has one.
 Future<bool> isInstrumentalTrack(
-  TrackRepository Function() repo,
+  LyricsRepository Function() repo,
   Track t, {
   OnlineEntries? online,
 }) async {
@@ -61,13 +61,13 @@ Future<bool> isInstrumentalTrack(
 /// Sets or clears the instrumental flag of [t]; an online entry without a shadow row has none to set.
 Future<void> setInstrumentalFlag(WidgetRef ref, Track t, bool value) async {
   final id = t.queueId.isOnline ? ref.read(onlineEntriesProvider)?.entryOf(QueueId(t.id))?.trackId : t.id;
-  if (id != null) await ref.read(trackRepositoryProvider).setInstrumental(id, value);
+  if (id != null) await ref.read(lyricsRepositoryProvider).setInstrumental(id, value);
   ref.invalidate(instrumentalProvider(t));
 }
 
 final instrumentalProvider = FutureProvider.autoDispose.family<bool, Track>(
   (ref, t) => isInstrumentalTrack(
-    () => ref.read(trackRepositoryProvider),
+    () => ref.read(lyricsRepositoryProvider),
     t,
     online: ref.read(onlineEntriesProvider),
   ),
@@ -130,7 +130,7 @@ final karaokeTargetProvider = FutureProvider<KaraokeTarget?>((ref) async {
   if (t == null || isInstrumentalTitle(t.title) || ref.watch(karaokeBypassProvider)) {
     return null;
   }
-  if (await isInstrumentalTrack(() => ref.read(trackRepositoryProvider), t, online: ref.read(onlineEntriesProvider))) {
+  if (await isInstrumentalTrack(() => ref.read(lyricsRepositoryProvider), t, online: ref.read(onlineEntriesProvider))) {
     return null;
   }
   final entry = ref.watch(onlineEntriesProvider)?.entryOf(QueueId(t.id));
@@ -298,7 +298,7 @@ final karaokeBaseApplierProvider = Provider<void>((ref) {
   final pinned = <String>{};
   handler.karaokeSource = (t, streamKey) async {
     if (!_baseWanted(ref) || t.kind == kEpisodeKind || isKaraokeVideo(t)) return null;
-    if (await isInstrumentalTrack(() => ref.read(trackRepositoryProvider), t, online: ref.read(onlineEntriesProvider))) {
+    if (await isInstrumentalTrack(() => ref.read(lyricsRepositoryProvider), t, online: ref.read(onlineEntriesProvider))) {
       return null;
     }
     final key = await _karaokeKey(t, streamKey);
@@ -373,7 +373,7 @@ final karaokeAutoProvider = Provider<void>((ref) {
   Future<KaraokeTarget?> queuedTarget(Track t) async {
     final online = ref.read(onlineEntriesProvider);
     if (t.kind == kEpisodeKind || isKaraokeVideo(t) || online?.isRadioId(QueueId(t.id)) == true) return null;
-    if (await isInstrumentalTrack(() => ref.read(trackRepositoryProvider), t, online: online)) return null;
+    if (await isInstrumentalTrack(() => ref.read(lyricsRepositoryProvider), t, online: online)) return null;
     final entry = online?.entryOf(QueueId(t.id));
     final streamKey = entry?.result.indexKey ?? keyOfStreamPath(t.path);
     final key = await _karaokeKey(t, streamKey);

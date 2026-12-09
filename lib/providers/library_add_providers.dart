@@ -12,7 +12,7 @@ import 'youtube_providers.dart';
 
 /// Cache keys (`<source>:<id>`) of the streamed tracks saved to the library.
 final savedStreamKeysProvider = StreamProvider<Set<String>>(
-  (ref) => ref.watch(trackRepositoryProvider).watchSavedStreamKeys(),
+  (ref) => ref.watch(streamRowRepositoryProvider).watchSavedStreamKeys(),
 );
 
 /// «Already in the library» of an online song: a downloaded file or a saved stream.
@@ -53,7 +53,7 @@ class LibraryAdder {
 
   Future<int?> _save(YtResult r) async {
     try {
-      return await _ref.read(trackRepositoryProvider).saveStream(r);
+      return await _ref.read(streamRowRepositoryProvider).saveStream(r);
     } on Object catch (e, st) {
       AppLog.w('library add: could not save ${r.indexKey}', e, st);
       return null;

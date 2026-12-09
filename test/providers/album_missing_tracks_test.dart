@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 YtResult _song(String id, String title, {Duration duration = const Duration(minutes: 3)}) => YtResult(
       id: id,
@@ -127,20 +128,21 @@ void main() {
   testWidgets('saveStream keeps the album browseId and never overwrites a known one', (tester) async {
     final h = await Harness.create(tester);
     final repo = TrackRepository(h.db);
+    final streamRows = StreamRowRepository(h.db);
     await tester.runAsync(() async {
-      final id = (await repo.saveStream(_song('v1', 'A')))!;
+      final id = (await streamRows.saveStream(_song('v1', 'A')))!;
       expect((await repo.getById(id))!.albumBrowseId, 'MPREb_x');
       final other = YtResult(
           id: 'v1', title: 'A', channel: 'c', duration: null, albumId: 'MPREb_other');
-      await repo.saveStream(other);
+      await streamRows.saveStream(other);
       expect((await repo.getById(id))!.albumBrowseId, 'MPREb_x');
-      final none = (await repo.saveStream(
+      final none = (await streamRows.saveStream(
           const YtResult(id: 'v2', title: 'B', channel: 'c', duration: null)))!;
       expect((await repo.getById(none))!.albumBrowseId, isNull);
       // A row edited by hand (album renamed) keeps no page of the old album.
-      final edited = (await repo.saveStream(const YtResult(id: 'v3', title: 'C', channel: 'c', duration: null)))!;
+      final edited = (await streamRows.saveStream(const YtResult(id: 'v3', title: 'C', channel: 'c', duration: null)))!;
       await h.db.customStatement('UPDATE tracks SET user_edited = 1 WHERE id = $edited');
-      await repo.saveStream(const YtResult(id: 'v3', title: 'C', channel: 'c', duration: null, albumId: 'MPREb_old'));
+      await streamRows.saveStream(const YtResult(id: 'v3', title: 'C', channel: 'c', duration: null, albumId: 'MPREb_old'));
       expect((await repo.getById(edited))!.albumBrowseId, isNull);
     });
     await h.dispose(tester);

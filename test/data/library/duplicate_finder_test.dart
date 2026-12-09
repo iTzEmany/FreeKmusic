@@ -10,6 +10,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 DupEntry entry(
   int id,
@@ -265,10 +266,12 @@ void main() {
   group('DuplicateRepository', () {
     late AppDatabase db;
     late TrackRepository tracks;
+    late TrackWriteRepository trackWrites;
     late DuplicateRepository repo;
     setUp(() {
       db = AppDatabase(NativeDatabase.memory());
       tracks = TrackRepository(db);
+      trackWrites = TrackWriteRepository(db);
       repo = DuplicateRepository(db);
     });
     tearDown(() => db.close());
@@ -285,11 +288,11 @@ void main() {
     );
 
     test('entries lists visible tracks only and carries the saved hash', () async {
-      await tracks.upsertBatch([row('/a.mp3'), row('/b.mp3'), row('/c.mp3')]);
+      await trackWrites.upsertBatch([row('/a.mp3'), row('/b.mp3'), row('/c.mp3')]);
       final b = (await tracks.idForPath('/b.mp3'))!;
       final c = (await tracks.idForPath('/c.mp3'))!;
-      await tracks.setIgnored({b}, true);
-      await tracks.markMissing({'/c.mp3'}, true);
+      await trackWrites.setIgnored({b}, true);
+      await trackWrites.markMissing({'/c.mp3'}, true);
       final a = (await tracks.idForPath('/a.mp3'))!;
       await repo.saveHashes({a: 'abc'});
 
@@ -301,18 +304,18 @@ void main() {
     });
 
     test('a rescan keeps the hash while size and time are the same and drops it when they change', () async {
-      await tracks.upsertBatch([row('/a.mp3')]);
+      await trackWrites.upsertBatch([row('/a.mp3')]);
       final id = (await tracks.idForPath('/a.mp3'))!;
       await repo.saveHashes({id: 'abc'});
 
-      await tracks.upsertBatch([row('/a.mp3')]);
+      await trackWrites.upsertBatch([row('/a.mp3')]);
       expect((await repo.entries()).single.sha256, 'abc');
 
-      await tracks.upsertBatch([row('/a.mp3', mtime: 2)]);
+      await trackWrites.upsertBatch([row('/a.mp3', mtime: 2)]);
       expect((await repo.entries()).single.sha256, isNull);
 
       await repo.saveHashes({id: 'def'});
-      await tracks.upsertBatch([row('/a.mp3', mtime: 2, size: 11)]);
+      await trackWrites.upsertBatch([row('/a.mp3', mtime: 2, size: 11)]);
       expect((await repo.entries()).single.sha256, isNull);
     });
   });

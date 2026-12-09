@@ -1,7 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/device_inventory_repository.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/core/import_row.dart' show LibraryEntryLite;
 import 'package:codecore/data/backup/track_resolver.dart';
 import 'package:codecore/data/backup/user_data.dart';
@@ -9,6 +8,7 @@ import 'package:codecore/data/sync/collection_sync.dart' show kMaxSyncItems;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion _t(String title, {String? dir, int? folder, bool missing = false, bool ignored = false}) =>
     TracksCompanion.insert(
@@ -42,7 +42,7 @@ void main() {
       {for (final r in await (db.select(db.deviceTracks)..where((t) => t.deviceId.equals(device))).get()) r.trackId};
 
   test('replace keeps only the refs that resolve, stores name and total, and rewrites the old rows', () async {
-    await TrackRepository(db).upsertBatch([_t('a'), _t('b'), _t('c')]);
+    await TrackWriteRepository(db).upsertBatch([_t('a'), _t('b'), _t('c')]);
     final ids = {for (final t in await db.select(db.tracks).get()) t.title: t.id};
     TrackRef ref(String n) => TrackRef(title: n, artist: 'Art $n', durationMs: 180000);
 
@@ -59,7 +59,7 @@ void main() {
   });
 
   test('a tie resolves to none; devices do not mix; remove forgets one device only', () async {
-    await TrackRepository(db).upsertBatch([_t('a'), _t('a', dir: 'copy/')]);
+    await TrackWriteRepository(db).upsertBatch([_t('a'), _t('a', dir: 'copy/')]);
     final r = await sync.resolver();
     await repo.replace('d1', 'One', [const TrackRef(title: 'a', artist: 'Art a', durationMs: 180000)], r);
     expect(await rows('d1'), isEmpty, reason: 'two equal candidates: none, never a wrong match');
@@ -73,7 +73,7 @@ void main() {
   });
 
   test('deleting a track removes its device_tracks rows (cascade)', () async {
-    await TrackRepository(db).upsertBatch([_t('a'), _t('b')]);
+    await TrackWriteRepository(db).upsertBatch([_t('a'), _t('b')]);
     final r = await sync.resolver();
     await repo.replace('d1', 'One', [
       const TrackRef(title: 'a', artist: 'Art a', durationMs: 180000),
@@ -85,7 +85,7 @@ void main() {
   });
 
   test('inventory(): music present and not hidden only, as portable refs', () async {
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       _t('ok'),
       _t('gone', missing: true),
       _t('hid', ignored: true),
@@ -94,7 +94,7 @@ void main() {
   });
 
   test('remove deletes the device_tracks rows too; updatedAt is set; total counts distinct refs', () async {
-    await TrackRepository(db).upsertBatch([_t('a')]);
+    await TrackWriteRepository(db).upsertBatch([_t('a')]);
     const a = TrackRef(title: 'a', artist: 'Art a', durationMs: 180000);
     await repo.replace('d1', 'One', [a, a, const TrackRef(title: 'zzz')], await sync.resolver());
     final d = (await repo.watchDevices().first).single;
@@ -107,7 +107,7 @@ void main() {
   });
 
   test('a failing replace changes nothing (one transaction)', () async {
-    await TrackRepository(db).upsertBatch([_t('a')]);
+    await TrackWriteRepository(db).upsertBatch([_t('a')]);
     await repo.replace('d1', 'One', [const TrackRef(title: 'a', artist: 'Art a', durationMs: 180000)], await sync.resolver());
     final stale = TrackResolver(
       [const LibraryEntryLite(id: 9999, title: 'ghost', artist: null, durationMs: 1)],
@@ -119,7 +119,7 @@ void main() {
   });
 
   test('inventory(): streams and episodes are left out', () async {
-    await TrackRepository(db).upsertBatch([_t('ok')]);
+    await TrackWriteRepository(db).upsertBatch([_t('ok')]);
     for (final k in [1, 2]) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
             path: 'k$k', title: 'k$k', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1, kind: Value(k)));
@@ -136,7 +136,7 @@ void main() {
   });
 
   test('20000 refs against a 20000-track library resolve and are saved in under 5 s (R126)', () async {
-    await TrackRepository(db).upsertBatch([for (var i = 0; i < 20000; i++) _t('song $i')]);
+    await TrackWriteRepository(db).upsertBatch([for (var i = 0; i < 20000; i++) _t('song $i')]);
     final refs = [
       for (var i = 0; i < 20000; i++) TrackRef(title: 'song $i', artist: 'Art song $i', durationMs: 180000),
     ];

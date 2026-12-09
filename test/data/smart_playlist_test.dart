@@ -6,16 +6,19 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late SmartPlaylistRepository repo;
   late List<int> ids;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     repo = SmartPlaylistRepository(db, tracks);
     final specs = [
       ('Alpha', 'Daft Punk', 1999, 2, true),
@@ -118,9 +121,9 @@ void main() {
     }
 
     expect(await next(), ['Alpha', 'Delta']);
-    await tracks.setFavorite(ids[1], true); // Bravo joins
+    await trackWrites.setFavorite(ids[1], true); // Bravo joins
     expect(await next(), ['Alpha', 'Bravo', 'Delta']);
-    await tracks.setFavorite(ids[0], false); // Alpha leaves
+    await trackWrites.setFavorite(ids[0], false); // Alpha leaves
     expect(await next(), ['Bravo', 'Delta']);
   });
 

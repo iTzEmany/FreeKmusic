@@ -3,8 +3,8 @@ import 'dart:isolate';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_log.dart';
-import '../../data/repositories/track_repository.dart';
 import 'mp3_length.dart';
+import '../../data/repositories/track_write_repository.dart';
 
 /// One entry per path: null = not measurable, [failed] = the file could not be opened or read.
 typedef Mp3Measure = ({int ms, int bps, bool failed})?;
@@ -32,7 +32,7 @@ class Mp3LengthFix {
   static const flag = 'mp3DurationFix1';
   static const _group = 50;
 
-  final TrackRepository _tracks;
+  final TrackWriteRepository _tracks;
   final SharedPreferences _prefs;
   final Mp3Lengths _measure;
   static bool _running = false; // one pass at a time, whoever asks

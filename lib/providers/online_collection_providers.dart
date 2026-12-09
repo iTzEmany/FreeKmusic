@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
-import 'database_providers.dart' show databaseProvider, playlistRepositoryProvider, trackRepositoryProvider;
+import 'database_providers.dart' show databaseProvider, playlistRepositoryProvider, streamRowRepositoryProvider;
 import '../services/online/catalog/catalog_cache.dart' show CatalogKind;
 import '../services/online/catalog/chart_genres.dart';
 import '../services/online/catalog/deezer_client.dart' show DeezerCollectionReader;
@@ -370,7 +370,7 @@ Future<({String name, String? uuid})?> saveToLibrary(WidgetRef ref, String title
   final ready = matches.whereType<TrackReady>().toList();
   if (ready.isEmpty) return null;
   final playlists = ref.read(playlistRepositoryProvider);
-  final tracks = ref.read(trackRepositoryProvider);
+  final streamRows = ref.read(streamRowRepositoryProvider);
   final base = title.trim().isEmpty ? fallback : title.trim();
   return ref.read(databaseProvider).transaction(() async {
     final name = await playlists.freeName(base);
@@ -379,7 +379,7 @@ Future<({String name, String? uuid})?> saveToLibrary(WidgetRef ref, String title
       for (final m in ready)
         switch (m) {
           TrackReadyLibrary(:final track) => track.id,
-          TrackReadyOnline(:final result) => await tracks.ensureStreamRow(result),
+          TrackReadyOnline(:final result) => await streamRows.ensureStreamRow(result),
         },
     ];
     await playlists.addStreamTracks(id, ids);

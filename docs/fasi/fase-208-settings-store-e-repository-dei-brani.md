@@ -15,12 +15,12 @@ Codice: `lib/data/settings/settings_store.dart` (`readSettings` 103 righe, `writ
   - Passi: 1) estrazione dei codec da `readSettings`/`writeSettings` uno alla volta; 2) fixture 1.9.0 e giro completo verdi dopo ogni commit.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/data/settings_prefs_fixture_test.dart test/data/settings_roundtrip_test.dart test/data/settings_store_test.dart` + `flutter analyze`
   - Fatto quando: `settings_store.dart` ≤ 600.
-- [ ] 208.2 `TrackRepository`: righe stream e testi (F-210)
+- [x] 208.2 `TrackRepository`: righe stream e testi (F-210)
   - File: nuovi `stream_row_repository.dart`, `lyrics_repository.dart` + provider dedicati.
   - Passi: per ogni gruppo: (a) Extract Class con delega dalla facciata; (b) chiamanti migrati; (c) via la delega; caratterizzazioni 181.7 (riga ombra, `restoreLyrics`).
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/data` + `flutter analyze`
   - Fatto quando: test invariati.
-- [ ] 208.3 `TrackRepository`: copertine e scritture (F-210)
+- [x] 208.3 `TrackRepository`: copertine e scritture (F-210)
   - File: nuovi `cover_rows_repository.dart`, `track_write_repository.dart`.
   - Passi: come sopra.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/data test/services/library` + `flutter analyze`

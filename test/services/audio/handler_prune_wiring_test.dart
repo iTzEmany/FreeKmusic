@@ -10,6 +10,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 YtResult result(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: const Duration(minutes: 3));
 
@@ -22,7 +24,7 @@ void main() {
     final lib = (await db.select(db.tracks).get()).single.id;
     var clock = DateTime(2026, 1, 1);
     final online = OnlineEntries(now: () => clock, maxEntries: 3, maxAge: const Duration(hours: 1), grace: const Duration(minutes: 1));
-    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {}, online: online);
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {}, online: online);
     addTearDown(handler.dispose);
 
     final queued = online.register(result('queued'));

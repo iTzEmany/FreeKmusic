@@ -11,6 +11,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -37,7 +39,7 @@ void main() {
           ));
       ids.add((await repo.idForPath('/m/$n.mp3'))!);
     }
-    handler = CodecoreAudioHandler(backend, PlayQueue(), repo, onError: (_) {});
+    handler = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     useBase = false;
     handler.karaokeSource = (t, _) async => useBase ? '/cache/${t.title}.wav' : null;
   });

@@ -6,12 +6,12 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
-import '../../data/repositories/track_repository.dart';
 import '../online/search/query_cleaner.dart';
 import '../online/ytdlp/youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import 'stream_cache.dart';
 import '../../data/repositories/stream_key.dart';
+import '../../data/repositories/stream_row_repository.dart';
 
 enum StreamPhase { queued, downloading, ready, failed }
 
@@ -85,7 +85,7 @@ const _offline = 'no network';
 class StreamPreparer {
   StreamPreparer({
     required this.cache,
-    required this.tracks,
+    required this.streamRows,
     required this.youtube,
     required this.isMetered,
     this.offlineFile,
@@ -120,7 +120,7 @@ class StreamPreparer {
   }
 
   final StreamCache cache;
-  final TrackRepository tracks;
+  final StreamRowRepository streamRows;
   final YoutubeService youtube;
   final Future<bool> Function() isMetered;
 
@@ -303,7 +303,7 @@ class StreamPreparer {
     if (file == null) return null;
     await cache.touch(key);
     // A file cached by an earlier session may have lost its row: plays need it.
-    if (await tracks.streamRow(key) == null) await tracks.upsertStreamRow(key, r, file);
+    if (await streamRows.streamRow(key) == null) await streamRows.upsertStreamRow(key, r, file);
     _setPhase(key, StreamPhase.ready);
     return file;
   }
@@ -556,7 +556,7 @@ class StreamPreparer {
     if (part != null && !_disposed) {
       try {
         final file = await cache.put(j.key, part, trim: j.requested);
-        await tracks.upsertStreamRow(j.key, j.result, file);
+        await streamRows.upsertStreamRow(j.key, j.result, file);
         j.cached = _ms(j);
         _logTiming(j, 'ok');
         if (identical(_jobs[j.key], j)) _jobs.remove(j.key);

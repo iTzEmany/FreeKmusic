@@ -1,9 +1,9 @@
 import 'dart:async';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_add_providers.dart';
@@ -141,13 +141,13 @@ void main() {
 
     Future<ProviderContainer> container(
       StorageMode mode, {
-      TrackRepository Function(AppDatabase)? repo,
+      StreamRowRepository Function(AppDatabase)? repo,
       PlaylistRepository Function(AppDatabase)? playlists,
     }) async {
       await store.writeSettings(store.readSettings().copyWith(storageMode: mode));
       final c = ProviderContainer(overrides: [
         databaseProvider.overrideWithValue(db),
-        if (repo != null) trackRepositoryProvider.overrideWithValue(repo(db)),
+        if (repo != null) streamRowRepositoryProvider.overrideWithValue(repo(db)),
         if (playlists != null) playlistRepositoryProvider.overrideWithValue(playlists(db)),
         settingsStoreProvider.overrideWithValue(store),
         downloadsProvider.overrideWith(() => queue),
@@ -271,7 +271,7 @@ void main() {
     });
 
     test('a failed save is reported (null), never turned into a download', () async {
-      final c = await container(StorageMode.stream, repo: (db) => _FailingTracks(db));
+      final c = await container(StorageMode.stream, repo: (db) => _FailingStreams(db));
       expect(await c.read(libraryAdderProvider).add(_song), isNull);
       expect(queue.added, isEmpty);
     });
@@ -284,8 +284,8 @@ void main() {
   });
 }
 
-class _FailingTracks extends TrackRepository {
-  _FailingTracks(super.db);
+class _FailingStreams extends StreamRowRepository {
+  _FailingStreams(super.db);
   @override
   Future<int?> saveStream(YtResult r) => throw StateError('disk full');
 }

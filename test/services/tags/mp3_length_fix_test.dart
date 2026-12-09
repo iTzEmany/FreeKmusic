@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/tags/mp3_length_fix.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion _row(
   String path, {
@@ -32,7 +32,7 @@ TracksCompanion _row(
 
 void main() {
   late AppDatabase db;
-  late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late SharedPreferences prefs;
   var calls = 0;
 
@@ -55,7 +55,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     db = AppDatabase(NativeDatabase.memory());
-    tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
   });
   tearDown(() => db.close());
 
@@ -74,9 +74,9 @@ void main() {
       _row('/a/episode.mp3', kind: 1),
       _row('/a/lost.mp3', missing: true),
     ]);
-    final rows = await tracks.mp3LengthRows();
+    final rows = await trackWrites.mp3LengthRows();
     expect(rows.map((r) => r.path), ['/a/ok.mp3']);
-    await tracks.setLengths([(id: rows.first.id, durationMs: 1234, bitrateKbps: 99)]);
+    await trackWrites.setLengths([(id: rows.first.id, durationMs: 1234, bitrateKbps: 99)]);
     final t = await (db.select(db.tracks)..where((x) => x.id.equals(rows.first.id))).getSingle();
     expect((t.durationMs, t.bitrateKbps, t.title, t.artist), (1234, 99, 'Fixed Title', 'Fixed Artist'));
   });
@@ -88,20 +88,20 @@ void main() {
       _row('/a/xing.mp3', ms: 274000, kbps: 56), // same length, bitrate far off
       _row('/a/unknown.mp3'),
     ]);
-    expect(await Mp3LengthFix(tracks, prefs, measure: measure).runOnce(), 2);
+    expect(await Mp3LengthFix(trackWrites, prefs, measure: measure).runOnce(), 2);
     final all = {for (final t in await db.select(db.tracks).get()) t.path: t};
     expect((all['/a/ok.mp3']!.durationMs, all['/a/ok.mp3']!.bitrateKbps, all['/a/ok.mp3']!.title), (240000, 64, 'Fixed Title'));
     expect((all['/a/xing.mp3']!.durationMs, all['/a/xing.mp3']!.bitrateKbps), (274000, 128));
     expect(all['/a/same.mp3']!.durationMs, 274000);
     expect(all['/a/unknown.mp3']!.durationMs, 274000);
     expect(prefs.getBool(Mp3LengthFix.flag), true);
-    expect(await Mp3LengthFix(tracks, prefs, measure: measure).runOnce(), 0);
+    expect(await Mp3LengthFix(trackWrites, prefs, measure: measure).runOnce(), 0);
     expect(calls, 4);
   });
 
   test('a file that cannot be read leaves the flag unset so the next start tries again', () async {
     await insert([_row('/a/ok.mp3'), _row('/a/gone.mp3')]);
-    expect(await Mp3LengthFix(tracks, prefs, measure: measure).runOnce(), 1);
+    expect(await Mp3LengthFix(trackWrites, prefs, measure: measure).runOnce(), 1);
     expect(prefs.getBool(Mp3LengthFix.flag), isNull);
   });
 
@@ -113,8 +113,8 @@ void main() {
       return measure(p);
     }
 
-    final a = Mp3LengthFix(tracks, prefs, measure: slow).runOnce();
-    final b = Mp3LengthFix(tracks, prefs, measure: slow).runOnce();
+    final a = Mp3LengthFix(trackWrites, prefs, measure: slow).runOnce();
+    final b = Mp3LengthFix(trackWrites, prefs, measure: slow).runOnce();
     gate.complete();
     expect(await Future.wait([a, b]), [1, 0]);
     expect(calls, 1);

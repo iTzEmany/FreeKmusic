@@ -16,6 +16,8 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Waits for [done] (the file of a restart comes through real I/O, which a fixed
 /// number of event turns does not cover), then lets the recovery end.
@@ -52,9 +54,9 @@ void main() {
       backend = FakeBackend();
       failures = [];
       dir = Directory.systemTemp.createTempSync('stream_expired');
-      preparer = FakeStreamPreparer(TrackRepository(db), dir);
+      preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
       online = OnlineEntries();
-      handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+      handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
           onError: failures.add, online: online, preparer: preparer);
       preparer.urls['youtube:v1'] = (first, const {});
       final id = online.register(YtResult(

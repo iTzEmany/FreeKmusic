@@ -13,6 +13,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Needs a session bus (a desktop session); skipped without one.
 final _hasBus = Platform.isLinux && (Platform.environment['DBUS_SESSION_BUS_ADDRESS'] ?? '').isNotEmpty;
@@ -47,7 +49,7 @@ void main() {
           path: '/m/$i.mp3', title: 'Song $i', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
           artist: const Value('Band'), album: const Value('Alb'), durationMs: const Value(120000)));
     }
-    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo, onError: (_) {});
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     final controls = MprisControls()
       ..setShuffle = (on) => handler.setShuffleMode(

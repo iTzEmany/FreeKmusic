@@ -25,7 +25,7 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
-    committer = EnrichCommitter(db, tracks, EnrichWriter(db, tracks));
+    committer = EnrichCommitter(db, tracks, EnrichWriter(db));
   });
   tearDown(() => db.close());
 

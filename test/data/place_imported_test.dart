@@ -2,10 +2,10 @@ import 'package:codecore/core/import_row.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/import_repository.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -28,7 +28,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     playlists = PlaylistRepository(db);
     imports = ImportRepository(db);
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       for (final n in ['t0', 't1', 't2', 't3', 'manual'])
         TracksCompanion.insert(
             path: '/$n',

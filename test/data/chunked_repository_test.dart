@@ -5,6 +5,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 // More than one 500-id chunk through the repositories: a chunk size of 100000 would fail these.
 const _n = 1200;
@@ -12,11 +13,13 @@ const _n = 1200;
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late StreamRowRepository streamRows;
   late List<int> ids; // insertion order; track i is in album 'a{i}'
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
     await db.batch((b) => b.insertAll(db.tracks, [
           for (var i = 0; i < _n; i++)
             TracksCompanion.insert(
@@ -42,7 +45,7 @@ void main() {
   });
 
   test('streamRowsAmong finds the stream rows among 1200 ids', () async {
-    final rows = await tracks.streamRowsAmong(ids);
+    final rows = await streamRows.streamRowsAmong(ids);
     expect(rows, hasLength(_n ~/ 2));
     expect(rows.every((r) => r.kind == kStreamKind), isTrue);
   });

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'dart:io';
 
 import 'package:codecore/data/repositories/track_kinds.dart';
@@ -31,11 +32,12 @@ void main() {
     rig = EnrichRig();
     online = OnlineEntries();
     dir = Directory.systemTemp.createTempSync('sp_enrich');
-    preparer = FakeStreamPreparer(rig.repo, dir);
+    preparer = FakeStreamPreparer(StreamRowRepository(rig.db), dir);
     c = ProviderContainer(overrides: [
       enrichEngineProvider.overrideWithValue(rig.engine),
       settingsProvider.overrideWith(_On.new),
       trackRepositoryProvider.overrideWithValue(rig.repo),
+      streamRowRepositoryProvider.overrideWithValue(StreamRowRepository(rig.db)),
       onlineEntriesProvider.overrideWithValue(online),
       streamPreparerProvider.overrideWithValue(preparer),
     ]);

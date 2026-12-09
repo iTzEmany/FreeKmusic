@@ -12,6 +12,7 @@ import '../data/repositories/artist_info_repository.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
 import 'playlist_ops.dart';
+import '../data/repositories/cover_rows_repository.dart';
 
 /// Library artist key -> cover key of the image picked by hand (D-566).
 final artistImagesProvider = StreamProvider<Map<String, String>>(
@@ -28,6 +29,7 @@ class CoverOps {
   final Ref _ref;
 
   TrackRepository get _tracks => _ref.read(trackRepositoryProvider);
+  CoverRowsRepository get _covers => _ref.read(coverRowsRepositoryProvider);
   CoverStore get _store => _ref.read(coverStoreProvider);
   LibraryScanner get _scanner => _ref.read(libraryScannerProvider);
 
@@ -42,7 +44,7 @@ class CoverOps {
   Future<void> _drop(Iterable<String?> keys, Iterable<String> albumKeys) async {
     final originals = albumKeys.map(CoverStore.coverKeyFor).toSet();
     for (final key in keys.whereType<String>().toSet()) {
-      if (originals.contains(key) || await _tracks.countWithCoverKey(key) > 0) continue;
+      if (originals.contains(key) || await _covers.countWithCoverKey(key) > 0) continue;
       try {
         await _store.fileFor(key)?.delete();
         final thumb = File(p.join(_store.dir.path, CoverStore.thumbName(key)));
@@ -60,7 +62,7 @@ class CoverOps {
     final key = await _save('track', trackId, bytes, mime);
     if (key == null) return false;
     final old = before.coverSource > 0 ? before.coverKey : null;
-    await _tracks.setManualCover(trackId, key);
+    await _covers.setManualCover(trackId, key);
     await _drop([old], [before.albumKey]);
     return true;
   }
@@ -68,8 +70,8 @@ class CoverOps {
   Future<bool> setAlbumCover(String albumKey, List<int> bytes, String? mime) async {
     final key = await _save('album', albumKey, bytes, mime);
     if (key == null) return false;
-    final old = await _tracks.albumManualKeys(albumKey);
-    await _tracks.setManualAlbumCover(albumKey, key);
+    final old = await _covers.albumManualKeys(albumKey);
+    await _covers.setManualAlbumCover(albumKey, key);
     await _drop(old, [albumKey]);
     return true;
   }
@@ -105,16 +107,16 @@ class CoverOps {
     final t = await _tracks.getById(trackId);
     if (t == null || t.coverSource == 0) return;
     final key = await _scanner.originalCoverKey(t.albumKey, t.path);
-    await _tracks.restoreCover(trackId: trackId, coverKey: key);
+    await _covers.restoreCover(trackId: trackId, coverKey: key);
     await _drop([t.coverKey], [t.albumKey]);
   }
 
   Future<void> restoreAlbumCover(String albumKey) async {
-    final row = await _tracks.albumManualRow(albumKey);
+    final row = await _covers.albumManualRow(albumKey);
     if (row == null) return;
     final key = await _scanner.originalCoverKey(albumKey, row.path);
-    final old = await _tracks.albumManualKeys(albumKey);
-    await _tracks.restoreCover(albumKey: albumKey, coverKey: key);
+    final old = await _covers.albumManualKeys(albumKey);
+    await _covers.restoreCover(albumKey: albumKey, coverKey: key);
     await _drop(old, [albumKey]);
   }
 
@@ -123,7 +125,7 @@ class CoverOps {
   /// the automatic ones.
   Future<void> clearCache() async {
     final keep = {
-      ...await _tracks.handPickedCoverKeys(),
+      ...await _covers.handPickedCoverKeys(),
       ...(await _artists.images()).values,
       for (final p in await _playlists())
         if (p.coverKey != null) p.coverKey!,
@@ -136,6 +138,6 @@ class CoverOps {
         if (!keep.contains(key)) await e.delete();
       }
     }
-    await _tracks.resetCovers();
+    await _covers.resetCovers();
   }
 }

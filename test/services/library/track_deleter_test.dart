@@ -10,6 +10,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -52,7 +53,7 @@ void main() {
   TrackDeleter deleter({FileDeleter? files, PlatformDeleter? platform}) =>
       TrackDeleter(
         db: db,
-        tracks: repo,
+        trackWrites: TrackWriteRepository(db),
         removeFromQueue: (ids) async => queueCalls.add(ids),
         deleter: files,
         platform: platform,
@@ -100,7 +101,7 @@ void main() {
   test('onDeleted that throws: the report is there anyway', () async {
     final t = await track('a.mp3');
     final r = await TrackDeleter(
-      tracks: repo,
+      trackWrites: TrackWriteRepository(db),
       removeFromQueue: (ids) async {},
       onDeleted: (gone) async => throw StateError('boom'),
     ).deleteTracks([t]);
@@ -166,7 +167,7 @@ void main() {
   test('onDeleted is called once when something went, never when nothing did', () async {
     var calls = 0;
     TrackDeleter d() => TrackDeleter(
-      tracks: repo,
+      trackWrites: TrackWriteRepository(db),
       removeFromQueue: (_) async {},
       deleter: (_) async => throw const FileSystemException('denied'),
       onDeleted: (_) async => calls++,

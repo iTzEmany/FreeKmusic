@@ -138,13 +138,14 @@ class JamMedia {
   /// Full rows: lyrics and curiosities are there.
   Future<Track?> _localRow(JamItem item) async {
     final tracks = _ref().read(trackRepositoryProvider);
+    final streamRows = _ref().read(streamRowRepositoryProvider);
     final key = jamCacheKey(item);
     final id = int.tryParse(item.ref ?? '');
     if (key != null) {
       final path = await (await _ref().read(downloadIndexProvider.future))
           .existingPathForKey(key);
       final row =
-          await tracks.streamRow(key) ??
+          await streamRows.streamRow(key) ??
           (path == null ? null : await tracks.byPath(path));
       if (row != null) return row;
     }

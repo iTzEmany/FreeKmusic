@@ -20,6 +20,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../support/enrich_fakes.dart';
 import '../../recognition/support.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
 
 /// Records what the curiosity step asks the finder.
 class _SpyFinder extends FakeFinder {
@@ -93,7 +94,7 @@ void main() {
       lrclib: LrclibClient(web),
       curiosities: CuriosityService(
         finder: finder,
-        tracks: r.repo,
+        lyrics: LyricsRepository(r.db),
         artistInfos: ArtistInfoRepository(r.db),
       ),
       wikipedia: WikipediaClient(web),

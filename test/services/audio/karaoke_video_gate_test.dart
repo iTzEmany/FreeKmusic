@@ -18,6 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// The path of the track that was loaded at each `play()`.
 class _CountingBackend extends FakeBackend {
@@ -71,7 +73,7 @@ void main() {
       ids.add((await repo.idForPath('/m/$n.mp3'))!);
     }
     gate = _Gate();
-    handler = CodecoreAudioHandler(backend, PlayQueue(), repo, onError: (_) {})..videoGate = gate;
+    handler = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {})..videoGate = gate;
   });
   tearDown(() async {
     await handler.dispose();
@@ -103,8 +105,8 @@ void main() {
   (CodecoreAudioHandler, OnlineEntries) streaming() {
     final online = OnlineEntries();
     final dir = Directory.systemTemp.createTempSync('video_gate');
-    final h = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
-        onError: (_) {}, online: online, preparer: FakeStreamPreparer(TrackRepository(db), dir))
+    final h = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
+        onError: (_) {}, online: online, preparer: FakeStreamPreparer(StreamRowRepository(db), dir))
       ..videoGate = gate;
     addTearDown(() async {
       await h.dispose();

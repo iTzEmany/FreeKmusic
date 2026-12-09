@@ -22,6 +22,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../../support/enrich_fakes.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 Object _fixture(String name) => jsonDecode(File('test/fixtures/musicbrainz/$name.json').readAsStringSync()) as Object;
 
@@ -100,11 +101,13 @@ void main() {
   late _Web web;
   late EnrichEngine engine;
   late TrackRepository repo;
+  late TrackWriteRepository trackWrites;
 
   setUp(() {
     tmp = Directory.systemTemp.createTempSync('so');
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     web = _Web();
     final enrichmentStack = enrichStack(
       db: db,
@@ -329,7 +332,7 @@ void main() {
 
   test('a track deleted during the check declares nothing written', () async {
     final t = await add(artist: null);
-    final out = await opinion(_Client([_hit()], during: () => repo.deleteTrack(t.id))).check(t);
+    final out = await opinion(_Client([_hit()], during: () => trackWrites.deleteTrack(t.id))).check(t);
     expect(out.written, isEmpty);
   });
 }

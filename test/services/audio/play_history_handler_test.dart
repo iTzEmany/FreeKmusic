@@ -15,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
 import '../../support/temp_dir.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Lets every pending async step run, without waiting on the wall clock.
 Future<void> settle() => pumpEventQueue();
@@ -34,7 +36,7 @@ void main() {
   late List<int> ids;
 
   Future<void> build({PlayHistoryRepository? history}) async {
-    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {}, history: history ?? PlayHistoryRepository(db));
   }
 
@@ -78,14 +80,15 @@ void main() {
   test('a streamed shadow row (kind 2) is listened to like a normal track', () async {
     final dir = tempDir('history_stream');
     final repo = TrackRepository(db);
+    final streamRows = StreamRowRepository(db);
     final file = File('${dir.path}/s.m4a')..writeAsStringSync('x');
-    final rowId = await repo.upsertStreamRow(
+    final rowId = await streamRows.upsertStreamRow(
         'youtube:s1', const YtResult(id: 's1', title: 'S', channel: 'C', duration: null), file);
     await handler.dispose();
-    handler = CodecoreAudioHandler(backend, PlayQueue(), repo,
+    handler = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {},
         history: PlayHistoryRepository(db),
-        preparer: FakeStreamPreparer(repo, dir));
+        preparer: FakeStreamPreparer(StreamRowRepository(db), dir));
     await handler.playQueue([QueueId(rowId)], 0);
     await play(0, 40);
     await handler.stop();

@@ -37,6 +37,8 @@ import 'stream_loader.dart';
 import 'track_loader.dart';
 import 'volume_control.dart';
 import 'window_control.dart';
+import '../../data/repositories/stream_row_repository.dart';
+import '../../data/repositories/track_write_repository.dart';
 
 export 'playback_failure.dart';
 
@@ -48,6 +50,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     AudioBackend backend,
     this._queue,
     this._tracks, {
+    required this.streamRows,
+    required this.trackWrites,
     required this.onError,
     this.coverPathFor,
     this.history,
@@ -150,6 +154,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   final NextWindow? _window;
   final PlayQueue _queue;
   final TrackRepository _tracks;
+  final StreamRowRepository streamRows;
+  final TrackWriteRepository trackWrites;
   final void Function(PlaybackFailure failure) onError;
 
   /// Whether audio files may be read now (null = always, desktop). Asked when a local file fails to load (D-678).
@@ -210,7 +216,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     position: () => _ps.position,
     seeking: () => _ls.seekTo != null,
     lengthOf: _ps.lengthOf,
-    setResumePosition: _tracks.setResumePosition,
+    setResumePosition: trackWrites.setResumePosition,
     onEpisodeHeard: onEpisodeHeard,
     onEpisodeResumed: onEpisodeResumed,
   );
@@ -250,7 +256,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   );
 
   late final StreamLoader _streams = StreamLoader(
-    backend: _backend, queue: _queue, tracks: _tracks, finder: _finder, ls: _ls, online: () => online,
+    backend: _backend, queue: _queue, streamRows: streamRows, finder: _finder, ls: _ls, online: () => online,
     preparer: () => preparer, onLoadFailure: _failures.onLoadFailure, windowChanged: _win.changed,
     state: () => _ps.backend, speed: () => _ps.speed, position: () => _ps.position, current: () => _ps.current,
     setTiming: (t) => _ps.timing = t,
@@ -303,7 +309,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   late final VolumeControl _vol = VolumeControl(backend: _backend, windowVolumeChanged: () => _win.volumeChanged());
 
   late final _ev = PlaybackEvents(
-    backend: _backend, tracks: _tracks, ps: _ps, ls: _ls, edit: _edit, win: _win, volume: _vol, radio: _radio,
+    backend: _backend, trackWrites: trackWrites, ps: _ps, ls: _ls, edit: _edit, win: _win, volume: _vol, radio: _radio,
     listen: _listen, bookmarks: _bookmarks, karaoke: _karaoke, failures: _failures, loader: _loader, streams: _streams,
     online: () => online, clock: _clock, radioNow: () => _radioNow, disposed: () => _disposed, publish: _publish,
     showTrack: _showTrack,

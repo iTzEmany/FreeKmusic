@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/playlist_ops.dart';
@@ -15,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../support/temp_dir.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 // Characterization (phase 87.1): the manual order, `playlist_tracks.position`.
 
@@ -103,7 +103,7 @@ void main() {
   });
 
   test('undo of removing a shadow row puts it back where it was', () async {
-    final s = await TrackRepository(db).ensureStreamRow(YtResult(id: 'v1', title: 'S', channel: 'Ch', duration: Duration.zero));
+    final s = await StreamRowRepository(db).ensureStreamRow(YtResult(id: 'v1', title: 'S', channel: 'Ch', duration: Duration.zero));
     await repo.addStreamTracks(pl, [s]);
     await repo.reorder(pl, 5, 1); // a S b c d e
     final undo = await ops.removeTrack(pl, s, index: 1, length: 6);

@@ -12,6 +12,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _NoTags implements TagReader {
   @override
@@ -30,7 +31,7 @@ void main() {
   late int playlist;
   final clock = DateTime.utc(2026, 10, 17, 12);
 
-  EpisodeDownloader downloader() => EpisodeDownloader(repo: repo, tracks: tracks, tags: _NoTags(), baseDir: base);
+  EpisodeDownloader downloader() => EpisodeDownloader(repo: repo, tracks: tracks, trackWrites: TrackWriteRepository(db), tags: _NoTags(), baseDir: base);
 
   /// A downloaded episode, in [playlist] when [inList]; returns (episode id, track id, file).
   Future<(int, int, File)> episode(String guid, {bool inList = false, String? audioUrl, bool heart = false}) async {

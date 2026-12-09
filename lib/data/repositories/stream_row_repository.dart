@@ -1,0 +1,431 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
+import '../../core/app_log.dart';
+import '../../core/clock.dart';
+import '../../core/text_utils.dart';
+import 'stream_key.dart';
+import '../../core/online/yt_types.dart' show YtResult;
+import '../db/app_database.dart';
+import '../db/tables.dart' show TombstoneKind;
+import 'duplicate_repository.dart';
+import 'not_duplicate_repository.dart';
+import 'light_tracks.dart';
+import 'favorite_collections_repository.dart';
+import '../db/chunked.dart';
+import 'sync_tombstone_repository.dart';
+import 'track_kinds.dart';
+import './track_repository.dart';
+import './cover_rows_repository.dart';
+
+/// The streamed-track shadow rows (`kind = 2`) of `tracks`: cache, save, promote, demote, merge, rekey and ingest.
+class StreamRowRepository {
+  StreamRowRepository(this._db) : _tracks = TrackRepository(_db), _covers = CoverRowsRepository(_db);
+
+  final AppDatabase _db;
+  final TrackRepository _tracks;
+  final CoverRowsRepository _covers;
+
+  /// The shadow rows (`kind = 2`) among [ids], as list rows; other ids are skipped.
+  Future<List<Track>> streamRowsAmong(List<int> ids) => inChunks(
+        ids,
+        (c) => lightSelect(
+          _db,
+          _db.select(_db.tracks)
+            // A streamed YouTube Music episode (kind 1) has the same kind of path.
+            ..where(
+              (t) =>
+                  t.id.isIn(c) &
+                  t.kind.isIn(const [kStreamKind, kEpisodeKind]) &
+                  t.path.like('stream:%'),
+            ),
+        ).get(),
+      );
+
+  /// The shadow row (`kind = 2`) of the streamed track [key], if it has one. A podcast episode
+  /// (kind 1) on the same path is not one: promote and merge never touch it.
+  Future<Track?> streamRow(String key) async {
+    final row = await _tracks.byPath(streamPathOf(key));
+    return row != null && row.kind == kStreamKind ? row : null;
+  }
+
+  /// Keys of the streamed tracks (shadow rows) marked as favourites: the cache evicts them last.
+  Future<Set<String>> favoriteStreamKeys() async {
+    final rows = await (_db.select(_db.tracks)
+          ..where((t) => t.kind.equals(kStreamKind) & t.isFavorite.equals(true)))
+        .get();
+    return {for (final r in rows) ?keyOfStreamPath(r.path)};
+  }
+
+  /// Deletes the shadow rows with no plays, except the [keepKeys] ones (still
+  /// in the cache). Rows with plays stay (D-81), and so do the ones in a playlist
+  /// (D-524) and the hearted ones (their heart travels with a sync). Returns how many went.
+  Future<int> deleteUnplayedStreamRows({Set<String> keepKeys = const {}}) =>
+      (_db.delete(_db.tracks)..where(
+            (t) =>
+                t.kind.equals(kStreamKind) &
+                t.saved.equals(false) &
+                t.isFavorite.equals(false) &
+                t.path.isNotIn([for (final k in keepKeys) streamPathOf(k)]) &
+                notExistsQuery(
+                  _db.select(_db.plays)
+                    ..where((pl) => pl.trackId.equalsExp(t.id)),
+                ) &
+                // A row in a playlist is the playlist's track: deleting it would cascade (D-524).
+                notExistsQuery(
+                  _db.select(_db.playlistTracks)
+                    ..where((pt) => pt.trackId.equalsExp(t.id)),
+                ),
+          ))
+          .go();
+
+  /// Turns the shadow row of [key] into a library track at [path] (R-10): `kind = 0`,
+  /// real path and [folderId] (so the scan finds it by path and skips it), and the
+  /// `albumKey` a scanned file there would get. Plays, text and cover stay.
+  /// Returns the updated row, or null when there is no shadow row.
+  Future<Track?> promoteStreamRow(
+    String key,
+    String path,
+    int folderId,
+    File file,
+  ) async {
+    final row = await streamRow(key);
+    if (row == null) return null;
+    final stat = await file.stat();
+    await (_db.update(_db.tracks)..where((t) => t.id.equals(row.id))).write(
+      TracksCompanion(
+        path: Value(path),
+        kind: const Value(kMusicKind),
+        folderId: Value(folderId),
+        format: Value(p.extension(path).replaceFirst('.', '').toLowerCase()),
+        sizeBytes: Value(stat.size),
+        mtimeMs: Value(stat.modified.millisecondsSinceEpoch),
+        albumKey: Value(
+          computeAlbumKey(
+            albumArtist: row.albumArtist,
+            artist: row.artist,
+            album: row.album,
+            directory: p.dirname(path),
+          ),
+        ),
+        missing: const Value(false),
+        saved: const Value(false),
+      ),
+    );
+    return _tracks.getById(row.id);
+  }
+
+  /// «Libera spazio»: the file row [id] (downloaded from [key]) becomes a saved stream row, the inverse
+  /// of [promoteStreamRow]. The id stays, so playlists, plays, favourite and lyrics stay. Returns the
+  /// row as it was (for [restoreRow]), or null when [id] is not a file row. The CALLER deletes the file
+  /// after this returns. [onMerged] gets (deleted shadow id, [id]) once committed, so queues can follow.
+  Future<Track?> demoteToStream(int id, String key, {void Function(int gone, int keep)? onMerged}) async {
+    int? gone;
+    final before = await _db.transaction(() async {
+    final row = await _tracks.getById(id);
+    if (row == null || row.kind != kMusicKind) return null;
+    // The track was streamed before: its shadow row (same path) would collide; its listens move here.
+    gone = await mergeStreamRow(key, id);
+    var albumKey = streamAlbumKey(albumArtist: row.albumArtist, artist: row.artist, album: row.album);
+    // A generic album would lump unrelated tracks together; a hand-picked key is kept.
+    if (row.userEdited) {
+      albumKey = 'stream|${favoriteAlbumKey(row.albumKey)}';
+    } else if (albumKey.startsWith('stream|unknown|')) {
+      albumKey = 'stream|$key';
+    }
+    await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(
+      TracksCompanion(
+        path: Value(streamPathOf(key)),
+        kind: const Value(kStreamKind),
+        saved: const Value(true),
+        albumKey: Value(albumKey),
+        folderId: const Value(null),
+        format: const Value(''),
+        sizeBytes: const Value(0),
+        mtimeMs: const Value(0),
+        missing: const Value(false),
+      ),
+    );
+    await SyncTombstoneRepository(_db).clear(TombstoneKind.savedStream, key);
+    if (row.isFavorite) await SyncTombstoneRepository(_db).clear(TombstoneKind.favoriteStream, key);
+    await FavoriteCollectionsRepository(_db).followAlbumKey(row.albumKey, albumKey);
+    await _covers.settleMovedCover(row, albumKey);
+    return row;
+    });
+    if (gone != null) {
+      try {
+        onMerged?.call(gone!, id);
+      } on Object catch (e, st) {
+        AppLog.w('shadow merge callback failed', e, st); // the merge is committed: the caller goes on
+      }
+    }
+    return before;
+  }
+
+  /// Puts [before] (as returned by [demoteToStream]) back, when the file could not be deleted.
+  /// shortcut: the tombstones cleared by [demoteToStream] are not put back (a rare failed delete; the peer's copy wins next sync).
+  Future<void> restoreRow(Track before) => _db.transaction(() async {
+    final now = await _tracks.getById(before.id);
+    await _db.update(_db.tracks).replace(before);
+    if (now != null) await FavoriteCollectionsRepository(_db).followAlbumKey(now.albumKey, before.albumKey);
+  });
+
+  /// Keeps the YouTube video id of the download [indexKey] (`youtube:<id>`) on the file row [id] (D-713).
+  /// Other sources and malformed ids leave the row alone.
+  Future<void> setVideoId(int id, String indexKey) async {
+    if (!indexKey.startsWith('youtube:')) return;
+    final v = indexKey.substring('youtube:'.length);
+    if (!ytIdRe.hasMatch(v)) return;
+    await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(TracksCompanion(videoId: Value(v)));
+  }
+
+  /// A fresh download [keepId] of the track [key] was streamed before: its listens,
+  /// counts, lyrics and curiosities move to [keepId] (as in `DuplicateRepository.merge`)
+  /// and the shadow row goes. Returns the id of the deleted shadow row (a queue may still
+  /// hold it), or null when there was nothing to merge.
+  Future<int?> mergeStreamRow(String key, int keepId) async {
+    final shadow = await streamRow(key);
+    if (shadow == null || shadow.id == keepId) return null;
+    await DuplicateRepository(_db).merge(keepId, [shadow.id]);
+    await NotDuplicateRepository(_db).moveInto(keepId, shadow.id); // the delete below would cascade them away
+    // The album's YouTube Music id: the kept row's own value wins, the shadow's fills a gap.
+    final id = shadow.albumBrowseId;
+    if (id != null) {
+      await (_db.update(_db.tracks)..where((t) => t.id.equals(keepId) & t.albumBrowseId.isNull() & t.userEdited.equals(false)))
+          .write(TracksCompanion(albumBrowseId: Value(id)));
+    }
+    await (_db.delete(_db.tracks)..where((t) => t.id.equals(shadow.id))).go();
+    return shadow.id;
+  }
+
+  /// A saved stream row whose video vanished: the SAME row (id, playlists, plays, favourite) moves to the
+  /// replacement [newKey]. A shadow row already at [newKey] is merged into it ([mergeStreamRow]); an episode
+  /// there makes this a no-op; when that row was edited by hand its title, artist, album and album key win.
+  /// A replacement that is already a downloaded FILE is the caller's check (`VanishedTracks.hasFile`: skip + log).
+  /// The old cache fields go; the old key's cache file stays and the LRU removes it. Returns true when the row moved.
+  /// [onMerged] gets (deleted shadow id, [id]) once committed.
+  Future<bool> rekeyStream(int id, String newKey, {void Function(int gone, int keep)? onMerged}) async {
+    int? gone;
+    final moved = await _db.transaction(() async {
+    final row = await _tracks.getById(id);
+    final oldKey = row == null || row.kind != kStreamKind ? null : keyOfStreamPath(row.path);
+    if (oldKey == null || oldKey == newKey) return false;
+    final other = await _tracks.byPath(streamPathOf(newKey));
+    if (other != null && other.kind != kStreamKind) return false;
+    gone = await mergeStreamRow(newKey, id);
+    final keep = other != null && other.userEdited; // the existing row's hand-made metadata survives
+    // Only the row's own key follows; a shared or hand-picked album key stays.
+    final albumKey = keep ? other.albumKey : (row!.albumKey == 'stream|$oldKey' ? 'stream|$newKey' : row.albumKey);
+    await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(
+      TracksCompanion(
+        path: Value(streamPathOf(newKey)),
+        albumKey: Value(albumKey),
+        title: keep ? Value(other.title) : const Value.absent(),
+        artist: keep ? Value(other.artist) : const Value.absent(),
+        album: keep ? Value(other.album) : const Value.absent(),
+        albumArtist: keep ? Value(other.albumArtist) : const Value.absent(),
+        userEdited: keep ? const Value(true) : const Value.absent(),
+        format: const Value(''),
+        sizeBytes: const Value(0),
+        mtimeMs: const Value(0),
+        missing: const Value(false),
+      ),
+    );
+    // The old key is gone from here (the peer must drop it), the new one is back.
+    final tomb = SyncTombstoneRepository(_db);
+    for (final (on, kind) in [(row!.saved, TombstoneKind.savedStream), (row.isFavorite, TombstoneKind.favoriteStream)]) {
+      if (!on) continue;
+      await tomb.record(kind, oldKey);
+      await tomb.clear(kind, newKey);
+    }
+    await _covers.settleMovedCover(row, albumKey);
+    return true;
+    });
+    if (gone != null) {
+      try {
+        onMerged?.call(gone!, id);
+      } on Object catch (e, st) {
+        AppLog.w('shadow merge callback failed', e, st); // the merge is committed: the caller goes on
+      }
+    }
+    return moved;
+  }
+
+  /// Creates or refreshes the shadow row (`kind = 2`) of the streamed track
+  /// [key] whose cached [file] is ready; one row per key. Returns its id.
+  Future<int> upsertStreamRow(String key, YtResult r, File file) async {
+    final stat = await file.stat();
+    final path = streamPathOf(key);
+    final row = _streamRow(
+      key,
+      r,
+      format: p.extension(file.path).replaceFirst('.', '').toLowerCase(),
+      sizeBytes: stat.size,
+      mtimeMs: stat.modified.millisecondsSinceEpoch,
+    );
+    return _db.transaction(() async {
+      final existing = await _tracks.byPath(path);
+      if (existing == null) return _db.into(_db.tracks).insert(row);
+      // A podcast episode streamed from the same address: its size and format are its own.
+      if (existing.kind != kStreamKind) return existing.id;
+      await (_db.update(
+        _db.tracks,
+      )..where((t) => t.id.equals(existing.id))).write(
+        TracksCompanion(
+          sizeBytes: row.sizeBytes,
+          mtimeMs: row.mtimeMs,
+          format: row.format,
+          missing: const Value(false),
+        ),
+      );
+      return existing.id;
+    });
+  }
+
+  /// The shadow row (`kind = 2`) of [r], created with no cached file when it has none
+  /// (a playlist saved from a page, D-524); [upsertStreamRow] fills the file fields
+  /// once the track is cached. Returns the row id.
+  Future<int> ensureStreamRow(YtResult r) => _db.transaction(() async {
+    final existing = await _tracks.byPath(streamPathOf(r.indexKey));
+    if (existing != null) return existing.id;
+    return _db.into(_db.tracks).insert(
+      _streamRow(r.indexKey, r, format: '', sizeBytes: 0, mtimeMs: 0),
+    );
+  });
+
+  /// Returns how many rows changed.
+  /// Unsaving a saved row leaves a `savedStream` tombstone (same transaction); saving clears it.
+  Future<int> setSaved(String key, bool saved) => _db.transaction(() async {
+    final was = (await streamRow(key))?.saved;
+    final n = await (_db.update(_db.tracks)
+          ..where((t) => t.path.equals(streamPathOf(key)) & t.kind.equals(kStreamKind)))
+        .write(TracksCompanion(saved: Value(saved)));
+    if (n > 0) {
+      final tomb = SyncTombstoneRepository(_db);
+      if (saved) {
+        await tomb.clear(TombstoneKind.savedStream, key);
+      } else if (was == true) {
+        await tomb.record(TombstoneKind.savedStream, key);
+      }
+    }
+    return n;
+  });
+
+  /// [setSaved]\(false) of many rows in one transaction; returns how many changed.
+  Future<int> unsaveMany(List<String> keys) => _db.transaction(() async {
+    var n = 0;
+    for (final k in keys) {
+      n += await setSaved(k, false);
+    }
+    return n;
+  });
+
+  /// Cache keys (`<source>:<id>`) of the saved streamed tracks: «already in the library» for the online rows.
+  Stream<Set<String>> watchSavedStreamKeys() =>
+      (_db.selectOnly(_db.tracks)
+            ..addColumns([_db.tracks.path])
+            ..where(_db.tracks.kind.equals(kStreamKind) & _db.tracks.saved.equals(true)))
+          .watch()
+          .map((rows) => {
+                for (final r in rows) ?keyOfStreamPath(r.read(_db.tracks.path)!),
+              });
+
+  /// Saves the streamed track [r] to the library: its shadow row (created when missing)
+  /// becomes `saved`, grouped with the other saved tracks of its album (never a local one).
+  /// Returns its id, or null when the row at that path is not a shadow row (an episode).
+  Future<int?> saveStream(YtResult r) => _db.transaction(() async {
+    final id = await ensureStreamRow(r);
+    final row = (await _tracks.getById(id))!;
+    if (row.kind != kStreamKind) {
+      AppLog.w('saveStream: ${row.path} is not a shadow row (kind ${row.kind}), not saved');
+      return null;
+    }
+    // A row made without album or artist (radio, related) takes them from [r], unless edited by hand.
+    final fill = !row.userEdited;
+    final album = fill && (row.album ?? '').isEmpty ? r.album : row.album;
+    // The shadow row holds the joined credits ("A, B"): the album groups by the first one.
+    final artist = !fill
+        ? row.artist
+        : r.artists.isNotEmpty
+        ? r.artists.first
+        : ((row.artist ?? '').isEmpty ? r.channel : row.artist);
+    var key = streamAlbumKey(albumArtist: row.albumArtist, artist: artist, album: album);
+    // A generic album would lump unrelated tracks together: keep the row's own key.
+    // A hand-picked album key (edited row) is never overwritten.
+    if (key.startsWith('stream|unknown|') || row.userEdited) key = row.albumKey;
+    await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(
+      TracksCompanion(
+        saved: const Value(true),
+        album: Value(album),
+        artist: Value(artist),
+        albumKey: Value(key),
+        // Kept once known: the page it came from may differ next time (a single, a radio).
+        albumBrowseId: (r.albumId ?? '').isEmpty || row.albumBrowseId != null || row.userEdited
+            ? const Value.absent()
+            : Value(r.albumId),
+        // A track listened to before enters the library now: it is a recent addition.
+        addedAt: row.saved ? const Value.absent() : Value(nowMs()),
+      ),
+    );
+    await SyncTombstoneRepository(_db).clear(TombstoneKind.savedStream, r.indexKey);
+    await _covers.settleMovedCover(row, key);
+    return id;
+  });
+
+  /// The one door for a streamed track that arrives from outside (LAN sync, offer, backup merge): nothing
+  /// is written when a file of it is already here ([hasFile], by key) or when what the user deleted here
+  /// (the `savedStream` tombstone, or `favoriteStream` when not [save]) is at least as recent as the
+  /// arrival [at] (epoch ms; 0 = unknown, older than any deletion; a tie keeps the arrival). With [save] the row is
+  /// saved and, if it was not before, dated [date] (default [at]); otherwise it is only created (the caller hearts it).
+  /// Returns the row id, or null when nothing was written.
+  Future<int?> ingestStream(
+    YtResult r, {
+    required int at,
+    int? date,
+    bool save = true,
+    bool Function(String key)? hasFile,
+  }) => _db.transaction(() async {
+    final key = r.indexKey;
+    if (hasFile?.call(key) ?? false) return null;
+    final gone = await SyncTombstoneRepository(_db).deletedAt(
+      save ? TombstoneKind.savedStream : TombstoneKind.favoriteStream,
+      key,
+    );
+    if (gone != null && at < gone) return null;
+    if (!save) {
+      final id = await ensureStreamRow(r);
+      return (await _tracks.getById(id))?.kind == kStreamKind ? id : null;
+    }
+    final wasSaved = (await streamRow(key))?.saved ?? false;
+    final id = await saveStream(r);
+    final when = date ?? at;
+    if (id != null && !wasSaved && when > 0) {
+      await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(
+        TracksCompanion(addedAt: Value(when)),
+      );
+    }
+    return id;
+  });
+
+  TracksCompanion _streamRow(
+    String key,
+    YtResult r, {
+    required String format,
+    required int sizeBytes,
+    required int mtimeMs,
+  }) => TracksCompanion.insert(
+    path: streamPathOf(key),
+    title: r.title,
+    // Own key per stream: never shares (or overwrites) a library album's cover.
+    albumKey: 'stream|$key',
+    format: format,
+    sizeBytes: sizeBytes,
+    mtimeMs: mtimeMs,
+    addedAt: DateTime.now().millisecondsSinceEpoch,
+    artist: Value(displayArtist(r)),
+    album: Value(r.album),
+    durationMs: Value(r.duration?.inMilliseconds ?? 0),
+    kind: const Value(kStreamKind),
+  );
+}

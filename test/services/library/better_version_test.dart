@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:codecore/core/constants.dart';
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/services/library/app_trash.dart';
 import 'package:codecore/services/library/better_version.dart';
@@ -18,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import '../../support/fake_ytm.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class FakeYt implements YoutubeService {
   FakeYt(this.results, {this.ext = 'm4a', this.fail = false});
@@ -65,7 +65,7 @@ void main() {
     await Directory(music).create(recursive: true);
     await File(p.join(music, 'Song.mp3')).writeAsString('old-bytes');
     db = AppDatabase(NativeDatabase.memory());
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       TracksCompanion.insert(
         path: p.join(music, 'Song.mp3'),
         title: 'Song',

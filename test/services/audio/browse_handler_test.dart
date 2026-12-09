@@ -18,6 +18,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -26,14 +28,15 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     final repo = TrackRepository(db);
-    await repo.upsertBatch([
+    final trackWrites = TrackWriteRepository(db);
+    await trackWrites.upsertBatch([
       for (var i = 0; i < 3; i++)
         TracksCompanion.insert(
             path: '/m/$i.mp3', title: 'T$i', albumKey: 'alb', format: 'mp3',
             sizeBytes: 1, mtimeMs: 1, addedAt: 1 + i, album: const Value('Alb'),
             trackNumber: Value(i + 1), durationMs: const Value(60000)),
     ]);
-    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo, onError: (_) {});
+    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
   });
   tearDown(() async {
     await handler.dispose();
@@ -111,7 +114,7 @@ void main() {
   });
 
   test('choosing a saved station in the browser plays the saved list from it', () async {
-    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
+    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {}, online: OnlineEntries());
     addTearDown(h.dispose);
     final radios = RadioRepository(db);
@@ -130,7 +133,7 @@ void main() {
   });
 
   test('a saved station of the car menu clears the play context and the provider follows', () async {
-    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
+    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {}, online: OnlineEntries());
     addTearDown(h.dispose);
     final radios = RadioRepository(db);

@@ -13,6 +13,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 RadioStation station(String id, {String? url}) => RadioStation(
       id: id,
@@ -42,7 +44,7 @@ void main() {
     failures = [];
     started = [];
     now = DateTime(2026, 1, 1);
-    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: failures.add,
         history: PlayHistoryRepository(db),
         online: online,
@@ -128,7 +130,7 @@ void main() {
 
   // The retry waits run on the test binding's fake clock; no row is read.
   CodecoreAudioHandler idleHandler() => CodecoreAudioHandler(
-      backend, PlayQueue(), TrackRepository(db),
+      backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: failures.add, online: online, onRadioStart: (s) => started.add(s.id));
 
   testWidgets('a station that does not open is tried again after 2, 5 and 15 s, then stops',

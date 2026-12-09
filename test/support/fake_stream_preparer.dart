@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show ValueNotifier, VoidCallback;
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 /// A phases notifier that counts its listeners (hasListeners is protected).
 class CountingNotifier extends ValueNotifier<Map<String, StreamPhase>> {
@@ -26,10 +26,10 @@ class CountingNotifier extends ValueNotifier<Map<String, StreamPhase>> {
 /// A [StreamPreparer] with no network: `ready` writes a tiny file, makes the
 /// shadow row like the real one and can be held back or made to fail per key.
 class FakeStreamPreparer implements StreamPreparer {
-  FakeStreamPreparer(this.tracks, this.dir);
+  FakeStreamPreparer(this.streamRows, this.dir);
 
   @override
-  final TrackRepository tracks;
+  final StreamRowRepository streamRows;
   final Directory dir;
   final queues = <List<String>>[];
   final positions = <List<int?>>[];
@@ -66,7 +66,7 @@ class FakeStreamPreparer implements StreamPreparer {
     if (gate != null) await gate.future;
     if (failing.contains(key)) throw failure;
     final file = File('${dir.path}/${key.replaceAll(':', '_')}.m4a')..writeAsStringSync('x');
-    await tracks.upsertStreamRow(key, r, file);
+    await streamRows.upsertStreamRow(key, r, file);
     return file;
   }
 

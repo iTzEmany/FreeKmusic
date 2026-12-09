@@ -20,6 +20,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Lets every pending async step run, without waiting on the wall clock.
 Future<void> settle() => pumpEventQueue();
@@ -27,6 +29,7 @@ Future<void> settle() => pumpEventQueue();
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late StreamRowRepository streamRows;
   late FakeBackend backend;
   late PlayQueue queue;
   late CodecoreAudioHandler handler;
@@ -54,12 +57,13 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
     backend = FakeBackend();
     queue = PlayQueue(random: Random(5));
     errors = [];
     ids = [await insert('a'), await insert('b', gain: -6), await insert('c')];
     extra = await insert('d');
-    handler = CodecoreAudioHandler(backend, queue, repo, onError: errors.add);
+    handler = CodecoreAudioHandler(backend, queue, repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: errors.add);
   });
   tearDown(() async {
     await handler.dispose();
@@ -285,7 +289,7 @@ void main() {
           return f;
         }, ticker: ticks.ticker),
         PlayQueue(),
-        repo,
+        repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: errors.add,
       );
     });
@@ -389,8 +393,8 @@ void main() {
       dir = Directory.systemTemp.createTempSync('gapless_url');
       fb = FakeBackend();
       online = OnlineEntries();
-      prep = FakeStreamPreparer(repo, dir);
-      h = CodecoreAudioHandler(fb, queue, repo, onError: errors.add, online: online, preparer: prep);
+      prep = FakeStreamPreparer(StreamRowRepository(db), dir);
+      h = CodecoreAudioHandler(fb, queue, repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: errors.add, online: online, preparer: prep);
       a = online.register(res('v1')).value;
       b = online.register(res('v2')).value;
       prep.urls['youtube:v1'] = (addr, const {});
@@ -447,7 +451,7 @@ void main() {
     test('a late file of the track left by a join does not take the plays of the new one', () async {
       final gate = prep.gates['youtube:v1'] = Completer<void>();
       final file = cacheB();
-      await repo.upsertStreamRow('youtube:v2', res('v2'), file);
+      await streamRows.upsertStreamRow('youtube:v2', res('v2'), file);
       await start();
       fb.advance();
       await settle();
@@ -457,7 +461,7 @@ void main() {
       await h.play();
       fb.posC.add(const Duration(seconds: 40));
       await settle();
-      expect((await repo.streamRow('youtube:v2'))!.playCount, 1);
+      expect((await streamRows.streamRow('youtube:v2'))!.playCount, 1);
     });
 
     test('a downloaded online entry is prepared from the library file, the join loads nothing', () async {
@@ -472,7 +476,7 @@ void main() {
     });
 
     test('the next track survives the load of an address-streamed current one', () async {
-      final slow = _SlowStart(repo, dir)..urls['youtube:v1'] = (addr, const {});
+      final slow = _SlowStart(StreamRowRepository(db), dir)..urls['youtube:v1'] = (addr, const {});
       h.preparer = slow;
       final started = h.playQueue([QueueId(a), QueueId(ids.first)], 0);
       await h.setTransition(TransitionMode.gapless);
@@ -504,7 +508,7 @@ void main() {
           return f;
         }, ticker: _Ticks().ticker),
         PlayQueue(),
-        repo,
+        repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: errors.add,
         online: online,
         preparer: prep,

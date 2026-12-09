@@ -10,6 +10,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 const _now = 1000 * 24 * 3600 * 1000;
 const _day = 24 * 3600 * 1000;
@@ -17,12 +18,14 @@ const _day = 24 * 3600 * 1000;
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late StreamRowRepository streamRows;
   late Directory dir;
   late DownloadIndex index;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
     dir = Directory.systemTemp.createTempSync('freespace');
     index = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
   });
@@ -43,7 +46,7 @@ void main() {
   }
 
   FreeSpaceService svc({FileDeleter? deleter, Set<int> Function()? playing, bool Function()? scan, Set<String> Function()? active}) => FreeSpaceService(
-    tracks: repo, index: index, deleter: deleter, playingIds: playing, activeKeys: active, scanRunning: scan, nowMs: () => _now);
+    tracks: repo, streamRows: StreamRowRepository(db), index: index, deleter: deleter, playingIds: playing, activeKeys: active, scanRunning: scan, nowMs: () => _now);
 
   test('candidates: only files the app downloaded, unplayed for 90 days first', () async {
     final recent = await add('recent.mp3', vid: 'r', lastPlayed: _now - 10 * _day, size: 99);
@@ -151,7 +154,7 @@ void main() {
 
   test('a streamed copy of the same track is merged, not a failure', () async {
     final id = await add('a.mp3', vid: 'a');
-    final shadow = await repo.ensureStreamRow(YtResult(id: 'a', title: 'S', channel: 'C', duration: null));
+    final shadow = await streamRows.ensureStreamRow(YtResult(id: 'a', title: 'S', channel: 'C', duration: null));
     final r = await svc().freeSpace([id]);
     expect(r.freedIds, [id]);
     expect(await repo.getById(shadow), equals(null));
@@ -159,17 +162,17 @@ void main() {
 
   test('the merge of the streamed copy is reported, so the queue follows the kept row', () async {
     final id = await add('a.mp3', vid: 'a');
-    final shadow = await repo.ensureStreamRow(YtResult(id: 'a', title: 'S', channel: 'C', duration: null));
+    final shadow = await streamRows.ensureStreamRow(YtResult(id: 'a', title: 'S', channel: 'C', duration: null));
     final merged = <(int, int)>[];
-    await FreeSpaceService(tracks: repo, index: index, nowMs: () => _now, onShadowMerged: (g, k) => merged.add((g, k))).freeSpace([id]);
+    await FreeSpaceService(tracks: repo, streamRows: StreamRowRepository(db), index: index, nowMs: () => _now, onShadowMerged: (g, k) => merged.add((g, k))).freeSpace([id]);
     expect(merged, [(shadow, id)]);
   });
 
   test('a throwing merge callback does not stop the file from being freed', () async {
     final id = await add('a.mp3', vid: 'a');
     final path = (await repo.getById(id))!.path;
-    await repo.ensureStreamRow(YtResult(id: 'a', title: 'S', channel: 'C', duration: null));
-    final r = await FreeSpaceService(tracks: repo, index: index, nowMs: () => _now, onShadowMerged: (g, k) => throw StateError('boom')).freeSpace([id]);
+    await streamRows.ensureStreamRow(YtResult(id: 'a', title: 'S', channel: 'C', duration: null));
+    final r = await FreeSpaceService(tracks: repo, streamRows: StreamRowRepository(db), index: index, nowMs: () => _now, onShadowMerged: (g, k) => throw StateError('boom')).freeSpace([id]);
     expect(r.freedIds, [id]);
     expect(File(path).existsSync(), false);
   });

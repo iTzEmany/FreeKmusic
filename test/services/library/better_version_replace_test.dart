@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/library/app_trash.dart';
 import 'package:codecore/services/library/better_version.dart';
 import 'package:codecore/services/online/ytdlp/youtube_service.dart';
@@ -13,6 +12,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Reader implements TagReader {
   @override
@@ -48,7 +48,7 @@ void main() {
     await File(p.join(music, 'Song.mp3')).writeAsString('old-bytes');
     sentinel = File(p.join(music, 'Other.mp3'))..writeAsStringSync('other');
     db = AppDatabase(NativeDatabase.memory());
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       TracksCompanion.insert(
         path: p.join(music, 'Song.mp3'),
         title: 'Song',
@@ -185,7 +185,7 @@ void main() {
   });
 
   test('a row failing in the transaction (target path owned by another row) -> undone', () async {
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       TracksCompanion.insert(
           path: p.join(music, 'Song.m4a'), title: 'X', albumKey: 'k', format: 'm4a', sizeBytes: 1, mtimeMs: 1, addedAt: 1),
     ]);

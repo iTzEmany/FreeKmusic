@@ -37,6 +37,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codecore/ui/widgets/track_actions.dart' show TrackMenuHost;
 
 import 'fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class Harness {
   Harness._(this.db, this.handler, this.backend, this.store);
@@ -61,7 +63,7 @@ class Harness {
     final store = await SettingsStore.open();
     final db = AppDatabase(NativeDatabase.memory());
     final backend = FakeBackend();
-    final handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+    final handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {}, online: radio ? OnlineEntries() : null);
     for (var i = 0; i < tracks; i++) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
