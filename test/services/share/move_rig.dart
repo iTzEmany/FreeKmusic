@@ -16,6 +16,8 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/wait_until.dart';
+
 /// Two in-memory nodes of the move: B is the old device (real library DB over temp files), A the new one.
 class MoveRig {
   MoveRig._();
@@ -162,7 +164,8 @@ class MoveRig {
         ownName: 'New phone',
         askPin: (_, _) async {
           final req = shown.last;
-          Future<void>.delayed(const Duration(milliseconds: 50), () => pairing.accept(req.id));
+          // accept() only works once /pair/confirm has run (pinOk): poll, a fixed pause lost the race under load.
+          waitUntil(() => pairing.accept(req.id), timeout: const Duration(seconds: 60), reason: 'pairing accepted');
           return pin ?? req.pin;
         },
       );
