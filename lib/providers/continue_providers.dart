@@ -293,49 +293,42 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         final pin = _pinOf(peerId);
         final s = await _snapshot(leaseFor: pin);
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        try {
-          await _client.take(peer, s, pin: pin).timeout(ref.read(continueTimeoutProvider));
-        } on Object {
-          _hub.leases.revokePeer(pin!); // nothing took the queue: no one needs the files
-          rethrow;
-        }
-        try {
-          await _player.pause();
-        } on Object catch (e, st) {
-          AppLog.w('continue: could not pause after the handover', e, st); // the other plays: show it anyway
-        }
+        await _offer(peer, s, pin);
+        await _pauseAfterHandover();
         _listeningOnId = peerId;
         _listeningOnName = peer.name;
         return ContinueOutcome(peerName: peer.name);
       });
+
+  /// Step 1 of [sendTo]: the other device takes the queue; if it does not, no one needs the files.
+  Future<void> _offer(Peer peer, ContinueSnapshot s, String? pin) async {
+    try {
+      await _client.take(peer, s, pin: pin).timeout(ref.read(continueTimeoutProvider));
+    } on Object {
+      _hub.leases.revokePeer(pin!); // nothing took the queue: no one needs the files
+      rethrow;
+    }
+  }
+
+  /// Step 2 of [sendTo]: this one pauses.
+  Future<void> _pauseAfterHandover() async {
+    try {
+      await _player.pause();
+    } on Object catch (e, st) {
+      AppLog.w('continue: could not pause after the handover', e, st); // the other plays: show it anyway
+    }
+  }
 
   /// «Continua qui da NOME»: this one plays what [peerId] plays, then tells it to pause.
   Future<ContinueOutcome> takeFrom(String peerId) => _guard(peerId, (peer) async {
         final pin = _pinOf(peerId);
         final s = await _client.state(peer, pin: pin, lan: true).timeout(ref.read(continueTimeoutProvider));
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        final before = _player.read();
-        final ({int skipped, PlayerState before})? applied;
-        try {
-          applied = await _apply(s, peer.host).timeout(ref.read(continueApplyTimeoutProvider));
-        } on TimeoutException {
-          AppLog.w('continue: the queue took too long to start, put back');
-          _applyGen++; // the late apply puts back by itself if it lands
-          _undo = _undoAt = null;
-          if (!await _revert(before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
-          rethrow; // _guard shows «did not answer»: never «Continua da»
-        }
+        final applied = await _applyOrRevert(s, peer);
         if (applied == null) {
           return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name, skipped: s.tracks.length);
         }
-        try {
-          await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
-        } on Object {
-          // The other side did not confirm: both stay as they were.
-          if (identical(_undo, applied.before)) _undo = _undoAt = null;
-          if (!await _revert(applied.before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
-          rethrow;
-        }
+        await _releaseOrRevert(peer, pin, applied.before);
         if (_listeningOnId == peerId) _listeningOnId = _listeningOnName = null;
         _info[peerId] = ContinuePeer(peer: peer, capable: true); // it paused: no pill until the next read
         _hub.leases.revokeAll(); // this device plays now: what it lent to others stops
@@ -343,6 +336,32 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         _arrived(out);
         return out;
       });
+
+  /// Step 1 of [takeFrom]: the queue of [s] starts here; a timeout puts the old one back.
+  Future<({int skipped, PlayerState before})?> _applyOrRevert(ContinueSnapshot s, Peer peer) async {
+    final before = _player.read();
+    try {
+      return await _apply(s, peer.host).timeout(ref.read(continueApplyTimeoutProvider));
+    } on TimeoutException {
+      AppLog.w('continue: the queue took too long to start, put back');
+      _applyGen++; // the late apply puts back by itself if it lands
+      _undo = _undoAt = null;
+      if (!await _revert(before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
+      rethrow; // _guard shows «did not answer»: never «Continua da»
+    }
+  }
+
+  /// Step 2 of [takeFrom]: the other side pauses; if it does not confirm, both stay as they were.
+  Future<void> _releaseOrRevert(Peer peer, String? pin, PlayerState applied) async {
+    try {
+      await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
+    } on Object {
+      // The other side did not confirm: both stay as they were.
+      if (identical(_undo, applied)) _undo = _undoAt = null;
+      if (!await _revert(applied)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
+      rethrow;
+    }
+  }
 
   /// «Riprendi qui» on the departure: takes back from [listeningOnId] if it answers, else plays the own queue.
   Future<ContinueOutcome> resumeHere() async {

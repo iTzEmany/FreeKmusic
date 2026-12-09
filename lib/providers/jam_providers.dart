@@ -2,16 +2,13 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import '../services/net/http_factory.dart';
 import '../core/app_log.dart';
 import '../core/paths.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/track_kinds.dart';
-import '../data/repositories/track_repository.dart';
 import '../data/repositories/stream_key.dart';
 import '../services/audio/audio_backend.dart';
 import '../services/audio/codecore_audio_handler.dart';
@@ -27,10 +24,8 @@ import '../services/jam/jam_output.dart';
 import '../services/jam/jam_part_feeder.dart';
 import '../services/jam/jam_state.dart';
 import '../services/jam/remote/jam_remote_items.dart';
-import '../services/online/ytdlp/download_index.dart';
 import '../core/online/yt_types.dart' show YtResult;
 import '../data/sync/track_meta.dart';
-import '../services/stream/stream_cache.dart';
 import '../services/jam/jam_transport.dart';
 import '../services/jam/remote/jam_invite.dart';
 import '../services/jam/remote/jam_protocol.dart';
@@ -44,7 +39,9 @@ import 'player_providers.dart';
 import 'settings_providers.dart';
 import 'share_hub.dart';
 import 'share_providers.dart';
+import 'jam_helpers.dart';
 import 'jam_media.dart';
+import 'jam_ui_models.dart';
 import 'jam_part.dart';
 import 'jam_broker_providers.dart' show jamCryptoProvider, remoteJamGuestFactoryProvider;
 import 'youtube_providers.dart' show downloadIndexProvider;
@@ -52,92 +49,8 @@ import 'seed_resolver_provider.dart' show seedResolverProvider;
 import 'stream_providers.dart';
 
 export 'jam_part.dart' show jamItemOfTrack;
-
-enum JamPhase { idle, requesting, active, ended }
-
-enum JamRole { host, guest }
-
-class JamUiState {
-  const JamUiState({
-    this.phase = JamPhase.idle,
-    this.role,
-    this.jam,
-    this.peerName = '',
-    this.peerId = '',
-    this.outcome,
-    this.lost = false,
-    this.left = false,
-    this.syncErrorMs,
-    this.link = JamLinkState.ok,
-    this.remote = false,
-    this.inviting = false,
-    this.unreachable = const [],
-  });
-
-  final JamPhase phase;
-  final JamRole? role;
-  final JamState? jam;
-  final String peerName, peerId;
-
-  /// Result of the last request (declined, busy, unreachable...).
-  final JamJoinOutcome? outcome;
-  final bool lost;
-
-  /// A guest that left by itself (D-266): the Jam goes on for the others.
-  final bool left;
-
-  /// Last measured offset from the shared position while synchronised (ms).
-  final int? syncErrorMs;
-
-  /// State of the guest's connection to the host (always ok in LAN).
-  final JamLinkState link;
-
-  /// This device is a remote guest (joined through the bridge, no LAN files).
-  final bool remote;
-
-  /// «Invita chi è vicino» is on: the bridge runs for this host.
-  final bool inviting;
-
-  /// Ids of the guests the host cannot reach right now (host only).
-  final List<String> unreachable;
-
-  bool get active => phase == JamPhase.active;
-  bool get isHost => role == JamRole.host;
-
-  /// A Jam with remote guests, seen from any device: [remote] is the remote guest
-  /// itself, the inviting host and the LAN devices only see it in the roster.
-  bool get remoteJam => remote || inviting || (jam?.participants.any((p) => p.remote) ?? false);
-
-  JamUiState copyWith({
-    JamPhase? phase,
-    JamRole? role,
-    JamState? jam,
-    String? peerName,
-    String? peerId,
-    JamJoinOutcome? outcome,
-    bool? lost,
-    bool? left,
-    int? syncErrorMs,
-    JamLinkState? link,
-    bool? remote,
-    bool? inviting,
-    List<String>? unreachable,
-  }) => JamUiState(
-    phase: phase ?? this.phase,
-    role: role ?? this.role,
-    jam: jam ?? this.jam,
-    peerName: peerName ?? this.peerName,
-    peerId: peerId ?? this.peerId,
-    outcome: outcome ?? this.outcome,
-    lost: lost ?? this.lost,
-    left: left ?? this.left,
-    syncErrorMs: syncErrorMs ?? this.syncErrorMs,
-    link: link ?? this.link,
-    remote: remote ?? this.remote,
-    inviting: inviting ?? this.inviting,
-    unreachable: unreachable ?? this.unreachable,
-  );
-}
+export 'jam_helpers.dart';
+export 'jam_ui_models.dart';
 
 class _SpeakerPort implements SpeakerJamPort {
   _SpeakerPort(this._c);
@@ -170,70 +83,6 @@ final jamCacheDirProvider = FutureProvider<Directory>(
 );
 
 /// Orchestrates one Jam: protocol (host or guest), playback and cache.
-/// The queue as it plays out: from the current track to the end, then the
-/// ones that came before it. Nothing is dropped.
-List<int> rotateQueueFromCurrent(List<int> ids, int currentIndex) {
-  if (currentIndex <= 0 || currentIndex >= ids.length) return [...ids];
-  return [...ids.sublist(currentIndex), ...ids.sublist(0, currentIndex)];
-}
-
-/// The host's local queue, as tracks, to be the Jam's starting queue.
-Future<List<Track>> jamSeedTracks(
-  CodecoreAudioHandler handler,
-  TrackRepository repo,
-) async {
-  final ids = rotateQueueFromCurrent([for (final q in handler.queueIds) q.value], handler.currentIndex);
-  return [
-    for (final t in await repo.getByIds(ids))
-      if (!t.missing) t,
-  ];
-}
-
-const _ytPrefix = 'yt:';
-
-/// The owner's [TrackMeta] of [item] from [uri]; on no answer, 404 or garbage, the
-/// basic data the item carries (R-24). Never throws.
-Future<TrackMeta> jamFetchMeta(JamItem item, Uri? uri, Map<String, String> headers, {Dio? dio}) async {
-  final basic = TrackMeta(title: item.title, artist: item.artist, album: item.album);
-  if (uri == null) return basic;
-  try {
-    final r = await (dio ?? newDio(connect: const Duration(seconds: 5), receive: null)).getUri<Object>(uri,
-        options: Options(
-            headers: headers,
-            responseType: ResponseType.json,
-            sendTimeout: const Duration(seconds: 5),
-            receiveTimeout: const Duration(seconds: 8)));
-    return TrackMeta.tryParse(r.data) ?? basic;
-  } on DioException catch (e) {
-    AppLog.w('jam: no meta for ${item.title}', e);
-    return basic;
-  }
-}
-
-/// The cache key of an online item's `ref` (`yt:<key>`), else null.
-String? jamCacheKey(JamItem i) {
-  final r = i.ref;
-  return r != null && r.startsWith(_ytPrefix) && r.length > _ytPrefix.length
-      ? r.substring(_ytPrefix.length)
-      : null;
-}
-
-/// The owner-side file of [item]: `yt:<key>` is a cache file, a number a library track
-/// (K-07); anything else has none. A `yt:` file that left the cache (downloaded into
-/// the library meanwhile) is found through [index].
-Future<String?> jamLocalFile(JamItem item, StreamCache cache, TrackRepository tracks,
-    {DownloadIndex? index, Future<File?> Function(String key)? offlineFile}) async {
-  final key = jamCacheKey(item);
-  if (key != null) return (await offlineFile?.call(key))?.path ?? (await cache.fileFor(key))?.path ?? await index?.existingPathForKey(key);
-  final id = int.tryParse(item.ref ?? '');
-  return id == null ? null : (await tracks.getById(id))?.path;
-}
-
-/// Cache keys of [ownId]'s online items still to play (current and upcoming).
-Set<String> jamPinKeys(JamState? s, String ownId) => {
-      for (final (n, i) in (s?.items ?? const <JamItem>[]).indexed)
-        if (n >= s!.currentIndex && i.ownerDeviceId == ownId) ?jamCacheKey(i),
-    };
 
 class JamController extends Notifier<JamUiState> {
   JamGuestLink? _guest;

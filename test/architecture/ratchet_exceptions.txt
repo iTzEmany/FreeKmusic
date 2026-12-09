@@ -35,7 +35,7 @@ size lib/data/repositories/playlist_sync_repository.dart 607
 size lib/data/repositories/podcast_repository.dart 625
 size lib/data/repositories/track_repository.dart 1547
 size lib/data/settings/settings_store.dart 1112
-size lib/providers/jam_providers.dart 1081
+size lib/providers/jam_providers.dart 930
 size lib/providers/player_providers.dart 1088
 size lib/providers/shuffle_plus_providers.dart 604
 size lib/services/jam/remote/jam_bridge_host.dart 725

@@ -19,14 +19,8 @@ import '../services/jam/jam_part_feeder.dart' show jamPartKeyId;
 import '../services/jam/remote/jam_remote_meta.dart';
 import '../data/sync/track_meta.dart';
 import 'database_providers.dart';
-import 'jam_providers.dart'
-    show
-        JamRole,
-        JamUiState,
-        jamCacheKey,
-        jamFetchMeta,
-        jamLocalFile,
-        jamPinKeys;
+import 'jam_helpers.dart' show jamCacheKey, jamFetchMeta, jamLocalFile, jamPinKeys;
+import 'jam_ui_models.dart' show JamRole, JamUiState;
 import 'library_providers.dart' show coverStoreProvider;
 import 'online_providers.dart'
     show
