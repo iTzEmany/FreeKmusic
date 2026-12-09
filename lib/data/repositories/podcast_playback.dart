@@ -1,7 +1,12 @@
 part of 'podcast_repository.dart';
 
 /// The streaming row of an episode: made on first play, followed when the feed moves the audio, given back when a download goes.
-extension PodcastPlayback on PodcastRepository {
+mixin _PodcastPlayback {
+  AppDatabase get _db;
+  Future<PodcastEpisode?> episodeById(int id);
+  Future<Podcast?> byId(int id);
+  Future<void> setTrackId(int episodeId, int? trackId);
+
   /// Where a not downloaded episode streams from: the audio address, or the stream key of
   /// a YouTube Music one; null when there is none (not an http(s) address).
   String? remotePathOf(Podcast podcast, PodcastEpisode e) {

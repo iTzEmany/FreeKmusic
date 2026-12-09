@@ -33,9 +33,10 @@ class EpisodeRow {
 
 /// Subscriptions and their episodes. Downloaded episodes also live in
 /// `tracks` (kind 1); this class never touches music.
-class PodcastRepository {
+class PodcastRepository with _PodcastPlayback {
   PodcastRepository(this._db);
 
+  @override
   final AppDatabase _db;
 
   /// Saves a podcast (or refreshes the one with the same address) and its
@@ -282,6 +283,7 @@ class PodcastRepository {
     ];
   }
 
+  @override
   Future<Podcast?> byId(int id) => (_db.select(
     _db.podcasts,
   )..where((p) => p.id.equals(id))).getSingleOrNull();
@@ -369,6 +371,7 @@ class PodcastRepository {
     );
   }
 
+  @override
   Future<PodcastEpisode?> episodeById(int id) => (_db.select(
     _db.podcastEpisodes,
   )..where((e) => e.id.equals(id))).getSingleOrNull();
@@ -416,6 +419,7 @@ class PodcastRepository {
       );
 
   /// Links an episode to its downloaded track (null = no longer downloaded).
+  @override
   Future<void> setTrackId(int episodeId, int? trackId) =>
       (_db.update(_db.podcastEpisodes)..where((e) => e.id.equals(episodeId)))
           .write(PodcastEpisodesCompanion(trackId: Value(trackId)));
