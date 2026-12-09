@@ -9,7 +9,7 @@ import 'jam_ui_models.dart';
 /// another device, and the controller as [SpeakerJam] sees it ([SpeakerJamPort]).
 class JamSpeaker implements SpeakerJamPort {
   JamSpeaker(this._state, this._setState, this._host, this._announce, this._ownId, this._deviceName, this._send, this._teardown,
-      this._end);
+      this._end, this._open, this._closeSilently);
 
   final JamUiState Function() _state;
   final void Function(JamUiState) _setState;
@@ -21,6 +21,9 @@ class JamSpeaker implements SpeakerJamPort {
   final Future<JamError?> Function(JamCommand) _send;
   final Future<void> Function() _teardown;
   final Future<void> Function() _end;
+  // The controller's own (overridable) methods: the port goes through them.
+  final Future<bool> Function() _open;
+  final Future<void> Function() _closeSilently;
 
   /// The speaker's Jam waits for its first guest: only the announcement is up and the
   /// player, the UI and the service are untouched (R-111).
@@ -126,9 +129,9 @@ class JamSpeaker implements SpeakerJamPort {
   @override
   Stream<void> get changes => _changes.stream;
   @override
-  Future<bool> open() => openSpeakerJam();
+  Future<bool> open() => _open();
   @override
-  Future<void> closeSilently() => closeSpeakerJamSilently();
+  Future<void> closeSilently() => _closeSilently();
   @override
   Future<void> send(JamCommand cmd) async {
     final e = await _send(cmd);
