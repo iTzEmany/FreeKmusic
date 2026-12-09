@@ -8,12 +8,14 @@ Tutto ciò che sta su disco: database drift/SQLite, scansione delle cartelle, ta
 
 | Cosa | Dove |
 |---|---|
-| Tabelle (31) | `lib/data/db/tables.dart` |
+| Tabelle (31) | `lib/data/db/tables/<area>.dart` (`tables.dart` è un barrel) |
 | DB, `kSchemaVersion`, `onUpgrade` | `lib/data/db/app_database.dart` |
 | Tipi di brano | `lib/data/repositories/track_kinds.dart` (`kMusicKind`, `kEpisodeKind`, `kStreamKind`, `listenKinds`, `isRemoteEpisodePath`, `isHttpAddress`) |
 | Brani | `lib/data/repositories/track_repository.dart` (letture e query: `byPath`, `watchTracks`, `watchByRules`, `getById`...); le scritture stanno in file a parte, ognuno con il suo provider in `database_providers.dart` (D-984): `stream_row_repository.dart` (`StreamRowRepository`: righe ombra `kind = 2`, `upsertStreamRow`, `saveStream`, `ingestStream`, `mergeStreamRow`, `rekeyStream`, `promoteStreamRow`, `demoteToStream`, `deleteUnplayedStreamRows`), `lyrics_repository.dart` (`LyricsRepository`: testi, strumentale, curiosità), `cover_rows_repository.dart` (`CoverRowsRepository`: copertine automatiche e scelte a mano, `settleMovedCover`), `track_write_repository.dart` (`TrackWriteRepository`: `upsertBatch`, `markMissing`, `setFavoriteMany`, `setIgnored`, `deleteTracks`, `applyReceivedMeta`, contatori e lunghezze) |
 | Playlist | `playlist_repository.dart` (`watchAll`, `watchTracks`, `addTracks`, `addStreamTracks`, `idByUuid`, `uuidOf`, `nameTaken`), `playlist_sync_repository.dart`, `hidden_playlists.dart` |
 | Smart playlist | `smart_playlist_repository`, regole in `lib/services/library/rules/` (`rule_ast`, `rule_parser`, `rule_sql`, `rule_rewrite`, `rule_country`) |
+| Tabelle per area (208.4) | `lib/data/db/tables/`: `library.dart` (Tracks, Folders, Playlists, PlaylistTracks, Plays, SmartPlaylists, UserTags, TrackTags, TrackCredits, TrackGenres, TrackEnrich, TrackUserMarks, NotDuplicatePairs), `imports.dart` (PlaylistImports, PlaylistImportItems), `podcasts.dart` (Podcasts, PodcastEpisodes, RadioStations), `artists.dart` (ArtistInfos, FollowedArtists, ArtistReleases, ArtistLookups, ArtistCountries, ArtistAliases, FavoriteCollections, ArtistNotSame), `system_data.dart` (tombstone, ActivityLogRows, OfflineFiles, DeviceInventories, DeviceTracks); `tables.dart` le riesporta tutte |
+| Parti spostate (208.4) | `podcast_playback.dart` (mixin di `PodcastRepository`: righe in streaming degli episodi), `playlist_sync_texts.dart` (mixin di `PlaylistSyncRepository`: testi, ascolti, tag) |
 | Altri repository | `data/repositories/`: `folder_`, `import_`, `podcast_`, `radio_`, `release_`, `follow_`, `credits_`, `track_genre_`, `play_history_`, `activity_log_`, `duplicate_`, `artist_*`, `tag_`, e le query (`library_queries`, `library_search`, `smart_search`, `stats_queries`, `home_sections`, `filter_counts_`, `review_queries`, `memory_queries`) |
 | Scanner | `lib/services/scanner/library_scanner.dart` |
 | Tag | `lib/services/tags/`: `TagReader` (`audio_metadata_tag_reader`), `TagWriter` (`metadata_god_tag_writer`), `SafeTagWriter`, `TagBackupStore`, `fingerprinter`, `mp3_length(_fix)`, `genre_reread` |
@@ -213,7 +215,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 
 ## Come si estende
 
-- **Nuova colonna o tabella**: `tables.dart`, registrare in `@DriftDatabase`, alzare `kSchemaVersion`, aggiungere `if (from < N)` (controllare l'esistenza della colonna se il passo può ripetersi), build_runner, test di migrazione in `test/data`.
+- **Nuova colonna o tabella**: `lib/data/db/tables/<area>.dart` (non il barrel `tables.dart`), registrare in `@DriftDatabase`, alzare `kSchemaVersion`, aggiungere `if (from < N)` (controllare l'esistenza della colonna se il passo può ripetersi), build_runner, test di migrazione in `test/data`.
 - **Nuovo dato nel backup**: aggiungerlo a `UserData` (`collectUserData`, `mergeUserData`), trattare l'assenza come vuoto, e se è legato al dispositivo aggiungere la chiave a `kDeviceBoundKeys`.
 - **Nuova impostazione**: campo in `AppSettings` (`copyWith`), lettura/scrittura in `SettingsStore`, stringhe ARB nelle 6 lingue.
 - **Nuovo campo di regola smart**: `RuleField` in `rule_ast.dart`, `rule_parser.dart`, `rule_sql.dart`; la ricerca lo eredita.

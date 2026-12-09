@@ -30,7 +30,7 @@ Codice: `lib/data/settings/settings_store.dart` (`readSettings` 103 righe, `writ
   - Passi: un file per commit; `build_runner` e diff generato = vuoto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/data test/services/backup` + `flutter analyze`
   - Fatto quando: tutti ≤ 600; schema identico (test di uguaglianza).
-- [ ] 208.5 Documento d'area (F-203, F-210)
+- [x] 208.5 Documento d'area (F-203, F-210)
   - File: `../architettura/libreria-e-dati.md` (mappa dei repository).
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: allineato.
