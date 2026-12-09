@@ -42,6 +42,7 @@ class _Remote extends LanClient {
     int port,
     String pin, {
     cancel,
+    tlsPort,
   }) async => [
     for (var i = 1; i <= 3; i++)
       RemoteTrack(

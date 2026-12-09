@@ -46,4 +46,4 @@ Codice: `lib/ui/theme/` (`CcDims`, `CcMotion`, `CcTiming`), `dialogs/` e caricam
 Guardare l'editor dei temi e quello delle playlist intelligenti sul telefono.
 
 ## Note di deviazione
-(vuoto)
+- Ricezione manuale (Redmi, scorrimento iniziale): «Scarica selezionati» resta sotto il mini-player, il tocco apre il player (visto nel passo 206).

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:path/path.dart' as p;
 
 import '../core/app_log.dart';
@@ -154,6 +155,31 @@ Future<Folder> libraryFolderFor(FolderRepository repo, String dir, String librar
   return repo.add(library);
 }
 
+
+/// Where received files are written: Android 11+ refuses the public folder, so the work folder.
+Future<Directory> receiveDir(String publicBase) async {
+  final through = await publishesToMediaStore();
+  final dir = Directory(p.join(through ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
+  // Once per session and folder (a leftover `.part` never completes); a failed sweep is not cached, the next receive retries.
+  await (_staleReceive[dir.path] ??= dir.create(recursive: true).then(removeStalePartFiles)).onError<Object>((e, st) { _staleReceive.remove(dir.path); Error.throwWithStackTrace(e, st); });
+  return dir;
+}
+
+final _staleReceive = <String, Future<void>>{};
+
+/// Publishes a received file (a no-op below Android 11); a refused publish drops the work copy.
+Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String path) async {
+  try {
+    return await read(mediaPublisherProvider).publish(path);
+  } on Object {
+    try {
+      await File(path).delete();
+    } on FileSystemException catch (e, st) {
+      AppLog.w('work copy not removed: $path', e, st);
+    }
+    rethrow;
+  }
+}
 
 /// Any `.part` found before the first download of a session belongs to a
 /// download that was interrupted (app killed) and will never be completed.

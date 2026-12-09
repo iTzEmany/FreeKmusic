@@ -1,114 +1,57 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show AppLifecycleState, Locale;
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
-import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
-import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart' show Handler;
 import 'package:permission_handler/permission_handler.dart';
 
 import '../core/app_log.dart';
 import '../data/db/app_database.dart';
-import 'device_inventory_providers.dart';
-import '../data/repositories/playlist_sync_repository.dart';
 import '../services/jam/jam_host.dart';
 import 'jam_gate_providers.dart';
 import '../services/share/device_identity.dart';
 import '../services/share/discovery.dart';
-import '../data/backup/user_data.dart' show TrackRef;
-import '../services/share/lan_client.dart';
 import '../l10n/app_localizations.dart';
 import '../services/share/offers.dart';
 import '../services/share/playlist_parts.dart';
-import '../services/share/received_playlist.dart';
-import '../services/share/received_meta.dart';
 import '../services/share/pairing.dart';
 import '../services/share/pairing_client.dart';
 import '../services/share/continue_leases.dart';
+import 'hub_notices.dart';
+import 'hub_routes.dart';
+import 'hub_offers.dart';
+import 'hub_pairing.dart';
+import 'hub_sending.dart';
+import 'hub_sync.dart';
+import 'send_outcome.dart';
+export 'send_outcome.dart';
+import 'share_hub_state.dart';
+export 'share_hub_state.dart';
+import '../services/share/hub_server.dart';
+import '../services/share/lease_sweep.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/move_manifest.dart';
 import '../services/share/move_routes.dart';
-import '../services/share/sync_client.dart';
 import '../core/app_info.dart';
 import '../core/constants.dart' show kEnableYoutube;
 import 'backup_providers.dart';
 import 'podcast_providers.dart' show podcastsDirProvider;
-import '../services/share/sync_routes.dart';
 import '../data/sync/playlist_sync.dart';
-import '../data/sync/settings_sync.dart';
 import '../services/share/trusted_devices.dart';
 import '../services/share/share_notifier.dart';
 import '../core/paths.dart';
-import '../services/files/media_publisher.dart';
 import '../core/platform.dart';
 import 'database_providers.dart';
 import 'desktop_notifier_providers.dart';
-import 'online_providers.dart' show afterReceive, creditsRepositoryProvider;
-import 'library_providers.dart';
 import 'settings_providers.dart';
+import 'youtube_providers.dart' show downloadIndexProvider, publishReceived, receiveDir, resolveDownloadFolder;
+export 'youtube_providers.dart' show publishReceived, receiveDir;
+import 'library_providers.dart';
+import 'online_providers.dart' show afterReceive, creditsRepositoryProvider;
 import 'share_providers.dart';
-import 'youtube_providers.dart';
 import 'startup_providers.dart';
-
-class ShareHubState {
-  const ShareHubState({
-    this.active = false,
-    this.peers = const [],
-    this.incoming = const [],
-    this.outgoing = const [],
-    this.error,
-  });
-
-  final bool active;
-  final List<Peer> peers;
-  final List<IncomingOffer> incoming;
-  final List<OutgoingOffer> outgoing;
-  final LanError? error;
-
-  ShareHubState copyWith({
-    bool? active,
-    List<Peer>? peers,
-    List<IncomingOffer>? incoming,
-    List<OutgoingOffer>? outgoing,
-    LanError? error,
-    bool clearError = false,
-  }) => ShareHubState(
-    active: active ?? this.active,
-    peers: peers ?? this.peers,
-    incoming: incoming ?? this.incoming,
-    outgoing: outgoing ?? this.outgoing,
-    error: clearError ? null : (error ?? this.error),
-  );
-}
-
-/// Where received files are written: Android 11+ refuses the public folder, so the work folder.
-Future<Directory> receiveDir(String publicBase) async {
-  final through = await publishesToMediaStore();
-  final dir = Directory(p.join(through ? (await downloadWorkDir()).path : publicBase, 'Ricevuti'));
-  // Once per session and folder (a leftover `.part` never completes); a failed sweep is not cached, the next receive retries.
-  await (_staleReceive[dir.path] ??= dir.create(recursive: true).then(removeStalePartFiles)).onError<Object>((e, st) { _staleReceive.remove(dir.path); Error.throwWithStackTrace(e, st); });
-  return dir;
-}
-
-final _staleReceive = <String, Future<void>>{};
-
-/// Publishes a received file (a no-op below Android 11); a refused publish drops the work copy.
-Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String path) async {
-  try {
-    return await read(mediaPublisherProvider).publish(path);
-  } on Object {
-    try {
-      await File(path).delete();
-    } on FileSystemException catch (e, st) {
-      AppLog.w('work copy not removed: $path', e, st);
-    }
-    rethrow;
-  }
-}
 
 /// Owns the offer endpoint and the discovery beacon. It runs while someone
 /// needs it (Share screen open, "receive from LAN" on) or an outgoing offer
@@ -116,8 +59,6 @@ Future<String> publishReceived(T Function<T>(ProviderListenable<T>) read, String
 class ShareHubNotifier extends Notifier<ShareHubState> {
   OfferService? _service;
   DeviceIdentity? _identity;
-  PairingServer? _pairing;
-  final _pairRequests = StreamController<PairRequest>.broadcast();
   OfferNode? _node;
   JamHost? _jam;
   LanDiscovery? _discovery;
@@ -144,21 +85,17 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   Timer? _sweep;
   int _users = 0;
   bool _starting = false;
-  final _cancels = <String, CancelToken>{};
   late final _parts = PlaylistParts(accept: accept, decline: decline);
-  final _newIncoming = StreamController<IncomingOffer>.broadcast();
-  final _notified = <String>{}; // offers currently shown as notifications
 
-  final _newJamRequests = StreamController<JamRequest>.broadcast();
 
   /// New pending offers (the shell turns them into a dialog).
-  Stream<IncomingOffer> get newIncoming => _newIncoming.stream;
+  Stream<IncomingOffer> get newIncoming => _notices.newIncoming;
 
   /// Someone asked to pair: show the PIN and their fingerprint (see `acceptPairing`).
-  Stream<PairRequest> get pairRequests => _pairRequests.stream;
+  Stream<PairRequest> get pairRequests => _pairing.requests;
 
   /// New Jam requests (dialog in the foreground, notification otherwise).
-  Stream<JamRequest> get newJamRequests => _newJamRequests.stream;
+  Stream<JamRequest> get newJamRequests => _notices.newJamRequests;
 
   /// Jam protocol endpoint of this device; null while the hub is stopped.
   JamHost? get jamHost => _jam;
@@ -206,38 +143,92 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     return _platform.stopService();
   }
 
-  /// Name of the device fetching files from this one (172.2), null when none does; '' when it is unknown (the
-  /// receiving text stays, but the node is kept up).
-  String? _sharingWith;
-  Timer? _leaseSweep;
-  bool _revokingAll = false;
+  late final _server = HubServer(
+    mounted: () => ref.mounted,
+    appSupport: appSupportDir,
+    identityLoaded: (identity) {
+      ref.read(lanClientProvider).identity = identity;
+      _identity = identity;
+    },
+  );
 
-  /// Lease expiry has no event: look every minute while one is live.
-  void _onLeaseGranted() {
-    if (!ref.mounted) return;
-    _leaseSweep ??= Timer.periodic(const Duration(minutes: 1), (_) => _onLeasesRevoked());
-  }
+  late final _pairing = HubPairing(
+    trusted: () => ref.read(trustedDevicesProvider),
+    addTrusted: (d) => ref.read(trustedDevicesProvider.notifier).add(d),
+    lan: () => ref.read(lanClientProvider),
+    ensureRunning: _ensureRunning,
+    identity: () => _identity,
+    service: () => _service,
+  );
 
-  void _onLeaseServed(String id) {
-    if (!ref.mounted || _sharingWith != null) return;
-    final fp = leases.peerOf(id);
-    final d = fp == null ? null : ref.read(trustedDevicesProvider).byFingerprint(fp);
-    final peer = d == null ? null : _peerOf(d.id)?.name;
-    _sharingWith = d?.name ?? peer ?? '';
-    unawaited(_restoreService());
-  }
+  late final _sync = HubSync(
+    read: ref.read,
+    lan: lanClientProvider,
+    trusted: trustedDevicesProvider,
+    downloadIndex: downloadIndexProvider.future,
+    ensureRunning: _ensureRunning,
+    peerOf: _peerOf,
+    node: () => _node,
+    sendOffer: sendOffer,
+  );
 
-  /// A lease was revoked or expired: with none left, the sharing notice goes and the hub may idle-stop.
-  void _onLeasesRevoked() {
-    if (_revokingAll || !ref.mounted || !leases.isEmpty) return;
-    _leaseSweep?.cancel();
-    _leaseSweep = null;
-    if (_sharingWith != null) {
-      _sharingWith = null;
-      unawaited(_restoreService());
-    }
-    _maybeStop();
-  }
+  late final _notices = HubNotices(
+    platform: () => _platform,
+    l10n: () => _l10n,
+    desktop: () => ref.read(desktopNotifierProvider),
+    jam: () => _jam,
+    service: () => _service,
+    onJamAction: () => onJamAction,
+    acceptOffer: accept,
+    declineOffer: decline,
+  );
+
+  late final _sending = HubSending(
+    ensureRunning: _ensureRunning,
+    service: () => _service,
+    node: () => _node,
+    lan: () => ref.read(lanClientProvider),
+    pinOf: _pairing.pinOf,
+    entries: (tracks, withShadow) async {
+      final b = await buildShareEntriesCounted(ref, tracks, withShadow: withShadow);
+      return (entries: b.entries, missing: b.missing, unsupported: b.unsupported, shadow: b.shadow);
+    },
+    publish: _publish,
+    failed: (e) => state = state.copyWith(error: e),
+  );
+
+  late final _offers = HubOffers(
+    read: ref.read,
+    lan: () => ref.read(lanClientProvider),
+    covers: coverStoreProvider,
+    scanner: libraryScannerProvider,
+    credits: creditsRepositoryProvider,
+    downloadIndex: downloadIndexProvider.future,
+    downloadFolder: resolveDownloadFolder,
+    receiveDir: receiveDir,
+    publishReceived: (path) => publishReceived(ref.read, path),
+    afterReceive: (id) => afterReceive(ref.read, id),
+    pinOf: _pairing.pinOf,
+    parts: _parts,
+    notify: () => _service?.notify(),
+    failed: (e) => state = state.copyWith(error: e),
+  );
+
+  late final _lease = LeaseSweep(
+    mounted: () => ref.mounted,
+    nameOf: (fp) {
+      final d = fp == null ? null : ref.read(trustedDevicesProvider).byFingerprint(fp);
+      final peer = d == null ? null : _peerOf(d.id)?.name;
+      return d?.name ?? peer ?? '';
+    },
+    noticeChanged: () => unawaited(_restoreService()),
+    idle: _maybeStop,
+  );
+
+  /// Files this device lets an arrival fetch over the LAN (`/continue/<lease>/file/<n>`).
+  ContinueLeases get leases => _lease.leases;
+
+  String? get _sharingWith => _lease.sharingWith;
 
   Future<void> _startReceiveService() {
     final l = _l10n;
@@ -276,7 +267,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   ShareHubState build() {
     ref.onDispose(_teardown);
     final platform = ref.read(shareNotifierProvider);
-    platform.onOfferAction = _onNotificationAction;
+    platform.onOfferAction = _notices.onAction;
     platform.onDisableReceive = () {
       if (_jamHeld) {
         onJamEnd?.call();
@@ -290,7 +281,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           .read(settingsProvider.notifier)
           .update((s) => s.copyWith(receiveFromLan: false));
     };
-    platform.onAppResumed = _onResume;
+    platform.onAppResumed = _notices.onResume;
     ref.listen(
       settingsProvider.select((s) => s.receiveFromLan),
       (_, on) => _applyReceiveSetting(on),
@@ -324,95 +315,6 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     } else {
       await _restoreService();
       _maybeStop();
-    }
-  }
-
-  void _onNotificationAction(String offerId, bool accept) {
-    final req = _jam?.requests[offerId];
-    if (req != null) {
-      _notified.remove(offerId);
-      onJamAction?.call(req, accept);
-      return;
-    }
-    final o = _service?.incoming[offerId];
-    if (o == null || o.status != OfferStatus.pending) return;
-    _notified.remove(offerId);
-    accept ? this.accept(o) : decline(o);
-  }
-
-  void _onResume() {
-    // Offers that arrived while in the background become a normal dialog.
-    for (final id in _notified.toList()) {
-      final o = _service?.incoming[id];
-      _platform.clearOffer(id);
-      if (o != null && o.status == OfferStatus.pending) _newIncoming.add(o);
-      final r = _jam?.requests[id];
-      if (r != null && r.status == JamRequestStatus.pending) {
-        _newJamRequests.add(r);
-      }
-    }
-    _notified.clear();
-  }
-
-  Future<void> _surfaceIncoming(IncomingOffer o) async {
-    final l = _l10n;
-    final title = o.trusted ? l.incomingTrustedTitle(o.fromName) : l.incomingTitle(o.fromName);
-    final mb = (o.totalBytes / 1048576).toStringAsFixed(1);
-    final body = o.items.isEmpty && o.streams.isNotEmpty
-        ? l.incomingStreams(o.streams.length)
-        : l.incomingBody(o.items.length, mb);
-    // The computer (D-874): the dialog is queued below; a window not in front also gets a system notice.
-    final desktop = ref.read(desktopNotifierProvider);
-    if (desktop != null && SchedulerBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-      desktop.show(title: title, body: body).ignore(); // never throws
-    }
-    if (await _platform.isForeground()) {
-      _newIncoming.add(o);
-      return;
-    }
-    _notified.add(o.offerId);
-    _platform.showOffer(
-      offerId: o.offerId,
-      title: title,
-      body: body,
-      accept: l.accept,
-      decline: l.decline,
-    );
-  }
-
-  Future<void> _surfaceJamRequest(JamRequest r) async {
-    if (await _platform.isForeground()) {
-      _newJamRequests.add(r);
-      return;
-    }
-    final l = _l10n;
-    _notified.add(r.id);
-    _platform.showOffer(
-      offerId: r.id,
-      title: l.jamIncomingTitle(r.fromName),
-      body: l.jamIncomingBody,
-      accept: l.accept,
-      decline: l.decline,
-    );
-  }
-
-  void _clearStaleNotifications() {
-    final s = _service;
-    if (s == null) return;
-    for (final id in _notified.toList()) {
-      final r = _jam?.requests[id];
-      if (r != null) {
-        if (r.status != JamRequestStatus.pending) {
-          _notified.remove(id);
-          _platform.clearOffer(id);
-        }
-        continue;
-      }
-      final o = s.incoming[id];
-      if (o == null || o.status != OfferStatus.pending) {
-        _notified.remove(id);
-        _platform.clearOffer(id);
-      }
     }
   }
 
@@ -450,7 +352,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
                 unawaited(accept(o));
                 return;
               }
-              _surfaceIncoming(o);
+              _notices.surfaceIncoming(o);
             };
       final gate = ref.read(jamGateProvider);
       await gate.ready;
@@ -459,53 +361,33 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         deviceName: service.deviceName,
         gate: gate,
       )
-        ..onRequest = _surfaceJamRequest
+        ..onRequest = _notices.surfaceJamRequest
         ..onAutoAccept = (r) => onJamAction?.call(r, true);
-      // HTTPS needs the device identity; without it (it could not be made) the
-      // hub runs plain HTTP as before (R59).
-      DeviceIdentity? identity;
-      try {
-        identity = await DeviceIdentity.loadOrCreate(Directory(await appSupportDir()));
-        if (identity.regenerated) {
-          AppLog.w('device identity was remade: paired devices must pair again');
-        }
-      } on Object catch (e, st) {
-        AppLog.w('no device identity: plain HTTP only', e, st);
-      }
-      ref.read(lanClientProvider).identity = identity;
-      _identity = identity;
-      final node = OfferNode(
-        service,
+      final running = await _server.start(
+        service: service,
+        disposeJam: jam.dispose,
         extraRoutes: {
           '/jam': jam.buildRouter().call,
           '/continue': buildContinueFileRouter(leases),
           '/move': moveServer.fileRouter,
         },
-        identity: identity,
-        secureRoutes: identity == null ? const {} : _secureRoutes(identity, service),
+        secureRoutes: (identity) => _secureRoutes(identity, service),
+        speakerJamName: () => _speakerJamName,
+        speakerJamRid: () => _speakerJamRid,
       );
-      final port = await node.start();
-      final discovery = LanDiscovery(
-        deviceId: service.deviceId,
-        deviceName: service.deviceName,
-      );
-      discovery.speakerJamName = _speakerJamName;
-      discovery.speakerJamRid = _speakerJamRid;
-      await discovery.start(port, tlsPort: node.tlsPort);
-      if (!ref.mounted) {
-        await discovery.dispose();
-        await node.stop();
-        service.dispose();
-        jam.dispose();
-        return;
-      }
+      if (running == null) return;
+      final discovery = running.discovery;
       _jam = jam;
       _service = service;
-      _node = node;
+      _node = running.node;
       _discovery = discovery;
+      // A Jam started after the beacon was built and before _discovery was set would be lost otherwise.
+      discovery
+        ..speakerJamName = _speakerJamName
+        ..speakerJamRid = _speakerJamRid;
       _peerSub = discovery.peers.listen((_) => _publish());
       _changeSub = service.changes.listen((_) {
-        _clearStaleNotifications();
+        _notices.clearStale();
         _publish();
         _maybeStop();
       });
@@ -539,7 +421,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   bool get _busy {
     final s = _service;
     if (s == null) return false;
-    return s.hasOpenOutgoing || _cancels.isNotEmpty || (_jam?.hosting ?? false) || _sharingWith != null || leases.hasPending; // a fresh lease nobody fetched from yet holds the hub up for kContinueFirstFetch
+    return s.hasOpenOutgoing || _offers.cancels.isNotEmpty || (_jam?.hosting ?? false) || _sharingWith != null || leases.hasPending; // a fresh lease nobody fetched from yet holds the hub up for kContinueFirstFetch
   }
 
   void _maybeStop() {
@@ -556,15 +438,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   /// Stops sockets and timers; safe to call from `onDispose` (touches no state).
   Future<void> _teardown() async {
-    _leaseSweep?.cancel();
-    _leaseSweep = null;
-    _sharingWith = null;
-    _revokingAll = true; // the revoke callback must not start a second teardown
-    try {
-      leases.revokeAll();
-    } finally {
-      _revokingAll = false;
-    }
+    _lease.reset(); // the revoke callback must not start a second teardown
     _sweep?.cancel();
     _sweep = null;
     await _peerSub?.cancel();
@@ -582,286 +456,21 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     _service = null;
   }
 
-  /// The fingerprint saved for a paired device, null if [id] is not paired.
-  String? _pinOf(String id) => ref.read(trustedDevicesProvider).byId(id)?.fingerprint;
-
   // ---- sending -------------------------------------------------------------
 
   /// Sends an offer (metadata only) to [peer]; the outcome says what travelled and what was dropped.
   /// With [playlistName] [tracks] are a playlist in order: it arrives as a playlist (D-760), shadow rows
   /// included (D-761), and over 500 tracks as several offers with the same key (D-762).
-  Future<SendOutcome> sendOffer(Peer peer, List<Track> tracks, {String? playlistName}) async {
-    await _ensureRunning();
-    final service = _service;
-    final node = _node;
-    if (service == null || node == null || node.port == null) return SendOutcome.unreachable(tracks.length);
-    final built = await buildShareEntriesCounted(ref, tracks, withShadow: playlistName != null);
-    final entries = built.entries;
-    var sent = 0, refused = 0;
-    SendOutcome outcome(SendStatus s) => SendOutcome(
-      s,
-      total: tracks.length,
-      sent: sent,
-      missing: built.missing,
-      unsupported: built.unsupported + refused,
-      shadow: built.shadow,
-    );
-    if (entries.isEmpty) return outcome(SendStatus.nothingToSend);
-    final parts = playlistName == null ? [entries] : splitParts(entries);
-    // The receiver refuses a longer name (and then the offer would arrive as loose tracks).
-    final name = playlistName != null && playlistName.length > 200 ? playlistName.substring(0, 200) : playlistName;
-    final key = newToken();
-    for (var i = 0; i < parts.length; i++) {
-      final offer = service.createOutgoing(
-        toId: peer.id,
-        toName: peer.name,
-        entries: parts[i],
-        playlist: name == null ? null : (key: key, name: name, part: i + 1, parts: parts.length),
-      );
-      final payload = service.offerPayload(offer, node.port!, tlsPort: node.tlsPort);
-      try {
-        await ref
-            .read(lanClientProvider)
-            .sendOffer(
-              peer.host,
-              peer.port,
-              payload,
-              tlsPort: peer.tlsPort,
-              pin: _pinOf(peer.id),
-            );
-        sent += parts[i].length;
-      } on LanException catch (e) {
-        // An older receiver answers 400 to a part of only unsaved rows (nothing it can read): the part is
-        // unsupported there, the next ones may still go.
-        if (e.error == LanError.failed && (payload['items'] as List).isEmpty && !payload.containsKey('streams')) {
-          AppLog.w('send offer to ${peer.name}: part ${i + 1} refused (shadow rows only)', e);
-          offer.status = OfferStatus.failed;
-          refused += parts[i].length;
-          service.notify();
-          continue;
-        }
-        AppLog.w('send offer to ${peer.name} failed', e);
-        offer.status = OfferStatus.failed;
-        state = state.copyWith(error: e.error);
-        service.notify();
-        // The parts already out stay: the receiver gets them as a shorter playlist.
-        break;
-      }
-    }
-    _publish();
-    return outcome(sent > 0 || refused > 0 ? SendStatus.sent : SendStatus.unreachable);
-  }
+  Future<SendOutcome> sendOffer(Peer peer, List<Track> tracks, {String? playlistName}) =>
+      _sending.sendOffer(peer, tracks, playlistName: playlistName);
 
-  Future<void> cancelOutgoing(OutgoingOffer offer, Peer? peer) async {
-    if (!offer.open) return;
-    offer.status = OfferStatus.cancelled;
-    _service?.notify();
-    if (peer != null) {
-      try {
-        await ref
-            .read(lanClientProvider)
-            .offerAction(
-              peer.host,
-              peer.port,
-              offer.offerId,
-              'cancel',
-              offer.token,
-              tlsPort: peer.tlsPort,
-              pin: _pinOf(peer.id),
-            );
-      } on LanException {
-        // The receiver may be gone; the offer is closed on our side anyway.
-      }
-    }
-  }
+  Future<void> cancelOutgoing(OutgoingOffer offer, Peer? peer) => _sending.cancelOutgoing(offer, peer);
 
   // ---- receiving -----------------------------------------------------------
 
-  Future<void> decline(IncomingOffer o) async {
-    o.status = OfferStatus.declined;
-    _parts.firstDone(o, ok: false);
-    _service?.notify();
-    try {
-      await ref
-          .read(lanClientProvider)
-          .offerAction(o.fromHost, o.fromPort, o.offerId, 'decline', o.token,
-              tlsPort: o.fromTlsPort, pin: _pinOf(o.fromId));
-    } on LanException catch (e) {
-      AppLog.w('decline not delivered: $e');
-    }
-  }
+  Future<void> decline(IncomingOffer o) => _offers.decline(o);
 
-  Future<void> accept(IncomingOffer o) async {
-    if (o.status != OfferStatus.pending) return;
-    final client = ref.read(lanClientProvider);
-    try {
-      await client.offerAction(
-        o.fromHost,
-        o.fromPort,
-        o.offerId,
-        'accept',
-        o.token,
-        tlsPort: o.fromTlsPort,
-        pin: _pinOf(o.fromId),
-      );
-    } on LanException catch (e) {
-      AppLog.w('offer accept failed: $e');
-      o.status = OfferStatus.failed;
-      state = state.copyWith(error: e.error);
-      _service?.notify();
-      _parts.firstDone(o, ok: false);
-      return;
-    }
-    o.status = OfferStatus.accepted;
-    _parts.answered(o);
-    _service?.notify();
-    final cancel = _cancels[o.offerId] = CancelToken();
-    final saved = <String>[];
-    final savedItems = <String, OfferItem>{};
-    var reached = false;
-    var doneSent = false;
-    try {
-      // Only files need a folder: an offer of streams alone saves rows.
-      final base = o.items.isEmpty
-          ? null
-          : await resolveDownloadFolder(
-              ref.read(folderRepositoryProvider),
-              location: ref.read(settingsProvider).downloadLocation,
-            );
-      if (base == null && o.items.isNotEmpty) {
-        AppLog.w('offer: no destination folder');
-        throw const LanException(LanError.failed);
-      }
-      // Android 11+: scoped storage refuses files straight in Music, so receive in the work folder and publish.
-      final out = base == null ? Directory('') : await receiveDir(base.$1.path); // streams only: no folder (an empty path = the cwd)
-      Object? failure;
-      StackTrace? failureSt;
-      try {
-      for (final item in o.items) {
-        if (cancel.isCancelled) break;
-        await for (final e in client.downloadOfferItem(
-          o.fromHost,
-          o.fromPort,
-          o.offerId,
-          o.token,
-          item,
-          out,
-          cancel: cancel,
-        )) {
-          if (e.path != null) {
-            final path = await publishReceived(ref.read, e.path!);
-            saved.add(path);
-            savedItems[path] = item;
-          } else if (e.fraction - o.fileProgress >= 0.02) {
-            o.fileProgress = e.fraction; // throttled: each notify republishes the hub state
-            _service?.notify();
-          }
-        }
-        o.fileProgress = 0;
-        o.received++;
-        _service?.notify();
-      }
-      } on Object catch (e, st) {
-        // Files already published still get their row and tags; the offer fails after that.
-        failure = e;
-        failureSt = st; o.fileProgress = 0;
-      }
-      if (saved.isNotEmpty && base != null) {
-        await ref
-            .read(libraryScannerProvider)
-            .scanFiles(base.$2, saved)
-            .drain<void>();
-        for (final entry in savedItems.entries) {
-          final item = entry.value;
-          await applyReceivedPackage(
-            ref.read(trackRepositoryProvider),
-            ref.read(coverStoreProvider),
-            entry.key,
-            item.meta,
-            credits: ref.read(creditsRepositoryProvider),
-            fetchCover: item.hasCover
-                ? () => client.downloadOfferCover(
-                      o.fromHost, o.fromPort, o.offerId, o.token, item.id)
-                : null,
-          );
-          final row =
-              await ref.read(trackRepositoryProvider).byPath(entry.key);
-          if (row != null) afterReceive(ref.read, row.id);
-        }
-      }
-      final pl = o.playlist;
-      var playlistOk = true;
-      // Shadow rows live only in the playlist (D-761): they are not saved to the library.
-      final saveable = [for (final s in o.streams) if (!s.shadow) s];
-      if (saveable.isNotEmpty && !cancel.isCancelled) {
-        final index = await ref.read(downloadIndexProvider.future);
-        await saveReceivedStreams(
-          ref.read(trackRepositoryProvider),
-          saveable,
-          hasFile: (r) => index.contains(r.id, source: r.source),
-          credits: ref.read(creditsRepositoryProvider),
-        );
-      }
-      // A failed offer writes no playlist: it would be missing songs.
-      if (pl != null && !cancel.isCancelled && failure == null) {
-        try {
-          final id = await writeReceivedPlaylist(
-            playlist: pl,
-            items: o.items,
-            streams: o.streams,
-            pathOfItem: {for (final e in savedItems.entries) e.value.id: e.key},
-            tracks: ref.read(trackRepositoryProvider),
-            playlists: ref.read(playlistRepositoryProvider),
-            resolver: await PlaylistSyncRepository(ref.read(databaseProvider)).resolver(),
-            credits: ref.read(creditsRepositoryProvider),
-            appendTo: _parts.playlistFor(o),
-          );
-          if (id != null) _parts.wrote(o, id);
-        } on Object catch (e, st) {
-          AppLog.w('received playlist not written', e, st);
-          playlistOk = false; state = state.copyWith(error: LanError.failed); // songs arrived, playlist did not: not «done»
-        }
-      }
-      if (failure != null) Error.throwWithStackTrace(failure, failureSt!);
-      reached = !cancel.isCancelled;
-      o.status = o.received == o.items.length && playlistOk ? OfferStatus.done : OfferStatus.failed;
-      doneSent = true;
-      try {
-        await client.offerAction(
-          o.fromHost,
-          o.fromPort,
-          o.offerId,
-          'done',
-          o.token,
-          tlsPort: o.fromTlsPort,
-          pin: _pinOf(o.fromId),
-        );
-      } on LanException {
-        // Informational only.
-      }
-    } on LanException catch (e) {
-      AppLog.w('offer download failed: $e');
-      o.status = OfferStatus.failed;
-      state = state.copyWith(error: e.error);
-    } on Object catch (e, st) {
-      // A disk or publish error must not leave the offer «accepted» forever.
-      AppLog.w('offer download failed: $e', e, st);
-      o.status = OfferStatus.failed;
-      state = state.copyWith(error: LanError.failed);
-      if (!doneSent) {
-        try {
-          await client.offerAction(o.fromHost, o.fromPort, o.offerId, 'done', o.token,
-              tlsPort: o.fromTlsPort, pin: _pinOf(o.fromId));
-        } on LanException {
-          // Informational only.
-        }
-      }
-    } finally {
-      _cancels.remove(o.offerId);
-      _parts.firstDone(o, ok: reached);
-      _service?.notify();
-    }
-  }
+  Future<void> accept(IncomingOffer o) => _offers.accept(o);
 
   void clearFinished() {
     final s = _service;
@@ -875,49 +484,15 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   }
 
   // ---- pairing and playlist sync (HTTPS only) ------------------------------
-  Map<String, Handler> _secureRoutes(DeviceIdentity identity, OfferService service) {
-    final pairing = PairingServer(
-      ownFingerprint: identity.fingerprint,
-      ownId: service.deviceId,
-      ownName: service.deviceName,
-    )
-      ..onRequest = _pairRequests.add
-      ..onPaired = (r) => ref.read(trustedDevicesProvider.notifier).add(TrustedDevice(
-            id: r.deviceId,
-            name: r.name,
-            fingerprint: r.fingerprint,
-            pairedAt: DateTime.now().millisecondsSinceEpoch,
-          ));
-    _pairing = pairing;
-    final sync = PlaylistSyncRepository(ref.read(databaseProvider));
-    return {
-      '/pair': pairing.buildRouter().call,
-      '/sync': buildSyncRouter(
-        export: sync.export,
-        exportInventory: sync.inventory,
-        exportFavorites: sync.favorites,
-        exportStreams: sync.streams,
-        exportTombstones: sync.tombstones,
-        exportSettings: () async => syncedSettings(ref.read(settingsProvider)),
-        // With the history off here nothing is sent: the listens of this device are not recorded, nor shared.
-        exportPlays: () async => ref.read(settingsProvider).recordHistory ? sync.plays() : const [],
-        exportTags: sync.tags,
-        exportTexts: sync.texts,
-        isTrusted: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp) != null,
-        isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
-        onWant: _offerWanted,
-      ).call,
-      '/continue': buildContinueRouter(
-        isMine: (fp) => ref.read(trustedDevicesProvider).byFingerprint(fp)?.mine ?? false,
-        jamActive: () => continueHost?.jamActive ?? false,
-        snapshot: ({leaseFor}) async => continueHost?.currentSnapshot(leaseFor: leaseFor),
-        now: () async => continueHost?.nowPlaying(),
-        onTake: (s, fp, host) => _host.acceptTake(s, fp, host),
-        onRelease: (fp) => _host.handleRelease(fp),
-      ),
-      '/move': moveServer.secureRouter,
-    };
-  }
+  Map<String, Handler> _secureRoutes(DeviceIdentity identity, OfferService service) => hubSecureRoutes(
+    read: ref.read,
+    trusted: () => ref.read(trustedDevicesProvider),
+    pairing: _pairing.serve(identity, service),
+    onWant: _sync.offerWanted,
+    continueHost: () => continueHost,
+    hostOf: () => _host,
+    move: moveServer.secureRouter,
+  );
 
   /// The person here answers «Mandare tutto a NAME?» (set by the move screens); without it the move is declined.
   Future<bool> Function(String deviceName)? onMoveConfirm;
@@ -957,205 +532,38 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   /// «Continua qui» of this device, registered by its controller; null until that exists.
   ContinueHost? continueHost;
 
-  /// Files this device lets an arrival fetch over the LAN (`/continue/<lease>/file/<n>`).
-  late final leases = ContinueLeases()
-    ..onServed = _onLeaseServed
-    ..onGranted = _onLeaseGranted
-    ..onRevoked = _onLeasesRevoked;
-
   ContinueHost get _host => continueHost ?? (throw const ContinueException(ContinueFailure.busy));
 
   /// The person here accepted (or refused) a pairing whose PIN was proven.
-  bool acceptPairing(PairRequest r) => _pairing?.accept(r.id) ?? false;
+  bool acceptPairing(PairRequest r) => _pairing.accept(r);
 
-  void rejectPairing(PairRequest r) => _pairing?.reject(r.id);
+  void rejectPairing(PairRequest r) => _pairing.reject(r);
 
   /// Our own fingerprint, for the pairing screens.
   String? get ownFingerprint => _identity?.fingerprint;
+
+  /// Pairs with [peer] (PIN typed here, shown there). Saves it as trusted.
+  Future<PairedPeer> pairWith(Peer peer, Future<String?> Function(String peerFingerprint, int? attemptsLeft) askPin) =>
+      _pairing.pairWith(peer, askPin);
+
+  /// Reads the playlists of the trusted [device] and plans what a sync does.
+  Future<SyncPlan> planPlaylistSync(TrustedDevice device) => _sync.planPlaylistSync(device);
+
+  /// Writes the playlists of [plan]; its collections only when [collections] (the user confirmed them). Returns
+  /// how many playlists were written.
+  Future<int> applyPlaylistSync(SyncPlan plan, {bool collections = false}) => _sync.applyPlaylistSync(plan, collections: collections);
+
+  /// Applies the settings of [plan] whose keys the user picked ([keys]): they have no date, so none is applied by itself.
+  void applySettingsSync(SyncPlan plan, Set<String> keys) => _sync.applySettingsSync(plan, keys);
+
+  /// «Chiedi i brani mancanti»: the other device offers us the tracks of [plan] that it has. Returns how many it found.
+  Future<int> askMissingTracks(TrustedDevice device, SyncPlan plan) => _sync.askMissingTracks(device, plan);
 
   Peer? _peerOf(String deviceId) {
     for (final p in state.peers) {
       if (p.id == deviceId) return p;
     }
     return null;
-  }
-
-  /// Pairs with [peer] (PIN typed here, shown there). Saves it as trusted.
-  Future<PairedPeer> pairWith(
-    Peer peer,
-    Future<String?> Function(String peerFingerprint, int? attemptsLeft) askPin,
-  ) async {
-    await _ensureRunning();
-    final identity = _identity, tls = peer.tlsPort, service = _service;
-    if (identity == null || tls == null || service == null) throw const PairingException(PairingError.failed);
-    final paired = await PairingClient(ref.read(lanClientProvider), identity).pair(
-      peer.host,
-      tls,
-      ownId: service.deviceId,
-      ownName: service.deviceName,
-      askPin: askPin,
-    );
-    ref.read(trustedDevicesProvider.notifier).add(TrustedDevice(
-          id: paired.id,
-          name: paired.name,
-          fingerprint: paired.fingerprint,
-          pairedAt: DateTime.now().millisecondsSinceEpoch,
-        ));
-    return paired;
-  }
-
-  /// Reads the playlists of the trusted [device] and plans what a sync does.
-  Future<SyncPlan> planPlaylistSync(TrustedDevice device) async {
-    await _ensureRunning();
-    final peer = _peerOf(device.id);
-    if (peer?.tlsPort == null) throw const SyncException(SyncError.unreachable);
-    final repo = PlaylistSyncRepository(ref.read(databaseProvider));
-    final client = SyncClient(ref.read(lanClientProvider));
-    final remote = await client.playlists(peer!.host, peer.tlsPort!, pin: device.fingerprint);
-    final resolver = await repo.resolver(caseInsensitive: Platform.isWindows);
-    final side = await client.collections(
-      peer.host,
-      peer.tlsPort!,
-      pin: device.fingerprint,
-      mine: device.mine,
-      keepTexts: (page) => repo.newTexts(page, resolver),
-    );
-    final inventory = device.mine ? await _fetchInventory(client, device, peer) : null;
-    final settings = ref.read(settingsProvider);
-    final index = await ref.read(downloadIndexProvider.future);
-    final plan = await repo.plan(
-      remote,
-      side,
-      resolver: resolver,
-      settings: syncedSettings(settings),
-      mine: device.mine,
-      history: settings.recordHistory,
-      hasFile: (k) => index.pathForKey(k) != null,
-    );
-    // Saved only when the user applies this plan: «Annulla» leaves the old copy.
-    if (inventory != null) _pendingInventory = (plan: plan, device: device, refs: inventory);
-    return plan;
-  }
-
-  ({SyncPlan plan, TrustedDevice device, List<TrackRef> refs})? _pendingInventory;
-
-  /// What [device] holds, for the rules «non presente su…» (D-796); null on a failure.
-  Future<List<TrackRef>?> _fetchInventory(SyncClient client, TrustedDevice device, Peer peer) async {
-    try {
-      return await client.inventory(peer.host, peer.tlsPort!, pin: device.fingerprint);
-    } on Object catch (e, st) {
-      AppLog.w('sync: the inventory of ${device.name} was not read', e, st);
-      return null;
-    }
-  }
-
-  Future<void> _saveInventory(({SyncPlan plan, TrustedDevice device, List<TrackRef> refs}) p) async {
-    try {
-      // A revoke (or un-mark) since the fetch must not be undone by this late save.
-      if (ref.read(trustedDevicesProvider).byId(p.device.id)?.mine != true) return;
-      final resolver = await PlaylistSyncRepository(ref.read(databaseProvider)).resolver(caseInsensitive: Platform.isWindows);
-      await ref.read(deviceInventoryRepositoryProvider).replace(p.device.id, p.device.name, p.refs, resolver);
-    } on Object catch (e, st) {
-      AppLog.w('sync: the inventory of ${p.device.name} was not saved', e, st);
-    }
-  }
-
-  /// Writes the playlists of [plan]; its collections only when [collections] (the user confirmed them). Returns
-  /// how many playlists were written.
-  Future<int> applyPlaylistSync(
-    SyncPlan plan, {
-    bool collections = false,
-  }) async {
-    final index = await ref.read(downloadIndexProvider.future);
-    final repo = PlaylistSyncRepository(ref.read(databaseProvider));
-    final written = await repo.apply(
-      plan,
-      applyCollections: collections,
-      hasFile: (k) => index.pathForKey(k) != null,
-      resolver: collections ? await repo.resolver(caseInsensitive: Platform.isWindows) : null,
-    );
-    final pending = _pendingInventory;
-    if (pending != null && identical(pending.plan, plan)) {
-      _pendingInventory = null;
-      await _saveInventory(pending);
-    }
-    return written;
-  }
-
-  /// Applies the settings of [plan] whose keys the user picked ([keys]): they have no date, so none is applied by itself.
-  void applySettingsSync(SyncPlan plan, Set<String> keys) => ref
-      .read(settingsProvider.notifier)
-      .update((s) => applySettings(s, [for (final c in plan.collections.settings) if (keys.contains(c.key)) c]));
-
-  /// «Chiedi i brani mancanti»: the other device offers us the tracks of [plan]
-  /// that it has. Returns how many it found.
-  Future<int> askMissingTracks(TrustedDevice device, SyncPlan plan) async {
-    final peer = _peerOf(device.id);
-    final node = _node;
-    if (peer?.tlsPort == null || node?.port == null) throw const SyncException(SyncError.unreachable);
-    final refs = plan.missing.take(kMaxWantedTracks).toList();
-    if (refs.isEmpty) return 0;
-    return SyncClient(ref.read(lanClientProvider)).want(
-      peer!.host,
-      peer.tlsPort!,
-      refs,
-      pin: device.fingerprint,
-      port: node!.port!,
-      tlsPortHere: node.tlsPort,
-    );
-  }
-
-  /// A trusted device asked for these tracks: find them here and offer them back.
-  Future<int> _offerWanted(String host, String fingerprint, TrackRequest request) async {
-    final device = ref.read(trustedDevicesProvider).byFingerprint(fingerprint);
-    if (device == null) return 0;
-    final resolver = await PlaylistSyncRepository(ref.read(databaseProvider)).resolver();
-    final ids = <int>{
-      for (final t in request.refs) ?resolver.resolve(t),
-    }.toList();
-    if (ids.isEmpty) return 0;
-    final tracks = await ref.read(trackRepositoryProvider).getByIds(ids);
-    final to = Peer(
-      id: device.id,
-      name: device.name,
-      host: host,
-      port: request.port,
-      tlsPort: request.tlsPort,
-      platform: 'other',
-    );
-    return (await sendOffer(to, tracks)).sent;
-  }
-}
-
-enum SendStatus { sent, nothingToSend, unreachable }
-
-/// Result of [ShareHubNotifier.sendOffer]: [sent] tracks travelled out of [total]; the rest were dropped by reason.
-class SendOutcome {
-  const SendOutcome(this.status, {required this.total, this.sent = 0, this.missing = 0, this.unsupported = 0, this.shadow = 0});
-  const SendOutcome.unreachable(int total) : this(SendStatus.unreachable, total: total);
-
-  final SendStatus status;
-  final int total, sent, missing, unsupported, shadow;
-
-  /// Everything went (no dropped track).
-  bool get complete => status == SendStatus.sent && sent == total;
-
-  /// The ready-to-show message for a sheet or tab; a single shared drop reason is named.
-  String message(AppLocalizations l, String peerName) {
-    switch (status) {
-      case SendStatus.unreachable:
-        return l.shareErrUnreachable;
-      case SendStatus.nothingToSend:
-        return l.offerNothingToSend;
-      case SendStatus.sent:
-        if (complete) return l.offerSent(peerName);
-        final n = total - sent;
-        // One shared reason names it; mixed reasons say only how many could not go.
-        if (n == missing) return l.offerPartialMissing(sent, total, peerName, n);
-        if (n == unsupported) return l.offerPartialUnsupported(sent, total, peerName, n);
-        if (n == shadow) return l.offerPartialShadow(sent, total, peerName, n);
-        return l.offerPartialMixed(sent, total, peerName, n);
-    }
   }
 }
 

@@ -96,6 +96,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         target.host,
         target.port,
         _pin.text.trim(),
+        tlsPort: info.tlsPort,
       );
       if (!mounted) return;
       setState(() {

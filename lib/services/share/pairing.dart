@@ -6,7 +6,10 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
+import 'lan_pin_tls.dart' show constantTimeEquals;
 import 'offer_node.dart' show callerFingerprint;
+
+export 'lan_pin_tls.dart' show constantTimeEquals;
 
 /// How long a pairing request lives, and how many wrong PINs it allows.
 const kPairingTtl = Duration(minutes: 2);
@@ -18,16 +21,6 @@ const kPairingRequestsPerMinute = 3;
 /// man-in-the-middle with its own certificate cannot make it match.
 String pairingProof(String pin, String initiatorFp, String responderFp) =>
     Hmac(sha256, utf8.encode(pin)).convert(utf8.encode('$initiatorFp|$responderFp')).toString();
-
-/// Equal strings without stopping at the first difference.
-bool constantTimeEquals(String a, String b) {
-  if (a.length != b.length) return false;
-  var diff = 0;
-  for (var i = 0; i < a.length; i++) {
-    diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
-  }
-  return diff == 0;
-}
 
 enum PairState { waiting, pinOk, accepted, rejected, expired, blocked }
 

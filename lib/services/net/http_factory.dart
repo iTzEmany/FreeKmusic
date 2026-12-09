@@ -1,4 +1,4 @@
-import 'dart:io' show HttpClient, X509Certificate;
+import 'dart:io' show HttpClient, SecurityContext, X509Certificate;
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
@@ -34,7 +34,8 @@ Dio newDio({
   ),
 );
 
-/// A client with the options of [base] (a per-peer client with its own TLS check, see `LanClient`).
+/// A client with the options of [base] (a per-peer client with its own TLS check, see `LanClient`). With
+/// [badCertificate] no system root is trusted, so the callback sees EVERY certificate (a CA-valid one cannot skip a pin).
 /// The caller owns it and closes it.
 Dio cloneDio(
   Dio base, {
@@ -45,7 +46,7 @@ Dio cloneDio(
   final dio = Dio(base.options.copyWith(receiveTimeout: receive));
   if (transformer != null) dio.transformer = transformer;
   if (badCertificate != null) {
-    dio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: () => HttpClient()..badCertificateCallback = badCertificate);
+    dio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: () => HttpClient(context: SecurityContext(withTrustedRoots: false))..badCertificateCallback = badCertificate);
   }
   return dio;
 }

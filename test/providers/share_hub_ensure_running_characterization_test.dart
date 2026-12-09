@@ -7,6 +7,8 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
 import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/services/share/discovery.dart' show discoveryPort;
+import 'package:codecore/services/share/hub_server.dart';
+import 'package:codecore/services/share/offers.dart' show OfferService;
 import 'package:codecore/services/share/share_notifier.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -99,5 +101,35 @@ void main() {
     await hub.enter();
     expect(c.read(shareHubProvider).active, isTrue);
     expect(c.read(lanClientProvider).identity, isNull);
+  });
+
+  test('a Jam name set while the hub is still starting is announced (read after the awaits)', () async {
+    root = tempDir('hubrun-jam');
+    String? name = 'before';
+    final server = HubServer(
+      mounted: () => true,
+      // The identity folder is slow: the name changes during this await.
+      appSupport: () async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        name = 'during';
+        return root.path;
+      },
+      identityLoaded: (_) {},
+    );
+    final running = await server.start(
+      service: OfferService(deviceId: 'x', deviceName: 'PC'),
+      disposeJam: () {},
+      extraRoutes: const {},
+      secureRoutes: (_) => const {},
+      speakerJamName: () => name,
+      speakerJamRid: () => 'rid',
+    );
+    addTearDown(() async {
+      await running!.discovery.dispose();
+      await running.node.stop();
+      running.service.dispose();
+    });
+    expect(running!.discovery.speakerJamName, 'during');
+    expect(running.discovery.speakerJamRid, 'rid');
   });
 }
