@@ -203,7 +203,7 @@ class JamController extends Notifier<JamUiState> {
   Future<void> acceptRequest(JamRequest req) => _requests.acceptRequest(req);
 
   late final _speaker = JamSpeaker(() => state, (s) => state = s, () => _host, (n) => _hub.speakerJamName = n, () => _ownId,
-      () => ref.read(deviceNameProvider), send, _teardown, end);
+      () => ref.read(deviceNameProvider), send, _teardown, end, openSpeakerJam, closeSpeakerJamSilently);
 
   /// The controller as [SpeakerJam] sees it.
   SpeakerJamPort get speakerPort => _speaker;
@@ -461,7 +461,7 @@ class JamController extends Notifier<JamUiState> {
   late final _adds = JamAdds(() => ref, () => _ownId, () => state, () => _host, _part, send,
       () => ref.read(streamCacheProvider), (key, r) => ref.read(streamPreparerProvider).ready(key, r));
 
-  Future<JamAddResult> addLibraryIds(List<int> ids) => _adds.addLibraryIds(ids, addOnline, addTracks);
+  Future<JamAddResult> addLibraryIds(List<int> ids) => _adds.addLibraryIds(ids, addOnline, addTracks, () => queueFull);
 
   /// Adds library tracks, owned by this device, to the shared queue.
   Future<JamAddResult> addTracks(List<Track> tracks, {bool inherited = false}) =>

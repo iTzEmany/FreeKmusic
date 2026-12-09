@@ -57,6 +57,7 @@ class JamAdds {
     List<int> ids,
     bool Function(YtResult) addOnline,
     Future<JamAddResult> Function(List<Track>) addTracks,
+    bool Function() queueFull,
   ) async {
     try {
       var online = 0, full = false;
@@ -68,7 +69,7 @@ class JamAdds {
         } else {
           if (addOnline(streamResultOfRow(key, t))) {
             online++;
-          } else if (queueFull) {
+          } else if (queueFull()) {
             full = true;
           }
         }
