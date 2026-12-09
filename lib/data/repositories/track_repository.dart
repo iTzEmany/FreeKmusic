@@ -20,6 +20,9 @@ class TrackRepository {
 
   final AppDatabase _db;
 
+  /// The database this repository reads (for siblings built over the same one).
+  AppDatabase get db => _db;
+
   Future<Track?> byPath(String path) => (_db.select(
     _db.tracks,
   )..where((t) => t.path.equals(path))).getSingleOrNull();

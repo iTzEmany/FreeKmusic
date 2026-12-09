@@ -208,6 +208,11 @@ void main() {
     final full = MediaBrowseTree(DbBrowseSource(tracks, LibraryQueries(db), playlists, radios,
         PodcastRepository(db), OfflineRepository(db), () async => [ids[2], 999, ids[0]], StreamRowRepository(db)));
 
+    // streamRows left out: it defaults to the same database, so the Offline folder is not silently empty.
+    final defaulted = MediaBrowseTree(DbBrowseSource(tracks, LibraryQueries(db), playlists, radios,
+        PodcastRepository(db), OfflineRepository(db), () async => const []));
+    expect((await defaulted.children('offline')).map((i) => i.title), ['Streamed']);
+
     expect((await full.children('podcast')).map((i) => i.title), ['Ep1', 'Ep0']);
     expect((await full.children('daylist')).map((i) => i.title), ['T2', 'T0'], reason: 'a gone id is skipped, order kept');
     final off = await full.children('offline');

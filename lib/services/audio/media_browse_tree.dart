@@ -85,8 +85,8 @@ class DbBrowseSource implements BrowseSource {
     this._podcasts,
     this._offline,
     this._daylistIds,
-    this._streamRows,
-  ]);
+    StreamRowRepository? streamRows,
+  ]) : _streamRows = streamRows ?? StreamRowRepository(_tracks.db);
 
   final PodcastRepository? _podcasts;
   final OfflineRepository? _offline;
@@ -94,7 +94,7 @@ class DbBrowseSource implements BrowseSource {
   /// Ids of the saved daylist (`DaylistStore.trackIds`).
   final Future<List<int>> Function()? _daylistIds;
 
-  final StreamRowRepository? _streamRows;
+  final StreamRowRepository _streamRows;
   final TrackRepository _tracks;
   final LibraryQueries _queries;
   final PlaylistRepository _playlists;
@@ -128,7 +128,7 @@ class DbBrowseSource implements BrowseSource {
   Future<List<Track>> offline() async {
     final out = <Track>[];
     for (final f in await _offline?.all() ?? const <OfflineFile>[]) {
-      final t = await _streamRows?.streamRow(f.streamKey);
+      final t = await _streamRows.streamRow(f.streamKey);
       if (t != null) out.add(t);
       if (out.length == kBrowseLimit) break;
     }

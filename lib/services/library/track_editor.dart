@@ -69,7 +69,7 @@ class TrackEditor {
   final bool Function() _enabled;
 
   /// The album key of [t] after an edit; a saved stream row keeps the `stream|` prefix and
-  /// no folder (same format as `TrackRepository.saveStream`), so it never joins a local album.
+  /// no folder (same format as `StreamRowRepository.saveStream`), so it never joins a local album.
   static String _albumKeyOf(Track t, {String? albumArtist, String? artist, String? album}) =>
       t.kind == kStreamKind
           ? streamAlbumKey(albumArtist: albumArtist, artist: artist, album: album)
