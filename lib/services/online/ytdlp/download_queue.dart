@@ -84,7 +84,6 @@ class DownloadItem {
   /// A run starts: nothing of an earlier try stays.
   DownloadItem downloading() => _with(
     status: DownloadStatus.downloading,
-    progress: 0,
     clearError: true,
     clearRetryDelay: true,
   );
