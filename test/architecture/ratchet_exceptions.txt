@@ -39,7 +39,7 @@ size lib/services/jam/remote/jam_bridge_host.dart 725
 size lib/services/karaoke/separation_service.dart 625
 size lib/services/online/catalog/musicbrainz_client.dart 746
 size lib/services/online/enrich/track_recognizer.dart 675
-size lib/services/online/search/smart_search.dart 694
+size lib/services/online/search/smart_search.dart 692
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
 size lib/services/stream/stream_preparer.dart 669
 size lib/ui/screens/library/library_screen.dart 778
