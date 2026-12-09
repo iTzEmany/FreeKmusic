@@ -6,7 +6,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/online_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show currentTrackProvider, onlineEntriesProvider;
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/core/radio/radio_station.dart';

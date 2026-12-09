@@ -13,6 +13,7 @@ import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/permission_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, playerErrorsProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/stream_providers.dart' show streamCacheProvider;
 import 'package:codecore/providers/share_providers.dart';

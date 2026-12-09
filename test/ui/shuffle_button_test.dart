@@ -4,6 +4,7 @@ import 'package:codecore/ui/widgets/shuffle_plus_text.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/list_shuffle_providers.dart' show listKeyOf, listShuffleProvider;
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/providers/settings_providers.dart';

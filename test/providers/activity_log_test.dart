@@ -10,7 +10,7 @@ import 'package:codecore/providers/import_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/providers/second_opinion_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show playerErrorsProvider;
 import 'package:codecore/services/audio/codecore_audio_handler.dart' show PlaybackFailure, PlaybackFailureReason;
 import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/services/scanner/library_scanner.dart' show ScanProgress;

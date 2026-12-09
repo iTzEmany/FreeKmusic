@@ -25,6 +25,7 @@ import 'history_providers.dart' show statsQueriesProvider;
 import 'jam_providers.dart';
 import 'library_providers.dart' show libraryIndexProvider;
 import 'player_providers.dart';
+import 'player_streams.dart' show PlayContext;
 import 'seed_resolver_provider.dart';
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart';

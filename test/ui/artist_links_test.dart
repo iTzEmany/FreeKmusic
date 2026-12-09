@@ -1,9 +1,9 @@
+import 'package:codecore/providers/player_streams.dart' show onlineEntriesProvider;
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
-import 'package:codecore/providers/player_providers.dart' show onlineEntriesProvider;
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;

@@ -1,3 +1,4 @@
+import 'package:codecore/providers/player_streams.dart' show onlineEntriesProvider;
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
@@ -12,8 +13,6 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/track_kinds.dart'
     show kMusicKind, kStreamKind;
 import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
-import 'package:codecore/providers/player_providers.dart'
-    show onlineEntriesProvider;
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/better_version_providers.dart' show betterVersionAvailableProvider;
 import 'package:codecore/providers/library_add_providers.dart'

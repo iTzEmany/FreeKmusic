@@ -6,7 +6,7 @@ import '../core/app_log.dart';
 import '../services/online/ytdlp/download_queue.dart';
 import '../core/online/yt_types.dart';
 import 'database_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider, onlineEntriesProvider;
 import 'youtube_providers.dart';
 import '../core/audio/queue_id.dart';
 

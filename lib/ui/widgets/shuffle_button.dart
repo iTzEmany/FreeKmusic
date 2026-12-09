@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
+import '../../providers/list_shuffle_providers.dart' show libraryListKey, listKeyOf, listShuffleProvider;
 import '../../providers/shuffle_plus_providers.dart';
 import 'shuffle_plus_text.dart';
 import '../screens/now_playing/shuffle_plus_sheet.dart';

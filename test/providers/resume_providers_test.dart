@@ -5,6 +5,7 @@ import 'package:codecore/data/repositories/library_queries.dart' show LastPlay;
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show currentTrackProvider, playContextProvider, queueProvider;
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/resume_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

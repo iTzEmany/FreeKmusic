@@ -32,20 +32,11 @@ import '../services/shuffle_plus/plus_allowed.dart';
 import '../services/shuffle_plus/radio_fill.dart';
 import '../services/shuffle_plus/similar_queue.dart';
 import '../services/shuffle_plus/suggestion_pool.dart' show RadioSeed;
-import 'shuffle_plus_providers.dart'
-    show
-        ShuffleMode,
-        libraryListKey,
-        libraryMatchIdProvider,
-        listKeyOf,
-        listShuffleProvider,
-        karaokeOriginalProvider,
-        karaokeSwapProvider,
-        similarFillProvider;
+import 'list_shuffle_providers.dart';
+import 'shuffle_plus_providers.dart' show plusAllowedNow, karaokeOriginalProvider, karaokeSwapProvider, similarFillProvider;
 import 'suggestion_log_provider.dart';
 
 export '../data/play_context_kind.dart';
-export 'player_streams.dart'; // temporary: importers move to the real file
 
 
 /// One entry of a mixed list: a library [track] or an [online] song. A
@@ -742,29 +733,6 @@ class PlayerController {
         },
       ),
     );
-  }
-}
-
-/// Why the shuffle button may not reach Shuffle+ now (null: it may).
-/// [ids]: the list the button is going to play, instead of the queue now.
-Future<ShufflePlusBlock?> plusAllowedNow(Ref ref, {List<int>? ids}) async {
-  try {
-    final h = ref.read(audioHandlerProvider);
-    // Suggestions of a genre or smart mix are not songs of its list.
-    final all = [for (final i in ids ?? (h.sourceIds ?? h.queueIds).map((q) => q.value)) if (h.online?[QueueId(i)]?.suggested != true) i];
-    final local = await ref.read(trackRepositoryProvider).getByIdsLight([for (final i in all) if (!QueueId(i).isOnline) i]);
-    return plusAllowed(
-      queueIds: all,
-      jam: ref.read(jamProvider).active,
-      // A list of its own is not the radio queue, whatever the context says.
-      radio:
-          ids == null &&
-          ref.read(playContextProvider)?.kind == PlayContextKind.radio,
-      localCount: local.where((t) => !t.missing && isLibraryTrack(t)).length,
-    );
-  } on Object catch (e, st) {
-    AppLog.w('shuffle+ allowed check failed', e, st);
-    return null;
   }
 }
 

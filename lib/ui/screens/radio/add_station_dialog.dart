@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show audioHandlerProvider, onlineEntriesProvider;
 import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
 import '../../../core/radio/radio_station.dart';

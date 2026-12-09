@@ -1,3 +1,4 @@
+import '../../../providers/list_shuffle_providers.dart' show libraryListKey;
 import '../../../providers/track_ops.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +35,6 @@ import '../radio/radio_screen.dart';
 import 'cover_fan.dart';
 import 'home_row.dart';
 import '../../widgets/cc_app_bar.dart';
-import '../../../providers/shuffle_plus_providers.dart' show libraryListKey;
 
 /// «Casuale su tutto»: Play for the whole library (random start if shuffle is
 /// on) next to the three-state shuffle button, which only changes the mode.

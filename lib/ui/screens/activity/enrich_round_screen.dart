@@ -7,6 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/activity_log_providers.dart';
 import '../../../providers/enrich_completer_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/settings_providers.dart';
 import '../../../data/repositories/enrich_parts.dart';
 import '../../theme/app_theme.dart';

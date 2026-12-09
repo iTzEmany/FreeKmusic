@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/providers/keep_offline_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
+import 'package:codecore/providers/list_shuffle_providers.dart' show listKeyOf, listShuffleProvider;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';

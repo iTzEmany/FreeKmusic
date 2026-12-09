@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart' show AppLocalizations;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart' show recentlyAddedTracksProvider;
 import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show PlayContext;
 import '../../providers/track_ops.dart';
 import '../theme/tokens.dart';
 import 'cc_tile.dart';

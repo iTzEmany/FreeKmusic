@@ -32,7 +32,10 @@ import 'list_shuffle_providers.dart';
 import 'seed_resolver_provider.dart';
 import 'dislike_store_provider.dart';
 import 'suggestion_log_provider.dart';
-import 'player_providers.dart';
+import 'player_streams.dart';
+import '../data/play_context_kind.dart';
+import '../data/repositories/track_kinds.dart' show isLibraryTrack;
+import '../services/shuffle_plus/plus_allowed.dart' show plusAllowed;
 import 'settings_providers.dart';
 import 'smart_search_providers.dart' show smartSearchEngineProvider;
 import 'ytm_catalog_providers.dart' show ytmLanguageProvider;
@@ -42,7 +45,6 @@ import '../core/audio/queue_id.dart';
 
 export '../services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;
 export '../services/shuffle_plus/shuffle_mode.dart' show ShuffleMode;
-export 'list_shuffle_providers.dart'; // temporary: importers move to the real file
 export 'seed_resolver_provider.dart' show seedIndexProvider;
 export 'suggestion_log_provider.dart' show suggestionLogProvider;
 
@@ -485,6 +487,29 @@ final shuffleModeProvider = Provider<ShuffleMode>((ref) {
       ? ShuffleMode.off
       : (plus ? ShuffleMode.plus : ShuffleMode.shuffle);
 });
+
+/// Why the shuffle button may not reach Shuffle+ now (null: it may).
+/// [ids]: the list the button is going to play, instead of the queue now.
+Future<ShufflePlusBlock?> plusAllowedNow(Ref ref, {List<int>? ids}) async {
+  try {
+    final h = ref.read(audioHandlerProvider);
+    // Suggestions of a genre or smart mix are not songs of its list.
+    final all = [for (final i in ids ?? (h.sourceIds ?? h.queueIds).map((q) => q.value)) if (h.online?[QueueId(i)]?.suggested != true) i];
+    final local = await ref.read(trackRepositoryProvider).getByIdsLight([for (final i in all) if (!QueueId(i).isOnline) i]);
+    return plusAllowed(
+      queueIds: all,
+      jam: ref.read(jamProvider).active,
+      // A list of its own is not the radio queue, whatever the context says.
+      radio:
+          ids == null &&
+          ref.read(playContextProvider)?.kind == PlayContextKind.radio,
+      localCount: local.where((t) => !t.missing && isLibraryTrack(t)).length,
+    );
+  } on Object catch (e, st) {
+    AppLog.w('shuffle+ allowed check failed', e, st);
+    return null;
+  }
+}
 
 /// The first reason in the order the sheet reports them.
 ShufflePlusBlock? shufflePlusBlock({

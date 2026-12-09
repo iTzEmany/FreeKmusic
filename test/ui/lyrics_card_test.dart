@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show positionProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart';
 import 'package:drift/drift.dart' show Value;

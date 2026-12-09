@@ -48,6 +48,7 @@ import 'providers/library_providers.dart';
 import 'providers/open_files_providers.dart' show openFilesProvider;
 import 'providers/offline_providers.dart' show pruneOrphanOfflineMarks;
 import 'providers/player_providers.dart';
+import 'providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider, playerErrorsProvider;
 import 'services/platform/window_title.dart';
 import 'services/window/tray_service.dart';
 import 'services/window/window_host.dart';

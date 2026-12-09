@@ -9,7 +9,7 @@ import '../services/karaoke_video/karaoke_video.dart';
 import '../services/karaoke_video/karaoke_video_controller.dart';
 import 'jam_providers.dart';
 import 'karaoke_video_cache_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 
 export '../services/karaoke_video/karaoke_video_controller.dart' show KaraokeVideoState, KaraokeVideoStatus;
 

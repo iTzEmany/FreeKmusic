@@ -10,7 +10,7 @@ import '../services/shuffle_plus/suggestion_pool.dart' show suggestionArtistKey;
 import 'dislike_store_provider.dart';
 import 'library_add_providers.dart';
 import 'pending_playlist_adds.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider, onlineEntriesProvider;
 import 'shuffle_plus_providers.dart';
 import '../core/audio/queue_id.dart';
 

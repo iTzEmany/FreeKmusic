@@ -2,7 +2,7 @@ import 'package:codecore/core/platform.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/karaoke_video_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show currentTrackProvider;
 import 'package:codecore/ui/screens/now_playing/karaoke_video_fullscreen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/widgets/karaoke_video_surface.dart';

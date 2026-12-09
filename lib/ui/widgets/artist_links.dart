@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart' show artistsProvider;
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show onlineEntriesProvider;
 import '../../services/online/catalog/artist_link_resolver.dart';
 import 'artist_link_open.dart';
 import '../../core/audio/queue_id.dart';

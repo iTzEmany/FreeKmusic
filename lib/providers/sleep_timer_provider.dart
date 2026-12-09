@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 
 class SleepTimerState {
   const SleepTimerState({this.endsAt, this.atTrackEnd = false});

@@ -14,7 +14,7 @@ import '../services/radio/saved_refresh.dart';
 import '../core/radio/radio_station.dart';
 import '../services/radio/regions.dart';
 import 'database_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 import 'settings_providers.dart';
 
 final radioClientProvider = Provider<RadioBrowserClient>((ref) => RadioBrowserClient.standard());

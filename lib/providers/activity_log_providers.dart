@@ -17,7 +17,7 @@ import 'database_providers.dart';
 import 'import_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show playerFailuresProvider;
 import 'podcast_providers.dart';
 import 'second_opinion_providers.dart';
 import 'youtube_providers.dart';

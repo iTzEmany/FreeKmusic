@@ -5,7 +5,7 @@ import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/genre_reread_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show isPlayingProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/startup_providers.dart';
 import 'package:codecore/core/tags/tag_reader.dart';

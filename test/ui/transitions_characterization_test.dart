@@ -2,7 +2,7 @@ import 'package:codecore/core/audio/queue_id.dart';
 // Transitions (born as the 38.3 safety net of the "ui fluida" refactor): push and
 // pop of the player, TabFade, mini player swipe thresholds, cover Hero counts.
 import 'package:codecore/providers/nav_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show currentTrackProvider;
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/bottom_bar.dart';

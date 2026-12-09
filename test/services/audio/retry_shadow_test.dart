@@ -1,10 +1,10 @@
+import 'package:codecore/providers/player_streams.dart' show ShadowWait, audioHandlerProvider, shadowWaitCap, shadowWaitProvider;
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/providers/player_providers.dart' show ShadowWait, audioHandlerProvider, shadowWaitCap, shadowWaitProvider;
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/stream/stream_preparer.dart' show StreamPhase;
 // ignore: depend_on_referenced_packages

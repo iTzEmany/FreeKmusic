@@ -7,6 +7,7 @@ import '../core/platform.dart';
 import 'equalizer_providers.dart';
 import 'system_volume_provider.dart';
 import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 import 'settings_providers.dart';
 import 'sleep_timer_provider.dart';
 

@@ -7,6 +7,7 @@ import 'package:codecore/providers/daylist_providers.dart'
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show PlayContext, currentTrackProvider, isPlayingProvider, playContextProvider, queueProvider;
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/releases_providers.dart';
 import 'package:codecore/ui/screens/home/home_blocks.dart'

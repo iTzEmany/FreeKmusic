@@ -1,3 +1,4 @@
+import '../../../providers/player_streams.dart' show currentTrackProvider;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show clampDouble;
@@ -33,7 +34,6 @@ import '../../widgets/error_state.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/progress_frame.dart';
 import '../../widgets/async_body.dart' show RowsLoading;
-import '../../../providers/player_providers.dart' show currentTrackProvider;
 import '../../widgets/smart_cover.dart';
 import '../playlists/playlist_detail_screen.dart';
 import '../podcast/podcasts_screen.dart';

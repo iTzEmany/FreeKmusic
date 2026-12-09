@@ -7,6 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/track_ops.dart';
 import '../../../providers/history_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/settings_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../shell/shell_nav.dart';

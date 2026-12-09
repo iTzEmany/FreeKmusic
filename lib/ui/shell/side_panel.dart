@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../../providers/nav_providers.dart';
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider, onlineEntriesProvider;
 import '../screens/lyrics/lyrics_menu.dart';
 import '../screens/lyrics/lyrics_screen.dart';
 import '../screens/now_playing/now_playing_cards.dart';

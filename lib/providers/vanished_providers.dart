@@ -1,3 +1,4 @@
+import 'player_streams.dart' show audioHandlerProvider;
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +11,6 @@ import '../services/online/ytdlp/vanished_tracks.dart';
 import '../core/online/yt_types.dart';
 import '../data/repositories/stream_key.dart' show keyOfStreamPath;
 import 'database_providers.dart';
-import 'player_providers.dart' show audioHandlerProvider;
 import 'settings_providers.dart' show settingsProvider;
 import 'smart_search_providers.dart' show linkMatchLimiterProvider, sourceCooldownProvider;
 import 'youtube_providers.dart' show downloadIndexProvider, youtubeServiceProvider;

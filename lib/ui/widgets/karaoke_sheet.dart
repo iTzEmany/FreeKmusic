@@ -1,3 +1,4 @@
+import '../../providers/player_streams.dart' show currentTrackProvider;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../../providers/karaoke_providers.dart';
-import '../../providers/player_providers.dart' show currentTrackProvider;
 import '../../providers/settings_providers.dart';
 import '../../services/karaoke/separation_service.dart';
 import '../theme/tokens.dart';

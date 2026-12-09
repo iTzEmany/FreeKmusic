@@ -24,7 +24,7 @@ import '../services/podcast/ytm_podcast_sync.dart'
     show YtmPodcastSync, ytmShowFeedUrl;
 import 'database_providers.dart';
 import 'library_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 import 'smart_search_providers.dart' show sourceCooldownProvider;
 import 'startup_providers.dart' show startupSettledProvider;
 import 'youtube_providers.dart';

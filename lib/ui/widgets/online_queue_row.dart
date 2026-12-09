@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, onlineEntriesProvider;
 import '../theme/app_theme.dart' show ccIconDensity;
 import '../theme/tokens.dart';
 import 'ring_progress.dart' show NowPlayingDot;

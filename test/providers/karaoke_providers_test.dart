@@ -5,7 +5,7 @@ import 'package:codecore/providers/database_providers.dart' show trackRepository
 import 'package:drift/native.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show currentTrackProvider, onlineEntriesProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/stream_providers.dart'
     show streamCacheProvider;

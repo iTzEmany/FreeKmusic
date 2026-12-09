@@ -10,6 +10,7 @@ import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/settings_providers.dart' show settingsStoreProvider;
 import '../../../providers/online_collection_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/ui_providers.dart' show searchPrefillProvider;
 import '../../../services/online/catalog/external_collection.dart';
 import '../../../services/online/catalog/external_links.dart';

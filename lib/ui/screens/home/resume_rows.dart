@@ -10,6 +10,7 @@ import '../../../data/repositories/track_kinds.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext, playContextProvider;
 import '../../../providers/resume_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';

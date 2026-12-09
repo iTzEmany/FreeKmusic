@@ -5,7 +5,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/memory_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show currentTrackProvider;
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/covers/cover_store.dart';

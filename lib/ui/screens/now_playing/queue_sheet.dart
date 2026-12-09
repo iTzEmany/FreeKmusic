@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, queueProvider, shuffleProvider;
 import '../../../providers/stream_providers.dart' show queueOfflineOutProvider;
 import '../../../providers/shuffle_plus_providers.dart'
     show shufflePlusPendingProvider;

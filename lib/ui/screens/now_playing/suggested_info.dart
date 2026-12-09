@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show onlineEntriesProvider;
 import '../../../providers/suggestion_actions.dart';
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';

@@ -1,3 +1,4 @@
+import 'player_streams.dart' show isPlayingProvider;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,6 @@ import '../services/tags/genre_reread.dart';
 import 'activity_log_providers.dart';
 import 'activity_providers.dart';
 import 'database_providers.dart';
-import 'player_providers.dart' show isPlayingProvider;
 import 'library_providers.dart' show scanStateProvider, tagReaderProvider;
 import 'settings_providers.dart';
 import 'startup_providers.dart' show startupSettledProvider;

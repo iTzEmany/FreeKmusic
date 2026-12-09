@@ -6,6 +6,8 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
+import '../../../providers/list_shuffle_providers.dart' show listKeyOf;
 import '../../../providers/settings_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
@@ -28,7 +30,6 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/page_frame.dart';
-import '../../../providers/shuffle_plus_providers.dart' show listKeyOf;
 
 String _sortLabel(BuildContext context, SortOption o) {
   final l = context.l10n;

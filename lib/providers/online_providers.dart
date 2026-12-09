@@ -49,7 +49,7 @@ import 'ytm_catalog_providers.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
 import 'settings_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 import 'tag_backup_providers.dart' show tagWritableProvider;
 import 'youtube_providers.dart' show downloadIndexProvider, innerTubeClientProvider, resolveDownloadFolder;
 

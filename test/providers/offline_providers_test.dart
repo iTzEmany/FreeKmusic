@@ -9,7 +9,7 @@ import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/offline_lookup_provider.dart';
 import 'package:codecore/providers/offline_providers.dart';
 import 'package:codecore/providers/offline_ui_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, isPlayingProvider, onlineEntriesProvider, queueProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider, radioGateProvider;
 import 'package:codecore/providers/stream_providers.dart';

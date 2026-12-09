@@ -1,7 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/daylist_providers.dart';
-import 'package:codecore/providers/shuffle_plus_providers.dart'
-    show ShuffleMode, listShuffleProvider;
+import 'package:codecore/providers/shuffle_plus_providers.dart' show ShuffleMode;
+import 'package:codecore/providers/list_shuffle_providers.dart' show listShuffleProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';

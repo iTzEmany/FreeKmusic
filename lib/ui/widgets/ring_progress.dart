@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show durationProvider;
 import '../theme/tokens.dart';
 import '../../core/text/format_utils.dart';
 import 'seek_bar.dart';

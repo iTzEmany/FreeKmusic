@@ -10,6 +10,7 @@ import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show durationProvider, isPlayingProvider, repeatProvider, streamLoadingProvider;
 import '../../../providers/sleep_timer_provider.dart';
 import '../../../services/audio/play_queue.dart';
 import '../../theme/tokens.dart';

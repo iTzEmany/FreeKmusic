@@ -5,6 +5,7 @@ import '../data/repositories/library_queries.dart';
 import 'daylist_providers.dart';
 import 'library_providers.dart';
 import 'player_providers.dart';
+import 'player_streams.dart' show currentTrackProvider, playContextProvider, queueProvider;
 import 'radio_providers.dart';
 
 final lastPlaysProvider = StreamProvider.autoDispose<List<LastPlay>>(
