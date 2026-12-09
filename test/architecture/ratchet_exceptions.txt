@@ -34,7 +34,6 @@ size lib/data/db/tables.dart 690
 size lib/data/repositories/playlist_sync_repository.dart 607
 size lib/data/repositories/podcast_repository.dart 625
 size lib/data/repositories/track_repository.dart 1547
-size lib/data/settings/settings_store.dart 1112
 size lib/services/jam/remote/jam_bridge_host.dart 725
 size lib/services/karaoke/separation_service.dart 625
 size lib/services/online/catalog/musicbrainz_client.dart 746

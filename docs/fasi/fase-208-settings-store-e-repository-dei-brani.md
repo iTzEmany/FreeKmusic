@@ -10,7 +10,7 @@ Decisioni: D-859 «Refactor «audit-completo»: quanto osare».
 Codice: `lib/data/settings/settings_store.dart` (`readSettings` 103 righe, `writeSettings` 96), `lib/data/repositories/track_repository.dart`, `podcast_repository.dart` (644), `playlist_sync_repository.dart` (610), `lib/services/backup/user_data.dart` (618, già in `data/backup/` dopo la fase 200), `lib/data/db/tables.dart` (642). Test: `track_repository_test`, `stream_rows_hidden_test`, `podcast_stream_rows_test`, `performance_50k_test`, 181.7. Area: `../architettura/libreria-e-dati.md`.
 
 ## Task
-- [ ] 208.1 `AppSettings` nel suo file e codec per dominio (F-203)
+- [x] 208.1 `AppSettings` nel suo file e codec per dominio (F-203)
   - File: `app_settings.dart`, `settings/codecs/{appearance,playback,library,enrich,online,offline,jam,window}_codec.dart`, `playback_session_store.dart`.
   - Passi: 1) estrazione dei codec da `readSettings`/`writeSettings` uno alla volta; 2) fixture 1.9.0 e giro completo verdi dopo ogni commit.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/data/settings_prefs_fixture_test.dart test/data/settings_roundtrip_test.dart test/data/settings_store_test.dart` + `flutter analyze`
