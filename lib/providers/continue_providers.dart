@@ -13,7 +13,7 @@ import '../services/share/discovery.dart' show Peer;
 import 'continue_models.dart';
 import 'continue_player.dart';
 import 'jam_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show isPlayingProvider;
 import 'settings_providers.dart' show settingsProvider;
 import 'share_hub.dart';
 import 'share_providers.dart';

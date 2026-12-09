@@ -1,9 +1,9 @@
+import 'package:codecore/providers/player_streams.dart' show onlineEntriesProvider;
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
-import 'package:codecore/providers/player_providers.dart' show onlineEntriesProvider;
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
 import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:drift/drift.dart' show Value;

@@ -9,7 +9,7 @@ import 'package:codecore/providers/database_providers.dart' show trackRepository
 import 'package:codecore/providers/jam_local_queue.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryQueriesProvider;
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';

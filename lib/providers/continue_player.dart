@@ -13,7 +13,7 @@ import '../services/audio/online_entries.dart' show LanSource;
 import '../services/online/ytdlp/download_index.dart' show DownloadIndex;
 import 'continue_models.dart';
 import 'database_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider, onlineEntriesProvider, playbackPersistenceProvider;
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 import 'youtube_providers.dart' show downloadIndexProvider;
 
