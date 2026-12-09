@@ -16,13 +16,13 @@ import '../services/karaoke/separation_service.dart';
 import '../data/repositories/enrich_parts.dart' show isInstrumentalTitle;
 import '../services/karaoke_video/karaoke_video.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
+import 'player_streams.dart' show audioHandlerProvider, currentTrackProvider, onlineEntriesProvider;
 import 'stream_providers.dart' show streamCacheProvider;
 
 import 'dart:io' show Directory, File, FileSystemEntityType;
 
 import 'database_providers.dart' show trackRepositoryProvider;
 import 'jam_providers.dart';
-import 'player_providers.dart';
 import 'settings_providers.dart';
 
 /// The saved karaoke state: on/off and the voice level (the «Voce» slider, fase 130).

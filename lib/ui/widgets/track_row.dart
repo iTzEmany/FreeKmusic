@@ -10,6 +10,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart' show kStreamKind, TrackQueueId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show currentTrackProvider, isPlayingProvider;
 import '../../core/platform.dart';
 import '../../providers/selection_providers.dart';
 import '../theme/app_theme.dart' show ccIconDensity;

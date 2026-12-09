@@ -7,6 +7,8 @@ import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
+import '../../../providers/list_shuffle_providers.dart' show listKeyOf;
 import '../../../providers/settings_providers.dart';
 import '../../../providers/tag_providers.dart';
 import '../../shell/shell_nav.dart';
@@ -21,7 +23,6 @@ import '../library/album_detail_screen.dart' show collectionMeta;
 import 'tags_sheet.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../theme/tokens.dart';
-import '../../../providers/shuffle_plus_providers.dart' show listKeyOf;
 import '../../widgets/action_catalog.dart';
 
 /// The user's tags with how many tracks each one has; a tap opens its tracks.

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show isPlayingProvider;
 import '../../providers/settings_providers.dart';
 import '../theme/tokens.dart';
 

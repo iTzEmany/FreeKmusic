@@ -16,7 +16,7 @@ void main() {
     ActivityItem(
         kind: ActivityKind.scan, key: 'scan', name: null, done: 1240, total: 3400, progress: 0.36),
     ActivityItem(
-        kind: ActivityKind.download, key: 'dl-1', name: 'Una canzone', progress: 0.5, ref: 1),
+        kind: ActivityKind.download, key: 'dl-1', name: 'Una canzone', progress: 0.5, ref: DownloadRef(1)),
     ActivityItem(
         kind: ActivityKind.enrich, key: 'enrich', name: null, done: 2, total: 8, progress: 0.25),
   ], const [
@@ -120,7 +120,7 @@ void main() {
               total: 10,
               progress: 0.3,
               paused: true,
-              ref: 1),
+              ref: ImportRef(1)),
         ], []));
     await tester.tap(find.byType(ActivityButton));
     await tester.pump(const Duration(milliseconds: 400));

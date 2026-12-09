@@ -2,6 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/providers/history_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show PlayContext;
 import 'package:codecore/ui/screens/home/home_bottom_rows.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

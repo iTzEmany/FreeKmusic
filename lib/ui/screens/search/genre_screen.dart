@@ -6,6 +6,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
+import '../../../providers/list_shuffle_providers.dart' show listKeyOf;
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';
 import '../../../providers/youtube_providers.dart';

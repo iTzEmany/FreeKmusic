@@ -12,6 +12,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/curiosity_provider.dart';
 import '../../../providers/database_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show ShadowWait, audioHandlerProvider, currentTrackProvider, positionProvider, queueProvider, shadowWaitProvider;
 import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
 import '../../../core/text/lrc_parser.dart';

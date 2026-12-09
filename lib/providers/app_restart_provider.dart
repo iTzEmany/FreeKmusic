@@ -1,3 +1,4 @@
+import 'player_streams.dart' show playbackPersistenceProvider;
 import 'dart:io';
 
 import 'dart:ui' show AppExitType;
@@ -7,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/settings/json_file_store.dart' show flushDesktopSettings;
 import '../services/restart/app_restart.dart';
-import 'player_providers.dart' show playbackPersistenceProvider;
 import 'tray_providers.dart';
 
 final appRestartProvider = Provider<AppRestart>(

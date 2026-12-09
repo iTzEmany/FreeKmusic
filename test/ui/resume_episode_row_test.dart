@@ -1,5 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
+import '../support/library_entry_fakes.dart';
 import 'package:codecore/data/repositories/library_queries.dart' show LastPlay;
 import 'package:codecore/data/repositories/release_repository.dart' show RecentRelease;
 import 'package:codecore/providers/daylist_providers.dart'
@@ -7,6 +8,7 @@ import 'package:codecore/providers/daylist_providers.dart'
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show PlayContext, currentTrackProvider, isPlayingProvider, playContextProvider, queueProvider;
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/releases_providers.dart';
 import 'package:codecore/ui/screens/home/home_blocks.dart'
@@ -132,20 +134,8 @@ void main() {
           current: _song(1),
           queue: [_song(1)],
           entries: [
-            const LibraryEntry(
-              kind: LibraryKind.album,
-              id: 'a',
-              title: 'Disco',
-              count: 1,
-              lastPlayedAt: 5,
-            ),
-            const LibraryEntry(
-              kind: LibraryKind.playlist,
-              id: 'p',
-              title: 'Mix',
-              count: 1,
-              lastPlayedAt: 5,
-            ),
+            fakeEntry(LibraryKind.album, 'a', 'Disco', played: 5),
+            fakeEntry(LibraryKind.playlist, 'p', 'Mix', played: 5),
           ],
           radios: [
             SavedRadio(
@@ -214,20 +204,8 @@ void main() {
         LastPlay(2, _song(2), 4, contextName: ' '),
       ],
       entries: [
-        const LibraryEntry(
-          kind: LibraryKind.album,
-          id: 'k',
-          title: '',
-          count: 1,
-          lastPlayedAt: 5,
-        ),
-        const LibraryEntry(
-          kind: LibraryKind.playlist,
-          id: 'p',
-          title: ' ',
-          count: 1,
-          lastPlayedAt: 4,
-        ),
+        fakeEntry(LibraryKind.album, 'k', '', played: 5),
+        fakeEntry(LibraryKind.playlist, 'p', ' ', played: 4),
       ],
     );
     final l = AppLocalizations.of(tester.element(find.byType(ResumeList)));
@@ -349,7 +327,7 @@ void main() {
             lastPlaysProvider.overrideWith((ref) => Stream.value(const [])),
             savedRadiosProvider.overrideWith((ref) => Stream.value(const [])),
             isPlayingProvider.overrideWith((ref) => Stream.value(false)),
-            recentEntriesProvider.overrideWithValue(const []),
+            recentEntriesProvider.overrideWithValue([]),
             playerControllerProvider.overrideWithValue(spy),
           ],
           child: MaterialApp(
@@ -421,7 +399,7 @@ void main() {
             lastPlaysProvider.overrideWith((ref) => Stream.value(const [])),
             savedRadiosProvider.overrideWith((ref) => Stream.value(const [])),
             isPlayingProvider.overrideWith((ref) => Stream.value(false)),
-            recentEntriesProvider.overrideWithValue(const []),
+            recentEntriesProvider.overrideWithValue([]),
             playerControllerProvider.overrideWithValue(_Spy()),
           ],
           child: MaterialApp(

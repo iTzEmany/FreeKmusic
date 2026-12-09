@@ -20,6 +20,7 @@ import '../../providers/karaoke_providers.dart' show karaokeReminderProvider, se
 import '../../providers/permission_providers.dart';
 import '../../services/audio/codecore_audio_handler.dart' show PlaybackFailureReason;
 import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show playerFailuresProvider;
 import '../../providers/pending_playlist_adds.dart';
 import '../../providers/preview_providers.dart';
 import '../../providers/shuffle_plus_providers.dart';

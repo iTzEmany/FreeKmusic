@@ -19,8 +19,8 @@ import 'database_providers.dart';
 import 'library_providers.dart';
 import 'settings_providers.dart';
 import 'online_providers.dart';
-import 'player_providers.dart' show audioHandlerProvider, currentShadowRowProvider, currentTrackProvider, onlineEntriesProvider, queueProvider;
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
+import 'player_streams.dart' show audioHandlerProvider, currentShadowRowProvider, currentTrackProvider, onlineEntriesProvider, queueProvider;
 import 'offline_lookup_provider.dart';
 import 'youtube_providers.dart';
 

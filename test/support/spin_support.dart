@@ -1,5 +1,5 @@
 import 'package:codecore/data/settings/settings_store.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show isPlayingProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 

@@ -19,13 +19,13 @@ import 'ytm_catalog_providers.dart' show catalogCacheProvider;
 import 'jam_providers.dart';
 import 'cover_ops.dart';
 import 'library_providers.dart';
-import 'player_providers.dart' show currentTrackProvider;
 import 'stream_providers.dart';
 import '../data/repositories/stream_key.dart' show keyOfStreamPath;
 import 'playlist_delete_providers.dart';
 import 'radio_providers.dart' show radioCatalogProvider;
 import 'shuffle_plus_providers.dart'
     show seedIndexProvider, suggestionLogProvider;
+import 'player_streams.dart' show currentTrackProvider;
 
 final memoryQueriesProvider = Provider<MemoryQueries>(
   (ref) => MemoryQueries(ref.watch(databaseProvider)),

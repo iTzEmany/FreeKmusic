@@ -4,6 +4,7 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show durationProvider, positionProvider;
 import 'package:codecore/providers/preview_providers.dart';
 import 'package:codecore/providers/selection_providers.dart';
 import 'package:codecore/core/online/yt_types.dart';

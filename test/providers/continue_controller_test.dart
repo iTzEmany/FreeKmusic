@@ -1,8 +1,8 @@
+import 'package:codecore/providers/player_streams.dart' show isPlayingProvider;
 import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/providers/continue_providers.dart';
-import 'package:codecore/providers/player_providers.dart' show isPlayingProvider;
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';

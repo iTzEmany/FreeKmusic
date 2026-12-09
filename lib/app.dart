@@ -13,7 +13,7 @@ import 'providers/karaoke_providers.dart';
 import 'providers/folder_actions.dart' show ensureDefaultFolder, scanWithPermission;
 import 'providers/jam_providers.dart' show jamOnlineFailuresProvider;
 import 'providers/open_files_providers.dart';
-import 'providers/player_providers.dart';
+import 'providers/player_streams.dart' show audioHandlerProvider;
 import 'providers/volume_zero_pause_provider.dart';
 import 'providers/podcast_providers.dart' show podcastOrphansStartProvider;
 import 'providers/offline_providers.dart' show offlineStartProvider;

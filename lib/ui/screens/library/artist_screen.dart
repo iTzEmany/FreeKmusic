@@ -11,6 +11,8 @@ import '../../../services/online/enrich/credit_roles.dart';
 import '../../../providers/credits_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
+import '../../../providers/list_shuffle_providers.dart' show listKeyOf;
 import '../../../providers/settings_providers.dart';
 import '../../../core/constants.dart';
 import '../../shell/shell_nav.dart';
@@ -31,7 +33,6 @@ import '../../widgets/track_row_selection.dart';
 import '../online/artist_picker_sheet.dart';
 import '../releases/follow_button.dart';
 import 'album_detail_screen.dart';
-import '../../../providers/shuffle_plus_providers.dart' show listKeyOf;
 import '../../widgets/action_catalog.dart';
 
 /// An artist: Play / Shuffle over all their tracks, the five most played and

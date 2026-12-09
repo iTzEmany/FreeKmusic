@@ -7,7 +7,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, onlineEntriesProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';

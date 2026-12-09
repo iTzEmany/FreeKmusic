@@ -24,6 +24,7 @@ import '../../providers/library_add_providers.dart';
 import '../../providers/pending_playlist_adds.dart' show addToPlaylistTag;
 import '../../providers/settings_providers.dart' show settingsProvider;
 import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, onlineEntriesProvider;
 import '../../providers/preview_providers.dart';
 import '../../providers/suggestion_actions.dart';
 import '../../providers/track_ops.dart';

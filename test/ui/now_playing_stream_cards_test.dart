@@ -5,7 +5,8 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/artist_info_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
-import 'package:codecore/providers/player_providers.dart' show liveCurrentTrackProvider, onlineEntriesProvider, playerControllerProvider, shadowWaitProvider;
+import 'package:codecore/providers/player_providers.dart' show playerControllerProvider;
+import 'package:codecore/providers/player_streams.dart' show liveCurrentTrackProvider, onlineEntriesProvider, shadowWaitProvider;
 import 'package:codecore/providers/youtube_providers.dart'
     show downloadIndexProvider;
 import 'package:codecore/services/online/ytdlp/download_index.dart';

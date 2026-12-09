@@ -8,7 +8,7 @@ import '../data/settings/settings_store.dart' show SavedPlayback;
 import '../services/audio/codecore_audio_handler.dart';
 import '../services/audio/playback_persistence.dart';
 import '../services/audio/resume_point.dart' show isPastEnd;
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider;
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart' show ShuffleMode;
 import '../core/audio/queue_id.dart';

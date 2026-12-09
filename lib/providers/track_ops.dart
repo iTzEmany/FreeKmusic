@@ -17,7 +17,8 @@ import 'database_providers.dart';
 import 'enrich_completer_providers.dart';
 import 'online_providers.dart' show autoParts;
 import 'player_providers.dart';
-import 'shuffle_plus_providers.dart' show libraryListKey;
+import 'player_streams.dart' show PlayContext;
+import 'list_shuffle_providers.dart' show libraryListKey;
 import 'settings_providers.dart';
 import 'translation_providers.dart';
 

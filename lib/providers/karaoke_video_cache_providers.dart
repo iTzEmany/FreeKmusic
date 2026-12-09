@@ -8,7 +8,7 @@ import '../core/online/karaoke_video_source.dart';
 import '../services/online/ytdlp/android_yt_dlp_service.dart';
 import '../services/online/ytdlp/yt_dlp_process_service.dart';
 import 'database_providers.dart' show trackRepositoryProvider;
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider, onlineEntriesProvider;
 import 'queue_tracks.dart';
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;

@@ -7,6 +7,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/equalizer_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/sleep_timer_provider.dart';
 import 'package:codecore/providers/volume_zero_pause_provider.dart';

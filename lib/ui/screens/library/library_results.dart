@@ -11,6 +11,7 @@ import '../../../providers/selection_providers.dart';
 import '../../../providers/database_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/settings_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart';

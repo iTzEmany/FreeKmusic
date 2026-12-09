@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:codecore/providers/duplicate_providers.dart' show duplicateHasherProvider;
 import 'package:codecore/providers/second_opinion_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show smartMixProvider;
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
@@ -15,7 +16,6 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_providers.dart' show systemDeviceNameProvider;
 import 'package:codecore/providers/startup_providers.dart';

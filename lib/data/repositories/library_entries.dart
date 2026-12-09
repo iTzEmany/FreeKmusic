@@ -30,52 +30,132 @@ enum LibrarySort {
   ];
 }
 
-/// One row/tile of the Library: a playlist, an album or an artist.
-class LibraryEntry {
-  const LibraryEntry({
-    required this.kind,
-    required this.id,
-    required this.title,
-    required this.count,
-    this.coverKey,
-    this.coverKeys = const [],
-    this.artist,
-    this.variousArtists = false,
-    this.lastPlayedAt,
-    this.addedAt = 0,
-    this.year,
-    this.playCount,
-    this.durationMs,
-    this.album,
-    this.artistSummary,
-    this.playlist,
-    this.smart,
-  });
+/// One row/tile of the Library: a playlist, a smart playlist, an album or an
+/// artist. Each case owns its summary, so no reader has to guess which is set.
+sealed class LibraryEntry {
+  const LibraryEntry();
 
-  final LibraryKind kind;
+  LibraryKind get kind;
 
   /// Unique inside its kind (album key, artist key, playlist id).
-  final String id;
-  final String? title;
+  String get id;
+  String? get title;
 
   /// Tracks (album / playlist) or albums-and-tracks owner count.
-  final int count;
-  final String? coverKey;
-  final List<String> coverKeys;
+  int get count;
+  String? get coverKey;
+  int? get lastPlayedAt;
+  int get addedAt;
+  int? get year => null;
+  int? get playCount;
+  int? get durationMs;
+}
 
-  /// Album artist (albums only).
-  final String? artist;
-  final bool variousArtists;
-  final int? lastPlayedAt;
-  final int addedAt;
-  final int? year, playCount, durationMs;
+class PlaylistEntry extends LibraryEntry {
+  const PlaylistEntry(this.playlist);
 
-  final AlbumSummary? album;
-  final ArtistSummary? artistSummary;
-  final PlaylistSummary? playlist;
+  final PlaylistSummary playlist;
 
-  /// Set for a smart playlist (its [kind] is `playlist` too).
-  final SmartPlaylist? smart;
+  @override
+  LibraryKind get kind => LibraryKind.playlist;
+  @override
+  String get id => '${playlist.playlist.id}';
+  @override
+  String? get title => playlist.playlist.name;
+  @override
+  int get count => playlist.trackCount;
+  @override
+  String? get coverKey => playlist.coverKey;
+  @override
+  int? get lastPlayedAt => playlist.lastPlayedAt;
+  @override
+  int get addedAt => playlist.addedAt;
+  @override
+  int? get playCount => playlist.playCount;
+  @override
+  int? get durationMs => playlist.durationMs;
+}
+
+/// A smart playlist (its [kind] is `playlist` too).
+class SmartEntry extends LibraryEntry {
+  const SmartEntry(this.smart);
+
+  final SmartPlaylist smart;
+
+  @override
+  LibraryKind get kind => LibraryKind.playlist;
+  @override
+  String get id => PlaylistRef(PlaylistKind.smart, smart.id).settingsKey;
+  @override
+  String? get title => smart.name;
+  @override
+  int get count => 0;
+  @override
+  String? get coverKey => null;
+  @override
+  int? get lastPlayedAt => null;
+  @override
+  int get addedAt => smart.createdAt;
+  @override
+  int? get playCount => null;
+  @override
+  int? get durationMs => null;
+}
+
+class AlbumEntry extends LibraryEntry {
+  const AlbumEntry(this.album);
+
+  final AlbumSummary album;
+
+  @override
+  LibraryKind get kind => LibraryKind.album;
+  @override
+  String get id => album.albumKey;
+  @override
+  String? get title => album.title;
+  @override
+  int get count => album.trackCount;
+  @override
+  String? get coverKey => album.coverKey;
+  @override
+  int? get lastPlayedAt => album.lastPlayedAt;
+  @override
+  int get addedAt => album.addedAt;
+  @override
+  int? get year => album.year;
+  @override
+  int? get playCount => album.playCount;
+  @override
+  int? get durationMs => album.durationMs;
+
+  /// Album artist.
+  String? get artist => album.artist;
+  bool get variousArtists => album.variousArtists;
+}
+
+class ArtistEntry extends LibraryEntry {
+  const ArtistEntry(this.artist);
+
+  final ArtistSummary artist;
+
+  @override
+  LibraryKind get kind => LibraryKind.artist;
+  @override
+  String get id => artist.key;
+  @override
+  String? get title => artist.name;
+  @override
+  int get count => artist.trackCount;
+  @override
+  String? get coverKey => artist.coverKey;
+  @override
+  int? get lastPlayedAt => artist.lastPlayedAt;
+  @override
+  int get addedAt => artist.addedAt;
+  @override
+  int? get playCount => artist.playCount;
+  @override
+  int? get durationMs => artist.durationMs;
 }
 
 /// Accent-folded; digits and symbols («#») come before the letters, so each
@@ -101,61 +181,14 @@ List<LibraryEntry> buildLibraryEntries({
   bool? ascending,
 }) {
   final all = <LibraryEntry>[
-    if (kind == null || kind == LibraryKind.playlist)
-      for (final p in playlists)
-        LibraryEntry(
-          kind: LibraryKind.playlist,
-          id: '${p.playlist.id}',
-          title: p.playlist.name,
-          count: p.trackCount,
-          coverKey: p.coverKey,
-          lastPlayedAt: p.lastPlayedAt,
-          addedAt: p.addedAt,
-          playCount: p.playCount,
-          durationMs: p.durationMs,
-          playlist: p,
-        ),
-    if (kind == null || kind == LibraryKind.playlist)
-      for (final s in smart)
-        LibraryEntry(
-          kind: LibraryKind.playlist,
-          id: PlaylistRef(PlaylistKind.smart, s.id).settingsKey,
-          title: s.name,
-          count: 0,
-          addedAt: s.createdAt,
-          smart: s,
-        ),
+    if (kind == null || kind == LibraryKind.playlist) ...[
+      for (final p in playlists) PlaylistEntry(p),
+      for (final x in smart) SmartEntry(x),
+    ],
     if (kind == null || kind == LibraryKind.album)
-      for (final a in albums)
-        LibraryEntry(
-          kind: LibraryKind.album,
-          id: a.albumKey,
-          title: a.title,
-          count: a.trackCount,
-          coverKey: a.coverKey,
-          artist: a.artist,
-          variousArtists: a.variousArtists,
-          lastPlayedAt: a.lastPlayedAt,
-          addedAt: a.addedAt,
-          year: a.year,
-          playCount: a.playCount,
-          durationMs: a.durationMs,
-          album: a,
-        ),
+      for (final a in albums) AlbumEntry(a),
     if (kind == null || kind == LibraryKind.artist)
-      for (final a in artists)
-        LibraryEntry(
-          kind: LibraryKind.artist,
-          id: a.key,
-          title: a.name,
-          count: a.trackCount,
-          coverKey: a.coverKey,
-          lastPlayedAt: a.lastPlayedAt,
-          addedAt: a.addedAt,
-          playCount: a.playCount,
-          durationMs: a.durationMs,
-          artistSummary: a,
-        ),
+      for (final a in artists) ArtistEntry(a),
   ];
   // Keys computed once per entry, not once per comparison.
   final keys = Map<LibraryEntry, String>.identity();
@@ -168,18 +201,18 @@ List<LibraryEntry> buildLibraryEntries({
     LibrarySort.alpha => keys[e],
     LibrarySort.recent => e.lastPlayedAt,
     LibrarySort.added => e.addedAt == 0 ? null : e.addedAt,
-    LibrarySort.artist => switch (e.kind) {
-      LibraryKind.artist => e.artistSummary?.key == '' ? null : keys[e],
-      LibraryKind.album =>
-        e.variousArtists || e.artist == null || e.artist!.trim().isEmpty
+    LibrarySort.artist => switch (e) {
+      ArtistEntry(:final artist) => artist.key == '' ? null : keys[e],
+      AlbumEntry(:final artist, :final variousArtists) =>
+        variousArtists || artist == null || artist.trim().isEmpty
             ? null
-            : sortKeyOfText(e.artist!),
-      LibraryKind.playlist => null,
+            : sortKeyOfText(artist),
+      PlaylistEntry() || SmartEntry() => null,
     },
     LibrarySort.year => e.year,
     LibrarySort.plays => e.playCount,
     LibrarySort.duration => e.durationMs,
-    LibrarySort.trackCount => e.smart != null ? null : e.count,
+    LibrarySort.trackCount => e is SmartEntry ? null : e.count,
   };
   final values = Map<LibraryEntry, Comparable<dynamic>?>.identity();
   for (final e in all) {

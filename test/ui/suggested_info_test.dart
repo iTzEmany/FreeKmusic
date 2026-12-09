@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/library_add_providers.dart' show savedStreamKeysProvider;
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show onlineEntriesProvider;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/providers/youtube_providers.dart'
     show downloadIndexProvider, downloadsProvider, DownloadsNotifier;

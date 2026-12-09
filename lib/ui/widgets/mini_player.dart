@@ -8,6 +8,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../providers/continue_providers.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show currentTrackProvider, isPlayingProvider, liveCurrentTrackProvider, streamLoadingProvider;
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/jam/jam_models.dart';
 import '../../core/radio/radio_station.dart' show RadioStation;

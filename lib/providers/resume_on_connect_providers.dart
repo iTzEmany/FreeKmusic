@@ -1,3 +1,4 @@
+import 'player_streams.dart' show audioHandlerProvider;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +8,6 @@ import '../services/audio/bluetooth_outputs.dart';
 import '../services/audio/resume_on_connect.dart';
 import 'jam_providers.dart';
 import 'releases_providers.dart' show launchTargetProvider;
-import 'player_providers.dart' show audioHandlerProvider;
 import 'settings_providers.dart';
 
 /// The extra of the «Riprendi» notification, read as a launch target (R94).

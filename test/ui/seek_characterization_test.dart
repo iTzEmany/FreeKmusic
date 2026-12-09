@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show durationProvider, positionProvider;
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:codecore/ui/widgets/ring_progress.dart';

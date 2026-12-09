@@ -8,6 +8,7 @@ import '../services/podcast/podcast_service.dart';
 import 'activity_log_providers.dart';
 import 'activity_providers.dart';
 import 'player_providers.dart';
+import 'player_streams.dart' show PlayContext, audioHandlerProvider;
 import 'podcast_discover_providers.dart';
 import 'podcast_providers.dart';
 import '../core/podcast/podcast_models.dart' show kPodcastSourceYtm;

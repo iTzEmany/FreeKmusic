@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show onlineEntriesProvider;
 import '../../core/online/google_thumb.dart';
 import '../theme/tokens.dart';
 import 'cover_image.dart';

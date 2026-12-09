@@ -46,8 +46,10 @@ import 'providers/youtube_providers.dart'
 import 'providers/karaoke_video_providers.dart';
 import 'providers/library_providers.dart';
 import 'providers/open_files_providers.dart' show openFilesProvider;
-import 'providers/offline_providers.dart' show pruneOrphanOfflineMarks;
+import 'providers/offline_providers.dart' show offlineRepositoryProvider, pruneOrphanOfflineMarks;
+import 'providers/podcast_providers.dart' show podcastRepositoryProvider;
 import 'providers/player_providers.dart';
+import 'providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider, playerErrorsProvider;
 import 'services/platform/window_title.dart';
 import 'services/window/tray_service.dart';
 import 'services/window/window_host.dart';
@@ -57,7 +59,7 @@ import 'providers/tray_providers.dart';
 import 'providers/stream_providers.dart';
 import 'providers/vanished_providers.dart';
 import 'services/stream/stream_cache.dart';
-import 'providers/radio_providers.dart' show radioClientProvider;
+import 'providers/radio_providers.dart' show radioClientProvider, radioRepositoryProvider;
 import 'providers/settings_providers.dart';
 import 'providers/share_providers.dart';
 import 'services/audio/codecore_audio_handler.dart';
@@ -176,6 +178,11 @@ Future<void> main(List<String> args) async {
   }
   countStartForBeforeRestore(await databaseFile(), staging: await restoreStagingDir()); // F-316: the pre-restore copy goes after a few good starts
   final tracks = TrackRepository(db);
+  final playlists = PlaylistRepository(db);
+  final libraryQueries = LibraryQueries(db);
+  final history = PlayHistoryRepository(db);
+  final podcasts = PodcastRepository(db);
+  final offline = OfflineRepository(db);
   final covers = CoverStore(
     Directory(await coversDir()),
     thumbnails: encodeCoverThumbnail,
@@ -223,13 +230,9 @@ Future<void> main(List<String> args) async {
         }),
       );
     },
-    history: PlayHistoryRepository(db),
-    onEpisodeHeard: (id) => PodcastRepository(
-      db,
-    ).markPlayedByTrack(id, true, now: DateTime.now().millisecondsSinceEpoch),
-    onEpisodeResumed: (id) => PodcastRepository(
-      db,
-    ).markPlayedByTrack(id, false, now: DateTime.now().millisecondsSinceEpoch),
+    history: history,
+    onEpisodeHeard: (id) => podcasts.markPlayedByTrack(id, true, now: DateTime.now().millisecondsSinceEpoch),
+    onEpisodeResumed: (id) => podcasts.markPlayedByTrack(id, false, now: DateTime.now().millisecondsSinceEpoch),
     coverPathFor: (t) =>
         t.coverKey == null ? null : covers.fileFor(t.coverKey!)?.path,
   );
@@ -269,12 +272,12 @@ Future<void> main(List<String> args) async {
   if (kPerfProbe) PerfProbe.mark('settings', sinceMain);
   handler.browse = MediaBrowseTree(
     DbBrowseSource(
-      TrackRepository(db),
-      LibraryQueries(db),
-      PlaylistRepository(db),
+      tracks,
+      libraryQueries,
+      playlists,
       radioRepo,
-      PodcastRepository(db),
-      OfflineRepository(db),
+      podcasts,
+      offline,
       DaylistStore(() async => File(p.join(await appSupportDir(), daylistFileName))).trackIds,
     ),
     labels: BrowseLabels.forLanguage(settingsStore.readSettings().language),
@@ -361,6 +364,14 @@ Future<void> main(List<String> args) async {
       systemDeviceNameProvider.overrideWithValue(systemName),
       systemDeviceModelProvider.overrideWithValue(systemModel),
       databaseProvider.overrideWithValue(db),
+      // The instances the audio handler already holds, so the graph has one of each.
+      trackRepositoryProvider.overrideWithValue(tracks),
+      playlistRepositoryProvider.overrideWithValue(playlists),
+      libraryQueriesProvider.overrideWithValue(libraryQueries),
+      playHistoryRepositoryProvider.overrideWithValue(history),
+      podcastRepositoryProvider.overrideWithValue(podcasts),
+      offlineRepositoryProvider.overrideWithValue(offline),
+      radioRepositoryProvider.overrideWithValue(radioRepo),
       settingsStoreProvider.overrideWithValue(settingsStore),
       audioHandlerProvider.overrideWithValue(handler),
       radioClientProvider.overrideWithValue(radioClient),

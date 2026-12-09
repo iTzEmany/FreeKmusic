@@ -12,6 +12,7 @@ import '../services/platform/open_files.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
 import 'player_providers.dart';
+import 'player_streams.dart' show PlayContext;
 
 final _outsideController = Provider<StreamController<List<String>>>((ref) {
   final c = StreamController<List<String>>.broadcast();

@@ -7,6 +7,7 @@ import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart'
     show networkProbeProvider;
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
 import 'package:codecore/providers/stream_providers.dart'
     show streamCacheProvider;
 import 'package:codecore/services/karaoke/separation_service.dart';
@@ -18,7 +19,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:drift/native.dart';

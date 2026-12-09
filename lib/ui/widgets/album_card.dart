@@ -8,6 +8,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/preview_providers.dart';
 import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show currentTrackProvider;
 import '../../core/platform.dart' show isDesktop;
 import '../../data/db/app_database.dart' show Track;
 import '../screens/playlists/playlist_dialogs.dart' show showAddToPlaylistSheet;

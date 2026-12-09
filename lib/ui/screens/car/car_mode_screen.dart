@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/db/app_database.dart' show Track;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show currentTrackProvider, isPlayingProvider, liveCurrentTrackProvider;
 import '../../../services/android/screen_flag.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cover_backdrop.dart';

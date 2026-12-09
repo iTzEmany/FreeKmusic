@@ -30,137 +30,8 @@ import 'settings_providers.dart';
 import 'share_hub.dart';
 import 'share_providers.dart';
 import 'youtube_providers.dart';
-
-/// Where the move is, on the new device (the old one only answers [ShareHubNotifier.onMoveConfirm]).
-enum MovePhase {
-  idle,
-
-  /// A journal of an interrupted move with a known old device: «Riprendi» or start over.
-  resumable,
-  pairing,
-  checking,
-  confirming,
-
-  /// This device is the lite flavor: streaming tracks will not play here (R-374).
-  warning,
-  copying,
-  choosing,
-  applying,
-  done,
-  error,
-}
-
-/// Why the move stopped: «needsUpdate» and «updateThisDevice» are answers, not errors (R-379, R132).
-enum MoveProblem {
-  needsUpdate,
-  updateThisDevice,
-  declined,
-  refused,
-  busy,
-  failed,
-  unreachable,
-  insufficientSpace,
-
-  /// The old device ended the move (Annulla there) while the files were arriving.
-  stopped,
-}
-
-/// A file not copied or renamed: [code] is a skip name or a rename note code of the copy.
-typedef MoveIssue = ({String name, String code});
-
-/// The old device may still be storing the new one as trusted right after pairing: «start» is retried this long.
-Duration moveStartRetryDelay = const Duration(seconds: 1);
-
-/// The progress shown at most this often (tests set it to zero).
-Duration moveProgressInterval = const Duration(milliseconds: 250);
-const kMoveStartRetryWindow = Duration(seconds: 10);
-
-/// «Riprendi» before the old device is on «Manda da qui»: wait this long for it.
-const kMoveResumeWaitWindow = Duration(minutes: 2);
-
-class MoveState {
-  const MoveState({
-    this.phase = MovePhase.idle,
-    this.pin,
-    this.peerName,
-    this.doneBytes = 0,
-    this.verifiedBytes = 0,
-    this.totalBytes = 0,
-    this.current,
-    this.problem,
-    this.needed,
-    this.free,
-    this.copied = 0,
-    this.skipped = 0,
-    this.fileNo = 0,
-    this.totalFiles = 0,
-    this.tracks = 0,
-    this.playlists = 0,
-    this.issues = const [],
-    this.waiting = false,
-  });
-
-  final MovePhase phase;
-
-  /// Resuming and the old device is not ready yet: «open «Manda da qui» there».
-  final bool waiting;
-
-  /// The PIN the old device types (pairing).
-  final String? pin;
-  final String? peerName, current;
-  final int doneBytes, totalBytes, copied, skipped;
-
-  /// Part of [doneBytes] that was only verified (copied before an interruption), not transferred.
-  final int verifiedBytes;
-
-  /// The file being copied (1-based) of [totalFiles]; [tracks] and [playlists] of the old library, for the summary.
-  final int fileNo, totalFiles, tracks, playlists;
-
-  /// Files not copied or renamed, one line each (name and why), for the done page.
-  final List<MoveIssue> issues;
-  final MoveProblem? problem;
-  final int? needed, free;
-
-  MoveState copyWith({
-    MovePhase? phase,
-    String? pin,
-    String? peerName,
-    int? doneBytes,
-    int? verifiedBytes,
-    int? totalBytes,
-    String? current,
-    MoveProblem? problem,
-    int? needed,
-    int? free,
-    int? copied,
-    int? skipped,
-    int? fileNo,
-    int? totalFiles,
-    int? tracks,
-    int? playlists,
-    List<MoveIssue>? issues,
-    bool? waiting,
-  }) => MoveState(
-    phase: phase ?? this.phase,
-    pin: pin ?? this.pin,
-    peerName: peerName ?? this.peerName,
-    doneBytes: doneBytes ?? this.doneBytes,
-    verifiedBytes: verifiedBytes ?? this.verifiedBytes,
-    totalBytes: totalBytes ?? this.totalBytes,
-    current: current ?? this.current,
-    problem: problem ?? this.problem,
-    needed: needed ?? this.needed,
-    free: free ?? this.free,
-    copied: copied ?? this.copied,
-    skipped: skipped ?? this.skipped,
-    fileNo: fileNo ?? this.fileNo,
-    totalFiles: totalFiles ?? this.totalFiles,
-    tracks: tracks ?? this.tracks,
-    playlists: playlists ?? this.playlists,
-    issues: issues ?? this.issues,
-    waiting: waiting ?? this.waiting,
-  );
-}
+import 'move_models.dart';
+export 'move_models.dart';
 
 /// The three services of the move, as providers so tests can fake them.
 final moveClientFactoryProvider =
@@ -252,12 +123,12 @@ class MoveController extends Notifier<MoveState> {
   Future<void> receive() async {
     if (_live) return;
     _begin();
-    state = const MoveState(phase: MovePhase.pairing);
+    state = const MoveState.pairing();
     final again = await _offerResume();
     if (_stop) return;
     final paired = _pairedC = Completer<TrustedDevice?>();
     if (state.phase == MovePhase.resumable) {
-      state = const MoveState(phase: MovePhase.pairing);
+      state = const MoveState.pairing();
     }
     final hub = ref.read(shareHubProvider.notifier);
     await hub.enter();
@@ -278,7 +149,7 @@ class MoveController extends Notifier<MoveState> {
         ? null
         : ref.read(trustedDevicesProvider).byId(j.peerId);
     if (_stop || dev == null || j.entries.isEmpty) return null;
-    _put(MoveState(phase: MovePhase.resumable, peerName: dev.name));
+    _put(MoveState.resumable(dev.name));
     final yes = await (_resumeC = Completer<bool>()).future;
     if (_stop) return null;
     if (yes) return dev;
@@ -317,7 +188,7 @@ class MoveController extends Notifier<MoveState> {
       return;
     }
     _shown = r;
-    _put(MoveState(phase: MovePhase.pairing, pin: r.pin, peerName: r.name));
+    _put(MoveState.pairing(pin: r.pin, peerName: r.name));
     unawaited(_pair(r));
   }
 
@@ -334,7 +205,7 @@ class MoveController extends Notifier<MoveState> {
           r.state == PairState.expired ||
           r.state == PairState.blocked) {
         _shown = null; // a later request may take its place; the move goes on waiting
-        _put(const MoveState(phase: MovePhase.pairing));
+        _put(const MoveState.pairing());
         return;
       }
       await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -405,11 +276,7 @@ class MoveController extends Notifier<MoveState> {
     final window = resuming ? kMoveResumeWaitWindow : kMoveStartRetryWindow;
     if (resuming) {
       _put(
-        MoveState(
-          phase: MovePhase.confirming,
-          peerName: device.name,
-          waiting: true,
-        ),
+        MoveState.awaitingOldDevice(device.name),
       );
     }
     final peer = await _findPeer(
@@ -421,7 +288,7 @@ class MoveController extends Notifier<MoveState> {
     final client = _client = ref.read(moveClientFactoryProvider)(peer, device);
     Directory? tmp;
     try {
-      _put(MoveState(phase: MovePhase.checking, peerName: device.name));
+      _put(MoveState.checking(device.name));
       final capable = await client.capable();
       if (_stop) return;
       if (!capable) return _fail(MoveProblem.needsUpdate);

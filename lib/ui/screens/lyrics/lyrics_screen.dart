@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show currentShadowRowProvider, liveCurrentTrackProvider;
 import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
 import '../../../services/lyrics/lyrics_shown.dart';

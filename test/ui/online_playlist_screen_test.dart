@@ -2,6 +2,7 @@ import 'package:codecore/providers/online_collection_providers.dart';
 import 'dart:async';
 
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show PlayContext;
 import 'package:codecore/providers/smart_search_providers.dart';
 import 'package:codecore/providers/ui_providers.dart' show searchPrefillProvider;
 import 'package:codecore/services/online/catalog/collection_matcher.dart';

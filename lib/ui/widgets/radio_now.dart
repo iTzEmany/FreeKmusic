@@ -6,7 +6,7 @@ import '../../core/constants.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show onlineEntriesProvider;
 import '../../providers/radio_providers.dart';
 import '../../core/radio/radio_station.dart';
 import '../screens/radio/radio_actions.dart';

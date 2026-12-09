@@ -8,7 +8,7 @@ import '../data/settings/settings_store.dart';
 import '../services/audio/equalizer.dart';
 import '../core/audio/audio_prefs.dart';
 import '../services/audio/output_route.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 import 'settings_providers.dart';
 
 /// What the sound is coming out of; each has its own curve.

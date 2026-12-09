@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show durationProvider, positionProvider;
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';

@@ -8,7 +8,7 @@ import 'package:codecore/providers/free_space_providers.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/providers/library_add_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, liveCurrentTrackProvider, onlineEntriesProvider;
 import 'package:codecore/providers/track_deleter_providers.dart';
 import 'package:codecore/providers/track_state_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';

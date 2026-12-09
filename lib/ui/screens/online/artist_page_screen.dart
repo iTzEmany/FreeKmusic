@@ -14,6 +14,7 @@ import '../../../providers/artist_merge_providers.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../services/online/catalog/library_overlap.dart';
 import '../../../core/online/yt_types.dart';

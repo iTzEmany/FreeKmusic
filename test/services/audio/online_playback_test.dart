@@ -7,7 +7,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/database_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, liveCurrentTrackProvider;
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:audio_service/audio_service.dart' show AudioProcessingState, AudioServiceRepeatMode;
 import 'package:codecore/services/audio/audio_backend.dart';

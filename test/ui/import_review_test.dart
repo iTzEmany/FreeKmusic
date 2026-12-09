@@ -65,7 +65,7 @@ void main() {
     expect(a.kind, ActivityKind.import);
     expect(a.paused, isTrue);
     expect(a.cancellable, isTrue);
-    expect(a.ref, 3);
+    expect(a.ref, isA<ImportRef>().having((r) => r.id, 'id', 3));
     expect(a.eta, const Duration(minutes: 18), reason: 'the estimate is carried');
   });
 

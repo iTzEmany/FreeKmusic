@@ -78,6 +78,27 @@ flowchart LR
 
 La coda di riproduzione è separata dalla lista mostrata: la UI passa uno **snapshot** (`playFromList`), poi la coda vive da sola in `PlayQueue`.
 
+### Mappa dei file dei provider (dopo la fase 207)
+
+Nessun file di `lib/providers/` supera 600 righe (D-873) e i cicli di import non salgono (cricchetto). I file grandi sono divisi così (D-983); chi importava il file di partenza non cambia.
+
+| Area | File | Contenuto |
+|---|---|---|
+| Player | `player_streams.dart` | stream e provider di sola lettura del player: `audioHandlerProvider`, `playbackPersistenceProvider`, `playerErrorsProvider`, `PlayContext`, voci online della coda |
+| | `player_controller.dart` (+ `part` `play_from_search.dart`, `player_shuffle.dart`) | `PlayerController`: la ricerca e lo shuffle sono mixin in file `part`, sostituibili nei test |
+| | `player_providers.dart` | provider della coda e del «Continua»; riprende `PlayerController` e `MixItem` |
+| | `similar_session.dart` | `SimilarSession`: la radio dei brani simili dopo una scelta in Ricerca (una per volta) |
+| | `list_shuffle_providers.dart` | «Casuale» delle liste (chiave, modo salvato nelle impostazioni) |
+| | `shuffle_plus_providers.dart` | configurazione e rete di Shuffle+; `plusAllowedNow` |
+| Jam | `jam_providers.dart` | `JamController` (orchestra) e `jamProvider` |
+| | `jam_ui_models.dart` | `JamUiState` con costruttori per fase |
+| | `jam_adds.dart`, `jam_speaker.dart`, `jam_requests.dart`, `jam_hold.dart`, `jam_media.dart`, `jam_part.dart`, `jam_local_queue.dart`, `jam_save.dart` | collaboratori: classi semplici che ricevono funzioni (stile `JamMedia`), senza importare `share_hub`, `share_providers`, `stream_providers` |
+| Continua | `continue_providers.dart` | controller e provider (`sendTo` a passi) |
+| | `continue_models.dart`, `continue_player.dart` | modelli e porte; `HandlerContinuePlayer` sopra handler, libreria e registro online |
+| Trasloco | `move_providers.dart`, `move_models.dart` | controller; `MoveState` con costruttori per fase e modelli |
+
+`DownloadItem` non ha `copyWith` libero: solo transizioni per stato (`queued`, `downloading`, `done`, ...); `MoveState`, `JamUiState` e `SmartSearchState` tengono il loro `copyWith`; `LibraryEntry` e `ActivityRef` sono `sealed`. I repository stanno nel grafo (`database_providers.dart` e i file `*_providers.dart` d'area): `main` sovrascrive `trackRepositoryProvider`, `playlistRepositoryProvider`, `libraryQueriesProvider`, `playHistoryRepositoryProvider`, `podcastRepositoryProvider`, `offlineRepositoryProvider`, `radioRepositoryProvider` con le istanze che l'audio handler già usa.
+
 ### Impostazioni
 
 `settingsProvider` espone `AppSettings` immutabile (`copyWith`) e scrive su `SettingsStore` con un debounce di 400 ms (salvo `karaokeOn`, scritto subito: D-664). Dettagli in `libreria-e-dati.md`.
@@ -103,7 +124,7 @@ La coda di riproduzione è separata dalla lista mostrata: la UI passa uno **snap
 9. `StreamCache.inAppSupport()`, `ProviderContainer` con gli override, `runApp(UncontrolledProviderScope(child: CodecoreApp()))`.
 10. Dopo `runApp`: `streamCache.open()`, collegamento di `handler.preparer`, `persistence.restore(...)` poi `persistence.start()`, miniature mancanti (`covers.fillMissingThumbnails()`, +5 s dal primo raster).
 
-Override del container: `databaseProvider`, `settingsStoreProvider`, `audioHandlerProvider`, `radioClientProvider`, `ytDlpServiceProvider`, `playbackPersistenceProvider`, `playerErrorsProvider`, `coversDirProvider`, `streamCacheProvider`, `systemDeviceNameProvider`, `systemDeviceModelProvider`.
+Override del container: `databaseProvider`, `settingsStoreProvider`, `audioHandlerProvider`, `radioClientProvider`, `ytDlpServiceProvider`, `playbackPersistenceProvider`, `playerErrorsProvider`, `coversDirProvider`, `streamCacheProvider`, i provider dei repository condivisi con l'handler, `systemDeviceNameProvider`, `systemDeviceModelProvider`.
 
 `CodecoreApp` (`lib/app.dart`) tiene vivi dalla radice i provider di servizio: `shareAutoStartProvider`, `activityLogProvider`, `equalizerApplierProvider`, `streamEnrichTriggerProvider`, `outputRouteSyncProvider`, `volumeZeroPauseProvider`, `importNotificationProvider`, `releaseCheckControllerProvider`, `dislikeStoreProvider`, `enrichCompleterStartProvider`, `mp3LengthFixStartProvider`, `podcastOrphansStartProvider`, `genreRereadStartProvider`, `artistCountryStartProvider`, `updateOnStartProvider`, `whatsNewOnStartProvider`, `promoteErrorsProvider`, `jamOnlineFailuresProvider`, `audioPermissionProvider` (D-678). Un nuovo servizio in background si aggancia qui.
 

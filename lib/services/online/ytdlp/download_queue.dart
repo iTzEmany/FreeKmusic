@@ -47,24 +47,65 @@ class DownloadItem {
   final int attempt;
   final Duration? retryDelay;
 
-  DownloadItem copyWith(
-          {DownloadStatus? status,
-          double? progress,
-          YtErrorKind? error,
-          String? path,
-          String? tag,
-          int? attempt,
-          Duration? retryDelay}) =>
-      DownloadItem(
-        id: id,
-        result: result,
-        status: status ?? this.status,
-        progress: progress ?? this.progress,
-        error: error ?? this.error,
-        path: path ?? this.path,
-        tag: tag ?? this.tag,
-        attempt: attempt ?? this.attempt,
-        retryDelay: retryDelay ?? this.retryDelay,
+  DownloadItem _with({
+    DownloadStatus? status,
+    double? progress,
+    YtErrorKind? error,
+    String? path,
+    String? tag,
+    int? attempt,
+    Duration? retryDelay,
+    bool clearError = false,
+    bool clearRetryDelay = false,
+  }) => DownloadItem(
+    id: id,
+    result: result,
+    status: status ?? this.status,
+    progress: progress ?? this.progress,
+    error: clearError ? null : error ?? this.error,
+    path: path ?? this.path,
+    tag: tag ?? this.tag,
+    attempt: attempt ?? this.attempt,
+    retryDelay: clearRetryDelay ? null : retryDelay ?? this.retryDelay,
+  );
+
+  DownloadItem withTag(String tag) => _with(tag: tag);
+  DownloadItem withProgress(double fraction) => _with(progress: fraction);
+  DownloadItem withPath(String path) => _with(path: path);
+  DownloadItem cancelled() => _with(status: DownloadStatus.cancelled);
+
+  /// Back in line after a retry wait: the wait and its error are over.
+  DownloadItem queued() => _with(
+    status: DownloadStatus.queued,
+    clearError: true,
+    clearRetryDelay: true,
+  );
+
+  /// A run starts: nothing of an earlier try stays.
+  DownloadItem downloading() => _with(
+    status: DownloadStatus.downloading,
+    clearError: true,
+    clearRetryDelay: true,
+  );
+
+  /// The file is at [path] (only a finished item has one).
+  DownloadItem done(String path) => _with(
+    status: DownloadStatus.done,
+    progress: 1,
+    path: path,
+    clearError: true,
+    clearRetryDelay: true,
+  );
+
+  DownloadItem failed(YtErrorKind kind) =>
+      _with(status: DownloadStatus.failed, error: kind, clearRetryDelay: true);
+
+  DownloadItem waitingRetry(YtErrorKind kind, int attempt, Duration delay) =>
+      _with(
+        status: DownloadStatus.waitingRetry,
+        error: kind,
+        attempt: attempt,
+        retryDelay: delay,
       );
 }
 
@@ -139,7 +180,7 @@ class DownloadQueue {
     if (i < 0) return false;
     final tag = merge(_items[i].tag);
     if (tag == null) return false;
-    _items[i] = _items[i].copyWith(tag: tag);
+    _items[i] = _items[i].withTag(tag);
     _emit();
     return true;
   }
@@ -150,7 +191,7 @@ class DownloadQueue {
     if (i >= 0 &&
         (_items[i].status == DownloadStatus.queued ||
             _items[i].status == DownloadStatus.waitingRetry)) {
-      _items[i] = _items[i].copyWith(status: DownloadStatus.cancelled);
+      _items[i] = _items[i].cancelled();
       _emit();
       _settle(id);
     }
@@ -183,7 +224,7 @@ class DownloadQueue {
     for (var i = 0; i < _items.length; i++) {
       if (_items[i].status == DownloadStatus.queued ||
           _items[i].status == DownloadStatus.waitingRetry) {
-        _items[i] = _items[i].copyWith(status: DownloadStatus.cancelled);
+        _items[i] = _items[i].cancelled();
       }
     }
   }
@@ -210,7 +251,7 @@ class DownloadQueue {
       if (i < 0) return;
       final item = _items[i];
       _active.add(item.id);
-      _items[i] = item.copyWith(status: DownloadStatus.downloading);
+      _items[i] = item.downloading();
       unawaited(_runOne(item).whenComplete(() {
         _active.remove(item.id);
         _pump();
@@ -239,17 +280,17 @@ class DownloadQueue {
         final now = DateTime.now();
         if (now.difference(lastEmit) >= uiInterval) {
           lastEmit = now;
-          _replace(item.id, (e) => e.copyWith(progress: prog.fraction));
+          _replace(item.id, (e) => e.withProgress(prog.fraction));
           _emit();
         }
       }
       if (token.isCancelled || path == null) {
-        _replace(item.id, (e) => e.copyWith(status: DownloadStatus.cancelled));
+        _replace(item.id, (e) => e.cancelled());
       } else {
-        _replace(item.id,
-            (e) => e.copyWith(status: DownloadStatus.done, progress: 1, path: path));
-        final moved = await onDownloaded?.call(path);
-        if (moved is String && moved != path) _replace(item.id, (e) => e.copyWith(path: moved));
+        final file = path;
+        _replace(item.id, (e) => e.done(file));
+        final moved = await onDownloaded?.call(file);
+        if (moved is String && moved != file) _replace(item.id, (e) => e.withPath(moved));
       }
     } on YtException catch (e, st) {
       AppLog.w('download of ${item.result.id} failed (${e.kind})', e.detail, st);
@@ -270,22 +311,18 @@ class DownloadQueue {
     final delay = token.isCancelled ? null : retryPolicy?.nextDelay(retries, retryable: isTransientYtError(kind));
     if (delay == null) {
       _replace(item.id,
-          (x) => x.copyWith(status: DownloadStatus.failed, error: kind));
+          (x) => x.failed(kind));
       return false;
     }
     _replace(
         item.id,
-        (x) => x.copyWith(
-            status: DownloadStatus.waitingRetry,
-            error: kind,
-            attempt: retries + 1,
-            retryDelay: delay));
+        (x) => x.waitingRetry(kind, retries + 1, delay));
     unawaited(wait(delay).then((_) {
       final i = _items.indexWhere((e) => e.id == item.id);
       if (_disposed || i < 0 || _items[i].status != DownloadStatus.waitingRetry) {
         return;
       }
-      _items[i] = _items[i].copyWith(status: DownloadStatus.queued);
+      _items[i] = _items[i].queued();
       _emit();
       _pump();
     }));

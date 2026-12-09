@@ -1,5 +1,5 @@
 import 'package:codecore/core/network_kind.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, onlineEntriesProvider, queueProvider;
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/providers/stream_providers.dart';

@@ -1,3 +1,4 @@
+import '../../../providers/player_streams.dart' show currentTrackProvider;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show clampDouble;
@@ -33,7 +34,6 @@ import '../../widgets/error_state.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/progress_frame.dart';
 import '../../widgets/async_body.dart' show RowsLoading;
-import '../../../providers/player_providers.dart' show currentTrackProvider;
 import '../../widgets/smart_cover.dart';
 import '../playlists/playlist_detail_screen.dart';
 import '../podcast/podcasts_screen.dart';
@@ -149,27 +149,26 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   void _open(LibraryEntry e) {
-    final Widget page = switch (e.kind) {
-      LibraryKind.playlist when e.smart != null => SmartPlaylistScreen(
-        id: e.smart!.id,
+    final Widget page = switch (e) {
+      SmartEntry(:final smart) => SmartPlaylistScreen(id: smart.id),
+      PlaylistEntry(:final playlist) => PlaylistDetailScreen(
+        playlist: playlist.playlist,
       ),
-      LibraryKind.playlist => PlaylistDetailScreen(
-        playlist: e.playlist!.playlist,
-      ),
-      LibraryKind.album => AlbumDetailScreen(album: e.album!),
-      LibraryKind.artist => ArtistDetailScreen(artist: e.artistSummary!),
+      AlbumEntry(:final album) => AlbumDetailScreen(album: album),
+      ArtistEntry(:final artist) => ArtistDetailScreen(artist: artist),
     };
     ShellNav.open<void>(context, page);
   }
 
   /// Playlist rows only: long press and ⋮ on a phone, right click on desktop (R-307).
   void _menu(LibraryEntry e, Offset at) {
-    if (e.kind != LibraryKind.playlist) return;
-    final smart = e.smart;
-    if (smart != null) {
-      showSmartPlaylistMenu(context, ref, smart, at);
-    } else {
-      showPlaylistMenu(context, ref, e.playlist!.playlist, at);
+    switch (e) {
+      case SmartEntry(:final smart):
+        showSmartPlaylistMenu(context, ref, smart, at);
+      case PlaylistEntry(:final playlist):
+        showPlaylistMenu(context, ref, playlist.playlist, at);
+      case AlbumEntry() || ArtistEntry():
+        return;
     }
   }
 
@@ -498,12 +497,12 @@ class _LibraryShortcuts extends ConsumerWidget {
 
 String _subtitle(BuildContext context, LibraryEntry e) {
   final l = context.l10n;
-  return switch (e.kind) {
-    LibraryKind.playlist when e.smart != null => l.smartPlaylistLabel,
-    LibraryKind.playlist => l.playlistCountLabel(e.count),
-    LibraryKind.album =>
-      '${l.kindAlbum}, ${e.variousArtists ? l.variousArtists : (e.artist ?? l.unknownArtist)}',
-    LibraryKind.artist => l.kindArtist,
+  return switch (e) {
+    SmartEntry() => l.smartPlaylistLabel,
+    PlaylistEntry() => l.playlistCountLabel(e.count),
+    AlbumEntry(:final variousArtists, :final artist) =>
+      '${l.kindAlbum}, ${variousArtists ? l.variousArtists : (artist ?? l.unknownArtist)}',
+    ArtistEntry() => l.kindArtist,
   };
 }
 
@@ -513,19 +512,19 @@ String _title(BuildContext context, LibraryEntry e) =>
         ? context.l10n.unknownArtist
         : context.l10n.unknownAlbum);
 
-Widget _cover(LibraryEntry e, double size) => switch (e.kind) {
-  LibraryKind.playlist when e.smart != null => SmartCover(size: size),
-  LibraryKind.artist => ArtistAvatar(
+Widget _cover(LibraryEntry e, double size) => switch (e) {
+  SmartEntry() => SmartCover(size: size),
+  ArtistEntry() => ArtistAvatar(
     name: e.title,
     size: size,
     coverKey: e.coverKey,
     artistKey: e.id,
   ),
-  LibraryKind.playlist => PlaylistCover(
+  PlaylistEntry() => PlaylistCover(
     size: size,
     coverKeys: playlistCoverKeys(null, [e.coverKey]),
   ),
-  LibraryKind.album => CoverImage(
+  AlbumEntry() => CoverImage(
     coverKey: e.coverKey,
     size: size,
     radius: CcDims.rList,
@@ -542,7 +541,7 @@ class _EntryCover extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current =
-        e.kind == LibraryKind.album &&
+        e is AlbumEntry &&
         ref.watch(
           currentTrackProvider.select((t) => t.value?.albumKey == e.id),
         );

@@ -11,6 +11,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/history_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/artist_avatar.dart';

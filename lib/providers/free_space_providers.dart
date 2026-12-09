@@ -1,3 +1,4 @@
+import 'player_streams.dart' show audioHandlerProvider, onlineEntriesProvider;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/platform.dart';
 import '../services/android/media_deleter.dart';
 import 'library_providers.dart' show scanStateProvider;
-import 'player_providers.dart' show audioHandlerProvider, onlineEntriesProvider;
 import '../services/library/free_space.dart';
 import 'database_providers.dart';
 import '../services/online/ytdlp/download_queue.dart' show DownloadStatus;

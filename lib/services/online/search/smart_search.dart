@@ -53,6 +53,10 @@ class SmartSearchState {
     this.error,
   });
 
+  /// Every source failed with [error].
+  const SmartSearchState.failed(String query, Object error)
+    : this(query: query, error: error);
+
   final String query;
   final QueryKind queryKind;
 
@@ -262,7 +266,7 @@ class _Run {
       await _run();
     } on Object catch (e, st) {
       AppLog.e('smart search failed', e, st);
-      _emit(SmartSearchState(query: query, error: e));
+      _emit(SmartSearchState.failed(query, e));
     } finally {
       if (!_out.isClosed) unawaited(_out.close());
     }
@@ -603,14 +607,8 @@ class _Run {
       return null;
     }
 
-    final best = <SmartResult>[];
-    final others = <SmartResult>[];
-    for (final old in prev.best) {
-      best.add(latest(old) ?? old);
-    }
-    for (final old in prev.others) {
-      others.add(latest(old) ?? old);
-    }
+    final best = [for (final old in prev.best) latest(old) ?? old];
+    final others = [for (final old in prev.others) latest(old) ?? old];
     var noneSure = prev.noneSure;
     for (final row in full) {
       if (claimed.contains(row)) continue;

@@ -20,6 +20,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
+import 'package:codecore/providers/list_shuffle_providers.dart' show libraryListKey, listShuffleProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';

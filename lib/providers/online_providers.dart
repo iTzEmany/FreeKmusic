@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../core/clock.dart';
-import '../data/repositories/activity_log_repository.dart';
 import '../data/repositories/credits_repository.dart';
 import '../data/settings/settings_store.dart' show AppSettings;
 import '../services/online/catalog/acoustid_client.dart';
@@ -49,7 +48,7 @@ import 'ytm_catalog_providers.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
 import 'settings_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 import 'tag_backup_providers.dart' show tagWritableProvider;
 import 'youtube_providers.dart' show downloadIndexProvider, innerTubeClientProvider, resolveDownloadFolder;
 
@@ -492,7 +491,7 @@ final downloadTaggerProvider = Provider<DownloadTagger>((ref) {
     // «Libera spazio» only deletes a file whose size and mtime still match the download's.
     isPristine: (t) async => (await ref.read(downloadIndexProvider.future)).signatureMatchesPath(t.path),
     onWritten: (t) async => (await ref.read(downloadIndexProvider.future)).refreshSignatureByPath(t.path),
-    onFailed: (t, why) => ActivityLogRepository(db).add(
+    onFailed: (t, why) => ref.read(activityLogRepositoryProvider).add(
       at: nowMs(),
       kind: 'correction',
       name: t.title,

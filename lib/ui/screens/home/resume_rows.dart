@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/home_sections.dart';
+import '../../../data/repositories/library_entries.dart' show AlbumEntry, PlaylistEntry;
 import '../../../data/repositories/radio_repository.dart';
 import '../../../data/repositories/track_kinds.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext, playContextProvider;
 import '../../../providers/resume_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
@@ -42,6 +44,7 @@ class ResumeList extends ConsumerWidget {
 
     _Slot slot(ResumeItem r, String key) {
       final t = r.track, e = r.entry;
+      final album = e is AlbumEntry ? e : null;
       final (icon, areaLabel) = switch (r.area) {
         ResumeArea.track => (Icons.music_note_rounded, l.resumeAreaTrack),
         ResumeArea.podcast => (Icons.podcasts_rounded, l.podcastsTitle),
@@ -64,7 +67,7 @@ class ResumeList extends ConsumerWidget {
               ? _trackSubtitle(context, t)
               : (t.artist ?? l.unknownArtist),
         ResumeArea.album =>
-          e!.variousArtists ? l.variousArtists : (e.artist ?? l.unknownArtist),
+          album!.variousArtists ? l.variousArtists : (album.artist ?? l.unknownArtist),
         ResumeArea.playlist => l.tracksCount(e!.count),
         ResumeArea.radio || ResumeArea.daylist => areaLabel,
       };
@@ -89,9 +92,7 @@ class ResumeList extends ConsumerWidget {
             size: size,
             radius: radius,
             coverKeys: playlistCoverKeys(
-              e!.playlist?.playlist.coverKey,
-              e.coverKeys,
-            ),
+              e is PlaylistEntry ? e.playlist.playlist.coverKey : null, const []),
           ),
           ResumeArea.radio => RadioArt(
             station: r.radio!.toStation(),
@@ -112,14 +113,14 @@ class ResumeList extends ConsumerWidget {
             r.queueIndex != null ? nowTap : () => ctrl.playFromList([t!], 0),
           ResumeArea.album => () => ShellNav.open<void>(
             context,
-            AlbumDetailScreen(album: e!.album!),
+            AlbumDetailScreen(album: album!.album),
           ),
           ResumeArea.playlist =>
-            () => e!.playlist == null
+            () => e is! PlaylistEntry
                 ? null
                 : ShellNav.open<void>(
                     context,
-                    PlaylistDetailScreen(playlist: e.playlist!.playlist),
+                    PlaylistDetailScreen(playlist: e.playlist.playlist),
                   ),
           ResumeArea.radio => () => ctrl.playStations(
             [r.radio!.toStation()],

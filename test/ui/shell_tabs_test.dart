@@ -2,7 +2,7 @@ import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/data/repositories/track_repository.dart'
     show SortOption;
 import 'package:codecore/providers/nav_providers.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show playerFailuresProvider;
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/core/theme/custom_theme.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';

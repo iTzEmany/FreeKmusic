@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show durationProvider, isPlayingProvider, playbackSpeedProvider, positionProvider;
 
 /// The one playback position the UI draws: the last known position advanced
 /// by a clock, emitted every [interval] (10 per second). A periodic timer

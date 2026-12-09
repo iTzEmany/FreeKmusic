@@ -3,7 +3,7 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'dart:io';
 
 import 'package:codecore/providers/dislike_store_provider.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show onlineEntriesProvider;
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/audio/online_entries.dart';

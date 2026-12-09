@@ -15,6 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/radio/radio_station.dart' show RadioStation;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show PlayContext, currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider, onlineEntriesProvider, playContextProvider, streamLoadingProvider;
 import '../../../providers/karaoke_video_providers.dart';
 import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../../../core/online/yt_types.dart' show YtResult;

@@ -53,14 +53,8 @@ void main() {
     final track = Track(hiddenByFolder: false, saved: false, coverSource: 0, id: 1, path: '/a.mp3', title: 'T', albumKey: 'k',
         durationMs: 1, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0,
         userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0);
-    LibraryEntry list(String name, String uuid) => LibraryEntry(
-          kind: LibraryKind.playlist,
-          id: uuid,
-          title: name,
-          count: 1,
-          playlist: PlaylistSummary(
-              Playlist(id: 1, name: name, createdAt: 1, updatedAt: 1, uuid: uuid), 1),
-        );
+    LibraryEntry list(String name, String uuid) => PlaylistEntry(PlaylistSummary(
+        Playlist(id: 1, name: name, createdAt: 1, updatedAt: 1, uuid: uuid), 1));
     List<ResumeItem> resume(List<LibraryEntry> entries, {String? name, String? uuid}) => recentResumeItems(
           plays: [(kind: PlayContextKind.playlist, track: track, at: 50, name: name, uuid: uuid)],
           entries: entries,
@@ -72,8 +66,8 @@ void main() {
     });
 
     test('an old play (no uuid) is found by name; a new playlist with the old name is not the renamed one', () {
-      expect(resume([list('Mix', 'u-1')], name: 'Mix').single.entry!.id, 'u-1');
-      expect(resume([list('Other', 'u-2'), list('Mix', 'u-3')], name: 'Mix', uuid: 'u-2').single.entry!.id, 'u-2');
+      expect(resume([list('Mix', 'u-1')], name: 'Mix').single.entry!.title, 'Mix');
+      expect(resume([list('Other', 'u-2'), list('Mix', 'u-3')], name: 'Mix', uuid: 'u-2').single.entry!.title, 'Other');
     });
 
     test('a play with a uuid never matches by name: its playlist was deleted, a homonym is another one', () {

@@ -5,7 +5,7 @@ import '../../core/app_log.dart';
 import '../../core/artist_key.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/dislike_store_provider.dart';
-import '../../providers/player_providers.dart';
+import '../../providers/player_streams.dart' show onlineEntriesProvider;
 import '../../providers/suggestion_actions.dart';
 import '../../core/online/yt_types.dart' show YtResult;
 import 'cc_sheet.dart';

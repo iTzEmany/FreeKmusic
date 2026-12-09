@@ -1,6 +1,6 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
-import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
 import 'package:codecore/providers/sleep_timer_provider.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/audio/audio_backend.dart';

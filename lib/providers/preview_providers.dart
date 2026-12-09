@@ -7,7 +7,7 @@ import '../services/audio/audio_backend.dart';
 import '../services/audio/just_audio_backend.dart';
 import '../services/audio/preview_player.dart';
 import 'jam_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show audioHandlerProvider;
 
 /// Creates the player used for previews (overridden in tests).
 final previewBackendFactoryProvider = Provider<AudioBackend Function()>(

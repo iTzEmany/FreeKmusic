@@ -79,6 +79,7 @@ void main() {
       ]);
       expect(q.items.single.status, DownloadStatus.failed);
       expect(q.items.single.error, YtErrorKind.network);
+      expect(q.items.single.retryDelay, isNull, reason: 'failed clears the wait');
       expect(settled, ['a:failed'], reason: 'one settlement, the final one');
     });
 
@@ -93,6 +94,8 @@ void main() {
       await settle();
       expect(q.items.single.status, DownloadStatus.done);
       expect(q.items.single.attempt, 2);
+      expect(q.items.single.error, isNull, reason: 'done clears the error');
+      expect(q.items.single.retryDelay, isNull);
       expect(settled, ['a:done']);
     });
 
@@ -135,6 +138,8 @@ void main() {
       gate.complete();
       await settle();
       expect(q.items[0].status, DownloadStatus.done);
+      expect(q.items[0].error, isNull, reason: 'requeue, start and done clear the error');
+      expect(q.items[0].retryDelay, isNull);
     });
 
     test('cancelling during the wait ends as cancelled', () async {

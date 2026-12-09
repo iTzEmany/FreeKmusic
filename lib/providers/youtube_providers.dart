@@ -1,3 +1,4 @@
+import 'player_streams.dart' show audioHandlerProvider, onlineEntriesProvider;
 import 'dart:async';
 import 'dart:io';
 
@@ -31,7 +32,6 @@ import 'database_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart';
 import 'pending_playlist_adds.dart' show addToPlaylistTag, parseAddToPlaylistTag;
-import 'player_providers.dart' show audioHandlerProvider, onlineEntriesProvider;
 import 'settings_providers.dart';
 import 'stream_providers.dart' show streamPromoterProvider;
 import 'yt_dlp_update_providers.dart' show locateYtDlp, ytDlpUpdateProvider;

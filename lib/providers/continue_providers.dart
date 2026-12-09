@@ -1,351 +1,28 @@
 import 'dart:async';
-import 'dart:io' show File;
 
 import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
-import '../core/constants.dart' show kEnableYoutube;
-import '../data/repositories/backup_queries.dart' show trackRefFor;
-import '../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind, QueueId;
-import '../data/repositories/playlist_sync_repository.dart';
-import '../services/audio/online_entries.dart' show LanSource;
-import '../services/audio/play_queue.dart' show PlayRepeat;
-import '../data/backup/track_resolver.dart';
 import '../data/backup/user_data.dart';
-import '../services/online/ytdlp/download_index.dart' show DownloadIndex;
+import '../services/audio/online_entries.dart' show LanSource;
 import '../services/share/continue_limits.dart';
 import '../services/share/continue_routes.dart';
 import '../services/share/continue_snapshot.dart';
 import '../services/share/discovery.dart' show Peer;
-import '../data/repositories/stream_key.dart' show displayArtist, isStreamKey, keyOfStreamPath, streamResultOf;
-import 'database_providers.dart';
+import 'continue_models.dart';
+import 'continue_player.dart';
 import 'jam_providers.dart';
-import 'player_providers.dart';
+import 'player_streams.dart' show isPlayingProvider;
 import 'settings_providers.dart' show settingsProvider;
 import 'share_hub.dart';
 import 'share_providers.dart';
-import 'youtube_providers.dart' show downloadIndexProvider;
-import 'shuffle_plus_providers.dart' show networkProbeProvider;
 
 export '../services/share/continue_limits.dart'
     show kContinueApplyTimeout, kContinuePollPeriod, kContinueTimeout, kContinueUndoWindow;
+export 'continue_models.dart';
 
-/// Largest difference of length between a track and its copy for them to be the same song (R95).
-const kContinueDurationToleranceMs = 3000;
-
-class ContinueNowPlaying {
-  const ContinueNowPlaying({required this.title, required this.artist, required this.playing, this.key = ''});
-
-  final String title;
-  final String artist;
-  final bool playing;
-
-  /// Same song, same key on every device (see [continueTrackKey]).
-  final String key;
-}
-
-/// «Continua qui da NOME»: a device of mine plays now and this one does not play the same thing (172.3).
-/// The pill calls `ContinueController.takeFrom(peerId)`; its X calls `dismissSuggestion(trackKey)`.
-class ContinueSuggestion {
-  const ContinueSuggestion({
-    required this.peerId,
-    required this.peerName,
-    required this.title,
-    required this.artist,
-    required this.trackKey,
-  });
-
-  /// [artist] is '' when unknown.
-  final String peerId, peerName, title, artist, trackKey;
-
-  @override
-  bool operator ==(Object other) =>
-      other is ContinueSuggestion && other.peerId == peerId && other.trackKey == trackKey && other.title == title;
-
-  @override
-  int get hashCode => Object.hash(peerId, trackKey, title);
-}
-
-class ContinuePeer {
-  const ContinuePeer({required this.peer, this.capable = false, this.reachable = true, this.nowPlaying});
-
-  final Peer peer;
-
-  /// Speaks «Continua qui» (false: an older version, «Aggiorna l'app»).
-  final bool capable;
-
-  /// Answered the last time it was asked.
-  final bool reachable;
-  final ContinueNowPlaying? nowPlaying;
-
-  String get name => peer.name;
-  String get id => peer.id;
-}
-
-class ContinueState {
-  const ContinueState({
-    this.peers = const [],
-    this.listeningOnId,
-    this.listeningOnName,
-    this.busy = false,
-    this.lanFailed = 0,
-    this.suggestion,
-  });
-
-  /// See [continueSuggestionProvider].
-  final ContinueSuggestion? suggestion;
-
-  final List<ContinuePeer> peers;
-
-  /// Set on the departure after the arrival took over: «In ascolto su NOME · Riprendi qui».
-  final String? listeningOnId;
-  final String? listeningOnName;
-  final bool busy;
-
-  /// Tracks of the last queue taken that failed over the LAN (skipped while playing).
-  final int lanFailed;
-}
-
-/// What a track of a received snapshot becomes on the arrival.
-sealed class ContinueTrack {
-  const ContinueTrack();
-}
-
-/// A track of this library (queue id of the database).
-class ContinueLocal extends ContinueTrack {
-  const ContinueLocal(this.id);
-  final int id;
-}
-
-/// An online track, already registered for streaming here (negative queue id).
-class ContinueOnline extends ContinueTrack {
-  const ContinueOnline(this.id);
-  final int id;
-}
-
-/// A track missing here, fetched from the departure over the LAN (D-779).
-class ContinueLan extends ContinueTrack {
-  const ContinueLan(this.source);
-  final LanSource source;
-}
-
-/// A track that cannot play here: counted in «N brani saltati».
-class ContinueSkipped extends ContinueTrack {
-  const ContinueSkipped();
-}
-
-class ContinueOutcome {
-  const ContinueOutcome({this.failure, this.skipped = 0, this.peerName = ''});
-
-  final ContinueFailure? failure;
-
-  /// Tracks of the queue left out here (missing, or online with no network).
-  final int skipped;
-  final String peerName;
-
-  bool get ok => failure == null;
-}
-
-/// Everything the player holds that «Continua qui» moves, in queue ids of this device.
-class PlayerState {
-  const PlayerState({
-    required this.ids,
-    required this.index,
-    required this.position,
-    required this.playing,
-    required this.userAhead,
-    required this.shuffle,
-    required this.repeat,
-    required this.context,
-    required this.volume,
-  });
-
-  final List<int> ids;
-  final int index;
-  final Duration position;
-  final bool playing;
-  final int userAhead;
-  final bool shuffle;
-  final PlayRepeat repeat;
-  final ({int kind, String? name})? context;
-  final double volume;
-}
-
-/// The player and library as «Continua qui» sees them; a test replaces it.
-abstract class ContinuePlayer {
-  PlayerState read();
-
-  /// Portable reference of each id of [ids] that has one.
-  Future<Map<int, TrackRef>> refsOf(List<int> ids);
-
-  /// Local path of each of [ids] that is a file of the library (what the LAN route serves).
-  Future<Map<int, String>> pathsOf(List<int> ids);
-
-  /// What each of [refs] is here: a library id, an online id, or [ContinueSkipped] (missing, or online and not
-  /// playable now). Never a [ContinueLan]: the controller chooses that for the skipped ones.
-  Future<List<ContinueTrack>> resolve(List<TrackRef> refs);
-
-  /// The queue id of a track fetched over the LAN.
-  int registerLan(LanSource s);
-
-  /// Drops a LAN entry that never got in the queue.
-  void forgetLan(int id);
-
-  /// Called with the queue id of a LAN track that failed to play.
-  set onLanFailed(void Function(int id)? f);
-
-  /// Replaces the queue and everything with it; plays if [play], else waits paused.
-  Future<void> write(PlayerState s, {required bool play});
-
-  Future<void> pause();
-  Future<void> play();
-}
-
-/// [refs] resolved in a library: the id of each, null if there is none or its length differs by more than
-/// the tolerance (a song with the same name and another length is another song, R95). [durationOf] gives the
-/// length of the found ids.
-Future<List<int?>> resolveContinueRefs(
-  List<TrackRef> refs,
-  TrackResolver resolver,
-  Future<Map<int, int>> Function(Iterable<int> ids) durationOf,
-) async {
-  final found = [for (final r in refs) r.streamKey != null ? null : resolver.resolve(r)];
-  final durations = await durationOf({for (final i in found) ?i});
-  return [
-    for (var i = 0; i < refs.length; i++)
-      if (found[i] case final id? when _sameLength(refs[i].durationMs, durations[id] ?? 0)) id else null,
-  ];
-}
-
-bool _sameLength(int a, int b) => a <= 0 || b <= 0 || (a - b).abs() <= kContinueDurationToleranceMs;
-
-class _HandlerPlayer implements ContinuePlayer {
-  _HandlerPlayer(this._ref);
-
-  final Ref _ref;
-
-  @override
-  PlayerState read() {
-    final h = _ref.read(audioHandlerProvider);
-    return PlayerState(
-      ids: [for (final q in h.queueIds) q.value],
-      index: h.currentIndex < 0 ? 0 : h.currentIndex,
-      position: h.playbackState.value.position,
-      playing: h.isPlaying,
-      userAhead: h.userAhead,
-      shuffle: h.shuffleEnabled,
-      repeat: h.repeatMode,
-      context: h.playContext,
-      volume: h.volume,
-    );
-  }
-
-  @override
-  Future<Map<int, TrackRef>> refsOf(List<int> ids) async {
-    final out = <int, TrackRef>{};
-    final online = _ref.read(onlineEntriesProvider);
-    final local = <int>[];
-    for (final id in ids) {
-      if (!QueueId(id).isOnline) {
-        local.add(id);
-        continue;
-      }
-      final r = online?.entryOf(QueueId(id))?.result; // a radio station has none
-      if (r != null) {
-        out[id] = TrackRef(
-            streamKey: r.indexKey, title: r.title, artist: displayArtist(r), durationMs: r.duration?.inMilliseconds ?? 0);
-      }
-    }
-    final tracks = _ref.read(trackRepositoryProvider);
-    final folders = await _ref.read(folderRepositoryProvider).pathsById();
-    for (final t in await tracks.getByIdsLight(local)) {
-      out[t.id] = trackRefFor(t, folders);
-    }
-    return out;
-  }
-
-  @override
-  Future<Map<int, String>> pathsOf(List<int> ids) async {
-    final out = <int, String>{};
-    final online = _ref.read(onlineEntriesProvider);
-    DownloadIndex? index;
-    try {
-      index = kEnableYoutube ? await _ref.read(downloadIndexProvider.future) : null;
-    } on Object catch (e, st) {
-      AppLog.w('continue: download index not available, streams are not served', e, st);
-    }
-    // Downloaded streams: a saved stream row, or an online entry, whose video is in the download index.
-    Future<void> addStream(int id, String? key) async {
-      final path = key == null ? null : await index?.existingPathForKey(key);
-      if (path != null) out[id] = path;
-    }
-    final streams = <Future<void>>[
-      for (final id in ids)
-        if (QueueId(id).isOnline) addStream(id, online?.entryOf(QueueId(id))?.result.indexKey),
-    ];
-    final rows = await _ref.read(trackRepositoryProvider).getByIdsLight([for (final i in ids) if (!QueueId(i).isOnline) i]);
-    // Music files (kind 0) are served as they are; a saved stream only when downloaded; an episode never.
-    for (final t in rows) {
-      if (t.kind == kStreamKind) streams.add(addStream(t.id, keyOfStreamPath(t.path)));
-    }
-    final music = [for (final t in rows) if (t.kind == kMusicKind) t];
-    final there = await Future.wait([for (final t in music) File(t.path).exists()]);
-    await Future.wait(streams);
-    return {for (var i = 0; i < music.length; i++) if (there[i]) music[i].id: music[i].path, ...out};
-  }
-
-  @override
-  int registerLan(LanSource s) => _ref.read(onlineEntriesProvider)!.registerLan(s).value;
-
-  @override
-  void forgetLan(int id) => _ref.read(onlineEntriesProvider)?.forget(QueueId(id));
-
-  @override
-  set onLanFailed(void Function(int id)? f) => _ref.read(audioHandlerProvider).onLanFailed = f == null ? null : (id) => f(id.value);
-
-  @override
-  Future<List<ContinueTrack>> resolve(List<TrackRef> refs) async {
-    final resolver = await PlaylistSyncRepository(_ref.read(databaseProvider)).resolver();
-    final local = await resolveContinueRefs(refs, resolver, (ids) async => {
-          for (final t in await _ref.read(trackRepositoryProvider).getByIdsLight(ids.toList())) t.id: t.durationMs,
-        });
-    final online = _ref.read(onlineEntriesProvider);
-    // Streams need yt-dlp (not in the lite flavor) and a network.
-    final canStream = kEnableYoutube && online != null && (await _ref.read(networkProbeProvider).current()).online;
-    return [
-      for (var i = 0; i < refs.length; i++)
-        if (refs[i].streamKey case final key? when canStream && isStreamKey(key))
-          ContinueOnline(online.register(streamResultOf(key,
-              title: refs[i].title, artist: refs[i].artist, durationMs: refs[i].durationMs)).value)
-        else if (local[i] case final id?)
-          ContinueLocal(id)
-        else
-          const ContinueSkipped(),
-    ];
-  }
-
-  @override
-  Future<void> write(PlayerState s, {required bool play}) async {
-    final h = _ref.read(audioHandlerProvider);
-    if (s.ids.isEmpty) return h.stop();
-    await h.setVolume(s.volume);
-    _ref.read(playbackPersistenceProvider)?.setVolume(s.volume);
-    h.setShuffleAndRepeat(shuffle: s.shuffle, repeat: s.repeat);
-    h.setPlayContext(s.context?.kind, s.context?.name);
-    h.forgetPlayOnRestore(); // a play() from before the start-up restore must not fire here
-    await h.restore([for (final i in s.ids) QueueId(i)], s.index, s.position, userAhead: s.userAhead);
-    if (play) await h.play();
-  }
-
-  @override
-  Future<void> pause() => _ref.read(audioHandlerProvider).pause();
-
-  @override
-  Future<void> play() => _ref.read(audioHandlerProvider).play();
-}
-
-final continuePlayerProvider = Provider<ContinuePlayer>(_HandlerPlayer.new);
+final continuePlayerProvider = Provider<ContinuePlayer>(HandlerContinuePlayer.new);
 final continueClientProvider = Provider<ContinueClient>((ref) => ContinueClient(ref.read(lanClientProvider)));
 /// Whether a Jam runs here (a test replaces it).
 final continueJamActiveProvider = Provider<bool Function()>((ref) => () => ref.read(jamProvider).active);
@@ -616,49 +293,42 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         final pin = _pinOf(peerId);
         final s = await _snapshot(leaseFor: pin);
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        try {
-          await _client.take(peer, s, pin: pin).timeout(ref.read(continueTimeoutProvider));
-        } on Object {
-          _hub.leases.revokePeer(pin!); // nothing took the queue: no one needs the files
-          rethrow;
-        }
-        try {
-          await _player.pause();
-        } on Object catch (e, st) {
-          AppLog.w('continue: could not pause after the handover', e, st); // the other plays: show it anyway
-        }
+        await _offer(peer, s, pin);
+        await _pauseAfterHandover();
         _listeningOnId = peerId;
         _listeningOnName = peer.name;
         return ContinueOutcome(peerName: peer.name);
       });
+
+  /// Step 1 of [sendTo]: the other device takes the queue; if it does not, no one needs the files.
+  Future<void> _offer(Peer peer, ContinueSnapshot s, String? pin) async {
+    try {
+      await _client.take(peer, s, pin: pin).timeout(ref.read(continueTimeoutProvider));
+    } on Object {
+      _hub.leases.revokePeer(pin!); // nothing took the queue: no one needs the files
+      rethrow;
+    }
+  }
+
+  /// Step 2 of [sendTo]: this one pauses.
+  Future<void> _pauseAfterHandover() async {
+    try {
+      await _player.pause();
+    } on Object catch (e, st) {
+      AppLog.w('continue: could not pause after the handover', e, st); // the other plays: show it anyway
+    }
+  }
 
   /// «Continua qui da NOME»: this one plays what [peerId] plays, then tells it to pause.
   Future<ContinueOutcome> takeFrom(String peerId) => _guard(peerId, (peer) async {
         final pin = _pinOf(peerId);
         final s = await _client.state(peer, pin: pin, lan: true).timeout(ref.read(continueTimeoutProvider));
         if (s == null) return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name);
-        final before = _player.read();
-        final ({int skipped, PlayerState before})? applied;
-        try {
-          applied = await _apply(s, peer.host).timeout(ref.read(continueApplyTimeoutProvider));
-        } on TimeoutException {
-          AppLog.w('continue: the queue took too long to start, put back');
-          _applyGen++; // the late apply puts back by itself if it lands
-          _undo = _undoAt = null;
-          if (!await _revert(before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
-          rethrow; // _guard shows «did not answer»: never «Continua da»
-        }
+        final applied = await _applyOrRevert(s, peer);
         if (applied == null) {
           return ContinueOutcome(failure: ContinueFailure.nothingPlaying, peerName: peer.name, skipped: s.tracks.length);
         }
-        try {
-          await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
-        } on Object {
-          // The other side did not confirm: both stay as they were.
-          if (identical(_undo, applied.before)) _undo = _undoAt = null;
-          if (!await _revert(applied.before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
-          rethrow;
-        }
+        await _releaseOrRevert(peer, pin, applied.before);
         if (_listeningOnId == peerId) _listeningOnId = _listeningOnName = null;
         _info[peerId] = ContinuePeer(peer: peer, capable: true); // it paused: no pill until the next read
         _hub.leases.revokeAll(); // this device plays now: what it lent to others stops
@@ -666,6 +336,32 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
         _arrived(out);
         return out;
       });
+
+  /// Step 1 of [takeFrom]: the queue of [s] starts here; a timeout puts the old one back.
+  Future<({int skipped, PlayerState before})?> _applyOrRevert(ContinueSnapshot s, Peer peer) async {
+    final before = _player.read();
+    try {
+      return await _apply(s, peer.host).timeout(ref.read(continueApplyTimeoutProvider));
+    } on TimeoutException {
+      AppLog.w('continue: the queue took too long to start, put back');
+      _applyGen++; // the late apply puts back by itself if it lands
+      _undo = _undoAt = null;
+      if (!await _revert(before)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
+      rethrow; // _guard shows «did not answer»: never «Continua da»
+    }
+  }
+
+  /// Step 2 of [takeFrom]: the other side pauses; if it does not confirm, both stay as they were.
+  Future<void> _releaseOrRevert(Peer peer, String? pin, PlayerState applied) async {
+    try {
+      await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
+    } on Object {
+      // The other side did not confirm: both stay as they were.
+      if (identical(_undo, applied)) _undo = _undoAt = null;
+      if (!await _revert(applied)) _arrived(const ContinueOutcome(failure: ContinueFailure.notRestored));
+      rethrow;
+    }
+  }
 
   /// «Riprendi qui» on the departure: takes back from [listeningOnId] if it answers, else plays the own queue.
   Future<ContinueOutcome> resumeHere() async {
