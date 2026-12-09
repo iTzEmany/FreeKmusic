@@ -23,6 +23,14 @@ class JamUiState {
     this.unreachable = const [],
   });
 
+  /// A request is out (a remote one has no peer yet).
+  const JamUiState.requesting({String peerName = '', String peerId = '', bool remote = false})
+    : this(phase: JamPhase.requesting, peerName: peerName, peerId: peerId, remote: remote);
+
+  /// The last request got [outcome] and no Jam started.
+  const JamUiState.refused(JamJoinOutcome outcome, {String peerName = '', String peerId = ''})
+    : this(outcome: outcome, peerName: peerName, peerId: peerId);
+
   final JamPhase phase;
   final JamRole? role;
   final JamState? jam;
@@ -71,16 +79,18 @@ class JamUiState {
     bool? remote,
     bool? inviting,
     List<String>? unreachable,
+    bool clearOutcome = false,
+    bool clearSyncError = false,
   }) => JamUiState(
     phase: phase ?? this.phase,
     role: role ?? this.role,
     jam: jam ?? this.jam,
     peerName: peerName ?? this.peerName,
     peerId: peerId ?? this.peerId,
-    outcome: outcome ?? this.outcome,
+    outcome: clearOutcome ? null : outcome ?? this.outcome,
     lost: lost ?? this.lost,
     left: left ?? this.left,
-    syncErrorMs: syncErrorMs ?? this.syncErrorMs,
+    syncErrorMs: clearSyncError ? null : syncErrorMs ?? this.syncErrorMs,
     link: link ?? this.link,
     remote: remote ?? this.remote,
     inviting: inviting ?? this.inviting,

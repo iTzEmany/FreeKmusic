@@ -76,15 +76,11 @@ class JamRequests {
     final recent = _recentFor(peer.id, sentAt);
     if (recent.length >= 2) {
       // The Jam screen reads this outcome when it opens (see JamScreen.initState).
-      state = JamUiState(phase: JamPhase.idle, peerName: peer.name, peerId: peer.id, outcome: JamJoinOutcome.tooSoon);
+      state = JamUiState.refused(JamJoinOutcome.tooSoon, peerName: peer.name, peerId: peer.id);
       return;
     }
     speaker.giveUpWait();
-    state = JamUiState(
-      phase: JamPhase.requesting,
-      peerName: peer.name,
-      peerId: peer.id,
-    );
+    state = JamUiState.requesting(peerName: peer.name, peerId: peer.id);
     await _hold();
     final host = _host, port = _getPort();
     if (host == null || port == null) {
@@ -125,17 +121,17 @@ class JamRequests {
   Future<void> requestRemote(JamInvite? invite) async {
     if (state.phase == JamPhase.requesting || state.active) return;
     if (invite == null) {
-      state = const JamUiState(outcome: JamJoinOutcome.codeInvalid);
+      state = const JamUiState.refused(JamJoinOutcome.codeInvalid);
       return;
     }
     final sentAt = _now();
     final recent = _recentFor(_remoteKey, sentAt);
     if (recent.length >= 2) {
-      state = const JamUiState(outcome: JamJoinOutcome.tooSoon);
+      state = const JamUiState.refused(JamJoinOutcome.tooSoon);
       return;
     }
     speaker.giveUpWait();
-    state = const JamUiState(phase: JamPhase.requesting, remote: true);
+    state = const JamUiState.requesting(remote: true);
     _remoteCancelled = false;
     RemoteJamGuest? guest;
     final JamJoinOutcome outcome;
