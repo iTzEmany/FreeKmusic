@@ -41,7 +41,7 @@ void main() {
     );
     final item = s.running.single;
     expect((item.kind, item.name, item.done, item.total), (ActivityKind.import, 'Liked Songs', 100, 2253));
-    expect(s.completed.map((c) => c.ref), [3], reason: 'only the download that is not an import row');
+    expect(s.completed.map((c) => (c.ref as DownloadRef).id), [3], reason: 'only the download that is not an import row');
   });
 
   test('nothing running → empty', () {
