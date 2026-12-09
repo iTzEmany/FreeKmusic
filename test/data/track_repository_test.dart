@@ -449,6 +449,63 @@ void main() {
     }
   });
 
+  group('atomicity of the stream-row moves', () {
+    // A trigger makes the shadow row's delete (the last step of the merge) fail after plays were moved.
+    Future<void> failShadowDelete() => db.customStatement(
+      "CREATE TRIGGER no_delete BEFORE DELETE ON tracks BEGIN SELECT RAISE(ABORT, 'boom'); END",
+    );
+
+    test('rekeyStream failing mid-merge leaves the database unchanged', () async {
+      final id = (await streamRows.saveStream(yt('old')))!;
+      final shadow = await streamRows.ensureStreamRow(yt('new'));
+      await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(playCount: Value(7)));
+      await (db.update(db.tracks)..where((t) => t.id.equals(shadow))).write(const TracksCompanion(playCount: Value(3)));
+      await failShadowDelete();
+      await expectLater(streamRows.rekeyStream(id, 'youtube:new'), throwsA(anything));
+      final kept = (await repo.getById(id))!;
+      expect([kept.path, kept.playCount], ['stream:youtube:old', 7]);
+      expect(await repo.getById(shadow), isNotNull);
+    });
+
+    test('demoteToStream failing mid-merge leaves the database unchanged', () async {
+      await trackWrites.upsertBatch([row('/a.mp3', 'a')]);
+      final id = (await repo.byPath('/a.mp3'))!.id;
+      final shadow = await streamRows.ensureStreamRow(yt('x'));
+      await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(playCount: Value(7)));
+      await (db.update(db.tracks)..where((t) => t.id.equals(shadow))).write(const TracksCompanion(playCount: Value(3)));
+      await failShadowDelete();
+      await expectLater(streamRows.demoteToStream(id, 'youtube:x'), throwsA(anything));
+      final kept = (await repo.getById(id))!;
+      expect([kept.path, kept.playCount, kept.kind], ['/a.mp3', 7, 0]);
+    });
+  });
+
+  test('restoreCover(trackId) leaves a track with an automatic cover untouched', () async {
+    await trackWrites.upsertBatch([row('/a.mp3', 'A').copyWith(coverKey: const Value('auto'), hasCover: const Value(true))]);
+    final id = (await repo.byPath('/a.mp3'))!.id;
+    await coverRows.restoreCover(trackId: id, coverKey: null);
+    final t = (await repo.getById(id))!;
+    expect([t.coverKey, t.hasCover, t.coverSource], ['auto', true, 0]);
+  });
+
+  test('upsertBatch: a row moved to another album drops the hand-picked cover of the old one', () async {
+    await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
+    await coverRows.setManualAlbumCover('k', 'pick');
+    expect((await repo.byPath('/a.mp3'))!.coverSource, 1);
+    await trackWrites.upsertBatch([row('/a.mp3', 'A').copyWith(albumKey: const Value('other'), coverSource: const Value(0))]);
+    expect((await repo.byPath('/a.mp3'))!.coverSource, 0);
+  });
+
+  test('upsertBatch: an mtime-only change resets sha256, an identical rescan keeps it', () async {
+    await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
+    final id = (await repo.byPath('/a.mp3'))!.id;
+    await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(sha256: Value('h')));
+    await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
+    expect((await repo.getById(id))!.sha256, 'h');
+    await trackWrites.upsertBatch([row('/a.mp3', 'A', mtime: 99)]);
+    expect((await repo.getById(id))!.sha256, isNull);
+  });
+
   group('watchDownloadedWithoutPlaylist (D-485)', () {
     Future<List<String>> titles() async => [
       for (final t in await repo.watchDownloadedWithoutPlaylist(folderId: 1).first) t.title,
