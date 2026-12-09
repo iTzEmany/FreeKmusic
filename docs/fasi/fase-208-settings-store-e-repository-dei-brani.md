@@ -25,7 +25,7 @@ Codice: `lib/data/settings/settings_store.dart` (`readSettings` 103 righe, `writ
   - Passi: come sopra.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/data test/services/library` + `flutter analyze`
   - Fatto quando: `track_repository.dart` ≤ 600.
-- [ ] 208.4 Repository di podcast, sync, tabelle, dati utente (F-210)
+- [x] 208.4 Repository di podcast, sync, tabelle, dati utente (F-210)
   - File: `podcast_repository.dart` (letture / scritture / potatura in file separati), `playlist_sync_repository.dart`, `tables.dart` per area (`tables/*.dart` con barile), `user_data.dart`.
   - Passi: un file per commit; `build_runner` e diff generato = vuoto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/data test/services/backup` + `flutter analyze`
