@@ -304,7 +304,7 @@ void main() {
                   key: 'dl-$i',
                   name: 'Brano ${i.toString().padLeft(2, '0')}',
                   progress: 0.5,
-                  ref: i),
+                  ref: DownloadRef(i)),
           ], const [])),
         ],
       );

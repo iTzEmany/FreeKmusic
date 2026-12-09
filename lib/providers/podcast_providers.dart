@@ -225,13 +225,6 @@ class EpisodeDownload {
   );
 }
 
-/// What the Activity centre needs to cancel an episode download.
-class PodcastDownloadRef {
-  const PodcastDownloadRef(this.episodeId);
-
-  final int episodeId;
-}
-
 /// Downloads episodes a few at a time, only when the user asks for one.
 class PodcastDownloadsNotifier extends Notifier<List<EpisodeDownload>> {
   static const maxParallel = 2;

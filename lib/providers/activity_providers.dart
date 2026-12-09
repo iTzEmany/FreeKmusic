@@ -39,6 +39,40 @@ enum ActivityKind {
   offline,
 }
 
+/// What the Activity centre needs to cancel or open a line.
+sealed class ActivityRef {
+  const ActivityRef();
+}
+
+class DownloadRef extends ActivityRef {
+  const DownloadRef(this.id);
+
+  final int id;
+}
+
+class ImportRef extends ActivityRef {
+  const ImportRef(this.id);
+
+  final int id;
+}
+
+class TransferRef extends ActivityRef {
+  const TransferRef(this.offer);
+
+  final OutgoingOffer offer;
+}
+
+/// An episode download.
+class PodcastDownloadRef extends ActivityRef {
+  const PodcastDownloadRef(this.episodeId);
+
+  final int episodeId;
+}
+
+/// Where a line is: [running] and [failed] stay the stored flags, this is
+/// the one reading of them.
+enum ActivityStatus { running, paused, waiting, done, failed }
+
 /// One line of the Activity centre. [progress] is 0..1, null = indeterminate.
 class ActivityItem {
   const ActivityItem({
@@ -72,14 +106,22 @@ class ActivityItem {
   /// The background completion waiting for the user to leave the app alone.
   final bool waiting;
 
-  /// The download id, the [OutgoingOffer] or the import id, used to cancel.
-  final Object? ref;
+  /// What cancels or opens it; null for the lines that have no handle.
+  final ActivityRef? ref;
 
   /// A download waiting to retry: [done] is the attempt, [total] the maximum.
   final int? retryDelaySec;
 
   /// An import's estimated time left (null = unknown).
   final Duration? eta;
+
+  ActivityStatus get status => !running
+      ? (failed ? ActivityStatus.failed : ActivityStatus.done)
+      : waiting
+      ? ActivityStatus.waiting
+      : paused
+      ? ActivityStatus.paused
+      : ActivityStatus.running;
 
   bool get cancellable =>
       running &&
@@ -236,7 +278,7 @@ ActivityState buildActivity({
         progress: i.fraction,
         paused: i.paused,
         eta: i.eta,
-        ref: i.id,
+        ref: ImportRef(i.id),
       ),
     );
   }
@@ -257,7 +299,7 @@ ActivityState buildActivity({
       retryDelaySec: waiting ? d.retryDelay?.inSeconds : null,
       running: active,
       failed: d.status == DownloadStatus.failed,
-      ref: d.id,
+      ref: DownloadRef(d.id),
     );
     (active ? running : completed).add(item);
   }
@@ -285,7 +327,7 @@ ActivityState buildActivity({
           o.status == OfferStatus.failed ||
           o.status == OfferStatus.declined ||
           o.status == OfferStatus.expired,
-      ref: o,
+      ref: TransferRef(o),
     );
     (o.open ? running : completed).add(item);
   }

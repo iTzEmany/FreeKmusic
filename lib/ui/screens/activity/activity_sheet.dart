@@ -15,7 +15,6 @@ import '../../../providers/podcast_providers.dart';
 import '../../../providers/second_opinion_providers.dart';
 import '../../../providers/share_hub.dart';
 import '../../../providers/youtube_providers.dart';
-import '../../../services/share/offers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
@@ -93,7 +92,7 @@ class ActivitySheet extends ConsumerWidget {
 Future<void> _cancelImport(
   BuildContext context,
   WidgetRef ref,
-  ActivityItem a,
+  int id,
 ) async {
   final l = context.l10n;
   final ok = await showConfirm(
@@ -104,7 +103,7 @@ Future<void> _cancelImport(
     destructive: true,
   );
   if (ok) {
-    await ref.read(playlistImportServiceProvider).cancelChain(a.ref! as int);
+    await ref.read(playlistImportServiceProvider).cancelChain(id);
   }
 }
 
@@ -113,27 +112,30 @@ void _cancel(BuildContext context, WidgetRef ref, ActivityItem a) {
     case ActivityKind.enrich:
       ref.read(enrichJobProvider.notifier).cancel();
     case ActivityKind.download:
-      final r = a.ref;
-      if (r is PodcastDownloadRef) {
-        ref.read(podcastDownloadsProvider.notifier).cancel(r.episodeId);
-      } else {
-        ref.read(downloadsProvider.notifier).cancel(r! as int);
+      switch (a.ref) {
+        case PodcastDownloadRef(:final episodeId):
+          ref.read(podcastDownloadsProvider.notifier).cancel(episodeId);
+        case DownloadRef(:final id):
+          ref.read(downloadsProvider.notifier).cancel(id);
+        case ImportRef() || TransferRef() || null:
+          break;
       }
     case ActivityKind.transfer:
-      final o = a.ref! as OutgoingOffer;
-      final hub = ref.read(shareHubProvider);
-      ref
-          .read(shareHubProvider.notifier)
-          .cancelOutgoing(
-            o,
-            hub.peers.where((p) => p.id == o.toId).firstOrNull,
-          );
+      if (a.ref case TransferRef(:final offer)) {
+        final hub = ref.read(shareHubProvider);
+        ref
+            .read(shareHubProvider.notifier)
+            .cancelOutgoing(
+              offer,
+              hub.peers.where((p) => p.id == offer.toId).firstOrNull,
+            );
+      }
     case ActivityKind.cleanup:
       ref.read(duplicateSearchProvider.notifier).cancel();
     case ActivityKind.secondOpinion:
       ref.read(secondOpinionJobProvider.notifier).cancel();
     case ActivityKind.import:
-      _cancelImport(context, ref, a);
+      if (a.ref case ImportRef(:final id)) _cancelImport(context, ref, id);
     case ActivityKind.enrichBackground:
       ref.read(enrichCompleterProvider.notifier).cancel();
     case ActivityKind.scan:
@@ -167,9 +169,10 @@ class _ActivityRow extends ConsumerWidget {
     return InkWell(
       // An import opens the list of its songs, the second opinion its log.
       onTap: switch (a.kind) {
-        ActivityKind.import => () => open(
-          ImportDetailScreen(importId: a.ref! as int),
-        ),
+        ActivityKind.import => switch (a.ref) {
+          ImportRef(:final id) => () => open(ImportDetailScreen(importId: id)),
+          _ => null,
+        },
         ActivityKind.secondOpinion => () => open(
           const SecondOpinionLogScreen(),
         ),
@@ -215,8 +218,8 @@ class _ActivityRow extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.bodyLarge,
                     ),
-                  if (a.running) ...[
-                    if (!a.waiting) ...[
+                  ...switch (a.status) {
+                    ActivityStatus.running || ActivityStatus.paused => [
                       const SizedBox(height: 6),
                       LinearProgressIndicator(
                         value: a.progress,
@@ -226,17 +229,20 @@ class _ActivityRow extends ConsumerWidget {
                             : '${(a.progress! * 100).round()} %',
                       ),
                     ],
-                  ] else
-                    Text(
-                      a.failed ? l.offerFailed : l.offerDone,
-                      style: theme.bodyMedium?.copyWith(
-                        color: a.failed ? cc.error : cc.textMuted,
+                    ActivityStatus.waiting => const <Widget>[],
+                    ActivityStatus.done || ActivityStatus.failed => [
+                      Text(
+                        a.failed ? l.offerFailed : l.offerDone,
+                        style: theme.bodyMedium?.copyWith(
+                          color: a.failed ? cc.error : cc.textMuted,
+                        ),
                       ),
-                    ),
+                    ],
+                  },
                 ],
               ),
             ),
-            if (a.kind == ActivityKind.import && a.running)
+            if (a.ref case ImportRef(:final id) when a.running)
               IconButton(
                 tooltip: a.paused ? l.csvImportResume : l.csvImportPause,
                 icon: Icon(
@@ -244,7 +250,6 @@ class _ActivityRow extends ConsumerWidget {
                 ),
                 onPressed: () {
                   final svc = ref.read(playlistImportServiceProvider);
-                  final id = a.ref! as int;
                   a.paused ? svc.resumeChain(id) : svc.pauseChain(id);
                 },
               ),

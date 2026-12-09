@@ -175,7 +175,7 @@ void main() {
     addTearDown(c.dispose);
     c.listen(activityLogProvider, (_, _) {});
     ActivityState at(int saved) => ActivityState([
-          ActivityItem(kind: ActivityKind.import, key: 'imp-1', name: 'Mood', done: saved, total: 50, ref: 1),
+          ActivityItem(kind: ActivityKind.import, key: 'imp-1', name: 'Mood', done: saved, total: 50, ref: ImportRef(1)),
         ], const []);
     for (final n in [3, 20, 21]) {
       c.read(_activity.notifier).set(at(n));
@@ -201,7 +201,7 @@ void main() {
     final id = await repo.create(
         playlistId: playlistId, sourceName: 'Mood', rows: const [ImportRow(index: 0, title: 'T', artists: ['A'])]);
     ActivityState at(int n) => ActivityState([
-          ActivityItem(kind: ActivityKind.import, key: 'imp-$n', name: 'Mood', done: 1, total: 50, ref: n),
+          ActivityItem(kind: ActivityKind.import, key: 'imp-$n', name: 'Mood', done: 1, total: 50, ref: ImportRef(n)),
         ], const []);
     c.read(_activity.notifier).set(at(id));
     await pumpEventQueue();
@@ -233,7 +233,7 @@ void main() {
       rows: const [ImportRow(index: 0, title: 'T', artists: ['A'])],
     );
     ActivityState at(int saved) => ActivityState([
-          ActivityItem(kind: ActivityKind.import, key: 'imp-$importId', name: 'Mood', done: saved, total: 50, ref: importId),
+          ActivityItem(kind: ActivityKind.import, key: 'imp-$importId', name: 'Mood', done: saved, total: 50, ref: ImportRef(importId)),
         ], const []);
     c.read(_activity.notifier).set(at(3));
     await pumpEventQueue();
