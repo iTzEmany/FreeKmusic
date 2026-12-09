@@ -16,7 +16,6 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../support/wait_until.dart';
 
 /// Two in-memory nodes of the move: B is the old device (real library DB over temp files), A the new one.
 class MoveRig {
@@ -156,21 +155,36 @@ class MoveRig {
   void declineMove() => _confirmOk = false;
 
   /// A pairs with B with the PIN shown on B's screen (the person confirms on B).
-  Future<PairedPeer> pair({String? pin}) =>
-      PairingClient(lan, idA, pollEvery: const Duration(milliseconds: 20)).pair(
-        '127.0.0.1',
-        nodeB.tlsPort!,
-        ownId: 'dev-a',
-        ownName: 'New phone',
-        askPin: (_, _) async {
-          final req = shown.last;
-          // accept() only works once /pair/confirm has run (pinOk): poll, a fixed pause lost the race under load.
-          waitUntil(() => pairing.accept(req.id), timeout: const Duration(seconds: 60), reason: 'pairing accepted');
-          return pin ?? req.pin;
-        },
-      );
+  Future<PairedPeer> pair({String? pin}) {
+    var settled = false;
+    // accept() only works once /pair/confirm has run (pinOk): poll until it does, the pairing ends or the rig closes
+    // (a fixed pause lost the race under load). It never throws, so nothing can escape after the test.
+    Future<void> acceptWhenReady(String id) async {
+      final end = DateTime.now().add(const Duration(seconds: 60));
+      while (!settled && !_closed && DateTime.now().isBefore(end) && !pairing.accept(id)) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    }
+
+    return PairingClient(lan, idA, pollEvery: const Duration(milliseconds: 20))
+        .pair(
+          '127.0.0.1',
+          nodeB.tlsPort!,
+          ownId: 'dev-a',
+          ownName: 'New phone',
+          askPin: (_, _) async {
+            final req = shown.last;
+            unawaited(acceptWhenReady(req.id));
+            return pin ?? req.pin;
+          },
+        )
+        .whenComplete(() => settled = true);
+  }
+
+  var _closed = false;
 
   Future<void> dispose() async {
+    _closed = true;
     await nodeB.stop();
     await db.close();
     dir.deleteSync(recursive: true);
