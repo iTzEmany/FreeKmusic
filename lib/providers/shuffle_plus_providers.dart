@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../core/constants.dart';
 import '../core/network_kind.dart';
-import '../data/playlist_ref.dart';
 import '../data/settings/settings_store.dart';
 import '../services/audio/codecore_audio_handler.dart';
 import '../data/db/app_database.dart' show Track;
@@ -13,7 +12,6 @@ import '../data/library/track_matcher.dart';
 import '../data/rules/rule_ast.dart';
 import '../data/rules/rule_online.dart';
 import '../data/rules/rule_parser.dart' show parseRules;
-import '../services/online/search/merge_results.dart' show libraryMatchOf;
 import '../core/online/yt_types.dart' show YtResult;
 import '../services/online/catalog/ytm_radio_service.dart';
 import '../services/shuffle_plus/karaoke_session.dart';
@@ -30,6 +28,7 @@ import '../services/shuffle_plus/shuffle_plus_controller.dart';
 import 'database_providers.dart';
 import 'library_providers.dart' show genreTracksProvider, libraryIndexProvider;
 import 'jam_providers.dart';
+import 'list_shuffle_providers.dart';
 import 'seed_resolver_provider.dart';
 import 'dislike_store_provider.dart';
 import 'suggestion_log_provider.dart';
@@ -43,6 +42,7 @@ import '../core/audio/queue_id.dart';
 
 export '../services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;
 export '../services/shuffle_plus/shuffle_mode.dart' show ShuffleMode;
+export 'list_shuffle_providers.dart'; // temporary: importers move to the real file
 export 'seed_resolver_provider.dart' show seedIndexProvider;
 export 'suggestion_log_provider.dart' show suggestionLogProvider;
 
@@ -332,15 +332,6 @@ Future<GenreMixOff?> radioOffReason({
   return gate.rateLimited ? GenreMixOff.rateLimited : null;
 }
 
-/// The library track an online song already is by title and artist, for the
-/// similar songs of a Search pick (null: none, or the index is not ready).
-final libraryMatchIdProvider = Provider<Future<int?> Function(YtResult r)>((
-  ref,
-) {
-  return (r) async =>
-      libraryMatchOf(r, await ref.read(libraryIndexProvider.future))?.id;
-});
-
 /// The radio of a Search pick (D-429, D-467): null when [radioOffReason] says
 /// so. The library is not left out: its songs and the online ones mix.
 final similarFillProvider =
@@ -494,62 +485,6 @@ final shuffleModeProvider = Provider<ShuffleMode>((ref) {
       ? ShuffleMode.off
       : (plus ? ShuffleMode.plus : ShuffleMode.shuffle);
 });
-
-/// The key of a playlist's «Casuale» (a normal one by id, or a smart one): its mode is saved in the settings.
-class PlaylistShuffleKey {
-  const PlaylistShuffleKey(this.id, {this.smart = false});
-  final int id;
-  final bool smart;
-
-  String get storeKey => PlaylistRef(smart ? PlaylistKind.smart : PlaylistKind.normal, id).settingsKey;
-
-  @override
-  bool operator ==(Object other) =>
-      other is PlaylistShuffleKey && other.id == id && other.smart == smart;
-  @override
-  int get hashCode => Object.hash(id, smart);
-}
-
-/// The mode a list page's «Casuale» control holds for the list's own next Play
-/// (D-534): saved in the settings for a playlist ([PlaylistShuffleKey]), in
-/// memory (off by default) for any other key.
-class ListShuffle extends Notifier<ShuffleMode> {
-  ListShuffle(this.key);
-  final Object key;
-  @override
-  ShuffleMode build() {
-    final k = key;
-    // The Home's list is never off (D-767): shuffle until the user picks Shuffle+.
-    if (k == libraryListKey) return ShuffleMode.shuffle;
-    if (k is! PlaylistShuffleKey) return ShuffleMode.off;
-    return ref.watch(settingsProvider.select((s) => s.playlistShuffles[k.storeKey])) ?? ShuffleMode.off;
-  }
-
-  void set(ShuffleMode m) {
-    if (key == libraryListKey && m == ShuffleMode.off) m = ShuffleMode.shuffle;
-    state = m;
-    final k = key;
-    if (k is! PlaylistShuffleKey) return;
-    ref.read(settingsProvider.notifier).update((s) {
-      final map = {...s.playlistShuffles};
-      if (m == ShuffleMode.off) {
-        map.remove(k.storeKey);
-      } else {
-        map[k.storeKey] = m;
-      }
-      return s.copyWith(playlistShuffles: map);
-    });
-  }
-}
-
-final listShuffleProvider =
-    NotifierProvider.family<ListShuffle, ShuffleMode, Object>(ListShuffle.new);
-
-/// The key of a list identified by its ids (a collection page).
-int listKeyOf(List<int> ids) => Object.hashAll(ids);
-
-/// The key of the whole library's list (Home, «Riproduci tutta la libreria»).
-const libraryListKey = 'library';
 
 /// Is the list [key] the one playing now? (The Home's key survives a restart, D-767.)
 final listPlayingProvider = Provider.autoDispose.family<bool, Object>((
