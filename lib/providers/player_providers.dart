@@ -16,7 +16,6 @@ import '../services/audio/codecore_audio_handler.dart';
 import '../services/audio/play_queue.dart';
 import '../core/radio/radio_station.dart';
 import '../services/audio/playback_persistence.dart';
-import '../services/online/search/karaoke_filter.dart' show isKaraokeTitle;
 import '../services/online/net/source_cooldown.dart' show SourceCooldown;
 import '../core/online/yt_types.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
@@ -30,10 +29,10 @@ import 'smart_search_providers.dart' show sourceCooldownProvider;
 import '../services/shuffle_plus/next_shuffle_mode.dart';
 import '../services/shuffle_plus/plus_allowed.dart';
 import '../services/shuffle_plus/radio_fill.dart';
-import '../services/shuffle_plus/similar_queue.dart';
 import '../services/shuffle_plus/suggestion_pool.dart' show RadioSeed;
 import 'list_shuffle_providers.dart';
 import 'shuffle_plus_providers.dart' show plusAllowedNow, karaokeOriginalProvider, karaokeSwapProvider, similarFillProvider;
+import 'similar_session.dart';
 import 'suggestion_log_provider.dart';
 
 export '../data/play_context_kind.dart';
@@ -63,16 +62,30 @@ class PlayerController {
     this.listMode,
     this.setListMode,
     this.onSuggested,
-    this.similarFill,
-    this.karaokeOriginal,
-    this.karaokeSwap,
-    this.karaokeCooldown,
-    this.libraryMatchIdOf,
-    this.similarNow,
-    this.similarSchedule,
-    this.similarRetryAfter = const Duration(minutes: 1),
+    Future<RadioFill?> Function(RadioSeed seed)? similarFill,
+    Future<RadioSeed?> Function(YtResult karaoke)? karaokeOriginal,
+    Future<YtResult?> Function(YtResult similar)? karaokeSwap,
+    SourceCooldown? karaokeCooldown,
+    Future<int?> Function(YtResult)? libraryMatchIdOf,
+    DateTime Function()? similarNow,
+    Timer Function(Duration, void Function())? similarSchedule,
+    Duration similarRetryAfter = const Duration(minutes: 1),
     Random? random,
   }) : _random = random ?? Random() {
+    _similar = SimilarSession(
+      handler: _handler,
+      inJam: () => inJam,
+      libraryIdOf: libraryIdOf,
+      libraryMatchIdOf: libraryMatchIdOf,
+      fill: similarFill,
+      karaokeOriginal: karaokeOriginal,
+      karaokeSwap: karaokeSwap,
+      karaokeCooldown: karaokeCooldown,
+      onSuggested: onSuggested,
+      now: similarNow,
+      schedule: similarSchedule,
+      retryAfter: similarRetryAfter,
+    );
     _persistence?.listKey = () =>
         isPlayingList(libraryListKey) ? libraryListKey : null;
   }
@@ -139,61 +152,19 @@ class PlayerController {
   /// A suggested song entered the queue (it goes to the suggestions log).
   final void Function(YtResult r, String seedTitle)? onSuggested;
 
-  /// The radio of [RadioSeed] for the songs similar to a Search pick; null
-  /// when the source is off (Jam, metered or no network, no yt-dlp, 429).
-  final Future<RadioFill?> Function(RadioSeed seed)? similarFill;
-
-  /// For a karaoke pick: the original song as the seed of the radio (null:
-  /// not found, no session), and the karaoke video of each similar song (null:
-  /// none, the song is dropped). [karaokeCooldown] pauses the video source on
-  /// a 429 of the swap.
-  final Future<RadioSeed?> Function(YtResult karaoke)? karaokeOriginal;
-  final Future<YtResult?> Function(YtResult similar)? karaokeSwap;
-  final SourceCooldown? karaokeCooldown;
+  /// The similar-songs session of a Search pick (D-429, D-467).
+  late final SimilarSession _similar;
 
   /// The title of the song whose similar songs keep filling the queue; null
   /// when no such session runs.
-  final similarTitle = ValueNotifier<String?>(null);
+  ValueNotifier<String?> get similarTitle => _similar.title;
 
   /// True while the first block of similar songs is still being asked.
-  final similarLoading = ValueNotifier<bool>(false);
-
-  /// The library track an online song already is (same title and artist,
-  /// not a download), for the similar songs.
-  final Future<int?> Function(YtResult)? libraryMatchIdOf;
-
-  /// Clock, timer and failure wait of the similar-songs session (tests).
-  final DateTime Function()? similarNow;
-  final Timer Function(Duration, void Function())? similarSchedule;
-  final Duration similarRetryAfter;
-  SimilarQueue? _similar;
-  int _epoch = 0;
-  bool _disposed = false;
+  ValueNotifier<bool> get similarLoading => _similar.loading;
 
   bool get inJam => jamActive?.call() ?? false;
 
-  /// Ends the similar-songs session: every way of starting another queue
-  /// calls this first.
-  void _stopSimilar() {
-    _epoch++;
-    _similar?.close();
-    _similar = null;
-    _setSimilar(null);
-  }
-
-  void _setSimilar(String? title, {bool loading = false}) {
-    if (_disposed) return;
-    similarTitle.value = title;
-    similarLoading.value = loading;
-  }
-
-  void dispose() {
-    if (_disposed) return;
-    _stopSimilar();
-    _disposed = true;
-    similarTitle.dispose();
-    similarLoading.dispose();
-  }
+  void dispose() => _similar.dispose();
 
   final CodecoreAudioHandler _handler;
   final PlaybackPersistence? _persistence;
@@ -214,7 +185,7 @@ class PlayerController {
     bool? shuffle,
     Object? listKey,
   }) async {
-    _stopSimilar();
+    _similar.stop();
     _handler.setPlayContext(context?.kind.index, context?.name, context?.uuid);
     _requestNotificationPermissionOnce();
     final load = _handler.playQueue([for (final i in ids) QueueId(i)], at);
@@ -387,7 +358,7 @@ class PlayerController {
     PlayContext? context,
   }) async {
     if (stations.isEmpty) return;
-    _stopSimilar();
+    _similar.stop();
     final ctx = context ?? const PlayContext(PlayContextKind.radio);
     _handler.setPlayContext(ctx.kind.index, ctx.name);
     _requestNotificationPermissionOnce();
@@ -414,7 +385,7 @@ class PlayerController {
 
   /// «Svuota»: see [CodecoreAudioHandler.clearUpcoming].
   QueueState? clearUpcoming() {
-    _stopSimilar(); // the user emptied what follows: no refill
+    _similar.stop(); // the user emptied what follows: no refill
     return _handler.clearUpcoming();
   }
 
@@ -493,70 +464,7 @@ class PlayerController {
         (Object e, StackTrace st) => AppLog.w('search pick not played', e, st),
       ),
     );
-    final epoch = _epoch; // after _start, which ended the old session
-    final karaoke = online != null &&
-        online.source == MediaSource.youtube &&
-        isKaraokeTitle(online.title) &&
-        karaokeOriginal != null &&
-        karaokeSwap != null;
-    var seed = track != null
-        ? RadioSeed(track)
-        : RadioSeed.online(online!.id, online.title);
-    _setSimilar(seed.title, loading: true);
-    try {
-      if (karaoke) {
-        final original = await karaokeOriginal!(online);
-        if (epoch != _epoch) return null;
-        if (original == null) {
-          _setSimilar(null);
-          return false;
-        }
-        seed = original;
-        _setSimilar(seed.title, loading: true);
-      }
-      final fill = await similarFill?.call(seed);
-      if (epoch != _epoch) return null;
-      if (fill == null || inJam) {
-        _setSimilar(null);
-        return false;
-      }
-      final session = _similar = SimilarQueue(
-        handler: _handler,
-        fill: fill,
-        seedId: id,
-        seedVideoId: online?.id,
-        register: (r, seedTitle) => _similarId(r, seedTitle),
-        onSuggested: (r, t) => onSuggested?.call(r, t),
-        onClosed: () {
-          if (epoch != _epoch) return; // stopped from outside: already reset
-          _similar = null;
-          _setSimilar(null);
-        },
-        blocked: () => inJam,
-        retryAfter: similarRetryAfter,
-        swap: karaoke ? karaokeSwap : null,
-        cooldown: karaokeCooldown,
-        now: similarNow,
-        schedule: similarSchedule,
-      );
-      final found = await session.start();
-      if (epoch != _epoch) return null;
-      if (found) _setSimilar(seed.title);
-      return found;
-    } on Object catch (e, st) {
-      AppLog.w('similar songs not queued', e, st);
-      if (epoch != _epoch) return null;
-      _stopSimilar();
-      return false;
-    }
-  }
-
-  /// The queue id of a similar song: its library track (a download, or the
-  /// same song by title and artist), else a new online entry.
-  Future<int?> _similarId(YtResult r, String seedTitle) async {
-    final lib = await libraryIdOf?.call(r) ?? await libraryMatchIdOf?.call(r);
-    return lib ??
-        _handler.online?.register(r, seedTitle: seedTitle, suggested: true).value;
+    return _similar.run(id: id, track: track, online: online);
   }
 
   /// In a Jam: before any id lookup (library and negative ids mean nothing to guests); returns once accepted.
