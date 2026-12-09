@@ -130,7 +130,7 @@ List<ResumeItem> recentResumeItems({
     // a uuid that matches nothing is a deleted playlist, and a homonym is another one.
     if (area == ResumeArea.playlist && uuid != null) {
       for (final e in entries) {
-        if (e.kind == LibraryKind.playlist && e.playlist?.playlist.uuid == uuid) return e;
+        if (e is PlaylistEntry && e.playlist.playlist.uuid == uuid) return e;
       }
       return null;
     }

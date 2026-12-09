@@ -1,6 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/home_sections.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
+import '../support/library_entry_fakes.dart';
 import 'package:codecore/data/repositories/library_queries.dart' show LastPlay;
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/providers/library_providers.dart';
@@ -82,7 +83,7 @@ void main() {
           currentTrackProvider.overrideWith((ref) => Stream.value(null)),
           queueProvider.overrideWith((ref) => Stream.value(const <Track>[])),
           playContextProvider.overrideWithValue(null),
-          recentEntriesProvider.overrideWithValue(const []),
+          recentEntriesProvider.overrideWithValue([]),
         ],
       );
       addTearDown(c.dispose);
@@ -137,28 +138,10 @@ void main() {
           currentTrackProvider.overrideWith((ref) => Stream.value(null)),
           queueProvider.overrideWith((ref) => Stream.value(const <Track>[])),
           playContextProvider.overrideWithValue(null),
-          recentEntriesProvider.overrideWithValue(const [
-            LibraryEntry(
-              kind: LibraryKind.album,
-              id: 'k',
-              title: 'X',
-              count: 1,
-              lastPlayedAt: 70,
-            ),
-            LibraryEntry(
-              kind: LibraryKind.playlist,
-              id: 'p',
-              title: 'P',
-              count: 1,
-              lastPlayedAt: 60,
-            ),
-            LibraryEntry(
-              kind: LibraryKind.album,
-              id: 'z',
-              title: 'Z',
-              count: 1,
-              lastPlayedAt: 40,
-            ),
+          recentEntriesProvider.overrideWithValue([
+            fakeEntry(LibraryKind.album, 'k', 'X', played: 70),
+            fakeEntry(LibraryKind.playlist, 'p', 'P', played: 60),
+            fakeEntry(LibraryKind.album, 'z', 'Z', played: 40),
           ]),
         ],
       );

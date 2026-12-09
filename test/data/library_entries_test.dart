@@ -140,7 +140,7 @@ void main() {
       );
       expect(titles(e), ['N', 'Z', 'V']);
       final byAdded = buildLibraryEntries(
-          playlists: [], albums: [e[0].album!, e[2].album!], artists: [], sort: LibrarySort.added);
+          playlists: [], albums: [(e[0] as AlbumEntry).album, (e[2] as AlbumEntry).album], artists: [], sort: LibrarySort.added);
       expect(titles(byAdded).last, 'N');
       final art = buildLibraryEntries(
         playlists: [],

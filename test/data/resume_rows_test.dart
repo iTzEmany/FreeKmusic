@@ -2,6 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/home_sections.dart';
 import 'package:codecore/data/play_context_kind.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
+import '../support/library_entry_fakes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Track track(int id, {int kind = 0, int? lastPlayedAt}) => Track(hiddenByFolder: false,
@@ -31,7 +32,7 @@ LibraryEntry entry(
   String id,
   int played, [
   LibraryKind k = LibraryKind.album,
-]) => LibraryEntry(kind: k, id: id, title: id, count: 1, lastPlayedAt: played);
+]) => fakeEntry(k, id, id, played: played);
 
 SavedRadio radio(int? played) => SavedRadio(
   stationId: 's',
@@ -204,12 +205,7 @@ void main() {
   test('entries without a last play are skipped, artists never show', () {
     final items = recentResumeItems(
       entries: [
-        const LibraryEntry(
-          kind: LibraryKind.album,
-          id: 'none',
-          title: 'none',
-          count: 1,
-        ),
+        fakeEntry(LibraryKind.album, 'none', 'none'),
         entry('ok', 5),
         entry('artist', 99, LibraryKind.artist),
       ],
@@ -239,13 +235,7 @@ void main() {
     expect(items.single.track!.id, 3);
   });
 
-  LibraryEntry album(String key, String title, int played) => LibraryEntry(
-    kind: LibraryKind.album,
-    id: key,
-    title: title,
-    count: 1,
-    lastPlayedAt: played,
-  );
+  LibraryEntry album(String key, String title, int played) => fakeEntry(LibraryKind.album, key, title, played: played);
   Track inAlbum(int id, String key) => track(id).copyWith(albumKey: key);
 
   test('an album played as an album shows once, with the entry of its key', () {
@@ -275,11 +265,11 @@ void main() {
         entry('B', 90, LibraryKind.playlist),
       ],
     );
-    expect(withPlay.map((i) => i.entry!.id), ['B', 'A']);
+    expect(withPlay.map((i) => i.entry!.title), ['B', 'A']);
     final without = recentResumeItems(
       entries: [entry('B', 90, LibraryKind.playlist)],
     );
-    expect(without.single.entry!.id, 'B');
+    expect(without.single.entry!.title, 'B');
   });
 
   test('the song that plays is not offered again by the daylist or the resumable ones', () {

@@ -16,7 +16,7 @@
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
 build lib/app.dart 159
 build lib/ui/screens/activity/proposals_screen.dart 151
-build lib/ui/screens/home/resume_rows.dart 179
+build lib/ui/screens/home/resume_rows.dart 178
 build lib/ui/screens/library/favorites_screen.dart 155
 build lib/ui/screens/library/library_screen.dart 238
 build lib/ui/screens/now_playing/queue_sheet.dart 162
@@ -42,7 +42,7 @@ size lib/services/online/enrich/track_recognizer.dart 675
 size lib/services/online/search/smart_search.dart 694
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
 size lib/services/stream/stream_preparer.dart 669
-size lib/ui/screens/library/library_screen.dart 779
+size lib/ui/screens/library/library_screen.dart 778
 size lib/ui/screens/now_playing/now_playing_cards.dart 734
 size lib/ui/screens/now_playing/now_playing_screen.dart 715
 size lib/ui/screens/now_playing/queue_sheet.dart 639
