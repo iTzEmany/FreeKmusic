@@ -803,6 +803,20 @@ final playerControllerProvider = Provider<PlayerController>((ref) {
   return c;
 });
 
+/// Is the list [key] the one playing now? (The Home's key survives a restart, D-767.)
+final listPlayingProvider = Provider.autoDispose.family<bool, Object>((
+  ref,
+  key,
+) {
+  final c = ref.watch(playerControllerProvider);
+  final sub = ref
+      .watch(audioHandlerProvider)
+      .queueChanges
+      .listen((_) => ref.invalidateSelf());
+  ref.onDispose(sub.cancel);
+  return c.isPlayingList(key);
+});
+
 /// The song whose similar songs fill the queue, and whether the first block
 /// is still on its way; null when no such session runs.
 final similarSeedProvider = Provider<({String title, bool loading})?>((ref) {

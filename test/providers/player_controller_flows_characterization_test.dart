@@ -4,7 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
-import 'package:codecore/providers/shuffle_plus_providers.dart' show libraryListKey, listKeyOf, listPlayingProvider;
+import 'package:codecore/providers/list_shuffle_providers.dart' show libraryListKey, listKeyOf;
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/shuffle_plus/plus_allowed.dart' show ShufflePlusBlock;

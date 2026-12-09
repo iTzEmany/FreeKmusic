@@ -486,20 +486,6 @@ final shuffleModeProvider = Provider<ShuffleMode>((ref) {
       : (plus ? ShuffleMode.plus : ShuffleMode.shuffle);
 });
 
-/// Is the list [key] the one playing now? (The Home's key survives a restart, D-767.)
-final listPlayingProvider = Provider.autoDispose.family<bool, Object>((
-  ref,
-  key,
-) {
-  final c = ref.watch(playerControllerProvider);
-  final sub = ref
-      .watch(audioHandlerProvider)
-      .queueChanges
-      .listen((_) => ref.invalidateSelf());
-  ref.onDispose(sub.cancel);
-  return c.isPlayingList(key);
-});
-
 /// The first reason in the order the sheet reports them.
 ShufflePlusBlock? shufflePlusBlock({
   required bool jam,
