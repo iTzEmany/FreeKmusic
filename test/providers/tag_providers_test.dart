@@ -4,6 +4,7 @@ import 'package:codecore/providers/tag_providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/wait_until.dart';
 
 void main() {
   late AppDatabase db;
@@ -45,9 +46,9 @@ void main() {
     final seen = <List<String>>[];
     c.listen(tagTracksProvider('rock'), (_, now) => seen.add([for (final t in now.value ?? const []) t.title]), fireImmediately: true);
     await repo.assign([a], id);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await waitUntil(() => seen.any((l) => l.length == 1 && l.single == 'a'), reason: 'the tag shows the track');
     await repo.unassign([a], id);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await waitUntil(() => seen.last.isEmpty, reason: 'the tag shows no track');
     expect(seen.any((l) => l.length == 1 && l.single == 'a'), isTrue);
     expect(seen.last, isEmpty);
   });

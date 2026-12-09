@@ -9,6 +9,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/wait_until.dart';
 import '../support/releases_support.dart';
 
 const _queen = YtmArtistRef(id: 'UCq', name: 'Queen');
@@ -34,7 +35,7 @@ void main() {
 
   test('follow stores the artist and asks the release check for it at once', () async {
     await c.read(followOpsProvider).follow(_queen);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await waitUntil(() => checks.asked.contains('UCq'), reason: 'the release check asked for the artist');
     expect([for (final r in await rows()) r.ytmId], ['UCq']);
     expect(checks.asked, contains('UCq'));
   });

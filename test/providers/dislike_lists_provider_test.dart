@@ -4,6 +4,7 @@ import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/wait_until.dart';
 import '../support/temp_dir.dart';
 
 void main() {
@@ -22,7 +23,7 @@ void main() {
 
     store.blockTrack(const DislikedTrack(videoId: 'v1', title: 'Song', artist: 'Band'));
     store.blockArtist(const DislikedArtist(key: 'band', name: 'Band'));
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await waitUntil(() => seen.last.tracks.isNotEmpty && seen.last.artists.isNotEmpty, reason: 'the lists follow the store');
 
     expect([for (final t in seen.last.tracks) t.videoId], ['v1']);
     expect([for (final a in seen.last.artists) a.key], ['band']);

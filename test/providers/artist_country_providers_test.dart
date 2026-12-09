@@ -13,6 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/wait_until.dart';
+
 class _Repo implements ArtistCountryRepository {
   int asked = 0;
 
@@ -40,7 +42,6 @@ class _Scan extends ScanNotifier {
   void scan() => state = const ScanState(running: true);
   void finish() => state = const ScanState();
 }
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late _Repo repo;
@@ -61,7 +62,8 @@ void main() {
     ]);
     addTearDown(c.dispose);
     c.read(artistCountryStartProvider);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await waitUntil(() => repo.asked > 0 || metered || !enrichment, reason: 'the first round');
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: lets a wrongly started round show
     return c;
   }
 
@@ -75,7 +77,7 @@ void main() {
     (c.read(scanStateProvider.notifier) as _Scan)
       ..scan()
       ..finish();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await waitUntil(() => repo.asked == 2, reason: 'the round after the scan');
     expect(repo.asked, 2);
   });
 
@@ -84,7 +86,7 @@ void main() {
     (c.read(scanStateProvider.notifier) as _Scan)
       ..scan()
       ..finish();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: no round may start
     expect(repo.asked, 0);
   });
 
