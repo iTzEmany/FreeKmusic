@@ -123,12 +123,12 @@ class MoveController extends Notifier<MoveState> {
   Future<void> receive() async {
     if (_live) return;
     _begin();
-    state = const MoveState(phase: MovePhase.pairing);
+    state = const MoveState.pairing();
     final again = await _offerResume();
     if (_stop) return;
     final paired = _pairedC = Completer<TrustedDevice?>();
     if (state.phase == MovePhase.resumable) {
-      state = const MoveState(phase: MovePhase.pairing);
+      state = const MoveState.pairing();
     }
     final hub = ref.read(shareHubProvider.notifier);
     await hub.enter();
@@ -149,7 +149,7 @@ class MoveController extends Notifier<MoveState> {
         ? null
         : ref.read(trustedDevicesProvider).byId(j.peerId);
     if (_stop || dev == null || j.entries.isEmpty) return null;
-    _put(MoveState(phase: MovePhase.resumable, peerName: dev.name));
+    _put(MoveState.resumable(dev.name));
     final yes = await (_resumeC = Completer<bool>()).future;
     if (_stop) return null;
     if (yes) return dev;
@@ -188,7 +188,7 @@ class MoveController extends Notifier<MoveState> {
       return;
     }
     _shown = r;
-    _put(MoveState(phase: MovePhase.pairing, pin: r.pin, peerName: r.name));
+    _put(MoveState.pairing(pin: r.pin, peerName: r.name));
     unawaited(_pair(r));
   }
 
@@ -205,7 +205,7 @@ class MoveController extends Notifier<MoveState> {
           r.state == PairState.expired ||
           r.state == PairState.blocked) {
         _shown = null; // a later request may take its place; the move goes on waiting
-        _put(const MoveState(phase: MovePhase.pairing));
+        _put(const MoveState.pairing());
         return;
       }
       await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -276,11 +276,7 @@ class MoveController extends Notifier<MoveState> {
     final window = resuming ? kMoveResumeWaitWindow : kMoveStartRetryWindow;
     if (resuming) {
       _put(
-        MoveState(
-          phase: MovePhase.confirming,
-          peerName: device.name,
-          waiting: true,
-        ),
+        MoveState.awaitingOldDevice(device.name),
       );
     }
     final peer = await _findPeer(
@@ -292,7 +288,7 @@ class MoveController extends Notifier<MoveState> {
     final client = _client = ref.read(moveClientFactoryProvider)(peer, device);
     Directory? tmp;
     try {
-      _put(MoveState(phase: MovePhase.checking, peerName: device.name));
+      _put(MoveState.checking(device.name));
       final capable = await client.capable();
       if (_stop) return;
       if (!capable) return _fail(MoveProblem.needsUpdate);

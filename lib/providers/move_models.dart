@@ -68,6 +68,21 @@ class MoveState {
     this.waiting = false,
   });
 
+  /// An interrupted move whose old device is known: «Riprendi» or start over.
+  const MoveState.resumable(String peerName)
+    : this(phase: MovePhase.resumable, peerName: peerName);
+
+  /// Waiting for the old device to type the PIN (none yet: [pin] and [peerName] null).
+  const MoveState.pairing({String? pin, String? peerName})
+    : this(phase: MovePhase.pairing, pin: pin, peerName: peerName);
+
+  const MoveState.checking(String peerName)
+    : this(phase: MovePhase.checking, peerName: peerName);
+
+  /// Resuming before the old device is ready: «open «Manda da qui» there».
+  const MoveState.awaitingOldDevice(String peerName)
+    : this(phase: MovePhase.confirming, peerName: peerName, waiting: true);
+
   final MovePhase phase;
 
   /// Resuming and the old device is not ready yet: «open «Manda da qui» there».
@@ -108,15 +123,17 @@ class MoveState {
     int? playlists,
     List<MoveIssue>? issues,
     bool? waiting,
+    bool clearPin = false,
+    bool clearProblem = false,
   }) => MoveState(
     phase: phase ?? this.phase,
-    pin: pin ?? this.pin,
+    pin: clearPin ? null : pin ?? this.pin,
     peerName: peerName ?? this.peerName,
     doneBytes: doneBytes ?? this.doneBytes,
     verifiedBytes: verifiedBytes ?? this.verifiedBytes,
     totalBytes: totalBytes ?? this.totalBytes,
     current: current ?? this.current,
-    problem: problem ?? this.problem,
+    problem: clearProblem ? null : problem ?? this.problem,
     needed: needed ?? this.needed,
     free: free ?? this.free,
     copied: copied ?? this.copied,
