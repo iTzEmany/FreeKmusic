@@ -16,7 +16,6 @@
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
 cycles-files lib 365
 size lib/services/jam/remote/jam_bridge_host.dart 725
-size lib/services/karaoke/separation_service.dart 625
 size lib/services/online/catalog/musicbrainz_client.dart 746
 size lib/services/online/enrich/track_recognizer.dart 675
 size lib/services/online/search/smart_search.dart 692
