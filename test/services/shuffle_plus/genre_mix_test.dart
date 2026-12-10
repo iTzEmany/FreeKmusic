@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import '../../support/suggestion_gate_fake.dart';
@@ -89,10 +90,11 @@ void main() {
 
   setUp(() async {
     dir = tempDir('genre_mix');
-    final downloads = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
-    for (var i = 1; i <= 40; i++) {
-      await downloads.add('dl$i', '/m/$i.mp3');
-    }
+    // One file write + load: 40 awaited add() calls were 80 atomic file writes per test (slow under load).
+    final indexFile = File(p.join(dir.path, 'downloads.json'));
+    indexFile.writeAsStringSync(jsonEncode({for (var i = 1; i <= 40; i++) downloadIndexKey(MediaSource.youtube, 'dl$i'): '/m/$i.mp3'}));
+    final downloads = DownloadIndex(indexFile);
+    await downloads.load();
     searches = 0;
     resolver = SeedResolver(
       downloads: downloads,
