@@ -20,7 +20,7 @@ Codice: `lib/main.dart:~100-330` (`runApp` a :334), `PerfProbe`, `startupSettled
   - Passi: 1) un'operazione per commit; 2) schermata nera sostituita da splash.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/providers test/core` + `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug`
   - Fatto quando: APK compilato; nessun rosso nei test d'avvio.
-- [ ] 214.3 Misura sul Mi A3 (release perf) (F-215)
+- [x] 214.3 Misura sul Mi A3 (release perf) (F-215)
   - File: `docs/refactor/audit-completo/misure.md` (riga «dopo avvio»).
   - Passi: 1) `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 0d7ae9df206e --label avvio --runs 5` (volume 0), mediana degli avvii; 2) confronto con `base`; 3) ripulire il telefono e `cleanup.sh ram --stop`.
   - Comando mirato: il comando sopra, dentro `watch.sh --heavy 40m`
