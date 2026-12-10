@@ -12,19 +12,21 @@ void main() {
   late Directory dir;
   late List<List<String>> started;
   late List<int> exits;
+  var probeExit = 0; // exit code of `<new AppImage> --appimage-version`
   final url = Uri.parse('https://example.com/a');
 
   setUp(() {
     dir = Directory.systemTemp.createTempSync('desktop_update');
     started = [];
     exits = [];
+    probeExit = 0;
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
   DesktopUpdate make({Map<String, String> env = const {}, String? browser, ProcessRunner? run}) =>
       DesktopUpdate(
         start: (exe, args) async => started.add([exe, ...args]),
-        run: run ?? (exe, args) => Process.run(exe, args),
+        run: run ?? (exe, args) => exe == 'chmod' ? Process.run(exe, args) : Future.value(ProcessResult(0, probeExit, '', 'bad')),
         exitApp: exits.add,
         env: env,
         browserCommand: browser ?? 'xdg-open',
@@ -83,6 +85,38 @@ void main() {
     },
     skip: _posixOnly,
   );
+
+  test('new AppImage fails its start probe: old one intact, no .new or .old, nothing launched', () async {
+    final old = File('${dir.path}/App.AppImage')..writeAsStringSync('old');
+    final fresh = File('${dir.path}/new')..writeAsStringSync('new');
+    probeExit = 1;
+    expect(await make(env: {'APPIMAGE': old.path}).install(fresh, target(UpdateKind.appImage), fallback: url), isFalse);
+    expect(old.readAsStringSync(), 'old');
+    expect(File('${old.path}.new').existsSync(), isFalse);
+    expect(File('${old.path}.old').existsSync(), isFalse);
+    expect(started.single, ['xdg-open', url.toString()]);
+    expect(exits, isEmpty);
+  }, skip: _posixOnly);
+
+  test('the new AppImage does not start after the swap: the old one is put back', () async {
+    final old = File('${dir.path}/App.AppImage')..writeAsStringSync('old');
+    final fresh = File('${dir.path}/new')..writeAsStringSync('new');
+    final u = DesktopUpdate(
+      start: (exe, args) async {
+        if (exe == old.path) throw const ProcessException('x', []);
+        started.add([exe, ...args]);
+      },
+      run: (exe, args) => exe == 'chmod' ? Process.run(exe, args) : Future.value(ProcessResult(0, 0, '', '')),
+      exitApp: exits.add,
+      env: {'APPIMAGE': old.path},
+      browserCommand: 'xdg-open',
+    );
+    expect(await u.install(fresh, target(UpdateKind.appImage), fallback: url), isFalse);
+    expect(old.readAsStringSync(), 'old');
+    expect(File('${old.path}.old').existsSync(), isFalse);
+    expect(File('${old.path}.new').existsSync(), isFalse);
+    expect(exits, isEmpty);
+  }, skip: _posixOnly);
 
   test('appImage in a read-only folder opens the browser', () async {
     final ro = Directory('${dir.path}/ro')..createSync();

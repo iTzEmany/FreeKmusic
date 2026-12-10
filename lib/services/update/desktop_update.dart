@@ -88,22 +88,38 @@ class DesktopUpdate {
     }
   }
 
-  /// False when the swap or the restart did not happen.
+  /// False when the swap or the restart did not happen. The old file stays until the new one
+  /// passed a start probe and is in place; if the restart fails the old one is put back.
   Future<bool> _replaceAppImage(File downloaded) async {
     final current = _env['APPIMAGE'];
     if (current == null || current.isEmpty) return false;
     final staged = File('$current.new');
+    final backup = File('$current.old');
+    var swapped = false;
     try {
       await downloaded.copy(staged.path);
       final chmod = await _run('chmod', ['755', staged.path]);
       if (chmod.exitCode != 0) throw ProcessException('chmod', [staged.path]);
+      // shortcut: --appimage-version proves the file is a runnable AppImage, not that the app itself starts.
+      final probe = await _run(staged.path, const ['--appimage-version']).timeout(const Duration(seconds: 20));
+      if (probe.exitCode != 0) throw ProcessException(staged.path, const ['--appimage-version'], '${probe.stderr}', probe.exitCode);
+      if (await backup.exists()) await backup.delete();
+      await File(current).rename(backup.path);
+      swapped = true;
       await staged.rename(current);
     } on Object catch (e, st) {
-      AppLog.w('AppImage update in ${p.dirname(current)} failed', e, st);
+      AppLog.w('AppImage update in ${p.dirname(current)} failed, the old one is kept', e, st);
       if (await staged.exists()) await staged.delete();
+      if (swapped && !await File(current).exists()) await backup.rename(current);
       return false;
     }
-    // shortcut: la vecchia AppImage è già sostituita se la nuova non parte; ripristino se servirà
-    return _launch(current, const []);
+    if (await _launch(current, const [])) {
+      if (await backup.exists()) await backup.delete();
+      return true;
+    }
+    // The new file does not start: back to the old one.
+    await File(current).delete();
+    await backup.rename(current);
+    return false;
   }
 }
