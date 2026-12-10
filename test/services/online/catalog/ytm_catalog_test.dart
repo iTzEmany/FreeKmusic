@@ -10,6 +10,7 @@ import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 
 Map fixture(String name) =>
     jsonDecode(File('test/fixtures/innertube/$name.json').readAsStringSync()) as Map;
@@ -91,7 +92,7 @@ void main() {
   bool masked(RequestOptions o) => o.headers['X-Goog-FieldMask'] != null;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('cc_ytm');
+    dir = tempDir('cc_ytm_');
     clock = DateTime(2026, 10, 1);
     adapter = _Adapter((o) => fixture('ytm_artist_page'));
     ytDlp = _YtDlp();
@@ -101,11 +102,7 @@ void main() {
         writeDelay: Duration.zero);
     client = InnerTubeClient(Dio(BaseOptions(validateStatus: (_) => true))..httpClientAdapter = adapter);
     catalog = YtmCatalog(client, ytDlp, cache, now: () => clock);
-  });
-  tearDown(() async {
-    // A write still running keeps the file open, which Windows cannot delete.
-    await cache.dispose();
-    dir.deleteSync(recursive: true);
+    addTearDown(cache.dispose); // before the temp dir goes: a write still running keeps the file open
   });
 
   test('the top card of a search is read from the masked answer, one request', () async {

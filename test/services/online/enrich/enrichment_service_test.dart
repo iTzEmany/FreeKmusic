@@ -14,6 +14,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import '../../../support/enrich_fakes.dart';
 
@@ -54,7 +55,7 @@ void main() {
   late CoverFetcher fetcher;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('enr');
+    tmp = tempDir('enr_');
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
     final web = _Web();
@@ -75,7 +76,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<Track> add(String path, String title,

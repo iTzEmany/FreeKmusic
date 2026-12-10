@@ -159,11 +159,10 @@ void main() {
     late FakeShare fake;
     late ExternalShareActions actions;
     setUp(() {
-      tmp = Directory.systemTemp.createTempSync('share_test');
+      tmp = tempDir('share_test');
       fake = FakeShare();
       actions = ExternalShareActions(fake, () async => tmp, canShareFiles: true);
     });
-    tearDown(() => tmp.deleteSync(recursive: true));
 
     for (final (n, asFile) in [(kMaxSharedTracks - 1, false), (kMaxSharedTracks, false), (kMaxSharedTracks + 1, true)]) {
       test('$n tracks -> ${asFile ? 'm3u8 file' : 'link'}', () async {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -15,8 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Characterization (phase 181.5): export then import with kBackupFormat = 1; fields a backup may lack read as empty.
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('brt'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   test('kBackupFormat is 1 and the manifest says so', () async {
     expect(kBackupFormat, 1);

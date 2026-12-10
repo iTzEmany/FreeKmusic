@@ -4,6 +4,7 @@ import 'package:codecore/services/memory/app_data.dart';
 import 'package:codecore/services/memory/dir_size.dart';
 import 'package:codecore/services/memory/disk_space.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -15,8 +16,7 @@ void main() {
     return f;
   }
 
-  setUp(() => root = Directory.systemTemp.createTempSync('memory_test'));
-  tearDown(() => root.deleteSync(recursive: true));
+  setUp(() => root = tempDir('memory_test_'));
 
   test('directory size adds nested files, can filter by name, and a missing folder is empty', () async {
     put('a/one.bin', 10);

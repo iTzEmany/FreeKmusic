@@ -11,6 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../../support/temp_dir.dart';
 
 class _Reader implements TagReader {
   _Reader(this.byName);
@@ -25,12 +26,11 @@ void main() {
   late AppDatabase db;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('genres');
+    tmp = tempDir('genres');
     db = AppDatabase(NativeDatabase.memory());
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<void> scan(Map<String, TagInfo> tags) async {

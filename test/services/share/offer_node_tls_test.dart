@@ -28,7 +28,7 @@ void main() {
   });
 
   setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('tls');
+    tmp = tempDir('tls');
     sender = OfferService(deviceId: 'a', deviceName: 'Sender', allowLoopback: true);
     receiver = OfferService(deviceId: 'b', deviceName: 'Receiver', allowLoopback: true);
     old = OfferService(deviceId: 'o', deviceName: 'Old phone', allowLoopback: true);
@@ -47,7 +47,6 @@ void main() {
     await senderNode.stop();
     await receiverNode.stop();
     await oldNode.stop();
-    tmp.deleteSync(recursive: true);
   });
 
   ShareEntry entry() {

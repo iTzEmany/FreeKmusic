@@ -16,6 +16,7 @@ import 'package:path/path.dart' as p;
 import '../../support/delete_dir.dart';
 import '../../support/wait_until.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
+import '../../support/temp_dir.dart';
 
 /// Writes a file per download; each one ends when its gate is opened.
 /// streamRow waits for [gate], so a ready() on a cached file stays in flight.
@@ -153,7 +154,7 @@ void main() {
       );
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('preparer');
+    root = tempDir('preparer');
     db = AppDatabase(NativeDatabase.memory());
     streamRows = StreamRowRepository(db);
     cache = StreamCache(Directory(p.join(root.path, 'c')), freeSpace: () async => null);

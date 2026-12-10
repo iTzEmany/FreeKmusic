@@ -3,13 +3,15 @@ import 'dart:io';
 
 import 'package:codecore/services/lyrics/pinyin_dictionary.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late PinyinDictionary dict;
+  final tmp = tempDirAll('cedict_');
   late Directory dir;
 
   setUpAll(() async {
-    dir = await Directory.systemTemp.createTemp('cedict');
+    dir = tmp();
     const text = '''# CC-CEDICT
 #! version=1
 銀行 银行 [yin2 hang2] /bank/
@@ -35,8 +37,6 @@ void main() {
         .writeAsBytesSync(gzip.encode(utf8.encode(text)));
     dict = await PinyinDictionary.load('${dir.path}/c.txt.gz');
   });
-
-  tearDownAll(() => dir.delete(recursive: true));
 
   test('reads words in both scripts, skips comments', () {
     expect(dict.length, 21);

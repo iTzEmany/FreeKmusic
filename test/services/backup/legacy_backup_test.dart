@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -21,8 +22,7 @@ final _fixture = File('test/fixtures/backup/v14_backup.zip');
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('lb'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   test('the manifest of a v14 backup is read and accepted by this app', () async {
     final plan = await inspectBackup(_fixture, deviceId: 'old-phone', schemaVersion: kSchemaVersion);

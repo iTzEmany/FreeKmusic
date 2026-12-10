@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/not_duplicate_repository.dart';
@@ -21,8 +22,7 @@ final _v14 = File('test/fixtures/backup/v14_backup.zip');
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('bf28'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   Future<(AppDatabase, SharedPreferences)> replace(File zip, Map<String, Object> before) async {
     SharedPreferences.setMockInitialValues({'deviceId': 'this-device', ...before});

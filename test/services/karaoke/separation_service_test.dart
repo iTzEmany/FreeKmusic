@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/services/karaoke/separation_service.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
@@ -103,7 +104,7 @@ void main() {
   );
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('separation_test');
+    root = tempDir();
     cache = StreamCache(
       Directory(p.join(root.path, 'cache')),
       freeSpace: () async => null,
@@ -112,7 +113,6 @@ void main() {
     sep = FakeSeparator();
     downloads = 0;
   });
-  tearDown(() => root.delete(recursive: true));
 
   test('wrong sha256 -> failed, no model file left', () async {
     final s = service();

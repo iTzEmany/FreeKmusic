@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../support/temp_dir.dart';
 
 import 'package:codecore/data/repositories/cover_rows_repository.dart';
 import 'package:codecore/core/text_utils.dart';
@@ -36,7 +37,7 @@ void main() {
   const pic = TagInfo(coverBytes: [1, 2, 3], coverMime: 'image/jpeg');
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('sharedcover');
+    tmp = tempDir();
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
     trackWrites = TrackWriteRepository(db);
@@ -46,7 +47,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Directory music() {

@@ -9,6 +9,7 @@ import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 
@@ -26,12 +27,11 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
     streamRows = StreamRowRepository(db);
-    dir = Directory.systemTemp.createTempSync('freespace');
+    dir = tempDir('freespace_');
     index = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
   });
   tearDown(() async {
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   /// A file row; [vid] != null means the app downloaded it.

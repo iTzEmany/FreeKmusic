@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../support/temp_dir.dart' show tempDir;
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
@@ -14,10 +15,9 @@ void main() {
   final until = DateTime(2026, 11, 10);
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('daylist_store');
+    dir = tempDir();
     store = DaylistStore(() async => File(p.join(dir.path, 'daylist.json')));
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   final library = [for (var i = 1; i <= 20; i++) track(i, 'Soul')];
 

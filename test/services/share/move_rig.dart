@@ -16,6 +16,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/temp_dir.dart';
 
 
 /// Two in-memory nodes of the move: B is the old device (real library DB over temp files), A the new one.
@@ -46,7 +47,7 @@ class MoveRig {
 
   static Future<MoveRig> create({bool withMove = true, int? schema, DeviceIdentity? a, DeviceIdentity? b}) async {
     final r = MoveRig._();
-    r.dir = Directory.systemTemp.createTempSync('move-rig');
+    r.dir = tempDir('move-rig');
     Future<DeviceIdentity> id(String n) => DeviceIdentity.loadOrCreate(Directory(p.join(r.dir.path, n)));
     r.idA = a ?? await id('a');
     r.idB = b ?? await id('b');
@@ -188,6 +189,5 @@ class MoveRig {
     _closed = true;
     await nodeB.stop();
     await db.close();
-    dir.deleteSync(recursive: true);
   }
 }

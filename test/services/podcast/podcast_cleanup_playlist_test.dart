@@ -11,6 +11,7 @@ import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
@@ -63,7 +64,7 @@ void main() {
   Future<List<int>> entries() async => [for (final e in await db.select(db.playlistTracks).get()) e.trackId];
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('cleanup_pl');
+    dir = tempDir('cleanup_pl_');
     base = p.join(dir.path, 'podcasts');
     db = AppDatabase(NativeDatabase.memory());
     repo = PodcastRepository(db);
@@ -74,7 +75,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   test('deleteFile: the row goes back to streaming, entry and bookmark intact', () async {

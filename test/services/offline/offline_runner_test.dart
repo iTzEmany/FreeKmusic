@@ -13,6 +13,7 @@ import 'package:codecore/services/shuffle_plus/radio_gate.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 const k1 = 'youtube:aaaaaaaaaaa', k2 = 'youtube:bbbbbbbbbbb';
@@ -68,7 +69,7 @@ void main() {
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    tmp = Directory.systemTemp.createTempSync('offr');
+    tmp = tempDir('offr_');
     root = Directory(p.join(tmp.path, 'offline'));
     store = OfflineStore(OfflineRepository(db), () async => root);
     gate = RadioGate();
@@ -86,7 +87,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   test('unmetered: downloads every file, one at a time, no leftovers in offline/', () async {

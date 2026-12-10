@@ -266,7 +266,7 @@ void main() {
 
     setUp(() async {
       now = DateTime.utc(2026, 12, 1);
-      dir = Directory.systemTemp.createTempSync('continue-files');
+      dir = tempDir('continue-files');
       File(p.join(dir.path, 'a.bin')).writeAsBytesSync(List.generate(100, (i) => i));
       leases = ContinueLeases(now: () => now);
       final g = leases.grant(paths: [p.join(dir.path, 'a.bin'), null, p.join(dir.path, 'gone.bin')], peerId: 'x');
@@ -278,7 +278,6 @@ void main() {
     });
     tearDown(() async {
       await http.close(force: true);
-      dir.deleteSync(recursive: true);
     });
 
     Future<({int status, List<int> body, HttpHeaders headers})> get(String path, {String? token, String? range}) async {

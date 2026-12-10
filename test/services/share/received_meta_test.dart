@@ -17,6 +17,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/repositories/cover_rows_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../../support/temp_dir.dart';
 
 TracksCompanion _row(String path, {String? artist, String? genre, int? year}) =>
     TracksCompanion.insert(
@@ -47,12 +48,11 @@ void main() {
     coverRows = CoverRowsRepository(db);
     trackWrites = TrackWriteRepository(db);
     streamRows = StreamRowRepository(db);
-    tmp = await Directory.systemTemp.createTemp('recv_meta');
+    tmp = tempDir('recv_meta');
     covers = CoverStore(Directory('${tmp.path}/covers'));
   });
   tearDown(() async {
     await db.close();
-    await tmp.delete(recursive: true);
   });
 
   const meta = TrackMeta(

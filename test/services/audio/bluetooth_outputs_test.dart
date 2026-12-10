@@ -16,6 +16,7 @@ void main() {
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
     messenger.setMockMethodCallHandler(channel, null);
+    channel.setMethodCallHandler(null);
   });
 
   test('parses outputs and tolerates bad entries', () async {
@@ -103,6 +104,7 @@ void main() {
 
   test('bluetoothConnected reaches the stream; a bad payload is ignored', () async {
     mock((_) async => null);
+    watchOutputRoute((_) {}); // installs the inbound handler (global per binding)
     final got = <BluetoothOutput>[];
     final sub = bluetoothConnected.listen(got.add);
     await push('bluetoothConnected', {'address': 'AA', 'name': 'Cassa'});

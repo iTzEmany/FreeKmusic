@@ -1,6 +1,7 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -65,7 +66,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     backend = FakeBackend();
     online = OnlineEntries();
-    dir = Directory.systemTemp.createTempSync('idle_park');
+    dir = tempDir();
     // 3 h each: long enough to keep a place (resume point).
     for (final n in ['a', 'b']) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
@@ -80,7 +81,6 @@ void main() {
   tearDown(() async {
     await handler.dispose();
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   AudioProcessingState processing() => handler.playbackState.value.processingState;

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/settings/json_file_store.dart';
 import 'package:codecore/services/update/desktop_update.dart';
 import 'package:codecore/services/update/update_target.dart';
+import '../../support/temp_dir.dart';
 
 // File modes and read-only folders are POSIX: the AppImage path runs on Linux only.
 final Object _posixOnly = Platform.isWindows ? 'POSIX file modes' : false;
@@ -15,11 +16,10 @@ void main() {
   final url = Uri.parse('https://example.com/a');
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('desktop_update');
+    dir = tempDir('desktop_update');
     started = [];
     exits = [];
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   DesktopUpdate make({Map<String, String> env = const {}, String? browser, ProcessRunner? run}) =>
       DesktopUpdate(

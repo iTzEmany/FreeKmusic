@@ -1,6 +1,7 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
@@ -390,7 +391,7 @@ void main() {
     YtResult res(String id) => YtResult(id: id, title: 'Song $id', channel: 'C', duration: const Duration(minutes: 3));
 
     setUp(() async {
-      dir = Directory.systemTemp.createTempSync('gapless_url');
+      dir = tempDir();
       fb = FakeBackend();
       online = OnlineEntries();
       prep = FakeStreamPreparer(StreamRowRepository(db), dir);
@@ -401,7 +402,6 @@ void main() {
     });
     tearDown(() async {
       await h.dispose();
-      dir.deleteSync(recursive: true);
     });
 
     File cacheB() => prep.cached['youtube:v2'] = File('${dir.path}/youtube_v2.m4a')..writeAsStringSync('x');

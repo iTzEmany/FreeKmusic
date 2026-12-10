@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:codecore/core/online/karaoke_video_source.dart';
 import 'package:codecore/services/online/ytdlp/android_yt_dlp_service.dart';
@@ -7,6 +6,7 @@ import 'package:codecore/services/online/ytdlp/yt_dlp_args.dart' show videoOnlyF
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 
 const _ch = MethodChannel('codecore/ytdlp');
 final _ytdlpUrl = Uri.parse('https://ytdlp.example/a');
@@ -44,11 +44,10 @@ Future<List<Uri>> _run(
         }
         return null;
       });
-  final dir = Directory.systemTemp.createTempSync('ytdl');
+  final dir = tempDir('ytdl_');
   addTearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_ch, null);
-    dir.deleteSync(recursive: true);
   });
   final events = AndroidYtDlpService().download(
     const YtResult(

@@ -15,6 +15,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import '../../../support/enrich_fakes.dart';
 
@@ -114,7 +115,7 @@ void main() {
   var deezerOn = true;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('enrdz');
+    tmp = tempDir('enrdz_');
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
     web = _Web();
@@ -138,7 +139,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<Track> add({bool edited = false}) async {

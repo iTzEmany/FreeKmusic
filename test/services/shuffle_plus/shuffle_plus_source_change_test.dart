@@ -1,5 +1,6 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
+import 'dart:convert';
 
 import '../../support/suggestion_gate_fake.dart';
 
@@ -146,12 +147,15 @@ void main() {
     prepareHook = () async {};
     host = _Host([...oldList], [...oldList]);
     adapter = _Adapter();
-    final downloads = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
+    final dlFile = File(p.join(dir.path, 'downloads.json'));
     if (downloaded) {
-      for (final id in [...oldList, ...newList]) {
-        await downloads.add('dl$id', '/m/$id.mp3');
-      }
+      // One write instead of one fsync-ed add() per song (slow under load).
+      dlFile.writeAsStringSync(jsonEncode({
+        for (final id in [...oldList, ...newList]) downloadIndexKey(MediaSource.youtube, 'dl$id'): '/m/$id.mp3',
+      }));
     }
+    final downloads = DownloadIndex(dlFile);
+    await downloads.load();
     final client = InnerTubeClient(
       Dio(BaseOptions(validateStatus: (_) => true))
         ..httpClientAdapter = adapter,

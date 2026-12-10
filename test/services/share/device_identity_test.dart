@@ -8,8 +8,7 @@ import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('ident'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir('ident'));
 
   test('made once, read back the same; the fingerprint is SHA-256 of the DER', () async {
     final a = await DeviceIdentity.loadOrCreate(dir);

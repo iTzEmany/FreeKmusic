@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/services/audio/audio_backend.dart';
 import 'package:codecore/services/audio/just_audio_backend.dart';
@@ -76,8 +77,7 @@ void main() {
 
   test('the newest of two quick first loads is not left «interrupted»', () async {
     JustAudioPlatform.instance = _Platform();
-    final dir = await Directory.systemTemp.createTemp('jab');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir();
     final files = [for (var i = 0; i < 3; i++) (File('${dir.path}/$i.mp3')..writeAsBytesSync([0])).path];
     final backend = JustAudioBackend();
     final first = expectLater(
@@ -93,8 +93,7 @@ void main() {
 
   test('a stop during a load: the load is not started again', () async {
     JustAudioPlatform.instance = _Platform();
-    final dir = await Directory.systemTemp.createTemp('jab');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir();
     final file = (File('${dir.path}/0.mp3')..writeAsBytesSync([0])).path;
     final backend = JustAudioBackend();
     _platformLoads = 0;

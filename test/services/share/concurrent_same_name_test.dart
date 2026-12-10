@@ -4,6 +4,7 @@ import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/lan_server.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 /// F-102: two receptions of the same final name used to share one `<name>.part` and corrupt each other.
 void main() {
@@ -12,7 +13,7 @@ void main() {
   late ShareInfo info;
 
   setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('same_name');
+    tmp = tempDir('same_name');
     // Two different songs with the same «Artist - Title» (so the same final name), different bytes.
     final entries = <ShareEntry>[];
     for (var i = 1; i <= 2; i++) {
@@ -25,7 +26,6 @@ void main() {
   });
   tearDown(() async {
     await server.stop();
-    tmp.deleteSync(recursive: true);
   });
 
   test('two concurrent receptions of the same name end as two intact files', () async {

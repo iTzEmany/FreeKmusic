@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   final body = List<int>.generate(200000, (i) => i % 251);
@@ -16,7 +17,7 @@ void main() {
 
   setUp(() async {
     cutShort = false;
-    tmp = await Directory.systemTemp.createTemp('upd');
+    tmp = tempDir('upd');
     installer = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'));
     server = await HttpServer.bind('127.0.0.1', 0);
     server.listen((r) async {
@@ -34,7 +35,6 @@ void main() {
   });
   tearDown(() async {
     await server.close(force: true);
-    await tmp.delete(recursive: true);
   });
 
   UpdateAsset asset(String? sha) => UpdateAsset(

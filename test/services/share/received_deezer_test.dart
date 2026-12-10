@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/enrich_fakes.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../../support/temp_dir.dart';
 
 /// Fake Deezer (by ISRC) and a silent iTunes; remembers the Deezer calls.
 class _Web implements WebClient {
@@ -73,7 +74,7 @@ void main() {
   var deezerOn = true;
 
   setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('recv_dz');
+    tmp = tempDir('recv_dz');
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
     trackWrites = TrackWriteRepository(db);
@@ -105,7 +106,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   // Same call the download enricher makes: metadata only, no lyrics.

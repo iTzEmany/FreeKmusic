@@ -6,6 +6,7 @@ import 'package:codecore/services/share/move_manifest.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 /// Resume of a move: the journal skips what is already copied (R-376); the old device is only read (R-377).
 void main() {
@@ -17,7 +18,7 @@ void main() {
   final opened = <String>[];
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('move-journal');
+    tmp = tempDir('move-journal');
     music = p.join(tmp.path, 'Music');
     pod = p.join(tmp.path, 'pod');
     jf = MoveJournal.fileIn(p.join(tmp.path, 'support'));
@@ -28,7 +29,6 @@ void main() {
       data['f$i.mp3'] = List.generate(100 + i, (k) => (k * (i + 3)) % 251);
     }
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   MoveManifest manifest([Iterable<String>? names]) {
     final rels = (names ?? data.keys).toList();

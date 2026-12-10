@@ -19,6 +19,7 @@ import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show QueryExecutor, QueryInterceptor, TransactionExecutor, Value;
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 import '../../support/enrich_fakes.dart';
@@ -127,7 +128,7 @@ void main() {
   late _FailStatus failStatus;
 
   setUp(() async {
-    root = Directory.systemTemp.createTempSync('corr');
+    root = tempDir('corr_');
     path = p.join(root.path, 'a.mp3');
     File(path).writeAsStringSync('AUDIO\nJunk');
     writer = _FakeWriter();
@@ -170,7 +171,6 @@ void main() {
   });
   tearDown(() async {
     await r.dispose();
-    root.deleteSync(recursive: true);
   });
 
   Future<int> track({bool userEdited = false}) => r.add(title: 'Junk', artist: 'Channel', path: path, userEdited: userEdited);

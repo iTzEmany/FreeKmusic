@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -23,8 +24,7 @@ import 'package:codecore/data/repositories/stream_row_repository.dart';
 // portable data as their stream key and come back as new shadow rows.
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('spb'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   Future<void> addLibrary(AppDatabase db, String title) => db.into(db.tracks).insert(
         TracksCompanion.insert(

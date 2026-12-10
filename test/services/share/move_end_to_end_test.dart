@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import 'move_rig.dart';
+import '../../support/temp_dir.dart';
 
 /// Pairing, confirm, manifest, copy, zip and apply between two in-memory nodes (R-369, R-370, R-377).
 void main() {
@@ -20,7 +21,7 @@ void main() {
 
   setUp(() async {
     rig = await MoveRig.create();
-    neu = Directory.systemTemp.createTempSync('move-new');
+    neu = tempDir('move-new');
     live = AppDatabase(NativeDatabase.memory());
     // Playlist, favorite and plays on the old side (a = 1, b = 2, c = 3).
     await rig.db
@@ -54,7 +55,6 @@ void main() {
   tearDown(() async {
     await live.close();
     await rig.dispose();
-    neu.deleteSync(recursive: true);
   });
 
   Map<String, String> hashes(Directory d) => {

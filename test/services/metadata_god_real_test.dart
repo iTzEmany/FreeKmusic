@@ -2,6 +2,7 @@
 library;
 
 import 'dart:io';
+import '../support/temp_dir.dart';
 
 import 'package:codecore/services/tags/audio_metadata_tag_reader.dart';
 import 'package:codecore/services/tags/metadata_god_tag_writer.dart';
@@ -40,7 +41,7 @@ void main() {
   String? skip;
 
   setUpAll(() async {
-    final probe = Directory.systemTemp.createTempSync('mgprobe');
+    final probe = tempDir();
     final f = File(p.join(probe.path, 'a.mp3'))
       ..writeAsBytesSync(File('test/fixtures/sample.mp3').readAsBytesSync());
     try {
@@ -52,8 +53,7 @@ void main() {
     }
   });
 
-  setUp(() => root = Directory.systemTemp.createTempSync('mgreal'));
-  tearDown(() => root.deleteSync(recursive: true));
+  setUp(() => root = tempDir());
 
   for (final fixture in ['sample.mp3', 'sample.flac', 'original.m4a']) {
     test('$fixture: new tags, audio stream identical, backup restores the original', () async {

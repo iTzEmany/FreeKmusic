@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../support/temp_dir.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -49,8 +50,7 @@ class _FlakyStore extends CoverStore {
 
 void main() {
   late Directory tmp;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('thumbs'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  setUp(() => tmp = tempDir());
 
   testWidgets('the engine makes a 320 px PNG; small or unreadable covers get none', (tester) async {
     await tester.runAsync(() async {

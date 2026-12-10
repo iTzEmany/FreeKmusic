@@ -4,15 +4,15 @@ import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
   late File f;
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('dl');
+    dir = tempDir('dl');
     f = File(p.join(dir.path, 'dislikes.json'));
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   DislikeStore store() =>
       DislikeStore(file: () async => f, writeDelay: Duration.zero);

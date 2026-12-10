@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
@@ -373,7 +374,7 @@ void main() {
     CodecoreAudioHandler? h;
     setUp(() async {
       db = AppDatabase(NativeDatabase.memory());
-      dir = Directory.systemTemp.createTempSync('pp_');
+      dir = tempDir();
       ids = [
         for (var i = 0; i < 3; i++)
           await db.into(db.tracks).insert(TracksCompanion.insert(
@@ -385,7 +386,6 @@ void main() {
     tearDown(() async {
       await h?.dispose();
       await db.close();
-      dir.deleteSync(recursive: true);
     });
 
     test('an online-only queue keeps the stored queue but saves volume, shuffle and repeat', () async {

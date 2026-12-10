@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'dart:typed_data';
 
@@ -9,15 +8,13 @@ import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/request_signing.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late DeviceIdentity a, b;
+  final tmpA = tempDirAll('sa'), tmpB = tempDirAll('sb');
   setUpAll(() async {
-    final da = Directory.systemTemp.createTempSync('sa'), db = Directory.systemTemp.createTempSync('sb');
-    addTearDown(() {
-      da.deleteSync(recursive: true);
-      db.deleteSync(recursive: true);
-    });
+    final da = tmpA(), db = tmpB();
     a = await DeviceIdentity.loadOrCreate(da);
     b = await DeviceIdentity.loadOrCreate(db);
   });

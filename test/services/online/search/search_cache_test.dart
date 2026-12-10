@@ -6,6 +6,7 @@ import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 
 YtResult yr(String id) => YtResult(
     id: id,
@@ -65,8 +66,6 @@ void main() {
   late File file;
   var clock = DateTime(2026, 10, 1);
 
-  final made = <SearchCache>[];
-
   SearchCache make({int max = 2000, Duration ttl = const Duration(days: 30)}) {
     final c = SearchCache(
         file: () async => file,
@@ -74,22 +73,14 @@ void main() {
         ttl: ttl,
         now: () => clock,
         writeDelay: Duration.zero);
-    made.add(c);
+    addTearDown(c.dispose); // before the temp dir goes: a write still running keeps the file open
     return c;
   }
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('cc_cache');
+    dir = tempDir('cc_cache_');
     file = File('${dir.path}/search_cache.json');
     clock = DateTime(2026, 10, 1);
-  });
-  tearDown(() async {
-    // A write still running keeps the file open, which Windows cannot delete.
-    for (final c in made) {
-      await c.dispose();
-    }
-    made.clear();
-    dir.deleteSync(recursive: true);
   });
 
   test('hit, miss, and the entry survives a restart with its source and page',

@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../../support/temp_dir.dart';
 
 // Two devices, two in-memory DBs, the plan and the apply of the app (no network): the sync in both directions, with
 // changes and deletions on both sides, must converge in two rounds, do nothing in the third and never touch a file
@@ -249,7 +250,7 @@ void main() {
   late _Dev a, b, c;
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('sync-two');
+    dir = tempDir('sync-two');
     _clock = DateTime.now().millisecondsSinceEpoch - 5 * 86400000;
     _skew = [0, 0, 0];
     nowMsOverride = () => _clock + _skew[_current];
@@ -265,7 +266,6 @@ void main() {
     await a.db.close();
     await b.db.close();
     await c.db.close();
-    dir.deleteSync(recursive: true);
   });
 
   Future<void> expectConverged(String why) async {

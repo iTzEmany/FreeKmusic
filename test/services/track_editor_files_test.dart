@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/library/track_editor.dart';
@@ -47,7 +48,7 @@ void main() {
   late TrackEditor editor;
 
   setUp(() {
-    root = Directory.systemTemp.createTempSync('tedit');
+    root = tempDir();
     db = AppDatabase(NativeDatabase.memory());
     writer = _Writer();
     enabled = false;
@@ -68,7 +69,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    root.deleteSync(recursive: true);
   });
 
   Future<Track> add(String name) async {

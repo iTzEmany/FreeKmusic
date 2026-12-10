@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../support/temp_dir.dart';
 
 import 'package:codecore/services/covers/cover_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,10 +9,9 @@ void main() {
   late Directory tmp;
   late CoverStore store;
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('cov');
+    tmp = tempDir();
     store = CoverStore(Directory(p.join(tmp.path, 'c')));
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   test('saves once per album', () async {
     final k1 = await store.saveFromBytes('a|b', [1, 2], 'image/jpeg');

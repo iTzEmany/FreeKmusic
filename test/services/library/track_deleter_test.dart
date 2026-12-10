@@ -8,6 +8,7 @@ import 'package:codecore/services/library/track_deleter.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
@@ -21,12 +22,11 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
-    dir = Directory.systemTemp.createTempSync('deltrack');
+    dir = tempDir('deltrack_');
     queueCalls = [];
   });
   tearDown(() async {
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   /// A library row; with [onDisk] false its file does not exist.

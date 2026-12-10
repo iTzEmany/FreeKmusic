@@ -29,6 +29,7 @@ import '../../support/fake_stream_preparer.dart';
 import '../../support/suggestion_gate_fake.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../../support/temp_dir.dart';
 
 YtResult _r(String id) => YtResult(
   id: id,
@@ -97,7 +98,7 @@ void main() {
   );
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('similar_swap');
+    dir = tempDir('similar_swap');
     db = AppDatabase(NativeDatabase.memory());
     online = OnlineEntries();
     final repo = TrackRepository(db);

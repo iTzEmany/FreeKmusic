@@ -9,6 +9,7 @@ import 'package:codecore/services/online/catalog/ytm_artist_parser.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 
 Map fixture(String name) =>
     jsonDecode(File('test/fixtures/innertube/$name.json').readAsStringSync()) as Map;
@@ -54,14 +55,13 @@ void main() {
   });
 
   test('the catalog asks YouTube Music with the albums filter and the shelf mask', () async {
-    final dir = Directory.systemTemp.createTempSync('cc_albums');
+    final dir = tempDir('cc_albums_');
     final adapter = _Adapter();
     final cache = CatalogCache(file: () async => File('${dir.path}/c.json'));
     final catalog = YtmCatalog(
         InnerTubeClient(Dio()..httpClientAdapter = adapter), _NoYtDlp(), cache);
     final hits = await catalog.searchAlbums('pink floyd', 'en');
     await cache.dispose();
-    dir.deleteSync(recursive: true);
 
     expect(hits, hasLength(20));
     final sent = adapter.sent.single;

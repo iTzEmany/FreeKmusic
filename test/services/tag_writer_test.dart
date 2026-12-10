@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../support/temp_dir.dart';
 
 import 'package:codecore/services/tags/safe_tag_writer.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
@@ -105,7 +106,7 @@ void main() {
   );
 
   setUp(() {
-    root = Directory.systemTemp.createTempSync('tagw');
+    root = tempDir();
     work = Directory(p.join(root.path, 'tagwork'));
     backupDir = Directory(p.join(root.path, 'tag_backups'));
     song = p.join(root.path, 'a.mp3');
@@ -113,7 +114,6 @@ void main() {
       _file('AUDIO-BYTES', {'title': 'Old', 'artist': 'Me', 'album': 'Alb'}),
     );
   });
-  tearDown(() => root.deleteSync(recursive: true));
 
   List<FileSystemEntity> leftovers() =>
       work.existsSync() ? work.listSync() : const [];

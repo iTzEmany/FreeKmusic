@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/settings/json_file_store.dart';
 import 'package:codecore/services/restart/app_restart.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -66,12 +67,11 @@ void main() {
   });
 
   test('desktop: the pending settings are flushed BEFORE the new process starts', () async {
-    final tmp = Directory.systemTemp.createTempSync('rs_');
+    final tmp = tempDir('rs_');
     final store = await JsonFileStore.open(tmp, writer: (_) async => events.add('flush'));
     addTearDown(() async {
       desktopSettingsFile = null;
       await store.close();
-      tmp.deleteSync(recursive: true);
     });
     desktopSettingsFile = store;
     await store.setInt('a', 1);

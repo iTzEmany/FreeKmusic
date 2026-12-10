@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../support/temp_dir.dart';
 
 import 'package:codecore/data/repositories/track_write_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -35,7 +36,7 @@ void main() {
   late LibraryScanner scanner;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('scan');
+    tmp = tempDir();
     covers = Directory(p.join(tmp.path, 'covers'));
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
@@ -62,7 +63,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Directory music() {

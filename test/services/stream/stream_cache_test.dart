@@ -5,6 +5,7 @@ import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/data/repositories/stream_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 const _mb = 1024 * 1024;
 
@@ -14,10 +15,9 @@ void main() {
   late Directory dir;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('stream_cache_test');
+    root = tempDir('stream_cache_test');
     dir = Directory(p.join(root.path, 'stream_cache'));
   });
-  tearDown(() => root.delete(recursive: true));
 
   Future<File> part(String name, int mb) async =>
       File(p.join(root.path, '$name.part'))..writeAsBytesSync(List.filled(mb * _mb, 1));
@@ -483,8 +483,7 @@ void main() {
 
 void volumeTests() {
   test('usableVolume: an unwritable volume falls back to the internal cache', () async {
-    final root = await Directory.systemTemp.createTemp('vol_test');
-    addTearDown(() => root.delete(recursive: true));
+    final root = tempDir('vol_test');
     final file = File(p.join(root.path, 'a_file'))..writeAsStringSync('x');
     // A path below a plain file can never be created.
     expect(await StreamCache.usableVolume(p.join(file.path, 'sd')), '');

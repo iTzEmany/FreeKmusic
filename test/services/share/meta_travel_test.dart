@@ -9,6 +9,7 @@ import 'package:codecore/data/sync/track_meta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
+import '../../support/temp_dir.dart';
 
 const _png =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -29,14 +30,13 @@ void main() {
   late OfferService sender;
 
   setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('metatravel');
+    tmp = tempDir('metatravel');
     sender = OfferService(deviceId: 'a', deviceName: 'S', allowLoopback: true);
     senderNode = OfferNode(sender, allowLoopback: true);
     await senderNode.start();
   });
   tearDown(() async {
     await senderNode.stop();
-    tmp.deleteSync(recursive: true);
   });
 
   ShareEntry entry(

@@ -14,6 +14,7 @@ import 'package:codecore/core/audio/queue_id.dart';
 // the two subjects are skipped.
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -103,7 +104,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     backend = FakeBackend();
     failures = [];
-    dir = Directory.systemTemp.createTempSync('publish_seq');
+    dir = tempDir();
     for (final n in ['a', 'b', 'c']) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
           path: '/m/$n.mp3', title: n, albumKey: 'k', format: 'mp3',
@@ -113,7 +114,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   test('start: a queue loads, plays, reports its position', () async {

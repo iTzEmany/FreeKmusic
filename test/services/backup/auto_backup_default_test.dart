@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/services/backup/device_startup.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,8 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('autobk'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   Future<SharedPreferences> run(Map<String, Object> v, {bool identity = true}) async {
     SharedPreferences.setMockInitialValues(v);

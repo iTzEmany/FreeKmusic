@@ -1,6 +1,7 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
 import 'package:codecore/data/db/app_database.dart';
@@ -67,7 +68,7 @@ void main() {
     online = OnlineEntries();
     failures = [];
     gone = [];
-    dir = Directory.systemTemp.createTempSync('online_playback');
+    dir = tempDir();
     for (final n in ['a', 'b']) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
           path: '/m/$n.mp3', title: n, albumKey: 'k', format: 'mp3',
@@ -85,7 +86,6 @@ void main() {
   tearDown(() async {
     await handler.dispose();
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   Future<void> listenTo(int seconds) async {

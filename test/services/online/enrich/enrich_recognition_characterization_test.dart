@@ -16,6 +16,7 @@ import 'package:codecore/services/online/enrich/track_recognizer.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../support/enrich_fakes.dart';
@@ -69,11 +70,10 @@ void main() {
     r = EnrichRig();
     finder = _SpyFinder();
     web = _SpyWeb();
-    tmp = Directory.systemTemp.createTempSync('recog_char');
+    tmp = tempDir('recog_char_');
   });
   tearDown(() async {
     await r.dispose();
-    tmp.deleteSync(recursive: true);
   });
 
   // Real lyrics chain and curiosity service over the spy web/finder.

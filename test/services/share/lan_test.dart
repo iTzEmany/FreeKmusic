@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory tmp;
@@ -16,7 +17,7 @@ void main() {
   late List<ShareEntry> entries;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('lan');
+    tmp = tempDir('lan');
     audio = File(p.join(tmp.path, 'a.mp3'))
       ..writeAsBytesSync(List.generate(1000, (i) => i % 256));
     entries = [
@@ -31,7 +32,6 @@ void main() {
           ext: 'mp3'),
     ];
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   group('range parser', () {
     test('valid forms', () {
