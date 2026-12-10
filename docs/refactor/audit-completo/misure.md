@@ -104,3 +104,15 @@ APK 3.50 costruiti in locale con la chiave di debug (`flutter build apk --releas
 | Apri album | 10,2 → 17,3 | 6,0 % → 15,4 % |
 
 Soglie della fase rispettate (avvio ≤ +5 %, APK ≤ +2 %). Il raster peggiora con la 3.50 nelle viste della Libreria (p90 intorno a 17 ms, frame oltre 16,7 ms da 5-7 % a 14-16 %); un giro per etichetta, quindi da ripetere prima di cercarne la causa (in `docs/prossimi-lavori.md`).
+
+## Dopo avvio (fase 214, Redmi)
+Il Mi A3 non c'è più: base e ramo misurati entrambi sul Redmi Note 9 Pro (`8bbad1cd`, Android 10), build profile, `scripts/perf_device.py 8bbad1cd --label <l> --runs 15` (10/12/2026). Base = master `ce5e7b6e`, misurata prima e dopo il ramo per stimare la deriva.
+
+| Misura | base (`redmi-base15`) | ramo 214 (`redmi-avvio15`) | base di nuovo (`redmi-base15b`) |
+|---|---|---|---|
+| Avvio a freddo, mediana (min–max) | 757 ms (727–774) | 772 ms (744–904) | 744 ms (709–776) |
+| Da `main` al primo frame | 344 ms | 349 ms | 343 ms |
+| Fine dei passi prima di `runApp` (ultimo segno `startup`) | 179 ms | 188 ms | 172 ms |
+
+Esito: nessun guadagno misurabile (+15–28 ms, dentro la deriva di 13 ms fra i due giri di base); l'obiettivo del –30 % non è raggiunto. Causa: sul Redmi i passi resi paralleli valgono in tutto ~180 ms e l'avvio è dominato dal motore Flutter fino al primo frame; il 3,1 s del Mi A3 non è confrontabile. Il ramo resta per lo splash nativo, l'ordine provato da test e il segno `markReady` prima di `runApp`.
+

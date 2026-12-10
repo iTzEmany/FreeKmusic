@@ -19,10 +19,12 @@ import 'data/settings/key_value_store.dart';
 import 'app.dart';
 import 'core/app_log.dart';
 import 'core/constants.dart' show kEnableYoutube;
+import 'core/fire_and_log.dart';
 import 'core/global_error_handler.dart';
 import 'core/memory_budget.dart';
 import 'core/native_licenses.dart';
 import 'core/paths.dart';
+import 'core/startup.dart';
 import 'core/permissions.dart' show hasAudioPermission;
 import 'core/platform.dart';
 import 'core/storage_volumes.dart' show effectiveLocation;
@@ -88,6 +90,8 @@ import 'data/repositories/track_write_repository.dart';
 
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
+  // Critical → first frame → deferred (F-215); the order is in lib/core/startup.dart.
+  final startup = Startup();
   WidgetsFlutterBinding.ensureInitialized();
   installGlobalErrorHandler(); // before anything can throw and before runApp
   AppLog.i('avvio');
@@ -148,8 +152,7 @@ Future<void> main(List<String> args) async {
   }
   // A restore chosen in the last run replaces the database before it is opened.
   final prefs = await openSharedPreferences();
-  try {
-    await applyPendingRestore(
+  await startup.tolerant('restore', () async => applyPendingRestore(
       dbFile: await databaseFile(),
       staging: await restoreStagingDir(),
       prefs: prefs,
@@ -161,10 +164,7 @@ Future<void> main(List<String> args) async {
       romanizationCacheFile: File(
         p.join(await appSupportDir(), romanizationCacheFileName),
       ),
-    );
-  } on Object catch (e, st) {
-    AppLog.e('pending restore could not run', e, st);
-  }
+    ));
   await applyDeviceStartupRules(prefs, Directory(await appSupportDir()));
   await pruneRetiredSettings(prefs); // at every start, restore or not (never throws)
   await flushDesktopSettings(); // the restore and the prune above now only changed memory (also if the database fails next)
@@ -173,12 +173,13 @@ Future<void> main(List<String> args) async {
   final db = AppDatabase.production();
   // Opened (and migrated) here: a database of a newer app, or one that fails, stops the start before anything
   // uses it and shows why instead of a blank window (D-892).
-  final dbError = await databaseErrorScreen(db);
+  final dbError = await startup.critical('database', () => databaseErrorScreen(db));
   if (dbError != null) {
     runApp(dbError);
     return;
   }
-  countStartForBeforeRestore(await databaseFile(), staging: await restoreStagingDir()); // F-316: the pre-restore copy goes after a few good starts
+  // F-316: the pre-restore copy goes after a few good starts (nothing waits for it).
+  startup.deferred('countStart', () async => countStartForBeforeRestore(await databaseFile(), staging: await restoreStagingDir()));
   final tracks = TrackRepository(db);
   final streamRows = StreamRowRepository(db);
   final trackWrites = TrackWriteRepository(db);
@@ -244,22 +245,30 @@ Future<void> main(List<String> args) async {
   );
 
   if (kPerfProbe) PerfProbe.mark('covers', sinceMain);
-  final CodecoreAudioHandler handler;
-  if (isAndroid) {
-    handler = await AudioService.init<CodecoreAudioHandler>(
-      builder: build,
-      config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.freekmusic.player.audio',
-        androidNotificationChannelName: 'Riproduzione',
-        androidNotificationOngoing: true,
-        androidStopForegroundOnPause: true,
-      ),
-    );
-  } else {
-    handler = build();
+  // The handler (Android: the service binding, slow) and the settings do not need each other (F-215).
+  Future<CodecoreAudioHandler> startHandler() => isAndroid
+      ? AudioService.init<CodecoreAudioHandler>(
+          builder: build,
+          config: const AudioServiceConfig(
+            androidNotificationChannelId: 'com.freekmusic.player.audio',
+            androidNotificationChannelName: 'Riproduzione',
+            androidNotificationOngoing: true,
+            androidStopForegroundOnPause: true,
+          ),
+        )
+      : Future.value(build());
+
+  Future<SettingsStore> openSettings() async {
+    final store = await SettingsStore.open();
+    await store.migrateStorageModeD665();
+    // F-306: per-track preferences into the database, before anything reads them (the queries run on drift's isolate).
+    await LegacyIdPrefsImport(db, prefs).run(force: db.v29StepRan);
+    if (kPerfBuild) await PerfProbe.prepareSettings(store);
+    return store;
   }
 
-  if (kPerfProbe) PerfProbe.mark('audioService', sinceMain);
+  final (handler, settingsStore) = await (startHandler(), openSettings()).wait;
+  if (kPerfProbe) PerfProbe.mark('audioServiceAndSettings', sinceMain);
   // Linux: the track and the media keys in the desktop (MPRIS). A failure is
   // logged and the app runs without.
   final mpris = Platform.isLinux ? MprisControls() : null;
@@ -267,12 +276,6 @@ Future<void> main(List<String> args) async {
   // Windows: the same through SMTC.
   if (Platform.isWindows) unawaited(SmtcControls().attach(handler));
 
-  if (kPerfProbe) PerfProbe.mark('platformControls', sinceMain);
-  final settingsStore = await SettingsStore.open();
-  await settingsStore.migrateStorageModeD665();
-  // F-306: per-track preferences into the database, before anything reads them (the queries run on drift's isolate).
-  await LegacyIdPrefsImport(db, prefs).run(force: db.v29StepRan);
-  if (kPerfBuild) await PerfProbe.prepareSettings(settingsStore);
   final persistence = PlaybackPersistence(handler, settingsStore);
 
   if (kPerfProbe) PerfProbe.mark('settings', sinceMain);
@@ -296,7 +299,7 @@ Future<void> main(List<String> args) async {
   // Home-screen widget and quick tile (Android): fed from here, not from the
   // UI, because the player outlives the activity.
   if (Platform.isAndroid) {
-    final bridge = PrefsWidgetBridge(await openSharedPreferences());
+    final bridge = PrefsWidgetBridge(prefs);
     WidgetSync(
       tracks: handler.currentTrackStream,
       playing: handler.playbackState.map((s) => s.playing).distinct(),
@@ -306,49 +309,49 @@ Future<void> main(List<String> args) async {
       initialTrack: handler.currentTrack,
       initialPlaying: handler.playbackState.value.playing,
     );
-    await bridge.markReady();
+    // Before runApp, not after the frame: a headless start (media key, widget, tile) never draws one.
+    await startup.critical('widgetReady', bridge.markReady);
   }
 
   if (kPerfProbe) PerfProbe.mark('widget', sinceMain);
-  var systemName = Platform.localHostname, systemModel = '';
-  if (Platform.isAndroid) {
+  // Independent of each other: asked together (F-215).
+  Future<(String, String)> lookupDeviceNames() async {
+    if (!Platform.isAndroid) return (Platform.localHostname, '');
     try {
       const ch = MethodChannel('codecore/share');
-      systemName = await ch.invokeMethod<String>('deviceName') ?? systemName;
-      systemModel = await ch.invokeMethod<String>('deviceModel') ?? '';
+      final (name, model) = await (ch.invokeMethod<String>('deviceName'), ch.invokeMethod<String>('deviceModel')).wait;
+      return (name ?? Platform.localHostname, model ?? '');
     } on Object catch (e) {
       AppLog.d('device name lookup failed', e);
+      return (Platform.localHostname, '');
     }
   }
 
-  if (kPerfProbe) PerfProbe.mark('deviceName', sinceMain);
-  var cacheVolume = isAndroid ? await effectiveLocation(settingsStore.readSettings().downloadLocation) : '';
-  StreamCache streamCache;
-  var cacheOpened = true;
-  try {
-    final r = await StreamCache.openWithFallback(cacheVolume);
-    (streamCache, cacheVolume) = (r.cache, r.volume);
-  } on Object catch (e, st) {
-    AppLog.e('stream cache could not be opened: streamed tracks will not play', e, st);
-    streamCache = await StreamCache.inAppSupport();
-    (cacheVolume, cacheOpened) = ('', false);
+  Future<(StreamCache, String, bool)> openStreamCache() async {
+    final wanted = isAndroid ? await effectiveLocation(settingsStore.readSettings().downloadLocation) : '';
+    try {
+      final r = await StreamCache.openWithFallback(wanted);
+      return (r.cache, r.volume, true);
+    } on Object catch (e, st) {
+      AppLog.e('stream cache could not be opened: streamed tracks will not play', e, st);
+      return (await StreamCache.inAppSupport(), '', false);
+    }
   }
-  // Desktop: the window comes back as it was (F-206) and the tray (D-729); the host is shared.
-  final windowHost = Platform.isLinux || Platform.isWindows ? PlatformWindowHost() : null;
-  if (windowHost != null) {
+
+  // Desktop: the window comes back as it was (F-206), then the tray (D-729): one chain, apart from the rest.
+  playingNow = () => handler.playbackState.value.playing;
+  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
+  Future<TrayService?> startWindowAndTray() async {
+    if (!Platform.isLinux && !Platform.isWindows) return null;
+    final windowHost = PlatformWindowHost();
     await WindowState(
       host: windowHost,
       read: settingsStore.readWindowBounds,
       write: settingsStore.writeWindowBounds,
       wayland: Platform.isLinux && isWayland(Platform.environment),
     ).start();
-  }
-  playingNow = () => handler.playbackState.value.playing;
-  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
-  TrayService? trayService;
-  if (windowHost != null) {
     final l = lookupAppLocalizations(Locale(settingsStore.readSettings().language));
-    trayService = TrayService(
+    final tray = TrayService(
       host: windowHost,
       adapter: NativeTrayAdapter(),
       labels: {
@@ -362,8 +365,12 @@ Future<void> main(List<String> args) async {
       next: () => handler.skipToNext(),
       quit: () => container.read(quitAppProvider)(),
     );
-    await trayService.start();
+    await tray.start();
+    return tray;
   }
+
+  final ((systemName, systemModel), (streamCache, cacheVolume, cacheOpened), trayService) = await (lookupDeviceNames(), openStreamCache(), startWindowAndTray()).wait;
+  if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
   container = ProviderContainer(
     overrides: [
       trayAvailableProvider.overrideWithValue(trayService?.available ?? false),
@@ -393,9 +400,10 @@ Future<void> main(List<String> args) async {
     ],
   );
   showSettingsNoticeOnce(); // a post-frame callback: shown once the app is up
-  runApp(
-    UncontrolledProviderScope(container: container, child: const CodecoreApp()),
+  startup.firstFrame(
+    () => runApp(UncontrolledProviderScope(container: container, child: const CodecoreApp())),
   );
+  fireAndLog(startup.runDeferred(), 'deferred start-up');
   final settingsFile = desktopSettingsFile;
   if (settingsFile != null) {
     WidgetsBinding.instance.addObserver(_FlushSettingsOnLeave());
