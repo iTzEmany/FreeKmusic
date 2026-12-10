@@ -432,6 +432,28 @@ void main() {
       expect(modelsDir().existsSync(), isFalse);
     });
 
+    // F-123: a request that starts while the delete waits for the stopped job must not bring the models back.
+    test('a request started while a delete waits for the running job is stopped too', () async {
+      final s = withModels();
+      await s.downloadModels();
+      await s.request('karaoke:k0', '/in.mp3'); // run 1
+      sep.gate2 = Completer<void>(); // run 2 ignores the cancel until released
+      final job1 = s.request('karaoke:k1', '/in.mp3');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final d = s.deleteModels();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final job2 = s.request('karaoke:k2', '/in.mp3');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      sep.gate2!.complete();
+      await d;
+      await job1;
+      await job2;
+      expect(modelsDir().existsSync(), isFalse);
+      expect(s.stateOf('karaoke:k2').phase, isNot(SeparationPhase.ready));
+      expect(sep.runs, 2);
+      expect(s.busy, isFalse);
+    });
+
     test('a delete that cannot remove the files throws', () async {
       final s = withModels();
       await s.downloadModels();

@@ -540,7 +540,8 @@ class SeparationService extends ChangeNotifier {
   Future<void> deleteModels() async {
     await _setModelsRemoved(true);
     _downloadToken?.cancel();
-    if (_activeKey != null) {
+    // A request may start while we wait (F-123): stop until none is left, then queue at once.
+    while (_activeKey != null) {
       _stop();
       await _last;
     }
