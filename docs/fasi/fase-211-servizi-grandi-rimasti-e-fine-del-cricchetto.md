@@ -9,7 +9,7 @@ Decisioni: D-873 «Regola sulla lunghezza dei file (F-915)».
 Codice: `lib/services/online/catalog/musicbrainz_client.dart` (746), `online/search/smart_search.dart` (694), `recognition/track_recognizer.dart` (675), `stream/stream_preparer.dart` (667), `shuffle_plus/shuffle_plus_controller.dart` (667), `karaoke/separation_service.dart` (640), `covers` (`_thumbs = _thumbs.then(ensureThumb)`). Area: `../architettura/online.md`.
 
 ## Task
-- [ ] 211.1 Client e ricerca online (F-132)
+- [x] 211.1 Client e ricerca online (F-132)
   - File: `musicbrainz_client` e `smart_search`: parser di risposta separati, `_run`/`_gather`/`_fill` a passi, un'estrazione per fonte.
   - Passi: un commit per metodo; test `musicbrainz_*`, `smart_search_test` invariati (JSON di prova registrati, mai rete).
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/online test/data/smart_search_test.dart` + `flutter analyze`

@@ -10,6 +10,7 @@ import 'jam_bridge.dart';
 import 'jam_crypto.dart' show JamKey;
 import 'jam_friends.dart';
 import 'jam_protocol.dart';
+import 'jam_state_delivery.dart';
 
 const _codeLife = Duration(minutes: 2);
 const _pingEvery = Duration(seconds: 30);
@@ -80,15 +81,10 @@ class JamBridgeHost {
   bool _codeBusy = false;
   int _advWindow = -1;
   bool _advOn = false; // believed to be announcing
-  // STATE delivery (K-JD-09). One pack at a time, of the latest version, shared
-  // by every channel; the cheap AEAD is then done per channel on this thread.
-  int _delivered = -1; // latest version sealed and published to the channels
-  Object? _packToken; // set while a pack is in flight (identifies it)
-  int _packedV = -1;
-  Uint8List? _packedBytes; // the pack of [_packedV]
-  final _want = <String, JamChannel>{}; // member id -> channel owed the latest STATE
-  final _has = <String, int>{}; // member id -> latest version sent to it
-  final _waiting = <(int, void Function())>[]; // RESULTs waiting for their STATE
+  // STATE delivery (K-JD-09), see [JamStateDelivery].
+  late final _d = JamStateDelivery(
+    host: host, bridge: bridge, pack: pack, secrets: () => _s, members: _members, unsent: _unsent,
+  );
   int _rateSec = 0, _rateN = 0;
   late DateTime _lastPing;
   Timer? _timer;
@@ -145,7 +141,7 @@ class JamBridgeHost {
     final s = _s = protocol.newHostSecrets();
     _ownAk = friends == null ? protocol.crypto.randomBytes(32) : null;
     _lastPing = _now();
-    _resetDelivery();
+    _d.reset();
     bridge.subscribe(JamProtocol.requestTopic(s.jamId));
     _subs
       ..add(bridge.messages.listen(_onMessage))
@@ -390,24 +386,24 @@ class JamBridgeHost {
           if (r.isOk) 'v': r.state!.version else 'err': r.error!.name,
         };
         final v = r.isOk ? r.state!.version : -1;
-        if (v > _delivered) {
+        if (v > _d.delivered) {
           // The new STATE goes out before the RESULT: wait for its delivery.
-          _waiting.add((v, () {
+          _d.waiting.add((v, () {
             if (_members[id] != ch) {
               AppLog.d('jam bridge: RESULT dropped, member gone');
               return;
             }
             _send(ch, JamMsg.result, result);
           }));
-          _pump(); // the delivery of v may need a pack that nobody asked for
+          _d.pump(); // the delivery of v may need a pack that nobody asked for
         } else {
           _send(ch, JamMsg.result, result);
         }
       case JamSyncMsg():
         final st = host.state;
         if (st != null && m.v < st.version) {
-          _has[id] = -1; // the guest lacks it, whatever we believed
-          _sendState([id]);
+          _d.has[id] = -1; // the guest lacks it, whatever we believed
+          _d.sendState([id]);
         } else {
           _send(ch, JamMsg.ping, {'v': st?.version ?? 0, 't': _ms}); // alive
         }
@@ -447,7 +443,7 @@ class JamBridgeHost {
           id,
     ];
     if (st != null) {
-      _sendState([
+      _d.sendState([
         for (final e in _live)
           if (!gone.contains(e.key)) e.key,
       ]);
@@ -471,7 +467,7 @@ class JamBridgeHost {
     }
     if (_members.containsKey(id)) _release(id);
     _members[id] = ch;
-    _has[id] = st!.version;
+    _d.has[id] = st!.version;
     bridge.subscribe(ch.recvTopic);
     final b = ch.seal(JamMsg.accept, {
       'host': host.deviceId,
@@ -510,8 +506,8 @@ class JamBridgeHost {
   void _release(String id) {
     final ch = _members.remove(id);
     _unsent.remove(id);
-    _has.remove(id);
-    _want.remove(id);
+    _d.has.remove(id);
+    _d.want.remove(id);
     if (ch == null) return;
     bridge.unsubscribe(ch.recvTopic);
     ch.dispose();
@@ -528,128 +524,6 @@ class JamBridgeHost {
     return bridge.publish(ch.sendTopic, b);
   }
 
-  void _resetDelivery() {
-    _delivered = -1;
-    _packToken = null; // a pack still in flight is ignored when it ends
-    _packedV = -1;
-    _packedBytes = null;
-    _want.clear();
-    _has.clear();
-    _waiting.clear();
-  }
-
-  /// Owes the latest STATE to the members [ids] (their channels now: a member
-  /// that rejoins meanwhile has another one and is skipped).
-  void _sendState(Iterable<String> ids) {
-    for (final id in ids) {
-      final ch = _members[id];
-      if (ch != null) _want[id] = ch;
-    }
-    _pump();
-  }
-
-  /// Delivers what is owed, packing the latest version if needed. At most one
-  /// pack runs; versions that pile up meanwhile cost one more pack, not one
-  /// each.
-  void _pump() {
-    final s = _s, st = host.state;
-    if (s == null || st == null || _packToken != null) return;
-    _want.removeWhere((id, _) => (_has[id] ?? -1) >= st.version);
-    if (_want.isEmpty && !_waiting.any((w) => w.$1 > _delivered)) return;
-    final bytes = _packedBytes;
-    if (_packedV == st.version && bytes != null) {
-      _deliver(st.version, bytes);
-    } else {
-      unawaited(_runPack(s, st));
-    }
-  }
-
-  Future<void> _runPack(JamHostSecrets s, JamState st) async {
-    final token = _packToken = Object();
-    var again = false;
-    try {
-      Uint8List? bytes;
-      var failed = false;
-      try {
-        bytes = await pack(st);
-      } on Object catch (e, t) {
-        AppLog.w('jam bridge: state pack failed', e, t);
-        failed = true;
-      }
-      if (_s != s || !identical(_packToken, token)) {
-        AppLog.d('jam bridge: state ${st.version} packed after stop, dropped');
-        return;
-      }
-      final cur = host.state;
-      if (cur == null) return;
-      if (cur.version != st.version) {
-        AppLog.d('jam bridge: state ${st.version} superseded, packing ${cur.version}');
-        again = true;
-        return;
-      }
-      if (failed) bytes = _packInline(cur); // RESULTs must not wait for ever
-      if (bytes != null) {
-        _packedV = cur.version;
-        _packedBytes = bytes;
-      }
-      _deliver(cur.version, bytes);
-    } on Object catch (e, t) {
-      AppLog.w('jam bridge: state delivery failed', e, t);
-    } finally {
-      if (identical(_packToken, token)) _packToken = null;
-      if (again && _s == s) _pump();
-    }
-  }
-
-  Uint8List? _packInline(JamState st) {
-    try {
-      return packState(st);
-    } on Object catch (e, t) {
-      AppLog.w('jam bridge: inline state pack failed', e, t);
-      return null;
-    }
-  }
-
-  /// Seals and publishes [bytes] (version [v]) to the members owed it, then
-  /// lets the RESULTs that waited for it go out. [bytes] null: too big or not
-  /// packable, nothing is sent but the RESULTs are not held back.
-  void _deliver(int v, Uint8List? bytes) {
-    final want = {..._want};
-    _want.clear();
-    if (bytes == null) {
-      AppLog.w('jam bridge: state $v too big or not packed, not sent');
-    } else {
-      for (final e in want.entries) {
-        final ch = _members[e.key];
-        if (ch != e.value || _unsent.containsKey(e.key)) {
-          AppLog.d('jam bridge: member ${e.key} changed, state $v skipped');
-        } else if (_sealState(ch!, bytes)) {
-          _has[e.key] = v;
-        }
-      }
-    }
-    if (v > _delivered) _delivered = v;
-    final due = _waiting.where((w) => w.$1 <= _delivered).toList();
-    _waiting.removeWhere((w) => w.$1 <= _delivered);
-    for (final w in due) {
-      w.$2();
-    }
-  }
-
-  bool _sealState(JamChannel ch, Uint8List bytes) {
-    try {
-      final b = ch.sealPacked(JamMsg.state, bytes);
-      if (b == null) {
-        AppLog.w('jam bridge: state too big, not sent');
-        return false;
-      }
-      return bridge.publish(ch.sendTopic, b);
-    } on StateError catch (e, t) {
-      AppLog.w('jam bridge: state not sent, channel released', e, t);
-      return false;
-    }
-  }
-
   /// After a (re)connection: lobby, code, and the state to everybody.
   void _republish() {
     final s = _s;
@@ -664,9 +538,9 @@ class JamBridgeHost {
       }
     }
     for (final id in _members.keys) {
-      _has[id] = -1; // the broker may have lost what we sent: all again
+      _d.has[id] = -1; // the broker may have lost what we sent: all again
     }
-    _sendState([for (final e in _live) e.key]);
+    _d.sendState([for (final e in _live) e.key]);
   }
 
   // ---- off -----------------------------------------------------------------
@@ -686,17 +560,17 @@ class JamBridgeHost {
     // Whatever is in flight, the guests must get the latest STATE (`ended`
     // above all) before the channels go: packed and sealed here, in line.
     final st = host.state;
-    if (st != null && _delivered < st.version) {
-      final bytes = _packedV == st.version ? _packedBytes : _packInline(st);
+    if (st != null && _d.delivered < st.version) {
+      final bytes = _d.packedFor(st.version) ?? _d.packInline(st);
       if (bytes == null) {
         AppLog.w('jam bridge: final state too big, not sent');
       } else {
         for (final e in _live) {
-          if ((_has[e.key] ?? -1) < st.version) _sealState(e.value, bytes);
+          if ((_d.has[e.key] ?? -1) < st.version) _d.sealState(e.value, bytes);
         }
       }
     }
-    _resetDelivery();
+    _d.reset();
     _retain(JamProtocol.lobbyTopic(s.jamId), Uint8List(0));
     _clearGone();
     _codeGen++;
