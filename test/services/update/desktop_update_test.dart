@@ -23,10 +23,11 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  DesktopUpdate make({Map<String, String> env = const {}, String? browser, ProcessRunner? run}) =>
+  DesktopUpdate make({Map<String, String> env = const {}, String? browser, ProcessRunner? run, AppImageProbe? probe}) =>
       DesktopUpdate(
         start: (exe, args) async => started.add([exe, ...args]),
-        run: run ?? (exe, args) => exe == 'chmod' ? Process.run(exe, args) : Future.value(ProcessResult(0, probeExit, '', 'bad')),
+        run: run ?? (exe, args) => Process.run(exe, args),
+        probe: probe ?? (exe) async => probeExit,
         exitApp: exits.add,
         env: env,
         browserCommand: browser ?? 'xdg-open',
@@ -106,7 +107,8 @@ void main() {
         if (exe == old.path) throw const ProcessException('x', []);
         started.add([exe, ...args]);
       },
-      run: (exe, args) => exe == 'chmod' ? Process.run(exe, args) : Future.value(ProcessResult(0, 0, '', '')),
+      run: (exe, args) => Process.run(exe, args),
+      probe: (exe) async => 0,
       exitApp: exits.add,
       env: {'APPIMAGE': old.path},
       browserCommand: 'xdg-open',
@@ -116,6 +118,35 @@ void main() {
     expect(File('${old.path}.old').existsSync(), isFalse);
     expect(File('${old.path}.new').existsSync(), isFalse);
     expect(exits, isEmpty);
+  }, skip: _posixOnly);
+
+  test('the new file cannot be put in place after the old moved aside: the old one is restored', () async {
+    final old = File('${dir.path}/App.AppImage')..writeAsStringSync('old');
+    final fresh = File('${dir.path}/new')..writeAsStringSync('new');
+    // The probe removes the staged file, so the final rename fails.
+    final u = make(env: {'APPIMAGE': old.path}, probe: (exe) async {
+      File(exe).deleteSync();
+      return 0;
+    });
+    expect(await u.install(fresh, target(UpdateKind.appImage), fallback: url), isFalse);
+    expect(old.readAsStringSync(), 'old');
+    expect(File('${old.path}.old').existsSync(), isFalse);
+    expect(exits, isEmpty);
+  }, skip: _posixOnly);
+
+  test('a stale .old is replaced, and .old is deleted after a successful start', () async {
+    final old = File('${dir.path}/App.AppImage')..writeAsStringSync('old');
+    File('${old.path}.old').writeAsStringSync('stale');
+    final fresh = File('${dir.path}/new')..writeAsStringSync('new');
+    expect(await make(env: {'APPIMAGE': old.path}).install(fresh, target(UpdateKind.appImage), fallback: url), isTrue);
+    expect(old.readAsStringSync(), 'new');
+    expect(File('${old.path}.old').existsSync(), isFalse);
+  }, skip: _posixOnly);
+
+  test('probeAppImage returns the exit code of the file', () async {
+    final f = File('${dir.path}/probe.sh')..writeAsStringSync('#!/bin/sh\nexit 3\n');
+    await Process.run('chmod', ['755', f.path]);
+    expect(await probeAppImage(f.path), 3);
   }, skip: _posixOnly);
 
   test('appImage in a read-only folder opens the browser', () async {

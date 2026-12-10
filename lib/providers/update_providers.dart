@@ -164,12 +164,20 @@ class UpdateDownloadNotifier extends Notifier<UpdateDownloadState> {
     if (asset == null) return _browse(info.url, null);
     // Without a digest the file cannot be checked: no point in downloading it.
     if (!(selfInstalls(target!.kind) || target.kind == UpdateKind.flatpak) || asset.sha256 == null) return _browse(asset.url.toString(), asset);
+    // A desktop release without its .sig cannot be verified either: the release page, not an error.
+    if (_needsSig(target.kind) && _sigOf(info, asset) == null) {
+      AppLog.w('no .sig asset for ${asset.name}: opening the release instead of installing');
+      return _browse(asset.url.toString(), asset);
+    }
     if ((await ref.read(networkProbeProvider).current()).metered) {
       state = UpdateDownloadState(UpdatePhase.confirmSize, asset: asset);
       return;
     }
     await _download(asset);
   }
+
+  static bool _needsSig(UpdateKind k) => k == UpdateKind.windows || k == UpdateKind.appImage;
+  static UpdateAsset? _sigOf(UpdateInfo i, UpdateAsset a) => i.assets.where((x) => x.name == '${a.name}.sig').firstOrNull;
 
   Future<void> _browse(String url, UpdateAsset? asset) async {
     if (!await ref.read(linkOpenerProvider).open(url) && ref.mounted) {
@@ -216,8 +224,8 @@ class UpdateDownloadNotifier extends Notifier<UpdateDownloadState> {
     final clock = Stopwatch()..start();
     var shown = 0;
     final target = _target!;
-    final sig = _info?.assets.where((a) => a.name == '${asset.name}.sig').firstOrNull;
-    final signed = target.kind == UpdateKind.windows || target.kind == UpdateKind.appImage;
+    final signed = _needsSig(target.kind);
+    final sig = signed && _info != null ? _sigOf(_info!, asset) : null;
     try {
       await for (final e in ref.read(updateInstallerProvider).download(asset, cancel, sig: sig, signed: signed)) {
         if (!ref.mounted) return;

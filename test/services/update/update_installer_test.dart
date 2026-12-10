@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,6 +9,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sodium/sodium_sumo.dart';
+import 'package:codecore/core/app_info.dart' show kUpdatePublicKey;
+import 'package:codecore/services/update/update_signature.dart' show verifyUpdateSignature;
 
 void main() {
   final body = List<int>.generate(200000, (i) => i % 251);
@@ -19,6 +22,7 @@ void main() {
   late Uint8List goodSig;
   var sigBody = <int>[];
   var hits = <String>[];
+  void Function()? onSigRequest;
 
   setUpAll(() async {
     final sodium = await SodiumSumoInit.init();
@@ -30,6 +34,7 @@ void main() {
   setUp(() async {
     cutShort = false;
     hits = [];
+    onSigRequest = null;
     sigBody = goodSig;
     tmp = await Directory.systemTemp.createTemp('upd');
     installer = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'), publicKey: pub);
@@ -37,6 +42,7 @@ void main() {
     server.listen((r) async {
       hits.add(r.uri.path);
       if (r.uri.path.endsWith('.sig')) {
+        onSigRequest?.call();
         r.response.add(sigBody);
         await r.response.close();
         return;
@@ -205,6 +211,39 @@ void main() {
       await expectLater(installer.download(big, CancelToken()), emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.corrupt))));
       expect(hits, isEmpty);
     });
+  });
+
+  test('a .sig larger than the cap is refused while streaming', () async {
+    sigBody = List.filled(5000, 1);
+    final s = UpdateAsset(name: 'a.apk.sig', url: Uri.parse('http://127.0.0.1:${server.port}/a.apk.sig'), size: 64);
+    await expectLater(
+      installer.download(asset(sha256.convert(body).toString()), CancelToken(), sig: s, signed: true),
+      emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.badSignature))),
+    );
+    expect(Directory('${tmp.path}/updates').listSync(), isEmpty);
+  });
+
+  test('a body over the cap while streaming is refused even when the declared size is small', () async {
+    final small = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'), publicKey: pub, maxBytes: 100000);
+    final a = UpdateAsset(name: 'a.apk', url: Uri.parse('http://127.0.0.1:${server.port}/a.apk'), size: 100, sha256: sha256.convert(body).toString());
+    await expectLater(small.download(a, CancelToken()), emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.corrupt))));
+    expect(Directory('${tmp.path}/updates').listSync(), isEmpty);
+  });
+
+  test('cancelled while the signature is fetched: cancelled, nothing left', () async {
+    final token = CancelToken();
+    onSigRequest = token.cancel;
+    final s = UpdateAsset(name: 'a.apk.sig', url: Uri.parse('http://127.0.0.1:${server.port}/a.apk.sig'), size: 64);
+    await expectLater(
+      installer.download(asset(sha256.convert(body).toString()), token, sig: s, signed: true),
+      emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.cancelled))),
+    );
+    expect(Directory('${tmp.path}/updates').listSync(), isEmpty);
+  });
+
+  test('the built-in public key is 32 bytes and a missing file is refused, not thrown', () async {
+    expect(base64Decode(kUpdatePublicKey), hasLength(32));
+    expect(await verifyUpdateSignature(File('${tmp.path}/none'), goodSig, publicKey: pub), isFalse);
   });
 
   test('updatesDir uses the per-user cache folder on Linux', () async {

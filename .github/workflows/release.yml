@@ -235,7 +235,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: release-notes
+          sparse-checkout: |
+            release-notes
+            lib/core
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -253,6 +255,13 @@ jobs:
           key="$(mktemp)"
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key"
+          # The secret must be the key whose public half the app trusts: else every update would be refused.
+          want="$(sed -n "s/^const kUpdatePublicKey = '\(.*\)';$/\1/p" lib/core/app_info.dart)"
+          have="$(openssl pkey -in "$key" -pubout -outform DER | tail -c 32 | base64)"
+          if [ -z "$want" ] || [ "$have" != "$want" ]; then
+            echo "::error::UPDATE_SIGNING_KEY does not match kUpdatePublicKey in lib/core/app_info.dart (secret gives public key '$have', app has '$want')"
+            exit 1
+          fi
           for f in dist/FreeKmusic-Setup-*.exe dist/freekmusic-*-x86_64.AppImage; do
             [ -f "$f" ] || { echo "::error::asset to sign not found: $f"; exit 1; }
             openssl pkeyutl -sign -inkey "$key" -rawin -in "$f" -out "$f.sig"

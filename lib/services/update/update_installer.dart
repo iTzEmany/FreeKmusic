@@ -57,14 +57,16 @@ Future<void> clearUpdatesDir([Future<Directory> Function()? dir]) async {
 }
 
 class UpdateInstaller {
-  UpdateInstaller({Dio? dio, Future<Directory> Function()? dir, List<int>? publicKey})
+  UpdateInstaller({Dio? dio, Future<Directory> Function()? dir, List<int>? publicKey, int maxBytes = kMaxUpdateBytes})
     : _dio = dio ?? newDio(connect: const Duration(seconds: 30), receive: const Duration(seconds: 30)),
       _dir = dir ?? updatesDir,
-      _key = publicKey;
+      _key = publicKey,
+      _max = maxBytes;
 
   final Dio _dio;
   final Future<Directory> Function() _dir;
   final List<int>? _key;
+  final int _max;
 
   /// Downloads [asset] to `<name>.part`, checks its SHA-256 and, when [signed], the Ed25519
   /// signature in [sig] (the `<name>.sig` asset); only then is it renamed to its final name, so
@@ -79,32 +81,15 @@ class UpdateInstaller {
           AppLog.w('update refused: no .sig asset for ${asset.name}');
           throw const UpdateException(UpdateFailure.badSignature);
         }
-        if (asset.size > kMaxUpdateBytes) throw const UpdateException(UpdateFailure.corrupt);
+        if (asset.size > _max) throw const UpdateException(UpdateFailure.corrupt);
         final d = await _dir();
         await d.create(recursive: true);
-        if (!Platform.isWindows) await Process.run('chmod', ['700', d.path]);
+        await _lockDir(d);
         final name = p.basename(asset.name);
         part = File(p.join(d.path, '$name.part'));
-        var tooBig = false;
-        final limit = CancelToken();
-        unawaited(cancel.whenCancel.then((_) => limit.cancel()));
-        try {
-          await _dio.download(
-            asset.url.toString(),
-            part.path,
-            cancelToken: limit,
-            onReceiveProgress: (got, total) {
-              if (got > kMaxUpdateBytes && !tooBig) {
-                tooBig = true;
-                limit.cancel();
-              }
-              out.add(UpdateProgress(got, total > 0 ? total : asset.size));
-            },
-          );
-        } on DioException {
-          if (tooBig) throw const UpdateException(UpdateFailure.corrupt);
-          rethrow;
-        }
+        await _fetch(asset.url, part, cancel, _max, UpdateFailure.corrupt, (got, total) {
+          out.add(UpdateProgress(got, total > 0 ? total : asset.size));
+        });
         // A release without a digest cannot be verified: not installed.
         final want = asset.sha256;
         if (want == null || await sha256OfFileInIsolate(part.path) != want.trim().toLowerCase()) {
@@ -131,12 +116,46 @@ class UpdateInstaller {
     return out.stream;
   }
 
+  /// Downloads [url] to [dest]; more than [max] bytes (counted while streaming) throws [over].
+  Future<void> _fetch(Uri url, File dest, CancelToken cancel, int max, UpdateFailure over, void Function(int, int)? progress) async {
+    var tooBig = false;
+    final limit = CancelToken();
+    unawaited(cancel.whenCancel.then((_) => limit.cancel()));
+    try {
+      await _dio.download(
+        url.toString(),
+        dest.path,
+        cancelToken: limit,
+        onReceiveProgress: (got, total) {
+          if (got > max && !tooBig) {
+            tooBig = true;
+            limit.cancel();
+          }
+          progress?.call(got, total);
+        },
+      );
+    } on DioException {
+      if (tooBig) throw UpdateException(over);
+      rethrow;
+    }
+  }
+
+  /// Mode 700 where POSIX modes exist; a failure is logged, the folder is per-user anyway.
+  Future<void> _lockDir(Directory d) async {
+    if (!(Platform.isLinux || Platform.isMacOS)) return;
+    try {
+      final r = await Process.run('chmod', ['700', d.path]);
+      if (r.exitCode != 0) AppLog.w('chmod 700 of the updates folder failed: ${r.stderr}');
+    } on Object catch (e, st) {
+      AppLog.w('chmod 700 of the updates folder failed', e, st);
+    }
+  }
+
   Future<void> _checkSignature(File part, UpdateAsset sig, CancelToken cancel, Directory d) async {
     final sigFile = File(p.join(d.path, '${p.basename(sig.name)}.part'));
     try {
       if (sig.size > _maxSigBytes) throw const UpdateException(UpdateFailure.badSignature);
-      await _dio.download(sig.url.toString(), sigFile.path, cancelToken: cancel);
-      if (await sigFile.length() > _maxSigBytes) throw const UpdateException(UpdateFailure.badSignature);
+      await _fetch(sig.url, sigFile, cancel, _maxSigBytes, UpdateFailure.badSignature, null);
       final bytes = Uint8List.fromList(await sigFile.readAsBytes());
       if (!await verifyUpdateSignature(part, bytes, publicKey: _key)) {
         AppLog.w('update refused: the signature of ${p.basename(part.path)} is not valid');

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../../core/app_info.dart' show kUpdatePublicKey;
+import '../../core/app_log.dart';
 
 const _sigLength = 64;
 
@@ -22,5 +23,8 @@ Future<bool> verifyUpdateSignature(File file, List<int> signature, {List<int>? p
   return Isolate.run(() async {
     final sodium = await SodiumSumoInit.init();
     return sodium.crypto.sign.verifyDetached(message: await File(path).readAsBytes(), signature: sig, publicKey: key);
+  }).onError<Object>((e, st) {
+    AppLog.w('update signature check could not run', e, st);
+    return false;
   });
 }
