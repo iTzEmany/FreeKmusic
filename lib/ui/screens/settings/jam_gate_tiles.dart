@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../services/jam/jam_gate.dart';
-import 'settings_pages.dart';
+import 'settings_group.dart';
 
 /// Blocked and suspended senders of Jam requests, with the way back. Nothing
 /// when both lists are empty. The gate notifies; the page rebuilds on it.

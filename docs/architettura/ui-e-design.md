@@ -206,6 +206,13 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 - **I test con `implements PlayerController` e `noSuchMethod`** rispondono `null` anche ai campi nuovi: un `ValueNotifier` aggiunto al controller rompe i test UI che aprono il foglio della coda. Aggiungi il campo agli spy.
 - **Prima di correggere un «bug» trovato a mano, cerca in `docs/decisioni.md`**: «✕ di Ricerca chiude la tastiera» era D-155.
 
+## File e `build` grandi (fase 209, D-873)
+- Un file in `lib/ui` sta sotto le 600 righe e un `build` sotto le 150 (rule `size`/`build` di `test/architecture/ratchet_test.dart`; le eccezioni restano in `ratchet_exceptions.txt` e possono solo calare).
+- I pezzi di un `build` diventano widget in file fratelli o in una cartella con lo stesso nome del file (`settings_pages/`, `daylist_settings/`, `track_actions/`, `track_row/`, `playlist_detail/`). Il file originale resta il **barrel**: ri-esporta (`export`) ciò che i chiamanti già importano, così nessun chiamante cambia.
+- Nessun cambio di comportamento o di aspetto: i golden si confrontano, non si rigenerano.
+- `ref.watch(settingsProvider.select(...))` solo sui campi usati (un record con nome per più campi: `select((c) => (a: c.a, b: c.b))`), non l'intero `settingsProvider`.
+- Una pagina delle impostazioni è un file in `settings/settings_pages/<pagina>_page.dart` con una funzione `<pagina>Groups(context, ref)`; i tile condivisi importano `settings_group.dart`, non `settings_pages.dart` (niente cicli).
+
 ## Decisioni chiave
 | ID | Significato |
 |---|---|

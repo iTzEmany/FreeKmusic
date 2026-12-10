@@ -14,7 +14,7 @@ Codice: `lib/ui/screens/library/library_screen.dart` (790), `playlist_detail_scr
   - Passi: Extract Widget del ramo più grande in un file fratello, un widget per commit; `select` sui provider.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/library_screen_test.dart test/ui/playlist_detail_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
   - Fatto quando: i due file ≤ 600 e `build` ≤ 150; goldens invariati.
-- [ ] 209.2 `daylist_settings` e `settings_pages` (F-407, F-214)
+- [x] 209.2 `daylist_settings` e `settings_pages` (F-407, F-214)
   - File: `daylist_settings/*`, `settings_pages/*` (una pagina per file con barile).
   - Passi: come sopra; il fumo `untested_screens_smoke_test` verde.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/untested_screens_smoke_test.dart test/ui/settings_index_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
@@ -24,7 +24,7 @@ Codice: `lib/ui/screens/library/library_screen.dart` (790), `playlist_detail_scr
   - Passi: come sopra; ridurre `track_actions_test` con setup condiviso (`setUpAll`), non cancellarlo.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/track_actions_test.dart test/ui/track_row_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
   - Fatto quando: file ≤ 600; test lenti più veloci.
-- [ ] 209.4 Documento d'area (F-407)
+- [x] 209.4 Documento d'area (F-407)
   - File: `../architettura/ui-e-design.md` (convenzione: widget in file fratelli, `select`).
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: allineato.

@@ -26,7 +26,7 @@ build lib/ui/screens/smart/smart_playlist_editor.dart 179
 build lib/ui/screens/smart/smart_playlist_screen.dart 151
 build lib/ui/shell/app_shell.dart 165
 build lib/ui/widgets/playlist_sheet.dart 173
-cycles-files lib 381
+cycles-files lib 365
 size lib/services/jam/remote/jam_bridge_host.dart 725
 size lib/services/karaoke/separation_service.dart 625
 size lib/services/online/catalog/musicbrainz_client.dart 746
