@@ -24,7 +24,7 @@ Codice: `lib/services/online/ytdlp/download_queue.dart`, `yt_dlp_process_service
   - Passi: un test per punto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/podcast test/services/radio` + `flutter analyze`
   - Fatto quando: un feed gigante o un URL `file://` viene rifiutato.
-- [ ] 213.4 Documento d'area (F-125, F-1316)
+- [x] 213.4 Documento d'area (F-125, F-1316)
   - File: `../architettura/online.md`.
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: allineato.
