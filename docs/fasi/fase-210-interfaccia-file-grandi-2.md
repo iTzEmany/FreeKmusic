@@ -14,7 +14,7 @@ Codice: `lib/ui/screens/now_playing/{now_playing_cards,now_playing_screen,queue_
   - Passi: Extract Widget uno per commit; `select`; goldens invariati.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/now_playing_test.dart test/ui/queue_sheet_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
   - Fatto quando: tre file ≤ 600.
-- [ ] 210.2 Podcast, risultati online, onboarding, Jam, playlist sheet (F-407, F-127)
+- [x] 210.2 Podcast, risultati online, onboarding, Jam, playlist sheet (F-407, F-127)
   - File: i cinque file sopra, un gruppo per commit.
   - Passi: come sopra.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/podcast_detail_test.dart test/ui/online_results_test.dart test/ui/onboarding_test.dart test/ui/untested_screens_smoke_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
