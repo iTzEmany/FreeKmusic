@@ -339,7 +339,7 @@ class DownloadsNotifier extends Notifier<List<DownloadItem>> {
     }
     if (_mergeIntoQueued(r, tag)) return false; // one job, both playlists
     // The same song already queued or downloading: never a second job (it would write the file back later).
-    if (tag == null && _queue.items.any((e) => e.result.indexKey == r.indexKey && _isActive(e.status))) return false;
+    if (tag == null && _queue.hasLive(r.indexKey)) return false;
     final moving = _promoting[r.indexKey];
     if (moving != null) {
       // Double tap while it is moving: its playlists still count, as a join or on the queued job.
@@ -368,9 +368,6 @@ class DownloadsNotifier extends Notifier<List<DownloadItem>> {
 
   final _promoting = <String, Future<bool>>{};
 
-  static bool _isActive(DownloadStatus s) =>
-      s == DownloadStatus.queued || s == DownloadStatus.downloading || s == DownloadStatus.waitingRetry;
-
   Future<bool> _promoteOrQueue(YtResult r, String? tag) async {
     try {
       if (await ref.read(streamPromoterProvider).promote(r)) {
@@ -387,7 +384,7 @@ class DownloadsNotifier extends Notifier<List<DownloadItem>> {
     } on Object catch (e, st) {
       AppLog.w('promotion failed, downloading instead', e, st);
     }
-    final queued = _queue.items.any((e) => e.result.indexKey == r.indexKey && _isActive(e.status));
+    final queued = _queue.hasLive(r.indexKey);
     if (ref.mounted && !(tag == null && queued)) _queue.add(r, tag: tag);
     return false;
   }

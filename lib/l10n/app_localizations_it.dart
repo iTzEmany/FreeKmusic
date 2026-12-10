@@ -3487,6 +3487,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastErrUnsupportedFormat => 'Formato audio non supportato.';
 
   @override
+  String get podcastErrEpisodeTooLarge =>
+      'Episodio troppo grande o spazio libero insufficiente.';
+
+  @override
   String get syncTitle => 'Sincronizza playlist';
 
   @override

@@ -13,6 +13,7 @@ String podcastErrorText(AppLocalizations l, PodcastErrorKind kind) => switch (ki
   PodcastErrorKind.network => l.podcastErrNetwork,
   PodcastErrorKind.notFeed => l.podcastErrNotFeed,
   PodcastErrorKind.unsupportedFormat => l.podcastErrUnsupportedFormat,
+  PodcastErrorKind.episodeTooLarge => l.podcastErrEpisodeTooLarge,
 };
 
 /// A top-level Apple genre in the app language; an id not listed keeps Apple's name.

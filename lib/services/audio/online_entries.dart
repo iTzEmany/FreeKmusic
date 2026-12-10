@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../core/app_log.dart';
+import '../../core/share/track_ref.dart';
 
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
@@ -51,6 +52,7 @@ class LanSource {
     this.artist,
     this.album,
     this.durationMs = 0,
+    this.ref,
   });
 
   final Uri uri;
@@ -58,6 +60,9 @@ class LanSource {
   final String title;
   final String? artist, album;
   final int durationMs;
+
+  /// The portable reference the departure sent: it lets this queue be described again and sent onward or back.
+  final TrackRef? ref;
 }
 
 /// In-memory registry of the online entries of this session. Never written to

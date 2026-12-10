@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -145,7 +146,11 @@ class DownloadQueue {
 
   static Future<void> _sleep(Duration d) => Future<void>.delayed(d);
 
-  final List<DownloadItem> _items = [];
+  // By id, in arrival order (ids only grow). No item is ever found by a scan: [_queued] and [_liveByKey]
+  // are indexes kept by [_put], the only writer.
+  final Map<int, DownloadItem> _items = <int, DownloadItem>{};
+  final SplayTreeSet<int> _queued = SplayTreeSet();
+  final Map<String, SplayTreeSet<int>> _liveByKey = {};
   final Map<int, CancelToken> _tokens = {};
   final Set<int> _active = {};
   int _maxParallel;
@@ -161,10 +166,31 @@ class DownloadQueue {
     _pump();
   }
 
-  List<DownloadItem> get items => List.unmodifiable(_items);
+  List<DownloadItem> get items => List.unmodifiable(_items.values);
+
+  static bool _isLive(DownloadStatus s) =>
+      s == DownloadStatus.queued || s == DownloadStatus.downloading || s == DownloadStatus.waitingRetry;
+
+  void _put(DownloadItem n) {
+    final old = _items[n.id];
+    if (old != null) _unindex(old);
+    _items[n.id] = n;
+    if (n.status == DownloadStatus.queued) _queued.add(n.id);
+    if (_isLive(n.status)) (_liveByKey[n.result.indexKey] ??= SplayTreeSet()).add(n.id);
+  }
+
+  void _unindex(DownloadItem e) {
+    _queued.remove(e.id);
+    final key = e.result.indexKey;
+    final ids = _liveByKey[key];
+    if (ids != null && ids.remove(e.id) && ids.isEmpty) _liveByKey.remove(key);
+  }
+
+  /// A queued, downloading or waiting-retry item exists for [indexKey] (an index lookup, no scan).
+  bool hasLive(String indexKey) => _liveByKey.containsKey(indexKey);
 
   void add(YtResult r, {String? tag}) {
-    _items.add(DownloadItem(id: _nextId++, result: r, tag: tag));
+    _put(DownloadItem(id: _nextId++, result: r, tag: tag));
     _emit();
     _pump();
   }
@@ -172,26 +198,21 @@ class DownloadQueue {
   /// Rewrites the tag of the live item of [indexKey] with [merge]'s answer (null refuses); false when
   /// there is no such item or it refused.
   bool mergeTag(String indexKey, String? Function(String? tag) merge) {
-    final i = _items.indexWhere((e) =>
-        e.result.indexKey == indexKey &&
-        (e.status == DownloadStatus.queued ||
-            e.status == DownloadStatus.downloading ||
-            e.status == DownloadStatus.waitingRetry));
-    if (i < 0) return false;
-    final tag = merge(_items[i].tag);
+    final ids = _liveByKey[indexKey];
+    if (ids == null) return false;
+    final item = _items[ids.first]!;
+    final tag = merge(item.tag);
     if (tag == null) return false;
-    _items[i] = _items[i].withTag(tag);
+    _put(item.withTag(tag));
     _emit();
     return true;
   }
 
   void cancel(int id) {
     _tokens[id]?.cancel();
-    final i = _items.indexWhere((e) => e.id == id);
-    if (i >= 0 &&
-        (_items[i].status == DownloadStatus.queued ||
-            _items[i].status == DownloadStatus.waitingRetry)) {
-      _items[i] = _items[i].cancelled();
+    final e = _items[id];
+    if (e != null && (e.status == DownloadStatus.queued || e.status == DownloadStatus.waitingRetry)) {
+      _put(e.cancelled());
       _emit();
       _settle(id);
     }
@@ -199,16 +220,13 @@ class DownloadQueue {
 
   /// Cancels every queued or running item for which [test] is true.
   void cancelWhere(bool Function(DownloadItem item) test) {
-    for (final e in List.of(_items)) {
-      final live = e.status == DownloadStatus.queued ||
-          e.status == DownloadStatus.waitingRetry ||
-          e.status == DownloadStatus.downloading;
-      if (live && test(e)) cancel(e.id);
+    for (final e in List.of(_items.values)) {
+      if (_isLive(e.status) && test(e)) cancel(e.id);
     }
   }
 
   void clearFinished() {
-    _items.removeWhere((e) =>
+    _items.removeWhere((_, e) =>
         e.status == DownloadStatus.done ||
         e.status == DownloadStatus.failed ||
         e.status == DownloadStatus.cancelled);
@@ -221,11 +239,8 @@ class DownloadQueue {
     for (final t in _tokens.values) {
       t.cancel();
     }
-    for (var i = 0; i < _items.length; i++) {
-      if (_items[i].status == DownloadStatus.queued ||
-          _items[i].status == DownloadStatus.waitingRetry) {
-        _items[i] = _items[i].cancelled();
-      }
+    for (final e in List.of(_items.values)) {
+      if (e.status == DownloadStatus.queued || e.status == DownloadStatus.waitingRetry) _put(e.cancelled());
     }
   }
 
@@ -235,23 +250,22 @@ class DownloadQueue {
 
   void _settle(int id) {
     if (_disposed) return;
-    final i = _items.indexWhere((e) => e.id == id);
-    if (i >= 0) onSettled?.call(_items[i]);
+    final e = _items[id];
+    if (e != null) onSettled?.call(e);
   }
 
   void _replace(int id, DownloadItem Function(DownloadItem) f) {
-    final i = _items.indexWhere((e) => e.id == id);
-    if (i >= 0) _items[i] = f(_items[i]);
+    final e = _items[id];
+    if (e != null) _put(f(e));
   }
 
   void _pump() {
     if (_disposed) return;
     while (_active.length < _maxParallel) {
-      final i = _items.indexWhere((e) => e.status == DownloadStatus.queued);
-      if (i < 0) return;
-      final item = _items[i];
+      if (_queued.isEmpty) return;
+      final item = _items[_queued.first]!;
       _active.add(item.id);
-      _items[i] = item.downloading();
+      _put(item.downloading());
       unawaited(_runOne(item).whenComplete(() {
         _active.remove(item.id);
         _pump();
@@ -307,7 +321,7 @@ class DownloadQueue {
 
   /// Marks [item] failed, or schedules another attempt; true when retrying.
   bool _failOrRetry(DownloadItem item, YtErrorKind kind, CancelToken token) {
-    final retries = _items.firstWhere((e) => e.id == item.id).attempt;
+    final retries = _items[item.id]!.attempt;
     final delay = token.isCancelled ? null : retryPolicy?.nextDelay(retries, retryable: isTransientYtError(kind));
     if (delay == null) {
       _replace(item.id,
@@ -318,11 +332,9 @@ class DownloadQueue {
         item.id,
         (x) => x.waitingRetry(kind, retries + 1, delay));
     unawaited(wait(delay).then((_) {
-      final i = _items.indexWhere((e) => e.id == item.id);
-      if (_disposed || i < 0 || _items[i].status != DownloadStatus.waitingRetry) {
-        return;
-      }
-      _items[i] = _items[i].queued();
+      final e = _items[item.id];
+      if (_disposed || e == null || e.status != DownloadStatus.waitingRetry) return;
+      _put(e.queued());
       _emit();
       _pump();
     }));

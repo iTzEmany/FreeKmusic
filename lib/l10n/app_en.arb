@@ -1857,6 +1857,7 @@
   "podcastErrNetwork": "Could not reach the server.",
   "podcastErrNotFeed": "That address is not a podcast feed.",
   "podcastErrUnsupportedFormat": "Unsupported audio format.",
+  "podcastErrEpisodeTooLarge": "The episode is too big, or there is not enough free space.",
   "syncTitle": "Sync playlists",
   "syncAdded": "{count, plural, one{1 new} other{{count} new}}",
   "@syncAdded": {
