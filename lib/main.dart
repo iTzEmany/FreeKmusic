@@ -245,22 +245,30 @@ Future<void> main(List<String> args) async {
   );
 
   if (kPerfProbe) PerfProbe.mark('covers', sinceMain);
-  final CodecoreAudioHandler handler;
-  if (isAndroid) {
-    handler = await AudioService.init<CodecoreAudioHandler>(
-      builder: build,
-      config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.freekmusic.player.audio',
-        androidNotificationChannelName: 'Riproduzione',
-        androidNotificationOngoing: true,
-        androidStopForegroundOnPause: true,
-      ),
-    );
-  } else {
-    handler = build();
+  // The handler (Android: the service binding, slow) and the settings do not need each other (F-215).
+  Future<CodecoreAudioHandler> startHandler() => isAndroid
+      ? AudioService.init<CodecoreAudioHandler>(
+          builder: build,
+          config: const AudioServiceConfig(
+            androidNotificationChannelId: 'com.freekmusic.player.audio',
+            androidNotificationChannelName: 'Riproduzione',
+            androidNotificationOngoing: true,
+            androidStopForegroundOnPause: true,
+          ),
+        )
+      : Future.value(build());
+
+  Future<SettingsStore> openSettings() async {
+    final store = await SettingsStore.open();
+    await store.migrateStorageModeD665();
+    // F-306: per-track preferences into the database, before anything reads them (the queries run on drift's isolate).
+    await LegacyIdPrefsImport(db, prefs).run(force: db.v29StepRan);
+    if (kPerfBuild) await PerfProbe.prepareSettings(store);
+    return store;
   }
 
-  if (kPerfProbe) PerfProbe.mark('audioService', sinceMain);
+  final (handler, settingsStore) = await (startHandler(), openSettings()).wait;
+  if (kPerfProbe) PerfProbe.mark('audioServiceAndSettings', sinceMain);
   // Linux: the track and the media keys in the desktop (MPRIS). A failure is
   // logged and the app runs without.
   final mpris = Platform.isLinux ? MprisControls() : null;
@@ -268,12 +276,6 @@ Future<void> main(List<String> args) async {
   // Windows: the same through SMTC.
   if (Platform.isWindows) unawaited(SmtcControls().attach(handler));
 
-  if (kPerfProbe) PerfProbe.mark('platformControls', sinceMain);
-  final settingsStore = await SettingsStore.open();
-  await settingsStore.migrateStorageModeD665();
-  // F-306: per-track preferences into the database, before anything reads them (the queries run on drift's isolate).
-  await LegacyIdPrefsImport(db, prefs).run(force: db.v29StepRan);
-  if (kPerfBuild) await PerfProbe.prepareSettings(settingsStore);
   final persistence = PlaybackPersistence(handler, settingsStore);
 
   if (kPerfProbe) PerfProbe.mark('settings', sinceMain);
