@@ -25,7 +25,7 @@ Codice: `lib/main.dart:~100-330` (`runApp` a :334), `PerfProbe`, `startupSettled
   - Passi: 1) `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 0d7ae9df206e --label avvio --runs 5` (volume 0), mediana degli avvii; 2) confronto con `base`; 3) ripulire il telefono e `cleanup.sh ram --stop`.
   - Comando mirato: il comando sopra, dentro `watch.sh --heavy 40m`
   - Fatto quando: mediana ≤ baseline (obiettivo: –30%); altrimenti nota con la causa.
-- [ ] 214.4 Documento d'area (F-215)
+- [x] 214.4 Documento d'area (F-215)
   - File: `../architettura/qualita-e-rilascio.md` (§ Perf: avvio a fasi).
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: allineato.
