@@ -216,6 +216,8 @@ class HubOffers {
         final item = entry.value;
         await applyReceivedPackage(
           read(trackRepositoryProvider),
+          read(trackWriteRepositoryProvider),
+          read(coverRowsRepositoryProvider),
           read(covers),
           entry.key,
           item.meta,
@@ -234,7 +236,7 @@ class HubOffers {
     if (saveable.isNotEmpty && !run.cancel.isCancelled) {
       final index = await read(downloadIndex);
       await saveReceivedStreams(
-        read(trackRepositoryProvider),
+        read(streamRowRepositoryProvider),
         saveable,
         hasFile: (r) => index.contains(r.id, source: r.source),
         credits: read(credits),
@@ -249,6 +251,7 @@ class HubOffers {
           streams: o.streams,
           pathOfItem: {for (final e in run.savedItems.entries) e.value.id: e.key},
           tracks: read(trackRepositoryProvider),
+          streamRows: read(streamRowRepositoryProvider),
           playlists: read(playlistRepositoryProvider),
           resolver: await PlaylistSyncRepository(read(databaseProvider)).resolver(),
           credits: read(credits),

@@ -16,6 +16,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/delete_dir.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 // A "file" is a JSON map of its tags; the fake reader and writer share it.
 Map<String, Object?> _tags(String path) =>
@@ -143,7 +144,7 @@ void main() {
   Future<Track> add(String dir, String name) async {
     final path = p.join(dir, name);
     File(path).writeAsStringSync(jsonEncode({'title': 'Old'}));
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       TracksCompanion.insert(
         path: path,
         title: 'Poetica',

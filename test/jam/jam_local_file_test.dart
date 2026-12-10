@@ -10,6 +10,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../support/temp_dir.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 JamItem item(String? ref) =>
     JamItem(id: 0, ownerDeviceId: 'me', title: 't', ext: 'mp3', ref: ref);
@@ -19,12 +20,14 @@ void main() {
   late StreamCache cache;
   late AppDatabase db;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
 
   setUp(() {
     tmp = tempDir('jam_lf');
     cache = StreamCache(Directory(p.join(tmp.path, 'c')), freeSpace: () async => null);
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
   });
 
   tearDown(() async {
@@ -35,7 +38,7 @@ void main() {
     await cache.open();
     final part = File(p.join(cache.dir.path, 'x.mp3.part'))..writeAsStringSync('abc');
     final f = await cache.put('youtube:abc', part);
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       TracksCompanion.insert(
           path: '/m/a.mp3', title: 'a', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1),
     ]);

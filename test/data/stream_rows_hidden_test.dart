@@ -25,12 +25,14 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:codecore/data/repositories/stream_key.dart' show streamResultOf;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 // K-02: a shadow row (kind = 2) of a streamed track, even played and tagged,
 // is in no library view. Stays for phases 45-49: add the new views here.
 Future<void> _play(AppDatabase d, TrackRepository t) async => d.into(d.plays).insert(
   PlaysCompanion.insert(
-    trackId: (await t.streamRow('youtube:abc'))!.id,
+    trackId: (await StreamRowRepository(d).streamRow('youtube:abc'))!.id,
     playedAt: DateTime.now().millisecondsSinceEpoch,
   ),
 );
@@ -40,11 +42,15 @@ final _refProvider = Provider<Ref>((ref) => ref);
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late StreamRowRepository tracksStreams;
+  late TrackWriteRepository tracksWrites;
   late Directory tmp;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    tracksStreams = StreamRowRepository(db);
+    tracksWrites = TrackWriteRepository(db);
     tmp = await Directory.systemTemp.createTemp('shadow');
     final file = File('${tmp.path}/a.m4a')..writeAsBytesSync([1, 2, 3]);
     const r = YtResult(
@@ -55,7 +61,7 @@ void main() {
       artists: ['Shadow Artist'],
       album: 'Shadow Album',
     );
-    final id = await tracks.upsertStreamRow('youtube:abc', r, file);
+    final id = await tracksStreams.upsertStreamRow('youtube:abc', r, file);
     await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(
       const TracksCompanion(
         playCount: Value(5),
@@ -73,7 +79,7 @@ void main() {
       ('mis', const TracksCompanion(missing: Value(true))),
       ('zero', const TracksCompanion()),
     ]) {
-      final other = await tracks.upsertStreamRow('youtube:$n', r, file);
+      final other = await tracksStreams.upsertStreamRow('youtube:$n', r, file);
       await (db.update(db.tracks)..where((t) => t.id.equals(other))).write(col);
     }
     // A podcast episode not downloaded (kind 1, an address) is no library row either.
@@ -123,7 +129,7 @@ void main() {
   });
 
   test('upsertStreamRow keeps one kind-2 row per key', () async {
-    final row = (await tracks.streamRow('youtube:abc'))!;
+    final row = (await tracksStreams.streamRow('youtube:abc'))!;
     expect(row.kind, kStreamKind);
     expect(row.path, 'stream:youtube:abc');
     expect(row.folderId, isNull);
@@ -133,7 +139,7 @@ void main() {
     await (db.update(db.tracks)..where((t) => t.id.equals(row.id))).write(
       const TracksCompanion(missing: Value(true)),
     );
-    final again = await tracks.upsertStreamRow(
+    final again = await tracksStreams.upsertStreamRow(
       'youtube:abc',
       const YtResult(
         id: 'abc',
@@ -144,7 +150,7 @@ void main() {
       File('${tmp.path}/a.m4a'),
     );
     expect(again, row.id);
-    final after = (await tracks.streamRow('youtube:abc'))!;
+    final after = (await tracksStreams.streamRow('youtube:abc'))!;
     expect(after.missing, isFalse);
     expect(after.albumKey, 'stream|youtube:abc');
     expect(
@@ -155,7 +161,7 @@ void main() {
   });
 
   test('streamRowsAmong returns the kind-2 rows and the `stream:` rows of episodes, not library rows or addresses', () async {
-    final shadow = (await tracks.streamRow('youtube:abc'))!;
+    final shadow = (await tracksStreams.streamRow('youtube:abc'))!;
     final lib = await db
         .into(db.tracks)
         .insert(
@@ -170,15 +176,15 @@ void main() {
           ),
         );
     final remote = (await tracks.byPath('https://feed.example/ep.mp3'))!.id;
-    final got = await tracks.streamRowsAmong([lib, remote, shadow.id, 9999]);
+    final got = await tracksStreams.streamRowsAmong([lib, remote, shadow.id, 9999]);
     expect(got.map((r) => r.id), [shadow.id]);
-    expect(await tracks.streamRowsAmong(const []), isEmpty);
+    expect(await tracksStreams.streamRowsAmong(const []), isEmpty);
   });
 
   test('addTracks refuses a shadow row, addStreamTracks takes it (D-524)', () async {
     final pl = PlaylistRepository(db);
     final id = (await db.select(db.playlists).getSingle()).id;
-    final fresh = (await tracks.streamRow('youtube:zero'))!.id;
+    final fresh = (await tracksStreams.streamRow('youtube:zero'))!.id;
     expect(await pl.addTracks(id, [fresh]), 0);
     expect(
       await (db.select(
@@ -221,7 +227,7 @@ void main() {
             missing: const Value(true),
           ),
         );
-    expect(await tracks.missingPathsForFolder(f), {'/m/a.mp3'});
+    expect(await tracksWrites.missingPathsForFolder(f), {'/m/a.mp3'});
   });
 
   final lib = <String, Future<Object?> Function(AppDatabase, TrackRepository)>{
@@ -269,7 +275,7 @@ void main() {
     'genres': (d, _) => LibraryQueries(d).watchGenres().first,
     'genre tracks': (d, _) => LibraryQueries(d).watchGenreTracks('Pop').first,
     'album tracks': (d, _) => LibraryQueries(d).watchAlbumTracks('stream|youtube:abc').first,
-    'genreCounts': (d, t) async => LibraryQueries(d).genreCounts([(await t.streamRow('youtube:abc'))!.id]),
+    'genreCounts': (d, t) async => LibraryQueries(d).genreCounts([(await StreamRowRepository(d).streamRow('youtube:abc'))!.id]),
     'Home top tracks': (d, _) => LibraryQueries(d).watchTopTracks().first,
     'Home recently added': (_, t) => t.watchRecentlyAdded().first,
     'Shuffle+ random': (d, _) => LibraryQueries(d).randomTracks(),
@@ -291,7 +297,7 @@ void main() {
   };
   for (final e in saved.entries) {
     test('saved shadow row is in: ${e.key}', () async {
-      await tracks.setSaved('youtube:abc', true);
+      await tracksStreams.setSaved('youtube:abc', true);
       var v = await e.value(db, tracks);
       if (v is SizeTotals) v = v.trackCount;
       expect(v, v is int ? 1 : isNotEmpty);
@@ -300,8 +306,8 @@ void main() {
 
   group('a SAVED shadow row (D-607)', () {
     setUp(() async {
-      await tracks.setSaved('youtube:abc', true);
-      await tracks.setSaved('youtube:zero', true);
+      await tracksStreams.setSaved('youtube:abc', true);
+      await tracksStreams.setSaved('youtube:zero', true);
     });
 
     test('stays out of the views that work on files', () async {
@@ -325,10 +331,10 @@ void main() {
       expect(down, isEmpty);
       final gone = <String>[];
       final report = await TrackDeleter(
-        tracks: tracks,
+        trackWrites: TrackWriteRepository(db),
         removeFromQueue: (_) async {},
         deleter: (path) async => gone.add(path),
-      ).deleteTracks([(await tracks.streamRow('youtube:zero'))!]);
+      ).deleteTracks([(await tracksStreams.streamRow('youtube:zero'))!]);
       expect(gone, isEmpty);
       expect(report.deleted, isEmpty);
     });
@@ -340,7 +346,7 @@ void main() {
     });
 
     test('credits, artist countries and genres see the saved row', () async {
-      final id = (await tracks.streamRow('youtube:abc'))!.id;
+      final id = (await tracksStreams.streamRow('youtube:abc'))!.id;
       await db.into(db.trackCredits).insert(
             TrackCreditsCompanion.insert(trackId: id, name: 'N', nameKey: 'n', role: 'composer', source: 'deezer'),
           );
@@ -356,7 +362,7 @@ void main() {
         coversDirProvider.overrideWithValue(tmp),
       ]);
       addTearDown(c.dispose);
-      final row = (await tracks.streamRow('youtube:abc'))!;
+      final row = (await tracksStreams.streamRow('youtube:abc'))!;
       final local = await db.into(db.tracks).insert(TracksCompanion.insert(
             path: '/m/a.mp3', title: 'Local', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
       final entries = await buildShareEntries(c.read(_refProvider), [row, (await tracks.getByIds([local])).single]);
@@ -371,7 +377,7 @@ void main() {
         coversDirProvider.overrideWithValue(tmp),
       ]);
       addTearDown(c.dispose);
-      final shadow = (await tracks.streamRow('youtube:zero'))!;
+      final shadow = (await tracksStreams.streamRow('youtube:zero'))!;
       await (db.update(db.tracks)..where((t) => t.id.equals(shadow.id))).write(const TracksCompanion(saved: Value(false)));
       final local = await db.into(db.tracks).insert(TracksCompanion.insert(
             path: '/m/gone.mp3', title: 'Gone', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
@@ -387,7 +393,7 @@ void main() {
         coversDirProvider.overrideWithValue(tmp),
       ]);
       addTearDown(c.dispose);
-      final id = await tracks.saveStream(streamResultOf('soundcloud:123', title: 'Sc'));
+      final id = await tracksStreams.saveStream(streamResultOf('soundcloud:123', title: 'Sc'));
       final row = (await tracks.getByIds([id!])).single;
       expect(await buildShareEntries(c.read(_refProvider), [row]), isEmpty);
     });

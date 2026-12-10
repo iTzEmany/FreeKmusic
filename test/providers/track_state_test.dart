@@ -22,6 +22,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 const _r = YtResult(id: 'abc', title: 'Song', channel: 'Chan', duration: Duration(seconds: 200));
 
@@ -33,6 +35,8 @@ class _NoDownloads extends DownloadsNotifier {
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
   late DownloadIndex index;
   late Directory dir;
   late File file;
@@ -43,11 +47,13 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
     dir = await Directory.systemTemp.createTemp('track_state');
     addTearDown(() => dir.delete(recursive: true));
     file = File('${dir.path}/Song.m4a')..writeAsBytesSync([1, 2, 3]);
     index = DownloadIndex(File('${dir.path}/downloads.json'));
-    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, onError: (_) {});
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     c = ProviderContainer(overrides: [
       audioHandlerProvider.overrideWithValue(handler),
@@ -80,10 +86,10 @@ void main() {
     c.listen(trackStateProvider(key), (_, _) {});
     expect(await state(c, key), TrackState.online);
 
-    final id = (await tracks.saveStream(_r))!;
+    final id = (await streamRows.saveStream(_r))!;
     expect(await state(c, key), TrackState.savedStream);
 
-    await tracks.promoteStreamRow(key, file.path, 1, file);
+    await streamRows.promoteStreamRow(key, file.path, 1, file);
     await index.add(_r.id, file.path);
     c.invalidate(downloadIndexProvider); // what the downloader does
     expect(await state(c, key), TrackState.downloaded);
@@ -96,8 +102,8 @@ void main() {
 
   test('«Elimina dal dispositivo» forgets the download: the key reads online again', () async {
     c.listen(trackStateProvider(key), (_, _) {});
-    final id = (await tracks.saveStream(_r))!;
-    await tracks.promoteStreamRow(key, file.path, 1, file);
+    final id = (await streamRows.saveStream(_r))!;
+    await streamRows.promoteStreamRow(key, file.path, 1, file);
     await index.add(_r.id, file.path);
     c.invalidate(downloadIndexProvider);
     expect(await state(c, key), TrackState.downloaded);
@@ -109,12 +115,12 @@ void main() {
   });
 
   test('a row key follows the row; a missing file is not downloaded', () async {
-    final id = (await tracks.saveStream(_r))!;
+    final id = (await streamRows.saveStream(_r))!;
     final k = '#$id';
     await until(k, TrackState.savedStream);
-    await tracks.promoteStreamRow(key, file.path, 1, file);
+    await streamRows.promoteStreamRow(key, file.path, 1, file);
     await until(k, TrackState.downloaded);
-    await tracks.markMissing({file.path}, true);
+    await trackWrites.markMissing({file.path}, true);
     await until(k, TrackState.online);
   });
 
@@ -147,7 +153,7 @@ void main() {
   });
 
   test('a `#id` key reads online for an unsaved stream row, an episode and a missing row', () async {
-    final shadow = await tracks.ensureStreamRow(_r); // streamed, never saved
+    final shadow = await streamRows.ensureStreamRow(_r); // streamed, never saved
     final episode = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: 'https://x/e.mp3', title: 'Ep', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1, kind: const Value(1)));
     for (final id in [shadow, episode, 9999]) {
@@ -158,22 +164,22 @@ void main() {
   });
 
   test('trackStateKey: the given stream key wins, else the stream key of the path, else #id', () async {
-    final id = (await tracks.saveStream(_r))!;
+    final id = (await streamRows.saveStream(_r))!;
     final row = (await tracks.getById(id))!;
     expect(trackStateKey(row), key);
     expect(trackStateKey(row, streamKey: 'other:k'), 'other:k');
-    await tracks.promoteStreamRow(key, file.path, 1, file);
+    await streamRows.promoteStreamRow(key, file.path, 1, file);
     expect(trackStateKey((await tracks.getById(id))!), '#$id');
   });
 
   test('the row lookup of a menu follows a stream key to the downloaded file, and a `#id` key to its row', () async {
-    final id = (await tracks.saveStream(_r))!;
+    final id = (await streamRows.saveStream(_r))!;
     final shadow = (await tracks.getById(id))!;
     final lookup = c.read(trackRowLookupProvider);
     expect((await lookup(shadow, key))!.path, 'stream:$key', reason: 'not downloaded: the shadow row');
     expect((await lookup(shadow, '#$id'))!.id, id);
 
-    await tracks.promoteStreamRow(key, file.path, 1, file);
+    await streamRows.promoteStreamRow(key, file.path, 1, file);
     await index.add(_r.id, file.path);
     expect((await lookup(shadow, key))!.path, file.path);
   });

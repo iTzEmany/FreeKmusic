@@ -83,6 +83,8 @@ import 'services/covers/cover_thumbnails.dart';
 import 'services/lyrics/romanization_cache.dart' show romanizationCacheFileName;
 import 'services/perf/perf_probe.dart';
 import 'ui/screens/database_error_app.dart';
+import 'data/repositories/stream_row_repository.dart';
+import 'data/repositories/track_write_repository.dart';
 
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
@@ -178,6 +180,8 @@ Future<void> main(List<String> args) async {
   }
   countStartForBeforeRestore(await databaseFile(), staging: await restoreStagingDir()); // F-316: the pre-restore copy goes after a few good starts
   final tracks = TrackRepository(db);
+  final streamRows = StreamRowRepository(db);
+  final trackWrites = TrackWriteRepository(db);
   final playlists = PlaylistRepository(db);
   final libraryQueries = LibraryQueries(db);
   final history = PlayHistoryRepository(db);
@@ -211,6 +215,8 @@ Future<void> main(List<String> args) async {
     CrossfadeEngine(() => JustAudioBackend(withEqualizer: true)),
     PlayQueue(),
     tracks,
+    streamRows: streamRows,
+    trackWrites: trackWrites,
     onError: errors.add,
     audioPermission: isAndroid ? hasAudioPermission : null,
     online: onlineEntries,
@@ -279,6 +285,7 @@ Future<void> main(List<String> args) async {
       podcasts,
       offline,
       DaylistStore(() async => File(p.join(await appSupportDir(), daylistFileName))).trackIds,
+      streamRows,
     ),
     labels: BrowseLabels.forLanguage(settingsStore.readSettings().language),
     coverUri: (k) => covers.fileFor(k)?.uri,
@@ -366,6 +373,8 @@ Future<void> main(List<String> args) async {
       databaseProvider.overrideWithValue(db),
       // The instances the audio handler already holds, so the graph has one of each.
       trackRepositoryProvider.overrideWithValue(tracks),
+      streamRowRepositoryProvider.overrideWithValue(streamRows),
+      trackWriteRepositoryProvider.overrideWithValue(trackWrites),
       playlistRepositoryProvider.overrideWithValue(playlists),
       libraryQueriesProvider.overrideWithValue(libraryQueries),
       playHistoryRepositoryProvider.overrideWithValue(history),

@@ -6,7 +6,6 @@ import '../../core/online/yt_types.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/stream_key.dart';
 import '../../data/repositories/track_kinds.dart';
-import '../../data/repositories/track_repository.dart';
 import '../online/ytdlp/vanished_tracks.dart' show isVideoGone;
 import '../stream/stream_preparer.dart';
 import 'audio_backend.dart';
@@ -15,6 +14,7 @@ import 'online_entries.dart';
 import 'play_queue.dart';
 import 'playable_finder.dart';
 import 'playback_failure.dart';
+import '../../data/repositories/stream_row_repository.dart';
 
 /// The streamed track of a load: gets its address or file from the [StreamPreparer],
 /// binds its shadow row, recovers when the address expires (R-76) and tells the preparer
@@ -23,7 +23,7 @@ class StreamLoader {
   StreamLoader({
     required this.backend,
     required this.queue,
-    required this.tracks,
+    required this.streamRows,
     required this.finder,
     required this.ls,
     required this.online,
@@ -39,7 +39,7 @@ class StreamLoader {
 
   final AudioBackend backend;
   final PlayQueue queue;
-  final TrackRepository tracks;
+  final StreamRowRepository streamRows;
   final PlayableFinder finder;
   final LoadState ls;
   final OnlineEntries? Function() online;
@@ -199,7 +199,7 @@ class StreamLoader {
   Future<void> bindShadow(String key, QueueId? entryId, int token) async {
     if (entryId == null) return;
     try {
-      final row = await tracks.streamRow(key);
+      final row = await streamRows.streamRow(key);
       if (token != ls.token || row == null) return;
       ls.shadowId = row.id;
       online()?.bindRow(entryId, row.id);
@@ -229,7 +229,7 @@ class StreamLoader {
     final ids = queue.items.skip(from).toList();
     final List<Track> rows;
     try {
-      rows = await tracks.streamRowsAmong(
+      rows = await streamRows.streamRowsAmong(
         [
           for (final i in ids)
             if (!QueueId(i).isOnline) i,

@@ -14,7 +14,11 @@ import '../data/repositories/artist_info_repository.dart';
 import '../data/repositories/not_duplicate_repository.dart';
 import '../data/repositories/tag_repository.dart';
 import '../data/repositories/playlist_repository.dart';
+import '../data/repositories/cover_rows_repository.dart';
+import '../data/repositories/lyrics_repository.dart';
+import '../data/repositories/stream_row_repository.dart';
 import '../data/repositories/track_repository.dart';
+import '../data/repositories/track_write_repository.dart';
 import 'database_provider.dart';
 export 'database_provider.dart';
 import 'playlist_delete_providers.dart' show PlaylistKind, PlaylistRef, pendingPlaylistDeletesProvider;
@@ -53,6 +57,22 @@ final playHistoryRepositoryProvider = Provider<PlayHistoryRepository>(
 
 final trackRepositoryProvider = Provider<TrackRepository>(
   (ref) => TrackRepository(ref.watch(databaseProvider)),
+);
+
+final streamRowRepositoryProvider = Provider<StreamRowRepository>(
+  (ref) => StreamRowRepository(ref.watch(databaseProvider)),
+);
+
+final lyricsRepositoryProvider = Provider<LyricsRepository>(
+  (ref) => LyricsRepository(ref.watch(databaseProvider)),
+);
+
+final coverRowsRepositoryProvider = Provider<CoverRowsRepository>(
+  (ref) => CoverRowsRepository(ref.watch(databaseProvider)),
+);
+
+final trackWriteRepositoryProvider = Provider<TrackWriteRepository>(
+  (ref) => TrackWriteRepository(ref.watch(databaseProvider)),
 );
 
 final notDuplicateRepositoryProvider = Provider<NotDuplicateRepository>(

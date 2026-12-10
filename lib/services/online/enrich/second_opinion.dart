@@ -295,7 +295,7 @@ class SecondOpinion {
     CancelToken? cancel,
   ) async {
     if (fields.isEmpty) return false;
-    final writer = EnrichWriter(engine.db, tracks);
+    final writer = EnrichWriter(engine.db);
     // The row as it is now: the user may have edited it since [t] was read.
     var cur = await tracks.getById(t.id);
     if (cur == null) return false; // deleted meanwhile

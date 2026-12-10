@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/stats_queries.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 int _ms(int y, int m, int d, [int h = 12, int min = 0, int s = 0]) =>
     DateTime(y, m, d, h, min, s).millisecondsSinceEpoch;
@@ -156,7 +156,7 @@ void main() {
   });
 
   test('two listens of a shadow row (a streamed track) count in the stats', () async {
-    final shadow = await TrackRepository(db).upsertStreamRow(
+    final shadow = await StreamRowRepository(db).upsertStreamRow(
         'youtube:abc',
         const YtResult(
             id: 'abc', title: 'Streamed', channel: 'C', duration: null, artists: ['Streamer']),

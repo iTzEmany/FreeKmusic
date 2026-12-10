@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _NoTags implements TagReader {
   @override
@@ -20,8 +21,8 @@ class _NoTags implements TagReader {
 }
 
 class _Downloader extends EpisodeDownloader {
-  _Downloader(PodcastRepository repo, TrackRepository tracks)
-    : super(repo: repo, tracks: tracks, tags: _NoTags(), baseDir: '/tmp/none');
+  _Downloader(PodcastRepository repo, TrackRepository tracks, TrackWriteRepository writes)
+    : super(repo: repo, tracks: tracks, trackWrites: writes, tags: _NoTags(), baseDir: '/tmp/none');
   final deleted = <int>[];
   @override
   Future<void> deleteFile(int episodeId) async => deleted.add(episodeId);
@@ -141,7 +142,7 @@ void main() {
           );
       await repo.setTrackId(ep.id, t);
     }
-    final dl = _Downloader(repo, TrackRepository(h.db));
+    final dl = _Downloader(repo, TrackRepository(h.db), TrackWriteRepository(h.db));
     final downloads = _Downloads();
     await h.pump(
       tester,

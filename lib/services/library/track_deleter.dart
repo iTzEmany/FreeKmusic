@@ -4,12 +4,12 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/hidden_playlists.dart';
 import '../../data/repositories/playlist_repository.dart';
-import '../../data/repositories/track_repository.dart';
 import 'package:path/path.dart' as p;
 import '../../data/settings/key_value_store.dart';
 import '../import/import_options.dart' show forgetImportDownloadToo;
 import 'duplicate_cleanup.dart';
 import '../../data/repositories/track_kinds.dart';
+import '../../data/repositories/track_write_repository.dart';
 
 /// Deletes files through the platform (Android's system dialog); returns the
 /// paths that are gone. Null where the platform has no such thing.
@@ -45,7 +45,7 @@ String failureReason(Object e) =>
 /// file cannot be deleted stays in the library untouched.
 class TrackDeleter {
   TrackDeleter({
-    required this.tracks,
+    required this.trackWrites,
     required this.removeFromQueue,
     FileDeleter? deleter,
     this.platform,
@@ -53,7 +53,7 @@ class TrackDeleter {
     this.onDeleted,
   }) : _deleter = deleter ?? _deleteFile;
 
-  final TrackRepository tracks;
+  final TrackWriteRepository trackWrites;
 
   /// Takes the tracks out of the queue and lets the player release them.
   final Future<void> Function(Set<int> ids) removeFromQueue;
@@ -115,7 +115,7 @@ class TrackDeleter {
         }
       }
     }
-    await tracks.deleteTracks([for (final t in gone) t.id]);
+    await trackWrites.deleteTracks([for (final t in gone) t.id]);
     await _tidy(gone);
     if (gone.isNotEmpty) {
       try {

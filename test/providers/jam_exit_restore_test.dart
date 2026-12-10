@@ -25,6 +25,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Jam extends JamController {
   @override
@@ -65,7 +67,7 @@ void main() {
   late _CountingPersistence persistence;
 
   CodecoreAudioHandler newHandler() => CodecoreAudioHandler(
-      backend, PlayQueue(), TrackRepository(db), onError: (_) {});
+      backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
 
   ShuffleMode mode() => c.read(shuffleModeProvider);
 

@@ -8,6 +8,7 @@ import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion _row(
   String path, {
@@ -38,14 +39,16 @@ TracksCompanion _row(
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late LibraryQueries queries;
   late int songId, episodeId;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     queries = LibraryQueries(db);
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       _row('/m/song.mp3', title: 'Song', artist: 'Band', album: 'Hits', key: 'band|hits'),
       // A downloaded episode: the podcast's title is its artist and album.
       _row('/app/podcasts/1/ep1.mp3',

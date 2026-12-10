@@ -12,6 +12,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Tags implements TagReader {
   _Tags({this.fail = false});
@@ -54,6 +55,7 @@ void main() {
   late AppDatabase db;
   late PodcastRepository repo;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late HttpServer server;
   late int podcastId;
   late int episodeId;
@@ -66,7 +68,7 @@ void main() {
 
   EpisodeDownloader build({TagReader? tags}) => EpisodeDownloader(
     repo: repo,
-    tracks: tracks,
+    tracks: tracks, trackWrites: TrackWriteRepository(db),
     tags: tags ?? _Tags(),
     baseDir: base,
     readTagsInIsolate: false,
@@ -99,6 +101,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     repo = PodcastRepository(db);
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     requests.clear();
     slowOpen = Completer<void>();
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -208,7 +211,7 @@ void main() {
     () async {
       final dl = EpisodeDownloader(
         repo: repo,
-        tracks: tracks,
+        tracks: tracks, trackWrites: TrackWriteRepository(db),
         tags: const _PlainTags(),
         baseDir: base,
       );
@@ -282,7 +285,7 @@ void main() {
   test('downloaded after a streamed play: the same row takes the file and keeps the bookmark', () async {
     final streamed = (await repo.playableTrack(episodeId))!;
     expect(streamed.path, url('/a.mp3'));
-    await tracks.setResumePosition(streamed.id, 90000);
+    await trackWrites.setResumePosition(streamed.id, 90000);
     expect(
       (await repo.downloadedEpisodes()),
       isEmpty,
@@ -475,8 +478,8 @@ void main() {
       final dl = build();
       final trackId = (await dl.download(episodeId))!;
       final path = (await tracks.getById(trackId))!.path;
-      await tracks.setResumePosition(trackId, 77000);
-      await tracks.registerPlay(trackId);
+      await trackWrites.setResumePosition(trackId, 77000);
+      await trackWrites.registerPlay(trackId);
 
       await dl.deleteFile(episodeId);
 

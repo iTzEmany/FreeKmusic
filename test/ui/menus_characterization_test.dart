@@ -58,6 +58,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/menu_support.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -513,7 +514,7 @@ void main() {
           episodeDownloaderProvider.overrideWith(
             (ref) async => EpisodeDownloader(
               repo: repo,
-              tracks: TrackRepository(h.db),
+              tracks: TrackRepository(h.db), trackWrites: TrackWriteRepository(h.db),
               tags: _NoTags(),
               baseDir: base,
               readTagsInIsolate: false,

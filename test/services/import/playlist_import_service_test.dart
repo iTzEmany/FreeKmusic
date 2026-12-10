@@ -21,6 +21,8 @@ import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Answers searches from a map; records how many searches were made.
 class FakeYoutube implements YoutubeService {
@@ -150,6 +152,8 @@ void main() {
   late ImportRepository imports;
   late PlaylistRepository playlists;
   late TrackRepository tracks;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
   late FakeYoutube yt;
   late StreamController<DownloadItem> settled;
   late List<(YtResult, String)> queued;
@@ -174,7 +178,7 @@ void main() {
   late List<ImportWait?> waits;
 
   Future<int> addTrack(String path, String title, String artist, int seconds) async {
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       TracksCompanion.insert(
           path: path,
           title: title,
@@ -257,6 +261,8 @@ void main() {
     imports = ImportRepository(db);
     playlists = PlaylistRepository(db);
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
     yt = FakeYoutube();
     settled = StreamController<DownloadItem>.broadcast();
     queued = [];
@@ -526,7 +532,7 @@ void main() {
     });
 
     test('«scarica anche» survives the restart and is forgotten when the import is cancelled', () async {
-      saveNowHook = (r) => tracks.saveStream(r);
+      saveNowHook = (r) => streamRows.saveStream(r);
       rebuild();
       final id = await cutImport(ImportStatus.running);
       final prefs = await SharedPreferences.getInstance();
@@ -589,7 +595,7 @@ void main() {
     });
 
     test('streaming mode: a saved row is linked, tagged, covered and enriched, nothing is queued', () async {
-      saveNowHook = (r) => tracks.saveStream(r);
+      saveNowHook = (r) => streamRows.saveStream(r);
       rebuild();
       final id = await service.startFromResults('Mix', [video('a1', 'One', 'Band', 100), video('b2', 'Two', 'Band', 100)]);
       await idle();
@@ -611,7 +617,7 @@ void main() {
     });
 
     test('an exported row naming a stream missing from the library is saved as is: no search, no download', () async {
-      saveNowHook = (r) => tracks.saveStream(r);
+      saveNowHook = (r) => streamRows.saveStream(r);
       rebuild();
       final id = await service.start(ImportedPlaylist(name: 'Mix', rows: [
         ImportRow(index: 0, title: 'One', artists: const ['Band'], durationMs: 100000, location: 'stream:youtube:abcdefghi12'),
@@ -624,7 +630,7 @@ void main() {
     });
 
     test('«scarica anche» (D-665): the songs are downloaded, not saved as shadow rows', () async {
-      saveNowHook = (r) => tracks.saveStream(r);
+      saveNowHook = (r) => streamRows.saveStream(r);
       rebuild();
       await service.startFromResults(
         'Mix',
@@ -1445,7 +1451,7 @@ void main() {
 
   group('«scarica anche» outlives the import finishing', () {
     test('a row picked by hand and a retry, after the finish, still download', () async {
-      saveNowHook = (r) => tracks.saveStream(r);
+      saveNowHook = (r) => streamRows.saveStream(r);
       rebuild();
       yt.songs['one'] = [topic('v1', 'One', 'Band', 200)];
       final id = await service.start(csv([row(0, 'One', 'Band', 200), row(1, 'Zzz', 'Nobody', 100)]),
@@ -1456,7 +1462,7 @@ void main() {
       await service.download(id, 1, topic('v9', 'Zzz', 'Nobody', 100));
       await idle();
       expect(queued.map((q) => q.$1.id), ['v1', 'v9']);
-      expect(await tracks.streamRow('youtube:v9'), isNull, reason: 'downloaded, not saved as a stream');
+      expect(await streamRows.streamRow('youtube:v9'), isNull, reason: 'downloaded, not saved as a stream');
     });
 
     test('cancelling the import forgets the choice', () async {
@@ -1469,7 +1475,7 @@ void main() {
 
   test('a stream: location survives a base folder and links the saved row', () async {
     final r = YtResult(id: 'abcdefghi12', title: 'Hey', channel: 'Band', duration: const Duration(seconds: 100));
-    final rid = await tracks.saveStream(r);
+    final rid = await streamRows.saveStream(r);
     final id = await service.start(ImportedPlaylist(
       name: 'M',
       baseDir: '/base',

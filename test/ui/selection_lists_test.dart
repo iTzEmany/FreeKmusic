@@ -5,7 +5,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/track_repository.dart'
-    show SortOption, TrackRepository;
+    show SortOption;
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryIndexProvider;
 import 'package:codecore/providers/selection_providers.dart';
@@ -33,6 +33,7 @@ import '../support/app_harness.dart';
 import '../support/results_host.dart';
 import '../support/search_input.dart';
 import '../support/fake_ytm.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 void _phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(400, 900);
@@ -332,7 +333,7 @@ void main() {
     final downloads = _FakeDownloads();
     await tester.runAsync(() async {
       await h.store.writeSettings(h.store.readSettings().copyWith(storageMode: StorageMode.stream));
-      await TrackRepository(h.db).saveStream(
+      await StreamRowRepository(h.db).saveStream(
         const YtResult(id: 'v3', title: 'Clip 3', channel: 'Chan', duration: Duration(minutes: 3)),
       );
     });

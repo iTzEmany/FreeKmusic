@@ -8,14 +8,16 @@ import 'package:codecore/services/online/catalog/itunes_client.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   test('moving off the unknown|dir key drops the shared cover', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final tracks = TrackRepository(db);
+    final trackWrites = TrackWriteRepository(db);
     const old = 'unknown|/m';
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       TracksCompanion.insert(
         path: '/m/a.mp3',
         title: 'a',
@@ -29,7 +31,7 @@ void main() {
       ),
     ]);
     final t = (await tracks.byPath('/m/a.mp3'))!;
-    await EnrichWriter(db, tracks).writeFields(
+    await EnrichWriter(db).writeFields(
       t,
       EnrichmentProposal(
         track: t,

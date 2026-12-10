@@ -21,6 +21,7 @@ final vanishedTracksProvider = Provider<VanishedTracks>((ref) {
   final log = ref.watch(activityLogRepositoryProvider);
   return VanishedTracks(
     tracks: tracks,
+    streamRows: ref.watch(streamRowRepositoryProvider),
     onShadowMerged: (gone, keep) => ref.read(audioHandlerProvider).replaceQueueId(QueueId(gone), QueueId(keep)),
     hasFile: (key) async => await (await ref.read(downloadIndexProvider.future)).existingPathForKey(key) != null,
     search: (row) async {

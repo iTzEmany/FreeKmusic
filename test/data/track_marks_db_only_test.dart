@@ -2,11 +2,11 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/duplicate_repository.dart';
 import 'package:codecore/data/repositories/not_duplicate_repository.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 // F-306 (189.4): the per-track data is written to the database only; the preferences are never touched.
 void main() {
@@ -82,7 +82,7 @@ void main() {
     await lyrics(shadow, 'streamed words');
     await marks.setRomanization(shadow, 'roman');
     await marks.setMark(shadow, TrackMark.lyricsHandWritten, true);
-    await TrackRepository(db).mergeStreamRow(key, ids[0]);
+    await StreamRowRepository(db).mergeStreamRow(key, ids[0]);
 
     expect(await marks.romanizations(), {ids[0]: 'roman'}, reason: 'the shadow row is gone with its marks');
     expect(await marks.marked(TrackMark.lyricsHandWritten), {ids[0]});
@@ -110,7 +110,7 @@ void main() {
     await lyrics(ids[0], 'embedded');
     await lyrics(shadow, 'streamed words');
     await marks.setRomanization(shadow, 'roman');
-    await TrackRepository(db).mergeStreamRow(key, ids[0]);
+    await StreamRowRepository(db).mergeStreamRow(key, ids[0]);
     expect(await marks.romanizations(), isEmpty);
   });
 
@@ -119,7 +119,7 @@ void main() {
     final shadow = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: 'stream:$key', title: 'S', albumKey: 'k', format: '', sizeBytes: 0, mtimeMs: 0, addedAt: 1, kind: const Value(2)));
     await NotDuplicateRepository(db).dismiss([shadow, ids[1]]);
-    await TrackRepository(db).mergeStreamRow(key, ids[0]);
+    await StreamRowRepository(db).mergeStreamRow(key, ids[0]);
     expect(await NotDuplicateRepository(db).pairs(), {(ids[0], ids[1])});
   });
 

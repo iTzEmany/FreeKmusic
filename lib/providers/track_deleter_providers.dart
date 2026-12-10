@@ -10,7 +10,7 @@ import 'youtube_providers.dart' show downloadIndexProvider;
 /// «Elimina dal dispositivo». Tests replace it with a fake file system.
 final trackDeleterProvider = Provider<TrackDeleter>(
   (ref) => TrackDeleter(
-    tracks: ref.watch(trackRepositoryProvider),
+    trackWrites: ref.watch(trackWriteRepositoryProvider),
     removeFromQueue: ref.read(playerControllerProvider).removeTracks,
     db: ref.watch(databaseProvider),
     platform: isAndroid ? deleteWithSystemDialog : null,

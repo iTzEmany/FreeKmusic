@@ -24,6 +24,7 @@ import '../../core/online/yt_types.dart';
 import '../../core/tags/tag_reader.dart';
 import '../../core/podcast/podcast_models.dart';
 import '../../core/files/part_file.dart';
+import '../../data/repositories/track_write_repository.dart';
 
 /// A file name that is safe on every system and unique per `guid`: the readable
 /// part of the guid, cut short, and a few letters of its hash.
@@ -40,6 +41,7 @@ class EpisodeDownloader {
   EpisodeDownloader({
     required this.repo,
     required this.tracks,
+    required this.trackWrites,
     required this.tags,
     required this.baseDir,
     Dio? dio,
@@ -56,6 +58,7 @@ class EpisodeDownloader {
 
   final PodcastRepository repo;
   final TrackRepository tracks;
+  final TrackWriteRepository trackWrites;
   final TagReader tags;
 
   /// `<appSupportDir>/podcasts`. Nothing outside it is ever written or deleted.
@@ -259,7 +262,7 @@ class EpisodeDownloader {
         );
         return streamed.id;
       }
-      await tracks.upsertBatch([
+      await trackWrites.upsertBatch([
         TracksCompanion.insert(
           path: target,
           title: episode.title,
@@ -329,7 +332,7 @@ class EpisodeDownloader {
       }
       if (await repo.backToRemote(episodeId)) return;
       // No address to stream from: a row a playlist or the heart holds stays (missing), never deleted.
-      if (!await repo.keepAsMissing(trackId)) await tracks.deleteTrack(trackId);
+      if (!await repo.keepAsMissing(trackId)) await trackWrites.deleteTrack(trackId);
     }
     await repo.setTrackId(episodeId, null);
   }
@@ -357,7 +360,7 @@ class EpisodeDownloader {
       if (t.albumKey.startsWith('external|') && await File(t.path).exists()) continue;
       AppLog.w('podcast cleanup: orphan episode row ${t.id} ${t.path}');
       if (_inside(t.path)) await _deleteQuietly(File(t.path));
-      await tracks.deleteTrack(t.id);
+      await trackWrites.deleteTrack(t.id);
       n++;
     }
     final root = Directory(baseDir);

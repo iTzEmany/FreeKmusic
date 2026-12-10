@@ -7,6 +7,7 @@ import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion _row(
   String path, {
@@ -33,6 +34,7 @@ TracksCompanion _row(
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late TrackWriteRepository trackWrites;
   late LibraryQueries queries;
   late int keepId;
   late int hiddenId;
@@ -40,8 +42,9 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     queries = LibraryQueries(db);
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       _row('/keep.flac'),
       _row('/dup.mp3'),
       _row(
@@ -59,7 +62,7 @@ void main() {
   tearDown(() => db.close());
 
   test('a hidden track is out of tracks, albums, artists, genres and the lite list', () async {
-    await tracks.setIgnored({hiddenId}, true);
+    await trackWrites.setIgnored({hiddenId}, true);
 
     expect(
       (await tracks.watchTracks().first).map((t) => t.id),
@@ -105,7 +108,7 @@ void main() {
   });
 
   test('a hidden track does not match rule searches or smart playlists, and is not counted', () async {
-    await tracks.setIgnored({hiddenId}, true);
+    await trackWrites.setIgnored({hiddenId}, true);
     final all = parseRules('queen').expr;
 
     expect(await tracks.countByRules(all), 1);
@@ -120,7 +123,7 @@ void main() {
     await history.start(keepId, 1000);
     await history.start(hiddenId, 2000);
 
-    await tracks.setIgnored({hiddenId}, true);
+    await trackWrites.setIgnored({hiddenId}, true);
 
     expect((await playlists.watchTracks(list).first).map((t) => t.id), [
       keepId,
@@ -133,10 +136,10 @@ void main() {
   test(
     'restoring shows it again, and watchIgnored lists exactly the hidden ones',
     () async {
-      await tracks.setIgnored({hiddenId}, true);
+      await trackWrites.setIgnored({hiddenId}, true);
       expect((await tracks.watchIgnored().first).map((t) => t.id), [hiddenId]);
 
-      await tracks.setIgnored({hiddenId}, false);
+      await trackWrites.setIgnored({hiddenId}, false);
       expect(await tracks.watchIgnored().first, isEmpty);
       expect(
         (await tracks.watchTracks().first).map((t) => t.id),
@@ -146,11 +149,11 @@ void main() {
   );
 
   test('a rescan of the same file refreshes it but leaves it hidden', () async {
-    await tracks.setIgnored({hiddenId}, true);
-    await tracks.markMissing({'/dup.mp3'}, true);
+    await trackWrites.setIgnored({hiddenId}, true);
+    await trackWrites.markMissing({'/dup.mp3'}, true);
 
     // The scanner finds the file again (and its size changed).
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       _row('/dup.mp3').copyWith(sizeBytes: const Value(99)),
     ]);
 
@@ -169,16 +172,16 @@ void main() {
   test(
     'setIgnored with no ids does nothing and many ids are handled in chunks',
     () async {
-      await tracks.setIgnored({}, true);
+      await trackWrites.setIgnored({}, true);
       expect(await tracks.watchIgnored().first, isEmpty);
 
-      await tracks.upsertBatch([
+      await trackWrites.upsertBatch([
         for (var i = 0; i < 1200; i++) _row('/bulk/$i.mp3', title: 'B$i'),
       ]);
       final ids = (await tracks.watchTracks(query: 'B').first)
           .map((t) => t.id)
           .toSet();
-      await tracks.setIgnored(ids, true);
+      await trackWrites.setIgnored(ids, true);
       expect((await tracks.watchIgnored().first).length, ids.length);
     },
   );

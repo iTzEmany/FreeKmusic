@@ -5,7 +5,6 @@ import 'package:audio_service/audio_service.dart' show AudioProcessingState;
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
-import '../../data/repositories/track_repository.dart';
 import 'audio_backend.dart';
 import 'episode_bookmarks.dart';
 import 'karaoke_link.dart';
@@ -22,6 +21,7 @@ import 'stream_loader.dart';
 import 'track_loader.dart';
 import 'volume_control.dart';
 import 'window_control.dart';
+import '../../data/repositories/track_write_repository.dart';
 
 /// What the backend tells (state, length, position, a track that ended or joined the next one)
 /// and what the player does about it: the track now playing, its listen, the play count, the
@@ -29,7 +29,7 @@ import 'window_control.dart';
 class PlaybackEvents {
   PlaybackEvents({
     required this.backend,
-    required this.tracks,
+    required this.trackWrites,
     required this.ps,
     required this.ls,
     required this.edit,
@@ -51,7 +51,7 @@ class PlaybackEvents {
   });
 
   final AudioBackend backend;
-  final TrackRepository tracks;
+  final TrackWriteRepository trackWrites;
   final PlayerState ps;
   final LoadState ls;
   final QueueEditor edit;
@@ -101,7 +101,7 @@ class PlaybackEvents {
     final ms = d.inMilliseconds;
     if (ms <= 0 || (ms - t.durationMs).abs() < 2000) return;
     ps.current = t.copyWith(durationMs: ms);
-    tracks.setDurationMs(t.id, ms).catchError((Object e, StackTrace st) {
+    trackWrites.setDurationMs(t.id, ms).catchError((Object e, StackTrace st) {
       AppLog.w('could not save the length of "${t.title}"', e, st);
     });
   }
@@ -274,7 +274,7 @@ class PlaybackEvents {
     final half = total != null && total > Duration.zero && p * 2 >= total;
     if (half || p >= const Duration(seconds: 30)) {
       ps.playCounted = true;
-      tracks.registerPlay(listenId).catchError((Object e, StackTrace st) {
+      trackWrites.registerPlay(listenId).catchError((Object e, StackTrace st) {
         AppLog.w('registerPlay failed', e, st);
       });
       listen.begin(track, listenId);

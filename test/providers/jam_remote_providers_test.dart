@@ -36,6 +36,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../jam/remote/fakes.dart';
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 final _host = JamHost(deviceId: 'me', deviceName: 'PC');
 
@@ -139,7 +141,7 @@ void main() {
     final store = SettingsStore(await SharedPreferences.getInstance());
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+    handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     // Keeps every random buffer: JamKey.dispose zeroes the one it adopted.
     randoms = [];

@@ -11,6 +11,7 @@ import '../../data/repositories/track_identity.dart';
 import '../tags/tag_writer.dart';
 import 'track_file_sync.dart' show TagFileOutcome;
 import 'track_editor.dart';
+import '../../data/repositories/track_write_repository.dart';
 
 /// What a recognition changes in a track's title and artist: the same road as
 /// a hand edit (`TrackEditor.save`, the file when a hand edit would write it),
@@ -167,7 +168,7 @@ class TrackCorrections {
     final edit = await _save(cur, c.old['title'] as String, c.old['artist'] as String?,
         markEdited: false, isrc: c.old['isrc'] as String?, mbid: c.old['mbid'] as String?);
     // Accepting marked the track as edited, which hides its proposal.
-    if (reopen) await TrackRepository(_db).setUserEdited(c.id, false);
+    if (reopen) await TrackWriteRepository(_db).setUserEdited(c.id, false);
     await _credits.setRecDecision(c.id, reopen ? 'open' : 'discarded');
     return (track: cur, edit: edit);
   }

@@ -6,6 +6,7 @@ import '../../data/backup/track_resolver.dart';
 import '../../data/backup/user_data.dart' show TrackRef;
 import '../../data/repositories/stream_key.dart' show streamResultOf;
 import 'offers.dart';
+import '../../data/repositories/stream_row_repository.dart';
 
 /// Writes the playlist of an accepted offer (D-760): the elements in the sender's order, each as the row it has
 /// here. [pathOfItem] maps the id of a received file to where it was stored; a file that did not arrive is looked
@@ -18,6 +19,7 @@ Future<int?> writeReceivedPlaylist({
   required List<StreamOffer> streams,
   required Map<int, String> pathOfItem,
   required TrackRepository tracks,
+  required StreamRowRepository streamRows,
   required PlaylistRepository playlists,
   required TrackResolver resolver,
   CreditsRepository? credits,
@@ -38,10 +40,10 @@ Future<int?> writeReceivedPlaylist({
         final s = streamByKey[ref.stream];
         if (s != null) {
           // A row for the key first; else a file already here (a download); a shadow row only as the last resort.
-          id = (await tracks.streamRow(s.key))?.id;
+          id = (await streamRows.streamRow(s.key))?.id;
           id ??= resolver.resolve(TrackRef(title: s.title, artist: s.artist, durationMs: s.durationMs));
           if (id == null && s.shadow) {
-            id = await tracks.ensureStreamRow(
+            id = await streamRows.ensureStreamRow(
                 streamResultOf(s.key, title: s.title, artist: s.artist, album: s.album, durationMs: s.durationMs));
             final m = s.meta;
             if (m != null && credits != null) await credits.saveIfNone(id, m.credits, m.details);

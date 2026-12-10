@@ -14,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
 import '../../support/temp_dir.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Remembers whether the old track was still playing when the address was opened.
 class _SpyBackend extends FakeBackend {
@@ -75,7 +77,7 @@ void main() {
     handler = CodecoreAudioHandler(
       backend,
       PlayQueue(),
-      repo,
+      repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       onEpisodeHeard: heard.add,
     );
@@ -197,7 +199,7 @@ void main() {
     handler = CodecoreAudioHandler(
       backend,
       PlayQueue(),
-      repo,
+      repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       onEpisodeHeard: (_) => throw StateError('db closed'),
     );
@@ -265,7 +267,7 @@ void main() {
         handler = CodecoreAudioHandler(
           backend,
           PlayQueue(),
-          repo,
+          repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
           onError: failures.add,
         );
         await handler.playQueue([QueueId(remoteId), QueueId(songId)], 0);
@@ -304,7 +306,7 @@ void main() {
       handler = CodecoreAudioHandler(
         backend,
         PlayQueue(),
-        repo,
+        repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: failures.add,
         onEpisodeHeard: heard.add,
         onEpisodeResumed: resumed,
@@ -516,7 +518,7 @@ void main() {
 
     test('a YouTube Music episode (kind 1, stream:) streams through the preparer and starts at its bookmark', () async {
       final dir = tempDir('ytm_ep');
-      final preparer = FakeStreamPreparer(repo, dir);
+      final preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
       preparer.urls['youtube:v1'] = (
         Uri.parse('https://rr1.googlevideo.com/ep'),
         const {},

@@ -22,6 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Jam extends JamController {
   @override
@@ -60,11 +62,10 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final backend = FakeBackend();
-    final handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
+    final handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     jamBackend = FakeBackend();
-    preparer = FakeStreamPreparer(
-        TrackRepository(db), Directory.systemTemp.createTempSync('jam_self'));
+    preparer = FakeStreamPreparer(StreamRowRepository(db), Directory.systemTemp.createTempSync('jam_self'));
     c = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(store),
       shareHubProvider.overrideWith(_Hub.new),

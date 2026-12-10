@@ -25,6 +25,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Always picks the last candidate, so the start track is predictable.
 class _LastPick implements Random {
@@ -73,7 +75,7 @@ void main() {
     handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
-      TrackRepository(db),
+      TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
     );
     plus = true;
@@ -161,10 +163,11 @@ void main() {
 
   test('saved stream rows count as library songs for Shuffle+', () async {
     final repo = TrackRepository(db);
+    final streamRows = StreamRowRepository(db);
     final ids = <int>[];
     for (var i = 0; i < 5; i++) {
       const r = YtResult(id: 'x', title: 'S', channel: 'C', duration: Duration(seconds: 9));
-      final id = await repo.upsertStreamRow('youtube:s$i', r, File('/nowhere'));
+      final id = await streamRows.upsertStreamRow('youtube:s$i', r, File('/nowhere'));
       ids.add(id);
     }
     final c = ProviderContainer(overrides: [
@@ -175,7 +178,7 @@ void main() {
     final ref = c.read(_refProvider);
     expect(await plusAllowedNow(ref, ids: ids), ShufflePlusBlock.shortList);
     for (var i = 0; i < 5; i++) {
-      await repo.setSaved('youtube:s$i', true);
+      await streamRows.setSaved('youtube:s$i', true);
     }
     expect(await plusAllowedNow(ref, ids: ids), isNull);
   });

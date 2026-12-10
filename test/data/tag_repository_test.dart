@@ -4,6 +4,7 @@ import 'package:codecore/data/repositories/tag_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -119,7 +120,7 @@ void main() {
   test('deleting a track takes it out of the counts', () async {
     final live = await repo.create('live');
     await repo.assign([ids[0], ids[1]], live);
-    await TrackRepository(db).deleteTrack(ids[0]);
+    await TrackWriteRepository(db).deleteTrack(ids[0]);
     expect((await repo.watchAll().first).single.trackCount, 1);
   });
 

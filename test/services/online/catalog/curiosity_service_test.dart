@@ -1,6 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/artist_info_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/online/catalog/curiosity_finder.dart';
 import 'package:codecore/services/online/catalog/curiosity_service.dart';
 import 'package:codecore/services/online/net/http_client.dart';
@@ -8,6 +7,7 @@ import 'package:codecore/services/online/catalog/wikipedia_client.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
 
 class _Finder implements CuriosityFinder {
   _Finder(this.pair);
@@ -59,7 +59,7 @@ void main() {
 
   Future<CuriosityOutcome> run(CuriosityPair pair) => CuriosityService(
     finder: _Finder(pair),
-    tracks: TrackRepository(db),
+    lyrics: LyricsRepository(db),
     artistInfos: ArtistInfoRepository(db),
   ).fetch(track, 'it');
 
@@ -94,7 +94,7 @@ void main() {
       final f = _AskedFinder({'Song': own, 'Believer': CuriosityPair(song: _c('orig'))});
       final l = await CuriosityService(
         finder: f,
-        tracks: TrackRepository(db),
+        lyrics: LyricsRepository(db),
         artistInfos: ArtistInfoRepository(db),
       ).find(track, 'it', original: original);
       return (f.asked, l);

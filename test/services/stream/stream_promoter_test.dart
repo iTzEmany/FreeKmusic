@@ -29,6 +29,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/wait_until.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 const _r = YtResult(
   id: 'abcdefghijk',
@@ -67,7 +70,7 @@ class _Scanner implements LibraryScanner {
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 
-class _MergeSpy extends TrackRepository {
+class _MergeSpy extends StreamRowRepository {
   _MergeSpy(super.db);
   final merged = <String>[];
   @override
@@ -121,6 +124,9 @@ void main() {
   late Directory root;
   late AppDatabase db;
   late TrackRepository tracks;
+  late CoverRowsRepository coverRows;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
   late StreamCache cache;
   late CoverStore covers;
   late DownloadIndex index;
@@ -135,6 +141,9 @@ void main() {
     root = await Directory.systemTemp.createTemp('promoter');
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    coverRows = CoverRowsRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
     cache = StreamCache(Directory(p.join(root.path, 'cache')), freeSpace: () async => null);
     await cache.open();
     covers = CoverStore(Directory(p.join(root.path, 'covers')));
@@ -145,14 +154,14 @@ void main() {
     scanned.clear();
     promoter = StreamPromoter(
       cache: cache,
-      tracks: tracks,
+      tracks: tracks, streamRows: StreamRowRepository(db), coverRows: CoverRowsRepository(db),
       covers: covers,
       downloadFolder: () async => (music, folder),
       index: () async => index,
       scan: (f, path) async {
         scanned.add(path);
         // The scanner skips a path whose size and mtime the row already has (K-02).
-        final known = (await tracks.fileIndexForFolder(f.id))[path];
+        final known = (await trackWrites.fileIndexForFolder(f.id))[path];
         final st = File(path).statSync();
         scanSkipped = known != null &&
             known.size == st.size &&
@@ -162,7 +171,7 @@ void main() {
     );
     final part = File(p.join(cache.dir.path, 'youtube_abc.m4a.part'))..writeAsBytesSync([1, 2, 3, 4]);
     final cached = await cache.put(_key, part);
-    shadowId = await tracks.upsertStreamRow(_key, _r, cached);
+    shadowId = await streamRows.upsertStreamRow(_key, _r, cached);
     await (db.update(db.tracks)..where((t) => t.id.equals(shadowId))).write(const TracksCompanion(
       lyricsPlain: Value('la la'),
       curiosities: Value('fact'),
@@ -203,7 +212,7 @@ void main() {
     await store.put(_key, File(p.join(root.path, 'o.m4a.part'))..writeAsBytesSync([9, 9, 9]), source: 0);
     final off = StreamPromoter(
       cache: cache,
-      tracks: tracks,
+      tracks: tracks, streamRows: StreamRowRepository(db), coverRows: CoverRowsRepository(db),
       covers: covers,
       offlineFile: store.fileFor,
       offlineRemove: store.remove,
@@ -223,7 +232,7 @@ void main() {
 
   StreamPromoter withOffline(Future<File?> Function(String) off) => StreamPromoter(
         cache: cache,
-        tracks: tracks,
+        tracks: tracks, streamRows: StreamRowRepository(db), coverRows: CoverRowsRepository(db),
         covers: covers,
         offlineFile: off,
         downloadFolder: () async => (Directory(p.join(root.path, 'Music')), folder),
@@ -247,7 +256,7 @@ void main() {
 
   test('the cover of the shadow row follows the new album key', () async {
     final key = await covers.saveFromBytes('stream|$_key', [9, 9], 'image/jpeg');
-    await tracks.setCoverForAlbum('stream|$_key', true, key);
+    await coverRows.setCoverForAlbum('stream|$_key', true, key);
     await promoter.promote(_r);
 
     final row = (await tracks.getById(shadowId))!;
@@ -257,7 +266,7 @@ void main() {
 
   test('a hand-picked cover of the shadow row stays as it is after the promotion', () async {
     final mine = (await covers.saveFromBytes('manual:track:$shadowId:1', [4, 4], 'image/jpeg'))!;
-    await tracks.setManualCover(shadowId, mine);
+    await coverRows.setManualCover(shadowId, mine);
     await promoter.promote(_r);
     final row = (await tracks.getById(shadowId))!;
     expect([row.coverKey, row.coverSource], [mine, 2]);
@@ -269,7 +278,7 @@ void main() {
     cache = StreamCache(cache.dir, freeSpace: () async => null);
     promoter = StreamPromoter(
         cache: cache,
-        tracks: tracks,
+        tracks: tracks, streamRows: StreamRowRepository(db), coverRows: CoverRowsRepository(db),
         covers: covers,
         downloadFolder: () async => fail('not asked'),
         index: () async => index,
@@ -282,7 +291,7 @@ void main() {
   test('mergeStreamRow moves plays and text to the downloaded row and drops the shadow', () async {
     final newId = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/new.m4a', title: 'Song', albumKey: 'artist|album', format: 'm4a', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
-    await tracks.mergeStreamRow(_key, newId);
+    await streamRows.mergeStreamRow(_key, newId);
 
     final row = (await tracks.getById(newId))!;
     expect((row.playCount, row.lyricsPlain, row.curiosities), (3, 'la la', 'fact'));
@@ -299,7 +308,7 @@ void main() {
         TrackEnrichCompanion.insert(trackId: Value(shadowId), details: const Value('{"bpm":90}')));
     final newId = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/new.m4a', title: 'Song', albumKey: 'artist|album', format: 'm4a', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
-    await tracks.mergeStreamRow(_key, newId);
+    await streamRows.mergeStreamRow(_key, newId);
 
     final credits = await db.select(db.trackCredits).get();
     expect(credits.map((c) => (c.trackId, c.name)).toSet(), {(newId, 'a'), (newId, 'b'), (newId, 'c')});
@@ -310,7 +319,7 @@ void main() {
   test('a failing step after the move is logged and the track still counts as promoted', () async {
     promoter = StreamPromoter(
         cache: cache,
-        tracks: tracks,
+        tracks: tracks, streamRows: StreamRowRepository(db), coverRows: CoverRowsRepository(db),
         covers: covers,
         downloadFolder: () async => (Directory(p.join(root.path, 'Music')), folder),
         index: () async => index,
@@ -326,7 +335,7 @@ void main() {
     final gone = _VanishingTracks(db);
     promoter = StreamPromoter(
         cache: cache,
-        tracks: gone,
+        tracks: tracks, streamRows: gone, coverRows: CoverRowsRepository(db),
         covers: covers,
         downloadFolder: () async => (Directory(p.join(root.path, 'Music')), folder),
         index: () async => index,
@@ -348,7 +357,7 @@ void main() {
   }) =>
       StreamPromoter(
         cache: cache,
-        tracks: tracks,
+        tracks: tracks, streamRows: StreamRowRepository(db), coverRows: CoverRowsRepository(db),
         covers: covers,
         downloadFolder: folderFn ?? () async => (Directory(p.join(root.path, 'Music')), folder),
         index: () async => index,
@@ -479,7 +488,8 @@ void main() {
     final spy = _MergeSpy(db);
     final c = await _notifierWith(_FakePromoter([], null, null), yt: _DownloadingYt(), extra: [
       libraryScannerProvider.overrideWithValue(_Scanner(db)),
-      trackRepositoryProvider.overrideWithValue(spy),
+      streamRowRepositoryProvider.overrideWithValue(spy),
+      trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       downloadIndexProvider.overrideWith((ref) async => index),
     ]);
     c.read(downloadsProvider.notifier).add(_r, tag: 'import:1:2');
@@ -549,7 +559,7 @@ void main() {
 }
 
 /// The guard in `promote` sees the shadow row; right after the move it is gone.
-class _VanishingTracks extends TrackRepository {
+class _VanishingTracks extends StreamRowRepository {
   _VanishingTracks(super.db);
   @override
   Future<Track?> streamRow(String key) async => _first++ == 0 ? _fake : null;

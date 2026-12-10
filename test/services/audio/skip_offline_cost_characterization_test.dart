@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
 import '../../support/temp_dir.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Counts the DB reads the handler asks of the repository.
 class _CountingTracks extends TrackRepository {
@@ -31,15 +33,19 @@ class _CountingTracks extends TrackRepository {
   }
 
   @override
-  Future<Track?> streamRow(String key) {
-    reads++;
-    return super.streamRow(key);
-  }
-
-  @override
   Future<Map<String, int>> idsForPaths(List<String> paths) {
     reads++; // one batched read
     return super.idsForPaths(paths);
+  }
+}
+
+class _CountingStreams extends StreamRowRepository {
+  _CountingStreams(super.db, this.onRead);
+  final void Function() onRead;
+  @override
+  Future<Track?> streamRow(String key) {
+    onRead();
+    return super.streamRow(key);
   }
 }
 
@@ -50,15 +56,16 @@ void main() {
     addTearDown(db.close);
     final dir = tempDir('skip_offline');
     final repo = _CountingTracks(db);
+    final streams = _CountingStreams(db, () => repo.reads++);
     final online = OnlineEntries();
-    final preparer = FakeStreamPreparer(repo, dir)..isOnline = () async => false;
+    final preparer = FakeStreamPreparer(streams, dir)..isOnline = () async => false;
     final backend = FakeBackend();
     final failures = <PlaybackFailure>[];
-    final h = CodecoreAudioHandler(backend, PlayQueue(), repo,
+    final h = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: streams, trackWrites: TrackWriteRepository(db),
         onError: failures.add, online: online, preparer: preparer);
     addTearDown(h.dispose);
     // The «already downloaded?» lookup of every entry is one DB read (as in main).
-    h.libraryIdOf = (r) async => (await repo.streamRow(r.indexKey))?.id;
+    h.libraryIdOf = (r) async => (await streams.streamRow(r.indexKey))?.id;
     // The same lookup for a whole walk: one batched read (as main wires it).
     h.libraryIdsOf = (rs) async {
       final paths = [for (final r in rs) streamPathOf(r.indexKey)];

@@ -37,6 +37,8 @@ import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 final radioJson = File('test/fixtures/innertube/ytm_radio.json')
     .readAsStringSync();
@@ -593,7 +595,7 @@ void main() {
     () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final fake = FakeStreamPreparer(TrackRepository(db), dir);
+      final fake = FakeStreamPreparer(StreamRowRepository(db), dir);
       final c = ProviderContainer(
         overrides: [streamPreparerProvider.overrideWithValue(fake)],
       );
@@ -601,14 +603,14 @@ void main() {
       const r = YtResult(id: 'v9', title: 'T', channel: 'C', duration: null);
       await c.read(shufflePlusPrepareProvider)(r);
       expect(fake.asked, [r.indexKey]);
-      expect(await TrackRepository(db).streamRow(r.indexKey), isNotNull);
+      expect(await StreamRowRepository(db).streamRow(r.indexKey), isNotNull);
     },
   );
 
   test('prepare asks for the address only: it returns while the file is still downloading', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final fake = FakeStreamPreparer(TrackRepository(db), dir);
+    final fake = FakeStreamPreparer(StreamRowRepository(db), dir);
     const r = YtResult(id: 'v9', title: 'T', channel: 'C', duration: null);
     fake.urls[r.indexKey] = (Uri.parse('https://x/a'), const {});
     fake.gates[r.indexKey] = Completer<void>(); // the file never arrives
@@ -629,7 +631,7 @@ void main() {
   test('with the file never arriving, every free slot still fills from the addresses', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final fake = FakeStreamPreparer(TrackRepository(db), dir);
+    final fake = FakeStreamPreparer(StreamRowRepository(db), dir);
     final c = ProviderContainer(
       overrides: [streamPreparerProvider.overrideWithValue(fake)],
     );
@@ -1154,10 +1156,10 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final repo = TrackRepository(db);
-    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo,
+    final h = CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {},
         online: OnlineEntries(),
-        preparer: FakeStreamPreparer(repo, tempDir('hsh')));
+        preparer: FakeStreamPreparer(StreamRowRepository(db), tempDir('hsh')));
     addTearDown(h.dispose);
     final ids = [
       for (var i = 0; i < 3; i++)

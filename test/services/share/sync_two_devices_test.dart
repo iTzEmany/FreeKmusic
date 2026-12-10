@@ -22,6 +22,8 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 // Two devices, two in-memory DBs, the plan and the apply of the app (no network): the sync in both directions, with
 // changes and deletions on both sides, must converge in two rounds, do nothing in the third and never touch a file
@@ -40,6 +42,8 @@ class _Dev {
     playlists = PlaylistRepository(db);
     sync = PlaylistSyncRepository(db);
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
+    trackWrites = TrackWriteRepository(db);
     favorites = FavoriteCollectionsRepository(db);
   }
 
@@ -49,6 +53,8 @@ class _Dev {
   late final PlaylistRepository playlists;
   late final PlaylistSyncRepository sync;
   late final TrackRepository tracks;
+  late StreamRowRepository streamRows;
+  late TrackWriteRepository trackWrites;
   late final FavoriteCollectionsRepository favorites;
   AppSettings settings = const AppSettings();
 
@@ -63,7 +69,7 @@ class _Dev {
     for (final n in ['a', 'b', 'c']) {
       File(p.join(root, '$n.mp3')).writeAsStringSync('audio $i $n');
     }
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       for (final n in ['a', 'b', 'c'])
         TracksCompanion.insert(
           path: p.join(root, '$n.mp3'),
@@ -123,12 +129,12 @@ class _Dev {
     }
   }
 
-  Future<void> save(String k) => tracks.saveStream(_yt(k));
+  Future<void> save(String k) => streamRows.saveStream(_yt(k));
 
-  Future<void> unsave(String k) => tracks.setSaved('youtube:$k', false);
+  Future<void> unsave(String k) => streamRows.setSaved('youtube:$k', false);
 
   Future<void> heart(String k, bool on) async =>
-      tracks.setFavoriteMany([await tracks.ensureStreamRow(_yt(k))], on);
+      trackWrites.setFavoriteMany([await streamRows.ensureStreamRow(_yt(k))], on);
 
   /// Everything a sync is meant to make equal, with playlists by uuid so a rename shows.
   Future<String> state() async {

@@ -20,13 +20,17 @@ import 'favorite_collections_repository.dart';
 import 'hidden_playlists.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
+import 'stream_row_repository.dart';
 import 'track_repository.dart';
 import '../db/chunked.dart';
 
+part 'playlist_sync_texts.dart';
+
 /// Reads the playlists in the shapes [planSync] needs, and writes a plan.
-class PlaylistSyncRepository {
+class PlaylistSyncRepository with _PlaylistSyncTexts {
   PlaylistSyncRepository(this._db);
 
+  @override
   final AppDatabase _db;
 
   Future<Set<int>> _shadowIds() async => (await (_db.selectOnly(_db.tracks)
@@ -220,113 +224,6 @@ class PlaylistSyncRepository {
     );
   }
 
-  /// What `POST /sync/texts` sends: a page of library tracks (kind 0) with lyrics or curiosities, after id [after];
-  /// `next` is the last id of a full page, null when it was the last one.
-  Future<({List<TextEntry> texts, int? next})> texts(int after) async {
-    final rows = await (_db.select(_db.tracks)
-          ..where((t) =>
-              t.id.isBiggerThanValue(after) &
-              t.kind.equals(kMusicKind) &
-              (t.lyricsPlain.isNotNull() | t.lyricsSynced.isNotNull() | t.curiosities.isNotNull()))
-          ..orderBy([(t) => OrderingTerm.asc(t.id)])
-          ..limit(kTextsPerPage))
-        .get();
-    final folders = {for (final f in await _db.select(_db.folders).get()) f.id: f.path};
-    return (
-      texts: [
-        for (final t in rows)
-          TextEntry(ref: trackRefFor(t, folders), plain: t.lyricsPlain, synced: t.lyricsSynced, curiosities: t.curiosities),
-      ],
-      next: rows.length == kTextsPerPage ? rows.last.id : null,
-    );
-  }
-
-  /// The id here of a track reference (null: not here), asked once per distinct track.
-  Future<int?> Function(TrackRef) _lookup(TrackResolver resolver) {
-    final tracks = TrackRepository(_db), seen = <String, int?>{};
-    return (r) async {
-      final k = refKey(r);
-      if (seen.containsKey(k)) return seen[k];
-      final key = r.streamKey;
-      return seen[k] = key == null ? resolver.resolve(r) : (await tracks.streamRow(key))?.id;
-    };
-  }
-
-  Future<List<TextEntry>> _newTexts(List<TextEntry> remote, Future<int?> Function(TrackRef) idOf) async {
-    final ids = [for (final e in remote) await idOf(e.ref)];
-    final here = <int, Track>{};
-    final wanted = {...ids.whereType<int>()}.toList();
-    for (final chunk in chunked(wanted)) {
-      for (final t in await (_db.select(_db.tracks)..where((t) => t.id.isIn(chunk))).get()) {
-        here[t.id] = t;
-      }
-    }
-    bool blank(String? s) => s == null || s.trim().isEmpty;
-    return [
-      for (var i = 0; i < remote.length; i++)
-        if (here[ids[i]] case final t?)
-          if ((blank(t.lyricsPlain) && remote[i].plain != null) ||
-              (blank(t.lyricsSynced) && remote[i].synced != null) ||
-              (blank(t.curiosities) && remote[i].curiosities != null))
-            remote[i],
-    ];
-  }
-
-  /// The texts of [remote] that fill a field empty here (a text for a track this library lacks is left out): the
-  /// filter of a page of `POST /sync/texts`, so the whole list never has to be held.
-  Future<List<TextEntry>> newTexts(List<TextEntry> remote, TrackResolver resolver) =>
-      remote.isEmpty ? Future.value(remote) : _newTexts(remote, _lookup(resolver));
-
-  /// [remote] cut to what this device lacks, by the rules of the merge that writes it ([apply]): a listen not here
-  /// (same track and moment), a tag not here, a tag of a track not here yet, a text for a field that is empty here. A
-  /// track this library does not have is left out. [plays] false (the history is off here): no listen is kept. Only
-  /// so the plan shows what would change; the merge decides.
-  Future<TablesBundle> newTables(TablesBundle remote, TrackResolver resolver, {bool plays = true}) async {
-    if (remote.isEmpty) return remote;
-    final idOf = _lookup(resolver);
-    final texts = await _newTexts(remote.texts, idOf);
-    final seen = {for (final r in await _db.select(_db.plays).get()) (r.trackId, r.playedAt)};
-    final newPlays = <PlayEntry>[];
-    for (final p in plays ? remote.plays : const <PlayEntry>[]) {
-      final id = await idOf(p.ref);
-      if (id != null && seen.add((id, p.playedAt))) newPlays.add(p);
-    }
-    final tagIds = {for (final t in await _db.select(_db.userTags).get()) t.name.toLowerCase(): t.id};
-    final linked = {for (final r in await _db.select(_db.trackTags).get()) (r.trackId, r.tagId)};
-    final tagged = <TaggedTrack>[];
-    for (final t in remote.tagged) {
-      final id = await idOf(t.ref);
-      if (id == null) continue;
-      final news = [
-        for (final name in t.tags)
-          if (!linked.contains((id, tagIds[name.toLowerCase()]))) name,
-      ];
-      if (news.isNotEmpty) tagged.add(TaggedTrack(ref: t.ref, tags: news));
-    }
-    return TablesBundle(
-      texts: texts,
-      plays: newPlays,
-      tags: [for (final t in remote.tags) if (!tagIds.containsKey(t.name.toLowerCase())) t],
-      tagged: tagged,
-    );
-  }
-
-  /// A track's play count and last play follow its listens: the larger of what it had and what its listens say
-  /// (as the backup restore does for the counters it brings), for the tracks [ids].
-  Future<void> _refreshPlayStats(Iterable<int> ids) async {
-    final all = {...ids}.toList();
-    for (final chunk in chunked(all)) {
-      await _db.customUpdate(
-        'UPDATE tracks SET '
-        'play_count = MAX(play_count, (SELECT COUNT(*) FROM plays WHERE track_id = tracks.id)), '
-        'last_played_at = MAX(COALESCE(last_played_at, 0), COALESCE((SELECT MAX(played_at) FROM plays WHERE track_id = tracks.id), 0)) '
-        'WHERE id IN (${List.filled(chunk.length, '?').join(',')})',
-        variables: [for (final id in chunk) Variable.withInt(id)],
-        updates: {_db.tracks},
-      );
-    }
-  }
-
   /// This device's side of a sync besides the playlists, for [planSync]; [settings] are the allowed ones (`syncedSettings`).
   Future<SyncSide> side({Map<String, Object> settings = const {}}) async => SyncSide(
         favorites: await favorites(),
@@ -514,12 +411,12 @@ class PlaylistSyncRepository {
       await FavoriteCollectionsRepository(_db)
           .add(f.kind, f.key, addedAt: f.addedAt);
     }
-    final tracks = TrackRepository(_db);
+    final tracks = TrackRepository(_db), streams = StreamRowRepository(_db);
     for (final s in c.saves) {
-      await tracks.ingestStream(_resultOf(s), at: s.addedAt ?? 0, hasFile: hasFile);
+      await streams.ingestStream(_resultOf(s), at: s.addedAt ?? 0, hasFile: hasFile);
     }
     for (final s in c.hearts) {
-      final id = await tracks.ingestStream(_resultOf(s), at: s.favoritedAt ?? 0, save: false, hasFile: hasFile);
+      final id = await streams.ingestStream(_resultOf(s), at: s.favoritedAt ?? 0, save: false, hasFile: hasFile);
       if (id == null) continue;
       final here = (await tracks.getById(id))!;
       if (here.isFavorite && (here.favoritedAt ?? 0) >= (s.favoritedAt ?? 0)) {

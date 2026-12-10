@@ -15,6 +15,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 /// Lets every pending async step run, without waiting on the wall clock.
 Future<void> settle() => pumpEventQueue();
@@ -22,6 +24,7 @@ Future<void> settle() => pumpEventQueue();
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late TrackWriteRepository trackWrites;
   late FakeBackend backend;
   late CodecoreAudioHandler handler;
   late List<PlaybackFailure> errors;
@@ -30,6 +33,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    trackWrites = TrackWriteRepository(db);
     backend = FakeBackend();
     errors = [];
     for (final n in ['a', 'b', 'c']) {
@@ -45,7 +49,7 @@ void main() {
           ));
     }
     ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    handler = CodecoreAudioHandler(backend, PlayQueue(), repo,
+    handler = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: errors.add);
   });
   tearDown(() async {
@@ -177,7 +181,7 @@ void main() {
   });
 
   test('previous between stations moves the block and tells the lists', () async {
-    final h = CodecoreAudioHandler(backend, PlayQueue(), repo,
+    final h = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: errors.add, online: OnlineEntries());
     addTearDown(h.dispose);
     await h.playStations([
@@ -195,7 +199,7 @@ void main() {
   });
 
   test('a radio station empties the block (D-496)', () async {
-    final h = CodecoreAudioHandler(backend, PlayQueue(), repo,
+    final h = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: errors.add, online: OnlineEntries());
     addTearDown(h.dispose);
     await h.playQueue([for (final i in ids) QueueId(i)], 0);
@@ -310,7 +314,7 @@ void main() {
   group('audio permission revoked (D-678)', () {
     Future<void> withPermission(Future<bool> Function() ask) async {
       await handler.dispose();
-      handler = CodecoreAudioHandler(backend, PlayQueue(), repo, onError: errors.add, audioPermission: ask);
+      handler = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: errors.add, audioPermission: ask);
     }
 
     test('a local file that fails without the permission stops the queue and says so once', () async {
@@ -350,7 +354,7 @@ void main() {
     test('after the refusal: stopped once, bookmark kept, a ▶ loads the track again', () async {
       var granted = false;
       await withPermission(() async => granted);
-      await repo.setResumePosition(ids[0], 600000);
+      await trackWrites.setResumePosition(ids[0], 600000);
       backend.failing.add('/m/a.mp3');
       await handler.playQueue([for (final i in ids) QueueId(i)], 0);
       await settle();
@@ -391,7 +395,7 @@ void main() {
 
     test('a cold restore with the permission denied is silent and keeps the bookmark', () async {
       await withPermission(() async => false);
-      await repo.setResumePosition(ids[0], 600000);
+      await trackWrites.setResumePosition(ids[0], 600000);
       backend.failing.add('/m/a.mp3');
       await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero);
       await settle();
@@ -431,7 +435,7 @@ void main() {
     final slow = Completer<void>();
     final b = _SlowBackend('/m/a.mp3', slow.future);
     await handler.dispose();
-    handler = CodecoreAudioHandler(b, PlayQueue(), repo, onError: errors.add);
+    handler = CodecoreAudioHandler(b, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: errors.add);
     final first = handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
     await handler.playQueue([for (final i in ids) QueueId(i)], 1);
@@ -454,7 +458,7 @@ void main() {
   });
 
   test('interrupted 3 times: the bookmark stays and the failure is reported', () async {
-    await repo.setResumePosition(ids[0], 600000);
+    await trackWrites.setResumePosition(ids[0], 600000);
     backend.interruptedAlways.add('/m/a.mp3');
     await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await settle();
@@ -661,14 +665,14 @@ void main() {
     });
 
     test('next time it starts 5 seconds before the saved point', () async {
-      await repo.setResumePosition(longId, 600000);
+      await trackWrites.setResumePosition(longId, 600000);
       await handler.playQueue([QueueId(longId)], 0);
       await settle();
       expect(backend.seeks.last, const Duration(minutes: 9, seconds: 55));
     });
 
     test('an explicit position (restoring the last session) wins', () async {
-      await repo.setResumePosition(longId, 600000);
+      await trackWrites.setResumePosition(longId, 600000);
       await handler.restore([QueueId(longId)], 0, const Duration(minutes: 3));
       await settle();
       expect(backend.seeks.last, const Duration(minutes: 3));
@@ -683,7 +687,7 @@ void main() {
     });
 
     test('finishing the track clears the bookmark', () async {
-      await repo.setResumePosition(longId, 600000);
+      await trackWrites.setResumePosition(longId, 600000);
       await handler.playQueue([QueueId(longId), QueueId(shortId)], 0);
       await at(const Duration(minutes: 59, seconds: 50));
       backend.stateC.add(BackendState.completed);

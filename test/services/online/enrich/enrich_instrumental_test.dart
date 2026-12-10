@@ -1,4 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:codecore/services/online/enrich/track_recognizer.dart';
@@ -32,13 +33,13 @@ void main() {
     r.chain.instrumental = true;
     final id = await r.add();
     await r.engine.completeOne(id, {EnrichPart.lyrics});
-    expect(await r.repo.isInstrumental(id), isTrue);
+    expect(await LyricsRepository(r.db).isInstrumental(id), isTrue);
   });
 
   test('force asks the lyrics of a flagged track; the automatic round does not', () async {
     r = EnrichRig();
     final id = await r.add();
-    await r.repo.setInstrumental(id, true);
+    await LyricsRepository(r.db).setInstrumental(id, true);
     await r.engine.completeOne(id, {EnrichPart.lyrics});
     expect(r.chain.calls, 0);
     await r.engine.completeOne(id, {EnrichPart.lyrics}, force: true);
@@ -82,7 +83,7 @@ void main() {
         expect(isDue(EnrichPart.lyrics, track, null, DateTime(2026)), !e.value, reason: e.key);
         expect(due.contains(ids[e.key]), !e.value, reason: e.key);
       }
-      await r.repo.setInstrumental(ids['Song']!, true);
+      await LyricsRepository(r.db).setInstrumental(ids['Song']!, true);
       final after = await r.credits.dueTrackIds({EnrichPart.lyrics}, DateTime(2026), limit: 99);
       expect(after.contains(ids['Song']), isFalse);
     });

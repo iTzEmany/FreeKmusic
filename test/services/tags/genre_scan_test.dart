@@ -1,15 +1,16 @@
 import 'dart:io';
 
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/folder_repository.dart';
 import 'package:codecore/data/repositories/track_genre_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/covers/cover_store.dart';
 import 'package:codecore/services/scanner/library_scanner.dart';
 import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Reader implements TagReader {
   _Reader(this.byName);
@@ -38,7 +39,7 @@ void main() {
       File(p.join(dir.path, n)).writeAsBytesSync([0, 1]);
     }
     final folder = await FolderRepository(db).add(dir.path);
-    final scanner = LibraryScanner(_Reader(tags), TrackRepository(db), CoverStore(Directory(p.join(tmp.path, 'covers'))), useIsolate: false);
+    final scanner = LibraryScanner(_Reader(tags), TrackWriteRepository(db), CoverStore(Directory(p.join(tmp.path, 'covers'))), coverRows: CoverRowsRepository(db), useIsolate: false);
     await scanner.scan(folder).drain<void>();
   }
 
@@ -60,7 +61,7 @@ void main() {
   test('a changed file replaces its genres', () async {
     await scan({'a.mp3': const TagInfo(title: 'A', genres: ['Rock', 'Pop'])});
     final id = (await db.select(db.tracks).getSingle()).id;
-    await TrackRepository(db).upsertBatch(
+    await TrackWriteRepository(db).upsertBatch(
       [(await db.select(db.tracks).getSingle()).toCompanion(true)],
       genresByPath: {(await db.select(db.tracks).getSingle()).path: ['Jazz']},
     );

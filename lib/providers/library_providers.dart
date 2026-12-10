@@ -57,8 +57,9 @@ final coverStoreProvider = Provider<CoverStore>((ref) {
 final libraryScannerProvider = Provider<LibraryScanner>(
   (ref) => LibraryScanner(
     ref.watch(tagReaderProvider),
-    ref.watch(trackRepositoryProvider),
+    ref.watch(trackWriteRepositoryProvider),
     ref.watch(coverStoreProvider),
+    coverRows: ref.watch(coverRowsRepositoryProvider),
   ),
 );
 

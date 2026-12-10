@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 const _key = 'bar-test';
 
@@ -79,10 +80,10 @@ void main() {
   }) async {
     _phone(tester);
     h = await Harness.create(tester, tracks: 4);
-    final repo = TrackRepository(h.db);
+    final trackWrites = TrackWriteRepository(h.db);
     var rows = (await tester.runAsync(
         () => (h.db.select(h.db.tracks)..orderBy([(t) => OrderingTerm.asc(t.id)])).get()))!;
-    await tester.runAsync(() => repo.markMissing({for (final i in missing) rows[i].path}, true));
+    await tester.runAsync(() => trackWrites.markMissing({for (final i in missing) rows[i].path}, true));
     tracks = (await tester.runAsync(
         () => (h.db.select(h.db.tracks)..orderBy([(t) => OrderingTerm.asc(t.id)])).get()))!;
     var bulk = const BulkContext();

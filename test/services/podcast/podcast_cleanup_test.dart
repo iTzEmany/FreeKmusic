@@ -11,6 +11,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _NoTags implements TagReader {
   @override
@@ -33,7 +34,7 @@ void main() {
     repo: repo,
     downloader: EpisodeDownloader(
       repo: repo,
-      tracks: tracks,
+      tracks: tracks, trackWrites: TrackWriteRepository(db),
       tags: _NoTags(),
       baseDir: base,
     ),

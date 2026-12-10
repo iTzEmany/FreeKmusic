@@ -22,6 +22,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
 
@@ -48,10 +50,10 @@ void main() {
     handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
-      repo,
+      repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: failures.add,
       online: online,
-      preparer: FakeStreamPreparer(repo, Directory.systemTemp.createTempSync('play_online')),
+      preparer: FakeStreamPreparer(StreamRowRepository(db), Directory.systemTemp.createTempSync('play_online')),
     );
     ids = [
       for (final n in ['a', 'b'])
@@ -170,11 +172,11 @@ void main() {
   test('playMixed of an online list sets the modes before the first song loads', () async {
     final dir = Directory.systemTemp.createTempSync('play_online_gate');
     addTearDown(() => dir.deleteSync(recursive: true));
-    handler.preparer = FakeStreamPreparer(TrackRepository(db), dir)..gates['youtube:v0'] = Completer<void>();
+    handler.preparer = FakeStreamPreparer(StreamRowRepository(db), dir)..gates['youtube:v0'] = Completer<void>();
     final playing = player.playMixed(album(2), shuffle: true);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(handler.shuffleEnabled, isTrue);
-    handler.preparer = FakeStreamPreparer(TrackRepository(db), dir);
+    handler.preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
     await playing.timeout(const Duration(seconds: 1), onTimeout: () {});
   });
 
@@ -305,7 +307,7 @@ void main() {
     await player.playShufflePlus(ids);
     expect(plus, isFalse);
     expect(handler.shuffleEnabled, isTrue, reason: 'plain shuffle stays');
-    final empty = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+    final empty = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(empty.dispose);
     expect(await PlayerController(empty, null).resumeLastQueue(), isFalse);
   });

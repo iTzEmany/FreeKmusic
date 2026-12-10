@@ -1,6 +1,5 @@
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'dart:io';
 
 import 'package:codecore/ui/widgets/cover_image.dart';
@@ -19,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
 
 void main() {
   testWidgets('wide window: the album is a table and a click plays the list as shown (156.6)', (tester) async {
@@ -119,7 +119,7 @@ void main() {
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
 
-    await tester.runAsync(() => TrackRepository(h.db).setManualAlbumCover('artist|album 0', 'manual-key'));
+    await tester.runAsync(() => CoverRowsRepository(h.db).setManualAlbumCover('artist|album 0', 'manual-key'));
     await settle();
     await tester.tap(find.byTooltip('Altre azioni').first);
     await tester.pumpAndSettle();

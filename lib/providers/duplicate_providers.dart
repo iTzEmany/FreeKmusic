@@ -224,7 +224,7 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
         }
       }
     }
-    final tracks = ref.read(trackRepositoryProvider);
+    final tracks = ref.read(trackWriteRepositoryProvider);
     for (final d in deleted) {
       await tracks.deleteTrack(d.id);
     }

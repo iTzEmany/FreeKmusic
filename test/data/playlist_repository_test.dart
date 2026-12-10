@@ -6,6 +6,9 @@ import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -15,7 +18,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     repo = PlaylistRepository(db);
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       for (final n in ['a', 'b', 'c'])
         TracksCompanion.insert(
             path: '/$n',
@@ -87,9 +90,10 @@ void main() {
 
   test('favorite toggle', () async {
     final tracks = TrackRepository(db);
-    await tracks.setFavorite(ids[0], true);
+    final trackWrites = TrackWriteRepository(db);
+    await trackWrites.setFavorite(ids[0], true);
     expect((await tracks.getById(ids[0]))!.isFavorite, true);
-    await tracks.setFavorite(ids[0], false);
+    await trackWrites.setFavorite(ids[0], false);
     expect((await tracks.getById(ids[0]))!.isFavorite, false);
     expect((await tracks.watchTracks(favoritesOnly: true).first), isEmpty);
   });
@@ -97,7 +101,7 @@ void main() {
   test('custom cover wins over the first track cover', () async {
     final p = await repo.create('Mix');
     await repo.addTracks(p, [ids[0]]);
-    await TrackRepository(db).setCoverForAlbum('k', true, 'auto-key');
+    await CoverRowsRepository(db).setCoverForAlbum('k', true, 'auto-key');
     var s = (await repo.watchAll().first).single;
     expect(s.coverKey, 'auto-key');
     await repo.setCover(p, 'mine');
@@ -158,7 +162,7 @@ void main() {
   });
 
   group('streamed tracks (D-524)', () {
-    Future<int> shadow(String id, {int secs = 100}) => TrackRepository(db).ensureStreamRow(
+    Future<int> shadow(String id, {int secs = 100}) => StreamRowRepository(db).ensureStreamRow(
         YtResult(id: id, title: 'S$id', channel: 'Ch', duration: Duration(seconds: secs), artists: const ['Art']));
 
     test('ensureStreamRow makes one kind-2 row per key', () async {

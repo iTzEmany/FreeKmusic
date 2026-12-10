@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/library/track_editor.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/library/track_file_sync.dart';
@@ -13,6 +12,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 String _titleOf(String path) {
   final l = File(path).readAsLinesSync();
@@ -73,7 +74,7 @@ void main() {
   Future<Track> add(String name) async {
     final path = p.join(root.path, name);
     File(path).writeAsStringSync('AUDIO\nOld');
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       TracksCompanion.insert(
         path: path,
         title: 'Old',
@@ -138,9 +139,9 @@ void main() {
   });
 
   test('a saved stream row: the album key keeps `stream|`, and no tag is written to a file', () async {
-    final tracks = TrackRepository(db);
+    final streamRows = StreamRowRepository(db);
     const r = YtResult(id: 'x', title: 'S', channel: 'C', duration: Duration(seconds: 9), artists: ['Art']);
-    final id = (await tracks.saveStream(r))!;
+    final id = (await streamRows.saveStream(r))!;
     final row = await (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingle();
     enabled = true;
     await editor.saveMany([row], album: 'Alb', albumArtist: 'AA');

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/data/repositories/track_write_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/folder_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -9,6 +10,7 @@ import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
 
 class FakeTagReader implements TagReader {
   int calls = 0;
@@ -27,6 +29,7 @@ void main() {
   late Directory covers;
   late AppDatabase db;
   late TrackRepository tracks;
+  late CoverRowsRepository coverRows;
   late FolderRepository folders;
   late FakeTagReader reader;
   late LibraryScanner scanner;
@@ -36,6 +39,7 @@ void main() {
     covers = Directory(p.join(tmp.path, 'covers'));
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    coverRows = CoverRowsRepository(db);
     folders = FolderRepository(db);
     reader = FakeTagReader({
       for (final n in ['a.mp3', 'b.mp3', 'c.mp3'])
@@ -50,8 +54,9 @@ void main() {
     });
     scanner = LibraryScanner(
       reader,
-      tracks,
+      TrackWriteRepository(db),
       CoverStore(covers),
+      coverRows: CoverRowsRepository(db),
       useIsolate: false,
     );
   });
@@ -224,7 +229,7 @@ void main() {
     final d = music();
     final folder = await folders.add(d.path);
     await scanner.scan(folder).drain<void>();
-    await tracks.setManualAlbumCover(
+    await coverRows.setManualAlbumCover(
         (await tracks.byPath(p.join(d.path, 'a.mp3')))!.albumKey, 'manual:album:k:1');
     final autoKey = CoverStore.coverKeyFor((await tracks.byPath(p.join(d.path, 'a.mp3')))!.albumKey);
 

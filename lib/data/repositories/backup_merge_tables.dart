@@ -9,8 +9,8 @@ import '../backup/backup_db_reader.dart';
 import '../backup/track_resolver.dart';
 import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
-import 'track_repository.dart';
 import '../db/chunked.dart';
+import './stream_row_repository.dart';
 
 class TablesMergeReport {
   int playsAdded = 0;
@@ -53,7 +53,7 @@ Future<TablesMergeReport> mergeTablesData(
   Set<String> covers = const {},
 }) async {
   final report = TablesMergeReport()..backupDbUnreadable = data.unreadable;
-  final repo = TrackRepository(db);
+  final repo = StreamRowRepository(db);
   return db.transaction(() async {
     // Backup track id -> local id; unresolved ones are left out. A streamed track
     // maps to its existing shadow row only: none is created here (D-546).

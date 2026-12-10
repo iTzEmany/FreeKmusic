@@ -35,6 +35,8 @@ import 'package:path/path.dart' as p;
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 YtResult _r(String id) => YtResult(
   id: id,
@@ -163,10 +165,10 @@ void main() {
     handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
-      repo,
+      repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       online: online,
-      preparer: FakeStreamPreparer(repo, dir),
+      preparer: FakeStreamPreparer(StreamRowRepository(db), dir),
     );
     for (final n in ['a', 'b']) {
       await db

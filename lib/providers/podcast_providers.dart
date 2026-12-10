@@ -154,6 +154,7 @@ final episodeDownloaderProvider = FutureProvider<EpisodeDownloader>((
   return EpisodeDownloader(
     repo: ref.watch(podcastRepositoryProvider),
     tracks: ref.watch(trackRepositoryProvider),
+    trackWrites: ref.watch(trackWriteRepositoryProvider),
     tags: ref.watch(tagReaderProvider),
     baseDir: await ref.watch(podcastsDirProvider.future),
     youtube: ref.watch(ytDlpServiceProvider),

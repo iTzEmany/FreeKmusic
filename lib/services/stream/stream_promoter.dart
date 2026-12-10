@@ -10,6 +10,8 @@ import '../online/ytdlp/download_index.dart';
 import '../online/ytdlp/youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import 'stream_cache.dart';
+import '../../data/repositories/stream_row_repository.dart';
+import '../../data/repositories/cover_rows_repository.dart';
 
 /// The cached file could not be moved; it is still in the cache.
 class StreamPromoteException implements Exception {
@@ -26,6 +28,8 @@ class StreamPromoter {
   StreamPromoter({
     required this.cache,
     required this.tracks,
+    required this.streamRows,
+    required this.coverRows,
     required this.covers,
     required this.downloadFolder,
     required this.index,
@@ -43,6 +47,8 @@ class StreamPromoter {
 
   final StreamCache cache;
   final TrackRepository tracks;
+  final StreamRowRepository streamRows;
+  final CoverRowsRepository coverRows;
   final CoverStore covers;
   /// Offline area (175.4): its file is promoted first, then its row goes.
   final Future<File?> Function(String key)? offlineFile;
@@ -70,7 +76,7 @@ class StreamPromoter {
       AppLog.w('stream promoter: offline lookup failed', e, st); // the cache is still tried
     }
     final file = off ?? await cache.fileFor(key);
-    if (file == null || await tracks.streamRow(key) == null) return false;
+    if (file == null || await streamRows.streamRow(key) == null) return false;
     final target = await downloadFolder();
     if (target == null) return false;
     final (dir, folder) = target;
@@ -100,17 +106,17 @@ class StreamPromoter {
     String? oldCover;
     var handPicked = false;
     await _step(key, 'row', () async {
-      final shadow = await tracks.streamRow(key);
+      final shadow = await streamRows.streamRow(key);
       oldCover = shadow?.coverKey;
       handPicked = (shadow?.coverSource ?? 0) > 0;
       final existing = await tracks.byPath(dest);
       if (existing != null) {
         // A library row (e.g. missing) already owns this path: the shadow row merges into it.
-        final gone = await tracks.mergeStreamRow(key, existing.id);
+        final gone = await streamRows.mergeStreamRow(key, existing.id);
         if (gone != null) onShadowMerged?.call(gone, existing.id);
         row = existing;
       } else {
-        row = await tracks.promoteStreamRow(key, dest, folder.id, File(dest));
+        row = await streamRows.promoteStreamRow(key, dest, folder.id, File(dest));
         final r0 = row;
         // A hand-picked cover stays on its row (R-66).
         if (r0 != null && !handPicked) await _moveCover(oldCover, r0.albumKey);
@@ -119,7 +125,7 @@ class StreamPromoter {
     await _step(key, 'index', () async => (await index()).add(r.id, dest, source: r.source));
     await _step(key, 'scan', () => scan(folder, dest));
     final id = row?.id;
-    if (id != null) await _step(key, 'video id', () => tracks.setVideoId(id, key));
+    if (id != null) await _step(key, 'video id', () => streamRows.setVideoId(id, key));
     if (id != null) await _step(key, 'tag', () => tag(id));
     return true;
   }
@@ -146,7 +152,7 @@ class StreamPromoter {
     if (f == null) return;
     final png = f.path.toLowerCase().endsWith('.png');
     final key = await covers.saveFromBytes(albumKey, await f.readAsBytes(), png ? 'image/png' : 'image/jpeg');
-    if (key != null) await tracks.setCoverForAlbum(albumKey, true, key);
+    if (key != null) await coverRows.setCoverForAlbum(albumKey, true, key);
   }
 
   /// `rename`, else (other volume, K-05) copy + size check + delete.

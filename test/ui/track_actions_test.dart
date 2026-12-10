@@ -43,6 +43,7 @@ import '../support/fake_backend.dart';
 import '../support/fake_share.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 Track _stub() => const Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: 1, path: '/m/1.mp3', title: 'Song', artist: 'Band', album: null, albumKey: 'k',
@@ -114,7 +115,7 @@ void main() {
       final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
       final marked = rows!.firstWhere((t) => t.title == 'Song 1');
       await tester.runAsync(
-        () => TrackRepository(h.db).setResumePosition(
+        () => TrackWriteRepository(h.db).setResumePosition(
           marked.id,
           const Duration(minutes: 42, seconds: 10).inMilliseconds,
         ),

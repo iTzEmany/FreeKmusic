@@ -12,6 +12,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _NoTags implements TagReader {
   @override
@@ -22,6 +24,8 @@ void main() {
   late Directory tmp;
   late AppDatabase db;
   late TrackRepository tracks;
+  late CoverRowsRepository coverRows;
+  late TrackWriteRepository trackWrites;
   late CoverStore store;
   late ProviderContainer c;
   late CoverOps ops;
@@ -33,9 +37,11 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('cops');
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    coverRows = CoverRowsRepository(db);
+    trackWrites = TrackWriteRepository(db);
     store = CoverStore(Directory(p.join(tmp.path, 'covers')));
     original = (await store.saveFromBytes('alb', [1, 2, 3], 'image/jpeg'))!;
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       for (final i in [1, 2, 3])
         TracksCompanion.insert(
           path: '/m/$i.mp3',
@@ -136,7 +142,7 @@ void main() {
     final id = (await row(1)).id;
     await ops.setTrackCover(id, [1], null);
     final shared = (await row(1)).coverKey!;
-    await tracks.setManualCover((await row(2)).id, shared);
+    await coverRows.setManualCover((await row(2)).id, shared);
     await ops.setTrackCover(id, [2], null);
     expect(store.fileFor(shared), isNotNull);
   });

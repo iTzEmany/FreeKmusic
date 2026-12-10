@@ -5,6 +5,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   final v4 = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
@@ -59,6 +60,7 @@ void main() {
     late AppDatabase db;
     late PlaylistRepository repo;
     late TrackRepository tracks;
+    late TrackWriteRepository trackWrites;
     late int list;
     late List<int> ids;
 
@@ -72,7 +74,8 @@ void main() {
       db = AppDatabase(NativeDatabase.memory());
       repo = PlaylistRepository(db);
       tracks = TrackRepository(db);
-      await tracks.upsertBatch([
+      trackWrites = TrackWriteRepository(db);
+      await trackWrites.upsertBatch([
         for (var i = 0; i < 4; i++)
           TracksCompanion.insert(
               path: '/m/$i.mp3', title: 'T$i', albumKey: 'k', format: 'mp3',

@@ -25,13 +25,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 Future<void> settle() => pumpEventQueue();
 
 /// The shadow row of `youtube:v1` is written asynchronously: wait for it (bounded) instead of assuming it is there.
 Future<Track> waitShadowRow(AppDatabase db) async {
   for (var i = 0; i < 50; i++) {
-    final row = await TrackRepository(db).streamRow('youtube:v1');
+    final row = await StreamRowRepository(db).streamRow('youtube:v1');
     if (row != null) return row;
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
@@ -72,8 +74,8 @@ void main() {
           sizeBytes: 1, mtimeMs: 1, addedAt: 1, durationMs: const Value(200000)));
     }
     ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    preparer = FakeStreamPreparer(TrackRepository(db), dir);
-    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+    preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
+    handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: failures.add,
         history: PlayHistoryRepository(db),
         online: online,
@@ -193,7 +195,7 @@ void main() {
     await listenTo(100);
     backend.stateC.add(BackendState.completed);
     await settle();
-    final row = await TrackRepository(db).streamRow('youtube:v1');
+    final row = await StreamRowRepository(db).streamRow('youtube:v1');
     expect(row!.playCount, 1);
     expect(backend.loaded, isEmpty);
   });
@@ -274,7 +276,7 @@ void main() {
     backend.stateC.add(BackendState.playing);
     await settle();
     await handler.removeTracks({shadow});
-    await TrackRepository(db).deleteTracks([shadow]);
+    await TrackWriteRepository(db).deleteTracks([shadow]);
     expect(online[id]?.trackId, isNull, reason: 'the entry is a stream again');
     final lines = await timingLines(() => listenTo(100));
     expect(lines.where((l) => l.contains('registerPlay failed')), isEmpty);
@@ -290,7 +292,7 @@ void main() {
     await settle();
     final shadow = (await waitShadowRow(db)).id;
     final kept = ids.first;
-    await TrackRepository(db).mergeStreamRow('youtube:v1', kept);
+    await StreamRowRepository(db).mergeStreamRow('youtube:v1', kept);
     expect(online[id]?.trackId, shadow);
     handler.replaceQueueId(QueueId(shadow), QueueId(kept));
     expect(online[id]?.trackId, kept, reason: 'the online entries follow');
@@ -318,7 +320,7 @@ void main() {
     final shadow = (await waitShadowRow(db)).id;
     await handler.playQueue([QueueId(shadow), QueueId(ids[0])], 0);
     await settle();
-    await TrackRepository(db).mergeStreamRow('youtube:v1', ids[1]);
+    await StreamRowRepository(db).mergeStreamRow('youtube:v1', ids[1]);
     handler.replaceQueueId(QueueId(shadow), QueueId(ids[1]));
     expect(handler.queueIds, [ids[1], ids[0]]);
     await handler.skipToNext();
@@ -385,7 +387,7 @@ void main() {
 
   test('a row of kind 2 plays through the preparer with the key of its path', () async {
     final file = File('${dir.path}/x.m4a')..writeAsStringSync('x');
-    final rowId = await TrackRepository(db).upsertStreamRow('youtube:v9', result('v9'), file);
+    final rowId = await StreamRowRepository(db).upsertStreamRow('youtube:v9', result('v9'), file);
     await handler.playQueue([QueueId(rowId)], 0);
     expect(preparer.asked, ['youtube:v9']);
     expect(backend.loaded.single, endsWith('youtube_v9.m4a'));
@@ -536,14 +538,14 @@ void main() {
 
   test('a saved stream row whose video is unavailable is reported gone; unsaved, age-gated or offline ones are not', () async {
     final file = File('${dir.path}/x.m4a')..writeAsStringSync('x');
-    final repo = TrackRepository(db);
-    final rowId = await repo.upsertStreamRow('youtube:v9', result('v9'), file);
+    final streamRows = StreamRowRepository(db);
+    final rowId = await streamRows.upsertStreamRow('youtube:v9', result('v9'), file);
     preparer.failing.add('youtube:v9');
     preparer.failure = const YtException(YtErrorKind.unavailable, 'ERROR: [youtube] v9: Video unavailable');
     await handler.playQueue([QueueId(rowId), QueueId(ids[0])], 0);
     await settle();
     expect(gone, isEmpty, reason: 'a shadow row that is not saved');
-    await repo.setSaved('youtube:v9', true);
+    await streamRows.setSaved('youtube:v9', true);
     await handler.playQueue([QueueId(rowId), QueueId(ids[0])], 0);
     await settle();
     expect(gone.map((t) => t.id), [rowId]);
@@ -596,7 +598,7 @@ void main() {
 
   Future<int> shadowRow(String v) async {
     final file = File('${dir.path}/$v.m4a')..writeAsStringSync('x');
-    final id = await TrackRepository(db).upsertStreamRow('youtube:$v', result(v), file);
+    final id = await StreamRowRepository(db).upsertStreamRow('youtube:$v', result(v), file);
     await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(
         const TracksCompanion(replayGainDb: Value(-6), resumePositionMs: Value(5000), durationMs: Value(200000)));
     return id;
@@ -641,7 +643,7 @@ void main() {
       backend.stateC.add(BackendState.completed);
       await settle();
     }
-    final row = await TrackRepository(db).streamRow('youtube:v1');
+    final row = await StreamRowRepository(db).streamRow('youtube:v1');
     final plays = await db.select(db.plays).get();
     expect(plays.length, 2);
     expect(plays.every((p) => p.trackId == row!.id), isTrue);
@@ -682,7 +684,7 @@ void main() {
     final a = online.register(result('va'));
     await handler.playQueue([a], 0);
     await later();
-    final rowA = (await TrackRepository(db).streamRow('youtube:va'))!.id;
+    final rowA = (await StreamRowRepository(db).streamRow('youtube:va'))!.id;
     expect(rows, [rowA]);
     final b = online.register(result('vb'));
     final gate = preparer.gates['youtube:vb'] = Completer<void>();
@@ -692,7 +694,7 @@ void main() {
     gate.complete();
     await started;
     await later();
-    final rowB = (await TrackRepository(db).streamRow('youtube:vb'))!.id;
+    final rowB = (await StreamRowRepository(db).streamRow('youtube:vb'))!.id;
     expect(rows, [rowA, rowB]);
   });
 

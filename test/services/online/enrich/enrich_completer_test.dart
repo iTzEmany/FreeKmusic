@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/online/enrich/enrich_completer.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart' as parts_lib;
 import 'package:codecore/services/online/enrich/enrich_engine.dart';
 import 'package:codecore/services/online/enrich/enrichment_service.dart';
@@ -451,7 +452,7 @@ void main() {
       () async {
         final id = await track();
         final g = await r.engine.gather(id, {EnrichPart.curio});
-        await r.repo.setCuriosities(id, 'mine\nsrc');
+        await LyricsRepository(r.db).setCuriosities(id, 'mine\nsrc');
         final outs = await r.engine.commit([g]);
         expect(outs.single.out[EnrichPart.curio], PartOutcome.skipped);
         expect((await r.repo.getById(id))!.curiosities, 'mine\nsrc');
@@ -672,7 +673,7 @@ void main() {
       await (r.db.update(r.db.tracks)..where((t) => t.id.equals(id))).write(
         const TracksCompanion(enrichStatus: Value(1)),
       );
-      await r.repo.clearLyrics(id);
+      await LyricsRepository(r.db).clearLyrics(id);
       expect(
         await r.credits.dueTrackIds(_lyrics, DateTime.now()),
         contains(id),
@@ -704,7 +705,7 @@ void main() {
                 syncedNoneAt: const Value(6),
               ),
             );
-        await r.repo.restoreLyrics(id, await r.repo.clearLyrics(id));
+        await LyricsRepository(r.db).restoreLyrics(id, await LyricsRepository(r.db).clearLyrics(id));
         final t = await (r.db.select(
           r.db.tracks,
         )..where((t) => t.id.equals(id))).getSingle();

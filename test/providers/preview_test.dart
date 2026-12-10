@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _ActiveJam extends JamController {
   @override
@@ -59,7 +61,7 @@ void main() {
           ));
     }
     ids = (await db.select(db.tracks).get()).map((t) => t.id).toList();
-    handler = CodecoreAudioHandler(main, PlayQueue(), TrackRepository(db),
+    handler = CodecoreAudioHandler(main, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {});
     c = container();
     c.listen(previewProvider, (_, _) {});

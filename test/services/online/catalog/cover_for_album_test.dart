@@ -15,6 +15,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../../support/enrich_fakes.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
 
 Object _fx(String n) =>
     jsonDecode(File('test/fixtures/deezer/$n.json').readAsStringSync())
@@ -132,6 +133,7 @@ void main() {
     });
     final web = _Web();
     final repo = TrackRepository(db);
+    final coverRows = CoverRowsRepository(db);
     final svcStack = enrichStack(
       db: db,
       tracks: repo,
@@ -151,7 +153,7 @@ void main() {
           path: '/$n.mp3', title: 'Imagine', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
     }
     final a = (await repo.byPath('/a.mp3'))!;
-    await repo.setManualCover(a.id, 'manual:track:1:1');
+    await coverRows.setManualCover(a.id, 'manual:track:1:1');
     expect(await svc.coverForAlbum(a, 'Imagine', 'John Lennon'), isTrue);
     expect((await repo.byPath('/a.mp3'))!.coverKey, 'manual:track:1:1');
     expect((await repo.byPath('/b.mp3'))!.coverKey, CoverStore.coverKeyFor('k'));

@@ -17,7 +17,7 @@ import 'activity_log_providers.dart';
 import 'activity_providers.dart' show ActivityItem, ActivityKind;
 import '../core/platform.dart' show isAndroid;
 import 'backup_providers.dart';
-import 'database_providers.dart' show trackRepositoryProvider;
+import 'database_providers.dart' show coverRowsRepositoryProvider, trackWriteRepositoryProvider;
 import 'enrich_completer_providers.dart';
 import 'jam_providers.dart' show jamProvider;
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
@@ -70,11 +70,12 @@ final enrichCompleterStartProvider = Provider<void>((ref) {
 final mp3LengthFixStartProvider = Provider<void>((ref) {
   Future<void> run() async {
     // Read before any await: the provider may be disposed meanwhile (tests, root rebuild).
-    final tracks = ref.read(trackRepositoryProvider);
+    final writes = ref.read(trackWriteRepositoryProvider);
+    final coverRows = ref.read(coverRowsRepositoryProvider);
     final scanner = ref.read(libraryScannerProvider);
     final prefs = await openSharedPreferences();
-    await Mp3LengthFix(tracks, prefs).runOnce();
-    await SharedCoverFix(tracks, scanner, prefs).runOnce();
+    await Mp3LengthFix(writes, prefs).runOnce();
+    await SharedCoverFix(coverRows, scanner, prefs).runOnce();
   }
 
   ref.listen(scanStateProvider.select((s) => s.running), (was, now) {

@@ -1,7 +1,7 @@
 import 'dart:async';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'dart:io';
 
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/youtube_providers.dart'
     show downloadIndexProvider;
 import 'package:codecore/services/online/ytdlp/download_index.dart';
@@ -37,7 +37,7 @@ void main() {
       final h = await Harness.create(t, radio: true);
       final dir = Directory.systemTemp.createTempSync('np_loading');
       addTearDown(() => dir.deleteSync(recursive: true));
-      final preparer = FakeStreamPreparer(TrackRepository(h.db), dir);
+      final preparer = FakeStreamPreparer(StreamRowRepository(h.db), dir);
       final gate = preparer.gates['youtube:v1'] = Completer<void>();
       h.handler.preparer = preparer;
       await h.pump(

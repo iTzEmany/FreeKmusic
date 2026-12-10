@@ -201,7 +201,7 @@ Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95
 - **Nuovo backend o piattaforma**: implementare `AudioBackend` (+ `GaplessCapable` se supporta il prossimo) e collegarlo in `main.dart`.
 - **Nuovo controllo di sistema**: come `MprisControls`/`SmtcControls`, agganciato in `main.dart` dopo l'handler.
 - **Nuova causa di blocco di Shuffle+**: valore in `ShufflePlusBlock` e regola in `plus_allowed`.
-- **Nuova soglia o impostazione audio**: `AppSettings` + `SettingsStore` + ARB, poi `handler` o controller che la legge.
+- **Nuova soglia o impostazione audio**: `AppSettings` + il codec del dominio in `lib/data/settings/codecs/` (`read` e `encode`: senza, il campo non viene mai salvato) + `SettingsStore` + ARB, poi `handler` o controller che la legge.
 - **Nuovo servizio in background**: provider tenuto vivo da `CodecoreApp`.
 
 ## Trappole

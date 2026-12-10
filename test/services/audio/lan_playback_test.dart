@@ -11,6 +11,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _LogBackend extends FakeBackend {
   final log = <String>[];
@@ -57,7 +59,7 @@ void main() {
     failures = [];
     lanFailed = [];
     queue = PlayQueue();
-    handler = CodecoreAudioHandler(backend, queue, TrackRepository(db),
+    handler = CodecoreAudioHandler(backend, queue, TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: failures.add, online: online)
       ..onLanFailed = (id) => lanFailed.add(id.value);
   });

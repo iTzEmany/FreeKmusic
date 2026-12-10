@@ -30,6 +30,7 @@ import 'package:codecore/services/share/discovery.dart' show Peer;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 String ykey(int i) => 'youtube:${i.toString().padLeft(11, 'a')}';
 
@@ -68,11 +69,13 @@ class _BrokenPlaylists extends PlaylistRepository {
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late StreamRowRepository streamRows;
   late PlaylistRepository playlists;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
     playlists = PlaylistRepository(db);
   });
   tearDown(() => db.close());
@@ -87,6 +90,7 @@ void main() {
         streams: streams,
         pathOfItem: paths,
         tracks: tracks,
+        streamRows: StreamRowRepository(db),
         playlists: playlists,
         resolver: await PlaylistSyncRepository(db).resolver(),
         appendTo: appendTo,
@@ -100,7 +104,7 @@ void main() {
   test('playlist in the sender order with files, saved streams and shadow rows; shadow rows stay out of the library', () async {
     await addFile('/r/a.mp3');
     await addFile('/r/b.mp3');
-    await tracks.ingestStream(streamResultOf(ykey(1), title: 'T'), at: 1, hasFile: (_) => false);
+    await streamRows.ingestStream(streamResultOf(ykey(1), title: 'T'), at: 1, hasFile: (_) => false);
     final id = await write(
       plOf([it(2), st(ykey(1)), st(ykey(2)), it(1)]),
       items: [item(1), item(2)],
@@ -108,9 +112,9 @@ void main() {
       paths: {1: '/r/a.mp3', 2: '/r/b.mp3'},
     );
     expect(await pathsOf(id!), ['/r/b.mp3', 'stream:${ykey(1)}', 'stream:${ykey(2)}', '/r/a.mp3']);
-    final shadow = await tracks.streamRow(ykey(2));
+    final shadow = await streamRows.streamRow(ykey(2));
     expect((shadow!.kind, shadow.saved), (kStreamKind, false));
-    expect((await tracks.streamRow(ykey(1)))!.saved, true);
+    expect((await streamRows.streamRow(ykey(1)))!.saved, true);
   });
 
   test('a taken name becomes «Nome (2)», then «Nome (3)»', () async {
@@ -283,7 +287,7 @@ void main() {
       addTearDown(c2.dispose);
       final rows = <Track>[];
       for (var i = 0; i < 501; i++) {
-        final id = await tracks.ensureStreamRow(streamResultOf(ykey(i), title: 'T$i', artist: 'A', album: '', durationMs: 1000));
+        final id = await streamRows.ensureStreamRow(streamResultOf(ykey(i), title: 'T$i', artist: 'A', album: '', durationMs: 1000));
         if (i == 500) await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(const TracksCompanion(saved: Value(true)));
         rows.add(await (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingle());
       }
@@ -296,8 +300,8 @@ void main() {
     test('shadow stream without a valid playlist is never saved to the library', () async {
       final o = _offer('o1', streams: [stream(ykey(1), shadow: true), stream(ykey(2))]);
       await c.read(shareHubProvider.notifier).accept(o);
-      expect(await tracks.streamRow(ykey(1)), isNull);
-      expect((await tracks.streamRow(ykey(2)))!.saved, true);
+      expect(await streamRows.streamRow(ykey(1)), isNull);
+      expect((await streamRows.streamRow(ykey(2)))!.saved, true);
       expect(await db.visiblePlaylists(), isEmpty);
     });
 
@@ -308,8 +312,8 @@ void main() {
       final lists = await db.visiblePlaylists();
       expect(lists.single.name, 'Mix');
       expect(await pathsOf(lists.single.id), ['stream:${ykey(2)}', 'stream:${ykey(1)}']);
-      expect((await tracks.streamRow(ykey(2)))!.saved, false);
-      expect((await tracks.streamRow(ykey(1)))!.saved, true);
+      expect((await streamRows.streamRow(ykey(2)))!.saved, false);
+      expect((await streamRows.streamRow(ykey(1)))!.saved, true);
     });
   });
 

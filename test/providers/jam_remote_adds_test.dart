@@ -39,6 +39,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
 import '../support/temp_dir.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// A remote guest whose host is the reducer: every command is applied and recorded.
 class _HostedGuest implements RemoteJamGuest {
@@ -142,7 +144,7 @@ void main() {
     final handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
-      TrackRepository(db),
+      TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
     );
     addTearDown(handler.dispose);

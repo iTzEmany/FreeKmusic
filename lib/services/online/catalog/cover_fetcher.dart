@@ -2,12 +2,12 @@ import 'package:dio/dio.dart';
 
 import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/repositories/track_repository.dart';
 import '../../covers/cover_store.dart';
 import 'deezer_client.dart';
 import 'deezer_match.dart';
 import '../net/http_client.dart';
 import 'itunes_client.dart';
+import '../../../data/repositories/cover_rows_repository.dart';
 
 bool _never() => false;
 
@@ -20,7 +20,7 @@ class CoverFetcher {
   CoverFetcher({
     required this.covers,
     required this.web,
-    required this.tracks,
+    required this.coverRows,
     required this.itunes,
     this.deezer,
     this.useDeezer = _never,
@@ -29,7 +29,7 @@ class CoverFetcher {
 
   final CoverStore covers;
   final WebClient web;
-  final TrackRepository tracks;
+  final CoverRowsRepository coverRows;
   final ItunesClient itunes;
   final DeezerClient? deezer;
   final bool Function() useDeezer;
@@ -61,7 +61,7 @@ class CoverFetcher {
       {bool replace = false, CancelToken? cancel}) async {
     final r = await fetch(albumKey, url, replace: replace, cancel: cancel);
     if (r == CoverResult.saved) {
-      await tracks.setCoverForAlbum(albumKey, true, CoverStore.coverKeyFor(albumKey));
+      await coverRows.setCoverForAlbum(albumKey, true, CoverStore.coverKeyFor(albumKey));
     }
     return r;
   }

@@ -14,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   test('timer states', () async {
@@ -21,7 +23,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final handler = CodecoreAudioHandler(
-        FakeBackend(), PlayQueue(), TrackRepository(db),
+        FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {});
     final c = ProviderContainer(overrides: [
       audioHandlerProvider.overrideWithValue(handler),
@@ -58,7 +60,7 @@ void main() {
           addedAt: 1,
         ));
     final backend = FakeBackend();
-    final handler = CodecoreAudioHandler(backend, PlayQueue(), repo,
+    final handler = CodecoreAudioHandler(backend, PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {});
     addTearDown(handler.dispose);
     final c = ProviderContainer(overrides: [

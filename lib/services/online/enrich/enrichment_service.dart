@@ -37,7 +37,7 @@ class EnrichmentService {
     required this.language,
     RateLimiter? limiter,
   }) : _limiter = limiter ?? RateLimiter(),
-       _writer = EnrichWriter(db, tracks);
+       _writer = EnrichWriter(db);
 
   final AppDatabase db;
   final TrackRepository tracks;

@@ -22,7 +22,9 @@ import 'favorite_collections_repository.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_genre_repository.dart';
 import 'track_kinds.dart';
-import 'track_repository.dart';
+import './stream_row_repository.dart';
+import './cover_rows_repository.dart';
+import './track_write_repository.dart';
 
 class MergeReport {
   MergeReport();
@@ -85,7 +87,9 @@ bool _blank(String? s) => s == null || s.trim().isEmpty;
 Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver resolver,
     {Directory? coversDir}) {
   final report = MergeReport();
-  final trackRepo = TrackRepository(db);
+  final streamRows = StreamRowRepository(db);
+  final coverRows = CoverRowsRepository(db);
+  final trackWrites = TrackWriteRepository(db);
   // One entry per missing track, whether it comes from the tracks or from a playlist.
   final missingSeen = <String>{};
   void missing(TrackRef r) {
@@ -109,7 +113,7 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
         // album and dates it with the backup's date (out of «recent»). A merge is a gesture of the user: it counts
         // as now, so it brings back what was removed here. Only a deletion from a clock ahead of this one stops it,
         // and then no row is made nor counted.
-        final done = await trackRepo.ingestStream(
+        final done = await streamRows.ingestStream(
           streamResultOf(
             key,
             title: u.ref.title,
@@ -126,7 +130,7 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
       // A streamed track that is only hearted: its shadow row is made here.
       final id = key == null
           ? resolver.resolve(u.ref)
-          : await _resolveItem(trackRepo, resolver, u.ref);
+          : await _resolveItem(streamRows, resolver, u.ref);
       if (id == null) {
         missing(u.ref);
         continue;
@@ -148,7 +152,7 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
             ? streamAlbumKey(albumArtist: albumArtist, artist: artist, album: album)
             : computeAlbumKey(albumArtist: albumArtist, artist: artist, album: album, directory: p.dirname(t.path));
         // A row with an album pick leaves it behind when the edit moves it to another album.
-        await trackRepo.settleMovedCover(t, newKey);
+        await coverRows.settleMovedCover(t, newKey);
         upd = upd.copyWith(
           title: Value(e.title.trim()),
           artist: Value(artist),
@@ -203,7 +207,7 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
       }
     }
 
-    await trackRepo.setFavoriteMany(newFavorites, true);
+    await trackWrites.setFavoriteMany(newFavorites, true);
 
     final local = await db.select(db.playlists).get();
     final names = {for (final p in local) p.name};
@@ -218,7 +222,7 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
       final ids = <int>[];
       final seen = <int>{};
       for (final ref in pl.items) {
-        final id = await _resolveItem(trackRepo, resolver, ref);
+        final id = await _resolveItem(streamRows, resolver, ref);
         if (id == null) {
           report.playlistItemsSkipped++;
           missing(ref);
@@ -286,7 +290,7 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
 
 /// The local track of a playlist item. A streamed one (D-524) has no file to find: its
 /// shadow row is created here when it is missing.
-Future<int?> _resolveItem(TrackRepository tracks, TrackResolver resolver, TrackRef ref) async {
+Future<int?> _resolveItem(StreamRowRepository tracks, TrackResolver resolver, TrackRef ref) async {
   final key = ref.streamKey;
   if (key == null) return resolver.resolve(ref);
   if (!isStreamKey(key)) {

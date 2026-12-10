@@ -29,6 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// A mono 16-bit WAV of a sine wave, [seconds] long: a real audio file that
 /// every platform decoder reads, small and made on the spot.
@@ -88,7 +90,7 @@ class AppUnderTest {
     final handler = CodecoreAudioHandler(
       CrossfadeEngine(() => JustAudioBackend(withEqualizer: false)),
       PlayQueue(),
-      tracks,
+      tracks, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       history: PlayHistoryRepository(db),
     );

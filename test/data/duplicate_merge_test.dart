@@ -5,6 +5,8 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion _row(
   String path, {
@@ -38,6 +40,8 @@ TracksCompanion _row(
 void main() {
   late AppDatabase db;
   late TrackRepository tracks;
+  late CoverRowsRepository coverRows;
+  late TrackWriteRepository trackWrites;
   late PlaylistRepository playlists;
   late DuplicateRepository repo;
   late int keep, dupA, dupB, other, p1, p2, p3, p4;
@@ -61,9 +65,11 @@ void main() {
   Future<void> build({void Function(String)? onStep}) async {
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
+    coverRows = CoverRowsRepository(db);
+    trackWrites = TrackWriteRepository(db);
     playlists = PlaylistRepository(db);
     repo = DuplicateRepository(db, onStep: onStep);
-    await tracks.upsertBatch([
+    await trackWrites.upsertBatch([
       _row('/keep.flac', plays: 5, lastPlayed: 100, curiosities: 'KEEP'),
       _row('/a.mp3', fav: true, plays: 2, lastPlayed: 300, lyrics: 'from A', curiosities: 'from A'),
       _row('/b.mp3', plays: 1, lastPlayed: 200, lyrics: 'from B', edited: true, title: 'Edited', cover: true),
@@ -129,7 +135,7 @@ void main() {
 
   test('a hand-picked cover of the duplicate keeps its source on the kept track', () async {
     await build();
-    await tracks.setManualCover(dupB, 'manual-b');
+    await coverRows.setManualCover(dupB, 'manual-b');
     await repo.merge(keep, [dupA, dupB]);
     final k = (await tracks.getById(keep))!;
     expect([k.coverKey, k.coverSource], ['manual-b', 2]);
@@ -161,7 +167,7 @@ void main() {
 
   test('keep A, B in a playlist with 5 plays: A takes its place and the plays, B hidden, rows kept (R-352)', () async {
     await build();
-    final b = await tracks.upsertBatch([_row('/solo-b.mp3', title: 'SoloB')]).then((_) => tracks.idForPath('/solo-b.mp3'));
+    final b = await trackWrites.upsertBatch([_row('/solo-b.mp3', title: 'SoloB')]).then((_) => tracks.idForPath('/solo-b.mp3'));
     final a = (await tracks.idForPath('/other.mp3'))!;
     final pl = await playlists.create('Solo');
     await playlists.addTracks(pl, [b!]);

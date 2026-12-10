@@ -18,6 +18,7 @@ import 'enrichment_proposal.dart';
 import '../catalog/lrclib_client.dart' show LyricsResult;
 import '../search/query_cleaner.dart' show isGenericArtist;
 import '../../../core/artist_key.dart';
+import '../../../data/repositories/cover_rows_repository.dart';
 
 /// One track's commit in flight: the row and `track_enrich` read once, and
 /// what the parts decided on the way.
@@ -64,10 +65,11 @@ class EnrichCommitter {
     this.credits,
     this.curiosities,
     this.onSure,
-  });
+  }) : coverRows = CoverRowsRepository(db);
 
   final AppDatabase db;
   final TrackRepository tracks;
+  final CoverRowsRepository coverRows;
   final EnrichWriter _writer;
   final CreditsEnricher? credits;
   final CuriosityService? curiosities;
@@ -193,7 +195,7 @@ class EnrichCommitter {
         !f.hasOwnCover &&
         f.coverSource == 0;
     if (saved) {
-      await tracks.setCoverForAlbum(
+      await coverRows.setCoverForAlbum(
         albumKey,
         true,
         CoverStore.coverKeyFor(albumKey),

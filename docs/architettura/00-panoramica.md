@@ -40,7 +40,7 @@ Esempi: `core/online/yt_types.dart` (tipi di youtube_service: `YtResult`, `Downl
 | `tools/` | Fuori dall'app: `report-worker/` (Cloudflare Worker delle segnalazioni anonime, test con `node --test`) |
 | `docs/site/` | Pagina di condivisione su GitHub Pages (fase 145): decodifica il frammento del link nel browser, nessun dato in rete; test con `node --test test/site/` |
 | `lib/core/` | Utilità senza stato di app, `theme/`, `text/`, `online/yt_types.dart`: `app_log`, `clock` (`nowMs()`, `nowMsOverride`), `constants` (`kEnableYoutube`), `paths`, `platform` (`isAndroid`, `isDesktop`), `storage_volumes` (volumi SD, `effectiveLocation`), `artist_key`, `text_utils` (`songKey`), `share/track_ref` (`TrackRef.tryParse`), `memory_budget`, `network_kind`, `system_volume`, `uuid`, `playlist_order` |
-| `lib/data/db/` | drift: `tables.dart`, `app_database.dart` (`kSchemaVersion`, migrazioni) |
+| `lib/data/db/` | drift: `tables.dart` (barrel) e `tables/<area>.dart`, `app_database.dart` (`kSchemaVersion`, migrazioni) |
 | `lib/data/repositories/` | Query e scritture sul DB (`TrackRepository`, `PlaylistRepository`, ...). Espongono `Stream` drift |
 | `lib/data/settings/` | `SettingsStore` (SharedPreferences), `AppSettings`, segreti Jam |
 | `lib/services/` | Logica senza UI: `audio`, `scanner`, `tags`, `import`, `backup`, `online` (`catalog/`, `ytdlp/`, `enrich/`, `search/`, `net/`), `stream`, `recognition`, `shuffle_plus`, `jam`, `share`, `radio`, `podcast`, `releases`, `lyrics`, `daylist`, `memory`, `android`, `karaoke_video` |
@@ -201,7 +201,7 @@ Soglia: ultima pubblicazione oltre 18 mesi fa. Tenuti perché funzionano, non ha
 Aggiungere una funzione, dall'alto al basso:
 
 1. **Decisione**: leggere `../decisioni.md` prima di toccare un comportamento che sembra un bug. Annotare la nuova decisione `D-xxx`.
-2. **Dati**: se serve una colonna/tabella, `tables.dart` + salto di `kSchemaVersion` + passo `if (from < N)` in `onUpgrade` + `dart run build_runner build --delete-conflicting-outputs`.
+2. **Dati**: se serve una colonna/tabella, `lib/data/db/tables/<area>.dart` + salto di `kSchemaVersion` + passo `if (from < N)` in `onUpgrade` + `dart run build_runner build --delete-conflicting-outputs`.
 3. **Repository** in `lib/data/repositories/` con metodi `Future` e `Stream`.
 4. **Servizio** in `lib/services/<area>/` per la logica; niente import di `ui`.
 5. **Provider** in `lib/providers/`; se è un servizio in background, avviarlo da `CodecoreApp`.

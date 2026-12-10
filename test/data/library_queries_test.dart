@@ -4,6 +4,8 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion t(String path, String album, String artist, String key,
         {int? track, String? albumArtist}) =>
@@ -28,7 +30,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     q = LibraryQueries(db);
-    await TrackRepository(db).upsertBatch([
+    await TrackWriteRepository(db).upsertBatch([
       t('/1', 'Greatest Hits', 'Queen', 'queen|greatest hits', track: 2),
       t('/2', 'Greatest Hits', 'Queen', 'queen|greatest hits', track: 1),
       t('/3', 'Greatest Hits', 'ABBA', 'abba|greatest hits'),
@@ -40,10 +42,11 @@ void main() {
 
   test('watchCount leaves out missing and hidden tracks, also for favourites', () async {
     final repo = TrackRepository(db);
+    final trackWrites = TrackWriteRepository(db);
     final ids = [for (final p in ['/1', '/2', '/3']) (await repo.byPath(p))!.id];
-    await repo.setFavoriteMany(ids, true);
-    await repo.markMissing({'/1'}, true);
-    await repo.setIgnored({ids[1]}, true);
+    await trackWrites.setFavoriteMany(ids, true);
+    await trackWrites.markMissing({'/1'}, true);
+    await trackWrites.setIgnored({ids[1]}, true);
     expect(await repo.watchCount().first, 3);
     expect(await repo.watchCount(favoritesOnly: true).first, 1);
   });
@@ -69,7 +72,7 @@ void main() {
   });
 
   test('today: the album page lists only library rows (files and saved streams), never unsaved shadow rows', () async {
-    final repo = TrackRepository(db);
+    final streamRows = StreamRowRepository(db);
     const key = 'queen|greatest hits';
     Future<void> stream(String id, {required bool saved}) async {
       final rowId = await db.into(db.tracks).insert(TracksCompanion.insert(
@@ -84,7 +87,7 @@ void main() {
             album: const Value('Greatest Hits'),
             artist: const Value('Queen'),
           ));
-      if (saved) await repo.setSaved('youtube:$id', true);
+      if (saved) await streamRows.setSaved('youtube:$id', true);
       expect(rowId, isPositive);
     }
 

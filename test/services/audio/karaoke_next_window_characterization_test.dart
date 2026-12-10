@@ -17,6 +17,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -40,7 +42,7 @@ void main() {
   group('karaokeChanged', () {
     late CodecoreAudioHandler handler;
     setUp(() {
-      handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), onError: (_) {});
+      handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     });
     tearDown(() => handler.dispose());
 

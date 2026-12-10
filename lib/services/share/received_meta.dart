@@ -9,6 +9,9 @@ import '../../core/online/yt_types.dart' show YtResult;
 import '../../data/repositories/stream_key.dart' show streamResultOf;
 import 'offers.dart' show StreamOffer;
 import '../../data/sync/track_meta.dart';
+import '../../data/repositories/track_write_repository.dart';
+import '../../data/repositories/cover_rows_repository.dart';
+import '../../data/repositories/stream_row_repository.dart';
 
 typedef ReceivedCover = ({Uint8List bytes, String mime});
 
@@ -16,6 +19,8 @@ typedef ReceivedCover = ({Uint8List bytes, String mime});
 /// Never throws: a failure is logged and the file stays as the scan made it.
 Future<void> applyReceivedPackage(
   TrackRepository tracks,
+  TrackWriteRepository writes,
+  CoverRowsRepository coverRows,
   CoverStore covers,
   String path,
   TrackMeta? meta, {
@@ -30,12 +35,12 @@ Future<void> applyReceivedPackage(
     }
     final albumKey = meta == null
         ? row.albumKey
-        : await tracks.applyReceivedMeta(row.id, meta) ?? row.albumKey;
+        : await writes.applyReceivedMeta(row.id, meta) ?? row.albumKey;
     if (meta != null && credits != null) await credits.saveIfNone(row.id, meta.credits, meta.details);
     final cover = fetchCover == null ? null : await fetchCover();
     if (cover == null) return;
     final key = await covers.saveFromBytes(albumKey, cover.bytes, cover.mime);
-    if (key != null) await tracks.setCoverForAlbum(albumKey, true, key);
+    if (key != null) await coverRows.setCoverForAlbum(albumKey, true, key);
   } on Object catch (e, st) {
     AppLog.w('received metadata not applied: $path', e, st);
   }
@@ -44,7 +49,7 @@ Future<void> applyReceivedPackage(
 /// Saves each offered stream as a «saved in streaming» row (D-674), skipping the ones
 /// [hasFile] says are already on the device. Returns how many were saved. Never throws.
 Future<int> saveReceivedStreams(
-  TrackRepository tracks,
+  StreamRowRepository tracks,
   List<StreamOffer> streams, {
   required bool Function(YtResult) hasFile,
   CreditsRepository? credits,

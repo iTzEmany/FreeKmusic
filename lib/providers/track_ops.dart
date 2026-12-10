@@ -21,6 +21,10 @@ import 'player_streams.dart' show PlayContext;
 import 'list_shuffle_providers.dart' show libraryListKey;
 import 'settings_providers.dart';
 import 'translation_providers.dart';
+import '../data/repositories/track_write_repository.dart';
+import '../data/repositories/lyrics_repository.dart';
+import '../data/repositories/stream_row_repository.dart';
+import '../data/repositories/cover_rows_repository.dart';
 
 /// What the UI does to library tracks: writes that used to be spread over
 /// widgets via the repositories. Streams stay in their own providers.
@@ -30,6 +34,10 @@ class TrackOps {
   final Ref _ref;
 
   TrackRepository get _repo => _ref.read(trackRepositoryProvider);
+  TrackWriteRepository get _writes => _ref.read(trackWriteRepositoryProvider);
+  LyricsRepository get _lyrics => _ref.read(lyricsRepositoryProvider);
+  StreamRowRepository get _streams => _ref.read(streamRowRepositoryProvider);
+  CoverRowsRepository get _covers => _ref.read(coverRowsRepositoryProvider);
 
   /// Favourite for all [tracks] (or off, when they all are already). Touches
   /// only the ones that change; [undo] puts those back.
@@ -40,11 +48,11 @@ class TrackOps {
       for (final t in tracks)
         if (t.isFavorite != added) t.id,
     ];
-    await _repo.setFavoriteMany(changed, added);
+    await _writes.setFavoriteMany(changed, added);
     return (
       count: changed.length,
       added: added,
-      undo: () => _repo.setFavoriteMany(changed, !added),
+      undo: () => _writes.setFavoriteMany(changed, !added),
     );
   }
 
@@ -55,8 +63,8 @@ class TrackOps {
     final fresh = await _repo.getById(id);
     if (fresh == null) return null;
     final previous = fresh.isFavorite;
-    await _repo.setFavorite(id, !previous);
-    return (added: !previous, undo: () => _repo.setFavorite(id, previous));
+    await _writes.setFavorite(id, !previous);
+    return (added: !previous, undo: () => _writes.setFavorite(id, previous));
   }
 
   /// «Preferito» of an online result (D-781): saves it as a streamed row without a file, then flips the
@@ -86,7 +94,7 @@ class TrackOps {
       for (final t in await _repo.getByIds(ids))
         if (!t.isFavorite) t.id,
     ];
-    await _repo.setFavoriteMany(changed, true);
+    await _writes.setFavoriteMany(changed, true);
     return changed.length;
   }
 
@@ -96,7 +104,7 @@ class TrackOps {
     String? synced,
     bool byUser = false,
   }) async {
-    await _repo.setLyrics(id, plain: plain, synced: synced, byUser: byUser);
+    await _lyrics.setLyrics(id, plain: plain, synced: synced, byUser: byUser);
     // A text from a search is no longer one the user typed, and a
     // transliteration typed for the old text no longer fits.
     await _ref.read(handWrittenLyricsProvider.notifier).set(id, false);
@@ -108,7 +116,7 @@ class TrackOps {
   Future<bool?> saveLyricsText(int id, String raw) async {
     final parsed = lyricsFromText(raw);
     if (parsed.plain == null && parsed.synced == null) return null;
-    await _repo.setLyrics(
+    await _lyrics.setLyrics(
       id,
       plain: parsed.plain,
       synced: parsed.synced,
@@ -139,7 +147,7 @@ class TrackOps {
     final wasUnsynced = _ref.read(unsyncedLyricsProvider).contains(id);
     final wasHandWritten = _ref.read(handWrittenLyricsProvider).contains(id);
     final manualBefore = _ref.read(manualRomanizationProvider)[id];
-    final snapshot = await _repo.clearLyrics(id);
+    final snapshot = await _lyrics.clearLyrics(id);
     await unsynced.setSynced(id, true);
     await handWritten.set(id, false);
     await manual.setText(id, null);
@@ -149,7 +157,7 @@ class TrackOps {
     }
     return () async {
       try {
-        await _repo.restoreLyrics(id, snapshot);
+        await _lyrics.restoreLyrics(id, snapshot);
         if (wasUnsynced) await unsynced.setSynced(id, false);
         if (wasHandWritten) await handWritten.set(id, true);
         if (manualBefore != null) await manual.setText(id, manualBefore);
@@ -160,7 +168,7 @@ class TrackOps {
   }
 
   Future<void> setIgnored(Set<int> ids, bool value) =>
-      _repo.setIgnored(ids, value);
+      _writes.setIgnored(ids, value);
 
   /// «Rimuovi dalla libreria» of saved streamed rows: they stay in playlists and history. Returns how many left.
   Future<int> removeSavedStreams(List<Track> rows) async {
@@ -169,18 +177,18 @@ class TrackOps {
       final key = keyOfStreamPath(t.path);
       if (t.kind == kStreamKind && t.saved && key != null) keys.add(key);
     }
-    return _repo.unsaveMany(keys);
+    return _streams.unsaveMany(keys);
   }
 
-  Future<void> deleteTrack(int id) => _repo.deleteTrack(id);
+  Future<void> deleteTrack(int id) => _writes.deleteTrack(id);
 
   /// Drops library rows whose file is gone; returns how many went.
-  Future<int> deleteMissing(List<int> ids) => _repo.deleteMissingTracks(ids);
+  Future<int> deleteMissing(List<int> ids) => _writes.deleteMissingTracks(ids);
 
-  Future<void> resetCovers() => _repo.resetCovers();
+  Future<void> resetCovers() => _covers.resetCovers();
 
   Future<void> setResumePosition(int id, int? ms) =>
-      _repo.setResumePosition(id, ms);
+      _writes.setResumePosition(id, ms);
 
   /// «Cronologia» wiped; returns how many plays went.
   Future<int> clearHistory() =>

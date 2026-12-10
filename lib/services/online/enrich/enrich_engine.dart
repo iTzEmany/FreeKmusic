@@ -59,7 +59,7 @@ class EnrichEngine {
     this.onSure,
     RateLimiter? limiter,
   }) : limiter = limiter ?? RateLimiter(),
-       _writer = EnrichWriter(db, tracks) {
+       _writer = EnrichWriter(db) {
     _committer = EnrichCommitter(
       db,
       tracks,

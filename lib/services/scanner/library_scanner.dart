@@ -7,10 +7,11 @@ import 'package:path/path.dart' as p;
 import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
 import '../../core/tags/tag_reader.dart';
 import 'file_name_tags.dart';
+import '../../data/repositories/track_write_repository.dart';
+import '../../data/repositories/cover_rows_repository.dart';
 
 const audioExtensions = {
   'mp3',
@@ -56,13 +57,15 @@ class _Found {
 class LibraryScanner {
   LibraryScanner(
     this._tags,
-    this._tracks,
+    this._writes,
     this._covers, {
+    required this.coverRows,
     this.useIsolate = true,
   });
 
   final TagReader _tags;
-  final TrackRepository _tracks;
+  final TrackWriteRepository _writes;
+  final CoverRowsRepository coverRows;
   final CoverStore _covers;
   final bool useIsolate;
 
@@ -116,7 +119,7 @@ class LibraryScanner {
     List<_Found> found, {
     required bool markMissing,
   }) async* {
-    final index = await _tracks.fileIndexForFolder(folder.id);
+    final index = await _writes.fileIndexForFolder(folder.id);
     final changed = found.where((f) {
       final old = index[f.path];
       return old == null || old.size != f.size || old.mtime != f.mtime;
@@ -149,7 +152,7 @@ class LibraryScanner {
       }
       done = end;
       if (pending.length >= _flushAt) {
-        await _tracks.upsertBatch(List.of(pending), genresByPath: Map.of(pendingGenres));
+        await _writes.upsertBatch(List.of(pending), genresByPath: Map.of(pendingGenres));
         pending.clear();
         pendingGenres.clear();
       }
@@ -159,7 +162,7 @@ class LibraryScanner {
         currentPath: batch.last.path,
       );
     }
-    if (pending.isNotEmpty) await _tracks.upsertBatch(pending, genresByPath: pendingGenres);
+    if (pending.isNotEmpty) await _writes.upsertBatch(pending, genresByPath: pendingGenres);
 
     if (!markMissing) {
       yield ScanProgress(done: done, total: changed.length, finished: true);
@@ -167,11 +170,11 @@ class LibraryScanner {
     }
     final seen = {for (final f in found) f.path};
     final gone = index.keys.where((k) => !seen.contains(k)).toSet();
-    await _tracks.markMissing(gone, true);
-    final back = (await _tracks.missingPathsForFolder(folder.id))
+    await _writes.markMissing(gone, true);
+    final back = (await _writes.missingPathsForFolder(folder.id))
         .where(seen.contains)
         .toSet();
-    await _tracks.markMissing(back, false);
+    await _writes.markMissing(back, false);
     yield ScanProgress(done: done, total: changed.length, finished: true);
   }
 
@@ -247,10 +250,10 @@ class LibraryScanner {
   }
 
   Future<({String? key, int source})> _albumCover(String albumKey, String path, TagInfo t) async {
-    final manual = await _tracks.albumManualRow(albumKey);
+    final manual = await coverRows.albumManualRow(albumKey);
     if (manual?.coverKey != null) return (key: manual!.coverKey, source: 1);
     final key = await _resolveCover(albumKey, path, t);
-    if (key != null && key == CoverStore.coverKeyFor(albumKey)) await _tracks.setCoverForAlbum(albumKey, true, key);
+    if (key != null && key == CoverStore.coverKeyFor(albumKey)) await coverRows.setCoverForAlbum(albumKey, true, key);
     return (key: key, source: 0);
   }
 

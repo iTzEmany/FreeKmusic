@@ -30,6 +30,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
 import '../support/temp_dir.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 final _host = JamHost(deviceId: 'me', deviceName: 'PC');
 
@@ -68,7 +70,7 @@ void main() {
     addTearDown(db.close);
     backend = FakeBackend();
     handler = CodecoreAudioHandler(
-        backend, PlayQueue(), TrackRepository(db), onError: (_) {});
+        backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     ids = [
       for (var i = 0; i < 4; i++)

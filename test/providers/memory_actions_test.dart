@@ -1,7 +1,7 @@
 import 'dart:io';
 
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/memory_providers.dart';
@@ -26,7 +26,7 @@ class _RecordingCache extends StreamCache {
 }
 
 class _Queued extends FakeStreamPreparer {
-  _Queued(AppDatabase db, this.keys) : super(TrackRepository(db), Directory.systemTemp);
+  _Queued(AppDatabase db, this.keys) : super(StreamRowRepository(db), Directory.systemTemp);
   final Set<String> keys;
   @override
   Set<String> get queuedKeys => keys;

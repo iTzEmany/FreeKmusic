@@ -28,6 +28,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/fake_backend.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Plain `test`s: the providers' streams need the real zone (not a widget test's fake time).
 class _T {
@@ -72,7 +74,7 @@ class _H {
     final handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
-      TrackRepository(db),
+      TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
     );
     return _H(db, handler, await SettingsStore.open());

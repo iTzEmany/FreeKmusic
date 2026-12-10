@@ -30,6 +30,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 final _update = Platform.environment['UPDATE_GOLDENS'] == '1';
 
@@ -94,7 +96,7 @@ void main() {
   late List<PlaybackFailure> failures;
 
   CodecoreAudioHandler make({OnlineEntries? online, FakeStreamPreparer? preparer}) =>
-      CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+      CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
           onError: failures.add, online: online, preparer: preparer);
 
   setUp(() async {
@@ -144,7 +146,7 @@ void main() {
 
   test('url error: a streamed entry whose address fails, then the next track', () async {
     final online = OnlineEntries();
-    final preparer = FakeStreamPreparer(TrackRepository(db), dir);
+    final preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
     final bad = Uri.parse('https://rr1.googlevideo.com/bad');
     preparer.urls['youtube:v1'] = (bad, const {});
     backend.failing.add(bad.toString());

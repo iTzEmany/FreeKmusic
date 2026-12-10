@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../core/platform.dart';
-import '../data/repositories/track_repository.dart';
 import '../data/repositories/track_kinds.dart';
 import '../services/audio/codecore_audio_handler.dart' show CodecoreAudioHandler;
 import '../services/audio/playable_finder.dart' show playableAmong;
@@ -23,6 +22,7 @@ import 'shuffle_plus_providers.dart' show networkProbeProvider;
 import 'player_streams.dart' show audioHandlerProvider, currentShadowRowProvider, currentTrackProvider, onlineEntriesProvider, queueProvider;
 import 'offline_lookup_provider.dart';
 import 'youtube_providers.dart';
+import '../data/repositories/stream_row_repository.dart';
 
 /// Opened once in main (45.4); the limit follows the settings from 45.6.
 final streamCacheProvider = Provider<StreamCache>((ref) =>
@@ -37,14 +37,14 @@ final streamCacheUsedProvider = FutureProvider.autoDispose<int>((ref) async {
 /// «Svuota»: empties the cache but for the [keep] keys (current track and
 /// queue: the player still resolves them); then drops the shadow rows with no
 /// plays that are left (rows with plays stay, D-81).
-Future<void> clearStreamCache(StreamCache cache, TrackRepository tracks, {Set<String> keep = const {}}) async {
+Future<void> clearStreamCache(StreamCache cache, StreamRowRepository streamRows, {Set<String> keep = const {}}) async {
   await cache.clear(keep: keep);
-  await tracks.deleteUnplayedStreamRows(keepKeys: keep);
+  await streamRows.deleteUnplayedStreamRows(keepKeys: keep);
 }
 
 /// [clearStreamCache] with the app's cache and tracks, for the settings tile.
 final clearStreamCacheProvider = Provider<Future<void> Function(Set<String> keep)>((ref) =>
-    (keep) => clearStreamCache(ref.read(streamCacheProvider), ref.read(trackRepositoryProvider), keep: keep));
+    (keep) => clearStreamCache(ref.read(streamCacheProvider), ref.read(streamRowRepositoryProvider), keep: keep));
 
 void _applyLimit(StreamCache cache, int mb, void Function() done) {
   cache.limitBytes = mb * 1024 * 1024;
@@ -55,12 +55,12 @@ void _applyLimit(StreamCache cache, int mb, void Function() done) {
 final streamPreparerProvider = Provider<StreamPreparer>((ref) {
   final cache = ref.watch(streamCacheProvider);
   void used() => ref.invalidate(streamCacheUsedProvider);
-  cache.keepLonger = ref.read(trackRepositoryProvider).favoriteStreamKeys;
+  cache.keepLonger = ref.read(streamRowRepositoryProvider).favoriteStreamKeys;
   _applyLimit(cache, ref.read(settingsProvider).streamCacheMb, used);
   ref.listen(settingsProvider.select((s) => s.streamCacheMb), (_, mb) => _applyLimit(cache, mb, used));
   final preparer = StreamPreparer(
     cache: ref.watch(streamCacheProvider),
-    tracks: ref.watch(trackRepositoryProvider),
+    streamRows: ref.watch(streamRowRepositoryProvider),
     youtube: ref.watch(youtubeServiceProvider),
     offlineFile: ref.watch(offlineStoreLookupProvider)?.fileFor,
     isMetered: () async => (await ref.read(networkProbeProvider).current()).metered,
@@ -113,6 +113,8 @@ final streamEnrichTriggerProvider = Provider<StreamEnrichTrigger>((ref) {
 final streamPromoterProvider = Provider<StreamPromoter>((ref) => StreamPromoter(
       cache: ref.watch(streamCacheProvider),
       tracks: ref.watch(trackRepositoryProvider),
+      streamRows: ref.watch(streamRowRepositoryProvider),
+      coverRows: ref.watch(coverRowsRepositoryProvider),
       covers: ref.watch(coverStoreProvider),
       offlineFile: ref.watch(offlineStoreLookupProvider)?.fileFor,
       offlineRemove: ref.watch(offlineStoreLookupProvider)?.remove,

@@ -16,6 +16,7 @@ import '../core/audio/queue_id.dart';
 final freeSpaceServiceProvider = FutureProvider<FreeSpaceService>(
   (ref) async => FreeSpaceService(
     tracks: ref.watch(trackRepositoryProvider),
+    streamRows: ref.watch(streamRowRepositoryProvider),
     index: await ref.watch(downloadIndexProvider.future),
     platform: isAndroid ? deleteWithSystemDialog : null,
     // The entry now playing keeps its negative id after a download: its row is the one bound to it.

@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 class _Jam extends JamController {
   @override
@@ -47,7 +49,7 @@ void main() {
     final store = SettingsStore(await SharedPreferences.getInstance());
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), onError: (_) {});
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     c = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(store),

@@ -17,6 +17,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_equalizer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Lets every pending async step run, without waiting on the wall clock.
 Future<void> settle() => pumpEventQueue();
@@ -33,7 +35,7 @@ void main() {
     backend = FakeBackend();
     eq = withEq ?? FakeEq();
     if (!noEq) backend.equalizer = eq;
-    final handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db),
+    final handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {});
     final container = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(store),

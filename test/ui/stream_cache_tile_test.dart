@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/core/online/yt_types.dart';
@@ -13,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 void main() {
   testWidgets('slider 256 MB-8 GB (default 1 GB), used space, new limit saved on release', (tester) async {
@@ -38,7 +38,7 @@ void main() {
 
   test('Svuota: cache empty but the current track; unplayed shadow rows go, played ones stay', () async {
     final db = AppDatabase(NativeDatabase.memory());
-    final tracks = TrackRepository(db);
+    final streamRows = StreamRowRepository(db);
     final tmp = await Directory.systemTemp.createTemp('sct');
     addTearDown(() => tmp.delete(recursive: true));
     final cache = StreamCache(Directory('${tmp.path}/c'), limitBytes: 1 << 30, freeSpace: () async => null);
@@ -47,11 +47,11 @@ void main() {
     final ids = <String, int>{};
     for (final k in ['youtube:a', 'youtube:played', 'youtube:now', 'youtube:queued']) {
       final part = File('${tmp.path}/${k.replaceAll(':', '_')}.m4a.part')..writeAsBytesSync([1, 2, 3]);
-      ids[k] = await tracks.upsertStreamRow(k, r, await cache.put(k, part));
+      ids[k] = await streamRows.upsertStreamRow(k, r, await cache.put(k, part));
     }
     await db.into(db.plays).insert(PlaysCompanion.insert(trackId: ids['youtube:played']!, playedAt: 1));
 
-    await clearStreamCache(cache, tracks, keep: {'youtube:now', 'youtube:queued'});
+    await clearStreamCache(cache, streamRows, keep: {'youtube:now', 'youtube:queued'});
 
     expect(await cache.fileFor('youtube:now'), isNotNull);
     expect(await cache.fileFor('youtube:a'), isNull);

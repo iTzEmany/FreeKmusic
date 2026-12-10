@@ -19,6 +19,8 @@ import '../../data/settings/settings_store.dart';
 import '../covers/cover_store.dart';
 import '../scanner/library_scanner.dart';
 import '../tags/audio_metadata_tag_reader.dart';
+import '../../data/repositories/track_write_repository.dart';
+import '../../data/repositories/cover_rows_repository.dart';
 
 /// True only in builds made by `scripts/perf_device.py`
 /// (`--dart-define=CODECORE_PERF=true`), installed as the separate app
@@ -124,7 +126,7 @@ class PerfProbe {
       final folder = await folders.add(music.path);
       final watch = Stopwatch()..start();
       final tracks = TrackRepository(db);
-      await for (final _ in LibraryScanner(const AudioMetadataTagReader(), tracks, covers)
+      await for (final _ in LibraryScanner(const AudioMetadataTagReader(), TrackWriteRepository(db), covers, coverRows: CoverRowsRepository(db))
           .scan(folder)) {}
       final n = await tracks.countAll();
       _log({'event': 'scan', 'tracks': n, 'ms': watch.elapsedMilliseconds});

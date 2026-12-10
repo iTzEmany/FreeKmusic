@@ -8,6 +8,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 void main() {
   test('rotateQueueFromCurrent keeps every track, starting at the current', () {
@@ -24,7 +26,7 @@ void main() {
     addTearDown(db.close);
     final repo = TrackRepository(db);
     final handler =
-        CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo, onError: (_) {});
+        CodecoreAudioHandler(FakeBackend(), PlayQueue(), repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
     addTearDown(handler.dispose);
     final ids = [
       for (var i = 0; i < 4; i++)

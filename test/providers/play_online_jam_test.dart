@@ -22,6 +22,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
 
@@ -45,10 +47,10 @@ void main() {
     handler = CodecoreAudioHandler(
       FakeBackend(),
       PlayQueue(),
-      repo,
+      repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       online: online,
-      preparer: FakeStreamPreparer(repo, Directory.systemTemp.createTempSync('play_online')),
+      preparer: FakeStreamPreparer(StreamRowRepository(db), Directory.systemTemp.createTempSync('play_online')),
     );
     ids = [
       for (final n in ['a', 'b'])
@@ -176,7 +178,7 @@ void main() {
 
   test('a Jam entry (own add and own fetch) waits for the file through ready(), never an address (R-83)', () async {
     final dir = Directory.systemTemp.createTempSync('jam_ready');
-    final prep = _UrlTrapPreparer(TrackRepository(db), dir);
+    final prep = _UrlTrapPreparer(StreamRowRepository(db), dir);
     final fetched = await jamFetchByVideoId(
         const JamItem(
             id: 1, ownerDeviceId: 'o', title: 'Tv', ext: 'm4a', ref: 'yt:youtube:v', videoId: 'v'),

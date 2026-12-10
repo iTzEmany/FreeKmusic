@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/services/offline/offline_store.dart';
 import 'package:codecore/services/online/ytdlp/youtube_service.dart';
@@ -16,11 +15,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/delete_dir.dart';
 import '../../support/wait_until.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 
 /// Writes a file per download; each one ends when its gate is opened.
 /// streamRow waits for [gate], so a ready() on a cached file stays in flight.
-class _SlowTracks extends TrackRepository {
-  _SlowTracks(super.db);
+class _SlowStreams extends StreamRowRepository {
+  _SlowStreams(super.db);
   final gate = Completer<void>();
   @override
   Future<Track?> streamRow(String key) => gate.future.then((_) => super.streamRow(key));
@@ -115,7 +115,7 @@ Future<void> _quiet() => Future<void>.delayed(const Duration(milliseconds: 40));
 void main() {
   late Directory root;
   late AppDatabase db;
-  late TrackRepository tracks;
+  late StreamRowRepository streamRows;
   late StreamCache cache;
   late _Yt yt;
   var metered = false;
@@ -139,7 +139,7 @@ void main() {
         startTimeout: startTimeout,
         ageSearchTimeout: ageSearchTimeout,
         cache: cache,
-        tracks: tracks,
+        streamRows: streamRows,
         youtube: yt,
         isMetered: () async => metered,
         prefetchOnMetered: () => onMobile,
@@ -155,7 +155,7 @@ void main() {
   setUp(() async {
     root = await Directory.systemTemp.createTemp('preparer');
     db = AppDatabase(NativeDatabase.memory());
-    tracks = TrackRepository(db);
+    streamRows = StreamRowRepository(db);
     cache = StreamCache(Directory(p.join(root.path, 'c')), freeSpace: () async => null);
     await cache.open();
     yt = _Yt();
@@ -199,7 +199,7 @@ void main() {
     prep.dispose();
     prep = StreamPreparer(
       cache: cache,
-      tracks: tracks,
+      streamRows: streamRows,
       youtube: yt,
       isMetered: () async => false,
       offlineFile: store.fileFor,
@@ -224,18 +224,18 @@ void main() {
     final (store, offDir) = await offlineWith('abcdefghijk', [1, 2]);
     await cache.put('youtube:abcdefghijk', File(p.join(root.path, 'c.m4a.part'))..writeAsBytesSync([3, 4, 5]));
     prep.dispose();
-    prep = StreamPreparer(cache: cache, tracks: tracks, youtube: yt, isMetered: () async => false, offlineFile: store.fileFor);
+    prep = StreamPreparer(cache: cache, streamRows: streamRows, youtube: yt, isMetered: () async => false, offlineFile: store.fileFor);
     expect((await prep.cachedFile('youtube:abcdefghijk', _r('abcdefghijk')))?.path, startsWith(offDir.path));
     prep.dispose();
     prep = StreamPreparer(
-        cache: cache, tracks: tracks, youtube: yt, isMetered: () async => false, offlineFile: (_) => throw StateError('db'));
+        cache: cache, streamRows: streamRows, youtube: yt, isMetered: () async => false, offlineFile: (_) => throw StateError('db'));
     expect((await prep.cachedFile('youtube:abcdefghijk', _r('abcdefghijk')))?.path, startsWith(cache.dir.path));
   });
 
   test('175.4: an Offline file stops the prefetch of its key', () async {
     final (store, _) = await offlineWith('aaaaaaaaaaa', [1]);
     prep.dispose();
-    prep = StreamPreparer(cache: cache, tracks: tracks, youtube: yt, isMetered: () async => false, offlineFile: store.fileFor);
+    prep = StreamPreparer(cache: cache, streamRows: streamRows, youtube: yt, isMetered: () async => false, offlineFile: store.fileFor);
     prep.setQueue([_i('aaaaaaaaaaa'), _i('b')]);
     await waitUntil(() => yt.started.contains('b'));
     await _quiet();
@@ -317,7 +317,7 @@ void main() {
     yt.autoFinish = true;
     final f = await prep.ready('youtube:z', _r('z'));
     expect(p.basename(f.path), 'youtube_z.m4a');
-    expect(await tracks.streamRow('youtube:z'), isNotNull);
+    expect(await streamRows.streamRow('youtube:z'), isNotNull);
   });
 
   test('a download failing twice: one retry, then ready throws', () async {
@@ -339,7 +339,7 @@ void main() {
       final f = await prep.ready('youtube:age', song('age', 200));
       expect(yt.started, ['age', 'sub']);
       expect(p.basename(f.path), 'youtube_age.m4a');
-      expect(await tracks.streamRow('youtube:age'), isNotNull);
+      expect(await streamRows.streamRow('youtube:age'), isNotNull);
     });
 
     test('no good substitute: the age error reaches the caller, nothing else is downloaded', () async {
@@ -752,7 +752,7 @@ void main() {
     final f = (await cache.fileFor('youtube:a'))!;
     await f.setLastModified(DateTime(2020));
     cache.limitBytes = 0;
-    final slow = tracks = _SlowTracks(db);
+    final slow = streamRows = _SlowStreams(db);
     make();
     final r = prep.ready('youtube:a', _r('a'));
     await cache.evict(); // ready's pin is still set
@@ -888,7 +888,7 @@ void main() {
     await prep.ready('youtube:a', _r('a'));
     await db.delete(db.tracks).go();
     await prep.ready('youtube:a', _r('a'));
-    expect(await tracks.streamRow('youtube:a'), isNotNull);
+    expect(await streamRows.streamRow('youtube:a'), isNotNull);
     expect(yt.started, ['a']);
   });
 

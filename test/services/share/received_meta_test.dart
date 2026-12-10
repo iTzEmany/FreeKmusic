@@ -1,4 +1,5 @@
 import 'package:codecore/data/repositories/credits_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/core/online/credits.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -14,6 +15,8 @@ import 'package:codecore/data/sync/track_meta.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/repositories/cover_rows_repository.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 TracksCompanion _row(String path, {String? artist, String? genre, int? year}) =>
     TracksCompanion.insert(
@@ -32,12 +35,18 @@ TracksCompanion _row(String path, {String? artist, String? genre, int? year}) =>
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
+  late CoverRowsRepository coverRows;
+  late TrackWriteRepository trackWrites;
+  late StreamRowRepository streamRows;
   late Directory tmp;
   late CoverStore covers;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
+    coverRows = CoverRowsRepository(db);
+    trackWrites = TrackWriteRepository(db);
+    streamRows = StreamRowRepository(db);
     tmp = await Directory.systemTemp.createTemp('recv_meta');
     covers = CoverStore(Directory('${tmp.path}/covers'));
   });
@@ -61,8 +70,8 @@ void main() {
   test(
     'file without tags takes every field of the meta and is userEdited',
     () async {
-      await repo.upsertBatch([_row('/a/x.mp3')]);
-      await applyReceivedPackage(repo, covers, '/a/x.mp3', meta);
+      await trackWrites.upsertBatch([_row('/a/x.mp3')]);
+      await applyReceivedPackage(repo, TrackWriteRepository(db), CoverRowsRepository(db), covers, '/a/x.mp3', meta);
       final t = (await repo.byPath('/a/x.mp3'))!;
       expect(
         [
@@ -95,11 +104,11 @@ void main() {
   test(
     'meta wins over local tags; a null meta field keeps the file value',
     () async {
-      await repo.upsertBatch([
+      await trackWrites.upsertBatch([
         _row('/a/x.mp3', artist: 'Local', genre: 'Rock', year: 1999),
       ]);
       await applyReceivedPackage(
-        repo,
+        repo, TrackWriteRepository(db), CoverRowsRepository(db),
         covers,
         '/a/x.mp3',
         const TrackMeta(title: 'T', genre: 'Pop'),
@@ -110,8 +119,8 @@ void main() {
   );
 
   test('albumKey is recomputed from the new fields', () async {
-    await repo.upsertBatch([_row('/a/x.mp3')]);
-    await applyReceivedPackage(repo, covers, '/a/x.mp3', meta);
+    await trackWrites.upsertBatch([_row('/a/x.mp3')]);
+    await applyReceivedPackage(repo, TrackWriteRepository(db), CoverRowsRepository(db), covers, '/a/x.mp3', meta);
     final t = (await repo.byPath('/a/x.mp3'))!;
     expect(
       t.albumKey,
@@ -125,9 +134,9 @@ void main() {
   });
 
   test('cover is saved under the new albumKey and set on the row', () async {
-    await repo.upsertBatch([_row('/a/x.mp3')]);
+    await trackWrites.upsertBatch([_row('/a/x.mp3')]);
     await applyReceivedPackage(
-      repo,
+      repo, TrackWriteRepository(db), CoverRowsRepository(db),
       covers,
       '/a/x.mp3',
       meta,
@@ -141,16 +150,16 @@ void main() {
   });
 
   test('a failing cover download still applies the meta', () async {
-    await repo.upsertBatch([_row('/a/x.mp3')]);
+    await trackWrites.upsertBatch([_row('/a/x.mp3')]);
     await applyReceivedPackage(
-      repo,
+      repo, TrackWriteRepository(db), CoverRowsRepository(db),
       covers,
       '/a/x.mp3',
       meta,
       fetchCover: () async => null,
     );
     await applyReceivedPackage(
-      repo,
+      repo, TrackWriteRepository(db), CoverRowsRepository(db),
       covers,
       '/a/x.mp3',
       meta,
@@ -161,10 +170,10 @@ void main() {
   });
 
   test('rescan of the unchanged file leaves the row as it is', () async {
-    await repo.upsertBatch([_row('/a/x.mp3')]);
-    await applyReceivedPackage(repo, covers, '/a/x.mp3', meta);
+    await trackWrites.upsertBatch([_row('/a/x.mp3')]);
+    await applyReceivedPackage(repo, TrackWriteRepository(db), CoverRowsRepository(db), covers, '/a/x.mp3', meta);
     final before = (await repo.byPath('/a/x.mp3'))!;
-    await repo.upsertBatch([_row('/a/x.mp3')]);
+    await trackWrites.upsertBatch([_row('/a/x.mp3')]);
     final after = (await repo.byPath('/a/x.mp3'))!;
     expect(
       [after.title, after.artist, after.album, after.albumKey],
@@ -173,11 +182,11 @@ void main() {
   });
 
   test('later scan with other size and no cover keeps cover and album artist', () async {
-    await repo.upsertBatch([_row('/a/x.mp3')]);
-    await applyReceivedPackage(repo, covers, '/a/x.mp3', const TrackMeta(albumArtist: 'AA', album: 'Logico'),
+    await trackWrites.upsertBatch([_row('/a/x.mp3')]);
+    await applyReceivedPackage(repo, TrackWriteRepository(db), CoverRowsRepository(db), covers, '/a/x.mp3', const TrackMeta(albumArtist: 'AA', album: 'Logico'),
         fetchCover: () async => (bytes: Uint8List.fromList([1, 2, 3]), mime: 'image/png'));
     final before = (await repo.byPath('/a/x.mp3'))!;
-    await repo.upsertBatch([
+    await trackWrites.upsertBatch([
       TracksCompanion.insert(
         path: '/a/x.mp3', title: 'x', albumKey: 'k', format: 'mp3',
         sizeBytes: 99, mtimeMs: 99, addedAt: 1,
@@ -188,15 +197,15 @@ void main() {
   });
 
   test('received credits are saved, but never over the ones the track has', () async {
-    await repo.upsertBatch([_row('/a/x.mp3'), _row('/a/y.mp3')]);
+    await trackWrites.upsertBatch([_row('/a/x.mp3'), _row('/a/y.mp3')]);
     final y = (await repo.byPath('/a/y.mp3'))!;
     final credits = CreditsRepository(db);
     await credits.saveCredits(y.id, [
       TrackCreditsCompanion.insert(trackId: y.id, name: 'Mine', nameKey: 'mine', role: 'composer', source: 'deezer')
     ]);
     final m = TrackMeta(credits: [TrackCredit('Ann', 'producer', 'deezer')], details: const TrackDetails(label: 'L'));
-    await applyReceivedPackage(repo, covers, '/a/x.mp3', m, credits: credits);
-    await applyReceivedPackage(repo, covers, '/a/y.mp3', m, credits: credits);
+    await applyReceivedPackage(repo, TrackWriteRepository(db), CoverRowsRepository(db), covers, '/a/x.mp3', m, credits: credits);
+    await applyReceivedPackage(repo, TrackWriteRepository(db), CoverRowsRepository(db), covers, '/a/y.mp3', m, credits: credits);
     final x = (await repo.byPath('/a/x.mp3'))!;
     expect((await credits.creditsOf(x.id)).map((c) => c.name), ['Ann']);
     expect((await credits.portableOf(x.id)).details!.label, 'L');
@@ -204,10 +213,10 @@ void main() {
   });
 
   test('a hand-picked cover on the row is not replaced by the received one', () async {
-    await repo.upsertBatch([_row('/a/x.mp3')]);
+    await trackWrites.upsertBatch([_row('/a/x.mp3')]);
     final id = (await repo.byPath('/a/x.mp3'))!.id;
-    await repo.setManualCover(id, 'manual:track:1:1');
-    await applyReceivedPackage(repo, covers, '/a/x.mp3', meta,
+    await coverRows.setManualCover(id, 'manual:track:1:1');
+    await applyReceivedPackage(repo, TrackWriteRepository(db), CoverRowsRepository(db), covers, '/a/x.mp3', meta,
         fetchCover: () async => (bytes: Uint8List.fromList([1, 2, 3]), mime: 'image/png'));
     final t = (await repo.byPath('/a/x.mp3'))!;
     expect([t.coverKey, t.coverSource], ['manual:track:1:1', 2]);
@@ -216,7 +225,7 @@ void main() {
   test('received streams become saved stream rows; the ones with a file are skipped', () async {
     const a = StreamOffer(key: 'youtube:abcdefghijk', title: 'Live', artist: 'Band', durationMs: 5000);
     const b = StreamOffer(key: 'youtube:bbbbbbbbbbb', title: 'Has file');
-    final n = await saveReceivedStreams(repo, [a, b], hasFile: (r) => r.id == 'bbbbbbbbbbb');
+    final n = await saveReceivedStreams(streamRows, [a, b], hasFile: (r) => r.id == 'bbbbbbbbbbb');
     expect(n, 1);
     final row = (await repo.byPath('stream:youtube:abcdefghijk'))!;
     expect((row.kind, row.saved, row.title, row.artist), (2, true, 'Live', 'Band'));
@@ -225,16 +234,16 @@ void main() {
 
   test('a stream already saved is not counted again; its credits are given once', () async {
     const a = StreamOffer(key: 'youtube:abcdefghijk', title: 'Live');
-    expect(await saveReceivedStreams(repo, [a], hasFile: (_) => false), 1);
-    expect(await saveReceivedStreams(repo, [a], hasFile: (_) => false), 0);
+    expect(await saveReceivedStreams(streamRows, [a], hasFile: (_) => false), 1);
+    expect(await saveReceivedStreams(streamRows, [a], hasFile: (_) => false), 0);
   });
 
   test('an offer is a new decision: it saves a stream deleted here before, but not one that is already a file', () async {
     const a = StreamOffer(key: 'youtube:abcdefghijk', title: 'Live');
     await SyncTombstoneRepository(db).record('savedStream', a.key, at: 1000);
-    expect(await saveReceivedStreams(repo, [a], hasFile: (_) => true), 0);
+    expect(await saveReceivedStreams(streamRows, [a], hasFile: (_) => true), 0);
     expect(await repo.byPath('stream:youtube:abcdefghijk'), isNull);
-    expect(await saveReceivedStreams(repo, [a], hasFile: (_) => false), 1);
+    expect(await saveReceivedStreams(streamRows, [a], hasFile: (_) => false), 1);
     expect(await SyncTombstoneRepository(db).deletedAt('savedStream', a.key), isNull);
   });
 }

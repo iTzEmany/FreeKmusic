@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_share.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// Selection of streamed and mixed rows (I-07): favourites, share, playlist, queue (R-302..R-306).
 void main() {
@@ -81,7 +82,7 @@ void main() {
     await h.dispose(tester);
 
     await open(tester);
-    await tester.runAsync(() => TrackRepository(h.db).setFavoriteMany([for (final t in picked) t.id], true));
+    await tester.runAsync(() => TrackWriteRepository(h.db).setFavoriteMany([for (final t in picked) t.id], true));
     picked = (await tester.runAsync(() => TrackRepository(h.db).getByIds([for (final t in picked) t.id])))!;
     await tester.tap(find.text('open'));
     await tester.pump();
