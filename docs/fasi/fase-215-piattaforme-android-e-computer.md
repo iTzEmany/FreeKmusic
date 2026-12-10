@@ -35,7 +35,7 @@ Codice: `AndroidManifest.xml` (`usesCleartextTraffic`, permessi, FileProvider de
   - Passi: 1) test con eventi finti; 2) prova Linux sotto Xvfb con `FREEKMUSIC_NON_UNIQUE=1`; 3) Windows: nota di prova a mano.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/window test/services/tray` + `flutter analyze`
   - Fatto quando: metainfo valido (`appstreamcli validate` se disponibile) e licenza giusta.
-- [ ] 215.6 Documento d'area
+- [x] 215.6 Documento d'area
   - File: `../architettura/piattaforme.md` (rete in chiaro, canali, permessi, audio focus, desktop), `../99-rischi-e-fallback.md` (riga 200 Companion «non verificabile», F-807).
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: allineato.
