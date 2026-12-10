@@ -14,7 +14,6 @@
 #   test-raw-delete value = deleteSync/delete(recursive: true) in test/ outside test/support/
 #   cycles-files    value = import edges inside file-level cycles (whole lib/)
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
-build lib/ui/screens/activity/proposals_screen.dart 151
 build lib/ui/screens/home/resume_rows.dart 178
 build lib/ui/screens/library/favorites_screen.dart 155
 build lib/ui/screens/online/artist_page_screen.dart 169
