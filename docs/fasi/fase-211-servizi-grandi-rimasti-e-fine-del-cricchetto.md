@@ -19,7 +19,7 @@ Codice: `lib/services/online/catalog/musicbrainz_client.dart` (746), `online/sea
   - Passi: Extract Function/Class; per F-123 un test che riproduce la corsa (elimina mentre scarica) e la correzione in commit proprio.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/recognition test/services/stream test/services/shuffle_plus test/services/karaoke` + `flutter analyze`
   - Fatto quando: file ≤ 600; nessuna corsa nel test.
-- [ ] 211.3 Miniature (F-131) e simboli morti
+- [x] 211.3 Miniature (F-131) e simboli morti
   - File: `covers` (catena `_thumbs.then` e controller statico → coda con gestore degli errori), simboli pubblici inutilizzati rimasti (F-129).
   - Passi: test sull'errore di una miniatura che non blocca le successive.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/covers test/ui` (miniature) + `flutter analyze`

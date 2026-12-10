@@ -36,6 +36,17 @@ Future<Size> sizeOf(Uint8List bytes) async {
 /// Big enough to get a thumbnail (the fake encoder does not decode it).
 final _big = Uint8List.fromList(List.generate(CoverStore.thumbMinBytes + 10, (i) => i % 251));
 
+/// Its first thumbnail fails in a way ensureThumb does not catch itself.
+class _FlakyStore extends CoverStore {
+  _FlakyStore(super.dir, {super.thumbnails});
+  int calls = 0;
+  @override
+  Future<bool> ensureThumb(String key) {
+    if (++calls == 1) throw StateError('boom');
+    return super.ensureThumb(key);
+  }
+}
+
 void main() {
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('thumbs'));
@@ -78,6 +89,14 @@ void main() {
     await store.saveFromBytes('a|b', _big, 'image/jpeg', overwrite: true);
     await store.thumbnailsDone;
     expect(made, 2, reason: 'a replaced cover gets a new thumbnail');
+  });
+
+  test('one thumbnail failing does not stop the next ones', () async {
+    final store = _FlakyStore(Directory(p.join(tmp.path, 'c')), thumbnails: (b) async => Uint8List.fromList([1]));
+    await store.saveFromBytes('a', _big, 'image/jpeg');
+    final key = (await store.saveFromBytes('b', _big, 'image/jpeg'))!;
+    await store.thumbnailsDone;
+    expect(File(p.join(store.dir.path, CoverStore.thumbName(key))).existsSync(), isTrue);
   });
 
   test('the background pass makes only the missing thumbnails and resumes', () async {
