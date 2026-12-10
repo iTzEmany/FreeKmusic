@@ -276,11 +276,13 @@ class _UpdateFooter extends ConsumerWidget {
         switch (s.failure) {
           UpdateFailure.interrupted => title(l.updateInterruptedTitle),
           UpdateFailure.corrupt => title(l.updateCorruptTitle, bad: true),
+          UpdateFailure.badSignature => title(l.updateSignatureTitle, bad: true),
           _ => const SizedBox.shrink(),
         },
         Text(switch (s.failure) {
           UpdateFailure.interrupted => l.updateInterruptedBody,
           UpdateFailure.corrupt => l.updateCorruptBody,
+          UpdateFailure.badSignature => l.updateSignatureBody,
           _ => l.updateInstallFailed,
         }),
         const SizedBox(height: 12),

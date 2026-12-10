@@ -215,8 +215,11 @@ class UpdateDownloadNotifier extends Notifier<UpdateDownloadState> {
     File? file;
     final clock = Stopwatch()..start();
     var shown = 0;
+    final target = _target!;
+    final sig = _info?.assets.where((a) => a.name == '${asset.name}.sig').firstOrNull;
+    final signed = target.kind == UpdateKind.windows || target.kind == UpdateKind.appImage;
     try {
-      await for (final e in ref.read(updateInstallerProvider).download(asset, cancel)) {
+      await for (final e in ref.read(updateInstallerProvider).download(asset, cancel, sig: sig, signed: signed)) {
         if (!ref.mounted) return;
         file = e.file;
         // Not a rebuild of the UI at every chunk.

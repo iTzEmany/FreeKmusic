@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
@@ -9,8 +10,14 @@ import '../../core/app_log.dart';
 import '../../core/files/file_hash.dart';
 import '../net/http_factory.dart';
 import '../online/net/update_checker.dart' show UpdateAsset;
+import 'update_signature.dart';
 
-enum UpdateFailure { interrupted, corrupt, cancelled, installFailed }
+enum UpdateFailure { interrupted, corrupt, cancelled, installFailed, badSignature }
+
+/// Biggest update file accepted (the largest asset today is well under 300 MB).
+const kMaxUpdateBytes = 600 * 1024 * 1024;
+
+const _maxSigBytes = 1024;
 
 class UpdateException implements Exception {
   const UpdateException(this.kind);
@@ -30,11 +37,12 @@ class UpdateProgress {
   final File? file;
 }
 
-/// In the Flatpak sandbox the temporary folder is a private /tmp the host cannot see; the cache
+/// In the Flatpak sandbox (and on Linux) the temporary folder is a private /tmp the host cannot see; the cache
 /// folder maps to `~/.var/app/ID/cache/ID` there, so the pasted `flatpak install` finds the file.
-Future<Directory> updatesDir({Map<String, String>? env, Future<Directory> Function()? tmp, Future<Directory> Function()? cache}) async {
+Future<Directory> updatesDir({Map<String, String>? env, Future<Directory> Function()? tmp, Future<Directory> Function()? cache, bool? linux}) async {
   final flatpak = ((env ?? Platform.environment)['FLATPAK_ID'] ?? '').isNotEmpty;
-  final base = flatpak ? await (cache ?? getApplicationCacheDirectory)() : await (tmp ?? getTemporaryDirectory)();
+  // /tmp is shared on Linux: another user could pre-create the folder, so it uses the per-user cache.
+  final base = flatpak || (linux ?? Platform.isLinux) ? await (cache ?? getApplicationCacheDirectory)() : await (tmp ?? getTemporaryDirectory)();
   return Directory(p.join(base.path, 'updates'));
 }
 
@@ -49,38 +57,66 @@ Future<void> clearUpdatesDir([Future<Directory> Function()? dir]) async {
 }
 
 class UpdateInstaller {
-  UpdateInstaller({Dio? dio, Future<Directory> Function()? dir})
+  UpdateInstaller({Dio? dio, Future<Directory> Function()? dir, List<int>? publicKey})
     : _dio = dio ?? newDio(connect: const Duration(seconds: 30), receive: const Duration(seconds: 30)),
-      _dir = dir ?? updatesDir;
+      _dir = dir ?? updatesDir,
+      _key = publicKey;
 
   final Dio _dio;
   final Future<Directory> Function() _dir;
+  final List<int>? _key;
 
-  /// Downloads [asset] and checks its SHA-256 (in an isolate). Errors on the
-  /// stream are [UpdateException]; the file is deleted on any of them.
-  Stream<UpdateProgress> download(UpdateAsset asset, CancelToken cancel) {
+  /// Downloads [asset] to `<name>.part`, checks its SHA-256 and, when [signed], the Ed25519
+  /// signature in [sig] (the `<name>.sig` asset); only then is it renamed to its final name, so
+  /// the `.part` file is never run. Errors on the stream are [UpdateException]; nothing is left
+  /// on any of them. [signed] with no [sig]: refused before any download.
+  Stream<UpdateProgress> download(UpdateAsset asset, CancelToken cancel, {UpdateAsset? sig, bool signed = false}) {
     final out = StreamController<UpdateProgress>();
     unawaited(() async {
-      File? file;
+      File? part;
       try {
+        if (signed && sig == null) {
+          AppLog.w('update refused: no .sig asset for ${asset.name}');
+          throw const UpdateException(UpdateFailure.badSignature);
+        }
+        if (asset.size > kMaxUpdateBytes) throw const UpdateException(UpdateFailure.corrupt);
         final d = await _dir();
         await d.create(recursive: true);
-        file = File(p.join(d.path, p.basename(asset.name)));
-        await _dio.download(
-          asset.url.toString(),
-          file.path,
-          cancelToken: cancel,
-          onReceiveProgress: (got, total) => out.add(UpdateProgress(got, total > 0 ? total : asset.size)),
-        );
+        if (!Platform.isWindows) await Process.run('chmod', ['700', d.path]);
+        final name = p.basename(asset.name);
+        part = File(p.join(d.path, '$name.part'));
+        var tooBig = false;
+        final limit = CancelToken();
+        unawaited(cancel.whenCancel.then((_) => limit.cancel()));
+        try {
+          await _dio.download(
+            asset.url.toString(),
+            part.path,
+            cancelToken: limit,
+            onReceiveProgress: (got, total) {
+              if (got > kMaxUpdateBytes && !tooBig) {
+                tooBig = true;
+                limit.cancel();
+              }
+              out.add(UpdateProgress(got, total > 0 ? total : asset.size));
+            },
+          );
+        } on DioException {
+          if (tooBig) throw const UpdateException(UpdateFailure.corrupt);
+          rethrow;
+        }
         // A release without a digest cannot be verified: not installed.
         final want = asset.sha256;
-        if (want == null || await sha256OfFileInIsolate(file.path) != want.trim().toLowerCase()) {
+        if (want == null || await sha256OfFileInIsolate(part.path) != want.trim().toLowerCase()) {
           throw const UpdateException(UpdateFailure.corrupt);
         }
+        if (signed) await _checkSignature(part, sig!, cancel, d);
         if (cancel.isCancelled) throw const UpdateException(UpdateFailure.cancelled);
+        final file = await part.rename(p.join(d.path, name));
+        part = null;
         out.add(UpdateProgress(asset.size, asset.size, file: file));
       } on Object catch (e, st) {
-        if (file != null && await file.exists()) await file.delete();
+        if (part != null && await part.exists()) await part.delete();
         final kind = e is UpdateException
             ? e.kind
             : e is DioException && CancelToken.isCancel(e)
@@ -93,5 +129,21 @@ class UpdateInstaller {
       }
     }());
     return out.stream;
+  }
+
+  Future<void> _checkSignature(File part, UpdateAsset sig, CancelToken cancel, Directory d) async {
+    final sigFile = File(p.join(d.path, '${p.basename(sig.name)}.part'));
+    try {
+      if (sig.size > _maxSigBytes) throw const UpdateException(UpdateFailure.badSignature);
+      await _dio.download(sig.url.toString(), sigFile.path, cancelToken: cancel);
+      if (await sigFile.length() > _maxSigBytes) throw const UpdateException(UpdateFailure.badSignature);
+      final bytes = Uint8List.fromList(await sigFile.readAsBytes());
+      if (!await verifyUpdateSignature(part, bytes, publicKey: _key)) {
+        AppLog.w('update refused: the signature of ${p.basename(part.path)} is not valid');
+        throw const UpdateException(UpdateFailure.badSignature);
+      }
+    } finally {
+      if (await sigFile.exists()) await sigFile.delete();
+    }
   }
 }

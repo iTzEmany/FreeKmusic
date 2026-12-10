@@ -3743,6 +3743,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier téléchargé ne correspond pas à celui de la Release et a été supprimé.';
 
   @override
+  String get updateSignatureTitle => 'Signature non valide';
+
+  @override
+  String get updateSignatureBody =>
+      'Le fichier téléchargé n’a pas de signature FreeKmusic valide : il n’a pas été installé et a été supprimé.';
+
+  @override
   String get updateDifferentSignerTitle => 'Signature différente';
 
   @override

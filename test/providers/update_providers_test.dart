@@ -60,7 +60,7 @@ class _Installer extends UpdateInstaller {
   /// Replaces the normal two events; may throw an [UpdateException].
   Stream<UpdateProgress> Function()? script;
   @override
-  Stream<UpdateProgress> download(UpdateAsset asset, CancelToken cancel) async* {
+  Stream<UpdateProgress> download(UpdateAsset asset, CancelToken cancel, {UpdateAsset? sig, bool signed = false}) async* {
     downloads++;
     token = cancel;
     if (script != null) {

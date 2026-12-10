@@ -2157,6 +2157,8 @@
   "updateInterruptedBody": "La connexion manque. L’appli reste comme elle est.",
   "updateCorruptTitle": "Fichier endommagé",
   "updateCorruptBody": "Le fichier téléchargé ne correspond pas à celui de la Release et a été supprimé.",
+  "updateSignatureTitle": "Signature non valide",
+  "updateSignatureBody": "Le fichier téléchargé n’a pas de signature FreeKmusic valide : il n’a pas été installé et a été supprimé.",
   "updateDifferentSignerTitle": "Signature différente",
   "updateDifferentSignerBody": "Cette copie de l’appli ne vient pas de la Release GitHub (build de test ou de débogage) : Android ne peut pas la mettre à jour. Désinstalle-la et installe la version de la Release.",
   "updateInstallFailed": "Impossible de lancer l’installation.",

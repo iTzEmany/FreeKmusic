@@ -3710,6 +3710,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'O ficheiro descarregado não corresponde ao da Release e foi apagado.';
 
   @override
+  String get updateSignatureTitle => 'Assinatura inválida';
+
+  @override
+  String get updateSignatureBody =>
+      'O ficheiro descarregado não tem uma assinatura válida do FreeKmusic: não foi instalado e foi apagado.';
+
+  @override
   String get updateDifferentSignerTitle => 'Assinatura diferente';
 
   @override

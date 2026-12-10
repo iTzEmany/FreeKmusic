@@ -2157,6 +2157,8 @@
   "updateInterruptedBody": "Falta a ligação. A app fica como está.",
   "updateCorruptTitle": "Ficheiro danificado",
   "updateCorruptBody": "O ficheiro descarregado não corresponde ao da Release e foi apagado.",
+  "updateSignatureTitle": "Assinatura inválida",
+  "updateSignatureBody": "O ficheiro descarregado não tem uma assinatura válida do FreeKmusic: não foi instalado e foi apagado.",
   "updateDifferentSignerTitle": "Assinatura diferente",
   "updateDifferentSignerBody": "Esta cópia da app não vem da Release do GitHub (compilação de teste ou de depuração): o Android não a pode atualizar. Desinstala-a e instala a versão da Release.",
   "updateInstallFailed": "Não foi possível iniciar a instalação.",

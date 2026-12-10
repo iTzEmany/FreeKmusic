@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:codecore/services/online/net/update_checker.dart';
 import 'package:codecore/services/update/update_installer.dart';
@@ -6,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:sodium/sodium_sumo.dart';
 
 void main() {
   final body = List<int>.generate(200000, (i) => i % 251);
@@ -13,13 +15,32 @@ void main() {
   late Directory tmp;
   late UpdateInstaller installer;
   var cutShort = false;
+  late Uint8List pub;
+  late Uint8List goodSig;
+  var sigBody = <int>[];
+  var hits = <String>[];
+
+  setUpAll(() async {
+    final sodium = await SodiumSumoInit.init();
+    final kp = sodium.crypto.sign.keyPair();
+    pub = kp.publicKey;
+    goodSig = sodium.crypto.sign.detached(message: Uint8List.fromList(body), secretKey: kp.secretKey);
+  });
 
   setUp(() async {
     cutShort = false;
+    hits = [];
+    sigBody = goodSig;
     tmp = await Directory.systemTemp.createTemp('upd');
-    installer = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'));
+    installer = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'), publicKey: pub);
     server = await HttpServer.bind('127.0.0.1', 0);
     server.listen((r) async {
+      hits.add(r.uri.path);
+      if (r.uri.path.endsWith('.sig')) {
+        r.response.add(sigBody);
+        await r.response.close();
+        return;
+      }
       if (cutShort) {
         final s = await r.response.detachSocket(writeHeaders: false);
         s.add('HTTP/1.1 200 OK\r\ncontent-length: ${body.length}\r\n\r\n'.codeUnits + body.sublist(0, 1000));
@@ -93,8 +114,8 @@ void main() {
     Future<Directory> t() async => Directory('/t');
     Future<Directory> c() async => Directory('/c');
     expect((await updatesDir(env: {'FLATPAK_ID': 'x'}, tmp: t, cache: c)).path, p.join('/c', 'updates'));
-    expect((await updatesDir(env: {'FLATPAK_ID': ''}, tmp: t, cache: c)).path, p.join('/t', 'updates'));
-    expect((await updatesDir(env: {}, tmp: t, cache: c)).path, p.join('/t', 'updates'));
+    expect((await updatesDir(env: {'FLATPAK_ID': ''}, tmp: t, cache: c, linux: false)).path, p.join('/t', 'updates'));
+    expect((await updatesDir(env: {}, tmp: t, cache: c, linux: false)).path, p.join('/t', 'updates'));
   });
 
   test('clearUpdatesDir empties the folder', () async {
@@ -131,5 +152,62 @@ void main() {
 
   test('clearUpdatesDir on a missing folder does not throw', () async {
     await clearUpdatesDir(() async => Directory('${tmp.path}/none'));
+  });
+
+  group('signed (Windows installer, AppImage)', () {
+    UpdateAsset sigAsset() =>
+        UpdateAsset(name: 'a.apk.sig', url: Uri.parse('http://127.0.0.1:${server.port}/a.apk.sig'), size: 64);
+    Stream<UpdateProgress> run({UpdateAsset? sig, String? sha}) =>
+        installer.download(asset(sha ?? sha256.convert(body).toString()), CancelToken(), sig: sig, signed: true);
+    Matcher bad() => emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.badSignature)));
+    List<String> left() => Directory('${tmp.path}/updates').listSync().map((e) => p.basename(e.path)).toList();
+
+    test('valid signature: the file is renamed from .part and nothing else is left', () async {
+      final events = await run(sig: sigAsset()).toList();
+      expect(events.last.file!.path, p.join(tmp.path, 'updates', 'a.apk'));
+      expect(events.where((e) => e.file != null), hasLength(1));
+      expect(left(), ['a.apk']);
+    });
+
+    test('a signature that is not valid: refused, no file, no .part', () async {
+      sigBody = Uint8List.fromList(goodSig)..[3] ^= 1;
+      await expectLater(run(sig: sigAsset()), bad());
+      expect(left(), isEmpty);
+    });
+
+    test('signature by another key: refused', () async {
+      final other = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'), publicKey: Uint8List(32));
+      await expectLater(other.download(asset(sha256.convert(body).toString()), CancelToken(), sig: sigAsset(), signed: true), bad());
+      expect(left(), isEmpty);
+    });
+
+    test('truncated or empty signature: refused', () async {
+      for (final s in [goodSig.sublist(0, 63), Uint8List(0)]) {
+        sigBody = s;
+        await expectLater(run(sig: sigAsset()), bad());
+      }
+      expect(left(), isEmpty);
+    });
+
+    test('no .sig asset: refused before anything is downloaded', () async {
+      await expectLater(run(), bad());
+      expect(hits, isEmpty);
+      expect(Directory('${tmp.path}/updates').existsSync(), isFalse);
+    });
+
+    test('right signature but wrong digest: refused', () async {
+      await expectLater(run(sig: sigAsset(), sha: '00' * 32), emitsThrough(emitsError(isA<UpdateException>())));
+      expect(left(), isEmpty);
+    });
+
+    test('a file over the size cap is refused without downloading', () async {
+      final big = UpdateAsset(name: 'a.apk', url: Uri.parse('http://127.0.0.1:${server.port}/a.apk'), size: kMaxUpdateBytes + 1, sha256: '00' * 32);
+      await expectLater(installer.download(big, CancelToken()), emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.corrupt))));
+      expect(hits, isEmpty);
+    });
+  });
+
+  test('updatesDir uses the per-user cache folder on Linux', () async {
+    expect((await updatesDir(env: {}, tmp: () async => Directory('/t'), cache: () async => Directory('/c'), linux: true)).path, p.join('/c', 'updates'));
   });
 }

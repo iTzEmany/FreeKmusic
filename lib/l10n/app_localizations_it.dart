@@ -3704,6 +3704,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il file scaricato non corrisponde a quello della Release ed è stato cancellato.';
 
   @override
+  String get updateSignatureTitle => 'Firma non valida';
+
+  @override
+  String get updateSignatureBody =>
+      'Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato cancellato.';
+
+  @override
   String get updateDifferentSignerTitle => 'Firma diversa';
 
   @override
