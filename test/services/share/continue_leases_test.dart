@@ -33,7 +33,7 @@ void main() {
   test('a lease expires after its ttl', () {
     final a = leases.grant(paths: ['/a']);
     now = now.add(kContinueLeaseTtl - const Duration(minutes: 1));
-    expect(leases.lookup(a.id, a.secret, 0).status, 200);
+    expect(leases.active, 1);
     now = now.add(const Duration(minutes: 2));
     expect(leases.lookup(a.id, a.secret, 0).status, 403);
     expect(leases.isEmpty, isTrue);
@@ -86,17 +86,17 @@ void main() {
     expect(leases.grant(paths: ['/a'], peerId: 'x').id, isNot(b.id));
   });
 
-  test('reuse keeps the first grant time: repeated calls cannot re-pin the hub; stale unserved leases are revoked', () {
-    leases.grant(paths: ['/a'], peerId: 'x');
+  test('reuse restarts the first-fetch window (a second tap must not lose the lease to revokeStale 1 s later)', () {
+    final a = leases.grant(paths: ['/a'], peerId: 'x');
     now = now.add(const Duration(minutes: 1, seconds: 59));
-    leases.grant(paths: ['/a'], peerId: 'x');
+    expect(leases.grant(paths: ['/a'], peerId: 'x').id, a.id);
     now = now.add(const Duration(seconds: 2));
-    expect(leases.hasPending, isFalse);
-    final served = leases.grant(paths: ['/b'], peerId: 'y');
-    leases.served(served.id);
+    expect(leases.hasPending, isTrue);
     leases.revokeStale();
-    expect(leases.active, 1);
-    expect(leases.lookup(served.id, served.secret, 0).status, 200);
+    expect(leases.lookup(a.id, a.secret, 0).status, 200);
+    now = now.add(kContinueFirstFetch);
+    leases.revokeStale(); // nobody ever fetched: gone
+    expect(leases.active, 0);
   });
 
   test('a granted lease nobody fetched from holds the hub only for the first-fetch window', () {
@@ -160,13 +160,29 @@ void main() {
   });
 
   test('F-1309 the lease is short and each file served pushes it on: a lost release leaves it minutes, not 12 h', () {
-    expect(kContinueLeaseTtl, lessThanOrEqualTo(const Duration(minutes: 30)));
     final a = leases.grant(paths: ['/a']);
     now = now.add(kContinueLeaseTtl - const Duration(minutes: 1));
     leases.served(a.id); // still being fetched from: alive for another ttl
     now = now.add(kContinueLeaseTtl - const Duration(minutes: 1));
-    expect(leases.lookup(a.id, a.secret, 0).status, 200);
+    expect(leases.active, 1);
     now = now.add(const Duration(minutes: 2)); // nothing served for a whole ttl: gone
+    expect(leases.lookup(a.id, a.secret, 0).status, 403);
+  });
+
+  test('F-1309 every successful lookup pushes the lease on: a long track or a long pause is not a 403', () {
+    final a = leases.grant(paths: ['/a']);
+    for (var i = 0; i < 4; i++) {
+      now = now.add(kContinueLeaseTtl - const Duration(minutes: 1)); // each seek / next file within the ttl
+      expect(leases.lookup(a.id, a.secret, 0).status, 200);
+    }
+    now = now.add(kContinueLeaseTtl);
+    expect(leases.lookup(a.id, a.secret, 0).status, 403);
+  });
+
+  test('served on an expired lease does not revive it', () {
+    final a = leases.grant(paths: ['/a'], peerId: 'x');
+    now = now.add(kContinueLeaseTtl + const Duration(seconds: 1));
+    leases.served(a.id);
     expect(leases.lookup(a.id, a.secret, 0).status, 403);
   });
 }

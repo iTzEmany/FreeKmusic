@@ -13,13 +13,17 @@ const kContinueTimeout = Duration(seconds: 15);
 /// itself back before the sender says «scaduto» (R-294).
 const kContinueApplyTimeout = Duration(seconds: 10);
 
-/// Longest a route works for its caller; then the lock is freed and the answer is an error, so a hung player
-/// never keeps the device «busy» for good.
-const kContinueServeTimeout = Duration(seconds: 20);
+/// Longest a route works for its caller: longer than [kContinueBodyTimeout], so the answer is always the one of
+/// the body (done or failed), never an error given while the body can still commit; then the lock is freed.
+const kContinueServeTimeout = Duration(seconds: 30);
 
 /// Longest a handover body (take/release) runs on this device, however hung the player is: room for a slow
 /// apply and its put-back ([kContinueApplyTimeout] twice); then busy is freed and a late body changes nothing (F-1308).
 const kContinueBodyTimeout = Duration(seconds: 25);
+
+/// Longest a whole handover started here may run (every step has its own timeout; this one only frees `busy` when
+/// a local call hangs for good).
+const kContinueGuardTimeout = Duration(seconds: 90);
 
 /// How long the file lease of a handover is good for, counted from the grant and from each file served: a lost
 /// `/release` leaves it alive for minutes, not hours (F-1309).

@@ -24,7 +24,8 @@ class ContinueLeases {
       final l = e.value;
       if (l.peerId != peerId) continue;
       if (_now().isBefore(l.expires) && _sameList(l.paths, paths)) {
-        l.expires = _now().add(ttl); // grantedAt stays: a repeated call cannot re-pin the hub
+        l.expires = _now().add(ttl);
+        l.grantedAt = _now(); // a second tap restarts the first-fetch window: revokeStale must not drop it 1 s later
         return (id: e.key, secret: l.secret);
       }
       _byId.remove(e.key);
@@ -39,6 +40,7 @@ class ContinueLeases {
   LeaseLookup lookup(String id, String? secret, int n) {
     final l = _live(id);
     if (l == null || !_same(l.secret, secret)) return LeaseLookup.denied;
+    l.expires = _now().add(ttl); // in use (a seek, the next file, a long pause): it must not die under the arrival
     if (n < 0 || n >= l.paths.length || l.paths[n] == null) return LeaseLookup.notFound;
     return LeaseLookup.file(l.paths[n]!);
   }
@@ -49,7 +51,7 @@ class ContinueLeases {
   /// Counts a served file of [id].
   void served(String id) {
     servedCount++;
-    final l = _byId[id];
+    final l = _live(id); // an expired lease is not revived
     if (l != null) {
       l.served = true;
       l.expires = _now().add(ttl); // being fetched from: a lost release must not leave it alive for long (F-1309)

@@ -145,6 +145,10 @@ void main() {
     expect(await failure(c.release(peer)), ContinueFailure.jam);
   });
 
+  test('the route waits longer than the body may run: it answers with the body outcome, never before it', () {
+    expect(kContinueServeTimeout, greaterThan(kContinueBodyTimeout));
+  });
+
   test('two takes together: one goes through, the other is busy; later it works again', () async {
     final gate = Completer<bool>();
     onTake = (s) => gate.future;

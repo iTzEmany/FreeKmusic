@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -215,5 +216,24 @@ class ContinueClient {
     } on LanException {
       throw const ContinueException(ContinueFailure.unreachable);
     }
+  }
+}
+
+/// Asks [peer] to pause. A lost answer (no reply, or a timeout after [wait]) is asked once more: the release is
+/// idempotent, also on 1.9.0, and giving up leaves its lease alive for nothing. A clear refusal is final; `busy`
+/// on the second ask means the first one is still being handled there, so it is as good as done.
+Future<void> releaseWithRetry(ContinueClient client, Peer peer, String? pin, Duration wait) async {
+  try {
+    return await client.release(peer, pin: pin).timeout(wait);
+  } on Object catch (e) {
+    final lost = e is TimeoutException || (e is ContinueException && e.failure == ContinueFailure.unreachable);
+    if (!lost) rethrow;
+    AppLog.w('continue: release not confirmed, asking again', e);
+  }
+  try {
+    await client.release(peer, pin: pin).timeout(wait);
+  } on ContinueException catch (e) {
+    if (e.failure != ContinueFailure.busy) rethrow;
+    AppLog.w('continue: the first release is still being handled there');
   }
 }

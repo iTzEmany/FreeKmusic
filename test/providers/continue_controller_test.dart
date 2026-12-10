@@ -159,7 +159,7 @@ class FakeClient implements ContinueClient {
   final taken = <ContinueSnapshot>[];
   final pins = <String?>[];
   final lanAsked = <bool>[];
-  int released = 0, nowCalls = 0, capableCalls = 0, releaseCalls = 0, releaseFailures = 0;
+  int released = 0, nowCalls = 0, capableCalls = 0, releaseCalls = 0, releaseFailures = 0, releaseHangs = 0;
   Future<void>? nowGate;
   String? keyOverride;
 
@@ -199,6 +199,10 @@ class FakeClient implements ContinueClient {
   Future<void> release(Peer peer, {String? pin}) async {
     await releaseGate;
     releaseCalls++;
+    if (releaseHangs > 0) {
+      releaseHangs--;
+      await Completer<void>().future;
+    }
     if (releaseFailures > 0) {
       releaseFailures--;
       throw const ContinueException(ContinueFailure.unreachable);
@@ -255,6 +259,7 @@ void main() {
       continueTimeoutProvider.overrideWithValue(const Duration(milliseconds: 200)),
       continueApplyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 100)),
       continueBodyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 500)),
+      continueGuardTimeoutProvider.overrideWithValue(const Duration(milliseconds: 500)),
     ]);
     addTearDown(c.dispose);
     c.listen(continueProvider, (_, _) {}); // a provider nobody listens to is paused, with its own listeners
@@ -694,12 +699,33 @@ void main() {
     player.pauseGate = gate.future;
     await expectLater(ctl().handleRelease('fp-b').timeout(const Duration(seconds: 2)), throwsA(isA<TimeoutException>()));
     expect(c.read(continueProvider).busy, isFalse);
+    player.pauseGate = null;
     gate.complete(); // the late pause lands now
     await Future<void>.delayed(const Duration(milliseconds: 20)); // negative wait: nothing must happen
+    client.remote = null;
+    await ctl().takeFrom('b'); // any later handover republishes the state
     expect(c.read(continueProvider).listeningOnId, isNull);
-    player.pauseGate = null;
     await ctl().handleRelease('fp-b'); // a new handover works
     expect(c.read(continueProvider).listeningOnName, 'B');
+  });
+
+  test('F-1308 a late pause of a timed-out release does not pause the queue that arrived meanwhile', () async {
+    final gate = Completer<void>();
+    player.pauseGate = gate.future;
+    await expectLater(ctl().handleRelease('fp-b').timeout(const Duration(seconds: 2)), throwsA(isA<TimeoutException>()));
+    player.pauseGate = null;
+    expect(await ctl().acceptTake(remoteSnap(), 'fp-b'), isTrue);
+    gate.complete(); // the hung pause lands on the new queue
+    await Future<void>.delayed(const Duration(milliseconds: 30)); // negative wait: nothing must happen
+    expect(player.st.ids, [11, 12, 13]);
+    expect(player.st.playing, isTrue);
+  });
+
+  test('F-1308 a hung sendTo (own player) times out, frees busy and says timeout', () async {
+    player.pauseGate = Completer<void>().future;
+    final out = await ctl().sendTo('b').timeout(const Duration(seconds: 2));
+    expect(out.failure, ContinueFailure.timeout);
+    expect(c.read(continueProvider).busy, isFalse);
   });
 
   test('F-1309 a lost release is asked again before the arrival gives up', () async {
@@ -713,6 +739,34 @@ void main() {
     final before = player.st.ids;
     expect((await ctl().takeFrom('b')).ok, isFalse);
     expect(player.st.ids, before);
+  });
+
+  test('F-1309 a clear refusal of the release is not asked again', () async {
+    client.remote = remoteSnap();
+    client.failRelease = ContinueFailure.refused;
+    expect((await ctl().takeFrom('b')).failure, ContinueFailure.refused);
+    expect(client.releaseCalls, 1);
+  });
+
+  test('F-1309 an unanswered release (timeout) counts as lost and is asked again, with its own timeout', () async {
+    client.remote = remoteSnap();
+    client.releaseHangs = 1;
+    expect((await ctl().takeFrom('b')).ok, isTrue);
+    expect(client.releaseCalls, 2);
+    client.releaseHangs = 2; // both hang: the second must time out too, busy is freed
+    final before = player.st.ids;
+    final out = await ctl().takeFrom('b').timeout(const Duration(seconds: 2));
+    expect(out.failure, ContinueFailure.timeout);
+    expect(player.st.ids, before);
+    expect(c.read(continueProvider).busy, isFalse);
+  });
+
+  test('F-1309 busy on the retry means the first release is still running there: done, not a failure', () async {
+    client.remote = remoteSnap();
+    client.releaseFailures = 1;
+    client.failRelease = ContinueFailure.busy;
+    expect((await ctl().takeFrom('b')).ok, isTrue);
+    expect(player.st.ids, [11, 12, 13]);
   });
 
   test('R-285 release pauses and shows who listens; resumeHere takes back, or plays the own queue if unreachable', () async {
