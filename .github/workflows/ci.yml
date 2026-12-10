@@ -104,7 +104,9 @@ jobs:
           echo "$h  $d/libsqlite3.so" | sha256sum -c -
       # Opt-in live tests skip themselves (they need CODECORE_LIVE=1).
       - if: steps.scope.outputs.docs != 'true'
-        run: flutter test --reporter expanded
+        run: flutter test --reporter expanded 2>&1 | tee flutter-test.log
+      - if: always() && steps.scope.outputs.docs != 'true'
+        run: bash scripts/report_retries.sh flutter-test.log
       # JVM tests of the Android separation code (SpleeterDsp).
       - if: steps.scope.outputs.docs != 'true'
         uses: actions/setup-java@v6
@@ -155,7 +157,11 @@ jobs:
       - run: flutter pub get
       # Golden tests, the POSIX-shell ones and the symlink one skip themselves here.
       # sqlite3 brings its own native library through its build hook.
-      - run: flutter test --reporter expanded
+      - shell: bash
+        run: flutter test --reporter expanded 2>&1 | tee flutter-test.log
+      - if: always()
+        shell: bash
+        run: bash scripts/report_retries.sh flutter-test.log
 
   # metadata_god (tag writing) and smtc_windows are Rust crates built by
   # cargokit: the hosted runners already have rustup, cargokit adds the targets.

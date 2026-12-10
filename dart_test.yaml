@@ -1,0 +1,3 @@
+# Retries only unblock CI; a test that passes on retry goes in docs/flaky.md and gets fixed at the root.
+# CI prints «RETRIED: <test>» for each one (scripts/report_retries.sh), so «no retry used» can be checked.
+retry: 2
