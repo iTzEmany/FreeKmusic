@@ -33,16 +33,98 @@ class ResumeList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
     final items = ref.watch(resumeItemsProvider);
     if (items.isEmpty) return const SizedBox.shrink();
-    final source = ref.watch(playContextProvider);
-    final ctrl = ref.read(playerControllerProvider);
-    // What the queue plays now: a tap pauses/resumes it, never restarts it. The ring does
-    // not watch the play state (it would rebuild at every play/pause).
-    final nowTap = ctrl.togglePlayPause;
+    final seen = <ResumeArea, int>{};
+    final slots = [
+      for (final r in items)
+        _slot(
+          context,
+          ref,
+          r,
+          'resume-${r.area.name}${seen.update(r.area, (n) => n + 1, ifAbsent: () => 0) == 0 ? '' : '-${seen[r.area]}'}',
+        ),
+    ];
+    return _ringBlock(context, slots);
+  }
 
-    _Slot slot(ResumeItem r, String key) {
+  Widget _ringBlock(BuildContext context, List<_Slot> slots) {
+    final l = context.l10n;
+    final core = slots.first;
+    final ring = slots.skip(1).toList();
+    final text = Theme.of(context).textTheme;
+    // The ring items name themselves below the cover: room for one line at this text scale.
+    final labelH = MediaQuery.textScalerOf(context).scale(_labelLine);
+    return HomeBlock(
+      header: SectionHeader(l.homeResume),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            CcDims.gap12,
+            0,
+            CcDims.gap12,
+            CcDims.gap12,
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: _ringW,
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: _ringW,
+                      height: ring.isEmpty ? _coreSize + 12 : _ringH + labelH,
+                      child: Stack(
+                        children: [
+                          for (var i = 0; i < ring.length; i++)
+                            _ringItem(ring[i], i, ring.length),
+                          Positioned(
+                            left: (_ringW - _coreSize) / 2,
+                            top: ring.isEmpty ? 6 : _cy - _coreSize / 2,
+                            child: _core(context, core, l.homeResume),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // The middle cover already speaks for it: the button is for the eyes.
+                    ExcludeSemantics(
+                      child: FilledButton.icon(
+                        onPressed: core.onTap,
+                        icon: const Icon(Icons.play_circle_outline_rounded),
+                        label: Text(l.homeResume),
+                      ),
+                    ),
+                    const SizedBox(height: CcDims.gap8),
+                    Text(
+                      core.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyLarge,
+                    ),
+                    Text(
+                      core.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  _Slot _slot(BuildContext context, WidgetRef ref, ResumeItem r, String key) {
+      final l = context.l10n;
+      final source = ref.watch(playContextProvider);
+      final ctrl = ref.read(playerControllerProvider);
+      // What the queue plays now: a tap pauses/resumes it, never restarts it. The ring does
+      // not watch the play state (it would rebuild at every play/pause).
+      final nowTap = ctrl.togglePlayPause;
       final t = r.track, e = r.entry;
       final album = e is AlbumEntry ? e : null;
       final (icon, areaLabel) = switch (r.area) {
@@ -134,82 +216,6 @@ class ResumeList extends ConsumerWidget {
         },
       );
     }
-
-    final seen = <ResumeArea, int>{};
-    final slots = [
-      for (final r in items)
-        slot(
-          r,
-          'resume-${r.area.name}${seen.update(r.area, (n) => n + 1, ifAbsent: () => 0) == 0 ? '' : '-${seen[r.area]}'}',
-        ),
-    ];
-    final core = slots.first;
-    final ring = slots.skip(1).toList();
-    final text = Theme.of(context).textTheme;
-    // The ring items name themselves below the cover: room for one line at this text scale.
-    final labelH = MediaQuery.textScalerOf(context).scale(_labelLine);
-    return HomeBlock(
-      header: SectionHeader(l.homeResume),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CcDims.gap12,
-            0,
-            CcDims.gap12,
-            CcDims.gap12,
-          ),
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: SizedBox(
-                width: _ringW,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: _ringW,
-                      height: ring.isEmpty ? _coreSize + 12 : _ringH + labelH,
-                      child: Stack(
-                        children: [
-                          for (var i = 0; i < ring.length; i++)
-                            _ringItem(ring[i], i, ring.length),
-                          Positioned(
-                            left: (_ringW - _coreSize) / 2,
-                            top: ring.isEmpty ? 6 : _cy - _coreSize / 2,
-                            child: _core(context, core, l.homeResume),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // The middle cover already speaks for it: the button is for the eyes.
-                    ExcludeSemantics(
-                      child: FilledButton.icon(
-                        onPressed: core.onTap,
-                        icon: const Icon(Icons.play_circle_outline_rounded),
-                        label: Text(l.homeResume),
-                      ),
-                    ),
-                    const SizedBox(height: CcDims.gap8),
-                    Text(
-                      core.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyLarge,
-                    ),
-                    Text(
-                      core.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   /// The others sit on the open arc, from the lower left over the top to the lower right.
   Widget _ringItem(_Slot s, int i, int n) {
