@@ -17,9 +17,7 @@ class StreamCache {
     this.limitBytes = 500 * _mb,
     Future<int?> Function()? freeSpace,
     Future<void> Function(File)? delete,
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now,
-       _freeSpace =
+  }) : _freeSpace =
            freeSpace ?? (() async => (await diskSpaceOf(dir.path))?.freeBytes),
        _delete = delete ?? ((f) => f.delete());
 
@@ -121,12 +119,11 @@ class StreamCache {
   int limitBytes;
   final Future<int?> Function() _freeSpace;
   final Future<void> Function(File) _delete;
-  final DateTime Function() _now;
 
-  /// A pin older than this is a missed `unpin`: eviction ignores it (and logs) instead of
-  /// keeping the file for ever (F-1318).
-  Duration pinTtl = const Duration(hours: 12);
-  final _pins = <String, List<DateTime>>{};
+  /// Pins never expire: the queue and the Jam hold theirs for as long as they play (hours), and any
+  /// clock-based expiry would let eviction delete a file the player has open. A holder that forgets
+  /// its `unpin` keeps one file in the cache; put/evict log what is pinned when over the limit.
+  final _pins = <String, int>{};
   var _evicting = Future<void>.value();
 
   /// stem -> file, size and mtime: refreshed by a folder scan (open, evict, expire, clear or after
@@ -208,19 +205,48 @@ class StreamCache {
     final name = streamFileName(key);
     final ext = p.extension(p.basenameWithoutExtension(part.path));
     final target = p.join(dir.path, '$name$ext');
-    final old = await fileFor(key);
-    if (old != null) {
-      // Same key, same name, same size: the player may have it open; keep it, drop the copy.
-      if (old.path == target && await old.length() == await part.length()) {
-        await _remove(part);
-        return old;
+    // Before touching the cached file: a part that vanished must not cost us the good copy.
+    if (!await part.exists()) {
+      throw PathNotFoundException(part.path, const OSError('part is gone', 2));
+    }
+    // Any extension of the key (legacy copies too): the key keeps exactly one file.
+    File? same;
+    await for (final e in dir.list()) {
+      if (e is! File || isPartPath(e.path) || _stem(e) != name) continue;
+      if (e.path == target) {
+        same = e;
+      } else if (!await _remove(e)) {
+        throw FileSystemException('cannot replace the cached file', e.path);
       }
-      await _remove(old);
+    }
+    if (same != null) {
+      // Same name and size are taken as the same content (no hashing); the player may have the file
+      // open, so keep it, drop the copy and count it as just used.
+      final size = await same.length();
+      if (size == await part.length()) {
+        await _remove(part);
+        final now = DateTime.now();
+        try {
+          await same.setLastModified(now);
+          _index?[name] = (file: same, size: size, time: now);
+        } on FileSystemException catch (e, st) {
+          AppLog.w('stream cache: cannot touch ${same.path}', e, st);
+        }
+        return same;
+      }
+      if (!await _remove(same)) {
+        throw FileSystemException('cannot replace the cached file', same.path);
+      }
     }
     final f = await part.rename(target);
     _mutations++;
-    final s = await f.stat();
-    _index?[name] = (file: f, size: s.size, time: s.modified);
+    try {
+      final s = await f.stat();
+      _index?[name] = (file: f, size: s.size, time: s.modified);
+    } on FileSystemException catch (e, st) {
+      AppLog.w('stream cache: cannot stat ${f.path}', e, st);
+      _index = null; // rescan rather than leave the new file unindexed
+    }
     return f;
   }
 
@@ -271,32 +297,21 @@ class StreamCache {
     }
   }
 
-  bool isPinned(String key) => _livePins().contains(key);
+  bool isPinned(String key) => _pins.containsKey(key);
 
-  void pin(String key) => (_pins[key] ??= []).add(_now());
+  void pin(String key) => _pins[key] = (_pins[key] ?? 0) + 1;
 
   void unpin(String key) {
-    final l = _pins[key];
-    if (l == null) return;
-    l.removeLast();
-    if (l.isEmpty) _pins.remove(key);
-  }
-
-  /// Keys with a pin younger than [pinTtl]; older ones are leaks, logged and ignored.
-  Set<String> _livePins() {
-    final live = <String>{};
-    final limit = _now().subtract(pinTtl);
-    for (final e in _pins.entries) {
-      if (e.value.any((t) => t.isAfter(limit))) {
-        live.add(e.key);
-      } else {
-        AppLog.w('stream cache: pin of ${e.key} older than $pinTtl ignored (missed unpin?)');
-      }
+    final n = _pins[key];
+    if (n == null) return;
+    if (n <= 1) {
+      _pins.remove(key);
+    } else {
+      _pins[key] = n - 1;
     }
-    return live;
   }
 
-  Set<String> _pinnedStems() => _livePins().map(streamFileName).toSet();
+  Set<String> _pinnedStems() => _pins.keys.map(streamFileName).toSet();
 
   /// min(slider, free space − margin), never negative (K-05). [used] defaults to [usedBytes].
   Future<int> effectiveLimit([int? used]) async {
@@ -351,7 +366,7 @@ class StreamCache {
 
   /// Deletes everything except the [keep] keys and the pinned ones (tracks being downloaded or played: deleting their file would cut them off).
   Future<void> clear({Set<String> keep = const {}}) async {
-    final kept = {...keep, ..._livePins()}.map(streamFileName).toSet();
+    final kept = {...keep, ..._pins.keys}.map(streamFileName).toSet();
     for (final e in await _files()) {
       if (!kept.contains(_stem(e.file)) && await _remove(e.file)) {
         onEvicted?.call(e.file);
