@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 2)) // loaded machine: the first test pays a ~20 s cold start (sqlite load), the background variant spawns isolates; alone 0.4 s
+library;
+
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -62,7 +65,7 @@ void main() {
       expect(raw.select('SELECT COUNT(*) c FROM tracks').single['c'], 7);
       raw.close();
       expect(File('${file.path}-journal').existsSync(), isFalse);
-    }, timeout: const Timeout(Duration(seconds: 120))); // real isolates: the background variant spawns a worker plus the read pool, slow on a loaded machine
+    });
   }
 
   test('the same version and an older one still open', () async {

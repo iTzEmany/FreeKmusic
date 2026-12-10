@@ -776,6 +776,17 @@ void main() {
     expect(yt.tokens['slow']!.every((t) => t!.isCancelled), isTrue);
   });
 
+  // Kills: isNetworkish without TimeoutException (a stall offline would retry and report the timeout).
+  test('a stalled attempt with no network is reported as «no network», not retried', () async {
+    make(startTimeout: const Duration(milliseconds: 30), stallTimeout: const Duration(milliseconds: 30));
+    online = false;
+    await expectLater(
+      prep.ready('youtube:slow', _r('slow')),
+      throwsA(isA<YtException>().having((e) => e.detail, 'detail', 'no network')),
+    );
+    expect(yt.started, ['slow']);
+  });
+
   test('a slow first event (extraction) is not a stall', () async {
     make(stallTimeout: const Duration(milliseconds: 30), startTimeout: const Duration(seconds: 2));
     final r = prep.ready('youtube:a', _r('a'));
