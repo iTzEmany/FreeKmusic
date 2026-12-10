@@ -335,24 +335,20 @@ Future<void> main(List<String> args) async {
     }
   }
 
-  final ((systemName, systemModel), (streamCache, cacheVolume, cacheOpened)) = await (lookupDeviceNames(), openStreamCache()).wait;
-  if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
-  // Desktop: the window comes back as it was (F-206) and the tray (D-729); the host is shared.
-  final windowHost = Platform.isLinux || Platform.isWindows ? PlatformWindowHost() : null;
-  if (windowHost != null) {
+  // Desktop: the window comes back as it was (F-206), then the tray (D-729): one chain, apart from the rest.
+  playingNow = () => handler.playbackState.value.playing;
+  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
+  Future<TrayService?> startWindowAndTray() async {
+    if (!Platform.isLinux && !Platform.isWindows) return null;
+    final windowHost = PlatformWindowHost();
     await WindowState(
       host: windowHost,
       read: settingsStore.readWindowBounds,
       write: settingsStore.writeWindowBounds,
       wayland: Platform.isLinux && isWayland(Platform.environment),
     ).start();
-  }
-  playingNow = () => handler.playbackState.value.playing;
-  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
-  TrayService? trayService;
-  if (windowHost != null) {
     final l = lookupAppLocalizations(Locale(settingsStore.readSettings().language));
-    trayService = TrayService(
+    final tray = TrayService(
       host: windowHost,
       adapter: NativeTrayAdapter(),
       labels: {
@@ -366,8 +362,12 @@ Future<void> main(List<String> args) async {
       next: () => handler.skipToNext(),
       quit: () => container.read(quitAppProvider)(),
     );
-    await trayService.start();
+    await tray.start();
+    return tray;
   }
+
+  final ((systemName, systemModel), (streamCache, cacheVolume, cacheOpened), trayService) = await (lookupDeviceNames(), openStreamCache(), startWindowAndTray()).wait;
+  if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
   container = ProviderContainer(
     overrides: [
       trayAvailableProvider.overrideWithValue(trayService?.available ?? false),
