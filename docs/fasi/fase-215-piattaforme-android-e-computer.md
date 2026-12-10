@@ -15,7 +15,7 @@ Codice: `AndroidManifest.xml` (`usesCleartextTraffic`, permessi, FileProvider de
   - Passi: 1) config; 2) LAN, Jam e Continua provati sul telefono; 3) i feed RSS http noti: dichiararli o forzare https.
   - Comando mirato: `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` + prova adb
   - Fatto quando: invio LAN funziona; una richiesta http a un host pubblico fallisce.
-- [ ] 215.2 Lock Wi-Fi con timeout e canali senza `!!` (F-800, F-801, F-802, F-1328)
+- [x] 215.2 Lock Wi-Fi con timeout e canali senza `!!` (F-800, F-801, F-802, F-1328)
   - File: `ReceiveService.kt`, `ImportService.kt` (timeout coerente col WakeLock di 6 h), `MethodChannel` (argomenti controllati, `result.error` tipizzato), un solo tipo d'errore Dart per i tre canali, test JVM e `test/services/android/channel_errors_test.dart`.
   - Passi: 1) test con argomento mancante (oggi crash); 2) correzione.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/android` + `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH ./gradlew :app:testDebugUnitTest` (da `android/`)

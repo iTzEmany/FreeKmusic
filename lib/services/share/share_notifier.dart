@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import '../../core/app_log.dart';
+import '../android/android_channels.dart';
 
 /// Bridge to the platform for what must work with the app in the background:
 /// a foreground service (keeps the process alive) and system notifications.
@@ -88,8 +89,8 @@ class AndroidShareNotifier implements ShareNotifier {
 
   Future<void> _invoke(String method, [Map<String, Object?>? args]) async {
     try {
-      await _channel.invokeMethod<void>(method, args);
-    } on PlatformException catch (e, st) {
+      await invokeAndroid<void>(_channel, method, args);
+    } on AndroidChannelException catch (e, st) {
       AppLog.w('share bridge $method failed', e, st);
     }
   }
@@ -125,8 +126,8 @@ class AndroidShareNotifier implements ShareNotifier {
   @override
   Future<bool> isForeground() async {
     try {
-      return await _channel.invokeMethod<bool>('isForeground') ?? true;
-    } on PlatformException {
+      return await invokeAndroid<bool>(_channel, 'isForeground') ?? true;
+    } on AndroidChannelException {
       return true;
     }
   }
