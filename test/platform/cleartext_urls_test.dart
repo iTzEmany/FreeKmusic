@@ -9,7 +9,8 @@ void main() {
     final lan = RegExp(r'http://\$\{?(host|owner\.host|info\.host)\b');
     final bad = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
-      if (!f.path.endsWith('.dart') || f.path.contains('l10n/')) continue;
+      final path = f.path.replaceAll('\\', '/'); // Windows lists lib\l10n\...
+      if (!path.endsWith('.dart') || path.contains('l10n/')) continue;
       final lines = f.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         final l = lines[i];
