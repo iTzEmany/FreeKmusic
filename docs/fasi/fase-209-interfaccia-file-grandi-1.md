@@ -19,7 +19,7 @@ Codice: `lib/ui/screens/library/library_screen.dart` (790), `playlist_detail_scr
   - Passi: come sopra; il fumo `untested_screens_smoke_test` verde.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/untested_screens_smoke_test.dart test/ui/settings_index_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
   - Fatto quando: file ≤ 600.
-- [ ] 209.3 `track_actions` e `track_row` (F-407)
+- [x] 209.3 `track_actions` e `track_row` (F-407)
   - File: `track_actions/*` (gruppi di azioni), `track_row/*` (copertina, titoli, accessori).
   - Passi: come sopra; ridurre `track_actions_test` con setup condiviso (`setUpAll`), non cancellarlo.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/track_actions_test.dart test/ui/track_row_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
