@@ -127,7 +127,8 @@ class AndroidShareNotifier implements ShareNotifier {
   Future<bool> isForeground() async {
     try {
       return await invokeAndroid<bool>(_channel, 'isForeground') ?? true;
-    } on AndroidChannelException {
+    } on AndroidChannelException catch (e) {
+      AppLog.d('share bridge isForeground failed', e);
       return true;
     }
   }

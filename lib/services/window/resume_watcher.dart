@@ -33,16 +33,37 @@ class LogindPowerEvents implements PowerEvents {
 }
 
 /// After a suspend the libmpv output may be dead while the app still shows «playing» (F-810):
-/// on wake the current track is opened again at its position, playing if it was playing when the system slept.
+/// on wake, if it was playing when the system slept, the current track is opened again at its position and plays.
+/// Paused stays paused (the next play loads it as usual). An online item first waits for the network
+/// (logind announces the wake before it is back); after the bounded wait it is left for the user to play.
 /// The audio device cannot be followed separately: just_audio_media_kit keeps its media_kit `Player` private.
 class ResumeWatcher {
-  ResumeWatcher({required this.events, required this.isPlaying, required this.reopen});
+  ResumeWatcher({
+    required this.events,
+    required this.isPlaying,
+    required this.reopen,
+    this.canReopen = _yes,
+    this.needsNetwork = _no,
+    this.hasNetwork = _yesAsync,
+    this.delay = _wait,
+  });
 
   final PowerEvents events;
   final bool Function() isPlaying;
   final Future<void> Function({required bool play}) reopen;
+
+  /// false: nothing to reopen (ended, idle, empty queue) or not ours to drive (a Jam guest).
+  final bool Function() canReopen;
+  final bool Function() needsNetwork;
+  final Future<bool> Function() hasNetwork;
+  final Future<void> Function(Duration) delay;
   bool? _wasPlaying;
   StreamSubscription<bool>? _sub;
+
+  static bool _yes() => true;
+  static bool _no() => false;
+  static Future<bool> _yesAsync() async => true;
+  static Future<void> _wait(Duration d) => Future<void>.delayed(d);
 
   void start() {
     _sub = events.sleeping.listen(
@@ -51,20 +72,27 @@ class ResumeWatcher {
           _wasPlaying = isPlaying();
           return;
         }
-        final play = _wasPlaying;
+        final was = _wasPlaying;
         _wasPlaying = null;
-        if (play != null) unawaited(_reopen(play));
+        if (was == true) unawaited(_reopen().catchError((Object e, StackTrace st) => AppLog.w('reopen after resume failed', e, st)));
       },
-      onError: (Object e, StackTrace st) => AppLog.w('power events unavailable', e, st),
+      // Flatpak without the login1 permission, or no system bus: one line, the feature is just off.
+      onError: (Object e) => AppLog.i('power events unavailable: $e'),
     );
   }
 
-  Future<void> _reopen(bool play) async {
-    try {
-      await reopen(play: play);
-    } on Object catch (e, st) {
-      AppLog.w('reopen after resume failed', e, st);
+  Future<void> _reopen() async {
+    if (!canReopen()) return;
+    if (needsNetwork()) {
+      var wait = const Duration(seconds: 1);
+      for (var i = 0; !await hasNetwork(); i++) {
+        if (i == 6) return AppLog.i('no network after the wake: the track is left for the user to play');
+        await delay(wait);
+        wait *= 2;
+      }
+      if (!canReopen()) return; // the user or a Jam changed things meanwhile
     }
+    await reopen(play: true);
   }
 
   Future<void> dispose() async {

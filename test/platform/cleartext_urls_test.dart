@@ -13,7 +13,9 @@ void main() {
       final lines = f.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         final l = lines[i];
-        if (!l.contains('http://') || l.trimLeft().startsWith('//')) continue;
+        final built = l.contains('Uri.http(') || RegExp(r'''scheme:\s*['"]http['"]''').hasMatch(l);
+        if (!(l.contains('http://') || built) || l.trimLeft().startsWith('//')) continue;
+        if (built && RegExp(r'host|Host').hasMatch(l)) continue; // LAN builders take the host from a variable
         if (lan.hasMatch(l) || l.contains("startsWith('http://')") || l.contains('https?://')) continue;
         bad.add('${f.path}:${i + 1}: ${l.trim()}');
       }

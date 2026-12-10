@@ -41,7 +41,7 @@ class TrayService {
   final bool Function() closeToTray;
   final Future<void> Function() playPause, next, quit;
   bool available = false;
-  bool _quitting = false;
+  bool _quitting = false, _closing = false;
   StreamSubscription<void>? _sub;
 
   Future<void> start() async {
@@ -56,10 +56,27 @@ class TrayService {
 
   /// Once the exit has started, destroying the window sends one more (not cancelable) close: ignored.
   Future<void> onCloseRequested() async {
-    if (_quitting) return;
-    if (closeToTray() && available) available = await adapter.stillAvailable();
-    if (available && closeToTray()) return host.hide();
-    await _leave();
+    if (_quitting || _closing) return;
+    _closing = true;
+    try {
+      if (available && closeToTray() && await _checkTray()) return await host.hide();
+      await _leave();
+    } finally {
+      _closing = false;
+    }
+  }
+
+  /// This close's answer only (never stored): one retry, each try bounded; a hung or failing check counts as the last known value.
+  Future<bool> _checkTray() async {
+    for (var i = 0; i < 2; i++) {
+      try {
+        if (await adapter.stillAvailable().timeout(const Duration(seconds: 1), onTimeout: () => available)) return true;
+      } on Object catch (e) {
+        AppLog.d('tray check failed', e);
+        return available;
+      }
+    }
+    return false;
   }
 
   Future<void> _leave() {

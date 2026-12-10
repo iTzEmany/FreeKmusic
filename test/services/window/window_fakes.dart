@@ -55,6 +55,9 @@ class FakeTrayAdapter implements TrayAdapter {
   FakeTrayAdapter({this.supported = true, this.fails = false});
   final bool supported, fails;
   bool disposed = false;
+  bool hang = false;
+  int checks = 0;
+  List<bool> answers = [];
   bool stillThere = true; // the tray host may vanish after the start
   void Function(TrayCommand)? press;
   Map<TrayCommand, String>? shown;
@@ -68,7 +71,11 @@ class FakeTrayAdapter implements TrayAdapter {
   }
 
   @override
-  Future<bool> stillAvailable() async => stillThere;
+  Future<bool> stillAvailable() async {
+    checks++;
+    if (hang) return Completer<bool>().future;
+    return answers.isNotEmpty ? answers.removeAt(0) : stillThere;
+  }
 
   @override
   void dispose() => disposed = true;

@@ -63,7 +63,46 @@ void main() {
     await _tick();
     expect(log, ['quit']);
     expect(host.calls, ['preventClose true']);
-    expect(s.available, isFalse);
+    expect(s.available, isTrue); // one close's answer is not remembered
+  });
+
+  test('one failed check is retried once and not kept: the next X hides again', () async {
+    final (s, host, adapter, log) = await _make();
+    adapter.answers = [false, true]; // a transient bus error, then fine
+    host.pressX();
+    await _tick();
+    expect(host.calls, ['preventClose true', 'hide']);
+    expect(log, isEmpty);
+    adapter.answers = [false, false];
+    host.pressX();
+    await _tick();
+    expect(log, ['quit']);
+    expect(s.available, isTrue);
+  });
+
+  testWidgets('a second X while the check runs is ignored; a hung check times out on the last known value', (tester) async {
+    {
+      final host = FakeWindowHost();
+      final adapter = FakeTrayAdapter()..hang = true;
+      final log = <String>[];
+      final s = TrayService(
+        host: host,
+        adapter: adapter,
+        labels: {for (final c in TrayCommand.values) c: c.name},
+        closeToTray: () => true,
+        playPause: () async {},
+        next: () async {},
+        quit: () async => log.add('quit'),
+      );
+      await s.start();
+      host.pressX();
+      host.pressX();
+      await tester.pump();
+      expect(adapter.checks, 1);
+      await tester.pump(const Duration(seconds: 3));
+      expect(host.calls, ['preventClose true', 'hide']);
+      expect(log, isEmpty);
+    }
   });
 
   test('no tray: the option never hides the window', () async {

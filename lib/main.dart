@@ -40,6 +40,8 @@ import 'data/settings/settings_store.dart';
 import 'providers/external_share_actions.dart' show shareCardPainterProvider;
 import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
+import 'providers/jam_providers.dart' show jamProvider;
+import 'providers/jam_ui_models.dart' show JamRole;
 import 'providers/startup_providers.dart' show startupSettledProvider;
 import 'providers/youtube_providers.dart'
     show createYtDlpService, downloadIndexProvider, ytDlpServiceProvider;
@@ -369,6 +371,10 @@ Future<void> main(List<String> args) async {
         events: LogindPowerEvents(),
         isPlaying: () => handler.playbackState.value.playing,
         reopen: handler.reopenCurrent,
+        // A Jam guest is driven by the host; an online item needs the network first.
+        canReopen: () => handler.canReopen && container.read(jamProvider).role != JamRole.guest,
+        needsNetwork: () => handler.currentQueueId?.isOnline ?? false,
+        hasNetwork: () => handler.preparer?.hasNetwork() ?? Future.value(true),
       ).start();
     }
   }

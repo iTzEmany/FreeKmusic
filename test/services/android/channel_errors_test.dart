@@ -4,6 +4,7 @@ import 'package:codecore/core/platform.dart';
 import 'package:codecore/services/android/android_channels.dart';
 import 'package:codecore/services/files/media_publisher.dart';
 import 'package:codecore/services/share/move_keepalive.dart';
+import 'package:codecore/services/share/share_notifier.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -43,5 +44,11 @@ void main() {
     final k = MoveKeepAlive(isAndroid: true);
     await k.start();
     expect(k.active, isTrue);
+  });
+
+  test('AndroidShareNotifier.isForeground treats the typed channel error as «not in the foreground»', () async {
+    answer('codecore/share', (_) async => throw PlatformException(code: 'bad_args'));
+    debugIsAndroidOverride = true;
+    expect(await AndroidShareNotifier().isForeground(), isTrue);
   });
 }

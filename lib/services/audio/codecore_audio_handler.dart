@@ -240,6 +240,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> _load({required bool play}) => _loader.loadCurrent(play: play);
 
+  /// There is a loaded track to reopen: not idle, ended or failed.
+  bool get canReopen => _ps.current != null && switch (_ps.backend) {
+    BackendState.idle || BackendState.completed || BackendState.error => false,
+    _ => true,
+  };
+
   /// Opens the current track again where it is (the desktop output died in a suspend, F-810).
   Future<void> reopenCurrent({required bool play}) => _loader.loadCurrent(play: play, startAt: _ps.position, sameTrack: true);
 
