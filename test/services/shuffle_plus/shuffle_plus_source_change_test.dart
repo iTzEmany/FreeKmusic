@@ -136,8 +136,10 @@ void main() {
   var now = DateTime.utc(2026, 1, 1, 12);
   Future<void> Function() libraryHook = () async {};
   Future<void> Function() prepareHook = () async {};
+  Future<List<YtResult>> Function(String) searchHook = (q) async => const [];
 
-  setUp(() async {
+  /// [downloaded]: every song has a known video id; else the seeds are searched.
+  Future<void> build({required bool downloaded}) async {
     final dir = tempDir('shuffle_plus_src');
     now = DateTime.utc(2026, 1, 1, 12);
     libraryHook = () async {};
@@ -145,8 +147,10 @@ void main() {
     host = _Host([...oldList], [...oldList]);
     adapter = _Adapter();
     final downloads = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
-    for (final id in [...oldList, ...newList]) {
-      await downloads.add('dl$id', '/m/$id.mp3');
+    if (downloaded) {
+      for (final id in [...oldList, ...newList]) {
+        await downloads.add('dl$id', '/m/$id.mp3');
+      }
     }
     final client = InnerTubeClient(
       Dio(BaseOptions(validateStatus: (_) => true))
@@ -166,7 +170,7 @@ void main() {
         index: SeedIndex(
           file: () async => File(p.join(dir.path, 'seeds.json')),
         ),
-        searchSongs: (q) async => const [],
+        searchSongs: (q) => searchHook(q),
       ),
       radio: YtmRadioService(client, _NoMix(), now: () => now),
       config: () => const ShufflePlusConfig(enabled: true),
@@ -183,6 +187,11 @@ void main() {
       now: () => now,
     );
     addTearDown(controller.dispose);
+  }
+
+  setUp(() {
+    searchHook = (q) async => const [];
+    return build(downloaded: true);
   });
 
   Future<void> until(bool Function() done) async {
@@ -325,5 +334,24 @@ void main() {
     newSource();
     await pause();
     expect(controller.pool.length, 0, reason: 'another list starts over');
+  });
+
+  // Kills: no _changedSince after resolve (the old seeds go on being searched).
+  test('a source change while a seed is searched: the old seeds are not searched further', () async {
+    await build(downloaded: false);
+    final queries = <String>[];
+    final gate = Completer<void>();
+    searchHook = (q) async {
+      queries.add(q);
+      if (queries.length == 1) await gate.future;
+      return const [];
+    };
+    controller.start();
+    await until(() => queries.length == 1);
+    newSource(quiet: true);
+    gate.complete();
+    await pause();
+    int numberOf(String q) => int.parse(RegExp(r'Song (\d+)').firstMatch(q)!.group(1)!);
+    expect(queries.where((q) => numberOf(q) <= 12), hasLength(1), reason: 'only the search that was running');
   });
 }
