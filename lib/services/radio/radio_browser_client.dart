@@ -63,20 +63,28 @@ class RadioBrowserClient {
     this.minGap = const Duration(seconds: 1),
     DateTime Function()? now,
     Future<void> Function(Duration)? pause,
+    this.hostsTtl = const Duration(hours: 6),
   })  : _random = random ?? Random(),
         _now = now ?? DateTime.now,
         _pause = pause ?? Future<void>.delayed;
 
   /// A client with the timeouts and the identity every request of the app uses.
-  factory RadioBrowserClient.standard() => RadioBrowserClient(newDio(validateStatus: acceptAnyStatus));
+  factory RadioBrowserClient.standard() => RadioBrowserClient(
+        // A dead mirror is skipped after 3 s, not the default connect timeout.
+        newDio(connect: const Duration(seconds: 3), validateStatus: acceptAnyStatus),
+      );
 
   final Dio _dio;
   final Random _random;
   final Duration minGap;
+
+  /// How long the discovered mirror list is trusted (it is also dropped when every mirror failed).
+  final Duration hostsTtl;
   final DateTime Function() _now;
   final Future<void> Function(Duration) _pause;
 
   List<String>? _hosts;
+  DateTime? _hostsAt;
   int _current = 0;
   Future<void> _tail = Future.value();
   DateTime? _last;
@@ -165,7 +173,8 @@ class RadioBrowserClient {
 
   Future<List<String>> _hostList() async {
     final known = _hosts;
-    if (known != null) return known;
+    final at = _hostsAt;
+    if (known != null && at != null && _now().difference(at) < hostsTtl) return known;
     var names = <String>[];
     try {
       names = await servers();
@@ -174,6 +183,7 @@ class RadioBrowserClient {
     }
     names.shuffle(_random);
     if (!names.contains(kRadioFallbackServer)) names.add(kRadioFallbackServer);
+    _hostsAt = _now();
     return _hosts = names;
   }
 
@@ -190,6 +200,7 @@ class RadioBrowserClient {
         AppLog.w('Radio Browser $host: $e');
       }
     }
+    _hosts = null; // the list may be stale: discover again next time
     throw const RadioOffline();
   }
 
