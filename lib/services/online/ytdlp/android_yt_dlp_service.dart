@@ -14,11 +14,13 @@ import 'youtube_service.dart';
 import '../../../core/online/yt_types.dart';
 /// yt-dlp embedded in the Android app (see MainActivity.kt).
 class AndroidYtDlpService implements YoutubeService {
-  AndroidYtDlpService({this.stallTimeout = const Duration(seconds: 90)}) {
+  AndroidYtDlpService({this.stallTimeout = const Duration(minutes: 5)}) {
     _channel.setMethodCallHandler(_onCall);
   }
 
-  /// A download that reports nothing for this long is cancelled (a stuck job would hold its queue slot for ever).
+  /// A download with no native event (progress or line) for this long is cancelled (a stuck job would hold its
+  /// queue slot for ever). 5 min: extraction before the first line and the ffmpeg/-x conversion after 100% are
+  /// silent and can take minutes on a slow phone.
   final Duration stallTimeout;
 
   static const _channel = MethodChannel('codecore/ytdlp');
@@ -27,6 +29,7 @@ class AndroidYtDlpService implements YoutubeService {
   static const searchTimeout = Duration(seconds: 45);
 
   final _progress = <String, StreamController<DownloadProgress>>{};
+  final _jobs = <String, _Job>{};
   final _streamLines = <String, StreamUrlLines>{};
   // Per download: start time, video id, and whether a stream URL went out.
   final _started = <String, Stopwatch>{};
@@ -97,6 +100,7 @@ class AndroidYtDlpService implements YoutubeService {
     if (call.method != 'progress') return null;
     final args = call.arguments as Map;
     final id = '${args['processId']}';
+    _jobs[id]?.onEvent?.call();
     final c = _progress[id];
     final line = args['line'];
     if (line is String && StreamUrlLines.isMarked(line)) {
@@ -212,17 +216,18 @@ class AndroidYtDlpService implements YoutubeService {
       inner = _run(r, outDir, cancel, options, processId, job).listen(out.add, onError: out.addError, onDone: out.close);
     };
     out.onCancel = () {
-      _cancelNative(processId, job, cancel);
+      _cancelNative(processId, job);
       // The generator ends with the job's error (the native cancel): nothing is listening for it.
       unawaited(inner.cancel().catchError((Object e, StackTrace st) => AppLog.w('abandoned download ended', e, st)));
     };
     return out.stream;
   }
 
-  /// Stops the native job of [processId] unless it ended or [cancel] already did.
-  void _cancelNative(String processId, _Job job, CancelToken? cancel) {
-    if (job.finished || job.cancelSent || (cancel?.isCancelled ?? false)) return;
+  /// Stops the native job of [processId], once. Before the native start it only marks the job: `_run` then never starts it.
+  void _cancelNative(String processId, _Job job) {
+    if (job.finished || job.cancelSent) return;
     job.cancelSent = true;
+    if (!job.started) return;
     unawaited(_channel
         .invokeMethod<void>('cancel', {'processId': processId})
         .catchError((Object e, StackTrace st) => AppLog.w('native cancel failed', e, st)));
@@ -236,7 +241,13 @@ class AndroidYtDlpService implements YoutubeService {
     String processId,
     _Job job,
   ) async* {
+    // The url goes to the native request as is (no `--` there): never let it look like an option.
+    final url = r.downloadUrl;
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      throw const YtException(YtErrorKind.unavailable, 'bad url');
+    }
     await outDir.create(recursive: true);
+    if (job.cancelSent) return; // abandoned while the directory was being made
     // yt-dlp in the app always comes with ffmpeg.
     final choice = downloadChoice(options.format,
         hasFfmpeg: true, selector: options.selector, quality: options.quality);
@@ -249,6 +260,8 @@ class AndroidYtDlpService implements YoutubeService {
     final stem = p.withoutExtension(target);
     final controller = StreamController<DownloadProgress>();
     _progress[processId] = controller;
+    _jobs[processId] = job;
+    job.started = true;
     if (options.emitStreamUrl) {
       _streamLines[processId] = StreamUrlLines();
       _started[processId] = Stopwatch()..start();
@@ -256,14 +269,12 @@ class AndroidYtDlpService implements YoutubeService {
       unawaited(_newPipeUrl(processId, r.id, options.quality));
     }
     unawaited(
-      cancel?.whenCancel.then((_) {
-        _channel.invokeMethod<void>('cancel', {'processId': processId});
-      }),
+      cancel?.whenCancel.then((_) => _cancelNative(processId, job)),
     );
     final done = _channel
         .invokeMethod<String>('download', {
           'id': r.id,
-          'url': r.downloadUrl,
+          'url': url,
           'stem': stem,
           'selector': choice.selector,
           'audioFormat': choice.audioFormat,
@@ -290,29 +301,40 @@ class AndroidYtDlpService implements YoutubeService {
         },
       ),
     );
+    var completed = false;
     try {
-      // No event for [stallTimeout]: the job is stuck, the finally below cancels it.
-      final events = controller.stream.timeout(
-        stallTimeout,
-        onTimeout: (sink) {
-          sink.addError(const YtException(YtErrorKind.network, 'download stalled'));
-          sink.close();
-        },
-      );
-      await for (final p in events) {
+      // No native event for [stallTimeout]: the job is stuck, the finally below cancels it.
+      void arm() {
+        job.stall?.cancel();
+        job.stall = Timer(stallTimeout, () {
+          if (controller.isClosed) return;
+          controller.addError(const YtException(YtErrorKind.network, 'download stalled'));
+          controller.close();
+        });
+      }
+
+      job.onEvent = arm;
+      arm();
+      await for (final p in controller.stream) {
         yield p;
       }
       final path = await done;
-      if (cancel?.isCancelled ?? false) {
-        await _deleteStem(stem);
-        return;
-      }
+      if (cancel?.isCancelled ?? false) return; // the finally removes the partial files
       if (path == null) {
         throw const YtException(YtErrorKind.changed, 'no output');
       }
+      completed = true;
       yield DownloadProgress(received: 100, total: 100, path: path);
     } finally {
-      _cancelNative(processId, job, cancel); // it stalled or the consumer failed while the job runs
+      job.stall?.cancel();
+      _cancelNative(processId, job); // it stalled or the consumer failed while the job runs
+      // Stalled, cancelled or abandoned: once the job has ended no orphan file stays (a retry would write a «(1)» copy).
+      if (!completed) {
+        unawaited(done.then<void>((_) => _deleteStem(stem), onError: (Object _) => _deleteStem(stem)).catchError(
+          (Object e, StackTrace st) => AppLog.w('partial download cleanup failed', e, st),
+        ));
+      }
+      _jobs.remove(processId);
       _progress.remove(processId);
       _streamLines.remove(processId);
       _started.remove(processId);
@@ -350,4 +372,7 @@ class AndroidYtDlpService implements YoutubeService {
 class _Job {
   bool finished = false; // the native job has answered
   bool cancelSent = false;
+  bool started = false; // `download` was invoked on the native side
+  Timer? stall;
+  void Function()? onEvent;
 }
