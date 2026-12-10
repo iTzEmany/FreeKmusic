@@ -14,7 +14,7 @@ Codice: `lib/services/online/catalog/musicbrainz_client.dart` (746), `online/sea
   - Passi: un commit per metodo; test `musicbrainz_*`, `smart_search_test` invariati (JSON di prova registrati, mai rete).
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/online test/data/smart_search_test.dart` + `flutter analyze`
   - Fatto quando: file ≤ 600.
-- [ ] 211.2 Riconoscimento, stream, shuffle+, separazione
+- [x] 211.2 Riconoscimento, stream, shuffle+, separazione
   - File: `track_recognizer`, `stream_preparer`, `shuffle_plus_controller`, `separation_service` (con corsa «elimina modelli» chiusa: F-123).
   - Passi: Extract Function/Class; per F-123 un test che riproduce la corsa (elimina mentre scarica) e la correzione in commit proprio.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/recognition test/services/stream test/services/shuffle_plus test/services/karaoke` + `flutter analyze`
