@@ -19,12 +19,12 @@ Codice: `lib/ui/screens/now_playing/{now_playing_cards,now_playing_screen,queue_
   - Passi: come sopra.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/podcast_detail_test.dart test/ui/online_results_test.dart test/ui/onboarding_test.dart test/ui/untested_screens_smoke_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
   - Fatto quando: file ≤ 600.
-- [ ] 210.3 Ogni `build` > 150 (F-407, F-214)
+- [x] 210.3 Ogni `build` > 150 (F-407, F-214)
   - File: l'elenco dei 15 metodi `build` in eccezione nel cricchetto (`ratchet_exceptions.txt`).
   - Passi: Extract Widget fino a 0; un commit per metodo.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/architecture/ratchet_test.dart test/ui` (per cartella) + `flutter analyze`
   - Fatto quando: nessun `build` > 150 nella UI.
-- [ ] 210.4 Cricchetto della UI a zero e misura (F-407)
+- [x] 210.4 Cricchetto della UI a zero e misura (F-407)
   - File: `ratchet_exceptions.txt`, `misure.md` (righe «dopo W5»).
   - Passi: eccezioni UI = 0; `find lib/ui … wc -l` ≤ 600.
   - Comando mirato: `bash scripts/ratchet.sh` + `flutter test test/architecture/ratchet_test.dart`
