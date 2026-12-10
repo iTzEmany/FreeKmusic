@@ -33,6 +33,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 /// One turn of the real event loop (not real time) lets drift finish what a
 /// `runAsync` write started; everything else runs on the test clock.
@@ -152,8 +153,7 @@ void main() {
     });
 
     Future<Harness> mixedQueue(WidgetTester tester, Future<void> Function() act) async {
-      final dir = Directory.systemTemp.createTempSync('smart_mix');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       const r = YtResult(id: 'a', title: 'Online a', channel: 'Chan', duration: Duration(minutes: 3), artists: ['Chan']);
       await mixPage(tester, off: false, rules: '', state: const GenreMixState(suggested: [(result: r, seedTitle: 's')]), extra: [
         downloadIndexProvider.overrideWith((ref) async => DownloadIndex(File(p.join(dir.path, 'd.json')))),

@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 const _track = Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: 7, path: '/m/a.mp3', title: 'Sale e Vento', artist: 'Lena', album: null, albumKey: 'k',
@@ -90,8 +91,7 @@ Widget _app(List<Override> o, Widget home) => ProviderScope(
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('better_sheet'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   Future<_FakeService> open(WidgetTester tester, {bool truncated = true, List<Override> extra = const []}) async {
     final svc = _FakeService(Completer());

@@ -127,6 +127,9 @@ void main() {
     await t.pump(const Duration(seconds: 2));
     await t.pumpAndSettle();
     expect(find.text('Tre è una cassa?'), findsOneWidget);
+    // close the sheet: the prompt queue is a library global, an open sheet would block the next test
+    await t.tap(find.text('No'));
+    await t.pumpAndSettle();
     await h.dispose(t);
   });
 

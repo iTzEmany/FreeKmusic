@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 class _FakeRestart implements AppRestart {
   _FakeRestart(this.result, {this.throws = false});
@@ -93,8 +94,7 @@ class _Picker extends FilePickerPlatform {
 
 void main() {
   testWidgets('a backup of a newer app says «aggiorna l\'app», a foreign zip says «non è un backup»', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('bksec');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     String zip(String name, String manifest) {
       final a = Archive()..addFile(ArchiveFile.string('manifest.json', manifest));
       final f = File('${dir.path}/$name.zip')..writeAsBytesSync(ZipEncoder().encode(a));

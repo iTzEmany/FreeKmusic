@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 class _Handler implements CodecoreAudioHandler {
   _Handler(this.libraryIdOf);
@@ -42,8 +43,7 @@ void main() {
   });
 
   test('offline, the streamed tracks missing from the cache are out; online, nothing', () async {
-    final root = await Directory.systemTemp.createTemp('offline_out');
-    addTearDown(() => root.delete(recursive: true));
+    final root = tempDir();
     final cache = StreamCache(Directory('${root.path}/c'), freeSpace: () async => null);
     await cache.open();
     final online = OnlineEntries();
@@ -73,8 +73,7 @@ void main() {
 
   test('the network coming back without a change event clears the offline queue on reopen', () async {
     final net = _Net(const NetworkKind(online: false));
-    final root = await Directory.systemTemp.createTemp('offline_reopen');
-    addTearDown(() => root.delete(recursive: true));
+    final root = tempDir();
     final cache = StreamCache(Directory('${root.path}/c'), freeSpace: () async => null);
     await cache.open();
     final c = ProviderContainer(overrides: [

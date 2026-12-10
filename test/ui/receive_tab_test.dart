@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/wait_until.dart';
+import '../support/temp_dir.dart';
 
 class _Client extends LanClient {
   @override
@@ -65,8 +66,7 @@ void main() {
       tester.view.physicalSize = const Size(500, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final dir = Directory.systemTemp.createTempSync('recvtab');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       final h = await Harness.create(tester);
       await h.pump(
         tester,

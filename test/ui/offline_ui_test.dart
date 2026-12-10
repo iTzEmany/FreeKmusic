@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 class _Net extends NetworkProbe {
   _Net(this.metered) : super(android: false);
@@ -39,8 +40,7 @@ const k1 = 'youtube:aaaaaaaaaaa', k2 = 'youtube:bbbbbbbbbbb';
 
 void main() {
   late Directory tmp;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('offui'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  setUp(() => tmp = tempDir());
 
   void phone(WidgetTester tester) {
     tester.view.physicalSize = const Size(400, 1600);

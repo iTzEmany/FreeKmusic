@@ -28,6 +28,7 @@ import 'package:path/path.dart' as p;
 
 import '../support/app_harness.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -124,8 +125,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     h = await Harness.create(tester, tracks: 2);
-    dir = Directory.systemTemp.createTempSync('podui');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    dir = tempDir();
     base = p.join(dir.path, 'podcasts');
     repo = PodcastRepository(h.db);
     web = _Web();
@@ -1059,8 +1059,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       h = await Harness.create(tester, tracks: 2);
-      dir = Directory.systemTemp.createTempSync('podlib');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      dir = tempDir();
       base = p.join(dir.path, 'podcasts');
       repo = PodcastRepository(h.db);
       await repo.subscribe(

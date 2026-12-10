@@ -8,12 +8,12 @@ import 'package:codecore/services/online/ytdlp/yt_dlp_updater.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_version.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   final live = Platform.environment['CODECORE_LIVE'] == '1';
   test('installs the latest official yt-dlp and runs it', () async {
-    final dir = Directory.systemTemp.createTempSync('cc_ytdlp_live');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final updater = YtDlpUpdater(
       dio: Dio(BaseOptions(
         connectTimeout: const Duration(seconds: 8),

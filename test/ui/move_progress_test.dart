@@ -23,6 +23,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 const _old = TrustedDevice(
   id: 'old',
@@ -174,7 +176,7 @@ class _Rig {
   final client = _Client();
   final _Copy copy;
   final apply = _Apply();
-  final dir = Directory.systemTemp.createTempSync('move-progress');
+  final dir = tempDir('move-progress');
   File get journalFile => File('${dir.path}/move/journal.json');
   final keep = MoveKeepAlive(isAndroid: true);
 
@@ -210,7 +212,6 @@ Future<ProviderContainer> _start(
   _Rig rig, {
   bool receive = false,
 }) async {
-  addTearDown(() => rig.dir.deleteSync(recursive: true));
   await h.pump(
     tester,
     const MoveReceiveScreen(),
@@ -329,7 +330,7 @@ void main() {
         '{"phase":"copying","manifestHash":"x","peerId":"old","peerName":"Redmi",'
         '"entries":{"[\\"/old/Music\\",\\"a.mp3\\"]":{"outcome":"done","size":40,"sha256":"ab","dest":"/m/a.mp3"}}}',
       );
-      await _start(tester, h, rig, receive: true);
+      final c = await _start(tester, h, rig, receive: true);
       await _wait(tester);
       expect(find.text('Riprendere il trasloco?'), findsOneWidget);
       await tester.tap(find.text('Riprendi'));
@@ -337,7 +338,8 @@ void main() {
       expect(rig.client.starts, 1, reason: 'a new token from the same device');
       expect(rig.copy.seen!.entries.keys, ['["/old/Music","a.mp3"]']);
       rig.copy.gate.complete();
-      await _wait(tester, 300);
+      // the move still runs after the journal is dropped: wait for its last step (keep-alive stop in finally)
+      await pumpUntil(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), reason: 'the move ends');
       expect(
         rig.journalFile.existsSync(),
         isFalse,
@@ -357,7 +359,7 @@ void main() {
     final c = await _start(tester, h, rig, receive: true);
     await _wait(tester);
     await tester.tap(find.text('Ricomincia da capo'));
-    await _wait(tester);
+    await pumpUntil(tester, () => !rig.journalFile.existsSync() && c.read(moveProvider).phase == MovePhase.pairing, reason: 'the journal is dropped and the flow restarts');
     expect(rig.journalFile.existsSync(), isFalse);
     expect(c.read(moveProvider).phase, MovePhase.pairing);
     await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
@@ -526,7 +528,7 @@ void main() {
     final c = await _start(tester, h, rig, receive: true);
     await _wait(tester);
     await tester.tap(find.text('Ricomincia da capo'));
-    await _wait(tester);
+    await pumpUntil(tester, () => !f.existsSync() && !rig.journalFile.existsSync(), reason: 'copies and journal are deleted');
     expect(f.existsSync(), isFalse);
     expect(rig.journalFile.existsSync(), isFalse);
     await tester.runAsync(() => c.read(moveProvider.notifier).cancel());

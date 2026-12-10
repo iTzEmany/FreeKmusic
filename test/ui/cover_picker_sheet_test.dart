@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 /// A 1x1 PNG.
 final _png = base64Decode(
@@ -173,8 +174,7 @@ void main() {
   });
 
   testWidgets('two quick taps on a library cover save once and pop once', (tester) async {
-    final dir = (await tester.runAsync(Directory.systemTemp.createTemp))!;
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     await tester.runAsync(() => File('${dir.path}/k1.jpg').writeAsBytes([1, 2, 3]));
     final h = await Harness.create(tester, tracks: 1);
     h.coversDir = dir;
@@ -223,8 +223,7 @@ void main() {
   });
 
   testWidgets('a file over the limit says so and saves nothing', (tester) async {
-    final dir = (await tester.runAsync(Directory.systemTemp.createTemp))!;
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final big = File('${dir.path}/big.jpg');
     await tester.runAsync(() => big.writeAsBytes(List.filled(4 * 1024 * 1024 + 1, 1)));
     FilePickerPlatform.instance = _Picker(big.path);

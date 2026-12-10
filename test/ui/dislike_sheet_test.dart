@@ -12,6 +12,7 @@ import 'package:codecore/ui/widgets/dislike_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 class _FakeActions implements SuggestionActions {
   final calls = <String>[];
@@ -127,8 +128,7 @@ void main() {
   );
 
   testWidgets('the lock mark follows the block and is named', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('blocked_mark');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final store = DislikeStore(
       file: () async => File('${dir.path}/d.json'),
       writeDelay: const Duration(days: 1),

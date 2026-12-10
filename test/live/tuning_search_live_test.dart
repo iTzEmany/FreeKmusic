@@ -20,6 +20,7 @@ import 'package:codecore/services/online/catalog/ytm_artist_parser.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/core/artist_key.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   final env = Platform.environment;
@@ -31,7 +32,7 @@ void main() {
     () async {
       final queries =
           jsonDecode(File(env['TUNING_QUERIES']!).readAsStringSync()) as List;
-      final dir = Directory.systemTemp.createTempSync('tuning');
+      final dir = tempDir();
       final client = InnerTubeClient();
       final yt = YtDlpProcessService(executable: env['YTDLP']);
       final catalog = YtmCatalog(
@@ -79,7 +80,6 @@ void main() {
       }
       File(dumpPath!).writeAsStringSync(jsonEncode(out));
       client.close();
-      dir.deleteSync(recursive: true);
     },
     skip: live && dumpPath != null && env['TUNING_QUERIES'] != null
         ? false

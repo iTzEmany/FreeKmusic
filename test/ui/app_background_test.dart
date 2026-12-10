@@ -5,6 +5,7 @@ import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 Widget _host(Widget child) => MaterialApp(
       theme: ThemeData(extensions: const [CcColors.notte]),
@@ -82,8 +83,7 @@ void main() {
   });
 
   testWidgets('a real picture is shown, dimmed and blurred', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('bgw');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final file = File('${dir.path}/p.png');
     await tester.runAsync(() async {
       final rec = ui.PictureRecorder();

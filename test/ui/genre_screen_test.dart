@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 final _noMix = genreMixProvider.overrideWith(
   (ref, genre) => const Stream.empty(),
@@ -174,8 +175,7 @@ void main() {
   testWidgets(
     'mix: Play queues library, library, suggested in the order shown',
     (tester) async {
-      final dir = Directory.systemTemp.createTempSync('genre_play');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       final h = await mixPage(
         tester,
         Stream.value(GenreMixState(
@@ -218,8 +218,7 @@ void main() {
   testWidgets('mix: a tap on a library row plays the shown list from that row', (
     tester,
   ) async {
-    final dir = Directory.systemTemp.createTempSync('genre_tap');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final h = await mixPage(
       tester,
       Stream.value(GenreMixState(suggested: [(result: _song('a'), seedTitle: 's'), (result: _song('b'), seedTitle: 's')])),

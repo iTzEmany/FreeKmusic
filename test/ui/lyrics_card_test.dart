@@ -64,35 +64,29 @@ void main() {
     return card;
   }
 
-  // Every case must give the same height: collected here, compared in the last test.
-  final heights = <String, double>{};
-  void check(String name, String? synced, String? plain, Duration at) =>
-      testWidgets('same width as the other cards: $name', (tester) async {
-        var other = 0.0;
-        final s = await sizeOf(
-          tester,
-          synced: synced,
-          plain: plain,
-          at: at,
-          onWidth: (w) => other = w,
-        );
-        expect(s.width, other);
-        heights[name] = s.height;
-      });
-
-  check('synced, first line', _lrc(8), null, Duration.zero);
-  check('synced, last line', _lrc(8), null, const Duration(seconds: 71));
-  check('synced, second to last', _lrc(8), null, const Duration(seconds: 61));
-  check('plain, short', null, 'one short line', Duration.zero);
-  check(
-    'plain, long',
-    null,
-    List.filled(12, 'long plain line').join('\n'),
-    Duration.zero,
-  );
-  check('no lyrics', null, null, Duration.zero);
-
-  test('all cases have the same height', () {
+  // One test over all cases: the height comparison must not depend on test order.
+  testWidgets('every case has the same width as the other cards and the same height', (tester) async {
+    final cases = <String, (String?, String?, Duration)>{
+      'synced, first line': (_lrc(8), null, Duration.zero),
+      'synced, last line': (_lrc(8), null, const Duration(seconds: 71)),
+      'synced, second to last': (_lrc(8), null, const Duration(seconds: 61)),
+      'plain, short': (null, 'one short line', Duration.zero),
+      'plain, long': (null, List.filled(12, 'long plain line').join('\n'), Duration.zero),
+      'no lyrics': (null, null, Duration.zero),
+    };
+    final heights = <String, double>{};
+    for (final e in cases.entries) {
+      var other = 0.0;
+      final s = await sizeOf(
+        tester,
+        synced: e.value.$1,
+        plain: e.value.$2,
+        at: e.value.$3,
+        onWidth: (w) => other = w,
+      );
+      expect(s.width, other, reason: e.key);
+      heights[e.key] = s.height;
+    }
     expect(heights.length, 6);
     expect(heights.values.toSet().length, 1, reason: '$heights');
   });

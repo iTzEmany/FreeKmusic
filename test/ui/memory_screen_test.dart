@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/memory_fakes.dart';
+import '../support/temp_dir.dart';
 
 class _NoTags implements TagReader, TagWriter {
   @override
@@ -272,8 +273,7 @@ void main() {
   });
 
   testWidgets('Copia prima del ripristino: listed with its size, confirm deletes it, nothing listed without it (F-316)', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('mbr');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final db = File('${dir.path}/codecore.sqlite');
     final copy = File('${db.path}.before-restore')..writeAsBytesSync(List.filled(3 * 1024 * 1024, 1));
     final paths = AppDataPaths(
