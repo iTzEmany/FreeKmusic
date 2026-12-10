@@ -529,7 +529,8 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
               headers: lan.headers,
               title: s.tracks[i].title,
               artist: s.tracks[i].artist,
-              durationMs: s.tracks[i].durationMs))
+              durationMs: s.tracks[i].durationMs,
+              ref: s.tracks[i]))
         else
           found[i],
     ];
