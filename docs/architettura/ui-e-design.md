@@ -206,6 +206,13 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 - **I test con `implements PlayerController` e `noSuchMethod`** rispondono `null` anche ai campi nuovi: un `ValueNotifier` aggiunto al controller rompe i test UI che aprono il foglio della coda. Aggiungi il campo agli spy.
 - **Prima di correggere un «bug» trovato a mano, cerca in `docs/decisioni.md`**: «✕ di Ricerca chiude la tastiera» era D-155.
 
+## File e `build` grandi (fase 209, D-873)
+- Un file in `lib/ui` sta sotto le 600 righe e un `build` sotto le 150 (rule `size`/`build` di `test/architecture/ratchet_test.dart`; le eccezioni restano in `ratchet_exceptions.txt` e possono solo calare).
+- I pezzi di un `build` diventano widget in file fratelli o in una cartella con lo stesso nome del file (`settings_pages/`, `daylist_settings/`, `track_actions/`, `track_row/`, `playlist_detail/`). Il file originale resta il **barrel**: ri-esporta (`export`) ciò che i chiamanti già importano, così nessun chiamante cambia.
+- Nessun cambio di comportamento o di aspetto: i golden si confrontano, non si rigenerano.
+- `ref.watch(settingsProvider.select(...))` solo sui campi usati (un record con nome per più campi: `select((c) => (a: c.a, b: c.b))`), non l'intero `settingsProvider`.
+- Una pagina delle impostazioni è un file in `settings/settings_pages/<pagina>_page.dart` con una funzione `<pagina>Groups(context, ref)`; i tile condivisi importano `settings_group.dart`, non `settings_pages.dart` (niente cicli).
+
 ## Decisioni chiave
 | ID | Significato |
 |---|---|
@@ -224,7 +231,7 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 Requisiti R-298…R-314 in [`feature/feature-azioni-complete.md`](../feature/feature-azioni-complete.md). **Nessuna migrazione del DB**, nessuna chiave di impostazioni nuova, nessuna rotta nuova.
 
 **Dove sta il codice.**
-- Menu dei risultati online (I-01): `onlineResultActions` (`widgets/track_actions.dart`) aggiunge a quello che `onlineTrackActions` già mostra «Preferito», «Vai all'album» (solo con `YtResult.albumId`, pagina online di D-70) e «Dettagli» (stesso foglio dei brani in streaming); «Condividi» usa `_shareAction`. Il cuore passa da `TrackOps.favoriteOnline(YtResult)` (`providers/track_ops.dart`): salva la riga `kind` 2 con `LibraryAdd.saveStreamNow` (D-65) e poi mette il cuore; se il file è già su disco (`downloadIndex.containsOnDisk`) il cuore va alla riga del file. `toggleFavorite` non va mai chiamato con id online (R77).
+- Menu dei risultati online (I-01): `onlineResultActions` (`widgets/track_actions/online_result_actions.dart`) aggiunge a quello che `onlineTrackActions` già mostra «Preferito», «Vai all'album» (solo con `YtResult.albumId`, pagina online di D-70) e «Dettagli» (stesso foglio dei brani in streaming); «Condividi» usa `_shareAction`. Il cuore passa da `TrackOps.favoriteOnline(YtResult)` (`providers/track_ops.dart`): salva la riga `kind` 2 con `LibraryAdd.saveStreamNow` (D-65) e poi mette il cuore; se il file è già su disco (`downloadIndex.containsOnDisk`) il cuore va alla riga del file. `toggleFavorite` non va mai chiamato con id online (R77).
 - Selezione mista (I-07): `bulkActions` (`widgets/bulk_actions.dart`) dà a ogni selezione preferiti (`setFavoriteMany`, «Togli» se tutti hanno già il cuore), condividi (`shareTracks`), aggiungi a playlist (`TrackOps.addToPlaylists`, `pickPlaylist`) e coda. «Scarica» filtra i soli brani `kind` 2. `selection_bar.dart` mostra il cuore perché `bulkActions` lo emette. I casi dei brani locali non cambiano (R-314).
 - Menu dell'elenco playlist (I-06): `showPlaylistMenu` e `showSmartPlaylistMenu` (`screens/playlists/playlists_screen.dart`) sono un foglio sul telefono (pressione lunga o ⋮) e un menu al puntatore sul desktop; «Elimina» è in rosso (D-157). `renamePlaylistDialog` (`playlist_dialogs.dart`) è il dialogo condiviso con la pagina della playlist.
 - Annulla dell'eliminazione (I-05): `providers/playlist_delete_providers.dart` contiene `PlaylistRef`, `PlaylistKind` (normal | smart), `pendingPlaylistDeletesProvider` (`Notifier` in memoria, non autoDispose) e `playlistDeleteDelayProvider` (10 s, iniettabile nei test). `deletePlaylistWithUndo` (`playlist_dialogs.dart`) mostra l'avviso con `showUndoSnack(duration: 10 s)`.

@@ -12,7 +12,7 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/show_msg.dart';
 import '../jam/ble_permission.dart';
-import 'settings_pages.dart';
+import 'settings_group.dart';
 
 /// «Jam a distanza»: the list of brokers (add, remove, reorder, restore, test), R-122.
 class JamRemoteSettings extends ConsumerStatefulWidget {

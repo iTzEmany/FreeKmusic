@@ -1,0 +1,160 @@
+part of '../track_row.dart';
+
+/// Right-hand side of [TrackRow]: favourite, duration and ⋮.
+extension _TrackRowTail on _TrackRowState {
+  /// Wide rows end with [heart slot] [duration] [more slot]: fixed widths so
+  /// the columns line up whether or not the actions are visible.
+  Widget _wideTail(BuildContext context) {
+    final cc = context.cc;
+    final l = context.l10n;
+    final theme = Theme.of(context).textTheme;
+    final fav = widget.track.isFavorite;
+    final showHeart = _hover || fav;
+    if (widget.variant == TrackRowVariant.pick ||
+        widget.variant == TrackRowVariant.queue) {
+      return Row(
+        children: [
+          SizedBox(
+            width: 56,
+            child: Text(
+              formatDuration(widget.track.durationMs),
+              textAlign: TextAlign.end,
+              style: theme.labelSmall,
+            ),
+          ),
+          _trailing(context, true),
+        ],
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 40,
+          child: showHeart && widget.onFavorite != null
+              ? IconButton(
+                  tooltip: fav ? l.removeFromFavorites : l.bulkAddToFavorites,
+                  onPressed: widget.onFavorite,
+                  visualDensity: ccIconDensity,
+                  icon: HeartIcon(
+                    favorite: fav,
+                    size: 18,
+                    color: fav ? cc.accent : cc.textMuted,
+                  ),
+                )
+              : null,
+        ),
+        SizedBox(
+          width: 56,
+          child: Text(
+            formatDuration(widget.track.durationMs),
+            textAlign: TextAlign.center,
+            style: theme.labelSmall?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 48,
+          child: widget.onMore == null
+              ? null
+              : _moreButton(context, visible: _revealMore(context)),
+        ),
+      ],
+    );
+  }
+
+  /// The ⋮; hidden it is out of semantics and focus, and always >= 48 dp to hit.
+  Widget _moreButton(BuildContext context, {required bool visible}) {
+    if (!visible) return const SizedBox(width: 48, height: 48);
+    return Builder(
+      builder: (context) => IconButton(
+        tooltip: CatalogAction.more.label(context.l10n),
+        onPressed: widget.onMoreAt != null && isDesktop
+            ? () {
+                final b = context.findRenderObject()! as RenderBox;
+                widget.onMoreAt!(b.localToGlobal(Offset(0, b.size.height)));
+              }
+            : widget.onMore,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: Icon(CatalogAction.more.icon, color: context.cc.textMuted),
+      ),
+    );
+  }
+
+  Widget _trailing(BuildContext context, bool wide) {
+    final cc = context.cc;
+    final l = context.l10n;
+    final fav = widget.track.isFavorite;
+    switch (widget.variant) {
+      case TrackRowVariant.pick:
+        return Padding(
+          padding: const EdgeInsets.only(left: CcDims.gap8),
+          child: Icon(
+            widget.picked
+                ? Icons.check_circle_rounded
+                : Icons.add_circle_outline_rounded,
+            color: widget.picked ? cc.accent : cc.textMuted,
+          ),
+        );
+      case TrackRowVariant.queue:
+        final i = widget.reorderIndex;
+        final handle = Icon(Icons.drag_handle_rounded, color: cc.textMuted);
+        // Spoken as the row's hint (no second stop); the move actions sit on the list item.
+        final grip = ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.only(left: CcDims.gap8),
+            child: i == null
+                ? handle
+                : ReorderableDragStartListener(index: i, child: handle),
+          ),
+        );
+        if (!widget.inLibrary) return grip;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: CcDims.gap8),
+              child: Icon(
+                Icons.check_circle_rounded,
+                color: cc.accentSoft,
+                semanticLabel: l.ytAlreadyInLibrary,
+              ),
+            ),
+            grip,
+          ],
+        );
+      case _:
+    }
+    final showActions = !wide || _revealMore(context) || fav;
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (wide && (_hover || fav) && widget.onFavorite != null)
+          IconButton(
+            tooltip: fav ? l.removeFromFavorites : l.bulkAddToFavorites,
+            onPressed: widget.onFavorite,
+            visualDensity: ccIconDensity,
+            icon: Icon(
+              fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              size: 18,
+              color: fav ? cc.accent : cc.textMuted,
+            ),
+          )
+        else if (fav)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap4),
+            child: Icon(Icons.favorite_rounded, size: 16, color: cc.accent),
+          ),
+        if (widget.onMore != null) _moreButton(context, visible: showActions),
+      ],
+    );
+    // Same width whether or not the actions show, so the columns line up.
+    return wide
+        ? SizedBox(
+            width: 96,
+            child: Align(alignment: Alignment.centerRight, child: actions),
+          )
+        : actions;
+  }
+}

@@ -20,7 +20,6 @@ import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/bulk_actions.dart';
-import '../../widgets/cc_search_field.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/confirm.dart';
@@ -39,6 +38,7 @@ import '../library/album_detail_screen.dart' show collectionMeta;
 import 'add_tracks_screen.dart';
 import 'export_dialog.dart';
 import 'playlist_dialogs.dart' show deletePlaylistWithUndo, leaveDeletedPlaylist, renamePlaylistDialog;
+import 'playlist_detail/playlist_search_header.dart';
 import 'playlist_order.dart';
 import '../../widgets/action_catalog.dart';
 
@@ -232,56 +232,24 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     ];
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// The sliver under the search field: empty states, reorder rows or the table.
+  Widget _list({
+    required List<Track> tracks,
+    required List<Track> shown,
+    required PlaylistOrder order,
+    required RowSelection selection,
+    required bool searching,
+  }) {
     final l = context.l10n;
     final id = widget.playlist.id;
-    ref.listen(pendingPlaylistDeletesProvider, (_, now) {
-      if (now.contains(PlaylistRef(PlaylistKind.normal, id))) leaveDeletedPlaylist(context);
-    });
-    final stored =
-        ref.watch(playlistTracksProvider(id)).value ?? const <Track>[];
-    final sortRaw = ref.watch(
-      settingsProvider.select((s) => s.playlistSorts),
-    )[PlaylistRef(PlaylistKind.normal, id).settingsKey];
-    final order = PlaylistOrder.parse(sortRaw);
-    final personal = order.sort == PlaylistSort.personal;
-    if (!identical(stored, _from) || sortRaw != _sortRaw) {
-      _from = stored;
-      _sortRaw = sortRaw;
-      _sorted = order.apply(stored);
-    }
-    final tracks = _sorted;
-    final searching = _query.isNotEmpty;
-    final shown = filterByText(
-      tracks,
-      _query,
-      trackSearchFields,
-    );
-    // Rows of a search keep the place they have in the whole list.
-    int whole(Track t) => tracks.indexWhere((x) => x.id == t.id);
     final ops = ref.read(playlistOpsProvider);
-    final summary = ref
-        .watch(playlistsProvider)
-        .value
-        ?.where((p) => p.playlist.id == id)
-        .firstOrNull;
-    final custom = summary?.playlist.coverKey;
-    final compact = ref.watch(settingsProvider).compactMode;
-    final fav = widget.playlist.uuid != null &&
-        (ref.watch(isFavoriteCollectionProvider((kind: favoritePlaylistKind, key: widget.playlist.uuid!))).value ?? false);
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
+    final personal = order.sort == PlaylistSort.personal;
     final ctrl = ref.read(playerControllerProvider);
     final playCtx = PlayContext(PlayContextKind.playlist, _name, widget.playlist.uuid);
-    // One key for the pill, Play and a row tap: they must be the same list (D-534).
     final shuffleKey = PlaylistShuffleKey(id);
-    // The mosaic follows the personal order, never the view order (D-424).
-    final coverKeys = playlistCoverKeys(custom, stored.map((t) => t.coverKey));
-    final durationMs = tracks.fold<int>(0, (a, t) => a + t.durationMs);
-    final key = SelectionKey.playlistOf(id);
-    final selection = RowSelection(
-      listKey: key,
-      visibleIds: [for (final t in shown) t.id],
-    );
+    // Rows of a search keep the place they have in the whole list.
+    int whole(Track t) => tracks.indexWhere((x) => x.id == t.id);
 
     Future<void> remove(Track t, int i) async {
       final undo = await ops.removeTrack(
@@ -290,7 +258,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         index: i,
         length: tracks.length,
       );
-      if (!context.mounted) return;
+      if (!mounted) return;
       showUndoSnack(context, l.removedFromPlaylist, undo);
     }
 
@@ -361,7 +329,63 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         onPlay: (t, _) => ctrl.playFromList(tracks, whole(t), context: playCtx, listKey: shuffleKey),
       );
     }
+    return list;
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final id = widget.playlist.id;
+    ref.listen(pendingPlaylistDeletesProvider, (_, now) {
+      if (now.contains(PlaylistRef(PlaylistKind.normal, id))) leaveDeletedPlaylist(context);
+    });
+    final stored =
+        ref.watch(playlistTracksProvider(id)).value ?? const <Track>[];
+    final sortRaw = ref.watch(
+      settingsProvider.select((s) => s.playlistSorts),
+    )[PlaylistRef(PlaylistKind.normal, id).settingsKey];
+    final order = PlaylistOrder.parse(sortRaw);
+    final personal = order.sort == PlaylistSort.personal;
+    if (!identical(stored, _from) || sortRaw != _sortRaw) {
+      _from = stored;
+      _sortRaw = sortRaw;
+      _sorted = order.apply(stored);
+    }
+    final tracks = _sorted;
+    final searching = _query.isNotEmpty;
+    final shown = filterByText(
+      tracks,
+      _query,
+      trackSearchFields,
+    );
+    final summary = ref
+        .watch(playlistsProvider)
+        .value
+        ?.where((p) => p.playlist.id == id)
+        .firstOrNull;
+    final custom = summary?.playlist.coverKey;
+    final fav = widget.playlist.uuid != null &&
+        (ref.watch(isFavoriteCollectionProvider((kind: favoritePlaylistKind, key: widget.playlist.uuid!))).value ?? false);
+    final ctrl = ref.read(playerControllerProvider);
+    final playCtx = PlayContext(PlayContextKind.playlist, _name, widget.playlist.uuid);
+    // One key for the pill, Play and a row tap: they must be the same list (D-534).
+    final shuffleKey = PlaylistShuffleKey(id);
+    // The mosaic follows the personal order, never the view order (D-424).
+    final coverKeys = playlistCoverKeys(custom, stored.map((t) => t.coverKey));
+    final durationMs = tracks.fold<int>(0, (a, t) => a + t.durationMs);
+    final key = SelectionKey.playlistOf(id);
+    final selection = RowSelection(
+      listKey: key,
+      visibleIds: [for (final t in shown) t.id],
+    );
+
+    final list = _list(
+      tracks: tracks,
+      shown: shown,
+      order: order,
+      selection: selection,
+      searching: searching,
+    );
 
     return SelectionScope(
       listKey: key,
@@ -421,27 +445,10 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                   CcDims.margin,
                   CcDims.gap8,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CcSearchField(
-                      controller: _search,
-                      hint: l.searchHint,
-                      onQuery: _onQuery,
-                    ),
-                    if (searching)
-                      Semantics(
-                        liveRegion: true,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: CcDims.gap8),
-                          child: Text(
-                            l.resultsCount(shown.length),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: context.cc.textMuted),
-                          ),
-                        ),
-                      ),
-                  ],
+                child: PlaylistSearchHeader(
+                  controller: _search,
+                  onQuery: _onQuery,
+                  resultsCount: searching ? shown.length : null,
                 ),
               ),
             ),

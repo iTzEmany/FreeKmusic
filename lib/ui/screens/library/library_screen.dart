@@ -1,4 +1,3 @@
-import '../../../providers/player_streams.dart' show currentTrackProvider;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show clampDouble;
@@ -12,50 +11,29 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/database_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/permission_providers.dart';
-import '../../../providers/podcast_providers.dart';
 import '../../../providers/ui_providers.dart'
     show librarySearchRequestProvider, searchPrefillProvider;
 import '../../../data/repositories/smart_search.dart' show SearchIndex;
 import '../../../providers/selection_providers.dart';
 import '../../../providers/settings_providers.dart';
-import '../../../providers/tag_providers.dart';
-import '../../../core/platform.dart' show isDesktop;
 import '../../shell/shell_nav.dart';
 import '../playlists/playlists_screen.dart' show showPlaylistMenu, showSmartPlaylistMenu;
-import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/artist_avatar.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/library_filter_bar.dart';
-import '../../widgets/cover_image.dart';
 import 'library_results.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
-import '../../widgets/playlist_cover.dart';
-import '../../widgets/progress_frame.dart';
 import '../../widgets/async_body.dart' show RowsLoading;
-import '../../widgets/smart_cover.dart';
 import '../playlists/playlist_detail_screen.dart';
-import '../podcast/podcasts_screen.dart';
-import '../radio/radio_screen.dart';
-import '../../../providers/radio_providers.dart' show savedRadiosProvider;
 import 'album_detail_screen.dart';
-import 'all_tracks_screen.dart';
 import 'artist_screen.dart';
-import 'favorites_screen.dart';
-import '../history/history_screen.dart';
 import '../smart/smart_playlist_screen.dart';
-import '../tags/tags_screen.dart';
 import '../../../providers/folder_actions.dart';
-import '../../../core/constants.dart';
-import '../../../providers/releases_providers.dart'
-    show followedArtistsProvider, releaseOptionsProvider;
-import '../releases/followed_artists_screen.dart';
-import 'library_genres_screen.dart';
-import 'library_shortcuts.dart';
 import 'library_island.dart';
-import '../../widgets/alpha_scroller.dart';
-import '../../widgets/motion.dart';
+import 'library_grid.dart';
+import 'library_list.dart';
+import 'library_shortcuts_section.dart';
 import '../../widgets/page_frame.dart';
 
 /// Playlists, albums and artists in one place, with Favourites and
@@ -172,24 +150,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// The list (or its empty, error and loading states) and the count label.
+  (Widget, String) _body(
+    LibrarySort sort,
+    bool ascending,
+    bool grid,
+    int density,
+    double inset,
+  ) {
     final l = context.l10n;
-    final settings = ref.watch(settingsProvider);
-    // Never chosen: a grid on a wide screen, a list on the phone (F-109).
-    final grid =
-        settings.libraryGrid ??
-        MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
-    var sort = LibrarySort.values.firstWhere(
-      (s) => s.name == settings.librarySort,
-      orElse: () => LibrarySort.recent,
-    );
-    // Saved on another tab: the artists have no track count to sort by.
-    final fallback = !LibrarySort.forKind(_kind).contains(sort);
-    if (fallback) sort = LibrarySort.alpha;
-    final ascending = fallback
-        ? _fallbackAscending ?? sort.defaultAscending
-        : settings.librarySortAscending ?? sort.defaultAscending;
     final playlists = ref.watch(playlistsProvider);
     final filtered = _kind == LibraryKind.album || _kind == LibraryKind.artist;
     final albums = ref.watch(
@@ -203,9 +172,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final trackCount = ref.watch(trackCountProvider).value ?? 0;
     final denied = !ref.watch(audioPermissionProvider);
 
-    // The list starts under the island, which floats above it.
-    final rows = LibraryIslandRows.of(context);
-    final inset = CcDims.gap12 + rows.fullHeight(_tabsHeight) + CcDims.gap8;
     Widget body;
     var isList = false;
     var count = l.libraryItemsCount(0);
@@ -253,22 +219,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         LibraryKind.artist => l.artistsCount(entries.length),
       };
       final Widget? shortcuts = _kind == null
-          ? const _LibraryShortcuts()
+          ? const LibraryShortcutsSection()
           : filtered
           ? const LibraryFilterBar()
           : null;
       isList = true;
       body = grid
-          ? _LibraryGrid(
+          ? LibraryGrid(
               key: ValueKey<LibraryKind?>(_kind),
               header: shortcuts,
               topInset: inset,
               entries: entries,
               onOpen: _open,
               onMenu: _menu,
-              density: settings.libraryDensity,
+              density: density,
             )
-          : _LibraryList(
+          : LibraryList(
               key: ValueKey<LibraryKind?>(_kind),
               header: shortcuts,
               topInset: inset,
@@ -285,6 +251,45 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         child: body,
       );
     }
+
+    return (body, count);
+  }
+
+  void _setKind(LibraryKind? k) {
+    ref.read(selectionProvider(SelectionKey.search.key).notifier).clear();
+    setState(() {
+      _kind = k;
+      _shrink.value = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final (savedGrid, savedSort, savedAscending, density) = ref.watch(
+      settingsProvider.select(
+        (s) => (s.libraryGrid, s.librarySort, s.librarySortAscending, s.libraryDensity),
+      ),
+    );
+    // Never chosen: a grid on a wide screen, a list on the phone (F-109).
+    final grid =
+        savedGrid ??
+        MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
+    var sort = LibrarySort.values.firstWhere(
+      (s) => s.name == savedSort,
+      orElse: () => LibrarySort.recent,
+    );
+    // Saved on another tab: the artists have no track count to sort by.
+    final fallback = !LibrarySort.forKind(_kind).contains(sort);
+    if (fallback) sort = LibrarySort.alpha;
+    final ascending = fallback
+        ? _fallbackAscending ?? sort.defaultAscending
+        : savedAscending ?? sort.defaultAscending;
+
+    // The list starts under the island, which floats above it.
+    final rows = LibraryIslandRows.of(context);
+    final inset = CcDims.gap12 + rows.fullHeight(_tabsHeight) + CcDims.gap8;
+    final (body, count) = _body(sort, ascending, grid, density, inset);
 
     ref.listen(librarySearchRequestProvider, (_, _) {
       if (!_searching) _setSearching(true);
@@ -367,22 +372,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       onCloseEmpty: () => _setSearching(false),
                     ),
                     kind: _kind,
-                    onKind: (k) {
-                      ref
-                          .read(
-                            selectionProvider(SelectionKey.search.key).notifier,
-                          )
-                          .clear();
-                      setState(() {
-                        _kind = k;
-                        _shrink.value = 0;
-                      });
-                    },
+                    onKind: _setKind,
                     countLabel: count,
                     sort: sort,
                     ascending: ascending,
                     grid: grid,
-                    density: settings.libraryDensity,
+                    density: density,
                     onDensity: (d) => _setSettings(density: d),
                     onSort: (s, asc) {
                       if (fallback && s == LibrarySort.alpha) {
@@ -413,366 +408,3 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 }
 
-class _LibraryShortcuts extends ConsumerWidget {
-  const _LibraryShortcuts();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final favCount = ref.watch(favoriteCountProvider).value ?? 0;
-    final tagCount = ref.watch(
-      tagsProvider.select((t) => t.value?.length ?? 0),
-    );
-    final podcastCount = ref.watch(
-      podcastsProvider.select((p) => p.value?.length ?? 0),
-    );
-    final radioCount = ref.watch(
-      savedRadiosProvider.select((r) => r.value?.length ?? 0),
-    );
-    final followedCount = ref.watch(
-      followedArtistsProvider.select((v) => v.value?.length ?? 0),
-    );
-    final releaseTopArtists = ref.watch(
-      releaseOptionsProvider.select((o) => o.topArtists),
-    );
-    final trackCount = ref.watch(trackCountProvider).value ?? 0;
-    final genreCount = ref.watch(genresProvider).value?.length ?? 0;
-    final downloadedCount =
-        ref.watch(downloadedNoPlaylistCountProvider).value ?? 0;
-    void open(Widget w) => ShellNav.open<void>(context, w);
-    return LibraryShortcuts(
-      items: [
-        LibraryShortcut(
-          label: l.navFavorites,
-          meta: l.tracksCount(favCount),
-          onTap: () => open(const FavoritesScreen()),
-        ),
-        LibraryShortcut(
-          label: l.allTracks,
-          meta: l.tracksCount(trackCount),
-          onTap: () => open(const AllTracksScreen()),
-        ),
-        LibraryShortcut(
-          label: l.historyTitle,
-          meta: l.libraryHistorySub,
-          onTap: () => open(const HistoryScreen()),
-        ),
-        LibraryShortcut(
-          label: l.podcastsTitle,
-          meta: l.podcastsSubtitle(podcastCount),
-          onTap: () => open(const PodcastsScreen()),
-        ),
-        LibraryShortcut(
-          label: l.radioTitle,
-          meta: radioCount == 0
-              ? l.homeRadioLive
-              : l.radioLibrarySubtitle(radioCount),
-          onTap: () => open(const RadioScreen()),
-        ),
-        if (kEnableYoutube && (followedCount > 0 || releaseTopArtists))
-          LibraryShortcut(
-            label: l.releasesFollowedLibrary,
-            meta: l.artistsCount(followedCount),
-            onTap: () => open(const FollowedArtistsScreen()),
-          ),
-        LibraryShortcut(
-          label: l.genresTitle,
-          meta: l.genresCount(genreCount),
-          onTap: () => open(const LibraryGenresScreen()),
-        ),
-        LibraryShortcut(
-          label: l.tagsTitle,
-          meta: l.tagsCount(tagCount),
-          onTap: () => open(const TagsScreen()),
-        ),
-        LibraryShortcut(
-          label: l.downloadedNoPlaylist,
-          meta: l.tracksCount(downloadedCount),
-          onTap: () => open(const AllTracksScreen(downloadedNoPlaylist: true)),
-        ),
-      ],
-    );
-  }
-}
-
-String _subtitle(BuildContext context, LibraryEntry e) {
-  final l = context.l10n;
-  return switch (e) {
-    SmartEntry() => l.smartPlaylistLabel,
-    PlaylistEntry() => l.playlistCountLabel(e.count),
-    AlbumEntry(:final variousArtists, :final artist) =>
-      '${l.kindAlbum}, ${variousArtists ? l.variousArtists : (artist ?? l.unknownArtist)}',
-    ArtistEntry() => l.kindArtist,
-  };
-}
-
-String _title(BuildContext context, LibraryEntry e) =>
-    e.title ??
-    (e.kind == LibraryKind.artist
-        ? context.l10n.unknownArtist
-        : context.l10n.unknownAlbum);
-
-Widget _cover(LibraryEntry e, double size) => switch (e) {
-  SmartEntry() => SmartCover(size: size),
-  ArtistEntry() => ArtistAvatar(
-    name: e.title,
-    size: size,
-    coverKey: e.coverKey,
-    artistKey: e.id,
-  ),
-  PlaylistEntry() => PlaylistCover(
-    size: size,
-    coverKeys: playlistCoverKeys(null, [e.coverKey]),
-  ),
-  AlbumEntry() => CoverImage(
-    coverKey: e.coverKey,
-    size: size,
-    radius: CcDims.rList,
-  ),
-};
-
-/// Row cover; the playing album gets the progress frame (playlists have no
-/// cheap «is playing» signal, so they don't).
-class _EntryCover extends ConsumerWidget {
-  const _EntryCover(this.e);
-
-  final LibraryEntry e;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final current =
-        e is AlbumEntry &&
-        ref.watch(
-          currentTrackProvider.select((t) => t.value?.albumKey == e.id),
-        );
-    if (!current) return _cover(e, 48);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        _cover(e, 48),
-        const Positioned(
-          left: -4,
-          top: -4,
-          right: -4,
-          bottom: -4,
-          child: LiveProgressFrame(),
-        ),
-      ],
-    );
-  }
-}
-
-class _LibraryList extends StatelessWidget {
-  const _LibraryList({
-    super.key,
-    required this.header,
-    required this.topInset,
-    required this.entries,
-    required this.onOpen,
-    required this.onMenu,
-    required this.showLetters,
-  });
-
-  final Widget? header;
-  final double topInset;
-  final List<LibraryEntry> entries;
-  final void Function(LibraryEntry) onOpen;
-  final void Function(LibraryEntry, Offset) onMenu;
-  final bool showLetters;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final cc = context.cc;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    // Entries, with a letter (String) before each change of initial in A-Z.
-    final rows = <Object>[];
-    String? last;
-    for (final e in entries) {
-      if (showLetters) {
-        final letter = leadingLetter(e.title);
-        if (letter != last) rows.add(letter);
-        last = letter;
-      }
-      rows.add(e);
-    }
-    Widget entryRow(LibraryEntry e) => InkWell(
-      onTap: () => onOpen(e),
-      onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
-      onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          // «Quaderno» hairline from the text on.
-          Positioned(
-            left: CcDims.margin + 48 + 12,
-            right: CcDims.margin,
-            bottom: 0,
-            height: 1,
-            child: ColoredBox(color: cc.separator),
-          ),
-          Row(
-            children: [
-              const SizedBox(width: CcDims.margin),
-              _EntryCover(e),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _title(context, e),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.bodyLarge,
-                    ),
-                    Text(
-                      _subtitle(context, e),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-              if (e.kind == LibraryKind.playlist && !isDesktop)
-                IconButton(
-                  tooltip: context.l10n.moreActions,
-                  icon: const Icon(Icons.more_vert),
-                  onPressed: () => onMenu(e, Offset.zero),
-                )
-              else
-                const SizedBox(width: CcDims.margin),
-            ],
-          ),
-        ],
-      ),
-    );
-    // Letter rows make the extent vary: the strip goes by position.
-    return PositionScroller(
-      itemCount: entries.length,
-      topInset: () => topInset,
-      builder: (controller) => CustomScrollView(
-        controller: controller,
-        slivers: [
-          SliverToBoxAdapter(child: SizedBox(height: topInset)),
-          if (header != null) SliverToBoxAdapter(child: header),
-          SliverVariedExtentList.builder(
-            itemCount: rows.length,
-            itemExtentBuilder: (i, _) => rows[i] is String
-                ? 40 * textScale
-                : trackRowExtentOf(context, false),
-            itemBuilder: (_, i) {
-              final r = rows[i];
-              if (r is LibraryEntry) return entryRow(r);
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  CcDims.gap16,
-                  CcDims.margin,
-                  CcDims.gap4,
-                ),
-                child: Text(
-                  r as String,
-                  style: theme.titleSmall?.copyWith(color: cc.accentSoft),
-                ),
-              );
-            },
-          ),
-          SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
-        ],
-      ),
-    );
-  }
-}
-
-class _LibraryGrid extends StatelessWidget {
-  const _LibraryGrid({
-    super.key,
-    required this.header,
-    required this.topInset,
-    required this.entries,
-    required this.onOpen,
-    required this.onMenu,
-    required this.density,
-  });
-
-  final Widget? header;
-  final double topInset;
-  final List<LibraryEntry> entries;
-  final void Function(LibraryEntry) onOpen;
-  final void Function(LibraryEntry, Offset) onMenu;
-  final int density;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    Widget tile(LibraryEntry e) {
-      return PressScale(
-        child: InkWell(
-          onTap: () => onOpen(e),
-          onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
-          onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
-          borderRadius: BorderRadius.circular(CcDims.rGrid),
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (_, c) =>
-                        Center(child: _cover(e, c.biggest.shortestSide)),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _title(context, e),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.bodyLarge,
-                ),
-                Text(
-                  _subtitle(context, e),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return PositionScroller(
-      itemCount: entries.length,
-      topInset: () => topInset,
-      builder: (controller) => CustomScrollView(
-        controller: controller,
-        slivers: [
-          SliverToBoxAdapter(child: SizedBox(height: topInset)),
-          if (header != null) SliverToBoxAdapter(child: header),
-          SliverPadding(
-            padding: const EdgeInsets.all(CcDims.margin - 6),
-            sliver: SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                // S, M, L; M is the size the grid always had.
-                maxCrossAxisExtent: const [
-                  140.0,
-                  180.0,
-                  240.0,
-                ][density.clamp(0, 2)],
-                childAspectRatio: 0.8,
-              ),
-              itemCount: entries.length,
-              itemBuilder: (_, i) => tile(entries[i]),
-            ),
-          ),
-          SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
-        ],
-      ),
-    );
-  }
-}
