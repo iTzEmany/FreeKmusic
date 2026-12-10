@@ -217,6 +217,7 @@ void main() {
     jam = false;
     metered = false;
     searches = 0;
+    _NoMix.listed = 0;
     filterOverride = testGate();
     prepared.clear();
     prepareHook = (r) async => prepared.add(r.id);
@@ -931,10 +932,10 @@ void main() {
 
   test('outcomes: heard to the end, skipped otherwise', () async {
     controller.start();
-    await settle();
+    await until(() => host.queueIds.any((i) => QueueId(i).isOnline));
     await play(3);
     host.finishAndAdvance(toTheEnd: true); // the suggestion is current: heard
-    await settle();
+    await until(() => log.recent.any((r) => r.outcome == SuggestionOutcome.heard));
     await play(3);
     host.finishAndAdvance(toTheEnd: false);
     await until(() => log.recent.any((r) => r.outcome == SuggestionOutcome.heard));
@@ -1070,7 +1071,7 @@ void main() {
   test('radio requests are at least a minute apart', () async {
     adapter.status = 500; // unreadable: falls to the (empty) yt-dlp mix
     controller.start();
-    await until(() => adapter.sent.isNotEmpty);
+    await until(() => _NoMix.listed > 0); // the whole request (masked, full, yt-dlp mix) is over
     final first = adapter.sent.length;
     controller.poke();
     await settle(); // negative wait: nothing more must be sent
@@ -1179,9 +1180,14 @@ void main() {
 }
 
 class _NoMix implements YoutubeService {
+  /// How many mixes were asked for: the last step of a radio request, so a test can tell it has ended.
+  static int listed = 0;
+
   @override
-  Future<PlaylistListing> listPlaylist(String url, {int limit = 500}) async =>
-      const PlaylistListing.empty();
+  Future<PlaylistListing> listPlaylist(String url, {int limit = 500}) async {
+    listed++;
+    return const PlaylistListing.empty();
+  }
 
   @override
   dynamic noSuchMethod(Invocation i) =>
