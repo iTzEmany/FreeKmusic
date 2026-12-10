@@ -9394,6 +9394,12 @@ abstract class AppLocalizations {
   /// **'Connessione persa, riprovo…'**
   String get jamLinkReconnecting;
 
+  /// No description provided for @jamLinkUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'Broker irraggiungibile: controlla la rete o esci dalla Jam'**
+  String get jamLinkUnreachable;
+
   /// No description provided for @jamHostSilent.
   ///
   /// In it, this message translates to:

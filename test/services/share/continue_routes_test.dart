@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/data/backup/user_data.dart';
+import 'package:codecore/services/share/continue_limits.dart';
 import 'package:codecore/services/share/continue_leases.dart';
 import 'package:codecore/services/share/continue_routes.dart';
 import 'package:codecore/services/share/continue_snapshot.dart';
@@ -142,6 +143,13 @@ void main() {
     expect(await failure(c.state(peer)), ContinueFailure.jam);
     expect(await failure(c.take(peer, _snap)), ContinueFailure.jam);
     expect(await failure(c.release(peer)), ContinueFailure.jam);
+  });
+
+  test('budget order: steps fit in the body, the body in the route, the route before the sender gives up (also 1.9.0: 15 s)', () {
+    expect(kContinueApplyTimeout + kContinueRevertTimeout, lessThanOrEqualTo(kContinueBodyTimeout));
+    expect(kContinueServeTimeout, greaterThan(kContinueBodyTimeout));
+    expect(kContinueServeTimeout + const Duration(seconds: 1), lessThanOrEqualTo(kContinueTimeout));
+    expect(kContinueTimeout, const Duration(seconds: 15)); // old senders: fixed on the wire
   });
 
   test('two takes together: one goes through, the other is busy; later it works again', () async {
@@ -302,7 +310,7 @@ void main() {
       expect((await get('/$lease/file/0', token: 'nope')).status, 403);
       expect((await get('/$lease/file/0')).status, 403);
       expect((await get('/other/file/0', token: secret)).status, 403);
-      now = now.add(const Duration(hours: 12, seconds: 1));
+      now = now.add(kContinueLeaseTtl + const Duration(seconds: 1));
       expect((await get('/$lease/file/0', token: secret)).status, 403);
     });
 

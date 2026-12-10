@@ -51,6 +51,7 @@ class FakeMqttLink implements MqttLink {
   final _msgs = StreamController<MqttIncoming>.broadcast();
   final _disc = StreamController<void>.broadcast();
   FakeBroker? _b;
+  bool disposed = false;
 
   /// When set before a connect, that connect completes only after it resolves.
   Future<void>? hold;
@@ -111,6 +112,14 @@ class FakeMqttLink implements MqttLink {
   void disconnect() {
     _b?._links.remove(this);
     _b = null;
+  }
+
+  @override
+  void dispose() {
+    disposed = true;
+    disconnect();
+    _msgs.close();
+    _disc.close();
   }
 
   void dropped() {

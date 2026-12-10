@@ -220,7 +220,7 @@ class RemoteJamGuest implements JamGuestLink {
         AppLog.w('remote jam: lobby lookup on $b failed', e, st);
       } finally {
         await sub.cancel();
-        link.disconnect();
+        link.dispose();
       }
     }
     return null;
@@ -260,7 +260,7 @@ class RemoteJamGuest implements JamGuestLink {
         AppLog.w('remote jam: code lookup on $b failed', e, st);
       } finally {
         await sub.cancel();
-        link.disconnect();
+        link.dispose();
       }
     }
     return null;
@@ -444,8 +444,9 @@ class RemoteJamGuest implements JamGuestLink {
 
   void _refreshLink() {
     final st = _bridge?.status;
-    final l =
-        st == JamBridgeStatus.retrying || st == JamBridgeStatus.unreachable
+    final l = st == JamBridgeStatus.unreachable
+        ? JamLinkState.unreachable
+        : st == JamBridgeStatus.retrying
         ? JamLinkState.reconnecting
         : _silent
         ? JamLinkState.hostSilent

@@ -2,9 +2,10 @@ import 'jam_clock.dart';
 import 'jam_host.dart' show JamRequest;
 import 'jam_models.dart';
 
-/// `ok`; `reconnecting`: the bridge lost its broker; `hostSilent`: connected but
-/// the host has not been heard for a while.
-enum JamLinkState { ok, reconnecting, hostSilent }
+/// `ok`; `reconnecting`: the bridge lost its broker; `unreachable`: every broker failed
+/// since the loss (F-1312), the guest may leave; `hostSilent`: connected but the host has
+/// not been heard for a while.
+enum JamLinkState { ok, reconnecting, unreachable, hostSilent }
 
 /// Where a LAN guest reaches the host's files.
 class JamHostFiles {

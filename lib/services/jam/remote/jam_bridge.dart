@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import '../../../core/app_log.dart';
@@ -7,7 +8,7 @@ import 'mqtt_link.dart';
 
 /// `connecting`: first attempts since start. `up`: connected. `retrying`: an
 /// established connection was lost. `unreachable`: every broker failed since
-/// start (R-125); attempts go on.
+/// start or since the last loss (R-125, F-1312); attempts go on.
 enum JamBridgeStatus { connecting, up, retrying, unreachable }
 
 /// Waits between attempts (flow 5); the last one repeats.
@@ -81,6 +82,7 @@ class JamBridge {
 
   void dispose() {
     stop();
+    _link.dispose();
     _status.close();
     _connections.close();
   }
@@ -168,7 +170,8 @@ class JamBridge {
         retrySame = false;
       }
       failures++;
-      if (_st != JamBridgeStatus.retrying && failures >= brokers.length) {
+      // At least two failures: with one broker the first miss after a loss is not yet «gone».
+      if (failures >= max(brokers.length, 2)) {
         _set(JamBridgeStatus.unreachable);
       }
       final c = Completer<void>();

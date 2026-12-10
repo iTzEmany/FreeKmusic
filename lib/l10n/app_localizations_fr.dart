@@ -5982,6 +5982,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get jamLinkReconnecting => 'Connexion perdue, nouvel essai…';
 
   @override
+  String get jamLinkUnreachable =>
+      'Broker injoignable : vérifie le réseau ou quitte la Jam';
+
+  @override
   String get jamHostSilent => 'Hôte injoignable, nouvel essai…';
 
   @override

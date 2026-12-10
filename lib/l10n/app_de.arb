@@ -3168,6 +3168,7 @@
   "jamHostNoAnswer": "Der Host hat nicht geantwortet",
   "jamCustomBroker": "Diese Jam nutzt einen eigenen Broker: QR-Code scannen",
   "jamLinkReconnecting": "Verbindung verloren, neuer Versuch…",
+  "jamLinkUnreachable": "Broker nicht erreichbar: Netzwerk prüfen oder die Jam verlassen",
   "jamHostSilent": "Host nicht erreichbar, neuer Versuch…",
   "jamMemberUnreachable": "nicht erreichbar",
   "jamRemoteActive": "Fern-Jam aktiv",
