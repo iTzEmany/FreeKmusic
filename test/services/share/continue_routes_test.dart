@@ -145,8 +145,11 @@ void main() {
     expect(await failure(c.release(peer)), ContinueFailure.jam);
   });
 
-  test('the route waits longer than the body may run: it answers with the body outcome, never before it', () {
+  test('budget order: steps fit in the body, the body in the route, the route before the sender gives up (also 1.9.0: 15 s)', () {
+    expect(kContinueApplyTimeout + kContinueRevertTimeout, lessThanOrEqualTo(kContinueBodyTimeout));
     expect(kContinueServeTimeout, greaterThan(kContinueBodyTimeout));
+    expect(kContinueServeTimeout + const Duration(seconds: 1), lessThanOrEqualTo(kContinueTimeout));
+    expect(kContinueTimeout, const Duration(seconds: 15)); // old senders: fixed on the wire
   });
 
   test('two takes together: one goes through, the other is busy; later it works again', () async {

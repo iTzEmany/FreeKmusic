@@ -12,12 +12,15 @@ import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/data/backup/track_resolver.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/core/import_row.dart' show LibraryEntryLite;
+import 'package:codecore/services/share/continue_limits.dart';
 import 'package:codecore/services/share/continue_routes.dart';
 import 'package:codecore/services/share/continue_snapshot.dart';
 import 'package:codecore/services/share/discovery.dart' show Peer;
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -235,6 +238,8 @@ void main() {
 
   ContinueController ctl() => c.read(continueProvider.notifier);
 
+  var realBudgets = false; // the group below runs with the production budgets, under a fake clock
+
   setUp(() async {
     _Hub.portUp = true;
     SharedPreferences.setMockInitialValues({});
@@ -256,10 +261,13 @@ void main() {
       continueClockProvider.overrideWithValue(() => now),
       continueJamActiveProvider.overrideWithValue(() => jam),
       isPlayingProvider.overrideWith((ref) => playing.stream),
-      continueTimeoutProvider.overrideWithValue(const Duration(milliseconds: 200)),
-      continueApplyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 100)),
-      continueBodyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 500)),
-      continueGuardTimeoutProvider.overrideWithValue(const Duration(milliseconds: 500)),
+      if (!realBudgets) ...[
+        continueTimeoutProvider.overrideWithValue(const Duration(milliseconds: 200)),
+        continueApplyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 100)),
+        continueRevertTimeoutProvider.overrideWithValue(const Duration(milliseconds: 100)),
+        continueBodyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 500)),
+        continueGuardTimeoutProvider.overrideWithValue(const Duration(milliseconds: 500)),
+      ],
     ]);
     addTearDown(c.dispose);
     c.listen(continueProvider, (_, _) {}); // a provider nobody listens to is paused, with its own listeners
@@ -527,6 +535,52 @@ void main() {
     expect(arrivals, isEmpty);
     await ctl().undo(); // no stale undo
     expect(player.st.ids, before);
+  });
+
+  group('production budgets (fake clock)', () {
+    setUpAll(() => realBudgets = true);
+    tearDownAll(() => realBudgets = false);
+
+    test('a hung apply: the receiver has answered and put back before the sender gives up, and a late apply stays put', () {
+      fakeAsync((fa) {
+        final before = player.st.ids;
+        final gate = Completer<void>();
+        player.writeGate = gate.future; // the first write (the apply) hangs; the put-back goes through
+        bool? answer;
+        ctl().acceptTake(remoteSnap(), 'fp-b').then((v) => answer = v);
+        fa.elapse(kContinueTimeout - const Duration(seconds: 1)); // the sender still waits
+        expect(answer, isFalse, reason: 'the receiver answered "not playing" before the sender timed out');
+        expect(player.st.ids, before);
+        fa.elapse(const Duration(seconds: 1));
+        gate.complete(); // the apply lands after the sender gave up
+        fa.flushMicrotasks();
+        expect(player.st.ids, before, reason: 'a late apply must not leave the taken queue playing');
+        expect(c.read(continueProvider).busy, isFalse);
+      });
+    });
+
+    test('a hung apply and a hung put-back: still answered before the sender gives up, nothing committed', () {
+      fakeAsync((fa) {
+        final before = player.st.ids;
+        player.hangWrites = true;
+        bool? answer;
+        ctl().acceptTake(remoteSnap(), 'fp-b').then((v) => answer = v);
+        fa.elapse(kContinueTimeout - const Duration(seconds: 1));
+        expect(answer, isFalse);
+        expect(player.st.ids, before);
+      });
+    });
+
+    test('a hung release pause is over before the sender gives up its wait', () {
+      fakeAsync((fa) {
+        player.pauseGate = Completer<void>().future;
+        Object? err;
+        ctl().handleRelease('fp-b').catchError((Object e) => err = e);
+        fa.elapse(kContinueServeTimeout);
+        expect(err, isA<TimeoutException>());
+        expect(c.read(continueProvider).busy, isFalse);
+      });
+    });
   });
 
   test('R95 a local match of another length is not used: LAN if there is a lease, else skipped', () async {

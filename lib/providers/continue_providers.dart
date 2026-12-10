@@ -20,7 +20,7 @@ import 'share_hub.dart';
 import 'share_providers.dart';
 
 export '../services/share/continue_limits.dart'
-    show kContinueApplyTimeout, kContinuePollPeriod, kContinueTimeout, kContinueUndoWindow;
+    show kContinueApplyTimeout, kContinueRevertTimeout, kContinuePollPeriod, kContinueTimeout, kContinueUndoWindow;
 export 'continue_models.dart';
 
 final continuePlayerProvider = Provider<ContinuePlayer>(HandlerContinuePlayer.new);
@@ -30,6 +30,7 @@ final continueJamActiveProvider = Provider<bool Function()>((ref) => () => ref.r
 /// How long to wait for the other device, and for the own player to start a queue (a test shortens them).
 final continueTimeoutProvider = Provider<Duration>((ref) => kContinueTimeout);
 final continueApplyTimeoutProvider = Provider<Duration>((ref) => kContinueApplyTimeout);
+final continueRevertTimeoutProvider = Provider<Duration>((ref) => kContinueRevertTimeout);
 final continueBodyTimeoutProvider = Provider<Duration>((ref) => kContinueBodyTimeout);
 final continueGuardTimeoutProvider = Provider<Duration>((ref) => kContinueGuardTimeout);
 final continueClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -392,7 +393,7 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
 
   Future<bool> _revert(PlayerState before) async {
     try {
-      await _player.write(before, play: before.playing).timeout(ref.read(continueApplyTimeoutProvider));
+      await _player.write(before, play: before.playing).timeout(ref.read(continueRevertTimeoutProvider));
       return true;
     } on Object catch (e, st) {
       AppLog.w('continue: could not put the queue back', e, st);
