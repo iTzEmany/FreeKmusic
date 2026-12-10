@@ -19,10 +19,12 @@ import 'data/settings/key_value_store.dart';
 import 'app.dart';
 import 'core/app_log.dart';
 import 'core/constants.dart' show kEnableYoutube;
+import 'core/fire_and_log.dart';
 import 'core/global_error_handler.dart';
 import 'core/memory_budget.dart';
 import 'core/native_licenses.dart';
 import 'core/paths.dart';
+import 'core/startup.dart';
 import 'core/permissions.dart' show hasAudioPermission;
 import 'core/platform.dart';
 import 'core/storage_volumes.dart' show effectiveLocation;
@@ -88,6 +90,8 @@ import 'data/repositories/track_write_repository.dart';
 
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
+  // Critical → first frame → deferred (F-215); the order is in lib/core/startup.dart.
+  final startup = Startup(afterFirstFrame: () => WidgetsBinding.instance.waitUntilFirstFrameRasterized);
   WidgetsFlutterBinding.ensureInitialized();
   installGlobalErrorHandler(); // before anything can throw and before runApp
   AppLog.i('avvio');
@@ -148,8 +152,7 @@ Future<void> main(List<String> args) async {
   }
   // A restore chosen in the last run replaces the database before it is opened.
   final prefs = await openSharedPreferences();
-  try {
-    await applyPendingRestore(
+  await startup.tolerant('restore', () async => applyPendingRestore(
       dbFile: await databaseFile(),
       staging: await restoreStagingDir(),
       prefs: prefs,
@@ -161,10 +164,7 @@ Future<void> main(List<String> args) async {
       romanizationCacheFile: File(
         p.join(await appSupportDir(), romanizationCacheFileName),
       ),
-    );
-  } on Object catch (e, st) {
-    AppLog.e('pending restore could not run', e, st);
-  }
+    ));
   await applyDeviceStartupRules(prefs, Directory(await appSupportDir()));
   await pruneRetiredSettings(prefs); // at every start, restore or not (never throws)
   await flushDesktopSettings(); // the restore and the prune above now only changed memory (also if the database fails next)
@@ -173,12 +173,13 @@ Future<void> main(List<String> args) async {
   final db = AppDatabase.production();
   // Opened (and migrated) here: a database of a newer app, or one that fails, stops the start before anything
   // uses it and shows why instead of a blank window (D-892).
-  final dbError = await databaseErrorScreen(db);
+  final dbError = await startup.critical('database', () => databaseErrorScreen(db));
   if (dbError != null) {
     runApp(dbError);
     return;
   }
-  countStartForBeforeRestore(await databaseFile(), staging: await restoreStagingDir()); // F-316: the pre-restore copy goes after a few good starts
+  // F-316: the pre-restore copy goes after a few good starts (nothing waits for it).
+  startup.deferred('countStart', () async => countStartForBeforeRestore(await databaseFile(), staging: await restoreStagingDir()));
   final tracks = TrackRepository(db);
   final streamRows = StreamRowRepository(db);
   final trackWrites = TrackWriteRepository(db);
@@ -296,7 +297,7 @@ Future<void> main(List<String> args) async {
   // Home-screen widget and quick tile (Android): fed from here, not from the
   // UI, because the player outlives the activity.
   if (Platform.isAndroid) {
-    final bridge = PrefsWidgetBridge(await openSharedPreferences());
+    final bridge = PrefsWidgetBridge(prefs);
     WidgetSync(
       tracks: handler.currentTrackStream,
       playing: handler.playbackState.map((s) => s.playing).distinct(),
@@ -306,7 +307,7 @@ Future<void> main(List<String> args) async {
       initialTrack: handler.currentTrack,
       initialPlaying: handler.playbackState.value.playing,
     );
-    await bridge.markReady();
+    startup.deferred('widgetReady', bridge.markReady); // the widget shows its state once the app is up
   }
 
   if (kPerfProbe) PerfProbe.mark('widget', sinceMain);
@@ -393,9 +394,10 @@ Future<void> main(List<String> args) async {
     ],
   );
   showSettingsNoticeOnce(); // a post-frame callback: shown once the app is up
-  runApp(
-    UncontrolledProviderScope(container: container, child: const CodecoreApp()),
+  startup.firstFrame(
+    () => runApp(UncontrolledProviderScope(container: container, child: const CodecoreApp())),
   );
+  fireAndLog(startup.runDeferred(), 'deferred start-up');
   final settingsFile = desktopSettingsFile;
   if (settingsFile != null) {
     WidgetsBinding.instance.addObserver(_FlushSettingsOnLeave());
