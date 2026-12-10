@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 class _Client extends LanClient {
   @override
@@ -79,13 +80,13 @@ void main() {
       await tester.tap(find.text('Connetti'));
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.textContaining('Scarica selezionati'));
-      // receiveDir creates the folder and sweeps stale parts (real I/O) before the client runs.
-      for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)),
-        );
-        await tester.pump(const Duration(milliseconds: 200));
-      }
+      // receiveDir creates the folder and sweeps stale parts (real I/O) before the client runs: wait for the failure.
+      await pumpUntil(
+        tester,
+        () => find.text('Trasferimento non riuscito').evaluate().isNotEmpty,
+        timeout: const Duration(seconds: 20),
+        reason: 'the failure is shown',
+      );
       expect(find.text('Trasferimento non riuscito'), findsOneWidget);
       expect(
         tester
