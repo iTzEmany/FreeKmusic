@@ -14,6 +14,9 @@ abstract class TrayAdapter {
   /// Shows the icon with one menu entry per [labels]; false when there is no tray to show it in.
   Future<bool> show(Map<TrayCommand, String> labels, void Function(TrayCommand) onCommand);
 
+  /// Asked again at every close: the tray host may be gone since the start (GNOME's extension turned off).
+  Future<bool> stillAvailable();
+
   void dispose();
 }
 
@@ -38,7 +41,7 @@ class TrayService {
   final bool Function() closeToTray;
   final Future<void> Function() playPause, next, quit;
   bool available = false;
-  bool _quitting = false;
+  bool _quitting = false, _closing = false;
   StreamSubscription<void>? _sub;
 
   Future<void> start() async {
@@ -53,9 +56,27 @@ class TrayService {
 
   /// Once the exit has started, destroying the window sends one more (not cancelable) close: ignored.
   Future<void> onCloseRequested() async {
-    if (_quitting) return;
-    if (available && closeToTray()) return host.hide();
-    await _leave();
+    if (_quitting || _closing) return;
+    _closing = true;
+    try {
+      if (available && closeToTray() && await _checkTray()) return await host.hide();
+      await _leave();
+    } finally {
+      _closing = false;
+    }
+  }
+
+  /// This close's answer only (never stored): one retry, each try bounded; a hung or failing check counts as the last known value.
+  Future<bool> _checkTray() async {
+    for (var i = 0; i < 2; i++) {
+      try {
+        if (await adapter.stillAvailable().timeout(const Duration(seconds: 1), onTimeout: () => available)) return true;
+      } on Object catch (e) {
+        AppLog.d('tray check failed', e);
+        return available;
+      }
+    }
+    return false;
   }
 
   Future<void> _leave() {
@@ -118,9 +139,12 @@ class NativeTrayAdapter implements TrayAdapter {
     return true;
   }
 
+  @override
+  Future<bool> stillAvailable() async => _icon != null && await _linuxHasTray();
+
   /// Linux (StatusNotifierItem): the icon is seen only with a watcher on the bus AND a host registered
   /// (GNOME with no AppIndicator extension has neither), or a hidden window could not come back.
-  /// Checked once, at start. In a Flatpak it is off until proven there: the X would hide the window with no icon.
+  /// Checked at start and again at every close. In a Flatpak it is off until proven there: the X would hide the window with no icon.
   Future<bool> _linuxHasTray() async {
     if (!Platform.isLinux) return true;
     if (File('/.flatpak-info').existsSync() || Platform.environment.containsKey('FLATPAK_ID')) return false;

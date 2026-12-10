@@ -106,8 +106,10 @@ class MainActivity : AudioServiceActivity() {
                 }
                 "companionSupported" -> result.success(CompanionResume.supported(this))
                 "companionAssociations" -> result.success(CompanionResume.associations(this))
-                "companionAssociate" -> CompanionResume.associate(this, call.arguments<String>()!!, result)
-                "companionDisassociate" -> result.success(CompanionResume.disassociate(this, call.arguments<String>()!!))
+                "companionAssociate" -> call.arguments<String>()?.let { CompanionResume.associate(this, it, result) }
+                    ?: result.error("bad_args", "companionAssociate: address missing", null)
+                "companionDisassociate" -> call.arguments<String>()?.let { result.success(CompanionResume.disassociate(this, it)) }
+                    ?: result.error("bad_args", "companionDisassociate: address missing", null)
                 else -> result.notImplemented()
             }
         }
@@ -169,9 +171,11 @@ class MainActivity : AudioServiceActivity() {
                     result.success(null)
                 }
                 "showOffer" -> {
+                    val offerId = call.argument<String>("offerId")
+                        ?: return@setMethodCallHandler result.error("bad_args", "showOffer: offerId missing", null)
                     ShareNotifications.showOffer(
                         ctx,
-                        call.argument<String>("offerId")!!,
+                        offerId,
                         call.argument<String>("title") ?: "",
                         call.argument<String>("body") ?: "",
                         call.argument<String>("accept") ?: "OK",
@@ -192,7 +196,9 @@ class MainActivity : AudioServiceActivity() {
                 }
                 "deviceModel" -> result.success(android.os.Build.MODEL)
                 "clearOffer" -> {
-                    ShareNotifications.clearOffer(ctx, call.argument<String>("offerId")!!)
+                    val offerId = call.argument<String>("offerId")
+                        ?: return@setMethodCallHandler result.error("bad_args", "clearOffer: offerId missing", null)
+                    ShareNotifications.clearOffer(ctx, offerId)
                     result.success(null)
                 }
                 else -> result.notImplemented()

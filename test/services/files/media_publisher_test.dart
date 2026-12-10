@@ -5,6 +5,7 @@ import 'package:codecore/core/platform.dart';
 import 'package:codecore/services/files/media_publisher.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/services/android/android_channels.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +40,7 @@ void main() {
     debugAndroidSdk = 33;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (c) async => throw PlatformException(code: 'publish'));
-    await expectLater(MediaPublisher(channel: channel).publish(work.path), throwsA(isA<PlatformException>()));
+    await expectLater(MediaPublisher(channel: channel).publish(work.path), throwsA(isA<AndroidChannelException>()));
     expect(work.existsSync(), isTrue);
   });
 

@@ -20,7 +20,7 @@
 | codice generato | `dart run build_runner build --delete-conflicting-outputs` (solo tabelle drift) · `flutter gen-l10n` (ARB) | 4m · 1m |
 | suite completa (CI; in locale solo se chiesta) | `flutter test` | 6m |
 | build | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` (senza JAVA_HOME Gradle esce subito) · `flutter build linux` | 8m · 10m |
-| perf sul Mi A3 | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 0d7ae9df206e --label <l> --playback` | 40m |
+| perf sul Redmi | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 8bbad1cd --label <l> --playback` (avvisare prima la chat Haven) | 40m |
 
 ## Parallelismo
 - Implementer insieme: 3 · comandi pesanti con `watch.sh --heavy` · passi in parallelo solo con disco libero ≥ 20 % (oggi 19 %: in sequenza)
@@ -40,7 +40,7 @@
 - Chiamate dal vivo a Deezer, MusicBrainz, NetEase, lyrics.ovh solo per salvare le risposte di test (fixture), mai nella suite
 - **Prove sul telefono**: con `scripts/telefono.py <serial> prepara|sblocca|avvia|testi|tocca|aspetta|foto|audio` (output corto), mai dump uiautomator interi nel contesto; tetto di circa 60 chiamate per flusso, poi fermati e scrivi cosa manca. Se dopo 3 tentativi una scritta non compare, controlla se un test widget copre già il caso.
 - **Misure sul telefono** (`perf_device.py`, 15–40 min col turno dei comandi pesanti): si lanciano dopo i test mirati dell'ondata, mai mentre lavorano gli implementer, che resterebbero in coda dietro di loro.
-- Telefono Mi A3 (`0d7ae9df206e`): **di test**, ci si fa quello che si vuole (installare sopra, creare, cambiare e cancellare dati e brani); Jam e prove fra dispositivi solo con altri dispositivi di test e istanze Linux avviate dall'agente (D-91)
+- Dal 10/12/2026 il Mi A3 non c'è più: l'unico telefono di test è il Redmi (`8bbad1cd`), solo l'app e mai i file già presenti (D-502), avvisando prima la chat Haven; le misure prese sul Mi A3 non sono confrontabili (misurare master e ramo sul Redmi); niente più prove a due telefoni (telefono + Linux). Storico: telefono Mi A3 (`0d7ae9df206e`): **di test**, ci si fa quello che si vuole (installare sopra, creare, cambiare e cancellare dati e brani); Jam e prove fra dispositivi solo con altri dispositivi di test e istanze Linux avviate dall'agente (D-91)
 - Telefono Redmi Note 9 Pro (`8bbad1cd`): **di test solo per l'app** (D-502): installarla, cancellarne i dati, copiare brani di prova; **mai** toccare, leggere o cancellare i file già presenti (foto, documenti in `/sdcard/Download`); a fine prova togliere ciò che si è messo. Playlist di prova: `~/Downloads/Liked_Songs.csv` (Exportify, 2253 brani, D-503)
 - Motorola edge 40 (`ZY22HKD85K`, libreria vera) nelle fasi 50–54 e 55–57 (D-125, D-126, D-146): APK debug e prove con i brani presenti; prima chiedi all'utente un backup completo dall'app; firma diversa → fermati, backup confermato, poi `uninstall -k` e ripristino; mai cancellare file musicali
 

@@ -1,29 +1,49 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- INTERNET: catalog, lyrics, updates, downloads, remote Jam -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- ACCESS_WIFI_STATE: Wi-Fi lock while receiving or importing (TimedWifiLock) and the LAN address -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <!-- ACCESS_NETWORK_STATE: metered/offline check before downloads (NetworkBridge) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- READ_MEDIA_AUDIO: scan the music library, Android 13+ -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <!-- READ_EXTERNAL_STORAGE: scan the music library, Android 12 and older -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    <!-- WAKE_LOCK: keep playing, receiving and importing with the screen off -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- FOREGROUND_SERVICE: playback, receive and import services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <!-- FOREGROUND_SERVICE_MEDIA_PLAYBACK: AudioService type mediaPlayback -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <!-- POST_NOTIFICATIONS: playback, receive and import notifications, Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- BLUETOOTH: paired-device list for the resume-on-connect choice, Android 11 and older -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <!-- BLUETOOTH_ADMIN: Jam beacon scan and advertising, Android 11 and older -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+    <!-- BLUETOOTH_CONNECT: paired-device list for the resume-on-connect choice (MainActivity) -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <!-- BLUETOOTH_SCAN: Jam beacon scan (JamBeaconBridge); neverForLocation -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+    <!-- BLUETOOTH_ADVERTISE: Jam beacon advertising (JamBeaconBridge) -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/>
+    <!-- ACCESS_FINE_LOCATION: BLE scan needs it up to Android 11 (JamBeaconBridge); not requested on newer -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+    <!-- FOREGROUND_SERVICE_SPECIAL_USE: ReceiveService and ImportService (subtype property on each service) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <!-- REQUEST_INSTALL_PACKAGES: in-app updater (UpdateChannel), full and lite alike: both are released on GitHub and update themselves -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE: resume when the chosen Bluetooth device connects (CompanionResume, API 31+; not verifiable on a phone yet, F-807) -->
     <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE"/>
+    <!-- REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND: start playback from CompanionResumeService (API 31+) -->
     <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND"/>
     <uses-feature android:name="android.software.companion_device_setup" android:required="false"/>
+    <!-- requestLegacyExternalStorage stays: minSdk 24 still covers Android 10, where it is honored whatever the targetSdk (D-630; F-808 was wrong); Android 11+ ignores it. -->
     <application
+        android:networkSecurityConfig="@xml/network_security_config"
         android:requestLegacyExternalStorage="true"
         android:label="${appLabel}"
-        android:usesCleartextTraffic="true"
         android:extractNativeLibs="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -339,6 +359,7 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
+        <!-- Shares the downloaded APK with the installer (UpdateChannel), same reason as REQUEST_INSTALL_PACKAGES. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

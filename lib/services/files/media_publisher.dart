@@ -8,6 +8,7 @@ import '../../core/app_log.dart';
 import '../../core/paths.dart';
 import '../../core/platform.dart';
 import '../../core/storage_volumes.dart';
+import '../android/android_channels.dart';
 import '../tags/tag_backups.dart';
 
 const _workDirName = 'download-work';
@@ -50,7 +51,7 @@ class MediaPublisher {
     final i = parts.lastIndexOf(_workDirName);
     final subdir = i < 0 ? '' : parts.sublist(i + 1).join('/');
     final vol = mediaVolumeOf(await volume?.call() ?? '');
-    final out = await _channel.invokeMethod<String>('publish', {
+    final out = await invokeAndroid<String>(_channel, 'publish', {
       'path': path,
       'subdir': subdir,
       'volume': ?vol,
