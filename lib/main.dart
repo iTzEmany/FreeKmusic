@@ -311,30 +311,32 @@ Future<void> main(List<String> args) async {
   }
 
   if (kPerfProbe) PerfProbe.mark('widget', sinceMain);
-  var systemName = Platform.localHostname, systemModel = '';
-  if (Platform.isAndroid) {
+  // Independent of each other: asked together (F-215).
+  Future<(String, String)> lookupDeviceNames() async {
+    if (!Platform.isAndroid) return (Platform.localHostname, '');
     try {
       const ch = MethodChannel('codecore/share');
       final (name, model) = await (ch.invokeMethod<String>('deviceName'), ch.invokeMethod<String>('deviceModel')).wait;
-      systemName = name ?? systemName;
-      systemModel = model ?? '';
+      return (name ?? Platform.localHostname, model ?? '');
     } on Object catch (e) {
       AppLog.d('device name lookup failed', e);
+      return (Platform.localHostname, '');
     }
   }
 
-  if (kPerfProbe) PerfProbe.mark('deviceName', sinceMain);
-  var cacheVolume = isAndroid ? await effectiveLocation(settingsStore.readSettings().downloadLocation) : '';
-  StreamCache streamCache;
-  var cacheOpened = true;
-  try {
-    final r = await StreamCache.openWithFallback(cacheVolume);
-    (streamCache, cacheVolume) = (r.cache, r.volume);
-  } on Object catch (e, st) {
-    AppLog.e('stream cache could not be opened: streamed tracks will not play', e, st);
-    streamCache = await StreamCache.inAppSupport();
-    (cacheVolume, cacheOpened) = ('', false);
+  Future<(StreamCache, String, bool)> openStreamCache() async {
+    final wanted = isAndroid ? await effectiveLocation(settingsStore.readSettings().downloadLocation) : '';
+    try {
+      final r = await StreamCache.openWithFallback(wanted);
+      return (r.cache, r.volume, true);
+    } on Object catch (e, st) {
+      AppLog.e('stream cache could not be opened: streamed tracks will not play', e, st);
+      return (await StreamCache.inAppSupport(), '', false);
+    }
   }
+
+  final ((systemName, systemModel), (streamCache, cacheVolume, cacheOpened)) = await (lookupDeviceNames(), openStreamCache()).wait;
+  if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
   // Desktop: the window comes back as it was (F-206) and the tray (D-729); the host is shared.
   final windowHost = Platform.isLinux || Platform.isWindows ? PlatformWindowHost() : null;
   if (windowHost != null) {
