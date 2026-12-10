@@ -54,7 +54,7 @@ class FakePlayer implements ContinuePlayer {
   FakePlayer(this.st, this.have, {this.network = true});
 
   PlayerState st;
-  Future<void>? writeGate, resolveGate;
+  Future<void>? writeGate, resolveGate, streamGate; // streamGate: an online item still resolving its stream
   bool throwOnWrite = false, throwOnPause = false, hangWrites = false;
   Future<void>? pauseGate;
   final Map<String, int> have;
@@ -125,9 +125,18 @@ class FakePlayer implements ContinuePlayer {
       await gate;
     }
     st = PlayerState(
-      ids: s.ids, index: s.index, position: s.position, playing: play, userAhead: s.userAhead,
+      ids: s.ids, index: s.index, position: s.position, playing: play && streamGate == null, userAhead: s.userAhead,
       shuffle: s.shuffle, repeat: s.repeat, context: s.context, volume: s.volume,
     );
+    if (streamGate case final g?) {
+      // Like the real write for an online item: the queue is set, the stream resolves and starts by itself.
+      streamGate = null;
+      final done = st;
+      unawaited(g.then((_) => st = PlayerState(
+        ids: done.ids, index: done.index, position: done.position, playing: play, userAhead: done.userAhead,
+        shuffle: done.shuffle, repeat: done.repeat, context: done.context, volume: done.volume,
+      )));
+    }
   }
 
   @override
@@ -535,6 +544,19 @@ void main() {
     expect(arrivals, isEmpty);
     await ctl().undo(); // no stale undo
     expect(player.st.ids, before);
+  });
+
+  test('an online item still resolving its stream does not hold the handover: committed, plays when it resolves', () async {
+    client.remote = remoteSnap();
+    final stream = Completer<void>();
+    player.streamGate = stream.future;
+    final out = await ctl().takeFrom('b');
+    expect(out.failure, isNull);
+    expect(player.st.ids, isNot(isEmpty));
+    expect(player.st.playing, isFalse);
+    stream.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(player.st.playing, isTrue);
   });
 
   group('production budgets (fake clock)', () {
