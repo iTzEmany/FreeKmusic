@@ -153,6 +153,54 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
     );
   });
 
+  Widget _row(PlaylistSummary p, Set<int> contains, bool ticking) {
+    final l = context.l10n;
+    final id = p.playlist.id;
+    final locked = contains.contains(id);
+    final on = locked || _ticked.contains(id);
+    return MergeSemantics(
+      child: ListTile(
+        minTileHeight: 64,
+        leading: PlaylistCover(
+          size: 40,
+          coverKeys: playlistCoverKeys(p.playlist.coverKey, [p.autoCoverKey]),
+        ),
+        title: Text(p.playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(locked ? l.alreadyPresent : l.playlistCountLabel(p.trackCount)),
+        trailing: ticking ? Checkbox(value: on, onChanged: locked ? null : (_) => _toggle(id)) : null,
+        enabled: !locked,
+        onTap: ticking ? () => _toggle(id) : () => _pickOne(p),
+      ),
+    );
+  }
+
+  Widget _titleBar(bool ticking) {
+    final l = context.l10n;
+    return SizedBox(
+      height: 56,
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l.close,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                ticking ? l.addToPlaylist : l.newPlaylist,
+                style: Theme.of(context).textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -187,29 +235,7 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
       child: Column(
         mainAxisSize: dialog ? MainAxisSize.min : MainAxisSize.max,
         children: [
-          SizedBox(
-            height: 56,
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: l.close,
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      ticking ? l.addToPlaylist : l.newPlaylist,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _titleBar(ticking),
           Padding(
             padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap8),
             child: Row(
@@ -287,28 +313,7 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
               shrinkWrap: dialog,
               itemCount: lists.length,
               itemExtent: 64,
-              itemBuilder: (_, i) {
-                final p = lists[i];
-                final id = p.playlist.id;
-                final locked = contains.contains(id);
-                final on = locked || _ticked.contains(id);
-                return MergeSemantics(
-                  child: ListTile(
-                    minTileHeight: 64,
-                    leading: PlaylistCover(
-                      size: 40,
-                      coverKeys: playlistCoverKeys(p.playlist.coverKey, [p.autoCoverKey]),
-                    ),
-                    title: Text(p.playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(locked ? l.alreadyPresent : l.playlistCountLabel(p.trackCount)),
-                    trailing: ticking
-                        ? Checkbox(value: on, onChanged: locked ? null : (_) => _toggle(id))
-                        : null,
-                    enabled: !locked,
-                    onTap: ticking ? () => _toggle(id) : () => _pickOne(p),
-                  ),
-                );
-              },
+              itemBuilder: (_, i) => _row(lists[i], contains, ticking),
             ),
           ),
           if (ticking)

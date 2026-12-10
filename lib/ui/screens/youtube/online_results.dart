@@ -18,7 +18,6 @@ import '../../../services/online/catalog/external_links.dart';
 import '../../../services/online/search/query_intent.dart' show ClassifiedQuery, QueryKind, SearchIntent, classifyQuery;
 import '../../../services/online/search/query_match.dart' show MediaKind;
 import '../../../services/online/search/smart_search.dart';
-import '../../../core/online/yt_types.dart';
 import '../../../services/online/ytdlp/youtube_urls.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../shell/shell_nav.dart';
@@ -34,22 +33,12 @@ import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, play
 import '../online/online_album_screen.dart';
 import '../online/online_selection_scope.dart';
 import '../online/online_song_row.dart';
+import 'online_results_notices.dart';
 import 'online_results_rows.dart';
 import 'online_results_sections.dart';
 import '../online/online_playlist_screen.dart';
 
-String ytErrorText(BuildContext context, YtErrorKind k) {
-  final l = context.l10n;
-  return switch (k) {
-    YtErrorKind.unavailable => l.ytErrUnavailable,
-    YtErrorKind.network => l.ytErrNetwork,
-    YtErrorKind.changed => l.ytErrChanged,
-    YtErrorKind.toolMissing => l.ytErrToolMissing,
-    YtErrorKind.rateLimited => l.ytErrRateLimited,
-    YtErrorKind.internal => l.ytErrInternal,
-    YtErrorKind.toolOutdated => l.ytErrToolOutdated,
-  };
-}
+export 'online_results_notices.dart' show ytErrorText, showLegalInfo;
 
 /// Online results for [query]: YouTube Music and YouTube together, the same
 /// song once, the sure ones first. The search runs only when [submitted]
@@ -371,7 +360,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
           if (!seen)
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height / 3),
-              child: const SingleChildScrollView(child: _LegalNotice()),
+              child: const SingleChildScrollView(child: OnlineLegalNotice()),
             ),
           if (request == null)
             Expanded(
@@ -397,7 +386,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
               SourceFilterChips(filter: _filter, onPick: _pickFilter),
             Expanded(
               child: error != null && all.isEmpty
-                  ? _withLibrary(s, owned, _ErrorView(error: error, retry: retry))
+                  ? _withLibrary(s, owned, OnlineErrorView(error: error, retry: retry))
                   : s != null && all.isEmpty && hidden == 0 && s.card == null && !s.loading
                   ? _withLibrary(
                       s,
@@ -535,86 +524,4 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
       ),
     );
   }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error, required this.retry});
-
-  final Object error;
-  final Widget retry;
-
-  @override
-  Widget build(BuildContext context) {
-    final e = error;
-    final text = e is YtException
-        ? ytErrorText(context, e.kind)
-        : context.l10n.ytErrUnavailable;
-    return Padding(
-      padding: const EdgeInsets.all(CcDims.gap12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text, style: TextStyle(color: context.cc.error)),
-          retry,
-        ],
-      ),
-    );
-  }
-}
-
-class _LegalNotice extends ConsumerWidget {
-  const _LegalNotice();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CcDims.margin,
-        CcDims.gap4,
-        CcDims.margin,
-        CcDims.gap8,
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(CcDims.gap12),
-        decoration: BoxDecoration(
-          color: context.cc.surface1,
-          borderRadius: BorderRadius.circular(CcDims.rCard),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                l.ytLegal,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-            TextButton(
-              onPressed: () => ref
-                  .read(settingsProvider.notifier)
-                  .update((s) => s.copyWith(ytNoticeSeen: true)),
-              child: Text(l.gotIt),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The explanation of personal use, opened by the info icon next to «Cerca».
-Future<void> showLegalInfo(BuildContext context) {
-  final l = context.l10n;
-  return showDialog<void>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      content: Text(l.ytLegal),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(l.close),
-        ),
-      ],
-    ),
-  );
 }
