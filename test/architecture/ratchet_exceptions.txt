@@ -15,9 +15,6 @@
 #   cycles-files    value = import edges inside file-level cycles (whole lib/)
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
 cycles-files lib 365
-size lib/services/online/enrich/track_recognizer.dart 675
-size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
-size lib/services/stream/stream_preparer.dart 669
 test-fixed-wait test/architecture/ratchet_test.dart 2
 test-fixed-wait test/core/files/atomic_file_test.dart 1
 test-fixed-wait test/core/test_helpers_test.dart 1
