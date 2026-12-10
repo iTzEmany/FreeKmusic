@@ -9,7 +9,7 @@ Decisioni: D-873 «Regola sulla lunghezza dei file (F-915)».
 Codice: `lib/ui/screens/now_playing/{now_playing_cards,now_playing_screen,queue_sheet}.dart`, `podcast/podcast_detail_screen.dart`, `youtube/online_results.dart`, `onboarding/onboarding_pages.dart`, `jam/jam_player.dart`, `widgets/playlist_sheet.dart`, elenco `build` > 150 nel cricchetto. Area: `../architettura/ui-e-design.md`.
 
 ## Task
-- [ ] 210.1 Now Playing (struttura) (F-407)
+- [x] 210.1 Now Playing (struttura) (F-407)
   - File: `now_playing_cards/*`, `now_playing_screen/*`, `queue_sheet/*`.
   - Passi: Extract Widget uno per commit; `select`; goldens invariati.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/now_playing_test.dart test/ui/queue_sheet_test.dart test/ui/architecture_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
