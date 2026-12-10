@@ -147,9 +147,7 @@ class DesktopUpdate {
 
   Future<void> _restore(String current, File backup) async {
     try {
-      final cur = File(current);
-      if (await cur.exists()) await cur.delete();
-      await backup.rename(current);
+      await backup.rename(current); // rename replaces a half-written new file on POSIX
     } on Object catch (e, st) {
       AppLog.w('could not put the old AppImage back from ${backup.path}', e, st);
     }

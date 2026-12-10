@@ -138,6 +138,7 @@ class UpdateInstaller {
       if (tooBig) throw UpdateException(over);
       rethrow;
     }
+    if (tooBig) throw UpdateException(over); // the over-cap body ended in the same chunk: no cancel error
   }
 
   /// Mode 700 where POSIX modes exist; a failure is logged, the folder is per-user anyway.
