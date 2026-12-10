@@ -169,7 +169,7 @@ void main() {
           return PodcastFeed(title: 'A', episodes: const []);
         },
         web: web,
-        saveCover: (id, url) async {},
+        saveCover: (id, url) async => null,
       );
       await expectLater(
         svc.peek('https://x.org/feed'),
