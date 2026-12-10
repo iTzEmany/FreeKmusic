@@ -4,7 +4,7 @@
   <name>FreeKmusic</name>
   <summary>Lettore musicale personale, senza account e senza server</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-proprietary</project_license>
+  <project_license>GPL-3.0-only</project_license>
   <description>
     <p>Libreria locale, playlist (anche intelligenti), importazione da CSV, download online, condivisione e Jam sulla rete locale, podcast.</p>
   </description>

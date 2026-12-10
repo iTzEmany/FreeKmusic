@@ -51,6 +51,7 @@ import 'providers/podcast_providers.dart' show podcastRepositoryProvider;
 import 'providers/player_providers.dart';
 import 'providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider, playerErrorsProvider;
 import 'services/platform/window_title.dart';
+import 'services/window/resume_watcher.dart';
 import 'services/window/tray_service.dart';
 import 'services/window/window_host.dart';
 import 'services/window/window_state.dart';
@@ -363,6 +364,13 @@ Future<void> main(List<String> args) async {
       quit: () => container.read(quitAppProvider)(),
     );
     await trayService.start();
+    if (Platform.isLinux) {
+      ResumeWatcher(
+        events: LogindPowerEvents(),
+        isPlaying: () => handler.playbackState.value.playing,
+        reopen: handler.reopenCurrent,
+      ).start();
+    }
   }
   container = ProviderContainer(
     overrides: [

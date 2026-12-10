@@ -56,6 +56,16 @@ void main() {
     expect(host.calls, ['preventClose true']);
   });
 
+  test('the tray host vanishing after the start: X quits instead of hiding the window', () async {
+    final (s, host, adapter, log) = await _make();
+    adapter.stillThere = false;
+    host.pressX();
+    await _tick();
+    expect(log, ['quit']);
+    expect(host.calls, ['preventClose true']);
+    expect(s.available, isFalse);
+  });
+
   test('no tray: the option never hides the window', () async {
     final (s, host, _, log) = await _make(supported: false);
     expect(s.available, isFalse);

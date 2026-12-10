@@ -30,7 +30,7 @@ Codice: `AndroidManifest.xml` (`usesCleartextTraffic`, permessi, FileProvider de
   - Passi: 1) prova adb: chiamata/notifica che abbassa; cuffie staccate → pausa; 2) se i default bastano, scriverlo in `piattaforme.md`.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/audio/audio_focus_test.dart` + prova adb (volume 0)
   - Fatto quando: comportamento provato e documentato.
-- [ ] 215.5 Computer: sospensione/ripresa, dispositivo audio, tray, Flatpak (F-810, F-1330, F-811)
+- [x] 215.5 Computer: sospensione/ripresa, dispositivo audio, tray, Flatpak (F-810, F-1330, F-811)
   - File: `lib/services/window/` e audio desktop (ripresa dopo sospensione: riaprire il backend e riprendere se stava suonando; cambio dispositivo audio), `tray` (il controllo «tray disponibile» si rivaluta; chiudere non nasconde la finestra se il tray non c'è), metainfo Flatpak (`GPL-3.0-or-later` invece di `LicenseRef-proprietary`), test.
   - Passi: 1) test con eventi finti; 2) prova Linux sotto Xvfb con `FREEKMUSIC_NON_UNIQUE=1`; 3) Windows: nota di prova a mano.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/window test/services/tray` + `flutter analyze`

@@ -240,6 +240,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> _load({required bool play}) => _loader.loadCurrent(play: play);
 
+  /// Opens the current track again where it is (the desktop output died in a suspend, F-810).
+  Future<void> reopenCurrent({required bool play}) => _loader.loadCurrent(play: play, startAt: _ps.position, sameTrack: true);
+
   late final LoadFailurePolicy _failures = LoadFailurePolicy(
     backend: _backend, queue: _queue, ls: _ls, radio: _radio, listen: _listen, bookmarks: _bookmarks,
     online: () => online, current: () => _ps.current, position: () => _ps.position, lengthOf: _ps.lengthOf,
