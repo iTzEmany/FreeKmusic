@@ -25,7 +25,7 @@ Codice: `AndroidManifest.xml` (`usesCleartextTraffic`, permessi, FileProvider de
   - Passi: 1) test per sorgente di ogni permesso; 2) APK compilato per i due flavor.
   - Comando mirato: `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` (full) e `--flavor lite` se esiste
   - Fatto quando: ogni permesso ha una motivazione scritta nel manifest.
-- [ ] 215.4 Audio focus, ducking, becoming-noisy (F-1329)
+- [x] 215.4 Audio focus, ducking, becoming-noisy (F-1329)
   - File: nuovo `test/services/audio/audio_focus_test.dart` (comportamento dichiarato dalle librerie `just_audio`/`audio_service`), eventuale gestione esplicita se la prova mostra un buco.
   - Passi: 1) prova adb: chiamata/notifica che abbassa; cuffie staccate → pausa; 2) se i default bastano, scriverlo in `piattaforme.md`.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/audio/audio_focus_test.dart` + prova adb (volume 0)
