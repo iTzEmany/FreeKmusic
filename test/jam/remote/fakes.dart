@@ -113,6 +113,13 @@ class FakeMqttLink implements MqttLink {
     _b = null;
   }
 
+  @override
+  void dispose() {
+    disconnect();
+    _msgs.close();
+    _disc.close();
+  }
+
   void dropped() {
     disconnect();
     subscribed.clear();

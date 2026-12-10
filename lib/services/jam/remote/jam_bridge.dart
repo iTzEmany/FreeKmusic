@@ -81,6 +81,7 @@ class JamBridge {
 
   void dispose() {
     stop();
+    _link.dispose();
     _status.close();
     _connections.close();
   }

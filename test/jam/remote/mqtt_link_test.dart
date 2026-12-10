@@ -1,4 +1,8 @@
+import 'dart:math';
+import 'dart:typed_data';
+
 import 'package:codecore/services/jam/remote/broker_entry.dart';
+import 'package:codecore/services/jam/remote/jam_wire.dart';
 import 'package:codecore/services/jam/remote/mqtt_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -67,5 +71,43 @@ void main() {
     ]);
     expect(decodeBrokers('[]'), kDefaultJamBrokers);
     expect(decodeBrokers('[{"host":"","port":1}]'), kDefaultJamBrokers);
+  });
+
+  test('F-1313: publish, subscribe and unsubscribe before connect fail with a StateError, not a null check', () {
+    final l = MqttClientLink();
+    expect(() => l.publish('t', Uint8List(1)), throwsStateError);
+    expect(() => l.subscribe('t'), throwsStateError);
+    expect(() => l.unsubscribe('t'), returnsNormally);
+    l.dispose();
+  });
+
+  test('F-1314: SerialGate never overlaps jobs and goes on after a failure', () async {
+    final g = SerialGate();
+    var running = 0, maxRunning = 0;
+    Future<int> job(int n, {bool fail = false}) => g.run(() async {
+      maxRunning = max(maxRunning, ++running);
+      await Future<void>.delayed(Duration.zero);
+      running--;
+      if (fail) throw StateError('$n');
+      return n;
+    });
+    final r = [job(1, fail: true), job(2), job(3)];
+    await expectLater(r[0], throwsStateError);
+    expect(await r[1], 2);
+    expect(await r[2], 3);
+    expect(maxRunning, 1);
+  });
+
+  test('F-117: dispose closes both streams', () async {
+    final l = MqttClientLink();
+    final done = [l.messages.drain<void>(), l.onDisconnected.drain<void>()];
+    l.dispose();
+    await Future.wait(done); // never completes if a controller stays open
+  });
+
+  test('F-117: an incoming payload over the envelope cap is dropped before any copy', () {
+    expect(incomingFrom('t', Uint8List(JamWire.maxEnvelope + 1)), isNull);
+    final ok = incomingFrom('t', Uint8List(JamWire.maxEnvelope));
+    expect(ok?.payload.length, JamWire.maxEnvelope);
   });
 }
