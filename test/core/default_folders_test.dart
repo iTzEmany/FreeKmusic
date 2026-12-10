@@ -4,15 +4,19 @@ import 'package:codecore/core/platform.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import '../support/temp_dir.dart';
+
 void main() {
   late Directory home;
-  setUp(() async {
-    home = await Directory.systemTemp.createTemp('folders');
-    addTearDown(() => home.delete(recursive: true));
-  });
+  setUp(() => home = tempDir('folders'));
 
   Future<DefaultFolders> resolve(String os, [Map<String, String> env = const {}]) =>
-      resolveDefaultFolders(platform: os, env: {'HOME': home.path, ...env}, create: false);
+      resolveDefaultFolders(
+          platform: os,
+          env: {'HOME': home.path, ...env},
+          create: false,
+          // never the host's xdg-user-dir
+          run: (_, _, {environment}) async => ProcessResult(0, 1, '', ''));
 
   test('Android: library Music, downloads Music/FreeKmusic', () async {
     final f = await resolve('android');
