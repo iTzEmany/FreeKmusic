@@ -315,8 +315,9 @@ Future<void> main(List<String> args) async {
   if (Platform.isAndroid) {
     try {
       const ch = MethodChannel('codecore/share');
-      systemName = await ch.invokeMethod<String>('deviceName') ?? systemName;
-      systemModel = await ch.invokeMethod<String>('deviceModel') ?? '';
+      final (name, model) = await (ch.invokeMethod<String>('deviceName'), ch.invokeMethod<String>('deviceModel')).wait;
+      systemName = name ?? systemName;
+      systemModel = model ?? '';
     } on Object catch (e) {
       AppLog.d('device name lookup failed', e);
     }
