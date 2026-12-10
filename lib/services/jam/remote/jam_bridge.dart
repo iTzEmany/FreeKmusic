@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import '../../../core/app_log.dart';
@@ -169,7 +170,8 @@ class JamBridge {
         retrySame = false;
       }
       failures++;
-      if (failures >= brokers.length) {
+      // At least two failures: with one broker the first miss after a loss is not yet «gone».
+      if (failures >= max(brokers.length, 2)) {
         _set(JamBridgeStatus.unreachable);
       }
       final c = Completer<void>();

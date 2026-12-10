@@ -122,6 +122,33 @@ void main() {
     });
   });
 
+  test('dispose disposes the link (its streams close)', () {
+    fakeAsync((t) {
+      setUp_();
+      bridge.start();
+      t.flushMicrotasks();
+      bridge.dispose();
+      expect(link.disposed, isTrue);
+    });
+  });
+
+  test('F-1312: with one broker the first miss after a loss is retrying, the second unreachable', () {
+    fakeAsync((t) {
+      net = FakeNet([a]);
+      link = FakeMqttLink(net);
+      bridge = JamBridge(link, [a]);
+      seen = [];
+      bridge.statuses.listen(seen.add);
+      bridge.start();
+      t.flushMicrotasks();
+      net[a].goDown();
+      t.flushMicrotasks();
+      expect(bridge.status, JamBridgeStatus.retrying);
+      t.elapse(const Duration(seconds: 2));
+      expect(bridge.status, JamBridgeStatus.unreachable);
+    });
+  });
+
   test('F-1312: a lost connection with every broker down ends unreachable, and up again after', () {
     fakeAsync((t) {
       setUp_();
