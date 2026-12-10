@@ -111,7 +111,6 @@ class ArtistPageScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
     // An alias opens the page of its main profile; the group is read first.
     final groupAsync = ref.watch(artistGroupProvider(artist.id));
     final ids = groupAsync.hasError ? [artist.id] : groupAsync.value;
@@ -228,18 +227,7 @@ class ArtistPageScreen extends ConsumerWidget {
         slivers.add(SliverToBoxAdapter(child: AboutSection(text: about)));
       }
     } else if (page.hasError) {
-      slivers.add(
-        SliverToBoxAdapter(
-          child: CatalogErrorView(
-            error: page.error!,
-            onRetry: () => ref.invalidate(artistPageProvider(head.id)),
-            notFoundText: l.ytmArtistNotFound,
-            unreadableText: l.ytmArtistUnreadable,
-            onSearch: () => _searchSongs(context, head),
-            searchLabel: l.ytmSearchSongsOf(head.name),
-          ),
-        ),
-      );
+      slivers.add(_errorView(context, ref, head, page.error!));
     } else {
       slivers.add(const SliverToBoxAdapter(child: PageSkeleton()));
     }
@@ -248,35 +236,52 @@ class ArtistPageScreen extends ConsumerWidget {
       selectionKey: SelectionKey.ytmArtistOf(head.id),
       pickable: songs,
       onRefresh: () => _refresh(ref, ids),
-      actions: [
-        IconButton(
-          key: const ValueKey('artist-menu'),
-          tooltip: l.moreActions,
-          icon: Icon(CatalogAction.more.icon),
-          onPressed: () => showCcActionSheet<bool>(
-            context: context,
-            title: head.name,
-            groups: [
-              [
-                CcAction<bool>(
-                  icon: Icons.merge_type_rounded,
-                  label: l.artistMergeWith,
-                  value: false,
-                  onTap: () => mergeArtistWith(context, ref, head, ids),
-                ),
-                if (ids.length > 1)
-                  CcAction<bool>(
-                    icon: Icons.call_split_rounded,
-                    label: l.artistSplit,
-                    value: true,
-                    onTap: () => _split(context, ref, head.id),
-                  ),
-              ],
-            ],
-          ),
-        ),
-      ],
+      actions: [_menu(context, ref, head, ids)],
       slivers: slivers,
+    );
+  }
+
+  Widget _menu(BuildContext context, WidgetRef ref, YtmArtistRef head, List<String> ids) {
+    final l = context.l10n;
+    return IconButton(
+      key: const ValueKey('artist-menu'),
+      tooltip: l.moreActions,
+      icon: Icon(CatalogAction.more.icon),
+      onPressed: () => showCcActionSheet<bool>(
+        context: context,
+        title: head.name,
+        groups: [
+          [
+            CcAction<bool>(
+              icon: Icons.merge_type_rounded,
+              label: l.artistMergeWith,
+              value: false,
+              onTap: () => mergeArtistWith(context, ref, head, ids),
+            ),
+            if (ids.length > 1)
+              CcAction<bool>(
+                icon: Icons.call_split_rounded,
+                label: l.artistSplit,
+                value: true,
+                onTap: () => _split(context, ref, head.id),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _errorView(BuildContext context, WidgetRef ref, YtmArtistRef head, Object error) {
+    final l = context.l10n;
+    return SliverToBoxAdapter(
+      child: CatalogErrorView(
+        error: error,
+        onRetry: () => ref.invalidate(artistPageProvider(head.id)),
+        notFoundText: l.ytmArtistNotFound,
+        unreadableText: l.ytmArtistUnreadable,
+        onSearch: () => _searchSongs(context, head),
+        searchLabel: l.ytmSearchSongsOf(head.name),
+      ),
     );
   }
 
