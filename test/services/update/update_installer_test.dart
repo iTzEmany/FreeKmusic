@@ -170,7 +170,7 @@ void main() {
 
     test('valid signature: the file is renamed from .part and nothing else is left', () async {
       final events = await run(sig: sigAsset()).toList();
-      expect(events.last.file!.path, p.join(tmp.path, 'updates', 'a.apk'));
+      expect(p.normalize(events.last.file!.path), p.join(tmp.path, 'updates', 'a.apk')); // Windows mixes / and \
       expect(events.where((e) => e.file != null), hasLength(1));
       expect(left(), ['a.apk']);
     });
