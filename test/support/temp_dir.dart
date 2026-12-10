@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'delete_dir.dart';
 Directory tempDir([String prefix = 'fkm_test_']) {
   final dir = Directory.systemTemp.createTempSync(prefix);
   addTearDown(() async {
+    await closeTracked();
     await PendingWrites.drain();
     await deleteDirRetrying(dir);
   });
@@ -21,6 +23,7 @@ Directory Function() tempDirAll([String prefix = 'fkm_test_']) {
   late Directory dir;
   setUpAll(() => dir = Directory.systemTemp.createTempSync(prefix));
   tearDownAll(() async {
+    await closeTracked();
     await PendingWrites.drain();
     await deleteDirRetrying(dir);
   });
@@ -34,4 +37,32 @@ File tempFile(String name) => File('${tempDir().path}/$name');
 Future<File> Function() tempFileFn(String name) {
   File? f; // created on first use, so a fake built in a main/group body does not register a teardown there
   return () async => f ??= tempFile(name);
+}
+
+final _tracked = <Object>[];
+
+/// Registers [handle] (RandomAccessFile, IOSink, StreamSubscription, Process, Timer, a drift database, or anything
+/// with `close()`) to be closed at teardown BEFORE the temp dirs are deleted (Windows refuses to delete open files,
+/// errno 32). Returns [handle] so it can wrap the creation: `final db = track(AppDatabase(...))`.
+T track<T extends Object>(T handle) {
+  if (_tracked.isEmpty) addTearDown(closeTracked);
+  _tracked.add(handle);
+  return handle;
+}
+
+/// Closes every handle given to [track], newest first. Idempotent; [tempDir]/[tempDirAll] call it before deleting.
+Future<void> closeTracked() async {
+  while (_tracked.isNotEmpty) {
+    final h = _tracked.removeLast();
+    if (h is StreamSubscription) {
+      await h.cancel();
+    } else if (h is Timer) {
+      h.cancel();
+    } else if (h is Process) {
+      h.kill();
+      await h.exitCode;
+    } else {
+      await (h as dynamic).close(); // NoSuchMethodError = not closable: a loud test error, not a silent leak
+    }
+  }
 }
