@@ -77,8 +77,7 @@ String? _settingsNotice(BuildContext c) => switch (desktopSettingsFile?.notice) 
 class CodecoreApp extends ConsumerWidget {
   const CodecoreApp({super.key});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void _watchServices(WidgetRef ref) {
     ref.watch(shareAutoStartProvider);
     // Alive from the start, so the Registro has the real times of what ends.
     ref.listen(activityLogProvider, (_, _) {});
@@ -115,6 +114,9 @@ class CodecoreApp extends ConsumerWidget {
     ref.watch(artistCountryStartProvider);
     // Empties the folder of downloaded updates (starts once settled).
     ref.watch(updatesCleanupProvider);
+  }
+
+  void _listenNotices(WidgetRef ref) {
     // A new version, at most once a day and only if the user asked for it.
     ref.listen(updateOnStartProvider, (_, next) {
       final info = next.value;
@@ -181,6 +183,12 @@ class CodecoreApp extends ConsumerWidget {
         );
       }
     });
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    _watchServices(ref);
+    _listenNotices(ref);
     final s = ref.watch(settingsProvider);
     final themeColors = ref.watch(themeColorsProvider);
     final themeBackground = ref.watch(themeBackgroundProvider);
