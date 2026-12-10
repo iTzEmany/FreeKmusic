@@ -19,16 +19,15 @@ class ContinueLeases {
   /// served (online, missing). The peer's live lease for the same [paths] is reused (a second tap must not
   /// 403 the first attempt, and the ttl restarts); one for other paths is replaced.
   ({String id, String secret}) grant({required List<String?> paths, String? peerId}) {
-    if (peerId != null) {
-      for (final e in _byId.entries.toList()) {
-        final l = e.value;
-        if (l.peerId != peerId) continue;
-        if (_now().isBefore(l.expires) && _sameList(l.paths, paths)) {
-          l.expires = _now().add(ttl); // grantedAt stays: a repeated call cannot re-pin the hub
-          return (id: e.key, secret: l.secret);
-        }
-        _byId.remove(e.key);
+    // A null peer is one peer too: its lease is reused or replaced like any other (F-1310).
+    for (final e in _byId.entries.toList()) {
+      final l = e.value;
+      if (l.peerId != peerId) continue;
+      if (_now().isBefore(l.expires) && _sameList(l.paths, paths)) {
+        l.expires = _now().add(ttl); // grantedAt stays: a repeated call cannot re-pin the hub
+        return (id: e.key, secret: l.secret);
       }
+      _byId.remove(e.key);
     }
     final id = _token(kLeaseHexLength ~/ 2), secret = _token(kSecretHexLength ~/ 2);
     _byId[id] = _Lease(peerId, secret, List.unmodifiable(paths), _now().add(ttl), _now());
@@ -64,13 +63,13 @@ class ContinueLeases {
   String? peerOf(String id) => _live(id)?.peerId;
 
   void revoke(String id) {
-    _byId.remove(id);
-    onRevoked?.call();
+    if (_byId.remove(id) != null) onRevoked?.call();
   }
 
   void revokePeer(String peerId) {
+    final n = _byId.length;
     _byId.removeWhere((_, l) => l.peerId == peerId);
-    onRevoked?.call();
+    if (_byId.length != n) onRevoked?.call();
   }
 
   /// Revokes the leases nobody fetched from within [kContinueFirstFetch] (a handoff that never happened).
@@ -82,6 +81,7 @@ class ContinueLeases {
   }
 
   void revokeAll() {
+    if (_byId.isEmpty) return;
     _byId.clear();
     onRevoked?.call();
   }

@@ -56,8 +56,8 @@ void main() {
     expect((leases.peerOf(a.id), leases.peerOf('nope'), granted), ('x', null, 1));
     leases.revoke(a.id);
     leases.revokePeer('x');
-    leases.revokeAll();
-    expect(revoked, 3);
+    leases.revokeAll(); // nothing left: no second and third notice (F-1311)
+    expect(revoked, 1);
   });
 
   test('a new grant for the same peer replaces the old one', () {
@@ -130,5 +130,32 @@ void main() {
     leases.served('l');
     expect(leases.servedCount, 2);
     expect(seen, ['l', 'l']);
+  });
+
+  test('F-1311 revoke, revokePeer and revokeAll notify only when they removed something', () {
+    var revoked = 0;
+    leases.onRevoked = () => revoked++;
+    leases.revokeAll();
+    leases.revoke('nope');
+    leases.revokePeer('nobody');
+    expect(revoked, 0);
+    final a = leases.grant(paths: ['/a'], peerId: 'x');
+    leases.grant(paths: ['/b'], peerId: 'y');
+    leases.revoke(a.id);
+    leases.revokePeer('y');
+    expect(revoked, 2);
+    leases.grant(paths: ['/c'], peerId: 'z');
+    leases.revokeAll();
+    expect(revoked, 3);
+  });
+
+  test('F-1310 leases without a peer are reused for the same paths and replaced for others', () {
+    final a = leases.grant(paths: ['/a']);
+    final again = leases.grant(paths: ['/a']);
+    expect(again.id, a.id);
+    final other = leases.grant(paths: ['/b']);
+    expect(leases.active, 1);
+    expect(leases.lookup(a.id, a.secret, 0).status, 403);
+    expect(leases.lookup(other.id, other.secret, 0).status, 200);
   });
 }
