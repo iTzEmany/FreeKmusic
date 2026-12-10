@@ -9,7 +9,7 @@ Decisioni: D-873 «Regola sulla lunghezza dei file (F-915)».
 Codice: `lib/ui/screens/library/library_screen.dart` (790), `playlist_detail_screen.dart`, `settings/daylist_settings.dart`, `ui/widgets/track_actions.dart` (997), `track_row.dart` (878), `settings/settings_pages.dart` (792); i fumi di 181.8. Test lenti: `track_actions_test` (58 s). Area: `../architettura/ui-e-design.md`.
 
 ## Task
-- [ ] 209.1 `library_screen` e `playlist_detail_screen` (F-407, F-214)
+- [x] 209.1 `library_screen` e `playlist_detail_screen` (F-407, F-214)
   - File: `library_screen/library_grid.dart`, testata, filtri; `playlist_detail/` (testata, elenco, azioni).
   - Passi: Extract Widget del ramo più grande in un file fratello, un widget per commit; `select` sui provider.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/library_screen_test.dart test/ui/playlist_detail_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart test/architecture/ratchet_test.dart` + `flutter analyze`
