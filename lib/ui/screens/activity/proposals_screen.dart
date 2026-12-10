@@ -155,29 +155,8 @@ class _ProposalTile extends StatelessWidget {
       decoration: TextDecoration.lineThrough,
     );
 
-    // A changed value sits on a soft accent patch; an unchanged one stays quiet.
-    Widget value(String text, bool changed, TextStyle? style) => changed
-        ? DecoratedBox(
-            decoration: BoxDecoration(
-              color: cc.accent.withValues(alpha: .24),
-              borderRadius: BorderRadius.circular(CcDims.rList),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              child: Text(
-                text,
-                style: style,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          )
-        : Text(
-            text,
-            style: style?.copyWith(color: cc.textMuted),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          );
+    Widget value(String text, bool changed, TextStyle? style) =>
+        _ProposalValue(text, changed: changed, style: style);
 
     final artist = id.artistOver(track.artist) ?? '';
     return CcTile(
@@ -227,27 +206,7 @@ class _ProposalTile extends StatelessWidget {
                                     artist != (track.artist ?? ''),
                                     theme.bodyMedium,
                                   ),
-                                if (src != null)
-                                  DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: cc.surface2,
-                                      borderRadius: BorderRadius.circular(
-                                        CcDims.rCard,
-                                      ),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 3,
-                                      ),
-                                      child: Text(
-                                        src,
-                                        style: theme.bodySmall?.copyWith(
-                                          color: cc.textMuted,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                if (src != null) _SourceChip(src),
                               ],
                             ),
                           ],
@@ -290,6 +249,63 @@ class _ProposalTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A changed value sits on a soft accent patch; an unchanged one stays quiet.
+class _ProposalValue extends StatelessWidget {
+  const _ProposalValue(this.text, {required this.changed, required this.style});
+
+  final String text;
+  final bool changed;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final cc = context.cc;
+    return changed
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: cc.accent.withValues(alpha: .24),
+              borderRadius: BorderRadius.circular(CcDims.rList),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              child: Text(
+                text,
+                style: style,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          )
+        : Text(
+            text,
+            style: style?.copyWith(color: cc.textMuted),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          );
+  }
+}
+
+class _SourceChip extends StatelessWidget {
+  const _SourceChip(this.src);
+
+  final String src;
+
+  @override
+  Widget build(BuildContext context) {
+    final cc = context.cc;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cc.surface2,
+        borderRadius: BorderRadius.circular(CcDims.rCard),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        child: Text(src, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cc.textMuted)),
       ),
     );
   }

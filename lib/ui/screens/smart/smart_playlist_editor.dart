@@ -301,6 +301,82 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
     );
   }
 
+  List<Widget> _ruleSection(BuildContext context) {
+    final l = context.l10n;
+    final cc = context.cc;
+    final theme = Theme.of(context).textTheme;
+    return [
+      if (_raw != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: CcDims.gap12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.smartNotVisual, style: theme.bodyMedium),
+              for (final w in parseRules(_raw!).warnings.where(
+                (w) =>
+                    w.kind != RuleWarningKind.emptyValue &&
+                    w.kind != RuleWarningKind.danglingOr,
+              ))
+                Padding(
+                  padding: const EdgeInsets.only(top: CcDims.gap4),
+                  child: Text(
+                    l.ruleWarning(w.term),
+                    style: theme.bodySmall?.copyWith(
+                      color: cc.textMuted,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: CcDims.gap8),
+              OutlinedButton(
+                onPressed: _restart,
+                child: Text(l.smartRestart),
+              ),
+            ],
+          ),
+        )
+      else ...[
+        SegmentedBlocks<bool>(
+          items: [
+            BlockItem(value: false, label: l.smartAll),
+            BlockItem(value: true, label: l.smartAny),
+          ],
+          selected: _model.any,
+          onChanged: (v) => setState(() => _model.any = v),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            CcDims.gap4,
+            CcDims.gap8,
+            CcDims.gap4,
+            CcDims.gap12,
+          ),
+          child: Text(
+            _model.any ? l.smartAnyNote : l.smartAllNote,
+            style: theme.bodySmall?.copyWith(color: cc.textMuted),
+          ),
+        ),
+        for (final c in _model.cards)
+          FilterCardView(
+            key: ObjectKey(c),
+            card: c,
+            onChanged: () => setState(() {}),
+            onRemove: () => setState(() => _model.cards.remove(c)),
+          ),
+        if (_model.cards.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: CcDims.gap12),
+            child: Text(l.smartNoFilters, style: theme.bodyMedium),
+          ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.add_rounded),
+          label: Text(l.smartAddFilter),
+          onPressed: _add,
+        ),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -377,74 +453,7 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
                   ],
                 ),
                 const SizedBox(height: CcDims.gap16),
-                if (_raw != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: CcDims.gap12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l.smartNotVisual, style: theme.bodyMedium),
-                        for (final w in parseRules(_raw!).warnings.where(
-                          (w) =>
-                              w.kind != RuleWarningKind.emptyValue &&
-                              w.kind != RuleWarningKind.danglingOr,
-                        ))
-                          Padding(
-                            padding: const EdgeInsets.only(top: CcDims.gap4),
-                            child: Text(
-                              l.ruleWarning(w.term),
-                              style: theme.bodySmall?.copyWith(
-                                color: cc.textMuted,
-                              ),
-                            ),
-                          ),
-                        const SizedBox(height: CcDims.gap8),
-                        OutlinedButton(
-                          onPressed: _restart,
-                          child: Text(l.smartRestart),
-                        ),
-                      ],
-                    ),
-                  )
-                else ...[
-                  SegmentedBlocks<bool>(
-                    items: [
-                      BlockItem(value: false, label: l.smartAll),
-                      BlockItem(value: true, label: l.smartAny),
-                    ],
-                    selected: _model.any,
-                    onChanged: (v) => setState(() => _model.any = v),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      CcDims.gap4,
-                      CcDims.gap8,
-                      CcDims.gap4,
-                      CcDims.gap12,
-                    ),
-                    child: Text(
-                      _model.any ? l.smartAnyNote : l.smartAllNote,
-                      style: theme.bodySmall?.copyWith(color: cc.textMuted),
-                    ),
-                  ),
-                  for (final c in _model.cards)
-                    FilterCardView(
-                      key: ObjectKey(c),
-                      card: c,
-                      onChanged: () => setState(() {}),
-                      onRemove: () => setState(() => _model.cards.remove(c)),
-                    ),
-                  if (_model.cards.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: CcDims.gap12),
-                      child: Text(l.smartNoFilters, style: theme.bodyMedium),
-                    ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(l.smartAddFilter),
-                    onPressed: _add,
-                  ),
-                ],
+                ..._ruleSection(context),
                 const SizedBox(height: CcDims.gap16),
                 _orderAndLimit(context),
                 SwitchListTile(

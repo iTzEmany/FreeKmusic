@@ -187,11 +187,7 @@ class AppShell extends ConsumerWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    _listen(context, ref);
-    final index = ref.watch(navIndexProvider);
-    final keys = ref.watch(tabNavigatorKeysProvider);
+  void _listenTabReset(WidgetRef ref, List<GlobalKey<NavigatorState>> keys) {
     // Leaving a tab sends it back to its first state; the tab being entered
     // is untouched, so a page pushed there right after (openInLibrary) stays.
     ref.listen(navIndexProvider, (prev, next) {
@@ -206,6 +202,72 @@ class AppShell extends ConsumerWidget {
         ref.invalidate(trackQueryProvider(false));
       }
     });
+  }
+
+  Widget _phoneShell(Widget body, List<BottomBarItem> items, int index, void Function(int) select) {
+    // extendBody: the body runs under the dock, and the Scaffold gives it the
+    // dock's height as MediaQuery.padding.bottom, the one inset lists read.
+    return Scaffold(
+      extendBody: true,
+      // viewPadding follows the dock too: nested Scaffolds lift their FABs
+      // by it, not by padding.
+      body: Builder(
+        builder: (c) {
+          final mq = MediaQuery.of(c);
+          return MediaQuery(
+            data: mq.copyWith(
+              viewPadding: mq.viewPadding.copyWith(
+                bottom: math.max(mq.viewPadding.bottom, mq.padding.bottom),
+              ),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  Expanded(child: body),
+                  const EnrichResultListener(),
+                  const ContinueArrivalListener(),
+                  const ImportEventListener(),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SpeakerAwayNotice(),
+          const JamInviteBanner(),
+          // Own layer: the dot, ink and mini player repaint only the dock, and the
+          // engine can cache it while the page under it animates.
+          RepaintBoundary(
+            child: ShellDock(items: items, selected: index, onSelect: select),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onPointerDown(WidgetRef ref, PointerDownEvent e) {
+        // Mouse side buttons: back (as Alt+Left) and forward.
+        final i = ref.read(navIndexProvider);
+        if (e.buttons == kBackMouseButton) {
+          ref.read(forwardStacksProvider)[i].back();
+        } else if (e.buttons == kForwardMouseButton) {
+          ref.read(forwardStacksProvider)[i].forward();
+        }
+        if (ref.read(previewProvider).active) {
+          ref.read(previewProvider.notifier).stop();
+        }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    _listen(context, ref);
+    final index = ref.watch(navIndexProvider);
+    final keys = ref.watch(tabNavigatorKeysProvider);
+    _listenTabReset(ref, keys);
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     final l = context.l10n;
     void select(int i) {
@@ -253,48 +315,7 @@ class AppShell extends ConsumerWidget {
     if (wide) {
       content = _WideShell(body: body);
     } else {
-      // extendBody: the body runs under the dock, and the Scaffold gives it the
-      // dock's height as MediaQuery.padding.bottom, the one inset lists read.
-      content = Scaffold(
-        extendBody: true,
-        // viewPadding follows the dock too: nested Scaffolds lift their FABs
-        // by it, not by padding.
-        body: Builder(
-          builder: (c) {
-            final mq = MediaQuery.of(c);
-            return MediaQuery(
-              data: mq.copyWith(
-                viewPadding: mq.viewPadding.copyWith(
-                  bottom: math.max(mq.viewPadding.bottom, mq.padding.bottom),
-                ),
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Column(
-                  children: [
-                    Expanded(child: body),
-                    const EnrichResultListener(),
-                    const ContinueArrivalListener(),
-                    const ImportEventListener(),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SpeakerAwayNotice(),
-            const JamInviteBanner(),
-            // Own layer: the dot, ink and mini player repaint only the dock, and the
-            // engine can cache it while the page under it animates.
-            RepaintBoundary(
-              child: ShellDock(items: items, selected: index, onSelect: select),
-            ),
-          ],
-        ),
-      );
+      content = _phoneShell(body, items, index, select);
     }
     // Android back: keyboard, nested navigator, Home, then leave the app.
     content = PopScope(
@@ -335,18 +356,7 @@ class AppShell extends ConsumerWidget {
         // Any click ends a preview started from the menu.
         child: Listener(
           behavior: HitTestBehavior.translucent,
-          onPointerDown: (e) {
-            // Mouse side buttons: back (as Alt+Left) and forward.
-            final i = ref.read(navIndexProvider);
-            if (e.buttons == kBackMouseButton) {
-              ref.read(forwardStacksProvider)[i].back();
-            } else if (e.buttons == kForwardMouseButton) {
-              ref.read(forwardStacksProvider)[i].forward();
-            }
-            if (ref.read(previewProvider).active) {
-              ref.read(previewProvider.notifier).stop();
-            }
-          },
+          onPointerDown: (e) => _onPointerDown(ref, e),
           child: content,
         ),
       );
