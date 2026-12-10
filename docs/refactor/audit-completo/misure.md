@@ -14,7 +14,7 @@ Misurate il 2026-12-05 sul commit `00a9af2c` (branch `test/181-rete-di-sicurezza
 | File in `lib/ui` > 600 righe dopo W5 (fase 210); il più grande | 0 file; `lib/ui/shell/app_shell.dart`, 589 righe | `find lib/ui -name '*.dart' -exec wc -l {} + \| awk '$2!="total" && $1>600' \| wc -l` e `... \| grep -v ' total$' \| sort -rn \| head -n 1` | 2026-12-10 | 1a8e47fc |
 | File in `lib/` > 600 righe dopo W5 (fase 210) | 7 file (da 33), tutti in `lib/services/` | stesso comando della riga «File in `lib/` > 600 righe» | 2026-12-10 | 1a8e47fc |
 | Cicli di import | fra file: 12 (399 archi dentro i cicli); fra cartelle di `services/`: 1 (43 archi) | `dart tool/import_cycles.dart` | 2026-12-05 | eb39a1b1 |
-| Cicli di import dopo fase 211.4 | fra file: 3 (330 archi dentro i cicli, da 12 e 365); fra cartelle di `services/`: 0 | `dart tool/import_cycles.dart` | 2026-12-10 | 80d028c2 + modifiche non ancora committate (il commit di fase 211.4) |
+| Cicli di import dopo fase 211.4 | fra file: 3 (330 archi dentro i cicli, da 12 e 365); fra cartelle di `services/`: 0 | `dart tool/import_cycles.dart` | 2026-12-10 | 6e99cfac |
 | Catch muti | 0 | `perl -0ne '$n++ while /catch \(\w+\)\s*\{\s*\}/g; END{print $n+0}' $(find lib -name '*.dart')` | 2026-12-05 | 00a9af2c |
 | Righe in `lib/` rispetto a v1.9.0 | 20 file cambiati, +321 / -56 | `git diff --shortstat v1.9.0..HEAD -- lib` | 2026-12-05 | 00a9af2c |
 | Suite completa: esito | 8471 passati, 49 saltati, 0 falliti | `flutter test --reporter json > build/t.json` (un giro, 31 min 37 s) | 2026-12-05 | 00a9af2c |
