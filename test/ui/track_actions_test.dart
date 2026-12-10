@@ -668,6 +668,9 @@ void main() {
     expect(await tester.runAsync(() => h.db.select(h.db.tracks).get()), isEmpty);
     expect(tester.takeException(), isNull);
     // The delete's index write is a chain of real I/O steps whose continuations run in the fake zone: pump until it ends.
+    // Wait for the delete to forget the entry first (`onDeleted` runs after the rows are gone): `settled` taken
+    // earlier would miss that write, and on Windows its open file would keep the folder locked at teardown.
+    await pumpUntil(tester, () => index.paths.isEmpty, timeout: const Duration(seconds: 20), reason: 'the index forgot the file');
     var written = false;
     unawaited(index.settled.then((_) => written = true));
     await pumpUntil(tester, () => written, timeout: const Duration(seconds: 20), reason: 'the index write ends');
