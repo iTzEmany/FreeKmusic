@@ -50,6 +50,12 @@ class HandlerContinuePlayer implements ContinuePlayer {
         local.add(id);
         continue;
       }
+      final lan = online?.lanOf(QueueId(id));
+      if (lan != null) {
+        // Arrived over LAN: described again by the reference it came with, else by what is known of it.
+        out[id] = lan.ref ?? TrackRef(title: lan.title, artist: lan.artist, durationMs: lan.durationMs);
+        continue;
+      }
       final r = online?.entryOf(QueueId(id))?.result; // a radio station has none
       if (r != null) {
         out[id] = TrackRef(
