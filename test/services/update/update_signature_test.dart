@@ -5,6 +5,8 @@ import 'package:codecore/services/update/update_signature.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sodium/sodium_sumo.dart';
 
+import '../../support/temp_dir.dart';
+
 void main() {
   late Directory tmp;
   late File file;
@@ -21,10 +23,9 @@ void main() {
   });
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('upd_sig');
+    tmp = tempDir('upd_sig');
     file = File('${tmp.path}/a.bin')..writeAsBytesSync(List.generate(5000, (i) => i % 251));
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   test('valid signature is accepted', () async {
     expect(await verifyUpdateSignature(file, sig, publicKey: pub), isTrue);

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
+import '../../core/fire_and_log.dart';
 import '../../data/settings/json_file_store.dart' show flushDesktopSettings;
 import 'update_target.dart';
 
@@ -13,8 +14,8 @@ typedef AppImageProbe = Future<int> Function(String exe);
 
 Future<int> probeAppImage(String exe) async {
   final proc = await Process.start(exe, const ['--appimage-version']);
-  unawaited(proc.stdout.drain<void>());
-  unawaited(proc.stderr.drain<void>());
+  fireAndLog(proc.stdout.drain<void>(), 'AppImage probe stdout');
+  fireAndLog(proc.stderr.drain<void>(), 'AppImage probe stderr');
   return proc.exitCode.timeout(
     const Duration(seconds: 20),
     onTimeout: () {

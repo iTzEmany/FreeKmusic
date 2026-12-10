@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/app_log.dart';
+import '../../core/fire_and_log.dart';
 import '../../core/files/file_hash.dart';
 import '../net/http_factory.dart';
 import '../online/net/update_checker.dart' show UpdateAsset;
@@ -120,7 +121,7 @@ class UpdateInstaller {
   Future<void> _fetch(Uri url, File dest, CancelToken cancel, int max, UpdateFailure over, void Function(int, int)? progress) async {
     var tooBig = false;
     final limit = CancelToken();
-    unawaited(cancel.whenCancel.then((_) => limit.cancel()));
+    fireAndLog(cancel.whenCancel.then((_) => limit.cancel()), 'update cancel');
     try {
       await _dio.download(
         url.toString(),
