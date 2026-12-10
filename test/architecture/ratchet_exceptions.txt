@@ -14,7 +14,6 @@
 #   test-raw-delete value = deleteSync/delete(recursive: true) in test/ outside test/support/
 #   cycles-files    value = import edges inside file-level cycles (whole lib/)
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
-build lib/ui/screens/smart/smart_playlist_editor.dart 179
 build lib/ui/screens/smart/smart_playlist_screen.dart 151
 build lib/ui/shell/app_shell.dart 165
 cycles-files lib 365
