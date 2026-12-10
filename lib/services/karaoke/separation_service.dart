@@ -140,14 +140,26 @@ class SeparationService extends ChangeNotifier {
   /// Follow it with [stateOf]; a base already in the cache makes no job.
   /// [explicit] (the user's own start, not the automatic one) lifts «models
   /// removed» (D-707).
-  Future<void> request(String key, String input, {bool explicit = false}) async {
+  Future<void> request(String key, String input, {bool explicit = false}) {
+    // Tracked from the first line: a delete waits for a request still in its lookups.
+    late final Future<void> run;
+    run = _request(key, input, explicit).whenComplete(() => _requests.remove(run));
+    _requests.add(run);
+    return run;
+  }
+
+  final _requests = <Future<void>>{};
+  int _deleteEpoch = 0;
+
+  Future<void> _request(String key, String input, bool explicit) async {
     if (_activeKey == key) return;
+    final epoch = _deleteEpoch;
     int? gen;
     try {
       if (explicit) await allowModels();
       final existing = await cache.fileFor(karaokeFileKey('base', key));
       final voice = await cache.fileFor(karaokeFileKey('voice', key));
-      if (_activeKey == key) return;
+      if (_activeKey == key || epoch != _deleteEpoch) return;
       if (existing != null && voice != null) {
         _stop();
         _set(
@@ -456,9 +468,10 @@ class SeparationService extends ChangeNotifier {
     await _setModelsRemoved(true);
     _downloadToken?.cancel();
     // A request may start while we wait (F-123): stop until none is left, then queue at once.
-    while (_activeKey != null) {
+    while (_activeKey != null || _requests.isNotEmpty) {
+      _deleteEpoch++;
       _stop();
-      await _last;
+      await Future.wait([_last, ..._requests]);
     }
     await _exclusive(() async {
       try {
