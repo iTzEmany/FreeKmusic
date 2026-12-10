@@ -91,7 +91,7 @@ import 'data/repositories/track_write_repository.dart';
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
   // Critical → first frame → deferred (F-215); the order is in lib/core/startup.dart.
-  final startup = Startup(afterFirstFrame: () => WidgetsBinding.instance.waitUntilFirstFrameRasterized);
+  final startup = Startup();
   WidgetsFlutterBinding.ensureInitialized();
   installGlobalErrorHandler(); // before anything can throw and before runApp
   AppLog.i('avvio');
@@ -309,7 +309,8 @@ Future<void> main(List<String> args) async {
       initialTrack: handler.currentTrack,
       initialPlaying: handler.playbackState.value.playing,
     );
-    startup.deferred('widgetReady', bridge.markReady); // the widget shows its state once the app is up
+    // Before runApp, not after the frame: a headless start (media key, widget, tile) never draws one.
+    await startup.critical('widgetReady', bridge.markReady);
   }
 
   if (kPerfProbe) PerfProbe.mark('widget', sinceMain);
