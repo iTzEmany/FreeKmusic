@@ -204,11 +204,111 @@ class OnlineSongRow extends StatelessWidget {
   /// before «Già in libreria».
   final Widget? tagLine;
 
+  Widget _leading(BuildContext context) {
+    final cc = context.cc;
+    final theme = Theme.of(context).textTheme;
+    if (number != null && !selecting) {
+      return SizedBox(
+        width: 32,
+        child: Text(
+          '$number',
+          textAlign: TextAlign.center,
+          style: theme.bodyMedium?.copyWith(color: cc.textMuted),
+        ),
+      );
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        if (square)
+          NetThumbnail(
+            url: result.thumbnailUrl,
+            width: 48,
+            height: 48,
+            icon: Icons.music_note,
+          )
+        else
+          NetThumbnail(
+            url: result.thumbnailUrl,
+            width: 80,
+            height: 45,
+            icon: Icons.music_video,
+          ),
+        if (selecting) ...[
+          Container(
+            width: square ? 48 : 80,
+            height: square ? 48 : 45,
+            decoration: BoxDecoration(
+              color: cc.bg.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(
+                CcDims.rList,
+              ),
+            ),
+          ),
+          SelectionBox(
+            selected: selected,
+            position: position,
+            size: square ? 40 : 36,
+          ),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _tableCells(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    return [
+      const SizedBox(width: 12),
+      Expanded(
+        flex: 3,
+        child: _ArtistCell(result: result, onArtistTap: onArtistTap),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        flex: 3,
+        child: Text(
+          result.album ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.bodyMedium,
+        ),
+      ),
+      SizedBox(
+        width: 56,
+        child: Text(
+          result.duration == null
+              ? ''
+              : formatDuration(result.duration!.inMilliseconds),
+          textAlign: TextAlign.center,
+          style: theme.labelSmall?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _moreButton(BuildContext context) {
+    if (onMore == null || selecting) return const SizedBox(width: 8);
+    final l = context.l10n;
+    return Builder(
+      builder: (context) => IconButton(
+        tooltip: CatalogAction.more.label(l),
+        icon: Icon(CatalogAction.more.icon),
+        onPressed: onMoreAt != null && isDesktop
+            ? () {
+                final b = context.findRenderObject()! as RenderBox;
+                onMoreAt!(b.localToGlobal(Offset(0, b.size.height)));
+              }
+            : onMore,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
     final row = Semantics(
       selected: selecting ? selected : null,
       value: selected
@@ -237,54 +337,7 @@ class OnlineSongRow extends StatelessWidget {
                     return Row(
                   children: [
                     const SizedBox(width: CcDims.margin),
-                    if (number != null && !selecting)
-                      SizedBox(
-                        width: 32,
-                        child: Text(
-                          '$number',
-                          textAlign: TextAlign.center,
-                          style: theme.bodyMedium?.copyWith(
-                            color: cc.textMuted,
-                          ),
-                        ),
-                      )
-                    else
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          if (square)
-                            NetThumbnail(
-                              url: result.thumbnailUrl,
-                              width: 48,
-                              height: 48,
-                              icon: Icons.music_note,
-                            )
-                          else
-                            NetThumbnail(
-                              url: result.thumbnailUrl,
-                              width: 80,
-                              height: 45,
-                              icon: Icons.music_video,
-                            ),
-                          if (selecting) ...[
-                            Container(
-                              width: square ? 48 : 80,
-                              height: square ? 48 : 45,
-                              decoration: BoxDecoration(
-                                color: cc.bg.withValues(alpha: 0.45),
-                                borderRadius: BorderRadius.circular(
-                                  CcDims.rList,
-                                ),
-                              ),
-                            ),
-                            SelectionBox(
-                              selected: selected,
-                              position: position,
-                              size: square ? 40 : 36,
-                            ),
-                          ],
-                        ],
-                      ),
+                    _leading(context),
                     const SizedBox(width: 12),
                     Expanded(
                       flex: table ? 5 : 1,
@@ -297,35 +350,7 @@ class OnlineSongRow extends StatelessWidget {
                         table: table,
                       ),
                     ),
-                    if (table) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 3,
-                        child: _ArtistCell(result: result, onArtistTap: onArtistTap),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          result.album ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.bodyMedium,
-                        ),
-                      ),
-                      SizedBox(
-                        width: 56,
-                        child: Text(
-                          result.duration == null
-                              ? ''
-                              : formatDuration(result.duration!.inMilliseconds),
-                          textAlign: TextAlign.center,
-                          style: theme.labelSmall?.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ],
+                    if (table) ..._tableCells(context),
                     ?listen,
                     _DownloadState(
                       entryKey: item?.result.indexKey ?? result.indexKey,
@@ -333,24 +358,7 @@ class OnlineSongRow extends StatelessWidget {
                       inLibrary: inLibrary,
                       onDownload: onDownload,
                     ),
-                    if (onMore != null && !selecting)
-                      Builder(
-                        builder: (context) => IconButton(
-                          tooltip: CatalogAction.more.label(l),
-                          icon: Icon(CatalogAction.more.icon),
-                          onPressed: onMoreAt != null && isDesktop
-                              ? () {
-                                  final b =
-                                      context.findRenderObject()! as RenderBox;
-                                  onMoreAt!(
-                                    b.localToGlobal(Offset(0, b.size.height)),
-                                  );
-                                }
-                              : onMore,
-                        ),
-                      )
-                    else
-                      const SizedBox(width: 8),
+                    _moreButton(context),
                   ],
                     );
                   },
