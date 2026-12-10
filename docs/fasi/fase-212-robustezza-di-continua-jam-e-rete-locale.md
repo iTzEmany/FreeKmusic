@@ -14,7 +14,7 @@ Codice: `lib/services/share/continue_leases.dart`, `continue_routes.dart`, `lib/
   - Passi: un test che riproduce ciascun difetto (rosso) e la correzione, un commit per difetto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/share test/providers/continue_controller_test.dart test/services/share/wire_continue_snapshot_test.dart` + `flutter analyze`
   - Fatto quando: passaggio interrotto dal timeout non continua in background; fixture Continua invariati.
-- [ ] 212.2 `MqttClientLink` e `JamBridge` (F-1312, F-1313, F-1314, F-117)
+- [x] 212.2 `MqttClientLink` e `JamBridge` (F-1312, F-1313, F-1314, F-117)
   - File: `mqtt_link.dart` (`publish`/`subscribe` senza `_c!`: stato «non connesso» tipizzato; due `connect()` concorrenti serializzati; controller chiusi; tetto sul payload prima della decodifica), `jam_bridge.dart` (stato `unreachable` dopo la perdita), UI «non raggiungibile», test `test/jam/remote/mqtt_link_test.dart`, `jam_bridge_test.dart`.
   - Passi: test per ogni difetto; correzione; l'ospite non resta su «connesso».
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/jam/remote` + `flutter analyze`
