@@ -1999,6 +1999,8 @@
   "updateInterruptedBody": "The connection is missing. The app stays as it is.",
   "updateCorruptTitle": "Damaged file",
   "updateCorruptBody": "The downloaded file does not match the one in the Release and was deleted.",
+  "updateSignatureTitle": "Invalid signature",
+  "updateSignatureBody": "The downloaded file has no valid FreeKmusic signature: it was not installed and was deleted.",
   "updateDifferentSignerTitle": "Different signature",
   "updateDifferentSignerBody": "This copy of the app does not come from the GitHub Release (test or debug build): Android cannot update it. Uninstall it and install the Release version.",
   "updateInstallFailed": "Could not start the installation.",

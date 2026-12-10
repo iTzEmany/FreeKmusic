@@ -55,14 +55,18 @@ class _Installer extends UpdateInstaller {
   _Installer(this.file);
   final File file;
   int downloads = 0;
+  UpdateAsset? lastSig;
+  bool? lastSigned;
   CancelToken? token;
 
   /// Replaces the normal two events; may throw an [UpdateException].
   Stream<UpdateProgress> Function()? script;
   @override
-  Stream<UpdateProgress> download(UpdateAsset asset, CancelToken cancel) async* {
+  Stream<UpdateProgress> download(UpdateAsset asset, CancelToken cancel, {UpdateAsset? sig, bool signed = false}) async* {
     downloads++;
     token = cancel;
+    lastSig = sig;
+    lastSigned = signed;
     if (script != null) {
       yield* script!();
       return;
@@ -127,6 +131,8 @@ class _Link extends LinkOpener {
     return ok;
   }
 }
+
+UpdateAsset _sig(UpdateAsset a) => UpdateAsset(name: '${a.name}.sig', url: Uri.parse('${a.url}.sig'), size: 64);
 
 void main() {
   const apk = 'freekmusic-full-arm64-v8a-release.apk';
@@ -208,8 +214,36 @@ void main() {
   test('desktop self-install: the installer is handed the file', () async {
     final c = make(UpdateKind.windows);
     final w = UpdateAsset(name: 'FreeKmusic-Setup-9.9.9.exe', url: Uri.parse('https://x/s.exe'), size: 10, sha256: 'ab');
-    await c.read(updateDownloadProvider.notifier).start(UpdateInfo(version: '9.9.9', url: 'u', assets: [w]));
+    await c.read(updateDownloadProvider.notifier).start(UpdateInfo(version: '9.9.9', url: 'u', assets: [w, _sig(w)]));
     expect(desktop.calls, ['install:/tmp/$apk']);
+  });
+
+  test('signed kinds get signed=true and their <name>.sig; android and flatpak do not', () async {
+    UpdateAsset a(String n) => UpdateAsset(name: n, url: Uri.parse('https://x/$n'), size: 10, sha256: 'ab');
+    final cases = <(UpdateKind, String, bool)>[
+      (UpdateKind.windows, 'FreeKmusic-Setup-9.9.9.exe', true),
+      (UpdateKind.appImage, 'freekmusic-9.9.9-x86_64.AppImage', true),
+      (UpdateKind.androidFull, apk, false),
+      (UpdateKind.flatpak, 'freekmusic-9.9.9.flatpak', false),
+    ];
+    for (final (kind, name, signed) in cases) {
+      final c = make(kind);
+      final main = a(name);
+      await c.read(updateDownloadProvider.notifier).start(UpdateInfo(version: '9.9.9', url: 'u', assets: [_sig(a('other.exe')), main, _sig(main)]));
+      expect(installer.lastSigned, signed, reason: '$kind');
+      expect(installer.lastSig?.name, signed ? '$name.sig' : isNull, reason: '$kind');
+    }
+  });
+
+  test('a desktop release without its .sig opens the release file in the browser, no download, no error', () async {
+    for (final k in [UpdateKind.windows, UpdateKind.appImage]) {
+      final c = make(k);
+      final n = k == UpdateKind.windows ? 'FreeKmusic-Setup-9.9.9.exe' : 'freekmusic-9.9.9-x86_64.AppImage';
+      await c.read(updateDownloadProvider.notifier).start(UpdateInfo(version: '9.9.9', url: 'u', assets: [UpdateAsset(name: n, url: Uri.parse('https://x/$n'), size: 10, sha256: 'ab')]));
+      expect(link.opened.last, 'https://x/$n');
+      expect(c.read(updateDownloadProvider).phase, UpdatePhase.idle);
+    }
+    expect(installer.downloads, 0);
   });
 
   test('.deb opens the browser on the file, with no download', () async {
@@ -325,7 +359,7 @@ void main() {
     final c = make(UpdateKind.windows);
     desktop.ok = false;
     final w = UpdateAsset(name: 'FreeKmusic-Setup-9.9.9.exe', url: Uri.parse('https://x/s.exe'), size: 10, sha256: 'ab');
-    await c.read(updateDownloadProvider.notifier).start(UpdateInfo(version: '9.9.9', url: 'u', assets: [w]));
+    await c.read(updateDownloadProvider.notifier).start(UpdateInfo(version: '9.9.9', url: 'u', assets: [w, _sig(w)]));
     expect(c.read(updateDownloadProvider).phase, UpdatePhase.error);
     expect(desktop.fallback, w.url);
   });

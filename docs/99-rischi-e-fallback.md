@@ -247,3 +247,4 @@ Per ogni rischio: **sintomo** → **cosa fare**. Se scatta un fallback che cambi
 | # | Rischio | Sintomo | Piano B |
 |---|---|---|---|
 | R138 | Companion (`CompanionResumeService`, associazione di un dispositivo Bluetooth) non verificabile sui telefoni di test: il permesso resta (F-807) ma il flusso vero non è provato | La musica non riparte quando si collega il dispositivo associato | Commento del motivo sul permesso e `ManifestPolicyTest`; prova a mano con un dispositivo associato quando c'è; se non serve, togliere permesso e servizio in una fase a sé |
+| R139 | Aggiornamento desktop non firmato o con firma errata (F-1304..F-1307, fase 216) | Windows/AppImage non si aggiornano da soli («Firma non valida») | Senza `UPDATE_SIGNING_KEY` il rilascio esce comunque, senza `.sig`: si scarica a mano dalla Release; chiave persa = nuova coppia, nuova `kUpdatePublicKey` in una versione installata a mano; l'AppImage vecchia resta finché la nuova non parte (`.old`) |

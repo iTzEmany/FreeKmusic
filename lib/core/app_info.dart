@@ -15,3 +15,7 @@ const kApiContact = 'https://github.com/iTzEmany/FreeKmusic';
 /// Application key of FreeKmusic at AcoustID (public by design, D-313). The
 /// user's own key never goes in the repo.
 const kAcoustIdClient = 'Hsn5w6Tjwv';
+
+/// Raw Ed25519 public key (32 bytes, base64) that desktop updates must be signed with; the
+/// private half is the GitHub secret `UPDATE_SIGNING_KEY` (D-900). Public by design.
+const kUpdatePublicKey = '/s006F7904IDi9qnOmexpiitxPezP7sIlBfgUE5MdQ4=';

@@ -2360,6 +2360,8 @@
   "updateInterruptedBody": "Manca la connessione. L’app resta com’è.",
   "updateCorruptTitle": "File danneggiato",
   "updateCorruptBody": "Il file scaricato non corrisponde a quello della Release ed è stato cancellato.",
+  "updateSignatureTitle": "Firma non valida",
+  "updateSignatureBody": "Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato cancellato.",
   "updateDifferentSignerTitle": "Firma diversa",
   "updateDifferentSignerBody": "Questa copia dell’app non viene dalla Release di GitHub (build di prova o di debug): Android non può aggiornarla. Disinstallala e installa la versione della Release.",
   "updateInstallFailed": "Non sono riuscito ad avviare l’installazione.",

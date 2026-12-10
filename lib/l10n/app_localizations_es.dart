@@ -3715,6 +3715,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'El archivo descargado no coincide con el de la Release y se ha borrado.';
 
   @override
+  String get updateSignatureTitle => 'Firma no válida';
+
+  @override
+  String get updateSignatureBody =>
+      'El archivo descargado no tiene una firma válida de FreeKmusic: no se ha instalado y se ha borrado.';
+
+  @override
   String get updateDifferentSignerTitle => 'Firma distinta';
 
   @override

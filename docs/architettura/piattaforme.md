@@ -87,7 +87,7 @@ Widget, tile, Android Auto e orologio mandano tasti alla sessione di `audio_serv
 Dettagli in `online.md`; qui solo cosa tocca la piattaforma.
 - **Android**: permesso `REQUEST_INSTALL_PACKAGES` e `provider` `androidx.core.content.FileProvider` con autorità `${applicationId}.updates`, che espone solo `cache/updates` (`res/xml/update_paths.xml`). Anche la lite ha l'aggiornamento.
 - **Windows**: il setup parte silenzioso con `/CLOSEAPPLICATIONS`; la riga `[Run]` di `freekmusic.iss` con `Check: WizardSilent` riapre l'app. Da provare su Windows: se i figli `yt-dlp.exe`/`ffmpeg.exe` in corso tengono bloccati i file (prova nella 133.3).
-- **Linux**: AppImage (`$APPIMAGE` con eseguibile sotto `APPDIR` o `/tmp/.mount_`) si sostituisce da sola; `.deb` si riconosce solo da `/usr/bin/freekmusic`, `/usr/lib/freekmusic/`, `/opt/freekmusic/`; Flatpak da `$FLATPAK_ID`; il resto è lo zip. `.deb`, Flatpak e zip aprono il browser.
+- **Linux**: AppImage (`$APPIMAGE` con eseguibile sotto `APPDIR` o `/tmp/.mount_`) si sostituisce da sola (solo se la firma Ed25519 è valida; il vecchio file resta finché il nuovo non ha superato la prova di avvio, vedi `qualita-e-rilascio.md`); `.deb` si riconosce solo da `/usr/bin/freekmusic`, `/usr/lib/freekmusic/`, `/opt/freekmusic/`; Flatpak da `$FLATPAK_ID`; il resto è lo zip. `.deb`, Flatpak e zip aprono il browser.
 - **macOS**: solo browser sullo zip.
 
 ### Windows
