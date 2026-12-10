@@ -9,7 +9,7 @@ Decisioni: D-876 «Refactor «audit-completo»: scelte senza alternative vere» 
 Codice: `lib/services/online/ytdlp/download_queue.dart`, `yt_dlp_process_service.dart`, `android_yt_dlp_service.dart`, `lib/services/stream/stream_cache.dart:158-296`, `stream_preparer.dart`, `podcast/{episode_downloader,refresh,feed}`, `radio/{radio_browser,radio_catalog}`. Area: `../architettura/online.md`.
 
 ## Task
-- [ ] 213.1 `DownloadQueue` e yt-dlp (F-125, F-107, F-1325, F-1327)
+- [x] 213.1 `DownloadQueue` e yt-dlp (F-125, F-107, F-1325, F-1327)
   - File: `DownloadQueue` (struttura dati senza scansioni lineari per voce), argomenti di `yt_dlp_process_service` (`--` prima dell'URL, test su `yt_dlp_args_test.dart`), `android_yt_dlp_service.dart` (timeout di stallo e annullamento del job nativo quando il consumatore smette di ascoltare; `progress` tardivo dopo `done` ignorato), test `test/services/online/download_queue_perf_test.dart`.
   - Passi: 1) import da 5000 voci: tempo e confronti con soglia larga; 2) argomenti; 3) stallo e annullo con canale finto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/online/download_queue_perf_test.dart test/services/online/yt_dlp_args_test.dart test/services/online/download_test.dart` + `flutter analyze`
