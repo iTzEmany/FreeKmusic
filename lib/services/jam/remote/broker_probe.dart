@@ -36,6 +36,6 @@ Future<bool> testBroker(
   } finally {
     // Not inside the stream callback that woke us: the client cannot close its subscriptions there.
     await Future<void>.delayed(Duration.zero);
-    link.disconnect();
+    link.dispose();
   }
 }

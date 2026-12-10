@@ -174,7 +174,13 @@ class JamLinkNotice extends ConsumerWidget {
               children: [
                 Icon(Icons.cloud_off_rounded, color: context.cc.accent),
                 const SizedBox(width: 12),
-                Expanded(child: Text(link == JamLinkState.hostSilent ? l.jamHostSilent : l.jamLinkReconnecting)),
+                Expanded(
+                  child: Text(switch (link) {
+                    JamLinkState.hostSilent => l.jamHostSilent,
+                    JamLinkState.unreachable => l.jamLinkUnreachable,
+                    _ => l.jamLinkReconnecting,
+                  }),
+                ),
               ],
             ),
           ),

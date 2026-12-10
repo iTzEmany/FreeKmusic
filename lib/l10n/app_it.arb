@@ -3795,6 +3795,7 @@
   "jamHostNoAnswer": "L’host non ha risposto",
   "jamCustomBroker": "Questa Jam usa un broker personalizzato: inquadra il QR",
   "jamLinkReconnecting": "Connessione persa, riprovo…",
+  "jamLinkUnreachable": "Broker irraggiungibile: controlla la rete o esci dalla Jam",
   "jamHostSilent": "Host non raggiungibile, riprovo…",
   "jamMemberUnreachable": "non raggiungibile",
   "jamRemoteActive": "Jam a distanza attiva",

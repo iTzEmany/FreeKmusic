@@ -3390,6 +3390,7 @@
   "jamHostNoAnswer": "O anfitrião não respondeu",
   "jamCustomBroker": "Esta Jam usa um broker personalizado: leia o QR",
   "jamLinkReconnecting": "Conexão perdida, tentando de novo…",
+  "jamLinkUnreachable": "Broker inacessível: verifica a rede ou sai da Jam",
   "jamHostSilent": "Anfitrião inacessível, tentando de novo…",
   "jamMemberUnreachable": "inacessível",
   "jamRemoteActive": "Jam remota ativa",

@@ -8,6 +8,7 @@ import 'package:mqtt_client/mqtt_server_client.dart';
 
 import '../../../core/app_log.dart';
 import 'broker_entry.dart';
+import 'jam_wire.dart';
 
 /// A message that came back from the broker.
 typedef MqttIncoming = ({String topic, Uint8List payload});
@@ -47,7 +48,27 @@ abstract class MqttLink {
   Stream<void> get onDisconnected;
   bool get connected;
   void disconnect();
+
+  /// Disconnects and closes the streams for good (F-117).
+  void dispose();
 }
+
+/// Runs async jobs one after the other (F-1314): a job starts when the previous ended,
+/// whether it succeeded or failed.
+class SerialGate {
+  Future<void> _tail = Future.value();
+
+  Future<T> run<T>(Future<T> Function() job) {
+    final r = _tail.then((_) => job());
+    _tail = r.then((_) {}, onError: (_) {}); // the caller of `r` gets the error
+    return r;
+  }
+}
+
+/// A broker message, or null when it is over the envelope cap: checked on the raw
+/// length before any copy or decoding (F-117).
+MqttIncoming? incomingFrom(String topic, List<int> p) =>
+    p.length > JamWire.maxEnvelope ? null : (topic: topic, payload: Uint8List.fromList(p));
 
 /// Random 20-character client id, new at every connection (R-133).
 String randomClientId([Random? rng]) {
@@ -67,8 +88,15 @@ class MqttClientLink implements MqttLink {
   final _msgs = StreamController<MqttIncoming>.broadcast();
   final _disc = StreamController<void>.broadcast();
 
+  final _gate = SerialGate();
+  bool _disposed = false;
+
   @override
-  Future<void> connect(BrokerEntry b, {double timeoutFactor = 1}) async {
+  Future<void> connect(BrokerEntry b, {double timeoutFactor = 1}) =>
+      _gate.run(() => _connect(b, timeoutFactor));
+
+  Future<void> _connect(BrokerEntry b, double timeoutFactor) async {
+    if (_disposed) throw StateError('MQTT link disposed'); // dispose is terminal
     final timeout = this.timeout * timeoutFactor;
     _updates?.cancel();
     _c?.disconnect();
@@ -94,7 +122,7 @@ class MqttClientLink implements MqttLink {
       if (identical(c, _c) &&
           c.connectionStatus?.disconnectionOrigin ==
               MqttDisconnectionOrigin.unsolicited) {
-        _disc.add(null);
+        if (!_disc.isClosed) _disc.add(null);
       }
     };
     // The socket's `done` error is never listened to by mqtt_client: catch it in a guarded zone.
@@ -110,7 +138,12 @@ class MqttClientLink implements MqttLink {
       }
       _updates = c.updates!.expand((l) => l).listen((m) {
         final p = (m.payload as MqttPublishMessage).payload.message;
-        _msgs.add((topic: m.topic, payload: Uint8List.fromList(p)));
+        final msg = incomingFrom(m.topic, p);
+        if (msg == null) {
+          AppLog.w('mqtt: payload over the cap dropped (${p.length} bytes)');
+        } else if (!_msgs.isClosed) {
+          _msgs.add(msg);
+        }
       });
     } on Object {
       c.disconnect();
@@ -118,12 +151,19 @@ class MqttClientLink implements MqttLink {
     }
   }
 
+  /// The live client, or a clear [StateError] (F-1313) instead of a null-check crash.
+  MqttServerClient get _client {
+    final c = _c;
+    if (c == null || !connected) throw StateError('MQTT not connected');
+    return c;
+  }
+
   @override
   void subscribe(String topic) {
     if (topic.contains('#') || topic.contains('+')) {
       throw ArgumentError.value(topic, 'topic', 'wildcards are not allowed');
     }
-    _c!.subscribe(topic, MqttQos.atLeastOnce);
+    _client.subscribe(topic, MqttQos.atLeastOnce);
   }
 
   @override
@@ -133,7 +173,7 @@ class MqttClientLink implements MqttLink {
   void publish(String topic, Uint8List bytes, {bool retain = false}) {
     final b = MqttClientPayloadBuilder();
     b.payload!.addAll(bytes);
-    _c!.publishMessage(topic, MqttQos.atLeastOnce, b.payload!, retain: retain);
+    _client.publishMessage(topic, MqttQos.atLeastOnce, b.payload!, retain: retain);
   }
 
   @override
@@ -150,5 +190,13 @@ class MqttClientLink implements MqttLink {
   void disconnect() {
     _updates?.cancel();
     _c?.disconnect();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    disconnect();
+    _msgs.close();
+    _disc.close();
   }
 }

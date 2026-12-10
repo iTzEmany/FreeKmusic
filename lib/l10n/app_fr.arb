@@ -3414,6 +3414,7 @@
   "jamHostNoAnswer": "L’hôte n’a pas répondu",
   "jamCustomBroker": "Cette Jam utilise un broker personnalisé : scannez le QR",
   "jamLinkReconnecting": "Connexion perdue, nouvel essai…",
+  "jamLinkUnreachable": "Broker injoignable : vérifie le réseau ou quitte la Jam",
   "jamHostSilent": "Hôte injoignable, nouvel essai…",
   "jamMemberUnreachable": "injoignable",
   "jamRemoteActive": "Jam à distance active",

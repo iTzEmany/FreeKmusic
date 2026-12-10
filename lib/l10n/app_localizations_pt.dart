@@ -5940,6 +5940,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get jamLinkReconnecting => 'Conexão perdida, tentando de novo…';
 
   @override
+  String get jamLinkUnreachable =>
+      'Broker inacessível: verifica a rede ou sai da Jam';
+
+  @override
   String get jamHostSilent => 'Anfitrião inacessível, tentando de novo…';
 
   @override

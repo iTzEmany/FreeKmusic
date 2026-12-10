@@ -45,6 +45,8 @@ class FakeMqttLink implements MqttLink {
   bool get connected => true;
   @override
   void disconnect() => disconnected = true;
+  @override
+  void dispose() => disconnected = true;
 }
 
 const _mosquitto = BrokerEntry(host: 'test.mosquitto.org', port: 8886);

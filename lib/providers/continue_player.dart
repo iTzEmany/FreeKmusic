@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:io' show File;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,8 +133,13 @@ class HandlerContinuePlayer implements ContinuePlayer {
     h.setShuffleAndRepeat(shuffle: s.shuffle, repeat: s.repeat);
     h.setPlayContext(s.context?.kind, s.context?.name);
     h.forgetPlayOnRestore(); // a play() from before the start-up restore must not fire here
-    await h.restore([for (final i in s.ids) QueueId(i)], s.index, s.position, userAhead: s.userAhead);
-    if (play) await h.play();
+    // restore() sets the queue at once, then waits for the current item to load; an online one resolves its
+    // stream (seconds) and must not hold the handover: the queue is ours, the item starts by itself.
+    final loaded = h.restore([for (final i in s.ids) QueueId(i)], s.index, s.position, userAhead: s.userAhead).then((_) async {
+      if (play) await h.play();
+    });
+    if (!QueueId(s.ids[s.index.clamp(0, s.ids.length - 1)]).isOnline) return loaded;
+    unawaited(loaded.catchError((Object e, StackTrace st) => AppLog.w('continue: online item did not start', e, st)));
   }
 
   @override
