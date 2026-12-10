@@ -18,6 +18,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 // ShareHub.planPlaylistSync saves the inventory of a device of mine (D-796) and never lets it fail the sync.
 
@@ -64,8 +65,7 @@ void main() {
 
   Future<void> setUpHub({bool mine = true}) async {
     SharedPreferences.setMockInitialValues({});
-    final tmp = await Directory.systemTemp.createTemp('hubinv');
-    addTearDown(() => tmp.delete(recursive: true));
+    final tmp = tempDir();
     c = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
       databaseProvider.overrideWithValue(db),

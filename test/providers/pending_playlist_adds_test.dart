@@ -17,6 +17,7 @@ import 'package:codecore/providers/pending_playlist_adds.dart';
 import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 const _song = YtResult(id: 'v1', title: 'T', channel: 'C', duration: null);
 
@@ -131,11 +132,10 @@ void main() {
       store = SettingsStore(await SharedPreferences.getInstance());
       db = AppDatabase(NativeDatabase.memory());
       queue = _Queue();
-      dir = await Directory.systemTemp.createTemp('adder');
+      dir = tempDir();
       index = DownloadIndex(File('${dir.path}/i.json'));
       addTearDown(() async {
         await db.close();
-        await dir.delete(recursive: true);
       });
     });
 

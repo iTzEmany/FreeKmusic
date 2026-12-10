@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,8 +26,7 @@ void main() {
   test(
     'BackupOps.merge adds the backup\'s transliterations through the setting',
     () async {
-      final dir = Directory.systemTemp.createTempSync('bkops');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
             const MethodChannel('plugins.flutter.io/path_provider'),
@@ -112,8 +112,7 @@ void main() {
   );
 
   test('BackupOps.merge reloads the settings and themes the providers had cached', () async {
-    final dir = Directory.systemTemp.createTempSync('bkops2');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     const channel = MethodChannel('plugins.flutter.io/path_provider');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (_) async => dir.path);

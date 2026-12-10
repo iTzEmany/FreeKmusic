@@ -28,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/stream_row_repository.dart';
+import '../support/temp_dir.dart';
 
 
 class _Net extends NetworkProbe {
@@ -107,7 +108,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    tmp = Directory.systemTemp.createTempSync('offp');
+    tmp = tempDir();
     yt = _Yt();
     final id = await StreamRowRepository(db).ensureStreamRow(
         const YtResult(id: 'aaaaaaaaaaa', title: 'A', channel: 'C', duration: Duration(minutes: 3)));
@@ -115,7 +116,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   ProviderContainer make(_Net net, {Duration? debounce, bool auto = true, List<OfflineList> lists = const [OfflineList.favorites], List<String> marks = const [], DownloadIndex? index, int? capMb, dynamic daylist}) {

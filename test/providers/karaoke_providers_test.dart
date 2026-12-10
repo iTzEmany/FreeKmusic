@@ -23,6 +23,7 @@ import 'dart:io';
 
 import '../support/app_harness.dart';
 import 'package:codecore/data/repositories/lyrics_repository.dart';
+import '../support/temp_dir.dart';
 
 class _ActiveJam extends JamController {
   @override
@@ -233,8 +234,7 @@ void main() {
     tester,
   ) async {
     final h = await Harness.create(tester, tracks: 1);
-    final dir = Directory.systemTemp.createTempSync('kar_pin');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     // Built inside runAsync: their Future.value() chains must live in the real zone.
     late StreamCache cache;
     late SeparationService svc;

@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
@@ -11,6 +10,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 final _refProvider = Provider<Ref>((ref) => ref);
 
@@ -19,10 +19,9 @@ void main() {
 
   test('buildShareEntriesCounted counts the dropped tracks by reason', () async {
     final db = AppDatabase(NativeDatabase.memory());
-    final tmp = await Directory.systemTemp.createTemp('outcome');
+    final tmp = tempDir();
     addTearDown(() async {
       await db.close();
-      await tmp.delete(recursive: true);
     });
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),

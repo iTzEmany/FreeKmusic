@@ -1,6 +1,5 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' show Random;
 
 import 'package:codecore/data/db/app_database.dart';
@@ -24,6 +23,7 @@ import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
 
@@ -53,7 +53,7 @@ void main() {
       repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: failures.add,
       online: online,
-      preparer: FakeStreamPreparer(StreamRowRepository(db), Directory.systemTemp.createTempSync('play_online')),
+      preparer: FakeStreamPreparer(StreamRowRepository(db), tempDir()),
     );
     ids = [
       for (final n in ['a', 'b'])
@@ -170,8 +170,7 @@ void main() {
   });
 
   test('playMixed of an online list sets the modes before the first song loads', () async {
-    final dir = Directory.systemTemp.createTempSync('play_online_gate');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     handler.preparer = FakeStreamPreparer(StreamRowRepository(db), dir)..gates['youtube:v0'] = Completer<void>();
     final playing = player.playMixed(album(2), shuffle: true);
     await Future<void>.delayed(const Duration(milliseconds: 50));

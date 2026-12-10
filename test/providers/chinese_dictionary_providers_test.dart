@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 class _Down implements HttpClientAdapter {
   var calls = 0;
@@ -42,7 +43,7 @@ void main() {
   var clock = DateTime(2026, 11, 9, 12);
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('cedict');
+    dir = tempDir();
     file = File(p.join(dir.path, 'sub', 'cedict.gz'));
     down = _Down();
     clock = DateTime(2026, 11, 9, 12);
@@ -59,7 +60,6 @@ void main() {
   });
   tearDown(() {
     c.dispose();
-    dir.deleteSync(recursive: true);
   });
 
   test(

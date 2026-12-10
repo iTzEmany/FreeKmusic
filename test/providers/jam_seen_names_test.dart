@@ -1,5 +1,5 @@
-import 'dart:io';
 
+import '../support/temp_dir.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -58,7 +58,7 @@ void main() {
       libraryQueriesProvider.overrideWithValue(LibraryQueries(db)),
       trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       audioHandlerProvider.overrideWithValue(handler),
-      jamCacheDirProvider.overrideWith((ref) => Directory.systemTemp.createTemp('jam_seen')),
+      jamCacheDirProvider.overrideWith((ref) => tempDir()),
       jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
     ]);
     addTearDown(c.dispose);

@@ -12,6 +12,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 /// 181.7 step 4: the life of a shadow row (kind 2) as one story: create it,
 /// merge a download into it, «Libera spazio», restore, then re-key it when the
@@ -33,11 +34,10 @@ void main() {
     streamRows = StreamRowRepository(db);
     trackWrites = TrackWriteRepository(db);
     playlists = PlaylistRepository(db);
-    tmp = Directory.systemTemp.createTempSync('shadow');
+    tmp = tempDir();
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<int> fileRow(String path, {int? folderId}) async {

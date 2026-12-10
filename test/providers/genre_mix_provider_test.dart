@@ -29,6 +29,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/shuffle_plus/genre_mix_test.dart' show page, track;
+import '../support/temp_dir.dart' show tempDir;
 
 RadioPage mixPage(String id) => page(id);
 
@@ -79,8 +80,7 @@ void main() {
   }) async {
     SharedPreferences.setMockInitialValues({});
     final store = await SettingsStore.open();
-    final dir = Directory.systemTemp.createTempSync('genre_mix_provider');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     downloads = DownloadIndex(File(p.join(dir.path, 'downloads.json')));

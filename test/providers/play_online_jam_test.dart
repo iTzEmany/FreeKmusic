@@ -24,6 +24,7 @@ import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 YtResult _r(String id) => YtResult(id: id, title: 'T$id', channel: 'C', duration: null);
 
@@ -50,7 +51,7 @@ void main() {
       repo, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
       onError: (_) {},
       online: online,
-      preparer: FakeStreamPreparer(StreamRowRepository(db), Directory.systemTemp.createTempSync('play_online')),
+      preparer: FakeStreamPreparer(StreamRowRepository(db), tempDir()),
     );
     ids = [
       for (final n in ['a', 'b'])
@@ -177,7 +178,7 @@ void main() {
   });
 
   test('a Jam entry (own add and own fetch) waits for the file through ready(), never an address (R-83)', () async {
-    final dir = Directory.systemTemp.createTempSync('jam_ready');
+    final dir = tempDir();
     final prep = _UrlTrapPreparer(StreamRowRepository(db), dir);
     final fetched = await jamFetchByVideoId(
         const JamItem(

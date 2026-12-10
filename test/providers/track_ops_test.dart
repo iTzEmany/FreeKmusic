@@ -21,6 +21,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 class _NegativeAdder extends LibraryAdder {
   _NegativeAdder(super.ref);
@@ -36,7 +37,7 @@ void main() {
   late DownloadIndex index;
 
   setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('track_ops_test');
+    tmp = tempDir();
     index = DownloadIndex(File(p.join(tmp.path, 'downloads.json')));
     db = AppDatabase(NativeDatabase.memory());
     for (var i = 0; i < 3; i++) {
@@ -51,7 +52,6 @@ void main() {
     ]);
   });
   tearDown(() async {
-    tmp.deleteSync(recursive: true);
     c.dispose();
     await db.close();
   });

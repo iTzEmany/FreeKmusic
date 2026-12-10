@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/fake_stream_preparer.dart';
+import '../support/temp_dir.dart';
 
 class _RecordingCache extends StreamCache {
   _RecordingCache() : super(Directory.systemTemp);
@@ -58,8 +59,7 @@ void main() {
   });
 
   test('clearCovers empties the cover cache and does not rescan (D-918)', () async {
-    final tmp = Directory.systemTemp.createTempSync('mact');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    final tmp = tempDir();
     final store = CoverStore(Directory(p.join(tmp.path, 'covers')));
     final key = (await store.saveFromBytes('alb', [1, 2, 3], 'image/jpeg'))!;
     var scans = 0;

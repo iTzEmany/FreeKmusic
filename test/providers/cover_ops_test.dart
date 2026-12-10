@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/cover_rows_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 class _NoTags implements TagReader {
   @override
@@ -34,7 +35,7 @@ void main() {
   Future<Track> row(int i) async => (await tracks.byPath('/m/$i.mp3'))!;
 
   setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('cops');
+    tmp = tempDir();
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
     coverRows = CoverRowsRepository(db);
@@ -65,7 +66,6 @@ void main() {
   tearDown(() async {
     c.dispose();
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   test('album cover changes the tracks without their own, restore brings the original back', () async {

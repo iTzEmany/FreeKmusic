@@ -27,6 +27,7 @@ import 'package:codecore/data/repositories/stream_key.dart' show streamResultOf;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 // K-02: a shadow row (kind = 2) of a streamed track, even played and tagged,
 // is in no library view. Stays for phases 45-49: add the new views here.
@@ -51,7 +52,7 @@ void main() {
     tracks = TrackRepository(db);
     tracksStreams = StreamRowRepository(db);
     tracksWrites = TrackWriteRepository(db);
-    tmp = await Directory.systemTemp.createTemp('shadow');
+    tmp = tempDir();
     final file = File('${tmp.path}/a.m4a')..writeAsBytesSync([1, 2, 3]);
     const r = YtResult(
       id: 'abc',
@@ -125,7 +126,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    await tmp.delete(recursive: true);
   });
 
   test('upsertStreamRow keeps one kind-2 row per key', () async {

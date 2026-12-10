@@ -9,6 +9,7 @@ import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 class _FlakyStore extends MemoryKeyValueStore {
   bool failing = true;
@@ -50,8 +51,7 @@ void main() {
   });
 
   test('F-1109 the settings file tells when its write fails and when it recovers', () async {
-    final dir = await Directory.systemTemp.createTemp('savefail');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir();
     var fail = true;
     final store = await JsonFileStore.open(
       dir,
@@ -74,7 +74,7 @@ void main() {
     late Directory dir;
     var fail = true;
     setUp(() async {
-      dir = await Directory.systemTemp.createTemp('savebridge');
+      dir = tempDir();
       fail = true;
       store = await JsonFileStore.open(
         dir,
@@ -88,7 +88,6 @@ void main() {
     tearDown(() async {
       desktopSettingsFile = null;
       await store.close();
-      await dir.delete(recursive: true);
     });
 
     test('the flag follows the file, and the listener goes with the provider', () async {

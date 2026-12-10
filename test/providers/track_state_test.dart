@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_backend.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 const _r = YtResult(id: 'abc', title: 'Song', channel: 'Chan', duration: Duration(seconds: 200));
 
@@ -49,8 +50,7 @@ void main() {
     tracks = TrackRepository(db);
     streamRows = StreamRowRepository(db);
     trackWrites = TrackWriteRepository(db);
-    dir = await Directory.systemTemp.createTemp('track_state');
-    addTearDown(() => dir.delete(recursive: true));
+    dir = tempDir();
     file = File('${dir.path}/Song.m4a')..writeAsBytesSync([1, 2, 3]);
     index = DownloadIndex(File('${dir.path}/downloads.json'));
     final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), tracks, streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});

@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:codecore/core/files/part_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('part_'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   List<String> names() => dir.listSync().map((e) => p.basename(e.path)).toList()..sort();
 

@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:codecore/data/backup/backup_db_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('reader'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   test('an old schema with missing tables and columns reads without throwing', () {
     final f = File('${dir.path}/old.sqlite');

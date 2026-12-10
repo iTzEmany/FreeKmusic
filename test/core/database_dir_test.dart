@@ -3,15 +3,15 @@ import 'dart:io';
 import 'package:codecore/core/paths.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 void main() {
   late Directory root, docs, support;
   setUp(() {
-    root = Directory.systemTemp.createTempSync('dbdir');
+    root = tempDir();
     docs = Directory(p.join(root.path, 'docs'))..createSync();
     support = Directory(p.join(root.path, 'support'))..createSync();
   });
-  tearDown(() => root.deleteSync(recursive: true));
 
   Future<String> run({bool desktop = true, String? supportPath}) => resolveDatabaseDir(
     desktop: desktop,

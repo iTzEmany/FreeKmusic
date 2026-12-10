@@ -20,6 +20,7 @@ import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 class _Handler implements CodecoreAudioHandler {
   final merged = <(int, int)>[];
@@ -45,8 +46,7 @@ void main() {
   setUp(() async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final dir = await Directory.systemTemp.createTemp('shadow_wiring');
-    addTearDown(() => dir.delete(recursive: true));
+    final dir = tempDir();
     handler = _Handler();
     c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
