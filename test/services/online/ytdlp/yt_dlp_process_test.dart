@@ -175,7 +175,7 @@ void main() {
       final l = await svc.listPlaylist('https://www.youtube.com/playlist?list=PLx', limit: 300);
 
       expect(argsFile.readAsStringSync().trim(),
-          '-J --no-warnings --flat-playlist --playlist-items 1-300 https://www.youtube.com/playlist?list=PLx');
+          '-J --no-warnings --flat-playlist --playlist-items 1-300 -- https://www.youtube.com/playlist?list=PLx');
       expect(l.entries, hasLength(5));
       expect(l.unavailable, 1);
     });
