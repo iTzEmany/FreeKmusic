@@ -18,7 +18,6 @@ build lib/app.dart 159
 build lib/ui/screens/activity/proposals_screen.dart 151
 build lib/ui/screens/home/resume_rows.dart 178
 build lib/ui/screens/library/favorites_screen.dart 155
-build lib/ui/screens/library/library_screen.dart 238
 build lib/ui/screens/now_playing/queue_sheet.dart 162
 build lib/ui/screens/online/artist_page_screen.dart 169
 build lib/ui/screens/online/online_song_row.dart 163
@@ -37,15 +36,12 @@ size lib/services/online/enrich/track_recognizer.dart 675
 size lib/services/online/search/smart_search.dart 692
 size lib/services/shuffle_plus/shuffle_plus_controller.dart 664
 size lib/services/stream/stream_preparer.dart 669
-size lib/ui/screens/library/library_screen.dart 778
 size lib/ui/screens/now_playing/now_playing_cards.dart 734
 size lib/ui/screens/now_playing/now_playing_screen.dart 715
 size lib/ui/screens/now_playing/queue_sheet.dart 639
 size lib/ui/screens/podcast/podcast_detail_screen.dart 636
 size lib/ui/screens/settings/settings_pages.dart 748
 size lib/ui/screens/youtube/online_results.dart 620
-size lib/ui/widgets/track_actions.dart 981
-size lib/ui/widgets/track_row.dart 878
 test-fixed-wait test/architecture/ratchet_test.dart 2
 test-fixed-wait test/core/files/atomic_file_test.dart 1
 test-fixed-wait test/core/test_helpers_test.dart 1

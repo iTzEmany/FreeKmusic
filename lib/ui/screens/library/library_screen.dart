@@ -150,24 +150,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// The list (or its empty, error and loading states) and the count label.
+  (Widget, String) _body(
+    LibrarySort sort,
+    bool ascending,
+    bool grid,
+    int density,
+    double inset,
+  ) {
     final l = context.l10n;
-    final settings = ref.watch(settingsProvider);
-    // Never chosen: a grid on a wide screen, a list on the phone (F-109).
-    final grid =
-        settings.libraryGrid ??
-        MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
-    var sort = LibrarySort.values.firstWhere(
-      (s) => s.name == settings.librarySort,
-      orElse: () => LibrarySort.recent,
-    );
-    // Saved on another tab: the artists have no track count to sort by.
-    final fallback = !LibrarySort.forKind(_kind).contains(sort);
-    if (fallback) sort = LibrarySort.alpha;
-    final ascending = fallback
-        ? _fallbackAscending ?? sort.defaultAscending
-        : settings.librarySortAscending ?? sort.defaultAscending;
     final playlists = ref.watch(playlistsProvider);
     final filtered = _kind == LibraryKind.album || _kind == LibraryKind.artist;
     final albums = ref.watch(
@@ -181,9 +172,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final trackCount = ref.watch(trackCountProvider).value ?? 0;
     final denied = !ref.watch(audioPermissionProvider);
 
-    // The list starts under the island, which floats above it.
-    final rows = LibraryIslandRows.of(context);
-    final inset = CcDims.gap12 + rows.fullHeight(_tabsHeight) + CcDims.gap8;
     Widget body;
     var isList = false;
     var count = l.libraryItemsCount(0);
@@ -244,7 +232,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               entries: entries,
               onOpen: _open,
               onMenu: _menu,
-              density: settings.libraryDensity,
+              density: density,
             )
           : LibraryList(
               key: ValueKey<LibraryKind?>(_kind),
@@ -263,6 +251,45 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         child: body,
       );
     }
+
+    return (body, count);
+  }
+
+  void _setKind(LibraryKind? k) {
+    ref.read(selectionProvider(SelectionKey.search.key).notifier).clear();
+    setState(() {
+      _kind = k;
+      _shrink.value = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final (savedGrid, savedSort, savedAscending, density) = ref.watch(
+      settingsProvider.select(
+        (s) => (s.libraryGrid, s.librarySort, s.librarySortAscending, s.libraryDensity),
+      ),
+    );
+    // Never chosen: a grid on a wide screen, a list on the phone (F-109).
+    final grid =
+        savedGrid ??
+        MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
+    var sort = LibrarySort.values.firstWhere(
+      (s) => s.name == savedSort,
+      orElse: () => LibrarySort.recent,
+    );
+    // Saved on another tab: the artists have no track count to sort by.
+    final fallback = !LibrarySort.forKind(_kind).contains(sort);
+    if (fallback) sort = LibrarySort.alpha;
+    final ascending = fallback
+        ? _fallbackAscending ?? sort.defaultAscending
+        : savedAscending ?? sort.defaultAscending;
+
+    // The list starts under the island, which floats above it.
+    final rows = LibraryIslandRows.of(context);
+    final inset = CcDims.gap12 + rows.fullHeight(_tabsHeight) + CcDims.gap8;
+    final (body, count) = _body(sort, ascending, grid, density, inset);
 
     ref.listen(librarySearchRequestProvider, (_, _) {
       if (!_searching) _setSearching(true);
@@ -345,22 +372,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       onCloseEmpty: () => _setSearching(false),
                     ),
                     kind: _kind,
-                    onKind: (k) {
-                      ref
-                          .read(
-                            selectionProvider(SelectionKey.search.key).notifier,
-                          )
-                          .clear();
-                      setState(() {
-                        _kind = k;
-                        _shrink.value = 0;
-                      });
-                    },
+                    onKind: _setKind,
                     countLabel: count,
                     sort: sort,
                     ascending: ascending,
                     grid: grid,
-                    density: settings.libraryDensity,
+                    density: density,
                     onDensity: (d) => _setSettings(density: d),
                     onSort: (s, asc) {
                       if (fallback && s == LibrarySort.alpha) {
