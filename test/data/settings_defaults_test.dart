@@ -11,7 +11,9 @@ AppSettings _read(Map<String, Object> prefs) => SettingsStore.withStore(MemoryKe
 
 void main() {
   test('every default read from empty prefs encodes like const AppSettings()', () {
-    final a = AppSettingsCodec.encode(_read({})), b = AppSettingsCodec.encode(const AppSettings());
+    final a = AppSettingsCodec.encode(_read({})), b = AppSettingsCodec.encode(
+        // closeToTray's default depends on the platform (on by default on Windows).
+        const AppSettings().copyWith(closeToTray: closeToTrayDefault()));
     for (final k in {...a.keys, ...b.keys}) {
       expect(a[k], b[k], reason: k);
     }
