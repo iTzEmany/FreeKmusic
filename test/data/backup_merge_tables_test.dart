@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 3)) // loaded machine: the first test pays a ~20 s cold start (sqlite load), each merge spawns an isolate (~3 s); alone 0.4 s
+library;
+
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -244,7 +247,7 @@ void main() {
     expect((await merge(covers: covers)).coversLinked, n);
     // ignore: avoid_print
     print('big covers test: ${stopwatch.elapsedMilliseconds} ms');
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  });
 
   test('the same episode guid twice in the backup arrives once', () async {
     await addTracks(local);
