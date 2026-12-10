@@ -37,6 +37,7 @@ void main() {
     // In memory: `VACUUM INTO` copies it the same way, and a file database
     // would cost a disk sync per schema statement in every setUp.
     db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     SharedPreferences.setMockInitialValues({
       'theme': 'oled',
       'compactMode': true,
@@ -109,10 +110,6 @@ void main() {
           ),
         );
   });
-  tearDown(() async {
-    await db.close();
-  });
-
   BackupService service({File? downloads, Directory? themeDir}) {
     final covers = Directory(p.join(dir.path, 'covers'))..createSync();
     File(p.join(covers.path, 'a.jpg')).writeAsBytesSync(List.filled(500, 7));

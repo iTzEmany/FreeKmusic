@@ -23,9 +23,7 @@ void main() {
     }
     server = LanServer();
     info = await server.start(entries: entries, host: '127.0.0.1', deviceName: 'PC');
-  });
-  tearDown(() async {
-    await server.stop();
+    addTearDown(server.stop);
   });
 
   test('two concurrent receptions of the same name end as two intact files', () async {

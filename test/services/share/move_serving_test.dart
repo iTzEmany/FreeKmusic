@@ -28,7 +28,6 @@ void main() {
     await rig.client.start();
     await rig.client.manifest();
   });
-  tearDown(() => rig.dispose());
 
   Future<List<int>> bytesOf(Stream<List<int>> s) async => [await for (final c in s) ...c];
   Future<int> statusOf(String path, {bool tls = false}) async {

@@ -111,8 +111,8 @@ void main() {
       server = LanServer();
       info = await server.start(
           entries: entries, host: '127.0.0.1', deviceName: 'Test PC');
+      addTearDown(server.stop);
     });
-    tearDown(() => server.stop());
 
     test('a malformed manifest entry is skipped, not an uncaught crash', () async {
       final dio = Dio()
@@ -183,6 +183,7 @@ void main() {
     late HttpServer srv;
     setUp(() async {
       srv = await HttpServer.bind('127.0.0.1', 0);
+      addTearDown(() => srv.close(force: true));
       srv.listen((req) async {
         try {
           for (var i = 0; i < 50; i++) {
@@ -195,7 +196,6 @@ void main() {
         }
       });
     });
-    tearDown(() => srv.close(force: true));
 
     Future<Object?> receive(int declared, Directory out) async {
       final item = OfferItem(id: 1, title: 'T', artist: 'A', sizeBytes: declared, ext: 'mp3');
@@ -239,6 +239,7 @@ void main() {
       contentLength = null;
       out = Directory(p.join(tmp.path, 'rob'));
       srv = await HttpServer.bind('127.0.0.1', 0);
+      addTearDown(() => srv.close(force: true));
       srv.listen((req) async {
         try {
           if (contentLength != null) req.response.contentLength = contentLength!;
@@ -253,7 +254,6 @@ void main() {
         }
       });
     });
-    tearDown(() => srv.close(force: true));
 
     OfferItem item(int size) => OfferItem(id: 1, title: 'T', artist: 'A', sizeBytes: size, ext: 'mp3');
     Stream<DownloadProgress> receive(int size, {CancelToken? cancel}) =>

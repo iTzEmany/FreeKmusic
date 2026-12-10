@@ -34,9 +34,7 @@ void main() {
     sender = OfferService(deviceId: 'a', deviceName: 'S', allowLoopback: true);
     senderNode = OfferNode(sender, allowLoopback: true);
     await senderNode.start();
-  });
-  tearDown(() async {
-    await senderNode.stop();
+    addTearDown(senderNode.stop);
   });
 
   ShareEntry entry(

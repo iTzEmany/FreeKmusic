@@ -250,13 +250,14 @@ void main() {
       },
     );
     await handler.playQueue([QueueId(lib[0].id)], 0);
-    // Registered after tempDir: runs before the dir and the db go, so a load the test started settles first.
+    // addTearDown callbacks run LIFO and before the group tearDown, so these two run before the dir (tempDir above)
+    // goes: first a load the test started settles, then the player, handler and db are closed.
+    addTearDown(() async {
+      player.dispose();
+      await handler.dispose();
+      await db.close();
+    });
     addTearDown(pumpEventQueue);
-  });
-  tearDown(() async {
-    player.dispose();
-    await handler.dispose();
-    await db.close();
   });
 
   test(

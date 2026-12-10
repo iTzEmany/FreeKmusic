@@ -107,6 +107,7 @@ void main() {
     dir = tempDir('podcasts_');
     base = p.join(dir.path, 'podcasts');
     db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     repo = PodcastRepository(db);
     tracks = TrackRepository(db);
     trackWrites = TrackWriteRepository(db);
@@ -158,10 +159,6 @@ void main() {
     );
     await repo.setCoverKey(podcastId, 'showcover');
     episodeId = await addEpisode('guid-1', url('/a.mp3'));
-  });
-
-  tearDown(() async {
-    await db.close();
   });
 
   test(

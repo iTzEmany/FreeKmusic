@@ -20,6 +20,7 @@ void main() {
     tmp = tempDir('upd');
     installer = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'));
     server = await HttpServer.bind('127.0.0.1', 0);
+    addTearDown(() => server.close(force: true));
     server.listen((r) async {
       if (cutShort) {
         final s = await r.response.detachSocket(writeHeaders: false);
@@ -32,9 +33,6 @@ void main() {
       r.response.add(body);
       await r.response.close();
     });
-  });
-  tearDown(() async {
-    await server.close(force: true);
   });
 
   UpdateAsset asset(String? sha) => UpdateAsset(

@@ -39,14 +39,12 @@ void main() {
       '/jam': (Request r) => Response.ok('jam'),
     });
     oldNode = OfferNode(old, allowLoopback: true); // a version 2 device: no identity
+    addTearDown(senderNode.stop);
+    addTearDown(receiverNode.stop);
+    addTearDown(oldNode.stop);
     await senderNode.start();
     await receiverNode.start();
     await oldNode.start();
-  });
-  tearDown(() async {
-    await senderNode.stop();
-    await receiverNode.stop();
-    await oldNode.stop();
   });
 
   ShareEntry entry() {

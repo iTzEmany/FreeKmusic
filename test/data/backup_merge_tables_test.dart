@@ -63,9 +63,7 @@ void main() {
     dir = tempDir();
     backup = File('${dir.path}/codecore.sqlite');
     local = AppDatabase(NativeDatabase.memory());
-  });
-  tearDown(() async {
-    await local.close();
+    addTearDown(local.close);
   });
 
   test('plays of a recognised track arrive; the others are counted as unlinked', () async {

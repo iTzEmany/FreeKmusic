@@ -61,8 +61,13 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Svuota registro'));
     // Writes started in the fake zone finish only while pumping: flush from here and pump until it is done.
     var flushed = false;
-    unawaited(log.flush().then((_) => flushed = true));
+    Object? flushError; // a failed flush ends the wait at once instead of hanging until the timeout
+    unawaited(log.flush().then((_) => flushed = true, onError: (Object e) {
+      flushError = e;
+      flushed = true;
+    }));
     await settleUntil(tester, () => flushed, 'the log is written');
+    expect(flushError, isNull);
     await tester.pump();
     expect(log.length, 1);
     expect(find.text('New one'), findsNothing);

@@ -83,12 +83,10 @@ void main() {
           if (fail) throw const FileSystemException('disk full');
         },
       );
+      addTearDown(store.close);
       desktopSettingsFile = store;
     });
-    tearDown(() async {
-      desktopSettingsFile = null;
-      await store.close();
-    });
+    tearDown(() => desktopSettingsFile = null);
 
     test('the flag follows the file, and the listener goes with the provider', () async {
       final c = ProviderContainer();

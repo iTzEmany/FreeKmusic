@@ -23,6 +23,7 @@ void main() {
     rig = await MoveRig.create();
     neu = tempDir('move-new');
     live = AppDatabase(NativeDatabase.memory());
+    addTearDown(live.close);
     // Playlist, favorite and plays on the old side (a = 1, b = 2, c = 3).
     await rig.db
         .into(rig.db.playlists)
@@ -51,10 +52,6 @@ void main() {
     await (rig.db.update(rig.db.tracks)..where((t) => t.id.equals(1))).write(
       const TracksCompanion(isFavorite: Value(true), playCount: Value(3)),
     );
-  });
-  tearDown(() async {
-    await live.close();
-    await rig.dispose();
   });
 
   Map<String, String> hashes(Directory d) => {

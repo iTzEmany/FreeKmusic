@@ -72,8 +72,8 @@ void main() {
     onTake = (s) async => takeResult;
     released = [];
     node = await startNode();
+    addTearDown(node.stop);
   });
-  tearDown(() => node.stop());
 
   ContinueClient client(DeviceIdentity id) => ContinueClient(LanClient(identity: id));
   Future<ContinueFailure?> failure(Future<Object?> f) async {
@@ -274,10 +274,8 @@ void main() {
       secret = g.secret;
       final h = buildContinueFileRouter(leases);
       http = await HttpServer.bind('127.0.0.1', 0);
+      addTearDown(() => http.close(force: true));
       http.listen((r) async => await _serve(h, r));
-    });
-    tearDown(() async {
-      await http.close(force: true);
     });
 
     Future<({int status, List<int> body, HttpHeaders headers})> get(String path, {String? token, String? range}) async {

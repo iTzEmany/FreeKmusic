@@ -20,14 +20,23 @@ Directory tempDir([String prefix = 'fkm_test_']) {
 /// A temp dir for a whole group/file: declare it at group level BEFORE the setUpAll that uses it, then call the
 /// returned getter inside that setUpAll (or any test). Removed after the last test (drains PendingWrites first).
 Directory Function() tempDirAll([String prefix = 'fkm_test_']) {
-  late Directory dir;
-  setUpAll(() => dir = Directory.systemTemp.createTempSync(prefix));
+  Directory? dir;
+  Object? createError;
+  setUpAll(() {
+    try {
+      dir = Directory.systemTemp.createTempSync(prefix);
+    } on Object catch (e) {
+      createError = e; // surfaced by the getter below: a failed create is the cause, not a LateInitializationError
+      rethrow;
+    }
+  });
   tearDownAll(() async {
     await closeTracked();
     await PendingWrites.drain();
-    await deleteDirRetrying(dir);
+    final d = dir;
+    if (d != null) await deleteDirRetrying(d);
   });
-  return () => dir;
+  return () => dir ?? (throw StateError('tempDirAll: the temp dir was not created ($createError)'));
 }
 
 /// A file path inside a fresh [tempDir] (not created). Evaluate it eagerly inside a test/setUp, never in a lazy closure.

@@ -50,6 +50,7 @@ void main() {
   Future<void> startServer({DeviceIdentity? identity}) async {
     server = LanServer();
     info = await server.start(entries: entries, host: '127.0.0.1', deviceName: 'PC', identity: identity);
+    addTearDown(server.stop);
     tlsPort = (await LanClient().hello('127.0.0.1', info.port)).tlsPort ?? 0;
   }
 
@@ -58,7 +59,6 @@ void main() {
     final f = File(p.join(tmp.path, 'one.mp3'))..writeAsBytesSync(List.generate(300, (i) => i % 256));
     entries = [ShareEntry(id: 1, path: f.path, title: 'Song', artist: 'Band', sizeBytes: 300, durationMs: 1000, ext: 'mp3')];
   });
-  tearDown(() => server.stop());
 
   /// A raw HTTPS call that accepts any certificate (a sniffer-relay's view).
   Future<({int status, String body})> raw(String method, String path, {Object? json, Map<String, String> headers = const {}}) async {
