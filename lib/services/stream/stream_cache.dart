@@ -119,11 +119,17 @@ class StreamCache {
   int limitBytes;
   final Future<int?> Function() _freeSpace;
   final Future<void> Function(File) _delete;
+
+  /// Pins never expire: the queue and the Jam hold theirs for as long as they play (hours), and any
+  /// clock-based expiry would let eviction delete a file the player has open. A holder that forgets
+  /// its `unpin` keeps one file in the cache; put/evict log what is pinned when over the limit.
   final _pins = <String, int>{};
   var _evicting = Future<void>.value();
 
-  /// stem -> file, refreshed by every folder scan and kept by put/remove.
-  Map<String, File>? _index;
+  /// stem -> file, size and mtime: refreshed by a folder scan (open, evict, expire, clear or after
+  /// an error) and kept by put/remove, so put/fileFor do not stat the whole folder (F-1316).
+  Map<String, ({File file, int size, DateTime time})>? _index;
+  final _putChains = <String, Future<void>>{};
   var _mutations =
       0; // bumped by put/_remove: a scan that raced with one must not publish
 
@@ -158,7 +164,7 @@ class StreamCache {
   /// The cached file (any extension), or null.
   Future<File?> fileFor(String key) async {
     final name = streamFileName(key);
-    final indexed = _index?[name];
+    final indexed = _index?[name]?.file;
     if (_index != null) {
       if (indexed == null || await indexed.exists()) return indexed;
       _index = null; // deleted behind our back (e.g. the OS cleared cacheDir): rescan
@@ -173,21 +179,73 @@ class StreamCache {
   /// The new file is pinned during the trim so it is never its own victim.
   /// With [trim] false nothing is evicted (a prefetch must not push out the near tracks).
   Future<File> put(String key, File part, {bool trim = true}) async {
-    await dir.create(recursive: true);
-    final name = streamFileName(key);
-    final ext = p.extension(p.basenameWithoutExtension(part.path));
-    for (final e in await _files()) {
-      if (_stem(e.file) == name) await _remove(e.file);
+    // One writer per key at a time: two of them must not remove each other's file (F-1317).
+    final prev = _putChains[key] ?? Future<void>.value();
+    final mine = prev.then((_) => _put(key, part));
+    final done = mine.then<void>((_) {}, onError: (Object _) {});
+    _putChains[key] = done;
+    final File f;
+    try {
+      f = await mine;
+    } finally {
+      if (identical(_putChains[key], done)) _putChains.remove(key);
     }
-    final f = await part.rename(p.join(dir.path, '$name$ext'));
-    _mutations++;
-    _index?[name] = f;
     if (!trim) return f;
     pin(key);
     try {
       await evict();
     } finally {
       unpin(key);
+    }
+    return f;
+  }
+
+  Future<File> _put(String key, File part) async {
+    await dir.create(recursive: true);
+    final name = streamFileName(key);
+    final ext = p.extension(p.basenameWithoutExtension(part.path));
+    final target = p.join(dir.path, '$name$ext');
+    // Before touching the cached file: a part that vanished must not cost us the good copy.
+    if (!await part.exists()) {
+      throw PathNotFoundException(part.path, const OSError('part is gone', 2));
+    }
+    // Any extension of the key (legacy copies too): the key keeps exactly one file.
+    File? same;
+    await for (final e in dir.list()) {
+      if (e is! File || isPartPath(e.path) || _stem(e) != name) continue;
+      if (e.path == target) {
+        same = e;
+      } else if (!await _remove(e)) {
+        throw FileSystemException('cannot replace the cached file', e.path);
+      }
+    }
+    if (same != null) {
+      // Same name and size are taken as the same content (no hashing); the player may have the file
+      // open, so keep it, drop the copy and count it as just used.
+      final size = await same.length();
+      if (size == await part.length()) {
+        await _remove(part);
+        final now = DateTime.now();
+        try {
+          await same.setLastModified(now);
+          _index?[name] = (file: same, size: size, time: now);
+        } on FileSystemException catch (e, st) {
+          AppLog.w('stream cache: cannot touch ${same.path}', e, st);
+        }
+        return same;
+      }
+      if (!await _remove(same)) {
+        throw FileSystemException('cannot replace the cached file', same.path);
+      }
+    }
+    final f = await part.rename(target);
+    _mutations++;
+    try {
+      final s = await f.stat();
+      _index?[name] = (file: f, size: s.size, time: s.modified);
+    } on FileSystemException catch (e, st) {
+      AppLog.w('stream cache: cannot stat ${f.path}', e, st);
+      _index = null; // rescan rather than leave the new file unindexed
     }
     return f;
   }
@@ -208,7 +266,7 @@ class StreamCache {
         continue;
       }
       // Looked at again just before deleting: it may have been pinned or used meanwhile.
-      if (_pins.keys.map(streamFileName).contains(_stem(e.file))) continue;
+      if (_pinnedStems().contains(_stem(e.file))) continue;
       try {
         if (!(await e.file.lastModified()).isBefore(cutoff)) continue;
       } on FileSystemException catch (err, st) {
@@ -241,12 +299,19 @@ class StreamCache {
 
   bool isPinned(String key) => _pins.containsKey(key);
 
-  void pin(String key) => _pins.update(key, (n) => n + 1, ifAbsent: () => 1);
+  void pin(String key) => _pins[key] = (_pins[key] ?? 0) + 1;
 
   void unpin(String key) {
-    final n = (_pins[key] ?? 0) - 1;
-    n > 0 ? _pins[key] = n : _pins.remove(key);
+    final n = _pins[key];
+    if (n == null) return;
+    if (n <= 1) {
+      _pins.remove(key);
+    } else {
+      _pins[key] = n - 1;
+    }
   }
+
+  Set<String> _pinnedStems() => _pins.keys.map(streamFileName).toSet();
 
   /// min(slider, free space − margin), never negative (K-05). [used] defaults to [usedBytes].
   Future<int> effectiveLimit([int? used]) async {
@@ -267,10 +332,9 @@ class StreamCache {
   }
 
   Future<void> _evict() async {
-    await _measure();
-    final limit = await effectiveLimit(usedBytes);
-    final files = await _files();
-    var used = usedBytes;
+    final files = await _files(); // the only scan of this run
+    var used = usedBytes = files.fold<int>(0, (s, e) => s + e.size);
+    final limit = await effectiveLimit(used);
     var favourites = const <String>{};
     try {
       favourites = await keepLonger?.call() ?? favourites;
@@ -285,7 +349,7 @@ class StreamCache {
           (dear.contains(_stem(b.file)) ? 1 : 0);
       return d != 0 ? d : a.time.compareTo(b.time);
     });
-    final pinned = _pins.keys.map(streamFileName).toSet();
+    final pinned = _pinnedStems();
     for (final e in files) {
       if (used <= limit) break;
       if (pinned.contains(_stem(e.file))) continue;
@@ -294,7 +358,10 @@ class StreamCache {
         onEvicted?.call(e.file);
       }
     }
-    await _measure(); // K-06: a failed delete is retried at the next evict
+    usedBytes = used; // K-06: a failed delete stays counted, retried at the next evict
+    if (used > limit && _pins.isNotEmpty) {
+      AppLog.w('stream cache: over the limit with ${_pins.length} pinned keys: ${_pins.keys.join(', ')}');
+    }
   }
 
   /// Deletes everything except the [keep] keys and the pinned ones (tracks being downloaded or played: deleting their file would cut them off).
@@ -310,7 +377,7 @@ class StreamCache {
 
   Future<List<({File file, int size, DateTime time})>> _files() async {
     final out = <({File file, int size, DateTime time})>[];
-    final index = <String, File>{};
+    final index = <String, ({File file, int size, DateTime time})>{};
     final seen = _mutations;
     if (!await dir.exists()) {
       _index = null;
@@ -321,7 +388,7 @@ class StreamCache {
       final s = await e.stat();
       if (s.type != FileSystemEntityType.file) continue;
       out.add((file: e, size: s.size, time: s.modified));
-      index[_stem(e)] = e;
+      index[_stem(e)] = (file: e, size: s.size, time: s.modified);
     }
     // Swapped whole; a scan that raced with a put/remove is stale, so the next fileFor rescans.
     _index = seen == _mutations ? index : null;

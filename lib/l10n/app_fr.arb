@@ -2015,6 +2015,7 @@
   "podcastErrNetwork": "Impossible de joindre le serveur.",
   "podcastErrNotFeed": "Cette adresse n’est pas un flux de podcast.",
   "podcastErrUnsupportedFormat": "Format audio non pris en charge.",
+  "podcastErrEpisodeTooLarge": "L’épisode est trop volumineux ou l’espace libre est insuffisant.",
   "syncTitle": "Synchroniser les playlists",
   "syncAdded": "{count, plural, one{1 nouvelle} other{{count} nouvelles}}",
   "@syncAdded": {

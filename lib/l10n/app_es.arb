@@ -1857,6 +1857,7 @@
   "podcastErrNetwork": "No se puede llegar al servidor.",
   "podcastErrNotFeed": "Esa dirección no es un feed de podcast.",
   "podcastErrUnsupportedFormat": "Formato de audio no compatible.",
+  "podcastErrEpisodeTooLarge": "El episodio es demasiado grande o no hay espacio libre suficiente.",
   "syncTitle": "Sincronizar listas",
   "syncAdded": "{count, plural, one{1 nueva} other{{count} nuevas}}",
   "@syncAdded": {

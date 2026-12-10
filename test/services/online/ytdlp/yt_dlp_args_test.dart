@@ -168,4 +168,13 @@ void main() {
     expect(videoOnlyFormat, isNot(contains('bv*')));
     expect(a.last, 'https://www.youtube.com/watch?v=abc');
   });
+
+  test('a url that starts with a dash is never read as an option', () {
+    const evil = '--exec=touch /tmp/x';
+    final d = buildDownloadArgs(
+        url: evil, stem: '/d/S', hasFfmpeg: true, options: const DownloadOptions());
+    expect(d.sublist(d.length - 2), ['--', evil]);
+    final v = buildVideoUrlArgs(url: evil);
+    expect(v.sublist(v.length - 2), ['--', evil]);
+  });
 }

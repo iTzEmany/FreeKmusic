@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/services/stream/stream_cache.dart';
@@ -37,6 +38,215 @@ void main() {
     final f = await c.put(key, await part('${streamFileName(key)}.m4a', mb));
     await f.setLastModified(DateTime(2026, 1, 1).add(Duration(minutes: age)));
   }
+
+  test('213.2 F-1316: put does not stat the whole folder', () async {
+    final c = cache(limit: 100 * _mb);
+    await c.open();
+    for (var i = 0; i < 20; i++) {
+      await c.put('a:$i', await part('a_$i.m4a', 0), trim: false);
+    }
+    var stats = 0;
+    await IOOverrides.runZoned(() async {
+      await c.put('a:new', await part('a_new.m4a', 0), trim: false);
+      await c.fileFor('a:7');
+    }, stat: (path) {
+      stats++;
+      return Zone.root.run(() => FileStat.stat(path));
+    });
+    expect(stats, lessThan(5), reason: 'was one stat per file of the folder');
+  });
+
+  test('213.2 F-1317: concurrent puts of one key leave one intact file', () async {
+    final removed = <String>[];
+    final c = cache(limit: 100 * _mb, delete: (f) async {
+      removed.add(p.basename(f.path));
+      await f.delete();
+    });
+    await c.open();
+    final pa = await part('x_a.m4a', 1);
+    final pb = File(p.join(root.path, 'x_b.m4a.part'))..writeAsBytesSync(List.filled(_mb, 2));
+    final fs = await Future.wait([c.put('y:1', pa, trim: false), c.put('y:1', pb, trim: false)]);
+    expect(fs[0].path, fs[1].path);
+    final pc = File(p.join(root.path, 'x_c.m4a.part'))..writeAsBytesSync(List.filled(_mb, 3));
+    await c.put('y:1', pc, trim: false); // again, now that the file exists
+    expect(removed.where((n) => !n.endsWith('.part')), isEmpty, reason: 'a finished file is never replaced by an equal one');
+    expect(fs[0].existsSync(), isTrue);
+    expect(dir.listSync().whereType<File>().length, 1, reason: 'no .part or copy left behind');
+    expect(await c.fileFor('y:1'), isNotNull);
+  });
+
+  test('213 fix: a pin never expires, however long it is held', () async {
+    final c = cache(limit: 3 * _mb);
+    await c.open();
+    c.pin('a:1'); // held by the queue, e.g. paused overnight
+    await add(c, 'a:1', 2, 1);
+    await add(c, 'a:2', 2, 2);
+    await c.evict();
+    await add(c, 'a:3', 2, 3);
+    expect(await c.fileFor('a:1'), isNotNull);
+    expect(c.isPinned('a:1'), isTrue);
+  });
+
+  // Breaker P1-P10 (213) and the per-key put fixes: bytes-sized parts, no MB.
+  var seq = 0;
+  File bytesPart(String ext, int bytes) =>
+      File(p.join(root.path, 'p${seq++}.$ext.part'))..writeAsBytesSync(List.filled(bytes, 1));
+  List<File> files() => dir.listSync().whereType<File>().where((f) => !f.path.endsWith('.part')).toList();
+  StreamCache small({int limit = 1000, Future<void> Function(File)? delete, Future<int?> Function()? free}) =>
+      StreamCache(dir, limitBytes: limit, freeSpace: free ?? () async => null, delete: delete);
+
+  test('P1 concurrent puts of one key with different extensions leave one file', () async {
+    final c = small();
+    await c.open();
+    await Future.wait([c.put('y:1', bytesPart('m4a', 5), trim: false), c.put('y:1', bytesPart('webm', 6), trim: false)]);
+    expect(files().length, 1);
+    expect(await c.fileFor('y:1'), isNotNull);
+  });
+
+  test('P2 a put issued while an earlier chained put runs still waits for it', () async {
+    final c = small();
+    await c.open();
+    final a = c.put('y:1', bytesPart('m4a', 5), trim: false);
+    final b = c.put('y:1', bytesPart('webm', 6), trim: false);
+    await a;
+    final d = c.put('y:1', bytesPart('opus', 7), trim: false);
+    await Future.wait([b, d]);
+    expect(files().length, 1);
+  });
+
+  test('P3 same key and extension, other size: the new file wins', () async {
+    final c = small();
+    await c.open();
+    await c.put('a:1', bytesPart('m4a', 5), trim: false);
+    final f = await c.put('a:1', bytesPart('m4a', 9), trim: false);
+    expect(await f.length(), 9);
+    expect(files().single.lengthSync(), 9);
+  });
+
+  test('P4 expire never deletes a pinned file', () async {
+    final c = small();
+    await c.open();
+    final f = await c.put('ep:1', bytesPart('mp3', 5), trim: false);
+    await f.setLastModified(DateTime(2020));
+    c.pin('ep:1');
+    expect(await c.expire(DateTime(2025), stemPrefix: 'ep_'), 0);
+    expect(f.existsSync(), isTrue);
+  });
+
+  test('P5 expire only touches the prefix', () async {
+    final c = small();
+    await c.open();
+    for (final k in ['ep:1', 'other:1']) {
+      final f = await c.put(k, bytesPart('mp3', 5), trim: false);
+      await f.setLastModified(DateTime(2020));
+    }
+    expect(await c.expire(DateTime(2025), stemPrefix: 'ep_'), 1);
+    expect(files().map((f) => p.basename(f.path)), ['other_1.mp3']);
+  });
+
+  test('P6 the same-size shortcut leaves no .part behind', () async {
+    final c = small();
+    await c.open();
+    await c.put('a:1', bytesPart('m4a', 5), trim: false);
+    final dup = bytesPart('m4a', 5);
+    await c.put('a:1', dup, trim: false);
+    expect(dup.existsSync(), isFalse);
+  });
+
+  test('P7 an evict that fails does not poison the next one', () async {
+    var calls = 0;
+    final c = small(limit: 5, free: () async {
+      if (calls++ == 0) throw StateError('df broke');
+      return null;
+    });
+    await c.open();
+    await c.put('a:1', bytesPart('m4a', 10), trim: false);
+    await expectLater(c.evict(), throwsStateError);
+    await c.evict();
+    expect(files(), isEmpty);
+  });
+
+  test('P8 a file already gone when deleted counts as evicted', () async {
+    final gone = <String>[];
+    final c = small(limit: 12, delete: (f) async {
+      await f.delete();
+      throw PathNotFoundException(f.path, const OSError('gone', 2));
+    });
+    await c.open();
+    await c.put('a:1', bytesPart('m4a', 10), trim: false);
+    await c.put('a:2', bytesPart('m4a', 10), trim: false);
+    c.onEvicted = (f) => gone.add(p.basename(f.path));
+    await c.evict();
+    expect(gone.length, 1);
+    expect(c.usedBytes, 10);
+  });
+
+  test('P9 expire re-measures', () async {
+    final c = small();
+    await c.open();
+    final f = await c.put('ep:1', bytesPart('mp3', 5), trim: false);
+    await f.setLastModified(DateTime(2020));
+    await c.put('ep:2', bytesPart('mp3', 7), trim: false);
+    await c.measure();
+    expect(c.usedBytes, 12);
+    await c.expire(DateTime(2025), stemPrefix: 'ep_');
+    expect(c.usedBytes, 7);
+  });
+
+  test('P10 unpin releases one pin at a time', () async {
+    final c = small();
+    await c.open();
+    c.pin('a:1');
+    c.pin('a:1');
+    c.unpin('a:1');
+    expect(c.isPinned('a:1'), isTrue);
+    c.unpin('a:1');
+    expect(c.isPinned('a:1'), isFalse);
+  });
+
+  test('213 fix: the same-size shortcut counts as a use, so the file is not the next LRU victim', () async {
+    final c = small(limit: 15);
+    await c.open();
+    final old = await c.put('a:1', bytesPart('m4a', 10), trim: false);
+    await old.setLastModified(DateTime(2020));
+    await c.put('a:1', bytesPart('m4a', 10), trim: false);
+    expect(old.lastModifiedSync().year, greaterThan(2020));
+    final other = await c.put('a:2', bytesPart('m4a', 10), trim: false);
+    await other.setLastModified(DateTime(2021));
+    await c.evict();
+    expect(await c.fileFor('a:1'), isNotNull, reason: 'a:2 is the older use now');
+    expect(await c.fileFor('a:2'), isNull);
+  });
+
+  test('213 fix: a re-put whose part vanished keeps the good file', () async {
+    final c = small();
+    await c.open();
+    await c.put('a:1', bytesPart('m4a', 5), trim: false);
+    final gone = bytesPart('m4a', 9)..deleteSync();
+    await expectLater(c.put('a:1', gone, trim: false), throwsA(isA<FileSystemException>()));
+    expect(files().single.lengthSync(), 5);
+    expect(await c.fileFor('a:1'), isNotNull);
+  });
+
+  test('213 fix: a failed removal of the old file fails the put and keeps one file', () async {
+    final c = small(delete: (f) => throw const FileSystemException('busy'));
+    await c.open();
+    await c.put('a:1', bytesPart('m4a', 5), trim: false);
+    final next = bytesPart('m4a', 9);
+    await expectLater(c.put('a:1', next, trim: false), throwsA(isA<FileSystemException>()));
+    expect(files().length, 1);
+    expect(files().single.lengthSync(), 5);
+    expect(next.existsSync(), isTrue, reason: 'the new part is left for the caller');
+    expect(await c.fileFor('a:1'), isNotNull);
+  });
+
+  test('213 fix: a legacy copy with another extension is replaced, not left invisible', () async {
+    final c = small();
+    await c.open();
+    File(p.join(dir.path, 'a_1.webm')).writeAsBytesSync(List.filled(4, 1));
+    final f = await c.put('a:1', bytesPart('m4a', 6), trim: false);
+    expect(files().map((x) => x.path), [f.path]);
+  });
 
   test('175.4: eviction and clear never touch a sibling offline/ folder', () async {
     final off = File(p.join(root.path, 'offline', 'youtube_o.m4a'))..createSync(recursive: true);
