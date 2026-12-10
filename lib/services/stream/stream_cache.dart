@@ -17,7 +17,9 @@ class StreamCache {
     this.limitBytes = 500 * _mb,
     Future<int?> Function()? freeSpace,
     Future<void> Function(File)? delete,
-  }) : _freeSpace =
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now,
+       _freeSpace =
            freeSpace ?? (() async => (await diskSpaceOf(dir.path))?.freeBytes),
        _delete = delete ?? ((f) => f.delete());
 
@@ -119,11 +121,18 @@ class StreamCache {
   int limitBytes;
   final Future<int?> Function() _freeSpace;
   final Future<void> Function(File) _delete;
-  final _pins = <String, int>{};
+  final DateTime Function() _now;
+
+  /// A pin older than this is a missed `unpin`: eviction ignores it (and logs) instead of
+  /// keeping the file for ever (F-1318).
+  Duration pinTtl = const Duration(hours: 12);
+  final _pins = <String, List<DateTime>>{};
   var _evicting = Future<void>.value();
 
-  /// stem -> file, refreshed by every folder scan and kept by put/remove.
-  Map<String, File>? _index;
+  /// stem -> file, size and mtime: refreshed by a folder scan (open, evict, expire, clear or after
+  /// an error) and kept by put/remove, so put/fileFor do not stat the whole folder (F-1316).
+  Map<String, ({File file, int size, DateTime time})>? _index;
+  final _putChains = <String, Future<void>>{};
   var _mutations =
       0; // bumped by put/_remove: a scan that raced with one must not publish
 
@@ -158,7 +167,7 @@ class StreamCache {
   /// The cached file (any extension), or null.
   Future<File?> fileFor(String key) async {
     final name = streamFileName(key);
-    final indexed = _index?[name];
+    final indexed = _index?[name]?.file;
     if (_index != null) {
       if (indexed == null || await indexed.exists()) return indexed;
       _index = null; // deleted behind our back (e.g. the OS cleared cacheDir): rescan
@@ -173,15 +182,17 @@ class StreamCache {
   /// The new file is pinned during the trim so it is never its own victim.
   /// With [trim] false nothing is evicted (a prefetch must not push out the near tracks).
   Future<File> put(String key, File part, {bool trim = true}) async {
-    await dir.create(recursive: true);
-    final name = streamFileName(key);
-    final ext = p.extension(p.basenameWithoutExtension(part.path));
-    for (final e in await _files()) {
-      if (_stem(e.file) == name) await _remove(e.file);
+    // One writer per key at a time: two of them must not remove each other's file (F-1317).
+    final prev = _putChains[key] ?? Future<void>.value();
+    final mine = prev.then((_) => _put(key, part));
+    final done = mine.then<void>((_) {}, onError: (Object _) {});
+    _putChains[key] = done;
+    final File f;
+    try {
+      f = await mine;
+    } finally {
+      if (identical(_putChains[key], done)) _putChains.remove(key);
     }
-    final f = await part.rename(p.join(dir.path, '$name$ext'));
-    _mutations++;
-    _index?[name] = f;
     if (!trim) return f;
     pin(key);
     try {
@@ -189,6 +200,27 @@ class StreamCache {
     } finally {
       unpin(key);
     }
+    return f;
+  }
+
+  Future<File> _put(String key, File part) async {
+    await dir.create(recursive: true);
+    final name = streamFileName(key);
+    final ext = p.extension(p.basenameWithoutExtension(part.path));
+    final target = p.join(dir.path, '$name$ext');
+    final old = await fileFor(key);
+    if (old != null) {
+      // Same key, same name, same size: the player may have it open; keep it, drop the copy.
+      if (old.path == target && await old.length() == await part.length()) {
+        await _remove(part);
+        return old;
+      }
+      await _remove(old);
+    }
+    final f = await part.rename(target);
+    _mutations++;
+    final s = await f.stat();
+    _index?[name] = (file: f, size: s.size, time: s.modified);
     return f;
   }
 
@@ -208,7 +240,7 @@ class StreamCache {
         continue;
       }
       // Looked at again just before deleting: it may have been pinned or used meanwhile.
-      if (_pins.keys.map(streamFileName).contains(_stem(e.file))) continue;
+      if (_pinnedStems().contains(_stem(e.file))) continue;
       try {
         if (!(await e.file.lastModified()).isBefore(cutoff)) continue;
       } on FileSystemException catch (err, st) {
@@ -239,14 +271,32 @@ class StreamCache {
     }
   }
 
-  bool isPinned(String key) => _pins.containsKey(key);
+  bool isPinned(String key) => _livePins().contains(key);
 
-  void pin(String key) => _pins.update(key, (n) => n + 1, ifAbsent: () => 1);
+  void pin(String key) => (_pins[key] ??= []).add(_now());
 
   void unpin(String key) {
-    final n = (_pins[key] ?? 0) - 1;
-    n > 0 ? _pins[key] = n : _pins.remove(key);
+    final l = _pins[key];
+    if (l == null) return;
+    l.removeLast();
+    if (l.isEmpty) _pins.remove(key);
   }
+
+  /// Keys with a pin younger than [pinTtl]; older ones are leaks, logged and ignored.
+  Set<String> _livePins() {
+    final live = <String>{};
+    final limit = _now().subtract(pinTtl);
+    for (final e in _pins.entries) {
+      if (e.value.any((t) => t.isAfter(limit))) {
+        live.add(e.key);
+      } else {
+        AppLog.w('stream cache: pin of ${e.key} older than $pinTtl ignored (missed unpin?)');
+      }
+    }
+    return live;
+  }
+
+  Set<String> _pinnedStems() => _livePins().map(streamFileName).toSet();
 
   /// min(slider, free space − margin), never negative (K-05). [used] defaults to [usedBytes].
   Future<int> effectiveLimit([int? used]) async {
@@ -267,10 +317,9 @@ class StreamCache {
   }
 
   Future<void> _evict() async {
-    await _measure();
-    final limit = await effectiveLimit(usedBytes);
-    final files = await _files();
-    var used = usedBytes;
+    final files = await _files(); // the only scan of this run
+    var used = usedBytes = files.fold<int>(0, (s, e) => s + e.size);
+    final limit = await effectiveLimit(used);
     var favourites = const <String>{};
     try {
       favourites = await keepLonger?.call() ?? favourites;
@@ -285,7 +334,7 @@ class StreamCache {
           (dear.contains(_stem(b.file)) ? 1 : 0);
       return d != 0 ? d : a.time.compareTo(b.time);
     });
-    final pinned = _pins.keys.map(streamFileName).toSet();
+    final pinned = _pinnedStems();
     for (final e in files) {
       if (used <= limit) break;
       if (pinned.contains(_stem(e.file))) continue;
@@ -294,12 +343,15 @@ class StreamCache {
         onEvicted?.call(e.file);
       }
     }
-    await _measure(); // K-06: a failed delete is retried at the next evict
+    usedBytes = used; // K-06: a failed delete stays counted, retried at the next evict
+    if (used > limit && _pins.isNotEmpty) {
+      AppLog.w('stream cache: over the limit with ${_pins.length} pinned keys: ${_pins.keys.join(', ')}');
+    }
   }
 
   /// Deletes everything except the [keep] keys and the pinned ones (tracks being downloaded or played: deleting their file would cut them off).
   Future<void> clear({Set<String> keep = const {}}) async {
-    final kept = {...keep, ..._pins.keys}.map(streamFileName).toSet();
+    final kept = {...keep, ..._livePins()}.map(streamFileName).toSet();
     for (final e in await _files()) {
       if (!kept.contains(_stem(e.file)) && await _remove(e.file)) {
         onEvicted?.call(e.file);
@@ -310,7 +362,7 @@ class StreamCache {
 
   Future<List<({File file, int size, DateTime time})>> _files() async {
     final out = <({File file, int size, DateTime time})>[];
-    final index = <String, File>{};
+    final index = <String, ({File file, int size, DateTime time})>{};
     final seen = _mutations;
     if (!await dir.exists()) {
       _index = null;
@@ -321,7 +373,7 @@ class StreamCache {
       final s = await e.stat();
       if (s.type != FileSystemEntityType.file) continue;
       out.add((file: e, size: s.size, time: s.modified));
-      index[_stem(e)] = e;
+      index[_stem(e)] = (file: e, size: s.size, time: s.modified);
     }
     // Swapped whole; a scan that raced with a put/remove is stale, so the next fileFor rescans.
     _index = seen == _mutations ? index : null;

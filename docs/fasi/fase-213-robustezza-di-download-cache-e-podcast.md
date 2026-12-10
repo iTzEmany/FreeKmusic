@@ -14,7 +14,7 @@ Codice: `lib/services/online/ytdlp/download_queue.dart`, `yt_dlp_process_service
   - Passi: 1) import da 5000 voci: tempo e confronti con soglia larga; 2) argomenti; 3) stallo e annullo con canale finto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/online/download_queue_perf_test.dart test/services/online/yt_dlp_args_test.dart test/services/online/download_test.dart` + `flutter analyze`
   - Fatto quando: un URL che inizia con `-` non è un'opzione; job annullato quando serve.
-- [ ] 213.2 Cache dello streaming (F-1316, F-1317, F-1318)
+- [x] 213.2 Cache dello streaming (F-1316, F-1317, F-1318)
   - File: `stream_cache.dart` (indice stem → size, mtime fonte di verità aggiornato in `put`/`remove`; riscansione solo a `open()` o dopo un errore; `_evict` una sola scansione), `put` concorrente della stessa chiave (due scrittori non rimuovono «l'altro» file), pin con proprietario (un `unpin` mancato non rende un file intoccabile per sempre), test.
   - Passi: test per ciascuno; contatore di `stat` nel test (soglia).
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/stream` + `flutter analyze`

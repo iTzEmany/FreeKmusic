@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/services/stream/stream_cache.dart';
@@ -37,6 +38,57 @@ void main() {
     final f = await c.put(key, await part('${streamFileName(key)}.m4a', mb));
     await f.setLastModified(DateTime(2026, 1, 1).add(Duration(minutes: age)));
   }
+
+  test('213.2 F-1316: put does not stat the whole folder', () async {
+    final c = cache(limit: 100 * _mb);
+    await c.open();
+    for (var i = 0; i < 20; i++) {
+      await c.put('a:$i', await part('a_$i.m4a', 0), trim: false);
+    }
+    var stats = 0;
+    await IOOverrides.runZoned(() async {
+      await c.put('a:new', await part('a_new.m4a', 0), trim: false);
+      await c.fileFor('a:7');
+    }, stat: (path) {
+      stats++;
+      return Zone.root.run(() => FileStat.stat(path));
+    });
+    expect(stats, lessThan(5), reason: 'was one stat per file of the folder');
+  });
+
+  test('213.2 F-1317: concurrent puts of one key leave one intact file', () async {
+    final removed = <String>[];
+    final c = cache(limit: 100 * _mb, delete: (f) async {
+      removed.add(p.basename(f.path));
+      await f.delete();
+    });
+    await c.open();
+    final pa = await part('x_a.m4a', 1);
+    final pb = File(p.join(root.path, 'x_b.m4a.part'))..writeAsBytesSync(List.filled(_mb, 2));
+    final fs = await Future.wait([c.put('y:1', pa, trim: false), c.put('y:1', pb, trim: false)]);
+    expect(fs[0].path, fs[1].path);
+    final pc = File(p.join(root.path, 'x_c.m4a.part'))..writeAsBytesSync(List.filled(_mb, 3));
+    await c.put('y:1', pc, trim: false); // again, now that the file exists
+    expect(removed.where((n) => !n.endsWith('.part')), isEmpty, reason: 'a finished file is never replaced by an equal one');
+    expect(fs[0].existsSync(), isTrue);
+    expect(dir.listSync().whereType<File>().length, 1, reason: 'no .part or copy left behind');
+    expect(await c.fileFor('y:1'), isNotNull);
+  });
+
+  test('213.2 F-1318: a pin that was never released stops protecting after the ttl', () async {
+    var now = DateTime(2026, 1, 1);
+    final c = StreamCache(dir, limitBytes: 3 * _mb, freeSpace: () async => null, now: () => now);
+    await c.open();
+    c.pin('a:1'); // never unpinned
+    await add(c, 'a:1', 2, 1);
+    await add(c, 'a:2', 2, 2);
+    await c.evict();
+    expect(await c.fileFor('a:1'), isNotNull, reason: 'still protected while fresh');
+    now = now.add(c.pinTtl + const Duration(minutes: 1));
+    await add(c, 'a:3', 2, 3);
+    expect(await c.fileFor('a:1'), isNull, reason: 'leaked pin expired');
+    expect(c.isPinned('a:1'), isFalse);
+  });
 
   test('175.4: eviction and clear never touch a sibling offline/ folder', () async {
     final off = File(p.join(root.path, 'offline', 'youtube_o.m4a'))..createSync(recursive: true);
