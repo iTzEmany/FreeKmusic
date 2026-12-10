@@ -89,12 +89,14 @@ class MqttClientLink implements MqttLink {
   final _disc = StreamController<void>.broadcast();
 
   final _gate = SerialGate();
+  bool _disposed = false;
 
   @override
   Future<void> connect(BrokerEntry b, {double timeoutFactor = 1}) =>
       _gate.run(() => _connect(b, timeoutFactor));
 
   Future<void> _connect(BrokerEntry b, double timeoutFactor) async {
+    if (_disposed) throw StateError('MQTT link disposed'); // dispose is terminal
     final timeout = this.timeout * timeoutFactor;
     _updates?.cancel();
     _c?.disconnect();
@@ -192,6 +194,7 @@ class MqttClientLink implements MqttLink {
 
   @override
   void dispose() {
+    _disposed = true;
     disconnect();
     _msgs.close();
     _disc.close();
