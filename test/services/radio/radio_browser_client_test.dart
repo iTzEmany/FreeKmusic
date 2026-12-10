@@ -170,6 +170,23 @@ void main() {
     expect(a.sent.last.uri.host, 'de1.api.radio-browser.info');
   });
 
+  test('a failed discovery is not trusted for the TTL: the next request discovers again', () async {
+    var up = false;
+    final a = RadioAdapter({
+      _discovery: () => up ? radioJson([{'name': 'a.example'}]) : down()(),
+      'a.example': () => radioJson(fixture('search_rtl')),
+      'de1.api.radio-browser.info': () => radioJson(fixture('search_rtl')),
+    });
+    final c = clientOver(a);
+    await c.search(name: 'rtl');
+    up = true;
+    await c.search(name: 'rtl');
+    int discoveries() => a.sent.where((r) => r.uri.host.startsWith('all.')).length;
+    expect(discoveries(), 2);
+    await c.search(name: 'rtl');
+    expect(discoveries(), 2, reason: 'a good discovery is kept');
+  });
+
   test('429 and 503 are RadioUnavailable with the wait they ask for', () async {
     final a = RadioAdapter({
       _discovery: () => radioJson(fixture('servers')),

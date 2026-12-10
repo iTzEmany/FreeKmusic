@@ -167,6 +167,10 @@ class EpisodeDownloader {
         if (received > maxEpisodeBytes) {
           throw const PodcastException(PodcastErrorKind.episodeTooLarge, 'over the limit');
         }
+        // No (or a lying) length: the disk is checked while receiving too.
+        if (free != null && received > free - StreamCache.freeMargin) {
+          throw PodcastException(PodcastErrorKind.episodeTooLarge, 'disk full at $received bytes');
+        }
         sink.add(chunk);
         onProgress?.call(received, total);
       }

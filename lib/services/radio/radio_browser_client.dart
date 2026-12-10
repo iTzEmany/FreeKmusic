@@ -176,13 +176,18 @@ class RadioBrowserClient {
     final at = _hostsAt;
     if (known != null && at != null && _now().difference(at) < hostsTtl) return known;
     var names = <String>[];
+    var discovered = true;
     try {
       names = await servers();
     } on Object catch (e) {
+      discovered = false;
       AppLog.w('Radio Browser discovery failed, using $kRadioFallbackServer', e);
     }
     names.shuffle(_random);
     if (!names.contains(kRadioFallbackServer)) names.add(kRadioFallbackServer);
+    // A failed discovery (the 3 s connect timeout on a cold mobile network) is not cached for hostsTtl:
+    // the next request discovers again.
+    if (!discovered) return names;
     _hostsAt = _now();
     return _hosts = names;
   }

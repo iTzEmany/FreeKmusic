@@ -6,6 +6,7 @@ import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/podcast/episode_downloader.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
+import 'package:codecore/services/stream/stream_cache.dart' show StreamCache;
 import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
@@ -661,5 +662,34 @@ void main() {
     expect(episodeFileStem('x' * 500).length, lessThan(70));
     expect(episodeFileStem('???'), startsWith('episode-'));
     expect(episodeFileStem('same'), episodeFileStem('same'));
+  });
+
+  test('no length and not enough free space: cut while receiving, nothing left', () async {
+    final id = await addEpisode('guid-z1', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(free: 100).download(id),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge)),
+    );
+    expect(Directory(base).listSync(recursive: true).whereType<File>(), isEmpty);
+  });
+
+  test('the cap is inclusive: exactly the size is accepted, one byte less is refused', () async {
+    expect(await build(maxEpisodeBytes: 3000).download(episodeId), isNotNull);
+    final id = await addEpisode('guid-z2', url('/noext'), mime: 'audio/mp4');
+    expect(await build(maxEpisodeBytes: 3000).download(id), isNotNull);
+    final id2 = await addEpisode('guid-z2b', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(maxEpisodeBytes: 2999).download(id2),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge)),
+    );
+  });
+
+  test('free space is inclusive: margin + size is accepted, one byte less is refused', () async {
+    expect(await build(free: StreamCache.freeMargin + 3000).download(episodeId), isNotNull);
+    final id = await addEpisode('guid-z3', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(free: StreamCache.freeMargin + 2999).download(id),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge)),
+    );
   });
 }

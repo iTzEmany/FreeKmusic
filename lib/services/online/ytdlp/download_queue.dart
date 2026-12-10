@@ -186,6 +186,9 @@ class DownloadQueue {
     if (ids != null && ids.remove(e.id) && ids.isEmpty) _liveByKey.remove(key);
   }
 
+  /// A queued, downloading or waiting-retry item exists for [indexKey] (an index lookup, no scan).
+  bool hasLive(String indexKey) => _liveByKey.containsKey(indexKey);
+
   void add(YtResult r, {String? tag}) {
     _put(DownloadItem(id: _nextId++, result: r, tag: tag));
     _emit();
