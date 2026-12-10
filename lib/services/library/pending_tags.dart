@@ -43,7 +43,14 @@ class PendingTags {
     if ((await _load()).remove(path)) await _save();
   }
 
-  Future<void> _save() => _writing = _writing.then((_) => _write());
+  // A save still waiting its turn covers later changes too (it snapshots _paths when it starts):
+  // a burst of N changes costs a few fsyncs, not N, so a loaded disk cannot stall it.
+  Future<void>? _queued;
+
+  Future<void> _save() => _queued ??= _writing = _writing.then((_) {
+        _queued = null;
+        return _write();
+      });
 
   Future<void> _write() async {
     try {
