@@ -159,6 +159,25 @@ void main() {
       },
     );
 
+    test('peek refuses an oversized text from any fetcher, before the parser', () async {
+      var parsed = false;
+      final svc = PodcastService(
+        repo: repo,
+        fetch: (u) async => 'x' * (maxFeedBytes + 1),
+        parse: (t) async {
+          parsed = true;
+          return PodcastFeed(title: 'A', episodes: const []);
+        },
+        web: web,
+        saveCover: (id, url) async {},
+      );
+      await expectLater(
+        svc.peek('https://x.org/feed'),
+        throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.tooLarge)),
+      );
+      expect(parsed, isFalse);
+    });
+
     test('a cover that fails does not fail the subscription', () async {
       feeds['https://x.org/feed'] = PodcastFeed(
         title: 'Show',
