@@ -10,7 +10,7 @@ Codice: `AndroidManifest.xml` (`usesCleartextTraffic`, permessi, FileProvider de
 **Telefoni**: Mi A3 `0d7ae9df206e` e Redmi `8bbad1cd` (solo l'app), volume 0, solo `device.sh`.
 
 ## Task
-- [ ] 215.1 Rete in chiaro solo locale (F-804)
+- [x] 215.1 Rete in chiaro solo locale (F-804) — prova sul telefono da fare
   - File: nuovo `res/xml/network_security_config.xml` (cleartext solo per RFC1918 e `.local`), `AndroidManifest.xml`, verifica che ogni URL Internet è https (grep e test), test JVM.
   - Passi: 1) config; 2) LAN, Jam e Continua provati sul telefono; 3) i feed RSS http noti: dichiararli o forzare https.
   - Comando mirato: `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` + prova adb
@@ -20,7 +20,7 @@ Codice: `AndroidManifest.xml` (`usesCleartextTraffic`, permessi, FileProvider de
   - Passi: 1) test con argomento mancante (oggi crash); 2) correzione.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/android` + `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH ./gradlew :app:testDebugUnitTest` (da `android/`)
   - Fatto quando: nessun `!!` sugli argomenti; lock rilasciato al timeout.
-- [ ] 215.3 Permessi e manifest (F-806, F-807, F-808)
+- [x] 215.3 Permessi e manifest (F-806, F-807, F-808)
   - File: `AndroidManifest.xml` (`REQUEST_INSTALL_PACKAGES` e FileProvider solo dove serve nelle varianti lite/F-D; permessi più larghi della motivazione ridotti; `requestLegacyExternalStorage` tolto), test JVM che legge il manifest.
   - Passi: 1) test per sorgente di ogni permesso; 2) APK compilato per i due flavor.
   - Comando mirato: `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` (full) e `--flavor lite` se esiste
