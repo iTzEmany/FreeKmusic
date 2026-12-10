@@ -123,12 +123,19 @@ class AndroidYtDlpService implements YoutubeService {
     List<YtResult> Function(String raw) parse = parseYtDlpJson,
   }) async => parse(await _call(args));
 
+  static bool _isHttpUrl(String u) => u.startsWith('http://') || u.startsWith('https://');
+
   Future<String> _call(
     Map<String, Object?> args, {
     Duration? timeout,
     String method = 'search',
     String? processId,
   }) async {
+    // The query goes to the native request as is (no `--` there): a url never looks like an option.
+    final query = args['query'];
+    if (args['isUrl'] == true && !(query is String && _isHttpUrl(query))) {
+      throw const YtException(YtErrorKind.unavailable, 'bad url');
+    }
     processId ??= 'sr-${_counter++}';
     try {
       final raw = await _channel
@@ -243,9 +250,10 @@ class AndroidYtDlpService implements YoutubeService {
   ) async* {
     // The url goes to the native request as is (no `--` there): never let it look like an option.
     final url = r.downloadUrl;
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    if (!_isHttpUrl(url)) {
       throw const YtException(YtErrorKind.unavailable, 'bad url');
     }
+    if (cancel?.isCancelled ?? false) return;
     await outDir.create(recursive: true);
     if (job.cancelSent) return; // abandoned while the directory was being made
     // yt-dlp in the app always comes with ffmpeg.
