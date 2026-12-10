@@ -150,21 +150,14 @@ class _TrackRowState extends State<TrackRow> {
     builder: (context, c) => _row(context, trackRowWide(context, c.maxWidth)),
   );
 
-  Widget _row(BuildContext context, bool wide) {
+  Widget _titleBlock(BuildContext context, String titleSub, bool saved) {
     final cc = context.cc;
     final theme = Theme.of(context);
     final t = widget.track;
-    final subtitle = _subtitle(context);
-    final asColumn = wide && widget.artistColumn && widget.variant == TrackRowVariant.standard;
-    final titleSub = asColumn ? _subtitle(context, artist: false) : subtitle;
-    final cover = widget.compact ? 40.0 : 48.0;
     final titleStyle = theme.textTheme.bodyLarge?.copyWith(
       color: widget.isCurrent ? cc.accent : cc.text,
     );
-
-    // A saved stream (D-607): the cloud, and its words for the screen reader.
-    final saved = t.kind == kStreamKind && t.saved;
-    final titleBlock = ExcludeSemantics(
+    return ExcludeSemantics(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,86 +188,110 @@ class _TrackRowState extends State<TrackRow> {
         ],
       ),
     );
+  }
 
-    final Widget row;
-    if (wide && widget.variant != TrackRowVariant.pick) {
-      final num = widget.variant == TrackRowVariant.album
-          ? t.trackNumber
-          : widget.index;
-      row = Row(
-        children: [
-          SizedBox(
-            width: 40,
-            child:
-                widget.selectionMode && widget.variant == TrackRowVariant.album
-                ? SelectionBox(
-                    selected: widget.selected,
-                    position: widget.selectedPosition,
-                    size: 40,
-                  )
-                : widget.isCurrent
-                ? Center(child: const NowPlayingDot())
-                : Center(
-                    child: Text(
-                      num == null ? '' : '$num',
-                      style: theme.textTheme.labelSmall,
-                    ),
+  Widget _wideRow(BuildContext context, Widget titleBlock, double cover, bool asColumn) {
+    final theme = Theme.of(context);
+    final t = widget.track;
+    final num = widget.variant == TrackRowVariant.album
+        ? t.trackNumber
+        : widget.index;
+    return Row(
+      children: [
+        SizedBox(
+          width: 40,
+          child:
+              widget.selectionMode && widget.variant == TrackRowVariant.album
+              ? SelectionBox(
+                  selected: widget.selected,
+                  position: widget.selectedPosition,
+                  size: 40,
+                )
+              : widget.isCurrent
+              ? Center(child: const NowPlayingDot())
+              : Center(
+                  child: Text(
+                    num == null ? '' : '$num',
+                    style: theme.textTheme.labelSmall,
                   ),
-          ),
-          if (widget.variant != TrackRowVariant.album) ...[
-            // The dot already sits in the number column.
-            _leading(context, cover, dot: false),
-            const SizedBox(width: 12),
-          ],
-          Expanded(flex: 5, child: titleBlock),
-          if (asColumn) ...[
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 3,
-              child: ExcludeSemantics(
-                child: Text(
-                  t.artist ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium,
                 ),
-              ),
-            ),
-          ],
-          if (widget.variant != TrackRowVariant.album) ...[
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 3,
+        ),
+        if (widget.variant != TrackRowVariant.album) ...[
+          // The dot already sits in the number column.
+          _leading(context, cover, dot: false),
+          const SizedBox(width: 12),
+        ],
+        Expanded(flex: 5, child: titleBlock),
+        if (asColumn) ...[
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: ExcludeSemantics(
               child: Text(
-                t.album ?? '',
+                t.artist ?? '',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium,
               ),
             ),
-          ],
-          _wideTail(context),
+          ),
         ],
-      );
-    } else {
-      row = Row(
-        children: [
-          _leading(context, cover),
+        if (widget.variant != TrackRowVariant.album) ...[
           const SizedBox(width: 12),
-          Expanded(child: titleBlock),
-          if (widget.variant == TrackRowVariant.album)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),
-              child: Text(
-                formatDuration(t.durationMs),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              t.album ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+        ],
+        _wideTail(context),
+      ],
+    );
+  }
+
+  Widget _narrowRow(BuildContext context, Widget titleBlock, double cover) {
+    final theme = Theme.of(context);
+    final t = widget.track;
+    return Row(
+      children: [
+        _leading(context, cover),
+        const SizedBox(width: 12),
+        Expanded(child: titleBlock),
+        if (widget.variant == TrackRowVariant.album)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),
+            child: Text(
+              formatDuration(t.durationMs),
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-          _trailing(context, false),
-        ],
-      );
+          ),
+        _trailing(context, false),
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, bool wide) {
+    final cc = context.cc;
+    final t = widget.track;
+    final subtitle = _subtitle(context);
+    final asColumn = wide && widget.artistColumn && widget.variant == TrackRowVariant.standard;
+    final titleSub = asColumn ? _subtitle(context, artist: false) : subtitle;
+    final cover = widget.compact ? 40.0 : 48.0;
+    // A saved stream (D-607): the cloud, and its words for the screen reader.
+    final saved = t.kind == kStreamKind && t.saved;
+    final titleBlock = _titleBlock(context, titleSub, saved);
+
+    final Widget row;
+    if (wide && widget.variant != TrackRowVariant.pick) {
+      row = _wideRow(context, titleBlock, cover, asColumn);
+    } else {
+      row = _narrowRow(context, titleBlock, cover);
     }
 
     final tint = widget.selected
