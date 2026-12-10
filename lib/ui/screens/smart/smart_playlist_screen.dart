@@ -71,6 +71,36 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
     deletePlaylistWithUndo(context, ref, PlaylistRef(PlaylistKind.smart, p.id));
   }
 
+  Widget _menu(BuildContext context, SmartPlaylist p, List<Track> tracks) {
+    final l = context.l10n;
+    return IconButton(
+      tooltip: l.moreActions,
+      icon: Icon(CatalogAction.more.icon),
+      onPressed: () async {
+        final v = await showCcActionSheet<_SmartAction>(
+          context: context,
+          title: p.name,
+          groups: [
+            [
+              CcAction(icon: Icons.edit_outlined, label: l.smartPlaylistEdit, value: _SmartAction.edit),
+              CcAction(icon: Icons.playlist_add_check_rounded, label: l.smartConvert, value: _SmartAction.convert),
+              CcAction(icon: Icons.delete_outline_rounded, label: l.delete, value: _SmartAction.delete, destructive: true),
+            ],
+          ],
+        );
+        if (v == null || !context.mounted) return;
+        switch (v) {
+          case _SmartAction.edit:
+            await ShellNav.open<bool>(context, SmartPlaylistEditor(existing: p));
+          case _SmartAction.convert:
+            await _convert(p, tracks);
+          case _SmartAction.delete:
+            _delete(p);
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -142,32 +172,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
         shuffleKey: shuffleKey,
         // Suggested songs in the list: Shuffle+ would go off anyway (R-18).
         shufflePlus: !mix.suggested.isNotEmpty,
-        menu: IconButton(
-          tooltip: l.moreActions,
-          icon: Icon(CatalogAction.more.icon),
-          onPressed: () async {
-            final v = await showCcActionSheet<_SmartAction>(
-              context: context,
-              title: p.name,
-              groups: [
-                [
-                  CcAction(icon: Icons.edit_outlined, label: l.smartPlaylistEdit, value: _SmartAction.edit),
-                  CcAction(icon: Icons.playlist_add_check_rounded, label: l.smartConvert, value: _SmartAction.convert),
-                  CcAction(icon: Icons.delete_outline_rounded, label: l.delete, value: _SmartAction.delete, destructive: true),
-                ],
-              ],
-            );
-            if (v == null || !context.mounted) return;
-            switch (v) {
-              case _SmartAction.edit:
-                await ShellNav.open<bool>(context, SmartPlaylistEditor(existing: p));
-              case _SmartAction.convert:
-                await _convert(p, tracks);
-              case _SmartAction.delete:
-                _delete(p);
-            }
-          },
-        ),
+        menu: _menu(context, p, tracks),
         slivers: [
           if (tracks.isNotEmpty)
             SliverToBoxAdapter(
