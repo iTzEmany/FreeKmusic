@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.net.wifi.WifiManager
 import android.os.IBinder
 
 /**
@@ -59,25 +58,19 @@ class ReceiveService : Service() {
         @Volatile private var receiveStrings: Triple<String, String, String>? = null
         @Volatile private var foregrounded = false
         @Volatile private var stopPending = false
-        private var wifiLock: WifiManager.WifiLock? = null
+        private var wifiLock: TimedWifiLock? = null
 
         @Synchronized private fun endMove() {
             moveStrings = null
-            wifiLock?.let { if (it.isHeld) it.release() }
+            wifiLock?.release()
             wifiLock = null
         }
 
         fun startMove(ctx: Context, title: String, text: String, disable: String) {
             synchronized(this) {
                 moveStrings = Triple(title, text, disable)
-                if (wifiLock == null) {
-                    val wm = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                    // FULL_HIGH_PERF is deprecated since API 29 but is the only mode that keeps Wi-Fi
-                    // at full speed with the screen off on 8-12; ignored (still safe) on newer.
-                    @Suppress("DEPRECATION")
-                    wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "FreeKmusic:move")
-                        .apply { setReferenceCounted(false); acquire() }
-                }
+                // Acquiring again restarts the timeout (it may have expired during a long move).
+                (wifiLock ?: TimedWifiLock(ctx, "FreeKmusic:move").also { wifiLock = it }).acquire()
             }
             launch(ctx, title, text, disable)
         }

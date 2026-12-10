@@ -42,6 +42,8 @@ import 'data/settings/settings_store.dart';
 import 'providers/external_share_actions.dart' show shareCardPainterProvider;
 import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
+import 'providers/jam_providers.dart' show jamProvider;
+import 'providers/jam_ui_models.dart' show JamRole;
 import 'providers/startup_providers.dart' show startupSettledProvider;
 import 'providers/youtube_providers.dart'
     show createYtDlpService, downloadIndexProvider, ytDlpServiceProvider;
@@ -53,6 +55,7 @@ import 'providers/podcast_providers.dart' show podcastRepositoryProvider;
 import 'providers/player_providers.dart';
 import 'providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider, playerErrorsProvider;
 import 'services/platform/window_title.dart';
+import 'services/window/resume_watcher.dart';
 import 'services/window/tray_service.dart';
 import 'services/window/window_host.dart';
 import 'services/window/window_state.dart';
@@ -399,6 +402,17 @@ Future<void> main(List<String> args) async {
       shareCardPainterProvider.overrideWith(shareCardMaker),
     ],
   );
+  if (Platform.isLinux) {
+    ResumeWatcher(
+      events: LogindPowerEvents(),
+      isPlaying: () => handler.playbackState.value.playing,
+      reopen: handler.reopenCurrent,
+      // A Jam guest is driven by the host; an online item needs the network first.
+      canReopen: () => handler.canReopen && container.read(jamProvider).role != JamRole.guest,
+      needsNetwork: () => handler.currentQueueId?.isOnline ?? false,
+      hasNetwork: () => handler.preparer?.hasNetwork() ?? Future.value(true),
+    ).start();
+  }
   showSettingsNoticeOnce(); // a post-frame callback: shown once the app is up
   startup.firstFrame(
     () => runApp(UncontrolledProviderScope(container: container, child: const CodecoreApp())),

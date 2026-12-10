@@ -242,3 +242,8 @@ Per ogni rischio: **sintomo** → **cosa fare**. Se scatta un fallback che cambi
 | R135 | MediaStore lento o che rifiuta nomi e percorsi (caratteri, lunghezza, cartelle fuori da `Music/`) su migliaia di file | File «saltati» numerosi nel riepilogo, trasloco lento | Copia in serie con misura sul Redmi; nome sanificato solo se rifiutato (R11), motivo nel riepilogo; piano B: cartella dell'app scansionata come cartella della musica |
 | R136 | «Unisci» prima che i file copiati siano in libreria | Playlist e ascolti persi (riferimenti non risolti, D-546) | Ordine imposto: copia → scansione delle cartelle copiate → `mergeBackup`; test con due nodi |
 | R137 | File audio in chiaro sulla LAN e gettone intercettato | Un altro dispositivo della rete scarica la libreria durante il trasloco | Gettone casuale per passaggio, solo indirizzi locali (`_localOnly`), scadenza a fine trasloco o «Annulla»; manifest e backup solo su HTTPS fidato; rischio accettato come per la Jam e «Continua qui» (D-779), salvo scelta diversa |
+
+## Piattaforme (fase 215)
+| # | Rischio | Sintomo | Piano B |
+|---|---|---|---|
+| R138 | Companion (`CompanionResumeService`, associazione di un dispositivo Bluetooth) non verificabile sui telefoni di test: il permesso resta (F-807) ma il flusso vero non è provato | La musica non riparte quando si collega il dispositivo associato | Commento del motivo sul permesso e `ManifestPolicyTest`; prova a mano con un dispositivo associato quando c'è; se non serve, togliere permesso e servizio in una fase a sé |

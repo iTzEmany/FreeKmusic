@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
+import '../android/android_channels.dart';
 
 /// Keeps the Android process alive (foreground service + WifiLock) while a move runs (R-376, R133).
 /// Both sides call [start] at the beginning and [stop] on every exit; both are idempotent, and a no-op off Android.
@@ -31,8 +32,8 @@ class MoveKeepAlive {
 
   Future<void> _invoke(String method, [Map<String, Object?>? args]) async {
     try {
-      await _channel.invokeMethod<void>(method, args);
-    } on PlatformException catch (e, st) {
+      await invokeAndroid<void>(_channel, method, args);
+    } on AndroidChannelException catch (e, st) {
       AppLog.w('move keep-alive $method failed', e, st);
     }
   }

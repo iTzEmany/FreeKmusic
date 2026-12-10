@@ -9,7 +9,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -26,7 +25,7 @@ import io.flutter.plugin.common.MethodChannel
  */
 class ImportService : Service() {
     private var wake: PowerManager.WakeLock? = null
-    private var wifi: WifiManager.WifiLock? = null
+    private var wifi: TimedWifiLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -41,13 +40,10 @@ class ImportService : Service() {
         if (wake == null) {
             wake = (getSystemService(POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "codecore:import")
-                .apply { setReferenceCounted(false); acquire(6 * 60 * 60 * 1000L) }
+                .apply { setReferenceCounted(false); acquire(TimedWifiLock.TIMEOUT_MS) }
         }
         if (wifi == null) {
-            @Suppress("DEPRECATION")
-            wifi = (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager)
-                .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "codecore:import")
-                .apply { setReferenceCounted(false); acquire() }
+            wifi = TimedWifiLock(this, "codecore:import").also { it.acquire() }
         }
         // Not sticky: a restarted process would have no Dart side to run the import.
         return START_NOT_STICKY
@@ -56,7 +52,7 @@ class ImportService : Service() {
     override fun onDestroy() {
         running = false
         wake?.takeIf { it.isHeld }?.release()
-        wifi?.takeIf { it.isHeld }?.release()
+        wifi?.release()
         super.onDestroy()
     }
 

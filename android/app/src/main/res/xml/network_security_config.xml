@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F-804. Android's policy matches host NAMES only: there is no RFC1918 range, so «cleartext only
+     for the LAN» cannot be written. LAN features reach their peers by IP literal over http
+     (Jam stream through ExoPlayer, share hub, receive) and internet radio streams are often http,
+     so the base keeps cleartext. Every host the app itself calls on the Internet is https-only here.
+     (dart:io, i.e. Dio, ignores this file; lib/ is pinned to https by test/platform/cleartext_urls_test.dart.) -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">googlevideo.com</domain>
+        <domain includeSubdomains="true">ytimg.com</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">github.io</domain>
+        <domain includeSubdomains="true">apple.com</domain>
+        <domain includeSubdomains="true">wikipedia.org</domain>
+        <domain includeSubdomains="true">wikidata.org</domain>
+        <domain includeSubdomains="true">mediawiki.org</domain>
+        <domain includeSubdomains="true">musicbrainz.org</domain>
+        <domain includeSubdomains="true">lrclib.net</domain>
+        <domain includeSubdomains="true">huggingface.co</domain>
+        <domain includeSubdomains="true">discogs.com</domain>
+        <domain includeSubdomains="true">deezer.com</domain>
+        <domain includeSubdomains="true">spotify.com</domain>
+        <domain includeSubdomains="true">shazam.com</domain>
+        <domain includeSubdomains="true">acoustid.org</domain>
+        <domain includeSubdomains="true">radio-browser.info</domain>
+        <domain includeSubdomains="true">workers.dev</domain>
+        <domain includeSubdomains="true">mdbg.net</domain>
+        <domain includeSubdomains="true">exportify.net</domain>
+        <domain includeSubdomains="true">163.com</domain>
+    </domain-config>
+</network-security-config>
