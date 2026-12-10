@@ -175,7 +175,7 @@ void main() {
       final l = await svc.listPlaylist('https://www.youtube.com/playlist?list=PLx', limit: 300);
 
       expect(argsFile.readAsStringSync().trim(),
-          '-J --no-warnings --flat-playlist --playlist-items 1-300 https://www.youtube.com/playlist?list=PLx');
+          '-J --no-warnings --flat-playlist --playlist-items 1-300 -- https://www.youtube.com/playlist?list=PLx');
       expect(l.entries, hasLength(5));
       expect(l.unavailable, 1);
     });
@@ -243,6 +243,41 @@ void main() {
       final ev = await svc.download(yt, dir, options: opts).toList();
       expect(ev.where((e) => e.streamUrl != null), isEmpty);
       expect(ev.last.path, endsWith('.m4a'));
+    });
+
+    test('every call site puts «--» right before the address, so an address is never an option', () async {
+      final argsFile = File('${dir.path}/all-args');
+      final f = File('${dir.path}/rec-yt-dlp')
+        ..writeAsStringSync('#!/bin/sh\n'
+            'if [ "\$1" = "--version" ]; then echo 2026.08.19; exit 0; fi\n'
+            'echo "\$@" >> ${argsFile.path}\n'
+            'while [ \$# -gt 1 ]; do if [ "\$1" = "-o" ]; then o="\$2"; fi; shift; done\n'
+            'echo \'{"entries": []}\'\n'
+            '[ -n "\$o" ] && echo audio > "\$(echo "\$o" | sed \'s/%(ext)s/m4a/\')"\n'
+            'exit 0\n');
+      Process.runSync('chmod', ['+x', f.path]);
+      final svc = YtDlpProcessService(executable: f.path);
+      const evil = '--exec=touch /tmp/pwned';
+      Future<void> run(Future<Object?> Function() call) =>
+          call().then<void>((_) {}, onError: (Object e) => expect(e, isA<YtException>(), reason: 'only parse errors'));
+      await run(() => svc.search('hello'));
+      await run(() => svc.search('https://www.youtube.com/watch?v=abc'));
+      await run(() => svc.searchSongs('x'));
+      await run(() => svc.searchAlbums('x'));
+      await run(() => svc.albumTracks(evil));
+      await run(() => svc.listPlaylist(evil));
+      await run(() => svc.download(
+              const YtResult(id: 'abc', title: 'T', channel: 'c', duration: null, webpageUrl: evil), dir)
+          .toList());
+      final lines = argsFile.readAsLinesSync();
+      expect(lines, hasLength(7));
+      for (final l in lines) {
+        final words = l.split(' ');
+        final dash = words.indexOf('--');
+        expect(dash, greaterThan(0), reason: l);
+        expect(words.sublist(0, dash).join(' '), isNot(contains('http')), reason: 'the address comes after --: $l');
+        expect(words.sublist(dash + 1), isNotEmpty, reason: l);
+      }
     });
 
     test('a missing tool has no version', () async {

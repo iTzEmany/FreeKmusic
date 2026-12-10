@@ -6,6 +6,7 @@ import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/podcast/episode_downloader.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
+import 'package:codecore/services/stream/stream_cache.dart' show StreamCache;
 import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
@@ -66,7 +67,13 @@ void main() {
   String url(String path) =>
       'http://${server.address.host}:${server.port}$path';
 
-  EpisodeDownloader build({TagReader? tags}) => EpisodeDownloader(
+  EpisodeDownloader build({
+    TagReader? tags,
+    int maxEpisodeBytes = 1 << 30,
+    int? free,
+  }) => EpisodeDownloader(
+    maxEpisodeBytes: maxEpisodeBytes,
+    freeSpace: (_) async => free,
     repo: repo,
     tracks: tracks, trackWrites: TrackWriteRepository(db),
     tags: tags ?? _Tags(),
@@ -186,6 +193,42 @@ void main() {
       expect(progress.last, (3000, 3000));
     },
   );
+
+  Future<void> expectRefused(EpisodeDownloader d) async {
+    await expectLater(
+      d.download(episodeId),
+      throwsA(
+        isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge),
+      ),
+    );
+    final files = Directory(base).existsSync()
+        ? Directory(base).listSync(recursive: true).whereType<File>()
+        : const <File>[];
+    expect(files, isEmpty);
+    expect((await repo.episodeById(episodeId))!.trackId, isNull);
+  }
+
+  test('a declared size over the cap is refused, nothing is written', () async {
+    await expectRefused(build(maxEpisodeBytes: 1000));
+  });
+
+  test('not enough free space (minus the margin) refuses the episode', () async {
+    await expectRefused(build(free: 3000));
+  });
+
+  test('a body with no length that outgrows the cap is cut and removed', () async {
+    final id = await addEpisode('guid-2', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(maxEpisodeBytes: 1000).download(id),
+      throwsA(
+        isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge),
+      ),
+    );
+    expect(
+      Directory(base).listSync(recursive: true).whereType<File>(),
+      isEmpty,
+    );
+  });
 
   test(
     'unsubscribing during the download leaves no file, no row and returns null',
@@ -619,5 +662,34 @@ void main() {
     expect(episodeFileStem('x' * 500).length, lessThan(70));
     expect(episodeFileStem('???'), startsWith('episode-'));
     expect(episodeFileStem('same'), episodeFileStem('same'));
+  });
+
+  test('no length and not enough free space: cut while receiving, nothing left', () async {
+    final id = await addEpisode('guid-z1', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(free: 100).download(id),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge)),
+    );
+    expect(Directory(base).listSync(recursive: true).whereType<File>(), isEmpty);
+  });
+
+  test('the cap is inclusive: exactly the size is accepted, one byte less is refused', () async {
+    expect(await build(maxEpisodeBytes: 3000).download(episodeId), isNotNull);
+    final id = await addEpisode('guid-z2', url('/noext'), mime: 'audio/mp4');
+    expect(await build(maxEpisodeBytes: 3000).download(id), isNotNull);
+    final id2 = await addEpisode('guid-z2b', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(maxEpisodeBytes: 2999).download(id2),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge)),
+    );
+  });
+
+  test('free space is inclusive: margin + size is accepted, one byte less is refused', () async {
+    expect(await build(free: StreamCache.freeMargin + 3000).download(episodeId), isNotNull);
+    final id = await addEpisode('guid-z3', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(free: StreamCache.freeMargin + 2999).download(id),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge)),
+    );
   });
 }

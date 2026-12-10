@@ -124,6 +124,35 @@ void main() {
     expect(a.sent.last.uri.host, 'b.example');
   });
 
+  test('the mirror list is discovered again after its expiry and after every mirror failed', () async {
+    var now = DateTime(2026);
+    var fail = false;
+    final a = RadioAdapter({
+      _discovery: () => radioJson([
+            {'name': 'a.example'},
+          ]),
+      'a.example': () => fail ? radioJson({}, 502) : radioJson(fixture('search_rtl')),
+      'de1.api.radio-browser.info': () => radioJson({}, 502),
+    });
+    final c = RadioBrowserClient(
+        Dio(BaseOptions(validateStatus: (_) => true))..httpClientAdapter = a,
+        minGap: Duration.zero,
+        now: () => now,
+        hostsTtl: const Duration(hours: 1));
+    int discoveries() => a.sent.where((r) => r.uri.host.startsWith('all.')).length;
+    await c.search(name: 'rtl');
+    await c.search(name: 'rtl');
+    expect(discoveries(), 1);
+    now = now.add(const Duration(hours: 2));
+    await c.search(name: 'rtl');
+    expect(discoveries(), 2, reason: 'the list expired');
+    fail = true;
+    await expectLater(c.search(name: 'rtl'), throwsA(isA<RadioOffline>()));
+    fail = false;
+    await c.search(name: 'rtl');
+    expect(discoveries(), 3, reason: 'every mirror failed: the list is dropped');
+  });
+
   test('a 5xx moves on to the next server; all down means RadioOffline', () async {
     final a = RadioAdapter({
       _discovery: () => radioJson(fixture('servers')),
@@ -139,6 +168,23 @@ void main() {
     });
     expect(await clientOver(a).search(name: 'rtl'), isNotEmpty);
     expect(a.sent.last.uri.host, 'de1.api.radio-browser.info');
+  });
+
+  test('a failed discovery is not trusted for the TTL: the next request discovers again', () async {
+    var up = false;
+    final a = RadioAdapter({
+      _discovery: () => up ? radioJson([{'name': 'a.example'}]) : down()(),
+      'a.example': () => radioJson(fixture('search_rtl')),
+      'de1.api.radio-browser.info': () => radioJson(fixture('search_rtl')),
+    });
+    final c = clientOver(a);
+    await c.search(name: 'rtl');
+    up = true;
+    await c.search(name: 'rtl');
+    int discoveries() => a.sent.where((r) => r.uri.host.startsWith('all.')).length;
+    expect(discoveries(), 2);
+    await c.search(name: 'rtl');
+    expect(discoveries(), 2, reason: 'a good discovery is kept');
   });
 
   test('429 and 503 are RadioUnavailable with the wait they ask for', () async {

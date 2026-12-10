@@ -31,7 +31,7 @@ class RadioStation {
     final id = _str(j['stationuuid']);
     final resolved = _str(j['url_resolved']);
     final url = resolved.isNotEmpty ? resolved : _str(j['url']);
-    if (id.isEmpty || url.isEmpty) return null;
+    if (id.isEmpty || !_isHttp(url)) return null;
     final name = _str(j['name']);
     return RadioStation(
       id: id,
@@ -69,7 +69,7 @@ class RadioStation {
   /// Reads what [toJson] wrote; null when it lacks an id or an address.
   static RadioStation? fromJson(Map<dynamic, dynamic> j) {
     final id = _str(j['id']), url = _str(j['streamUrl']);
-    if (id.isEmpty || url.isEmpty) return null;
+    if (id.isEmpty || !_isHttp(url)) return null;
     return RadioStation(
       id: id,
       name: _str(j['name']),
@@ -102,6 +102,12 @@ class RadioStation {
         clickCount: clickCount,
         lastCheckOk: lastCheckOk,
       );
+}
+
+/// Only http(s) reaches the player: Radio Browser is typed by anyone (`file:`, `rtsp:`, `content:`).
+bool _isHttp(String s) {
+  final u = Uri.tryParse(s);
+  return u != null && (u.scheme == 'http' || u.scheme == 'https') && u.host.isNotEmpty;
 }
 
 /// «pop, rock» / «pop rock» / «pop,rock» as a list, without blanks.

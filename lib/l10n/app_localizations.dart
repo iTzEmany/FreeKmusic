@@ -5545,6 +5545,12 @@ abstract class AppLocalizations {
   /// **'Formato audio non supportato.'**
   String get podcastErrUnsupportedFormat;
 
+  /// No description provided for @podcastErrEpisodeTooLarge.
+  ///
+  /// In it, this message translates to:
+  /// **'Episodio troppo grande o spazio libero insufficiente.'**
+  String get podcastErrEpisodeTooLarge;
+
   /// No description provided for @syncTitle.
   ///
   /// In it, this message translates to:

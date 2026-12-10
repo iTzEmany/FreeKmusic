@@ -307,6 +307,7 @@ class YtDlpProcessService implements YoutubeService {
       '-J',
       '--no-warnings',
       if (isUrl) '--no-playlist' else '--flat-playlist',
+      '--',
       isUrl ? q : 'ytsearch10:$q',
     ];
     final r = await _runSearch(args);
@@ -329,6 +330,7 @@ class YtDlpProcessService implements YoutubeService {
       '--flat-playlist',
       '--playlist-items',
       '1-$limit',
+      '--',
       url,
     ], timeout: const Duration(seconds: 120));
     if (r.code != 0) throw await _explain(r.err);
@@ -351,6 +353,7 @@ class YtDlpProcessService implements YoutubeService {
       '--playlist-items',
       '1-$limit',
       ...await _jsArgs(),
+      '--',
       youtubeMusicSearchUri(q).toString(),
     ]);
     if (r.code != 0) throw await _explain(r.err);
@@ -374,6 +377,7 @@ class YtDlpProcessService implements YoutubeService {
       '--playlist-items',
       '1-$limit',
       ...await _jsArgs(),
+      '--',
       youtubeMusicAlbumsUri(q).toString(),
     ]);
     if (r.code != 0) throw await _explain(r.err);
@@ -395,6 +399,7 @@ class YtDlpProcessService implements YoutubeService {
       '--playlist-items',
       '1-80',
       ...await _jsArgs(),
+      '--',
       albumLink,
     ]);
     if (r.code != 0) throw await _explain(r.err);
