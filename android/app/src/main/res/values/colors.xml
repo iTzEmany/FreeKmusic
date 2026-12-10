@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#121026</color>
+    <!-- Splash: the theme's bg token (cc_colors.dart), light and night -->
+    <color name="splash_bg">#FAF8FD</color>
 </resources>
