@@ -104,6 +104,7 @@ jobs:
           echo "$h  $d/libsqlite3.so" | sha256sum -c -
       # Opt-in live tests skip themselves (they need CODECORE_LIVE=1).
       - if: steps.scope.outputs.docs != 'true'
+        shell: bash # -eo pipefail: a red flutter test must not hide behind tee's exit code
         run: flutter test --reporter expanded 2>&1 | tee flutter-test.log
       - if: always() && steps.scope.outputs.docs != 'true'
         run: bash scripts/report_retries.sh flutter-test.log
