@@ -1,5 +1,4 @@
 import '../../../core/text_utils.dart';
-import 'innertube_client.dart' show InnerTubeChanged;
 import 'innertube_json.dart';
 import '../../../core/online/ytm_artist.dart';
 

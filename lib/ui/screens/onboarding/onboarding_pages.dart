@@ -22,7 +22,9 @@ import '../../../services/scanner/library_scanner.dart' show ScanProgress;
 import '../../theme/tokens.dart';
 import '../../../core/storage_volumes.dart' show sdRootOf;
 import '../../../providers/storage_providers.dart' show sdVolumesProvider;
-import 'onboarding_screen.dart' show onboardingPageCount;
+
+/// The lite build has no streaming, so no «where the music lives» page.
+const onboardingPageCount = kEnableYoutube ? 5 : 4;
 
 class _Page extends StatelessWidget {
   const _Page({

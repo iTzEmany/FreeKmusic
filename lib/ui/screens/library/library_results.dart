@@ -8,7 +8,7 @@ import '../../../data/repositories/library_entries.dart' show LibraryKind;
 import '../../../data/repositories/library_search.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/selection_providers.dart';
-import '../../../providers/database_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;

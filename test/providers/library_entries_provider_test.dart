@@ -3,6 +3,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/smart_playlist_providers.dart';
 import 'package:drift/drift.dart' show Value;

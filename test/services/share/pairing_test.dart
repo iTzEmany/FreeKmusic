@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/lan_client.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/services/share/pairing.dart';
 import 'package:codecore/services/share/pairing_client.dart';

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/app_log.dart';
 import 'discogs_client.dart';
-import '../enrich/enrich_gather.dart' show memoPerTrack;
+import '../enrich/track_memo.dart';
 import '../net/http_client.dart';
 import 'musicbrainz_client.dart';
 import '../search/query_cleaner.dart';

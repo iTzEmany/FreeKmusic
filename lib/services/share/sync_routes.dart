@@ -7,7 +7,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../../data/backup/user_data.dart';
 import '../../data/sync/collection_sync.dart';
-import 'offer_node.dart' show callerFingerprint;
+import 'offer_models.dart' show callerFingerprint;
 import '../../data/sync/playlist_sync.dart';
 import '../../data/sync/tables_sync.dart';
 

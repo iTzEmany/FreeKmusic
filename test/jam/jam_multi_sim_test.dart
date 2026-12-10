@@ -6,6 +6,7 @@ import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/jam/jam_part_feeder.dart';
 import 'package:codecore/services/jam/jam_state.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';

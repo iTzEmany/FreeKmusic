@@ -1,3 +1,5 @@
+import 'package:shelf/shelf.dart' show Request;
+
 import '../../core/text_utils.dart';
 import '../../data/repositories/stream_key.dart' show isStreamKey;
 import '../../data/sync/track_meta.dart';
@@ -182,3 +184,9 @@ class OfferPlaylist {
     return OfferPlaylist(key: key, name: clean, part: part, parts: parts, order: refs, shadow: shadow);
   }
 }
+
+/// Context key: the fingerprint proven by a valid signature.
+const kCallerKey = 'codecore.caller';
+
+/// Who proved they sent [r] (a certificate fingerprint), or null.
+String? callerFingerprint(Request r) => r.context[kCallerKey] as String?;

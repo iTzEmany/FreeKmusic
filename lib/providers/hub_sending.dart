@@ -3,6 +3,7 @@ import '../data/db/app_database.dart' show Track;
 import '../services/share/discovery.dart';
 import '../services/share/lan_client.dart';
 import '../services/share/lan_server.dart' show ShareEntry;
+import '../services/share/offer_node.dart';
 import '../services/share/offers.dart';
 import 'send_outcome.dart';
 

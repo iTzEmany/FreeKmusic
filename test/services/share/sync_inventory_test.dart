@@ -6,6 +6,7 @@ import 'package:codecore/data/repositories/playlist_sync_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/lan_client.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/services/share/sync_client.dart';
 import 'package:codecore/services/share/sync_routes.dart';

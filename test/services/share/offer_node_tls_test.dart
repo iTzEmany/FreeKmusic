@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/lan_server.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/services/share/request_signing.dart';
 import 'package:flutter_test/flutter_test.dart';

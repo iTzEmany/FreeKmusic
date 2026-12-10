@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/track_ops.dart';
-import '../../../providers/database_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/import_providers.dart';
 import '../../../services/import/exportify_reader.dart'
     show CsvTooLargeException;

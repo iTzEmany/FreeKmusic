@@ -39,3 +39,28 @@ class AlbumGrid extends StatelessWidget {
     );
   }
 }
+
+/// Up to this many albums are listed as rows; more become a grid (D-33).
+const albumRowsMax = 4;
+
+/// Few albums as rows, many as a grid.
+class AlbumShelf extends StatelessWidget {
+  const AlbumShelf({super.key, required this.albums, required this.onOpen});
+
+  final List<AlbumSummary> albums;
+  final void Function(AlbumSummary) onOpen;
+
+  @override
+  Widget build(BuildContext context) => albums.length <= albumRowsMax
+      ? Column(
+          children: [
+            for (final a in albums) AlbumRow(album: a, onTap: () => onOpen(a)),
+          ],
+        )
+      : Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: CcDims.margin - CcDims.gap8,
+          ),
+          child: AlbumGrid(albums: albums, shrinkWrap: true, onOpen: onOpen),
+        );
+}

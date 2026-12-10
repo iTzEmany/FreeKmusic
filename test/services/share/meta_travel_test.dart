@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/lan_server.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/data/sync/track_meta.dart';
 import 'package:flutter_test/flutter_test.dart';

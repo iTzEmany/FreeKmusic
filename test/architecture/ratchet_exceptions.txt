@@ -14,7 +14,7 @@
 #   test-raw-delete value = deleteSync/delete(recursive: true) in test/ outside test/support/
 #   cycles-files    value = import edges inside file-level cycles (whole lib/)
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
-cycles-files lib 365
+cycles-files lib 330
 test-fixed-wait test/architecture/ratchet_test.dart 2
 test-fixed-wait test/core/files/atomic_file_test.dart 1
 test-fixed-wait test/core/test_helpers_test.dart 1
@@ -428,7 +428,7 @@ unawaited lib/services/jam/jam_clock.dart 2
 unawaited lib/services/jam/jam_guest.dart 2
 unawaited lib/services/jam/jam_host.dart 1
 unawaited lib/services/jam/jam_output.dart 5
-unawaited lib/services/jam/remote/jam_bridge_host.dart 4
+unawaited lib/services/jam/remote/jam_bridge_host.dart 3
 unawaited lib/services/jam/remote/jam_state_delivery.dart 1
 unawaited lib/services/jam/remote/remote_jam_guest.dart 3
 unawaited lib/services/karaoke/separation_service.dart 9

@@ -5,7 +5,7 @@ import '../../../data/db/app_database.dart';
 import '../catalog/deezer_client.dart';
 import '../catalog/deezer_match.dart';
 import '../catalog/deezer_models.dart';
-import 'enrich_gather.dart' show memoPerTrack;
+import 'track_memo.dart';
 import '../net/http_client.dart';
 import '../catalog/itunes_client.dart';
 import '../search/query_cleaner.dart';

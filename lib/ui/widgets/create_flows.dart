@@ -7,7 +7,6 @@ import '../../providers/playlist_ops.dart';
 import '../../providers/tag_ops.dart';
 import '../screens/import/import_flow.dart';
 import '../screens/playlists/playlist_detail_screen.dart';
-import '../screens/playlists/playlist_picker.dart' show PickedPlaylist;
 import '../../providers/nav_providers.dart';
 import '../shell/shell_nav.dart';
 import 'playlist_sheet.dart';

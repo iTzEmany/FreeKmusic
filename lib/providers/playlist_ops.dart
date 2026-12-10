@@ -28,11 +28,8 @@ class PlaylistOps {
   /// Returns how many were really added (the ones already there are skipped).
   Future<int> addTracks(int playlistId, List<int> trackIds) => _repo.addTracks(playlistId, trackIds);
 
-  /// Sets the cover and refreshes the list.
-  Future<void> setCover(int id, String? key) async {
-    await _repo.setCover(id, key);
-    _ref.invalidate(playlistsProvider);
-  }
+  /// Sets the cover; the caller refreshes `playlistsProvider`.
+  Future<void> setCover(int id, String? key) => _repo.setCover(id, key);
 
   /// Takes the tracks out; [undo] puts them back where they were.
   Future<Future<void> Function()> removeTracks(int playlistId, List<int> trackIds) async {

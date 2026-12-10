@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
 import '../../l10n/l10n_ext.dart';
-import '../../providers/database_providers.dart';
+import '../../providers/playlist_delete_providers.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/playlist_ops.dart';

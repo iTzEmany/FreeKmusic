@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/library_entries.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/database_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/permission_providers.dart';
 import '../../../providers/ui_providers.dart'

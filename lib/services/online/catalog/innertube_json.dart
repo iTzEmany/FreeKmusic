@@ -113,3 +113,26 @@ List<List<Map>> bulletGroups(Object? textNode) {
 /// A group of runs as plain text.
 String groupText(List<Map> group) =>
     group.map((r) => r['text'] as String).join().trim();
+
+/// The answer of a direct search was not what this client knows how to read
+/// (YouTube changed its format, or refused in an unexpected way): the caller
+/// searches with yt-dlp instead.
+class InnerTubeChanged implements Exception {
+  const InnerTubeChanged(this.detail);
+
+  final String detail;
+
+  @override
+  String toString() => 'InnerTubeChanged($detail)';
+}
+
+/// A `browse` answer that is a known «nothing here»: the artist id does not
+/// exist (no content and no header), as opposed to [InnerTubeChanged].
+class ArtistNotFound implements Exception {
+  const ArtistNotFound(this.id);
+
+  final String id;
+
+  @override
+  String toString() => 'ArtistNotFound($id)';
+}

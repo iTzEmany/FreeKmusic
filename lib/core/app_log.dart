@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
-import 'paths.dart';
+import 'app_support_dir.dart';
 
 /// Minimal logger: rotated file (2 x 1 MB), plus the console in debug. Debug
 /// builds keep the file too: what happened during a night's import is read

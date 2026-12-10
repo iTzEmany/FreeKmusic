@@ -9,6 +9,7 @@ import 'package:codecore/services/share/continue_snapshot.dart';
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/discovery.dart';
 import 'package:codecore/services/share/lan_client.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;

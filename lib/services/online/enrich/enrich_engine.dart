@@ -13,6 +13,7 @@ import 'credits_enricher.dart';
 import '../catalog/curiosity_service.dart';
 import 'enrich_commit.dart';
 import 'enrich_gather.dart';
+import 'track_memo.dart';
 import '../../../data/repositories/enrich_parts.dart';
 import 'enrich_writer.dart';
 import '../net/http_client.dart' show RateLimiter;

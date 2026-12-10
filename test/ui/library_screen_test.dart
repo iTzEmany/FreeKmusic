@@ -16,7 +16,7 @@ import 'package:codecore/ui/screens/library/library_shortcuts.dart';
 import 'package:codecore/ui/screens/library/library_island.dart';
 import 'package:codecore/ui/screens/library/library_toolbar.dart';
 import 'package:codecore/providers/ui_providers.dart' show librarySearchRequestProvider;
-import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/providers/settings_providers.dart' show settingsProvider;
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/alpha_scroller.dart' show alphaScrollerMinItems;

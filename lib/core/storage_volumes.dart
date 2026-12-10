@@ -7,8 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app_log.dart';
 import 'platform.dart';
 
-/// Primary shared storage of an Android device.
-const kAndroidPrimaryRoot = '/storage/emulated/0';
+export 'platform.dart' show kAndroidPrimaryRoot;
 
 /// Tests set the app folders of the SD volumes instead of asking path_provider.
 @visibleForTesting

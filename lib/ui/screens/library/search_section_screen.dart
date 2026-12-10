@@ -5,7 +5,7 @@ import '../../../core/constants.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/library_search.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/database_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';

@@ -4,8 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/playlist_sheet.dart';
 
-/// A playlist chosen from the sheet (or created there).
-typedef PickedPlaylist = ({int id, String name});
+export '../../widgets/playlist_sheet.dart' show PickedPlaylist;
 
 /// Asks which playlists to use (several can be ticked), without adding
 /// anything yet. Empty when the sheet is dismissed.

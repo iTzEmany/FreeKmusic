@@ -6,7 +6,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/track_repository.dart';
 import '../catalog/cover_fetcher.dart';
 import 'credits_enricher.dart';
-import 'enrich_gather.dart' show withTrackMemo;
+import 'track_memo.dart';
 import '../../../data/repositories/enrich_parts.dart';
 import 'enrich_writer.dart';
 import 'enrichment_proposal.dart';

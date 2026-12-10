@@ -14,6 +14,7 @@ import 'jam_gate_providers.dart';
 import '../services/share/device_identity.dart';
 import '../services/share/discovery.dart';
 import '../l10n/app_localizations.dart';
+import '../services/share/offer_node.dart';
 import '../services/share/offers.dart';
 import '../services/share/playlist_parts.dart';
 import '../services/share/pairing.dart';

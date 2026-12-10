@@ -8,7 +8,7 @@ import '../catalog/innertube_client.dart';
 import '../../../core/online/yt_types.dart' show YtResult;
 import '../catalog/ytm_song_parser.dart' show YtmSong, ytmMatches;
 import 'metadata_resolver.dart' show ResolvedMeta;
-import 'enrich_gather.dart' show memoPerTrack;
+import 'track_memo.dart';
 import '../net/http_client.dart' show RateLimitedException;
 import '../catalog/musicbrainz_client.dart';
 import '../search/query_cleaner.dart';
