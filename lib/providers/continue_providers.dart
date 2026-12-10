@@ -29,6 +29,7 @@ final continueJamActiveProvider = Provider<bool Function()>((ref) => () => ref.r
 /// How long to wait for the other device, and for the own player to start a queue (a test shortens them).
 final continueTimeoutProvider = Provider<Duration>((ref) => kContinueTimeout);
 final continueApplyTimeoutProvider = Provider<Duration>((ref) => kContinueApplyTimeout);
+final continueBodyTimeoutProvider = Provider<Duration>((ref) => kContinueBodyTimeout);
 final continueClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 /// Period of the suggestion poll (a test shortens it).
 final continuePollPeriodProvider = Provider<Duration>((ref) => kContinuePollPeriod);
@@ -354,7 +355,15 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   /// Step 2 of [takeFrom]: the other side pauses; if it does not confirm, both stay as they were.
   Future<void> _releaseOrRevert(Peer peer, String? pin, PlayerState applied) async {
     try {
-      await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
+      try {
+        await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
+      } on Object catch (e) {
+        // A lost answer is asked once more (the release is idempotent, also on 1.9.0): giving up leaves the
+        // departure's lease alive for nothing. A clear refusal is final.
+        if (e is ContinueException && e.failure != ContinueFailure.unreachable) rethrow;
+        AppLog.w('continue: release not confirmed, asking again', e);
+        await _client.release(peer, pin: pin).timeout(ref.read(continueTimeoutProvider));
+      }
     } on Object {
       // The other side did not confirm: both stay as they were.
       if (identical(_undo, applied)) _undo = _undoAt = null;
@@ -435,7 +444,10 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
     _busy = true;
     _publish();
     try {
-      return await body();
+      return await body().timeout(ref.read(continueBodyTimeoutProvider));
+    } on TimeoutException {
+      _applyGen++; // what the body does when it lands late is stale: it must change nothing (F-1308)
+      rethrow;
     } finally {
       _busy = false;
       _publish();
@@ -483,7 +495,9 @@ class ContinueController extends Notifier<ContinueState> implements ContinueHost
   /// The arrival says it plays now (`/continue/release`): this one pauses and shows «In ascolto su».
   @override
   Future<void> handleRelease(String callerFingerprint) => _exclusive(() async {
+        final gen = _applyGen;
         await _player.pause();
+        if (gen != _applyGen) return; // timed out meanwhile: the sender was told it failed
         final d = ref.read(trustedDevicesProvider).byFingerprint(callerFingerprint);
         if (d == null) return;
         _listeningOnId = d.id;

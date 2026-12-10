@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/data/backup/user_data.dart';
+import 'package:codecore/services/share/continue_limits.dart';
 import 'package:codecore/services/share/continue_leases.dart';
 import 'package:codecore/services/share/continue_routes.dart';
 import 'package:codecore/services/share/continue_snapshot.dart';
@@ -302,7 +303,7 @@ void main() {
       expect((await get('/$lease/file/0', token: 'nope')).status, 403);
       expect((await get('/$lease/file/0')).status, 403);
       expect((await get('/other/file/0', token: secret)).status, 403);
-      now = now.add(const Duration(hours: 12, seconds: 1));
+      now = now.add(kContinueLeaseTtl + const Duration(seconds: 1));
       expect((await get('/$lease/file/0', token: secret)).status, 403);
     });
 

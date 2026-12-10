@@ -9,7 +9,7 @@ Decisioni: D-860 «Refactor «audit-completo»: cosa non si tocca» (Jam e Conti
 Codice: `lib/services/share/continue_leases.dart`, `continue_routes.dart`, `lib/providers/continue_*`, `lib/services/jam/remote/{jam_bridge,mqtt_link}.dart`, `remote_jam_guest.dart`. Area: `../architettura/sync-backup-jam.md`. Revisione di fase: reviewer ad alto sforzo (protocollo Jam).
 
 ## Task
-- [ ] 212.1 «Continua qui»: timeout, rilascio, lease (F-1308, F-1309, F-1310, F-1311)
+- [x] 212.1 «Continua qui»: timeout, rilascio, lease (F-1308, F-1309, F-1310, F-1311)
   - File: `continue_routes.dart`/controller (timeout 20 s che ferma il corpo del passaggio, non solo il flag `busy`), `/release` con ritentativo e scadenza breve del lease (oggi fino a 12 h), `ContinueLeases` (tabella senza `peerId` riusata o sostituita; `revoke*` chiamano `onRevoked` solo se hanno tolto qualcosa), test `test/services/share/continue_leases_test.dart`, `continue_routes_test.dart`.
   - Passi: un test che riproduce ciascun difetto (rosso) e la correzione, un commit per difetto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/share test/providers/continue_controller_test.dart test/services/share/wire_continue_snapshot_test.dart` + `flutter analyze`

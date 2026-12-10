@@ -53,6 +53,7 @@ class FakePlayer implements ContinuePlayer {
   PlayerState st;
   Future<void>? writeGate, resolveGate;
   bool throwOnWrite = false, throwOnPause = false, hangWrites = false;
+  Future<void>? pauseGate;
   final Map<String, int> have;
   bool network;
   final refs = <int, TrackRef>{};
@@ -130,6 +131,8 @@ class FakePlayer implements ContinuePlayer {
   Future<void> pause() async {
     log.add('pause');
     if (throwOnPause) throw StateError('engine');
+    final gate = pauseGate;
+    if (gate != null) await gate;
     st = PlayerState(
       ids: st.ids, index: st.index, position: st.position, playing: false, userAhead: st.userAhead,
       shuffle: st.shuffle, repeat: st.repeat, context: st.context, volume: st.volume,
@@ -156,7 +159,7 @@ class FakeClient implements ContinueClient {
   final taken = <ContinueSnapshot>[];
   final pins = <String?>[];
   final lanAsked = <bool>[];
-  int released = 0, nowCalls = 0, capableCalls = 0;
+  int released = 0, nowCalls = 0, capableCalls = 0, releaseCalls = 0, releaseFailures = 0;
   Future<void>? nowGate;
   String? keyOverride;
 
@@ -195,6 +198,11 @@ class FakeClient implements ContinueClient {
   @override
   Future<void> release(Peer peer, {String? pin}) async {
     await releaseGate;
+    releaseCalls++;
+    if (releaseFailures > 0) {
+      releaseFailures--;
+      throw const ContinueException(ContinueFailure.unreachable);
+    }
     _check(failRelease ?? fail);
     released++;
   }
@@ -246,6 +254,7 @@ void main() {
       isPlayingProvider.overrideWith((ref) => playing.stream),
       continueTimeoutProvider.overrideWithValue(const Duration(milliseconds: 200)),
       continueApplyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 100)),
+      continueBodyTimeoutProvider.overrideWithValue(const Duration(milliseconds: 500)),
     ]);
     addTearDown(c.dispose);
     c.listen(continueProvider, (_, _) {}); // a provider nobody listens to is paused, with its own listeners
@@ -678,6 +687,32 @@ void main() {
     now = now.add(const Duration(seconds: 9));
     await ctl().undo();
     expect(player.st.ids, [1, 2, 3]);
+  });
+
+  test('F-1308 a release that hangs times out, frees busy, and when it lands late changes nothing', () async {
+    final gate = Completer<void>();
+    player.pauseGate = gate.future;
+    await expectLater(ctl().handleRelease('fp-b').timeout(const Duration(seconds: 2)), throwsA(isA<TimeoutException>()));
+    expect(c.read(continueProvider).busy, isFalse);
+    gate.complete(); // the late pause lands now
+    await Future<void>.delayed(const Duration(milliseconds: 20)); // negative wait: nothing must happen
+    expect(c.read(continueProvider).listeningOnId, isNull);
+    player.pauseGate = null;
+    await ctl().handleRelease('fp-b'); // a new handover works
+    expect(c.read(continueProvider).listeningOnName, 'B');
+  });
+
+  test('F-1309 a lost release is asked again before the arrival gives up', () async {
+    client.remote = remoteSnap();
+    client.releaseFailures = 1;
+    final out = await ctl().takeFrom('b');
+    expect(out.ok, isTrue);
+    expect(client.released, 1);
+    expect(client.releaseCalls, 2);
+    client.releaseFailures = 5; // still lost after the retry: both stay as they were
+    final before = player.st.ids;
+    expect((await ctl().takeFrom('b')).ok, isFalse);
+    expect(player.st.ids, before);
   });
 
   test('R-285 release pauses and shows who listens; resumeHere takes back, or plays the own queue if unreachable', () async {

@@ -17,8 +17,13 @@ const kContinueApplyTimeout = Duration(seconds: 10);
 /// never keeps the device «busy» for good.
 const kContinueServeTimeout = Duration(seconds: 20);
 
-/// How long the file lease of a handover is good for.
-const kContinueLeaseTtl = Duration(hours: 12);
+/// Longest a handover body (take/release) runs on this device, however hung the player is: room for a slow
+/// apply and its put-back ([kContinueApplyTimeout] twice); then busy is freed and a late body changes nothing (F-1308).
+const kContinueBodyTimeout = Duration(seconds: 25);
+
+/// How long the file lease of a handover is good for, counted from the grant and from each file served: a lost
+/// `/release` leaves it alive for minutes, not hours (F-1309).
+const kContinueLeaseTtl = Duration(minutes: 30);
 
 /// How long a granted lease nobody fetched from yet keeps the hub up.
 const kContinueFirstFetch = Duration(minutes: 2);

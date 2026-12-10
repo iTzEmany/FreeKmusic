@@ -49,7 +49,11 @@ class ContinueLeases {
   /// Counts a served file of [id].
   void served(String id) {
     servedCount++;
-    _byId[id]?.served = true;
+    final l = _byId[id];
+    if (l != null) {
+      l.served = true;
+      l.expires = _now().add(ttl); // being fetched from: a lost release must not leave it alive for long (F-1309)
+    }
     onServed?.call(id);
   }
 

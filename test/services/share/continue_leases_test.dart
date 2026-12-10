@@ -30,18 +30,18 @@ void main() {
     expect(leases.lookup(a.id, a.secret, -1).status, 404);
   });
 
-  test('a lease expires after 12 h', () {
+  test('a lease expires after its ttl', () {
     final a = leases.grant(paths: ['/a']);
-    now = now.add(const Duration(hours: 11, minutes: 59));
+    now = now.add(kContinueLeaseTtl - const Duration(minutes: 1));
     expect(leases.lookup(a.id, a.secret, 0).status, 200);
     now = now.add(const Duration(minutes: 2));
     expect(leases.lookup(a.id, a.secret, 0).status, 403);
     expect(leases.isEmpty, isTrue);
   });
 
-  test('an expired lease is dropped by the count alone, and exactly 12 h is expired', () {
+  test('an expired lease is dropped by the count alone, and exactly the ttl is expired', () {
     leases.grant(paths: ['/a']);
-    now = now.add(const Duration(hours: 12) - const Duration(milliseconds: 1));
+    now = now.add(kContinueLeaseTtl - const Duration(milliseconds: 1));
     expect(leases.active, 1);
     now = now.add(const Duration(milliseconds: 1));
     expect(leases.isEmpty, isTrue); // no lookup needed
@@ -70,10 +70,10 @@ void main() {
 
   test('a second grant for the same peer and paths reuses the live lease; the first URL stays valid', () {
     final a = leases.grant(paths: ['/a', null], peerId: 'x');
-    now = now.add(const Duration(hours: 11));
+    now = now.add(const Duration(minutes: 25));
     final b = leases.grant(paths: ['/a', null], peerId: 'x');
     expect((b.id, b.secret), (a.id, a.secret));
-    now = now.add(const Duration(hours: 2)); // past the first expiry, the reuse restarted it
+    now = now.add(const Duration(minutes: 10)); // past the first expiry, the reuse restarted it
     expect(leases.lookup(a.id, a.secret, 0).status, 200);
     expect(leases.active, 1);
   });
@@ -82,7 +82,7 @@ void main() {
     final a = leases.grant(paths: ['/a', '/b'], peerId: 'x');
     expect(leases.grant(paths: ['/a'], peerId: 'x').id, isNot(a.id));
     final b = leases.grant(paths: ['/a'], peerId: 'x');
-    now = now.add(const Duration(hours: 13));
+    now = now.add(const Duration(hours: 1));
     expect(leases.grant(paths: ['/a'], peerId: 'x').id, isNot(b.id));
   });
 
@@ -157,5 +157,16 @@ void main() {
     expect(leases.active, 1);
     expect(leases.lookup(a.id, a.secret, 0).status, 403);
     expect(leases.lookup(other.id, other.secret, 0).status, 200);
+  });
+
+  test('F-1309 the lease is short and each file served pushes it on: a lost release leaves it minutes, not 12 h', () {
+    expect(kContinueLeaseTtl, lessThanOrEqualTo(const Duration(minutes: 30)));
+    final a = leases.grant(paths: ['/a']);
+    now = now.add(kContinueLeaseTtl - const Duration(minutes: 1));
+    leases.served(a.id); // still being fetched from: alive for another ttl
+    now = now.add(kContinueLeaseTtl - const Duration(minutes: 1));
+    expect(leases.lookup(a.id, a.secret, 0).status, 200);
+    now = now.add(const Duration(minutes: 2)); // nothing served for a whole ttl: gone
+    expect(leases.lookup(a.id, a.secret, 0).status, 403);
   });
 }
