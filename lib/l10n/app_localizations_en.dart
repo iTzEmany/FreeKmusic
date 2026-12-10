@@ -3700,6 +3700,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The downloaded file does not match the one in the Release and was deleted.';
 
   @override
+  String get updateSignatureTitle => 'Invalid signature';
+
+  @override
+  String get updateSignatureBody =>
+      'The downloaded file has no valid FreeKmusic signature: it was not installed and was deleted.';
+
+  @override
   String get updateDifferentSignerTitle => 'Different signature';
 
   @override

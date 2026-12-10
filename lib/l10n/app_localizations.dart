@@ -5833,6 +5833,18 @@ abstract class AppLocalizations {
   /// **'Il file scaricato non corrisponde a quello della Release ed è stato cancellato.'**
   String get updateCorruptBody;
 
+  /// No description provided for @updateSignatureTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Firma non valida'**
+  String get updateSignatureTitle;
+
+  /// No description provided for @updateSignatureBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato cancellato.'**
+  String get updateSignatureBody;
+
   /// No description provided for @updateDifferentSignerTitle.
   ///
   /// In it, this message translates to:

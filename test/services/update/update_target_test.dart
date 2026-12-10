@@ -100,4 +100,13 @@ void main() {
       expect(pickUpdateAsset(extra, UpdateTarget(kind: k)), isNull);
     }
   });
+
+  test('.sig assets are never picked as the update itself, whatever their order', () {
+    for (final t in [UpdateKind.windows, UpdateKind.appImage, UpdateKind.linuxZip, UpdateKind.deb, UpdateKind.macos]) {
+      final all = _release('1.2.3');
+      final sigs = [for (final a in all) UpdateAsset(name: '${a.name}.sig', url: a.url, size: 64)];
+      final picked = pickUpdateAsset([...sigs, ...all], UpdateTarget(kind: t));
+      expect(picked!.name.endsWith('.sig'), isFalse, reason: '$t');
+    }
+  });
 }
