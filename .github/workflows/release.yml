@@ -240,6 +240,24 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      # Ed25519 signature of the desktop assets (the app refuses to self-install them without it).
+      - name: Sign desktop assets
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "::warning::UPDATE_SIGNING_KEY is not set: desktop assets are not signed, the app will not install them by itself"
+            exit 0
+          fi
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key"
+          for f in dist/FreeKmusic-Setup-*.exe dist/freekmusic-*-x86_64.AppImage; do
+            [ -f "$f" ] || { echo "::error::asset to sign not found: $f"; exit 1; }
+            openssl pkeyutl -sign -inkey "$key" -rawin -in "$f" -out "$f.sig"
+            [ "$(stat -c %s "$f.sig")" = 64 ] || { echo "::error::bad signature size for $f"; exit 1; }
+          done
       - uses: softprops/action-gh-release@v3
         with:
           files: dist/*
