@@ -17,11 +17,14 @@ for dir in third_party/*; do
   [ -d "$basedir" ] || { echo "FAIL $pkg: base $base not in the pub cache"; fail=1; continue; }
   # File-list bullets only: "- `path`, `path2`: why" -> the backticked tokens before the first ": ".
   listed=$(grep '^- `' "$notes" | sed 's/: .*//' | grep -o '`[^`]*`' | tr -d '`')
-  # Build artifacts and generated trees are not modifications.
+  # Build artifacts, generated trees and empty directories are not modifications.
   while IFS= read -r line; do
     case "$line" in
       "Files "*" differ") f=${line#* and }; f=${f% differ}; f=${f#$dir/} ;;
-      "Only in "*) f=${line#Only in }; f=${f%%: *}/${f#*: }; f=${f#$dir/}; f=${f#$basedir/} ;;
+      "Only in "*) f=${line#Only in }; f=${f%%: *}/${f#*: }
+        # A directory with no file inside is not a difference: git does not track empty dirs.
+        [ -d "$f" ] && [ -z "$(find "$f" -type f -print -quit)" ] && continue
+        f=${f#$dir/}; f=${f#$basedir/} ;;
       *) continue ;;
     esac
     ok=0; [ "$f" = MODIFICHE.md ] && continue
