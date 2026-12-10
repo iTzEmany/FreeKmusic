@@ -66,7 +66,13 @@ void main() {
   String url(String path) =>
       'http://${server.address.host}:${server.port}$path';
 
-  EpisodeDownloader build({TagReader? tags}) => EpisodeDownloader(
+  EpisodeDownloader build({
+    TagReader? tags,
+    int maxEpisodeBytes = 1 << 30,
+    int? free,
+  }) => EpisodeDownloader(
+    maxEpisodeBytes: maxEpisodeBytes,
+    freeSpace: (_) async => free,
     repo: repo,
     tracks: tracks, trackWrites: TrackWriteRepository(db),
     tags: tags ?? _Tags(),
@@ -186,6 +192,42 @@ void main() {
       expect(progress.last, (3000, 3000));
     },
   );
+
+  Future<void> expectRefused(EpisodeDownloader d) async {
+    await expectLater(
+      d.download(episodeId),
+      throwsA(
+        isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge),
+      ),
+    );
+    final files = Directory(base).existsSync()
+        ? Directory(base).listSync(recursive: true).whereType<File>()
+        : const <File>[];
+    expect(files, isEmpty);
+    expect((await repo.episodeById(episodeId))!.trackId, isNull);
+  }
+
+  test('a declared size over the cap is refused, nothing is written', () async {
+    await expectRefused(build(maxEpisodeBytes: 1000));
+  });
+
+  test('not enough free space (minus the margin) refuses the episode', () async {
+    await expectRefused(build(free: 3000));
+  });
+
+  test('a body with no length that outgrows the cap is cut and removed', () async {
+    final id = await addEpisode('guid-2', url('/noext'), mime: 'audio/mp4');
+    await expectLater(
+      build(maxEpisodeBytes: 1000).download(id),
+      throwsA(
+        isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.episodeTooLarge),
+      ),
+    );
+    expect(
+      Directory(base).listSync(recursive: true).whereType<File>(),
+      isEmpty,
+    );
+  });
 
   test(
     'unsubscribing during the download leaves no file, no row and returns null',

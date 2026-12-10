@@ -16,7 +16,9 @@ import '../../data/repositories/podcast_repository.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/repositories/track_repository.dart';
 import '../covers/cover_store.dart';
+import '../memory/disk_space.dart';
 import '../online/net/http_client.dart';
+import '../stream/stream_cache.dart' show StreamCache;
 import '../online/ytdlp/yt_dlp_args.dart'
     show downloadExtensions, podcastAudioSelector;
 import '../online/ytdlp/youtube_service.dart';
@@ -47,7 +49,10 @@ class EpisodeDownloader {
     Dio? dio,
     this.readTagsInIsolate = true,
     this.youtube,
-  }) : _dio =
+    this.maxEpisodeBytes = 2 * 1024 * 1024 * 1024,
+    Future<int?> Function(String dir)? freeSpace,
+  }) : _freeSpace = freeSpace ?? _freeOf,
+       _dio =
            dio ??
            newDio(
              connect: const Duration(seconds: 15),
@@ -65,6 +70,14 @@ class EpisodeDownloader {
   final String baseDir;
   final Dio _dio;
   final bool readTagsInIsolate;
+
+  /// An enclosure bigger than this (declared or actually received) is refused: a feed is not trusted.
+  final int maxEpisodeBytes;
+
+  /// Free bytes where a folder lives; null = unknown (no check).
+  final Future<int?> Function(String dir) _freeSpace;
+
+  static Future<int?> _freeOf(String dir) async => (await diskSpaceOf(dir))?.freeBytes;
 
   /// yt-dlp, for the episodes of YouTube Music shows (audio only).
   final YoutubeService? youtube;
@@ -139,13 +152,22 @@ class EpisodeDownloader {
         int.tryParse(res.headers.value('content-length') ?? '') ??
         episode.sizeBytes ??
         -1;
+    final free = await _freeSpace(dir.path);
+    if (total > maxEpisodeBytes ||
+        (free != null && total > 0 && total > free - StreamCache.freeMargin)) {
+      await body.stream.listen((_) {}).cancel();
+      throw PodcastException(PodcastErrorKind.episodeTooLarge, '$total bytes');
+    }
     var received = 0;
     final sink = pf.file.openWrite();
     try {
       await for (final chunk in body.stream) {
         if (cancel?.isCancelled ?? false) break;
-        sink.add(chunk);
         received += chunk.length;
+        if (received > maxEpisodeBytes) {
+          throw const PodcastException(PodcastErrorKind.episodeTooLarge, 'over the limit');
+        }
+        sink.add(chunk);
         onProgress?.call(received, total);
       }
       await sink.flush();
@@ -155,6 +177,10 @@ class EpisodeDownloader {
       if (CancelToken.isCancel(e)) return null;
       AppLog.w('episode download failed: ${episode.audioUrl}', e, st);
       throw PodcastException(PodcastErrorKind.network, e.message);
+    } on PodcastException {
+      await sink.close();
+      await pf.abort();
+      rethrow;
     } on Object catch (e, st) {
       await sink.close();
       await pf.abort();

@@ -81,6 +81,9 @@ enum PodcastErrorKind {
 
   /// The episode is in a format the player does not handle.
   unsupportedFormat,
+
+  /// The episode is over the size limit or does not fit in the free space.
+  episodeTooLarge,
 }
 
 class PodcastException implements Exception {
