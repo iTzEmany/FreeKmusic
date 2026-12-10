@@ -75,7 +75,9 @@ class CoverStore {
       // albums does not wait for them. Only the key waits in line; the
       // picture is read again when its turn comes.
       if (thumbnails != null && bytes.length >= thumbMinBytes) {
-        _thumbs = _thumbs.then((_) => ensureThumb(key));
+        _thumbs = _thumbs.then((_) => ensureThumb(key)).then<void>((_) {}, onError: (Object e, StackTrace st) {
+          AppLog.w('thumbnail of $key failed, going on with the next', e, st);
+        });
       }
       return key;
     } on Object catch (e, st) {

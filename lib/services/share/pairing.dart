@@ -7,7 +7,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
 import 'lan_pin_tls.dart' show constantTimeEquals;
-import 'offer_node.dart' show callerFingerprint;
+import 'offer_models.dart' show callerFingerprint;
 
 export 'lan_pin_tls.dart' show constantTimeEquals;
 

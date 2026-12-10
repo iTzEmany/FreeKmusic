@@ -56,7 +56,7 @@ Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 2; i++) {
     // fixed wait: no observable signal for the db+stat chain
     await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      () => Future<void>.delayed(const Duration(milliseconds: 40)),
     );
     await tester.pump(const Duration(milliseconds: 300));
   }

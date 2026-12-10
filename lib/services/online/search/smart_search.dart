@@ -6,6 +6,8 @@ import '../net/budgeted_call.dart';
 import 'merge_results.dart';
 import 'query_intent.dart';
 import 'query_match.dart';
+import 'smart_search_state.dart';
+export 'smart_search_state.dart';
 import '../net/request_budget.dart';
 import '../net/source_cooldown.dart';
 import '../ytdlp/youtube_service.dart';
@@ -14,116 +16,6 @@ import '../catalog/ytm_album_search.dart' show YtmAlbumHit;
 import '../../../core/online/ytm_artist.dart';
 import '../catalog/ytm_catalog.dart';
 import '../../../core/artist_key.dart';
-
-enum NoticeKind { rateLimited, offline, failed }
-
-/// Why a source gave nothing, for the line above the results.
-class SearchNotice {
-  const SearchNotice(this.source, this.kind);
-
-  final MediaKind source;
-  final NoticeKind kind;
-
-  @override
-  bool operator ==(Object other) =>
-      other is SearchNotice && other.source == source && other.kind == kind;
-
-  @override
-  int get hashCode => Object.hash(source, kind);
-}
-
-/// What the page shows at one moment of a search. Rows already shown keep
-/// their place in the next state: late answers are merged into their row or
-/// added at the end.
-class SmartSearchState {
-  const SmartSearchState({
-    required this.query,
-    this.queryKind = QueryKind.text,
-    this.listingUrl,
-    this.intent = SearchIntent.songs,
-    this.intentKnown = true,
-    this.card,
-    this.best = const [],
-    this.others = const [],
-    this.noneSure = false,
-    this.pending = const {},
-    this.notices = const [],
-    this.artists = const [],
-    this.albums = const [],
-    this.error,
-  });
-
-  /// Every source failed with [error].
-  const SmartSearchState.failed(String query, Object error)
-    : this(query: query, error: error);
-
-  final String query;
-  final QueryKind queryKind;
-
-  /// For [QueryKind.listing]: the playlist or channel to list; nothing is searched.
-  final String? listingUrl;
-  final SearchIntent intent;
-
-  /// [intent] is a real answer (the top card came, or the rows told what the
-  /// card could not), not the default of a page still waiting for it.
-  final bool intentKnown;
-  final TopCard? card;
-
-  /// «Migliori risultati» and «Altri risultati».
-  final List<SmartResult> best, others;
-
-  /// Nothing was sure: [best] holds the top few anyway.
-  final bool noneSure;
-
-  /// Sources that have not answered yet.
-  final Set<MediaKind> pending;
-  final List<SearchNotice> notices;
-
-  /// The «Artisti» and «Album» rows (at most [_rowLimit] each). A bonus: empty
-  /// when their request failed or the budget was used up, never an error.
-  final List<YtmArtistRef> artists;
-  final List<YtmAlbumHit> albums;
-
-  /// Every source failed: the first error ([YtException] for the known ones).
-  final Object? error;
-
-  bool get loading => pending.isNotEmpty;
-
-  /// «Nella tua libreria» and the duplicate filter (D-399, D-400) apply: text
-  /// for a song, and only once the intent is known, so they never come and go.
-  bool get showsLibrary =>
-      queryKind == QueryKind.text && intentKnown && libraryAppliesTo(intent);
-
-  SmartSearchState copyWith({
-    TopCard? card,
-    SearchIntent? intent,
-    bool? intentKnown,
-    List<SmartResult>? best,
-    List<SmartResult>? others,
-    bool? noneSure,
-    Set<MediaKind>? pending,
-    List<SearchNotice>? notices,
-    List<YtmArtistRef>? artists,
-    List<YtmAlbumHit>? albums,
-    Object? error,
-  }) => SmartSearchState(
-    query: query,
-    queryKind: queryKind,
-    listingUrl: listingUrl,
-    intent: intent ?? this.intent,
-    intentKnown: intentKnown ?? this.intentKnown,
-    card: card ?? this.card,
-    best: best ?? this.best,
-    others: others ?? this.others,
-    noneSure: noneSure ?? this.noneSure,
-    pending: pending ?? this.pending,
-    notices: notices ?? this.notices,
-    artists: artists ?? this.artists,
-    albums: albums ?? this.albums,
-    error: error ?? this.error,
-  );
-}
-
 const _resultsPerSource = 10;
 const _rowLimit = 10;
 const _cacheLife = Duration(minutes: 10);
@@ -296,24 +188,9 @@ class _Run {
       }
     }
 
-    final cooldown = engine.cooldown;
-    for (final source in MediaKind.values) {
-      if ((isVideoUrl || videoOnly) && source == MediaKind.ytmSong) continue;
-      if (cooldown.isPaused(source)) {
-        _notices.add(SearchNotice(source, NoticeKind.rateLimited));
-      } else {
-        _asked.add(source);
-      }
-    }
+    _pickSources(isVideoUrl);
     if (_asked.isEmpty) {
-      _emit(
-        SmartSearchState(
-          query: query,
-          queryKind: kind.kind,
-          notices: _notices,
-          error: const YtException(YtErrorKind.rateLimited, 'sources paused'),
-        ),
-      );
+      _emit(_allPaused(kind.kind));
       return;
     }
     _cardAsked = !isVideoUrl && _asked.contains(MediaKind.ytmSong);
@@ -342,6 +219,39 @@ class _Run {
       if (_rowsOpen == 0 && !rowsDone.isCompleted) rowsDone.complete();
     }
 
+    _askSources(settled);
+    _openRows(rowIn, rowsDone);
+    await done.future;
+    if (_cancelled) return;
+    if (!_finish(key)) return;
+    await rowsDone.future;
+    // The page is already saved; the copy with its rows replaces it unless a
+    // row failed (then the page alone stays, and the next read asks again).
+    if (!_cancelled && !_rowsFailed) _store(key);
+  }
+
+  /// Fills [_asked] with the sources not resting; the resting ones become notices.
+  void _pickSources(bool isVideoUrl) {
+    final cooldown = engine.cooldown;
+    for (final source in MediaKind.values) {
+      if ((isVideoUrl || videoOnly) && source == MediaKind.ytmSong) continue;
+      if (cooldown.isPaused(source)) {
+        _notices.add(SearchNotice(source, NoticeKind.rateLimited));
+      } else {
+        _asked.add(source);
+      }
+    }
+  }
+
+  SmartSearchState _allPaused(QueryKind kind) => SmartSearchState(
+    query: query,
+    queryKind: kind,
+    notices: _notices,
+    error: const YtException(YtErrorKind.rateLimited, 'sources paused'),
+  );
+
+  /// Starts one request per asked source (and the top card); each calls [settled] when in.
+  void _askSources(void Function() settled) {
     if (_asked.contains(MediaKind.ytmSong)) {
       unawaited(
         _ask(
@@ -372,6 +282,10 @@ class _Run {
         }),
       );
     }
+  }
+
+  /// Opens the artists/albums rows, or marks them left out; each calls [rowIn] when in.
+  void _openRows(void Function() rowIn, Completer<void> rowsDone) {
     // Both rows or none: artists without albums would look like a result.
     if (_cardAsked && engine.rowsLimiter.tryAcquire(2)) {
       _rowsOpen = 2;
@@ -394,13 +308,6 @@ class _Run {
       }
       rowsDone.complete();
     }
-    await done.future;
-    if (_cancelled) return;
-    if (!_finish(key)) return;
-    await rowsDone.future;
-    // The page is already saved; the copy with its rows replaces it unless a
-    // row failed (then the page alone stays, and the next read asks again).
-    if (!_cancelled && !_rowsFailed) _store(key);
   }
 
   /// A saved page that has no rows: asked again when the budget allows, the

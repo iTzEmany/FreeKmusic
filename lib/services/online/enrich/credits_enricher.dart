@@ -10,7 +10,7 @@ import '../../../core/online/credits.dart';
 import '../catalog/deezer_client.dart';
 import '../catalog/deezer_gw_client.dart';
 import '../catalog/deezer_models.dart';
-import 'enrich_gather.dart' show memoPerTrack;
+import 'track_memo.dart';
 import '../net/http_client.dart' show RateLimitedException;
 import 'metadata_resolver.dart';
 import '../catalog/musicbrainz_client.dart';

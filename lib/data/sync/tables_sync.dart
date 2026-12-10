@@ -3,7 +3,6 @@ import 'dart:convert' show jsonEncode;
 import '../backup/backup_db_reader.dart' show BackupDbData;
 import '../backup/user_data.dart';
 import '../repositories/stream_key.dart' show isStreamKey;
-import 'playlist_sync.dart' show RemotePlaylist;
 
 /// Longest lyrics, synced lyrics or curiosities text read from another device; a longer one is dropped.
 const kMaxTextLength = 100000;
@@ -37,7 +36,7 @@ String refKey(TrackRef r) => jsonEncode(r.toJson());
 
 TrackRef? _ref(Object? j, {required bool stream}) {
   try {
-    final r = RemotePlaylist.parseTrackRef(j);
+    final r = TrackRef.tryParse(j) ?? (throw const FormatException('malformed track'));
     final key = r.streamKey;
     return (key == null ? true : stream && isStreamKey(key)) ? r : null;
   } on FormatException {

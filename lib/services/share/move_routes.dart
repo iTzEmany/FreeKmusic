@@ -11,7 +11,7 @@ import '../../core/app_log.dart';
 import '../../core/files/file_hash.dart';
 import '../net/ranged_file_response.dart';
 import 'move_manifest.dart';
-import 'offer_node.dart' show callerFingerprint;
+import 'offer_models.dart' show callerFingerprint;
 
 /// How long the secret of a move lives at most.
 const kMoveTokenTtl = Duration(hours: 12);

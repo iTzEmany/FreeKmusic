@@ -10,6 +10,7 @@ import 'package:codecore/services/jam/jam_online_adder.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';

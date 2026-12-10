@@ -8,9 +8,6 @@ import '../../../providers/settings_providers.dart';
 import '../../theme/tokens.dart';
 import 'onboarding_pages.dart';
 
-/// The lite build has no streaming, so no «where the music lives» page.
-const onboardingPageCount = kEnableYoutube ? 5 : 4;
-
 /// The guide of the first start: welcome, music folders (and, on Android, the
 /// audio permission), where the music is kept, the online features (off by default), the optional
 /// Spotify sync reminder and what downloads,

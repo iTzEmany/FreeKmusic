@@ -1,7 +1,7 @@
 import 'package:codecore/providers/online_providers.dart' show ytmQuiet;
 import 'package:codecore/core/online/yt_types.dart' show YtException, YtErrorKind;
 import 'package:codecore/services/online/catalog/curiosity_finder.dart';
-import 'package:codecore/services/online/enrich/enrich_gather.dart' show withTrackMemo;
+import 'package:codecore/services/online/enrich/track_memo.dart';
 import 'package:codecore/services/online/catalog/discogs_client.dart';
 import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/online/catalog/musicbrainz_client.dart';

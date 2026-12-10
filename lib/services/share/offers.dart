@@ -10,10 +10,8 @@ import '../../core/app_log.dart';
 import '../net/ranged_file_response.dart';
 import 'lan_server.dart';
 import 'offer_models.dart';
-import 'offer_node.dart' show callerFingerprint;
 
 export 'offer_models.dart';
-export 'offer_node.dart' show OfferNode, callerFingerprint, kCallerKey;
 
 
 const offerTtl = Duration(minutes: 10);

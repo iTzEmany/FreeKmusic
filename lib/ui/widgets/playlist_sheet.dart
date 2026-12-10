@@ -5,16 +5,33 @@ import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/playlist_repository.dart' show PlaylistSummary;
+import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
-import '../../providers/database_providers.dart';
+import '../../providers/playlist_delete_providers.dart';
 import '../../providers/playlist_ops.dart';
-import '../screens/playlists/playlist_dialogs.dart' show addedToPlaylistText;
-import '../screens/playlists/playlist_picker.dart' show PickedPlaylist;
 import '../theme/tokens.dart';
 import 'cc_sheet.dart';
 import 'cc_tile.dart';
 import 'playlist_cover.dart';
 import 'show_msg.dart';
+
+/// What to say after adding [total] tracks of which [added] were new. One
+/// track keeps the short message; several say how many were already there.
+String addedToPlaylistText(
+  AppLocalizations l, {
+  required int total,
+  required int added,
+  required String name,
+}) {
+  final skipped = total - added;
+  if (added == 0) return l.allAlreadyInPlaylist(name);
+  if (total == 1) return l.addedToPlaylist(name);
+  if (skipped == 0) return l.addedToPlaylistMany(added, name);
+  return l.addedToPlaylistSkipped(added, skipped, name);
+}
+
+/// A playlist chosen from the sheet (or created there).
+typedef PickedPlaylist = ({int id, String name});
 
 /// What the user did in the sheet: a playlist picked or created, the playlists
 /// ticked (add and multi-pick modes), or a shortcut.

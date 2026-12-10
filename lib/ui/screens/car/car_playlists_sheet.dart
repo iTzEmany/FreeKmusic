@@ -7,7 +7,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/playlist_repository.dart';
 import '../../../data/repositories/track_repository.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/database_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../widgets/cc_sheet.dart';

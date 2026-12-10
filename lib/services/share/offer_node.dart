@@ -7,6 +7,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
 import 'device_identity.dart';
+import 'offer_models.dart' show kCallerKey;
 import 'offers.dart' show OfferService, isLocalNetworkAddress;
 import 'request_signing.dart';
 
@@ -120,9 +121,3 @@ class OfferNode {
         return inner(r);
       };
 }
-
-/// Context key: the fingerprint proven by a valid signature.
-const kCallerKey = 'codecore.caller';
-
-/// Who proved they sent [r] (a certificate fingerprint), or null.
-String? callerFingerprint(Request r) => r.context[kCallerKey] as String?;

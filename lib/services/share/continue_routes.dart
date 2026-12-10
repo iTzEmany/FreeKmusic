@@ -11,7 +11,7 @@ import 'continue_snapshot.dart';
 import 'discovery.dart' show Peer;
 import 'lan_client.dart';
 import '../net/ranged_file_response.dart';
-import 'offer_node.dart' show callerFingerprint;
+import 'offer_models.dart' show callerFingerprint;
 
 enum ContinueFailure { unreachable, refused, timeout, jam, busy, outdated, nothingPlaying, notRestored }
 

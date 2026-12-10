@@ -8,6 +8,7 @@ import 'package:codecore/services/share/lan_client.dart';
 import 'package:codecore/services/share/move_client.dart';
 import 'package:codecore/services/share/move_manifest.dart';
 import 'package:codecore/services/share/move_routes.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/services/share/pairing.dart';
 import 'package:codecore/services/share/pairing_client.dart';

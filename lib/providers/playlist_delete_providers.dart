@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../data/playlist_ref.dart';
+import '../data/repositories/playlist_repository.dart' show PlaylistSummary;
+import 'database_providers.dart' show playlistRepositoryProvider;
 import 'playlist_ops.dart';
 import 'settings_providers.dart';
 
@@ -88,3 +90,12 @@ class PendingPlaylistDeletes extends Notifier<Set<PlaylistRef>> {
 final pendingPlaylistDeletesProvider = NotifierProvider<PendingPlaylistDeletes, Set<PlaylistRef>>(
   PendingPlaylistDeletes.new,
 );
+
+/// Every list reads this: playlists waiting out their «Annulla» are left out (R102).
+final playlistsProvider = StreamProvider<List<PlaylistSummary>>((ref) {
+  final pending = ref.watch(pendingPlaylistDeletesProvider);
+  return ref.watch(playlistRepositoryProvider).watchAll().map((all) => [
+    for (final p in all)
+      if (!pending.contains(PlaylistRef(PlaylistKind.normal, p.playlist.id))) p,
+  ]);
+});

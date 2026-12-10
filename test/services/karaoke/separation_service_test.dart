@@ -432,6 +432,58 @@ void main() {
       expect(modelsDir().existsSync(), isFalse);
     });
 
+    // F-123: a request that starts while the delete waits for the stopped job must not bring the models back.
+    test('a request started while a delete waits for the running job is stopped too', () async {
+      final s = withModels();
+      await s.downloadModels();
+      await s.request('karaoke:k0', '/in.mp3'); // run 1
+      sep.gate2 = Completer<void>(); // run 2 ignores the cancel until released
+      final job1 = s.request('karaoke:k1', '/in.mp3');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final d = s.deleteModels();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final job2 = s.request('karaoke:k2', '/in.mp3');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      sep.gate2!.complete();
+      await d;
+      await job1;
+      await job2;
+      expect(modelsDir().existsSync(), isFalse);
+      expect(s.stateOf('karaoke:k2').phase, isNot(SeparationPhase.ready));
+      expect(sep.runs, 2);
+      expect(s.busy, isFalse);
+    });
+
+    // F-123 residual: a request still inside its cache lookups (no _activeKey yet) is invisible to a delete.
+    test('a request still in its cache lookups when the delete starts is stopped too', () async {
+      final gated = _GatedCache(Directory(p.join(root.path, 'gcache')));
+      await gated.open();
+      final s = SeparationService(
+        cache: gated,
+        separator: sep,
+        modelsRoot: () async => root,
+        models: hashes,
+        download: (url, dest, token, onProgress) async {
+          downloads++;
+          File(dest).writeAsStringSync('model:${url.split('/').last}');
+        },
+      );
+      await s.downloadModels();
+      downloads = 0;
+      gated.gate = Completer<void>();
+      final job = s.request('karaoke:k', '/in.mp3');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final d = s.deleteModels();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      gated.gate!.complete();
+      await d;
+      await job;
+      expect(modelsDir().existsSync(), isFalse);
+      expect(downloads, 0);
+      expect(sep.runs, 0);
+      expect(s.busy, isFalse);
+    });
+
     test('a delete that cannot remove the files throws', () async {
       final s = withModels();
       await s.downloadModels();
@@ -441,4 +493,16 @@ void main() {
       expect(modelsDir().existsSync(), isTrue);
     }, skip: Platform.isWindows ? 'chmod does not make a folder read-only on Windows' : false);
   });
+}
+
+/// A cache whose lookups wait for [gate] (when set).
+class _GatedCache extends StreamCache {
+  _GatedCache(super.dir) : super(freeSpace: () async => null);
+  Completer<void>? gate;
+
+  @override
+  Future<File?> fileFor(String key) async {
+    if (gate != null) await gate!.future;
+    return super.fileFor(key);
+  }
 }

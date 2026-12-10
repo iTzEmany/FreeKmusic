@@ -5,34 +5,13 @@ import 'package:dio/dio.dart';
 import '../../net/http_factory.dart';
 import '../../../core/app_log.dart';
 import '../../../core/text_utils.dart';
+import '../../../core/online/yt_types.dart';
 import 'innertube_json.dart';
 import 'ytm_lyrics_parser.dart';
 import 'ytm_song_parser.dart';
 import 'ytm_radio_parser.dart';
 
-import '../../../core/online/yt_types.dart';
-/// The answer of a direct search was not what this client knows how to read
-/// (YouTube changed its format, or refused in an unexpected way): the caller
-/// searches with yt-dlp instead.
-class InnerTubeChanged implements Exception {
-  const InnerTubeChanged(this.detail);
-
-  final String detail;
-
-  @override
-  String toString() => 'InnerTubeChanged($detail)';
-}
-
-/// A `browse` answer that is a known «nothing here»: the artist id does not
-/// exist (no content and no header), as opposed to [InnerTubeChanged].
-class ArtistNotFound implements Exception {
-  const ArtistNotFound(this.id);
-
-  final String id;
-
-  @override
-  String toString() => 'ArtistNotFound($id)';
-}
+export 'innertube_json.dart' show InnerTubeChanged, ArtistNotFound;
 
 /// The search endpoint of YouTube's own pages (InnerTube, the same one yt-dlp
 /// and NewPipe call). One request answers in about half a second, where

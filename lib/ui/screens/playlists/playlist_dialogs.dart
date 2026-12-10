@@ -2,27 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../widgets/confirm.dart' show showUndoSnack;
 import '../../widgets/playlist_sheet.dart';
 import '../../widgets/prompt_name.dart';
 
-/// What to say after adding [total] tracks of which [added] were new. One
-/// track keeps the short message; several say how many were already there.
-String addedToPlaylistText(
-  AppLocalizations l, {
-  required int total,
-  required int added,
-  required String name,
-}) {
-  final skipped = total - added;
-  if (added == 0) return l.allAlreadyInPlaylist(name);
-  if (total == 1) return l.addedToPlaylist(name);
-  if (skipped == 0) return l.addedToPlaylistMany(added, name);
-  return l.addedToPlaylistSkipped(added, skipped, name);
-}
+export '../../widgets/playlist_sheet.dart' show addedToPlaylistText;
 
 /// Bottom sheet to add tracks to an existing or a new playlist (the shared
 /// [showPlaylistSheet]). Resolves to true when they were added.

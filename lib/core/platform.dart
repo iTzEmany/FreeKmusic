@@ -5,7 +5,9 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app_log.dart';
-import 'storage_volumes.dart' show kAndroidPrimaryRoot;
+
+/// Primary shared storage of an Android device.
+const kAndroidPrimaryRoot = '/storage/emulated/0';
 
 /// Tests set it to true to exercise the Android path on a Linux host.
 @visibleForTesting

@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/release_repository.dart' show RecentRelease;
 import '../../../data/repositories/track_repository.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/database_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/smart_playlist_providers.dart' show smartPlaylistsProvider;
 import '../../../providers/library_providers.dart';
 import '../../../providers/memory_providers.dart';

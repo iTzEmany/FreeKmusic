@@ -18,7 +18,7 @@ import '../../../core/constants.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart';
 import '../../../providers/cover_ops.dart';
-import '../../widgets/album_card.dart';
+import '../../widgets/album_grid.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/cover_picker_sheet.dart';
 import '../../widgets/artist_avatar.dart';

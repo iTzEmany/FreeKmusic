@@ -8,7 +8,7 @@ import '../../../data/repositories/playlist_repository.dart'
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_ops.dart';
 import '../../../providers/exportify_providers.dart';
-import '../../../providers/database_providers.dart' show playlistsProvider;
+import '../../../providers/playlist_delete_providers.dart' show playlistsProvider;
 import '../../../services/import/exportify_zip.dart';
 import '../../../services/import/imported_playlist.dart';
 import '../../../services/import/import_chain.dart';

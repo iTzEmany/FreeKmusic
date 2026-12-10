@@ -21,7 +21,6 @@ import '../data/repositories/track_repository.dart';
 import '../data/repositories/track_write_repository.dart';
 import 'database_provider.dart';
 export 'database_provider.dart';
-import 'playlist_delete_providers.dart' show PlaylistKind, PlaylistRef, pendingPlaylistDeletesProvider;
 
 final artistInfoRepositoryProvider = Provider<ArtistInfoRepository>(
   (ref) => ArtistInfoRepository(ref.watch(databaseProvider)),
@@ -90,15 +89,6 @@ final playlistRepositoryProvider = Provider<PlaylistRepository>(
 final importRepositoryProvider = Provider<ImportRepository>(
   (ref) => ImportRepository(ref.watch(databaseProvider)),
 );
-
-/// Every list reads this: playlists waiting out their «Annulla» are left out (R102).
-final playlistsProvider = StreamProvider<List<PlaylistSummary>>((ref) {
-  final pending = ref.watch(pendingPlaylistDeletesProvider);
-  return ref.watch(playlistRepositoryProvider).watchAll().map((all) => [
-    for (final p in all)
-      if (!pending.contains(PlaylistRef(PlaylistKind.normal, p.playlist.id))) p,
-  ]);
-});
 
 final playlistTracksProvider = StreamProvider.family<List<Track>, int>(
   (ref, id) => ref.watch(playlistRepositoryProvider).watchTracks(id),

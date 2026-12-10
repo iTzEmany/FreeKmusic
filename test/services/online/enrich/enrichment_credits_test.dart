@@ -10,7 +10,7 @@ import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/services/online/catalog/deezer_client.dart';
 import 'package:codecore/services/online/catalog/deezer_gw_client.dart';
 import 'package:codecore/services/online/enrich/enrich_engine.dart';
-import 'package:codecore/services/online/enrich/enrich_gather.dart' show withTrackMemo;
+import 'package:codecore/services/online/enrich/track_memo.dart';
 import 'package:codecore/services/online/enrich/enrichment_service.dart';
 import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/online/catalog/itunes_client.dart';

@@ -12,6 +12,7 @@ import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/sync/collection_sync.dart';
 import 'package:codecore/services/share/device_identity.dart';
 import 'package:codecore/services/share/lan_client.dart';
+import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/services/share/sync_client.dart';
 import 'package:codecore/services/share/sync_routes.dart';

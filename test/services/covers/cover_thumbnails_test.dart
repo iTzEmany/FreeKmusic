@@ -36,6 +36,17 @@ Future<Size> sizeOf(Uint8List bytes) async {
 /// Big enough to get a thumbnail (the fake encoder does not decode it).
 final _big = Uint8List.fromList(List.generate(CoverStore.thumbMinBytes + 10, (i) => i % 251));
 
+/// Its first thumbnail fails in a way ensureThumb does not catch itself.
+class _FlakyStore extends CoverStore {
+  _FlakyStore(super.dir, {super.thumbnails});
+  int calls = 0;
+  @override
+  Future<bool> ensureThumb(String key) {
+    if (++calls == 1) throw StateError('boom');
+    return super.ensureThumb(key);
+  }
+}
+
 void main() {
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('thumbs'));
@@ -80,6 +91,14 @@ void main() {
     expect(made, 2, reason: 'a replaced cover gets a new thumbnail');
   });
 
+  test('one thumbnail failing does not stop the next ones', () async {
+    final store = _FlakyStore(Directory(p.join(tmp.path, 'c')), thumbnails: (b) async => Uint8List.fromList([1]));
+    await store.saveFromBytes('a', _big, 'image/jpeg');
+    final key = (await store.saveFromBytes('b', _big, 'image/jpeg'))!;
+    await store.thumbnailsDone;
+    expect(File(p.join(store.dir.path, CoverStore.thumbName(key))).existsSync(), isTrue);
+  });
+
   test('the background pass makes only the missing thumbnails and resumes', () async {
     final dir = Directory(p.join(tmp.path, 'c'));
     final plain = CoverStore(dir);
@@ -97,6 +116,33 @@ void main() {
     expect(listed, hasLength(4));
     expect(listed[CoverStore.coverKeyFor('tiny')]!.thumb, isNull);
     expect(listed.values.where((f) => f.thumb != null), hasLength(3));
+  });
+
+  test('an encoder that throws costs only its own thumbnail', () async {
+    final dir = Directory(p.join(tmp.path, 'c'));
+    final plain = CoverStore(dir);
+    for (final a in ['x', 'y', 'z']) {
+      await plain.saveFromBytes(a, _big, 'image/jpeg');
+    }
+    var calls = 0;
+    final store = CoverStore(dir, thumbnails: (b) async {
+      if (++calls == 1) throw StateError('encoder');
+      return Uint8List.fromList([1]);
+    });
+    expect(await store.fillMissingThumbnails(pause: Duration.zero), 2);
+  });
+
+  test('the size limit is inclusive: thumbMinBytes gets a thumbnail, one byte less does not', () async {
+    Uint8List sized(int n) => Uint8List.fromList(List.generate(n, (i) => i % 251));
+    final store = CoverStore(Directory(p.join(tmp.path, 'c')), thumbnails: (b) async => Uint8List.fromList([1]));
+    final exact = (await store.saveFromBytes('exact', sized(CoverStore.thumbMinBytes), 'image/jpeg'))!;
+    final below = (await store.saveFromBytes('below', sized(CoverStore.thumbMinBytes - 1), 'image/jpeg'))!;
+    await store.thumbnailsDone;
+    expect(File(p.join(store.dir.path, CoverStore.thumbName(exact))).existsSync(), isTrue);
+    expect(File(p.join(store.dir.path, CoverStore.thumbName(below))).existsSync(), isFalse);
+    // The background pass uses the same limit.
+    File(p.join(store.dir.path, CoverStore.thumbName(exact))).deleteSync();
+    expect(await store.fillMissingThumbnails(pause: Duration.zero), 1);
   });
 
   test('the UI index is read once and then follows the changes', () async {

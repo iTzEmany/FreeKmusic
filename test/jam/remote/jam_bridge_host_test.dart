@@ -10,6 +10,7 @@ import 'package:codecore/services/jam/remote/jam_bridge.dart';
 import 'package:codecore/services/jam/remote/jam_bridge_host.dart';
 import 'package:codecore/services/jam/remote/jam_crypto.dart';
 import 'package:codecore/services/jam/remote/jam_protocol.dart';
+import 'package:codecore/services/jam/remote/jam_state_delivery.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -829,6 +830,42 @@ void main() {
       await pumpEventQueue();
       expect(g.of(JamMsg.state).length, n + 1);
       expect(versionOf(g), host.state!.version);
+    });
+
+    // Kills: reset() not clearing the pack token (a new session blocked by the old held pack).
+    test('a new session is not blocked by the old session\'s pack still held', () async {
+      await joined('dev-1');
+      hold();
+      host.apply(const JamCommand.volume(0.3));
+      await pumpEventQueue();
+      await bh.stop();
+      bh.start();
+      await pumpEventQueue();
+      qr = guestProtocol.decodeQr(bh.currentQr()!)!;
+      packFn = packStateOffThread;
+      final g = await joined('dev-2'); // the old pack is NOT released yet
+      final n = g.of(JamMsg.state).length;
+      host.apply(const JamCommand.volume(0.9));
+      await pumpEventQueue();
+      expect(g.of(JamMsg.state).length, n + 1);
+      expect(versionOf(g), host.state!.version);
+      release(0);
+      await pumpEventQueue();
+    });
+
+    // Kills: sealState without its StateError catch (it would escape pump/_deliver).
+    test('sealState on a released channel returns false instead of throwing', () async {
+      final g = await joined('dev-1');
+      final d = JamStateDelivery(
+        host: host,
+        bridge: bridge,
+        pack: (s) async => null,
+        secrets: () => null,
+        members: {},
+        unsent: {},
+      );
+      g.ch.dispose();
+      expect(d.sealState(g.ch, Uint8List(4)), isFalse);
     });
   });
 }

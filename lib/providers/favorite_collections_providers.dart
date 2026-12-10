@@ -8,6 +8,7 @@ import 'library_add_providers.dart' show libraryAdderProvider, savedStreamKeysPr
 import '../data/repositories/library_queries.dart';
 import '../data/repositories/playlist_repository.dart';
 import 'database_providers.dart';
+import 'playlist_delete_providers.dart';
 import 'library_providers.dart';
 import 'settings_providers.dart' show settingsStoreProvider;
 

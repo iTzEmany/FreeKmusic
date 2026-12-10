@@ -11,6 +11,7 @@ import '../services/scanner/library_scanner.dart';
 import '../data/repositories/artist_info_repository.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
+import 'playlist_delete_providers.dart' show playlistsProvider;
 import 'playlist_ops.dart';
 import '../data/repositories/cover_rows_repository.dart';
 
@@ -81,6 +82,7 @@ class CoverOps {
     if (key == null) return false;
     final old = (await _playlists()).where((p) => p.id == playlistId).firstOrNull?.coverKey;
     await _ref.read(playlistOpsProvider).setCover(playlistId, key);
+    _ref.invalidate(playlistsProvider);
     // Playlist covers are never shared with tracks: delete the old file as before.
     if (old != null) await _store.fileFor(old)?.delete();
     return true;

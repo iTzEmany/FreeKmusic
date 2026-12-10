@@ -5,6 +5,7 @@ import 'package:shelf/shelf.dart' show Handler;
 import '../../core/app_log.dart';
 import 'device_identity.dart';
 import 'discovery.dart';
+import 'offer_node.dart';
 import 'offers.dart';
 
 /// What [HubServer.start] brought up; the owner keeps it until it stops it.

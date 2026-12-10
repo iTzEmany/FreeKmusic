@@ -1,4 +1,4 @@
-import 'package:codecore/providers/database_providers.dart' show playlistsProvider;
+import 'package:codecore/providers/playlist_delete_providers.dart' show playlistsProvider;
 import 'package:codecore/providers/import_providers.dart';
 import 'package:codecore/services/import/exportify_zip.dart';
 import 'package:codecore/services/import/import_diff.dart' show ImportDiff;

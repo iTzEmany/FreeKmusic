@@ -59,6 +59,10 @@ void main() {
     expect(rawDeletes('d.deleteSync(recursive: true); d.delete(recursive: true); d.deleteSync();'), 2);
   });
 
+  test('size and build have no exceptions (F-915): the 600/150 rule holds without a list', () {
+    expect([for (final k in listed.keys) if (k.startsWith('size ') || k.startsWith('build ')) k], isEmpty);
+  });
+
   test('every exception line uses a known rule', () {
     const rules = {'layer', 'cycles-files', 'cycles-folders', 'size', 'build', 'mute-catch', 'unawaited', 'prefs', 'test-fixed-wait', 'test-raw-delete'};
     expect([for (final k in listed.keys) if (!rules.contains(k.split(' ').first)) k], isEmpty);

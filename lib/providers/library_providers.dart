@@ -36,6 +36,7 @@ import '../services/library/track_file_sync.dart';
 import '../core/paths.dart';
 import 'credits_providers.dart' show searchCreditedProvider;
 import 'database_providers.dart';
+import 'playlist_delete_providers.dart';
 import 'smart_playlist_providers.dart';
 import 'settings_providers.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;

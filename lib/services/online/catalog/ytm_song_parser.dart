@@ -4,7 +4,6 @@ library;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-import 'innertube_client.dart' show InnerTubeChanged;
 import 'innertube_json.dart';
 
 class YtmSong {

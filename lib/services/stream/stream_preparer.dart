@@ -10,74 +10,16 @@ import '../online/search/query_cleaner.dart';
 import '../online/ytdlp/youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import 'stream_cache.dart';
+import 'stream_job.dart';
+
+export 'stream_job.dart' show StreamPhase, StreamItem, StreamStart;
 import '../../data/repositories/stream_key.dart';
 import '../../data/repositories/stream_row_repository.dart';
 
-enum StreamPhase { queued, downloading, ready, failed }
-
-/// A queue entry that can be streamed: its cache key and what to download.
-class StreamItem {
-  const StreamItem(this.key, this.result, {this.pos});
-  final String key;
-  final YtResult result;
-
-  /// Position in the player's queue counted from the current track (0); null: its place in the list given.
-  final int? pos;
-}
-
-/// Where a streamed track starts from: the cached [file] or the stream [url]
-/// (with the [headers] to open it with). Exactly one of the two is set.
-class StreamStart {
-  const StreamStart.file(File this.file) : url = null, headers = const {};
-  const StreamStart.url(Uri this.url, this.headers) : file = null;
-  final File? file;
-  final Uri? url;
-  final Map<String, String> headers;
-}
-
-class _Job {
-  _Job(this.key, this.result) {
-    done.future.ignore(); // the error reaches ready() callers only
-  }
-  final String key;
-  final YtResult result;
-  final done = Completer<File>();
-  var phase = StreamPhase.queued;
-
-  /// A `ready()` caller waits for it: runs first, even out of the queue window.
-  var requested = false;
-
-  /// Callers that keep the job requested for good (`ready`, `start`), and callers
-  /// that only wait for the address (`keep: false`). The job goes back to being a
-  /// prefetch once the second kind is all done and the first kind is absent.
-  var keepers = 0, soft = 0;
-
-  /// Token of the running attempt; cancelled on timeout, on leaving the queue, on dispose.
-  CancelToken? cancel;
-  var dropped = false;
-
-  /// The restart of the running attempt was asked for: its failure is not a failed attempt.
-  var restarting = false;
-
-  /// Age-gated video: the YouTube Music track downloaded in its place (tried once).
-  YtResult? substitute;
-  var ageTried = false;
-
-  /// Last stream address of the running attempt, its headers and when it expires.
-  Uri? streamUrl;
-  Map<String, String> headers = const {};
-  DateTime? urlExpires;
-
-  /// Completed (and replaced) each time an address arrives: wakes who waits for it.
-  var urlWake = Completer<void>();
-
-  /// Timings of the last attempt (ms from the start of `_download`); null = not reached.
-  DateTime? t0;
-  int? spawn, urlMs, downloaded, post, cached;
-  var attempt = 0;
-}
-
 const _offline = 'no network';
+
+/// What [StreamPreparer._afterFailure] decided: retry, retry without counting, give up, or forget the job.
+enum _Next { retry, again, stop, forget }
 
 /// Downloads the queue's online tracks into the [StreamCache] ahead of the
 /// player (at most [maxParallel] at once, queue order, one per key).
@@ -169,11 +111,11 @@ class StreamPreparer {
   final phases = ValueNotifier<Map<String, StreamPhase>>({});
 
   var _queue = <StreamItem>[];
-  final _jobs = <String, _Job>{};
+  final _jobs = <String, StreamJob>{};
   final _pinned = <String>{};
   var _tmpSeq = 0;
   var _active = 0;
-  final _yielding = <_Job>{};
+  final _yielding = <StreamJob>{};
   var _pumping = false, _again = false, _disposed = false;
   Timer? _resume;
   DateTime? _pausedUntil;
@@ -309,11 +251,11 @@ class StreamPreparer {
   }
 
   /// The job of [key] (new if absent or failed), marked as requested.
-  _Job _job(String key, YtResult r, {bool keep = true}) {
+  StreamJob _job(String key, YtResult r, {bool keep = true}) {
     if (_disposed) throw StateError('disposed');
     var job = _jobs[key];
     if (job == null || job.phase == StreamPhase.failed) {
-      job = _jobs[key] = _Job(key, r);
+      job = _jobs[key] = StreamJob(key, r);
     }
     job.requested = true;
     keep ? job.keepers++ : job.soft++;
@@ -322,17 +264,14 @@ class StreamPreparer {
   }
 
   /// A `keep: false` caller got its answer: back to a prefetch if nobody else wants the job.
-  void _release(_Job job) {
+  void _release(StreamJob job) {
     if (--job.soft == 0 && job.keepers == 0) job.requested = false;
   }
 
-  /// True while the address is still usable: an address about to expire is no
-  /// use to a player that opens it later.
-  bool _live(_Job job) =>
-      job.streamUrl != null && clock().isBefore(job.urlExpires!.subtract(const Duration(minutes: 1)));
+  bool _live(StreamJob job) => job.isLive(clock());
 
   /// The first of a live address and the file; throws if the job fails first.
-  Future<StreamStart> _firstOf(_Job job) async {
+  Future<StreamStart> _firstOf(StreamJob job) async {
     final file = job.done.future.then<StreamStart?>(StreamStart.file);
     file.ignore(); // an early return must not leave its failure unhandled
     while (true) {
@@ -340,21 +279,6 @@ class StreamPreparer {
       final first = await Future.any([file, job.urlWake.future.then<StreamStart?>((_) => null)]);
       if (first != null) return first;
     }
-  }
-
-  void _onUrl(_Job j, Uri url, Map<String, String> headers) {
-    final now = clock();
-    final expire = int.tryParse(url.queryParameters['expire'] ?? '');
-    j
-      ..streamUrl = url
-      ..headers = headers
-      ..urlExpires = expire != null && expire > 0 && expire <= 8640000000000 // DateTime's range, in s
-          ? DateTime.fromMillisecondsSinceEpoch(expire * 1000)
-          : now.add(const Duration(hours: 5))
-      ..urlMs = now.difference(j.t0!).inMilliseconds;
-    final wake = j.urlWake;
-    j.urlWake = Completer<void>();
-    wake.complete();
   }
 
   void dispose() {
@@ -374,7 +298,7 @@ class StreamPreparer {
     if (!_disposed && phases.value[key] != ph) phases.value = {...phases.value, key: ph};
   }
 
-  void _fail(_Job j, Object error) {
+  void _fail(StreamJob j, Object error) {
     j.phase = StreamPhase.failed;
     _setPhase(j.key, StreamPhase.failed);
     if (!j.done.isCompleted) j.done.completeError(error);
@@ -407,7 +331,7 @@ class StreamPreparer {
     if (_disposed) return;
     // Requested jobs first, whatever the network or the pause.
     // Queue order: the current track first, keys outside the queue last.
-    int rank(_Job j) {
+    int rank(StreamJob j) {
       final i = _queue.indexWhere((q) => q.key == j.key);
       return i < 0 ? _queue.length : i;
     }
@@ -436,6 +360,11 @@ class StreamPreparer {
       }
       return;
     }
+    await _prefetchWalk();
+  }
+
+  /// Walks the queue window and starts the prefetches that fit.
+  Future<void> _prefetchWalk() async {
     if (_pausedUntil?.isAfter(DateTime.now()) ?? false) return;
     bool? room;
     var metered = false;
@@ -464,12 +393,12 @@ class StreamPreparer {
         // A prefetch never evicts and can overshoot the limit by up to maxParallel
         // files (trimmed by the next requested put/evict). Room is computed once per pass.
         if (_jobs.containsKey(i.key) || _active >= maxParallel || _disposed) continue;
-        _start(_jobs[i.key] = _Job(i.key, i.result));
+        _start(_jobs[i.key] = StreamJob(i.key, i.result));
       }
     }
   }
 
-  void _start(_Job j) {
+  void _start(StreamJob j) {
     _active++;
     j.phase = StreamPhase.downloading;
     _setPhase(j.key, StreamPhase.downloading);
@@ -485,15 +414,7 @@ class StreamPreparer {
     }
   }
 
-  static bool _networkish(Object e) =>
-      e is TimeoutException || (e is YtException && e.kind == YtErrorKind.network);
-
-  static bool _isRateLimited(Object e) =>
-      e is YtException &&
-      (e.kind == YtErrorKind.rateLimited ||
-          (e.detail ?? '').toLowerCase().contains('http error 403'));
-
-  Future<void> _run(_Job j) async {
+  Future<void> _run(StreamJob j) async {
     File? part;
     Object? error;
     for (var attempt = 1; attempt <= 2 && part == null && !_disposed && !j.dropped; attempt++) {
@@ -508,34 +429,13 @@ class StreamPreparer {
           continue;
         }
         AppLog.w('stream download of ${j.key} ($attempt)', e, st);
-        error = e;
-        if (e is YtException && e.kind == YtErrorKind.network && e.detail == _offline) break; // a retry would wait again
-        // The network is asked only after a failure: no DNS round trip before every download.
-        if (_networkish(e) && !await hasNetwork()) {
-          error = const YtException(YtErrorKind.network, _offline);
-          break;
-        }
-        if (isAgeRestricted(e) && !j.ageTried) {
-          j.ageTried = true;
-          j.substitute = await _ageSubstitute(j.result);
-          if (j.substitute != null) {
-            attempt--; // not a failed attempt: same one, with the substitute
-            continue;
-          }
-        }
-        if (isAgeRestricted(e)) break; // a retry would be refused the same way
-        if (_isRateLimited(e)) {
-          _pausedUntil = DateTime.now().add(cooldown);
-          _resume?.cancel();
-          _resume = Timer(cooldown, _pump);
-          if (!j.requested) {
-            // Prefetch only: forget it, the queue walk picks it up after the pause.
-            final mine = identical(_jobs[j.key], j); // the key may have been re-queued
-            if (mine) _jobs.remove(j.key);
-            if (mine && !_disposed) phases.value = {...phases.value}..remove(j.key);
-            _logTiming(j, 'failed');
-            return _finish();
-          }
+        final (next, err) = await _afterFailure(j, e);
+        error = err;
+        if (next == _Next.stop) break;
+        if (next == _Next.again) attempt--; // not a failed attempt: same one, with the substitute
+        if (next == _Next.forget) {
+          _logTiming(j, 'failed');
+          return _finish();
         }
       }
     }
@@ -573,6 +473,36 @@ class StreamPreparer {
     _finish();
   }
 
+  /// What to do with the failed attempt [e] of [j], and the error to report if it ends there.
+  Future<(_Next, Object)> _afterFailure(StreamJob j, Object e) async {
+    if (e is YtException && e.kind == YtErrorKind.network && e.detail == _offline) return (_Next.stop, e); // a retry would wait again
+    // The network is asked only after a failure: no DNS round trip before every download.
+    if (isNetworkish(e) && !await hasNetwork()) {
+      return (_Next.stop, const YtException(YtErrorKind.network, _offline));
+    }
+    if (isAgeRestricted(e)) {
+      if (!j.ageTried) {
+        j.ageTried = true;
+        j.substitute = await _ageSubstitute(j.result);
+        if (j.substitute != null) return (_Next.again, e);
+      }
+      return (_Next.stop, e); // a retry would be refused the same way
+    }
+    if (isRateLimited(e)) {
+      _pausedUntil = DateTime.now().add(cooldown);
+      _resume?.cancel();
+      _resume = Timer(cooldown, _pump);
+      if (!j.requested) {
+        // Prefetch only: forget it, the queue walk picks it up after the pause.
+        final mine = identical(_jobs[j.key], j); // the key may have been re-queued
+        if (mine) _jobs.remove(j.key);
+        if (mine && !_disposed) phases.value = {...phases.value}..remove(j.key);
+        return (_Next.forget, e);
+      }
+    }
+    return (_Next.retry, e);
+  }
+
   /// First YouTube Music song other than [r] lasting within 10 s of it (any, if [r] has no length).
   Future<YtResult?> _ageSubstitute(YtResult r) async {
     try {
@@ -590,23 +520,60 @@ class StreamPreparer {
     return null;
   }
 
-  int _ms(_Job j) => clock().difference(j.t0!).inMilliseconds;
+  int _ms(StreamJob j) => clock().difference(j.t0!).inMilliseconds;
 
-  /// One line per job: where the time of a streamed track went.
-  void _logTiming(_Job j, String result) {
-    String v(int? x) => x?.toString() ?? '-';
-    AppLog.i('stream timing key=${j.key} requested=${j.requested ? 1 : 0} attempt=${j.attempt} '
-        'spawn=${v(j.spawn)} url=${v(j.urlMs)} downloaded=${v(j.downloaded)} post=${v(j.post)} cached=${v(j.cached)} result=$result');
-  }
+  void _logTiming(StreamJob j, String result) => AppLog.i(j.timingLine(result));
 
   void _finish() {
     _active--;
     if (!_disposed) _pump();
   }
 
+  /// Runs the downloader on [tmp] under the watchdog (start timeout, then stall timeout) and returns the path it found.
+  Future<String?> _consume(StreamJob j, Directory tmp, CancelToken cancel) async {
+    String? found;
+    var stalled = false, downloaded = false;
+    Timer? dog;
+    void arm(Duration wait) {
+      dog?.cancel();
+      dog = Timer(wait, () {
+        stalled = true;
+        cancel.cancel('attempt stalled'); // the downloader ends its stream on cancel
+      });
+    }
+    arm(startTimeout);
+    try {
+      await for (final e in youtube.download(j.substitute ?? j.result, tmp,
+          cancel: cancel, options: DownloadOptions(emitStreamUrl: true, quality: quality()))) {
+        j.spawn ??= _ms(j);
+        final u = e.streamUrl;
+        if (u != null) j.onUrl(clock(), u, e.headers ?? const {});
+        found = e.path ?? found;
+        if (e.path != null) j.downloaded ??= _ms(j);
+        // 100% reached: yt-dlp is silent while ffmpeg post-processes; only attemptTimeout applies.
+        if (e.total > 0 && e.received >= e.total) downloaded = true;
+        if (downloaded) {
+          j.downloaded ??= _ms(j);
+          dog?.cancel();
+        } else if (e.received > 0 || e.path != null || u == null) {
+          // An address-only event is not download progress: keep startTimeout until real progress.
+          arm(stallTimeout);
+        }
+      }
+    } on Object {
+      if (stalled) throw TimeoutException('download stalled', stallTimeout);
+      rethrow;
+    } finally {
+      dog?.cancel();
+    }
+    if (stalled) throw TimeoutException('download stalled', stallTimeout);
+    j.post = _ms(j);
+    return found;
+  }
+
   /// Downloads into a temp folder inside the cache and returns the file as
   /// `<key>.<ext>.part`, the shape [StreamCache.put] takes.
-  Future<File> _download(_Job j) async {
+  Future<File> _download(StreamJob j) async {
     final name = streamFileName(j.key);
     // A folder and a token per attempt: a hung attempt must not share them with the retry.
     final tmp = Directory(p.join(cache.dir.path, '.dl-$name-${_tmpSeq++}'));
@@ -615,48 +582,8 @@ class StreamPreparer {
     j.spawn = j.urlMs = j.downloaded = j.post = j.cached = null;
     j.streamUrl = null;
     try {
-      String? path;
       // One attempt that hangs counts as a failed attempt.
-      path = await (() async {
-        String? found;
-        var stalled = false, downloaded = false;
-        Timer? dog;
-        void arm(Duration wait) {
-          dog?.cancel();
-          dog = Timer(wait, () {
-            stalled = true;
-            cancel.cancel('attempt stalled'); // the downloader ends its stream on cancel
-          });
-        }
-        arm(startTimeout);
-        try {
-          await for (final e in youtube.download(j.substitute ?? j.result, tmp,
-              cancel: cancel, options: DownloadOptions(emitStreamUrl: true, quality: quality()))) {
-            j.spawn ??= _ms(j);
-            final u = e.streamUrl;
-            if (u != null) _onUrl(j, u, e.headers ?? const {});
-            found = e.path ?? found;
-            if (e.path != null) j.downloaded ??= _ms(j);
-            // 100% reached: yt-dlp is silent while ffmpeg post-processes; only attemptTimeout applies.
-            if (e.total > 0 && e.received >= e.total) downloaded = true;
-            if (downloaded) {
-              j.downloaded ??= _ms(j);
-              dog?.cancel();
-            } else if (e.received > 0 || e.path != null || u == null) {
-              // An address-only event is not download progress: keep startTimeout until real progress.
-              arm(stallTimeout);
-            }
-          }
-        } on Object {
-          if (stalled) throw TimeoutException('download stalled', stallTimeout);
-          rethrow;
-        } finally {
-          dog?.cancel();
-        }
-        if (stalled) throw TimeoutException('download stalled', stallTimeout);
-        j.post = _ms(j);
-        return found;
-      })().timeout(attemptTimeout, onTimeout: () {
+      final path = await _consume(j, tmp, cancel).timeout(attemptTimeout, onTimeout: () {
         cancel.cancel('attempt timed out');
         throw TimeoutException('download attempt', attemptTimeout);
       });

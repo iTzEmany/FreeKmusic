@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart'
-    show ValueListenable, ValueNotifier, listEquals, setEquals;
+    show ValueListenable, ValueNotifier, listEquals;
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
@@ -15,6 +15,9 @@ import '../../core/online/yt_types.dart';
 import '../online/catalog/ytm_radio_parser.dart';
 import '../online/catalog/ytm_radio_service.dart';
 import 'insertion_plan.dart';
+import 'shuffle_plus_types.dart';
+
+export 'shuffle_plus_types.dart';
 import 'radio_gate.dart';
 import 'seed_resolver.dart';
 import 'shuffle_host.dart';
@@ -22,55 +25,10 @@ import 'suggestion_gate.dart';
 import 'suggestion_log.dart';
 import 'suggestion_pool.dart';
 
-/// The user's choices (settings, phase 31.12).
+part 'shuffle_plus_radio_feed.dart';
+
 /// A track counts as heard once it played to within this much of its end (D-497).
 const _heardTail = Duration(seconds: 3);
-
-class ShufflePlusConfig {
-  const ShufflePlusConfig({
-    this.enabled = false,
-    this.every = 4,
-    this.unmeteredOnly = true,
-  });
-
-  final bool enabled;
-
-  /// One suggestion every [every] songs (3 to 10).
-  final int every;
-  final bool unmeteredOnly;
-}
-
-/// Told to the user once.
-enum ShufflePlusNotice { rateLimited, tooManyErrors }
-
-/// What Shuffle+ is still preparing: [incoming] suggestions not queued yet and
-/// the queue ids of the block being enriched.
-class ShufflePlusPending {
-  const ShufflePlusPending({this.incoming = 0, this.enriching = const {}});
-
-  static const none = ShufflePlusPending();
-
-  final int incoming;
-  final Set<int> enriching;
-
-  @override
-  bool operator ==(Object other) =>
-      other is ShufflePlusPending &&
-      other.incoming == incoming &&
-      setEquals(other.enriching, enriching);
-
-  @override
-  int get hashCode => Object.hash(incoming, Object.hashAllUnordered(enriching));
-}
-
-/// The one rule for «Shuffle+ is on»: chosen, shuffle running and no Jam. The
-/// engine adds its own stops (session, source, tool, network) on top; the
-/// placeholder-row provider uses this for UI immediacy only.
-bool plusOn({
-  required bool enabled,
-  required bool shuffle,
-  required bool jam,
-}) => enabled && shuffle && !jam;
 
 /// Puts a song you do not have in the queue every N songs of a shuffled
 /// list. It works from [ShuffleHost] events; every piece of the outside
@@ -153,6 +111,7 @@ class ShufflePlusController {
   final DateTime Function() _now;
   final Random _random;
 
+  late final _feed = _RadioFeed(this);
   final _notices = StreamController<ShufflePlusNotice>.broadcast();
   Stream<ShufflePlusNotice> get notices => _notices.stream;
 
@@ -449,6 +408,42 @@ class ShufflePlusController {
     skip: host.userAhead, source: _source?.toSet(),
   );
 
+  /// Gets the address of [candidate] ready, a failed one replaced by the next (at most [prepareAttempts]).
+  /// Null: none usable (a retry is scheduled), or the engine changed meanwhile.
+  Future<SuggestionCandidate?> _prepared(
+    SuggestionCandidate candidate,
+    List<int>? src,
+  ) async {
+    final prep = prepare;
+    if (prep == null) return candidate;
+    // A failed address is not a playback failure: the next candidate.
+    SuggestionCandidate? c = candidate;
+    var attempts = 0;
+    while (true) {
+      try {
+        await prep(c!.result);
+        break;
+      } on Object catch (e) {
+        AppLog.w('shuffle+ address of ${c!.result.id} not ready: $e');
+        c = ++attempts >= prepareAttempts ? null : await _take();
+        if (c == null) {
+          _retryAt = _now().add(retryAfterError);
+          _wakeAt(_retryAt!);
+          return null;
+        }
+      }
+      if (_disposed || _changedSince(src)) return null;
+    }
+    if (_disposed ||
+        _changedSince(src) ||
+        !config().enabled ||
+        !host.shuffleEnabled ||
+        jamActive()) {
+      return null;
+    }
+    return c;
+  }
+
   /// True when one more was inserted (the plan may have more slots).
   Future<bool> _suggestOne() async {
     await _followCurrent();
@@ -457,38 +452,13 @@ class ShufflePlusController {
     final src = _source;
     var candidate = await _take();
     if (candidate == null) {
-      await _fill();
+      await _feed.fill();
       if (_changedSince(src)) return false;
       candidate = await _take();
     }
     if (candidate == null || _changedSince(src)) return false;
-    final prep = prepare;
-    if (prep != null) {
-      // A failed address is not a playback failure: the next candidate.
-      var attempts = 0;
-      while (true) {
-        try {
-          await prep(candidate!.result);
-          break;
-        } on Object catch (e) {
-          AppLog.w('shuffle+ address of ${candidate!.result.id} not ready: $e');
-          candidate = ++attempts >= prepareAttempts ? null : await _take();
-          if (candidate == null) {
-            _retryAt = _now().add(retryAfterError);
-            _wakeAt(_retryAt!);
-            return false;
-          }
-        }
-        if (_disposed || _changedSince(src)) return false;
-      }
-      if (_disposed ||
-          _changedSince(src) ||
-          !config().enabled ||
-          !host.shuffleEnabled ||
-          jamActive()) {
-        return false;
-      }
-    }
+    candidate = await _prepared(candidate, src);
+    if (candidate == null) return false;
     // The queue may have changed while the radio was asked for.
     await _followCurrent();
     final plan = _plan();
@@ -501,6 +471,14 @@ class ShufflePlusController {
       poke();
       return false;
     }
+    _enqueue(candidate, at);
+    _publish(coming: true);
+    return true;
+  }
+
+  /// Registers [candidate] as ours, logs it and puts it at queue slot [at]; a full block goes to enrichment.
+  void _enqueue(SuggestionCandidate candidate, int at) {
+    final r = candidate.result;
     final id = online.register(
       r,
       seedTitle: candidate.seedTitle,
@@ -526,8 +504,6 @@ class ShufflePlusController {
         poke();
       });
     }
-    _publish(coming: true);
-    return true;
   }
 
   void _resetBlock() {
@@ -578,86 +554,6 @@ class ShufflePlusController {
       filter: filter,
       lastArtists: _lastArtists,
     );
-  }
-
-  /// One radio request, at most once a minute, for the next seed that has no
-  /// page yet (or the next page of one that ran dry).
-  Future<void> _fill() async {
-    final src = _source;
-    final next = gate.nextAsk;
-    if (next != null) {
-      _retryAt = next;
-      _wakeAt(next);
-      return;
-    }
-    try {
-      // Cached by whoever provides it (`libraryIndexProvider`).
-      _library = await loadLibrary();
-      if (_changedSince(src)) return;
-      if (_seeds.isEmpty || _suggestedWithSeeds >= seedsLifetime) _newSeeds();
-      var searches = 0;
-      for (final seed in _seeds) {
-        if (seed.dead) continue;
-        if (!seed.needsPage(pool)) continue;
-        if (seed.videoId == null) {
-          if (searches >= 3) break;
-          searches++;
-          seed.videoId = await resolver.resolve(
-            seed.track,
-            searchOnly: seed.searchOnly,
-          );
-          if (_changedSince(src)) return;
-          if (seed.videoId == null) {
-            seed.dead = true;
-            continue;
-          }
-        }
-        gate.asked();
-        final page = await radio.page(
-          seed.videoId!,
-          continuation: seed.fetched ? pool.continuationOf(seed.key) : null,
-        );
-        if (_changedSince(src)) return;
-        final hasSong = page.items.any(
-          (i) => i.isSeed && i.kind == RadioKind.song,
-        );
-        if (!seed.fetched && !hasSong && !seed.searchOnly && seed.source != null) {
-          // The id was a video clip's: look the song up and ask again later.
-          seed.searchOnly = true;
-          seed.videoId = null;
-          _retryAt =
-              gate.nextAsk ?? _now(); // null: a slow request outlasted the gap
-          _wakeAt(_retryAt!);
-          return;
-        }
-        seed.fetched = true;
-        pool.addPage(seed.key, seed.title, page);
-        return;
-      }
-      // Every seed is dry or unknown: other seeds next time.
-      _seeds = [];
-      _retryAt = _now().add(retryAfterError);
-      _wakeAt(_retryAt!);
-    } on YtException catch (e) {
-      if (e.kind == YtErrorKind.rateLimited) {
-        gate.trip();
-        _wakeAt(gate.pausedUntil!);
-        if (!_rateNoticeShown) {
-          _rateNoticeShown = true;
-          _notices.add(ShufflePlusNotice.rateLimited);
-        }
-      } else {
-        AppLog.w('shuffle+ request failed: $e');
-        _retryAt = _now().add(retryAfterError);
-        _wakeAt(_retryAt!);
-      }
-    }
-  }
-
-  void _newSeeds() {
-    pool.clear();
-    _suggestedWithSeeds = 0;
-    _seeds = chooseMixedSeeds(_sourceTracks, sourceOnline(_source!, online), random: _random);
   }
 }
 
