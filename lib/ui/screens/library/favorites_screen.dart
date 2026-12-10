@@ -60,6 +60,45 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     };
   }
 
+  List<Widget> _albumSlivers(BuildContext context, List<AlbumSummary> albums) {
+    final l = context.l10n;
+    if (albums.isEmpty) return const [];
+    return [
+      SliverToBoxAdapter(child: SectionHeader(l.albums, count: '${albums.length}')),
+      SliverList.builder(
+        itemCount: albums.length,
+        itemBuilder: (_, i) => ListTile(
+          leading: CoverImage(coverKey: albums[i].coverKey, size: 48, radius: CcDims.rGrid),
+          title: Text(albums[i].title ?? l.unknownAlbum, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(albums[i].variousArtists ? l.variousArtists : albums[i].artist ?? l.unknownArtist,
+              maxLines: 1, overflow: TextOverflow.ellipsis),
+          onTap: () => ShellNav.open<void>(context, AlbumDetailScreen(album: albums[i])),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _playlistSlivers(BuildContext context, List<PlaylistSummary> playlists) {
+    final l = context.l10n;
+    if (playlists.isEmpty) return const [];
+    return [
+      SliverToBoxAdapter(child: SectionHeader(l.navPlaylists, count: '${playlists.length}')),
+      SliverList.builder(
+        itemCount: playlists.length,
+        itemBuilder: (_, i) => ListTile(
+          leading: PlaylistCover(
+            size: 48,
+            coverKeys: playlistCoverKeys(playlists[i].playlist.coverKey, [playlists[i].autoCoverKey]),
+            radius: CcDims.rGrid,
+          ),
+          title: Text(l.playlistLabel(playlists[i].playlist.name), maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(l.tracksCount(playlists[i].trackCount)),
+          onTap: () => ShellNav.open<void>(context, PlaylistDetailScreen(playlist: playlists[i].playlist)),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -175,35 +214,8 @@ SliverToBoxAdapter(
           },
         ),
         slivers: [
-          if (albums.isNotEmpty) ...[
-            SliverToBoxAdapter(child: SectionHeader(l.albums, count: '${albums.length}')),
-            SliverList.builder(
-              itemCount: albums.length,
-              itemBuilder: (_, i) => ListTile(
-                leading: CoverImage(coverKey: albums[i].coverKey, size: 48, radius: CcDims.rGrid),
-                title: Text(albums[i].title ?? l.unknownAlbum, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(albums[i].variousArtists ? l.variousArtists : albums[i].artist ?? l.unknownArtist,
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                onTap: () => ShellNav.open<void>(context, AlbumDetailScreen(album: albums[i])),
-              ),
-            ),
-          ],
-          if (playlists.isNotEmpty) ...[
-            SliverToBoxAdapter(child: SectionHeader(l.navPlaylists, count: '${playlists.length}')),
-            SliverList.builder(
-              itemCount: playlists.length,
-              itemBuilder: (_, i) => ListTile(
-                leading: PlaylistCover(
-                  size: 48,
-                  coverKeys: playlistCoverKeys(playlists[i].playlist.coverKey, [playlists[i].autoCoverKey]),
-                  radius: CcDims.rGrid,
-                ),
-                title: Text(l.playlistLabel(playlists[i].playlist.name), maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(l.tracksCount(playlists[i].trackCount)),
-                onTap: () => ShellNav.open<void>(context, PlaylistDetailScreen(playlist: playlists[i].playlist)),
-              ),
-            ),
-          ],
+          ..._albumSlivers(context, albums),
+          ..._playlistSlivers(context, playlists),
           if (list.isNotEmpty && (albums.isNotEmpty || playlists.isNotEmpty))
             SliverToBoxAdapter(child: SectionHeader(l.tracks, count: '${list.length}')),
           SliverAsyncBody(
