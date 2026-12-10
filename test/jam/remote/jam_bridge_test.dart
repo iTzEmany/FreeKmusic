@@ -122,6 +122,23 @@ void main() {
     });
   });
 
+  test('F-1312: a lost connection with every broker down ends unreachable, and up again after', () {
+    fakeAsync((t) {
+      setUp_();
+      bridge.start();
+      t.flushMicrotasks();
+      net[a].goDown();
+      net[b].goDown();
+      t.flushMicrotasks();
+      expect(bridge.status, JamBridgeStatus.retrying, reason: 'one failure is not every broker');
+      t.elapse(const Duration(seconds: 3));
+      expect(seen, [JamBridgeStatus.up, JamBridgeStatus.retrying, JamBridgeStatus.unreachable]);
+      net[a].comeBack();
+      t.elapse(const Duration(seconds: 60));
+      expect(bridge.status, JamBridgeStatus.up);
+    });
+  });
+
   test('when the broker comes back, the subscriptions are redone and retained messages arrive', () {
     fakeAsync((t) {
       setUp_();
@@ -132,7 +149,7 @@ void main() {
       net[a].goDown();
       net[b].goDown();
       t.elapse(const Duration(seconds: 40));
-      expect(bridge.status, JamBridgeStatus.retrying);
+      expect(bridge.status, JamBridgeStatus.unreachable);
       expect(link.subscribed, isEmpty);
       net[b].retained['t/x'] = Uint8List.fromList([1]);
       final got = <Uint8List>[];

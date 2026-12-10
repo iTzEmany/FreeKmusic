@@ -444,8 +444,9 @@ class RemoteJamGuest implements JamGuestLink {
 
   void _refreshLink() {
     final st = _bridge?.status;
-    final l =
-        st == JamBridgeStatus.retrying || st == JamBridgeStatus.unreachable
+    final l = st == JamBridgeStatus.unreachable
+        ? JamLinkState.unreachable
+        : st == JamBridgeStatus.retrying
         ? JamLinkState.reconnecting
         : _silent
         ? JamLinkState.hostSilent

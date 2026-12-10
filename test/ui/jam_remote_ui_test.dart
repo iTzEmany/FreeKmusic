@@ -169,6 +169,7 @@ void main() {
   for (final (link, text) in [
     (JamLinkState.reconnecting, 'Connessione persa, riprovo…'),
     (JamLinkState.hostSilent, 'Host non raggiungibile, riprovo…'),
+    (JamLinkState.unreachable, 'Broker irraggiungibile: controlla la rete o esci dalla Jam'),
   ]) {
     testWidgets('a remote guest with link $link sees «$text»', (t) async {
       final h = await open(t, const JamLinkNotice(), [

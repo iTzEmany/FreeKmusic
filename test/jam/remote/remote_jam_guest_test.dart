@@ -430,6 +430,18 @@ void main() {
     },
   );
 
+  test('F-1312: every broker lost: the guest link goes unreachable, not reconnecting for ever', () async {
+    await joined();
+    final links = <JamLinkState>[];
+    guest.links.listen(links.add);
+    net[a].goDown();
+    net[b].goDown();
+    for (var i = 0; i < 200 && !links.contains(JamLinkState.unreachable); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(links, [JamLinkState.reconnecting, JamLinkState.unreachable]);
+  });
+
   test(
     'broker lost: reconnecting, then SYNC on the next broker, same keys',
     () async {
