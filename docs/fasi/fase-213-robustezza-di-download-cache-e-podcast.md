@@ -19,7 +19,7 @@ Codice: `lib/services/online/ytdlp/download_queue.dart`, `yt_dlp_process_service
   - Passi: test per ciascuno; contatore di `stat` nel test (soglia).
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/stream` + `flutter analyze`
   - Fatto quando: `put` non fa più N `stat`; pin con proprietario.
-- [ ] 213.3 Podcast e radio (F-1319, F-1321, F-1322, F-1323, F-1324)
+- [x] 213.3 Podcast e radio (F-1319, F-1321, F-1322, F-1323, F-1324)
   - File: `episode_downloader.dart` (tetto di dimensione + spazio libero prima di iniziare), `refreshAll` (continua dopo un errore generico), tetto del feed in un solo punto, `radio_browser.dart` (schema `http/https` dell'URL di stream; lista mirror con scadenza e mirror morto saltato in fretta), test.
   - Passi: un test per punto.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/podcast test/services/radio` + `flutter analyze`
