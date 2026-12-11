@@ -12,10 +12,12 @@ import 'package:codecore/services/share/offer_node.dart';
 import 'package:codecore/services/share/offers.dart';
 import 'package:codecore/services/share/pairing.dart';
 import 'package:codecore/services/share/pairing_client.dart';
+import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/temp_dir.dart';
 
 
 /// Two in-memory nodes of the move: B is the old device (real library DB over temp files), A the new one.
@@ -46,7 +48,7 @@ class MoveRig {
 
   static Future<MoveRig> create({bool withMove = true, int? schema, DeviceIdentity? a, DeviceIdentity? b}) async {
     final r = MoveRig._();
-    r.dir = Directory.systemTemp.createTempSync('move-rig');
+    r.dir = tempDir('move-rig');
     Future<DeviceIdentity> id(String n) => DeviceIdentity.loadOrCreate(Directory(p.join(r.dir.path, n)));
     r.idA = a ?? await id('a');
     r.idB = b ?? await id('b');
@@ -146,6 +148,7 @@ class MoveRig {
     await r.nodeB.start();
     r.lan = LanClient(identity: r.idA);
     r.client = MoveClient(Uri.parse('http://127.0.0.1:${r.nodeB.port}'), r.lan, tlsPort: r.nodeB.tlsPort!, pin: r.idB.fingerprint);
+    addTearDown(r.dispose); // LIFO: stops the node and closes the db before the dir (registered above) is deleted
     return r;
   }
 
@@ -185,9 +188,9 @@ class MoveRig {
   var _closed = false;
 
   Future<void> dispose() async {
+    if (_closed) return;
     _closed = true;
     await nodeB.stop();
     await db.close();
-    dir.deleteSync(recursive: true);
   }
 }

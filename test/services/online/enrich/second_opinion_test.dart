@@ -20,6 +20,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import '../../../support/enrich_fakes.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
@@ -104,7 +105,7 @@ void main() {
   late TrackWriteRepository trackWrites;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('so');
+    tmp = tempDir('so_');
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
     trackWrites = TrackWriteRepository(db);
@@ -124,7 +125,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   final albumPage = YtmAlbum(

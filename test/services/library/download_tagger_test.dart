@@ -14,8 +14,8 @@ import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
-import '../../support/delete_dir.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
 // A "file" is a JSON map of its tags; the fake reader and writer share it.
@@ -112,7 +112,7 @@ void main() {
   }
 
   setUp(() {
-    root = Directory.systemTemp.createTempSync('dtag');
+    root = tempDir('dtag_');
     music = Directory(p.join(root.path, 'Music'))..createSync();
     db = AppDatabase(NativeDatabase.memory());
     writer = _Writer();
@@ -129,7 +129,6 @@ void main() {
     tagger.dispose();
     await playingStream.close();
     await db.close();
-    await deleteDirRetrying(root);
   });
 
   // Polls the row, not the file: on Windows reading the file while it is

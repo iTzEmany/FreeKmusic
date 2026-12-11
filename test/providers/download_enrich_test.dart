@@ -114,9 +114,11 @@ void main() {
         ],
       );
       addTearDown(c.dispose);
+      final done = queued ? c.read(downloadEnricherProvider).changes.firstWhere((p) => p.isEmpty) : null;
       afterReceive(c.read, id);
       expect(c.read(downloadEnricherProvider).pending.isNotEmpty, queued);
       expect(tagger.tagged.contains(id), !queued);
+      await done?.timeout(const Duration(seconds: 10));
     }
   });
 }

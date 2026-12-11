@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -94,7 +93,7 @@ void main() {
               (ref) async => DownloadIndex(dlFile),
             ),
             jamCacheDirProvider.overrideWith(
-              (ref) => Directory.systemTemp.createTemp('jam_part_state'),
+              (ref) => tempDir(),
             ),
             jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
           ],

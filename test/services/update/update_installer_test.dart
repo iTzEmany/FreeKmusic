@@ -12,6 +12,8 @@ import 'package:sodium/sodium_sumo.dart';
 import 'package:codecore/core/app_info.dart' show kUpdatePublicKey;
 import 'package:codecore/services/update/update_signature.dart' show verifyUpdateSignature;
 
+import '../../support/temp_dir.dart';
+
 void main() {
   final body = List<int>.generate(200000, (i) => i % 251);
   late HttpServer server;
@@ -36,9 +38,10 @@ void main() {
     hits = [];
     onSigRequest = null;
     sigBody = goodSig;
-    tmp = await Directory.systemTemp.createTemp('upd');
+    tmp = tempDir('upd');
     installer = UpdateInstaller(dir: () async => Directory('${tmp.path}/updates'), publicKey: pub);
     server = await HttpServer.bind('127.0.0.1', 0);
+    addTearDown(() => server.close(force: true));
     server.listen((r) async {
       hits.add(r.uri.path);
       if (r.uri.path.endsWith('.sig')) {
@@ -58,10 +61,6 @@ void main() {
       r.response.add(body);
       await r.response.close();
     });
-  });
-  tearDown(() async {
-    await server.close(force: true);
-    await tmp.delete(recursive: true);
   });
 
   UpdateAsset asset(String? sha) => UpdateAsset(

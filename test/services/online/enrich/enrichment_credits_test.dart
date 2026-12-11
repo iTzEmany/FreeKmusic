@@ -21,6 +21,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import '../../../support/enrich_fakes.dart';
 
@@ -146,7 +147,7 @@ void main() {
   var creditsOn = true, deezerMeta = false;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('enrcr');
+    tmp = tempDir('enrcr_');
     db = AppDatabase(NativeDatabase.memory());
     repo = TrackRepository(db);
     creditsRepo = CreditsRepository(db);
@@ -176,7 +177,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<int> add({String? isrc = 'ITABC2400001'}) async {

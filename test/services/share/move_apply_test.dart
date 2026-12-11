@@ -10,11 +10,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('mv'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir('mv'));
 
   Future<void> addTrack(
     AppDatabase db,

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 void main() {
   for (final desktop in [true, false]) {
@@ -52,6 +53,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump(const Duration(milliseconds: 600));
       expect(tester.takeException(), isNull);
+      await pumpUntil(tester, () => find.text('Libreria').evaluate().isNotEmpty, reason: 'the shell is built');
       await tester.tap(find.text('Libreria'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));

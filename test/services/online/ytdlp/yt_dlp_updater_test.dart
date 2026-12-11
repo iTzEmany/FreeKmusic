@@ -7,6 +7,7 @@ import 'package:codecore/services/online/ytdlp/yt_dlp_updater.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 
 /// Serves GitHub-like responses from memory.
 class FakeGithub implements HttpClientAdapter {
@@ -51,8 +52,7 @@ class FakeGithub implements HttpClientAdapter {
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('cc_upd'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir('cc_upd_'));
 
   YtDlpUpdater updater(FakeGithub g, {Abi? abi, bool windows = false}) =>
       YtDlpUpdater(

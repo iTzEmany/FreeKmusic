@@ -47,6 +47,7 @@ void main() {
   check('unawaited', 'unawaited(...) without catchError that logs');
   check('test-fixed-wait', 'Future.delayed >= 40 ms in a test: use waitUntil/pumpUntil (test/support/wait_until.dart), or label it `// negative wait` / `// fixed wait: why`');
   check('test-raw-delete', 'recursive delete in a test: use tempDir()/tempDirAll() or deleteDirRetrying (test/support/temp_dir.dart, delete_dir.dart)');
+  check('test-raw-temp', 'Directory.systemTemp.createTemp in a test: use tempDir()/tempDirAll() (test/support/temp_dir.dart), which close tracked handles and retry the delete');
   check('prefs', 'SharedPreferences.getInstance() outside lib/data/settings/');
 
   test('test rule counters', () {
@@ -56,6 +57,7 @@ void main() {
     expect(fixedWaits('await Future.delayed(Duration(milliseconds: ms));'), 0);
     expect(fixedWaits('await Future.delayed(const Duration(milliseconds: 100)); // negative wait: x'), 0);
     expect(fixedWaits('// fixed wait: x\nawait Future.delayed(const Duration(milliseconds: 100));'), 0);
+    expect(rawTemps('Directory.systemTemp.createTempSync(x); systemTemp.createTemp(y); d.createTemp(z);'), 2);
     expect(rawDeletes('d.deleteSync(recursive: true); d.delete(recursive: true); d.deleteSync();'), 2);
   });
 
@@ -64,7 +66,7 @@ void main() {
   });
 
   test('every exception line uses a known rule', () {
-    const rules = {'layer', 'cycles-files', 'cycles-folders', 'size', 'build', 'mute-catch', 'unawaited', 'prefs', 'test-fixed-wait', 'test-raw-delete'};
+    const rules = {'layer', 'cycles-files', 'cycles-folders', 'size', 'build', 'mute-catch', 'unawaited', 'prefs', 'test-fixed-wait', 'test-raw-delete', 'test-raw-temp'};
     expect([for (final k in listed.keys) if (!rules.contains(k.split(' ').first)) k], isEmpty);
   });
 }

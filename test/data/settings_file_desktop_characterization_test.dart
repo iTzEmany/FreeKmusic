@@ -7,20 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/settings_fixture.dart' show kNonDefaultSettings, loadPrefsFixture;
+import '../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
   late File file;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('prefs_desktop_');
+    dir = tempDir();
     file = File('${dir.path}/shared_preferences.json');
     SharedPreferences.resetStatic();
   });
 
   tearDown(() {
     desktopSettingsFile = null;
-    dir.deleteSync(recursive: true);
     SharedPreferences.setMockInitialValues({});
   });
 

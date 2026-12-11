@@ -125,7 +125,7 @@ void main() {
   }
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('romprov');
+    dir = tempDir();
     db = AppDatabase(NativeDatabase.memory());
     netease = _Netease();
     cache = RomanizationCache(
@@ -134,7 +134,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   test('Korean is computed from the track\'s lyrics, no lookup', () async {

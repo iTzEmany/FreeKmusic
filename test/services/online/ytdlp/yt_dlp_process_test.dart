@@ -4,6 +4,7 @@ import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 
 void main() {
   test('parses a flat search result', () {
@@ -131,8 +132,7 @@ void main() {
 
   group('with a stand-in yt-dlp script', () {
     late Directory dir;
-    setUp(() => dir = Directory.systemTemp.createTempSync('cc_ytdlp'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    setUp(() => dir = tempDir('cc_ytdlp_'));
 
     String fake(String version) {
       final f = File('${dir.path}/yt-dlp')

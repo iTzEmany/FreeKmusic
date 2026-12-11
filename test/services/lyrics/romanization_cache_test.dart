@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:codecore/services/lyrics/romanization_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -13,11 +14,10 @@ void main() {
       RomanizationCache(file: () async => file, now: () => now);
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('romcache');
+    dir = tempDir('romcache_');
     file = File(p.join(dir.path, 'sub', 'cache.json'));
     now = DateTime(2026, 11, 8);
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   test(
     'a text and a «none» are written and read back by a new instance',

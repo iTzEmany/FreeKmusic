@@ -6,6 +6,7 @@ import 'package:codecore/services/library/app_trash.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
@@ -18,7 +19,7 @@ void main() {
 
   setUp(() async {
     now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch);
-    tmp = await Directory.systemTemp.createTemp('trash');
+    tmp = tempDir('trash_');
     support = p.join(tmp.path, 'support');
     music = p.join(tmp.path, 'music');
     await Directory(music).create(recursive: true);
@@ -42,7 +43,6 @@ void main() {
 
   tearDown(() async {
     await db.close();
-    await tmp.delete(recursive: true);
   });
 
   AppTrash trash() => AppTrash(supportDir: () async => support, db: db, clock: () => now);

@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   testWidgets('slider 256 MB-8 GB (default 1 GB), used space, new limit saved on release', (tester) async {
@@ -39,8 +40,7 @@ void main() {
   test('Svuota: cache empty but the current track; unplayed shadow rows go, played ones stay', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final streamRows = StreamRowRepository(db);
-    final tmp = await Directory.systemTemp.createTemp('sct');
-    addTearDown(() => tmp.delete(recursive: true));
+    final tmp = tempDir();
     final cache = StreamCache(Directory('${tmp.path}/c'), limitBytes: 1 << 30, freeSpace: () async => null);
     await cache.open();
     const r = YtResult(id: 'x', title: 'T', channel: 'C', duration: Duration(seconds: 9), artists: ['A']);

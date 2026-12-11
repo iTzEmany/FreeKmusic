@@ -9,6 +9,7 @@ import 'package:codecore/core/share/share_fragment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_share.dart';
+import '../support/temp_dir.dart';
 
 Track _t(int i) => Track(hiddenByFolder: false,
   saved: false, coverSource: 0, id: i, path: 'stream:youtube:abcdefgh0_$i', title: 'Song $i', artist: 'Band',
@@ -20,10 +21,9 @@ void main() {
   late Directory tmp;
   late FakeShare fake;
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('share_card_actions');
+    tmp = tempDir();
     fake = FakeShare();
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   ExternalShareActions actions(ShareCardPainter? maker, {bool files = true}) =>
       ExternalShareActions(fake, () async => tmp, canShareFiles: files, cardPainter: maker);

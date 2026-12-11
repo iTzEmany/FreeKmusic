@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../support/temp_dir.dart';
 import 'dart:math';
 
 import 'package:archive/archive_io.dart';
@@ -15,8 +16,7 @@ final _v28 = File('test/fixtures/backup/v28_backup.zip');
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('rlo'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   test('F-314: the device caches of the backup are emptied in the staged database, before the ready marker', () async {
     // v28 backup whose database holds a device inventory.

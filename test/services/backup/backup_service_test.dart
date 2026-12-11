@@ -1,6 +1,7 @@
 import 'package:codecore/data/settings/settings_store.dart' show lastSeenVersionKey;
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -32,10 +33,11 @@ void main() {
   late SharedPreferences prefs;
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('bk');
+    dir = tempDir();
     // In memory: `VACUUM INTO` copies it the same way, and a file database
     // would cost a disk sync per schema statement in every setUp.
     db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     SharedPreferences.setMockInitialValues({
       'theme': 'oled',
       'compactMode': true,
@@ -108,11 +110,6 @@ void main() {
           ),
         );
   });
-  tearDown(() async {
-    await db.close();
-    dir.deleteSync(recursive: true);
-  });
-
   BackupService service({File? downloads, Directory? themeDir}) {
     final covers = Directory(p.join(dir.path, 'covers'))..createSync();
     File(p.join(covers.path, 'a.jpg')).writeAsBytesSync(List.filled(500, 7));

@@ -167,6 +167,7 @@ int unloggedUnawaited(String s) {
 }
 
 final _fixedWait = RegExp(r'\.delayed\(\s*(?:const\s+)?Duration\(\s*(milliseconds|seconds):\s*(\d+)\s*[,)]');
+final _rawTemp = RegExp(r'systemTemp\.createTemp(?:Sync)?\(');
 final _rawDelete = RegExp(r'\.delete(?:Sync)?\(\s*recursive:\s*true');
 
 /// Fixed `Future.delayed` of >= 40 ms with a literal Duration (milliseconds/seconds), unless labelled
@@ -186,14 +187,19 @@ int fixedWaits(String s) {
 
 int rawDeletes(String s) => _rawDelete.allMatches(s).length;
 
-/// Test-side rules over test/ (not lib/): `test-fixed-wait`, `test-raw-delete`.
+int rawTemps(String s) => _rawTemp.allMatches(s).length;
+
+/// Test-side rules over test/ (not lib/): `test-fixed-wait`, `test-raw-delete`, `test-raw-temp`.
 void scanTests(void Function(String rule, String path, int v) put) {
   for (final e in Directory('test').listSync(recursive: true)) {
     if (e is! File || !e.path.endsWith('.dart')) continue;
     final f = e.path.replaceAll('\\', '/');
     final s = e.readAsStringSync();
     if (!f.startsWith('test/live/') && f != 'test/support/wait_until.dart') put('test-fixed-wait', f, fixedWaits(s));
-    if (!f.startsWith('test/support/')) put('test-raw-delete', f, rawDeletes(s));
+    if (!f.startsWith('test/support/')) {
+      put('test-raw-delete', f, rawDeletes(s));
+      put('test-raw-temp', f, rawTemps(s));
+    }
   }
 }
 

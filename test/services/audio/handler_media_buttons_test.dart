@@ -1,6 +1,7 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -52,7 +53,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     backend = FakeBackend();
     online = OnlineEntries();
-    dir = Directory.systemTemp.createTempSync('media_buttons');
+    dir = tempDir();
     for (final n in ['a', 'b']) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
           path: '/m/$n.mp3', title: n, albumKey: 'k', format: 'mp3',
@@ -66,7 +67,6 @@ void main() {
   tearDown(() async {
     await handler.dispose();
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   const emptyJam = RemoteStatus();

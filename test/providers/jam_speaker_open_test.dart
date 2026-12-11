@@ -1,6 +1,5 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -92,7 +91,7 @@ void main() {
       trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       audioHandlerProvider.overrideWithValue(handler),
       playbackPersistenceProvider.overrideWithValue(PlaybackPersistence(handler, store)),
-      jamCacheDirProvider.overrideWith((ref) async => Directory.systemTemp.createTemp('jam_spk')),
+      jamCacheDirProvider.overrideWith((ref) async => tempDir()),
       jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
       downloadIndexProvider.overrideWith((ref) async => DownloadIndex(dlFile)),
     ]);

@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_stream_preparer.dart';
+import '../support/temp_dir.dart';
 
 const _r = YtResult(
   id: 'v1',
@@ -35,8 +36,7 @@ void main() {
     'tap on a result: NowPlaying opens in loading with the title, then the ring goes',
     (t) async {
       final h = await Harness.create(t, radio: true);
-      final dir = Directory.systemTemp.createTempSync('np_loading');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       final preparer = FakeStreamPreparer(StreamRowRepository(h.db), dir);
       final gate = preparer.gates['youtube:v1'] = Completer<void>();
       h.handler.preparer = preparer;

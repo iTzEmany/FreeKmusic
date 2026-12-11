@@ -14,6 +14,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 import '../../support/fake_ytm.dart';
@@ -59,7 +60,7 @@ void main() {
   late Track track;
 
   setUp(() async {
-    tmp = await Directory.systemTemp.createTemp('bv');
+    tmp = tempDir('bv_');
     support = p.join(tmp.path, 'support');
     music = p.join(tmp.path, 'music');
     await Directory(music).create(recursive: true);
@@ -84,7 +85,6 @@ void main() {
 
   tearDown(() async {
     await db.close();
-    await tmp.delete(recursive: true);
   });
 
   BetterVersionService service(FakeYt yt, FakeReader r) => BetterVersionService(

@@ -14,6 +14,7 @@ import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   final live = Platform.environment['CODECORE_LIVE'] == '1';
@@ -24,7 +25,7 @@ void main() {
   late SmartSearch engine;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('smart_search_live');
+    dir = tempDir();
     client = InnerTubeClient();
     final yt = YtDlpProcessService(executable: Platform.environment['YTDLP']);
     final catalog = YtmCatalog(
@@ -39,7 +40,6 @@ void main() {
   });
   tearDown(() {
     client.close();
-    dir.deleteSync(recursive: true);
   });
 
   /// The last state of the search: every source has answered.

@@ -3,15 +3,15 @@ import 'dart:io';
 
 import 'package:codecore/core/files/atomic_file.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
   late File file;
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('atomic_');
+    dir = tempDir();
     file = File('${dir.path}/a.json');
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   test('writeAtomic replaces the content and leaves no temp file', () async {
     await writeAtomic(file, utf8.encode('one'));

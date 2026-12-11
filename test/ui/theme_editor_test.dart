@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
@@ -227,14 +228,12 @@ void main() {
     });
 
     testWidgets('a picture that cannot be read says so and changes nothing', (tester) async {
-      final junk = File('${Directory.systemTemp.path}/not-a-picture-${DateTime.now().microsecondsSinceEpoch}.png')
-        ..writeAsStringSync('this is text');
-      addTearDown(() => junk.deleteSync());
+      final junk = File('${tempDir().path}/not-a-picture.png')..writeAsStringSync('this is text');
       final (seen, _) = await pumpEditor(
         tester,
         start: const ThemeBackground(kind: ThemeBackgroundKind.image),
         pick: () async => junk,
-        dir: Directory.systemTemp.createTempSync('bgjunk'),
+        dir: tempDir(),
       );
       await tester.tap(find.text('Scegli immagine…'));
       await _until(tester, () => find.text("Impossibile usare l'immagine").evaluate().isNotEmpty);
@@ -246,8 +245,7 @@ void main() {
     // The scaling itself is covered by test/services/theme/background_image_test.dart:
     // a small picture keeps this test quick on a loaded machine.
     testWidgets('a picture is copied in and becomes the background', (tester) async {
-      final dir = Directory.systemTemp.createTempSync('bgdir');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       final src = File('${dir.path}/src.png')..writeAsBytesSync(await png(tester, 64, 36));
       final (seen, _) = await pumpEditor(
         tester,

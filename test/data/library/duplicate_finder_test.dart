@@ -11,6 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../../support/temp_dir.dart';
 
 DupEntry entry(
   int id,
@@ -202,8 +203,7 @@ void main() {
 
   group('hashing real files', () {
     late Directory dir;
-    setUp(() => dir = Directory.systemTemp.createTempSync('dups'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    setUp(() => dir = tempDir());
 
     Future<String> write(String sub, String name, List<int> bytes) async {
       final f = File(p.join(dir.path, sub, name));

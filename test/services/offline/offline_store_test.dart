@@ -5,6 +5,7 @@ import 'package:codecore/data/repositories/offline_repository.dart';
 import 'package:codecore/services/offline/offline_store.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 /// A part whose rename fails (another volume): the store falls back to copy + delete.
@@ -41,14 +42,13 @@ void main() {
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    tmp = Directory.systemTemp.createTempSync('off');
+    tmp = tempDir('off_');
     root = Directory(p.join(tmp.path, 'offline'));
     sentinel = File(p.join(tmp.path, 'music.mp3'))..writeAsStringSync('keep me');
     store = OfflineStore(OfflineRepository(db), () async => root);
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<void> put(String key, {String ext = 'm4a', int n = 10}) async {

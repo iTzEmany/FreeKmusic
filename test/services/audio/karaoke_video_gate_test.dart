@@ -1,6 +1,6 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
-import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -104,13 +104,12 @@ void main() {
   // The handler of the streamed tracks (its preparer does real I/O: not for the fake-async tests).
   (CodecoreAudioHandler, OnlineEntries) streaming() {
     final online = OnlineEntries();
-    final dir = Directory.systemTemp.createTempSync('video_gate');
+    final dir = tempDir();
     final h = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
         onError: (_) {}, online: online, preparer: FakeStreamPreparer(StreamRowRepository(db), dir))
       ..videoGate = gate;
     addTearDown(() async {
       await h.dispose();
-      dir.deleteSync(recursive: true);
     });
     return (h, online);
   }

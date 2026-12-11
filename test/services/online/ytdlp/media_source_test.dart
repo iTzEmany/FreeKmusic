@@ -5,6 +5,7 @@ import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 String fixture(String name) => File('test/fixtures/$name').readAsStringSync();
@@ -78,10 +79,9 @@ void main() {
     late Directory dir;
     late File file;
     setUp(() {
-      dir = Directory.systemTemp.createTempSync('dlidx');
+      dir = tempDir('dlidx_');
       file = File(p.join(dir.path, 'downloads.json'));
     });
-    tearDown(() => dir.deleteSync(recursive: true));
 
     File music(String name) => File(p.join(dir.path, name))..writeAsBytesSync([1]);
 

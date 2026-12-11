@@ -64,6 +64,16 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+/// The delete is a chain of real I/O: poll the table instead of counting fixed waits.
+Future<void> _untilNoTracks(WidgetTester tester, Harness h) async {
+  final end = DateTime.now().add(const Duration(seconds: 20));
+  while ((await tester.runAsync(() => h.db.select(h.db.tracks).get()))!.isNotEmpty) {
+    if (DateTime.now().isAfter(end)) throw TestFailure('the tracks were not deleted');
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+  }
+}
+
 /// The ⋯ of a row (a long press now starts a selection).
 Future<void> _openMenu(WidgetTester tester, String title) => tester.tap(
   find
@@ -635,6 +645,7 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Elimina')));
     await _settle(tester);
     await _settle(tester);
+    await _untilNoTracks(tester, h);
     expect(await tester.runAsync(() => h.db.select(h.db.tracks).get()), isEmpty);
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
@@ -664,9 +675,13 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Elimina')));
     await _settle(tester);
     await _settle(tester);
+    await _untilNoTracks(tester, h);
     expect(await tester.runAsync(() => h.db.select(h.db.tracks).get()), isEmpty);
     expect(tester.takeException(), isNull);
     // The delete's index write is a chain of real I/O steps whose continuations run in the fake zone: pump until it ends.
+    // Wait for the delete to forget the entry first (`onDeleted` runs after the rows are gone): `settled` taken
+    // earlier would miss that write, and on Windows its open file would keep the folder locked at teardown.
+    await pumpUntil(tester, () => index.paths.isEmpty, timeout: const Duration(seconds: 20), reason: 'the index forgot the file');
     var written = false;
     unawaited(index.settled.then((_) => written = true));
     await pumpUntil(tester, () => written, timeout: const Duration(seconds: 20), reason: 'the index write ends');

@@ -7,12 +7,12 @@ import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/tags/audio_metadata_tag_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   final live = Platform.environment['CODECORE_LIVE'] == '1';
   test('every format gives a readable file with the expected extension', () async {
-    final dir = Directory.systemTemp.createTempSync('cc_formats');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final yt = YtDlpProcessService(executable: Platform.environment['YTDLP']);
     final hits = await yt.searchSongs('Lucio Corsi Sigarette', limit: 3);
     expect(hits, isNotEmpty);

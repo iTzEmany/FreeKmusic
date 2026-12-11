@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:path/path.dart' as p;
 import 'package:codecore/services/theme/background_image.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 Future<Uint8List> _png(int w, int h) async {
   final rec = ui.PictureRecorder();
@@ -22,10 +23,9 @@ void main() {
   late Directory tmp, out;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('bgimg');
+    tmp = tempDir('bgimg');
     out = Directory('${tmp.path}/theme');
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   test('a big picture is scaled so its longer side is 1600 and kept as a PNG', () async {
     final src = File('${tmp.path}/a.png')..writeAsBytesSync(await _png(2000, 1000));

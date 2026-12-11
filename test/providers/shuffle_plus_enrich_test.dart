@@ -19,6 +19,7 @@ import 'package:codecore/providers/settings_providers.dart';
 
 import '../support/enrich_fakes.dart';
 import '../support/fake_stream_preparer.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   late EnrichRig rig;
@@ -31,7 +32,7 @@ void main() {
   setUp(() {
     rig = EnrichRig();
     online = OnlineEntries();
-    dir = Directory.systemTemp.createTempSync('sp_enrich');
+    dir = tempDir();
     preparer = FakeStreamPreparer(StreamRowRepository(rig.db), dir);
     c = ProviderContainer(overrides: [
       enrichEngineProvider.overrideWithValue(rig.engine),
@@ -45,7 +46,6 @@ void main() {
   tearDown(() async {
     c.dispose();
     await rig.dispose();
-    dir.deleteSync(recursive: true);
   });
 
   test('a suggestion is enriched once its file has made the row', () async {

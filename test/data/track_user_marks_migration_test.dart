@@ -13,6 +13,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 // F-306 (189.2): the six per-track preferences are copied into track_user_marks / not_duplicate_pairs, verified,
 // and only then flagged; the preferences are never written, so a return to 1.9.0 finds them whole.
@@ -253,8 +254,7 @@ void main() {
 
   test('the v29 step tells main to copy again (a 1.9.0 put the version back), a fresh database does not', () async {
     expect(db.v29StepRan, isFalse);
-    final file = File(p.join(Directory.systemTemp.createTempSync('v29again').path, 'db.sqlite'));
-    addTearDown(() => file.parent.deleteSync(recursive: true));
+    final file = File(p.join(tempDir().path, 'db.sqlite'));
     final first = AppDatabase(NativeDatabase(file));
     await _tracks(first, 1);
     await TrackMarksRepository(first).setMark(1, TrackMark.reviewChecked, true);
@@ -267,8 +267,7 @@ void main() {
   });
 
   test('a v29 database without the F-306 tables (a phase-188 build) gets them at open; a complete one does not rerun', () async {
-    final file = File(p.join(Directory.systemTemp.createTempSync('v29ensure').path, 'db.sqlite'));
-    addTearDown(() => file.parent.deleteSync(recursive: true));
+    final file = File(p.join(tempDir().path, 'db.sqlite'));
     final first = AppDatabase(NativeDatabase(file));
     await _tracks(first, 1);
     await first.customStatement('DROP TABLE track_user_marks');
@@ -314,8 +313,7 @@ void main() {
   group('restore and move clear the flag', () {
     final v14 = File('test/fixtures/backup/v14_backup.zip');
     late Directory dir;
-    setUp(() => dir = Directory.systemTemp.createTempSync('marks_flag'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    setUp(() => dir = tempDir());
 
     test('applyPendingRestore («Sostituisci», and a move at its restart)', () async {
       // The six keys of the replaced database: the backup has none of them, so none may survive.

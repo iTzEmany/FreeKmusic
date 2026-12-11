@@ -10,6 +10,7 @@ import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
@@ -91,7 +92,7 @@ void main() {
   }
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('cleanup');
+    dir = tempDir('cleanup_');
     base = p.join(dir.path, 'podcasts');
     db = AppDatabase(NativeDatabase.memory());
     repo = PodcastRepository(db);
@@ -106,7 +107,6 @@ void main() {
   });
   tearDown(() async {
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   test('off by default: nothing is deleted however old', () async {

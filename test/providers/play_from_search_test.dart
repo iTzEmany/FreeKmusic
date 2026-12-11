@@ -37,6 +37,7 @@ import '../support/fake_backend.dart';
 import '../support/fake_stream_preparer.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 YtResult _r(String id) => YtResult(
   id: id,
@@ -158,7 +159,7 @@ void main() {
   );
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('play_from_search');
+    dir = tempDir();
     db = AppDatabase(NativeDatabase.memory());
     online = OnlineEntries();
     final repo = TrackRepository(db);
@@ -249,12 +250,14 @@ void main() {
       },
     );
     await handler.playQueue([QueueId(lib[0].id)], 0);
-  });
-  tearDown(() async {
-    player.dispose();
-    await handler.dispose();
-    await db.close();
-    dir.deleteSync(recursive: true);
+    // addTearDown callbacks run LIFO and before the group tearDown, so these two run before the dir (tempDir above)
+    // goes: first a load the test started settles, then the player, handler and db are closed.
+    addTearDown(() async {
+      player.dispose();
+      await handler.dispose();
+      await db.close();
+    });
+    addTearDown(pumpEventQueue);
   });
 
   test(

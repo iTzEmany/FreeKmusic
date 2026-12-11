@@ -12,6 +12,7 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
+import '../support/temp_dir.dart';
 
 Future<void> addTracks(AppDatabase db, {String? coverKeyOfA}) async {
   final folder = await db.into(db.folders).insert(FoldersCompanion.insert(path: '/music', addedAt: 1));
@@ -59,13 +60,10 @@ void main() {
       mergeBackupTables(local, backup, await PlaylistSyncRepository(local).resolver(), coversDir: covers);
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('mt');
+    dir = tempDir();
     backup = File('${dir.path}/codecore.sqlite');
     local = AppDatabase(NativeDatabase.memory());
-  });
-  tearDown(() async {
-    await local.close();
-    dir.deleteSync(recursive: true);
+    addTearDown(local.close);
   });
 
   test('plays of a recognised track arrive; the others are counted as unlinked', () async {

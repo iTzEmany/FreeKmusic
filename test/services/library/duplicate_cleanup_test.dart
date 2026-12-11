@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:codecore/services/library/duplicate_cleanup.dart';
 import 'package:codecore/data/library/duplicate_finder.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 DupEntry _e(int id, String path, {int size = 4}) => DupEntry(
@@ -17,8 +18,7 @@ DupEntry _e(int id, String path, {int size = 4}) => DupEntry(
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('clean'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir('clean_'));
 
   String file(String name) {
     final f = File(p.join(dir.path, name))..writeAsBytesSync([1, 2, 3, 4]);

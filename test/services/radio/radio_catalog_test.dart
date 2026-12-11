@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'radio_browser_client_test.dart' show RadioAdapter, down, fixture, radioJson;
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory tmp;
@@ -18,7 +19,7 @@ void main() {
   int apiCalls() => adapter.sent.where((r) => r.uri.path.contains('/stations/')).length;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('radio_catalog');
+    tmp = tempDir('radio_catalog');
     clock = DateTime(2026, 10, 22, 12);
     offline = false;
     adapter = RadioAdapter({
@@ -33,7 +34,6 @@ void main() {
       now: () => clock,
     );
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   test('the second opening is served from the saved copy, with no request', () async {
     final first = await catalog.country('IT');

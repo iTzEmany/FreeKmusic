@@ -11,18 +11,18 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 void main() {
   late Directory tmp;
   late AppDatabase db;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('cont_paths');
+    tmp = tempDir();
     db = AppDatabase(NativeDatabase.memory());
   });
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<int> row(String path, int kind) async {

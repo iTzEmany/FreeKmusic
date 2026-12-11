@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/settings/json_file_store.dart';
 import 'package:codecore/data/settings/settings_store.dart';
@@ -21,19 +22,20 @@ void main() {
   const quick = Duration(milliseconds: 20);
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('jfs_');
+    dir = tempDir();
+    addTearDown(() async {
+      for (final s in stores) {
+        await s.close(); // no timer of this test may write into the next one's (deleted) folder
+      }
+      stores.clear();
+    });
     settings = File('${dir.path}/settings.json');
     bak = File('${dir.path}/settings.json.bak');
     plugin = File('${dir.path}/shared_preferences.json');
   });
-  tearDown(() async {
-    for (final s in stores) {
-      await s.close(); // no timer of this test may write into the next one's (deleted) folder
-    }
-    stores.clear();
+  tearDown(() {
     desktopSettingsFile = null;
     SharedPreferences.setMockInitialValues({});
-    dir.deleteSync(recursive: true);
   });
 
   Future<JsonFileStore> open({Duration debounce = quick, bool Function()? playing}) async {

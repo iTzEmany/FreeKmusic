@@ -26,7 +26,6 @@ void main() {
     idB = await DeviceIdentity.loadOrCreate(Directory(p.join(dir.path, 'b')));
   });
   setUp(() async => rig = await MoveRig.create(a: idA, b: idB));
-  tearDown(() => rig.dispose());
 
   Future<MoveFailure?> failure(Future<Object?> f) async {
     try {

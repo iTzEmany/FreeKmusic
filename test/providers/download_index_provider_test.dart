@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 void main() {
   late Directory root;
@@ -14,13 +15,12 @@ void main() {
 
   setUp(() {
     TestWidgetsFlutterBinding.ensureInitialized();
-    root = Directory.systemTemp.createTempSync('dl_prov');
+    root = tempDir();
     const channel = MethodChannel('plugins.flutter.io/path_provider');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) async => root.path);
     gone = p.join(root.path, 'gone.m4a'); // its folder exists, the file does not
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
-      root.deleteSync(recursive: true);
     });
   });
 

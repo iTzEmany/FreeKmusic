@@ -12,6 +12,7 @@ import 'package:codecore/services/audio/just_audio_backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 /// Click onsets (ms) of a 16-bit mono WAV written by pw-record.
 List<double> clickTimes(Uint8List wav) {
@@ -65,12 +66,12 @@ void main() {
   /// handler does in normal mode.
   Future<List<double>> play(List<String> files, {bool window = true}) async {
     final sink = findSink();
-    final dir = Directory.systemTemp.createTempSync('gapless_live');
+    final dir = tempDir();
     final wav = p.join(dir.path, 'rec.wav');
-    final rec = await Process.start('pw-record', [
+    final rec = track(await Process.start('pw-record', [
       '--target', sink, '-P', 'stream.capture.sink=true',
       '--rate', '48000', '--channels', '1', '--format', 's16', wav,
-    ]);
+    ]));
     await Future<void>.delayed(const Duration(seconds: 1));
     final backend = JustAudioBackend();
     await backend.setVolume(0.15);
@@ -104,7 +105,6 @@ void main() {
     rec.kill(ProcessSignal.sigterm);
     await rec.exitCode;
     final times = clickTimes(File(wav).readAsBytesSync());
-    dir.deleteSync(recursive: true);
     return times;
   }
 

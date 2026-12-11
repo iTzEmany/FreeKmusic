@@ -6,6 +6,7 @@ import 'package:codecore/services/lyrics/cedict_download.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 class _Fake implements HttpClientAdapter {
   _Fake(this.status, this.body);
@@ -29,10 +30,9 @@ void main() {
   final body = utf8.encode('fake gzip');
 
   setUp(() async {
-    dir = await Directory.systemTemp.createTemp('cedict_dl');
+    dir = tempDir('cedict_dl_');
     target = '${dir.path}/sub/cedict.txt.gz';
   });
-  tearDown(() => dir.delete(recursive: true));
 
   Dio dio(int status) => Dio()..httpClientAdapter = _Fake(status, body);
 

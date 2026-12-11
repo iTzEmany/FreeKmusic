@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 const _r = YtResult(
   id: 'v1',
@@ -371,8 +372,8 @@ void main() {
   });
 
   testWidgets('in streaming mode a song already downloaded makes no second row', (tester) async {
-    final dir = await tester.runAsync(() => Directory.systemTemp.createTemp('adder'));
-    final file = File('${dir!.path}/a.m4a')..writeAsStringSync('x');
+    final dir = tempDir();
+    final file = File('${dir.path}/a.m4a')..writeAsStringSync('x');
     final index = DownloadIndex(File('${dir.path}/idx.json'));
     await tester.runAsync(() => index.add('v1', file.path));
     final h = await pumpRow(
@@ -388,7 +389,6 @@ void main() {
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     expect(rows!.where((t) => t.kind == 2), isEmpty);
     await h.dispose(tester);
-    await tester.runAsync(() => dir.delete(recursive: true));
   });
 
   testWidgets('the ⋮ menu has the 5 actions and each runs', (tester) async {

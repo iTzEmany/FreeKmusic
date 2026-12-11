@@ -11,6 +11,7 @@ import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:codecore/core/releases/release_diff.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   final live = Platform.environment['CODECORE_LIVE'] == '1';
@@ -20,14 +21,13 @@ void main() {
   late YtmCatalog catalog;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('releases_live');
+    dir = tempDir();
     catalog = YtmCatalog(
       InnerTubeClient(),
       YtDlpProcessService(executable: Platform.environment['YTDLP']),
       CatalogCache(file: () async => File('${dir.path}/catalog.json')),
     );
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   test('the releases mask of Pink Floyd gives an album carousel with readable years', () async {
     final page = await catalog.releases('UCO6LS_5W7vqG9mALDNzSFug', 'en');

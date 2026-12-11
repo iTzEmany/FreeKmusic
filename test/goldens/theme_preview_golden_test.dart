@@ -12,14 +12,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'tolerant_comparator.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   if (!Platform.isLinux) return;
   setUpAll(TolerantComparator.install);
 
   testWidgets('theme preview with a picture', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('prevgolden');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final file = File('${dir.path}/bg.png');
     await tester.runAsync(() async {
       final rec = ui.PictureRecorder();

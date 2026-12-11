@@ -21,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +33,7 @@ void main() {
         {'downloadParallel': ?parallel});
     final clock = Stopwatch()..start();
     final store = await SettingsStore.open();
-    final tmp = Directory.systemTemp.createTempSync('cc_e2e');
+    final tmp = tempDir();
     final music = Directory(p.join(tmp.path, 'Music'))..createSync();
     final covers = Directory(p.join(tmp.path, 'covers'))..createSync();
     final db = AppDatabase(NativeDatabase.memory());
@@ -49,7 +50,6 @@ void main() {
     addTearDown(() async {
       container.dispose();
       await db.close();
-      tmp.deleteSync(recursive: true);
     });
 
     final csv = readCsvPlaylist('E2E_mood.csv',

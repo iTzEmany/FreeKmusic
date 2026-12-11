@@ -7,6 +7,7 @@ import 'package:codecore/services/share/move_manifest.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory tmp;
@@ -16,14 +17,13 @@ void main() {
   int? free;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('move-copy');
+    tmp = tempDir('move-copy');
     music = p.join(tmp.path, 'Music');
     pod = p.join(tmp.path, 'pod');
     data.clear();
     lie = {};
     free = null;
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
 
   MoveManifest manifest(
     List<(int, String, List<int>)> fs,

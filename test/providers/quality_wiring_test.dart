@@ -17,6 +17,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 const _r = YtResult(id: 'abc', title: 'Song', channel: 'Chan', duration: Duration(seconds: 200));
 
@@ -47,8 +48,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('«Qualità download» reaches the DownloadOptions of a download', () async {
-    final root = await Directory.systemTemp.createTemp('quality');
-    addTearDown(() => root.delete(recursive: true));
+    final root = tempDir();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (c) async => root.path);
     final db = AppDatabase(NativeDatabase.memory());

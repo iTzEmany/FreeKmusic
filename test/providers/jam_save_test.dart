@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 class _Tags implements TagReader {
   @override
@@ -37,10 +38,9 @@ class _Jam extends JamController {
 void main() {
   late Directory tmp;
   late AppDatabase db;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('jamsave'));
+  setUp(() => tmp = tempDir());
   tearDown(() async {
     await db.close();
-    tmp.deleteSync(recursive: true);
   });
 
   Future<ProviderContainer> make(JamCache? cache) async {

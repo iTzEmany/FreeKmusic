@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../support/temp_dir.dart';
 
 /// 181.7 step 2: `ShareHubNotifier.accept` as it is today. Complements
 /// share_hub_receive_test.dart (disk error, Android 11+ publish, meta).
@@ -94,8 +95,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    root = await Directory.systemTemp.createTemp('hubacc');
-    addTearDown(() => root.delete(recursive: true));
+    root = tempDir();
     messenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (_) async => root.path);
     c = ProviderContainer(overrides: [

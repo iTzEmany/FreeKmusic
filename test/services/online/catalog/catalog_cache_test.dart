@@ -2,33 +2,24 @@ import 'dart:io';
 
 import 'package:codecore/services/online/catalog/catalog_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
   late File file;
   var clock = DateTime(2026, 10, 1);
 
-  final made = <CatalogCache>[];
-
   CatalogCache make({int max = 60}) {
     final c = CatalogCache(
         file: () async => file, max: max, now: () => clock, writeDelay: Duration.zero);
-    made.add(c);
+    addTearDown(c.dispose); // before the temp dir goes: a write still running keeps the file open
     return c;
   }
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('cc_catalog');
+    dir = tempDir('cc_catalog_');
     file = File('${dir.path}/catalog_cache.json');
     clock = DateTime(2026, 10, 1);
-  });
-  tearDown(() async {
-    // A write still running keeps the file open, which Windows cannot delete.
-    for (final c in made) {
-      await c.dispose();
-    }
-    made.clear();
-    dir.deleteSync(recursive: true);
   });
 
   test('a page is fresh for its kind\'s time, then expired but still there', () async {

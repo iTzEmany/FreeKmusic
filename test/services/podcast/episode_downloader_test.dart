@@ -12,6 +12,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
@@ -103,15 +104,17 @@ void main() {
   }
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('podcasts');
+    dir = tempDir('podcasts_');
     base = p.join(dir.path, 'podcasts');
     db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     repo = PodcastRepository(db);
     tracks = TrackRepository(db);
     trackWrites = TrackWriteRepository(db);
     requests.clear();
     slowOpen = Completer<void>();
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
     server.listen((req) async {
       requests.add(req.uri.path);
       final res = req.response;
@@ -156,12 +159,6 @@ void main() {
     );
     await repo.setCoverKey(podcastId, 'showcover');
     episodeId = await addEpisode('guid-1', url('/a.mp3'));
-  });
-
-  tearDown(() async {
-    await server.close(force: true);
-    await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   test(
@@ -302,9 +299,7 @@ void main() {
     });
 
     test('an «Apri con» row stays while its file exists and goes once it is gone (D-922)', () async {
-      final outside = File(p.join(Directory.systemTemp.path, 'fk_open_with_${DateTime.now().microsecondsSinceEpoch}.mp3'))
-        ..createSync();
-      addTearDown(() => outside.existsSync() ? outside.deleteSync() : null);
+      final outside = tempFile('fk_open_with.mp3')..createSync(recursive: true);
       final id = await orphanRow(outside.path, albumKey: 'external|${p.dirname(outside.path)}');
 
       expect(await build().removeOrphans(), 0);

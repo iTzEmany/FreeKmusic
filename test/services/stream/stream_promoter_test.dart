@@ -32,6 +32,7 @@ import '../../support/wait_until.dart';
 import 'package:codecore/data/repositories/cover_rows_repository.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../../support/temp_dir.dart';
 
 const _r = YtResult(
   id: 'abcdefghijk',
@@ -106,8 +107,7 @@ Future<ProviderContainer> _notifierWith(StreamPromoter promoter,
     {List<Override> extra = const [], YoutubeService? yt}) async {
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
-  final dir = await Directory.systemTemp.createTemp('dl');
-  addTearDown(() => dir.delete(recursive: true));
+  final dir = tempDir('dl');
   await FolderRepository(db).add(dir.path);
   final c = ProviderContainer(overrides: [
     folderRepositoryProvider.overrideWithValue(FolderRepository(db)),
@@ -138,7 +138,7 @@ void main() {
   var scanSkipped = false;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('promoter');
+    root = tempDir('promoter');
     db = AppDatabase(NativeDatabase.memory());
     tracks = TrackRepository(db);
     coverRows = CoverRowsRepository(db);
@@ -182,7 +182,6 @@ void main() {
 
   tearDown(() async {
     await db.close();
-    await root.delete(recursive: true);
   });
 
   test('promote moves the cached file and keeps the row, its plays and its text', () async {

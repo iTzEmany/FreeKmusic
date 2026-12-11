@@ -2,6 +2,7 @@ import 'package:codecore/core/app_info.dart' show kAppVersion;
 import 'package:codecore/data/settings/settings_store.dart' show lastSeenVersionKey;
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -20,8 +21,7 @@ void main() {
   late Directory dir;
   const schema = kSchemaVersion;
 
-  setUp(() => dir = Directory.systemTemp.createTempSync('rs'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   // Every database starts in memory: creating the schema on disk costs a sync
   // per statement, which took tens of seconds on a busy disk. `VACUUM INTO`

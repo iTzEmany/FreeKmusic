@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:codecore/core/files/file_hash.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('hash_'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  setUp(() => dir = tempDir());
 
   test('an empty file hashes like empty bytes', () async {
     final f = File('${dir.path}/e')..writeAsBytesSync([]);

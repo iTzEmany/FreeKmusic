@@ -161,7 +161,7 @@ void main() {
           PlaybackPersistence(handler, store),
         ),
         jamCacheDirProvider.overrideWith(
-          (ref) async => Directory.systemTemp.createTemp('jam_adds'),
+          (ref) async => tempDir(),
         ),
         jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
         jamStopGraceProvider.overrideWithValue(Duration.zero),
@@ -171,7 +171,7 @@ void main() {
             downloads: DownloadIndex(dlFile),
             index: SeedIndex(
               file: () async =>
-                  File('${Directory.systemTemp.path}/seed_adds.json'),
+                  File('${dlFile.parent.path}/seed_adds.json'),
             ),
             searchSongs: (q) async => q.contains('Time')
                 ? const [

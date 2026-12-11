@@ -33,11 +33,12 @@ class DefaultFolders {
 /// Android: `Music` (scan root) and `Music/FreeKmusic` (published by MediaStore);
 /// desktop: the system Music folder and `<Music>/FreeKmusic`; iOS: the app
 /// documents folder for both. The folders are created when missing.
-/// [platform], [env] and [documentsDir] are seams for tests.
+/// [platform], [env], [documentsDir] and [run] (the `xdg-user-dir` call) are seams for tests.
 Future<DefaultFolders> resolveDefaultFolders({
   String? platform,
   Map<String, String>? env,
   Future<String> Function()? documentsDir,
+  Future<ProcessResult> Function(String, List<String>, {Map<String, String>? environment})? run,
   bool create = true,
 }) async {
   final os = platform ?? (isAndroid ? 'android' : Platform.operatingSystem);
@@ -52,7 +53,7 @@ Future<DefaultFolders> resolveDefaultFolders({
     case 'windows':
       music = p.windows.join(e['USERPROFILE'] ?? '', 'Music');
     case 'linux':
-      music = await _xdgMusicDir(e);
+      music = await _xdgMusicDir(e, run ?? Process.run);
     default:
       music = p.join(e['HOME'] ?? '', 'Music');
   }
@@ -79,7 +80,10 @@ Future<DefaultFolders> resolveDefaultFolders({
 
 /// `XDG_MUSIC_DIR` (env, then `user-dirs.dirs`, then `xdg-user-dir MUSIC`), else `~/Music`.
 /// A value that is `$HOME` itself means the folder is disabled: it never counts.
-Future<String> _xdgMusicDir(Map<String, String> env) async {
+Future<String> _xdgMusicDir(
+  Map<String, String> env,
+  Future<ProcessResult> Function(String, List<String>, {Map<String, String>? environment}) run,
+) async {
   final home = env['HOME'] ?? '';
   String? expand(String v) {
     final x = v.replaceAll(r'$HOME', home);
@@ -101,7 +105,7 @@ Future<String> _xdgMusicDir(Map<String, String> env) async {
     AppLog.w('user-dirs.dirs not readable, asking xdg-user-dir', e, st);
   }
   try {
-    final r = await Process.run('xdg-user-dir', ['MUSIC'], environment: env);
+    final r = await run('xdg-user-dir', ['MUSIC'], environment: env);
     final out = expand('${r.stdout}'.trim());
     if (r.exitCode == 0 && out != null) return out;
   } on ProcessException catch (e, st) {

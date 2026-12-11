@@ -10,6 +10,7 @@ import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   final live = Platform.environment['CODECORE_LIVE'] == '1';
@@ -19,14 +20,13 @@ void main() {
   late YtmCatalog catalog;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('ytm_catalog_live');
+    dir = tempDir();
     catalog = YtmCatalog(
       InnerTubeClient(),
       YtDlpProcessService(executable: Platform.environment['YTDLP']),
       CatalogCache(file: () async => File('${dir.path}/catalog.json')),
     );
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   test('the top card is an artist for an artist name, not for a song', () async {
     final artist = await catalog.topArtist('pink floyd', 'en');

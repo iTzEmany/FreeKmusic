@@ -26,6 +26,7 @@ import 'package:path/path.dart' as p;
 
 import '../services/shuffle_plus/genre_mix_test.dart' as fixture show page;
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 class _Radio implements YtmRadioService {
   @override
@@ -38,8 +39,7 @@ void main() {
   for (final (warm, slow) in [(false, false), (true, false), (false, true)]) {
   testWidgets('smart playlist page with the real mix chain shows the suggested rows (warm: $warm, slow db: $slow)', (tester) async {
     final h = await Harness.create(tester, tracks: 6, radio: true);
-    final dir = Directory.systemTemp.createTempSync('smart_screen_mix');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final downloads = DownloadIndex(File(p.join(dir.path, 'd.json')));
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(() => downloads.add('dl$i', '/m/t$i.mp3'));

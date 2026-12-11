@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 const _old = TrustedDevice(
   id: 'old',
@@ -625,8 +626,7 @@ void main() {
     'cancel at «Sostituisci / Unisci» keeps the copied files (the journal lists them for a resume)',
     (tester) async {
       final h = await Harness.create(tester, tracks: 5);
-      final dir = Directory.systemTemp.createTempSync('move-clean');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       final mine = File('${dir.path}/a (2).mp3')..writeAsBytesSync([1]);
       final other = File('${dir.path}/a.mp3')..writeAsBytesSync([2]);
       final rig = _Rig(
@@ -646,8 +646,7 @@ void main() {
 
   testWidgets('a move that completes keeps the copied files', (tester) async {
     final h = await Harness.create(tester);
-    final dir = Directory.systemTemp.createTempSync('move-keep');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     final mine = File('${dir.path}/a.mp3')..writeAsBytesSync([1]);
     final rig = _Rig(
       manifest: _oneFile,

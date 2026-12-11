@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import '../support/temp_dir.dart';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -164,7 +165,7 @@ void main() {
       trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       audioHandlerProvider.overrideWithValue(handler),
       playbackPersistenceProvider.overrideWithValue(PlaybackPersistence(handler, store)),
-      jamCacheDirProvider.overrideWith((ref) async => Directory.systemTemp.createTemp('jam_rem')),
+      jamCacheDirProvider.overrideWith((ref) async => tempDir()),
       jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
       jamStopGraceProvider.overrideWithValue(const Duration(milliseconds: 10)),
       jamCryptoProvider.overrideWith((_) => cryptoFor()),

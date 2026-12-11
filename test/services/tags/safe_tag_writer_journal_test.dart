@@ -11,6 +11,7 @@ import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/temp_dir.dart';
 
 /// Fake "audio file": line 1 is the audio, `title=` the tag.
 class _Reader implements TagReader {
@@ -37,14 +38,13 @@ void main() {
   const original = 'AUDIO-AUDIO-AUDIO-AUDIO\ntitle=Old';
 
   setUp(() {
-    root = Directory.systemTemp.createTempSync('tagj');
+    root = tempDir('tagj');
     work = Directory(p.join(root.path, 'tagwork'));
     bak = Directory(p.join(root.path, 'bk'));
     song = p.join(root.path, 'a.mp3');
     File(song).writeAsStringSync(original);
     before = sha256Hex(song);
   });
-  tearDown(() => root.deleteSync(recursive: true));
 
   SafeTagWriter make(
     Future<void> Function(String, String) install, {

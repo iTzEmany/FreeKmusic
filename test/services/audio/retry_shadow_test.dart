@@ -2,6 +2,7 @@ import 'package:codecore/providers/player_streams.dart' show ShadowWait, audioHa
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -33,7 +34,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    dir = Directory.systemTemp.createTempSync('retry_shadow');
+    dir = tempDir();
     preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
     online = OnlineEntries();
     handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {}, online: online, preparer: preparer);
@@ -52,7 +53,6 @@ void main() {
   tearDown(() async {
     await handler.dispose();
     await db.close();
-    dir.deleteSync(recursive: true);
   });
 
   test('after a failed download, retry asks the preparer again and binds the row', () async {

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:shelf/shelf.dart';
 import 'package:codecore/services/net/ranged_file_response.dart';
 
@@ -8,10 +9,9 @@ void main() {
   late Directory dir;
   late File file;
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('ranged');
+    dir = tempDir('ranged_');
     file = File('${dir.path}/f.bin')..writeAsBytesSync(List.generate(100, (i) => i));
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   Future<Response> get([String? range, void Function()? onServe]) => rangedFileResponse(
       Request('GET', Uri.parse('http://x/f'), headers: {'range': ?range}), file,

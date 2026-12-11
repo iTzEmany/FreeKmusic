@@ -31,6 +31,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
+import '../support/temp_dir.dart';
 
 String ykey(int i) => 'youtube:${i.toString().padLeft(11, 'a')}';
 
@@ -265,8 +266,7 @@ void main() {
     late ProviderContainer c;
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      final tmp = await Directory.systemTemp.createTemp('hubpl');
-      addTearDown(() => tmp.delete(recursive: true));
+      final tmp = tempDir();
       c = ProviderContainer(overrides: [
         settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
         databaseProvider.overrideWithValue(db),
@@ -319,8 +319,7 @@ void main() {
 
   test('a received playlist that cannot be written is not «done» (F-1107)', () async {
     SharedPreferences.setMockInitialValues({});
-    final tmp = await Directory.systemTemp.createTemp('hubplf');
-    addTearDown(() => tmp.delete(recursive: true));
+    final tmp = tempDir();
     final c = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
       databaseProvider.overrideWithValue(db),

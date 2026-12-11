@@ -1,5 +1,5 @@
 import 'package:codecore/core/audio/queue_id.dart';
-import 'dart:io';
+import '../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -80,7 +80,7 @@ void main() {
       playbackPersistenceProvider.overrideWithValue(persistence),
       jamCacheDirProvider.overrideWith((ref) async {
         if (cacheFails) throw StateError('no cache dir');
-        return Directory.systemTemp.createTemp('jam_restore');
+        return tempDir();
       }),
       jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
     ]);

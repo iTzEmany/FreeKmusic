@@ -35,6 +35,7 @@ import 'package:material_ui/material_ui.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_ytm.dart';
+import '../support/temp_dir.dart';
 
 class _Matcher implements CollectionMatcher {
   final asked = <List<String>>[];
@@ -435,12 +436,11 @@ void _chartTests() {
 
   setUp(() {
     clock = DateTime(2026, 11, 16, 9);
-    final dir = Directory.systemTemp.createTempSync('chart_cache');
+    final dir = tempDir();
     cache = CatalogCache(
         file: () async => File('${dir.path}/c.json'), now: () => clock, writeDelay: Duration.zero);
     addTearDown(() async {
       await cache.dispose();
-      dir.deleteSync(recursive: true);
     });
     deezer = _Deezer();
     apple = _Apple();

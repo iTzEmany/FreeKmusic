@@ -59,6 +59,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/menu_support.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import '../support/temp_dir.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -451,8 +452,7 @@ void main() {
     (tester) async {
       _phone(tester);
       final h = await Harness.create(tester, tracks: 1);
-      final dir = Directory.systemTemp.createTempSync('menus');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       final base = p.join(dir.path, 'podcasts');
       final repo = PodcastRepository(h.db);
       final service = PodcastService(

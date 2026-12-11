@@ -5,6 +5,7 @@ import 'package:codecore/services/lyrics/romanization_cache.dart';
 import 'package:codecore/services/lyrics/romanization_resolver.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 
 const _key = 'T\u0000A';
@@ -60,7 +61,7 @@ void main() {
       resolver().resolve(i).toList();
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('romres');
+    dir = tempDir('romres_');
     cache = RomanizationCache(
       file: () async => File(p.join(dir.path, 'c.json')),
       now: () => now,
@@ -72,7 +73,6 @@ void main() {
     installed = false;
     dict = null;
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   test('off when the setting is off or the text has no CJK', () async {
     expect(

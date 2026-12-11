@@ -14,6 +14,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 class _Translator implements LyricsTranslator {
   final ready = <String>{};
@@ -75,13 +76,12 @@ void main() {
   late _Translator translator;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('catalog');
+    dir = tempDir();
     cedict = File(p.join(dir.path, 'cedict.gz'));
     translator = _Translator();
   });
   tearDown(() {
     debugIsAndroidOverride = null;
-    dir.deleteSync(recursive: true);
   });
 
   Future<ProviderContainer> container({required bool android}) async {

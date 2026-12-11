@@ -27,11 +27,8 @@ void main() {
       if (r.url.path == 'gone') return Response.notFound('no');
       return Response.ok(List.filled(64, 7));
     }, InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
     base = Uri.parse('http://127.0.0.1:${server.port}');
-  });
-
-  tearDown(() async {
-    await server.close(force: true);
   });
 
   test('downloads once with the token and serves from cache', () async {

@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/core/platform.dart';
 import 'package:codecore/services/files/media_publisher.dart';
@@ -11,8 +12,7 @@ void main() {
   const channel = MethodChannel('codecore/publish');
   late File work;
   setUp(() async {
-    final d = await Directory.systemTemp.createTemp('publisher');
-    addTearDown(() => d.delete(recursive: true));
+    final d = tempDir();
     work = File('${d.path}/a.m4a')..writeAsStringSync('x');
   });
   tearDown(() {

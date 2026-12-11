@@ -34,6 +34,7 @@ import '../support/results_host.dart';
 import '../support/search_input.dart';
 import '../support/fake_ytm.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
+import '../support/temp_dir.dart';
 
 void _phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(400, 900);
@@ -278,8 +279,7 @@ void main() {
       _phone(tester);
       final h = await Harness.create(tester);
       final downloads = _FakeDownloads();
-      final dir = Directory.systemTemp.createTempSync('ytsel');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final dir = tempDir();
       final index = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
       final known = File(p.join(dir.path, 'known.mp3'))..writeAsStringSync('x');
       await tester.runAsync(

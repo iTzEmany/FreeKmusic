@@ -28,7 +28,7 @@ void main() {
   });
 
   setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('tls');
+    tmp = tempDir('tls');
     sender = OfferService(deviceId: 'a', deviceName: 'Sender', allowLoopback: true);
     receiver = OfferService(deviceId: 'b', deviceName: 'Receiver', allowLoopback: true);
     old = OfferService(deviceId: 'o', deviceName: 'Old phone', allowLoopback: true);
@@ -39,15 +39,12 @@ void main() {
       '/jam': (Request r) => Response.ok('jam'),
     });
     oldNode = OfferNode(old, allowLoopback: true); // a version 2 device: no identity
+    addTearDown(senderNode.stop);
+    addTearDown(receiverNode.stop);
+    addTearDown(oldNode.stop);
     await senderNode.start();
     await receiverNode.start();
     await oldNode.start();
-  });
-  tearDown(() async {
-    await senderNode.stop();
-    await receiverNode.stop();
-    await oldNode.stop();
-    tmp.deleteSync(recursive: true);
   });
 
   ShareEntry entry() {

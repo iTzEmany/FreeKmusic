@@ -14,12 +14,15 @@ import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/online/ytdlp/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart' show DownloadStatus;
 import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_promoter.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 const _r = YtResult(id: 'abc', title: 'Song', channel: 'Chan', duration: Duration(seconds: 200));
 
@@ -60,8 +63,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    dir = await Directory.systemTemp.createTemp('dl_promo');
-    addTearDown(() => dir.delete(recursive: true));
+    dir = tempDir();
     index = DownloadIndex(File('${dir.path}/downloads.json'));
     builds = 0;
     promoter = _Promoter();
@@ -79,6 +81,9 @@ void main() {
       }),
     ]);
     addTearDown(c.dispose);
+    // Runs before the dispose and the db close: a queued job still resolving its folder must settle first.
+    addTearDown(() => waitUntil(() => c.read(downloadsProvider).every((i) =>
+        i.status != DownloadStatus.queued && i.status != DownloadStatus.downloading)));
     c.listen(downloadIndexProvider, (_, _) {}); // what a row watching it does
     await c.read(downloadIndexProvider.future);
   });
@@ -86,9 +91,8 @@ void main() {
   test('a promotion refreshes the download index the rows watch', () async {
     expect(builds, 1);
     expect(await c.read(downloadsProvider.notifier).add(_r), isTrue);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await waitUntil(() => builds == 2);
     expect(promoter.calls, 1);
-    expect(builds, 2);
   });
 
   test('a promoted download leaves its «Brano scaricato» line in the Registro', () async {
@@ -105,7 +109,7 @@ void main() {
     final file = File('${dir.path}/song.m4a')..writeAsStringSync('x');
     await index.add(_r.id, file.path);
     c.read(downloadsProvider.notifier).add(_r);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await pumpEventQueue();
     expect(promoter.calls, 0);
     expect(c.read(downloadsProvider), isEmpty);
   });
@@ -118,7 +122,7 @@ void main() {
     final playlistId = await PlaylistRepository(db).create('P');
     final second = await PlaylistRepository(db).create('Q');
     c.read(downloadsProvider.notifier).add(_r, tag: addToPlaylistTag([playlistId, second]));
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await waitUntil(() async => (await PlaylistRepository(db).containing([trackId])).length == 2);
     expect(promoter.calls, 0);
     expect(c.read(downloadsProvider), isEmpty);
     expect(await PlaylistRepository(db).containing([trackId]), {playlistId, second});

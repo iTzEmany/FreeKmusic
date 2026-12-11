@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -17,11 +18,10 @@ void main() {
   late File dbFile;
   late Directory staging;
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('rsk');
+    dir = tempDir();
     dbFile = File(p.join(dir.path, 'codecore.sqlite'));
     staging = Directory(p.join(dir.path, 'restore'));
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   Future<bool> apply(SharedPreferences prefs) => applyPendingRestore(
     dbFile: dbFile, staging: staging, prefs: prefs, coversDir: Directory(p.join(dir.path, 'covers')), schemaVersion: kSchemaVersion,

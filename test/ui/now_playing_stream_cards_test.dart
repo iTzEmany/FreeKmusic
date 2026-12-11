@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/fake_stream_preparer.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
+import '../support/temp_dir.dart';
 
 const _station = RadioStation(id: 'a', name: 'Radio Alfa', streamUrl: 'http://radio.test/a');
 
@@ -63,8 +64,7 @@ Future<(Harness, Directory, FakeStreamPreparer, WidgetRef Function())> _open(Wid
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final h = await Harness.create(t, radio: true);
-  final dir = Directory.systemTemp.createTempSync('np_stream_cards');
-  addTearDown(() => dir.deleteSync(recursive: true));
+  final dir = tempDir();
   final preparer = FakeStreamPreparer(StreamRowRepository(h.db), dir);
   h.handler.preparer = preparer;
   late WidgetRef ref;

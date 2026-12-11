@@ -8,6 +8,7 @@ import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../support/temp_dir.dart';
 
 const _song = YtResult(
   id: 'v1',
@@ -31,7 +32,7 @@ void main() {
   late SuggestionActions actions;
 
   setUp(() async {
-    dir = Directory.systemTemp.createTempSync('actions');
+    dir = tempDir();
     online = OnlineEntries();
     id = online.register(_song, seedTitle: 'Seed').value;
     log = SuggestionLog(
@@ -73,7 +74,6 @@ void main() {
     );
   });
 
-  tearDown(() => dir.deleteSync(recursive: true));
 
   test('download queues the song and marks it downloaded', () async {
     expect(await actions.downloadEntry(id), isFalse);

@@ -11,15 +11,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/app_harness.dart';
+import '../support/temp_dir.dart';
 
 void main() {
   late Directory dir;
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('sug_screen');
+    dir = tempDir();
   });
-  tearDown(() {
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
-  });
+
+  // Polls a condition: real I/O gets a real wait, the fake clock moves 100 ms per round (animations, timers).
+  Future<void> settleUntil(WidgetTester tester, bool Function() cond, String reason) async {
+    for (var i = 0; i < 300 && !cond(); i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(cond(), isTrue, reason: reason);
+  }
 
   Future<SuggestionLog> logWith(WidgetTester tester, {bool seeded = true}) async {
     final log = SuggestionLog(
@@ -40,8 +48,7 @@ void main() {
     final log = await logWith(tester);
     await h.pump(tester, const SuggestionsScreen(),
         extraOverrides: [suggestionLogProvider.overrideWithValue(log)]);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pump(const Duration(milliseconds: 100));
+    await settleUntil(tester, () => find.text('New one').evaluate().isNotEmpty, 'the log is listed');
 
     expect(find.text('New one'), findsOneWidget);
     expect(find.text('simile a «Seed B», In coda'), findsOneWidget);
@@ -52,11 +59,15 @@ void main() {
     await tester.tap(find.byTooltip('Svuota registro'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Svuota registro'));
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    }
-    await tester.runAsync(() => log.flush());
+    // Writes started in the fake zone finish only while pumping: flush from here and pump until it is done.
+    var flushed = false;
+    Object? flushError; // a failed flush ends the wait at once instead of hanging until the timeout
+    unawaited(log.flush().then((_) => flushed = true, onError: (Object e) {
+      flushError = e;
+      flushed = true;
+    }));
+    await settleUntil(tester, () => flushed, 'the log is written');
+    expect(flushError, isNull);
     await tester.pump();
     expect(log.length, 1);
     expect(find.text('New one'), findsNothing);

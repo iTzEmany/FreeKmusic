@@ -5,6 +5,7 @@ import 'package:codecore/ui/shell/drop_overlay.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 class _Item extends DropItem {
   _Item(super.path);
@@ -40,13 +41,12 @@ void main() {
   }
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('drop');
+    dir = tempDir();
     for (final n in ['a.mp3', 'b.flac', 'c.txt']) {
       File('${dir.path}/$n').writeAsStringSync('x');
     }
     Directory('${dir.path}/d.mp3').createSync();
   });
-  tearDown(() => dir.deleteSync(recursive: true));
 
   testWidgets('audio goes to «Apri con» in the dropped order', (t) async {
     await t.runAsync(() async {

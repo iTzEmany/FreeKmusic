@@ -13,6 +13,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/temp_dir.dart';
 import 'package:path/path.dart' as p;
 import '../../../support/enrich_fakes.dart';
 import 'package:codecore/data/repositories/cover_rows_repository.dart';
@@ -73,11 +74,10 @@ class _Web implements WebClient {
 
 void main() {
   Future<_Web> run({required bool usable}) async {
-    final tmp = Directory.systemTemp.createTempSync('cfa');
+    final tmp = tempDir('cfa_');
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(() async {
       await db.close();
-      tmp.deleteSync(recursive: true);
     });
     final web = _Web()..usableEdition = usable;
     final svcStack = enrichStack(
@@ -125,11 +125,10 @@ void main() {
   });
 
   test('a track with a hand-picked cover does not get the album cover', () async {
-    final tmp = Directory.systemTemp.createTempSync('cfa2');
+    final tmp = tempDir('cfa2_');
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(() async {
       await db.close();
-      tmp.deleteSync(recursive: true);
     });
     final web = _Web();
     final repo = TrackRepository(db);

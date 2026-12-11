@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -53,7 +54,7 @@ void main() {
       db = AppDatabase(NativeDatabase.memory());
       backend = FakeBackend();
       failures = [];
-      dir = Directory.systemTemp.createTempSync('stream_expired');
+      dir = tempDir();
       preparer = FakeStreamPreparer(StreamRowRepository(db), dir);
       online = OnlineEntries();
       handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
@@ -71,7 +72,6 @@ void main() {
     tearDown(() async {
       await handler.dispose();
       await db.close();
-      dir.deleteSync(recursive: true);
     });
 
     void fail() => backend.stateC.add(BackendState.error);

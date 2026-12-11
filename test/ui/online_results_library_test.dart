@@ -24,6 +24,7 @@ import 'package:path/path.dart' as p;
 
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
+import '../support/temp_dir.dart';
 
 // «Nella tua libreria» (92.1): the library's songs on top, the ones already
 // owned out of the online rows.
@@ -120,8 +121,7 @@ void main() {
     engine = StreamController<SmartSearchState>.broadcast();
     addTearDown(engine.close);
     downloads = _FakeDownloads();
-    final dir = Directory.systemTemp.createTempSync('lib92');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final dir = tempDir();
     downloadIndex = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
     final holder = NotifierProvider<_IndexHolder, LibraryIndex>(
         () => _IndexHolder(indexed ? index : LibraryIndex(const [])));
@@ -416,8 +416,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    final file = File(p.join(Directory.systemTemp.path, 'lib92-dl.mp3'))..writeAsStringSync('x');
-    addTearDown(file.deleteSync);
+    final file = tempFile('lib92-dl.mp3')..writeAsStringSync('x');
     await tester.runAsync(() => downloadIndex.add('dl', file.path));
     await emit(tester, best: [_row('dl', 'Another Title', artist: 'Someone'), _row('a', 'Mother', artist: 'Pink Floyd')]);
     expect(find.byKey(const ValueKey('row-dl')), findsNothing);

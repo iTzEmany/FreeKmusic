@@ -17,6 +17,7 @@ import 'package:codecore/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/temp_dir.dart';
 
 class _Track implements Track {
   _Track(this.id);
@@ -55,13 +56,12 @@ void main() {
   setUp(() {
     actions = _Actions();
     saved = StreamController<Set<String>>();
-    dir = Directory.systemTemp.createTempSync('suggested');
+    dir = tempDir();
     index = DownloadIndex(File('${dir.path}/downloads.json'));
     downloads = _Downloads();
   });
   tearDown(() {
     saved.close();
-    dir.deleteSync(recursive: true);
   });
 
   Future<void> open(
