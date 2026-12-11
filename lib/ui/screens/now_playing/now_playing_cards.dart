@@ -100,13 +100,16 @@ class LyricsCard extends ConsumerWidget {
         style: _lyricsStyle(theme),
       );
     } else {
-      body = Row(
+      // Wrap, not Row: long locales at large text put the button under the note.
+      body = Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(
-            child: Text(
-              l.noLyrics,
-              style: theme.bodyMedium?.copyWith(color: cc.textMuted),
-            ),
+          Text(
+            l.noLyrics,
+            style: theme.bodyMedium?.copyWith(color: cc.textMuted),
           ),
           OutlinedButton(
             onPressed: () => _openLyrics(context),
