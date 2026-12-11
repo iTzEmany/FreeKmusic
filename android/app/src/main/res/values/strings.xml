@@ -10,4 +10,7 @@
     <string name="resume_channel">Riprendi</string>
     <string name="resume_title">%1$s collegato</string>
     <string name="resume_text">Tocca per riprendere la musica</string>
+    <string name="channel_import">Importazioni e download</string>
+    <string name="channel_share_service">Condivisione in rete locale</string>
+    <string name="channel_share_offers">Richieste di invio</string>
 </resources>
