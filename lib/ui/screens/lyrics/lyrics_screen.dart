@@ -55,7 +55,7 @@ class LyricsScreen extends ConsumerWidget {
         titleWidget: Row(
           children: [
             CoverImage(coverKey: track.coverKey, size: 40),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

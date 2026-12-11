@@ -14,6 +14,7 @@ import '../../../services/radio/stream_link.dart';
 import 'radio_labels.dart';
 import '../../widgets/show_msg.dart';
 import '../../../core/app_log.dart';
+import '../../theme/tokens.dart';
 
 const kRadioTestId = 'manual:test';
 
@@ -123,7 +124,7 @@ class _AddStationDialogState extends ConsumerState<AddStationDialog> {
               decoration: InputDecoration(labelText: l.radioAddName),
               textInputAction: TextInputAction.next,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             TextField(
               key: const ValueKey('radio-add-url'),
               controller: _url,

@@ -119,7 +119,7 @@ class _EmptyInfo extends ConsumerWidget {
       child: Row(
         children: [
           const EmptyPlayerDisc(size: 56),
-          const SizedBox(width: 12),
+          const SizedBox(width: CcDims.gap12),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -193,7 +193,7 @@ class _TrackInfo extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: CcDims.gap12),
         Expanded(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -275,7 +275,7 @@ class _JamInfo extends StatelessWidget {
               child: Icon(Icons.queue_music_rounded, color: cc.accent),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: CcDims.gap12),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -288,7 +288,7 @@ class _JamInfo extends StatelessWidget {
                 Row(
                   children: [
                     Icon(Icons.circle, size: 8, color: cc.accent),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: CcDims.gap6),
                     Text(
                       l.jamPeople(state.jam?.participants.length ?? 1),
                       style: theme.bodyMedium,

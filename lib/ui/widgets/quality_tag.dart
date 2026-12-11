@@ -43,7 +43,7 @@ class QualityTag extends StatelessWidget {
         borderRadius: BorderRadius.circular(CcDims.rList),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap6, vertical: CcDims.gap2),
         child: Text(
           text,
           maxLines: 1,

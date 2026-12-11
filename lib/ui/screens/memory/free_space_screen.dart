@@ -81,7 +81,7 @@ class _FreeSpaceScreenState extends ConsumerState<FreeSpaceScreen> {
   );
 
   Widget _header(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+    padding: const EdgeInsets.fromLTRB(CcDims.gap16, CcDims.gap12, CcDims.gap16, CcDims.gap4),
     child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.cc.textMuted)),
   );
 
@@ -105,12 +105,12 @@ class _FreeSpaceScreenState extends ConsumerState<FreeSpaceScreen> {
               padding: EdgeInsets.zero.withDock(context),
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(CcDims.gap16),
                   child: Text(l.freeSpaceIntro),
                 ),
                 if (scanning)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap16),
                     child: Text(l.freeSpaceBusy, style: TextStyle(color: context.cc.error)),
                   ),
                 if (stale.isNotEmpty) _header(l.freeSpaceStale),
@@ -126,7 +126,7 @@ class _FreeSpaceScreenState extends ConsumerState<FreeSpaceScreen> {
                   title: Text(l.freeSpaceAll(items.length, formatBytes(_bytes(items), locale))),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(CcDims.gap16),
                   child: FilledButton(
                     onPressed: _sel.isEmpty || scanning || _working ? null : _free,
                     child: Text(l.freeSpaceButton(formatBytes(_bytes(picked), locale))),

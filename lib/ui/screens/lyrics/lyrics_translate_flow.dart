@@ -9,6 +9,7 @@ import '../../../providers/translation_providers.dart';
 import '../../../core/text/lrc_parser.dart';
 import '../../../services/lyrics/lyrics_translator.dart';
 import '../../widgets/show_msg.dart';
+import '../../theme/tokens.dart';
 
 /// Source language picked last time, so the next track starts from it.
 String _lastSource = 'en';
@@ -142,7 +143,7 @@ void _progress(BuildContext context, String text) {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(text),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: CcDims.gap12),
                   const LinearProgressIndicator(minHeight: 2),
                 ],
               ),
@@ -187,7 +188,7 @@ class _SourceDialogState extends State<_SourceDialog> {
             ],
             onChanged: (v) => setState(() => _from = v ?? _from),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           Semantics(
             label:
                 '${l.translateLyrics}: ${translationLanguages[widget.target] ?? widget.target}',
@@ -195,7 +196,7 @@ class _SourceDialogState extends State<_SourceDialog> {
             child: Row(
               children: [
                 const Icon(Icons.arrow_forward_rounded, size: 18),
-                const SizedBox(width: 8),
+                const SizedBox(width: CcDims.gap8),
                 Flexible(
                   child: Text(
                     translationLanguages[widget.target] ?? widget.target,
@@ -205,7 +206,7 @@ class _SourceDialogState extends State<_SourceDialog> {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           Text(
             l.translateLyricsHint,
             style: Theme.of(context).textTheme.bodySmall,

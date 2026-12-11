@@ -154,7 +154,7 @@ class _SkeletonState extends State<Skeleton>
                         widthFactor: i.isEven ? 0.5 : 0.4,
                         child: _block(color, height: 14),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: CcDims.gap4),
                       FractionallySizedBox(
                         widthFactor: 0.3,
                         child: _block(color, height: 12),

@@ -67,13 +67,13 @@ class _PinDialogState extends State<_PinDialog> {
         children: [
           Text(l.pairPinHint(widget.name)),
           if (widget.attemptsLeft != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(
               l.pairPinWrong(widget.attemptsLeft!),
               style: TextStyle(color: context.cc.error),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           // No decoration: the name for assistive tech comes from here.
           Semantics(
             label: l.sharePin,
@@ -160,7 +160,7 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l.pairRequestBody),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           Center(
             child: Text(
               r.pin,
@@ -168,7 +168,7 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
                   ?.copyWith(letterSpacing: 6),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           Text(
             l.pairFingerprint(formatFingerprint(r.fingerprint)),
             style: Theme.of(context).textTheme.bodySmall,

@@ -69,13 +69,13 @@ Future<void> _pickFormat(
                     selected: sel,
                     onChanged: (f) => setState(() => sel = f),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: CcDims.gap12),
                   // Blocks may ellipsize the long labels: the full one is here.
                   Text(
                     downloadFormatLabel(l, sel),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: CcDims.gap4),
                   Text(
                     downloadFormatHint(l, sel),
                     style: Theme.of(context).textTheme.bodyMedium

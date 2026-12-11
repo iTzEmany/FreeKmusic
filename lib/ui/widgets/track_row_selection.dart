@@ -66,7 +66,7 @@ class SelectionBox extends StatelessWidget {
                   )
                 : Padding(
                     key: ValueKey(position),
-                    padding: const EdgeInsets.all(2),
+                    padding: const EdgeInsets.all(CcDims.gap2),
                     // FittedBox: a big number or a large system font shrinks
                     // instead of overflowing the circle.
                     child: FittedBox(

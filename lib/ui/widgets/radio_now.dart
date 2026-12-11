@@ -42,15 +42,15 @@ class NpLiveRow extends StatelessWidget {
     final cc = context.cc;
     final quality = radioQualityLine(station);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: CcDims.gap14),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.circle, size: 10, color: cc.accent),
-          const SizedBox(width: 8),
+          const SizedBox(width: CcDims.gap8),
           Text(l.radioLive, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cc.text)),
           if (quality.isNotEmpty) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: CcDims.gap8),
             Text(quality, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: cc.textMuted)),
           ],
         ],

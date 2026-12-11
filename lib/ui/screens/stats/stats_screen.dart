@@ -263,7 +263,7 @@ class _Body extends StatelessWidget {
                 '${formatListened(l, stats.playedMs)}, ${l.statsPlays(stats.plays)}',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         if (fav != null)
           _Fact(
             l.statsFavouriteHour,
@@ -293,7 +293,7 @@ class _Body extends StatelessWidget {
                 ]
               : rankings;
         })(),
-        const SizedBox(height: 24),
+        const SizedBox(height: CcDims.gap24),
       ],
     );
   }
@@ -310,7 +310,7 @@ class _Fact extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: CcDims.margin,
-        vertical: 6,
+        vertical: CcDims.gap6,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,7 +364,7 @@ class _Ranking extends StatelessWidget {
                     size: 40,
                     radius: CcDims.rList,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: CcDims.gap12),
                 ],
                 Expanded(
                   child: Column(

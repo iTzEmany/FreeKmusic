@@ -68,7 +68,7 @@ class SearchResultRow extends StatelessWidget {
           children: [
             const SizedBox(width: CcDims.margin),
             leading,
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -89,7 +89,7 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
           widget.heading,
           style: theme.labelLarge?.copyWith(color: cc.accentSoft),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: CcDims.gap4),
         LayoutBuilder(
           builder: (context, box) {
             // Is the text longer than the collapsed height? Then it can grow.

@@ -55,7 +55,7 @@ class OnlinePageFrame extends ConsumerWidget {
           actions: [
             ...actions,
             const ActivityButton(),
-            const SizedBox(width: 8),
+            const SizedBox(width: CcDims.gap8),
           ],
         ),
         ...slivers,

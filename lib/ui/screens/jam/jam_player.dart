@@ -78,7 +78,7 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
   void initState() {
     super.initState();
     _feed();
-    _refresh = Timer.periodic(const Duration(seconds: 3), (_) {
+    _refresh = Timer.periodic(CcTiming.slowTick, (_) {
       if (!_seeking) _feed(refresh: true);
     });
   }
@@ -148,7 +148,7 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
     final cards = <Widget>[
       if (cur != null) ...[
         JamLyricsCard(item: cur),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         JamInfoCard(item: cur),
       ],
     ];
@@ -174,7 +174,7 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
                 child: Row(
                   children: [
                     Flexible(child: player),
-                    const SizedBox(width: 32),
+                    const SizedBox(width: CcDims.gap32),
                     Padding(
                       padding: const EdgeInsets.only(right: CcDims.margin),
                       child: SizedBox(
@@ -307,7 +307,7 @@ class _JamPlayer extends ConsumerWidget {
                     },
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: CcDims.gap16),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Padding(
@@ -333,7 +333,7 @@ class _JamPlayer extends ConsumerWidget {
                   duration: duration,
                   onSeek: onSeek,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 NpControls(
                   live: true,
                   playing: jam.playing,
@@ -364,7 +364,7 @@ class _JamPlayer extends ConsumerWidget {
                   onDevices: () => JamOutputsSheet.show(context),
                   onQueue: () => showJamQueueSheet(context),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
               ],
             ),
           ),

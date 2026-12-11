@@ -304,7 +304,7 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
                           size: 18,
                           color: context.cc.accent,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: CcDims.gap4),
                         Flexible(
                           child: Text(
                             l.memoryOpenFolder,
@@ -422,7 +422,7 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
               child: Row(
                 children: [
                   Icon(Icons.headphones_rounded, size: 22, color: cc.textMuted),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: CcDims.gap12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

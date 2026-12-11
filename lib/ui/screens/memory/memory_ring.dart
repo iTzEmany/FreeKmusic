@@ -44,7 +44,7 @@ class MemoryRing extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: CcDims.gap6),
         Text(label, style: muted),
       ],
     );
@@ -85,14 +85,14 @@ class MemoryRing extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           Text(caption, textAlign: TextAlign.center, style: muted),
           if (d != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Wrap(
               alignment: WrapAlignment.center,
-              spacing: 16,
-              runSpacing: 4,
+              spacing: CcDims.gap16,
+              runSpacing: CcDims.gap4,
               children: [
                 key(l.memoryMusicLabel, cc.accent),
                 key(l.memoryOtherLabel, cc.textMuted),

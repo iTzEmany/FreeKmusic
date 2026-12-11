@@ -17,6 +17,7 @@ import '../playlists/export_dialog.dart';
 import 'merge_report_dialog.dart';
 import 'restore_dialog.dart';
 import '../../widgets/show_msg.dart';
+import '../../theme/tokens.dart';
 
 /// «Crea backup» and «Ripristina da backup».
 List<Widget> backupTiles(BuildContext context, WidgetRef ref) {
@@ -35,7 +36,7 @@ List<Widget> backupTiles(BuildContext context, WidgetRef ref) {
       onTap: () => _restore(context, ref),
     ),
     Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(CcDims.gap16, 0, CcDims.gap16, CcDims.gap8),
       child: Text(l.backupContents, style: Theme.of(context).textTheme.bodySmall),
     ),
   ];
@@ -70,7 +71,7 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
       canPop: false,
       child: AlertDialog(content: Row(children: [
         const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
-        const SizedBox(width: 16),
+        const SizedBox(width: CcDims.gap16),
         Expanded(child: Text(l.backupCreating)),
       ])),
     ),

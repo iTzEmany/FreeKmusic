@@ -219,11 +219,11 @@ class _TrackRowState extends State<TrackRow> {
         if (widget.variant != TrackRowVariant.album) ...[
           // The dot already sits in the number column.
           _leading(context, cover, dot: false),
-          const SizedBox(width: 12),
+          const SizedBox(width: CcDims.gap12),
         ],
         Expanded(flex: 5, child: titleBlock),
         if (asColumn) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: CcDims.gap12),
           Expanded(
             flex: 3,
             child: ExcludeSemantics(
@@ -237,7 +237,7 @@ class _TrackRowState extends State<TrackRow> {
           ),
         ],
         if (widget.variant != TrackRowVariant.album) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: CcDims.gap12),
           Expanded(
             flex: 3,
             child: Text(
@@ -259,7 +259,7 @@ class _TrackRowState extends State<TrackRow> {
     return Row(
       children: [
         _leading(context, cover),
-        const SizedBox(width: 12),
+        const SizedBox(width: CcDims.gap12),
         Expanded(child: titleBlock),
         if (widget.variant == TrackRowVariant.album)
           Padding(

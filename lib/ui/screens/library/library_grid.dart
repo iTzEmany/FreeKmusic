@@ -35,7 +35,7 @@ class LibraryGrid extends StatelessWidget {
           onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
           borderRadius: BorderRadius.circular(CcDims.rGrid),
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(CcDims.gap6),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -45,7 +45,7 @@ class LibraryGrid extends StatelessWidget {
                         Center(child: libraryEntryCover(e, c.biggest.shortestSide)),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: CcDims.gap6),
                 Text(
                   libraryEntryTitle(context, e),
                   maxLines: 1,
@@ -74,7 +74,7 @@ class LibraryGrid extends StatelessWidget {
           SliverToBoxAdapter(child: SizedBox(height: topInset)),
           if (header != null) SliverToBoxAdapter(child: header),
           SliverPadding(
-            padding: const EdgeInsets.all(CcDims.margin - 6),
+            padding: const EdgeInsets.all(CcDims.margin - CcDims.gap6),
             sliver: SliverGrid.builder(
               gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 // S, M, L; M is the size the grid always had.

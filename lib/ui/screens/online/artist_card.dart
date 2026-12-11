@@ -70,7 +70,7 @@ class ArtistCard extends StatelessWidget {
                   icon: Icons.person_rounded,
                   circle: true,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: CcDims.gap16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

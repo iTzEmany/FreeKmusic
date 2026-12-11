@@ -19,10 +19,10 @@ List<Widget> shortcutRows(BuildContext context, ShortcutGroup group) {
           children: [
             for (final k in a.keys)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: CcDims.gap2),
                 decoration: BoxDecoration(
                   color: cc.surface2,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(CcDims.rChip),
                 ),
                 child: Text(shortcutKeyText(l, k.label), style: Theme.of(context).textTheme.bodySmall),
               ),

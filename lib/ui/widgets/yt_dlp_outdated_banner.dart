@@ -38,7 +38,7 @@ class YtDlpOutdatedBanner extends ConsumerWidget {
         child: Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: cc.error),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

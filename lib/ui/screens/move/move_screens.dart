@@ -46,7 +46,7 @@ class _MoveStep extends StatelessWidget {
       l.movePhaseDone,
     ];
     final content = Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(CcDims.gap24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -59,19 +59,19 @@ class _MoveStep extends StatelessWidget {
                     Expanded(
                       child: Container(
                         height: 4,
-                        margin: EdgeInsets.only(right: i < 3 ? 6 : 0),
+                        margin: EdgeInsets.only(right: i < 3 ? CcDims.gap6 : 0),
                         decoration: BoxDecoration(
                           color: i <= step! ? cc.accent : cc.surface3,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: BorderRadius.circular(CcDims.rBar),
                         ),
                       ),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(names[step!], style: TextStyle(color: cc.textMuted)),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
           ],
           Semantics(
             header: true,
@@ -80,7 +80,7 @@ class _MoveStep extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: CcDims.gap16),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -92,7 +92,7 @@ class _MoveStep extends StatelessWidget {
           if (primary != null)
             FilledButton(onPressed: onPrimary, child: Text(primary!)),
           if (secondary != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             OutlinedButton(onPressed: onSecondary, child: Text(secondary!)),
           ],
         ],
@@ -109,7 +109,7 @@ class _MoveStep extends StatelessWidget {
                     height: 560,
                     decoration: BoxDecoration(
                       color: cc.surface1,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(CcDims.rSheet),
                     ),
                     child: content,
                   )
@@ -122,7 +122,7 @@ class _MoveStep extends StatelessWidget {
 }
 
 Widget _note(BuildContext context, String text) => Padding(
-  padding: const EdgeInsets.only(bottom: 12),
+  padding: const EdgeInsets.only(bottom: CcDims.gap12),
   child: Text(text, style: TextStyle(color: context.cc.textMuted)),
 );
 
@@ -309,7 +309,7 @@ class _MoveSendScreenState extends ConsumerState<MoveSendScreen> {
               files: !v.backup,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           _note(context, l.moveSendingBody),
         ],
       );
@@ -427,7 +427,7 @@ class _MoveReceiveScreenState extends ConsumerState<MoveReceiveScreen> {
                   ),
                 ),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
             _note(context, l.moveWaitingPin),
             const LinearProgressIndicator(),
           ],

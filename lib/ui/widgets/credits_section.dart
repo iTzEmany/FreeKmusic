@@ -106,13 +106,13 @@ class _CreditsSectionState extends ConsumerState<CreditsSection> {
       children: [
         for (final s in lines)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.only(bottom: CcDims.gap4),
             child: Text(s, style: muted),
           ),
         for (final r in shown) ...[
           if (r.group != last)
             Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              padding: const EdgeInsets.only(top: CcDims.gap12, bottom: CcDims.gap4),
               child: Text(
                 creditGroupTitle(l, last = r.group),
                 style: Theme.of(context).textTheme.labelLarge,

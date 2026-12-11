@@ -149,7 +149,7 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
         Row(
           children: [
             Expanded(child: _field(_year, l.fieldYear, number: true)),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(child: _field(_number, l.fieldTrackNumber, number: true)),
           ],
         ),

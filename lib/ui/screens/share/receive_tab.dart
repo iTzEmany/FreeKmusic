@@ -214,10 +214,10 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         for (final o in hub.incoming) IncomingOfferTile(offer: o),
-        const SizedBox(height: 24),
+        const SizedBox(height: CcDims.gap24),
       ],
       Text(l.shareConnectTitle, style: Theme.of(context).textTheme.titleSmall),
-      const SizedBox(height: 8),
+      const SizedBox(height: CcDims.gap8),
       TextField(
         controller: _address,
         enabled: !_busy,
@@ -228,7 +228,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
           border: const OutlineInputBorder(),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: CcDims.gap12),
       TextField(
         controller: _pin,
         enabled: !_busy,
@@ -259,7 +259,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
           child: Text(_error!, style: TextStyle(color: context.cc.error)),
         ),
       if (_remoteName != null) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: CcDims.gap16),
         Text(
           l.shareConnectedTo(_remoteName!),
           style: Theme.of(context).textTheme.titleMedium,
@@ -268,7 +268,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
     ];
     final foot = <Widget>[
       if (_remoteName != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         if (_busy && _totalCount > 0) ...[
           Text(l.shareProgress(_doneCount + 1, _totalCount)),
           LinearProgressIndicator(value: _fileProgress),

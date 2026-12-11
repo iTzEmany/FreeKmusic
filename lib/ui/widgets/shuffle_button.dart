@@ -136,7 +136,7 @@ class ShuffleModeButton extends ConsumerWidget {
                       )
                     : icon,
                 if (dot) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: CcDims.gap2),
                   Container(
                     width: 4,
                     height: 4,

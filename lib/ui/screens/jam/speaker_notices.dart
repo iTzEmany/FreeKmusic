@@ -52,7 +52,7 @@ class JamInviteBanner extends ConsumerWidget {
     final text = peer != null ? l.jamInviteBanner(peer.jamName!) : nearbyJamText(context, near!);
     void join() => peer != null ? joinAnnouncedJam(context, ref, peer) : joinNearbyJam(context, ref, near!);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 4, CcDims.margin, 0),
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, 0),
       child: Material(
         color: cc.surface2,
         borderRadius: BorderRadius.circular(CcDims.dockRadius),
@@ -75,7 +75,7 @@ class JamInviteBanner extends ConsumerWidget {
                     child: Row(
                       children: [
                         Icon(Icons.queue_music_rounded, color: cc.accent),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: CcDims.gap12),
                         Expanded(
                           child: Text(
                             text,
@@ -119,7 +119,7 @@ class SpeakerAwayNotice extends ConsumerWidget {
     final l = context.l10n;
     final text = l.speakerAwayNotice;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 4, CcDims.margin, 0),
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, 0),
       child: Semantics(
         liveRegion: true,
         child: Material(
@@ -130,7 +130,7 @@ class SpeakerAwayNotice extends ConsumerWidget {
             child: Row(
               children: [
                 Icon(Icons.speaker_rounded, color: cc.accent),
-                const SizedBox(width: 12),
+                const SizedBox(width: CcDims.gap12),
                 Expanded(child: Text(text)),
                 if (isHost)
                   Semantics(
@@ -162,7 +162,7 @@ class JamLinkNotice extends ConsumerWidget {
     if (link == JamLinkState.ok) return const SizedBox.shrink();
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 4, CcDims.margin, 0),
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, 0),
       child: Semantics(
         liveRegion: true,
         child: Material(
@@ -173,7 +173,7 @@ class JamLinkNotice extends ConsumerWidget {
             child: Row(
               children: [
                 Icon(Icons.cloud_off_rounded, color: context.cc.accent),
-                const SizedBox(width: 12),
+                const SizedBox(width: CcDims.gap12),
                 Expanded(
                   child: Text(switch (link) {
                     JamLinkState.hostSilent => l.jamHostSilent,

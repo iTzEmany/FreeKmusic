@@ -70,7 +70,7 @@ class DesktopSidebar extends ConsumerWidget {
         color: Colors.transparent,
         child: Column(
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             item(
               index == 0 ? Icons.home_rounded : Icons.home_outlined,
               l.navHome,
@@ -110,7 +110,7 @@ class DesktopSidebar extends ConsumerWidget {
               index == NavTab.memory.index,
               () => select(NavTab.memory),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: CcDims.gap4),
           ],
         ),
       ),
@@ -235,9 +235,9 @@ class _SidebarItem extends StatelessWidget {
         ? Center(child: glyph)
         : Row(
             children: [
-              const SizedBox(width: 16),
+              const SizedBox(width: CcDims.gap16),
               glyph,
-              const SizedBox(width: 16),
+              const SizedBox(width: CcDims.gap16),
               Expanded(
                 child: Text(
                   label,
@@ -302,7 +302,7 @@ class _CoverRow extends StatelessWidget {
                   SizedBox(width: collapsed ? 16 : 12),
                   cover,
                   if (!collapsed) ...[
-                    const SizedBox(width: 12),
+                    const SizedBox(width: CcDims.gap12),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

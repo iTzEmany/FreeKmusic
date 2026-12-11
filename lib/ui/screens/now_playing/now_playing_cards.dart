@@ -59,7 +59,7 @@ class NpCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               child,
             ],
           ),
@@ -102,8 +102,8 @@ class LyricsCard extends ConsumerWidget {
     } else {
       // Wrap, not Row: long locales at large text put the button under the note.
       body = Wrap(
-        spacing: 12,
-        runSpacing: 8,
+        spacing: CcDims.gap12,
+        runSpacing: CcDims.gap8,
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
@@ -279,7 +279,7 @@ class _InfoCardState extends ConsumerState<InfoCard> {
               key: const ValueKey('curiosity-no-song'),
               style: muted,
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: CcDims.gap16),
           if (artistInfo != null)
             _CuriosityText(
               heading: l.curiosityArtist,
@@ -297,7 +297,7 @@ class _InfoCardState extends ConsumerState<InfoCard> {
               key: const ValueKey('curiosity-no-artist'),
               style: muted,
             ),
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           Align(
             alignment: Alignment.centerLeft,
             child: loading
@@ -350,7 +350,7 @@ class UpNextCard extends ConsumerWidget {
               child: Row(
                 children: [
                   TrackArt(track: t, size: 40),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: CcDims.gap12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,7 +373,7 @@ class UpNextCard extends ConsumerWidget {
                 ],
               ),
             ),
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(

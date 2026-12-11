@@ -107,7 +107,7 @@ void _next() {
     return _next();
   }
   if (_dialogOnTop(context)) {
-    _retry = Timer(const Duration(seconds: 1), _next);
+    _retry = Timer(CcTiming.tick, _next);
     return;
   }
   _queue.removeAt(0);
@@ -137,10 +137,10 @@ class _SheetBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Semantics(header: true, child: Text(title, style: theme.titleMedium)),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(body, style: theme.bodyMedium),
-            const SizedBox(height: 16),
-            Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 8, children: actions),
+            const SizedBox(height: CcDims.gap16),
+            Row(mainAxisAlignment: MainAxisAlignment.end, spacing: CcDims.gap8, children: actions),
           ],
         ),
       ),

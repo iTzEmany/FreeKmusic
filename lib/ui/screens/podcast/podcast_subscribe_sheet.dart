@@ -106,12 +106,12 @@ class _PodcastSubscribeSheetState extends ConsumerState<PodcastSubscribeSheet> {
         padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
         children: [
           Text(l.podcastAdd, style: theme.titleMedium),
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           Text(
             l.podcastsNotice,
             style: theme.bodySmall?.copyWith(color: cc.textMuted),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           Row(
             children: [
               Expanded(
@@ -125,7 +125,7 @@ class _PodcastSubscribeSheetState extends ConsumerState<PodcastSubscribeSheet> {
                       _busy || v.trim().isEmpty ? null : _subscribe(v),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: CcDims.gap8),
               FilledButton(
                 key: const ValueKey('feed-go'),
                 onPressed: _busy || _url.text.trim().isEmpty
@@ -135,7 +135,7 @@ class _PodcastSubscribeSheetState extends ConsumerState<PodcastSubscribeSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: CcDims.gap16),
           TextField(
             key: const ValueKey('podcast-search'),
             controller: _term,

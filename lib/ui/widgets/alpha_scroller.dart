@@ -242,7 +242,7 @@ class _AlphaScrollerState extends State<AlphaScroller>
                         width: _touched ? 12 : 3,
                         decoration: BoxDecoration(
                           color: _touched ? cc.accent : cc.textMuted,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(CcDims.rChip),
                         ),
                       ),
                     ),
@@ -268,7 +268,7 @@ class _AlphaScrollerState extends State<AlphaScroller>
                 child: DecoratedBox(
                   decoration: ShapeDecoration(color: cc.accent, shape: const StadiumBorder()),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap16),
                     child: Center(
                       widthFactor: 1,
                       heightFactor: 1,

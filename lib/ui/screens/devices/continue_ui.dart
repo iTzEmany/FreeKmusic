@@ -64,7 +64,7 @@ class _ContinueSectionState extends ConsumerState<ContinueSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l.continueSection, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cc.textMuted)),
-        const SizedBox(height: 4),
+        const SizedBox(height: CcDims.gap4),
         for (final p in peers) ...[
           if (!p.capable || !p.reachable)
             _Row(peer: p, title: p.name, subtitle: p.capable ? l.continueUnreachable : l.continueOutdated)
@@ -92,7 +92,7 @@ class _ContinueSectionState extends ConsumerState<ContinueSection> {
             child: Row(
               children: [
                 Icon(Icons.info_outline_rounded, size: 18, color: cc.textMuted),
-                const SizedBox(width: 8),
+                const SizedBox(width: CcDims.gap8),
                 Expanded(
                   child: Text(
                     l.continueJamNote,
@@ -262,15 +262,15 @@ class _ContinueSuggestionPillState extends ConsumerState<ContinueSuggestionPill>
                   customBorder: const StadiumBorder(),
                   onTap: _pending ? null : () => unawaited(_take(s)),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                    padding: const EdgeInsets.fromLTRB(CcDims.gap12, CcDims.gap8, CcDims.gap4, CcDims.gap8),
                     child: Row(
                       children: [
                         Icon(Icons.devices_rounded, size: 18, color: cc.accent),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: CcDims.gap8),
                         Expanded(
                           child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: CcDims.gap8),
                         Text(
                           l.continueSuggestionAction,
                           style: style?.copyWith(color: cc.accent, fontWeight: FontWeight.w600),

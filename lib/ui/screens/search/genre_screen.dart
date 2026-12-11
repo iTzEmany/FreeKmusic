@@ -192,7 +192,7 @@ class MixSuggestedRow extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.public_rounded, size: 14, color: cc.accentSoft),
-          const SizedBox(width: 4),
+          const SizedBox(width: CcDims.gap4),
           Flexible(
             child: Text(
               l.genreMixTag,

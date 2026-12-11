@@ -27,14 +27,14 @@ class JamBlePermissionSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.jamBleTitle, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Text(legacy ? l.jamBleBody11 : l.jamBleBody12),
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.jamBleNotNow)),
-                const SizedBox(width: 8),
+                const SizedBox(width: CcDims.gap8),
                 FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.jamBleAllow)),
               ],
             ),

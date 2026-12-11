@@ -247,7 +247,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
               child: Wrap(
-                spacing: 8,
+                spacing: CcDims.gap8,
                 children: [
                   if (running)
                     TextButton.icon(
@@ -305,7 +305,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
                 sliver: SliverList.separated(
                   itemCount: day.rows.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: CcDims.gap8),
                   itemBuilder: (_, i) {
                     if (di == days.length - 1 &&
                         i == day.rows.length - 1 &&
@@ -358,7 +358,7 @@ class _DayHeader extends StatelessWidget {
     // With a page backdrop the header is see-through (blurring what scrolls under it), not a solid box.
     final backdrop = Theme.of(context).scaffoldBackgroundColor.a == 0;
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 12, CcDims.margin, 6),
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap12, CcDims.margin, CcDims.gap6),
       child: Row(
         children: [
           Expanded(
@@ -410,13 +410,13 @@ class _Filters extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
         horizontal: CcDims.margin,
-        vertical: 8,
+        vertical: CcDims.gap8,
       ),
       child: Row(
         children: [
           for (final f in LogFilter.values)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: CcDims.gap8),
               child: ChoiceChip(
                 avatar: f == LogFilter.errors
                     ? const Icon(Icons.error_outline_rounded, size: 18)
@@ -447,21 +447,21 @@ class _Pending extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: CcDims.margin,
-        vertical: 4,
+        vertical: CcDims.gap4,
       ),
       child: CcTile(
         key: const ValueKey('to-confirm'),
         semanticsLabel: '$title. ${l.logPendingSub}',
         onTap: () => ShellNav.open<void>(context, const ProposalsScreen()),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(CcDims.gap12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Icon(Icons.rule_rounded, color: cc.accentSoft),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: CcDims.gap12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,7 +476,7 @@ class _Pending extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: CcDims.gap12),
                   Text(
                     l.logPendingReview,
                     style: theme.labelLarge?.copyWith(color: cc.accentSoft),
@@ -486,7 +486,7 @@ class _Pending extends StatelessWidget {
               ),
               for (final p in proposals.take(2))
                 Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 36),
+                  padding: const EdgeInsets.only(top: CcDims.gap8, left: 36),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -518,7 +518,7 @@ class _Pending extends StatelessWidget {
                 ),
               if (proposals.length > 2)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 36),
+                  padding: const EdgeInsets.only(top: CcDims.gap8, left: 36),
                   child: Text(
                     l.logPendingMore(proposals.length - 2),
                     style: theme.bodySmall,

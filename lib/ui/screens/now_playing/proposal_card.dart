@@ -9,6 +9,7 @@ import '../../../providers/recognition_providers.dart';
 import '../../../data/repositories/track_identity.dart' show RecogSource;
 import '../../widgets/action_button.dart';
 import 'now_playing_cards.dart';
+import '../../theme/tokens.dart';
 
 /// «Title – Artist», or just the title when the artist is unknown.
 String identLabel(AppLocalizations l, String title, String? artist) =>
@@ -41,11 +42,11 @@ class ProposalCard extends ConsumerWidget {
     final ident = identLabel(l, id.title, id.artist);
     final fixes = ref.read(trackCorrectionsProvider);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: CcDims.gap12),
       child: NpCard(
         title: l.recogProposal(ident),
         child: Wrap(
-          spacing: 8,
+          spacing: CcDims.gap8,
           children: [
             ActionButton(
               label: l.recogAccept,
@@ -97,7 +98,7 @@ class CoverLine extends ConsumerWidget {
         ? l.recogCover
         : l.recogCoverOf(identLabel(l, o['title']!, o['artist']));
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: CcDims.gap12),
       child: Text(text, style: Theme.of(context).textTheme.titleSmall),
     );
   }

@@ -115,7 +115,7 @@ class _RomanizationEditorScreenState
                 l.romanizationEditorLabel,
                 style: theme.bodySmall?.copyWith(color: cc.textMuted),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: CcDims.gap6),
               Expanded(
                 child: TextField(
                   controller: _ctrl,
@@ -148,7 +148,7 @@ class _RomanizationEditorScreenState
                     onPressed: () => Navigator.of(context).maybePop(),
                     child: Text(l.cancel),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: CcDims.gap4),
                   FilledButton(
                     key: const ValueKey('romanization-save'),
                     onPressed: _save,

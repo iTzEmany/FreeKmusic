@@ -169,7 +169,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
           title: l.themeEditorTitle,
           actions: [
             TextButton(onPressed: _save, child: Text(l.themeSave)),
-            const SizedBox(width: 8),
+            const SizedBox(width: CcDims.gap8),
           ],
         ),
         body: Center(
@@ -189,9 +189,9 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: l.themeName),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 Text(l.themeBase, style: text.titleSmall),
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 SegmentedBlocks<AppThemeId>(
                   items: [
                     BlockItem(
@@ -213,7 +213,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                   selected: _t.base,
                   onChanged: (v) => _set(_t.copyWith(base: v)),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: CcDims.gap16),
                 SegmentedBlocks<bool>(
                   items: [
                     BlockItem(
@@ -234,11 +234,11 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                     _open = null;
                   }),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: CcDims.gap16),
                 Text(l.themePreview, style: text.titleSmall),
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 ThemePreview(colors: colors, background: _t.background),
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 for (final t in tokens)
                   _TokenRow(
                     key: ValueKey('token-${t.name}'),
@@ -255,12 +255,12 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                     onChanged: (c) => _pick(t, c),
                     onReset: () => _set(_t.withoutColor(t)),
                   ),
-                const SizedBox(height: 16),
+                const SizedBox(height: CcDims.gap16),
                 _ContrastSection(
                   colors: colors,
                   onFix: (token, color) => _set(_t.withColor(token, color)),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: CcDims.gap16),
                 ThemeBackgroundEditor(
                   themeId: _t.id,
                   colors: colors,
@@ -453,7 +453,7 @@ class ThemePreview extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(l.tokenText, style: text.titleMedium),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: CcDims.gap8),
                         Row(
                           children: [
                             Container(
@@ -470,7 +470,7 @@ class ThemePreview extends StatelessWidget {
                                 color: colors.accent,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: CcDims.gap12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -491,7 +491,7 @@ class ThemePreview extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: CcDims.gap12),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: CcDims.gap12,
@@ -513,7 +513,7 @@ class ThemePreview extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: CcDims.gap8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: CcDims.gap12,
@@ -538,10 +538,10 @@ class ThemePreview extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: CcDims.gap12),
                         Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                          spacing: CcDims.gap8,
+                          runSpacing: CcDims.gap8,
                           children: [
                             FilledButton(
                               onPressed: () {},

@@ -280,7 +280,7 @@ class _ProposalValue extends StatelessWidget {
               borderRadius: BorderRadius.circular(CcDims.rList),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: CcDims.gap6, vertical: 1),
               child: Text(
                 text,
                 style: style,
@@ -312,7 +312,7 @@ class _SourceChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(CcDims.rCard),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap10, vertical: 3),
         child: Text(src, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cc.textMuted)),
       ),
     );

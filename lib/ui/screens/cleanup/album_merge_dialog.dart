@@ -11,6 +11,7 @@ import '../../widgets/confirm.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/tag_write_ui.dart';
+import '../../theme/tokens.dart';
 
 /// «Unisci con…» on an album: pick the albums to fold into [main], name the
 /// result (title and artist), and every track goes to that one album with the
@@ -113,7 +114,7 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.albumMergeIntro(name)),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             TextField(
               key: const ValueKey('merge-title'),
               controller: _title,

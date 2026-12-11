@@ -71,12 +71,12 @@ class ManualShare extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l.shareMineTitle, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           if (model.info != null)
             _Active(info: model.info!, onStop: model.stop)
           else ...[
             Text(l.shareHint),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             FilledButton.icon(
               onPressed: model.starting ? null : () => _start(context, ref),
               icon: const Icon(Icons.wifi_tethering),
@@ -110,7 +110,7 @@ class _Active extends StatelessWidget {
     return Column(
       children: [
         Text(l.shareActive, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         Container(
           // A QR needs a light quiet zone in every theme.
           color: Colors.white,

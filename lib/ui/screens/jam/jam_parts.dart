@@ -236,13 +236,13 @@ class JamQueueRow extends ConsumerWidget {
                         border: Border.all(color: cc.accent, width: 2),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(CcDims.gap2),
                         child: JamCover(item: item, size: 44, radius: 22),
                       ),
                     )
                   : Center(child: JamCover(item: item, size: 48)),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -256,7 +256,7 @@ class JamQueueRow extends ConsumerWidget {
                         ? theme.bodyLarge?.copyWith(color: cc.accentSoft)
                         : theme.bodyLarge,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: CcDims.gap2),
                   Text(
                     [
                       if (item.artist != null) item.artist!,

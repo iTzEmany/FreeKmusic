@@ -107,7 +107,7 @@ class JamHeader extends StatelessWidget {
                 ),
               ),
               // Same width as the back button: «Jam» stays centred.
-              const SizedBox(width: 48),
+              const SizedBox(width: CcDims.gap48),
             ],
           ),
           Padding(

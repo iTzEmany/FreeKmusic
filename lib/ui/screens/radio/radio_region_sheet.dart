@@ -87,7 +87,7 @@ class _RadioRegionSheetState extends ConsumerState<RadioRegionSheet> {
             style: theme.bodySmall?.copyWith(color: cc.textMuted),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         if (!_pickingCountry)
           ListTile(
             key: const ValueKey('radio-country'),

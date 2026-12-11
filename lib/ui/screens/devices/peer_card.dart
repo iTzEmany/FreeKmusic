@@ -53,7 +53,7 @@ class PeerCard extends StatelessWidget {
                 ),
                 child: Icon(platformIcon(peer.platform), color: cc.textMuted),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,7 +68,7 @@ class PeerCard extends StatelessWidget {
                         ),
                       ),
                       if (trusted) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: CcDims.gap6),
                         Tooltip(
                           message: l.trustedBadge,
                           child: Icon(Icons.verified_user_outlined, size: 16, color: cc.accent),
@@ -86,14 +86,14 @@ class PeerCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           SizedBox(
             width: double.infinity,
             child: Wrap(
             alignment: WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 4,
+            spacing: CcDims.gap8,
+            runSpacing: CcDims.gap4,
             children: [
               if (onPair != null) TextButton(onPressed: onPair, child: Text(l.pairAction)),
               if (onSync != null) TextButton(onPressed: onSync, child: Text(l.devicesSyncShort)),
@@ -101,7 +101,7 @@ class PeerCard extends StatelessWidget {
                 onPressed: onJam,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap18),
                 ),
                 child: Text(l.devicesJamShort),
               ),
@@ -109,7 +109,7 @@ class PeerCard extends StatelessWidget {
                 onPressed: onSend,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap18),
                 ),
                 child: Text(l.devicesSendShort),
               ),

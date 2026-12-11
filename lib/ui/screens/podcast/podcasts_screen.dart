@@ -241,7 +241,7 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
             if (podcasts.isNotEmpty)
               _refreshing
                   ? const Padding(
-                      padding: EdgeInsets.all(14),
+                      padding: EdgeInsets.all(CcDims.gap14),
                       child: SizedBox(
                         width: 20,
                         height: 20,
@@ -436,16 +436,16 @@ class PodcastListingRow extends StatelessWidget {
                       ),
                     if (showOrigin)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: CcDims.gap2),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: cc.surface2,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(CcDims.rList),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
+                              horizontal: CcDims.gap6,
+                              vertical: CcDims.gap2,
                             ),
                             child: Text(
                               origin,

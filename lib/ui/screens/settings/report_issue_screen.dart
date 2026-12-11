@@ -137,7 +137,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                 selected: _kind,
                 onChanged: (v) => setState(() => _kind = v),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: CcDims.gap16),
               TextField(
                 key: const ValueKey('report-title'),
                 controller: _title,
@@ -149,7 +149,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                 ),
                 onChanged: (_) => setState(() {}),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: CcDims.gap8),
               TextField(
                 key: const ValueKey('report-description'),
                 controller: _desc,
@@ -174,7 +174,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                 onChanged: (v) => setState(() => _attach = v ?? false),
               ),
               if (_attach && info != null) _Preview(info: info),
-              const SizedBox(height: 16),
+              const SizedBox(height: CcDims.gap16),
               if (_shortened)
                 Padding(
                   padding: const EdgeInsets.only(bottom: CcDims.gap8),
@@ -184,8 +184,8 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                 _Sent(url: sent, onOpen: () => ref.read(linkOpenerProvider).open(sent))
               else ...[
                 Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
+                  spacing: CcDims.gap12,
+                  runSpacing: CcDims.gap8,
                   children: [
                     if (canSend)
                       FilledButton.icon(
@@ -239,7 +239,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                     ),
                   ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               Text(canSend ? l.reportAnonNote : l.reportGithubNote, style: small),
             ],
           ),
@@ -263,9 +263,9 @@ class _Sent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l.reportSent),
-        const SizedBox(height: 6),
+        const SizedBox(height: CcDims.gap6),
         SelectableText(url),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         FilledButton.icon(
           icon: const Icon(Icons.open_in_new),
           label: Text(l.reportOpenSent),
@@ -300,7 +300,7 @@ class _Preview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l.reportAttachPreview, style: t.textTheme.labelMedium),
-          const SizedBox(height: 6),
+          const SizedBox(height: CcDims.gap6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: _kPreviewMaxHeight),
             child: Scrollbar(

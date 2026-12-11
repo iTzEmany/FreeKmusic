@@ -52,7 +52,7 @@ class JamOutputsSheet extends ConsumerWidget {
           children: [
             if (jam != null) ..._jamParts(context, ref, jam, s, ownId, others),
             if (speaker) ...[
-              if (jam != null) const SizedBox(height: 16),
+              if (jam != null) const SizedBox(height: CcDims.gap16),
               Text(l.speakerJamSection, style: theme.titleMedium),
               const SpeakerOutputTiles(),
             ],
@@ -76,10 +76,10 @@ class JamOutputsSheet extends ConsumerWidget {
     final ctrl = ref.read(jamProvider.notifier);
     return [
       Text(l.jamOutput, style: theme.titleMedium),
-      const SizedBox(height: 8),
+      const SizedBox(height: CcDims.gap8),
       Wrap(
-        spacing: 8,
-        runSpacing: 4,
+        spacing: CcDims.gap8,
+        runSpacing: CcDims.gap4,
         children: [
           ChoiceChip(
             label: Text(l.jamOutputHere),
@@ -95,7 +95,7 @@ class JamOutputsSheet extends ConsumerWidget {
         ],
       ),
       if (jam.synced) ...[
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         Text(
           s.syncErrorMs == null
               ? l.jamSyncing
@@ -127,7 +127,7 @@ class JamOutputsSheet extends ConsumerWidget {
           ],
         ),
       ],
-      const SizedBox(height: 8),
+      const SizedBox(height: CcDims.gap8),
       Row(
         children: [
           const Icon(Icons.volume_down_rounded),

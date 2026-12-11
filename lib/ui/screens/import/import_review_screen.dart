@@ -87,7 +87,7 @@ class ImportReviewScreen extends ConsumerWidget {
                       _Wanted(it),
                       _RowActions(importId, it),
                     ],
-                    const SizedBox(height: 24),
+                    const SizedBox(height: CcDims.gap24),
                   ],
                 ),
               ),

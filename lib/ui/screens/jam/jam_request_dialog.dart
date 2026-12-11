@@ -8,6 +8,7 @@ import '../../../providers/jam_providers.dart';
 import '../../../providers/jam_gate_providers.dart';
 import '../../../services/jam/jam_host.dart';
 import '../../widgets/duration_choice_sheet.dart';
+import '../../theme/tokens.dart';
 import 'jam_screen.dart';
 
 /// Asks whether to start a Jam requested by a nearby device.
@@ -29,7 +30,7 @@ class _JamRequestDialogState extends ConsumerState<JamRequestDialog> {
   void initState() {
     super.initState();
     // The requester may cancel (or the request expire) while the dialog is up.
-    _watch = Timer.periodic(const Duration(seconds: 1), (_) {
+    _watch = Timer.periodic(CcTiming.tick, (_) {
       if (request.status == JamRequestStatus.pending || !mounted) return;
       // Only when the dialog itself is the top route: a pop() issued while it
       // is already closing would take away the screen below.

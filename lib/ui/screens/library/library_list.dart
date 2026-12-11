@@ -60,7 +60,7 @@ class LibraryList extends StatelessWidget {
             children: [
               const SizedBox(width: CcDims.margin),
               LibraryEntryCover(e),
-              const SizedBox(width: 12),
+              const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

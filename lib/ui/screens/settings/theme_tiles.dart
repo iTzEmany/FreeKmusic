@@ -159,7 +159,7 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
           subtitle: Padding(
             padding: const EdgeInsets.only(top: CcDims.gap8),
             child: Wrap(
-              runSpacing: 8,
+              runSpacing: CcDims.gap8,
               children: [
                 _gap(ThemeSwatch(
                   key: const ValueKey('theme-system'),
@@ -205,7 +205,7 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
           ListTile(
             title: Text(active.name),
             subtitle: Wrap(
-              spacing: 4,
+              spacing: CcDims.gap4,
               children: [
                 TextButton.icon(
                   key: const ValueKey('theme-edit'),

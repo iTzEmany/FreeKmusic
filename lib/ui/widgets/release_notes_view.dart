@@ -44,7 +44,7 @@ class ReleaseNotesView extends ConsumerWidget {
     Widget head(String t) => Semantics(
       header: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(0, 20, 0, 8),
+        padding: const EdgeInsets.fromLTRB(0, CcDims.gap20, 0, CcDims.gap8),
         child: Text(t, style: Theme.of(context).textTheme.titleMedium),
       ),
     );
@@ -91,8 +91,8 @@ class _NoteTile extends StatelessWidget {
     );
     return MergeSemantics(
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: EdgeInsets.all(big ? 16 : 4),
+        margin: const EdgeInsets.symmetric(vertical: CcDims.gap4),
+        padding: EdgeInsets.all(big ? CcDims.gap16 : CcDims.gap4),
         decoration: big
             ? BoxDecoration(
                 color: t.colorScheme.primaryContainer.withValues(alpha: 0.4),
@@ -103,7 +103,7 @@ class _NoteTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ExcludeSemantics(child: icon),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -6,6 +6,7 @@ import '../../../data/repositories/backup_merge.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../shell/shazam_share.dart';
 import '../../widgets/show_msg.dart';
+import '../../theme/tokens.dart';
 
 Future<void> showMergeReport(BuildContext context, MergeReport r) =>
     showDialog<void>(context: context, builder: (ctx) => _MergeReportDialog(report: r, host: context));
@@ -40,9 +41,9 @@ class _MergeReportDialog extends ConsumerWidget {
             if (r.themesDropped > 0) l.restoreMergeThemesDropped(r.themesDropped),
             if (r.tables.playsUnlinked > 0) l.restoreMergeUnlinked(r.tables.playsUnlinked),
           ])
-            Padding(padding: const EdgeInsets.only(top: 8), child: Text(line)),
+            Padding(padding: const EdgeInsets.only(top: CcDims.gap8), child: Text(line)),
           if (r.notFound.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Text(l.restoreNotFound, style: theme.textTheme.titleSmall),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 280),

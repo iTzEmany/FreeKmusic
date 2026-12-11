@@ -7,6 +7,7 @@ import '../../../providers/library_providers.dart';
 import '../../../services/tags/tag_writer.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/tag_write_ui.dart';
+import '../../theme/tokens.dart';
 
 /// «Sposta in un nuovo album…» for a selection of tracks: asks the album's
 /// title and artist (the common ones are suggested) and moves them there; a
@@ -91,7 +92,7 @@ class _MoveDialogState extends State<_MoveDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.moveToAlbumBody(widget.tracks.length)),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             TextField(
               key: const ValueKey('move-title'),
               controller: _title,

@@ -25,7 +25,7 @@ class SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final cc = context.cc;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 20, CcDims.margin, 0),
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap20, CcDims.margin, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -57,7 +57,7 @@ class ActivityButton extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: CcDims.gap8),
                 Text(
                   '$n',
                   style: Theme.of(context).textTheme.labelLarge

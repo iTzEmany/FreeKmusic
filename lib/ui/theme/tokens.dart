@@ -34,6 +34,16 @@ abstract final class CcDims {
   static const gap24 = 24.0;
   static const gap32 = 32.0;
 
+  /// Off-scale gaps: values that repeat in dense rows, chips and tiles (3+
+  /// uses each); anything rarer stays a literal in no_stray_dims_test.dart.
+  static const gap2 = 2.0;
+  static const gap6 = 6.0;
+  static const gap10 = 10.0;
+  static const gap14 = 14.0;
+  static const gap18 = 18.0;
+  static const gap20 = 20.0;
+  static const gap48 = 48.0;
+
   /// Space between two blocks (24 dp phone, 32 px desktop); each block puts
   /// half of it above and half below, so the gap is the same on both sides.
   static double get blockGap => isDesktop ? gap32 : gap24;
@@ -46,6 +56,7 @@ abstract final class CcDims {
   static const rPill = 999.0;
   static const rBar = 2.0;
   static const rHair = 1.0;
+  static const rChip = 6.0; // small chips, badges, thumbnails
 
   static const miniPlayerHeight = 64.0;
   static const dockRadius = 28.0;
@@ -94,6 +105,10 @@ abstract final class CcTiming {
   static const poll = Duration(milliseconds: 500);
   static const avatarPulse = Duration(milliseconds: 1200);
   static const coverSpin = Duration(seconds: 30);
+
+  /// One-second clock tick (countdowns, retry) and the slower 3 s refresh.
+  static const tick = Duration(seconds: 1);
+  static const slowTick = Duration(seconds: 3);
 
   /// Queue drag: wait before going back to the live list (> 250 ms Flutter drop animation).
   static const dropSettle = Duration(milliseconds: 400);

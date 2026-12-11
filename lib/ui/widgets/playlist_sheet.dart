@@ -364,7 +364,7 @@ class _Shortcut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap2),
     child: CcTile(
       minHeight: 64,
       onTap: onTap,

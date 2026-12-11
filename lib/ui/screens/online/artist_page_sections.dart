@@ -179,7 +179,7 @@ class OfflineNotice extends StatelessWidget {
         child: Row(
           children: [
             Icon(Icons.cloud_off_rounded, size: 18, color: cc.textMuted),
-            const SizedBox(width: 8),
+            const SizedBox(width: CcDims.gap8),
             Expanded(
               child: Text(
                 context.l10n.ytmOffline(date),
@@ -276,7 +276,7 @@ class ReleaseRow extends StatelessWidget {
                 radius: CcDims.rGrid,
                 icon: Icons.album_rounded,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,7 +342,7 @@ class ArtistList extends StatelessWidget {
                       icon: Icons.person_rounded,
                       circle: true,
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: CcDims.gap12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

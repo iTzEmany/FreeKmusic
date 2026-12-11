@@ -361,7 +361,7 @@ class CollectionHeader extends StatelessWidget {
     final actionRow = Wrap(
       // 4 dp on the phone: Play, Casuale, Scarica, cuore, Condividi and ⋮ fit one row at 360 dp.
       spacing: wide ? 8 : 4,
-      runSpacing: 8,
+      runSpacing: CcDims.gap8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: actions,
     );
@@ -371,23 +371,23 @@ class CollectionHeader extends StatelessWidget {
       children: [
         _FittedName(name, wide ? theme.displaySmall! : theme.headlineSmall!),
         if (subtitle != null) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: CcDims.gap6),
           DefaultTextStyle.merge(
             style: theme.bodyLarge?.copyWith(color: cc.textMuted),
             child: subtitle!,
           ),
         ],
         if (meta != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           Text(meta!, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
         ],
         if (wide && extra != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           Text(extra!, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
         ],
         // D-721: on the wide window the actions sit beside the cover, under the text.
         if (wide && coverBox != null && actions.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: CcDims.gap16),
           actionRow,
         ],
       ],
@@ -410,7 +410,7 @@ class CollectionHeader extends StatelessWidget {
                 info
               else if (stacked) ...[
                 coverBox,
-                const SizedBox(height: 16),
+                const SizedBox(height: CcDims.gap16),
                 info,
               ] else
                 Row(
@@ -422,7 +422,7 @@ class CollectionHeader extends StatelessWidget {
                   ],
                 ),
               if (actions.isNotEmpty && !(wide && coverBox != null)) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: CcDims.gap16),
                 actionRow,
               ],
             ],

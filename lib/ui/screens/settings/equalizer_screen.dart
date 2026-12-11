@@ -86,15 +86,15 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(CcDims.margin, 6, CcDims.margin, 6),
+            padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap6, CcDims.margin, CcDims.gap6),
             child: Text(l.eqHint,
                 style: theme.bodySmall?.copyWith(color: cc.textMuted)),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
             child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: CcDims.gap8,
+              runSpacing: CcDims.gap8,
               children: [
                 for (final p in EqPreset.values)
                   ChoiceChip(
@@ -115,7 +115,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           bands.when(
             loading: () => Padding(
               padding: const EdgeInsets.all(CcDims.margin),

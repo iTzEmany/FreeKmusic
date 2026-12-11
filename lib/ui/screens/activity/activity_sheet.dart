@@ -202,7 +202,7 @@ class _ActivityRow extends ConsumerWidget {
                             style: theme.bodyLarge,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: CcDims.gap8),
                         Text(
                           '${a.done}/${a.total}',
                           style: theme.bodyMedium?.copyWith(
@@ -220,7 +220,7 @@ class _ActivityRow extends ConsumerWidget {
                     ),
                   ...switch (a.status) {
                     ActivityStatus.running || ActivityStatus.paused => [
-                      const SizedBox(height: 6),
+                      const SizedBox(height: CcDims.gap6),
                       LinearProgressIndicator(
                         value: a.progress,
                         // A bare "16" is read otherwise.
