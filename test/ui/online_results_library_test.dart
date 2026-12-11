@@ -89,6 +89,12 @@ class _FakeDownloads extends DownloadsNotifier {
 Finder _sourceFilter(String label) =>
     find.descendant(of: find.byType(SegmentedBlocks<SourceFilter>), matching: find.text(label));
 
+Future<void> _tapFilter(WidgetTester tester, String label) async {
+  await tester.ensureVisible(_sourceFilter(label));
+  await tester.pump();
+  await tester.tap(_sourceFilter(label));
+}
+
 void main() {
   late StreamController<SmartSearchState> engine;
   late Harness h;
@@ -444,11 +450,11 @@ void main() {
       greaterThan(tester.getTopLeft(find.byKey(const ValueKey('row-a'))).dy),
     );
 
-    await tester.tap(_sourceFilter('YouTube'));
+    await _tapFilter(tester, 'YouTube');
     await _settle(tester);
     expect(find.text('1 risultato già in libreria nascosto'), findsOneWidget);
 
-    await tester.tap(_sourceFilter('YouTube Music'));
+    await _tapFilter(tester, 'YouTube Music');
     await _settle(tester);
     expect(find.text('1 risultato già in libreria nascosto'), findsOneWidget);
     await h.dispose(tester);

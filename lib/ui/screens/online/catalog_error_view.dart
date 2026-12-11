@@ -64,7 +64,7 @@ class CatalogErrorView extends StatelessWidget {
             if ((e is InnerTubeChanged || e is CollectionUnreadable) &&
                 onSearch != null &&
                 searchLabel != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: CcDims.gap16),
               FilledButton(
                 key: const ValueKey('error-search'),
                 onPressed: onSearch,
@@ -72,7 +72,7 @@ class CatalogErrorView extends StatelessWidget {
               ),
             ],
             if (retry) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               OutlinedButton(
                 key: const ValueKey('error-retry'),
                 onPressed: onRetry,

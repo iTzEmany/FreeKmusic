@@ -104,7 +104,7 @@ class _PlaylistSourceSheetState extends ConsumerState<PlaylistSourceSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const LinearProgressIndicator(minHeight: 2),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: CcDims.gap12),
                   Text(l.playlistSourceLoading),
                 ],
               ),

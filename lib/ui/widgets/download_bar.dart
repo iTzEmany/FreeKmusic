@@ -32,7 +32,7 @@ class DownloadBar extends ConsumerStatefulWidget {
     required this.entryKey,
     this.idle = const SizedBox.shrink(),
     this.compact = false,
-    this.doneFor = const Duration(seconds: 4),
+    this.doneFor = CcTiming.msg,
   });
 
   final String entryKey;
@@ -128,7 +128,7 @@ class _DownloadBarState extends ConsumerState<DownloadBar> {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: CcDims.gap6),
               LinearProgressIndicator(
                 value: value,
                 borderRadius: BorderRadius.circular(CcDims.rList),
@@ -145,7 +145,7 @@ class _DownloadBarState extends ConsumerState<DownloadBar> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.check_circle_rounded, size: 18, color: cc.accentSoft),
-            const SizedBox(width: 6),
+            const SizedBox(width: CcDims.gap6),
             Flexible(
               child: Text(
                 l.downloadBarDone,
@@ -170,7 +170,7 @@ class _Block extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 64),
-    padding: const EdgeInsets.symmetric(horizontal: 8),
+    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(CcDims.rCard),

@@ -6,6 +6,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../services/share/share_link.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../theme/tokens.dart';
 
 /// Builds the camera view; [onText] gets every text the camera reads. Replaced
 /// in tests, where there is no camera.
@@ -45,7 +46,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
       return;
     }
     final now = DateTime.now();
-    if (_lastNotice == null || now.difference(_lastNotice!) > const Duration(seconds: 3)) {
+    if (_lastNotice == null || now.difference(_lastNotice!) > CcTiming.slowTick) {
       _lastNotice = now;
       showMsg(context, context.l10n.scanNotCodecore);
     }

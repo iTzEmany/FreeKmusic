@@ -28,7 +28,7 @@ class ErrorState extends StatelessWidget {
           children: [
             Text(message, style: Theme.of(context).textTheme.titleSmall),
             if (onRetry != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: CcDims.gap16),
               FilledButton(onPressed: onRetry, child: Text(context.l10n.retry)),
             ],
           ],

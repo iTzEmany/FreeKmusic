@@ -96,19 +96,19 @@ class RadioStationSheet extends ConsumerWidget {
             Row(
               children: [
                 RadioArt(station: station, size: 64),
-                const SizedBox(width: 16),
+                const SizedBox(width: CcDims.gap16),
                 Expanded(
                   child: Text(shownName, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.titleMedium),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             for (final f in facts)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: const EdgeInsets.symmetric(vertical: CcDims.gap2),
                 child: Text(f, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(saved ? Icons.star_rounded : Icons.star_border_rounded,

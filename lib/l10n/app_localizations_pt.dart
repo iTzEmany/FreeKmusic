@@ -10,6 +10,10 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get tagsLibraryOnly =>
+      'As alterações ficam apenas na biblioteca; os ficheiros não são tocados. Pode alterá-lo em Definições, «Gravar as alterações nos ficheiros».';
+
+  @override
   String get appName => 'FreeKmusic';
 
   @override
@@ -8350,7 +8354,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'A biblioteca, as playlists e as definições estão onde as deixaste.';
 
   @override
-  String get whatsNewStart => 'Começar';
+  String get whatsNewStart => 'Concluído';
 
   @override
   String get whatsNewTile => 'Novidades da versão';
@@ -10117,4 +10121,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get logMixDiffers =>
       'Mistura ou versão diferente: verifique antes de aceitar.';
+
+  @override
+  String get smartNoFilterShort => 'Nenhum filtro';
 }

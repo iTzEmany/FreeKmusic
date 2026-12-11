@@ -43,7 +43,7 @@ class _DuplicateGroupCardState extends State<DuplicateGroupCard> {
       key: ValueKey('dup-${g.key}'),
       padding: const EdgeInsets.symmetric(
         horizontal: CcDims.margin,
-        vertical: 6,
+        vertical: CcDims.gap6,
       ),
       child: Material(
         color: cc.surface1,
@@ -106,7 +106,7 @@ class _DuplicateGroupCardState extends State<DuplicateGroupCard> {
                 padding: const EdgeInsets.fromLTRB(CcDims.gap8, CcDims.gap4, CcDims.gap8, 0),
                 child: Wrap(
                   alignment: WrapAlignment.end,
-                  spacing: 8,
+                  spacing: CcDims.gap8,
                   children: [
                     TextButton(
                       onPressed: widget.onNotDuplicates,

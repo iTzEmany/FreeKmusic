@@ -207,7 +207,7 @@ void main() {
         _song('s4', 'Song 4'),
       ]),
     );
-    await tester.tap(_filter('YouTube Music'));
+    await _tapFilter(tester, 'YouTube Music');
     await _settle(tester);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.tap(find.text('Song 0'));
@@ -277,17 +277,17 @@ void main() {
       );
       expect(find.text('Mother clip'), findsOneWidget);
 
-      await tester.tap(_filter('YouTube Music'));
+      await _tapFilter(tester, 'YouTube Music');
       await _settle(tester);
       expect(find.text('Mother'), findsOneWidget);
       expect(find.text('Mother clip'), findsNothing);
 
-      await tester.tap(_filter('YouTube'));
+      await _tapFilter(tester, 'YouTube');
       await _settle(tester);
       expect(find.text('Mother clip'), findsOneWidget);
       expect(find.text('Mother'), findsNothing);
 
-      await tester.tap(_filter('Tutte'));
+      await _tapFilter(tester, 'Tutte');
       await _settle(tester);
       expect(find.text('Mother'), findsOneWidget);
       expect(
@@ -514,7 +514,7 @@ void main() {
         tester,
         _state(best: [_song('a', 'Mother'), _video('v', 'Mother clip')]),
       );
-      await tester.tap(_filter('YouTube Music'));
+      await _tapFilter(tester, 'YouTube Music');
       await _settle(tester);
       expect(find.text('Mother clip'), findsNothing);
 
@@ -546,7 +546,7 @@ void main() {
         more: [playerControllerProvider.overrideWithValue(spy)],
       );
       await emit(tester, _state(best: [_song('a', 'Mother')]));
-      await tester.tap(_filter('Karaoke'));
+      await _tapFilter(tester, 'Karaoke');
       await tester.pump();
       expect(
         requests.last,
@@ -574,10 +574,10 @@ void main() {
     (tester) async {
       final h = await open(tester);
       await emit(tester, _state(best: [_song('a', 'Mother')]));
-      await tester.tap(_filter('Karaoke'));
+      await _tapFilter(tester, 'Karaoke');
       await tester.pump();
       expect(requests.last.videoOnly, isTrue);
-      await tester.tap(_filter('Tutte'));
+      await _tapFilter(tester, 'Tutte');
       await tester.pump();
       expect(requests.last, (query: 'pink floyd', refresh: false, serial: 3, videoOnly: false));
       await h.dispose(tester);
@@ -587,7 +587,7 @@ void main() {
         page: const Scaffold(body: OnlineResults(query: 'adele KARAOKE', submitted: 1)),
       );
       await emit(tester, _state(best: [_song('a', 'Mother')]));
-      await tester.tap(_filter('Karaoke'));
+      await _tapFilter(tester, 'Karaoke');
       await tester.pump();
       expect(requests.last.query, 'adele KARAOKE');
       await h2.dispose(tester);
@@ -597,7 +597,7 @@ void main() {
   testWidgets('Riprova under Karaoke asks the karaoke request again, with refresh', (tester) async {
     final h = await open(tester);
     await emit(tester, _state(best: [_song('a', 'Mother')]));
-    await tester.tap(_filter('Karaoke'));
+    await _tapFilter(tester, 'Karaoke');
     await tester.pump();
     await emit(tester, _state(error: const YtException(YtErrorKind.network, 'offline')));
     await tester.tap(find.byKey(const ValueKey('online-retry')));
@@ -717,6 +717,13 @@ Finder _filter(String label) => find.descendant(
   of: find.byType(SegmentedBlocks<SourceFilter>),
   matching: find.text(label),
 );
+
+/// The filter is one scrolling row: bring the block into view before tapping it.
+Future<void> _tapFilter(WidgetTester tester, String label) async {
+  await tester.ensureVisible(_filter(label));
+  await tester.pump();
+  await tester.tap(_filter(label));
+}
 
 class _GateReader implements ExternalReader {
   _GateReader(this.result);

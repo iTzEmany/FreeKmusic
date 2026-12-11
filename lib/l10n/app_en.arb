@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "tagsLibraryOnly": "Changes stay in the library only; the files are not touched. You can change this in Settings, “Write edits into the files”.",
   "appName": "FreeKmusic",
   "chooseFolder": "Choose folder",
   "scan": "Scan",
@@ -4038,7 +4039,7 @@
     }
   },
   "whatsNewSafe": "Your library, playlists and settings are where you left them.",
-  "whatsNewStart": "Get started",
+  "whatsNewStart": "Done",
   "whatsNewTile": "What's new in this version",
   "updateNews": "What’s new",
   "updateNew": "new",
@@ -5093,5 +5094,6 @@
   "continueNotRestored": "Could not put the previous queue back",
   "settingsNotSaved": "Cannot save the settings: the latest changes may be lost on restart",
   "podcastErrOffline": "Could not connect: check your internet connection.",
-  "logMixDiffers": "Different mix or version: check before accepting."
+  "logMixDiffers": "Different mix or version: check before accepting.",
+  "smartNoFilterShort": "No filter"
 }

@@ -199,7 +199,7 @@ class _SongRow extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(width: 28, child: Center(child: leading)),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -251,7 +251,7 @@ class _ChainBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LinearProgressIndicator(value: p.fraction),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           Text(
             (p.paused
                     ? l.csvImportBannerPaused(

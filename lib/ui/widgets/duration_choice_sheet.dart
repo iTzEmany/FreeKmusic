@@ -28,10 +28,10 @@ Future<int?> showDurationChoiceSheet(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: Theme.of(sheet).textTheme.titleMedium),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: CcDims.gap8,
+              runSpacing: CcDims.gap8,
               children: [
                 for (final m in const [15, 30, 45, 60])
                   ChoiceChip(

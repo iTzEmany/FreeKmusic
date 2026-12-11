@@ -34,7 +34,7 @@ class OfflineSection extends ConsumerWidget {
             Text(l.offlineSection, style: Theme.of(context).textTheme.bodyLarge),
             for (final t in [count, space])
               Text(t, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.cc.textMuted)),
-            const SizedBox(height: 6),
+            const SizedBox(height: CcDims.gap6),
             LinearProgressIndicator(value: total == 0 ? 0 : stats.count / total),
           ],
         ),

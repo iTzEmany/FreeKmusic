@@ -166,7 +166,7 @@ class _BarsPainter extends CustomPainter {
           : (values[i] / peak * (plotH - 4)).clamp(3.0, plotH);
       final rect = RRect.fromRectAndRadius(
         Rect.fromLTWH(x, band + plotH - h, barW, h),
-        const Radius.circular(2),
+        const Radius.circular(CcDims.rBar),
       );
       // The picked bar is always accent, even at zero.
       final base = selected == i || values[i] > 0 ? color : emptyColor;
@@ -192,7 +192,7 @@ class _BarsPainter extends CustomPainter {
       final boxH = tp.height + 4;
       final top = (band - boxH) / 2;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(left, top, boxW, boxH), const Radius.circular(6)),
+        RRect.fromRectAndRadius(Rect.fromLTWH(left, top, boxW, boxH), const Radius.circular(CcDims.rChip)),
         Paint()..color = boxColor,
       );
       tp.paint(canvas, Offset(left + 6, top + 2));

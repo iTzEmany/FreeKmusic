@@ -39,7 +39,7 @@ class _Player extends ConsumerWidget {
             onDragUpdate: onDragUpdate,
             onDragEnd: onDragEnd,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: CcDims.gap16),
           _TitleRow(track: track, radio: radio, onAir: onAir),
           if (radio != null)
             NpRadioActions(station: radio, onAir: onAir)
@@ -53,10 +53,10 @@ class _Player extends ConsumerWidget {
           else
             // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
             NpSeekRow(track: track, accessible: true),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           NpControls(live: radio != null),
           NpBottomRow(karaoke: radio == null),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
         ],
       ),
     );
@@ -314,7 +314,7 @@ class _TitleRow extends ConsumerWidget {
                   )
                 else
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    padding: const EdgeInsets.symmetric(vertical: CcDims.gap2),
                     child: Text(
                       // «In diretta» is already in the live row below.
                       onAir == null ? '' : texts!.subtitle,

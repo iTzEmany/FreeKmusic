@@ -223,7 +223,7 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
         barActions: [
           if (_refreshing)
             const Padding(
-              padding: EdgeInsets.all(14),
+              padding: EdgeInsets.all(CcDims.gap14),
               child: SizedBox(
                 width: 20,
                 height: 20,

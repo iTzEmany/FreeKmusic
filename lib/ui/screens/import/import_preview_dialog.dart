@@ -171,9 +171,9 @@ class _State extends State<ImportPreviewDialog> {
     final theme = Theme.of(context).textTheme;
     return [
       if (same != null) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: CcDims.gap16),
         Text(l.csvImportExists, style: theme.titleSmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         _NoIntrinsics(
           child: SegmentedBlocks<_Existing>(
             selected: _existing,
@@ -241,7 +241,7 @@ class _State extends State<ImportPreviewDialog> {
               decoration: InputDecoration(labelText: l.csvImportName),
               onChanged: (_) => setState(() {}),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
             Text(
               l.csvImportSummary(total, widget.known, todo),
               style: theme.bodyLarge,

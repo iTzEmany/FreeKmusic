@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/share_hub.dart';
 import '../../../services/share/offers.dart';
+import '../../theme/tokens.dart';
 
 /// Asks the user whether to accept files offered by a nearby device.
 class IncomingOfferDialog extends ConsumerWidget {
@@ -26,7 +27,7 @@ class IncomingOfferDialog extends ConsumerWidget {
           if (offer.playlist != null) Text(l.incomingPlaylist(offer.playlist!.name)),
           if (offer.items.isNotEmpty) Text(l.incomingBody(offer.items.length, mb)),
           if (offer.streams.isNotEmpty) Text(l.incomingStreams(offer.streams.length)),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           for (final it in shown)
             Text(
               it.artist == null ? it.title : '${it.artist} – ${it.title}',

@@ -10,6 +10,7 @@ import '../../../services/jam/remote/jam_friends.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_sheet.dart';
+import '../../widgets/confirm.dart';
 import '../../widgets/show_msg.dart';
 import '../jam/ble_permission.dart';
 import 'settings_group.dart';
@@ -37,18 +38,13 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
 
   Future<void> _confirmRemove(BrokerEntry b) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.jamBrokerRemoveTitle('$b')),
-        content: Text(l.jamBrokerRemoveBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l.removeFromList)),
-        ],
-      ),
+    final ok = await showConfirm(
+      context,
+      title: l.jamBrokerRemoveTitle('$b'),
+      body: l.jamBrokerRemoveBody,
+      confirmLabel: l.removeFromList,
     );
-    if (ok == true) ref.read(jamBrokersProvider.notifier).remove(b);
+    if (ok) ref.read(jamBrokersProvider.notifier).remove(b);
   }
 
   Future<void> _add() => showCcSheet<void>(
@@ -59,18 +55,13 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
 
   Future<void> _removeFriend(JamFriend f) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.jamFriendRemoveTitle(f.name)),
-        content: Text(l.jamFriendRemoveBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l.jamFriendRemove)),
-        ],
-      ),
+    final ok = await showConfirm(
+      context,
+      title: l.jamFriendRemoveTitle(f.name),
+      body: l.jamFriendRemoveBody,
+      confirmLabel: l.jamFriendRemove,
     );
-    if (ok == true) await ref.read(jamFriendsProvider).remove(f.id);
+    if (ok) await ref.read(jamFriendsProvider).remove(f.id);
   }
 
   @override

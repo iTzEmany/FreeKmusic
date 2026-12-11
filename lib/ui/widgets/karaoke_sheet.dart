@@ -180,7 +180,7 @@ class _SeparationRow extends ConsumerWidget {
     if (running) {
       final model = sep.phase == SeparationPhase.model;
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -188,11 +188,11 @@ class _SeparationRow extends ConsumerWidget {
               '${model ? l.karaokeHighQualityModel : l.karaokeHighQualitySeparating} '
               '${l.karaokePercent((sep.fraction * 100).round())}',
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: CcDims.gap6),
             LinearProgressIndicator(
               value: sep.fraction > 0 ? sep.fraction : null,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: CcDims.gap6),
             Text(l.karaokeHighQualityNote, style: muted),
           ],
         ),

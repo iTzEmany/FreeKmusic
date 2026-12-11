@@ -220,6 +220,23 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('recent searches: five dense rows, none under the dock', (tester) async {
+    _size(tester, const Size(400, 900));
+    tester.view.padding = const FakeViewPadding(bottom: 150);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const SearchScreen());
+    ProviderScope.containerOf(tester.element(find.byType(SearchScreen)))
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(recentSearches: [for (var i = 0; i < 8; i++) 'q$i']));
+    await _settle(tester);
+    expect(find.byIcon(Icons.search_rounded).evaluate().length, greaterThan(0));
+    expect(find.text('q4'), findsOneWidget);
+    expect(find.text('q5'), findsNothing);
+    expect(tester.getSize(find.widgetWithText(ListTile, 'q0')).height, lessThan(56));
+    expect(tester.getRect(find.text('q4')).bottom, lessThanOrEqualTo(900 - 150));
+    await h.dispose(tester);
+  });
+
   testWidgets('desktop: ✕ clears the field and the page stays on Search', (
     tester,
   ) async {

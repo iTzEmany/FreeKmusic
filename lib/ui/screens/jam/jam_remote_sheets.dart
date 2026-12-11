@@ -46,7 +46,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
     // Riverpod forbids changing a provider while the tree builds.
     scheduleMicrotask(_jam.invite);
     // The QR changes every 30 s and the code counts down: redraw each second.
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
+    _tick = Timer.periodic(CcTiming.tick, (_) => mounted ? setState(() {}) : null);
     // The bridge comes up a moment after invite(): the code starts with it.
     ref.listenManual(jamBridgeProvider.select((s) => s.on), (was, on) {
       if (on) unawaited(_bridge.startCode());
@@ -95,9 +95,9 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.jamInviteNearby, style: theme.titleMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(l.jamInviteHint, style: theme.bodyMedium),
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
             if (b.status == JamBridgeStatus.unreachable) ...[
               Text(l.jamBridgeUnreachable, style: theme.bodyLarge),
               Align(
@@ -107,7 +107,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
             ] else if (qr == null)
               Row(children: [
                 const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                const SizedBox(width: 12),
+                const SizedBox(width: CcDims.gap12),
                 Text(b.status == JamBridgeStatus.retrying ? l.jamBridgeRetrying : l.jamBridgeConnecting),
               ])
             else ...[
@@ -118,7 +118,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
                   child: QrImageView(data: qr, size: 200),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: CcDims.gap16),
               if (code != null) ...[
                 Center(child: SelectableText(code, style: theme.headlineMedium)),
                 Center(child: Text(l.jamCodeExpiresIn(left < 0 ? 0 : left), style: theme.labelMedium)),
@@ -183,7 +183,7 @@ class _JamJoinSheetState extends ConsumerState<JamJoinSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.jamEnterCode, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             TextField(
               controller: _code,
               textCapitalization: TextCapitalization.characters,
@@ -198,7 +198,7 @@ class _JamJoinSheetState extends ConsumerState<JamJoinSheet> {
               onChanged: (_) => _invalid ? setState(() => _invalid = false) : null,
               onSubmitted: (v) => _go(JamInvite.fromCode(v)),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             FilledButton(onPressed: () => _go(JamInvite.fromCode(_code.text)), child: Text(l.jamJoinAction)),
             if (Platform.isAndroid)
               TextButton.icon(

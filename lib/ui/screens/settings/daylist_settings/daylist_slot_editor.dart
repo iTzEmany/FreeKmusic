@@ -130,7 +130,7 @@ class _GroupTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(
       CcDims.margin,
-      20,
+      CcDims.gap20,
       CcDims.margin,
       CcDims.gap8,
     ),
@@ -228,8 +228,8 @@ class _GenreChips extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: CcDims.gap8,
+            runSpacing: CcDims.gap4,
             children: [
               for (final g in chosen)
                 Semantics(
@@ -265,8 +265,8 @@ class _GenreChips extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: CcDims.gap8),
               child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: CcDims.gap8,
+                runSpacing: CcDims.gap4,
                 children: [
                   for (final g in pool)
                     Semantics(
@@ -308,8 +308,8 @@ class _MoodChips extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
       child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
+        spacing: CcDims.gap8,
+        runSpacing: CcDims.gap4,
         children: [
           for (final m in Mood.values)
             FilterChip(

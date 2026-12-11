@@ -37,10 +37,10 @@ Future<DeleteReport?> confirmAndDeleteMerged(
           children: [
             Text(ctx.l10n.duplicatesDeleteListBody),
             if (Platform.isAndroid) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: CcDims.gap8),
               Text(ctx.l10n.duplicatesDeleteAndroidHint),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Flexible(
               child: ListView(
                 key: const ValueKey('delete-paths'),
@@ -48,7 +48,7 @@ Future<DeleteReport?> confirmAndDeleteMerged(
                 children: [
                   for (final f in files)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      padding: const EdgeInsets.symmetric(vertical: CcDims.gap2),
                       child: Text(
                         f.path,
                         style: Theme.of(ctx).textTheme.bodySmall,
@@ -109,11 +109,11 @@ Future<void> _showReport(BuildContext context, DeleteReport r) {
               ),
             ),
             if (r.skipped.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: CcDims.gap8),
               Text(l.duplicatesDeleteSkipped(r.skipped.length)),
             ],
             if (r.failed.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               Text(
                 l.duplicatesDeleteFailed(r.failed.length),
                 style: TextStyle(color: cc.error),

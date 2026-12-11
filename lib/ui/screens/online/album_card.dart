@@ -44,7 +44,7 @@ class AlbumCard extends StatelessWidget {
                   height: cover,
                   icon: Icons.album_rounded,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: CcDims.gap16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -245,12 +245,12 @@ class OnlineSongRow extends StatelessWidget {
   List<Widget> _tableCells(BuildContext context) {
     final theme = Theme.of(context).textTheme;
     return [
-      const SizedBox(width: 12),
+      const SizedBox(width: CcDims.gap12),
       Expanded(
         flex: 3,
         child: _ArtistCell(result: result, onArtistTap: onArtistTap),
       ),
-      const SizedBox(width: 12),
+      const SizedBox(width: CcDims.gap12),
       Expanded(
         flex: 3,
         child: Text(
@@ -276,7 +276,7 @@ class OnlineSongRow extends StatelessWidget {
   }
 
   Widget _moreButton(BuildContext context) {
-    if (onMore == null || selecting) return const SizedBox(width: 8);
+    if (onMore == null || selecting) return const SizedBox(width: CcDims.gap8);
     final l = context.l10n;
     return Builder(
       builder: (context) => IconButton(
@@ -325,7 +325,7 @@ class OnlineSongRow extends StatelessWidget {
                   children: [
                     const SizedBox(width: CcDims.margin),
                     _leading(context),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: CcDims.gap12),
                     Expanded(
                       flex: table ? 5 : 1,
                       child: _SongText(
@@ -459,7 +459,7 @@ class _SongText extends StatelessWidget {
                 size: 14,
                 color: cc.textMuted,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: CcDims.gap4),
             ],
             if (linked)
               Flexible(
@@ -479,7 +479,7 @@ class _SongText extends StatelessWidget {
                 ),
               ),
             if (artist.isNotEmpty) BlockedArtistMark(artist),
-            if (meta.isNotEmpty && linked) const SizedBox(width: 8),
+            if (meta.isNotEmpty && linked) const SizedBox(width: CcDims.gap8),
             if (meta.isNotEmpty)
               Flexible(
                 fit: linked ? FlexFit.loose : FlexFit.tight,
@@ -503,7 +503,7 @@ class _SongText extends StatelessWidget {
           Row(
             children: [
               if (tagLine != null) Flexible(child: tagLine!),
-              if (tagLine != null && inLibrary) const SizedBox(width: 8),
+              if (tagLine != null && inLibrary) const SizedBox(width: CcDims.gap8),
               if (inLibrary)
                 Flexible(
                   child: Text(

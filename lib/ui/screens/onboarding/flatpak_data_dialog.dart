@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../services/platform/flatpak_data_notice.dart';
+import '../../theme/tokens.dart';
 
 Future<void> showFlatpakDataDialog(BuildContext context) => showDialog<void>(
   context: context,
@@ -16,7 +17,7 @@ Future<void> showFlatpakDataDialog(BuildContext context) => showDialog<void>(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.flatpakDataBody(flatpakOldDir, flatpakNewDir)),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             SelectableText(flatpakCopyCommand),
           ],
         ),

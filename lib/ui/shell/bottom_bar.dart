@@ -128,7 +128,7 @@ class _DockFrame extends StatelessWidget {
                   CcDims.gap8,
                   CcDims.gap8,
                   CcDims.gap8,
-                  6,
+                  CcDims.gap6,
                 ),
                 child: layers,
               ),
@@ -192,7 +192,7 @@ class _Tabs extends StatelessWidget {
                                 size: _iconSize,
                                 color: i == selected ? cc.text : cc.textMuted,
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: CcDims.gap2),
                               Text(
                                 items[i].label,
                                 maxLines: 1,

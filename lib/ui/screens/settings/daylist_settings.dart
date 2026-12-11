@@ -284,8 +284,8 @@ class _DaylistMoodTableScreenState
             ],
           ),
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: CcDims.gap8,
+            runSpacing: CcDims.gap4,
             children: [
               for (final m in Mood.values)
                 Semantics(

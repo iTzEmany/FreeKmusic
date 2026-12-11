@@ -50,7 +50,7 @@ class WeightRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 12)],
+            if (leading != null) ...[leading!, const SizedBox(width: CcDims.gap12)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +76,7 @@ class WeightRow extends StatelessWidget {
                       style: theme.bodySmall?.copyWith(color: cc.textFaint),
                     ),
                   if (f != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: CcDims.gap6),
                     ExcludeSemantics(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(CcDims.rBar),
@@ -92,7 +92,7 @@ class WeightRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             // A fixed column, so every bar in the list has the same track.
             SizedBox(
               width: MediaQuery.textScalerOf(context).scale(sizeColumnWidth),

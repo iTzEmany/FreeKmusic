@@ -207,7 +207,7 @@ class SearchNotices extends StatelessWidget {
               CcDims.margin,
               0,
               CcDims.margin,
-              6,
+              CcDims.gap6,
             ),
             child: Text(
               text(n),
@@ -279,7 +279,7 @@ class SourceTag extends StatelessWidget {
           borderRadius: BorderRadius.circular(CcDims.rList),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: CcDims.gap6),
           child: Text(
             name,
             maxLines: 1,
@@ -362,7 +362,7 @@ class SmartRow extends ConsumerWidget {
                   key: ValueKey('listen-video-${r.id}'),
                   onTap: onListenVideo,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    padding: const EdgeInsets.symmetric(vertical: CcDims.gap2),
                     child: Text(
                       l.onlineAlsoVideo,
                       maxLines: 1,

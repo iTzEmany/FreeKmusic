@@ -4,6 +4,7 @@ import '../../../data/db/tables.dart' show TombstoneKind;
 import '../../../l10n/l10n_ext.dart';
 import '../../../data/sync/playlist_sync.dart';
 import 'sync_setting_labels.dart';
+import '../../theme/tokens.dart';
 
 enum SyncDecision { apply, applyAndAsk }
 
@@ -84,25 +85,25 @@ class _SyncPreviewDialogState extends State<SyncPreviewDialog> {
               if (lines.isEmpty && c.settings.isEmpty && plan.toWrite.isEmpty) Text(l.syncUpToDate),
               for (final line in lines) Text(line),
               if (removals > 0) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 Text(l.syncRemovalNote, style: muted),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: CcDims.gap8),
               for (final e in plan.toWrite) _EntryTile(entry: e),
               if (plan.toReplace.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 Text(l.syncReplaceNote, style: muted),
               ],
               if (plan.keptCount > 0) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: CcDims.gap4),
                 Text(l.syncKept(plan.keptCount), style: muted),
               ],
               if (widget.mine && c.isEmpty && plan.toWrite.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: CcDims.gap8),
                 Text(l.syncNotMineNote, style: muted),
               ],
               if (c.settings.isNotEmpty) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: CcDims.gap12),
                 Text(l.syncSettingsTitle, style: Theme.of(context).textTheme.titleSmall),
                 for (final s in c.settings)
                   CheckboxListTile(

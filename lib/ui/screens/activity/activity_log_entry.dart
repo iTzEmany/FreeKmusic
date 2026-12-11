@@ -188,13 +188,13 @@ class LogChip extends StatelessWidget {
     final cc = context.cc;
     final c = color ?? cc.textMuted;
     return DecoratedBox(
-      decoration: BoxDecoration(color: cc.surface2, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: cc.surface2, borderRadius: BorderRadius.circular(CcDims.rPill)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[Icon(icon, size: 14, color: c), const SizedBox(width: 4)],
+            if (icon != null) ...[Icon(icon, size: 14, color: c), const SizedBox(width: CcDims.gap4)],
             Flexible(
               child: Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c)),
             ),
@@ -220,7 +220,7 @@ class LogChips extends StatelessWidget {
       if (entry.stopped && !entry.failed) LogChip(l.logStoppedLabel, icon: Icons.pause_rounded),
       for (final c in text.chips) LogChip(c),
     ];
-    return chips.isEmpty ? const SizedBox.shrink() : Wrap(spacing: 6, runSpacing: 6, children: chips);
+    return chips.isEmpty ? const SizedBox.shrink() : Wrap(spacing: CcDims.gap6, runSpacing: CcDims.gap6, children: chips);
   }
 }
 
@@ -251,7 +251,7 @@ class CorrectionLines extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 2, right: 6),
+              padding: const EdgeInsets.only(top: CcDims.gap2, right: CcDims.gap6),
               child: Icon(Icons.arrow_forward_rounded, size: 16, color: context.cc.accentSoft),
             ),
             Expanded(
@@ -350,12 +350,12 @@ class LogEntryCard extends StatelessWidget {
             selected: selected,
             minHeight: hasActions ? 0 : 56,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(12, 12, 12, hasActions ? 0 : 12),
+              padding: EdgeInsets.fromLTRB(CcDims.gap12, CcDims.gap12, CcDims.gap12, hasActions ? 0 : CcDims.gap12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(right: 12, top: 2),
+                    padding: const EdgeInsets.only(right: CcDims.gap12, top: CcDims.gap2),
                     child: Icon(
                       logIcon(e.category),
                       color: e.failed ? cc.error : cc.accentSoft,
@@ -367,16 +367,16 @@ class LogEntryCard extends StatelessWidget {
                       children: [
                         Text(title, style: theme.titleSmall),
                         if (e.revertible)
-                          Padding(padding: const EdgeInsets.only(top: 4), child: CorrectionLines(e))
+                          Padding(padding: const EdgeInsets.only(top: CcDims.gap4), child: CorrectionLines(e))
                         else if (text.detail.isNotEmpty && !grouped)
                           Text(text.detail, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
                         if (e.failed || e.stopped || text.chips.isNotEmpty)
-                          Padding(padding: const EdgeInsets.only(top: 6), child: LogChips(e, text)),
+                          Padding(padding: const EdgeInsets.only(top: CcDims.gap6), child: LogChips(e, text)),
                       ],
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 8, top: 2),
+                    padding: const EdgeInsets.only(left: CcDims.gap8, top: CcDims.gap2),
                     child: Text(fmt.format(e.at), style: theme.bodySmall?.copyWith(color: cc.textMuted)),
                   ),
                 ],
@@ -386,7 +386,7 @@ class LogEntryCard extends StatelessWidget {
           if (grouped && expanded)
             for (final g in row.group)
               Padding(
-                padding: const EdgeInsets.fromLTRB(48, 0, 12, 6),
+                padding: const EdgeInsets.fromLTRB(CcDims.gap48, 0, CcDims.gap12, CcDims.gap6),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -397,7 +397,7 @@ class LogEntryCard extends StatelessWidget {
               ),
           if (hasActions)
             Padding(
-              padding: const EdgeInsets.fromLTRB(40, 0, 12, 4),
+              padding: const EdgeInsets.fromLTRB(40, 0, CcDims.gap12, CcDims.gap4),
               child: Wrap(
                 children: [
                   if (e.revertible) RevertButton(e),
@@ -448,16 +448,16 @@ class LogDetail extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(group.isEmpty ? text.title : l.logDlGroup(group.length), style: theme.titleLarge),
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           Text(
             DateFormat.yMMMEd(locale).add_Hm().format(entry.at),
             style: theme.bodySmall?.copyWith(color: cc.textMuted),
           ),
           if (group.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             for (final g in group)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: CcDims.gap6),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -467,42 +467,42 @@ class LogDetail extends ConsumerWidget {
                 ),
               ),
           ] else if (entry.revertible) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             CorrectionLines(entry),
             RevertButton(entry),
           ] else if (text.detail.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Text(text.detail, style: theme.bodyLarge),
           ],
           if (entry.failed || entry.stopped || text.chips.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             LogChips(entry, text),
           ],
           if (sources != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Text(sources!, style: theme.bodyMedium),
           ],
           if (text.how.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: CcDims.gap20),
             Text(l.logHowTitle, style: theme.titleSmall),
             for (final (i, s) in text.how.indexed)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: CcDims.gap6),
                 child: Text('${i + 1}. $s', style: theme.bodyMedium),
               ),
           ],
           if (text.tech != null) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: CcDims.gap20),
             Text(l.logTechTitle, style: theme.titleSmall),
-            const SizedBox(height: 6),
+            const SizedBox(height: CcDims.gap6),
             SelectableText(text.tech!, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
           ],
           if (onOpen != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
             FilledButton.tonal(onPressed: onOpen, child: Text(l.logOpenSongs)),
           ],
           if (entry.failed || entry.stopped) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
             OutlinedButton.icon(
               key: const ValueKey('log-report'),
               onPressed: () => ShellNav.open<void>(

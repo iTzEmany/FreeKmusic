@@ -52,10 +52,10 @@ class LibraryShortcuts extends StatelessWidget {
               child: Padding(
                 // 6 dp like the mockup, so nine labels fit one row at 1280 px.
                 padding: s.icon == null
-                    ? EdgeInsets.symmetric(horizontal: wrap ? 10 : 6, vertical: 4)
+                    ? EdgeInsets.symmetric(horizontal: wrap ? CcDims.gap10 : CcDims.gap6, vertical: CcDims.gap4)
                     : const EdgeInsets.symmetric(
                         horizontal: CcDims.gap12,
-                        vertical: 10,
+                        vertical: CcDims.gap10,
                       ),
                 child: s.icon == null
                     ? Column(
@@ -84,7 +84,7 @@ class LibraryShortcuts extends StatelessWidget {
                     : Row(
                         children: [
                           Icon(s.icon, size: 22, color: cc.textMuted),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: CcDims.gap12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

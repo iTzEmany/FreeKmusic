@@ -8,9 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 
-/** «Now playing» widget: cover, title, artist and the three buttons. */
-abstract class NowPlayingWidget(private val layout: Int, private val compact: Boolean) :
-    AppWidgetProvider() {
+/** «Now playing» widget: cover, title, artist and the three buttons (both sizes). */
+abstract class NowPlayingWidget(private val layout: Int) : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val views = build(context)
@@ -41,10 +40,8 @@ abstract class NowPlayingWidget(private val layout: Int, private val compact: Bo
             ctx.getString(if (s.playing) R.string.widget_pause else R.string.widget_play),
         )
         v.setOnClickPendingIntent(R.id.play_pause, action(ctx, WidgetActionReceiver.ACTION_PLAY_PAUSE, 2))
-        if (compact) {
-            v.setOnClickPendingIntent(R.id.previous, action(ctx, WidgetActionReceiver.ACTION_PREVIOUS, 1))
-            v.setOnClickPendingIntent(R.id.next, action(ctx, WidgetActionReceiver.ACTION_NEXT, 3))
-        }
+        v.setOnClickPendingIntent(R.id.previous, action(ctx, WidgetActionReceiver.ACTION_PREVIOUS, 1))
+        v.setOnClickPendingIntent(R.id.next, action(ctx, WidgetActionReceiver.ACTION_NEXT, 3))
         // Explicit component: the launcher alias in use changes with the icon theme.
         val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         v.setOnClickPendingIntent(
@@ -61,14 +58,14 @@ abstract class NowPlayingWidget(private val layout: Int, private val compact: Bo
     }
 }
 
-class NowPlayingWidget4x1 : NowPlayingWidget(R.layout.widget_now_playing_4x1, true) {
+class NowPlayingWidget4x1 : NowPlayingWidget(R.layout.widget_now_playing_4x1) {
     companion object {
         fun refresh(ctx: Context) =
             NowPlayingWidget4x1().refreshWith(ctx, NowPlayingWidget4x1::class.java)
     }
 }
 
-class NowPlayingWidget2x2 : NowPlayingWidget(R.layout.widget_now_playing_2x2, false) {
+class NowPlayingWidget2x2 : NowPlayingWidget(R.layout.widget_now_playing_2x2) {
     companion object {
         fun refresh(ctx: Context) =
             NowPlayingWidget2x2().refreshWith(ctx, NowPlayingWidget2x2::class.java)

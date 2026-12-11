@@ -178,10 +178,10 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
         ),
         children: [
           Text(l.devicesTitle, style: theme.titleMedium),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           if (_locationOff) ...[
             Text(l.jamBleLocationOff, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
           ],
           if (jam.active) ...[
             _JamActive(
@@ -193,7 +193,7 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
                 Navigator.of(context).pop();
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
           ],
           if (announced != null && !jam.active) ...[
             ListTile(
@@ -202,7 +202,7 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
               title: Text(l.jamInviteBanner(announced.jamName!)),
               onTap: () => _startJam(announced),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
           ],
           if (!jam.active)
             for (final n in nearby)
@@ -218,15 +218,15 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
             l.nearbyDevices,
             style: theme.labelLarge?.copyWith(color: cc.textMuted),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           for (final peer in hub.peers) _peerCard(peer),
           ..._unreachable(hub.peers),
           if (hub.peers.isEmpty)
             _NoPeers(visible: visible, hubActive: hub.active),
           if (hub.outgoing.isNotEmpty) SentRequests(hub: hub),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           ..._jamRows(jam),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           Text(l.devicesOtherSection, style: theme.labelLarge?.copyWith(color: cc.textMuted)),
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -333,7 +333,7 @@ class _JamActive extends StatelessWidget {
           l.devicesJamActive,
           style: theme.labelLarge?.copyWith(color: cc.textMuted),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: CcDims.gap4),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
           child: Row(
@@ -347,7 +347,7 @@ class _JamActive extends StatelessWidget {
                 ),
                 child: Icon(Icons.queue_music_rounded, color: cc.accent),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,20 +365,20 @@ class _JamActive extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: CcDims.gap8),
               FilledButton(
                 onPressed: onOpen,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap18),
                 ),
                 child: Text(l.jamOpen),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: CcDims.gap8),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap18),
                 ),
                 onPressed: onEnd,
                 child: Text(jam.isHost ? l.jamEnd : l.jamLeave),
@@ -431,7 +431,7 @@ class _NoPeers extends ConsumerWidget {
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
           ],
           Expanded(
             child: Text(

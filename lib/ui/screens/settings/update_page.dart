@@ -69,7 +69,7 @@ class _UpdatePageState extends ConsumerState<UpdatePage> {
               ? Row(
                   children: [
                     const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: CcDims.gap16),
                     Text(l.updateChecking),
                   ],
                 )
@@ -212,7 +212,7 @@ class _UpdateFooter extends ConsumerWidget {
     final children = switch (s.phase) {
       UpdatePhase.idle => [
         Text(flatpak ? l.updateFlatpakHint : self ? l.updateSelfHint : l.updateBrowserHint),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         main(
           flatpak
               ? l.updateDownload
@@ -224,13 +224,13 @@ class _UpdateFooter extends ConsumerWidget {
       ],
       UpdatePhase.confirmSize => [
         Text(l.updateMeteredAsk(mb)),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         Row(
           children: [
             Expanded(
               child: OutlinedButton(onPressed: n.cancel, child: Text(l.cancel)),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: CcDims.gap8),
             Expanded(child: main(l.updateDownload, n.confirm)),
           ],
         ),
@@ -240,7 +240,7 @@ class _UpdateFooter extends ConsumerWidget {
           value: asset == null || asset.size <= 0 ? null : s.received / asset.size,
           semanticsLabel: l.updateProgress(_mb(s.received), mb),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: CcDims.gap4),
         ExcludeSemantics(
           child: Text(
             l.updateProgress(_mb(s.received), mb),
@@ -252,9 +252,9 @@ class _UpdateFooter extends ConsumerWidget {
       ],
       UpdatePhase.ready when flatpak && s.path != null => [
         Text(l.updateFlatpakHint),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         SelectableText(flatpakInstallCommand(s.path!), style: const TextStyle(fontFamily: 'monospace')),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         main(l.copy, () async {
           final messenger = ScaffoldMessenger.of(context);
           await Clipboard.setData(ClipboardData(text: flatpakInstallCommand(s.path!)));
@@ -265,7 +265,7 @@ class _UpdateFooter extends ConsumerWidget {
       // Whoever cancels the system installer, or comes back with the page closed, can start again.
       UpdatePhase.needsPermission => [
         Text(l.updatePermissionBody),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         main(l.updateDo, n.retry),
       ],
       UpdatePhase.differentSigner => [
@@ -285,7 +285,7 @@ class _UpdateFooter extends ConsumerWidget {
           UpdateFailure.badSignature => l.updateSignatureBody,
           _ => l.updateInstallFailed,
         }),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         main(l.retry, n.retry),
       ],
     };

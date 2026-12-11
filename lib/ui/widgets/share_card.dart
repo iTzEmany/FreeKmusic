@@ -67,19 +67,19 @@ class ShareCard extends StatelessWidget {
                       children: [
                         Text(title, maxLines: 3, overflow: TextOverflow.ellipsis, style: head),
                         if ((subtitle ?? '').isNotEmpty) ...[
-                          const SizedBox(height: 16),
+                          const SizedBox(height: CcDims.gap16),
                           Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ccStyle('Figtree', 40, 600, color: _c.textMuted)),
                         ],
-                        const SizedBox(height: 16),
+                        const SizedBox(height: CcDims.gap16),
                         Text(meta, style: ccStyle('Figtree', 34, 500, color: _c.textFaint)),
                       ],
                     ),
                   ),
                   if (qrLink != null) ...[
-                    const SizedBox(width: 32),
+                    const SizedBox(width: CcDims.gap32),
                     Container(
                       color: Colors.white,
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(CcDims.gap20),
                       // Level M and 480 px are what the link limit (QR version 15) was worked out for.
                       child: QrImageView(key: ValueKey<String>(qrLink!), data: qrLink!, size: 480, padding: EdgeInsets.zero, errorCorrectionLevel: QrErrorCorrectLevel.M),
                     ),
@@ -107,8 +107,8 @@ class ShareCard extends StatelessWidget {
           crossAxisCount: 2,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
+          mainAxisSpacing: CcDims.gap8,
+          crossAxisSpacing: CcDims.gap8,
           children: [for (var i = 0; i < 4; i++) i < covers.length ? _img(covers[i]) : ColoredBox(color: _c.surface3)],
         ),
       ),
@@ -126,7 +126,7 @@ class ShareCard extends StatelessWidget {
   Widget _ring(Widget inner) => Container(
     width: _art,
     height: _art,
-    padding: const EdgeInsets.all(14),
+    padding: const EdgeInsets.all(CcDims.gap14),
     decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _c.accent, width: 14)),
     child: ClipOval(child: ColoredBox(color: _c.accent, child: Center(child: inner))),
   );

@@ -8,6 +8,7 @@ import '../../providers/karaoke_video_providers.dart';
 import '../screens/now_playing/karaoke_video_fullscreen.dart';
 import 'karaoke_video_surface.dart';
 import 'track_art.dart';
+import '../theme/tokens.dart';
 
 /// The 16:9 karaoke video in the player (R-254): the cover with «Carico il video…» while it
 /// loads, the video once ready. A tap opens it full screen (R-257).
@@ -59,7 +60,7 @@ class KaraokeVideoView extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const CircularProgressIndicator(),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: CcDims.gap8),
                           Text(l.karaokeVideoLoading),
                         ],
                       ),

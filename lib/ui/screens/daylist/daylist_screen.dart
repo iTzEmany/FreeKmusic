@@ -105,8 +105,8 @@ class DaylistScreen extends ConsumerWidget {
                     child: Semantics(
                       label: l.daylistGenres,
                       child: Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
+                        spacing: CcDims.gap6,
+                        runSpacing: CcDims.gap6,
                         children: [
                           for (final g in d.result.genres)
                             Chip(
@@ -125,8 +125,8 @@ class DaylistScreen extends ConsumerWidget {
                     0,
                   ),
                   child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: CcDims.gap8,
+                    runSpacing: CcDims.gap8,
                     children: [
                       PlayPill(onPressed: () => actions.play()),
                       const ShufflePill(listKey: daylistListKey, plus: false),
@@ -219,7 +219,7 @@ class DaylistScreen extends ConsumerWidget {
                   daylistName(l, d.slotIndex, r.genres),
                   style: text.titleLarge,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: CcDims.gap6),
                 Text(
                   l.tracksCount(r.items.length),
                   style: text.bodySmall?.copyWith(color: cc.textMuted),
@@ -347,8 +347,8 @@ Widget _row(
                 child: Padding(
                   padding: const EdgeInsets.only(
                     left: CcDims.margin,
-                    top: 6,
-                    bottom: 6,
+                    top: CcDims.gap6,
+                    bottom: CcDims.gap6,
                   ),
                   child: Row(
                     children: [

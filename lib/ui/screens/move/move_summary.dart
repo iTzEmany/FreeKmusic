@@ -50,8 +50,8 @@ class MoveSummaryView extends StatelessWidget {
           label: counts.join(', '),
           excludeSemantics: true,
           child: Wrap(
-            spacing: 24,
-            runSpacing: 8,
+            spacing: CcDims.gap24,
+            runSpacing: CcDims.gap8,
             children: [
               for (final c in counts)
                 Text(c, style: Theme.of(context).textTheme.titleMedium),
@@ -59,7 +59,7 @@ class MoveSummaryView extends StatelessWidget {
           ),
         ),
         if (issues.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: CcDims.gap16),
           Semantics(
             header: true,
             child: Text(
@@ -67,7 +67,7 @@ class MoveSummaryView extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           for (final i in issues)
             Text(
               l.moveIssueLine(i.name, moveReasonText(l, i.code)),

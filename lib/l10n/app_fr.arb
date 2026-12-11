@@ -1,5 +1,6 @@
 {
   "@@locale": "fr",
+  "tagsLibraryOnly": "Les modifications restent uniquement dans la bibliothèque ; les fichiers ne sont pas touchés. Vous pouvez le changer dans Paramètres, « Écrire les modifications dans les fichiers ».",
   "appName": "FreeKmusic",
   "chooseFolder": "Choisir un dossier",
   "scan": "Analyser",
@@ -4248,7 +4249,7 @@
     }
   },
   "whatsNewSafe": "La bibliothèque, les playlists et les réglages sont là où vous les aviez laissés.",
-  "whatsNewStart": "Commencer",
+  "whatsNewStart": "Terminé",
   "whatsNewTile": "Nouveautés de la version",
   "updateNews": "Nouveautés",
   "updateNew": "nouvelle",
@@ -5303,5 +5304,6 @@
   "continueNotRestored": "Impossible de remettre la file précédente",
   "settingsNotSaved": "Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage",
   "podcastErrOffline": "Connexion impossible : vérifiez votre connexion internet.",
-  "logMixDiffers": "Mix ou version différente : vérifiez avant d’accepter."
+  "logMixDiffers": "Mix ou version différente : vérifiez avant d’accepter.",
+  "smartNoFilterShort": "Aucun filtre"
 }

@@ -63,12 +63,12 @@ class SuggestedInfo extends ConsumerWidget {
         children: [
           if (suggested)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: CcDims.gap4),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.cloud_outlined, size: 16, color: cc.accent),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: CcDims.gap6),
                   Flexible(
                     child: Text(
                       seed == null
@@ -175,13 +175,13 @@ class _Tile extends StatelessWidget {
           borderRadius: BorderRadius.circular(CcDims.rCard),
         ),
         minimumSize: const Size(0, 64),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap4),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 22),
-          const SizedBox(height: 2),
+          const SizedBox(height: CcDims.gap2),
           Text(
             label,
             maxLines: 2,

@@ -82,7 +82,7 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.themeBackground, style: text.titleSmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         SegmentedBlocks<ThemeBackgroundKind>(
           items: [
             BlockItem(value: ThemeBackgroundKind.solid, icon: Icons.format_color_fill, label: l.bgSolid),
@@ -137,9 +137,9 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
           ),
         ],
         if (_b.kind == ThemeBackgroundKind.image) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           Wrap(
-            spacing: 8,
+            spacing: CcDims.gap8,
             children: [
               FilledButton.tonalIcon(
                 onPressed: _busy ? null : _pick,

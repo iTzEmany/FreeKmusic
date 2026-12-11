@@ -70,7 +70,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                   child: Row(
                     children: [
                       Icon(Icons.info_outline_rounded, color: cc.accentSoft),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: CcDims.gap12),
                       Expanded(child: Text(l.shareFirewall)),
                     ],
                   ),

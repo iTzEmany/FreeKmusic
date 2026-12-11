@@ -25,7 +25,7 @@ class SuggestedMarker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.cloud_outlined, size: 14, color: cc.accent),
-        const SizedBox(width: 4),
+        const SizedBox(width: CcDims.gap4),
         Text(
           context.l10n.suggestedBadge,
           style: Theme.of(context).textTheme.labelSmall
@@ -92,7 +92,7 @@ class OnlineQueueRow extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -104,7 +104,7 @@ class OnlineQueueRow extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.bodyLarge,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: CcDims.gap2),
                   // One label for the marker and the artist: a separate ', '
                   // would be read as its own item.
                   Semantics(
@@ -121,7 +121,7 @@ class OnlineQueueRow extends ConsumerWidget {
                         else if (suggested)
                           const SuggestedMarker(),
                         if (radio != null) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: CcDims.gap6),
                           Text(l.radioLive, style: theme.bodySmall),
                         ] else if (track.artist != null) ...[
                           if (suggested) Text(', ', style: theme.bodySmall),

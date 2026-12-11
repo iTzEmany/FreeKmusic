@@ -35,7 +35,7 @@ class TrackDetailsSheet extends StatelessWidget {
     final added = DateFormat.yMMMd(Localizations.localeOf(context).toString())
         .format(DateTime.fromMillisecondsSinceEpoch(track.addedAt));
     Widget row(String k, String v) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: CcDims.gap2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [SizedBox(width: 110, child: Text(k)), Expanded(child: SelectableText(v))],

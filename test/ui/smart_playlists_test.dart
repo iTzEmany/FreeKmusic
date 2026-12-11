@@ -363,6 +363,15 @@ void main() {
 
     Finder saveButton() => find.widgetWithText(FilledButton, 'Salva');
 
+    testWidgets('no rule: «Nessun filtro» instead of a dash; templates leave once a filter exists', (tester) async {
+      await openEditor(tester);
+      expect(find.text('Nessun filtro'), findsOneWidget);
+      expect(find.text('I più ascoltati'), findsOneWidget);
+      await addFilter(tester, 'Anno');
+      expect(find.text('I più ascoltati'), findsNothing);
+      await h.dispose(tester);
+    });
+
     testWidgets('«Salva» waits for a complete filter, then needs a name', (tester) async {
       await openEditor(tester);
       expect(tester.widget<FilledButton>(saveButton()).onPressed, isNull);
@@ -630,9 +639,9 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('the count shows a dash for a new empty rule, and says when it fails', (tester) async {
+    testWidgets('the count says «Nessun filtro» for a new empty rule, and says when it fails', (tester) async {
       await openEditor(tester);
-      expect(find.text('—'), findsOneWidget);
+      expect(find.text('Nessun filtro'), findsOneWidget);
       expect(find.text('4 brani'), findsNothing);
       await h.dispose(tester);
       await openEditor(tester, rules: 'preferiti', overrides: [

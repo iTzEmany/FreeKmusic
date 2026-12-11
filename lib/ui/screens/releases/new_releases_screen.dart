@@ -110,7 +110,7 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(
               lastText,
               key: const ValueKey('last-check'),
@@ -131,8 +131,8 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
   Widget _artistChips(Map<String, String> artists) {
     final l = context.l10n;
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: CcDims.gap8,
+      runSpacing: CcDims.gap8,
       children: [
         _chip(
           l.releasesAllArtists,

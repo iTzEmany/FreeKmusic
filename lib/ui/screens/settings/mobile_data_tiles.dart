@@ -6,6 +6,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../providers/settings_providers.dart';
 import 'settings_group.dart';
+import '../../theme/tokens.dart';
 
 /// Settings > Network: the one «Usa i dati mobili» switch and, under it, the per-feature «Anche con i dati mobili»
 /// exceptions (D-863, D-888). The exceptions only work with the main switch off, so with it on they are greyed out.
@@ -62,7 +63,7 @@ List<SettingsGroup> mobileDataGroups(BuildContext context, WidgetRef ref) {
         exception(const ValueKey('mobile-data-releases'), l.mobileDataReleases, l.mobileDataReleasesHint,
             s.mobileDataReleases, (c, v) => c.copyWith(mobileDataReleases: v)),
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(CcDims.gap16),
           child: Text(
             s.mobileData ? l.mobileDataNoteLocked : l.mobileDataNoteFree,
             style: Theme.of(context).textTheme.bodySmall,

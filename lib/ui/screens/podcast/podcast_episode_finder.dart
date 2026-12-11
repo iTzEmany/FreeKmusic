@@ -35,7 +35,7 @@ class AutoDelete extends ConsumerWidget {
             l.podcastAutoDelete,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           SegmentedBlocks<int?>(
             key: const ValueKey('auto-delete'),
             selected: days,

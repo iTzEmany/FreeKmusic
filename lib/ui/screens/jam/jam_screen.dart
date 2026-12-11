@@ -123,9 +123,9 @@ class _Requesting extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _PulsingAvatars(names: [peerName]),
-              const SizedBox(height: 24),
+              const SizedBox(height: CcDims.gap24),
               Text(peerName.isEmpty ? l.jamWaitingHost : l.jamWaiting(peerName), textAlign: TextAlign.center),
-              const SizedBox(height: 16),
+              const SizedBox(height: CcDims.gap16),
               OutlinedButton(onPressed: onCancel, child: Text(l.cancel)),
             ],
           ),

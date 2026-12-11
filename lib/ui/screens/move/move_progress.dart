@@ -49,7 +49,7 @@ class _MoveProgressViewState extends State<MoveProgressView> {
     super.initState();
     _eta.add(widget.doneBytes - widget.verifiedBytes);
     // A stall sends no update: look again so the old estimate goes away.
-    _tick = Timer.periodic(const Duration(seconds: 3), (_) => setState(() {}));
+    _tick = Timer.periodic(CcTiming.slowTick, (_) => setState(() {}));
   }
 
   @override
@@ -88,11 +88,11 @@ class _MoveProgressViewState extends State<MoveProgressView> {
         label: text,
         excludeSemantics: true,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: CcDims.gap6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? cc.accent : cc.surface3,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(CcDims.rGrid),
           ),
           child: Text(text),
         ),
@@ -104,20 +104,20 @@ class _MoveProgressViewState extends State<MoveProgressView> {
         Row(
           children: [
             stage(l.moveStageData, !widget.files),
-            const SizedBox(width: 6),
+            const SizedBox(width: CcDims.gap6),
             stage(l.moveStageFiles, widget.files),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: CcDims.gap16),
         Semantics(
           label: l.moveProgressLabel,
           value: pct == null ? null : '$pct%',
           child: LinearProgressIndicator(value: v ?? 0),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         if (pct != null)
           Text('$pct%', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         if (widget.files && widget.totalFiles > 0)
           Text(l.moveFilesCount('${widget.fileNo}', '${widget.totalFiles}')),
         Text(
@@ -127,7 +127,7 @@ class _MoveProgressViewState extends State<MoveProgressView> {
           ),
         ),
         if (secs != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: CcDims.gap8),
           Text(
             '${l.moveEtaLabel}: ${l.moveEta((secs / 60).ceil())}',
             style: TextStyle(color: cc.textMuted),
@@ -135,13 +135,13 @@ class _MoveProgressViewState extends State<MoveProgressView> {
         ],
         if (widget.current != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: CcDims.gap8),
             child: Text(
               l.moveCurrent(widget.current!),
               style: TextStyle(color: cc.textMuted),
             ),
           ),
-        const SizedBox(height: 16),
+        const SizedBox(height: CcDims.gap16),
         Text(l.moveKeepHint, style: TextStyle(color: cc.textMuted)),
       ],
     );

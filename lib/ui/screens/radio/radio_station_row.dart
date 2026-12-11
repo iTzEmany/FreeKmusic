@@ -57,7 +57,7 @@ class RadioStationRow extends ConsumerWidget {
           child: Row(
             children: [
               RadioArt(station: station, size: 44),
-              const SizedBox(width: 12),
+              const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

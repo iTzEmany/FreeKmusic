@@ -99,7 +99,7 @@ class ThemeSwatch extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: CcDims.gap6),
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelMedium

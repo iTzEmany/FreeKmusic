@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/share_hub.dart';
 import '../share/offer_status_label.dart';
+import '../../theme/tokens.dart';
 
 /// The offers this device sent, with their state and a way to cancel the open ones.
 class SentRequests extends ConsumerWidget {
@@ -17,7 +18,7 @@ class SentRequests extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 16),
+        const SizedBox(height: CcDims.gap16),
         Text(l.sentRequests, style: Theme.of(context).textTheme.labelLarge),
         for (final o in hub.outgoing)
           ListTile(

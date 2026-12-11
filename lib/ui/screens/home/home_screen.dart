@@ -156,7 +156,7 @@ class HomeScreen extends ConsumerWidget {
                     const AddedLately(),
                   ],
                   HomeBottomRows(wide: wide),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: CcDims.gap24),
                 ],
               ),
             );

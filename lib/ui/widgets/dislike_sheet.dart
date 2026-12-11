@@ -11,6 +11,7 @@ import '../../core/online/yt_types.dart' show YtResult;
 import 'cc_sheet.dart';
 import 'show_msg.dart';
 import '../../core/audio/queue_id.dart';
+import '../theme/tokens.dart';
 
 /// «Non ti piace il brano o l'artista?» for the queue entry [queueId]: two
 /// choices, then a 4 s notice whose «Annulla» unblocks and restarts the song (D-446).
@@ -75,7 +76,7 @@ Future<void> _dislikeFlow(
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                padding: const EdgeInsets.fromLTRB(CcDims.gap16, CcDims.gap8, CcDims.gap16, CcDims.gap8),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
@@ -103,7 +104,7 @@ Future<void> _dislikeFlow(
               Align(
                 alignment: Alignment.centerRight,
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: CcDims.gap8),
                   child: TextButton(
                     onPressed: () => pick(null),
                     child: Text(l.cancel),
@@ -140,7 +141,7 @@ Future<void> _dislikeFlow(
         }
       },
     ),
-    duration: const Duration(seconds: 4),
+    duration: CcTiming.msg,
   );
 }
 
@@ -191,12 +192,12 @@ class BlockedArtistMark extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4),
+            padding: const EdgeInsets.only(left: CcDims.gap4),
             child: Icon(Icons.block, size: 14, color: color),
           ),
           if (label)
             Padding(
-              padding: const EdgeInsets.only(left: 4),
+              padding: const EdgeInsets.only(left: CcDims.gap4),
               child: Text(
                 l.artistBlockedLabel,
                 style: Theme.of(context).textTheme.bodySmall,

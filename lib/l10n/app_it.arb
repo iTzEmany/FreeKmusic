@@ -1,5 +1,6 @@
 {
   "@@locale": "it",
+  "tagsLibraryOnly": "Le modifiche restano solo nella libreria; i file non vengono toccati. Puoi cambiarlo in Impostazioni, «Scrivi le modifiche nei file».",
   "appName": "FreeKmusic",
   "chooseFolder": "Scegli cartella",
   "scan": "Scansiona",
@@ -4767,7 +4768,7 @@
     }
   },
   "whatsNewSafe": "La libreria, le playlist e le impostazioni sono dove le avevi lasciate.",
-  "whatsNewStart": "Inizia",
+  "whatsNewStart": "Fine",
   "whatsNewTile": "Novità della versione",
   "updateNews": "Novità",
   "updateNew": "nuova",
@@ -5822,5 +5823,6 @@
   "continueNotRestored": "Non sono riuscito a rimettere la coda di prima",
   "settingsNotSaved": "Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio",
   "podcastErrOffline": "Non riesco a collegarmi: controlla la connessione a internet.",
-  "logMixDiffers": "Mix o versione diversa: controlla prima di accettare."
+  "logMixDiffers": "Mix o versione diversa: controlla prima di accettare.",
+  "smartNoFilterShort": "Nessun filtro"
 }

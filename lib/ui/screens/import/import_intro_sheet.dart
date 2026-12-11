@@ -132,9 +132,9 @@ class _ImportIntroSheetState extends ConsumerState<ImportIntroSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(l.csvImportIntroTitle, style: theme.titleMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(l.csvImportIntroSource, style: theme.bodyMedium),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             const SelectableText(exportifyAddress, maxLines: 1),
             Wrap(
               children: [
@@ -150,10 +150,10 @@ class _ImportIntroSheetState extends ConsumerState<ImportIntroSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             for (var i = 0; i < steps.length; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: CcDims.gap6),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -168,26 +168,26 @@ class _ImportIntroSheetState extends ConsumerState<ImportIntroSheet> {
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(
               l.csvImportZipHint,
               style: theme.bodySmall?.copyWith(color: cc.textMuted),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(
               l.csvImportAlsoAccepts,
               style: theme.bodySmall?.copyWith(color: cc.textMuted),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(
               kEnableYoutube ? l.csvImportNote : l.csvImportNoteOffline,
               style: theme.bodySmall?.copyWith(color: cc.textMuted),
             ),
             if (_error != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               Text(_error!, style: theme.bodyMedium?.copyWith(color: cc.error)),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: CcDims.gap16),
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton.icon(

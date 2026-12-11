@@ -36,8 +36,8 @@ class AccentPicker extends StatelessWidget {
     final cc = context.cc;
     return Wrap(
       // The swatch is 40 dp inside a 48 dp hit box: 12 - 2 x 4 keeps the old gaps (D-877).
-      spacing: 4,
-      runSpacing: 4,
+      spacing: CcDims.gap4,
+      runSpacing: CcDims.gap4,
       children: [
         for (final a in CcAccent.values)
           Semantics(

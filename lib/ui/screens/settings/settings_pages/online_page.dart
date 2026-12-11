@@ -16,6 +16,7 @@ import '../models_screen.dart';
 import '../podcast_background_tile.dart';
 import '../quality_tiles.dart';
 import '../release_settings_tiles.dart';
+import '../../../theme/tokens.dart';
 
 List<SettingsGroup> onlineGroups(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
@@ -54,7 +55,7 @@ List<SettingsGroup> onlineGroups(BuildContext context, WidgetRef ref) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l.deezerMetaHint),
-              const SizedBox(height: 4),
+              const SizedBox(height: CcDims.gap4),
               Text(l.deezerMetaNote),
             ],
           ),

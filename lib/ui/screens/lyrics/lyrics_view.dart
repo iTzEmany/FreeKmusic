@@ -293,7 +293,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
             ref.watch(instrumentalProvider(track)).value == true ? l.instrumentalTrack : l.noLyrics,
             style: theme.bodyLarge?.copyWith(color: cc.textMuted),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           _searching
               ? const SizedBox(
                   width: 120,

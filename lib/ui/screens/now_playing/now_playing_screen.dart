@@ -234,10 +234,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               StreamCardsWait(key: ValueKey(track.id), trackId: track.id),
             if (row != null) ...[
               LyricsCard(track: row),
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               if (!online) ProposalCard(track: row),
               InfoCard(track: row),
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               CreditsCard(track: row, key: ValueKey(row.id)),
             ],
             const UpNextCard(),
@@ -304,7 +304,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 Expanded(flex: 5, child: fit)
                               else
                                 Flexible(child: fit),
-                              const SizedBox(width: 32),
+                              const SizedBox(width: CcDims.gap32),
                               // The player pads its own side by CcDims.margin: mirror it.
                               Padding(
                                 padding: const EdgeInsets.only(

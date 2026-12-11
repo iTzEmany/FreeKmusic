@@ -23,7 +23,7 @@ class _TrackHeader extends StatelessWidget {
       child: Row(
         children: [
           TrackArt(track: track, size: 56),
-          const SizedBox(width: 12),
+          const SizedBox(width: CcDims.gap12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

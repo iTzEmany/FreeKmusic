@@ -93,7 +93,7 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
               height: 48,
               child: Row(
                 children: [
-                  const SizedBox(width: 16),
+                  const SizedBox(width: CcDims.gap16),
                   Expanded(
                     child: Text(
                       title,

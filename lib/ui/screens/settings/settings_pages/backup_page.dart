@@ -14,6 +14,7 @@ List<SettingsGroup> backupGroups(BuildContext context, WidgetRef ref) {
       title: l.backupGroupTitle,
       children: [const AutoBackupTile(), ...backupTiles(context, ref)],
     ),
+    SettingsGroup(children: playlistFileTiles(context, ref)),
     // The row carries the name: no group title repeating it (F-1422).
     SettingsGroup(
       children: [

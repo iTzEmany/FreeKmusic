@@ -32,7 +32,7 @@ class _BlockHeader extends StatelessWidget {
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.gap8, 12, CcDims.gap8, 0),
+      padding: const EdgeInsets.fromLTRB(CcDims.gap8, CcDims.gap12, CcDims.gap8, 0),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: cc.surface2,
@@ -91,7 +91,7 @@ class _SimilarHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         CcDims.margin,
-        20,
+        CcDims.gap20,
         CcDims.margin,
         CcDims.gap8,
       ),

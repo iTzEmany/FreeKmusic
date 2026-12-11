@@ -7,7 +7,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/release_notes_view.dart';
 
 /// «Aggiornata alla X»: a full-screen sheet on a phone, a dialog from [CcDims.wideBreakpoint].
-/// No button leads to a feature (D-711): only «Inizia» and the link to GitHub.
+/// No button leads to a feature (D-711): only «Fine» and the link to GitHub.
 Future<void> showWhatsNew(BuildContext context, UpdateInfo info) {
   final page = WhatsNewPage(info: info);
   return MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint
@@ -28,7 +28,7 @@ class WhatsNewPage extends StatelessWidget {
     final body = ListView(
       padding: const EdgeInsets.all(CcDims.margin),
       children: [
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         ExcludeSemantics(
           child: Center(
             child: CircleAvatar(
@@ -38,12 +38,12 @@ class WhatsNewPage extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: CcDims.gap16),
         Semantics(
           header: true,
           child: Text(l.whatsNewTitle(info.version), style: t.textTheme.headlineSmall, textAlign: TextAlign.center),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         Text(l.whatsNewSafe, style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
         ReleaseNotesView(notes: parseReleaseNotes(info.notes), url: info.url),
       ],

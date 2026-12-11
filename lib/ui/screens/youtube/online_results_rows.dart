@@ -196,7 +196,7 @@ class _ShelfTile extends StatelessWidget {
                 : CrossAxisAlignment.start,
             children: [
               cover,
-              const SizedBox(height: 6),
+              const SizedBox(height: CcDims.gap6),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

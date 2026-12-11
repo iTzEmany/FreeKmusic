@@ -34,14 +34,14 @@ class EmptyState extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: 32, color: context.cc.textMuted),
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Text(message, style: theme.titleSmall),
             if (help != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: CcDims.gap4),
               Text(help!, style: theme.bodyMedium),
             ],
             if (actionLabel != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: CcDims.gap16),
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
             if (secondaryLabel != null)

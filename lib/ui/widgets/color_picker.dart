@@ -208,7 +208,7 @@ class _CcColorPickerState extends State<CcColorPicker> {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: CcDims.gap12),
         Container(
           width: 40,
           height: 40,
@@ -267,12 +267,12 @@ class _CcColorPickerState extends State<CcColorPicker> {
   List<Widget> _recent(CcColors cc, CcColorPickerLabels l) {
     if (widget.recent.isEmpty) return const [];
     return [
-      const SizedBox(height: 12),
+      const SizedBox(height: CcDims.gap12),
       Text(l.recent, style: Theme.of(context).textTheme.bodySmall),
-      const SizedBox(height: 6),
+      const SizedBox(height: CcDims.gap6),
       Wrap(
-        spacing: 8,
-        runSpacing: 8,
+        spacing: CcDims.gap8,
+        runSpacing: CcDims.gap8,
         children: [
           for (final c in widget.recent)
             Semantics(
@@ -308,10 +308,10 @@ class _CcColorPickerState extends State<CcColorPicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _hexRow(cc, l),
-        const SizedBox(height: 12),
+        const SizedBox(height: CcDims.gap12),
         _Caption(l.saturationValue),
         _square(cc, l, pct),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         _Caption(l.hue),
         _GradientSlider(
           key: const ValueKey('hue-slider'),
@@ -331,7 +331,7 @@ class _CcColorPickerState extends State<CcColorPicker> {
           },
         ),
         if (widget.allowAlpha) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: CcDims.gap4),
           _Caption(l.alpha),
           _GradientSlider(
             key: const ValueKey('alpha-slider'),
@@ -364,7 +364,7 @@ class _Caption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 2),
+    padding: const EdgeInsets.only(bottom: CcDims.gap2),
     child: Text(text, style: Theme.of(context).textTheme.bodySmall),
   );
 }

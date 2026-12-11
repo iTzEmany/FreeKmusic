@@ -80,14 +80,14 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
                         child: Row(
                           children: [
                             Expanded(child: cover),
-                            const SizedBox(width: 24),
+                            const SizedBox(width: CcDims.gap24),
                             Expanded(
                               child: SingleChildScrollView(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     info,
-                                    const SizedBox(height: 24),
+                                    const SizedBox(height: CcDims.gap24),
                                     controls,
                                   ],
                                 ),
@@ -103,11 +103,11 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
                   children: [
                     topBar,
                     Expanded(child: cover),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: CcDims.gap12),
                     info,
-                    const SizedBox(height: 16),
+                    const SizedBox(height: CcDims.gap16),
                     controls,
-                    const SizedBox(height: 8),
+                    const SizedBox(height: CcDims.gap8),
                   ],
                 );
               },

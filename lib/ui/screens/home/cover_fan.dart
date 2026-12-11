@@ -226,7 +226,7 @@ class _CoverFanState extends State<CoverFan>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _FanCard(album: a, size: _size, radius: CcDims.rList),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: CcDims.gap6),
                     Text(
                       title,
                       maxLines: 2,

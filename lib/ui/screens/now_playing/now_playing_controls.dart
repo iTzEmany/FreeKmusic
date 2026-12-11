@@ -158,7 +158,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               QualityTag(widget.track!),
-              const SizedBox(width: 8),
+              const SizedBox(width: CcDims.gap8),
               const SpeedButton(),
             ],
           ),
@@ -210,7 +210,7 @@ class NpControls extends ConsumerWidget {
         ),
         if (loading)
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(CcDims.gap12),
             child: SizedBox.square(
               dimension: 40,
               child: CircularProgressIndicator(
@@ -245,7 +245,7 @@ class NpControls extends ConsumerWidget {
                       : Icons.repeat_rounded,
                   color: repeatOn ? cc.accent : cc.textMuted,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: CcDims.gap2),
                 Container(
                   width: 4,
                   height: 4,
@@ -479,7 +479,7 @@ class SleepChipState extends ConsumerState<SleepChip> {
               color: timer.active ? cc.accentSoft : cc.textMuted,
             ),
             if (label != null) ...[
-              const SizedBox(width: 6),
+              const SizedBox(width: CcDims.gap6),
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelLarge

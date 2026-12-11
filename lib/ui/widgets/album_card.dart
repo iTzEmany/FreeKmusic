@@ -80,7 +80,7 @@ class AlbumCard extends ConsumerWidget {
         onSecondaryTapDown: (d) => showAlbumMenu(context, ref, album, d.globalPosition),
         borderRadius: BorderRadius.circular(CcDims.rGrid),
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(CcDims.gap6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -110,7 +110,7 @@ class AlbumCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: CcDims.gap6),
               Text(
                 album.title ?? context.l10n.unknownAlbum,
                 maxLines: 1,

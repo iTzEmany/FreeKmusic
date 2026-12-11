@@ -167,6 +167,43 @@ void main() {
       channel.setMethodCallHandler(null);
     });
   });
+
+  testWidgets('with the dock up, faders and «Azzera» rest above it', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 150);
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const EqualizerScreen(),
+        extraOverrides: [equalizerProvider.overrideWithValue(FakeEq())]);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    for (final f in [find.byType(Slider).first, find.text('14 kHz'), find.byIcon(Icons.restart_alt)]) {
+      expect(tester.getRect(f).bottom, lessThanOrEqualTo(800 - 150));
+    }
+    await h.dispose(tester);
+  });
+
+  testWidgets('with big text and a short phone, faders and «Azzera» still rest above the dock', (tester) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 150);
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const EqualizerScreen(), textScale: 1.3,
+        extraOverrides: [equalizerProvider.overrideWithValue(FakeEq())]);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The reserved height grows with the text, so the faders give way (40 dp floor) ...
+    expect(tester.getSize(find.byType(Slider).first).width, lessThanOrEqualTo(48));
+    // ... and once the page is scrolled to its end nothing sits under the dock.
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pump();
+    for (final f in [find.byType(Slider).first, find.text('14 kHz'), find.byIcon(Icons.restart_alt)]) {
+      expect(tester.getRect(f).bottom, lessThanOrEqualTo(700 - 150));
+    }
+    await h.dispose(tester);
+  });
 }
 
 class _Headphones extends OutputRouteNotifier {

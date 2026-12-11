@@ -39,7 +39,7 @@ class SpeedButton extends ConsumerWidget {
             widthFactor: 1,
             heightFactor: 1,
             child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: CcDims.gap4),
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap10, vertical: CcDims.gap4),
             decoration: BoxDecoration(
               color: changed ? cc.accent.withValues(alpha: 0.18) : cc.surface2,
               borderRadius: BorderRadius.circular(CcDims.rSheet),
@@ -87,10 +87,10 @@ class SpeedSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.playbackSpeed, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: CcDims.gap8,
+              runSpacing: CcDims.gap8,
               children: [
                 for (final v in playbackSpeeds)
                   ChoiceChip(
@@ -100,7 +100,7 @@ class SpeedSheet extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Text(l.playbackSpeedHint,
                 style: Theme.of(context)
                     .textTheme

@@ -44,7 +44,7 @@ class MemoryRing extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: CcDims.gap6),
         Text(label, style: muted),
       ],
     );
@@ -85,14 +85,14 @@ class MemoryRing extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           Text(caption, textAlign: TextAlign.center, style: muted),
           if (d != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: CcDims.gap8),
             Wrap(
               alignment: WrapAlignment.center,
-              spacing: 16,
-              runSpacing: 4,
+              spacing: CcDims.gap16,
+              runSpacing: CcDims.gap4,
               children: [
                 key(l.memoryMusicLabel, cc.accent),
                 key(l.memoryOtherLabel, cc.textMuted),
@@ -104,6 +104,14 @@ class MemoryRing extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Sweeps (music, other) of the gauge; their sum never passes the track.
+@visibleForTesting
+(double, double) gaugeSweeps(double music, double other, double dotR, double r) {
+  final musicSweep = music <= 0 ? 0.0 : math.max(_GaugePainter._sweep * music, 3 * dotR / r);
+  final otherSweep = math.min(_GaugePainter._sweep * other, _GaugePainter._sweep - musicSweep - _GaugePainter._sep) - _GaugePainter._sep;
+  return (musicSweep, otherSweep);
 }
 
 class _GaugePainter extends CustomPainter {
@@ -136,8 +144,8 @@ class _GaugePainter extends CustomPainter {
       ..strokeWidth = _stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, _start, _sweep, false, line..color = trackColor);
-    final musicSweep = _sweep * music;
-    final otherSweep = _sweep * other - _sep;
+    // A tiny music share still shows as an arc longer than the end dot (F-1421).
+    final (musicSweep, otherSweep) = gaugeSweeps(music, other, dotR, r);
     if (otherSweep > 0) {
       canvas.drawArc(
         rect,

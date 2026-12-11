@@ -85,7 +85,7 @@ class DuplicateMemberRow extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: CcDims.gap2),
                 child: Icon(
                   keep
                       ? Icons.radio_button_checked_rounded
@@ -94,7 +94,7 @@ class DuplicateMemberRow extends ConsumerWidget {
                   color: keep ? cc.accent : cc.textMuted,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +147,7 @@ Future<void> showDupPathDialog(BuildContext context, String path) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.detailPath, style: Theme.of(ctx).textTheme.labelMedium),
-            const SizedBox(height: 4),
+            const SizedBox(height: CcDims.gap4),
             SelectableText(path, key: const ValueKey('dup-full-path')),
           ],
         ),

@@ -9,6 +9,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../core/app_log.dart';
 import '../../../providers/backup_ops.dart';
 import '../../../services/backup/restore_service.dart';
+import '../../theme/tokens.dart';
 
 enum RestoreChoice { replace, merge }
 
@@ -38,7 +39,7 @@ class RestoreDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.restoreInfo(date, plan.appVersion, plan.trackCount, plan.playlistCount)),
-            const SizedBox(height: 12),
+            const SizedBox(height: CcDims.gap12),
             Text(l.restoreMergeHint, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),

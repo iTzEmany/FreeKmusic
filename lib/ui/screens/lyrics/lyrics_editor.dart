@@ -135,7 +135,7 @@ class _LyricsEditorScreenState extends ConsumerState<LyricsEditorScreen> {
                 l.lyricsEditorLabel,
                 style: theme.bodySmall?.copyWith(color: cc.textMuted),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: CcDims.gap6),
               Expanded(
                 child: TextField(
                   controller: _ctrl,
@@ -173,7 +173,7 @@ class _LyricsEditorScreenState extends ConsumerState<LyricsEditorScreen> {
                     onPressed: () => Navigator.of(context).maybePop(),
                     child: Text(l.cancel),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: CcDims.gap4),
                   FilledButton(
                     key: const ValueKey('lyrics-save'),
                     onPressed: _save,

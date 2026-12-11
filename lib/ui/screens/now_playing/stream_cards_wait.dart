@@ -93,7 +93,7 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
     // Same blocks as InfoCard: heading, 5 lines, the «show more» and source rows.
     final block = [
       Skeleton.card(lines: 1, lineHeight: _lineOf(context, t.labelLarge)),
-      const SizedBox(height: 4),
+      const SizedBox(height: CcDims.gap4),
       Skeleton.card(lines: 5, lineHeight: body),
       const SizedBox(height: 96),
     ];
@@ -102,7 +102,7 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
       child: Column(
         children: [
           ...block,
-          const SizedBox(height: 16),
+          const SizedBox(height: CcDims.gap16),
           ...block,
           const SizedBox(height: 52),
         ],
@@ -124,9 +124,9 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
                       lineHeight: _lyricsRowHeight(context),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: CcDims.gap12),
                   info,
-                  const SizedBox(height: 12),
+                  const SizedBox(height: CcDims.gap12),
                   NpCard(
                     title: l.creditsTitle,
                     child: Column(
@@ -142,7 +142,7 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: CcDims.gap12),
                 ],
               ),
       ),

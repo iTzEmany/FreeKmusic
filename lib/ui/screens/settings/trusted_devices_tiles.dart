@@ -6,6 +6,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/share_providers.dart';
 import '../../../services/share/trusted_devices.dart';
 import '../share/sync_flow.dart';
+import '../../widgets/confirm.dart';
 
 /// One expandable entry per paired device: its fingerprint, «accept
 /// automatically» and «revoke». Empty while nothing is paired, so the
@@ -53,27 +54,14 @@ class _RemoveOldTile extends ConsumerWidget {
       leading: const Icon(Icons.cleaning_services_outlined),
       title: Text(l.trustedRemoveOld(keep.name, old.length)),
       onTap: () async {
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l.trustedRemoveOldTitle(keep.name, old.length)),
-            content: Text(
-              l.trustedRemoveOldBody(_date(context, keep.pairedAt)) +
-                  (kept > 0 ? '\n\n${l.trustedRemoveOldKept(kept)}' : ''),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: Text(l.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: Text(l.removeFromList),
-              ),
-            ],
-          ),
+        final ok = await showConfirm(
+          context,
+          title: l.trustedRemoveOldTitle(keep.name, old.length),
+          body: l.trustedRemoveOldBody(_date(context, keep.pairedAt)) +
+              (kept > 0 ? '\n\n${l.trustedRemoveOldKept(kept)}' : ''),
+          confirmLabel: l.removeFromList,
         );
-        if (ok != true) return;
+        if (!ok) return;
         final n = ref.read(trustedDevicesProvider.notifier);
         for (final d in old) {
           await n.revokeAndForget(d.id);
@@ -91,24 +79,13 @@ class _DeviceTile extends ConsumerWidget {
 
   Future<void> _revoke(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.trustedRevokeTitle(device.name)),
-        content: Text(l.trustedRevokeBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l.trustedRevoke),
-          ),
-        ],
-      ),
+    final ok = await showConfirm(
+      context,
+      title: l.trustedRevokeTitle(device.name),
+      body: l.trustedRevokeBody,
+      confirmLabel: l.trustedRevoke,
     );
-    if (ok == true) {
+    if (ok) {
       await ref
           .read(trustedDevicesProvider.notifier)
           .revokeAndForget(device.id);

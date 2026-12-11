@@ -9,6 +9,7 @@ import '../../data/db/app_database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/backup/restore_service.dart';
 import 'settings/restore_dialog.dart' show restoreRefusedMessage;
+import '../theme/tokens.dart';
 
 /// Opens (and migrates) [db] at start-up. Null when it opened; otherwise the screen to show instead of the app
 /// (D-892): nothing else starts, so nothing writes to the file.
@@ -87,27 +88,27 @@ class _DatabaseErrorAppState extends State<DatabaseErrorApp> {
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(CcDims.gap24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(widget.newer ? Icons.update : Icons.error_outline, size: 48),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: CcDims.gap16),
                     Text(
                       widget.newer ? l.newerDatabaseTitle : l.databaseErrorTitle,
                       style: Theme.of(context).textTheme.titleLarge,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: CcDims.gap12),
                     Text(widget.newer ? l.newerDatabaseBody : l.databaseErrorBody, textAlign: TextAlign.center),
                     if (widget.error != null) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: CcDims.gap12),
                       SelectableText('${widget.error}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                     ],
-                    const SizedBox(height: 20),
+                    const SizedBox(height: CcDims.gap20),
                     FilledButton(onPressed: () => _restore(l), child: Text(l.backupRestore)),
                     if (_status != null) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: CcDims.gap12),
                       Text(_status!, textAlign: TextAlign.center),
                     ],
                   ],

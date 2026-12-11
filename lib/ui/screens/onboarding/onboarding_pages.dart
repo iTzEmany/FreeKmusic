@@ -89,7 +89,7 @@ class _Page extends StatelessWidget {
           Text(step, style: theme.bodySmall?.copyWith(color: cc.textMuted)),
           const SizedBox(height: CcDims.gap24),
           Text(title, style: theme.headlineSmall),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           ...children,
         ],
       ),
@@ -243,21 +243,21 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                     label: Text(l.onboardingAllowAccess),
                   ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
         ],
         FilledButton.icon(
           onPressed: _addFolder,
           icon: const Icon(Icons.create_new_folder_rounded),
           label: Text(l.addFolder),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: CcDims.gap8),
         TextButton(
           onPressed: () => addDefaultFolderAndScan(ref),
           child: Text(l.useDefaultFolder),
         ),
         if (scan.running) _ScanProgress(scan.progress),
         if (folders.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: CcDims.gap12),
           Text(
             l.onboardingFoldersAdded(folders.length),
             style: Theme.of(context).textTheme.labelLarge,
@@ -268,7 +268,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
               Row(
                 children: [
                   Icon(Icons.folder_outlined, color: context.cc.textMuted),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: CcDims.gap12),
                   Expanded(
                     child: Text(
                       f.path,
@@ -477,7 +477,7 @@ class SharePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(Icons.info_outline_rounded, color: cc.accentSoft),
-              const SizedBox(width: 12),
+              const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Text(
                   l.ytLegal,

@@ -250,7 +250,7 @@ class _MiniCard extends ConsumerWidget {
         constraints: const BoxConstraints(minHeight: CcDims.miniPlayerHeight),
         child: Row(
           children: [
-            const SizedBox(width: 4),
+            const SizedBox(width: CcDims.gap4),
             if (inJam)
               RingProgress(
                 size: 52,
@@ -276,7 +276,7 @@ class _MiniCard extends ConsumerWidget {
                   heroTag: kMiniCoverHero,
                 ),
               ),
-            const SizedBox(width: 10),
+            const SizedBox(width: CcDims.gap10),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -296,7 +296,7 @@ class _MiniCard extends ConsumerWidget {
                     children: [
                       if (inJam)
                         Padding(
-                          padding: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsets.only(right: CcDims.gap6),
                           child: Icon(Icons.circle, size: 8, color: cc.accent),
                         ),
                       Expanded(
@@ -356,7 +356,7 @@ class _MiniCard extends ConsumerWidget {
                         )
                   : ctrl.togglePlayPause,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: CcDims.gap4),
           ],
         ),
       ),

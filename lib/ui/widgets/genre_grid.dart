@@ -54,8 +54,8 @@ class GenreGrid extends StatelessWidget {
       sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: cols,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
+          mainAxisSpacing: CcDims.gap8,
+          crossAxisSpacing: CcDims.gap8,
           mainAxisExtent: cell,
         ),
         delegate: SliverChildBuilderDelegate(childCount: items.length, (_, i) {
@@ -70,7 +70,7 @@ class GenreGrid extends StatelessWidget {
                 : '${g.label}, ${g.subtitle}',
             onTap: () => onSelect(g.tag),
             child: Padding(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(CcDims.gap4),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

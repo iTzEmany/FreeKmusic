@@ -85,9 +85,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnackOn(
 }
 
 const _ringSize = 18.0;
-const _snackEnter = Duration(
-  milliseconds: 250,
-); // Flutter's snackbar entrance: its timer starts after it
+const _snackEnter = CcMotion.sheet; // Flutter's snackbar entrance: its timer starts after it
 
 /// A snackbar's text with the countdown at its end: a thin accent ring that empties
 /// clockwise over [duration], with a dot trailing its moving end at a small gap (the «pallino», like the
@@ -116,7 +114,7 @@ class CcSnackContent extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: Text(text)),
-        const SizedBox(width: 12),
+        const SizedBox(width: CcDims.gap12),
         ExcludeSemantics(
           child: SizedBox(
             key: const ValueKey('snack-ring'),

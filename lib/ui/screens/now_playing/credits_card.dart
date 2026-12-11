@@ -58,7 +58,7 @@ class _CreditsCardState extends ConsumerState<CreditsCard> {
         data != null && CreditsSection.hasContent(data.credits, data.details);
     if (!has && !canRefresh) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: CcDims.gap12),
       child: Material(
         color: context.cc.surface1,
         borderRadius: BorderRadius.circular(CcDims.rCard),
@@ -71,7 +71,7 @@ class _CreditsCardState extends ConsumerState<CreditsCard> {
                 l.creditsTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: CcDims.gap12),
               if (has) CreditsSection(data.credits, data.details),
               if (canRefresh)
                 Align(

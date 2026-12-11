@@ -13,7 +13,8 @@ class BlockItem<T> {
 }
 
 /// A row of blocks with icon and label; the selected one is filled with
-/// [CcColors.text]. When the row does not fit (large text) it becomes 2x2.
+/// [CcColors.text]. When the row does not fit (large text) it becomes 2x2;
+/// [compact] rows scroll instead.
 class SegmentedBlocks<T> extends StatelessWidget {
   const SegmentedBlocks({
     super.key,
@@ -67,7 +68,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: CcDims.gap4,
+                    horizontal: compact ? CcDims.gap12 : CcDims.gap4,
                     vertical: compact ? 0 : CcDims.gap8,
                   ),
                   child: Column(
@@ -79,20 +80,14 @@ class SegmentedBlocks<T> extends StatelessWidget {
                           size: 22,
                           color: on ? cc.bg : cc.textMuted,
                         ),
-                      // Compact chips stay on one line and shrink to fit.
-                      () {
-                        final label = Text(
-                          item.label,
-                          maxLines: compact ? 1 : 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(color: fg),
-                        );
-                        return compact
-                            ? FittedBox(fit: BoxFit.scaleDown, child: label)
-                            : label;
-                      }(),
+                      Text(
+                        item.label,
+                        maxLines: compact ? 1 : 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(color: fg),
+                      ),
                     ],
                   ),
                 ),
@@ -135,6 +130,20 @@ class SegmentedBlocks<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = items.length;
+    if (compact) {
+      // One row of intrinsic-width chips, same font size; it scrolls when it overflows (F-713).
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final (i, it) in items.indexed) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              _block(context, it, paint: true),
+            ],
+          ],
+        ),
+      );
+    }
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return LayoutBuilder(
       builder: (context, c) {

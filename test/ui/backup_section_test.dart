@@ -170,7 +170,7 @@ void main() {
 
   testWidgets('backup tiles: what it holds, export opens its dialog', (tester) async {
     final h = await Harness.create(tester);
-    await h.pump(tester, Scaffold(body: Consumer(builder: (c, ref, _) => ListView(children: backupTiles(c, ref)))));
+    await h.pump(tester, Scaffold(body: Consumer(builder: (c, ref, _) => ListView(children: [...backupTiles(c, ref), ...playlistFileTiles(c, ref)]))));
     expect(find.textContaining('Il backup contiene'), findsOneWidget);
     expect(find.text('Importa playlist'), findsOneWidget);
     await tester.tap(find.text('Esporta playlist'));
