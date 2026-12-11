@@ -39,6 +39,7 @@ class _MoveProgressViewState extends State<MoveProgressView> {
   final _eta = MoveEta();
   int _announced = 0;
   Timer? _tick;
+  final _ticks = ValueNotifier<int>(0);
 
   double? get _value => widget.totalBytes <= 0
       ? null
@@ -49,12 +50,13 @@ class _MoveProgressViewState extends State<MoveProgressView> {
     super.initState();
     _eta.add(widget.doneBytes - widget.verifiedBytes);
     // A stall sends no update: look again so the old estimate goes away.
-    _tick = Timer.periodic(CcTiming.slowTick, (_) => setState(() {}));
+    _tick = Timer.periodic(CcTiming.slowTick, (_) => _ticks.value++);
   }
 
   @override
   void dispose() {
     _tick?.cancel();
+    _ticks.dispose();
     super.dispose();
   }
 
@@ -81,7 +83,6 @@ class _MoveProgressViewState extends State<MoveProgressView> {
   Widget build(BuildContext context) {
     final l = context.l10n, cc = context.cc;
     final v = _value, pct = v == null ? null : (v * 100).round();
-    final secs = _eta.secondsLeft(widget.totalBytes - widget.verifiedBytes);
     Widget stage(String text, bool on) => Expanded(
       child: Semantics(
         selected: on,
@@ -126,13 +127,23 @@ class _MoveProgressViewState extends State<MoveProgressView> {
             formatBytes(widget.totalBytes),
           ),
         ),
-        if (secs != null) ...[
-          const SizedBox(height: CcDims.gap8),
-          Text(
-            '${l.moveEtaLabel}: ${l.moveEta((secs / 60).ceil())}',
-            style: TextStyle(color: cc.textMuted),
-          ),
-        ],
+        // Only the estimate redraws on the tick (F-406).
+        ValueListenableBuilder<int>(
+          valueListenable: _ticks,
+          builder: (_, _, _) {
+            final secs = _eta.secondsLeft(
+              widget.totalBytes - widget.verifiedBytes,
+            );
+            if (secs == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: CcDims.gap8),
+              child: Text(
+                '${l.moveEtaLabel}: ${l.moveEta((secs / 60).ceil())}',
+                style: TextStyle(color: cc.textMuted),
+              ),
+            );
+          },
+        ),
         if (widget.current != null)
           Padding(
             padding: const EdgeInsets.only(top: CcDims.gap8),
