@@ -152,7 +152,7 @@
   "favorite": "Preferito",
   "removeFromFavorites": "Rimuovi dai preferiti",
   "removeFromList": "Rimuovi",
-  "editInfo": "Modifica info",
+  "editInfo": "Modifica dati",
   "details": "Dettagli",
   "showInFolder": "Mostra nella cartella",
   "detailPath": "Percorso",
@@ -676,7 +676,7 @@
   "playingFrom": "In riproduzione da",
   "playContextSearch": "Ricerca",
   "allTracks": "Tutti i brani",
-  "trackInfo": "Info sul brano",
+  "trackInfo": "Dettagli",
   "searchCuriosity": "Cerca curiosità",
   "upNext": "Prossimi",
   "openQueue": "Apri coda",
@@ -1044,10 +1044,8 @@
   "csvImportMenu": "Importa da Exportify (CSV)",
   "csvImportIntroTitle": "Importa una playlist",
   "csvImportIntroSource": "Il file CSV si crea gratis dal sito Exportify — exportify.net (non serve nessuna app).",
-  "csvImportStep1": "Apri https://exportify.net nel browser (anche dal telefono).",
   "csvImportStep2": "Tocca «Get Started» e accedi con il tuo account Spotify.",
   "csvImportStep3": "Accanto alla playlist che vuoi tocca «Export»: si scarica un file .csv col nome della playlist.",
-  "csvImportStep4": "Torna qui e tocca «Scegli file CSV».",
   "csvImportNote": "FreeKmusic cerca i brani nella tua libreria e scarica gli altri da YouTube Music.",
   "csvImportNoteOffline": "Verranno collegati solo i brani già presenti nella tua libreria.",
   "csvImportCopy": "Copia indirizzo",
@@ -5818,5 +5816,7 @@
   "jamCommandUnreachable": "Host non raggiungibile: comando non inviato",
   "jamCommandRefused": "La Jam ha rifiutato il comando",
   "continueNotRestored": "Non sono riuscito a rimettere la coda di prima",
-  "settingsNotSaved": "Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio"
+  "settingsNotSaved": "Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio",
+  "podcastErrOffline": "Non riesco a collegarmi: controlla la connessione a internet.",
+  "logMixDiffers": "Mix o versione diversa: controlla prima di accettare."
 }

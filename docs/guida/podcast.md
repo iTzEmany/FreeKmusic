@@ -13,6 +13,7 @@ Una volta l'ora FreeKmusic controlla da solo i podcast che non sono stati contro
 
 ## Da sapere
 - Sui dati mobili il controllo in background parte solo se è acceso **Usa i dati mobili**.
+- Se una pagina podcast non si apre, l'errore dice perché e tiene il nome del podcast in alto, con «Riprova»: «Non riesco a collegarmi» (la richiesta non è partita: controlla la connessione, ma può essere anche un server che non esiste più), «Non riesco a raggiungere il server» (nessuna risposta in tempo o errore del server), «feed troppo grande», «non è un feed di podcast».
 - Se un podcast non risponde, il giro in background aspetta 24 ore prima di riprovare.
 - Un nuovo episodio compare come notifica solo sul computer (Linux e Windows), e segue l'interruttore **Notifiche delle nuove uscite** di Nuove uscite.
 - La lettura dei feed è in attesa dell'approvazione del pacchetto `xml` (vedi `docs/PROGRESS.md`).

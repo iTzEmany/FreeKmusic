@@ -40,9 +40,12 @@ void main() {
 
     expect(find.text('Importa una playlist'), findsOneWidget);
     expect(find.textContaining('Exportify — exportify.net'), findsOneWidget);
-    expect(find.textContaining('https://exportify.net nel browser'),
-        findsOneWidget);
+    // The address is shown once (not in the steps) and there are two steps, not four.
+    expect(find.textContaining('https://exportify.net'), findsOneWidget);
+    expect(find.textContaining('Get Started'), findsOneWidget);
+    expect(find.textContaining('Scegli file CSV'), findsNothing);
     expect(find.text('Scegli file'), findsOneWidget);
+    expect(tester.getSize(find.byType(FilledButton)).height, greaterThanOrEqualTo(48));
 
     await tester.tap(find.text('Copia indirizzo'));
     await tester.pump();

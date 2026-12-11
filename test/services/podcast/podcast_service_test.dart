@@ -256,7 +256,7 @@ void main() {
             isA<PodcastException>().having(
               (e) => e.kind,
               'kind',
-              PodcastErrorKind.network,
+              PodcastErrorKind.offline,
             ),
           ),
         );
@@ -406,7 +406,7 @@ void main() {
         ]);
         expect(r.added, {a: 1, c: 2});
         expect(r.failed.keys, [b]);
-        expect(r.failed[b]!.kind, PodcastErrorKind.network);
+        expect(r.failed[b]!.kind, PodcastErrorKind.offline);
         expect(r.totalAdded, 3);
       },
     );
@@ -659,7 +659,7 @@ void main() {
       );
     });
 
-    test('an unreachable server is a network error', () async {
+    test('an unreachable server is offline (the connection never opens)', () async {
       final dead = url('/ok');
       await server.close(force: true);
       await expectLater(
@@ -668,7 +668,7 @@ void main() {
           isA<PodcastException>().having(
             (e) => e.kind,
             'kind',
-            PodcastErrorKind.network,
+            PodcastErrorKind.offline,
           ),
         ),
       );

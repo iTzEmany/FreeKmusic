@@ -185,7 +185,10 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
           loading: () => const [Skeleton.bigRow(rows: 5)],
           error: (e, _) => [
             ErrorState(
-              message: podcastErrorText(l, PodcastErrorKind.network),
+              message: podcastErrorText(
+                l,
+                e is PodcastException ? e.kind : PodcastErrorKind.network,
+              ),
               onRetry: () => ref.invalidate(podcastSearchProvider(arg)),
             ),
           ],

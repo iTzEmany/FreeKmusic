@@ -16,6 +16,19 @@ YtmArtistRef ref(String id, String name) => YtmArtistRef(id: id, name: name);
 
 void main() {
   group('planAutoFollow', () {
+    test('noise names (karaoke channels, «Telefono») are skipped, «Da confermare» is never followed', () {
+      final plan = planAutoFollow(
+        top: [top('KaraFun Karaoke'), top('Sing King'), top('Telefono'), top('Karaoke Kalk'), top('Telephone'), top('Queen'), top('Twin')],
+        followedIds: {},
+        autoIds: {},
+        excludedIds: {},
+        resolved: {'queen': const Ambiguous(), 'twin': const Ambiguous()},
+      );
+      expect(plan.toResolve, ['karaoke kalk', 'telephone']); // real acts are still looked up
+      expect(plan.toAdd, isEmpty);
+      expect(plan.toConfirm.map((c) => c.name), ['Queen', 'Twin']);
+    });
+
     test('adds a resolved artist, resolves the unknown names, asks about the unclear', () {
       final plan = planAutoFollow(
         top: [top('A'), top('B'), top('C'), top('D')],

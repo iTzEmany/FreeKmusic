@@ -117,6 +117,14 @@ void main() {
     expect(web.calls, hasLength(4));
   });
 
+  test('a search with no answer at all (no status) is offline', () async {
+    web.error = const WebUnavailableException('u');
+    await expectLater(
+      apple.search('x'),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.offline)),
+    );
+  });
+
   test('a 502, a rate limit or a bad answer is a network error, and is not cached', () async {
     Matcher network() => throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.network));
     web.error = const WebUnavailableException('u', 502);

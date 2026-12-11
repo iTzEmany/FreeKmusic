@@ -241,16 +241,16 @@ const _jamHostRow = ['Salta qui', 'Vai all’artista', 'Rimuovi'];
 const _jamGuestRow = ['Salta qui', 'Vai all’artista'];
 // The context menu has the actions of the sheet, without its header; "Mostra nella cartella" is desktop-only (the test runs on Linux, like the CI).
 const _contextMenu = [
-  'Anteprima 20 s',
   'Aggiungi in coda',
+  'Anteprima 20 s',
   'Aggiungi ai preferiti',
   'Aggiungi a playlist…',
   'Etichette…',
   'Vai all’album',
   'Vai all’artista',
   'Artista su YouTube Music',
+  'Modifica dati',
   'Cambia copertina',
-  'Modifica info',
   'Cerca info sul web',
   'Cerca una versione migliore',
   'Condividi',

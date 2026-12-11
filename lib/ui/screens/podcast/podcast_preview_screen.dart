@@ -113,7 +113,10 @@ class PodcastPreviewScreen extends ConsumerWidget {
     final podcasts = ref.watch(podcastsProvider).value ?? const [];
     final followedId = PodcastSubscriptions(podcasts).idOf(listing);
     return Scaffold(
-      appBar: CcAppBar(title: l.podcastsTitle),
+      // On failure the show's name stays in the bar (the user knows what they opened).
+      appBar: CcAppBar(
+        title: preview.hasError ? listing.title : l.podcastsTitle,
+      ),
       body: PageFrame(child: preview.when(
         loading: () => const Skeleton.bigRow(rows: 5),
         error: (e, _) {

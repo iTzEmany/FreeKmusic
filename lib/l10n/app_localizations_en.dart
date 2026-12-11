@@ -315,7 +315,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFromList => 'Remove';
 
   @override
-  String get editInfo => 'Edit info';
+  String get editInfo => 'Edit data';
 
   @override
   String get details => 'Details';
@@ -1197,7 +1197,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allTracks => 'All tracks';
 
   @override
-  String get trackInfo => 'About this track';
+  String get trackInfo => 'Details';
 
   @override
   String get searchCuriosity => 'Look up trivia';
@@ -1665,19 +1665,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The CSV file is created for free on the Exportify website — exportify.net (no app needed).';
 
   @override
-  String get csvImportStep1 =>
-      'Open https://exportify.net in a browser (the phone works too).';
-
-  @override
   String get csvImportStep2 =>
       'Tap “Get Started” and sign in with your Spotify account.';
 
   @override
   String get csvImportStep3 =>
       'Next to the playlist you want, tap “Export”: a .csv file named after the playlist is downloaded.';
-
-  @override
-  String get csvImportStep4 => 'Come back here and tap “Choose CSV file”.';
 
   @override
   String get csvImportNote =>
@@ -10060,4 +10053,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsNotSaved =>
       'Cannot save the settings: the latest changes may be lost on restart';
+
+  @override
+  String get podcastErrOffline =>
+      'Could not connect: check your internet connection.';
+
+  @override
+  String get logMixDiffers =>
+      'Different mix or version: check before accepting.';
 }

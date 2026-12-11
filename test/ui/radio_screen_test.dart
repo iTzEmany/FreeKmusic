@@ -128,6 +128,13 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('saved stations come before the genres (F-1408)', (tester) async {
+    await open(tester, saved: [st('a', 'Prima')], height: 3000);
+    double y(String t) => tester.getTopLeft(find.text(t)).dy;
+    expect(y('Le mie radio'), lessThan(y('Generi')));
+    await h.dispose(tester);
+  });
+
   testWidgets('a list read from the old copy says when it is from', (tester) async {
     await open(tester, stale: true);
     expect(find.textContaining('Non in linea, elenco del'), findsOneWidget);

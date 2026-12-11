@@ -72,4 +72,20 @@ void main() {
     expect(songKey(x).length, 808);
     expect(songKey(x, edition: true).length, 499);
   });
+
+  group('mixDiffers', () {
+    test('a different version marker in brackets or after a dash differs', () {
+      expect(mixDiffers('Imagine - Remastered 2010', 'Imagine (Ultimate Mix)'), isTrue);
+      expect(mixDiffers('Song', 'Song [Acoustic]'), isTrue);
+      expect(mixDiffers('Song', 'Song - Live'), isTrue);
+    });
+    test('radio edit, a remaster, a title word and mix vs remix do not', () {
+      expect(mixDiffers('Song (Radio Edit)', 'Song'), isFalse);
+      expect(mixDiffers('Cover Me', 'Cover Me (Remastered 2011)'), isFalse);
+      expect(mixDiffers('Cover Me', 'Cover Me'), isFalse);
+      expect(mixDiffers('Song (Mix)', 'Song (Remix)'), isFalse);
+      expect(mixDiffers('Song (Live)', 'Song (Live at X)'), isFalse);
+    });
+  });
 }
+
