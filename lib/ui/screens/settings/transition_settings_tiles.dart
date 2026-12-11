@@ -60,6 +60,7 @@ class TransitionSettingsTiles extends ConsumerWidget {
               divisions: 10,
               value: s.crossfadeSeconds.toDouble(),
               label: '${s.crossfadeSeconds} s',
+              semanticFormatterCallback: (v) => '${v.round()} s',
               onChanged: (v) => notifier.update(
                 (c) => c.copyWith(crossfadeSeconds: v.round()),
               ),

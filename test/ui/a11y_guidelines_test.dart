@@ -45,10 +45,7 @@ Map<String, int> _failures(Evaluation e) {
 /// Every failure that exists today, per (screen, guideline). Known defects:
 /// phase 40 (D-14 and the tap-target work) removes entries as it fixes them.
 const _known = <(String, String), Map<String, int>>{
-  // The speed chip is under 48 px (the sleep timer got its 48 px in 154.3).
-  ('now playing', 'androidTapTarget'): {
-    'Velocità di riproduzione': 1,
-  },
+  // Empty since 222.3: the speed chip (the last one) got its 48 dp hit area.
 };
 
 void main() {

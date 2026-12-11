@@ -35,8 +35,9 @@ class AccentPicker extends StatelessWidget {
     final l = context.l10n;
     final cc = context.cc;
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      // The swatch is 40 dp inside a 48 dp hit box: 12 - 2 x 4 keeps the old gaps (D-877).
+      spacing: 4,
+      runSpacing: 4,
       children: [
         for (final a in CcAccent.values)
           Semantics(
@@ -48,7 +49,9 @@ class AccentPicker extends StatelessWidget {
               child: InkResponse(
                 radius: 26,
                 onTap: () => onSelected(a),
-                child: Container(
+                child: SizedBox.square(
+                  dimension: kMinInteractiveDimension,
+                  child: Center(child: Container(
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
@@ -66,7 +69,7 @@ class AccentPicker extends StatelessWidget {
                           color: buildPalette(theme, a).onAccent,
                         )
                       : null,
-                ),
+                ))),
               ),
             ),
           ),

@@ -1370,6 +1370,7 @@
   "contrastMutedSurface": "Texto secundário sobre superfície",
   "contrastOnAccent": "Texto sobre o destaque",
   "contrastAccentBg": "Destaque sobre o fundo",
+  "contrastDangerSurface": "Perigo sobre superfície",
   "themeBackground": "Fundo das páginas",
   "bgSolid": "Cor sólida",
   "bgGradient": "Gradiente",

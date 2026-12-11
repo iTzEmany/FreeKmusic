@@ -2510,6 +2510,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contrastAccentBg => 'Acento sobre fondo';
 
   @override
+  String get contrastDangerSurface => 'Peligro sobre superficie';
+
+  @override
   String get themeBackground => 'Fondo de las páginas';
 
   @override

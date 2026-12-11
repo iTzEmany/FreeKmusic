@@ -38,6 +38,7 @@ class ShufflePlusTiles extends ConsumerWidget {
             divisions: 7,
             value: s.shufflePlusEvery.toDouble(),
             label: '${s.shufflePlusEvery}',
+            semanticFormatterCallback: (v) => '${v.round()}',
             onChanged: (v) => notifier.update((c) => c.copyWith(shufflePlusEvery: v.round())),
           ),
         ),

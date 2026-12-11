@@ -152,6 +152,12 @@ TextTheme buildTextTheme(CcColors c) => TextTheme(
   labelSmall: ccStyle(_figtree, 12, 500, color: c.textMuted, tabular: true),
 );
 
+/// Destructive actions (F-708, D-887): a deep red on light themes and a light red on dark ones, so it
+/// stays apart from a red accent (1.4:1 or more against it) and reads at 4.5:1 on the page; screens add an icon.
+extension DangerColor on CcColors {
+  Color get danger => isLight ? const Color(0xFF8E1020) : const Color(0xFFFF9AA8);
+}
+
 /// Now Playing colours that must read on the cover-tinted page (F-1415): derived from the text
 /// colour, so they follow a dark or yellow tint instead of a fixed grey.
 extension NowPlayingColors on CcColors {

@@ -380,7 +380,12 @@ class _LyricRowState extends State<_LyricRow> {
     return InkWell(
       onTap: widget.onTap,
       borderRadius: BorderRadius.circular(CcDims.rGrid),
-      child: Padding(
+      // A one-line row is 44 dp: the tap area reaches 48 without moving the text (D-877).
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
         padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: _alpha),
@@ -405,6 +410,8 @@ class _LyricRowState extends State<_LyricRow> {
               ],
             ),
           ),
+        ),
+      ),
         ),
       ),
     );

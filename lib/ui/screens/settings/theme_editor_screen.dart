@@ -66,6 +66,17 @@ List<ContrastCheck> contrastChecks(AppLocalizations l, CcColors c) => [
     3,
     () => (CcToken.accent, ensureContrast(c.accent, c.bg, min: 3)),
   ),
+  // `danger` follows isLight, so only a surface that fights it (a dark-red one) fails: the surface moves.
+  ContrastCheck(
+    l.contrastDangerSurface,
+    c.danger,
+    Color.alphaBlend(c.surface1, c.bg),
+    4.5,
+    () => (
+      CcToken.surface1,
+      ensureContrast(Color.alphaBlend(c.surface1, c.bg), c.danger),
+    ),
+  ),
 ];
 
 /// Makes or changes one of the user's themes. Nothing is applied until «Salva».

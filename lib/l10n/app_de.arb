@@ -1212,6 +1212,7 @@
   "contrastMutedSurface": "Sekundärer Text auf Fläche",
   "contrastOnAccent": "Text auf Akzent",
   "contrastAccentBg": "Akzent auf Hintergrund",
+  "contrastDangerSurface": "Gefahr auf Fläche",
   "themeBackground": "Seitenhintergrund",
   "bgSolid": "Einfarbig",
   "bgGradient": "Farbverlauf",

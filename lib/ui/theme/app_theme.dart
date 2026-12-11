@@ -174,6 +174,8 @@ ThemeData buildThemeFromColors(
       filled: true,
       fillColor: c.surface2,
       isDense: true,
+      // 48 dp touch target (F-1425): the dense field alone is 47 dp.
+      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: CcDims.gap16,
         vertical: CcDims.gap12,

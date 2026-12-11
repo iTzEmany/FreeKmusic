@@ -134,6 +134,7 @@ class JamOutputsSheet extends ConsumerWidget {
           Expanded(
             child: Slider(
               value: jam.volume.clamp(0.0, 1.0),
+              semanticFormatterCallback: (v) => '${(v * 100).round()}%',
               // Ticks are sent silently; the error of a drag is shown once, at its end.
               onChanged: (v) => fireAndLog(ctrl.send(JamCommand.volume(v)), 'jam volume'),
               onChangeEnd: (v) => sendJamCommand(context, ctrl, JamCommand.volume(v)),

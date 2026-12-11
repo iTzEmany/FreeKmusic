@@ -1212,6 +1212,7 @@
   "contrastMutedSurface": "Texto secundario sobre superficie",
   "contrastOnAccent": "Texto sobre el acento",
   "contrastAccentBg": "Acento sobre fondo",
+  "contrastDangerSurface": "Peligro sobre superficie",
   "themeBackground": "Fondo de las páginas",
   "bgSolid": "Color liso",
   "bgGradient": "Degradado",

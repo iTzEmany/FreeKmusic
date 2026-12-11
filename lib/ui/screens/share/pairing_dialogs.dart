@@ -74,14 +74,18 @@ class _PinDialogState extends State<_PinDialog> {
             ),
           ],
           const SizedBox(height: 12),
-          TextField(
-            controller: _pin,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            maxLength: 6,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: Theme.of(context).textTheme.headlineSmall,
-            onChanged: (_) => setState(() {}),
+          // No decoration: the name for assistive tech comes from here.
+          Semantics(
+            label: l.sharePin,
+            child: TextField(
+              controller: _pin,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: Theme.of(context).textTheme.headlineSmall,
+              onChanged: (_) => setState(() {}),
+            ),
           ),
           Text(
             l.pairFingerprint(formatFingerprint(widget.fingerprint)),

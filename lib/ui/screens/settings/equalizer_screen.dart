@@ -179,6 +179,7 @@ class _Bands extends StatelessWidget {
                       value: gains[i].clamp(bands.minDb, bands.maxDb).toDouble(),
                       min: bands.minDb,
                       max: bands.maxDb,
+                      semanticFormatterCallback: (v) => '${v.round()} dB',
                       onChanged: (v) => onChanged(i, v),
                     ),
                   ),

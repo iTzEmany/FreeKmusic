@@ -49,7 +49,7 @@ class JamHeader extends StatelessWidget {
             ),
             TextButton(
               style: TextButton.styleFrom(
-                foregroundColor: cc.error,
+                foregroundColor: cc.danger,
                 minimumSize: min,
               ),
               onPressed: () => Navigator.pop(ctx, true),
@@ -140,7 +140,7 @@ class JamHeader extends StatelessWidget {
                   ),
                 TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: isHost ? cc.error : cc.text,
+                    foregroundColor: isHost ? cc.danger : cc.text,
                     minimumSize: const Size(48, 48),
                   ),
                   onPressed: isHost ? () => _confirmEnd(context) : onEnd,

@@ -17,6 +17,7 @@ Future<bool> showConfirm(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      icon: destructive ? Icon(Icons.warning_amber_rounded, color: cc.danger) : null,
       title: Text(title),
       content: body == null ? null : Text(body),
       actions: [
@@ -27,7 +28,7 @@ Future<bool> showConfirm(
         FilledButton(
           style: destructive
               ? FilledButton.styleFrom(
-                  backgroundColor: cc.error,
+                  backgroundColor: cc.danger,
                   foregroundColor: cc.bg,
                 )
               : null,

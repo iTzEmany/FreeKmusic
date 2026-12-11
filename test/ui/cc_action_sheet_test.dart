@@ -1,6 +1,7 @@
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/cc_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -133,7 +134,7 @@ void main() {
     expect(shownMenuEntries(tester), ['add', 'sort', 'del']);
     expect(tester.getSize(find.ancestor(of: find.text('Aggiungi'), matching: find.byType(ConstrainedBox)).first).height, 59);
     final red = tester.widget<Text>(find.text('Elimina')).style!.color;
-    expect(red, CcColors.notte.error);
+    expect(red, CcColors.notte.danger);
   });
 
   testWidgets('first row has the focus; Esc closes without a value', (tester) async {

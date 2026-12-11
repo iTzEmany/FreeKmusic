@@ -49,7 +49,7 @@ const _dark = {
 const _light = {
   CcAccent.viola: Color(0xFF6A35D8),
   CcAccent.blu: Color(0xFF1F5FD6),
-  CcAccent.acqua: Color(0xFF0A7C72),
+  CcAccent.acqua: Color(0xFF097A70),
   CcAccent.verde: Color(0xFF1F7A3A),
   CcAccent.ambra: Color(0xFF9A5B00),
   CcAccent.arancio: Color(0xFFB8480A),
