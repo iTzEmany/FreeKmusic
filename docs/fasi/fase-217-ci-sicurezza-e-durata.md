@@ -10,7 +10,7 @@ Codice: `.github/workflows/{ci,nightly,deps,release,pages}.yml`, `.github/depend
 Misure: baseline di durata in `docs/refactor/audit-completo/misure.md` (181.11).
 
 ## Task
-- [ ] 217.1 Permessi, SHA e Dependabot (F-512, F-513)
+- [x] 217.1 Permessi, SHA e Dependabot (F-512, F-513)
   - File: `ci.yml`, `nightly.yml`, `deps.yml` (`permissions: contents: read`), `release.yml` (write solo sul job `publish`), azioni `subosito/flutter-action`, `reactivecircus/android-emulator-runner`, `softprops/action-gh-release` pinnate a SHA con commento di versione, nuovo `.github/dependabot.yml` (github-actions).
   - Passi: 1) `gh api` per gli SHA; 2) un workflow per commit.
   - Comando mirato: `python3 -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"` + un giro di CI su una PR di prova
