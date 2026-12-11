@@ -11,6 +11,7 @@ String podcastErrorText(AppLocalizations l, PodcastErrorKind kind) => switch (ki
   PodcastErrorKind.invalidUrl => l.podcastErrInvalidUrl,
   PodcastErrorKind.tooLarge => l.podcastErrTooLarge,
   PodcastErrorKind.network => l.podcastErrNetwork,
+  PodcastErrorKind.offline => l.podcastErrOffline,
   PodcastErrorKind.notFeed => l.podcastErrNotFeed,
   PodcastErrorKind.unsupportedFormat => l.podcastErrUnsupportedFormat,
   PodcastErrorKind.episodeTooLarge => l.podcastErrEpisodeTooLarge,
