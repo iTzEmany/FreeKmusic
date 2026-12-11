@@ -73,8 +73,11 @@ enum PodcastErrorKind {
   /// The feed is bigger than the limit.
   tooLarge,
 
-  /// Could not be reached, or the server answered with an error.
+  /// The server could not be reached (timeout) or answered with an error.
   network,
+
+  /// The device has no connection (the request never left).
+  offline,
 
   /// It arrived but is not an RSS feed.
   notFeed,

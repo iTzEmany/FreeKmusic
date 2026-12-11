@@ -463,6 +463,14 @@ void main() {
     });
   });
 
+  test('a connection that never opens (refused port) is offline, not a server error', () async {
+    final id = await addEpisode('guid-refused', 'http://127.0.0.1:1/x.mp3');
+    await expectLater(
+      build().download(id),
+      throwsA(isA<PodcastException>().having((e) => e.kind, 'kind', PodcastErrorKind.offline)),
+    );
+  });
+
   test(
     'a server error and an empty answer are network errors with no file left',
     () async {

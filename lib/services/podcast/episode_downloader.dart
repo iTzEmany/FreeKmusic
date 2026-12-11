@@ -25,6 +25,7 @@ import '../online/ytdlp/youtube_service.dart';
 import '../../core/online/yt_types.dart';
 import '../../core/tags/tag_reader.dart';
 import '../../core/podcast/podcast_models.dart';
+import 'podcast_net_error.dart';
 import '../../core/files/part_file.dart';
 import '../../data/repositories/track_write_repository.dart';
 
@@ -124,7 +125,7 @@ class EpisodeDownloader {
     } on DioException catch (e, st) {
       if (CancelToken.isCancel(e)) return null;
       AppLog.w('episode request failed: ${episode.audioUrl}', e, st);
-      throw PodcastException(PodcastErrorKind.network, e.message);
+      throw PodcastException(podcastNetKind(e), e.message);
     }
     final code = res.statusCode ?? 0;
     final body = res.data;
@@ -180,7 +181,7 @@ class EpisodeDownloader {
       await pf.abort();
       if (CancelToken.isCancel(e)) return null;
       AppLog.w('episode download failed: ${episode.audioUrl}', e, st);
-      throw PodcastException(PodcastErrorKind.network, e.message);
+      throw PodcastException(podcastNetKind(e), e.message);
     } on PodcastException {
       await sink.close();
       await pf.abort();

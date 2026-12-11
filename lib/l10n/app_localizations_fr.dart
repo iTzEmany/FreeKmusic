@@ -318,7 +318,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get removeFromList => 'Retirer';
 
   @override
-  String get editInfo => 'Modifier les infos';
+  String get editInfo => 'Modifier les données';
 
   @override
   String get details => 'Détails';
@@ -1216,7 +1216,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allTracks => 'Tous les titres';
 
   @override
-  String get trackInfo => 'Infos sur le titre';
+  String get trackInfo => 'Détails';
 
   @override
   String get searchCuriosity => 'Rechercher des anecdotes';
@@ -1687,20 +1687,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier CSV se crée gratuitement sur le site Exportify — exportify.net (aucune application nécessaire).';
 
   @override
-  String get csvImportStep1 =>
-      'Ouvrez https://exportify.net dans le navigateur (même depuis le téléphone).';
-
-  @override
   String get csvImportStep2 =>
       'Appuyez sur « Get Started » et connectez-vous avec votre compte Spotify.';
 
   @override
   String get csvImportStep3 =>
       'À côté de la playlist souhaitée, appuyez sur « Export » : un fichier .csv portant le nom de la playlist est téléchargé.';
-
-  @override
-  String get csvImportStep4 =>
-      'Revenez ici et appuyez sur « Choisir un fichier CSV ».';
 
   @override
   String get csvImportNote =>
@@ -10179,4 +10171,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsNotSaved =>
       'Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage';
+
+  @override
+  String get podcastErrOffline =>
+      'Connexion impossible : vérifiez votre connexion internet.';
+
+  @override
+  String get logMixDiffers =>
+      'Mix ou version différente : vérifiez avant d’accepter.';
 }

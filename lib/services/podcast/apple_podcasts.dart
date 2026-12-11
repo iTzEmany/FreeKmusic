@@ -53,7 +53,11 @@ class ApplePodcasts {
       json = await web.getJson(url, query: query, strict: true);
     } on WebUnavailableException catch (e) {
       AppLog.w('Apple directory unavailable: $e');
-      throw PodcastException(PodcastErrorKind.network, 'HTTP ${e.statusCode}');
+      // No status code: the request never got an answer.
+      throw PodcastException(
+        e.statusCode == null ? PodcastErrorKind.offline : PodcastErrorKind.network,
+        'HTTP ${e.statusCode}',
+      );
     } on RateLimitedException catch (e) {
       AppLog.w('Apple directory rate limited: $e');
       throw PodcastException(PodcastErrorKind.network, 'HTTP ${e.statusCode}');

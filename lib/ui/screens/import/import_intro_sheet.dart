@@ -117,12 +117,8 @@ class _ImportIntroSheetState extends ConsumerState<ImportIntroSheet> {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    final steps = [
-      l.csvImportStep1,
-      l.csvImportStep2,
-      l.csvImportStep3,
-      l.csvImportStep4,
-    ];
+    // Opening the site is the address and buttons below; picking the file is the button.
+    final steps = [l.csvImportStep2, l.csvImportStep3];
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -139,6 +135,22 @@ class _ImportIntroSheetState extends ConsumerState<ImportIntroSheet> {
             const SizedBox(height: 8),
             Text(l.csvImportIntroSource, style: theme.bodyMedium),
             const SizedBox(height: 12),
+            const SelectableText(exportifyAddress, maxLines: 1),
+            Wrap(
+              children: [
+                TextButton.icon(
+                  onPressed: _openExportify,
+                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                  label: Text(l.csvImportOpenExportify),
+                ),
+                TextButton.icon(
+                  onPressed: _copy,
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: Text(l.csvImportCopy),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             for (var i = 0; i < steps.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -156,22 +168,6 @@ class _ImportIntroSheetState extends ConsumerState<ImportIntroSheet> {
                   ],
                 ),
               ),
-            const SizedBox(height: 4),
-            const SelectableText(exportifyAddress, maxLines: 1),
-            Wrap(
-              children: [
-                TextButton.icon(
-                  onPressed: _openExportify,
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: Text(l.csvImportOpenExportify),
-                ),
-                TextButton.icon(
-                  onPressed: _copy,
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: Text(l.csvImportCopy),
-                ),
-              ],
-            ),
             const SizedBox(height: 8),
             Text(
               l.csvImportZipHint,
@@ -195,6 +191,7 @@ class _ImportIntroSheetState extends ConsumerState<ImportIntroSheet> {
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: _busy ? null : _pick,
                 icon: _busy
                     ? const SizedBox(

@@ -54,10 +54,6 @@ List<TrackActionGroup> trackActions(
 
   final groups = [
     TrackActionGroup(l.groupQueue, [
-      if (isDesktop && track.kind != kStreamKind)
-        TrackAction(Icons.hearing_rounded, l.previewTrack, () async {
-          await ref.read(previewProvider.notifier).start(track);
-        }),
       if (track.resumePositionMs != null)
         TrackAction(
           Icons.restart_alt_rounded,
@@ -73,6 +69,10 @@ List<TrackActionGroup> trackActions(
         final added = await ctrl.addToQueue(track.id);
         if (outer.mounted) showQueued(outer, added);
       }, onStreamRow: true),
+      if (isDesktop && track.kind != kStreamKind)
+        TrackAction(Icons.hearing_rounded, l.previewTrack, () async {
+          await ref.read(previewProvider.notifier).start(track);
+        }),
     ]),
     TrackActionGroup(l.groupCollection, [
       // An unsaved shadow row in streaming mode joins the library without a file: never next to «Scarica».
@@ -99,6 +99,25 @@ List<TrackActionGroup> trackActions(
           ),
           onStreamRow: true,
         ),
+      TrackAction(
+        track.isFavorite
+            ? Icons.favorite_rounded
+            : Icons.favorite_border_rounded,
+        track.isFavorite ? l.removeFromFavorites : l.bulkAddToFavorites,
+        () => toggleFavorite(outer, ref, track),
+        onOnlineEntry: true,
+      ),
+      TrackAction(
+        CatalogAction.playlist.icon,
+        CatalogAction.playlist.label(l),
+        () async => showAddToPlaylistSheet(outer, ref, [track]),
+      ),
+      TrackAction(
+        Icons.label_outline_rounded,
+        l.tagsEllipsis,
+        () async => showTagsSheet(outer, ref, [track]),
+        onOnlineEntry: true,
+      ),
       // Only a file the app downloaded itself (a user's mp3 is never touched).
       if (inDownloads)
         TrackAction(Icons.cleaning_services_rounded, l.freeSpaceTitle, () async {
@@ -119,25 +138,6 @@ List<TrackActionGroup> trackActions(
                 : l.freeSpaceDone(report.freedIds.length, formatBytes(report.freedBytes, Localizations.localeOf(outer).toString())),
           );
         }),
-      TrackAction(
-        track.isFavorite
-            ? Icons.favorite_rounded
-            : Icons.favorite_border_rounded,
-        track.isFavorite ? l.removeFromFavorites : l.bulkAddToFavorites,
-        () => toggleFavorite(outer, ref, track),
-        onOnlineEntry: true,
-      ),
-      TrackAction(
-        CatalogAction.playlist.icon,
-        CatalogAction.playlist.label(l),
-        () async => showAddToPlaylistSheet(outer, ref, [track]),
-      ),
-      TrackAction(
-        Icons.label_outline_rounded,
-        l.tagsEllipsis,
-        () async => showTagsSheet(outer, ref, [track]),
-        onOnlineEntry: true,
-      ),
     ]),
     TrackActionGroup(l.groupGoTo, [
       TrackAction(Icons.album_outlined, l.goToAlbum, goToAlbum, onOnlineEntry: true),
@@ -151,6 +151,12 @@ List<TrackActionGroup> trackActions(
         ),
     ]),
     TrackActionGroup(l.groupEdit, [
+      TrackAction(
+        Icons.edit_outlined,
+        l.editInfo,
+        () async => showTrackEditDialog(outer, track),
+        onOnlineEntry: true,
+      ),
       if (track.kind == kMusicKind) ...[
         TrackAction(
           Icons.image_outlined,
@@ -171,12 +177,6 @@ List<TrackActionGroup> trackActions(
             () => ref.read(coverOpsProvider).restoreTrackCover(track.id),
           ),
       ],
-      TrackAction(
-        Icons.edit_outlined,
-        l.editInfo,
-        () async => showTrackEditDialog(outer, track),
-        onOnlineEntry: true,
-      ),
       TrackAction(
         Icons.travel_explore_rounded,
         l.searchWeb,
@@ -207,10 +207,7 @@ List<TrackActionGroup> trackActions(
           () async => DevicesSheet.show(outer, trackIds: [track.id]),
         ),
       TrackAction(Icons.info_outline_rounded, l.details, () async {
-        showDialog<void>(
-          context: outer,
-          builder: (_) => _DetailsDialog(track: track),
-        );
+        await showTrackDetails(outer, track);
       }, onStreamRow: true),
       if (isDesktop && track.kind != kStreamKind)
         TrackAction(

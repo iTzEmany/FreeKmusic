@@ -131,7 +131,7 @@
   "favorite": "Favorit",
   "removeFromFavorites": "Aus Favoriten entfernen",
   "removeFromList": "Entfernen",
-  "editInfo": "Infos bearbeiten",
+  "editInfo": "Daten bearbeiten",
   "details": "Details",
   "showInFolder": "Im Ordner anzeigen",
   "detailPath": "Pfad",
@@ -496,7 +496,7 @@
   "playingFrom": "Wiedergabe von",
   "playContextSearch": "Suche",
   "allTracks": "Alle Titel",
-  "trackInfo": "Infos zum Titel",
+  "trackInfo": "Details",
   "searchCuriosity": "Wissenswertes suchen",
   "upNext": "Als Nächstes",
   "openQueue": "Warteschlange öffnen",
@@ -710,10 +710,8 @@
   "csvImportMenu": "Aus Exportify importieren (CSV)",
   "csvImportIntroTitle": "Playlist importieren",
   "csvImportIntroSource": "Die CSV-Datei erstellst du kostenlos auf der Website Exportify — exportify.net (keine App nötig).",
-  "csvImportStep1": "Öffne https://exportify.net im Browser (auch am Handy).",
   "csvImportStep2": "Tippe auf „Get Started“ und melde dich mit deinem Spotify-Konto an.",
   "csvImportStep3": "Tippe neben der gewünschten Playlist auf „Export“: eine .csv-Datei mit dem Namen der Playlist wird heruntergeladen.",
-  "csvImportStep4": "Komm hierher zurück und tippe auf „CSV-Datei wählen“.",
   "csvImportNote": "FreeKmusic sucht die Titel in deiner Bibliothek und lädt die übrigen von YouTube Music.",
   "csvImportNoteOffline": "Es werden nur Titel verknüpft, die bereits in deiner Bibliothek sind.",
   "csvImportCopy": "Adresse kopieren",
@@ -5092,5 +5090,7 @@
   "jamCommandUnreachable": "Host nicht erreichbar: Befehl nicht gesendet",
   "jamCommandRefused": "Die Jam hat den Befehl abgelehnt",
   "continueNotRestored": "Die vorherige Warteschlange konnte nicht wiederhergestellt werden",
-  "settingsNotSaved": "Die Einstellungen können nicht gespeichert werden: die letzten Änderungen gehen beim Neustart eventuell verloren"
+  "settingsNotSaved": "Die Einstellungen können nicht gespeichert werden: die letzten Änderungen gehen beim Neustart eventuell verloren",
+  "podcastErrOffline": "Verbindung fehlgeschlagen: Internetverbindung prüfen.",
+  "logMixDiffers": "Anderer Mix oder andere Version: vor dem Annehmen prüfen."
 }

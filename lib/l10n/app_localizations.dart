@@ -556,7 +556,7 @@ abstract class AppLocalizations {
   /// No description provided for @editInfo.
   ///
   /// In it, this message translates to:
-  /// **'Modifica info'**
+  /// **'Modifica dati'**
   String get editInfo;
 
   /// No description provided for @details.
@@ -2110,7 +2110,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackInfo.
   ///
   /// In it, this message translates to:
-  /// **'Info sul brano'**
+  /// **'Dettagli'**
   String get trackInfo;
 
   /// No description provided for @searchCuriosity.
@@ -2815,12 +2815,6 @@ abstract class AppLocalizations {
   /// **'Il file CSV si crea gratis dal sito Exportify — exportify.net (non serve nessuna app).'**
   String get csvImportIntroSource;
 
-  /// No description provided for @csvImportStep1.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri https://exportify.net nel browser (anche dal telefono).'**
-  String get csvImportStep1;
-
   /// No description provided for @csvImportStep2.
   ///
   /// In it, this message translates to:
@@ -2832,12 +2826,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Accanto alla playlist che vuoi tocca «Export»: si scarica un file .csv col nome della playlist.'**
   String get csvImportStep3;
-
-  /// No description provided for @csvImportStep4.
-  ///
-  /// In it, this message translates to:
-  /// **'Torna qui e tocca «Scegli file CSV».'**
-  String get csvImportStep4;
 
   /// No description provided for @csvImportNote.
   ///
@@ -15609,6 +15597,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio'**
   String get settingsNotSaved;
+
+  /// No description provided for @podcastErrOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a collegarmi: controlla la connessione a internet.'**
+  String get podcastErrOffline;
+
+  /// No description provided for @logMixDiffers.
+  ///
+  /// In it, this message translates to:
+  /// **'Mix o versione diversa: controlla prima di accettare.'**
+  String get logMixDiffers;
 }
 
 class _AppLocalizationsDelegate

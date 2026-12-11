@@ -115,7 +115,6 @@ class _SuggestionRow extends ConsumerWidget {
       result: result,
       inLibrary: inLibrary,
       item: item,
-      square: true,
       onQueue: () => queueOnline(context, ref, result),
       note: l.suggestionsRowNote(record.seedTitle, suggestionOutcomeText(l, record.outcome)),
       onDownload: () async {

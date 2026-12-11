@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart' show Track;
+import '../../../core/text/song_key.dart' show mixDiffers;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/online_providers.dart';
 import '../../../providers/recognition_providers.dart';
@@ -193,6 +194,13 @@ class _ProposalTile extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
+                          if (mixDiffers(track.title, id.title)) ...[
+                            const SizedBox(height: CcDims.gap4),
+                            Text(
+                              l.logMixDiffers,
+                              style: theme.bodySmall?.copyWith(color: cc.accentSoft),
+                            ),
+                          ],
                           if (artist.isNotEmpty || src != null) ...[
                             const SizedBox(height: CcDims.gap4),
                             Wrap(

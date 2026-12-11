@@ -37,6 +37,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/ui/widgets/track_details_sheet.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_backend.dart';
@@ -414,7 +415,7 @@ void main() {
   testWidgets('menu entries by state: local, online unsaved, saved stream, downloaded', (tester) async {
     // Local (kind 0) and downloaded rows are the same today: the full menu, no «Scarica».
     var h = await openSheet(tester, (t) => t);
-    for (final t in ['Aggiungi in coda', 'Aggiungi a playlist…', 'Modifica info', 'Elimina dal dispositivo']) {
+    for (final t in ['Aggiungi in coda', 'Aggiungi a playlist…', 'Modifica dati', 'Elimina dal dispositivo']) {
       expect(find.text(t, skipOffstage: false), findsOneWidget, reason: 'local: $t');
     }
     for (final t in ['Scarica', 'Aggiungi alla libreria', 'Rimuovi dalla libreria']) {
@@ -479,7 +480,7 @@ void main() {
       expect(find.text('Ricomincia dall’inizio'), findsOneWidget);
       expect(find.text('Dettagli'), findsOneWidget);
       for (final gone in [
-        'Modifica info',
+        'Modifica dati',
         'Invia a un dispositivo',
         'Anteprima 20 s',
         'Aggiungi a playlist…',
@@ -493,7 +494,7 @@ void main() {
         tester,
         (t) => t.copyWith(kind: 1, path: 'stream:youtube:v1'),
       );
-      expect(find.text('Modifica info'), findsNothing);
+      expect(find.text('Modifica dati'), findsNothing);
       expect(
         find.text('Scarica'),
         findsNothing,
@@ -506,7 +507,7 @@ void main() {
         (t) => t.copyWith(kind: 1, path: '/data/podcasts/1/e.mp3'),
       );
       expect(
-        find.text('Modifica info'),
+        find.text('Modifica dati'),
         findsOneWidget,
         reason: 'a downloaded episode keeps its menu',
       );
@@ -545,7 +546,7 @@ void main() {
 
   testWidgets('saved stream: the full menu of a local track plus «Scarica»; unsaved shadow row: «Scarica» or «Aggiungi alla libreria», never both', (tester) async {
     var h = await openSheet(tester, (t) => t.copyWith(kind: kStreamKind, path: 'stream:youtube:abc', saved: true));
-    for (final t in ['Aggiungi a playlist…', 'Modifica info', 'Scarica', 'Rimuovi dalla libreria']) {
+    for (final t in ['Aggiungi a playlist…', 'Modifica dati', 'Scarica', 'Rimuovi dalla libreria']) {
       expect(find.text(t, skipOffstage: false), findsOneWidget, reason: 'saved: $t');
     }
     await h.dispose(tester);
@@ -553,7 +554,7 @@ void main() {
     h = await openSheet(tester, (t) => t.copyWith(kind: kStreamKind, path: 'stream:youtube:abc'), mode: StorageMode.stream);
     expect(find.text('Aggiungi alla libreria'), findsOneWidget);
     expect(find.text('Scarica sul dispositivo'), findsNothing);
-    expect(find.text('Modifica info'), findsNothing);
+    expect(find.text('Modifica dati'), findsNothing);
     await h.dispose(tester);
 
     h = await openSheet(tester, (t) => t.copyWith(kind: kStreamKind, path: 'stream:youtube:abc'));
@@ -922,7 +923,7 @@ void main() {
     await _settle(tester);
     expect(find.text('Scarica sul dispositivo', skipOffstage: false), findsOneWidget);
     expect(find.text('Aggiungi alla libreria', skipOffstage: false), findsNothing);
-    expect(find.text('Modifica info', skipOffstage: false), findsOneWidget);
+    expect(find.text('Modifica dati', skipOffstage: false), findsOneWidget);
     expect(find.text('Rimuovi dalla coda', skipOffstage: false), findsOneWidget);
     await h.dispose(tester);
   });
@@ -1243,8 +1244,8 @@ void main() {
       final (h, _) = await openOnline(tester, plain);
       await tester.tap(find.text('Dettagli'));
       await _settle(tester);
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Song')), findsOneWidget);
+      expect(find.byType(TrackDetailsSheet), findsOneWidget);
+      expect(find.descendant(of: find.byType(TrackDetailsSheet), matching: find.text('Song')), findsOneWidget);
       expect(find.text('1:30'), findsOneWidget);
       expect(find.text('Band'), findsOneWidget);
       for (final junk in ['Dimensione', 'Riproduzioni', 'Aggiunto il', 'Formato', 'Percorso']) {
