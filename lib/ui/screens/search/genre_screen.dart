@@ -188,7 +188,6 @@ class MixSuggestedRow extends ConsumerWidget {
       result: result,
       inLibrary: inLibrary,
       item: item,
-      square: true,
       tagLine: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

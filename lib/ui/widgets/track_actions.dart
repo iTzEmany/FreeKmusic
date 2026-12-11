@@ -10,7 +10,6 @@ import '../../services/online/catalog/artist_link_resolver.dart';
 
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
@@ -32,6 +31,7 @@ import '../../providers/free_space_providers.dart';
 import '../../providers/track_state_providers.dart';
 import '../../providers/youtube_providers.dart' show downloadIndexProvider;
 import 'download_bar.dart';
+import 'track_details_sheet.dart';
 import '../screens/playlists/playlist_dialogs.dart';
 import '../screens/playlists/playlist_picker.dart';
 import '../screens/tags/tags_sheet.dart';
@@ -60,7 +60,6 @@ import 'confirm.dart';
 import 'delete_tracks.dart';
 import 'favorite_actions.dart';
 import '../../core/text/format_utils.dart';
-import 'quality_tag.dart';
 import '../../services/jam/jam_models.dart' show jamFullResult;
 import 'share_collection.dart';
 import 'show_msg.dart';

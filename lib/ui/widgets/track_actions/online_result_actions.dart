@@ -63,7 +63,7 @@ List<TrackAction> onlineResultActions(
         () async => ShellNav.open<void>(outer, OnlineAlbumScreen(browseId: r.albumId!)),
       ),
     TrackAction(Icons.info_outline_rounded, l.details, () async {
-      showDialog<void>(context: outer, builder: (_) => _OnlineDetailsDialog(r));
+      await showTrackDetails(outer, _streamTrackOf(r));
     }),
     _shareAction(outer, ref, _streamTrackOf(r), null),
   ];

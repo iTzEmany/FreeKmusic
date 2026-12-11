@@ -152,7 +152,7 @@
   "favorite": "Favorito",
   "removeFromFavorites": "Remover dos favoritos",
   "removeFromList": "Remover",
-  "editInfo": "Editar info",
+  "editInfo": "Editar dados",
   "details": "Detalhes",
   "showInFolder": "Mostrar na pasta",
   "detailPath": "Caminho",
@@ -651,7 +651,7 @@
   "playingFrom": "A reproduzir de",
   "playContextSearch": "Pesquisa",
   "allTracks": "Todas as faixas",
-  "trackInfo": "Informações da faixa",
+  "trackInfo": "Detalhes",
   "searchCuriosity": "Pesquisar curiosidades",
   "upNext": "A seguir",
   "openQueue": "Abrir fila",
@@ -865,10 +865,8 @@
   "csvImportMenu": "Importar do Exportify (CSV)",
   "csvImportIntroTitle": "Importar uma playlist",
   "csvImportIntroSource": "O ficheiro CSV é criado gratuitamente no site do Exportify — exportify.net (não é necessária nenhuma app).",
-  "csvImportStep1": "Abra https://exportify.net no navegador (também a partir do telemóvel).",
   "csvImportStep2": "Toque em «Get Started» e inicie sessão com a sua conta Spotify.",
   "csvImportStep3": "Junto à playlist pretendida, toque em «Export»: é descarregado um ficheiro .csv com o nome da playlist.",
-  "csvImportStep4": "Volte aqui e toque em «Escolher ficheiro CSV».",
   "csvImportNote": "O FreeKmusic procura as faixas na sua biblioteca e descarrega as restantes do YouTube Music.",
   "csvImportNoteOffline": "Só serão associadas as faixas que já estão na sua biblioteca.",
   "csvImportCopy": "Copiar endereço",
@@ -5275,5 +5273,7 @@
   "jamCommandUnreachable": "Anfitrião inacessível: comando não enviado",
   "jamCommandRefused": "A Jam recusou o comando",
   "continueNotRestored": "Não foi possível repor a fila anterior",
-  "settingsNotSaved": "Não é possível guardar as definições: as últimas alterações podem perder-se ao reiniciar"
+  "settingsNotSaved": "Não é possível guardar as definições: as últimas alterações podem perder-se ao reiniciar",
+  "podcastErrOffline": "Sem ligação à internet: verifica a rede.",
+  "logMixDiffers": "Mistura ou versão diferente: verifica antes de aceitar."
 }

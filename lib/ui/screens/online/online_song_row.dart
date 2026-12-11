@@ -130,7 +130,6 @@ class OnlineSongTile extends ConsumerWidget {
       selected: pick.selected,
       position: pick.position,
       number: number,
-      square: true,
       onTap: pick.onTap,
       onLongPress: pick.onLongPress,
       onQueue: () => queueOnline(context, ref, result),
@@ -160,7 +159,6 @@ class OnlineSongRow extends StatelessWidget {
     this.onMore,
     this.onMoreAt,
     this.onArtistTap,
-    this.square = false,
     this.number,
     this.note,
     this.tagLine,
@@ -191,9 +189,6 @@ class OnlineSongRow extends StatelessWidget {
   /// Makes the artist's name a button that opens the artist.
   final VoidCallback? onArtistTap;
 
-  /// A square cover (songs of a record) instead of the 16:9 video picture.
-  final bool square;
-
   /// Place on the record, shown in the picture's place.
   final int? number;
 
@@ -220,24 +215,16 @@ class OnlineSongRow extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        if (square)
-          NetThumbnail(
-            url: result.thumbnailUrl,
-            width: 48,
-            height: 48,
-            icon: Icons.music_note,
-          )
-        else
-          NetThumbnail(
-            url: result.thumbnailUrl,
-            width: 80,
-            height: 45,
-            icon: Icons.music_video,
-          ),
+        NetThumbnail(
+          url: result.thumbnailUrl,
+          width: 48,
+          height: 48,
+          icon: Icons.music_note,
+        ),
         if (selecting) ...[
           Container(
-            width: square ? 48 : 80,
-            height: square ? 48 : 45,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: cc.bg.withValues(alpha: 0.45),
               borderRadius: BorderRadius.circular(
@@ -248,7 +235,7 @@ class OnlineSongRow extends StatelessWidget {
           SelectionBox(
             selected: selected,
             position: position,
-            size: square ? 40 : 36,
+            size: 40,
           ),
         ],
       ],
@@ -464,13 +451,16 @@ class _SongText extends StatelessWidget {
         if (!table)
         Row(
           children: [
-            Icon(
-              Icons.smart_display_rounded,
-              key: ValueKey('from-${result.source.name}'),
-              size: 14,
-              color: cc.textMuted,
-            ),
-            const SizedBox(width: 4),
+            // The source chip (tagLine) already says where it comes from: one marker per row.
+            if (tagLine == null) ...[
+              Icon(
+                Icons.smart_display_rounded,
+                key: ValueKey('from-${result.source.name}'),
+                size: 14,
+                color: cc.textMuted,
+              ),
+              const SizedBox(width: 4),
+            ],
             if (linked)
               Flexible(
                 child: InkWell(

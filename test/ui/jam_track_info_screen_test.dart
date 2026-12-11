@@ -148,7 +148,7 @@ void main() {
 
         await tester.tap(find.text('Seconda'));
         await tester.pumpAndSettle();
-        expect(find.text('Info sul brano'), findsOneWidget);
+        expect(find.text('Dettagli'), findsOneWidget);
         expect(find.text('parole'), findsOneWidget);
         expect(find.text('Una storia'), findsOneWidget);
         expect(find.text('Curiosità'), findsOneWidget);
@@ -486,7 +486,7 @@ void main() {
     await tester.tap(find.text('Salta qui'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Info sul brano'), findsOneWidget);
+    expect(find.text('Dettagli'), findsOneWidget);
     expect(find.text('La Jam ha rifiutato il comando'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await h.dispose(tester);

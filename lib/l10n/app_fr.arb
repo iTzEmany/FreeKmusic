@@ -152,7 +152,7 @@
   "favorite": "Favori",
   "removeFromFavorites": "Retirer des favoris",
   "removeFromList": "Retirer",
-  "editInfo": "Modifier les infos",
+  "editInfo": "Modifier les données",
   "details": "Détails",
   "showInFolder": "Afficher dans le dossier",
   "detailPath": "Chemin",
@@ -651,7 +651,7 @@
   "playingFrom": "Lecture depuis",
   "playContextSearch": "Recherche",
   "allTracks": "Tous les titres",
-  "trackInfo": "Infos sur le titre",
+  "trackInfo": "Détails",
   "searchCuriosity": "Rechercher des anecdotes",
   "upNext": "À suivre",
   "openQueue": "Ouvrir la file d’attente",
@@ -865,10 +865,8 @@
   "csvImportMenu": "Importer depuis Exportify (CSV)",
   "csvImportIntroTitle": "Importer une playlist",
   "csvImportIntroSource": "Le fichier CSV se crée gratuitement sur le site Exportify — exportify.net (aucune application nécessaire).",
-  "csvImportStep1": "Ouvrez https://exportify.net dans le navigateur (même depuis le téléphone).",
   "csvImportStep2": "Appuyez sur « Get Started » et connectez-vous avec votre compte Spotify.",
   "csvImportStep3": "À côté de la playlist souhaitée, appuyez sur « Export » : un fichier .csv portant le nom de la playlist est téléchargé.",
-  "csvImportStep4": "Revenez ici et appuyez sur « Choisir un fichier CSV ».",
   "csvImportNote": "FreeKmusic recherche les titres dans votre bibliothèque et télécharge les autres depuis YouTube Music.",
   "csvImportNoteOffline": "Seuls les titres déjà présents dans votre bibliothèque seront liés.",
   "csvImportCopy": "Copier l’adresse",
@@ -5299,5 +5297,7 @@
   "jamCommandUnreachable": "Hôte injoignable : commande non envoyée",
   "jamCommandRefused": "La Jam a refusé la commande",
   "continueNotRestored": "Impossible de remettre la file précédente",
-  "settingsNotSaved": "Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage"
+  "settingsNotSaved": "Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage",
+  "podcastErrOffline": "Pas de connexion internet : vérifie le réseau.",
+  "logMixDiffers": "Mix ou version différente : vérifie avant d’accepter."
 }

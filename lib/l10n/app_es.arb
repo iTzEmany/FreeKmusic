@@ -131,7 +131,7 @@
   "favorite": "Favorito",
   "removeFromFavorites": "Quitar de favoritos",
   "removeFromList": "Quitar",
-  "editInfo": "Editar info",
+  "editInfo": "Editar datos",
   "details": "Detalles",
   "showInFolder": "Mostrar en carpeta",
   "detailPath": "Ruta",
@@ -493,7 +493,7 @@
   "playingFrom": "Reproduciendo desde",
   "playContextSearch": "Búsqueda",
   "allTracks": "Todas las canciones",
-  "trackInfo": "Información de la canción",
+  "trackInfo": "Detalles",
   "searchCuriosity": "Buscar curiosidades",
   "upNext": "A continuación",
   "openQueue": "Abrir cola",
@@ -707,10 +707,8 @@
   "csvImportMenu": "Importar desde Exportify (CSV)",
   "csvImportIntroTitle": "Importar una lista",
   "csvImportIntroSource": "El archivo CSV se crea gratis en el sitio Exportify — exportify.net (no hace falta ninguna app).",
-  "csvImportStep1": "Abre https://exportify.net en el navegador (también desde el móvil).",
   "csvImportStep2": "Toca «Get Started» e inicia sesión con tu cuenta de Spotify.",
   "csvImportStep3": "Junto a la lista que quieras toca «Export»: se descarga un archivo .csv con el nombre de la lista.",
-  "csvImportStep4": "Vuelve aquí y toca «Elegir archivo CSV».",
   "csvImportNote": "FreeKmusic busca las canciones en tu biblioteca y descarga las demás de YouTube Music.",
   "csvImportNoteOffline": "Solo se enlazarán las canciones que ya están en tu biblioteca.",
   "csvImportCopy": "Copiar dirección",
@@ -5089,5 +5087,7 @@
   "jamCommandUnreachable": "Anfitrión inaccesible: comando no enviado",
   "jamCommandRefused": "La Jam rechazó el comando",
   "continueNotRestored": "No se pudo restaurar la cola anterior",
-  "settingsNotSaved": "No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar"
+  "settingsNotSaved": "No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar",
+  "podcastErrOffline": "Sin conexión a internet: revisa la red.",
+  "logMixDiffers": "Mezcla o versión distinta: revisa antes de aceptar."
 }
