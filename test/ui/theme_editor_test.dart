@@ -91,6 +91,15 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('«Parti da» and the mode switch come before the preview and the colour rows', (tester) async {
+    await open(tester);
+    final base = tester.getTopLeft(find.text('Parti da')).dy;
+    expect(tester.getTopLeft(find.text('Semplice')).dy, lessThan(tester.getTopLeft(find.text('Anteprima')).dy));
+    expect(base, lessThan(tester.getTopLeft(find.text('Anteprima')).dy));
+    expect(base, lessThan(330), reason: 'above the fold of a 706 dp phone');
+    await h.dispose(tester);
+  });
+
   testWidgets('typing a colour changes the theme, saving stores it and makes it the one in use', (tester) async {
     final c = await open(tester);
     await tester.tap(find.byKey(const ValueKey('token-bg')));

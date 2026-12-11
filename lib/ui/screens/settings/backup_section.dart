@@ -38,6 +38,13 @@ List<Widget> backupTiles(BuildContext context, WidgetRef ref) {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Text(l.backupContents, style: Theme.of(context).textTheme.bodySmall),
     ),
+  ];
+}
+
+/// «Esporta/Importa playlist»: their own group, apart from the backup paragraph (F-1422).
+List<Widget> playlistFileTiles(BuildContext context, WidgetRef ref) {
+  final l = context.l10n;
+  return [
     ListTile(
       leading: const Icon(Icons.library_music_outlined),
       title: Text(l.backupExportPlaylists),

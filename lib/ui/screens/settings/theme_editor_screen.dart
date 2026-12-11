@@ -190,10 +190,6 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                   decoration: InputDecoration(labelText: l.themeName),
                 ),
                 const SizedBox(height: 8),
-                Text(l.themePreview, style: text.titleSmall),
-                const SizedBox(height: 8),
-                ThemePreview(colors: colors, background: _t.background),
-                const SizedBox(height: 16),
                 Text(l.themeBase, style: text.titleSmall),
                 const SizedBox(height: 8),
                 SegmentedBlocks<AppThemeId>(
@@ -238,6 +234,10 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                     _open = null;
                   }),
                 ),
+                const SizedBox(height: 16),
+                Text(l.themePreview, style: text.titleSmall),
+                const SizedBox(height: 8),
+                ThemePreview(colors: colors, background: _t.background),
                 const SizedBox(height: 8),
                 for (final t in tokens)
                   _TokenRow(
@@ -289,7 +289,11 @@ class _ContrastSection extends StatelessWidget {
     final cc = context.cc;
     final text = Theme.of(context).textTheme;
     final checks = contrastChecks(l, colors);
-    return Column(
+    return DecoratedBox(
+      decoration: BoxDecoration(color: cc.surface1, borderRadius: BorderRadius.circular(CcDims.rCard)),
+      child: Padding(
+        padding: const EdgeInsets.all(CcDims.gap12),
+        child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.themeContrastTitle, style: text.titleSmall),
@@ -328,6 +332,8 @@ class _ContrastSection extends StatelessWidget {
                   ),
           ),
       ],
+    ),
+      ),
     );
   }
 }

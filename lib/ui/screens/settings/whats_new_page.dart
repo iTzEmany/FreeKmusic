@@ -7,7 +7,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/release_notes_view.dart';
 
 /// «Aggiornata alla X»: a full-screen sheet on a phone, a dialog from [CcDims.wideBreakpoint].
-/// No button leads to a feature (D-711): only «Inizia» and the link to GitHub.
+/// No button leads to a feature (D-711): only «Fine» and the link to GitHub.
 Future<void> showWhatsNew(BuildContext context, UpdateInfo info) {
   final page = WhatsNewPage(info: info);
   return MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint

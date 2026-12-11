@@ -244,7 +244,7 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
                         _countFailed
                             ? l.smartCountError
                             : _rules.isEmpty && !_emptyOk
-                            ? '—'
+                            ? l.smartNoFilterShort
                             : _count == null
                             ? ''
                             : l.tracksCount(_count!),
@@ -438,21 +438,24 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
                         : null,
                   ),
                 ),
-                const SizedBox(height: CcDims.gap8),
-                Text(l.smartTemplates, style: theme.labelLarge),
-                const SizedBox(height: CcDims.gap8),
-                Wrap(
-                  spacing: CcDims.gap8,
-                  runSpacing: CcDims.gap4,
-                  children: [
-                    for (final t in _templates)
-                      ActionChip(
-                        label: Text(t.label(l)),
-                        onPressed: () => _apply(t),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: CcDims.gap16),
+                // Templates only seed a rule: once there is one they give the room back.
+                if (_raw == null && _model.cards.isEmpty) ...[
+                  const SizedBox(height: CcDims.gap8),
+                  Text(l.smartTemplates, style: theme.labelLarge),
+                  const SizedBox(height: CcDims.gap8),
+                  Wrap(
+                    spacing: CcDims.gap8,
+                    runSpacing: CcDims.gap4,
+                    children: [
+                      for (final t in _templates)
+                        ActionChip(
+                          label: Text(t.label(l)),
+                          onPressed: () => _apply(t),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: CcDims.gap16),
+                ],
                 ..._ruleSection(context),
                 const SizedBox(height: CcDims.gap16),
                 _orderAndLimit(context),

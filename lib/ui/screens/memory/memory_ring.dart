@@ -136,7 +136,8 @@ class _GaugePainter extends CustomPainter {
       ..strokeWidth = _stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, _start, _sweep, false, line..color = trackColor);
-    final musicSweep = _sweep * music;
+    // A tiny music share still shows as an arc longer than the end dot (F-1421).
+    final musicSweep = music <= 0 ? 0.0 : math.max(_sweep * music, 3 * dotR / r);
     final otherSweep = _sweep * other - _sep;
     if (otherSweep > 0) {
       canvas.drawArc(

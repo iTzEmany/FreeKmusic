@@ -112,7 +112,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('Aggiornata alla'), findsOneWidget);
-    expect(find.text('Inizia'), findsOneWidget);
+    expect(find.text('Fine'), findsOneWidget);
     await h.dispose(tester);
   });
 
