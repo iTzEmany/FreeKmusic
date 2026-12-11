@@ -10165,9 +10165,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get podcastErrOffline =>
-      'Pas de connexion internet : vérifie le réseau.';
+      'Connexion impossible : vérifiez votre connexion internet.';
 
   @override
   String get logMixDiffers =>
-      'Mix ou version différente : vérifie avant d’accepter.';
+      'Mix ou version différente : vérifiez avant d’accepter.';
 }

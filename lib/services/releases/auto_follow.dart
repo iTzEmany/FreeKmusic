@@ -5,10 +5,11 @@ const kAutoFollowCount = 15;
 
 /// Names that are not artists: karaoke / backing-track channels and generic words
 /// (F-1417). Skipped before any lookup, so they never reach «Da confermare».
-// shortcut: a short fixed list, extend it when a new noise name shows up in real data.
+// shortcut: a short fixed list of channel-like forms («… Karaoke», «Sing King …»); a real
+// act like «Karaoke Kalk» or «Telephone» stays. Extend when new noise shows up in real data.
 final _noiseName = RegExp(
-  r'\b(karaoke|sing king|backing tracks?)\b'
-  r'|^(telefono|phone|unknown( artist)?|sconosciuto|various artists?|artisti vari|audio|voce|vocals?)$',
+  r'karaoke( version| channel| hits)?$|^sing king\b|\bbacking tracks?\b'
+  r'|^(telefono|unknown( artist)?|sconosciuto|various artists?|artisti vari)$',
   caseSensitive: false,
 );
 

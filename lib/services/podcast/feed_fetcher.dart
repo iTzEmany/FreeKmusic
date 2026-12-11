@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../net/http_factory.dart';
+import 'podcast_net_error.dart';
 import '../../core/app_log.dart';
 import '../online/net/http_client.dart';
 import '../../core/podcast/podcast_models.dart';
@@ -25,12 +26,7 @@ FeedFetcher dioFeedFetcher({Dio? dio, int maxBytes = maxFeedBytes}) {
           options: Options(responseType: ResponseType.stream));
     } on DioException catch (e, st) {
       AppLog.w('feed request failed: $url', e, st);
-      throw PodcastException(
-        e.type == DioExceptionType.connectionError
-            ? PodcastErrorKind.offline
-            : PodcastErrorKind.network,
-        e.message,
-      );
+      throw PodcastException(podcastNetKind(e), e.message);
     }
     final code = res.statusCode ?? 0;
     final body = res.data;
@@ -51,7 +47,7 @@ FeedFetcher dioFeedFetcher({Dio? dio, int maxBytes = maxFeedBytes}) {
       }
     } on DioException catch (e, st) {
       AppLog.w('feed download failed: $url', e, st);
-      throw PodcastException(PodcastErrorKind.network, e.message);
+      throw PodcastException(podcastNetKind(e), e.message);
     }
     return utf8.decode(bytes, allowMalformed: true);
   };

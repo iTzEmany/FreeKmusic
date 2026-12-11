@@ -1,7 +1,10 @@
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/providers/podcast_providers.dart';
+import 'dart:io' show SocketException;
+
 import 'package:codecore/services/podcast/feed_fetcher.dart';
+import 'package:codecore/services/podcast/podcast_net_error.dart';
 import 'package:codecore/ui/screens/podcast/podcast_preview_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +32,11 @@ Future<PodcastErrorKind> _kindOf(DioExceptionType t) async {
 }
 
 void main() {
+  test('a SocketException is offline, any other failure a server error', () {
+    expect(podcastNetKind(const SocketException('x')), PodcastErrorKind.offline);
+    expect(podcastNetKind(StateError('x')), PodcastErrorKind.network);
+  });
+
   test('no connection, timeout and server error are told apart', () async {
     expect(await _kindOf(DioExceptionType.connectionError), PodcastErrorKind.offline);
     expect(await _kindOf(DioExceptionType.receiveTimeout), PodcastErrorKind.network);
@@ -40,7 +48,7 @@ void main() {
     feedUrl: 'https://x/feed',
   );
   for (final (kind, text) in [
-    (PodcastErrorKind.offline, 'Nessuna connessione a internet: controlla la rete.'),
+    (PodcastErrorKind.offline, 'Non riesco a collegarmi: controlla la connessione a internet.'),
     (PodcastErrorKind.network, 'Non riesco a raggiungere il server.'),
     (PodcastErrorKind.notFeed, 'Questo indirizzo non è un feed di podcast.'),
   ]) {

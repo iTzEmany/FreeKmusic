@@ -5088,6 +5088,6 @@
   "jamCommandRefused": "La Jam rechazó el comando",
   "continueNotRestored": "No se pudo restaurar la cola anterior",
   "settingsNotSaved": "No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar",
-  "podcastErrOffline": "Sin conexión a internet: revisa la red.",
+  "podcastErrOffline": "No se puede conectar: revisa la conexión a internet.",
   "logMixDiffers": "Mezcla o versión distinta: revisa antes de aceptar."
 }

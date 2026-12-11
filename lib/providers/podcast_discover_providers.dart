@@ -163,10 +163,12 @@ final podcastSearchProvider = FutureProvider.autoDispose
             ytmId: h.id,
           ),
       ];
+      var kind = PodcastErrorKind.network;
       final results = await Future.wait([
         fromApple().then<List<PodcastListing>?>(
           (v) => v,
           onError: (Object e, StackTrace st) {
+            if (e is PodcastException) kind = e.kind;
             AppLog.w('podcast search (Apple) failed', e, st);
             return null;
           },
@@ -181,7 +183,7 @@ final podcastSearchProvider = FutureProvider.autoDispose
           ),
       ]);
       if (results.every((r) => r == null)) {
-        throw const PodcastException(PodcastErrorKind.network, 'search');
+        throw PodcastException(kind, 'search');
       }
       return [for (final r in results) ...?r];
     }, retry: _noRetry);

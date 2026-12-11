@@ -5817,6 +5817,6 @@
   "jamCommandRefused": "La Jam ha rifiutato il comando",
   "continueNotRestored": "Non sono riuscito a rimettere la coda di prima",
   "settingsNotSaved": "Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio",
-  "podcastErrOffline": "Nessuna connessione a internet: controlla la rete.",
+  "podcastErrOffline": "Non riesco a collegarmi: controlla la connessione a internet.",
   "logMixDiffers": "Mix o versione diversa: controlla prima di accettare."
 }

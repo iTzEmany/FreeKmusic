@@ -10055,7 +10055,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot save the settings: the latest changes may be lost on restart';
 
   @override
-  String get podcastErrOffline => 'No internet connection: check your network.';
+  String get podcastErrOffline =>
+      'Could not connect: check your internet connection.';
 
   @override
   String get logMixDiffers =>

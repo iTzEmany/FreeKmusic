@@ -5298,6 +5298,6 @@
   "jamCommandRefused": "La Jam a refusé la commande",
   "continueNotRestored": "Impossible de remettre la file précédente",
   "settingsNotSaved": "Impossible d’enregistrer les réglages : les derniers changements peuvent être perdus au redémarrage",
-  "podcastErrOffline": "Pas de connexion internet : vérifie le réseau.",
-  "logMixDiffers": "Mix ou version différente : vérifie avant d’accepter."
+  "podcastErrOffline": "Connexion impossible : vérifiez votre connexion internet.",
+  "logMixDiffers": "Mix ou version différente : vérifiez avant d’accepter."
 }

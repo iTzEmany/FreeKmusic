@@ -5274,6 +5274,6 @@
   "jamCommandRefused": "A Jam recusou o comando",
   "continueNotRestored": "Não foi possível repor a fila anterior",
   "settingsNotSaved": "Não é possível guardar as definições: as últimas alterações podem perder-se ao reiniciar",
-  "podcastErrOffline": "Sem ligação à internet: verifica a rede.",
-  "logMixDiffers": "Mistura ou versão diferente: verifica antes de aceitar."
+  "podcastErrOffline": "Não foi possível ligar: verifique a ligação à internet.",
+  "logMixDiffers": "Mistura ou versão diferente: verifique antes de aceitar."
 }

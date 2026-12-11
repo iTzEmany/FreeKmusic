@@ -8,6 +8,7 @@ import '../online/net/http_client.dart';
 import 'apple_podcasts.dart';
 import 'podcast_cover.dart';
 import '../../core/podcast/podcast_models.dart';
+import 'podcast_net_error.dart';
 import 'ytm_podcast_sync.dart';
 
 /// A podcast is worth refreshing when it was last checked this long ago.
@@ -100,7 +101,7 @@ class PodcastService {
       rethrow;
     } on Object catch (e, st) {
       AppLog.w('feed fetch failed: $url', e, st);
-      throw PodcastException(PodcastErrorKind.network, '$e');
+      throw PodcastException(podcastNetKind(e), '$e');
     }
     if (text.length > maxFeedBytes) {
       throw const PodcastException(PodcastErrorKind.tooLarge);

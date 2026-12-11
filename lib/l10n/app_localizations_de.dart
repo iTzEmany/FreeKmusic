@@ -10131,7 +10131,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Einstellungen können nicht gespeichert werden: die letzten Änderungen gehen beim Neustart eventuell verloren';
 
   @override
-  String get podcastErrOffline => 'Keine Internetverbindung: Netzwerk prüfen.';
+  String get podcastErrOffline =>
+      'Verbindung fehlgeschlagen: Internetverbindung prüfen.';
 
   @override
   String get logMixDiffers =>

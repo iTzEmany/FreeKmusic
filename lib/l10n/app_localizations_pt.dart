@@ -10099,9 +10099,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não é possível guardar as definições: as últimas alterações podem perder-se ao reiniciar';
 
   @override
-  String get podcastErrOffline => 'Sem ligação à internet: verifica a rede.';
+  String get podcastErrOffline =>
+      'Não foi possível ligar: verifique a ligação à internet.';
 
   @override
   String get logMixDiffers =>
-      'Mistura ou versão diferente: verifica antes de aceitar.';
+      'Mistura ou versão diferente: verifique antes de aceitar.';
 }

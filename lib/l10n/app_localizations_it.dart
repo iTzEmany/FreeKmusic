@@ -10093,7 +10093,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get podcastErrOffline =>
-      'Nessuna connessione a internet: controlla la rete.';
+      'Non riesco a collegarmi: controlla la connessione a internet.';
 
   @override
   String get logMixDiffers =>

@@ -5088,6 +5088,6 @@
   "jamCommandRefused": "The Jam refused the command",
   "continueNotRestored": "Could not put the previous queue back",
   "settingsNotSaved": "Cannot save the settings: the latest changes may be lost on restart",
-  "podcastErrOffline": "No internet connection: check your network.",
+  "podcastErrOffline": "Could not connect: check your internet connection.",
   "logMixDiffers": "Different mix or version: check before accepting."
 }

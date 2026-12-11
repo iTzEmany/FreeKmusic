@@ -15583,7 +15583,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastErrOffline.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna connessione a internet: controlla la rete.'**
+  /// **'Non riesco a collegarmi: controlla la connessione a internet.'**
   String get podcastErrOffline;
 
   /// No description provided for @logMixDiffers.

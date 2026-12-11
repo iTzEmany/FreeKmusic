@@ -10120,7 +10120,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar';
 
   @override
-  String get podcastErrOffline => 'Sin conexión a internet: revisa la red.';
+  String get podcastErrOffline =>
+      'No se puede conectar: revisa la conexión a internet.';
 
   @override
   String get logMixDiffers =>

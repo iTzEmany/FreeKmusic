@@ -61,16 +61,23 @@ bool _isEdition(String inner) {
 String _dropEdition(String s, RegExp re) =>
     s.replaceAllMapped(re, (m) => _isEdition(m[1]!) ? ' ' : m[0]!);
 
+// Version markers count only inside brackets or after a dash («(Remix)», «[Acoustic]», «- Live»).
+final _markerZone = RegExp(r'[\(\[]([^\)\]]*)[\)\]]|\s[-–]\s(.*)$');
+// «Radio Edit» / «Edit» are the same song; «mix» and «remix» are one family (a rework).
 final _versionWord = RegExp(
-  r'\b(live|remix|mix|acoustic|demo|instrumental|karaoke|cover|unplugged|session|extended|edit)\b',
+  r'\b(live|remix|mix|acoustic|demo|instrumental|karaoke|unplugged|session|extended)\b',
   caseSensitive: false,
 );
 
-/// True when [a] and [b] carry different mix / version words (live, remix, mix, acoustic...):
-/// the same song title can then be another recording. A remaster year is not one.
+/// True when [a] and [b] carry different mix / version markers (live, remix, acoustic...)
+/// in brackets or after a dash: the same title can then be another recording. A remaster
+/// year, «radio edit» or a word in the title («Cover Me») is not one.
 bool mixDiffers(String a, String b) {
-  Set<String> words(String s) => {for (final m in _versionWord.allMatches(s)) m[0]!.toLowerCase()};
-  final x = words(a), y = words(b);
+  Set<String> markers(String s) => {
+    for (final z in _markerZone.allMatches(s))
+      for (final m in _versionWord.allMatches(z[1] ?? z[2] ?? '')) m[0]!.toLowerCase().replaceFirst(RegExp('^mix\$'), 'remix'),
+  };
+  final x = markers(a), y = markers(b);
   return x.length != y.length || !x.containsAll(y);
 }
 
