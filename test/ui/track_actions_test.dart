@@ -328,9 +328,7 @@ void main() {
       final id = (await tester.runAsync(() => PlaylistRepository(h.db).create('Notte')))!;
       await tester.tap(find.text('Aggiungi a playlist…'));
       await _settle(tester);
-      await tester.tap(find.text('Notte'));
-      await tester.pump();
-      await tester.tap(find.text('Aggiungi a 1 playlist'));
+      await tester.tap(find.text('Notte')); // one track, nothing ticked: one tap adds it (F-715)
       await _settle(tester);
       final ids = (await tester.runAsync(() => PlaylistRepository(h.db).watchTracks(id).first))!;
       expect([for (final t in ids) t.id], [1]);
