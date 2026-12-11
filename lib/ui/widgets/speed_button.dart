@@ -18,7 +18,7 @@ String formatSpeed(BuildContext context, double v) =>
 class SpeedButton extends ConsumerWidget {
   const SpeedButton({super.key, this.minTarget = 0});
 
-  /// Smallest tap target (dp) when the chip sits among icon buttons; 0 = the chip's own size.
+  /// Smallest tap target (dp) when the chip sits among icon buttons; 0 = the default (48 on a phone).
   final double minTarget;
 
   @override
@@ -26,8 +26,8 @@ class SpeedButton extends ConsumerWidget {
     final cc = context.cc;
     final speed = ref.watch(settingsProvider.select((s) => s.playbackSpeed));
     final changed = speed != 1.0;
-    // Desktop floor 36 px (D-720); the phone keeps the chip's own size.
-    final target = minTarget > 0 ? minTarget : (isDesktop ? 36.0 : 0.0);
+    // Desktop floor 36 px (D-720); a phone 48 dp (D-877: the chip looks the same, the hit area grows).
+    final target = minTarget > 0 ? minTarget : (isDesktop ? 36.0 : kMinInteractiveDimension);
     return Tooltip(
       message: context.l10n.playbackSpeed,
       child: InkWell(

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
+import '../../core/platform.dart' show isDesktop;
 import '../../providers/karaoke_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../../services/karaoke/separation_service.dart';
@@ -35,7 +36,8 @@ class KaraokeButton extends ConsumerWidget {
       label: name,
       onTap: () => showKaraokeSheet(context),
       child: IconButton(
-        visualDensity: VisualDensity.compact, // next to the sleep chip
+        // Next to the sleep chip; a phone keeps the 48 dp target (D-877).
+        visualDensity: isDesktop ? VisualDensity.compact : VisualDensity.standard,
         tooltip: name,
         onPressed: () => showKaraokeSheet(context),
         icon: Icon(
