@@ -12,8 +12,8 @@ if git diff --name-only "$base"...HEAD -- lib/ui | grep -q .; then
   tests+=(test/goldens/)
 fi
 python3 scripts/check_perf_labels.py
-# one Flutter version in every workflow
-[ "$(grep -h "FLUTTER_VERSION: '" .github/workflows/*.yml | sort -u | wc -l)" = 1 ] || { echo 'FLUTTER_VERSION differs between workflows' >&2; exit 1; }
+# one app version (pubspec) and one Flutter version (.fvmrc)
+python3 scripts/check_version.py
 bash scripts/ratchet.sh
 log=build/guardie.log
 sorveglia=~/.claude/scripts/watch.sh

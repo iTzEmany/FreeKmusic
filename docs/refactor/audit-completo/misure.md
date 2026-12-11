@@ -116,3 +116,18 @@ Il Mi A3 non c'è più: base e ramo misurati entrambi sul Redmi Note 9 Pro (`8bb
 
 Esito: nessun guadagno misurabile (+15–28 ms, dentro la deriva di 13 ms fra i due giri di base); l'obiettivo del –30 % non è raggiunto. Causa: sul Redmi i passi resi paralleli valgono in tutto ~180 ms e l'avvio è dominato dal motore Flutter fino al primo frame; il 3,1 s del Mi A3 non è confrontabile. Il ramo resta per lo splash nativo, l'ordine provato da test e il segno `markReady` prima di `runApp`.
 
+
+## Dimensione dell'APK full (fase 217.4, F-517, 2026-12-11)
+
+Comando: `flutter build apk --release --analyze-size --target-platform android-arm64` (6 min, chiave di debug, albero del ramo `ci/217-security-and-duration`). Risultato: APK universale 250,5 MB (239 MB compressi), perché le librerie JNI di youtubedl-android/ffmpeg ci sono per tutte le ABI nonostante `--target-platform`; l'APK per ABI di rilascio (`--split-per-abi`) è quello della tabella sopra (≈ 102 MB arm64).
+
+| Voce | Peso |
+|---|---|
+| `lib/arm64-v8a` (nativo: Python/yt-dlp/ffmpeg, libmpv, Flutter, Rust) | 89 MB |
+| `lib/armeabi-v7a` | 63 MB |
+| `lib/x86_64` | 78 MB |
+| Codice Dart AOT (decompresso), di cui `package:codecore` 9 MB, `flutter` 3 MB | 22 MB |
+| `classes.dex` | 3 MB |
+| `assets/` (flutter_assets 735 KB, modelli ML Kit 860 KB) | 1,6 MB |
+
+Cosa pesa: quasi tutto è nativo (≈ 89 MB su 97-102 MB dell'APK arm64), gli asset e il Dart sono marginali. Azioni a costo basso (solo note, nessuna applicata): (1) verificare con `--analyze-size` per ABI se ffmpeg di youtubedl-android può diventare un download opzionale (stima 20-30 MB, da misurare); (2) `ndk.abiFilters` per togliere x86_64 dall'APK universale, senza effetto sugli APK per ABI; (3) `package:pointycastle` (894 KB) e `archive` (741 KB) sono i soli pacchetti Dart sopra mezzo MB oltre ai framework.

@@ -8,35 +8,39 @@ on:
     branches: [master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # Same version as the development machine (flutter --version).
-  FLUTTER_VERSION: '3.50.2'
+  # The Flutter version lives in .fvmrc (flutter-version-file), same as the development machine.
   # Shared runners are slower than the development PC: the performance tests
   # keep their budgets but allow this many times more (default 2).
   CODECORE_PERF_MARGIN: '4'
 
 jobs:
-  check:
-    name: Analyze and test
+  # Decides what runs. Its own job so test-windows can start with `check` instead of after it (F-500).
+  # The job always runs (a required check must report); anything unclear (tag, manual
+  # run, no parent, empty diff) means docs=false, so everything runs.
+  scope:
+    name: Scope
     runs-on: ubuntu-latest
-    # Setup ~3 min + flutter test ~18 min + Android JVM tests (Gradle) ~9 min: 30 was too tight.
-    timeout-minutes: 45
+    timeout-minutes: 5
     outputs:
       docs: ${{ steps.scope.outputs.docs }}
+      suite: ${{ steps.scope.outputs.suite }}
     steps:
       - uses: actions/checkout@v7
         with:
           # On a PR HEAD is the merge commit (HEAD^1 is the base tip); on master
           # commits are squashed (HEAD^1 is the previous master).
           fetch-depth: 2
-      # A PR or a push to master touching only documentation, agent tooling or dev scripts skips
-      # the toolchain and the suite.
-      # The job always runs (a required check must report); anything unclear
-      # (tag, manual run, no parent, empty diff) means docs=false, so everything runs.
+      # A PR or a push to master touching only documentation or agent tooling skips
+      # the toolchain and the suite. scripts/ is NOT docs: release.yml and the suite run them (F-520).
+      # suite=false on a push to master: the PR already ran the suite (F-501), master gets the light checks.
       - name: Detect documentation-only change
         id: scope
         run: |
@@ -44,33 +48,52 @@ jobs:
           if { [ "${{ github.event_name }}" = pull_request ] || [ "${{ github.event_name }}:${{ github.ref }}" = push:refs/heads/master ]; } && files=$(git diff --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
             docs=true
             while IFS= read -r f; do
-              # Agent tooling and dev scripts never reach the app or the suite
-              # (integration_test/perf_test.dart uses scripts/, but only on a manual run).
-              case "$f" in docs/*|*.md|.claude/*|.githooks/*|scripts/*) ;; *) docs=false ;; esac
+              case "$f" in docs/*|*.md|.claude/*|.githooks/*) ;; *) docs=false ;; esac
             done <<< "$files"
           fi
+          suite=true
+          { [ "$docs" = true ] || [ "${{ github.event_name }}:${{ github.ref }}" = push:refs/heads/master ]; } && suite=false
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
-          echo "Documentation only: $docs"
-      - if: steps.scope.outputs.docs != 'true'
-        uses: subosito/flutter-action@v2
+          echo "suite=$suite" >> "$GITHUB_OUTPUT"
+          echo "Documentation only: $docs, full suite: $suite"
+
+  check:
+    name: Analyze and test
+    needs: scope
+    # A skipped required check counts as passing: run even when `scope` failed, and fail below.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    # Setup ~3 min + flutter test ~18 min + Android JVM tests (Gradle) ~9 min: 30 was too tight.
+    timeout-minutes: 45
+    steps:
+      - name: Scope job must have succeeded
+        if: needs.scope.result != 'success'
+        run: |
+          echo "::error::scope job ${{ needs.scope.result }}"
+          exit 1
+      - uses: actions/checkout@v7
+      - if: needs.scope.outputs.docs != 'true'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.docs != 'true'
         run: flutter pub get
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.docs != 'true'
         name: Generated code is up to date
         run: |
           dart run build_runner build --delete-conflicting-outputs
           git diff --exit-code -- '*.g.dart'
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.docs != 'true'
         name: Localisations are up to date
         run: |
           flutter gen-l10n
           git diff --exit-code -- lib/l10n
       - name: Documentation links
         run: python3 scripts/check_docs_links.py
+      - name: Version in one place
+        run: python3 scripts/check_version.py
       - name: Performance script labels
         run: python3 scripts/check_perf_labels.py
       # node is preinstalled on ubuntu-latest.
@@ -78,23 +101,23 @@ jobs:
         run: node --test tools/report-worker/test/*.test.js
       - name: Share page tests
         run: node --test test/site/fragment.test.mjs
+      # Covers lib, test, test/live, test_shots and integration_test.
+      - if: needs.scope.outputs.docs != 'true'
+        run: flutter analyze
       # flutter test runs the build hooks: cnativeapi (window_manager, tray_manager) needs gtk+-3.0, x11, xi.
       - name: Native build packages
-        if: steps.scope.outputs.docs != 'true'
+        if: needs.scope.outputs.suite == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y clang pkg-config libgtk-3-dev libx11-dev libxi-dev
-      # Covers lib, test, test/live, test_shots and integration_test.
-      - if: steps.scope.outputs.docs != 'true'
-        run: flutter analyze
       - uses: actions/cache@v6
-        if: steps.scope.outputs.docs != 'true'
+        if: needs.scope.outputs.suite == 'true'
         with:
           path: .dart_tool/hooks_runner/shared
           key: hooks-shared-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
           restore-keys: hooks-shared-${{ runner.os }}-
       # The sqlite3 hook downloads without retry (sqlite3 3.7.1: hook/assets.dart:126 dir, asset_hashes.dart:38 hash); pre-fetch it here.
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.suite == 'true'
         run: |
           d=.dart_tool/hooks_runner/shared/sqlite3/build/download-1ff25026
           h=1ff25026f7bcd7e740f98d5b852ae6e79d2400c076f046096295f91a5b60aeb8
@@ -103,18 +126,18 @@ jobs:
           curl -fL --retry 5 --retry-all-errors -o "$d/libsqlite3.so" https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.7.1/libsqlite3.x64.linux.so
           echo "$h  $d/libsqlite3.so" | sha256sum -c -
       # Opt-in live tests skip themselves (they need CODECORE_LIVE=1).
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.suite == 'true'
         shell: bash # -eo pipefail: a red flutter test must not hide behind tee's exit code
         run: flutter test --reporter expanded 2>&1 | tee flutter-test.log
-      - if: always() && steps.scope.outputs.docs != 'true'
+      - if: always() && needs.scope.outputs.suite == 'true'
         run: bash scripts/report_retries.sh flutter-test.log
       # JVM tests of the Android separation code (SpleeterDsp).
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.suite == 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.suite == 'true'
         uses: actions/cache@v6
         with:
           path: |
@@ -122,7 +145,7 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-jvm-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-jvm-${{ runner.os }}-
-      - if: steps.scope.outputs.docs != 'true'
+      - if: needs.scope.outputs.suite == 'true'
         name: Android JVM tests
         # Maven Central / Gradle plugin portal answer 429 now and then: resolving the build (not the tests) is retried once.
         run: |
@@ -132,27 +155,27 @@ jobs:
           ./gradlew :app:testDebugUnitTest
       # A golden that differs leaves its images here: download them to see why.
       - uses: actions/upload-artifact@v7
-        if: failure() && steps.scope.outputs.docs != 'true'
+        if: failure() && needs.scope.outputs.suite == 'true'
         with:
           name: golden-failures
           path: test/goldens/failures/
           if-no-files-found: ignore
 
-  # The suite on Windows at every push: paths with \ instead of /, file
-  # locking, line endings. It waits for the Linux run so a red build does not
-  # spend Windows minutes (they count double on a private repository).
+  # The suite on Windows on every PR and tag: paths with \ instead of /, file
+  # locking, line endings. It runs in parallel with `check` (F-500: in series the PR took
+  # ~60 min); not on a push to master, the PR already ran it (F-501).
   test-windows:
     name: Test (Windows)
-    needs: check
-    if: needs.check.outputs.docs != 'true'
+    needs: scope
+    if: needs.scope.outputs.suite == 'true'
     runs-on: windows-latest
     # The suite takes ~28 min on a slow runner: 30 cut run 47153229046 short.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter pub get
@@ -178,9 +201,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - uses: actions/cache@v6
@@ -228,9 +251,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev libmpv-dev mpv libsqlite3-dev zip dpkg-dev
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter config --enable-linux-desktop
@@ -249,8 +272,8 @@ jobs:
   # Not a required check (D-733): it becomes one after two stable weeks.
   integration-linux:
     name: Integration (Linux desktop)
-    needs: check
-    if: needs.check.outputs.docs != 'true'
+    needs: [scope, check]
+    if: needs.scope.outputs.suite == 'true'
     runs-on: ubuntu-24.04  # same as build-linux
     timeout-minutes: 30
     steps:
@@ -259,9 +282,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev libmpv-dev mpv libsqlite3-dev zip dpkg-dev xvfb pulseaudio libpulse0 libasound2t64
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - uses: actions/cache@v6
@@ -305,9 +328,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter config --enable-windows-desktop
@@ -330,9 +353,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter config --enable-macos-desktop
