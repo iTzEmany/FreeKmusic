@@ -79,14 +79,14 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Mix'), findsNWidgets(2)); // the existing ones are listed
+    expect(find.text('Mix'), findsNothing, reason: 'the sheet only creates (F-715): no list of playlists');
     await tester.tap(find.byTooltip('Chiudi'));
     await tester.pump(const Duration(seconds: 1));
     expect((await names(h)).length, 2);
     await h.dispose(tester);
   });
 
-  testWidgets('new playlist sheet: tapping a playlist opens it; shortcuts only with onSmart', (tester) async {
+  testWidgets('new playlist sheet: shortcuts only with onSmart', (tester) async {
     final h = await _open(tester, (c, ref) => createPlaylistFlow(c, ref));
     expect(find.text('Nuova playlist intelligente'), findsNothing);
     await tester.tap(find.byTooltip('Chiudi'));
@@ -148,6 +148,10 @@ void main() {
       };
     }
 
+    // The checkbox ticks; a tap on the row of a single track adds it at once.
+    Finder tick(String name) =>
+        find.descendant(of: find.widgetWithText(ListTile, name), matching: find.byType(Checkbox));
+
     FilledButton button(WidgetTester tester) => tester.widget<FilledButton>(find.byType(FilledButton));
 
     testWidgets('a tap only ticks (sheet stays open, nothing written); the button confirms, says so and closes', (tester) async {
@@ -155,7 +159,7 @@ void main() {
       expect(find.text('Nuova playlist intelligente'), findsNothing);
       expect(button(tester).onPressed, isNull);
       expect(find.text('Aggiungi a 0 playlist'), findsOneWidget);
-      await tester.tap(find.text('Rock'));
+      await tester.tap(tick('Rock'));
       await tester.pump();
       expect(find.byType(TextField), findsOneWidget);
       expect(await h.db.select(h.db.playlistTracks).get(), isEmpty);
@@ -168,16 +172,27 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('one track: a tap on the playlist adds it at once, says so and closes', (tester) async {
+      final (h, tracks) = await openAdd(tester);
+      await tester.tap(find.text('Rock'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(await rowsOf(h, 'Rock'), {tracks.first.id});
+      expect(find.text('Aggiunto a «Rock»'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(TextField), findsNothing);
+      await h.dispose(tester);
+    });
+
     testWidgets('two ticked playlists: both get the track, the message counts them; un-ticking drops one', (tester) async {
       final (h, tracks) = await openAdd(tester, seed: (h, _) async {
         await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Jazz', createdAt: 2));
       });
-      await tester.tap(find.text('Rock'));
-      await tester.tap(find.text('Jazz'));
+      await tester.tap(tick('Rock'));
+      await tester.tap(tick('Jazz'));
       await tester.pump();
-      await tester.tap(find.text('Rock'));
+      await tester.tap(tick('Rock'));
       await tester.pump();
-      await tester.tap(find.text('Rock'));
+      await tester.tap(tick('Rock'));
       await tester.pump();
       expect(find.text('Aggiungi a 2 playlist'), findsOneWidget);
       await confirm(tester);
@@ -201,7 +216,7 @@ void main() {
       expect(box('Rock').onChanged, isNull);
       expect(box('Jazz').value, isFalse);
       expect(find.text('Già presente'), findsOneWidget);
-      await tester.tap(find.text('Rock'));
+      await tester.tap(tick('Rock'));
       await tester.pump();
       expect(button(tester).onPressed, isNull); // locked rows never count
       await h.dispose(tester);
@@ -225,7 +240,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Rock'));
+      await tester.tap(tick('Rock'));
       await tester.pump();
       await confirm(tester);
       expect(await rowsOf(h, 'Rock'), {for (final t in tracks) t.id});
@@ -288,8 +303,8 @@ void main() {
             PlaylistTracksCompanion.insert(playlistId: rock, trackId: tracks.first.id, position: 0));
       });
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Rock'));
-      await tester.tap(find.text('Jazz'));
+      await tester.tap(tick('Rock'));
+      await tester.tap(tick('Jazz'));
       await tester.pump();
       expect(find.text('Aggiungi a 1 playlist'), findsOneWidget);
       await confirm(tester);
@@ -327,8 +342,8 @@ void main() {
       ], seed: (h, _) async {
         await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Jazz', createdAt: 2));
       });
-      await tester.tap(find.text('Rock'));
-      await tester.tap(find.text('Jazz'));
+      await tester.tap(tick('Rock'));
+      await tester.tap(tick('Jazz'));
       await tester.pump();
       await confirm(tester);
       final written = [await rowsOf(h, 'Rock'), await rowsOf(h, 'Jazz')];
