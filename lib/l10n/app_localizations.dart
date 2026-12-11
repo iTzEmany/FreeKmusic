@@ -1483,6 +1483,24 @@ abstract class AppLocalizations {
   /// **'Ripeti'**
   String get repeat;
 
+  /// No description provided for @repeatModeOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti: spenta'**
+  String get repeatModeOff;
+
+  /// No description provided for @repeatModeAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti: tutto'**
+  String get repeatModeAll;
+
+  /// No description provided for @repeatModeOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti: brano'**
+  String get repeatModeOne;
+
   /// No description provided for @back.
   ///
   /// In it, this message translates to:

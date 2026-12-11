@@ -66,7 +66,8 @@ void main() {
     await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
     await h.pump(tester, const NowPlayingScreen());
     expect(find.text('Song 0'), findsOneWidget);
-    expect(find.text('Artist'), findsOneWidget);
+    // The peeking cards below repeat the artist.
+    expect(find.text('Artist'), findsWidgets);
     expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
     expect(find.byIcon(Icons.queue_music_rounded), findsOneWidget);
     expect(
@@ -78,7 +79,8 @@ void main() {
             ),
           )
           .seekable,
-      isTrue,
+      // The ring is decoration; the bar is the one slider (F-1416).
+      isFalse,
     );
     // 59.5: the bar is back between the two times; the quality tag and the
     // speed sit below it, centred (the ring keeps its gap).
@@ -388,34 +390,6 @@ void main() {
       expect(seeks, isEmpty);
       await h.dispose(tester);
     });
-
-    testWidgets('a drag on the ring band seeks and moves the elapsed time', (
-      tester,
-    ) async {
-      final (h, c, coverR) = await open(tester);
-      // 30 dp past the cover edge: outside the drawing's box, inside the band.
-      final g = await tester.startGesture(c + Offset(0, coverR + 30));
-      await g.moveBy(const Offset(0, 4));
-      await tester.pump();
-      expect(find.text('0:00'), findsNothing);
-      // 59.4: the bar follows the ring's drag (same fraction, same time).
-      expect(
-        tester
-                .widget<Slider>(
-                  find.descendant(
-                    of: find.byType(NpSeekRow),
-                    matching: find.byType(Slider),
-                  ),
-                )
-                .value /
-            100000,
-        closeTo(0.36, 0.02),
-      );
-      await g.up();
-      expect(seeks, hasLength(1));
-      expect(seeks.single.inMilliseconds / 1000, closeTo(36, 2));
-      await h.dispose(tester);
-    });
   });
 
   testWidgets(
@@ -482,11 +456,6 @@ void main() {
     final rrect = clip.clipper!.getClip(const Size(400, 900));
     expect(rrect.height, lessThan(900));
     expect(rrect.top, greaterThan(300), reason: 'still near the dock');
-    expect(
-      find.byType(UpNextCard),
-      findsNothing,
-      reason: 'cards wait for the end',
-    );
     await _settle(tester);
     await tester.dragFrom(const Offset(200, 840), const Offset(0, -700));
     await tester.pump();

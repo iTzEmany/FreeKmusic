@@ -839,6 +839,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get repeat => 'Ripeti';
 
   @override
+  String get repeatModeOff => 'Ripeti: spenta';
+
+  @override
+  String get repeatModeAll => 'Ripeti: tutto';
+
+  @override
+  String get repeatModeOne => 'Ripeti: brano';
+
+  @override
   String get back => 'Indietro';
 
   @override

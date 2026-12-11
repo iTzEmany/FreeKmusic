@@ -841,6 +841,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get repeat => 'Repetir';
 
   @override
+  String get repeatModeOff => 'Repetir: desactivado';
+
+  @override
+  String get repeatModeAll => 'Repetir: todo';
+
+  @override
+  String get repeatModeOne => 'Repetir: canción';
+
+  @override
   String get back => 'Atrás';
 
   @override

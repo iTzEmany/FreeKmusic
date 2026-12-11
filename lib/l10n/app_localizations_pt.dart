@@ -842,6 +842,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get repeat => 'Repetir';
 
   @override
+  String get repeatModeOff => 'Repetir: desligado';
+
+  @override
+  String get repeatModeAll => 'Repetir: tudo';
+
+  @override
+  String get repeatModeOne => 'Repetir: faixa';
+
+  @override
   String get back => 'Voltar';
 
   @override

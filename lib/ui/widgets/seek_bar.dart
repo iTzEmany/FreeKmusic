@@ -27,8 +27,11 @@ class SeekBar extends ConsumerStatefulWidget {
     required this.position,
     required this.duration,
     required this.onSeek,
+    this.semanticLabel,
   });
 
+  /// Name of the slider for a screen reader.
+  final String? semanticLabel;
   final ValueListenable<Duration> position;
   final Duration duration;
   final ValueChanged<Duration> onSeek;
@@ -55,13 +58,18 @@ class _SeekBarState extends ConsumerState<SeekBar> {
     final drag = ref.watch(seekDragProvider);
     return ValueListenableBuilder<Duration>(
       valueListenable: widget.position,
-      builder: (_, pos, _) => Slider(
+      builder: (_, pos, _) => Semantics(
+        label: widget.semanticLabel,
+        child: Slider(
         // Unknown duration: the knob rests at the start.
         value: max <= 0
             ? 0.0
             : (drag != null ? drag * top : pos.inMilliseconds.toDouble())
                   .clamp(0.0, top),
         max: top,
+        // «1:57 / 4:01» for a screen reader, not a percentage.
+        semanticFormatterCallback: (v) =>
+            '${formatDuration(v.round())} / ${formatDuration(widget.duration.inMilliseconds)}',
         onChanged: max <= 0
             ? null
             : (v) {
@@ -77,6 +85,7 @@ class _SeekBarState extends ConsumerState<SeekBar> {
           _drag.set(null);
           widget.onSeek(target);
         },
+        ),
       ),
     );
   }

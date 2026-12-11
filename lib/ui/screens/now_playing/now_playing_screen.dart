@@ -2,6 +2,7 @@ import '../../widgets/track_kind.dart';
 import '../../../core/platform.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -322,7 +323,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     return CustomScrollView(
                       slivers: [
                         SliverToBoxAdapter(
-                          child: SizedBox(height: c.maxHeight, child: player),
+                          // The player stops short so the «Testo» card peeks at the bottom (F-710):
+                          // the cover, which takes the leftover height, shrinks in proportion.
+                          child: SizedBox(
+                            height: c.maxHeight - _lyricsPeek(c.maxHeight),
+                            child: player,
+                          ),
                         ),
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(
@@ -352,6 +358,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     );
   }
 }
+
+/// Height of the next card left visible under the first screen; none on a very short screen.
+double _lyricsPeek(double height) => height < 560 ? 0 : (height * 0.14).clamp(88.0, 132.0);
 
 class _Empty extends StatelessWidget {
   const _Empty({required this.onClose});
