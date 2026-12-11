@@ -4237,6 +4237,12 @@ abstract class AppLocalizations {
   /// **'Accento su sfondo'**
   String get contrastAccentBg;
 
+  /// No description provided for @contrastDangerSurface.
+  ///
+  /// In it, this message translates to:
+  /// **'Pericolo su superficie'**
+  String get contrastDangerSurface;
+
   /// No description provided for @themeBackground.
   ///
   /// In it, this message translates to:

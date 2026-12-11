@@ -2509,6 +2509,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get contrastAccentBg => 'Destaque sobre o fundo';
 
   @override
+  String get contrastDangerSurface => 'Perigo sobre superfície';
+
+  @override
   String get themeBackground => 'Fundo das páginas';
 
   @override

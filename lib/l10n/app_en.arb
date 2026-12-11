@@ -1212,6 +1212,7 @@
   "contrastMutedSurface": "Secondary text on surface",
   "contrastOnAccent": "Text on accent",
   "contrastAccentBg": "Accent on background",
+  "contrastDangerSurface": "Danger on surface",
   "themeBackground": "Page background",
   "bgSolid": "Solid colour",
   "bgGradient": "Gradient",

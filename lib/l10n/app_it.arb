@@ -1556,6 +1556,7 @@
   "contrastMutedSurface": "Testo secondario su superficie",
   "contrastOnAccent": "Testo sull'accento",
   "contrastAccentBg": "Accento su sfondo",
+  "contrastDangerSurface": "Pericolo su superficie",
   "themeBackground": "Sfondo delle pagine",
   "bgSolid": "Tinta unita",
   "bgGradient": "Sfumatura",

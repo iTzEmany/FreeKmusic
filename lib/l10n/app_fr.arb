@@ -1370,6 +1370,7 @@
   "contrastMutedSurface": "Texte secondaire sur surface",
   "contrastOnAccent": "Texte sur l’accent",
   "contrastAccentBg": "Accent sur l’arrière-plan",
+  "contrastDangerSurface": "Danger sur surface",
   "themeBackground": "Arrière-plan des pages",
   "bgSolid": "Couleur unie",
   "bgGradient": "Dégradé",

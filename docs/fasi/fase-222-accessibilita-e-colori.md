@@ -10,22 +10,22 @@ Codice: `lib/ui/theme/` (token e palette), `test/ui/no_stray_colors_test.dart`, 
 **Telefoni**: Mi A3, volume 0, `uiautomator` con output corto.
 
 ## Task
-- [ ] 222.1 Contrasto dei token (F-404)
+- [x] 222.1 Contrasto dei token (F-404)
   - File: `lib/ui/theme/` (coppie sotto 4,5:1 nei temi, incluso il testo secondario del player 4,46:1), test nuovo `test/ui/theme_contrast_test.dart` (tutte le coppie testo/sfondo e componente/sfondo di ogni tema e accento).
   - Passi: 1) il test elenca le coppie sotto soglia (rosso); 2) correzioni minime ai token (stile invariato); 3) due punti visti sul telefono.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/theme_contrast_test.dart test/ui/no_stray_colors_test.dart` + `flutter analyze`
   - Fatto quando: nessuna coppia sotto soglia in nessun tema.
-- [ ] 222.2 Colore «pericolo» (F-708)
+- [x] 222.2 Colore «pericolo» (F-708)
   - File: token `danger` distinto da `accent` (rosso scuro con icona), usato dai dialoghi e dalle azioni distruttive, test `test/ui/danger_color_test.dart` (accento rosso ≠ pericolo, contrasto ≥ 4,5:1 chiaro e scuro).
   - Passi: 1) token; 2) sostituzione dei punti; 3) goldens confrontati.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/danger_color_test.dart test/ui/theme_contrast_test.dart test/ui/no_stray_colors_test.dart` + `flutter analyze`
   - Fatto quando: con accento rosso selezionato e distruttivo non coincidono.
-- [ ] 222.3 Bersagli ≥ 48 dp (F-704, F-1425)
+- [x] 222.3 Bersagli ≥ 48 dp (F-704, F-1425)
   - File: campioni colore, Karaoke, chip velocità, righe del testo (tocco per cercare), Includi/Escludi, editor temi «Semplice/Avanzata», «Scegli file» Exportify, «Inizia» di Novità, campi nome (`kMinInteractiveDimension` o padding), test nuovo `test/ui/tap_targets_test.dart` (percorre le schermate con l'harness e controlla le dimensioni dei bersagli).
   - Passi: 1) test con elenco dei bersagli; 2) correzione schermata per schermata.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/tap_targets_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart` + `flutter analyze`
   - Fatto quando: nessun bersaglio sotto 48 dp (salvo eccezioni elencate nel test con motivo).
-- [ ] 222.4 Campi con nome e slider con valore (F-705, F-1406)
+- [x] 222.4 Campi con nome e slider con valore (F-705, F-1406)
   - File: tutti i `TextField` senza etichetta (campo codice della Jam, ricerca, nome, «Artista album»), slider personalizzati di Impostazioni > Avanzate (`semanticFormatterCallback`/`Semantics(value: …)` con il valore reale: «80%», «1,0 GB»), test `test/ui/talkback_labels_test.dart` esteso.
   - Passi: 1) controllo automatico: nessun `TextField` senza `labelText`/`Semantics`; 2) slider: etichetta e valore coincidono.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/talkback_labels_test.dart test/ui/advanced_settings_test.dart` + `flutter analyze`

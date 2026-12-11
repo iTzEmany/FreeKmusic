@@ -1,6 +1,10 @@
 // Phase 222 (F-404): every text/background and component/background token pair, in every theme and accent.
 import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/core/theme/custom_theme.dart' show CcToken;
 import 'package:codecore/core/theme/palette.dart';
+import 'package:codecore/l10n/app_localizations_en.dart';
+import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,4 +62,28 @@ void main() {
       });
     }
   }
+
+  group('the theme editor warns about danger on a surface', () {
+    final l = AppLocalizationsEn();
+    ContrastCheck dangerCheck(CcColors c) => contrastChecks(l, c).firstWhere((x) => x.label == l.contrastDangerSurface);
+
+    test('built-in themes pass', () {
+      for (final id in AppThemeId.values) {
+        expect(dangerCheck(buildPalette(id, CcAccent.rosso)).ok, isTrue, reason: id.name);
+      }
+    });
+
+    test('a dark-red surface fails and the proposed surface passes', () {
+      const n = CcColors.notte;
+      const red = Color(0xFFD86A78); // a surface close to the dark theme's danger
+      final c = CcColors(bg: n.bg, surface1: red, surface2: n.surface2, surface3: n.surface3, accent: n.accent,
+          accentSoft: n.accentSoft, onAccent: n.onAccent, text: n.text, textMuted: n.textMuted,
+          textFaint: n.textFaint, heroBase: n.heroBase, error: n.error);
+      final check = dangerCheck(c);
+      expect(check.ok, isFalse);
+      final (token, fixed) = check.fix();
+      expect(token, CcToken.surface1);
+      expect(contrastRatio(c.danger, fixed), greaterThanOrEqualTo(4.5));
+    });
+  });
 }

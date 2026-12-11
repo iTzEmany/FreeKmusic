@@ -8,7 +8,7 @@ void main() {
     test('${id.name}: danger reads on the page and apart from every accent', () {
       for (final accent in CcAccent.values) {
         final c = buildPalette(id, accent);
-        for (final surface in [c.bg, c.surface1, c.surface2]) {
+        for (final surface in [c.bg, c.surface1, c.surface2, c.surface3]) {
           expect(contrastRatio(c.danger, surface), greaterThanOrEqualTo(4.5), reason: '${accent.name} on $surface');
         }
         expect(c.danger, isNot(c.accent));
