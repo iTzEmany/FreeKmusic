@@ -1978,6 +1978,7 @@
       }
     }
   },
+  "unnamedPlaylist": "Senza nome",
   "hiddenExcludedNote": "{count, plural, one{escluso 1 nascosto} other{esclusi {count} nascosti}}",
   "@hiddenExcludedNote": {
     "placeholders": {

@@ -5125,6 +5125,12 @@ abstract class AppLocalizations {
   /// **'Ricerca duplicati: {done} di {total}'**
   String activityCleanup(int done, int total);
 
+  /// No description provided for @unnamedPlaylist.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza nome'**
+  String get unnamedPlaylist;
+
   /// No description provided for @hiddenExcludedNote.
   ///
   /// In it, this message translates to:

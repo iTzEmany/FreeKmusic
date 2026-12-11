@@ -1775,6 +1775,7 @@
       }
     }
   },
+  "unnamedPlaylist": "Sans nom",
   "hiddenExcludedNote": "{count, plural, one{1 masqué exclu} other{{count} masqués exclus}}",
   "hiddenTracksTitle": "Morceaux masqués",
   "hiddenTracksCount": "Morceaux masqués ({count})",

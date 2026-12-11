@@ -3154,6 +3154,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get unnamedPlaylist => 'Senza nome';
+
+  @override
   String hiddenExcludedNote(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

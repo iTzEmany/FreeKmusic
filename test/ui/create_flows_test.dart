@@ -183,6 +183,22 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('one track: once a box is ticked, a row tap ticks too (nothing is written until the button)', (tester) async {
+      final (h, tracks) = await openAdd(tester, seed: (h, _) async {
+        await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Jazz', createdAt: 2));
+      });
+      await tester.tap(tick('Rock'));
+      await tester.pump();
+      await tester.tap(find.text('Jazz'));
+      await tester.pump();
+      expect(await h.db.select(h.db.playlistTracks).get(), isEmpty);
+      expect(find.text('Aggiungi a 2 playlist'), findsOneWidget);
+      await confirm(tester);
+      expect(await rowsOf(h, 'Rock'), {tracks.first.id});
+      expect(await rowsOf(h, 'Jazz'), {tracks.first.id});
+      await h.dispose(tester);
+    });
+
     testWidgets('two ticked playlists: both get the track, the message counts them; un-ticking drops one', (tester) async {
       final (h, tracks) = await openAdd(tester, seed: (h, _) async {
         await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Jazz', createdAt: 2));

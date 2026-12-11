@@ -1,5 +1,7 @@
 import 'package:path/path.dart' as p;
 
+import '../../core/constants.dart' show playlistNameOrDefault;
+
 /// An automatic cover [key] whose file is present: [exists] answers for a file name.
 bool hasCoverFile(String key, bool Function(String fileName) exists) =>
     key == p.basename(key) && ['jpg', 'png', 'webp'].any((e) => exists('$key.$e'));
@@ -9,7 +11,8 @@ bool isRestoredCopyOf(String name, String base) =>
     name == base || name.startsWith('$base (ripristinata');
 
 /// [base], or «base (ripristinata)» / «base (ripristinata N)» when [taken] has it.
-String restoredName(String base, Set<String> taken) {
+String restoredName(String raw, Set<String> taken) {
+  final base = playlistNameOrDefault(raw);
   if (!taken.contains(base)) return base;
   var name = '$base (ripristinata)';
   for (var n = 2; taken.contains(name); n++) {

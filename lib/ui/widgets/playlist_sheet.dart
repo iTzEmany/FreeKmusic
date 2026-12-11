@@ -170,8 +170,11 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
     final id = p.playlist.id;
     final locked = contains.contains(id);
     final on = locked || _ticked.contains(id);
+    final oneTap = widget.tracks?.length == 1 && _ticked.isEmpty;
     return MergeSemantics(
-      child: ListTile(
+      child: Semantics(
+        onTapHint: oneTap ? l.addToPlaylist : null,
+        child: ListTile(
         minTileHeight: 64,
         leading: PlaylistCover(
           size: 40,
@@ -181,8 +184,9 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
         subtitle: Text(locked ? l.alreadyPresent : l.playlistCountLabel(p.trackCount)),
         trailing: Checkbox(value: on, onChanged: locked ? null : (_) => _toggle(id)),
         enabled: !locked,
-        // One track: a tap adds it at once (the checkbox still ticks several playlists).
-        onTap: widget.tracks?.length == 1 ? () => _confirm([(id: id, name: p.playlist.name)]) : () => _toggle(id),
+        // One track and nothing ticked: a tap adds it at once; once a box is ticked a tap ticks like the checkbox.
+        onTap: oneTap ? () => _confirm([(id: id, name: p.playlist.name)]) : () => _toggle(id),
+        ),
       ),
     );
   }

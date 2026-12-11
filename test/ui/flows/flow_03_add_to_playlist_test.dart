@@ -23,7 +23,7 @@ void main() {
     await taps.tap(find.text('Tutti i brani'), until: find.byType(AllTracksScreen));
     await taps.tap(find.byIcon(Icons.more_vert_rounded), until: find.text('Aggiungi a playlist…'));
     await taps.tap(find.text('Aggiungi a playlist…'), until: find.text('Rock'));
-    await taps.tap(find.text('Rock'), until: find.byType(AllTracksScreen));
+    await taps.tap(find.text('Rock'), untilGone: find.text('Cerca o crea una playlist'));
     final rows = await tester.runAsync(() => h.db.select(h.db.playlistTracks).get());
     expect(rows, hasLength(1));
     expect(taps.count, _declaredTaps);

@@ -100,6 +100,19 @@ void main() {
     expect(out.single.items.map((t) => t.relPath), ['a.mp3', 'b.mp3', 'c.mp3']);
   });
 
+  test('a blank remote name: a new playlist gets «Senza nome», an existing one keeps its local name (F-714)', () async {
+    await phone.db.customUpdate("UPDATE playlists SET name = '  '", updates: {phone.db.playlists});
+    await pc.sync.apply(await pc.planFrom(phone));
+    expect((await pc.db.select(pc.db.playlists).get()).single.name, 'Senza nome');
+    await pc.playlists.rename((await pc.sync.local()).single.id, 'Mine');
+    await pc.setStamp('Mine', 10);
+    await phone.setStamp('  ', 2000);
+    await pc.sync.apply(await pc.planFrom(phone));
+    final one = (await pc.db.select(pc.db.playlists).get()).single;
+    expect(one.name, 'Mine');
+    expect(one.updatedAt, 2000, reason: 'the rest of the update still lands');
+  });
+
   test('a new playlist arrives with the tracks the PC has; the rest is missing', () async {
     final plan = await pc.planFrom(phone);
     expect(plan.toAdd, hasLength(1));
