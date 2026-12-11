@@ -45,6 +45,7 @@ import 'ui/widgets/app_icon_sync.dart';
 import 'ui/widgets/track_actions.dart' show TrackMenuHost;
 import 'ui/widgets/user_activity_scope.dart';
 import 'ui/theme/app_theme.dart';
+import 'ui/theme/status_bar.dart';
 import 'ui/theme/tokens.dart' show CcTiming;
 import 'data/settings/json_file_store.dart' show desktopSettingsFile;
 import 'ui/widgets/show_msg.dart' show CcSnackContent;
@@ -225,10 +226,13 @@ class CodecoreApp extends ConsumerWidget {
             s.fontScale,
           ).clamp(maxScaleFactor: 2.0),
         ),
-        child: AppBackground(
+        child: ThemedStatusBar(
           colors: themeColors,
-          background: themeBackground,
-          child: UserActivityScope(child: _withDrop(ref, child ?? const SizedBox.shrink())),
+          child: AppBackground(
+            colors: themeColors,
+            background: themeBackground,
+            child: UserActivityScope(child: _withDrop(ref, child ?? const SizedBox.shrink())),
+          ),
         ),
       ),
       home: TrackMenuHost(

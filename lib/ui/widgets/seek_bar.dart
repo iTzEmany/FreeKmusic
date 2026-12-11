@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +20,9 @@ class SeekDrag extends Notifier<double?> {
   void set(double? f) => state = f;
 }
 
+/// Step of the keyboard and screen-reader seek.
+const seekStep = Duration(seconds: 5);
+
 /// Horizontal seek slider: follows [position] (the one source the ring and the
 /// times use too), shows the shared drag while dragging and calls [onSeek]
 /// only on release. Disabled while [duration] is unknown.
@@ -27,8 +32,11 @@ class SeekBar extends ConsumerStatefulWidget {
     required this.position,
     required this.duration,
     required this.onSeek,
+    this.semanticLabel,
   });
 
+  /// Name of the slider for a screen reader.
+  final String? semanticLabel;
   final ValueListenable<Duration> position;
   final Duration duration;
   final ValueChanged<Duration> onSeek;
@@ -55,13 +63,22 @@ class _SeekBarState extends ConsumerState<SeekBar> {
     final drag = ref.watch(seekDragProvider);
     return ValueListenableBuilder<Duration>(
       valueListenable: widget.position,
-      builder: (_, pos, _) => Slider(
+      // One node: name, «1:57 / 4:01» and the ±5 s actions together.
+      builder: (_, pos, _) => MergeSemantics(
+        child: Semantics(
+        label: widget.semanticLabel,
+        child: Slider(
         // Unknown duration: the knob rests at the start.
         value: max <= 0
             ? 0.0
             : (drag != null ? drag * top : pos.inMilliseconds.toDouble())
                   .clamp(0.0, top),
         max: top,
+        // One division = 5 s: arrow keys and TalkBack swipes step ±5 s, not a share of the track.
+        divisions: max <= 0 ? null : math.max(1, (max / seekStep.inMilliseconds).ceil()),
+        // «1:57 / 4:01» for a screen reader, not a percentage.
+        semanticFormatterCallback: (v) =>
+            '${formatDuration(v.round())} / ${formatDuration(widget.duration.inMilliseconds)}',
         onChanged: max <= 0
             ? null
             : (v) {
@@ -77,6 +94,8 @@ class _SeekBarState extends ConsumerState<SeekBar> {
           _drag.set(null);
           widget.onSeek(target);
         },
+        ),
+        ),
       ),
     );
   }

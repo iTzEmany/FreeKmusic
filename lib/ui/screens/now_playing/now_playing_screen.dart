@@ -2,6 +2,7 @@ import '../../widgets/track_kind.dart';
 import '../../../core/platform.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -286,6 +287,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       onDragEnd: _onDragEnd,
                     );
                     if (wide) {
+                      // A short landscape screen: the player keeps its minimum height and scrolls.
+                      final minH = _minPlayerHeight(context);
+                      final Widget fit = c.maxHeight >= minH
+                          ? player
+                          : SingleChildScrollView(child: SizedBox(height: minH, child: player));
                       // Player and cards form one group, centred, so no hole opens between them.
                       return Center(
                         child: ConstrainedBox(
@@ -295,9 +301,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           child: Row(
                             children: [
                               if (bigDesktop)
-                                Expanded(flex: 5, child: player)
+                                Expanded(flex: 5, child: fit)
                               else
-                                Flexible(child: player),
+                                Flexible(child: fit),
                               const SizedBox(width: 32),
                               // The player pads its own side by CcDims.margin: mirror it.
                               Padding(
@@ -322,7 +328,16 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     return CustomScrollView(
                       slivers: [
                         SliverToBoxAdapter(
-                          child: SizedBox(height: c.maxHeight, child: player),
+                          // The player stops short so the «Testo» card peeks at the bottom (F-710):
+                          // the cover, which takes the leftover height, shrinks in proportion.
+                          child: SizedBox(
+                            // Never shorter than the controls need (landscape, small screens): then the page scrolls.
+                            height: math.max(
+                              c.maxHeight - _lyricsPeek(c.maxHeight),
+                              _minPlayerHeight(context),
+                            ),
+                            child: player,
+                          ),
                         ),
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(
@@ -352,6 +367,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     );
   }
 }
+
+/// Height of the next card left visible under the first screen; none on a very short screen.
+double _lyricsPeek(double height) => height < 560 ? 0 : (height * 0.14).clamp(88.0, 132.0);
+
+/// What header, title, seek row, controls and bottom row need, plus the desktop volume row and an 80 dp cover.
+double _minPlayerHeight(BuildContext context) =>
+    460 + 100 * MediaQuery.textScalerOf(context).scale(1);
 
 class _Empty extends StatelessWidget {
   const _Empty({required this.onClose});

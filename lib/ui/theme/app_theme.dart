@@ -4,6 +4,7 @@ import '../../core/platform.dart';
 
 import '../../core/theme/custom_theme.dart';
 import '../../core/theme/palette.dart';
+import 'status_bar.dart';
 import 'tokens.dart';
 import '../../core/theme/cc_colors.dart';
 
@@ -135,6 +136,7 @@ ThemeData buildThemeFromColors(
     appBarTheme: AppBarTheme(
       backgroundColor: pageBackdrop ? Colors.transparent : c.bg,
       foregroundColor: c.text,
+      systemOverlayStyle: ccOverlayStyle(c),
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,

@@ -88,6 +88,10 @@ Sul telefono il dock è un blocco unico in fondo: il mini player (se suona qualc
 
 **Il pallino**: il punto d'accento in alto a destra dell'icona della scheda attiva (`_TabDot`). Salta alla nuova scheda lungo un piccolo arco; con «Riduci animazioni» la durata è zero e salta e basta. Lo stesso motivo (un punto che segue un anello) compare nel conto alla rovescia degli avvisi (`CcSnackContent`).
 
+**Barra di stato (F-701)**: `ThemedStatusBar` (`ui/theme/status_bar.dart`) avvolge l'app in `MaterialApp.builder` con un `AnnotatedRegion<SystemUiOverlayStyle>` ricavato dal tema (icone scure sui temi chiari, chiare sugli scuri), e `appBarTheme.systemOverlayStyle` dà lo stesso stile a ogni `AppBar`: un'AppBar trasparente (schermata Testo) altrimenti lo ricava dal colore e lascia dopo di sé il contrario. Nessuna schermata imposta uno stile proprio.
+
+**Player (fase 221)**: la copertina del telefono è al massimo il 36 % dell'altezza e la pagina lascia in vista il bordo della scheda «Testo» (`_lyricsPeek`, tocco o scorrimento la aprono). L'anello attorno alla copertina è solo decorazione, senza semantica né trascinamento: l'unico indicatore operativo è `SeekBar` (nodo di semantica solo sulla barra, «Posizione nel brano», valore «1:57 / 4:01»). Traccia non riprodotta `CcColors.npTrack` (testo al 60 %, ≥ 3:1) e testo secondario `npSecondary` (≥ 4,5:1), provati in `test/ui/now_playing_contrast_test.dart`. Il pulsante Ripeti annuncia lo stato («Ripeti: spenta / tutto / brano»).
+
 Sul desktop e sulle finestre larghe (`CcDims.wideBreakpoint`, 840) la shell diventa `_WideShell`: sidebar a sinistra (compatta sotto 1000 px), barra del player in basso, pannello a destra con coda, testo o info (`SidePanel`); sopra `xlBreakpoint` (1200) il pannello della coda si apre da solo e griglie e scaffali tengono più elementi.
 
 ### Righe dei brani, swipe e sfocatura (fase 119)

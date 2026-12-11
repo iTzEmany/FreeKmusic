@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform.dart';
 import '../../../data/db/app_database.dart';
+import '../../../l10n/app_localizations.dart' show AppLocalizations;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/player_providers.dart';
@@ -18,6 +19,7 @@ import '../../widgets/duration_choice_sheet.dart';
 import '../../../core/text/format_utils.dart';
 import '../../widgets/play_buttons.dart';
 import '../../widgets/quality_tag.dart';
+import '../../widgets/repeat_label.dart';
 import '../../widgets/seek_bar.dart';
 import '../../widgets/smooth_position.dart';
 import '../../widgets/speed_button.dart';
@@ -42,7 +44,7 @@ class NpSeekRow extends ConsumerStatefulWidget {
     this.accessible = false,
   });
 
-  /// True when no ring is shown: the bar then speaks to a screen reader.
+  /// True when no ring slider is shown: the bar then speaks to a screen reader.
   final bool accessible;
   final Track? track;
   final ValueListenable<Duration>? position;
@@ -84,7 +86,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
   Widget build(BuildContext context) {
     final cc = context.cc;
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: cc.textMuted,
+      color: cc.npSecondary,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final dur =
@@ -101,18 +103,19 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
                 constraints: side,
                 child: SeekTime(position: _pos, duration: dur, style: style),
               ),
-              // The ring is the one slider for a screen reader (±5 s).
+              // The Jam keeps its ring as the slider ([accessible] false); the player's bar speaks for itself (±5 s).
               Expanded(
                 child: ExcludeSemantics(
                   excluding: !widget.accessible,
-                  // Accent bar and soft knob, as in the mockup.
                   child: SliderTheme(
                     data: SliderTheme.of(context).copyWith(
                       activeTrackColor: cc.accent,
-                      inactiveTrackColor: cc.surface3,
-                      thumbColor: cc.accentSoft,
+                      inactiveTrackColor: cc.npTrack,
+                      // Divisions give the ±5 s step, not visible marks.
+                      tickMarkShape: SliderTickMarkShape.noTickMark,
+                      thumbColor: cc.text,
                       thumbShape: const RoundSliderThumbShape(
-                        enabledThumbRadius: 8,
+                        enabledThumbRadius: 10,
                       ),
                       overlayColor: cc.accent.withValues(alpha: 0.28),
                       overlayShape: const RoundSliderOverlayShape(
@@ -120,6 +123,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
                       ),
                     ),
                     child: SeekBar(
+                      semanticLabel: Localizations.of<AppLocalizations>(context, AppLocalizations)?.seekPosition,
                       position: _pos,
                       duration: dur,
                       onSeek:
@@ -229,7 +233,8 @@ class NpControls extends ConsumerWidget {
         ),
         if (!live)
           IconButton(
-            tooltip: l.repeat,
+            // The tooltip is also the screen reader label: it states the mode (F-706).
+            tooltip: repeatModeLabel(l, repeat),
             onPressed: ctrl.cycleRepeat,
             icon: Column(
               mainAxisSize: MainAxisSize.min,

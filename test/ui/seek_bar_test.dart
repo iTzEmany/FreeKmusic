@@ -9,28 +9,13 @@ import 'package:codecore/ui/widgets/seek_bar.dart';
 import 'package:codecore/ui/widgets/smooth_position.dart';
 import 'package:codecore/providers/player_streams.dart' show durationProvider;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 
 const _dur = Duration(seconds: 100);
-
-/// Semantics nodes a screen reader treats as sliders.
-int _sliders(WidgetTester tester) {
-  var n = 0;
-  void walk(SemanticsNode node) {
-    if (node.getSemanticsData().flagsCollection.isSlider) n++;
-    node.visitChildren((c) {
-      walk(c);
-      return true;
-    });
-  }
-
-  walk(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
-  return n;
-}
 
 void main() {
   group('ring and bar share the drag', () {
@@ -135,7 +120,7 @@ void main() {
   });
 
   group('one slider for a screen reader', () {
-    testWidgets('the player announces only the ring; times are 12 sp or more',
+    testWidgets('the bar is the slider (the ring is decoration); times are 12 sp or more',
         (tester) async {
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
@@ -152,8 +137,6 @@ void main() {
         matching: find.byType(Slider),
       );
       expect(bar, findsOneWidget, reason: 'the bar is drawn');
-      // Every other Slider on screen (desktop volume) plus the ring, not the bar.
-      expect(_sliders(tester), find.byType(Slider).evaluate().length);
       expect(find.bySemanticsLabel('Posizione nel brano'), findsOneWidget);
       expect(
         tester.widget<Text>(find.text('1:40')).style!.fontSize,
@@ -214,6 +197,32 @@ void main() {
       await tester.pump();
       expect(box.read(seekDragProvider), isNull);
       await g.cancel();
+    });
+  });
+
+  group('keyboard and screen reader step 5 s', () {
+    testWidgets('on a 2 h track an arrow key and a swipe move 5 s, not a share of the track', (tester) async {
+      final handle = tester.ensureSemantics();
+      final pos = ValueNotifier(const Duration(minutes: 30));
+      addTearDown(pos.dispose);
+      final seeks = <Duration>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SeekBar(position: pos, duration: const Duration(hours: 2), onSeek: seeks.add),
+            ),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(seeks, [const Duration(minutes: 30, seconds: 5)]);
+      final data = tester.getSemantics(find.byType(Slider)).getSemanticsData();
+      expect(data.increasedValue, '30:05 / 2:00:00');
+      expect(data.decreasedValue, '29:55 / 2:00:00');
+      handle.dispose();
     });
   });
 }

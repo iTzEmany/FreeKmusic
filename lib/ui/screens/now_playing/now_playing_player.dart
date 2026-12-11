@@ -51,7 +51,8 @@ class _Player extends ConsumerWidget {
           if (radio != null)
             NpLiveRow(station: radio)
           else
-            NpSeekRow(track: track, accessible: linearBar),
+            // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
+            NpSeekRow(track: track, accessible: true),
           const SizedBox(height: 8),
           NpControls(live: radio != null),
           NpBottomRow(karaoke: radio == null),
@@ -213,7 +214,9 @@ class _PlayerCover extends ConsumerWidget {
         },
         child: LayoutBuilder(
           builder: (_, c) {
-            final s = (c.biggest.shortestSide).clamp(80.0, linearBar ? 640.0 : 460.0);
+            // The phone cover is a share of the screen height, so the «Testo» card peeks on tall phones too (F-710).
+            final cap = linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.36);
+            final s = c.biggest.shortestSide.clamp(80.0, math.max(80.0, cap)).toDouble();
             const stroke = 12.0;
             final inner = RingProgress.innerSize(s, stroke: stroke);
             if (video) {
@@ -236,7 +239,6 @@ class _PlayerCover extends ConsumerWidget {
               child: RingProgress(
                 size: s,
                 stroke: stroke,
-                seekable: true,
                 live: radio != null,
                 child: Stack(
                   alignment: Alignment.center,

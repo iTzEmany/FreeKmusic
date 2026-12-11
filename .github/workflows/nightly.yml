@@ -94,7 +94,7 @@ jobs:
       - run: |
           scripts/nightly_issue.sh "Nightly: build Windows rossa" "The Windows compile failed on master: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
-  # F-501/D-1015: the suite no longer runs on a push to master, so the Windows suite runs here.
+  # F-501/D-1018: the suite no longer runs on a push to master, so the Windows suite runs here.
   test-windows:
     name: Test (Windows, master)
     runs-on: windows-latest

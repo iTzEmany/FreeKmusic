@@ -844,6 +844,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get repeat => 'Répéter';
 
   @override
+  String get repeatModeOff => 'Répéter : désactivé';
+
+  @override
+  String get repeatModeAll => 'Répéter : tout';
+
+  @override
+  String get repeatModeOne => 'Répéter : titre';
+
+  @override
   String get back => 'Retour';
 
   @override
