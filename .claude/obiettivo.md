@@ -15,7 +15,7 @@
 | Livello | Comando | Stima |
 |---|---|---|
 | mirata | `flutter test <file…>` | 2m |
-| copertura (coverage: test mirati che scrivono lcov, per `~/.claude/scripts/risk-map.sh`; in prova dal 2026-11-27) | `flutter test --coverage --coverage-path build/coverage/lcov.info <file…>` → `build/coverage/lcov.info` | 3m |
+| copertura (coverage: test mirati che scrivono lcov, per `~/.claude/scripts/risk-map.sh`) | `bash scripts/coverage.sh <file…>` (= `flutter test --coverage --coverage-path build/coverage/lcov.info`; stampa il percorso e il rapporto per cartella) → `build/coverage/lcov.info` | 3m |
 | statica veloce | `flutter analyze` | 2m |
 | codice generato | `dart run build_runner build --delete-conflicting-outputs` (solo tabelle drift) · `flutter gen-l10n` (ARB) | 4m · 1m |
 | suite completa (CI; in locale solo se chiesta) | `flutter test` | 6m |

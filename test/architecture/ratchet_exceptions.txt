@@ -50,7 +50,6 @@ test-fixed-wait test/providers/visible_episodes_test.dart 1
 test-fixed-wait test/services/android/incoming_files_test.dart 6
 test-fixed-wait test/services/audio/just_audio_backend_test.dart 1
 test-fixed-wait test/services/audio/online_playback_test.dart 1
-test-fixed-wait test/services/audio/resume_on_connect_test.dart 10
 test-fixed-wait test/services/audio/speaker_monitor_test.dart 2
 test-fixed-wait test/services/desktop/json_file_store_test.dart 1
 test-fixed-wait test/services/karaoke/separation_service_test.dart 3

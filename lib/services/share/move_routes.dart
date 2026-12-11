@@ -88,6 +88,7 @@ class MoveServer {
     required this.flavor,
     required this.schemaVersion,
     MoveTokens? tokens,
+    this.confirmTimeout = kMoveConfirmTimeout,
   }) : tokens = tokens ?? MoveTokens();
 
   final bool Function(String fp) isTrusted, isMine;
@@ -104,6 +105,9 @@ class MoveServer {
   final String appVersion, flavor;
   final int schemaVersion;
   final MoveTokens tokens;
+
+  /// How long [confirm] may take before the answer is «no» (a seam so tests do not wait 3 minutes).
+  final Duration confirmTimeout;
 
   /// Called when a started move ends (new side done, cancelled, failed, or the node going down).
   void Function()? onEnded;
@@ -174,7 +178,7 @@ class MoveServer {
       _asking = true;
       final bool ok;
       try {
-        ok = resume || await confirm(nameOf(fp)).timeout(kMoveConfirmTimeout, onTimeout: () => false);
+        ok = resume || await confirm(nameOf(fp)).timeout(confirmTimeout, onTimeout: () => false);
       } catch (e, st) {
         AppLog.w('move: the question failed', e, st);
         return _json(500, {'error': 'failed'});
