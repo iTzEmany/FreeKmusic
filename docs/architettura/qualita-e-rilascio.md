@@ -12,7 +12,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 |---|---|
 | `test/core`, `test/data`, `test/services`, `test/providers` | Test di logica: utilità, DB drift, servizi, provider. |
 | `test/jam` | Jam locale, della cassa e a distanza (cifratura inclusa). |
-| `test/ui`, `test/theme` | Test di widget e di convenzione (`architecture_test.dart`, `no_stray_colors_test.dart`, `no_separator_literals_test.dart`). |
+| `test/ui`, `test/theme` | Test di widget e di convenzione (`architecture_test.dart`, `no_stray_colors_test.dart`, `no_stray_dims_test.dart`, `no_separator_literals_test.dart`). |
 | `test/l10n` | `arb_test.dart`: le sei lingue hanno le stesse chiavi. |
 | `test/goldens` | `*_golden_test.dart`, PNG di riferimento, `tolerant_comparator.dart`. |
 | `test/live` | Prove contro la rete vera, attive solo con `CODECORE_LIVE=1`. |
@@ -23,7 +23,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 
 | Script | Uso |
 |---|---|
-| `guardie.sh` | Test di convenzione veloci (arb, separatori, architettura, colori) più i golden se il ramo tocca `lib/ui`. Gira come hook pre-push. |
+| `guardie.sh` | Test di convenzione veloci (arb, separatori, architettura, colori, misure) più i golden se il ramo tocca `lib/ui`. Gira come hook pre-push. |
 | `integration.sh` | Lancia `app_flow`, `playback`, `playlist`, `import`, `perf` (usato dalla CI su emulatore). |
 | `perf_device.py` | Costruisce un'app `.perf` e misura i frame sul telefono. Opzioni: `--label`, `--real`, `--only`, `--playback`, `--no-build`, `--apk`, `--no-push`, `--runs`. |
 | `perf_library.py` | Rigenera `build/perf_library` (libreria di prova per `perf_device.py`). |
