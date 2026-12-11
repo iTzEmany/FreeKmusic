@@ -1,5 +1,6 @@
 // TalkBack labels fixed after the phone round of phase 83 (D-381): one node per
 // control, each with its own name.
+import 'dart:io';
 import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -7,6 +8,7 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/ui/screens/activity/offline_section.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
+import 'package:codecore/ui/screens/settings/advanced_section.dart';
 import 'package:codecore/ui/screens/settings/offline_tiles.dart';
 import 'package:codecore/ui/screens/settings/resume_devices_tiles.dart';
 import 'package:codecore/ui/widgets/offline_choice.dart';
@@ -589,6 +591,46 @@ void main() {
       }
       await h.dispose(t);
     });
+  });
+  // 222.4 (F-705): a text field TalkBack can name before anything is typed. Flutter reads labelText or
+  // hintText (probed: both reach the node label, empty or filled); a bare field, or one with only a
+  // prefix icon, has nothing, so it needs an enclosing Semantics(label).
+  test('every TextField in lib has a labelText, a hintText or a Semantics label', () {
+    final call = RegExp(r'\b(TextField|TextFormField)\(');
+    final bare = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!f.path.endsWith('.dart')) continue;
+      final src = f.readAsStringSync();
+      for (final m in call.allMatches(src)) {
+        var depth = 0, i = m.end - 1;
+        do {
+          if (src[i] == '(') depth++;
+          if (src[i] == ')') depth--;
+          i++;
+        } while (depth > 0 && i < src.length);
+        final body = src.substring(m.start, i);
+        final before = src.substring((m.start - 160).clamp(0, m.start), m.start);
+        final named = body.contains('labelText:') ||
+            body.contains('hintText:') ||
+            RegExp(r'Semantics\(\s*(\n\s*)?label:').hasMatch(before);
+        if (!named) bare.add('${f.path}:${src.substring(0, m.start).split('\n').length}');
+      }
+    }
+    expect(bare, isEmpty, reason: 'text fields without a name for assistive tech');
+  });
+
+  testWidgets('«Avanzate» sliders say the value the label says (F-1406), not their place in the range', (tester) async {
+    phone(tester);
+    final h = await Harness.create(tester, tracks: 0);
+    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: AdvancedSettingsTiles())));
+    final sliders = find.semantics.byAction(SemanticsAction.increase);
+    expect(sliders, findsNWidgets(2));
+    for (var i = 0; i < 2; i++) {
+      final title = tester.widget<Text>(find.descendant(of: find.byType(ListTile).at(i), matching: find.byType(Text)).first).data!;
+      final shown = RegExp(r'(\d+%)$').firstMatch(title)!.group(1);
+      expect(sliders.evaluate().elementAt(i).value, shown);
+    }
+    await h.dispose(tester);
   });
 }
 

@@ -42,6 +42,7 @@ class _StreamCacheTileState extends ConsumerState<StreamCacheTile> {
           max: _maxMb.toDouble(),
           divisions: (_maxMb - _minMb) ~/ _stepMb,
           label: formatBytes(shown.round() * 1024 * 1024, locale),
+          semanticFormatterCallback: (v) => formatBytes(v.round() * 1024 * 1024, locale),
           onChanged: (v) => setState(() => _drag = v),
           onChangeEnd: (v) {
             setState(() => _drag = null);

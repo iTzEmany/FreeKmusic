@@ -36,6 +36,8 @@ class AdvancedSettingsTiles extends ConsumerWidget {
                 min: min,
                 max: max,
                 divisions: 68,
+                // The real value, not the position in 0.30-0.98 (F-1406).
+                semanticFormatterCallback: (v) => '${(v * 100).round()}%',
                 onChanged: onChanged,
               ),
             ],
