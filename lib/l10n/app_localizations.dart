@@ -5125,6 +5125,12 @@ abstract class AppLocalizations {
   /// **'Ricerca duplicati: {done} di {total}'**
   String activityCleanup(int done, int total);
 
+  /// No description provided for @hiddenExcludedNote.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{escluso 1 nascosto} other{esclusi {count} nascosti}}'**
+  String hiddenExcludedNote(int count);
+
   /// No description provided for @hiddenTracksTitle.
   ///
   /// In it, this message translates to:

@@ -1978,6 +1978,14 @@
       }
     }
   },
+  "hiddenExcludedNote": "{count, plural, one{escluso 1 nascosto} other{esclusi {count} nascosti}}",
+  "@hiddenExcludedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hiddenTracksTitle": "Brani nascosti",
   "hiddenTracksCount": "Brani nascosti ({count})",
   "@hiddenTracksCount": {

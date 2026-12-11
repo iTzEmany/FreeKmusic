@@ -3154,6 +3154,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String hiddenExcludedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'esclusi $count nascosti',
+      one: 'escluso 1 nascosto',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get hiddenTracksTitle => 'Brani nascosti';
 
   @override
