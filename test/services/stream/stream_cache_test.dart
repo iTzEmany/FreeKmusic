@@ -114,6 +114,23 @@ void main() {
     expect(files().length, 1);
   });
 
+  test('218 F-1332: concurrent puts of other keys over the limit trim to it and leave the index true', () async {
+    final c = small(limit: 1000);
+    await c.open();
+    final keys = [for (var i = 0; i < 6; i++) 'c:$i'];
+    final futures = [for (final k in keys) c.put(k, bytesPart('m4a', 400))];
+    final put = await Future.wait(futures);
+    expect(put, hasLength(keys.length));
+    final onDisk = files();
+    expect(onDisk.fold<int>(0, (s, f) => s + f.lengthSync()), lessThanOrEqualTo(1000));
+    expect(c.usedBytes, lessThanOrEqualTo(1000));
+    // The index agrees with the folder for every key: no ghost entry, no orphan file.
+    for (final k in keys) {
+      final f = await c.fileFor(k);
+      expect(f != null, onDisk.any((d) => d.path == p.join(dir.path, '${streamFileName(k)}.m4a')), reason: k);
+    }
+  });
+
   test('P3 same key and extension, other size: the new file wins', () async {
     final c = small();
     await c.open();

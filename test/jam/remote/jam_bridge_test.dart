@@ -166,6 +166,25 @@ void main() {
     });
   });
 
+  test('218 F-1332: an hour with every broker down keeps one retry timer, and the link is up again after', () {
+    fakeAsync((t) {
+      setUp_();
+      bridge.start();
+      t.flushMicrotasks();
+      net[a].goDown();
+      net[b].goDown();
+      t.elapse(const Duration(hours: 1));
+      expect(bridge.status, JamBridgeStatus.unreachable);
+      expect(t.nonPeriodicTimerCount + t.periodicTimerCount, lessThanOrEqualTo(2), reason: 'retries must not pile up');
+      net[a].comeBack();
+      net[b].comeBack();
+      t.elapse(const Duration(minutes: 2));
+      expect(bridge.status, JamBridgeStatus.up);
+      bridge.dispose();
+      t.flushMicrotasks();
+    });
+  });
+
   test('when the broker comes back, the subscriptions are redone and retained messages arrive', () {
     fakeAsync((t) {
       setUp_();
