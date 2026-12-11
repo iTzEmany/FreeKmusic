@@ -23,6 +23,7 @@ import 'package:codecore/services/online/ytdlp/download_index.dart'
     show DownloadIndex;
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/track_actions.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/providers/preview_providers.dart';
@@ -382,8 +383,8 @@ void main() {
     final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
     expect((tiles.last.title as Text).data, 'Elimina dal dispositivo');
     Color? red(ListTile x) => (x.title as Text).style?.color;
-    expect(red(tiles.last), CcColors.notte.error);
-    expect(tiles.where((x) => red(x) == CcColors.notte.error), hasLength(1));
+    expect(red(tiles.last), CcColors.notte.danger);
+    expect(tiles.where((x) => red(x) == CcColors.notte.danger), hasLength(1));
     await h.dispose(tester);
   });
 

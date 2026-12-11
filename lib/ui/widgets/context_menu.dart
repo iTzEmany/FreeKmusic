@@ -57,14 +57,14 @@ Future<void> showContextMenu(
                   Icon(
                     a.icon,
                     size: 18,
-                    color: a.destructive ? cc.error : cc.textMuted,
+                    color: a.destructive ? cc.danger : cc.textMuted,
                   ),
                   const SizedBox(width: CcDims.gap12),
                   Expanded(
                     child: Text(
                       a.label,
                       style: style?.copyWith(
-                        color: a.destructive ? cc.error : null,
+                        color: a.destructive ? cc.danger : null,
                       ),
                     ),
                   ),

@@ -168,13 +168,13 @@ Future<T?> showCcActionSheet<T>({
                               autofocus: i == 0 && j == 0,
                               leading: Icon(
                                 a.icon,
-                                color: a.destructive ? cc.error : null,
+                                color: a.destructive ? cc.danger : null,
                               ),
                               title: Text(
                                 a.label,
                                 semanticsLabel: a.semanticsLabel,
                                 style: a.destructive
-                                    ? TextStyle(color: cc.error)
+                                    ? TextStyle(color: cc.danger)
                                     : null,
                               ),
                               trailing: a.selected

@@ -167,8 +167,8 @@ class DaylistExtraTiles extends ConsumerWidget {
               ShellNav.open<void>(context, const DaylistMoodTableScreen()),
         ),
         ListTile(
-          leading: Icon(Icons.restart_alt_rounded, color: cc.error),
-          title: Text(l.daylistResetAll, style: TextStyle(color: cc.error)),
+          leading: Icon(Icons.restart_alt_rounded, color: cc.danger),
+          title: Text(l.daylistResetAll, style: TextStyle(color: cc.danger)),
           onTap: () async {
             final ok = await showConfirm(
               context,
