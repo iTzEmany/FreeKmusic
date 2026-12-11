@@ -154,7 +154,7 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
           ],
         ),
         _field(_genre, l.fieldGenre),
-        if (!ref.watch(settingsProvider).writeTagsToFiles)
+        if (!ref.watch(settingsProvider.select((s) => s.writeTagsToFiles)))
           Align(
             alignment: Alignment.centerLeft,
             child: Text(

@@ -33,6 +33,19 @@ double _textWidth(WidgetTester t) => t.getSize(find.byType(Text)).width;
 double _x(WidgetTester t) => t.getTopLeft(find.byType(Text)).dx;
 
 void main() {
+  testWidgets('cycles: scrolls the given times, then no ticker and back at the start', (t) async {
+    await t.pumpWidget(MaterialApp(
+      home: Scaffold(body: Center(child: SizedBox(width: 100, child: MarqueeText(_long, cycles: 2)))),
+    ));
+    await t.pump(const Duration(seconds: 3));
+    expect(t.binding.transientCallbackCount, greaterThan(0));
+    // One pass ends per pump of a long step.
+    for (var i = 0; i < 3; i++) {
+      await t.pump(const Duration(minutes: 1));
+    }
+    expect(t.binding.transientCallbackCount, 0);
+  });
+
   testWidgets('a short title stays still', (t) async {
     await t.pumpWidget(_host(text: 'Hi'));
     expect(t.hasRunningAnimations, isFalse);

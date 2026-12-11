@@ -86,7 +86,7 @@ class TagTracksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tracks = ref.watch(tagTracksProvider(name)).value ?? const <Track>[];
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
     final key = SelectionKey.tagOf(name);
     final selection = RowSelection(

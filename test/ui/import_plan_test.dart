@@ -79,4 +79,42 @@ void main() {
     expect(chosen!.videoId, 'b');
     await h.dispose(tester);
   });
+
+  testWidgets('plan screen builds only the visible rows of 5000 (F-401)',
+      (tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    late int iid;
+    await tester.runAsync(() async {
+      final pid = await PlaylistRepository(h.db).create('Big');
+      iid = await ImportRepository(h.db).create(
+        playlistId: pid,
+        sourceName: 'Big',
+        planFirst: true,
+        rows: [
+          for (var n = 0; n < 5000; n++)
+            ImportRow(
+                index: n, title: 'Song $n', artists: const ['Band'], durationMs: 200000),
+        ],
+        presets: {
+          for (var n = 0; n < 5000; n++)
+            n: (videoId: 'a', candidates: _candidates, score: 0.95),
+        },
+      );
+      await h.db.customStatement(
+          'UPDATE playlist_import_items SET status = ${ImportItemStatus.planned.index}');
+      await ImportRepository(h.db).setStatus(iid, ImportStatus.paused);
+    });
+    await h.pump(tester, ImportPlanScreen(importId: iid), extraOverrides: [
+      downloadIndexProvider.overrideWith((ref) async => DownloadIndex(
+          DownloadIndex.defaultFile(h.coversDir.path))),
+    ]);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(Checkbox), findsWidgets);
+    expect(find.byType(Checkbox).evaluate().length, lessThan(40));
+    await h.dispose(tester);
+  });
 }

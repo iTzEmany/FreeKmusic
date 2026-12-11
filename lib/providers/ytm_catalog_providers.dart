@@ -34,7 +34,7 @@ final ytmCatalogProvider = Provider<YtmCatalog>((ref) => YtmCatalog(
 
 /// The `hl` YouTube Music is asked for: the app language when supported.
 final ytmLanguageProvider =
-    Provider<String>((ref) => ytmLanguage(ref.watch(settingsProvider).language));
+    Provider<String>((ref) => ytmLanguage(ref.watch(settingsProvider.select((s) => s.language))));
 
 /// Resolves a credited name to a library page, an online page or a choice.
 final artistLinkResolverProvider = Provider<ArtistLinkResolver>((ref) =>

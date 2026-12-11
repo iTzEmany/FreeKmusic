@@ -82,20 +82,22 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
                       ),
                     ),
                     Expanded(
-                      child: ListView(
-                        children: [
-                          for (final it in planned)
-                            _PlanTile(
-                              importId,
-                              it,
-                              selected: !_off.contains(it.rowIndex),
-                              onSelected: (v) => setState(
-                                () => v
-                                    ? _off.remove(it.rowIndex)
-                                    : _off.add(it.rowIndex),
-                              ),
+                      child: ListView.builder(
+                        itemCount: planned.length,
+                        itemBuilder: (_, n) {
+                          final it = planned[n];
+                          return _PlanTile(
+                            key: ValueKey('plan-tile-${it.rowIndex}'),
+                            importId,
+                            it,
+                            selected: !_off.contains(it.rowIndex),
+                            onSelected: (v) => setState(
+                              () => v
+                                  ? _off.remove(it.rowIndex)
+                                  : _off.add(it.rowIndex),
                             ),
-                        ],
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -137,6 +139,7 @@ class _PlanTile extends ConsumerWidget {
     this.it, {
     required this.selected,
     required this.onSelected,
+    super.key,
   });
 
   final int importId;

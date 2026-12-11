@@ -80,7 +80,7 @@ class AlbumDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final tracks = ref.watch(albumTracksProvider(album.albumKey));
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final name = album.title ?? l.unknownAlbum;
     final playCtx = PlayContext(PlayContextKind.album, name);
     final list = tracks.value ?? const <Track>[];

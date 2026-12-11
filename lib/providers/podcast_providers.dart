@@ -28,6 +28,7 @@ import 'player_streams.dart' show audioHandlerProvider;
 import 'smart_search_providers.dart' show sourceCooldownProvider;
 import 'startup_providers.dart' show startupSettledProvider;
 import 'youtube_providers.dart';
+import 'cache_for.dart';
 
 final podcastRepositoryProvider = Provider<PodcastRepository>(
   (ref) => PodcastRepository(ref.watch(databaseProvider)),
@@ -89,19 +90,24 @@ final podcastsProvider = StreamProvider<List<PodcastSummary>>(
   (ref) => ref.watch(podcastRepositoryProvider).watchPodcasts(),
 );
 
-final podcastProvider = StreamProvider.family<Podcast?, int>(
-  (ref, id) => ref.watch(podcastRepositoryProvider).watchById(id),
-);
+final podcastProvider = StreamProvider.autoDispose.family<Podcast?, int>(
+  (ref, id) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(podcastRepositoryProvider).watchById(id);
+  });
 
 /// The podcast saved under [feedUrl] (followed or only played from a preview), if any.
-final savedPodcastProvider = StreamProvider.family<Podcast?, String>(
-  (ref, feedUrl) =>
-      ref.watch(podcastRepositoryProvider).watchByFeedUrl(feedUrl),
-);
+final savedPodcastProvider = StreamProvider.autoDispose.family<Podcast?, String>(
+  (ref, feedUrl) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(podcastRepositoryProvider).watchByFeedUrl(feedUrl);
+  });
 
-final podcastEpisodesProvider = StreamProvider.family<List<EpisodeRow>, int>(
-  (ref, id) => ref.watch(podcastRepositoryProvider).watchEpisodes(id),
-);
+final podcastEpisodesProvider = StreamProvider.autoDispose.family<List<EpisodeRow>, int>(
+  (ref, id) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(podcastRepositoryProvider).watchEpisodes(id);
+  });
 
 /// A show read in memory, not saved: where it comes from and what its feed says.
 class PodcastPreview {

@@ -47,7 +47,7 @@ class ArtistDetailScreen extends ConsumerWidget {
     final l = context.l10n;
     final albums = ref.watch(artistAlbumsProvider(artist.key));
     final tracks = ref.watch(artistTracksProvider(artist.key));
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
     final name = artist.name ?? l.unknownArtist;
     final playCtx = PlayContext(PlayContextKind.artist, name);
@@ -185,7 +185,7 @@ class _CreditedSection extends ConsumerWidget {
       if (!own.contains(c.track.id)) (byRole[c.role] ??= []).add(c.track);
     }
     if (byRole.isEmpty) return const SliverToBoxAdapter();
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final extent = trackRowExtentOf(context, compact);
     final ctrl = ref.read(playerControllerProvider);
     return SliverMainAxisGroup(

@@ -21,7 +21,7 @@ import 'core/app_log.dart';
 import 'core/constants.dart' show kEnableYoutube;
 import 'core/fire_and_log.dart';
 import 'core/global_error_handler.dart';
-import 'core/memory_budget.dart';
+import 'services/memory/image_cache_cap.dart';
 import 'core/native_licenses.dart';
 import 'core/paths.dart';
 import 'core/startup.dart';
@@ -195,18 +195,9 @@ Future<void> main(List<String> args) async {
     Directory(await coversDir()),
     thumbnails: encodeCoverThumbnail,
   );
-  if (Platform.isAndroid) {
-    unawaited(() async {
-      try {
-        final total = memTotalKb(await File('/proc/meminfo').readAsString());
-        PaintingBinding.instance.imageCache.maximumSizeBytes = imageCacheBytes(
-          total,
-        );
-      } on FileSystemException catch (e) {
-        AppLog.d('meminfo unreadable', e);
-      }
-    }());
-  }
+  unawaited(
+    applyImageCacheCap(PaintingBinding.instance.imageCache, android: Platform.isAndroid),
+  );
   final errors = StreamController<PlaybackFailure>.broadcast();
   // The one yt-dlp service of the app: the UI (through the provider) and the
   // player (direct addresses of online entries) share it.

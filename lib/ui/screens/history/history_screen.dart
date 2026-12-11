@@ -92,7 +92,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final l = context.l10n;
     final history = ref.watch(historyProvider(_limit));
     final on = ref.watch(settingsProvider.select((s) => s.recordHistory));
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
     final extent = trackRowExtentOf(context, compact);
     final locale = Localizations.localeOf(context).toString();

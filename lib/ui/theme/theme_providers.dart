@@ -8,10 +8,10 @@ import '../../providers/custom_themes_providers.dart';
 
 /// The colours in use: the theme setting, its accent and the user's themes.
 final themeColorsProvider = Provider<CcColors>((ref) {
-  final s = ref.watch(settingsProvider);
+  final (theme, accent) = ref.watch(settingsProvider.select((s) => (s.theme, s.accent)));
   return resolveColors(
-    s.theme,
-    s.accent,
+    theme,
+    accent,
     ref.watch(customThemesProvider),
     ref.watch(platformBrightnessProvider),
   );
@@ -39,7 +39,7 @@ final platformBrightnessProvider =
 
 /// The background of the theme in use (plain when it is not one of the user's).
 final themeBackgroundProvider = Provider<ThemeBackground>((ref) {
-  final id = customThemeIdOf(ref.watch(settingsProvider).theme);
+  final id = customThemeIdOf(ref.watch(settingsProvider.select((s) => s.theme)));
   if (id == null) return const ThemeBackground();
   return ref.watch(customThemesProvider).byId(id)?.background ?? const ThemeBackground();
 });

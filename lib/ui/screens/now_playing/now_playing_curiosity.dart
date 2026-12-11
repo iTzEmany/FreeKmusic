@@ -73,7 +73,7 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final style = theme.bodyLarge;
-    final appLang = ref.watch(settingsProvider).language;
+    final appLang = ref.watch(settingsProvider.select((s) => s.language));
     final from = widget.lang;
     final canTranslate =
         ref.watch(lyricsTranslatorProvider) != null &&

@@ -150,3 +150,26 @@ Comando: `flutter build apk --release --analyze-size --target-platform android-a
 | `assets/` (flutter_assets 735 KB, modelli ML Kit 860 KB) | 1,6 MB |
 
 Cosa pesa: quasi tutto è nativo (≈ 89 MB su 97-102 MB dell'APK arm64), gli asset e il Dart sono marginali. Azioni a costo basso (solo note, nessuna applicata): (1) verificare con `--analyze-size` per ABI se ffmpeg di youtubedl-android può diventare un download opzionale (stima 20-30 MB, da misurare); (2) `ndk.abiFilters` per togliere x86_64 dall'APK universale, senza effetto sugli APK per ABI; (3) `package:pointycastle` (894 KB) e `archive` (741 KB) sono i soli pacchetti Dart sopra mezzo MB oltre ai framework.
+
+## Dopo UI (fase 224, Redmi, 2026-12-11)
+
+Il Mi A3 non c'è più: base rifatta sul Redmi Note 9 Pro `8bbad1cd` (Android 10, MIUI) lo stesso giorno, con la stessa libreria di prova (3000 brani, 300 album). Comando: `PERF_UNLOCK="$HOME/.claude/scripts/device.sh unlock 8bbad1cd" python3 scripts/perf_device.py 8bbad1cd --label <etichetta> --runs 5` (il primo giro compila e copia la libreria, gli altri con `--no-build --no-push`). Base: master `3680bb60` (`rbase`, `rbase2`, `rbase3`); dopo: ramo della fase 224 (`rafter*`); dopo la correzione della griglia (`rfix*`, solo i due scenari peggiorati). Mediana di 3 giri per colonna. Lo script riporta p90 e p99 (non p95). Output grezzi in `build/perf/` (fuori dal repo).
+
+| Misura | base | dopo |
+|---|---|---|
+| Avvio a freddo (mediana) | 792 ms | 791 ms |
+| PSS totale | 287 MB | 293 MB (+2,1 %) |
+| Scansione (1 giro) | 25,1 s | 26,9 s |
+
+| Scenario (raster p90/p99 ms · frame > 16,7 ms) | base | dopo |
+|---|---|---|
+| Album | 12,8/18,4 · 2,4 % | 11,7/13,5 · 0,6 % |
+| Lente Libreria | 13,1/15,6 · 0,4 % | 5,3/7,0 · 0,0 % |
+| Scroll Tutti i brani | 8,7/12,5 · 2,5 % | 5,6/9,0 · 1,5 % |
+| Tutti i brani | 5,8/10,5 · 9,4 % | 5,9/9,4 · 10,7 % |
+| Cambio scheda | 6,5/12,4 · 2,6 % | 5,9/11,4 · 2,4 % |
+| Apri album | 7,8/16,0 · 1,8 % | 10,8/17,3 · 2,2 % |
+| Scroll Libreria (`rfix`) | 7,2/10,4 · 0,8 % | 5,7/11,1 · 0,6 % |
+| Ricerca «notte» (`rfix`) | 8,2/12,7 · 0,8 % | 6,4/11,5 · 0,6 % |
+
+Il primo «dopo» aveva Scroll Libreria a 15,9/20,5 ms · 6,3 %: il `scrollCacheExtent` di 600 dp sulla griglia faceva decodificare in anticipo le copertine a piena risoluzione (celle più larghe di `coverThumbSide`). Tolto, la griglia torna sotto la base. Non misurato: RSS sul computer (`integration_test/perf_test.dart` sotto `xvfb-run`).
