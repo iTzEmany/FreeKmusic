@@ -120,7 +120,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
     // Rows of a search keep the place they have in the whole list.
     int whole(Track t) => tracks.indexWhere((x) => x.id == t.id);
     if (p == null) return const Scaffold();
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     // `su:<id>` shows the device name; a device never synced gives no tracks, and the page says why.
     final trusted = ref.watch(trustedDevicesProvider);
     final inventories = {for (final d in ref.watch(deviceInventoriesProvider).value ?? const []) d.deviceId: d};

@@ -10,7 +10,7 @@ final tagsProvider = StreamProvider<List<TagSummary>>(
 );
 
 /// The tracks that carry the tag named [name] (the rule `tag:name`).
-final tagTracksProvider = StreamProvider.family<List<Track>, String>(
+final tagTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
   (ref, name) => ref
       .watch(trackRepositoryProvider)
       .watchByRules(RuleContains(RuleField.tag, name)),

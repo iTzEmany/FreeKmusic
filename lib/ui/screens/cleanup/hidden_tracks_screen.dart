@@ -40,7 +40,7 @@ class HiddenTracksScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final tracks = ref.watch(hiddenTracksProvider).value ?? const [];
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final picked = ref.watch(selectionProvider(_key));
     final selection = RowSelection(
       listKey: _key,

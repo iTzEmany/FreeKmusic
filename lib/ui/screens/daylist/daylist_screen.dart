@@ -48,7 +48,7 @@ class DaylistScreen extends ConsumerWidget {
     final actions = ref.read(daylistActionsProvider);
     // A wide window lists the own songs as the table does (Ctrl / Shift + click pick them);
     // the order is the daylist's own, so the headers do not sort.
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final own = <Track>[
       for (final i in d?.result.items ?? const <DaylistItem>[]) ?i.track,
     ];

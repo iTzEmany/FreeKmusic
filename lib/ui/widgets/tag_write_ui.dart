@@ -43,8 +43,9 @@ class AlsoInFileTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(settingsProvider);
-    if (!s.writeTagsToFiles) return const SizedBox.shrink();
+    final writeTags = ref.watch(settingsProvider.select((s) => s.writeTagsToFiles));
+    final alsoInFile = ref.watch(settingsProvider.select((s) => s.tagsAlsoInFile));
+    if (!writeTags) return const SizedBox.shrink();
     final l = context.l10n;
     final why = path == null
         ? null
@@ -63,7 +64,7 @@ class AlsoInFileTile extends ConsumerWidget {
       controlAffinity: ListTileControlAffinity.leading,
       title: Text(l.tagsAlsoInFile),
       subtitle: blocked == null ? null : Text(blocked),
-      value: blocked == null && s.tagsAlsoInFile,
+      value: blocked == null && alsoInFile,
       onChanged: blocked == null
           ? (v) => ref
                 .read(settingsProvider.notifier)

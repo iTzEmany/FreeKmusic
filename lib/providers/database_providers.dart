@@ -90,7 +90,7 @@ final importRepositoryProvider = Provider<ImportRepository>(
   (ref) => ImportRepository(ref.watch(databaseProvider)),
 );
 
-final playlistTracksProvider = StreamProvider.family<List<Track>, int>(
+final playlistTracksProvider = StreamProvider.autoDispose.family<List<Track>, int>(
   (ref, id) => ref.watch(playlistRepositoryProvider).watchTracks(id),
 );
 

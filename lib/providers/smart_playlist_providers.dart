@@ -18,12 +18,13 @@ final smartPlaylistsProvider = StreamProvider<List<SmartPlaylist>>((ref) {
   ]);
 });
 
-final smartPlaylistProvider = StreamProvider.family<SmartPlaylist?, int>(
+final smartPlaylistProvider = StreamProvider.autoDispose.family<SmartPlaylist?, int>(
   (ref, id) => ref.watch(smartPlaylistRepositoryProvider).watch(id),
 );
 
 /// The tracks of smart playlist [id], recomputed when its rules or the library
 /// change.
+// Not autoDispose: read once through `.future` outside widgets (offline, menu).
 final smartTracksProvider = StreamProvider.family<List<Track>, int>((ref, id) {
   final p = ref.watch(smartPlaylistProvider(id)).value;
   if (p == null) return const Stream.empty();

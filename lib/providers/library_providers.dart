@@ -385,7 +385,7 @@ final artistsProvider = StreamProvider<List<ArtistSummary>>(
   (ref) => ref.watch(libraryQueriesProvider).watchArtists(),
 );
 
-final albumTracksProvider = StreamProvider.family<List<Track>, String>(
+final albumTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
   (ref, albumKey) =>
       ref.watch(libraryQueriesProvider).watchAlbumTracks(albumKey),
 );
@@ -402,7 +402,7 @@ final genresProvider = StreamProvider<List<GenreSummary>>(
   (ref) => ref.watch(libraryQueriesProvider).watchGenres(),
 );
 
-final genreTracksProvider = StreamProvider.family<List<Track>, String>(
+final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
   (ref, genre) => ref.watch(libraryQueriesProvider).watchGenreTracks(genre),
 );
 
@@ -489,11 +489,11 @@ final resumableTracksProvider = StreamProvider.autoDispose<List<Track>>(
   (ref) => ref.watch(trackRepositoryProvider).watchResumable(),
 );
 
-final artistTracksProvider = StreamProvider.family<List<Track>, String>(
+final artistTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
   (ref, key) => ref.watch(libraryQueriesProvider).watchArtistTracks(key),
 );
 
-final artistAlbumsProvider = StreamProvider.family<List<AlbumSummary>, String>(
+final artistAlbumsProvider = StreamProvider.autoDispose.family<List<AlbumSummary>, String>(
   (ref, key) => ref.watch(libraryQueriesProvider).watchArtistAlbums(key),
 );
 

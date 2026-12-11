@@ -89,17 +89,17 @@ final podcastsProvider = StreamProvider<List<PodcastSummary>>(
   (ref) => ref.watch(podcastRepositoryProvider).watchPodcasts(),
 );
 
-final podcastProvider = StreamProvider.family<Podcast?, int>(
+final podcastProvider = StreamProvider.autoDispose.family<Podcast?, int>(
   (ref, id) => ref.watch(podcastRepositoryProvider).watchById(id),
 );
 
 /// The podcast saved under [feedUrl] (followed or only played from a preview), if any.
-final savedPodcastProvider = StreamProvider.family<Podcast?, String>(
+final savedPodcastProvider = StreamProvider.autoDispose.family<Podcast?, String>(
   (ref, feedUrl) =>
       ref.watch(podcastRepositoryProvider).watchByFeedUrl(feedUrl),
 );
 
-final podcastEpisodesProvider = StreamProvider.family<List<EpisodeRow>, int>(
+final podcastEpisodesProvider = StreamProvider.autoDispose.family<List<EpisodeRow>, int>(
   (ref, id) => ref.watch(podcastRepositoryProvider).watchEpisodes(id),
 );
 
