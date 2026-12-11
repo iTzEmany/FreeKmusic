@@ -9,7 +9,7 @@ Decisioni: D-876 «Refactor «audit-completo»: scelte senza alternative vere» 
 Codice: `test/services/share/move_routes_test.dart:447` (`skip`), `test/providers/continue_controller_test.dart`, `services/audio/resume_on_connect_test.dart`, `providers/karaoke_auto_test.dart`, `providers/enrich_completer_providers_test.dart`, `ui/online_playlist_screen_test.dart`, `services/online/download_test.dart`, `ui/track_actions_test.dart`, `ui/app_shell_test.dart`, `.claude/obiettivo.md`/`pilot.md` (riga coverage). Area: `../architettura/qualita-e-rilascio.md`.
 
 ## Task
-- [ ] 218.1 Il test saltato e i dieci con più `Future.delayed` (F-505, F-503)
+- [x] 218.1 Il test saltato e i dieci con più `Future.delayed` (F-505, F-503)
   - File: `move_routes_test.dart:447` (timeout di conferma iniettato o `fakeAsync`: il rifiuto di default allo scadere gira in ms), i 10 file elencati in `rete.md` §6.
   - Passi: 1) per ognuno prima verificare quanti `.delayed` sono orologio reale e non futuro finto; 2) un file per commit; 3) `flutter test <file>` 3 volte.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/services/share/move_routes_test.dart test/providers/continue_controller_test.dart test/services/audio/resume_on_connect_test.dart test/providers/karaoke_auto_test.dart test/providers/enrich_completer_providers_test.dart test/ui/online_playlist_screen_test.dart test/services/online/download_test.dart` + `flutter analyze`

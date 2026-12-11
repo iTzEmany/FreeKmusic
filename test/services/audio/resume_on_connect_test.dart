@@ -2,202 +2,214 @@ import 'dart:async';
 
 import 'package:codecore/services/audio/bluetooth_outputs.dart';
 import 'package:codecore/services/audio/resume_on_connect.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+Duration ms(int n) => Duration(milliseconds: n);
 
 void main() {
   late StreamController<BluetoothOutput> events;
   late int plays;
   var active = true, busy = false, ready = true;
   var chosen = {'AA'}, throwOnPlay = false;
+  final start = DateTime(2026, 12, 11);
 
-  ResumeOnConnect make({Duration timeout = const Duration(milliseconds: 40)}) =>
-      ResumeOnConnect(
-        connected: events.stream,
-        chosen: () => chosen,
-        bluetoothActive: () async => active,
-        busy: () => busy,
-        queueReady: () => ready,
-        play: () async {
-          if (throwOnPlay) throw StateError('no audio focus');
-          plays++;
-        },
-        timeout: timeout,
-        launchTimeout: const Duration(milliseconds: 60),
-        poll: const Duration(milliseconds: 5),
-      );
-
-  Future<void> connect(String a) async {
-    events.add(BluetoothOutput(name: 'x', address: a));
-    await Future<void>.delayed(const Duration(milliseconds: 80));
+  // Fake time: the service's own clock follows the fake elapsed time, so no real wait happens.
+  ResumeOnConnect make(FakeAsync async, {Duration timeout = const Duration(milliseconds: 40)}) {
+    final clock = async.getClock(start);
+    return ResumeOnConnect(
+      connected: events.stream,
+      chosen: () => chosen,
+      bluetoothActive: () async => active,
+      busy: () => busy,
+      queueReady: () => ready,
+      play: () async {
+        if (throwOnPlay) throw StateError('no audio focus');
+        plays++;
+      },
+      timeout: timeout,
+      launchTimeout: const Duration(milliseconds: 60),
+      poll: const Duration(milliseconds: 5),
+      now: clock.now,
+    );
   }
 
-  setUp(() {
-    events = StreamController.broadcast();
-    plays = 0;
-    active = true;
-    busy = false;
-    ready = true;
-    throwOnPlay = false;
-    chosen = {'AA'};
-  });
+  void connect(FakeAsync async, String a) {
+    events.add(BluetoothOutput(name: 'x', address: a));
+    async.elapse(ms(80));
+  }
 
-  test('a chosen device connecting plays the restored queue (R-340)', () async {
-    final r = make();
-    await connect('AA');
+  void scenario(String name, void Function(FakeAsync async) body) => test(name, () {
+        fakeAsync((async) {
+          events = StreamController.broadcast();
+          plays = 0;
+          active = true;
+          busy = false;
+          ready = true;
+          throwOnPlay = false;
+          chosen = {'AA'};
+          body(async);
+        });
+      });
+
+  scenario('a chosen device connecting plays the restored queue (R-340)', (async) {
+    final r = make(async);
+    connect(async, 'AA');
     expect(plays, 1);
     r.dispose();
   });
 
-  test('an address not chosen does nothing', () async {
-    final r = make();
-    await connect('ZZ');
+  scenario('an address not chosen does nothing', (async) {
+    final r = make(async);
+    connect(async, 'ZZ');
     expect(plays, 0);
     r.dispose();
   });
 
-  test('already playing or Jam on: no play (R-342)', () async {
-    final r = make();
+  scenario('already playing or Jam on: no play (R-342)', (async) {
+    final r = make(async);
     busy = true;
-    await connect('AA');
+    connect(async, 'AA');
     expect(plays, 0);
     r.dispose();
   });
 
-  test('an empty queue never restored: no play, bounded wait', () async {
-    final r = make();
+  scenario('an empty queue never restored: no play, bounded wait', (async) {
+    final r = make(async);
     ready = false;
-    await connect('AA');
+    connect(async, 'AA');
     expect(plays, 0);
     r.dispose();
   });
 
-  test('the queue is restored after the event: plays', () async {
-    final r = make();
+  scenario('the queue is restored after the event: plays', (async) {
+    final r = make(async);
     ready = false;
     events.add(const BluetoothOutput(name: 'x', address: 'AA'));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    async.elapse(ms(20));
     ready = true;
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    async.elapse(ms(40));
     expect(plays, 1);
     r.dispose();
   });
 
-  test('the user starts playing during the wait: no play', () async {
+  scenario('the user starts playing during the wait: no play', (async) {
     active = false;
-    final r = make(timeout: const Duration(milliseconds: 200));
+    final r = make(async, timeout: ms(200));
     events.add(const BluetoothOutput(name: 'x', address: 'AA'));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    async.elapse(ms(20));
     busy = true;
     active = true;
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    async.elapse(ms(40));
     expect(plays, 0);
     r.dispose();
   });
 
-  test('the device is un-chosen during the wait: no play', () async {
+  scenario('the device is un-chosen during the wait: no play', (async) {
     active = false;
-    final r = make(timeout: const Duration(milliseconds: 200));
+    final r = make(async, timeout: ms(200));
     events.add(const BluetoothOutput(name: 'x', address: 'AA'));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    async.elapse(ms(20));
     chosen = {};
     active = true;
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    async.elapse(ms(40));
     expect(plays, 0);
     r.dispose();
   });
 
-  test('a storm of events plays once (guard and cooldown)', () async {
-    final r = make();
+  scenario('a storm of events plays once (guard and cooldown)', (async) {
+    final r = make(async);
     for (var i = 0; i < 5; i++) {
       events.add(const BluetoothOutput(name: 'x', address: 'AA'));
     }
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    async.elapse(ms(40));
     events.add(const BluetoothOutput(name: 'x', address: 'AA'));
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    async.elapse(ms(40));
     expect(plays, 1);
     r.dispose();
   });
 
-  test('a tap and a connection together play once', () async {
-    final r = make();
+  scenario('a tap and a connection together play once', (async) {
+    final r = make(async);
     events.add(const BluetoothOutput(name: 'x', address: 'AA'));
-    await r.resumeNow();
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    r.resumeNow();
+    async.elapse(ms(40));
     expect(plays, 1);
     r.dispose();
   });
 
-  test('play throwing is logged and the next event plays', () async {
-    final r = make();
+  scenario('play throwing is logged and the next event plays', (async) {
+    final r = make(async);
     throwOnPlay = true;
-    await connect('AA');
+    connect(async, 'AA');
     expect(plays, 0);
     throwOnPlay = false;
-    await connect('AA');
+    connect(async, 'AA');
     expect(plays, 1);
     r.dispose();
   });
 
-  test('dispose during the wait: neither path plays', () async {
+  scenario('dispose during the wait: neither path plays', (async) {
     active = false;
     ready = false;
-    final r = make(timeout: const Duration(milliseconds: 200));
+    final r = make(async, timeout: ms(200));
     events.add(const BluetoothOutput(name: 'x', address: 'AA'));
     final f = r.resumeNow();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    async.elapse(ms(20));
     r.dispose();
     active = true;
     ready = true;
-    await f;
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    var done = false;
+    f.then((_) => done = true);
+    async.elapse(ms(40));
+    expect(done, isTrue);
     expect(plays, 0);
   });
 
-  test(
-    'the output never becomes Bluetooth within the timeout: no play',
-    () async {
-      active = false;
-      final r = make();
-      await connect('AA');
-      expect(plays, 0);
-      r.dispose();
-    },
-  );
-
-  test('the output becomes Bluetooth after a while: plays', () async {
+  scenario('the output never becomes Bluetooth within the timeout: no play', (async) {
     active = false;
-    final r = make(timeout: const Duration(milliseconds: 200));
+    final r = make(async);
+    connect(async, 'AA');
+    expect(plays, 0);
+    r.dispose();
+  });
+
+  scenario('the output becomes Bluetooth after a while: plays', (async) {
+    active = false;
+    final r = make(async, timeout: ms(200));
     events.add(const BluetoothOutput(name: 'x', address: 'AA'));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    async.elapse(ms(20));
     active = true;
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    async.elapse(ms(60));
     expect(plays, 1);
     r.dispose();
   });
 
-  test('the notification tap plays once the queue is back (R-341)', () async {
+  scenario('the notification tap plays once the queue is back (R-341)', (async) {
     ready = false;
-    final r = make();
+    final r = make(async);
     final f = r.resumeNow();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    async.elapse(ms(20));
     ready = true;
-    await f;
+    var done = false;
+    f.then((_) => done = true);
+    async.elapse(ms(10));
+    expect(done, isTrue);
     expect(plays, 1);
     r.dispose();
   });
 
-  test(
-    'the tap with something playing: no play, even if it stops later',
-    () async {
-      busy = true;
-      final r = make();
-      final f = r.resumeNow();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      busy = false;
-      await f;
-      await Future<void>.delayed(const Duration(milliseconds: 40));
-      expect(plays, 0);
-      r.dispose();
-    },
-  );
+  scenario('the tap with something playing: no play, even if it stops later', (async) {
+    busy = true;
+    final r = make(async);
+    final f = r.resumeNow();
+    async.elapse(ms(20));
+    busy = false;
+    var done = false;
+    f.then((_) => done = true);
+    async.elapse(ms(40));
+    expect(done, isTrue);
+    expect(plays, 0);
+    r.dispose();
+  });
 }
