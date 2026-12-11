@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../widgets/page_frame.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../providers/settings_providers.dart';
 
 import '../../../core/app_log.dart';
 import '../../../core/clock.dart';
@@ -342,21 +343,23 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
   }
 }
 
-class _DayHeader extends StatelessWidget {
+class _DayHeader extends ConsumerWidget {
   const _DayHeader(this.label, this.day);
 
   final String label;
   final LogDay day;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context).textTheme;
     final n = day.rows.fold(
       0,
       (a, r) => a + (r.group.isEmpty ? 1 : r.group.length),
     );
     // With a page backdrop the header is see-through (blurring what scrolls under it), not a solid box.
-    final backdrop = Theme.of(context).scaffoldBackgroundColor.a == 0;
+    // The blur follows the setting `blurredChrome` like BlurredChrome (off: solid).
+    final backdrop = Theme.of(context).scaffoldBackgroundColor.a == 0 &&
+        ref.watch(settingsProvider.select((s) => s.blurredChrome));
     final body = Padding(
       padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap12, CcDims.margin, CcDims.gap6),
       child: Row(

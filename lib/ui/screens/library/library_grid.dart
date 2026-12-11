@@ -70,6 +70,8 @@ class LibraryGrid extends StatelessWidget {
       topInset: () => topInset,
       builder: (controller) => CustomScrollView(
         controller: controller,
+        // Covers of the next rows decode before they scroll in (F-703).
+        scrollCacheExtent: const ScrollCacheExtent.pixels(CcDims.gridCacheExtent),
         slivers: [
           SliverToBoxAdapter(child: SizedBox(height: topInset)),
           if (header != null) SliverToBoxAdapter(child: header),

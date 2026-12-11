@@ -3,10 +3,13 @@ import 'package:material_ui/material_ui.dart';
 /// One-line text that scrolls slowly when it does not fit (D-486). Static with
 /// «…» when it fits-or-not under reduced motion; never intercepts touches.
 class MarqueeText extends StatelessWidget {
-  const MarqueeText(this.text, {super.key, this.style});
+  const MarqueeText(this.text, {super.key, this.style, this.cycles});
 
   final String text;
   final TextStyle? style;
+
+  /// Scroll this many times, then rest at the start with no ticker; null = forever.
+  final int? cycles;
 
   static const _pause = 2.0; // seconds, at the start and at the end
   static const _speed = 30.0; // dp/s
@@ -44,6 +47,7 @@ class MarqueeText extends StatelessWidget {
                       key: ValueKey((text, overflow)),
                       // The extra fade width lets the last letter clear the fade.
                       distance: overflow + MarqueeText._fade,
+                      cycles: cycles,
                       child: Text(text, maxLines: 1, softWrap: false, overflow: TextOverflow.visible, style: style),
                     ),
                   ),
@@ -58,9 +62,10 @@ class MarqueeText extends StatelessWidget {
 }
 
 class _Scroller extends StatefulWidget {
-  const _Scroller({super.key, required this.distance, required this.child});
+  const _Scroller({super.key, required this.distance, required this.child, this.cycles});
 
   final double distance;
+  final int? cycles;
   final Widget child;
 
   @override
@@ -74,7 +79,24 @@ class _ScrollerState extends State<_Scroller> with SingleTickerProviderStateMixi
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: Duration(milliseconds: (_total * 1000).round()),
-  )..repeat();
+  )..addStatusListener(_onStatus);
+
+  var _done = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.cycles == null) {
+      _c.repeat();
+    } else {
+      _c.forward();
+    }
+  }
+
+  // Bounded: after the last pass it rests at 1.0, which is the start position.
+  void _onStatus(AnimationStatus st) {
+    if (st == AnimationStatus.completed && ++_done < widget.cycles!) _c.forward(from: 0);
+  }
 
   @override
   void dispose() {

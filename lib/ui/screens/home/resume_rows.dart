@@ -16,8 +16,8 @@ import '../../../providers/resume_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cover_image.dart';
-import '../../../core/text/format_utils.dart';
 import '../../widgets/marquee_text.dart';
+import '../../../core/text/format_utils.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/radio_art.dart';
 import '../../widgets/section_header.dart';
@@ -367,8 +367,10 @@ class _SlotButton extends StatelessWidget {
           // The Semantics above is the only reading of the title.
           ExcludeSemantics(
             child: Center(
+              // Two passes, then no ticker: a forever marquee kept the Home at 60 fps at rest (F-702).
               child: MarqueeText(
                 slot.title,
+                cycles: 2,
                 style: Theme.of(context).textTheme.labelSmall
                     ?.copyWith(color: context.cc.textMuted),
               ),

@@ -75,6 +75,37 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('at rest the Home runs no ticker (F-702)', (tester) async {
+    final h = await openHome(tester);
+    await tester.pump(const Duration(seconds: 5));
+    expect(tester.binding.transientCallbackCount, 0);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a long Riprendi label scrolls a bounded time, then no ticker', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 4);
+    await tester.runAsync(
+      () => (h.db.update(h.db.tracks)..where((t) => t.title.equals('Song 2'))).write(
+        const TracksCompanion(
+          title: Value('A very long title that cannot fit under a small cover at all'),
+          resumePositionMs: Value(60000),
+          lastPlayedAt: Value(1000),
+        ),
+      ),
+    );
+    await h.pump(tester, const HomeScreen());
+    await _settle(tester);
+    // One pass ends per pump of a long step.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(minutes: 1));
+    }
+    expect(tester.binding.transientCallbackCount, 0);
+    await h.dispose(tester);
+  });
+
   testWidgets('Registro opens in one tap from the header', (tester) async {
     final h = await openHome(tester);
     await tester.tap(find.byTooltip('Registro'));
