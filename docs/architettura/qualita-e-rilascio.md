@@ -219,7 +219,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audi
 ## Windows: politica e controllo notturno (D-977)
 
 - Una PR con **solo** «Test (Windows)» rosso si unisce comunque; diventa un passo di correzione da chiudere prima di ogni tag.
-- `nightly.yml` compila Windows ogni notte su `master` (`flutter build windows`, niente installer). Se fallisce apre un'issue «Nightly: build Windows rossa» (o la commenta, se è già aperta) con il link all'esecuzione. «Test (Windows)» non gira più sul push a `master` (fase 217): la suite Windows è quella della PR. Nulla si chiude da solo.
+- `nightly.yml` compila Windows ogni notte su `master` (`flutter build windows`, niente installer). Se fallisce apre un'issue «Nightly: build Windows rossa» (o la commenta, se è già aperta) con il link all'esecuzione. «Test (Windows)» non gira più sul push a `master` (fase 217): la suite Windows è quella della PR e quella del notturno su `master`, con issue «Nightly: test Windows rossi su master» se rossa. Nulla si chiude da solo.
 
 ## Invarianti da non rompere
 

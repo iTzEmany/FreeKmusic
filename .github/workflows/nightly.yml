@@ -93,3 +93,35 @@ jobs:
       - uses: actions/checkout@v7
       - run: |
           scripts/nightly_issue.sh "Nightly: build Windows rossa" "The Windows compile failed on master: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  # F-501/D-1015: the suite no longer runs on a push to master, so the Windows suite runs here.
+  test-windows:
+    name: Test (Windows, master)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - shell: bash
+        run: flutter test --reporter expanded 2>&1 | tee flutter-test.log
+
+  alert-test-windows:
+    name: Alert (test Windows)
+    needs: test-windows
+    if: failure() && needs.test-windows.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          scripts/nightly_issue.sh "Nightly: test Windows rossi su master" "The Windows suite failed on master: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
