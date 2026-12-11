@@ -26,8 +26,6 @@ abstract final class CcDims {
   static const rSheet = 16.0; // top edge of sheets and dialogs
   static const margin = 16.0;
 
-  /// Extra scroll extent built ahead in the Library grid: about two rows.
-  static const gridCacheExtent = 600.0;
 
   /// Spacing scale (D-23).
   static const gap4 = 4.0;
