@@ -11,7 +11,6 @@ import '../../widgets/share_collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/database_providers.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
 import '../../../providers/smart_playlist_providers.dart';
@@ -33,7 +32,7 @@ void showPlaylistMenu(BuildContext context, WidgetRef ref, Playlist playlist, Of
   ref,
   at,
   name: playlist.name,
-  tracks: () => ref.read(playlistTracksProvider(playlist.id).future),
+  tracks: () => ref.read(playlistOpsProvider).tracksOf(playlist.id),
   rename: (n) => ref.read(playlistOpsProvider).rename(playlist.id, n),
   target: PlaylistRef(PlaylistKind.normal, playlist.id),
 );

@@ -28,7 +28,7 @@ class NeverPlayedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final tracks = ref.watch(neverPlayedTracksProvider);
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
     final shown = tracks.value ?? const <Track>[];
     final selection = RowSelection(

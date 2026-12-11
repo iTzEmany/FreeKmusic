@@ -113,7 +113,7 @@ class JamOutputsSheet extends ConsumerWidget {
             ),
             Expanded(
               child: Text(
-                l.jamLatency(ref.watch(settingsProvider).jamLatencyMs),
+                l.jamLatency(ref.watch(settingsProvider.select((s) => s.jamLatencyMs))),
                 textAlign: TextAlign.center,
               ),
             ),

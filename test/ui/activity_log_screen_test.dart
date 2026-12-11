@@ -1,3 +1,5 @@
+import 'package:codecore/data/settings/app_settings.dart' show AppSettings;
+import 'package:codecore/providers/settings_providers.dart' show SettingsNotifier, settingsProvider;
 import 'package:codecore/data/repositories/import_repository.dart' show ImportStatus;
 import 'package:codecore/core/text/song_key.dart' show mixDiffers;
 import 'package:codecore/data/db/app_database.dart';
@@ -26,6 +28,13 @@ class _Svc extends Fake implements PlaylistImportService {
   }
   @override
   Future<void> cancelAll() async => cancelled++;
+}
+
+class _Blur extends SettingsNotifier {
+  _Blur(this.blurred);
+  final bool blurred;
+  @override
+  AppSettings build() => AppSettings(blurredChrome: blurred);
 }
 
 class _Log extends ActivityLogNotifier {
@@ -112,7 +121,7 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, bool mix = false, int? firstPage, bool importing = false, bool paused = false, _Svc? svc}) async {
+  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, bool blurred = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, bool mix = false, int? firstPage, bool importing = false, bool paused = false, _Svc? svc}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -120,6 +129,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          settingsProvider.overrideWith(() => _Blur(blurred)),
           activityLogProvider.overrideWith(() => firstPage == null ? _Log(only ?? entries) : _Paged(only ?? entries, firstPage)),
           unfinishedImportsProvider.overrideWith((ref) => Stream.value([if (importing) paused ? _imp.copyWith(status: ImportStatus.paused.index) : _imp])),
           if (svc != null) playlistImportServiceProvider.overrideWithValue(svc),
@@ -182,11 +192,14 @@ void main() {
     expect(find.text(DateFormat.MMMEd('it').format(DateTime(old.year, old.month, old.day))), findsOneWidget);
   });
 
-  for (final backdrop in [false, true]) {
-    testWidgets('the pinned day header ${backdrop ? 'has no solid box' : 'paints a solid box'} with backdrop=$backdrop', (tester) async {
-      await pump(tester, backdrop: backdrop);
-      final box = find.descendant(of: find.byType(PinnedHeaderSliver).first, matching: find.byType(ColoredBox));
-      expect(box, backdrop ? findsNothing : findsOneWidget);
+  for (final (backdrop, blurred) in [(false, false), (true, false), (true, true)]) {
+    testWidgets('the pinned day header with backdrop=$backdrop blurredChrome=$blurred', (tester) async {
+      await pump(tester, backdrop: backdrop, blurred: blurred);
+      final header = find.byType(PinnedHeaderSliver).first;
+      final box = find.descendant(of: header, matching: find.byType(ColoredBox));
+      final blur = find.descendant(of: header, matching: find.byType(BackdropFilter));
+      expect(box, backdrop && blurred ? findsNothing : findsOneWidget);
+      expect(blur, backdrop && blurred ? findsOneWidget : findsNothing);
     });
   }
 

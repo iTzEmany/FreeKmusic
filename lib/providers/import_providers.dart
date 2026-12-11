@@ -25,6 +25,7 @@ import 'online_providers.dart';
 import 'settings_providers.dart';
 import 'stream_providers.dart' show streamEnrichRowProvider;
 import 'youtube_providers.dart';
+import 'cache_for.dart';
 
 /// Single import engine. Created at app start by the shell, which also turns
 /// "running" imports left by the last session into "paused".
@@ -121,16 +122,20 @@ final unfinishedImportsProvider = StreamProvider<List<PlaylistImport>>(
 );
 
 /// Latest import attached to a playlist, in any state.
+// Not autoDispose: the import notification / background progress keep it watched.
 final playlistImportProvider =
     StreamProvider.family<PlaylistImport?, int>((ref, playlistId) =>
         ref.watch(importRepositoryProvider).watchForPlaylist(playlistId));
 
 final importItemsProvider =
-    StreamProvider.family<List<PlaylistImportItem>, int>((ref, importId) =>
-        ref.watch(importRepositoryProvider).watchItems(importId));
+    StreamProvider.autoDispose.family<List<PlaylistImportItem>, int>((ref, importId) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(importRepositoryProvider).watchItems(importId);
+  });
 
 /// Rows per state of one import: all the counters need. The notification
 /// keeps them watched for the whole import, in the background too.
+// Not autoDispose: the notification needs it with no widget open.
 final importCountsProvider =
     StreamProvider.family<Map<ImportItemStatus, int>, int>((ref, importId) =>
         ref.watch(importRepositoryProvider).watchCounts(importId));
@@ -264,8 +269,11 @@ final importProgressProvider = Provider<List<ImportProgress>>((ref) {
 });
 
 /// Every import of a playlist, any state (the finished blocks of a chain too).
-final playlistImportsProvider = StreamProvider.family<List<PlaylistImport>, int>(
-    (ref, playlistId) => ref.watch(importRepositoryProvider).watchAllForPlaylist(playlistId));
+final playlistImportsProvider = StreamProvider.autoDispose.family<List<PlaylistImport>, int>(
+    (ref, playlistId) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(importRepositoryProvider).watchAllForPlaylist(playlistId);
+  });
 
 /// All the blocks of the chain [one] belongs to, finished ones included.
 List<PlaylistImport> _wholeChain(Ref ref, PlaylistImport one) {
@@ -299,8 +307,11 @@ final importStepsProvider = StreamProvider<ImportSteps>((ref) async* {
   yield* service.steps;
 });
 
-final importByIdProvider = StreamProvider.family<PlaylistImport?, int>(
-    (ref, importId) => ref.watch(importRepositoryProvider).watch(importId));
+final importByIdProvider = StreamProvider.autoDispose.family<PlaylistImport?, int>(
+    (ref, importId) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(importRepositoryProvider).watch(importId);
+  });
 
 /// Every row of the import [importId] belongs to (all its blocks), in the
 /// order of the file; null while loading.

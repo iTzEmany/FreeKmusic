@@ -39,6 +39,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
   late final JamController _jam = ref.read(jamProvider.notifier);
   late final JamBridgeNotifier _bridge = ref.read(jamBridgeProvider.notifier);
   Timer? _tick;
+  final _ticks = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -46,7 +47,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
     // Riverpod forbids changing a provider while the tree builds.
     scheduleMicrotask(_jam.invite);
     // The QR changes every 30 s and the code counts down: redraw each second.
-    _tick = Timer.periodic(CcTiming.tick, (_) => mounted ? setState(() {}) : null);
+    _tick = Timer.periodic(CcTiming.tick, (_) => _ticks.value++);
     // The bridge comes up a moment after invite(): the code starts with it.
     ref.listenManual(jamBridgeProvider.select((s) => s.on), (was, on) {
       if (on) unawaited(_bridge.startCode());
@@ -61,6 +62,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
   @override
   void dispose() {
     _tick?.cancel();
+    _ticks.dispose();
     final jam = _jam, bridge = _bridge;
     scheduleMicrotask(() {
       bridge.stopCode();
@@ -84,9 +86,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
     final b = ref.watch(jamBridgeProvider);
-    final qr = b.on && b.status == JamBridgeStatus.up ? _bridge.currentQr() : null;
-    final code = _bridge.code;
-    final left = _bridge.codeExpiresAt?.difference(DateTime.now()).inSeconds ?? 0;
+    final up = b.on && b.status == JamBridgeStatus.up;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap16),
@@ -104,27 +104,42 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
                 alignment: Alignment.centerLeft,
                 child: TextButton(onPressed: _openSettings, child: Text(l.jamRemoteTitle)),
               ),
-            ] else if (qr == null)
-              Row(children: [
-                const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                const SizedBox(width: CcDims.gap12),
-                Text(b.status == JamBridgeStatus.retrying ? l.jamBridgeRetrying : l.jamBridgeConnecting),
-              ])
-            else ...[
-              Center(
-                child: Container(
-                  color: Colors.white,
-                  padding: const EdgeInsets.all(CcDims.gap8),
-                  child: QrImageView(data: qr, size: 200),
-                ),
+            ] else
+              // Only the QR and the countdown redraw each second (F-406).
+              ValueListenableBuilder<int>(
+                valueListenable: _ticks,
+                builder: (_, _, _) {
+                  final qr = up ? _bridge.currentQr() : null;
+                  final code = _bridge.code;
+                  final left = _bridge.codeExpiresAt?.difference(DateTime.now()).inSeconds ?? 0;
+                  if (qr == null) {
+                    return Row(children: [
+                      const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                      const SizedBox(width: CcDims.gap12),
+                      Text(b.status == JamBridgeStatus.retrying ? l.jamBridgeRetrying : l.jamBridgeConnecting),
+                    ]);
+                  }
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          color: Colors.white,
+                          padding: const EdgeInsets.all(CcDims.gap8),
+                          child: QrImageView(data: qr, size: 200),
+                        ),
+                      ),
+                      const SizedBox(height: CcDims.gap16),
+                      if (code != null) ...[
+                        Center(child: SelectableText(code, style: theme.headlineMedium)),
+                        Center(child: Text(l.jamCodeExpiresIn(left < 0 ? 0 : left), style: theme.labelMedium)),
+                      ] else
+                        const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: CcDims.gap16),
-              if (code != null) ...[
-                Center(child: SelectableText(code, style: theme.headlineMedium)),
-                Center(child: Text(l.jamCodeExpiresIn(left < 0 ? 0 : left), style: theme.labelMedium)),
-              ] else
-                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            ],
           ],
         ),
       ),

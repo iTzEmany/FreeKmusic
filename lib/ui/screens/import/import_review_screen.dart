@@ -67,28 +67,41 @@ class ImportReviewScreen extends ConsumerWidget {
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 960),
-                child: ListView(
-                  children: [
-                    if (review.isNotEmpty) SectionHeader(l.csvImportToReview),
-                    for (final it in review) ...[
-                      _Wanted(it),
-                      if (it.trackId != null) _LengthNote(importId, it),
-                      for (final c in decodeCandidates(it.candidates))
-                        _Candidate(importId, it, c),
-                      _RowActions(importId, it),
-                    ],
-                    if (missing.isNotEmpty) SectionHeader(l.csvImportNotFound),
-                    for (final it in missing) ...[
-                      _Wanted(it),
-                      _RowActions(importId, it),
-                    ],
-                    if (failed.isNotEmpty) SectionHeader(l.csvImportErrors),
-                    for (final it in failed) ...[
-                      _Wanted(it),
-                      _RowActions(importId, it),
-                    ],
-                    const SizedBox(height: CcDims.gap24),
-                  ],
+                child: Builder(
+                  builder: (_) {
+                    // One lazy entry per item: only visible rows are built (F-401).
+                    final rows = <Widget Function()>[
+                      if (review.isNotEmpty)
+                        () => SectionHeader(l.csvImportToReview),
+                      for (final it in review)
+                        () => Column(
+                          children: [
+                            _Wanted(it),
+                            if (it.trackId != null) _LengthNote(importId, it),
+                            for (final c in decodeCandidates(it.candidates))
+                              _Candidate(importId, it, c),
+                            _RowActions(importId, it),
+                          ],
+                        ),
+                      if (missing.isNotEmpty)
+                        () => SectionHeader(l.csvImportNotFound),
+                      for (final it in missing)
+                        () => Column(
+                          children: [_Wanted(it), _RowActions(importId, it)],
+                        ),
+                      if (failed.isNotEmpty)
+                        () => SectionHeader(l.csvImportErrors),
+                      for (final it in failed)
+                        () => Column(
+                          children: [_Wanted(it), _RowActions(importId, it)],
+                        ),
+                      () => const SizedBox(height: CcDims.gap24),
+                    ];
+                    return ListView.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (_, i) => rows[i](),
+                    );
+                  },
                 ),
               ),
             ),

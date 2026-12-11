@@ -109,7 +109,7 @@ class GenreScreen extends ConsumerWidget {
     final rows = interleave(tracks, mix);
     final (:items, :itemAt) = mixItemsOf(rows);
     final ctrl = ref.read(playerControllerProvider);
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctx = PlayContext(PlayContextKind.playlist, genre);
     final key = SelectionKey.genreOf(genre);
     final shuffleIds = [for (final i in items) ?i.track?.id];

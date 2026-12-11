@@ -195,7 +195,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
         : ref.watch(tracksProvider(query));
     final tracks = keepWhileLoading(fresh, _prev);
     _prev = tracks.hasError ? null : tracks;
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
     final ctx = PlayContext(
       query.text.trim().isEmpty

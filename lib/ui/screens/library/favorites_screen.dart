@@ -105,7 +105,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     final query = ref.watch(trackQueryProvider(true));
     final tracks = keepWhileLoading(ref.watch(tracksProvider(query)), _prev);
     _prev = tracks.hasError ? null : tracks;
-    final compact = ref.watch(settingsProvider).compactMode;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
     final list = tracks.value ?? const [];
     for (final p in [favoriteAlbumsProvider, favoritePlaylistsProvider]) {

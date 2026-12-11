@@ -49,6 +49,7 @@ class JamTrackInfoScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(CcDims.rList),
                     child: Image.memory(
                       cover,
+                      cacheWidth: (200 * MediaQuery.devicePixelRatioOf(context)).round(),
                       width: 200,
                       height: 200,
                       fit: BoxFit.cover,

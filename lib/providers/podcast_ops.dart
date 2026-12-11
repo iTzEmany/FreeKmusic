@@ -71,7 +71,7 @@ class PodcastOps {
 
   /// Removes the podcast with its episodes and downloaded files.
   Future<void> unsubscribe(int podcastId) async {
-    final rows = await _ref.read(podcastEpisodesProvider(podcastId).future);
+    final rows = await _ref.read(podcastRepositoryProvider).watchEpisodes(podcastId).first;
     _ref.read(podcastDownloadsProvider.notifier).cancelAll([
       for (final r in rows) r.episode.id,
     ]);

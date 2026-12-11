@@ -12,7 +12,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 |---|---|
 | `test/core`, `test/data`, `test/services`, `test/providers` | Test di logica: utilità, DB drift, servizi, provider. |
 | `test/jam` | Jam locale, della cassa e a distanza (cifratura inclusa). |
-| `test/ui`, `test/theme` | Test di widget e di convenzione (`architecture_test.dart`, `no_stray_colors_test.dart`, `no_separator_literals_test.dart`). |
+| `test/ui`, `test/theme` | Test di widget e di convenzione (`architecture_test.dart`, `no_stray_colors_test.dart`, `no_stray_dims_test.dart`, `no_separator_literals_test.dart`). |
 | `test/l10n` | `arb_test.dart`: le sei lingue hanno le stesse chiavi. |
 | `test/goldens` | `*_golden_test.dart`, PNG di riferimento, `tolerant_comparator.dart`. |
 | `test/live` | Prove contro la rete vera, attive solo con `CODECORE_LIVE=1`. |
@@ -23,7 +23,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 
 | Script | Uso |
 |---|---|
-| `guardie.sh` | Test di convenzione veloci (arb, separatori, architettura, colori) più i golden se il ramo tocca `lib/ui`. Gira come hook pre-push. |
+| `guardie.sh` | Test di convenzione veloci (arb, separatori, architettura, colori, misure) più i golden se il ramo tocca `lib/ui`. Gira come hook pre-push. |
 | `integration.sh` | Lancia `app_flow`, `playback`, `playlist`, `import`, `perf` (usato dalla CI su emulatore). |
 | `perf_device.py` | Costruisce un'app `.perf` e misura i frame sul telefono. Opzioni: `--label`, `--real`, `--only`, `--playback`, `--no-build`, `--apk`, `--no-push`, `--runs`. |
 | `perf_library.py` | Rigenera `build/perf_library` (libreria di prova per `perf_device.py`). |
@@ -146,6 +146,15 @@ Se un job della release fallisce, il tag esiste ma la release no. È successo co
 
 ### Perf: avvio a fasi (fase 214)
 L'avvio ha tre fasi (`lib/core/startup.dart`): critica, primo frame, differita. Prima di `runApp` restano solo restore pendente → impostazioni/prefs → DB → handler audio → segno `markReady` del widget (serve anche all'avvio headless di audio_service da tasto multimediale, widget o riquadro, che non disegna frame). I passi indipendenti vanno in parallelo con `(a, b).wait`: handler ‖ impostazioni, nomi del dispositivo ‖ cache dello streaming ‖ finestra+tray (desktop). Dopo `runApp`, senza aspettare un frame, girano i passi differiti (`countStartForBeforeRestore`), con errori solo registrati. L'ordine è provato da `test/core/startup_test.dart`, che legge anche `lib/main.dart`. Su Android lo splash nativo usa il token `bg` (chiaro `#FAF8FD`, notte `#07050C`; Android 12+ con `windowSplashScreenBackground`) e segue il tema scuro di sistema.
+
+### Perf: regole dell'interfaccia (fase 224)
+
+- Il tetto della cache immagini sta in un solo posto: `lib/services/memory/image_cache_cap.dart`.
+- Le immagini di dimensione fissa si decodificano a quella dimensione (`cacheWidth`/`cacheHeight`), mai a piena risoluzione.
+- Nessun `setState` dell'intero widget su un timer periodico: si usa un `ValueNotifier` (o `select`) e si ricostruisce solo la parte che cambia.
+- Le animazioni a riposo sono limitate o ferme (es. `MarqueeText` fa cicli finiti, non gira per sempre).
+- I provider `family` basati su uno stream (drift `watch`) sono `autoDispose`; restano vivi solo se una lettura `.future` fuori dai widget lo richiede (commento nel codice).
+- Le impostazioni si leggono con `ref.watch(settingsProvider.select(...))`; il `watch(settingsProvider)` intero è ammesso solo nella lista di `test/ui/settings_select_test.dart` (radice dell'app, schermate delle impostazioni, onboarding).
 
 ### Regole sui dispositivi
 
