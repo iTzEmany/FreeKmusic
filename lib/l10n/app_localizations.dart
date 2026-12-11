@@ -115,12 +115,6 @@ abstract class AppLocalizations {
   /// **'FreeKmusic'**
   String get appName;
 
-  /// No description provided for @chooseFolder.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli cartella'**
-  String get chooseFolder;
-
   /// No description provided for @scan.
   ///
   /// In it, this message translates to:
@@ -468,12 +462,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nuova playlist'**
   String get newPlaylist;
-
-  /// No description provided for @newPlaylistEllipsis.
-  ///
-  /// In it, this message translates to:
-  /// **'Nuova playlist…'**
-  String get newPlaylistEllipsis;
 
   /// No description provided for @playlistName.
   ///
@@ -889,12 +877,6 @@ abstract class AppLocalizations {
   /// **'Licenza: GNU GPLv3'**
   String get aboutLicenseGpl;
 
-  /// No description provided for @personalUse.
-  ///
-  /// In it, this message translates to:
-  /// **'App per uso personale'**
-  String get personalUse;
-
   /// No description provided for @missingTracksTitle.
   ///
   /// In it, this message translates to:
@@ -979,18 +961,6 @@ abstract class AppLocalizations {
   /// **'Anteprima informazioni'**
   String get enrichPreviewTitle;
 
-  /// No description provided for @currentValue.
-  ///
-  /// In it, this message translates to:
-  /// **'Attuale'**
-  String get currentValue;
-
-  /// No description provided for @proposedValue.
-  ///
-  /// In it, this message translates to:
-  /// **'Proposto'**
-  String get proposedValue;
-
   /// No description provided for @apply.
   ///
   /// In it, this message translates to:
@@ -1038,12 +1008,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Arricchisci tutta la libreria'**
   String get enrichLibrary;
-
-  /// No description provided for @enrichRunning.
-  ///
-  /// In it, this message translates to:
-  /// **'Arricchimento {done}/{total}'**
-  String enrichRunning(int done, int total);
 
   /// No description provided for @enrichResult.
   ///
@@ -1147,47 +1111,11 @@ abstract class AppLocalizations {
   /// **'Nessun risultato'**
   String get ytNoResults;
 
-  /// No description provided for @ytQueued.
-  ///
-  /// In it, this message translates to:
-  /// **'In coda'**
-  String get ytQueued;
-
   /// No description provided for @ytDownloading.
   ///
   /// In it, this message translates to:
   /// **'Download in corso'**
   String get ytDownloading;
-
-  /// No description provided for @ytDone.
-  ///
-  /// In it, this message translates to:
-  /// **'Completato'**
-  String get ytDone;
-
-  /// No description provided for @ytFailed.
-  ///
-  /// In it, this message translates to:
-  /// **'Non riuscito'**
-  String get ytFailed;
-
-  /// No description provided for @ytCancelled.
-  ///
-  /// In it, this message translates to:
-  /// **'Annullato'**
-  String get ytCancelled;
-
-  /// No description provided for @ytClearCompleted.
-  ///
-  /// In it, this message translates to:
-  /// **'Svuota completati'**
-  String get ytClearCompleted;
-
-  /// No description provided for @ytCancel.
-  ///
-  /// In it, this message translates to:
-  /// **'Annulla download'**
-  String get ytCancel;
 
   /// No description provided for @ytErrUnavailable.
   ///
@@ -1279,29 +1207,11 @@ abstract class AppLocalizations {
   /// **'Collegamento manuale'**
   String get shareTitle;
 
-  /// No description provided for @shareSend.
-  ///
-  /// In it, this message translates to:
-  /// **'Invia'**
-  String get shareSend;
-
-  /// No description provided for @shareReceive.
-  ///
-  /// In it, this message translates to:
-  /// **'Ricevi'**
-  String get shareReceive;
-
   /// No description provided for @shareAll.
   ///
   /// In it, this message translates to:
   /// **'Tutta la libreria'**
   String get shareAll;
-
-  /// No description provided for @shareSelection.
-  ///
-  /// In it, this message translates to:
-  /// **'Selezione ({count} brani)'**
-  String shareSelection(int count);
 
   /// No description provided for @sharePick.
   ///
@@ -1693,18 +1603,6 @@ abstract class AppLocalizations {
   /// **'Jam'**
   String get jamTitle;
 
-  /// No description provided for @jamStart.
-  ///
-  /// In it, this message translates to:
-  /// **'Avvia una Jam'**
-  String get jamStart;
-
-  /// No description provided for @jamStartWith.
-  ///
-  /// In it, this message translates to:
-  /// **'Avvia Jam con {name}'**
-  String jamStartWith(String name);
-
   /// No description provided for @jamWaiting.
   ///
   /// In it, this message translates to:
@@ -1837,12 +1735,6 @@ abstract class AppLocalizations {
   /// **'Questo dispositivo'**
   String get jamOutputHere;
 
-  /// No description provided for @jamOutputOther.
-  ///
-  /// In it, this message translates to:
-  /// **'{name}'**
-  String jamOutputOther(String name);
-
   /// No description provided for @jamEnd.
   ///
   /// In it, this message translates to:
@@ -1867,29 +1759,11 @@ abstract class AppLocalizations {
   /// **'Connessione persa'**
   String get jamLost;
 
-  /// No description provided for @jamGuestCannotSkip.
-  ///
-  /// In it, this message translates to:
-  /// **'Solo chi ha avviato la Jam può cambiare brano'**
-  String get jamGuestCannotSkip;
-
-  /// No description provided for @jamRemoveForbidden.
-  ///
-  /// In it, this message translates to:
-  /// **'Puoi rimuovere solo i tuoi brani'**
-  String get jamRemoveForbidden;
-
   /// No description provided for @jamNothingPlaying.
   ///
   /// In it, this message translates to:
   /// **'Niente in riproduzione'**
   String get jamNothingPlaying;
-
-  /// No description provided for @jamWith.
-  ///
-  /// In it, this message translates to:
-  /// **'Jam con {name}'**
-  String jamWith(String name);
 
   /// No description provided for @jamUnavailable.
   ///
@@ -1927,47 +1801,17 @@ abstract class AppLocalizations {
   /// **'Latenza di questa uscita: {ms} ms'**
   String jamLatency(int ms);
 
-  /// No description provided for @jamLatencyHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Per cuffie o casse Bluetooth: aumenta finché le uscite suonano insieme.'**
-  String get jamLatencyHint;
-
-  /// No description provided for @jamOutputsHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Più uscite suonano insieme'**
-  String get jamOutputsHint;
-
   /// No description provided for @renamePlaylist.
   ///
   /// In it, this message translates to:
   /// **'Rinomina playlist'**
   String get renamePlaylist;
 
-  /// No description provided for @confirmDeletePlaylistTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Eliminare la playlist?'**
-  String get confirmDeletePlaylistTitle;
-
-  /// No description provided for @confirmDeletePlaylistBody.
-  ///
-  /// In it, this message translates to:
-  /// **'«{name}» verrà eliminata. I brani restano nella libreria.'**
-  String confirmDeletePlaylistBody(String name);
-
   /// No description provided for @confirmRemoveFolderTitle.
   ///
   /// In it, this message translates to:
   /// **'Rimuovere la cartella?'**
   String get confirmRemoveFolderTitle;
-
-  /// No description provided for @confirmRemoveFolderBody.
-  ///
-  /// In it, this message translates to:
-  /// **'I suoi brani spariscono dalla libreria. I file restano sul dispositivo.'**
-  String get confirmRemoveFolderBody;
 
   /// No description provided for @confirmClearCoversTitle.
   ///
@@ -2173,18 +2017,6 @@ abstract class AppLocalizations {
   /// **'Ascoltati di recente'**
   String get sortRecent;
 
-  /// No description provided for @sortAlphabetical.
-  ///
-  /// In it, this message translates to:
-  /// **'Alfabetico'**
-  String get sortAlphabetical;
-
-  /// No description provided for @sortAToZ.
-  ///
-  /// In it, this message translates to:
-  /// **'A–Z'**
-  String get sortAToZ;
-
   /// No description provided for @sortAddedRecently.
   ///
   /// In it, this message translates to:
@@ -2281,12 +2113,6 @@ abstract class AppLocalizations {
   /// **'Disco {n}'**
   String discN(int n);
 
-  /// No description provided for @albumMeta.
-  ///
-  /// In it, this message translates to:
-  /// **'Album, {details}'**
-  String albumMeta(String details);
-
   /// No description provided for @durationMinutes.
   ///
   /// In it, this message translates to:
@@ -2310,18 +2136,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Album'**
   String get albumsSection;
-
-  /// No description provided for @addAllToQueue.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi in coda'**
-  String get addAllToQueue;
-
-  /// No description provided for @addedNToQueue.
-  ///
-  /// In it, this message translates to:
-  /// **'{n} brani aggiunti in coda'**
-  String addedNToQueue(int n);
 
   /// No description provided for @editOrder.
   ///
@@ -2461,12 +2275,6 @@ abstract class AppLocalizations {
   /// **'Generi'**
   String get genresTitle;
 
-  /// No description provided for @downloadsChip.
-  ///
-  /// In it, this message translates to:
-  /// **'Download ({n})'**
-  String downloadsChip(int n);
-
   /// No description provided for @gotIt.
   ///
   /// In it, this message translates to:
@@ -2557,18 +2365,6 @@ abstract class AppLocalizations {
   /// **'Coda svuotata'**
   String get queueCleared;
 
-  /// No description provided for @queueRebuilt.
-  ///
-  /// In it, this message translates to:
-  /// **'Coda ricreata dalla lista in ascolto'**
-  String get queueRebuilt;
-
-  /// No description provided for @jamOutputsAndSync.
-  ///
-  /// In it, this message translates to:
-  /// **'Uscite e sincronia'**
-  String get jamOutputsAndSync;
-
   /// No description provided for @jamHostTag.
   ///
   /// In it, this message translates to:
@@ -2652,12 +2448,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna attività'**
   String get activityNone;
-
-  /// No description provided for @activityCompleted.
-  ///
-  /// In it, this message translates to:
-  /// **'Completate'**
-  String get activityCompleted;
 
   /// No description provided for @importPhaseSearching.
   ///
@@ -2748,12 +2538,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{done} di {total}'**
   String importNotificationText(int done, int total);
-
-  /// No description provided for @importNotificationPaused.
-  ///
-  /// In it, this message translates to:
-  /// **'In pausa, {done} di {total}'**
-  String importNotificationPaused(int done, int total);
 
   /// No description provided for @importWaitRateLimited.
   ///
@@ -3048,12 +2832,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Niente da rivedere.'**
   String get csvImportNothing;
-
-  /// No description provided for @csvImportSearch.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca'**
-  String get csvImportSearch;
 
   /// No description provided for @csvImportWanted.
   ///
@@ -4105,12 +3883,6 @@ abstract class AppLocalizations {
   /// **'Tema eliminato'**
   String get themeDeleted;
 
-  /// No description provided for @themeMine.
-  ///
-  /// In it, this message translates to:
-  /// **'I miei temi'**
-  String get themeMine;
-
   /// No description provided for @tokenBg.
   ///
   /// In it, this message translates to:
@@ -4633,12 +4405,6 @@ abstract class AppLocalizations {
   /// **'Cronologia'**
   String get historyTitle;
 
-  /// No description provided for @historySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Quello che hai ascoltato'**
-  String get historySubtitle;
-
   /// No description provided for @historyToday.
   ///
   /// In it, this message translates to:
@@ -4897,18 +4663,6 @@ abstract class AppLocalizations {
   /// **'Creata la playlist «{name}» con l’elenco attuale'**
   String smartConverted(String name);
 
-  /// No description provided for @smartDeleteTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Eliminare «{name}»?'**
-  String smartDeleteTitle(String name);
-
-  /// No description provided for @smartDeleteBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Si elimina solo la regola: i brani restano dove sono.'**
-  String get smartDeleteBody;
-
   /// No description provided for @smartAutoNote.
   ///
   /// In it, this message translates to:
@@ -4920,12 +4674,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Etichette'**
   String get tagsTitle;
-
-  /// No description provided for @tagsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Le tue etichette'**
-  String get tagsSubtitle;
 
   /// No description provided for @tagsCount.
   ///
@@ -5905,12 +5653,6 @@ abstract class AppLocalizations {
   /// **'Installazione in corso…'**
   String get updateInstalling;
 
-  /// No description provided for @backupSection.
-  ///
-  /// In it, this message translates to:
-  /// **'Backup'**
-  String get backupSection;
-
   /// No description provided for @backupCreate.
   ///
   /// In it, this message translates to:
@@ -6096,12 +5838,6 @@ abstract class AppLocalizations {
   /// **'L’identità di questo dispositivo è cambiata: toglilo dai fidati e abbinalo di nuovo.'**
   String get shareErrIdentity;
 
-  /// No description provided for @incomingTrustedTag.
-  ///
-  /// In it, this message translates to:
-  /// **'Dispositivo fidato'**
-  String get incomingTrustedTag;
-
   /// No description provided for @incomingTrustedTitle.
   ///
   /// In it, this message translates to:
@@ -6167,12 +5903,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Conferma'**
   String get pairConfirm;
-
-  /// No description provided for @pairWaiting.
-  ///
-  /// In it, this message translates to:
-  /// **'In attesa della conferma sull’altro dispositivo…'**
-  String get pairWaiting;
 
   /// No description provided for @pairDone.
   ///
@@ -7926,12 +7656,6 @@ abstract class AppLocalizations {
   /// **'Artisti seguiti'**
   String get releasesFollowedLibrary;
 
-  /// No description provided for @releasesFollowedCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 artista} other{{count} artisti}}'**
-  String releasesFollowedCount(int count);
-
   /// No description provided for @followedEmpty.
   ///
   /// In it, this message translates to:
@@ -8243,12 +7967,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun avviso o errore recente nel log'**
   String get reportNoLog;
-
-  /// No description provided for @reportUnknown.
-  ///
-  /// In it, this message translates to:
-  /// **'Sconosciuto'**
-  String get reportUnknown;
 
   /// No description provided for @iconAskTitle.
   ///
@@ -9315,12 +9033,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Da confermare ({count})'**
   String recogToConfirm(int count);
-
-  /// No description provided for @recogAcceptAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Accetta tutte'**
-  String get recogAcceptAll;
 
   /// No description provided for @recogNoProposals.
   ///
@@ -10732,18 +10444,6 @@ abstract class AppLocalizations {
   /// **'Rimuovi'**
   String get notSameRemove;
 
-  /// No description provided for @notSameEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna coppia segnata come diversa.'**
-  String get notSameEmpty;
-
-  /// No description provided for @openArtistPage.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri la pagina dell’artista'**
-  String get openArtistPage;
-
   /// No description provided for @podcastYours.
   ///
   /// In it, this message translates to:
@@ -11583,18 +11283,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Suggeriti da YouTube Music'**
   String get daylistShareFrom;
-
-  /// No description provided for @daylistShareSlider.
-  ///
-  /// In it, this message translates to:
-  /// **'Quota di suggeriti, percento'**
-  String get daylistShareSlider;
-
-  /// No description provided for @daylistShareOwn.
-  ///
-  /// In it, this message translates to:
-  /// **'0% solo miei'**
-  String get daylistShareOwn;
 
   /// No description provided for @daylistShareSplit.
   ///
@@ -13474,12 +13162,6 @@ abstract class AppLocalizations {
   /// **'In ascolto su {name}'**
   String continueListeningOn(String name);
 
-  /// No description provided for @continueResume.
-  ///
-  /// In it, this message translates to:
-  /// **'Riprendi qui'**
-  String get continueResume;
-
   /// No description provided for @continueListeningResume.
   ///
   /// In it, this message translates to:
@@ -14038,12 +13720,6 @@ abstract class AppLocalizations {
   /// **'Versione migliore'**
   String get healthBetterVersion;
 
-  /// No description provided for @healthCompare.
-  ///
-  /// In it, this message translates to:
-  /// **'Confronta'**
-  String get healthCompare;
-
   /// No description provided for @homeYearsAgo.
   ///
   /// In it, this message translates to:
@@ -14337,12 +14013,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Trasloco finito'**
   String get moveDoneTitle;
-
-  /// No description provided for @moveDoneBody.
-  ///
-  /// In it, this message translates to:
-  /// **'{copied} file copiati, {skipped} saltati.'**
-  String moveDoneBody(int copied, int skipped);
 
   /// No description provided for @moveNeedsUpdate.
   ///

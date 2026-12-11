@@ -17,9 +17,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'FreeKmusic';
 
   @override
-  String get chooseFolder => 'Scegli cartella';
-
-  @override
   String get scan => 'Scansiona';
 
   @override
@@ -271,9 +268,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get newPlaylist => 'Nuova playlist';
 
   @override
-  String get newPlaylistEllipsis => 'Nuova playlist…';
-
-  @override
   String get playlistName => 'Nome della playlist';
 
   @override
@@ -510,9 +504,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aboutLicenseGpl => 'Licenza: GNU GPLv3';
 
   @override
-  String get personalUse => 'App per uso personale';
-
-  @override
   String get missingTracksTitle => 'Brani non trovati';
 
   @override
@@ -561,12 +552,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enrichPreviewTitle => 'Anteprima informazioni';
 
   @override
-  String get currentValue => 'Attuale';
-
-  @override
-  String get proposedValue => 'Proposto';
-
-  @override
   String get apply => 'Applica';
 
   @override
@@ -589,11 +574,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enrichLibrary => 'Arricchisci tutta la libreria';
-
-  @override
-  String enrichRunning(int done, int total) {
-    return 'Arricchimento $done/$total';
-  }
 
   @override
   String enrichResult(int notFound, int updated) {
@@ -651,25 +631,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ytNoResults => 'Nessun risultato';
 
   @override
-  String get ytQueued => 'In coda';
-
-  @override
   String get ytDownloading => 'Download in corso';
-
-  @override
-  String get ytDone => 'Completato';
-
-  @override
-  String get ytFailed => 'Non riuscito';
-
-  @override
-  String get ytCancelled => 'Annullato';
-
-  @override
-  String get ytClearCompleted => 'Svuota completati';
-
-  @override
-  String get ytCancel => 'Annulla download';
 
   @override
   String get ytErrUnavailable => 'Video non disponibile (età/regione/privato)';
@@ -723,18 +685,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get shareTitle => 'Collegamento manuale';
 
   @override
-  String get shareSend => 'Invia';
-
-  @override
-  String get shareReceive => 'Ricevi';
-
-  @override
   String get shareAll => 'Tutta la libreria';
-
-  @override
-  String shareSelection(int count) {
-    return 'Selezione ($count brani)';
-  }
 
   @override
   String get sharePick => 'Scegli brani';
@@ -959,14 +910,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get jamTitle => 'Jam';
 
   @override
-  String get jamStart => 'Avvia una Jam';
-
-  @override
-  String jamStartWith(String name) {
-    return 'Avvia Jam con $name';
-  }
-
-  @override
   String jamWaiting(String name) {
     return 'In attesa che $name accetti…';
   }
@@ -1048,11 +991,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get jamOutputHere => 'Questo dispositivo';
 
   @override
-  String jamOutputOther(String name) {
-    return '$name';
-  }
-
-  @override
   String get jamEnd => 'Termina Jam';
 
   @override
@@ -1065,19 +1003,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get jamLost => 'Connessione persa';
 
   @override
-  String get jamGuestCannotSkip =>
-      'Solo chi ha avviato la Jam può cambiare brano';
-
-  @override
-  String get jamRemoveForbidden => 'Puoi rimuovere solo i tuoi brani';
-
-  @override
   String get jamNothingPlaying => 'Niente in riproduzione';
-
-  @override
-  String jamWith(String name) {
-    return 'Jam con $name';
-  }
 
   @override
   String get jamUnavailable => 'Non disponibile';
@@ -1102,29 +1028,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get jamLatencyHint =>
-      'Per cuffie o casse Bluetooth: aumenta finché le uscite suonano insieme.';
-
-  @override
-  String get jamOutputsHint => 'Più uscite suonano insieme';
-
-  @override
   String get renamePlaylist => 'Rinomina playlist';
 
   @override
-  String get confirmDeletePlaylistTitle => 'Eliminare la playlist?';
-
-  @override
-  String confirmDeletePlaylistBody(String name) {
-    return '«$name» verrà eliminata. I brani restano nella libreria.';
-  }
-
-  @override
   String get confirmRemoveFolderTitle => 'Rimuovere la cartella?';
-
-  @override
-  String get confirmRemoveFolderBody =>
-      'I suoi brani spariscono dalla libreria. I file restano sul dispositivo.';
 
   @override
   String get confirmClearCoversTitle => 'Svuotare la cache delle copertine?';
@@ -1250,12 +1157,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sortRecent => 'Ascoltati di recente';
 
   @override
-  String get sortAlphabetical => 'Alfabetico';
-
-  @override
-  String get sortAToZ => 'A–Z';
-
-  @override
   String get sortAddedRecently => 'Aggiunti di recente';
 
   @override
@@ -1306,11 +1207,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String albumMeta(String details) {
-    return 'Album, $details';
-  }
-
-  @override
   String durationMinutes(int n) {
     return '$n min';
   }
@@ -1325,14 +1221,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get albumsSection => 'Album';
-
-  @override
-  String get addAllToQueue => 'Aggiungi in coda';
-
-  @override
-  String addedNToQueue(int n) {
-    return '$n brani aggiunti in coda';
-  }
 
   @override
   String get editOrder => 'Modifica ordine';
@@ -1435,11 +1323,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get genresTitle => 'Generi';
 
   @override
-  String downloadsChip(int n) {
-    return 'Download ($n)';
-  }
-
-  @override
   String get gotIt => 'Ho capito';
 
   @override
@@ -1485,12 +1368,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get queueCleared => 'Coda svuotata';
-
-  @override
-  String get queueRebuilt => 'Coda ricreata dalla lista in ascolto';
-
-  @override
-  String get jamOutputsAndSync => 'Uscite e sincronia';
 
   @override
   String get jamHostTag => 'host';
@@ -1560,9 +1437,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get activityNone => 'Nessuna attività';
 
   @override
-  String get activityCompleted => 'Completate';
-
-  @override
   String get importPhaseSearching => 'In ricerca…';
 
   @override
@@ -1623,11 +1497,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String importNotificationText(int done, int total) {
     return '$done di $total';
-  }
-
-  @override
-  String importNotificationPaused(int done, int total) {
-    return 'In pausa, $done di $total';
   }
 
   @override
@@ -1817,9 +1686,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get csvImportNothing => 'Niente da rivedere.';
-
-  @override
-  String get csvImportSearch => 'Cerca';
 
   @override
   String csvImportWanted(String title, String artist, String duration) {
@@ -2440,9 +2306,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get themeDeleted => 'Tema eliminato';
 
   @override
-  String get themeMine => 'I miei temi';
-
-  @override
   String get tokenBg => 'Sfondo';
 
   @override
@@ -2812,9 +2675,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get historyTitle => 'Cronologia';
 
   @override
-  String get historySubtitle => 'Quello che hai ascoltato';
-
-  @override
   String get historyToday => 'Oggi';
 
   @override
@@ -2972,22 +2832,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String smartDeleteTitle(String name) {
-    return 'Eliminare «$name»?';
-  }
-
-  @override
-  String get smartDeleteBody =>
-      'Si elimina solo la regola: i brani restano dove sono.';
-
-  @override
   String get smartAutoNote => 'L’elenco si aggiorna da solo.';
 
   @override
   String get tagsTitle => 'Etichette';
-
-  @override
-  String get tagsSubtitle => 'Le tue etichette';
 
   @override
   String tagsCount(int count) {
@@ -3752,9 +3600,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get updateInstalling => 'Installazione in corso…';
 
   @override
-  String get backupSection => 'Backup';
-
-  @override
   String get backupCreate => 'Crea backup';
 
   @override
@@ -3910,9 +3755,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'L’identità di questo dispositivo è cambiata: toglilo dai fidati e abbinalo di nuovo.';
 
   @override
-  String get incomingTrustedTag => 'Dispositivo fidato';
-
-  @override
   String incomingTrustedTitle(String name) {
     return '$name (fidato)';
   }
@@ -3958,9 +3800,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pairConfirm => 'Conferma';
-
-  @override
-  String get pairWaiting => 'In attesa della conferma sull’altro dispositivo…';
 
   @override
   String pairDone(String name) {
@@ -5085,17 +4924,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get releasesFollowedLibrary => 'Artisti seguiti';
 
   @override
-  String releasesFollowedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count artisti',
-      one: '1 artista',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get followedEmpty =>
       'Non segui ancora nessun artista. Apri la pagina di un artista e tocca «Segui».';
 
@@ -5288,9 +5116,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get reportNoLog => 'Nessun avviso o errore recente nel log';
-
-  @override
-  String get reportUnknown => 'Sconosciuto';
 
   @override
   String get iconAskTitle => 'Cambiare anche l\'icona dell\'app?';
@@ -5891,9 +5716,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String recogToConfirm(int count) {
     return 'Da confermare ($count)';
   }
-
-  @override
-  String get recogAcceptAll => 'Accetta tutte';
 
   @override
   String get recogNoProposals => 'Tutto confermato';
@@ -6729,12 +6551,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notSameRemove => 'Rimuovi';
 
   @override
-  String get notSameEmpty => 'Nessuna coppia segnata come diversa.';
-
-  @override
-  String get openArtistPage => 'Apri la pagina dell’artista';
-
-  @override
   String get podcastYours => 'I tuoi podcast';
 
   @override
@@ -7268,12 +7084,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get daylistShareFrom => 'Suggeriti da YouTube Music';
-
-  @override
-  String get daylistShareSlider => 'Quota di suggeriti, percento';
-
-  @override
-  String get daylistShareOwn => '0% solo miei';
 
   @override
   String daylistShareSplit(Object own, Object suggested) {
@@ -8679,9 +8489,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get continueResume => 'Riprendi qui';
-
-  @override
   String continueListeningResume(String name) {
     return 'In ascolto su $name: Riprendi qui';
   }
@@ -9052,9 +8859,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get healthBetterVersion => 'Versione migliore';
 
   @override
-  String get healthCompare => 'Confronta';
-
-  @override
   String homeYearsAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9237,11 +9041,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moveDoneTitle => 'Trasloco finito';
-
-  @override
-  String moveDoneBody(int copied, int skipped) {
-    return '$copied file copiati, $skipped saltati.';
-  }
 
   @override
   String get moveNeedsUpdate => 'Aggiorna l’app per il trasloco';

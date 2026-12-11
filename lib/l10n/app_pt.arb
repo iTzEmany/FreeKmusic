@@ -2,7 +2,6 @@
   "@@locale": "pt",
   "tagsLibraryOnly": "As alterações ficam apenas na biblioteca; os ficheiros não são tocados. Pode alterá-lo em Definições, «Gravar as alterações nos ficheiros».",
   "appName": "FreeKmusic",
-  "chooseFolder": "Escolher pasta",
   "scan": "Analisar",
   "noTracks": "Nenhuma faixa. Escolha uma pasta e analise.",
   "openSettings": "Abrir definições",
@@ -131,7 +130,6 @@
   "favoritesEmptyHelp": "Toque no coração de uma música e ela aparece aqui.",
   "openAllTracks": "Abrir todas as músicas",
   "newPlaylist": "Nova playlist",
-  "newPlaylistEllipsis": "Nova playlist…",
   "playlistName": "Nome da playlist",
   "create": "Criar",
   "cancel": "Cancelar",
@@ -215,7 +213,6 @@
   },
   "licenses": "Licenças",
   "aboutLicenseGpl": "Licença: GNU GPLv3",
-  "personalUse": "App para uso pessoal",
   "missingTracksTitle": "Faixas não encontradas",
   "removeFromLibrary": "Remover da biblioteca",
   "ignore": "Ignorar",
@@ -247,8 +244,6 @@
   "reasonAgeRestricted": "restrito por idade, nenhuma faixa de áudio encontrada",
   "searchWeb": "Pesquisar info na web",
   "enrichPreviewTitle": "Pré-visualização das informações",
-  "currentValue": "Atual",
-  "proposedValue": "Proposto",
   "apply": "Aplicar",
   "nothingFound": "Nenhuma informação encontrada",
   "userEditedLocked": "Editado por si: não será substituído",
@@ -257,17 +252,6 @@
   "fieldCuriosity": "Curiosidades",
   "enrichAlbum": "Enriquecer álbum",
   "enrichLibrary": "Enriquecer toda a biblioteca",
-  "enrichRunning": "Enriquecimento {done}/{total}",
-  "@enrichRunning": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "enrichResult": "{updated} atualizadas, {notFound} não encontradas",
   "@enrichResult": {
     "placeholders": {
@@ -295,13 +279,7 @@
   "listenAction": "Ouvir",
   "ytAlreadyInLibrary": "Já na biblioteca",
   "ytNoResults": "Sem resultados",
-  "ytQueued": "Na fila",
   "ytDownloading": "A descarregar",
-  "ytDone": "Concluído",
-  "ytFailed": "Falhou",
-  "ytCancelled": "Cancelado",
-  "ytClearCompleted": "Limpar concluídos",
-  "ytCancel": "Cancelar transferência",
   "ytErrUnavailable": "Vídeo indisponível (idade/região/privado)",
   "ytErrNetwork": "Rede indisponível",
   "ytErrChanged": "O YouTube mudou alguma coisa: atualize a app ou o pacote",
@@ -324,17 +302,7 @@
   },
   "allSongsInPlaylist": "Todas as faixas já estão na playlist",
   "shareTitle": "Ligação manual",
-  "shareSend": "Enviar",
-  "shareReceive": "Receber",
   "shareAll": "Toda a biblioteca",
-  "shareSelection": "Seleção ({count} faixas)",
-  "@shareSelection": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sharePick": "Escolher faixas",
   "shareStart": "Iniciar partilha",
   "shareStop": "Parar",
@@ -479,15 +447,6 @@
   "receiveServiceText": "Pronto para receber faixas de dispositivos próximos",
   "receiveServiceDisable": "Desativar",
   "jamTitle": "Jam",
-  "jamStart": "Iniciar uma Jam",
-  "jamStartWith": "Iniciar Jam com {name}",
-  "@jamStartWith": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "jamWaiting": "A aguardar que {name} aceite…",
   "@jamWaiting": {
     "placeholders": {
@@ -559,29 +518,11 @@
   },
   "jamOutput": "Saída de áudio",
   "jamOutputHere": "Este dispositivo",
-  "jamOutputOther": "{name}",
-  "@jamOutputOther": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "jamEnd": "Terminar Jam",
   "jamLeave": "Sair da Jam",
   "jamEnded": "A Jam terminou",
   "jamLost": "Ligação perdida",
-  "jamGuestCannotSkip": "Só quem iniciou a Jam pode mudar de faixa",
-  "jamRemoveForbidden": "Só pode remover as suas faixas",
   "jamNothingPlaying": "Nada a reproduzir",
-  "jamWith": "Jam com {name}",
-  "@jamWith": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "jamUnavailable": "Indisponível",
   "jamPlaying": "A Jam está ativa",
   "jamOpen": "Abrir a Jam",
@@ -602,20 +543,8 @@
       }
     }
   },
-  "jamLatencyHint": "Para auscultadores ou colunas Bluetooth: aumente até as saídas soarem em sincronia.",
-  "jamOutputsHint": "Várias saídas tocam em simultâneo",
   "renamePlaylist": "Mudar o nome da playlist",
-  "confirmDeletePlaylistTitle": "Eliminar a playlist?",
-  "confirmDeletePlaylistBody": "«{name}» será eliminada. As faixas permanecem na biblioteca.",
-  "@confirmDeletePlaylistBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "confirmRemoveFolderTitle": "Remover a pasta?",
-  "confirmRemoveFolderBody": "As faixas desta pasta desaparecem da biblioteca. Os ficheiros permanecem no dispositivo.",
   "confirmClearCoversTitle": "Limpar a cache das capas?",
   "confirmClearCoversBody": "As capas serão recriadas na próxima análise.",
   "confirmRestoreTitle": "Restaurar a partir das tags do ficheiro?",
@@ -672,8 +601,6 @@
     }
   },
   "sortRecent": "Ouvidos recentemente",
-  "sortAlphabetical": "Alfabética",
-  "sortAToZ": "A–Z",
   "sortAddedRecently": "Adicionados recentemente",
   "sortTitleAToZ": "Título A–Z",
   "sortMostPlayed": "Mais ouvidas",
@@ -694,14 +621,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "albumMeta": "Álbum, {details}",
-  "@albumMeta": {
-    "placeholders": {
-      "details": {
-        "type": "String"
       }
     }
   },
@@ -726,15 +645,6 @@
   },
   "mostPlayed": "Mais ouvidos",
   "albumsSection": "Álbuns",
-  "addAllToQueue": "Adicionar à fila",
-  "addedNToQueue": "{n} faixas adicionadas à fila",
-  "@addedNToQueue": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "editOrder": "Editar ordem",
   "finishEditing": "Concluir",
   "removeFromPlaylistAction": "Remover da playlist",
@@ -758,14 +668,6 @@
   "showAll": "Todos",
   "recentSearches": "Pesquisas recentes",
   "genresTitle": "Géneros",
-  "downloadsChip": "Transferências ({n})",
-  "@downloadsChip": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "gotIt": "Entendido",
   "searchEmptyLibrary": "Nenhum resultado na biblioteca",
   "ytInfoTooltip": "Informações sobre a utilização",
@@ -781,8 +683,6 @@
   "queueNext": "A seguir",
   "queueClear": "Limpar",
   "queueCleared": "Fila limpa",
-  "queueRebuilt": "Fila recriada a partir da lista em reprodução",
-  "jamOutputsAndSync": "Saídas e sincronização",
   "jamHostTag": "anfitrião",
   "jamSeekInvalid": "Posição inválida para esta faixa",
   "jamEndConfirmTitle": "Terminar a Jam para todos?",
@@ -834,7 +734,6 @@
     }
   },
   "activityNone": "Nenhuma atividade",
-  "activityCompleted": "Concluídas",
   "importPhaseSearching": "A procurar…",
   "importPhaseDownloading": "A transferir {percent} %",
   "importPhaseRetry": "Nova tentativa dentro de {seconds} s",
@@ -850,7 +749,6 @@
   "activityLogEmpty": "Nada ainda: aqui aparecem transferências, importações e envios terminados.",
   "logImport": "Importação «{name}»",
   "importNotificationText": "{done} de {total}",
-  "importNotificationPaused": "Em pausa, {done} de {total}",
   "importWaitRateLimited": "O YouTube pede uma pausa: retomo às {time}",
   "importWaitNetwork": "Sem rede: nova tentativa às {time}",
   "importPausedTitle": "Importação «{name}» em pausa",
@@ -1005,7 +903,6 @@
   "csvImportSkip": "Saltar",
   "csvImportManual": "Pesquisar manualmente",
   "csvImportNothing": "Nada para rever.",
-  "csvImportSearch": "Pesquisar",
   "csvImportWanted": "Procurada: {title}, {artist}, {duration}",
   "@csvImportWanted": {
     "placeholders": {
@@ -1348,7 +1245,6 @@
   "themeImported": "Tema importado",
   "themeImportFailed": "O arquivo não é um tema válido",
   "themeDeleted": "Tema excluído",
-  "themeMine": "Meus temas",
   "tokenBg": "Fundo",
   "tokenSurface1": "Superfície 1",
   "tokenSurface2": "Superfície 2",
@@ -1556,7 +1452,6 @@
   "onboardingJamBody": "Com uma Jam ouve a mesma música em conjunto com outro dispositivo na mesma rede.",
   "onboardingSendBody": "Pode enviar faixas para outros dispositivos próximos com um PIN, sem passar pela Internet.",
   "historyTitle": "Histórico",
-  "historySubtitle": "O que ouviu",
   "historyToday": "Hoje",
   "historyYesterday": "Ontem",
   "historyEmpty": "O que ouvir aparecerá aqui.",
@@ -1648,18 +1543,8 @@
       }
     }
   },
-  "smartDeleteTitle": "Eliminar «{name}»?",
-  "@smartDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "smartDeleteBody": "Apenas a regra é eliminada: as faixas ficam onde estão.",
   "smartAutoNote": "A lista atualiza-se sozinha.",
   "tagsTitle": "Etiquetas",
-  "tagsSubtitle": "As suas etiquetas",
   "tagsCount": "{count, plural, one{1 etiqueta} other{{count} etiquetas}}",
   "@tagsCount": {
     "placeholders": {
@@ -2169,7 +2054,6 @@
   "updateInstallFailed": "Não foi possível iniciar a instalação.",
   "updatePermissionBody": "Permite que o FreeKmusic instale apps: abre-se a definição do Android e depois voltas aqui.",
   "updateInstalling": "A instalar…",
-  "backupSection": "Cópia de segurança",
   "backupCreate": "Criar cópia",
   "backupCreateHint": "Playlists, favoritos, letras e edições num zip. Sem música.",
   "backupRestore": "Restaurar de cópia",
@@ -2274,7 +2158,6 @@
   "restoreFailed": "Falha no restauro",
   "exportAllPlaylists": "Exportar todas as playlists",
   "shareErrIdentity": "A identidade deste dispositivo mudou: remove-o dos de confiança e emparelha de novo.",
-  "incomingTrustedTag": "Dispositivo de confiança",
   "incomingTrustedTitle": "{name} (de confiança)",
   "@incomingTrustedTitle": {
     "placeholders": {
@@ -2328,7 +2211,6 @@
   },
   "pairRequestBody": "Escreve este PIN no outro dispositivo e toca em Confirmar.",
   "pairConfirm": "Confirmar",
-  "pairWaiting": "À espera da confirmação no outro dispositivo…",
   "pairDone": "Emparelhado com {name}",
   "@pairDone": {
     "placeholders": {
@@ -2907,14 +2789,6 @@
     }
   },
   "releasesFollowedLibrary": "Artistas seguidos",
-  "releasesFollowedCount": "{count, plural, one{1 artista} other{{count} artistas}}",
-  "@releasesFollowedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "followedEmpty": "Ainda não segue nenhum artista. Abra a página de um artista e toque em «Seguir».",
   "followAction": "Seguir",
   "followingAction": "A seguir",
@@ -3072,7 +2946,6 @@
     }
   },
   "reportNoLog": "Sem avisos nem erros recentes no registo",
-  "reportUnknown": "Desconhecido",
   "iconAskTitle": "Mudar também o ícone do app?",
   "iconProblems": "O ícone muda quando você sai do app. Possíveis problemas:\n• o launcher pode levar alguns segundos para atualizá-lo, ou mostrar por um instante dois ícones ou nenhum;\n• em alguns launchers o ícone da tela inicial é removido ou movido e precisa ser recolocado à mão (os widgets ficam);\n• atalhos da tela inicial criados com o ícone antigo podem parar de funcionar;\n• o app pode sumir por um instante dos apps recentes;\n• raramente o Android fecha o app e a música para.\nNo computador o ícone não muda.",
   "iconChange": "Mudar o ícone",
@@ -3369,7 +3242,6 @@
   "recogCover": "Cover",
   "recogCoverOf": "Cover de {identity}",
   "recogToConfirm": "Por confirmar ({count})",
-  "recogAcceptAll": "Aceitar todas",
   "recogNoProposals": "Tudo confirmado",
   "recogFromTo": "De {from} para {to}",
   "logRevert": "Restaurar",
@@ -3620,8 +3492,6 @@
   "mergedArtistsSplitAll": "Separar tudo",
   "notSameTitle": "Marcados como diferentes",
   "notSameRemove": "Remover",
-  "notSameEmpty": "Nenhum par está marcado como diferente.",
-  "openArtistPage": "Abrir a página do artista",
   "podcastYours": "Os teus podcasts",
   "podcastDiscover": "Descobrir",
   "podcastChartTitle": "Tabela do Apple Podcasts, Itália",
@@ -3780,8 +3650,6 @@
   "daylistMoods": "Estados de espírito",
   "daylistShare": "Quota de sugestões online",
   "daylistShareFrom": "Sugeridas pelo YouTube Music",
-  "daylistShareSlider": "Quota de sugestões, percentagem",
-  "daylistShareOwn": "0% só minhas",
   "daylistShareSplit": "{own} minhas + {suggested} sugeridas",
   "daylistResetSlot": "Repor esta parte nos valores de origem",
   "daylistMoodHelp": "Os estados de espírito de cada género. Servem para escolher faixas das partes com certo estado de espírito.",
@@ -4471,7 +4339,6 @@
       }
     }
   },
-  "continueResume": "Retomar aqui",
   "continueListeningResume": "A ouvir em {name}: Retomar aqui",
   "@continueListeningResume": {
     "placeholders": {
@@ -4728,7 +4595,6 @@
   "trashRestored": "Ficheiro restaurado.",
   "trashRestoreFailed": "Falha ao restaurar.",
   "healthBetterVersion": "Versão melhor",
-  "healthCompare": "Comparar",
   "homeYearsAgo": "{count, plural, one{Há 1 ano} other{Há {count} anos}}",
   "@homeYearsAgo": {
     "placeholders": {
@@ -4833,17 +4699,6 @@
   },
   "moveApplying": "A organizar biblioteca e dados",
   "moveDoneTitle": "Mudança concluída",
-  "moveDoneBody": "{copied} ficheiros copiados, {skipped} ignorados.",
-  "@moveDoneBody": {
-    "placeholders": {
-      "copied": {
-        "type": "int"
-      },
-      "skipped": {
-        "type": "int"
-      }
-    }
-  },
   "moveNeedsUpdate": "Atualiza a app para a mudança",
   "moveNeedsUpdateBody": "O outro dispositivo tem uma versão da app sem a mudança. Atualiza-a e tenta de novo.",
   "moveUpdateThis": "Atualiza a app neste dispositivo",
