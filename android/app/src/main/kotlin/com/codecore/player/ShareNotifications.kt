@@ -22,11 +22,11 @@ object ShareNotifications {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_SERVICE, "Condivisione in rete locale",
+            NotificationChannel(CHANNEL_SERVICE, ctx.getString(R.string.channel_share_service),
                 NotificationManager.IMPORTANCE_LOW)
         )
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_OFFERS, "Richieste di invio",
+            NotificationChannel(CHANNEL_OFFERS, ctx.getString(R.string.channel_share_offers),
                 NotificationManager.IMPORTANCE_HIGH)
         )
     }

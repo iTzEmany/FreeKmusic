@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants.dart';
 import '../data/repositories/filter_counts_repository.dart';
+import 'cache_for.dart';
 import 'database_providers.dart';
 
 final filterCountsRepositoryProvider = Provider<FilterCountsRepository>(
@@ -13,11 +14,7 @@ final filterCountsRepositoryProvider = Provider<FilterCountsRepository>(
 /// A whole list of the editor, loaded once (not per keystroke) and kept for a
 /// while after the last listener so typing in the search does not reload it.
 final filterListProvider = FutureProvider.autoDispose.family<List<KeyedCount>, FilterList>((ref, list) {
-  final link = ref.keepAlive();
-  Timer? timer;
-  ref.onCancel(() => timer = Timer(const Duration(seconds: 30), link.close));
-  ref.onResume(() => timer?.cancel());
-  ref.onDispose(() => timer?.cancel());
+  ref.cacheFor(kFamilyCache);
   return ref.watch(filterCountsRepositoryProvider).load(list);
 });
 

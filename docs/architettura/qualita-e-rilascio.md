@@ -153,7 +153,7 @@ L'avvio ha tre fasi (`lib/core/startup.dart`): critica, primo frame, differita. 
 - Le immagini di dimensione fissa si decodificano a quella dimensione (`cacheWidth`/`cacheHeight`), mai a piena risoluzione.
 - Nessun `setState` dell'intero widget su un timer periodico: si usa un `ValueNotifier` (o `select`) e si ricostruisce solo la parte che cambia.
 - Le animazioni a riposo sono limitate o ferme (es. `MarqueeText` fa cicli finiti, non gira per sempre).
-- I provider `family` basati su uno stream (drift `watch`) sono `autoDispose`; restano vivi solo se una lettura `.future` fuori dai widget lo richiede (commento nel codice).
+- I provider `family` basati su uno stream (drift `watch`) sono `autoDispose`; restano vivi solo se una lettura `.future` fuori dai widget lo richiede (commento nel codice). Con `Ref.cacheFor(kFamilyCache)` (`lib/providers/cache_for.dart`) restano vivi 30 s dopo l'ultimo ascoltatore, così il ritorno a una schermata non mostra il caricamento. Trappola: il timer parte solo in `onCancel`, cioè dopo che un ascoltatore è stato aggiunto e poi tolto; un provider letto solo con `ref.read(...future)` non lo avvia mai e resta vivo per sempre.
 - Le impostazioni si leggono con `ref.watch(settingsProvider.select(...))`; il `watch(settingsProvider)` intero è ammesso solo nella lista di `test/ui/settings_select_test.dart` (radice dell'app, schermate delle impostazioni, onboarding).
 
 ### Regole sui dispositivi

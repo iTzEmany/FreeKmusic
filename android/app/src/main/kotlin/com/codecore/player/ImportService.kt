@@ -99,7 +99,7 @@ object ImportNotifications {
     private fun builder(ctx: Context): Notification.Builder {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL, "Importazioni e download", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL, ctx.getString(R.string.channel_import), NotificationManager.IMPORTANCE_LOW)
             )
             return Notification.Builder(ctx, CHANNEL)
         }

@@ -3,4 +3,14 @@
     <string name="resume_channel">Retomar</string>
     <string name="resume_title">%1$s conectado</string>
     <string name="resume_text">Toque para retomar a música</string>
+    <string name="widget_nothing">Nada em reprodução</string>
+    <string name="widget_play">Reproduzir</string>
+    <string name="widget_pause">Pausa</string>
+    <string name="widget_previous">Anterior</string>
+    <string name="widget_next">Seguinte</string>
+    <string name="widget_description">Controle o FreeKmusic a partir do ecrã inicial</string>
+    <string name="tile_label">FreeKmusic</string>
+    <string name="channel_import">Importações e transferências</string>
+    <string name="channel_share_service">Partilha na rede local</string>
+    <string name="channel_share_offers">Pedidos de envio</string>
 </resources>

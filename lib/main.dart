@@ -69,6 +69,7 @@ import 'providers/settings_providers.dart';
 import 'providers/share_providers.dart';
 import 'services/audio/codecore_audio_handler.dart';
 import 'services/audio/crossfade_engine.dart';
+import 'services/audio/media_control_labels.dart';
 import 'services/audio/just_audio_backend.dart';
 import 'services/audio/media_browse_tree.dart';
 import 'services/audio/online_entries.dart';
@@ -290,6 +291,9 @@ Future<void> main(List<String> args) async {
   handler.loadingLabel = () =>
       lookupAppLocalizations(Locale(settingsStore.readSettings().language))
           .playerLoading;
+  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
+  // The live state, not the store: the store lags 400 ms behind a change.
+  handler.controlLabels = () => MediaControlLabels.forLanguage(container.read(settingsProvider).language);
   // Home-screen widget and quick tile (Android): fed from here, not from the
   // UI, because the player outlives the activity.
   if (Platform.isAndroid) {
@@ -334,7 +338,6 @@ Future<void> main(List<String> args) async {
 
   // Desktop: the window comes back as it was (F-206), then the tray (D-729): one chain, apart from the rest.
   playingNow = () => handler.playbackState.value.playing;
-  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
   Future<TrayService?> startWindowAndTray() async {
     if (!Platform.isLinux && !Platform.isWindows) return null;
     final windowHost = PlatformWindowHost();
@@ -444,6 +447,11 @@ Future<void> main(List<String> args) async {
       fireImmediately: true,
     );
   }
+  // A language chosen later shows on the notification buttons at once.
+  container.listen(
+    settingsProvider.select((s) => s.language),
+    (_, _) => handler.republishControls(),
+  );
   // The last queue comes back right after the first frame, not before it:
   // preparing the current song in the player is not needed to draw the app.
   unawaited(() async {

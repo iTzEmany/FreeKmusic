@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// One-line text that scrolls slowly when it does not fit (D-486). Static with
 /// «…» when it fits-or-not under reduced motion; never intercepts touches.
 class MarqueeText extends StatelessWidget {
-  const MarqueeText(this.text, {super.key, this.style, this.cycles});
+  const MarqueeText(this.text, {super.key, this.style, this.cycles}) : assert(cycles == null || cycles > 0);
 
   final String text;
   final TextStyle? style;

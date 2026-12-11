@@ -10,4 +10,7 @@
     <string name="resume_channel">Resume</string>
     <string name="resume_title">%1$s connected</string>
     <string name="resume_text">Tap to resume the music</string>
+    <string name="channel_import">Imports and downloads</string>
+    <string name="channel_share_service">Local network sharing</string>
+    <string name="channel_share_offers">Send requests</string>
 </resources>

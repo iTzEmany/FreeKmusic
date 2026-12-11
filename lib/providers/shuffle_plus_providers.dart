@@ -25,6 +25,7 @@ import 'smart_playlist_providers.dart';
 import '../services/shuffle_plus/shuffle_host.dart';
 import '../services/stream/stream_preparer.dart' show StreamPhase;
 import '../services/shuffle_plus/shuffle_plus_controller.dart';
+import 'cache_for.dart';
 import 'database_providers.dart';
 import 'library_providers.dart' show genreTracksProvider, libraryIndexProvider;
 import 'jam_providers.dart';
@@ -433,11 +434,7 @@ Stream<GenreMixState> _mixOf(
   Future<List<Track>> tracks, {
   bool Function(SuggestionCandidate c)? accept,
 }) {
-  final link = ref.keepAlive();
-  Timer? timer;
-  ref.onCancel(() => timer = Timer(const Duration(minutes: 5), link.close));
-  ref.onResume(() => timer?.cancel());
-  ref.onDispose(() => timer?.cancel());
+  ref.cacheFor(const Duration(minutes: 5));
   final resolver = ref.read(seedResolverProvider.future);
   final downloads = ref.read(downloadIndexProvider.future);
   final tool = ref.read(ytDlpStatusProvider.future);
