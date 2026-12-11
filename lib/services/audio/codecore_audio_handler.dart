@@ -19,6 +19,7 @@ import 'listen_tracker.dart';
 import 'load_failure_policy.dart';
 import 'load_state.dart';
 import 'media_browse_tree.dart';
+import 'media_control_labels.dart';
 import 'media_session_publisher.dart';
 import 'next_window.dart';
 import 'online_entries.dart';
@@ -285,7 +286,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   late final _session = MediaSessionPublisher(
     showItem: mediaItem.add, showState: playbackState.add, lastState: () => playbackState.value, queue: _queue,
     online: () => online, browse: () => browse, coverPathFor: (t) => coverPathFor?.call(t),
-    loadingLabel: () => loadingLabel(), onAir: () => _radio.onAir, current: () => _ps.current,
+    loadingLabel: () => loadingLabel(), controlLabels: () => controlLabels(), onAir: () => _radio.onAir, current: () => _ps.current,
     duration: () => _ps.duration, position: () => _ps.position, speed: () => _ps.speed, backendState: () => _ps.backend,
     waitingStream: () => _ls.waitingStream, loadingStream: () => loadingStream, isRadio: () => isRadio,
     hasRemote: () => _remote != null, disposed: () => _disposed, saveBookmarks: () => _bookmarks.save(),
@@ -296,7 +297,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   late final _link = RemoteLink(
     showItem: mediaItem.add, showState: playbackState.add, isRadio: () => isRadio, stopRadioForJam: _stopRadioForJam,
     resetIdle: _session.resetIdle, forgetPlayOnRestore: () => _ls.playOnRestore = false, current: () => _ps.current,
-    toMediaItem: _toMediaItem, publish: _publish,
+    toMediaItem: _toMediaItem, publish: _publish, controlLabels: () => controlLabels(),
   );
 
   late final _restorer = ResumeRestorer(
@@ -474,6 +475,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The notification subtitle while a stream loads (the app sets the localized text).
   String Function() loadingLabel = () => 'Caricamento…';
+
+  /// The notification buttons' labels; the app sets the current language here.
+  MediaControlLabels Function() controlLabels = () => MediaControlLabels.defaults;
+
+  /// Publishes again so the buttons show the labels of a language just chosen.
+  void republishControls() => _publish(playbackState.value.processingState);
 
   /// A stream (not a radio) waits for its file: the UI shows a spinner (R-02).
   bool get loadingStream => _ls.waitingStream && !isRadio;

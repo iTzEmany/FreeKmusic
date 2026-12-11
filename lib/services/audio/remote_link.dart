@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 
 import '../../data/db/app_database.dart';
+import 'media_control_labels.dart';
 import 'remote_transport.dart';
 
 /// Hands the system controls to a [RemoteTransport] (a Jam) and shows what it
@@ -18,6 +19,7 @@ class RemoteLink {
     required this.current,
     required this.toMediaItem,
     required this.publish,
+    required this.controlLabels,
   });
 
   final void Function(MediaItem? item) showItem;
@@ -29,6 +31,7 @@ class RemoteLink {
   final Track? Function() current;
   final MediaItem Function(Track t) toMediaItem;
   final void Function(AudioProcessingState processing) publish;
+  final MediaControlLabels Function() controlLabels;
 
   /// The attached transport, null while the local player owns the controls.
   RemoteTransport? transport;
@@ -74,8 +77,8 @@ class RemoteLink {
         processingState: AudioProcessingState.ready,
         playing: s.playing,
         controls: [
-          s.playing ? MediaControl.pause : MediaControl.play,
-          if (s.canSkip) MediaControl.skipToNext,
+          s.playing ? controlLabels().pause : controlLabels().play,
+          if (s.canSkip) controlLabels().next,
         ],
         androidCompactActionIndices: s.canSkip ? const [0, 1] : const [0],
         systemActions: const {MediaAction.seek},

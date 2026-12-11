@@ -9,6 +9,7 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart' show TrackQueueId;
 import 'audio_backend.dart';
 import 'media_browse_tree.dart';
+import 'media_control_labels.dart';
 import 'online_entries.dart';
 import 'play_queue.dart';
 import '../../core/audio/queue_id.dart';
@@ -26,6 +27,7 @@ class MediaSessionPublisher {
     required this.browse,
     required this.coverPathFor,
     required this.loadingLabel,
+    required this.controlLabels,
     required this.onAir,
     required this.current,
     required this.duration,
@@ -53,6 +55,7 @@ class MediaSessionPublisher {
   final MediaBrowseTree? Function() browse;
   final String? Function(Track t) coverPathFor;
   final String Function() loadingLabel;
+  final MediaControlLabels Function() controlLabels;
   final String? Function() onAir;
   final Track? Function() current;
   final Duration? Function() duration;
@@ -153,9 +156,9 @@ class MediaSessionPublisher {
         processingState: _parked ? AudioProcessingState.idle : processing,
         playing: playing,
         controls: [
-          MediaControl.skipToPrevious,
-          playing ? MediaControl.pause : MediaControl.play,
-          MediaControl.skipToNext,
+          controlLabels().previous,
+          playing ? controlLabels().pause : controlLabels().play,
+          controlLabels().next,
         ],
         androidCompactActionIndices: const [0, 1, 2],
         systemActions: live ? const {} : const {MediaAction.seek},
