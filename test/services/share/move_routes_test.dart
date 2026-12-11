@@ -438,18 +438,14 @@ void main() {
     expect((await rig.client.manifest()).toJson(), first);
   });
 
-  test(
-    'the confirmation times out as declined (default deny)',
-    () async {
-      await rig.pair();
-      rig.confirmWith = (_) => Completer<bool>().future;
-      final s = MoveTokens();
-      expect(s.active, isFalse);
-      expect(await failure(rig.client.start()), MoveFailure.declined);
-    },
-    timeout: const Timeout(Duration(minutes: 4)),
-    skip: 'waits kMoveConfirmTimeout (3 min)',
-  );
+  test('the confirmation times out as declined (default deny)', () async {
+    final slow = await MoveRig.create(a: idA, b: idB, confirmTimeout: const Duration(milliseconds: 200));
+    await slow.pair();
+    slow.confirmWith = (_) => Completer<bool>().future;
+    final s = MoveTokens();
+    expect(s.active, isFalse);
+    expect(await failure(slow.client.start()), MoveFailure.declined);
+  });
 
   test('a backup that is never read is removed on end', () async {
     await rig.pair();

@@ -1,3 +1,8 @@
 # Retries only unblock CI; a test that passes on retry goes in docs/flaky.md and gets fixed at the root.
 # CI prints «RETRIED: <test>» for each one (scripts/report_retries.sh), so «no retry used» can be checked.
 retry: 2
+
+# A test that cannot be fixed at once gets @Tags(['flaky']) plus the reason in a comment and a row in docs/flaky.md.
+# It still runs (and retries); the tag lets `flutter test -x flaky` / `-t flaky` select or skip them.
+tags:
+  flaky:

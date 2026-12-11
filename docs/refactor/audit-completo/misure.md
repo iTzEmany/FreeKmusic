@@ -42,6 +42,25 @@ Durata per file, somma delle durate dei singoli test nel giro JSON (la suite gir
 
 Il target di `rete.md` §4 è ≤ 5 s per file: oggi nessuno dei dieci lo rispetta. Il calcolo è stato fatto con uno script in `scratchpad` (non nel repo), che legge `build/t.json` con `python3 -I`.
 
+## Test più lenti dopo la fase 218
+
+Misura del 2026-12-11 (branch `test/218-fast-reliable-tests`), `flutter test --reporter json test/ui/track_actions_test.dart test/ui/app_shell_test.dart > build/t3.json`, durata per singolo test (JSON, con il carico di altre chat sulla macchina): 105 test, somma 79,8 s (prima: 58 s + 47 s = 105 s di somma per file). Il più lento è 4,8 s, quindi i dieci più lenti dei due file sono tutti ≤ 5 s:
+
+| Test | Durata |
+|---|---|
+| `track_actions`: «⋯ → menu groups → «Vai all'album» opens the album» | 4,8 s |
+| `app_shell`: «closing the app is not intercepted by the shell…» | 2,7 s |
+| `app_shell`: «wide: a tab sheet blocks the queue panel behind it» | 2,0 s |
+| `app_shell`: «opening an album keeps mini-player and bar; back closes it» | 2,0 s |
+| `app_shell`: «phone: a root page is back at the top after other tabs» | 1,7 s |
+| `app_shell`: «phone: leaving a tab closes its page; the active tab pops to its root» | 1,7 s |
+| `app_shell`: «phone: leaving a tab and coming back resets it» | 1,7 s |
+| `track_actions`: «a track with a bookmark says where it resumes and offers a restart» | 1,5 s |
+| `track_actions`: «tracks listed in Library; tap plays and shows the mini-player: favourite…» | 1,5 s |
+| `app_shell`: «the mini-player label is title and artist, with no progress value» | 1,5 s |
+
+Altri file non rimisurati in questa fase (la suite completa è in CI, non in locale): la lista per file della tabella sopra resta quella del 2026-12-05.
+
 ## Note
 
 - **RSS desktop (3000 brani)**: misurato in build di debug (`flutter test -d linux` ricompila da sé), campionando `ps -o rss=` ogni 2 s; `perf_test.dart` su Linux si ferma dopo «Ricerca» (causa da guardare nelle fasi 224/229), il valore vale per il giro eseguito.

@@ -46,7 +46,7 @@ class MoveRig {
   /// Completes when the server's /start enters the listing (before it waits for [snapshotGate]).
   final snapshotEntered = Completer<void>();
 
-  static Future<MoveRig> create({bool withMove = true, int? schema, DeviceIdentity? a, DeviceIdentity? b}) async {
+  static Future<MoveRig> create({bool withMove = true, int? schema, DeviceIdentity? a, DeviceIdentity? b, Duration? confirmTimeout}) async {
     final r = MoveRig._();
     r.dir = tempDir('move-rig');
     Future<DeviceIdentity> id(String n) => DeviceIdentity.loadOrCreate(Directory(p.join(r.dir.path, n)));
@@ -134,6 +134,7 @@ class MoveRig {
       flavor: 'full',
       schemaVersion: schema ?? r.db.schemaVersion,
       tokens: r.tokens,
+      confirmTimeout: confirmTimeout ?? kMoveConfirmTimeout,
     );
     r.pairing = PairingServer(ownFingerprint: r.idB.fingerprint, ownId: 'dev-b', ownName: 'Old PC', now: () => r.clock)
       ..onRequest = r.shown.add
