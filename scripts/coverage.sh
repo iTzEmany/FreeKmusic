@@ -12,7 +12,7 @@ awk -F: '
   /^LF:/ { found[d] += $2; tf += $2 }
   /^LH:/ { hit[d] += $2; th += $2 }
   END {
-    for (d in found) printf "%6.1f%%  %5d/%-6d %s\n", 100 * hit[d] / found[d], hit[d], found[d], d | "sort -k4"
-    close("sort -k4")
+    for (d in found) printf "%6.1f%%  %5d/%-6d %s\n", 100 * hit[d] / found[d], hit[d], found[d], d | "sort -k3"
+    close("sort -k3")
     if (tf) printf "%6.1f%%  %5d/%-6d TOTAL\n", 100 * th / tf, th, tf
   }' "$out"

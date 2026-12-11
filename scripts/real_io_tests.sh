@@ -12,4 +12,4 @@ grep -rnE "Directory\.systemTemp|DateTime\.now\(\)|HttpClient\(|HttpServer\.bind
       if (l ~ /systemTemp/) k="temp"; else if (l ~ /Http|Socket/) k="net"
       c[f" "k]++; t[f]++ }
     END { for (x in c) { split(x, a, " "); printf "%4d %-5s %-5s %s\n", t[a[1]], c[x], a[2], a[1] } }' \
-  | sort -rn | head -n "${1:-25}"
+  | sort -rn | awk -v n="${1:-25}" 'NR <= n' # awk reads all input: no SIGPIPE under pipefail
