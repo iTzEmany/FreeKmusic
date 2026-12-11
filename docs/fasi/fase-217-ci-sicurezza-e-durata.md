@@ -20,7 +20,7 @@ Misure: baseline di durata in `docs/refactor/audit-completo/misure.md` (181.11).
   - Passi: 1) un test/script `scripts/check_version.py` che confronta i posti; 2) rosso se divergono.
   - Comando mirato: `python3 scripts/check_version.py` + `python3 scripts/check_docs_links.py`
   - Fatto quando: cambiare versione = una riga; una PR che tocca `scripts/*` esegue analyze e test.
-- [ ] 217.3 Windows in parallelo e master solo build (F-500, F-501)
+- [x] 217.3 Windows in parallelo e master solo build (F-500, F-501)
   - File: `ci.yml` (`test-windows` senza `needs: check`; su `push` a master solo build e analisi leggera).
   - Passi: 1) job in parallelo; 2) `if: github.event_name == 'pull_request'` per la suite completa; 3) il check richiesto «Analyze and test» resta il nome.
   - Comando mirato: `gh run list --workflow=ci.yml --event pull_request --limit 20 --json createdAt,updatedAt,conclusion`
