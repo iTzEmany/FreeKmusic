@@ -68,6 +68,9 @@ La scrittura passa dagli Ops (`lib/providers/*_ops.dart`: `TrackOps`, `PlaylistO
 | `test/ui/no_separator_literals_test.dart` | Niente ` · `, `•`, `→`, `▾` nei letterali di `lib/` (fuori da `lib/l10n/` e dai parser di YouTube Music). |
 | `test/ui/widgets_test.dart` | Niente `showModalBottomSheet` fuori da `cc_sheet.dart` e `car_playlists_sheet.dart`. |
 | `test/l10n/arb_test.dart` | Stesse chiavi e segnaposto in tutte le lingue, niente stringhe vuote, apostrofo `’` in francese e portoghese, niente separatori, plurali con «other». |
+| `test/l10n/no_unused_keys_test.dart` | Ogni chiave ARB è usata in `lib/` (le eccezioni per riflessione sono elencate nel test). |
+| `test/ui/no_hardcoded_strings_test.dart` | Niente `Text('…')`, `tooltip:`, `semanticsLabel:`, `hintText:` o `labelText:` con testo fisso in `lib/ui` e `lib/services/android`; marchi, unità e formati di input stanno in una mappa `percorso\|letterale → motivo` che può solo restringersi. |
+| `StringsParityTest.kt` (`android/app/src/test`) | Le stringhe nativo (`strings.xml`) hanno le stesse chiavi nelle sei lingue. |
 | `test/ui/a11y_guidelines_test.dart` | Linee guida di accessibilità di Flutter sulle schermate principali, con una mappa di eccezioni che può solo restringersi. |
 | `test/ui/talkback_labels_test.dart`, `accessibility_characterization_test.dart`, `button_tap_sweep_test.dart` | Un nodo per controllo, ognuno col suo nome; ogni pulsante risponde al tocco. |
 | `test/theme/contrast_test.dart`, `tokens_test.dart` | Contrasto delle combinazioni e valori dei token. |
@@ -160,6 +163,8 @@ Larghezza massima 600 dp, scelta Bug/Idea senza icone, descrizione da 4 a 6 righ
 - Il supporto TalkBack sta sempre nel codice; le verifiche sono automatiche (test e `uiautomator`), non prove a mano.
 
 ### Localizzazione
+**Tutto ciò che l'utente legge è nelle sei lingue, anche il nativo**: notifica multimediale, canali di notifica, widget e tile Android stanno in `strings.xml` (`values`, `values-en/de/es/fr/pt`) o arrivano da Dart già tradotti; i test qui sopra (chiavi morte, testo fisso, parità dei `strings.xml`) ne impediscono il ritorno. Parole inglesi nel testo italiano solo se sono termini dell'app (file, playlist, podcast, Jam, download, online, backup, log): per il resto si usa la parola italiana già usata altrove (es. «Casuale», non «shuffle»).
+
 Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il modello, poi en, de, es, fr, pt. Per aggiungere stringhe: `scripts/arb_add.py` (un file JSON, tutte le lingue insieme), poi `flutter gen-l10n`. Per unire parti di testo non si scrivono separatori nei letterali: si usa `', '`, come `track_row.dart`, o una stringa ARB.
 
 ## Invarianti da non rompere
