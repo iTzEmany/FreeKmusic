@@ -1,6 +1,7 @@
 @TestOn('linux')
 library;
 
+import 'dart:ffi';
 import 'dart:io';
 import '../support/temp_dir.dart';
 
@@ -35,32 +36,27 @@ Future<Map<String, String>> _probeTags(String path) async {
   };
 }
 
+/// Why the Rust library cannot be loaded here, or null when it can.
+String? _libraryMissing() {
+  try {
+    DynamicLibrary.open('libmetadata_god.so');
+    return null;
+  } on ArgumentError catch (e) {
+    return 'metadata_god library not loadable: $e';
+  }
+}
+
 void main() {
   late Directory root;
   final writer = MetadataGodTagWriter();
-  String? skip;
-
-  setUpAll(() async {
-    final probe = tempDir();
-    final f = File(p.join(probe.path, 'a.mp3'))
-      ..writeAsBytesSync(File('test/fixtures/sample.mp3').readAsBytesSync());
-    try {
-      await writer.write(f.path, const TagChanges(title: 'probe'));
-    } on TagWriteException catch (e) {
-      skip = 'metadata_god library not loadable: ${e.detail}';
-    } finally {
-      probe.deleteSync(recursive: true);
-    }
-  });
+  // Declared as `skip:` (not markTestSkipped in the body): the runner retries a
+  // test that skips at run time, so every skip was logged as a flaky retry.
+  final skip = _libraryMissing();
 
   setUp(() => root = tempDir());
 
   for (final fixture in ['sample.mp3', 'sample.flac', 'original.m4a']) {
-    test('$fixture: new tags, audio stream identical, backup restores the original', () async {
-      if (skip != null) {
-        markTestSkipped(skip!);
-        return;
-      }
+    test('$fixture: new tags, audio stream identical, backup restores the original', skip: skip, () async {
       final song = p.join(root.path, fixture);
       File('test/fixtures/$fixture').copySync(song);
       final audioBefore = await _audioMd5(song);
@@ -111,11 +107,7 @@ void main() {
 
   // Files without a cover, as downloads are: disc number + cover go in once.
   for (final fixture in ['original.m4a', 'sample.mp3']) {
-    test('$fixture: disc and cover are written once, a second pass adds no picture', () async {
-      if (skip != null) {
-        markTestSkipped(skip!);
-        return;
-      }
+    test('$fixture: disc and cover are written once, a second pass adds no picture', skip: skip, () async {
       final song = p.join(root.path, fixture);
       File('test/fixtures/$fixture').copySync(song);
       const reader = AudioMetadataTagReader();

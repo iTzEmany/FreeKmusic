@@ -914,7 +914,7 @@ void main() {
   });
 
   test(
-    'Retry: invalidating tracksProvider re-reads a plain stream that failed',
+    'invalidating tracksProvider re-reads a plain stream that failed',
     () async {
       var calls = 0;
       final c = ProviderContainer(

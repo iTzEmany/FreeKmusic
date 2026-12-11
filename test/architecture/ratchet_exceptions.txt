@@ -197,7 +197,6 @@ test-fixed-wait test/ui/youtube_results_artist_test.dart 1
 test-raw-delete test/architecture/ratchet_test.dart 2
 test-raw-delete test/services/library/track_corrections_test.dart 1
 test-raw-delete test/services/library_scanner_test.dart 1
-test-raw-delete test/services/metadata_god_real_test.dart 1
 test-raw-delete test/services/tags/safe_tag_writer_journal_test.dart 1
 test-raw-temp test/architecture/ratchet_test.dart 2
 unawaited lib/app.dart 1
