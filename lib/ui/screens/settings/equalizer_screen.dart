@@ -52,8 +52,8 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
     // The faders take what is left above the dock, so they are in view at rest (F-726);
     // 420 = everything else on the page (switch, outputs, hint, presets, labels, reset).
     final media = MediaQuery.of(context);
-    final fader = (media.size.height - media.padding.top - kToolbarHeight - context.dockInset - 420)
-        .clamp(96.0, 190.0);
+    final fader = (media.size.height - media.padding.top - kToolbarHeight - context.dockInset - MediaQuery.textScalerOf(context).scale(420))
+        .clamp(40.0, 190.0);
 
     Widget body;
     if (eq == null) {

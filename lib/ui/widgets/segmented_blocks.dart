@@ -13,7 +13,8 @@ class BlockItem<T> {
 }
 
 /// A row of blocks with icon and label; the selected one is filled with
-/// [CcColors.text]. When the row does not fit (large text) it becomes 2x2.
+/// [CcColors.text]. When the row does not fit (large text) it becomes 2x2;
+/// [compact] rows scroll instead.
 class SegmentedBlocks<T> extends StatelessWidget {
   const SegmentedBlocks({
     super.key,
@@ -67,7 +68,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: CcDims.gap4,
+                    horizontal: compact ? CcDims.gap12 : CcDims.gap4,
                     vertical: compact ? 0 : CcDims.gap8,
                   ),
                   child: Column(
@@ -79,8 +80,6 @@ class SegmentedBlocks<T> extends StatelessWidget {
                           size: 22,
                           color: on ? cc.bg : cc.textMuted,
                         ),
-                      // Compact chips stay on one line at the same size: a row whose
-                      // labels do not fit goes 2x2 instead of shrinking one (F-713).
                       Text(
                         item.label,
                         maxLines: compact ? 1 : 2,
@@ -110,14 +109,13 @@ class SegmentedBlocks<T> extends StatelessWidget {
     );
   }
 
-  /// Width of the longest single word among the labels (the whole label when
-  /// [compact]: it never wraps), as [Text] lays it out.
+  /// Width of the longest single word among the labels, as [Text] lays it out.
   double _widestWord(BuildContext context) {
     final style = Theme.of(context).textTheme.labelLarge;
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
     var widest = 0.0;
-    for (final word in items.expand((e) => compact ? [e.label] : e.label.split(' '))) {
+    for (final word in items.expand((e) => e.label.split(' '))) {
       final p = TextPainter(
         text: TextSpan(text: word, style: style),
         textScaler: scaler,
@@ -132,6 +130,20 @@ class SegmentedBlocks<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = items.length;
+    if (compact) {
+      // One row of intrinsic-width chips, same font size; it scrolls when it overflows (F-713).
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final (i, it) in items.indexed) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              _block(context, it, paint: true),
+            ],
+          ],
+        ),
+      );
+    }
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return LayoutBuilder(
       builder: (context, c) {

@@ -106,6 +106,14 @@ class MemoryRing extends StatelessWidget {
   }
 }
 
+/// Sweeps (music, other) of the gauge; their sum never passes the track.
+@visibleForTesting
+(double, double) gaugeSweeps(double music, double other, double dotR, double r) {
+  final musicSweep = music <= 0 ? 0.0 : math.max(_GaugePainter._sweep * music, 3 * dotR / r);
+  final otherSweep = math.min(_GaugePainter._sweep * other, _GaugePainter._sweep - musicSweep - _GaugePainter._sep) - _GaugePainter._sep;
+  return (musicSweep, otherSweep);
+}
+
 class _GaugePainter extends CustomPainter {
   const _GaugePainter({
     required this.music,
@@ -137,8 +145,7 @@ class _GaugePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, _start, _sweep, false, line..color = trackColor);
     // A tiny music share still shows as an arc longer than the end dot (F-1421).
-    final musicSweep = music <= 0 ? 0.0 : math.max(_sweep * music, 3 * dotR / r);
-    final otherSweep = _sweep * other - _sep;
+    final (musicSweep, otherSweep) = gaugeSweeps(music, other, dotR, r);
     if (otherSweep > 0) {
       canvas.drawArc(
         rect,
