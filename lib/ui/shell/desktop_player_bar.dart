@@ -9,6 +9,7 @@ import '../../providers/continue_providers.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/player_providers.dart';
+import '../widgets/repeat_label.dart';
 import '../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, durationProvider, isPlayingProvider, liveCurrentTrackProvider, repeatProvider;
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/audio/play_queue.dart';
@@ -386,7 +387,7 @@ class _Center extends ConsumerWidget {
               ),
               if (!live)
                 IconButton(
-                  tooltip: l.repeat,
+                  tooltip: repeatModeLabel(l, repeat),
                   iconSize: 20,
                   onPressed: ctrl.cycleRepeat,
                   icon: Icon(

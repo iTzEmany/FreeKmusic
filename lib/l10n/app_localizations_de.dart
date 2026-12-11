@@ -841,6 +841,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get repeat => 'Wiederholen';
 
   @override
+  String get repeatModeOff => 'Wiederholen: aus';
+
+  @override
+  String get repeatModeAll => 'Wiederholen: alle';
+
+  @override
+  String get repeatModeOne => 'Wiederholen: Titel';
+
+  @override
   String get back => 'Zurück';
 
   @override

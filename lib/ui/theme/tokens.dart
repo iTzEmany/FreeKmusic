@@ -151,3 +151,13 @@ TextTheme buildTextTheme(CcColors c) => TextTheme(
   labelMedium: ccStyle(_figtree, 12, 600, color: c.textMuted),
   labelSmall: ccStyle(_figtree, 12, 500, color: c.textMuted, tabular: true),
 );
+
+/// Now Playing colours that must read on the cover-tinted page (F-1415): derived from the text
+/// colour, so they follow a dark or yellow tint instead of a fixed grey.
+extension NowPlayingColors on CcColors {
+  /// Unplayed part of the seek bar: needs 3:1 on the page.
+  Color get npTrack => text.withValues(alpha: 0.6);
+
+  /// Times and other secondary text: needs 4.5:1 on the page.
+  Color get npSecondary => Color.lerp(textMuted, text, 0.4)!;
+}

@@ -11,17 +11,17 @@ Codice: `lib/ui/screens/now_playing/` (dopo la 210), shell (`AnnotatedRegion`), 
 **Telefoni**: Mi A3 `0d7ae9df206e`, volume 0, solo `device.sh` (`telefono.py`, output corto).
 
 ## Task
-- [ ] 221.1 Barra di stato (F-701, F-1401)
+- [x] 221.1 Barra di stato (F-701, F-1401)
   - File: shell dell'app e schermata Testo (`AnnotatedRegion<SystemUiOverlayStyle>` dal tema attivo, nessun override rimasto dopo l'uscita dal player/karaoke a schermo intero), test nuovo `test/ui/status_bar_style_test.dart`.
   - Passi: 1) icone scure sui temi chiari, chiare sugli scuri, in ogni schermata; 2) il karaoke a schermo intero ripristina all'uscita; 3) pixel check sul telefono prima/dopo il player.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/status_bar_style_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart` + `flutter analyze`
   - Fatto quando: dopo la visita al player (tema chiaro) la barra resta con icone scure (pixel check min ≈ 75-100, non 250).
-- [ ] 221.2 Primo schermo: copertina più piccola e scheda «Testo» che si intravede (F-710)
+- [x] 221.2 Primo schermo: copertina più piccola e scheda «Testo» che si intravede (F-710)
   - File: `now_playing_screen/*`, `now_playing_cards`, layout adattivo per altezza (copertina in proporzione), desktop ~1000 px come nel mockup.
   - Passi: 1) l'altezza della copertina lascia vedere l'intestazione della scheda «Testo»; 2) tocco o scorrimento aprono la scheda; 3) nessun overflow a scala testo 1,3 e 2,0.
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/now_playing_test.dart test/ui/now_playing_layout_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart` + `flutter analyze`
   - Fatto quando: widget test: la scheda Testo è visibile nel viewport del Mi A3 (360×~706 dp) e dal desktop.
-- [ ] 221.3 Un solo indicatore di avanzamento, contrasto e semantica (F-1415, F-1416, F-1407, F-706)
+- [x] 221.3 Un solo indicatore di avanzamento, contrasto e semantica (F-1415, F-1416, F-1407, F-706)
   - File: `SeekBar`/anello (si tiene la barra lineare con gli orari, via l'anello o ridotto a decorazione senza semantica; traccia non riprodotta ≥ 3:1 sullo sfondo del player nei temi chiaro e scuro; testo secondario ≥ 4,5:1), nodo semantico della barra limitato alla barra (la copertina ha la sua etichetta), pulsante Ripeti con stato annunciato (`SemanticsService`/`Semantics(value)`).
   - Passi: 1) test di contrasto sui token reali; 2) test semantica (bounds della barra, etichetta copertina).
   - Comando mirato: `~/.claude/scripts/isolate.sh flutter test test/ui/now_playing_contrast_test.dart test/ui/talkback_labels_test.dart test/ui/accessibility_characterization_test.dart` + `flutter analyze`

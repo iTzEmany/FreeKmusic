@@ -52,6 +52,14 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('Repeat announces its mode', (t) async {
+    final h = await openBar(t);
+    expect(find.byTooltip('Ripeti: spenta'), findsOneWidget);
+    await tapTip(t, 'Ripeti: spenta');
+    expect(find.byTooltip('Ripeti: tutto'), findsOneWidget);
+    await h.dispose(t);
+  });
+
   testWidgets('next and previous move through the queue', (t) async {
     final h = await openBar(t);
     await tapTip(t, 'Brano successivo');

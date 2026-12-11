@@ -15,7 +15,7 @@ import 'package:codecore/ui/screens/online/online_song_row.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:codecore/ui/widgets/net_thumbnail.dart';
-import 'package:codecore/ui/widgets/ring_progress.dart';
+import 'package:codecore/ui/screens/now_playing/now_playing_controls.dart' show NpSeekRow;
 import 'package:codecore/ui/widgets/selection_bar.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:codecore/ui/widgets/track_row_selection.dart';
@@ -197,7 +197,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('a drag on the ring band of the player seeks on release', (
+  testWidgets('a drag on the seek bar of the player seeks on release (the ring is decoration)', (
     tester,
   ) async {
     _phone(tester);
@@ -216,20 +216,13 @@ void main() {
         ),
       ],
     );
-    final ring = find.descendant(
-      of: find.byType(NowPlayingScreen),
-      matching: find.byType(RingProgress),
-    );
-    final size = tester.getSize(ring).width;
-    final coverR = RingProgress.innerSize(size, stroke: 12) / 2;
-    final g = await tester.startGesture(
-      tester.getCenter(ring) + Offset(0, coverR + 30),
-    );
-    await g.moveBy(const Offset(0, 4));
+    final bar = find.descendant(of: find.byType(NpSeekRow), matching: find.byType(Slider));
+    final g = await tester.startGesture(tester.getCenter(bar));
+    await g.moveBy(const Offset(60, 0));
     await tester.pump();
     await g.up();
     expect(spy.seeks, hasLength(1));
-    expect(spy.seeks.single.inSeconds, inInclusiveRange(33, 39));
+    expect(spy.seeks.single, greaterThan(const Duration(seconds: 50)));
     await h.dispose(tester);
   });
 
