@@ -16,8 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Same version as the development machine (flutter --version).
-  FLUTTER_VERSION: '3.50.2'
+  # The Flutter version lives in .fvmrc (flutter-version-file), same as the development machine.
   # Shared runners are slower than the development PC: the performance tests
   # keep their budgets but allow this many times more (default 2).
   CODECORE_PERF_MARGIN: '4'
@@ -36,7 +35,7 @@ jobs:
           # On a PR HEAD is the merge commit (HEAD^1 is the base tip); on master
           # commits are squashed (HEAD^1 is the previous master).
           fetch-depth: 2
-      # A PR or a push to master touching only documentation, agent tooling or dev scripts skips
+      # A PR or a push to master touching only documentation or agent tooling skips
       # the toolchain and the suite.
       # The job always runs (a required check must report); anything unclear
       # (tag, manual run, no parent, empty diff) means docs=false, so everything runs.
@@ -47,9 +46,8 @@ jobs:
           if { [ "${{ github.event_name }}" = pull_request ] || [ "${{ github.event_name }}:${{ github.ref }}" = push:refs/heads/master ]; } && files=$(git diff --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
             docs=true
             while IFS= read -r f; do
-              # Agent tooling and dev scripts never reach the app or the suite
-              # (integration_test/perf_test.dart uses scripts/, but only on a manual run).
-              case "$f" in docs/*|*.md|.claude/*|.githooks/*|scripts/*) ;; *) docs=false ;; esac
+              # scripts/ is NOT docs: release.yml and the suite run them (F-520).
+              case "$f" in docs/*|*.md|.claude/*|.githooks/*) ;; *) docs=false ;; esac
             done <<< "$files"
           fi
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
@@ -57,7 +55,7 @@ jobs:
       - if: steps.scope.outputs.docs != 'true'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - if: steps.scope.outputs.docs != 'true'
@@ -74,6 +72,8 @@ jobs:
           git diff --exit-code -- lib/l10n
       - name: Documentation links
         run: python3 scripts/check_docs_links.py
+      - name: Version in one place
+        run: python3 scripts/check_version.py
       - name: Performance script labels
         run: python3 scripts/check_perf_labels.py
       # node is preinstalled on ubuntu-latest.
@@ -155,7 +155,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter pub get
@@ -183,7 +183,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - uses: actions/cache@v6
@@ -233,7 +233,7 @@ jobs:
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev libmpv-dev mpv libsqlite3-dev zip dpkg-dev
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter config --enable-linux-desktop
@@ -264,7 +264,7 @@ jobs:
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev libmpv-dev mpv libsqlite3-dev zip dpkg-dev xvfb pulseaudio libpulse0 libasound2t64
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - uses: actions/cache@v6
@@ -310,7 +310,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter config --enable-windows-desktop
@@ -335,7 +335,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter config --enable-macos-desktop

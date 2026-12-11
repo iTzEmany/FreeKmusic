@@ -6,9 +6,6 @@ on:
     - cron: '23 5 * * 1'
   workflow_dispatch:
 
-env:
-  FLUTTER_VERSION: '3.50.2'
-
 # Minimal token: the forks job only opens or refreshes an issue.
 permissions:
   contents: read
@@ -22,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter pub get
@@ -46,7 +43,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - name: Diff against the pristine base (fails on an unlisted change)

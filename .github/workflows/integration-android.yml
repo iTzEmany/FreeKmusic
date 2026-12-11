@@ -21,8 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Same version as ci.yml.
-  FLUTTER_VERSION: '3.50.2'
+  # The Flutter version lives in .fvmrc (flutter-version-file).
   CODECORE_PERF_MARGIN: '4'
 
 jobs:
@@ -41,7 +40,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - name: Hardware acceleration for the emulator

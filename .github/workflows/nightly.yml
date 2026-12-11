@@ -1,8 +1,8 @@
 name: Live sources (nightly)
 
-# Informative only: it tells whether YouTube Music, iTunes and LRCLIB still answer
-# the way the app expects. GitHub runner IPs are often blocked by YouTube, so a
-# red run here is a hint, not a verdict (the home PC is the reference).
+# It tells whether YouTube Music, iTunes and LRCLIB still answer the way the app
+# expects: a failing live test turns the run red (F-511). GitHub runner IPs are
+# sometimes blocked by YouTube, so check the home PC before blaming the code.
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -12,7 +12,6 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: '3.50.2'
   # Pinned release of the official standalone yt-dlp and its published SHA-256.
   YTDLP_VERSION: '2026.08.19'
   YTDLP_SHA256: '58162f9bfdc27458ea47bfcb311cf47028f17d8154a8bf7d689861d46399230a'
@@ -22,12 +21,11 @@ jobs:
     name: Live tests
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - name: ffmpeg
@@ -59,6 +57,10 @@ jobs:
         with:
           name: live-log
           path: live.jsonl
+      # The test step keeps going so the summary and the log are always produced; the run still ends red.
+      - name: Fail when a live test failed
+        if: steps.live.outcome == 'failure'
+        run: exit 1
 
   # D-977: the MSVC compile used to run only on tags, so a break surfaced at release.
   build-windows:
@@ -69,7 +71,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
       - run: flutter config --enable-windows-desktop

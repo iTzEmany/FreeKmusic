@@ -15,7 +15,7 @@ Misure: baseline di durata in `docs/refactor/audit-completo/misure.md` (181.11).
   - Passi: 1) `gh api` per gli SHA; 2) un workflow per commit.
   - Comando mirato: `python3 -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"` + un giro di CI su una PR di prova
   - Fatto quando: nessun job con write non necessario; azioni di terzi per SHA.
-- [ ] 217.2 Notturno, versione, `scripts/*`, `__pycache__` (F-511, F-519, F-520, F-522)
+- [x] 217.2 Notturno, versione, `scripts/*`, `__pycache__` (F-511, F-519, F-520, F-522)
   - File: `nightly.yml` (il job live può fallire e diventare rosso), versione in un posto (`pubspec.yaml` letta da `app_info`, gradle e workflow), versione di Flutter in un posto (`.flutter-version` letto da tutti i job), filtro «solo docs» di `ci.yml` che non include `scripts/*`, `.gitignore` per `scripts/__pycache__`.
   - Passi: 1) un test/script `scripts/check_version.py` che confronta i posti; 2) rosso se divergono.
   - Comando mirato: `python3 scripts/check_version.py` + `python3 scripts/check_docs_links.py`
