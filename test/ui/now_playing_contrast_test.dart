@@ -7,8 +7,11 @@ import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/ui/screens/now_playing/now_playing_controls.dart' show NpSeekRow;
 import 'package:codecore/ui/widgets/seek_bar.dart';
+import 'package:codecore/ui/widgets/track_art.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart' show Slider;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -71,6 +74,23 @@ void main() {
       });
     }
 
+    // Small and landscape screens: the cover shrinks (ring floor 80 dp = cover 70, and the page scrolls when the controls do not fit); never an overflow.
+    for (final (size, scale) in [
+      (const Size(360, 520), 1.0),
+      (const Size(360, 520), 2.0),
+      (const Size(640, 360), 1.0),
+      (const Size(640, 360), 2.0),
+    ]) {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}, text x$scale: no overflow, cover >= 64 dp', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final h = await open(tester, size: size);
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(TrackArt).first).width, greaterThanOrEqualTo(64));
+        await h.dispose(tester);
+      });
+    }
+
     testWidgets('desktop 1000x700: Testo is visible beside the player', (tester) async {
       final h = await open(tester, size: const Size(1000, 700));
       expect(tester.getTopLeft(lyricsTitle).dy, lessThan(700));
@@ -79,9 +99,12 @@ void main() {
 
     testWidgets('one slider: the bar only, not the cover; the ring has no semantics', (tester) async {
       final h = await open(tester);
-      final bar = find.semantics.byLabel('Posizione nel brano').evaluate().toList();
-      expect(bar, hasLength(1), reason: 'the ring no longer speaks');
-      expect(bar.single.rect.height, lessThan(80), reason: 'a bar, not the cover');
+      expect(find.semantics.byLabel('Posizione nel brano').evaluate(), hasLength(1), reason: 'the ring no longer speaks');
+      final bar = tester.getSemantics(find.descendant(of: find.byType(NpSeekRow), matching: find.byType(Slider)));
+      final data = bar.getSemanticsData();
+      expect(data.label, contains('Posizione nel brano'));
+      expect(bar.rect.height, lessThan(80), reason: 'a bar, not the cover');
+      expect(data.value, matches(RegExp(r'^\d+:\d\d / \d+:\d\d$')));
       expect(find.byType(SeekBar), findsOneWidget);
       await h.dispose(tester);
     });
@@ -91,7 +114,7 @@ void main() {
       // The tooltip is the node's announced text, as for the shuffle button.
       expect(tester.getSemantics(find.byTooltip('Ripeti: spenta')).tooltip, 'Ripeti: spenta');
       await tester.tap(find.byTooltip('Ripeti: spenta'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.runAsync(pumpEventQueue);
       await tester.pump();
       expect(tester.getSemantics(find.byTooltip('Ripeti: tutto')).tooltip, 'Ripeti: tutto');
       await h.dispose(tester);

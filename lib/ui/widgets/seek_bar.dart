@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,9 @@ class SeekDrag extends Notifier<double?> {
 
   void set(double? f) => state = f;
 }
+
+/// Step of the keyboard and screen-reader seek.
+const seekStep = Duration(seconds: 5);
 
 /// Horizontal seek slider: follows [position] (the one source the ring and the
 /// times use too), shows the shared drag while dragging and calls [onSeek]
@@ -58,7 +63,9 @@ class _SeekBarState extends ConsumerState<SeekBar> {
     final drag = ref.watch(seekDragProvider);
     return ValueListenableBuilder<Duration>(
       valueListenable: widget.position,
-      builder: (_, pos, _) => Semantics(
+      // One node: name, «1:57 / 4:01» and the ±5 s actions together.
+      builder: (_, pos, _) => MergeSemantics(
+        child: Semantics(
         label: widget.semanticLabel,
         child: Slider(
         // Unknown duration: the knob rests at the start.
@@ -67,6 +74,8 @@ class _SeekBarState extends ConsumerState<SeekBar> {
             : (drag != null ? drag * top : pos.inMilliseconds.toDouble())
                   .clamp(0.0, top),
         max: top,
+        // One division = 5 s: arrow keys and TalkBack swipes step ±5 s, not a share of the track.
+        divisions: max <= 0 ? null : math.max(1, (max / seekStep.inMilliseconds).ceil()),
         // «1:57 / 4:01» for a screen reader, not a percentage.
         semanticFormatterCallback: (v) =>
             '${formatDuration(v.round())} / ${formatDuration(widget.duration.inMilliseconds)}',
@@ -85,6 +94,7 @@ class _SeekBarState extends ConsumerState<SeekBar> {
           _drag.set(null);
           widget.onSeek(target);
         },
+        ),
         ),
       ),
     );

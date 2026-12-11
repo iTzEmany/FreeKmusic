@@ -37,6 +37,13 @@ void main() {
           .toList();
       expect(styles, isNotEmpty);
       expect(styles.toSet(), {icons});
+      // The navigation bar is left to the system.
+      for (final r in t.widgetList<AnnotatedRegion<SystemUiOverlayStyle>>(
+        find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      )) {
+        expect(r.value.systemNavigationBarColor, isNull);
+        expect(r.value.systemNavigationBarIconBrightness, isNull);
+      }
     });
   }
 }

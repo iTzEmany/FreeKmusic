@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/cc_colors.dart';
 
 /// Status bar icons contrasting with the theme: dark on light themes, light on dark ones (F-701).
-SystemUiOverlayStyle ccOverlayStyle(CcColors c) => (c.isLight
-        ? SystemUiOverlayStyle.dark
-        : SystemUiOverlayStyle.light)
-    .copyWith(statusBarColor: Colors.transparent);
+SystemUiOverlayStyle ccOverlayStyle(CcColors c) => SystemUiOverlayStyle(
+  // Status fields only: the navigation bar keeps whatever the system draws.
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: c.isLight ? Brightness.dark : Brightness.light,
+  statusBarBrightness: c.isLight ? Brightness.light : Brightness.dark,
+);
 
 /// App-wide default style. Screens that draw an AppBar get the same style from `appBarTheme`,
 /// so no screen leaves the opposite style behind after it is closed.

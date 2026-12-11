@@ -19,6 +19,7 @@ import '../../widgets/duration_choice_sheet.dart';
 import '../../../core/text/format_utils.dart';
 import '../../widgets/play_buttons.dart';
 import '../../widgets/quality_tag.dart';
+import '../../widgets/repeat_label.dart';
 import '../../widgets/seek_bar.dart';
 import '../../widgets/smooth_position.dart';
 import '../../widgets/speed_button.dart';
@@ -102,7 +103,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
                 constraints: side,
                 child: SeekTime(position: _pos, duration: dur, style: style),
               ),
-              // Without a ring slider ([accessible]) the bar speaks to a screen reader (±5 s).
+              // The Jam keeps its ring as the slider ([accessible] false); the player's bar speaks for itself (±5 s).
               Expanded(
                 child: ExcludeSemantics(
                   excluding: !widget.accessible,
@@ -110,6 +111,8 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
                     data: SliderTheme.of(context).copyWith(
                       activeTrackColor: cc.accent,
                       inactiveTrackColor: cc.npTrack,
+                      // Divisions give the ±5 s step, not visible marks.
+                      tickMarkShape: SliderTickMarkShape.noTickMark,
                       thumbColor: cc.text,
                       thumbShape: const RoundSliderThumbShape(
                         enabledThumbRadius: 10,
@@ -231,11 +234,7 @@ class NpControls extends ConsumerWidget {
         if (!live)
           IconButton(
             // The tooltip is also the screen reader label: it states the mode (F-706).
-            tooltip: switch (repeat) {
-              PlayRepeat.off => l.repeatModeOff,
-              PlayRepeat.all => l.repeatModeAll,
-              PlayRepeat.one => l.repeatModeOne,
-            },
+            tooltip: repeatModeLabel(l, repeat),
             onPressed: ctrl.cycleRepeat,
             icon: Column(
               mainAxisSize: MainAxisSize.min,

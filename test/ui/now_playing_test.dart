@@ -457,9 +457,9 @@ void main() {
     expect(rrect.height, lessThan(900));
     expect(rrect.top, greaterThan(300), reason: 'still near the dock');
     await _settle(tester);
-    await tester.dragFrom(const Offset(200, 840), const Offset(0, -700));
-    await tester.pump();
+    // Settled: the cards are built once, the first one peeking at the bottom.
     expect(find.byType(UpNextCard), findsOneWidget);
+    expect(find.byType(LyricsCard), findsOneWidget);
     expect(find.byType(NowPlayingScreen), findsOneWidget);
     await h.dispose(tester);
   });
