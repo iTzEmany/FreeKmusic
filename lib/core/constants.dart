@@ -10,3 +10,9 @@ const kInputDebounce = Duration(milliseconds: 250);
 /// Empty means not deployed: the report screen then offers only «Copia testo»
 /// and the GitHub page.
 const kReportEndpoint = 'https://freekmusic-report.itzemany.workers.dev/';
+
+/// Stored when a playlist would otherwise get an empty name (F-714); a rename to blank is refused instead.
+const kUnnamedPlaylist = 'Senza nome';
+
+/// The trimmed [name], or [kUnnamedPlaylist] when it is blank.
+String playlistNameOrDefault(String name) => name.trim().isEmpty ? kUnnamedPlaylist : name.trim();

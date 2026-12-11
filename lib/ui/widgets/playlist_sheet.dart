@@ -47,8 +47,7 @@ class PlaylistSheetResult {
 }
 
 /// The one full-height sheet behind «New playlist» and «Add to playlist»
-/// (D-405, D-411). Without [tracks]: a tap picks the playlist and «Crea»
-/// creates one; with [shortcuts] the smart and CSV rows show too. With
+/// (D-405, D-411). Without [tracks]: only «Crea» (the new playlist is the result); with [shortcuts] the smart and CSV rows show too. With
 /// [tracks] (add mode, D-751/D-752): taps tick playlists, the field filters
 /// them and offers «Crea «text»», and the bottom button adds the tracks to all
 /// the ticked ones, says so and closes. With [multi] (no [tracks]): the same
@@ -110,10 +109,6 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
     }
   }
 
-  /// Without tracks and not multi: a tap picks the playlist and closes.
-  void _pickOne(PlaylistSummary p) =>
-      _done(PlaylistSheetResult.playlist((id: p.playlist.id, name: p.playlist.name)));
-
   void _toggle(int id) => setState(() => _ticked.contains(id) ? _ticked.remove(id) : _ticked.add(id));
 
   Future<void> _create() => _run(() async {
@@ -170,23 +165,28 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
     );
   });
 
-  Widget _row(PlaylistSummary p, Set<int> contains, bool ticking) {
+  Widget _row(PlaylistSummary p, Set<int> contains) {
     final l = context.l10n;
     final id = p.playlist.id;
     final locked = contains.contains(id);
     final on = locked || _ticked.contains(id);
+    final oneTap = widget.tracks?.length == 1 && _ticked.isEmpty;
     return MergeSemantics(
-      child: ListTile(
+      child: Semantics(
+        onTapHint: oneTap ? l.addToPlaylist : null,
+        child: ListTile(
         minTileHeight: 64,
         leading: PlaylistCover(
           size: 40,
           coverKeys: playlistCoverKeys(p.playlist.coverKey, [p.autoCoverKey]),
         ),
-        title: Text(p.playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(l.playlistLabel(p.playlist.name), maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(locked ? l.alreadyPresent : l.playlistCountLabel(p.trackCount)),
-        trailing: ticking ? Checkbox(value: on, onChanged: locked ? null : (_) => _toggle(id)) : null,
+        trailing: Checkbox(value: on, onChanged: locked ? null : (_) => _toggle(id)),
         enabled: !locked,
-        onTap: ticking ? () => _toggle(id) : () => _pickOne(p),
+        // One track and nothing ticked: a tap adds it at once; once a box is ticked a tap ticks like the checkbox.
+        onTap: oneTap ? () => _confirm([(id: id, name: p.playlist.name)]) : () => _toggle(id),
+        ),
       ),
     );
   }
@@ -309,6 +309,8 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
               onTap: _busy ? () {} : _create,
               chevron: false,
             ),
+          // Creation only (F-715): the list of playlists belongs to the add and multi-pick modes.
+          if (ticking) ...[
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Padding(
@@ -330,9 +332,10 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
               shrinkWrap: dialog,
               itemCount: lists.length,
               itemExtent: 64,
-              itemBuilder: (_, i) => _row(lists[i], contains, ticking),
+              itemBuilder: (_, i) => _row(lists[i], contains),
             ),
           ),
+          ],
           if (ticking)
             Padding(
               padding: const EdgeInsets.all(CcDims.margin),

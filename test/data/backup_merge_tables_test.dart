@@ -214,6 +214,11 @@ void main() {
     expect((await local.select(local.smartPlaylists).get()).length, 2);
   });
 
+  test('restoredName never returns an empty name', () {
+    expect(restoredName('  ', {}), 'Senza nome');
+    expect(restoredName('', {'Senza nome'}), 'Senza nome (ripristinata)');
+  });
+
   test('restoredName counts up: the third same-name item is «X (ripristinata 2)»', () {
     expect(restoredName('X', {'X', 'X (ripristinata)'}), 'X (ripristinata 2)');
   });

@@ -213,6 +213,11 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 - `ref.watch(settingsProvider.select(...))` solo sui campi usati (un record con nome per più campi: `select((c) => (a: c.a, b: c.b))`), non l'intero `settingsProvider`.
 - Una pagina delle impostazioni è un file in `settings/settings_pages/<pagina>_page.dart` con una funzione `<pagina>Groups(context, ref)`; i tile condivisi importano `settings_group.dart`, non `settings_pages.dart` (niente cicli).
 
+## Percorsi, conteggi e nomi delle playlist (fase 219)
+- **Test di flusso**: `test/ui/flows/flow_NN_*_test.dart` (harness `app_harness.dart`, contatore `test/support/flow_taps.dart`) contano i tocchi e asseriscono il numero dichiarato (suonare dalla libreria 3, aggiungere a playlist 5, creare playlist 3, casuale su tutto 2). Un percorso che cambia aggiorna il numero nello stesso PR.
+- **Una sola definizione dei brani**: `libraryCountsProvider` (`TrackRepository.watchCounts`) = righe di libreria con il file presente, divise in elencati e nascosti. `trackCountProvider`, Home e Libreria ne derivano; dove ci sono nascosti il testo dice «(esclusi N nascosti)» (`AppLocalizations.withHiddenNote`). Memoria (spazio su disco) e Controllo libreria (conta anche i file mancanti) tengono il proprio conteggio.
+- **Nome playlist mai vuoto**: creazione, rinomina, sincronizzazione e ripristino passano da `playlistNameOrDefault`/`kUnnamedPlaylist` («Senza nome»); una rinomina o un aggiornamento remoto vuoti non cambiano il nome. La UI usa il testo localizzato (`unnamedPlaylist`). Il foglio «Nuova playlist» solo crea; «Aggiungi a playlist» con un brano e nessuna casella spuntata aggiunge con un tocco.
+
 ## Decisioni chiave
 | ID | Significato |
 |---|---|

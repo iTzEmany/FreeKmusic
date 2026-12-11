@@ -10,7 +10,6 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/smart_playlist_providers.dart' show smartPlaylistsProvider;
 import '../../../providers/library_providers.dart';
-import '../../../providers/memory_providers.dart';
 import '../../../providers/radio_providers.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../core/constants.dart';
@@ -45,7 +44,7 @@ class ShuffleHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
-    final totals = ref.watch(memoryTotalsProvider).value;
+    final counts = ref.watch(libraryCountsProvider).value;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         CcDims.margin,
@@ -67,11 +66,14 @@ class ShuffleHero extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  totals == null
+                  counts == null
                       ? ''
-                      : l.homeShuffleAllSub(
-                          l.tracksCount(totals.trackCount),
-                          l.hoursCount(totals.durationMs ~/ 3600000),
+                      : l.withHiddenNote(
+                          l.homeShuffleAllSub(
+                            l.tracksCount(counts.visible),
+                            l.hoursCount(counts.durationMs ~/ 3600000),
+                          ),
+                          counts.hidden,
                         ),
                   style: theme.bodyMedium,
                   maxLines: 2,

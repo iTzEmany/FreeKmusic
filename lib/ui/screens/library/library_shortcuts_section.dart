@@ -41,7 +41,8 @@ class LibraryShortcutsSection extends ConsumerWidget {
     final releaseTopArtists = ref.watch(
       releaseOptionsProvider.select((o) => o.topArtists),
     );
-    final trackCount = ref.watch(trackCountProvider).value ?? 0;
+    final counts = ref.watch(libraryCountsProvider).value;
+    final trackCount = counts?.visible ?? 0;
     final genreCount = ref.watch(genresProvider).value?.length ?? 0;
     final downloadedCount =
         ref.watch(downloadedNoPlaylistCountProvider).value ?? 0;
@@ -55,7 +56,7 @@ class LibraryShortcutsSection extends ConsumerWidget {
         ),
         LibraryShortcut(
           label: l.allTracks,
-          meta: l.tracksCount(trackCount),
+          meta: l.withHiddenNote(l.tracksCount(trackCount), counts?.hidden ?? 0),
           onTap: () => open(const AllTracksScreen()),
         ),
         LibraryShortcut(

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../core/constants.dart' show playlistNameOrDefault;
 import '../rules/rule_parser.dart';
 import '../db/app_database.dart';
 import 'track_repository.dart';
@@ -63,7 +64,7 @@ class SmartPlaylistRepository {
     int? limit,
   }) => _db.into(_db.smartPlaylists).insert(
         SmartPlaylistsCompanion.insert(
-          name: name.trim(),
+          name: playlistNameOrDefault(name),
           // Stored in the canonical form, so editing it later starts clean.
           rules: formatRules(parseRules(rules).expr),
           sort: Value(sort == SmartSort.defaultOrder ? null : sort.name),
@@ -81,7 +82,7 @@ class SmartPlaylistRepository {
     bool clearLimit = false,
   }) => (_db.update(_db.smartPlaylists)..where((p) => p.id.equals(id))).write(
         SmartPlaylistsCompanion(
-          name: name == null ? const Value.absent() : Value(name.trim()),
+          name: name == null || name.trim().isEmpty ? const Value.absent() : Value(name.trim()),
           rules: rules == null
               ? const Value.absent()
               : Value(formatRules(parseRules(rules).expr)),

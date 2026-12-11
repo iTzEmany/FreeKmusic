@@ -15,6 +15,9 @@ import 'track_kinds.dart';
 
 enum SortOption { defaultOrder, title, artist, album, year, addedAt, duration }
 
+/// See [TrackRepository.watchCounts].
+typedef LibraryCounts = ({int visible, int hidden, int durationMs});
+
 class TrackRepository {
   TrackRepository(this._db);
 
@@ -532,6 +535,18 @@ class TrackRepository {
         .watchSingle()
         .map((r) => r.read(c) ?? 0);
   }
+
+  /// The one definition of «how many tracks» (F-728, F-1405): the library rows whose file is there, split into
+  /// the ones listed ([visible], with their [durationMs]) and the ones the user hid ([hidden]).
+  Stream<LibraryCounts> watchCounts() => _db
+      .customSelect(
+        'SELECT COALESCE(SUM(ignored = 0), 0) AS visible, COALESCE(SUM(ignored = 1), 0) AS hidden, '
+        'COALESCE(SUM(CASE WHEN ignored = 0 THEN duration_ms END), 0) AS ms '
+        'FROM tracks WHERE missing = 0 AND ${libraryRowSql()}',
+        readsFrom: {_db.tracks},
+      )
+      .watchSingle()
+      .map((r) => (visible: r.read<int>('visible'), hidden: r.read<int>('hidden'), durationMs: r.read<int>('ms')));
 
   static String _escapeLike(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');

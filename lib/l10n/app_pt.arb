@@ -1775,6 +1775,8 @@
       }
     }
   },
+  "unnamedPlaylist": "Sem nome",
+  "hiddenExcludedNote": "{count, plural, one{1 oculta excluída} other{{count} ocultas excluídas}}",
   "hiddenTracksTitle": "Músicas ocultas",
   "hiddenTracksCount": "Músicas ocultas ({count})",
   "@hiddenTracksCount": {

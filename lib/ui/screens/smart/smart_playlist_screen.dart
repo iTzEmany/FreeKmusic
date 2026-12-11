@@ -61,7 +61,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
     SmartPlaylist p,
     List<Track> tracks,
   ) async {
-    await ref.read(playlistOpsProvider).createWith(p.name, [for (final t in tracks) t.id]);
+    await ref.read(playlistOpsProvider).createWith(context.l10n.playlistNameOrUnnamed(p.name), [for (final t in tracks) t.id]);
     if (!mounted) return;
     showMsg(context, context.l10n.smartConverted(p.name));
   }

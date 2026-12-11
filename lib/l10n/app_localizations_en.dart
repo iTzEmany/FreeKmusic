@@ -3151,6 +3151,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get unnamedPlaylist => 'Unnamed';
+
+  @override
+  String hiddenExcludedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hidden excluded',
+      one: '1 hidden excluded',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get hiddenTracksTitle => 'Hidden tracks';
 
   @override

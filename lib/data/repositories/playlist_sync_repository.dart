@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/app_log.dart';
 import '../../core/clock.dart';
+import '../../core/constants.dart' show playlistNameOrDefault;
 import '../../core/import_row.dart';
 import '../backup/track_resolver.dart';
 import '../backup/user_data.dart';
@@ -329,7 +330,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
               .into(_db.playlists)
               .insert(
                 PlaylistsCompanion.insert(
-                  name: r.name,
+                  name: playlistNameOrDefault(r.name),
                   createdAt: r.createdAt,
                   uuid: Value(r.uuid),
                   updatedAt: Value(r.updatedAt),
@@ -341,7 +342,8 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
           await (_db.update(_db.playlists)
                 ..where((p) => p.id.equals(playlistId)))
               .write(PlaylistsCompanion(
-                  name: Value(r.name), updatedAt: Value(r.updatedAt)));
+                  name: r.name.trim().isEmpty ? const Value.absent() : Value(r.name.trim()),
+                  updatedAt: Value(r.updatedAt)));
           // The plan never saw the streamed tracks: they stay, after the synced ones.
           final shadow = await _shadowIds();
           kept = [

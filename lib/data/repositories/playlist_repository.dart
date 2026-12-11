@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/app_log.dart';
 import '../../core/clock.dart';
+import '../../core/constants.dart' show playlistNameOrDefault;
 import '../../core/playlist_order.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show TombstoneKind;
@@ -45,12 +46,14 @@ class PlaylistRepository {
   /// Every new playlist gets its own `uuid` and `updatedAt` (column defaults).
   Future<int> create(String name) => _db.into(_db.playlists).insert(
       PlaylistsCompanion.insert(
-          name: name.trim(), createdAt: nowMs()));
+          name: playlistNameOrDefault(name), createdAt: nowMs()));
 
   /// Every change below also stamps `updated_at`: it is what «last change
   /// wins» compares when playlists are synced between devices.
-  Future<void> rename(int id, String name) =>
-      (_db.update(_db.playlists)..where((p) => p.id.equals(id))).write(
+  /// A blank [name] changes nothing (a playlist never loses its name).
+  Future<void> rename(int id, String name) => name.trim().isEmpty
+      ? Future<void>.value()
+      : (_db.update(_db.playlists)..where((p) => p.id.equals(id))).write(
           PlaylistsCompanion(name: Value(name.trim()), updatedAt: Value(nowMs())));
 
   Future<void> setCover(int id, String? coverKey) =>

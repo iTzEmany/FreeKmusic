@@ -12,6 +12,8 @@ Mostra tutta la musica delle cartelle che scegli: brani, album, artisti, generi,
 7. **Arricchire la libreria**: Impostazioni → Arricchimento ha un solo comando, «Arricchisci tutta la libreria». Cerca online ciò che manca ai brani (info, testi, curiosità e, se hai acceso «Crediti e dettagli», anche i crediti). Il sottotitolo dice quanti brani restano e quanto ci vorrà, per esempio «12 brani da completare, circa 4 minuti»; se non c'è niente da fare dice «Libreria completa» e il comando è spento. Mentre lavora compare «Interrompi»: puoi fermarlo quando vuoi e riprendere un'altra volta. Il conteggio comprende anche i brani per cui una volta non si era trovato niente, che il comando riprova. Da solo, in secondo piano, lavora anche il completamento automatico: se vedi «Completamento: in attesa», sta aspettando che tu smetta di usare l'app e ripartirà da solo.
 
 ## Da sapere
+Il numero dei brani di Home e Libreria conta solo quelli visibili: se ne hai nascosti lo dice, per esempio «88 brani (esclusi 13 nascosti)». Una playlist non resta mai senza nome: un nome vuoto diventa «Senza nome». Dal menu di un brano, «Aggiungi a playlist» con un solo brano aggiunge con un solo tocco sulla playlist; spunta prima una casella per sceglierne più d'una.
+
 I file non vengono mai spostati né cancellati senza conferma. I brani spariti dal disco restano elencati come «mancanti».
 
 [← Indice](README.md)

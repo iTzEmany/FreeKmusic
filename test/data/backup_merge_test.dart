@@ -155,6 +155,11 @@ void main() {
     expect(await counts(), first);
   });
 
+  test('a playlist with a blank name arrives as «Senza nome» (F-714)', () async {
+    await merge(UserData(createdAt: 1, playlists: [PlaylistData(name: '  ', createdAt: 5, items: [ref('a')])]));
+    expect((await db.select(db.playlists).get()).single.name, 'Senza nome');
+  });
+
   group('hand cover safety', () {
     final badKeys = ['../escape', '..', 'a/b'];
 

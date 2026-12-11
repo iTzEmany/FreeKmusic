@@ -228,9 +228,14 @@ final downloadedNoPlaylistCountProvider = StreamProvider.autoDispose<int>((ref) 
       .watchDownloadedWithoutPlaylistCount(folderId: s.folderId, prefixes: s.prefixes, paths: s.paths);
 });
 
-/// All music tracks, whatever the Library search says.
-final trackCountProvider = StreamProvider<int>(
-  (ref) => ref.watch(trackRepositoryProvider).watchCount(),
+/// The one definition of the library numbers (Home, Libreria, Impostazioni): listed tracks, hidden ones, hours.
+final libraryCountsProvider = StreamProvider<LibraryCounts>(
+  (ref) => ref.watch(trackRepositoryProvider).watchCounts(),
+);
+
+/// All listed tracks, whatever the Library search says (hidden ones excluded, see [libraryCountsProvider]).
+final trackCountProvider = Provider<AsyncValue<int>>(
+  (ref) => ref.watch(libraryCountsProvider.select((c) => c.whenData((v) => v.visible))),
 );
 
 /// Favourites, whatever the Favourites search says.
