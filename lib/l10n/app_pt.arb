@@ -1,5 +1,6 @@
 {
   "@@locale": "pt",
+  "tagsLibraryOnly": "As alterações ficam apenas na biblioteca; os ficheiros não são tocados. Pode alterá-lo em Definições, «Gravar as alterações nos ficheiros».",
   "appName": "FreeKmusic",
   "chooseFolder": "Escolher pasta",
   "scan": "Analisar",
@@ -4224,7 +4225,7 @@
     }
   },
   "whatsNewSafe": "A biblioteca, as playlists e as definições estão onde as deixaste.",
-  "whatsNewStart": "Começar",
+  "whatsNewStart": "Concluído",
   "whatsNewTile": "Novidades da versão",
   "updateNews": "Novidades",
   "updateNew": "nova",
@@ -5279,5 +5280,6 @@
   "continueNotRestored": "Não foi possível repor a fila anterior",
   "settingsNotSaved": "Não é possível guardar as definições: as últimas alterações podem perder-se ao reiniciar",
   "podcastErrOffline": "Não foi possível ligar: verifique a ligação à internet.",
-  "logMixDiffers": "Mistura ou versão diferente: verifique antes de aceitar."
+  "logMixDiffers": "Mistura ou versão diferente: verifique antes de aceitar.",
+  "smartNoFilterShort": "Nenhum filtro"
 }

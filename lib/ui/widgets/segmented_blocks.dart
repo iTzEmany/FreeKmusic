@@ -79,20 +79,16 @@ class SegmentedBlocks<T> extends StatelessWidget {
                           size: 22,
                           color: on ? cc.bg : cc.textMuted,
                         ),
-                      // Compact chips stay on one line and shrink to fit.
-                      () {
-                        final label = Text(
-                          item.label,
-                          maxLines: compact ? 1 : 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(color: fg),
-                        );
-                        return compact
-                            ? FittedBox(fit: BoxFit.scaleDown, child: label)
-                            : label;
-                      }(),
+                      // Compact chips stay on one line at the same size: a row whose
+                      // labels do not fit goes 2x2 instead of shrinking one (F-713).
+                      Text(
+                        item.label,
+                        maxLines: compact ? 1 : 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(color: fg),
+                      ),
                     ],
                   ),
                 ),
@@ -114,13 +110,14 @@ class SegmentedBlocks<T> extends StatelessWidget {
     );
   }
 
-  /// Width of the longest single word among the labels, as [Text] lays it out.
+  /// Width of the longest single word among the labels (the whole label when
+  /// [compact]: it never wraps), as [Text] lays it out.
   double _widestWord(BuildContext context) {
     final style = Theme.of(context).textTheme.labelLarge;
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
     var widest = 0.0;
-    for (final word in items.expand((e) => e.label.split(' '))) {
+    for (final word in items.expand((e) => compact ? [e.label] : e.label.split(' '))) {
       final p = TextPainter(
         text: TextSpan(text: word, style: style),
         textScaler: scaler,

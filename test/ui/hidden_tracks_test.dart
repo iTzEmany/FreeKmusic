@@ -1,4 +1,5 @@
 import 'package:codecore/ui/screens/cleanup/hidden_tracks_screen.dart';
+import 'package:codecore/ui/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,6 +62,15 @@ void main() {
     expect(await hiddenCount(tester), 0);
     expect(find.text('3 brani ripristinati'), findsOneWidget);
     expect(find.text('Nessun brano nascosto'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('empty: one sentence, what hiding is, and the way to the duplicates', (tester) async {
+    await open(tester, hidden: 0);
+    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.text('Nessun brano nascosto'), findsOneWidget);
+    expect(find.textContaining('I doppioni uniti non compaiono in libreria'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Duplicati'), findsOneWidget);
     await h.dispose(tester);
   });
 }

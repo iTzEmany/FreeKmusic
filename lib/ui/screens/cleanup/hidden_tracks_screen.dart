@@ -6,6 +6,8 @@ import '../../../providers/track_ops.dart';
 import '../../../providers/duplicate_providers.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/settings_providers.dart';
+import '../../../providers/library_check_providers.dart' show LibraryCheckSection;
+import '../library/library_check_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
@@ -76,6 +78,13 @@ class HiddenTracksScreen extends ConsumerWidget {
                 ? EmptyState(
                     icon: Icons.visibility_off_outlined,
                     message: l.hiddenTracksEmpty,
+                    help: l.hiddenTracksHint,
+                    actionLabel: l.duplicatesTitle,
+                    onAction: () => LibraryCheckScreen.open(
+                      context,
+                      ref,
+                      section: LibraryCheckSection.duplicates,
+                    ),
                   )
                 : Column(
                     children: [

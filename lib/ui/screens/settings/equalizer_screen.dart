@@ -49,6 +49,11 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
     final s = ref.watch(settingsProvider);
     final bands = ref.watch(equalizerBandsProvider);
     final profile = eqProfileFor(s, _editing);
+    // The faders take what is left above the dock, so they are in view at rest (F-726);
+    // 420 = everything else on the page (switch, outputs, hint, presets, labels, reset).
+    final media = MediaQuery.of(context);
+    final fader = (media.size.height - media.padding.top - kToolbarHeight - context.dockInset - 420)
+        .clamp(96.0, 190.0);
 
     Widget body;
     if (eq == null) {
@@ -122,6 +127,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
                 ? EmptyState(icon: Icons.equalizer, message: l.eqUnavailable)
                 : _Bands(
                     bands: b,
+                    faderHeight: fader,
                     gains: gainsFor(profile, b),
                     onChanged: (i, v) {
                       final g = List.of(gainsFor(profile, b))..[i] = v;
@@ -149,9 +155,10 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
 
 /// One vertical slider per band, with its gain above and frequency below.
 class _Bands extends StatelessWidget {
-  const _Bands({required this.bands, required this.gains, required this.onChanged});
+  const _Bands({required this.bands, required this.faderHeight, required this.gains, required this.onChanged});
 
   final EqBands bands;
+  final double faderHeight;
   final List<double> gains;
   final void Function(int band, double db) onChanged;
 
@@ -172,7 +179,7 @@ class _Bands extends StatelessWidget {
               children: [
                 Text('${gains[i].round()} dB', style: muted),
                 SizedBox(
-                  height: 190,
+                  height: faderHeight,
                   child: RotatedBox(
                     quarterTurns: 3,
                     child: Slider(

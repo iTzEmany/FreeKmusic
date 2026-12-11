@@ -1,5 +1,6 @@
 {
   "@@locale": "es",
+  "tagsLibraryOnly": "Los cambios se quedan solo en la biblioteca; los archivos no se tocan. Puede cambiarlo en Ajustes, «Escribir los cambios en los archivos».",
   "appName": "FreeKmusic",
   "chooseFolder": "Elegir carpeta",
   "scan": "Escanear",
@@ -4038,7 +4039,7 @@
     }
   },
   "whatsNewSafe": "La biblioteca, las listas y los ajustes están donde los dejaste.",
-  "whatsNewStart": "Empezar",
+  "whatsNewStart": "Listo",
   "whatsNewTile": "Novedades de la versión",
   "updateNews": "Novedades",
   "updateNew": "nueva",
@@ -5093,5 +5094,6 @@
   "continueNotRestored": "No se pudo restaurar la cola anterior",
   "settingsNotSaved": "No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar",
   "podcastErrOffline": "No se puede conectar: revisa la conexión a internet.",
-  "logMixDiffers": "Mezcla o versión distinta: revisa antes de aceptar."
+  "logMixDiffers": "Mezcla o versión distinta: revisa antes de aceptar.",
+  "smartNoFilterShort": "Sin filtros"
 }

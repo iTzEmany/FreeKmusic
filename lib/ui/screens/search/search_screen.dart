@@ -245,8 +245,10 @@ class _EmptyQuery extends ConsumerWidget {
               child: Column(
                 children: [
                   SectionHeader(l.recentSearches),
-                  for (final q in recents)
+                  // Five rows, dense: the genre grid stays near the top (F-733).
+                  for (final q in recents.take(5))
                     ListTile(
+                      dense: true,
                       leading: Icon(Icons.search_rounded, color: cc.textMuted),
                       title: Text(
                         q,

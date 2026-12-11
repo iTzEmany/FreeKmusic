@@ -167,6 +167,22 @@ void main() {
       channel.setMethodCallHandler(null);
     });
   });
+
+  testWidgets('with the dock up, faders and «Azzera» rest above it', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 150);
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const EqualizerScreen(),
+        extraOverrides: [equalizerProvider.overrideWithValue(FakeEq())]);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    for (final f in [find.byType(Slider).first, find.text('14 kHz'), find.byIcon(Icons.restart_alt)]) {
+      expect(tester.getRect(f).bottom, lessThanOrEqualTo(800 - 150));
+    }
+    await h.dispose(tester);
+  });
 }
 
 class _Headphones extends OutputRouteNotifier {

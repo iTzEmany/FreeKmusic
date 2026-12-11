@@ -10,6 +10,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get tagsLibraryOnly =>
+      'Changes stay in the library only; the files are not touched. You can change this in Settings, “Write edits into the files”.';
+
+  @override
   String get appName => 'FreeKmusic';
 
   @override
@@ -8315,7 +8319,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your library, playlists and settings are where you left them.';
 
   @override
-  String get whatsNewStart => 'Get started';
+  String get whatsNewStart => 'Done';
 
   @override
   String get whatsNewTile => 'What\'s new in this version';
@@ -10073,4 +10077,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logMixDiffers =>
       'Different mix or version: check before accepting.';
+
+  @override
+  String get smartNoFilterShort => 'No filter';
 }

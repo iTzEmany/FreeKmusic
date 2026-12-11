@@ -147,6 +147,9 @@ void main() {
     await _settle(tester);
     expect(find.byType(AlsoInFileTile), findsOneWidget);
     expect(find.text('Scrivi anche nel file'), findsNothing);
+    expect(find.textContaining('Le modifiche restano solo nella libreria'), findsOneWidget);
+    // 56 dp fields, wider than the old dense ones (F-1418).
+    expect(tester.getSize(find.byType(TextField).first).height, greaterThanOrEqualTo(56));
     await h.dispose(tester);
   });
 

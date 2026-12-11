@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart';
+import '../../providers/settings_providers.dart';
 import '../../services/library/track_editor.dart';
 import '../../services/library/track_file_sync.dart';
 import '../../providers/tag_backup_providers.dart';
@@ -116,14 +117,17 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
     bool number = false,
     String? error,
   }) => Padding(
-    padding: const EdgeInsets.only(bottom: CcDims.gap8),
+    padding: const EdgeInsets.only(bottom: CcDims.gap12),
     child: TextField(
       controller: c,
       keyboardType: number ? TextInputType.number : null,
+      // 56 dp fields whose floating label clears the border (F-1418).
       decoration: InputDecoration(
         labelText: label,
         errorText: error,
-        isDense: true,
+        isDense: false,
+        constraints: const BoxConstraints(minHeight: 56),
+        contentPadding: const EdgeInsets.symmetric(horizontal: CcDims.gap16, vertical: CcDims.gap16),
       ),
     ),
   );
@@ -150,6 +154,14 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
           ],
         ),
         _field(_genre, l.fieldGenre),
+        if (!ref.watch(settingsProvider).writeTagsToFiles)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              l.tagsLibraryOnly,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cc.textMuted),
+            ),
+          ),
         AlsoInFileTile(path: widget.track.path),
         Align(
           alignment: Alignment.centerLeft,
@@ -174,7 +186,8 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
     }
     return AlertDialog(
       title: Text(l.editInfo),
-      content: SingleChildScrollView(child: form),
+      insetPadding: const EdgeInsets.symmetric(horizontal: CcDims.gap16, vertical: CcDims.gap24),
+      content: SizedBox(width: double.maxFinite, child: SingleChildScrollView(child: form)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),

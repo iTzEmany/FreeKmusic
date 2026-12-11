@@ -239,6 +239,8 @@ void main() {
         expect(find.text('Podcast'), findsOneWidget);
         expect(find.text('I tuoi podcast'), findsNothing);
         expect(find.text('Scopri'), findsOneWidget);
+        expect(find.text('Non sei iscritto a nessun podcast.'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Aggiungi podcast'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('refresh-all')),
           findsNothing,

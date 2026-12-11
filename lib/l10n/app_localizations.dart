@@ -103,6 +103,12 @@ abstract class AppLocalizations {
     Locale('pt'),
   ];
 
+  /// No description provided for @tagsLibraryOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Le modifiche restano solo nella libreria; i file non vengono toccati. Puoi cambiarlo in Impostazioni, «Scrivi le modifiche nei file».'**
+  String get tagsLibraryOnly;
+
   /// No description provided for @appName.
   ///
   /// In it, this message translates to:
@@ -13027,7 +13033,7 @@ abstract class AppLocalizations {
   /// No description provided for @whatsNewStart.
   ///
   /// In it, this message translates to:
-  /// **'Inizia'**
+  /// **'Fine'**
   String get whatsNewStart;
 
   /// No description provided for @whatsNewTile.
@@ -15615,6 +15621,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mix o versione diversa: controlla prima di accettare.'**
   String get logMixDiffers;
+
+  /// No description provided for @smartNoFilterShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun filtro'**
+  String get smartNoFilterShort;
 }
 
 class _AppLocalizationsDelegate

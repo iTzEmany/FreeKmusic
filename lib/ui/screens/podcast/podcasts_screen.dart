@@ -14,6 +14,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/cover_image.dart';
+import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/section_header.dart';
@@ -299,6 +300,13 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
                 ),
               ),
             ],
+            if (!searchingNow && podcasts.isEmpty)
+              EmptyState(
+                icon: Icons.podcasts_rounded,
+                message: l.podcastsEmpty,
+                actionLabel: l.podcastAdd,
+                onAction: () => PodcastSubscribeSheet.show(context),
+              ),
             ...searchingNow ? _results(l, subs) : _discover(l, subs),
             const SizedBox(height: CcDims.gap24),
           ],
