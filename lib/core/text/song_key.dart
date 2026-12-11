@@ -61,6 +61,19 @@ bool _isEdition(String inner) {
 String _dropEdition(String s, RegExp re) =>
     s.replaceAllMapped(re, (m) => _isEdition(m[1]!) ? ' ' : m[0]!);
 
+final _versionWord = RegExp(
+  r'\b(live|remix|mix|acoustic|demo|instrumental|karaoke|cover|unplugged|session|extended|edit)\b',
+  caseSensitive: false,
+);
+
+/// True when [a] and [b] carry different mix / version words (live, remix, mix, acoustic...):
+/// the same song title can then be another recording. A remaster year is not one.
+bool mixDiffers(String a, String b) {
+  Set<String> words(String s) => {for (final m in _versionWord.allMatches(s)) m[0]!.toLowerCase()};
+  final x = words(a), y = words(b);
+  return x.length != y.length || !x.containsAll(y);
+}
+
 /// [matchKey] of a title without the qualifiers that do not change the
 /// recording (remaster year, feat., radio edit). `live`, `remix`... are kept.
 /// With [edition] the edition wrappers go too (deluxe, anniversary...): the

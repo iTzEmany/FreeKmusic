@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../core/clock.dart';
+import '../../../core/text/song_key.dart' show mixDiffers;
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/activity_log_providers.dart';
@@ -497,15 +498,21 @@ class _Pending extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        identLabel(
+                        // «da → a» in words, not only the strike-through.
+                        '→ ${identLabel(
                           l,
                           p.rec.identity!.title,
                           p.rec.identity!.artist,
-                        ),
+                        )}',
                         style: theme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      if (mixDiffers(p.track.title, p.rec.identity!.title))
+                        Text(
+                          l.logMixDiffers,
+                          style: theme.bodySmall?.copyWith(color: cc.accentSoft),
+                        ),
                     ],
                   ),
                 ),

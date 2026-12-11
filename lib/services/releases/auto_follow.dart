@@ -3,6 +3,17 @@ import '../../core/online/ytm_artist.dart';
 /// How many most-listened artists are followed automatically.
 const kAutoFollowCount = 15;
 
+/// Names that are not artists: karaoke / backing-track channels and generic words
+/// (F-1417). Skipped before any lookup, so they never reach «Da confermare».
+// shortcut: a short fixed list, extend it when a new noise name shows up in real data.
+final _noiseName = RegExp(
+  r'\b(karaoke|sing king|backing tracks?)\b'
+  r'|^(telefono|phone|unknown( artist)?|sconosciuto|various artists?|artisti vari|audio|voce|vocals?)$',
+  caseSensitive: false,
+);
+
+bool isNoiseArtistName(String name) => _noiseName.hasMatch(name.trim());
+
 /// What YouTube Music said about a most-listened artist name.
 sealed class AutoResolution {
   const AutoResolution();
@@ -72,7 +83,7 @@ AutoFollowPlan planAutoFollow({
   required Map<String, AutoResolution> resolved,
   int max = kAutoFollowCount,
 }) {
-  final wanted = top.take(max).toList();
+  final wanted = top.where((t) => !isNoiseArtistName(t.name)).take(max).toList();
   final toResolve = <String>[], toAdd = <YtmArtistRef>[], toConfirm = <ToConfirm>[];
   final keep = <String>{};
   for (final t in wanted) {

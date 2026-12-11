@@ -1,4 +1,5 @@
 import 'package:codecore/data/repositories/import_repository.dart' show ImportStatus;
+import 'package:codecore/core/text/song_key.dart' show mixDiffers;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/activity_log_providers.dart';
@@ -111,7 +112,7 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, int? firstPage, bool importing = false, bool paused = false, _Svc? svc}) async {
+  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, bool mix = false, int? firstPage, bool importing = false, bool paused = false, _Svc? svc}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -122,7 +123,7 @@ void main() {
           activityLogProvider.overrideWith(() => firstPage == null ? _Log(only ?? entries) : _Paged(only ?? entries, firstPage)),
           unfinishedImportsProvider.overrideWith((ref) => Stream.value([if (importing) paused ? _imp.copyWith(status: ImportStatus.paused.index) : _imp])),
           if (svc != null) playlistImportServiceProvider.overrideWithValue(svc),
-          proposalsProvider.overrideWith((ref) => Stream.value(proposals ? [_proposal] : const [])),
+          proposalsProvider.overrideWith((ref) => Stream.value(proposals ? [mix ? (track: _proposal.track, rec: const Recognition(at: 1, src: RecogSource.tags, sure: true, identity: TrackIdentity(title: 'Uno (Remix)', artist: 'A'), prop: 'open')) : _proposal] : const [])),
         ],
         child: MaterialApp(
           theme: ThemeData(scaffoldBackgroundColor: backdrop ? Colors.transparent : null),
@@ -323,6 +324,22 @@ void main() {
     expect(find.text('3 brani scaricati'), findsOneWidget);
     expect(find.text('Volare'), findsOneWidget);
     expect(find.text('Nascondi i brani'), findsOneWidget);
+  });
+
+  testWidgets('«Da confermare» card spells «→ new» and warns when the mix differs', (tester) async {
+    await pump(tester, proposals: true);
+    expect(find.text('→ Uno – A'), findsOneWidget);
+    expect(find.textContaining('Mix o versione diversa'), findsNothing);
+  });
+
+  testWidgets('«Da confermare» card warns when the proposed mix differs', (tester) async {
+    await pump(tester, proposals: true, mix: true);
+    expect(find.text('→ Uno (Remix) – A'), findsOneWidget);
+    expect(find.textContaining('Mix o versione diversa'), findsOneWidget);
+    expect(mixDiffers('Imagine - Remastered 2010', 'Imagine (Ultimate Mix)'), isTrue);
+    expect(mixDiffers('Imagine - Remastered 2010', 'Imagine'), isFalse);
+    expect(mixDiffers('Song (Live)', 'Song (Live at X)'), isFalse);
+    expect(mixDiffers('Song', 'Song (Remix)'), isTrue);
   });
 
   testWidgets('«Da confermare» shows with Tutto and Correzioni only', (tester) async {
