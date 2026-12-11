@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:codecore/core/pending_writes.dart';
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/temp_dir.dart';
+import '../../support/wait_until.dart';
 
 void main() {
   late Directory dir;
@@ -234,13 +236,9 @@ void main() {
     );
     await s.load();
     s.blockTrack(track('auto'));
-    for (
-      var i = 0;
-      i < 100 && !(f.existsSync() && f.readAsStringSync().contains('auto'));
-      i++
-    ) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    // Wait for the timer's own write, then for it to end: reading mid-rename fails on Windows (sharing violation).
+    await waitUntil(() => PendingWrites.count > 0, reason: 'the delayed write starts by itself');
+    await PendingWrites.drain();
     expect(f.readAsStringSync(), contains('auto'));
   });
 
