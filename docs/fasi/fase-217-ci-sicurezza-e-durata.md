@@ -30,7 +30,7 @@ Misure: baseline di durata in `docs/refactor/audit-completo/misure.md` (181.11).
   - Passi: 1) serie di verdi; 2) cache; 3) rapporto di dimensione.
   - Comando mirato: `gh run list --workflow=ci.yml --limit 30 --json name,conclusion` + `flutter build apk --release --analyze-size --target-platform android-arm64`
   - Fatto quando: serie verde documentata; il rilascio usa le cache; rapporto in `misure.md`.
-- [ ] 217.5 Documento d'area (F-500, F-512)
+- [x] 217.5 Documento d'area (F-500, F-512)
   - File: `../architettura/qualita-e-rilascio.md` (permessi, SHA, versione in un posto, durata CI).
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: allineato.

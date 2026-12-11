@@ -61,7 +61,9 @@ Ogni fork ha un `MODIFICHE.md` con la riga `Base: \`<pacchetto>\` <versione>`, l
 | Dove | Cosa |
 |---|---|
 | `pubspec.yaml` | `version: <nome>+<build>` (da alzare a ogni rilascio, nella PR che lo prepara). |
-| `lib/core/app_info.dart` | `kAppVersion` (da tenere uguale alla `version` di `pubspec.yaml`), `kReleaseRepo = 'iTzEmany/FreeKmusic'`. |
+| `lib/core/app_info.dart` | `kAppVersion` (da tenere uguale alla `version` di `pubspec.yaml`: `scripts/check_version.py`, chiamato da `ci.yml` e `guardie.sh`, e `app_version_test` falliscono se divergono), `kReleaseRepo = 'iTzEmany/FreeKmusic'`. |
+| `android/app/build.gradle.kts`, flatpak, installer Windows | Leggono `pubspec.yaml` (`flutter.versionName`/`versionCode`, `sed` in `release.yml`): niente da tenere a mano. |
+| `.fvmrc` | Versione di Flutter (`{"flutter": "x.y.z"}`), l'unica: ogni job usa `flutter-version-file: .fvmrc` (flutter-action la legge con `jq`, senza `yq`). Cambiarla = una riga; `check_version.py` rifiuta una versione scritta a mano in un workflow. |
 
 ## Come funziona
 
@@ -84,17 +86,26 @@ Ogni fork ha un `MODIFICHE.md` con la riga `Base: \`<pacchetto>\` <versione>`, l
 
 ### Test live
 
-I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LIVE=1`. Il workflow notturno li esegue con un `yt-dlp` fissato e verificato, con `continue-on-error`, e scrive il riassunto con `scripts/live_summary.py`. Un rosso notturno è un segnale, non blocca nessuna PR.
+I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LIVE=1`. Il workflow notturno li esegue con un `yt-dlp` fissato e verificato e scrive il riassunto con `scripts/live_summary.py`. Lo step dei test ha `continue-on-error` solo per produrre sempre riassunto e log; un passo finale fa fallire l'esecuzione se i test live sono rossi (F-511, D-876). Un rosso notturno non blocca nessuna PR; può dipendere dagli IP dei runner, da controllare dal PC di casa.
 
 ### `ci.yml`
 
-- `check` ("Analyze and test") è il check obbligatorio di `master`. Se la PR cambia solo documenti, salta la toolchain. Altrimenti controlla che `build_runner` e `gen-l10n` non producano differenze, lancia `check_docs_links.py` e `check_perf_labels.py`, poi `flutter analyze` e `flutter test`. Carica `test/goldens/failures` se i golden falliscono.
-- `test-windows` dipende da `check`.
+- `scope` decide cosa gira: `docs` (solo documenti, `.claude`, `.githooks`: `scripts/*` NON è documentazione, F-520) e `suite` (falso per solo-documenti e per i push su `master`, F-501). `check` e `test-windows` partono insieme dopo `scope` (pochi secondi).
+- `check` ("Analyze and test") è il check obbligatorio di `master` (nome invariato). Se la PR cambia solo documenti, salta la toolchain. Sul push a `master` fa solo i controlli leggeri (`build_runner`, `gen-l10n`, link, versione, `flutter analyze`): la suite e le prove JVM sono già girate nella PR. Su PR e tag controlla che `build_runner` e `gen-l10n` non producano differenze, lancia `check_docs_links.py` e `check_perf_labels.py`, poi `flutter analyze` e `flutter test`. Carica `test/goldens/failures` se i golden falliscono.
+- `test-windows` gira in parallelo a `check` (F-500: in serie la PR durava ~60 min), su PR, tag e avvio a mano, non sul push a `master`; la compilazione Windows su `master` la fa `nightly.yml` (e apre l'issue se è rossa). `integration-linux` aspetta `check` e gira sulle stesse condizioni.
+- Durata: obiettivo PR verde ≤ 45 min (check ≤ 30). Misura dopo la fase in `docs/refactor/audit-completo/misure.md`.
 - `build-android`, `build-linux`, `build-windows` girano solo su tag o avvio a mano.
 - `integration-android.yml` (workflow a parte, non obbligatorio): ogni lunedì, sulle PR che toccano `integration_test/**`, `lib/main.dart` o il workflow, e a mano; emulatore API 34 e `scripts/integration.sh`.
 - `build-apple` ("macOS / iOS (trial)") gira solo a mano, con `continue-on-error`: `flutter build macos --debug` e `flutter build ios --debug --no-codesign`. Serve a tenere compilabili i due runner, non produce una release.
 
+### Permessi e azioni di terzi (fase 217, D-876)
+
+- Ogni workflow dichiara `permissions: contents: read` a livello di workflow; `write` solo dove serve: `publish` di `release.yml` (`contents: write`), `issues: write` nei job di `nightly.yml` e `deps.yml` che aprono issue, `pages.yml` per Pages.
+- Le azioni di terzi (`subosito/flutter-action`, `reactivecircus/android-emulator-runner`, `softprops/action-gh-release`) sono fissate a uno SHA completo con il commento della versione (`# v2.23.0`); le `actions/*` restano per tag maggiore. `.github/dependabot.yml` (github-actions, settimanale) propone gli aggiornamenti con il nuovo SHA. Lo SHA di un tag annotato è quello del commit (`gh api repos/<o>/<r>/git/ref/tags/<tag>`, poi `git/tags/<sha>` se `type` è `tag`).
+
 ### `release.yml`
+
+`release.yml` mette in cache Gradle (Android) e Cargo (`metadata_god`, `smtc_windows`) con `actions/cache` (F-514), chiavi `release-<job>-…` su `Cargo.lock` e file Gradle.
 
 | Job | Risultato |
 |---|---|
@@ -208,7 +219,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audi
 ## Windows: politica e controllo notturno (D-977)
 
 - Una PR con **solo** «Test (Windows)» rosso si unisce comunque; diventa un passo di correzione da chiudere prima di ogni tag.
-- `nightly.yml` compila Windows ogni notte su `master` (`flutter build windows`, niente installer). Se fallisce apre un'issue «Nightly: build Windows rossa» (o la commenta, se è già aperta) con il link all'esecuzione; lo stesso per «Nightly: test Windows rossi su master» se l'ultimo «Test (Windows)» di `master` è rosso. Nulla si chiude da solo.
+- `nightly.yml` compila Windows ogni notte su `master` (`flutter build windows`, niente installer). Se fallisce apre un'issue «Nightly: build Windows rossa» (o la commenta, se è già aperta) con il link all'esecuzione. «Test (Windows)» non gira più sul push a `master` (fase 217): la suite Windows è quella della PR. Nulla si chiude da solo.
 
 ## Invarianti da non rompere
 
