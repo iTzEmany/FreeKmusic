@@ -42,4 +42,6 @@ Codice: `lib/l10n/*.arb` (it/en/de/es/fr/pt), `scripts/arb_add.py`, `ImportServi
 Cambiare la lingua del telefono e guardare notifica, widget e tile.
 
 ## Note di deviazione
-(vuoto)
+- Le chiavi ARB morte sono 55, non 51 (conteggio sul codice di oggi): restano 2531 chiavi uguali nelle 6 lingue.
+- 225.4: i testi fissi indicati dall'audit erano già nell'ARB; il lavoro si riduce alla guardia `no_hardcoded_strings_test.dart` (traduzioni identiche e parole inglesi: nessuna modifica, vedi D-1036).
+- Le stringhe native (canali, widget, tile) seguono la lingua del telefono; i pulsanti della notifica multimediale seguono la lingua scelta nell'app (le risorse Android non possono seguire l'impostazione interna).

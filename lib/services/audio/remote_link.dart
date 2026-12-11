@@ -59,7 +59,14 @@ class RemoteLink {
 
   Future<void> cancel() async => _sub?.cancel();
 
+  /// Shows the Jam's current status again (the labels may have changed).
+  void reshow() {
+    final t = transport;
+    if (t != null) _show(t.status);
+  }
+
   void _show(RemoteStatus s) {
+    final c = controlLabels();
     showItem(
       s.hasItem
           ? MediaItem(
@@ -77,8 +84,8 @@ class RemoteLink {
         processingState: AudioProcessingState.ready,
         playing: s.playing,
         controls: [
-          s.playing ? controlLabels().pause : controlLabels().play,
-          if (s.canSkip) controlLabels().next,
+          s.playing ? c.pause : c.play,
+          if (s.canSkip) c.next,
         ],
         androidCompactActionIndices: s.canSkip ? const [0, 1] : const [0],
         systemActions: const {MediaAction.seek},

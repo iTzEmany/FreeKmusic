@@ -21,14 +21,20 @@ class MediaControlLabels {
     next: MediaControl.skipToNext,
   );
 
+  static final _cache = <String, MediaControlLabels>{};
+
+  /// Built once per language; an unsupported code falls back to Italian.
   factory MediaControlLabels.forLanguage(String language) {
-    final l = lookupAppLocalizations(Locale(language));
-    return MediaControlLabels(
-      previous: MediaControl.skipToPrevious.copyWith(label: l.previousTrack),
-      play: MediaControl.play.copyWith(label: l.play),
-      pause: MediaControl.pause.copyWith(label: l.pause),
-      next: MediaControl.skipToNext.copyWith(label: l.nextTrack),
-    );
+    final code = AppLocalizations.supportedLocales.any((l) => l.languageCode == language) ? language : 'it';
+    return _cache.putIfAbsent(code, () {
+      final l = lookupAppLocalizations(Locale(code));
+      return MediaControlLabels(
+        previous: MediaControl.skipToPrevious.copyWith(label: l.previousTrack),
+        play: MediaControl.play.copyWith(label: l.play),
+        pause: MediaControl.pause.copyWith(label: l.pause),
+        next: MediaControl.skipToNext.copyWith(label: l.nextTrack),
+      );
+    });
   }
 
   final MediaControl previous;

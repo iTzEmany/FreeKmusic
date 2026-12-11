@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   // `path|literal` -> reason.
   const allowed = <String, String>{
+    'lib/ui/screens/now_playing/now_playing_cards.dart|A': 'text measuring sample, never drawn',
+    'lib/app.dart|FreeKmusic': 'app name (brand), task switcher title',
     'lib/ui/screens/jam/jam_outputs_sheet.dart|-50 ms': 'unit, same in every language',
     'lib/ui/screens/jam/jam_outputs_sheet.dart|+50 ms': 'unit, same in every language',
     'lib/ui/screens/jam/jam_remote_sheets.dart|XXXX-XXXX': 'input format of the join code',
@@ -18,10 +20,14 @@ void main() {
     r'lib/ui/screens/settings/transition_settings_tiles.dart|${s.crossfadeSeconds} s': 'unit, same in every language',
   };
 
-  // Text('…'), and the named arguments that show text to the user.
+  // A quoted literal (either quote, escapes allowed), then the places that show text to the user:
+  // Text(…), TextSpan(text:) (so Text.rich too) and the named arguments below.
+  const q = r"""(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")""";
   final literal = RegExp(
-    r'''(?:\bText|\bSelectableText)\(\s*(['"])([^'"\n]*)\1'''
-    r'''|\b(?:tooltip|semanticsLabel|label|hintText|labelText|helperText|errorText|message)\s*:\s*(?:const\s+)?(?:Text\(\s*)?(['"])([^'"\n]*)\3''',
+    '(?:\\bText|\\bSelectableText)\\(\\s*$q'
+    '|\\bTextSpan\\(\\s*text\\s*:\\s*$q'
+    '|\\b(?:tooltip|semanticsLabel|label|hintText|labelText|helperText|errorText|message|title|subtitle|content)'
+    '\\s*:\\s*(?:const\\s+)?(?:Text\\(\\s*)?$q',
   );
 
   Map<String, int> scan() {
@@ -29,13 +35,14 @@ void main() {
     final files = [
       for (final dir in ['lib/ui', 'lib/services/android'])
         if (Directory(dir).existsSync()) ...Directory(dir).listSync(recursive: true).whereType<File>(),
+      File('lib/app.dart'),
     ];
     for (final f in files) {
       final path = f.path.replaceAll(r'\', '/');
       if (!path.endsWith('.dart')) continue;
       final code = f.readAsLinesSync().where((l) => !l.trimLeft().startsWith('//')).join('\n');
       for (final m in literal.allMatches(code)) {
-        final text = m[2] ?? m[4]!;
+        final text = [for (var i = 1; i <= m.groupCount; i++) m[i]].firstWhere((g) => g != null)!;
         // Interpolations (even cut short by a nested quote) are not text.
         final bare = text.replaceAll(RegExp(r'\$\{[^}]*(\}|$)|\$\w+|\\[nrt]'), '');
         if (!RegExp(r'[A-Za-zÀ-ÿ]').hasMatch(bare)) continue;

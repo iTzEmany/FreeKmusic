@@ -151,14 +151,15 @@ class MediaSessionPublisher {
     } else {
       cancelIdleTimer();
     }
+    final c = controlLabels();
     showState(
       PlaybackState(
         processingState: _parked ? AudioProcessingState.idle : processing,
         playing: playing,
         controls: [
-          controlLabels().previous,
-          playing ? controlLabels().pause : controlLabels().play,
-          controlLabels().next,
+          c.previous,
+          playing ? c.pause : c.play,
+          c.next,
         ],
         androidCompactActionIndices: const [0, 1, 2],
         systemActions: live ? const {} : const {MediaAction.seek},

@@ -480,7 +480,12 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   MediaControlLabels Function() controlLabels = () => MediaControlLabels.defaults;
 
   /// Publishes again so the buttons show the labels of a language just chosen.
-  void republishControls() => _publish(playbackState.value.processingState);
+  void republishControls() {
+    if (_disposed) return;
+    if (_remote != null) return _link.reshow();
+    if (currentTrack == null) return; // nothing loaded: no new idle publish
+    _publish(playbackState.value.processingState);
+  }
 
   /// A stream (not a radio) waits for its file: the UI shows a spinner (R-02).
   bool get loadingStream => _ls.waitingStream && !isRadio;

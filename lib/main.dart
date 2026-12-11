@@ -300,7 +300,9 @@ Future<void> main(List<String> args) async {
   handler.loadingLabel = () =>
       lookupAppLocalizations(Locale(settingsStore.readSettings().language))
           .playerLoading;
-  handler.controlLabels = () => MediaControlLabels.forLanguage(settingsStore.readSettings().language);
+  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
+  // The live state, not the store: the store lags 400 ms behind a change.
+  handler.controlLabels = () => MediaControlLabels.forLanguage(container.read(settingsProvider).language);
   // Home-screen widget and quick tile (Android): fed from here, not from the
   // UI, because the player outlives the activity.
   if (Platform.isAndroid) {
@@ -345,7 +347,6 @@ Future<void> main(List<String> args) async {
 
   // Desktop: the window comes back as it was (F-206), then the tray (D-729): one chain, apart from the rest.
   playingNow = () => handler.playbackState.value.playing;
-  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
   Future<TrayService?> startWindowAndTray() async {
     if (!Platform.isLinux && !Platform.isWindows) return null;
     final windowHost = PlatformWindowHost();
