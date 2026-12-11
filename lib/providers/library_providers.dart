@@ -40,6 +40,7 @@ import 'playlist_delete_providers.dart';
 import 'smart_playlist_providers.dart';
 import 'settings_providers.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
+import 'cache_for.dart';
 
 final tagReaderProvider = Provider<TagReader>(
   (ref) => const AudioMetadataTagReader(),
@@ -386,9 +387,10 @@ final artistsProvider = StreamProvider<List<ArtistSummary>>(
 );
 
 final albumTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
-  (ref, albumKey) =>
-      ref.watch(libraryQueriesProvider).watchAlbumTracks(albumKey),
-);
+  (ref, albumKey) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(libraryQueriesProvider).watchAlbumTracks(albumKey);
+  });
 
 /// One-shot read (album preview): unlike [albumTracksProvider], no stream
 /// stays open afterwards.
@@ -403,8 +405,10 @@ final genresProvider = StreamProvider<List<GenreSummary>>(
 );
 
 final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
-  (ref, genre) => ref.watch(libraryQueriesProvider).watchGenreTracks(genre),
-);
+  (ref, genre) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(libraryQueriesProvider).watchGenreTracks(genre);
+  });
 
 /// Every visible track with its tags, normalised once per change of the
 /// library (not at every key typed).
@@ -490,12 +494,16 @@ final resumableTracksProvider = StreamProvider.autoDispose<List<Track>>(
 );
 
 final artistTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
-  (ref, key) => ref.watch(libraryQueriesProvider).watchArtistTracks(key),
-);
+  (ref, key) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(libraryQueriesProvider).watchArtistTracks(key);
+  });
 
 final artistAlbumsProvider = StreamProvider.autoDispose.family<List<AlbumSummary>, String>(
-  (ref, key) => ref.watch(libraryQueriesProvider).watchArtistAlbums(key),
-);
+  (ref, key) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(libraryQueriesProvider).watchArtistAlbums(key);
+  });
 
 /// The only door to writing tags into files; tests override it.
 final tagWriterProvider = Provider<TagWriter>((ref) => MetadataGodTagWriter());

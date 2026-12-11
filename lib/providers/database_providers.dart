@@ -20,6 +20,7 @@ import '../data/repositories/stream_row_repository.dart';
 import '../data/repositories/track_repository.dart';
 import '../data/repositories/track_write_repository.dart';
 import 'database_provider.dart';
+import 'cache_for.dart';
 export 'database_provider.dart';
 
 final artistInfoRepositoryProvider = Provider<ArtistInfoRepository>(
@@ -91,8 +92,10 @@ final importRepositoryProvider = Provider<ImportRepository>(
 );
 
 final playlistTracksProvider = StreamProvider.autoDispose.family<List<Track>, int>(
-  (ref, id) => ref.watch(playlistRepositoryProvider).watchTracks(id),
-);
+  (ref, id) {
+    ref.cacheFor(kFamilyCache);
+    return ref.watch(playlistRepositoryProvider).watchTracks(id);
+  });
 
 /// Schema version of the open database (backups are checked against it).
 final schemaVersionProvider = Provider<int>((ref) => ref.watch(databaseProvider).schemaVersion);

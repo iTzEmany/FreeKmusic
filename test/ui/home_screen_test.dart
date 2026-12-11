@@ -98,6 +98,9 @@ void main() {
     );
     await h.pump(tester, const HomeScreen());
     await _settle(tester);
+    await tester.pump(const Duration(milliseconds: 100));
+    // The label overflows, so the marquee really runs before it rests.
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
     // One pass ends per pump of a long step.
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(minutes: 1));

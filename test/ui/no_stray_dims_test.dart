@@ -7,6 +7,26 @@ import 'package:flutter_test/flutter_test.dart';
 /// Anything that must stay a literal is listed below, with the reason.
 /// The list can only shrink: an entry whose literal is gone fails the test.
 /// Adding an entry needs a reason in the PR.
+/// The line up to a `//` that sits outside a string literal.
+String _stripComment(String l) {
+  String? q;
+  for (var i = 0; i < l.length; i++) {
+    final c = l[i];
+    if (q != null) {
+      if (c == '\\') {
+        i++;
+      } else if (c == q) {
+        q = null;
+      }
+    } else if (c == "'" || c == '"') {
+      q = c;
+    } else if (c == '/' && i + 1 < l.length && l[i + 1] == '/') {
+      return l.substring(0, i);
+    }
+  }
+  return l;
+}
+
 void main() {
   // `path|code` -> (allowed count, reason). The code is the matched text, whitespace collapsed.
   const allowed = <String, (int, String)>{
@@ -57,7 +77,7 @@ void main() {
     for (final f in Directory('lib/ui').listSync(recursive: true).whereType<File>()) {
       final path = f.path.replaceAll(r'\', '/');
       if (!path.endsWith('.dart') || path.startsWith('lib/ui/theme/')) continue;
-      final code = f.readAsLinesSync().map((l) => l.split('//').first).join('\n');
+      final code = f.readAsLinesSync().map((l) => _stripComment(l)).join('\n');
       for (final m in [...spacing.allMatches(code), ...duration.allMatches(code)]) {
         final text = m[0]!.replaceAll(RegExp(r'\s+'), ' ').replaceAll('( ', '(').replaceAll(' )', ')').replaceAll(',)', ')');
         if (number.hasMatch(text)) found['$path|$text'] = (found['$path|$text'] ?? 0) + 1;

@@ -6,7 +6,7 @@ import '../../core/app_log.dart';
 import '../../core/memory_budget.dart';
 
 /// Most decoded images kept, on every platform (Flutter's default is 1000).
-const kImageCacheMaxCount = 500;
+const kImageCacheMaxCount = 1000;
 
 /// The one place that caps the [cache], on every platform: bytes from
 /// [imageCacheBytes] (the phone's RAM is read only on Android, through

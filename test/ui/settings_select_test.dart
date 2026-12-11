@@ -20,7 +20,7 @@ const _allowed = <String>{
 
 void main() {
   test('no bare watch(settingsProvider) outside the allow-list', () {
-    final bare = RegExp(r'watch\(\s*settingsProvider\s*\)');
+    final bare = RegExp(r'watch\(\s*settingsProvider\s*,?\s*\)');
     final offenders = [
       for (final f in Directory('lib').listSync(recursive: true))
         if (f is File &&

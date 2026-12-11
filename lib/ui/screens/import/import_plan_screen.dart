@@ -87,6 +87,7 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
                         itemBuilder: (_, n) {
                           final it = planned[n];
                           return _PlanTile(
+                            key: ValueKey('plan-tile-${it.rowIndex}'),
                             importId,
                             it,
                             selected: !_off.contains(it.rowIndex),
@@ -138,6 +139,7 @@ class _PlanTile extends ConsumerWidget {
     this.it, {
     required this.selected,
     required this.onSelected,
+    super.key,
   });
 
   final int importId;
