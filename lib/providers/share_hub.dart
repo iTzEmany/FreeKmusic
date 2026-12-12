@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shelf/shelf.dart' show Handler;
 import 'package:permission_handler/permission_handler.dart';
 
+import '../l10n/l10n_for.dart';
 import '../core/app_log.dart';
 import '../data/db/app_database.dart';
 import '../services/jam/jam_host.dart';
@@ -262,7 +262,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   ShareNotifier get _platform => ref.read(shareNotifierProvider);
 
   AppLocalizations get _l10n =>
-      lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
+      l10nFor(ref.read(settingsProvider).language);
 
   @override
   ShareHubState build() {

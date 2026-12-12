@@ -145,7 +145,8 @@ void main() {
   });
 
   test('labels follow the language', () {
-    expect(BrowseLabels.forLanguage('en').favorites, 'Favourites');
+    expect(BrowseLabels.forLanguage('en').favorites, 'Favorites');
+    expect(BrowseLabels.forLanguage('de').top, 'Meistgespielt');
     expect(BrowseLabels.forLanguage('xx').favorites, 'Preferiti');
   });
 

@@ -1,5 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/l10n/l10n_for.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/media_control_labels.dart';
 import 'package:codecore/core/audio/queue_id.dart';
@@ -38,11 +39,28 @@ void main() {
     expect(MediaControlLabels.forLanguage(''), same(MediaControlLabels.forLanguage('it')));
   });
 
+  test('a publish before the container exists uses the stored language and does not throw', () async {
+    SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
+        streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
+    addTearDown(handler.dispose);
+    final language = LiveLanguage(() => 'de'); // never bound: no container yet
+    handler.controlLabels = () => MediaControlLabels.forLanguage(language());
+    handler.attachRemote(_Remote());
+    expect(_labels(handler), ['Wiedergabe', 'Nächster Titel']);
+    expect(language(), 'de');
+    language.bind(() => 'it');
+    expect(language(), 'it');
+  });
+
   group('with the real settings provider', () {
     late AppDatabase db;
     late CodecoreAudioHandler handler;
     late ProviderContainer container;
     late int id;
+    late LiveLanguage language;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
@@ -56,7 +74,8 @@ void main() {
         settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
       ]);
       // The same wiring as main.dart.
-      handler.controlLabels = () => MediaControlLabels.forLanguage(container.read(settingsProvider).language);
+      language = LiveLanguage(() => 'it')..bind(() => container.read(settingsProvider).language);
+      handler.controlLabels = () => MediaControlLabels.forLanguage(language());
       container.listen(settingsProvider.select((s) => s.language), (_, _) => handler.republishControls());
     });
     tearDown(() async {

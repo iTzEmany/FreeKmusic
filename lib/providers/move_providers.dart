@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import '../l10n/l10n_for.dart';
 import '../data/settings/key_value_store.dart';
 
 import '../core/app_log.dart';
 import '../core/constants.dart' show kEnableYoutube;
 import '../core/paths.dart';
-import '../l10n/app_localizations.dart' show lookupAppLocalizations;
 import '../core/platform.dart' show isAndroid, resolveDefaultFolders;
 import '../services/files/media_publisher.dart';
 import '../services/share/move_apply.dart';
@@ -436,9 +435,7 @@ class MoveController extends Notifier<MoveState> {
 
   /// «Trasloco in corso» in the notification, in the language of the app (R-376).
   Future<void> _keepAwake() {
-    final l = lookupAppLocalizations(
-      Locale(ref.read(settingsProvider).language),
-    );
+    final l = l10nFor(ref.read(settingsProvider).language);
     return ref
         .read(moveKeepAliveProvider)
         .start(

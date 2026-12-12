@@ -63,6 +63,9 @@ class FakeTrayAdapter implements TrayAdapter {
   Map<TrayCommand, String>? shown;
 
   @override
+  void relabel(Map<TrayCommand, String> labels) => shown = labels;
+
+  @override
   Future<bool> show(Map<TrayCommand, String> labels, void Function(TrayCommand) onCommand) async {
     shown = labels;
     press = onCommand;

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui' show Locale, Rect;
+import 'dart:ui' show Rect;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../l10n/l10n_for.dart';
 import '../core/app_log.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../data/db/app_database.dart' show Track;
@@ -29,7 +30,7 @@ typedef ShareCardPainter = Future<Uint8List> Function(SharedKind kind, String ti
 final shareCardPainterProvider = Provider<ShareCardPainter?>((ref) => null);
 
 /// The texts of the share in the app's language.
-AppLocalizations shareL10n(Ref ref) => lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
+AppLocalizations shareL10n(Ref ref) => l10nFor(ref.read(settingsProvider).language);
 
 /// «Condividi» (D-677): the system share sheet with readable text and links, or an m3u8 above the limit (D-702).
 class ExternalShareActions {
