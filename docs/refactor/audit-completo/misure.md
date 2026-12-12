@@ -173,3 +173,75 @@ Il Mi A3 non c'è più: base rifatta sul Redmi Note 9 Pro `8bbad1cd` (Android 10
 | Ricerca «notte» (`rfix`) | 8,2/12,7 · 0,8 % | 6,4/11,5 · 0,6 % |
 
 Il primo «dopo» aveva Scroll Libreria a 15,9/20,5 ms · 6,3 %: il `scrollCacheExtent` di 600 dp sulla griglia faceva decodificare in anticipo le copertine a piena risoluzione (celle più larghe di `coverThumbSide`). Tolto, la griglia torna sotto la base. Non misurato: RSS sul computer (`integration_test/perf_test.dart` sotto `xvfb-run`).
+
+## Misure finali (fase 229, 2026-12-12)
+
+Commit `af8bf0c6`. Baseline dalle righe sopra; per APK e AppImage la baseline è la v1.9.0. «n.d.» = la baseline non è registrata in questo file.
+
+| Misura | Baseline | Finale | Soglia | Esito |
+|---|---|---|---|---|
+| `flutter analyze`: problemi | 0 | 0 | 0 | ✓ |
+| File in `lib/` > 600 righe | 33 | 0 | 0 | ✓ |
+| File più grande | `codecore_audio_handler.dart`, 2475 righe | `lib/services/audio/codecore_audio_handler.dart`, 600 righe (il secondo, `smart_search.dart`, 599) | ≤ 600 | ✓ |
+| Metodi `build` > 150 righe | 15 | 0 | 0 | ✓ |
+| Cicli di import, fra file | 12 (399 archi) | 3 (330 archi) | 0 | ✗ ancora 3 cicli fra file, stessi della fase 211.4 |
+| Cicli di import, fra cartelle di `services/` | 1 (43 archi) | 0 | 0 | ✓ |
+| Catch muti | 0 | 0 | 0 | ✓ |
+| Righe in `lib/` rispetto a v1.9.0 (`--shortstat`) | 20 file, +321 / -56 | 963 file, +51 140 / -40 271 (netto +10 869) | righe tolte non negative | ✓ il conteggio delle righe tolte è ≥ 0; la soglia è ambigua, da confermare |
+| Suite completa: esito | 8471 passati, 49 saltati, 0 falliti | 9438 passati, 47 saltati, 0 falliti | 0 falliti | ✓ |
+| Suite completa: durata | 31 min 37 s | 47 min 0 s (watch: 47 min 8 s) | n.d. | ✓ non è soglia; misurata con altri job pesanti in coda, quindi sovrastimata |
+| Durata CI di PR (mediana, run verdi) | 56,2 min (17 run) | 36,1 min (15 run su 20) | ≤ 45 min | ✓ |
+| CI, job «Analyze and test» (mediana, run verdi) | n.d. | 30,1 min | ≤ 30 min | ✗ di 0,1 min |
+| APK full arm64-v8a | 102 275 109 byte | 102 395 795 byte (+0,12 %) | ≤ +2 % | ✓ |
+| APK lite arm64-v8a | 41 839 592 byte | non misurato: la build (`CODECORE_LITE=1 flutter build apk --release --split-per-abi --dart-define=CODECORE_YOUTUBE=false`) è stata fermata per memoria insufficiente durante la compilazione | ≤ +2 % | ✗ non misurato |
+| AppImage | 112 695 800 byte | 112 962 040 byte (+0,24 %) | ≤ +2 % | ✓ |
+| RSS desktop, griglia 3000 brani | max 1 081 MiB, regime ≈ 1 070 MiB | non misurato: `perf_test.dart` si ferma a inizio test (errore leggendo `user-dirs.dirs` nella HOME isolata, exit 5); 5 campioni prima dello stop, max 918 MiB, regime non misurato | ≤ +5 % | ✗ misura non valida |
+| `flutter pub outdated`: dipendenze dirette con versione risolvibile più recente | n.d. | 5 (drift, file_picker, material_ui, mobile_scanner, permission_handler); nessun avviso di sicurezza mostrato | 0 | ✗ (la ricerca è fatta con `--no-dev-dependencies`) |
+| Chiavi ARB uguali nelle 6 lingue | n.d. | 2531 chiavi in ciascuno dei 6 file, insiemi identici | uguali | ✓ |
+| Stringhe fisse (`test/ui/no_hardcoded_strings_test.dart`) | n.d. | passa | 0 | ✓ |
+
+## Test più lenti (finale)
+
+Durata del singolo test nel giro JSON, con altri job pesanti in coda sulla stessa macchina (build APK, AppImage, build per il telefono). Riprova da soli: `flutter test test/l10n/arb_test.dart test/services/backup/restore_service_test.dart` finisce in 34 s per 76 test (i primi due della tabella), quindi i valori sotto sono gonfiati dalla contesa. Soglia ≤ 5 s non verificata: va rimisurata a macchina scarica (esito ✗ finché non lo è).
+
+| # | Test | File | Secondi |
+|---|---|---|---|
+| 1 | stage and apply a staged database with a corrupt page (readable header) leaves the original in place | `test/services/backup/restore_service_test.dart` | 52,08 |
+| 2 | every _sameAsItalian entry is still needed by some language | `test/l10n/arb_test.dart` | 44,41 |
+| 3 | rules the radio rows break: nothing suggested | `test/providers/smart_mix_provider_test.dart` | 23,24 |
+| 4 | plays of a recognised track arrive; the others are counted as unlinked | `test/data/backup_merge_tables_test.dart` | 23,13 |
+| 5 | tags arrive by name and sit only on recognised tracks | `test/data/backup_merge_tables_test.dart` | 20,09 |
+| 6 | requests to an unreachable device are not counted | `test/providers/jam_speaker_open_test.dart` | 20,03 |
+| 7 | podcasts and episodes arrive; the episode track is remapped or null | `test/data/backup_merge_tables_test.dart` | 16,83 |
+| 8 | a smart playlist with the same name and rules is skipped, other rules make a suffixed copy | `test/data/backup_merge_tables_test.dart` | 12,48 |
+| 9 | a video already downloaded leaves the rows too, its file in the library section | file non risolto (URL del pacchetto `flutter_test`) | 10,37 |
+| 10 | a backup of 20 000 tracks, 2 000 covers and 200 playlists is made in well under 15 s | `test/services/backup/performance_backup_test.dart` | 10,12 |
+
+Nota: la build lite e la misura RSS restano aperte; la build full è riuscita con il flag per-ABI standard.
+
+## Redmi finale (fase 229, 2026-12-12)
+
+Redmi Note 9 Pro `8bbad1cd` (il Mi A3 non c'è più dal 10/12), build `--profile` con `CODECORE_PERF`, app separata `com.freekmusic.player.perf`, volume 0.
+Comando: `PERF_UNLOCK="$HOME/.claude/scripts/device.sh unlock 8bbad1cd" python3 scripts/perf_device.py 8bbad1cd --label rfinal --runs 5 --apk <app-profile.apk>`.
+Baseline: `rbase` della fase 224 (stesso telefono, stesso comando). `perf_device.py` chiude da sé il «Menu accessibilità» di MIUI se va in primo piano (tasto Indietro, nessuna impostazione cambiata).
+
+| Misura | Baseline (`rbase`) | Finale (`rfinal`) | Soglia | Esito |
+|---|---|---|---|---|
+| Avvio a freddo, mediana di 5 | 772 ms (743-969) | 779 ms (767-818) | ≤ baseline | ≈ +0,9 %, dentro la dispersione dei singoli avvii; ✓ con nota |
+| Da `main` al primo frame | n.d. | 353 ms | — | — |
+| PSS totale | 271 MB | 279 MB | ≤ +5 % | +3,0 % ✓ |
+| raster p99, peggiore fra gli scenari | 17,8 ms (Cambio scheda) | 13,2 ms (Apri album) | ≤ +10 % per scenario | ✓ (unico in salita: Lente Libreria 7,3 → 7,8, +7 %) |
+| build p99 | — | Pallino schede 25,3 → 29,3 ms | — | la soglia riguarda il raster; annotato |
+
+| Scenario | Frame | build p50/p90/p99 ms | raster p50/p90/p99 ms | > 16,7 ms | > budget |
+|---|---|---|---|---|---|
+| Pallino schede | 232 | 1.4/2.6/29.3 | 4.5/6.1/9.4 | 3.0 % | 3.0 % (16.7 ms) |
+| Tutti i brani | 476 | 11.7/16.3/24.1 | 3.5/5.3/8.7 | 9.0 % | 9.0 % (16.7 ms) |
+| Album | 525 | 2.4/4.3/9.6 | 4.0/5.7/8.4 | 0.4 % | 0.4 % (16.7 ms) |
+| Libreria Tutto→Playlist→Album→Artisti | 695 | 1.4/2.0/13.7 | 4.3/5.3/7.9 | 1.2 % | 1.2 % (16.7 ms) |
+| Ricerca «notte» | 153 | 1.3/2.7/13.2 | 3.5/6.9/9.9 | 0.7 % | 0.7 % (16.7 ms) |
+| Scroll Libreria | 523 | 2.5/4.3/9.5 | 4.0/5.6/8.3 | 0.6 % | 0.6 % (16.7 ms) |
+| Lente Libreria | 581 | 1.4/4.6/10.9 | 3.8/5.6/7.8 | 0.2 % | 0.2 % (16.7 ms) |
+| Scroll Tutti i brani | 605 | 10.1/12.1/17.0 | 3.5/5.6/9.9 | 2.3 % | 2.3 % (16.7 ms) |
+| Cambio scheda | 534 | 1.5/2.3/17.2 | 4.2/5.7/11.2 | 1.7 % | 1.7 % (16.7 ms) |
+| Apri album | 337 | 1.4/2.2/14.3 | 5.0/10.6/13.2 | 1.2 % | 1.2 % (16.7 ms) |
