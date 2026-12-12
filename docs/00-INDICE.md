@@ -43,7 +43,7 @@ Le **trappole** (cose che hanno già fatto perdere tempo) stanno nella sezione �
 - Una fase nuova si scrive in [`fasi/fase-N-<nome>.md`](fasi/README.md) (modello nel README della cartella: obiettivo, task, comando mirato, fatto quando).
 - L'avanzamento si spunta **nel file della fase** (niente più PROGRESS globale). A fase chiusa il file si sposta in `storico/fasi/` (`git mv`) e si aggiunge la riga alla tabella di [`storico/README.md`](storico/README.md).
 - Ogni scelta nuova è una riga in `decisioni.md`; il documento d'area si aggiorna nello stesso passo.
-- Modalità autonoma: `/pilot` (profilo in `.claude/pilot.md`; fino alla fase 228 ancora `.claude/obiettivo.md`), una PR per fase, un commit per task; la suite completa la esegue la CI.
+- Modalità autonoma: `/pilot` (profilo in `.claude/pilot.md`), una PR per fase, un commit per task; la suite completa la esegue la CI.
 
 ## Storico
 Tutte le fasi 0–116, le feature, i refactor, il vecchio PROGRESS e le vecchie architetture: [`storico/README.md`](storico/README.md). Non si aggiorna più.

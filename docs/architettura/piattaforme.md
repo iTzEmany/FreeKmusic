@@ -191,7 +191,7 @@ La radice di `MediaBrowseTree` (`media_browse_tree.dart`) ha nove cartelle: le s
 - **Selettore di file (DocumentsUI) sul Mi A3 via adb**: i tocchi non arrivano; `input keyevent TAB TAB ENTER` con il file copiato per primo. Un `am start -a SEND` con `file://` o `content://` dà `SecurityException` in `IncomingBridge`: non è un bug.
 - **Ricevitore di broadcast di sistema: `RECEIVER_EXPORTED`** da Android 13 (caso `BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED`); sul Mi A3 (Android 11) il difetto non si vede.
 - **Il prefisso di rete si legge con `java.net.NetworkInterface`**, non con i `LinkProperties` (D-227).
-- **App Linux in uno schermo virtuale**: dentro `xvfb-run` serve `env -u WAYLAND_DISPLAY GDK_BACKEND=x11`, altrimenti la finestra si apre sullo schermo dell'utente. Comando completo in `.claude/obiettivo.md`.
+- **App Linux in uno schermo virtuale**: dentro `xvfb-run` serve `env -u WAYLAND_DISPLAY GDK_BACKEND=x11`, altrimenti la finestra si apre sullo schermo dell'utente. Comando completo in `.claude/pilot.md`.
 - **Build Linux con `HOME` finto: «rustup is not installed»**: `metadata_god` compila Rust e cerca rustup nella home. Sotto `xvfb-run` tieni `HOME` vero e sposta solo `XDG_DATA_HOME` e `XDG_CONFIG_HOME`.
 - **Integration test su Linux un file per volta**; il driver deve chiamare `JustAudioMediaKit.ensureInitialized()`, come `main`.
 - **Movimento ridotto su Android via adb**: Flutter legge `transition_animation_scale`; servono tutti e tre `animator_duration_scale`, `transition_animation_scale`, `window_animation_scale` a 0, e a fine prova di nuovo a 1.
