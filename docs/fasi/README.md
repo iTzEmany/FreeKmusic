@@ -1,6 +1,6 @@
 # Fasi aperte
 
-Il piano corrente è il refactor «audit-completo»: fasi **181–229** in questa cartella (analisi e direzione in [`../refactor/audit-completo/`](../refactor/audit-completo/analisi.md), avvio con `/pilot phase N`). A refactor concluso restano solo questo README e le fasi ancora aperte; le chiuse vanno nello storico.
+**Nessun piano è aperto.** L'ultimo, il refactor «audit-completo» (fasi 181–229), è chiuso e sta in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le sue fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
 
 Qui vivono le fasi **non ancora chiuse**, una per file: `fase-N-<nome>.md` (N = numero successivo all'ultima in [`../storico/README.md`](../storico/README.md); lettera finale per le sotto-fasi, come `69a`). Quando una fase è chiusa (PR fusa) si sposta con `git mv` in `../storico/fasi/` e si aggiunge la riga alla tabella dello storico.
 

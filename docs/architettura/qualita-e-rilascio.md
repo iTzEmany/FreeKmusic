@@ -96,7 +96,7 @@ I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LI
 - `scope` decide cosa gira: `docs` (solo documenti, `.claude`, `.githooks`: `scripts/*` NON è documentazione, F-520) e `suite` (falso per solo-documenti e per i push su `master`, F-501). `check` e `test-windows` partono insieme dopo `scope` (pochi secondi).
 - `check` ("Analyze and test") è il check obbligatorio di `master` (nome invariato). Se la PR cambia solo documenti, salta la toolchain. Sul push a `master` fa solo i controlli leggeri (`build_runner`, `gen-l10n`, link, versione, `flutter analyze`): la suite e le prove JVM sono già girate nella PR. Su PR e tag controlla che `build_runner` e `gen-l10n` non producano differenze, lancia `check_docs_links.py` e `check_perf_labels.py`, poi `flutter analyze` e `flutter test`. Carica `test/goldens/failures` se i golden falliscono.
 - `test-windows` gira in parallelo a `check` (F-500: in serie la PR durava ~60 min), su PR, tag e avvio a mano, non sul push a `master`; la compilazione Windows su `master` la fa `nightly.yml` (e apre l'issue se è rossa). `integration-linux` aspetta `check` e gira sulle stesse condizioni.
-- Durata: obiettivo PR verde ≤ 45 min (check ≤ 30). Misura dopo la fase in `docs/refactor/audit-completo/misure.md`.
+- Durata: obiettivo PR verde ≤ 45 min (check ≤ 30). Misura dopo la fase in `docs/storico/refactor/audit-completo/misure.md`.
 - `build-android`, `build-linux`, `build-windows` girano solo su tag o avvio a mano.
 - `integration-android.yml` (workflow a parte, non obbligatorio): ogni lunedì, sulle PR che toccano `integration_test/**`, `lib/main.dart` o il workflow, e a mano; emulatore API 34 e `scripts/integration.sh`.
 - `build-apple` ("macOS / iOS (trial)") gira solo a mano, con `continue-on-error`: `flutter build macos --debug` e `flutter build ios --debug --no-codesign`. Serve a tenere compilabili i due runner, non produce una release.
@@ -225,7 +225,7 @@ La lista può solo restringersi. Un valore cresciuto o un'eccezione nuova fanno 
 
 ### Misure di partenza
 
-Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audit-completo/misure.md).
+Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refactor/audit-completo/misure.md).
 
 ## Windows: politica e controllo notturno (D-977)
 
