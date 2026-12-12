@@ -1,6 +1,6 @@
 # Decisioni
 Registro di ogni scelta, dell'utente o presa in autonomia. Una decisione cambiata non si cancella: se ne aggiunge una nuova che la sostituisce.
-Righe nuove (anche da /obiettivo): stesse colonne, ID = D-<numero successivo>, Chi = utente o autonomia.
+Righe nuove (anche da /pilot): stesse colonne, ID = D-<numero successivo>, Chi = utente o autonomia.
 Le scelte prese prima di questo file sono in `docs/storico/PROGRESS.md` («Note di deviazione», «Pacchetti approvati») e nei file di `docs/storico/fasi/`.
 
 ## Indice per area

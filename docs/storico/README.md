@@ -11,6 +11,7 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | `refactor/` | Analisi, mockup, misure e rete di sicurezza dei refactor (`ui-fluida`, `superfici-e-ricerca`, `grande-revisione` per le fasi 135-147, …). |
 | `superpowers/` | Piani e specifiche di lavoro di agenti (identità «anello» e simili). |
 | `PROGRESS.md` | Registro globale dell'avanzamento fino alla fase 116, con le «Note di deviazione» e i «Pacchetti approvati». |
+| `misure-e-risparmio-agenti.md` | Stime misurate e risparmio di token del profilo dell'agente (fasi 45-161), tolti da `.claude/pilot.md` nella fase 228. |
 | `02-architettura.md`, `03-modello-dati.md` | Vecchia architettura e modello dati: sostituiti da [`../architettura/`](../architettura/00-panoramica.md). |
 | `04-specifiche-da-python.md` | Specifiche della vecchia app Python da portare (portate). |
 | `gotchas.md` | Trappole raccolte: ora stanno nelle sezioni «Trappole» dei documenti d'area. |

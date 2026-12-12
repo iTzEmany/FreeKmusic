@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pulizia di fine passo: sopra la soglia di disco usato (di serie 85 %) toglie le cache di build che si rifanno da sole.
-# Passa da pulizia.sh (rifiuta file tracciati e percorsi fuori dal progetto). Mai build/metadata_god (Rust, lungo da rifare).
+# Passa da ~/.claude/scripts/cleanup.sh (rifiuta file tracciati e percorsi fuori dal progetto). Mai build/metadata_god (Rust, lungo da rifare).
 # Uso: scripts/pulizia-auto.sh [soglia %]
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -15,7 +15,7 @@ for p in build/test_cache build/app/intermediates build/bench build/perf_library
   [ -e "$p" ] && paths+=("$p")
 done
 [ ${#paths[@]} -gt 0 ] || {
-  echo "disco al $uso %: le cache sono già vuote; serve una pulizia a mano (pulizia.sh misura)"
+  echo "disco al $uso %: le cache sono già vuote; serve una pulizia a mano (~/.claude/scripts/cleanup.sh measure)"
   exit 0
 }
-~/.claude/skills/obiettivo/scripts/pulizia.sh via "${paths[@]}"
+~/.claude/scripts/cleanup.sh via "${paths[@]}"
