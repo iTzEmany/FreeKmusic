@@ -390,6 +390,11 @@ Future<void> main(List<String> args) async {
     ],
   );
   language.bind(() => container.read(settingsProvider).language);
+  // A language chosen later shows at once: buttons, loading subtitle, browse folders, tray menu.
+  container.listen(settingsProvider.select((s) => s.language), (_, code) {
+    handler.languageChanged(code);
+    trayService?.relabel(trayLabels(code));
+  });
   if (Platform.isLinux) {
     ResumeWatcher(
       events: LogindPowerEvents(),
@@ -441,12 +446,6 @@ Future<void> main(List<String> args) async {
       fireImmediately: true,
     );
   }
-  // A language chosen later shows on the notification buttons at once.
-  container.listen(settingsProvider.select((s) => s.language), (_, code) {
-    handler.republishControls();
-    handler.browse?.labels = BrowseLabels.forLanguage(code);
-    trayService?.relabel(trayLabels(code));
-  });
   // The last queue comes back right after the first frame, not before it:
   // preparing the current song in the player is not needed to draw the app.
   unawaited(() async {

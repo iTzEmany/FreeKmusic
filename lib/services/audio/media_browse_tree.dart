@@ -221,6 +221,7 @@ class MediaBrowseTree {
       );
 
   Future<List<MediaItem>> children(String parentId) async {
+    final labels = this.labels; // one language per call, whatever changes across an await
     switch (parentId) {
       case root:
         return [
@@ -291,6 +292,7 @@ class MediaBrowseTree {
 
   /// The item of [mediaId] (a folder or a track), or null.
   Future<MediaItem?> item(String mediaId) async {
+    final labels = this.labels;
     final ref = parseTrackId(mediaId);
     if (ref == null) {
       return switch (mediaId) {

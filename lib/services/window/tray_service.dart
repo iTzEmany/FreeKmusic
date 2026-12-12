@@ -165,6 +165,7 @@ class NativeTrayAdapter implements TrayAdapter {
     for (final e in _items.entries) {
       e.value.label = labels[e.key];
     }
+    if (_menu != null) _icon?.setContextMenu(_menu!); // the menu is applied again so the host repaints
   }
 
   @override

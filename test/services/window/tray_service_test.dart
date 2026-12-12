@@ -27,6 +27,14 @@ Future<(TrayService, FakeWindowHost, FakeTrayAdapter, List<String>)> _make({bool
 Future<void> _tick() => Future<void>.delayed(Duration.zero);
 
 void main() {
+  test('without a tray the menu is not touched', () async {
+    final (s, _, adapter, _) = await _make(supported: false);
+    final before = adapter.shown;
+    s.relabel(trayLabels('de'));
+    expect(adapter.shown, same(before));
+    expect(s.labels[TrayCommand.quit], l10nFor('de').trayQuit);
+  });
+
   test('a language change renames the menu entries', () async {
     final (s, _, adapter, _) = await _make();
     s.relabel(trayLabels('de'));

@@ -487,6 +487,14 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _publish(playbackState.value.processingState);
   }
 
+  /// The app language changed: buttons, the «loading» subtitle of the current item and the browse folders follow.
+  void languageChanged(String code) {
+    republishControls();
+    final t = currentTrack;
+    if (!_disposed && t != null && _remote == null) mediaItem.add(_toMediaItem(t));
+    browse?.labels = BrowseLabels.forLanguage(code);
+  }
+
   /// A stream (not a radio) waits for its file: the UI shows a spinner (R-02).
   bool get loadingStream => _ls.waitingStream && !isRadio;
 
