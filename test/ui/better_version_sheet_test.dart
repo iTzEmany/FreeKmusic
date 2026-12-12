@@ -205,7 +205,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Sostituisci'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('rifiutato la cancellazione'), findsOneWidget);
+    expect(find.textContaining('rifiutato l’eliminazione'), findsOneWidget);
     expect(find.text('Sostituisci'), findsOneWidget);
   });
 

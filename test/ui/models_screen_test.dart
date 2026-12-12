@@ -215,7 +215,7 @@ void main() {
     await tester.pump(
       const Duration(milliseconds: 600),
     ); // not settle: the snackbar ring animates
-    expect(find.text('Download non riuscito: Spleeter'), findsOneWidget);
+    expect(find.text('Download non riuscito: Spleeter. Controlla la connessione e riprova.'), findsOneWidget);
     ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
         .clearSnackBars();
     await tester.pump();
@@ -223,7 +223,7 @@ void main() {
     await tester.pumpAndSettle();
     await confirm(tester, 'Elimina');
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Impossibile eliminare: CC-CEDICT'), findsOneWidget);
+    expect(find.text('Impossibile eliminare: CC-CEDICT. Riprova.'), findsOneWidget);
   });
 
   testWidgets(
@@ -486,6 +486,6 @@ void main() {
       notInstalled,
       dict: const ChineseDictionaryState(ChineseDictionaryStatus.error),
     );
-    expect(find.text('Download non riuscito: CC-CEDICT'), findsOneWidget);
+    expect(find.text('Download non riuscito: CC-CEDICT. Controlla la connessione e riprova.'), findsOneWidget);
   });
 }

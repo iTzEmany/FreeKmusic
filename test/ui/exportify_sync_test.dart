@@ -167,7 +167,7 @@ void main() {
     );
     await tester.pump();
     expect(h.store.readExportifyLastSyncAt(), isNull);
-    expect(find.text('Sincronizzazione non riuscita'), findsOneWidget);
+    expect(find.text('Sincronizzazione non riuscita. Controlla lo ZIP e riprova.'), findsOneWidget);
     expect(find.byType(ExportifySyncScreen), findsOneWidget);
     await h.dispose(tester);
   });

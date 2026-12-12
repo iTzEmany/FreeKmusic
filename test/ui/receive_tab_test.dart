@@ -83,11 +83,11 @@ void main() {
       // receiveDir creates the folder and sweeps stale parts (real I/O) before the client runs: wait for the failure.
       await pumpUntil(
         tester,
-        () => find.text('Trasferimento non riuscito').evaluate().isNotEmpty,
+        () => find.text('Trasferimento non riuscito. Controlla la connessione e riprova.').evaluate().isNotEmpty,
         timeout: const Duration(seconds: 20),
         reason: 'the failure is shown',
       );
-      expect(find.text('Trasferimento non riuscito'), findsOneWidget);
+      expect(find.text('Trasferimento non riuscito. Controlla la connessione e riprova.'), findsOneWidget);
       expect(
         tester
             .widget<FilledButton>(find.widgetWithText(FilledButton, 'Connetti'))
