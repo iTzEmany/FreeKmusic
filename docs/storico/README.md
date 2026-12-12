@@ -6,7 +6,8 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | Percorso | Contenuto |
 |---|---|
 | `fasi/` | Un file per fase (127 file): obiettivo, task, verifiche, note di deviazione. Tabella sotto. |
-| `feature/` | Specifiche di feature (requisiti R-…, rischi K-…) che hanno originato le fasi: streaming, arricchimento, riconoscimento, Jam a distanza, Jam della cassa, link e Shazam, libreria leggera, karaoke e Cerca con le classifiche (con l'analisi su Google Drive e i mockup HTML). |
+| `13-idee-future.md` | Idee raccolte per dopo (le nuove stanno in [`../ideas.md`](../ideas.md)). |
+| `feature/` | Specifiche di feature (anche le sei della 1.9.0: azioni complete, «Continua qui», libreria e regole, offline, podcast, trasloco, con i loro mockup `mockup-*`), (requisiti R-…, rischi K-…) che hanno originato le fasi: streaming, arricchimento, riconoscimento, Jam a distanza, Jam della cassa, link e Shazam, libreria leggera, karaoke e Cerca con le classifiche (con l'analisi su Google Drive e i mockup HTML). |
 | `refactor/` | Analisi, mockup, misure e rete di sicurezza dei refactor (`ui-fluida`, `superfici-e-ricerca`, `grande-revisione` per le fasi 135-147, …). |
 | `superpowers/` | Piani e specifiche di lavoro di agenti (identità «anello» e simili). |
 | `PROGRESS.md` | Registro globale dell'avanzamento fino alla fase 116, con le «Note di deviazione» e i «Pacchetti approvati». |
@@ -175,6 +176,8 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 144 | Modelli e dizionari: catalogo unico, pagina con scarica ed elimina (#221) | [`fase-144-modelli-e-dizionari.md`](fasi/fase-144-modelli-e-dizionari.md) |
 | 145 | Condivisione esterna: Condividi con il foglio di sistema, pagina su Pages, App Link (#222) | [`fase-145-condivisione-esterna.md`](fasi/fase-145-condivisione-esterna.md) |
 | 146 | Sincronizzazione tra dispositivi: tombstone v24, «Mio dispositivo», sync firmato con cancellazioni fra i dispositivi miei (#223) | [`fase-146-sincronizzazione-dispositivi.md`](fasi/fase-146-sincronizzazione-dispositivi.md) |
+| 147 | Verifica finale sul telefono e misure della grande revisione (parte documentale fatta; prove L1-L7 mai eseguite, 18 caselle aperte) | [`fase-147-verifica-finale.md`](fasi/fase-147-verifica-finale.md) |
+| 148 | Video karaoke nella Jam (codice consegnato in 1.7.0, D-710; resta una prova a vista) | [`fase-148-video-karaoke-nella-jam.md`](fasi/fase-148-video-karaoke-nella-jam.md) |
 | 149 | Novità dell'aggiornamento e scheda di condivisione: pagine «Aggiornamento disponibile» e «Aggiornata alla X», release-notes, scheda PNG con QR, link per i brani locali (v25, FK2) (#233) | [`fase-149-novita-e-scheda-di-condivisione.md`](fasi/fase-149-novita-e-scheda-di-condivisione.md) |
 | 150 | Rete del refactor desktop-e-coerenza: caratterizzazione di home, player, barra desktop, liste, fogli, scorciatoie, gesti del telefono; goldens a 1000/1440/1920 (27 + 6 telefono); accessibilità desktop | [`fase-150-rete-del-refactor-desktop-e-coerenza.md`](fasi/fase-150-rete-del-refactor-desktop-e-coerenza.md) |
 | 151 | Test di sistema desktop: `desktop_flow_test.dart` sotto Xvfb e job `integration-linux` non bloccante (D-733) | [`fase-151-test-di-sistema-desktop.md`](fasi/fase-151-test-di-sistema-desktop.md) |

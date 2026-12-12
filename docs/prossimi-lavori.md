@@ -1,4 +1,4 @@
-# Prossimi lavori (backlog, riordinato il 10 nov 2026)
+# Prossimi lavori (backlog, riordinato il 12 dic 2026)
 
 Solo ciò che è ancora aperto, per area (le stesse di [`architettura/`](architettura/00-panoramica.md)). Le voci fatte o chiuse sono nella storia (`storico/`, `storico/PROGRESS.md`). Una voce che diventa lavoro vero diventa una fase in `docs/fasi/`.
 
@@ -17,38 +17,14 @@ Solo ciò che è ancora aperto, per area (le stesse di [`architettura/`](archite
 - **Golden sensibile al tempo**: `desktop_100_home.png` e `desktop_w1000_home.png` possono cambiare per il tempo del player (0:00/0:01).
 - **CI**: il job `check` dura ~21 min di test più i test JVM Android; `timeout-minutes` portato a 45 (#247).
 
-## Da fare subito (richieste dell'11/11)
-- Fasi 117–121 chiuse (117 «Ripristino completo», 118 «Guardrail e correzioni», 119 «Ritocchi e 1.6.0», 120 «CI Windows», 121 «Test di sistema») e fase 122 «CI di tutti i sistemi» fatta; versione 1.6.0 rilasciata (tag e Release dopo il merge). Prossimi: le voci aperte qui sotto per area, in particolare «Qualità e rilascio».
-- **Feature «Libreria leggera, karaoke, Cerca con le classifiche, comandi multimediali»** (kickoff del 15/11): fasi 123–129 in [`fasi/`](fasi/README.md), specifica in [`storico/feature/feature-libreria-leggera-karaoke-cerca.md`](storico/feature/feature-libreria-leggera-karaoke-cerca.md). La voce «`KEYCODE_MEDIA_PAUSE` a musica in pausa la fa ripartire» è passata nella fase 123 (R-227).
-
-- **Feature «Video karaoke, aggiornamento dall'app, rilascio 1.6.3»** (kickoff del 18/11): fasi 131–133 in [`fasi/`](fasi/README.md), specifica in [`storico/feature/feature-karaoke-video-e-aggiornamenti.md`](storico/feature/feature-karaoke-video-e-aggiornamenti.md), mockup in [`storico/feature/mockup-karaoke-video-e-aggiornamenti.html`](storico/feature/mockup-karaoke-video-e-aggiornamenti.html), decisioni D-631..D-651.
-
-- ~~**Refactor «karaoke-casuale»**~~ fatto (28/11, #261 #264 #265; analisi in `storico/refactor/karaoke-casuale/analisi.md`): fasi 167-169 in [`storico/fasi/`](storico/README.md) — dopo un video karaoke la coda si riempie solo di karaoke; «Casuale su tutto» mai spento (169: giro in `nextShuffleMode`, blocco anche in MPRIS e dopo il riavvio).
-- ~~**Refactor «invia-playlist-completa»**~~ fatto (28/11, #260 #266; analisi in `storico/refactor/invia-playlist-completa/analisi.md`): fasi 165-166 in [`storico/fasi/`](storico/README.md) — «Invia a un dispositivo» manda tutti i brani della playlist, e sul ricevente arriva la playlist (nome, ordine, righe ombra, oltre 500 brani).
-- ~~**Refactor «playlist-aggiungi-e-casuale»**~~ fatto (28/11, #258 #259 #262; analisi in `storico/refactor/playlist-aggiungi-e-casuale/analisi.md`): fasi 162-164 in [`storico/fasi/`](storico/README.md) — Casuale salvato per playlist, aggiunta a più playlist con ricerca, brani simili nelle playlist intelligenti.
-- **Grande revisione** (22/11, D-662..D-699, analisi in [`storico/refactor/grande-revisione/analisi.md`](storico/refactor/grande-revisione/analisi.md), rete di test in [`rete.md`](storico/refactor/grande-revisione/rete.md)): fasi 135-147 in [`fasi/`](fasi/README.md), una per riga:
-  - ~~Fase 135 «riproduzione affidabile»~~ fatta (#210): [`storico/fasi/fase-135-riproduzione-affidabile.md`](storico/fasi/fase-135-riproduzione-affidabile.md)
-  - ~~Fase 136 «arricchimento unico»~~ fatta (#212): [`storico/fasi/fase-136-arricchimento-unico.md`](storico/fasi/fase-136-arricchimento-unico.md)
-  - ~~Fase 137 «backup, ripristino, aggiornamento»~~ fatta (#214): [`storico/fasi/fase-137-backup-ripristino-aggiornamento.md`](storico/fasi/fase-137-backup-ripristino-aggiornamento.md)
-  - ~~Fase 138 «ritocchi di UI»~~ fatta (#215): [`storico/fasi/fase-138-ritocchi-ui.md`](storico/fasi/fase-138-ritocchi-ui.md)
-  - ~~Fase 139 «stato del brano e download»~~ fatta (#216): [`storico/fasi/fase-139-stato-brano-download.md`](storico/fasi/fase-139-stato-brano-download.md)
-  - ~~Fase 140 «streaming per prima»~~ fatta (#217): [`storico/fasi/fase-140-streaming-per-prima.md`](storico/fasi/fase-140-streaming-per-prima.md)
-  - ~~Fase 141 «collezioni»~~ fatta: [`storico/fasi/fase-141-collezioni.md`](storico/fasi/fase-141-collezioni.md)
-  - ~~Fase 142 «Riprendi a griglia»~~ fatta: [`storico/fasi/fase-142-riprendi-a-griglia.md`](storico/fasi/fase-142-riprendi-a-griglia.md)
-  - ~~Fase 143 «registro e segnalazioni»~~ fatta: [`storico/fasi/fase-143-registro-e-segnalazioni.md`](storico/fasi/fase-143-registro-e-segnalazioni.md)
-  - ~~Fase 144 «modelli e dizionari»~~ fatta: [`storico/fasi/fase-144-modelli-e-dizionari.md`](storico/fasi/fase-144-modelli-e-dizionari.md)
-  - ~~Fase 145 «condivisione esterna»~~ fatta: [`storico/fasi/fase-145-condivisione-esterna.md`](storico/fasi/fase-145-condivisione-esterna.md)
-  - ~~Fase 146 «sincronizzazione tra dispositivi»~~ fatta: [`storico/fasi/fase-146-sincronizzazione-dispositivi.md`](storico/fasi/fase-146-sincronizzazione-dispositivi.md)
-  - Fase 147 «verifica finale sul telefono» (parte documentale fatta, prove su telefono dell'utente dopo il tag v1.7.0): [`fasi/fase-147-verifica-finale.md`](fasi/fase-147-verifica-finale.md)
-
 ## Dalla grande revisione (fasi 135-147)
-Rinvii di codice delle review e delle schegge, per area; ogni voce rimanda alla fase di origine in `storico/`. Le prove su telefono sono nella fase 147, «Tocca a te».
+Rinvii di codice delle review e delle schegge, per area; ogni voce rimanda alla fase di origine in `storico/`. Le prove su telefono ancora da fare sono in [`handoff.md`](handoff.md), «Tocca a te».
 
 ### Riproduzione e coda
 - **Mix senza risultati muto** (28 nov, fase 164): pagina genere e playlist intelligente, se nessun seme si risolve su YouTube Music o le radio non danno nulla il mix finisce con `off == null`: niente righe, niente scritta, niente log. Proposta: `GenreMixOff.empty` con una scritta «nessun brano simile trovato» (6 lingue) e un `AppLog.i`; aggiornare il test «a radio that fails ends with… off null».
-- **Riquadro Radio del Riprendi**: se la stazione suona già il tocco la riavvia (`playStations`); Android Auto mette il contesto a null (`codecore_audio_handler.dart:525,531`), quindi radio e album avviati dall'auto compaiono come «Brano» ([fase 142](storico/fasi/fase-142-riprendi-a-griglia.md)).
+- **Riquadro Radio del Riprendi**: se la stazione suona già il tocco la riavvia (`playStations`); Android Auto mette il contesto a null (in `CodecoreAudioHandler`, il ramo di ricerca `search()`), quindi radio e album avviati dall'auto compaiono come «Brano» ([fase 142](storico/fasi/fase-142-riprendi-a-griglia.md)).
 - **Griglia del Riprendi a 3 colonne**: la soglia è sul blocco (560 dp), su desktop serve una finestra di circa 1324 dp: rivedere la soglia o documentarla ([fase 142](storico/fasi/fase-142-riprendi-a-griglia.md)).
-- **Riquadro Daylist** visibile per 90 giorni anche quando la daylist non può partire (`daylist_providers.dart:374`, ritorno silenzioso): nasconderlo o avvisare ([fase 142](storico/fasi/fase-142-riprendi-a-griglia.md)).
+- **Riquadro Daylist** visibile per 90 giorni anche quando la daylist non può partire (`daylist_providers.dart`, ritorno silenzioso in `start`): nasconderlo o avvisare ([fase 142](storico/fasi/fase-142-riprendi-a-griglia.md)).
 - **Log `discovery: socket error | Network is unreachable`** ogni 2 s su Android offline ([fase 142](storico/fasi/fase-142-riprendi-a-griglia.md)).
 
 ### Online e modelli
