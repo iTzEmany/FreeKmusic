@@ -123,10 +123,10 @@ CSV di **Exportify** (Spotify), **TuneMyMusic**, **Soundiiz**, **Last.fm** o qua
 Importando di nuovo un file aggiornato nella stessa playlist si sceglie **Sincronizza**: i brani nuovi vengono importati, quelli spariti dal file escono dalla playlist (restano in libreria e su disco), l'ordine segue il file e i brani aggiunti a mano restano al loro posto accanto al brano che li precedeva.
 
 ## Limiti noti
-- Jam: massimo 5 partecipanti; la sincronia è misurata sulla posizione del player (scarto tipico 10–30 ms, non acustico), con Bluetooth serve la compensazione manuale della latenza; nessun controllo da notifica di sistema/MPRIS; la richiesta Jam in background Android passa dalla notifica «Accetta/Rifiuta».
+- Jam: massimo 5 partecipanti; la sincronia è misurata sulla posizione del player (scarto tipico 10–30 ms, non acustico), con Bluetooth serve la compensazione manuale della latenza; la richiesta Jam in background Android passa dalla notifica «Accetta/Rifiuta».
 - La scrittura dei tag nei file è facoltativa (vedi «Tag nei file») e non cancella i campi; l'equalizzatore c'è solo su Android. Gapless e crossfade non valgono nella Jam.
 - Controlli multimediali di sistema: MPRIS su Linux (`mpris_controls.dart`) e SMTC su Windows (`smtc_windows`).
-- Condivisione LAN: HTTPS con l'identità del dispositivo per abbinamento e sincronia; la Jam e le offerte restano su HTTP in chiaro (protetta da PIN o abbinamento, solo per reti domestiche).
+- Condivisione LAN: HTTPS con l'identità del dispositivo per abbinamento e sincronia; la Jam sulla rete locale e le offerte restano su HTTP in chiaro (protetta da PIN o abbinamento, solo per reti domestiche).
 - Lo scanner QR c'è (`qr_scan_screen.dart`); in alternativa si inserisce IP:porta e PIN o si incolla il link del QR.
 - yt-dlp cambia spesso: su Android viene aggiornato a ogni avvio; su desktop l'app avvisa se è troppo vecchio e lo aggiorna con «Aggiorna» (Impostazioni → Download).
 

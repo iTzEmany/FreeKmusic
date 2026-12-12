@@ -12,7 +12,7 @@ comandi multimediali si sono rotti dopo gli ultimi rilasci.
 
 L'idea iniziale era Google Drive: scartata (D-572) dopo l'analisi in
 [`feature-analisi-google-drive.md`](feature-analisi-google-drive.md). Anche il cloud WebDAV è accantonato (D-588,
-[`../../13-idee-future.md`](../../13-idee-future.md)).
+[`../13-idee-future.md`](../13-idee-future.md)).
 
 ## Requisiti
 
