@@ -8,7 +8,7 @@ Dove vive il codice nativo (Kotlin, C++/GTK, Swift), come si costruiscono e si p
 ### Dart: il confine con la piattaforma
 | File | Simbolo | Ruolo |
 |---|---|---|
-| `lib/core/platform.dart` | `isAndroid`, `isDesktop`, `defaultMusicDir`, `debugIsAndroidOverride`, `debugIsDesktopOverride` | Unico punto per «dove sono». I due `debug…Override` sono `@visibleForTesting`: i test li impostano per provare il percorso Android o il layout telefono su un host Linux. |
+| `lib/core/platform.dart` | `isAndroid`, `isDesktop`, `resolveDefaultFolders`, `debugIsAndroidOverride`, `debugIsDesktopOverride` | Unico punto per «dove sono». I due `debug…Override` sono `@visibleForTesting`: i test li impostano per provare il percorso Android o il layout telefono su un host Linux. |
 | `lib/core/constants.dart` | `kEnableYoutube` | `--dart-define=CODECORE_YOUTUBE=false` per la variante lite. |
 | `lib/services/perf/perf_probe.dart` | `kPerfBuild`, `kPerfReal`, `kPerfProbe` | `CODECORE_PERF` e `CODECORE_PERF_REAL`: build di misura (vedi `qualita-e-rilascio.md`). |
 | `lib/core/paths.dart` | `appSupportDir`, `databaseFile`, `restoreStagingDir` | Cartelle dati (da `path_provider`). |
@@ -146,7 +146,6 @@ La radice di `MediaBrowseTree` (`media_browse_tree.dart`) ha nove cartelle: le s
 | Cartelle predefinite (`resolveDefaultFolders`, `lib/core/platform.dart`) | libreria `/storage/emulated/0/Music`, download `Music/FreeKmusic` (MediaStore da Android 11; sotto, cartella dell'app) | Linux: `XDG_MUSIC_DIR` / `xdg-user-dir MUSIC`, ripiego `~/Music`; Windows `%USERPROFILE%\Music`; download in `<Musica>/FreeKmusic` | `~/Music`; iOS: cartella documenti |
 | Memoria dei download (D-579) | `effectiveLocation` (`lib/core/storage_volumes.dart`): scheda tolta = interna. Android 11+: `<SD>/Music/FreeKmusic` con MediaStore; Android 10: cartella dell'app sul volume | cartella scelta dall'utente, aggiunta alla libreria | non verificato |
 | Backup automatico | Android: `Documents/FreeKmusic` con `dart:io` (MediaStore rifiuta i file non multimediali in `Music/`, provato sul Mi A3 il 6 dic 2026) | cartella scelta, altrimenti `Documenti/FreeKmusic/Backup` dell'app | non verificato sul telefono |
-| Filtro della voce (karaoke, D-603, D-617) | `AudioProcessor` Media3 nella copia di `just_audio` | Linux: `lavfi` di mpv (`af`); Windows: assente (libmpv senza filtri) | assente (anche iOS) |
 | Modelli e dizionari (D-673) | traduzione (ML Kit, 20 lingue) e modello karaoke Spleeter: sezioni presenti (`lyricsTranslatorProvider` e `separationServiceProvider` non nulli); dizionario CC-CEDICT presente | solo il dizionario: le sezioni Traduzione e Karaoke non compaiono | come desktop |
 | Orientamento | bloccato in verticale, salvo lo schermo intero del video karaoke (orizzontale e immersivo, poi ripristinato) | libero | libero |
 | Video karaoke (D-632, D-637) | libmpv da `media_kit_libs_android_video`, nella full (circa +5,6 MB per ABI), assente nella lite | Windows: `media_kit_libs_windows_video`; Linux: libmpv di sistema | `media_kit_libs_macos_video` (compilato solo in CI); iOS: nessuna libreria, non supportato |
@@ -199,7 +198,7 @@ La radice di `MediaBrowseTree` (`media_browse_tree.dart`) ha nove cartelle: le s
 - **Rotazione dei telefoni**: l'utente la tiene spenta; una prova che forza l'orizzontale legge e poi ripristina `accelerometer_rotation` e `user_rotation`.
 - **Pausa a volume zero in secondo piano**: il tasto volume su riprende solo entro circa 2 s (limite di Android).
 - **`IndexedStack` e `TickerMode`**: vedi `ui-e-design.md`.
-- **Un filtro che mpv non sa costruire ferma la riproduzione**: per questo il filtro della voce c'è solo su Linux (`DesktopVoiceFilter.supported`); la libmpv di Windows ha `--disable-filters`.
+- **Un filtro che mpv non sa costruire ferma la riproduzione**: il filtro della voce in tempo reale è stato tolto (D-624, fase 130); la libmpv di Windows ha `--disable-filters`, quindi un filtro `af` nuovo va provato lì prima di aggiungerlo.
 - **Un APK full senza libmpv cade al primo `Player()`** (`UnsatisfiedLinkError`): l'esclusione in `build.gradle.kts` vale solo con `CODECORE_LITE=1`. Dopo una build lite, `unzip -l app-*-release.apk | grep libmpv` non deve trovare nulla.
 - **iOS non ha le librerie video**; macOS e i pacchetti Linux (AppImage, `.deb`, Flatpak) con `media_kit_video` non sono ancora provati fuori dalla CI.
 - **Entitlements macOS**: `macos/Runner/Release.entitlements` ha `app-sandbox`, `network.client`, `network.server` e `files.user-selected.read-write`. Un entitlement in meno e l'app sandboxed perde rete o accesso ai file.

@@ -192,7 +192,7 @@ Soglia: ultima pubblicazione oltre 18 mesi fa. Tenuti perché funzionano, non ha
 - Mai cancellare righe dell'utente in automatico: un file sparito diventa `missing = true`.
 - Nessuna telemetria. Richieste web solo da azioni dell'utente o da arricchimento opt-in. Ogni richiesta ha timeout e User-Agent proprio.
 - Ogni testo visibile passa da ARB.
-- Commenti solo sul "perché". `dart format` file per file (larghezza 80, graffe negli `if`), mai su cartelle intere.
+- Commenti solo sul "perché". formattatore solo sui file toccati, mai su cartelle intere (il codice non è a 80 colonne).
 - Le migrazioni del DB non sono distruttive. Le chiavi salvate (`artistKey`, `PlayContextKind`) hanno un formato stabile.
 - Il lavoro entra in `master` solo con PR in auto-merge (squash), check «Analyze and test».
 

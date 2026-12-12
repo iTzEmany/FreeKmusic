@@ -42,4 +42,13 @@ Codice: `scripts/check_docs_links.py` (deve restare verde). Area: tutte le `docs
 Rileggere `README.md` e le note di versione.
 
 ## Note di deviazione
-(vuoto)
+Campione verificato (227.1, schema reale v29: `kSchemaVersion = 29`; i link rotti a `feature/` ora puntano a `storico/feature/`):
+- `libreria-e-dati.md`: 31 tabelle registrate = classe drift (`OfflineFiles`, `DeviceInventories/Tracks`, `TrackUserMarks`, `NotDuplicatePairs` ok), tabella versioni 26-29 ok, tetti backup tag (50/512 MiB Android, 200/2 GiB) ok, regola NOT NULL ok; corretti `shazamAutoDownload` (ritirata, `kRetiredSettingKeys`), `lastPerArea` (ora `recentResumeItems`), percorsi `backup/`, `artist_key_test`.
+- `00-panoramica.md`: tabella pacchetti = `pubspec.yaml` (nessuno mancante); corretta la riga su `dart format` (il codice non è a 80 colonne). Percorsi di test e cartelle ok.
+- `piattaforme.md`: tolti il filtro della voce (D-624, nel codice non c'è più) e `defaultMusicDir` (è `resolveDefaultFolders`); Kotlin `YtDlpChannel.ensureInit`, `platform.dart` ok.
+- `online.md`: `share_card_renderer.dart` è in `lib/ui/share/` (corretto); `ShareCard`, canale yt-dlp ok.
+- `sync-backup-jam.md`: `user_data`, `track_resolver`, `backup_db_reader` sono in `lib/data/backup/` (corretto); `collection_sync` ok.
+- `riproduzione-e-coda.md`: `rule_online.dart` è in `data/rules/` (corretto); `shuffle_plus_providers`, nota D-624 ok.
+- `qualita-e-rilascio.md`: `pr-attendi.sh` non è nel repo (testo reso generico); `sorveglia.sh`, `pulizia-auto.sh`, `build_len.py` ok.
+- `ui-e-design.md`: solo il link a `storico/feature/` corretto; i nomi in codice (`ResumeList`, `recentResumeItems`, `NewReleasesBlock`) ok.
+Metodo: script che cerca ogni percorso o identificativo tra apici nel repo; i nomi non trovati sono stati controllati a mano.
