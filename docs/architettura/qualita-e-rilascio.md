@@ -2,7 +2,7 @@
 
 ## Scopo
 
-Questo documento dice come si verifica una modifica e come esce una versione. Copre i test, i golden, i workflow di CI, il versionamento, gli script di prestazioni e le regole per provare sui telefoni. Il lavoro autonomo per fasi ha un profilo suo: `.claude/obiettivo.md` (skill globale `/obiettivo`). Qui ci sono solo i punti di contatto.
+Questo documento dice come si verifica una modifica e come esce una versione. Copre i test, i golden, i workflow di CI, il versionamento, gli script di prestazioni e le regole per provare sui telefoni. Il lavoro autonomo per fasi ha un profilo suo: `.claude/pilot.md` (skill globale `/pilot`). Qui ci sono solo i punti di contatto.
 
 ## Mappa del codice
 
@@ -158,7 +158,7 @@ L'avvio ha tre fasi (`lib/core/startup.dart`): critica, primo frame, differita. 
 
 ### Regole sui dispositivi
 
-- Telefono di test (Redmi, volume 0, solo l'app): regole in `.claude/obiettivo.md`. Il Motorola ha dati veri: non si usa per le prove.
+- Telefono di test (Redmi, volume 0, solo l'app): regole in `.claude/pilot.md`. Il Motorola ha dati veri: non si usa per le prove.
 - Dopo una prova si ripristina la rotazione dello schermo dell'utente.
 - `uiautomator` vuole una UI ferma.
 - Sul telefono di test si installa con `install -r -d`. Con lo schermo spento si blocca col PIN.
@@ -166,7 +166,7 @@ L'avvio ha tre fasi (`lib/core/startup.dart`): critica, primo frame, differita. 
 
 ### Lavoro autonomo
 
-`/obiettivo` esegue il piano a fasi: una PR per fase, un commit per task, check "Analyze and test", poi `gh pr merge --auto --squash`. Il profilo (verifiche, aree a rischio per la review, regole dei telefoni) sta in `.claude/obiettivo.md`. Con `git config core.hooksPath .githooks` si attiva l'hook `pre-push` che lancia `guardie.sh`.
+`/pilot` esegue il piano a fasi: una PR per fase, un commit per task, check "Analyze and test", poi `gh pr merge --auto --squash`. Il profilo (verifiche, aree a rischio per la review, regole dei telefoni) sta in `.claude/pilot.md`. Con `git config core.hooksPath .githooks` si attiva l'hook `pre-push` che lancia `guardie.sh`.
 
 ### Worker delle segnalazioni
 
@@ -241,7 +241,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refac
 - Nessun `catch (_) {}` muto: si logga con `AppLog`.
 - Ogni errore passa da `AppLog` (finisce in `codecore.log`, quindi in «Esporta log» e «Segnala un problema»). `installGlobalErrorHandler` (`lib/core/global_error_handler.dart`, chiamato in `main` prima di `runApp`) registra con stack ogni errore non catturato (`FlutterError.onError`, `PlatformDispatcher.onError`), con limite di frequenza: lo stesso errore al massimo 5 volte ogni 30 s, poi una riga di riepilogo. `unawaited` e `.then` si usano solo con un gestore che logga (F-1100).
 - La suite completa non si lancia in locale: lo fa la CI.
-- Telefono di test: regole in `.claude/obiettivo.md`.
+- Telefono di test: regole in `.claude/pilot.md`.
 
 ## Come si estende
 
@@ -282,4 +282,4 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refac
 | [D-538](../decisioni.md) | v1.4.0 senza release: si pubblica v1.4.1. |
 | [D-543](../decisioni.md) | Mac nella release: `.app` non firmato in zip. |
 
-Vedi anche `.claude/obiettivo.md` (il vecchio elenco: `../storico/gotchas.md`).
+Vedi anche `.claude/pilot.md` (il vecchio elenco: `../storico/gotchas.md`).

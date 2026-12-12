@@ -1,49 +1,29 @@
-# FreeKmusic (Flutter) — istruzioni per l'agente
+# FreeKmusic (Flutter)
 
-App musicale **standalone** (nessun backend) per uso personale. Un'unica codebase Flutter/Dart
-per **Android, Windows e Linux**. Sostituisce la vecchia app Python/CustomTkinter che sta nella
-cartella padre (`../codecore/`), usata solo come riferimento di logica.
+App musicale standalone (nessun backend), uso personale: una codebase Flutter/Dart per Android, Windows, Linux.
 
-## Prima di fare qualsiasi cosa
-1. Leggi `docs/01-regole-di-lavoro.md` (regole obbligatorie).
-2. Leggi `docs/00-INDICE.md`, poi `docs/architettura/00-panoramica.md` e il documento d'area che tocchi
-   (`docs/architettura/<area>.md`: libreria-e-dati, riproduzione-e-coda, online, sync-backup-jam, piattaforme,
-   ui-e-design, qualita-e-rilascio).
-3. Leggi **solo** il file della fase corrente in `docs/fasi/` (`fase-N-*.md`); l'avanzamento si spunta lì dentro.
-   Le fasi chiuse, le feature, i refactor e il vecchio PROGRESS stanno in `docs/storico/` (non si aggiorna più).
+## Leggi prima di toccare codice
+1. `docs/01-regole-di-lavoro.md`: regole obbligatorie; `docs/CODING_STANDARDS.md`: standard di codice.
+2. `docs/00-INDICE.md`, poi `docs/architettura/00-panoramica.md` e il documento d'area della parte che cambi (le «Trappole» sono lì).
+3. Il piano in corso: `docs/handoff.md` dice qual è; spunta ogni task finito nel suo file in `docs/fasi/`.
+`docs/storico/` è sola lettura.
+4. Prima di usare un telefono o avviare l'app con interfaccia grafica: `.claude/pilot.md` § Telefoni e § Regole del progetto.
 
-## Stack (non cambiarlo senza chiedere)
-Flutter 3.50 / Dart 3.14 · `flutter_riverpod` (stato) · `drift` + SQLite (DB) · `just_audio` +
-`just_audio_media_kit` (audio) · `audio_service` (notifica Android) · `audio_metadata_reader`
-(tag, lettura) · `metadata_god` (`third_party/`, scrittura dei tag solo via `SafeTagWriter`) · `dio` (HTTP) ·
-yt-dlp (download e flusso, flavor `full`; su Android anche NewPipeExtractor; catalogo da InnerTube) · `shared_preferences` ·
-`mqtt_client` + `sodium` (Jam a distanza, D-251/D-252) · `share_plus` (foglio di condivisione, D-670) · `windows_notification` (notifiche su Windows, D-919).
+## Stack
+Flutter 3.50 / Dart 3.14. `pubspec.yaml` è l'elenco dei pacchetti: un pacchetto nuovo richiede una riga D-NN in `docs/decisioni.md` e il via dell'utente; cambiare stack = chiedere.
+Non ovvio dal codice: i tag si scrivono solo con `SafeTagWriter` (`third_party/metadata_god`); yt-dlp solo nel flavor `full`; la Jam a distanza usa `mqtt_client` + `sodium`; se l'API di un pacchetto non combacia con i documenti, leggi il suo sorgente in `~/.pub-cache`.
 
 ## Comandi
-```
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # dopo modifiche alle tabelle drift
-flutter analyze
-flutter test
-flutter run -d linux            # sviluppo desktop (il più veloce)
-flutter build apk --debug       # Android
-flutter build linux / windows   # windows solo da una macchina Windows (macOS: zip non firmato dalla CI)
-```
+Dopo modifiche alle tabelle drift: `dart run build_runner build --delete-conflicting-outputs`. Dopo modifiche agli ARB: `flutter gen-l10n`. Per chiudere un task: `flutter analyze` pulito e test mirati verdi (la suite completa è della CI). Sviluppo desktop: `flutter run -d linux`. Build Windows solo da una macchina Windows.
 
 ## Lingua
-- Interfaccia e documentazione: **italiano** (ARB in `lib/l10n/`: it/en/de/es/fr/pt).
-- Codice, nomi di classi/variabili, commenti brevi: **inglese**.
+Interfaccia e documentazione in italiano (ARB it/en/de/es/fr/pt in `lib/l10n/`); codice, nomi e commenti brevi in inglese.
 
-## Regole d'oro (riassunto)
-- Un task alla volta, dal documento di fase, nell'ordine. Spunta il task nel file della fase (`docs/fasi/`) a fine task.
-- Dopo ogni task: `flutter analyze` pulito + test mirati verdi (la suite completa la esegue la CI). Se fallisce, correggi prima di proseguire.
-- Non aggiungere pacchetti non elencati. Non inventare API: se un pacchetto non corrisponde a
-  quanto scritto nei documenti, leggi il suo sorgente in `~/.pub-cache` e adatta.
-- Nessun `catch (_) {}` muto: logga con `AppLog`.
-- Nessun lavoro pesante (I/O, DB lungo, rete) nel thread UI.
-- Git: si lavora sempre in un ramo da `origin/master` e si entra con una PR in auto-merge (squash), mai con commit diretti su `master`. `master` è protetto e richiede il check «Analyze and test». `/obiettivo` lavora in modalità PR.
-- Non toccare file fuori dalla cartella del progetto (la radice del repo, `FreeKmusic/`). Mai modificare la vecchia app Python.
+## Regole d'oro
+- Ogni errore si registra con `AppLog` (mai `catch (_) {}` muto).
+- I/O, DB lunghi e rete lavorano fuori dal thread UI.
+- Git: ramo da `origin/master`, PR in auto-merge (squash), mai commit diretti; `master` è protetto e richiede il check «Analyze and test».
+- Il lavoro tocca solo la radice del repo.
 
-## Modalità autonoma
-`/obiettivo` (skill globale in `~/.claude/skills/obiettivo/`, profilo del progetto in `.claude/obiettivo.md`) esegue il piano
-da solo, una PR per fase. Vedi `docs/00-INDICE.md`. Avvia Claude Code **nella radice del progetto** (`FreeKmusic/`).
+## Lavoro autonomo
+`/pilot` (profilo `.claude/pilot.md`) esegue un piano; `/refactor` valuta e ristruttura; `/kickoff` apre una feature. Li lancia l'utente.

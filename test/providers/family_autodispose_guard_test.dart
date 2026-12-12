@@ -11,16 +11,31 @@ const _allowed = <String, String>{
   'importCountsProvider': 'import notification keeps the counters watched',
 };
 
+/// Non-autoDispose `.family` Stream/FutureProviders found in lib/providers, as name -> file.
+Map<String, String> _plainFamilies() {
+  final decl = RegExp(r'final\s+(\w+)\s*=\s*(?:Stream|Future)Provider\s*(\.autoDispose)?\s*\.family');
+  final out = <String, String>{};
+  for (final f in Directory('lib/providers').listSync(recursive: true).whereType<File>()) {
+    if (!f.path.endsWith('.dart')) continue;
+    for (final m in decl.allMatches(f.readAsStringSync())) {
+      if (m[2] == null) out[m[1]!] = f.path;
+    }
+  }
+  return out;
+}
+
 void main() {
   test('every .family Stream/FutureProvider is autoDispose or allow-listed', () {
-    final decl = RegExp(r'final\s+(\w+)\s*=\s*(?:Stream|Future)Provider\s*(\.autoDispose)?\s*\.family');
-    final offenders = <String>[];
-    for (final f in Directory('lib/providers').listSync(recursive: true).whereType<File>()) {
-      if (!f.path.endsWith('.dart')) continue;
-      for (final m in decl.allMatches(f.readAsStringSync())) {
-        if (m[2] == null && !_allowed.containsKey(m[1])) offenders.add('${f.path}: ${m[1]}');
-      }
-    }
+    final offenders = [
+      for (final e in _plainFamilies().entries)
+        if (!_allowed.containsKey(e.key)) '${e.value}: ${e.key}',
+    ];
     expect(offenders, isEmpty, reason: 'add .autoDispose or list it in _allowed with a reason');
+  });
+
+  test('every allow-listed provider still exists and is not autoDispose', () {
+    final plain = _plainFamilies();
+    expect(_allowed.keys.where((k) => !plain.containsKey(k)), isEmpty,
+        reason: 'gone or now autoDispose: remove from _allowed');
   });
 }
