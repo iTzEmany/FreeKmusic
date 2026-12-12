@@ -1038,7 +1038,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmRemoveFolderTitle => 'Remover a pasta?';
 
   @override
-  String get confirmClearCoversTitle => 'Limpar a cache das capas?';
+  String get confirmClearCoversTitle => 'Esvaziar a cache das capas?';
 
   @override
   String get confirmClearCoversBody =>
@@ -1368,7 +1368,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get queueNext => 'A seguir';
 
   @override
-  String get queueClear => 'Limpar';
+  String get queueClear => 'Esvaziar';
 
   @override
   String get queueCleared => 'Fila limpa';
@@ -1621,7 +1621,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get csvImportStarted =>
-      'Importação iniciada: acompanhe-a no Centro de Atividades';
+      'Importação iniciada: acompanhe-a em Atividade';
 
   @override
   String activityImport(String name, int done, int total) {
@@ -1869,7 +1869,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Compatível com tudo, metade do espaço do MP3 320 (~1,4 MB/min), mas a qualidade mais baixa.';
 
   @override
-  String get searchCacheClear => 'Limpar cache de pesquisas';
+  String get searchCacheClear => 'Esvaziar cache de pesquisas';
 
   @override
   String searchCacheCount(int count) {
@@ -2695,14 +2695,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'O histórico está desligado: ative-o em Definições, Reprodução.';
 
   @override
-  String get historyClear => 'Limpar histórico';
+  String get historyClear => 'Esvaziar histórico';
 
   @override
-  String get historyClearTitle => 'Limpar o histórico?';
+  String get historyClearTitle => 'Esvaziar o histórico?';
 
   @override
   String get historyClearBody =>
-      'Apenas a lista de reproduções é apagada: os contadores, os favoritos e as playlists ficam como estão.';
+      'Apenas a lista de reproduções é esvaziada: os contadores, os favoritos e as playlists ficam como estão.';
 
   @override
   String get historyCleared => 'Histórico limpo';
@@ -2879,7 +2879,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tagDeleteBody =>
-      'Apenas a etiqueta é retirada das faixas: continuam na biblioteca.';
+      'Apenas a etiqueta é removida das faixas: continuam na biblioteca.';
 
   @override
   String get tagsEmpty =>
@@ -2889,7 +2889,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagAddToSelection => 'Adicionar etiqueta…';
 
   @override
-  String get tagRemoveFromSelection => 'Retirar etiqueta…';
+  String get tagRemoveFromSelection => 'Remover etiqueta…';
 
   @override
   String tagAssigned(int count, String name) {
@@ -2907,8 +2907,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '«$name» retirada de $count faixas',
-      one: '«$name» retirada de 1 faixa',
+      other: '«$name» removida de $count faixas',
+      one: '«$name» removida de 1 faixa',
     );
     return '$_temp0';
   }
@@ -2945,11 +2945,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get duplicatesNotDuplicates => 'Não são duplicados';
 
   @override
-  String get duplicatesDeleteListTitle => 'Apagar estes ficheiros?';
+  String get duplicatesDeleteListTitle => 'Eliminar estes ficheiros?';
 
   @override
   String get duplicatesDeleteListBody =>
-      'Serão apagados do dispositivo e não se podem recuperar. As músicas que manténs ficam onde estão.';
+      'Serão eliminados do dispositivo e não se podem recuperar. As músicas que manténs ficam onde estão.';
 
   @override
   String get duplicatesDeleteContinue => 'Continuar';
@@ -2959,8 +2959,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Apagar definitivamente $count ficheiros?',
-      one: 'Apagar definitivamente 1 ficheiro?',
+      other: 'Eliminar definitivamente $count ficheiros?',
+      one: 'Eliminar definitivamente 1 ficheiro?',
     );
     return '$_temp0';
   }
@@ -2971,7 +2971,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get duplicatesDeleteGo => 'Apagar definitivamente';
+  String get duplicatesDeleteGo => 'Eliminar definitivamente';
 
   @override
   String get duplicatesDeleteDoneTitle => 'Concluído';
@@ -2981,8 +2981,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ficheiros apagados',
-      one: '1 ficheiro apagado',
+      other: '$count ficheiros eliminados',
+      one: '1 ficheiro eliminado',
     );
     return '$_temp0 ($size).';
   }
@@ -2992,8 +2992,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ficheiros não apagados:',
-      one: '1 ficheiro não apagado:',
+      other: '$count ficheiros não eliminados:',
+      one: '1 ficheiro não eliminado:',
     );
     return '$_temp0';
   }
@@ -3012,7 +3012,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get duplicatesDeleteAndroidHint =>
-      'No Android só se podem apagar ficheiros das pastas a que a app tem acesso.';
+      'No Android só se podem eliminar ficheiros das pastas a que a app tem acesso.';
 
   @override
   String activityCleanup(int done, int total) {
@@ -3304,10 +3304,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get podcastMarkNotHeard => 'Marcar como não ouvido';
 
   @override
-  String get podcastDeleteFile => 'Apagar o ficheiro';
+  String get podcastDeleteFile => 'Eliminar o ficheiro';
 
   @override
-  String get podcastAutoDelete => 'Apagar os episódios ouvidos';
+  String get podcastAutoDelete => 'Eliminar os episódios ouvidos';
 
   @override
   String get podcastAutoDeleteNever => 'Nunca';
@@ -3335,9 +3335,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'O podcast e $count episódios descarregados serão apagados do dispositivo.',
-      one: 'O podcast e 1 episódio descarregado serão apagados do dispositivo.',
-      zero: 'O podcast será apagado do dispositivo.',
+          'O podcast e $count episódios descarregados serão eliminados do dispositivo.',
+      one: 'O podcast e 1 episódio descarregado serão eliminados do dispositivo.',
+      zero: 'O podcast será eliminado do dispositivo.',
     );
     return '$_temp0';
   }
@@ -3485,7 +3485,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trustedMineHint =>
-      'As exclusões de playlists, favoritos e faixas guardadas só viajam entre os meus dispositivos. Os ficheiros no disco nunca são apagados.';
+      'As exclusões de playlists, favoritos e faixas guardadas só viajam entre os meus dispositivos. Os ficheiros no disco nunca são eliminados.';
 
   @override
   String get trustedRevoke => 'Revogar';
@@ -3562,7 +3562,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String updateMeteredAsk(int size) {
-    return 'Estás numa rede com limite de dados. O ficheiro tem $size MB: descarregá-lo?';
+    return 'Estás a usar dados móveis. O ficheiro tem $size MB: descarregá-lo?';
   }
 
   @override
@@ -3579,14 +3579,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateCorruptBody =>
-      'O ficheiro descarregado não corresponde ao da Release e foi apagado.';
+      'O ficheiro descarregado não corresponde ao da Release e foi eliminado.';
 
   @override
   String get updateSignatureTitle => 'Assinatura inválida';
 
   @override
   String get updateSignatureBody =>
-      'O ficheiro descarregado não tem uma assinatura válida do FreeKmusic: não foi instalado e foi apagado.';
+      'O ficheiro descarregado não tem uma assinatura válida do FreeKmusic: não foi instalado e foi eliminado.';
 
   @override
   String get updateDifferentSignerTitle => 'Assinatura diferente';
@@ -3644,7 +3644,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get restoreMergeHint =>
-      'Acrescenta favoritos, playlists, letras e edições às faixas que encontra. Não apaga nada.';
+      'Acrescenta favoritos, playlists, letras e edições às faixas que encontra. Não elimina nada.';
 
   @override
   String get restoreReplaceConfirmTitle => 'Substituir toda a biblioteca?';
@@ -4047,7 +4047,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteTrackBody =>
-      'O ficheiro é apagado do dispositivo e a faixa desaparece da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.';
+      'O ficheiro é eliminado do dispositivo e a faixa desaparece da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.';
 
   @override
   String deleteTracksTitle(int count) {
@@ -4062,7 +4062,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteTracksBody =>
-      'Os ficheiros são apagados do dispositivo e as faixas desaparecem da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.';
+      'Os ficheiros são eliminados do dispositivo e as faixas desaparecem da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.';
 
   @override
   String get deleteConfirm => 'Eliminar';
@@ -4116,8 +4116,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count faixas retiradas da lista',
-      one: '1 faixa retirada da lista',
+      other: '$count faixas removidas da lista',
+      one: '1 faixa removida da lista',
     );
     return '$_temp0';
   }
@@ -4204,7 +4204,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryNeverPlayedHint =>
-      'Faixas que nunca foram reproduzidas. Selecione algumas para apagá-las do dispositivo.';
+      'Faixas que nunca foram reproduzidas. Selecione algumas para eliminá-las do dispositivo.';
 
   @override
   String get memoryNeverPlayedNone => 'Você ouviu toda a sua música';
@@ -4253,7 +4253,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get memoryClearFailed => 'Não foi possível limpar o cache';
+  String get memoryClearFailed => 'Não foi possível esvaziar o cache';
 
   @override
   String get memoryOfMusic => 'de música';
@@ -4429,7 +4429,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dislikesEmptyHint =>
-      'Quando tocas em «Não gosto» numa sugestão, ela aparece aqui e podes retirá-la.';
+      'Quando tocas em «Não gosto» numa sugestão, ela aparece aqui e podes removê-la.';
 
   @override
   String get dislikesRemove => 'Remover';
@@ -4502,7 +4502,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shufflePlusBlockNoTool => 'yt-dlp indisponível';
 
   @override
-  String get shufflePlusBlockMetered => 'Em pausa: rede com consumo limitado';
+  String get shufflePlusBlockMetered => 'Em pausa: dados móveis';
 
   @override
   String get shufflePlusBlockStopped =>
@@ -4531,7 +4531,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não há sugestões. Aparecem aqui quando usas o Aleatório+.';
 
   @override
-  String get suggestionsClear => 'Limpar histórico';
+  String get suggestionsClear => 'Esvaziar histórico';
 
   @override
   String get suggestionsClearBody =>
@@ -5177,7 +5177,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String exportifySyncDone(int n) {
-    return '$n playlists sincronizando: acompanhe no Centro de atividade';
+    return '$n playlists sincronizando: acompanhe em Atividade';
   }
 
   @override
@@ -5921,8 +5921,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get genreMixOffJam => 'Sugestões desativadas: Jam em curso';
 
   @override
-  String get genreMixOffMetered =>
-      'Sugestões desativadas: rede com consumo limitado';
+  String get genreMixOffMetered => 'Sugestões desativadas: dados móveis';
 
   @override
   String get genreMixOffOffline => 'Sugestões desativadas: sem rede';
@@ -6050,7 +6049,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get logStoppedLabel => 'Parado';
 
   @override
-  String get logClearMenu => 'Limpar registo';
+  String get logClearMenu => 'Esvaziar registo';
 
   @override
   String get logPauseAll => 'Pausar tudo';
@@ -6073,10 +6072,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get logCancelAllConfirm => 'Cancelar tudo';
 
   @override
-  String get logClearTitle => 'Limpar o registo?';
+  String get logClearTitle => 'Esvaziar o registo?';
 
   @override
-  String get logClearConfirm => 'Limpar';
+  String get logClearConfirm => 'Esvaziar';
 
   @override
   String get logPendingSub => 'Correções sugeridas para as suas músicas';
@@ -6324,7 +6323,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get logHowFileReadOnly =>
-      'Retire o só de leitura do ficheiro ou da sua pasta e corrija a música novamente.';
+      'Remova o modo só de leitura do ficheiro ou da sua pasta e corrija a música novamente.';
 
   @override
   String get logHowFileRetry =>
@@ -6332,7 +6331,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get logClearBody =>
-      'Apaga todas as entradas e tira da lista as transferências concluídas. Depois já não poderá repor as correções. As suas músicas ficam onde estão.';
+      'Elimina todas as entradas e remove da lista as transferências concluídas. Depois já não poderá repor as correções. As suas músicas ficam onde estão.';
 
   @override
   String logHowResume(String button) {
@@ -6481,7 +6480,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get smartRestart => 'Recomeçar com filtros';
 
   @override
-  String get smartRestarted => 'Regra apagada';
+  String get smartRestarted => 'Regra eliminada';
 
   @override
   String get smartCountError => 'Contagem indisponível';
@@ -6543,7 +6542,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsMergedArtistsHint =>
-      'Veja os perfis unidos e separe-os, ou tire as marcas de «diferentes».';
+      'Veja os perfis unidos e separe-os, ou remova as marcas de «diferentes».';
 
   @override
   String get mergedArtistsEmpty => 'Nenhum artista unido.';
@@ -6765,8 +6764,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Tem $count episódios transferidos. Quer mantê-los ou apagá-los?',
-      one: 'Tem 1 episódio transferido. Quer manter ou apagar?',
+      other:
+          'Tem $count episódios transferidos. Quer mantê-los ou eliminá-los?',
+      one: 'Tem 1 episódio transferido. Quer manter ou eliminar?',
     );
     return '$_temp0';
   }
@@ -6775,7 +6775,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get podcastKeepDownloads => 'Manter';
 
   @override
-  String get podcastDeleteDownloads => 'Apagar';
+  String get podcastDeleteDownloads => 'Eliminar';
 
   @override
   String get lyricsWrite => 'Escrever ou colar';
@@ -7599,7 +7599,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get freeSpaceIntro =>
-      'Estas músicas passam a streaming: o arquivo é apagado, ficam favoritos, playlists e reproduções.';
+      'Estas músicas passam a streaming: o arquivo é eliminado, ficam favoritos, playlists e reproduções.';
 
   @override
   String get freeSpaceStale => 'Não ouvidas há 90 dias';
@@ -7632,8 +7632,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n músicas passam a streaming e os arquivos são apagados.',
-      one: '1 música passa a streaming e o arquivo é apagado.',
+      other: '$n músicas passam a streaming e os arquivos são eliminados.',
+      one: '1 música passa a streaming e o arquivo é eliminado.',
     );
     return '$_temp0';
   }
@@ -7840,7 +7840,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$n faixas',
       one: '1 faixa',
     );
-    return 'Estás numa rede com tráfego limitado. $_temp0, cerca de $mb MB: descarregar?';
+    return 'Estás a usar dados móveis. $_temp0, cerca de $mb MB: descarregar?';
   }
 
   @override
@@ -7914,7 +7914,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String modelsDownloadMeteredBody(String size) {
-    return 'Estás numa rede com consumo limitado. Serão transferidos cerca de $size: continuar?';
+    return 'Estás a usar dados móveis. Serão transferidos cerca de $size: continuar?';
   }
 
   @override
@@ -8083,7 +8083,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get syncRemovalNote =>
-      'Alguns itens serão removidos da biblioteca deste dispositivo. Os arquivos nunca são apagados.';
+      'Alguns itens serão removidos da biblioteca deste dispositivo. Os arquivos nunca são eliminados.';
 
   @override
   String syncApplyRemoving(int count) {
@@ -8503,12 +8503,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String continueListeningResume(String name) {
-    return 'A ouvir em $name: Retomar aqui';
+    return 'A ouvir em $name: Continuar aqui';
   }
 
   @override
   String continueResumeTrack(String track) {
-    return 'Retomar aqui: $track';
+    return 'Continuar aqui: $track';
   }
 
   @override
@@ -8669,7 +8669,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get offlineAutoSub =>
-      'Baixa sozinho as músicas das listas escolhidas, numa rede sem tarifa por uso';
+      'Baixa sozinho as músicas das listas escolhidas, sem dados móveis';
 
   @override
   String get offlineBatteryNotice => 'Baixar automaticamente consome bateria';
@@ -8819,7 +8819,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get betterErrDeleteRefused =>
-      'O sistema recusou apagar o ficheiro antigo: a música não mudou.';
+      'O sistema recusou eliminar o ficheiro antigo: a música não mudou.';
 
   @override
   String get betterErrIo => 'Erro de ficheiro: a música não mudou.';
@@ -8944,7 +8944,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveOfferBody =>
-      'Traz para aqui a biblioteca, as playlists, os podcasts e os ficheiros de áudio do telemóvel ou PC antigo. Basta a mesma rede Wi-Fi.';
+      'Traz para aqui a biblioteca, as playlists, os podcasts e os ficheiros de áudio do telemóvel ou computador antigo. Basta a mesma rede Wi-Fi.';
 
   @override
   String get moveOfferNote =>
@@ -9025,13 +9025,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveReplaceHint =>
-      'O novo fica igual ao antigo. O que existe agora é apagado e a app reinicia.';
+      'O novo fica igual ao antigo. O que existe agora é eliminado e a app reinicia.';
 
   @override
   String get moveMerge => 'Juntar';
 
   @override
-  String get moveMergeHint => 'Acrescenta-se o que falta, sem apagar nada.';
+  String get moveMergeHint => 'Acrescenta-se o que falta, sem eliminar nada.';
 
   @override
   String get moveCopying => 'A copiar os ficheiros de áudio';
@@ -9532,7 +9532,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String duplicatesDeleteFiles(int count, String size) {
-    return 'Apagar também os ficheiros ($count, $size)';
+    return 'Eliminar também os ficheiros ($count, $size)';
   }
 
   @override

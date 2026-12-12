@@ -856,7 +856,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAbout.
   ///
   /// In it, this message translates to:
-  /// **'Info'**
+  /// **'Informazioni'**
   String get settingsAbout;
 
   /// No description provided for @appVersion.
@@ -1654,7 +1654,7 @@ abstract class AppLocalizations {
   /// No description provided for @jamModeHost.
   ///
   /// In it, this message translates to:
-  /// **'Coda dell\'host'**
+  /// **'Coda dell’host'**
   String get jamModeHost;
 
   /// No description provided for @jamModeTogether.
@@ -1666,7 +1666,7 @@ abstract class AppLocalizations {
   /// No description provided for @jamModeGuestHint.
   ///
   /// In it, this message translates to:
-  /// **'La modalità della coda la sceglie l\'host'**
+  /// **'La modalità della coda la sceglie l’host'**
   String get jamModeGuestHint;
 
   /// No description provided for @jamSuggested.
@@ -2716,7 +2716,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportStarted.
   ///
   /// In it, this message translates to:
-  /// **'Importazione avviata: la segui nel Centro Attività'**
+  /// **'Importazione avviata: la segui in Attività'**
   String get csvImportStarted;
 
   /// No description provided for @activityImport.
@@ -2764,7 +2764,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportCancelTitle.
   ///
   /// In it, this message translates to:
-  /// **'Annullare l\'importazione?'**
+  /// **'Annullare l’importazione?'**
   String get csvImportCancelTitle;
 
   /// No description provided for @csvImportCancelBody.
@@ -2872,7 +2872,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportLogNone.
   ///
   /// In it, this message translates to:
-  /// **'Non c\'è ancora nessun log da esportare'**
+  /// **'Non c’è ancora nessun log da esportare'**
   String get exportLogNone;
 
   /// No description provided for @exportLogSaved.
@@ -3082,7 +3082,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadFormatOriginalHint.
   ///
   /// In it, this message translates to:
-  /// **'L\'audio di YouTube senza ricodifica, di solito Opus ~160 kbps. Non tutti i lettori e le autoradio lo leggono.'**
+  /// **'L’audio di YouTube senza ricodifica, di solito Opus ~160 kbps. Non tutti i lettori e le autoradio lo leggono.'**
   String get downloadFormatOriginalHint;
 
   /// No description provided for @downloadFormatM4a.
@@ -3094,7 +3094,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadFormatM4aHint.
   ///
   /// In it, this message translates to:
-  /// **'Quasi come l\'originale, senza ricodifica: veloce, leggero (~1 MB/min), si legge ovunque.'**
+  /// **'Quasi come l’originale, senza ricodifica: veloce, leggero (~1 MB/min), si legge ovunque.'**
   String get downloadFormatM4aHint;
 
   /// No description provided for @downloadFormatMp3High.
@@ -3118,7 +3118,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadFormatMp3LowHint.
   ///
   /// In it, this message translates to:
-  /// **'Compatibile con tutto, metà spazio dell\'MP3 320 (~1,4 MB/min), ma la qualità più bassa.'**
+  /// **'Compatibile con tutto, metà spazio dell’MP3 320 (~1,4 MB/min), ma la qualità più bassa.'**
   String get downloadFormatMp3LowHint;
 
   /// No description provided for @searchCacheClear.
@@ -3238,7 +3238,7 @@ abstract class AppLocalizations {
   /// No description provided for @importSureThresholdHint.
   ///
   /// In it, this message translates to:
-  /// **'Sopra questo punteggio un brano dell\'importazione si scarica senza chiedere'**
+  /// **'Sopra questo punteggio un brano dell’importazione si scarica senza chiedere'**
   String get importSureThresholdHint;
 
   /// No description provided for @importReviewThreshold.
@@ -3274,7 +3274,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportBigWarning.
   ///
   /// In it, this message translates to:
-  /// **'Sono {n} brani da scaricare: ci vorranno ore. A blocchi, uno dopo l\'altro, l\'ordine della playlist resta giusto e puoi fermarti tra un blocco e l\'altro.'**
+  /// **'Sono {n} brani da scaricare: ci vorranno ore. A blocchi, uno dopo l’altro, l’ordine della playlist resta giusto e puoi fermarti tra un blocco e l’altro.'**
   String csvImportBigWarning(int n);
 
   /// No description provided for @etaLessThanMinute.
@@ -3316,7 +3316,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportNumberFilesHint.
   ///
   /// In it, this message translates to:
-  /// **'07 - Artista - Titolo: la cartella si ascolta nell\'ordine giusto anche fuori da FreeKmusic'**
+  /// **'07 - Artista - Titolo: la cartella si ascolta nell’ordine giusto anche fuori da FreeKmusic'**
   String get csvImportNumberFilesHint;
 
   /// No description provided for @csvImportFetchCovers.
@@ -3328,7 +3328,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportFetchCoversHint.
   ///
   /// In it, this message translates to:
-  /// **'Dopo ogni download cerca la copertina dell\'album su iTunes (album e artista del file)'**
+  /// **'Dopo ogni download cerca la copertina dell’album su iTunes (album e artista del file)'**
   String get csvImportFetchCoversHint;
 
   /// No description provided for @csvImportExport.
@@ -3622,7 +3622,7 @@ abstract class AppLocalizations {
   /// No description provided for @eqUnavailable.
   ///
   /// In it, this message translates to:
-  /// **'L\'equalizzatore non è disponibile su questo dispositivo.'**
+  /// **'L’equalizzatore non è disponibile su questo dispositivo.'**
   String get eqUnavailable;
 
   /// No description provided for @transitionMode.
@@ -3694,7 +3694,7 @@ abstract class AppLocalizations {
   /// No description provided for @curiosityArtist.
   ///
   /// In it, this message translates to:
-  /// **'Sull\'artista'**
+  /// **'Sull’artista'**
   String get curiosityArtist;
 
   /// No description provided for @showMore.
@@ -3718,7 +3718,7 @@ abstract class AppLocalizations {
   /// No description provided for @curiosityNoArtist.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna pagina sull\'artista'**
+  /// **'Nessuna pagina sull’artista'**
   String get curiosityNoArtist;
 
   /// No description provided for @themeNew.
@@ -3922,7 +3922,7 @@ abstract class AppLocalizations {
   /// No description provided for @tokenOnAccent.
   ///
   /// In it, this message translates to:
-  /// **'Testo sull\'accento'**
+  /// **'Testo sull’accento'**
   String get tokenOnAccent;
 
   /// No description provided for @tokenText.
@@ -4006,7 +4006,7 @@ abstract class AppLocalizations {
   /// No description provided for @contrastOnAccent.
   ///
   /// In it, this message translates to:
-  /// **'Testo sull\'accento'**
+  /// **'Testo sull’accento'**
   String get contrastOnAccent;
 
   /// No description provided for @contrastAccentBg.
@@ -4102,7 +4102,7 @@ abstract class AppLocalizations {
   /// No description provided for @bgImageFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile usare l\'immagine'**
+  /// **'Impossibile usare l’immagine'**
   String get bgImageFailed;
 
   /// No description provided for @themeCopyName.
@@ -4180,7 +4180,7 @@ abstract class AppLocalizations {
   /// No description provided for @bulkRemoveFromFavorites.
   ///
   /// In it, this message translates to:
-  /// **'Togli dai preferiti'**
+  /// **'Rimuovi dai preferiti'**
   String get bulkRemoveFromFavorites;
 
   /// No description provided for @removeManyFromPlaylistTitle.
@@ -4204,7 +4204,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeManyFromLibraryTitle.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{Togliere 1 brano dalla libreria?} other{Togliere {count} brani dalla libreria?}}'**
+  /// **'{count, plural, one{Rimuovere 1 brano dalla libreria?} other{Rimuovere {count} brani dalla libreria?}}'**
   String removeManyFromLibraryTitle(int count);
 
   /// No description provided for @removeManyFromLibraryBody.
@@ -4246,7 +4246,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAccent.
   ///
   /// In it, this message translates to:
-  /// **'Colore d\'accento'**
+  /// **'Colore d’accento'**
   String get settingsAccent;
 
   /// No description provided for @accentViola.
@@ -4432,13 +4432,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyClear.
   ///
   /// In it, this message translates to:
-  /// **'Cancella cronologia'**
+  /// **'Svuota cronologia'**
   String get historyClear;
 
   /// No description provided for @historyClearTitle.
   ///
   /// In it, this message translates to:
-  /// **'Cancellare la cronologia?'**
+  /// **'Svuotare la cronologia?'**
   String get historyClearTitle;
 
   /// No description provided for @historyClearBody.
@@ -4744,7 +4744,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagRemoveFromSelection.
   ///
   /// In it, this message translates to:
-  /// **'Togli etichetta…'**
+  /// **'Rimuovi etichetta…'**
   String get tagRemoveFromSelection;
 
   /// No description provided for @tagAssigned.
@@ -5578,7 +5578,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateMeteredAsk.
   ///
   /// In it, this message translates to:
-  /// **'Sei su una rete a consumo. Il file pesa {size} MB: scaricarlo?'**
+  /// **'Stai usando i dati mobili. Il file pesa {size} MB: scaricarlo?'**
   String updateMeteredAsk(int size);
 
   /// No description provided for @updateDownload.
@@ -5979,7 +5979,7 @@ abstract class AppLocalizations {
   /// No description provided for @translateRemove.
   ///
   /// In it, this message translates to:
-  /// **'Mostra solo l\'originale'**
+  /// **'Mostra solo l’originale'**
   String get translateRemove;
 
   /// No description provided for @translateDownloadTitle.
@@ -6093,7 +6093,7 @@ abstract class AppLocalizations {
   /// No description provided for @writeTagsAfterDownloadHint.
   ///
   /// In it, this message translates to:
-  /// **'Solo nei file che FreeKmusic ha scaricato o ricevuto. L\'ISRC resta nell\'app.'**
+  /// **'Solo nei file che FreeKmusic ha scaricato o ricevuto. L’ISRC resta nell’app.'**
   String get writeTagsAfterDownloadHint;
 
   /// No description provided for @writeTagsWarnTitle.
@@ -6327,7 +6327,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewDismissed.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano tolto dall\'elenco} other{{count} brani tolti dall\'elenco}}'**
+  /// **'{count, plural, one{1 brano tolto dall’elenco} other{{count} brani tolti dall’elenco}}'**
   String reviewDismissed(int count);
 
   /// No description provided for @activitySecondOpinion.
@@ -6387,7 +6387,7 @@ abstract class AppLocalizations {
   /// No description provided for @curiositySourceDiscogs.
   ///
   /// In it, this message translates to:
-  /// **'Dall\'album, da Discogs'**
+  /// **'Dall’album, da Discogs'**
   String get curiositySourceDiscogs;
 
   /// No description provided for @navMemory.
@@ -6489,7 +6489,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryAppData.
   ///
   /// In it, this message translates to:
-  /// **'Dati dell\'app'**
+  /// **'Dati dell’app'**
   String get memoryAppData;
 
   /// No description provided for @memoryCovers.
@@ -6657,7 +6657,7 @@ abstract class AppLocalizations {
   /// No description provided for @ytmArtistUnreadable.
   ///
   /// In it, this message translates to:
-  /// **'La pagina dell\'artista non si legge (YouTube ha cambiato qualcosa)'**
+  /// **'La pagina dell’artista non si legge (YouTube ha cambiato qualcosa)'**
   String get ytmArtistUnreadable;
 
   /// No description provided for @ytmSearchSongsOf.
@@ -6825,13 +6825,13 @@ abstract class AppLocalizations {
   /// No description provided for @dislikesRemove.
   ///
   /// In it, this message translates to:
-  /// **'Togli'**
+  /// **'Rimuovi'**
   String get dislikesRemove;
 
   /// No description provided for @dislikesRemoveLabel.
   ///
   /// In it, this message translates to:
-  /// **'Togli «{name}» dai non mi piace'**
+  /// **'Rimuovi «{name}» dai non mi piace'**
   String dislikesRemoveLabel(String name);
 
   /// No description provided for @dislikesRemoved.
@@ -6945,7 +6945,7 @@ abstract class AppLocalizations {
   /// No description provided for @shufflePlusBlockMetered.
   ///
   /// In it, this message translates to:
-  /// **'In pausa: rete a consumo'**
+  /// **'In pausa: dati mobili'**
   String get shufflePlusBlockMetered;
 
   /// No description provided for @shufflePlusBlockStopped.
@@ -7185,7 +7185,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioRegionHint.
   ///
   /// In it, this message translates to:
-  /// **'Le radio vicine si trovano dal paese e dalla regione che scegli: l\'app non usa la tua posizione.'**
+  /// **'Le radio vicine si trovano dal paese e dalla regione che scegli: l’app non usa la tua posizione.'**
   String get radioRegionHint;
 
   /// No description provided for @radioCountryChip.
@@ -7233,7 +7233,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioUnsave.
   ///
   /// In it, this message translates to:
-  /// **'Togli da Le mie radio'**
+  /// **'Rimuovi da Le mie radio'**
   String get radioUnsave;
 
   /// No description provided for @radioSavedDone.
@@ -7269,7 +7269,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioDataPerHour.
   ///
   /// In it, this message translates to:
-  /// **'≈ {mb} MB all\'ora'**
+  /// **'≈ {mb} MB all’ora'**
   String radioDataPerHour(String mb);
 
   /// No description provided for @radioSite.
@@ -7335,7 +7335,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioLinkEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Scrivi l\'indirizzo dello stream'**
+  /// **'Scrivi l’indirizzo dello stream'**
   String get radioLinkEmpty;
 
   /// No description provided for @radioLinkNotAnAddress.
@@ -7347,13 +7347,13 @@ abstract class AppLocalizations {
   /// No description provided for @radioLinkBadScheme.
   ///
   /// In it, this message translates to:
-  /// **'L\'indirizzo deve iniziare con http:// o https://'**
+  /// **'L’indirizzo deve iniziare con http:// o https://'**
   String get radioLinkBadScheme;
 
   /// No description provided for @radioLinkNoEntries.
   ///
   /// In it, this message translates to:
-  /// **'Nel file non c\'è nessun indirizzo da ascoltare'**
+  /// **'Nel file non c’è nessun indirizzo da ascoltare'**
   String get radioLinkNoEntries;
 
   /// No description provided for @radioLinkTooBig.
@@ -7671,7 +7671,7 @@ abstract class AppLocalizations {
   /// No description provided for @followingAction.
   ///
   /// In it, this message translates to:
-  /// **'Segui già'**
+  /// **'Già seguito'**
   String get followingAction;
 
   /// No description provided for @followStopTitle.
@@ -7929,13 +7929,13 @@ abstract class AppLocalizations {
   /// No description provided for @reportLogShortened.
   ///
   /// In it, this message translates to:
-  /// **'Il log è stato accorciato per stare nei limiti dell\'invio.'**
+  /// **'Il log è stato accorciato per stare nei limiti dell’invio.'**
   String get reportLogShortened;
 
   /// No description provided for @reportSendRateLimited.
   ///
   /// In it, this message translates to:
-  /// **'Troppi invii di recente: riprova fra un\'ora, oppure copia il testo.'**
+  /// **'Troppi invii di recente: riprova fra un’ora, oppure copia il testo.'**
   String get reportSendRateLimited;
 
   /// No description provided for @reportSendUnsure.
@@ -7947,7 +7947,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportAnonNote.
   ///
   /// In it, this message translates to:
-  /// **'Invio anonimo: crea subito una segnalazione pubblica su GitHub; il servizio intermedio vede l\'indirizzo IP (GitHub no), nessun account richiesto.'**
+  /// **'Invio anonimo: crea subito una segnalazione pubblica su GitHub; il servizio intermedio vede l’indirizzo IP (GitHub no), nessun account richiesto.'**
   String get reportAnonNote;
 
   /// No description provided for @reportWhyDisabled.
@@ -7971,25 +7971,25 @@ abstract class AppLocalizations {
   /// No description provided for @iconAskTitle.
   ///
   /// In it, this message translates to:
-  /// **'Cambiare anche l\'icona dell\'app?'**
+  /// **'Cambiare anche l’icona dell’app?'**
   String get iconAskTitle;
 
   /// No description provided for @iconProblems.
   ///
   /// In it, this message translates to:
-  /// **'L\'icona cambia quando esci dall\'app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l\'icona sulla schermata Home viene tolta o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l\'app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l\'app e la musica si ferma.\nSul computer l\'icona non cambia.'**
+  /// **'L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene tolta o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.'**
   String get iconProblems;
 
   /// No description provided for @iconChange.
   ///
   /// In it, this message translates to:
-  /// **'Cambia l\'icona'**
+  /// **'Cambia l’icona'**
   String get iconChange;
 
   /// No description provided for @iconKeep.
   ///
   /// In it, this message translates to:
-  /// **'Lascia com\'è'**
+  /// **'Lascia com’è'**
   String get iconKeep;
 
   /// No description provided for @iconDontAsk.
@@ -8007,7 +8007,7 @@ abstract class AppLocalizations {
   /// No description provided for @iconFollowSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'L\'icona segue tema e colore quando esci dall\'app'**
+  /// **'L’icona segue tema e colore quando esci dall’app'**
   String get iconFollowSubtitle;
 
   /// No description provided for @exportifySyncTitle.
@@ -8055,7 +8055,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportifySyncDone.
   ///
   /// In it, this message translates to:
-  /// **'{n} playlist in sincronizzazione: le segui nel Centro Attività'**
+  /// **'{n} playlist in sincronizzazione: le segui in Attività'**
   String exportifySyncDone(int n);
 
   /// No description provided for @exportifySyncEmpty.
@@ -8133,7 +8133,7 @@ abstract class AppLocalizations {
   /// No description provided for @acoustIdHint.
   ///
   /// In it, this message translates to:
-  /// **'Parte solo l\'impronta del brano, mai l\'audio'**
+  /// **'Parte solo l’impronta del brano, mai l’audio'**
   String get acoustIdHint;
 
   /// No description provided for @settingsSpinCover.
@@ -8151,7 +8151,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeLowContrastWarning.
   ///
   /// In it, this message translates to:
-  /// **'Alcuni colori del testo si leggono male sullo sfondo (sotto 4,5:1). Il tema resta com\'è.'**
+  /// **'Alcuni colori del testo si leggono male sullo sfondo (sotto 4,5:1). Il tema resta com’è.'**
   String get themeLowContrastWarning;
 
   /// No description provided for @streamCacheTitle.
@@ -8235,7 +8235,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsDetailsNote.
   ///
   /// In it, this message translates to:
-  /// **'Usa anche un\'API non ufficiale di Deezer'**
+  /// **'Usa anche un’API non ufficiale di Deezer'**
   String get creditsDetailsNote;
 
   /// No description provided for @creditRoleVocals.
@@ -8527,7 +8527,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityEnrichBackground.
   ///
   /// In it, this message translates to:
-  /// **'Completamento dell\'arricchimento: {done} di {total}'**
+  /// **'Completamento dell’arricchimento: {done} di {total}'**
   String activityEnrichBackground(int done, int total);
 
   /// No description provided for @enrichRoundTitle.
@@ -9265,13 +9265,13 @@ abstract class AppLocalizations {
   /// No description provided for @jamBleBody12.
   ///
   /// In it, this message translates to:
-  /// **'Android chiede il permesso «Dispositivi vicini» per cercare e annunciare le Jam via Bluetooth. L\'app non legge dove sei.'**
+  /// **'Android chiede il permesso «Dispositivi vicini» per cercare e annunciare le Jam via Bluetooth. L’app non legge dove sei.'**
   String get jamBleBody12;
 
   /// No description provided for @jamBleBody11.
   ///
   /// In it, this message translates to:
-  /// **'Serve il permesso della posizione: Android la richiede per cercare via Bluetooth; l\'app non legge dove sei.'**
+  /// **'Serve il permesso della posizione: Android la richiede per cercare via Bluetooth; l’app non legge dove sei.'**
   String get jamBleBody11;
 
   /// No description provided for @jamBleAllow.
@@ -9301,7 +9301,7 @@ abstract class AppLocalizations {
   /// No description provided for @jamNearbyScanHint.
   ///
   /// In it, this message translates to:
-  /// **'Via Bluetooth, solo con l\'app aperta'**
+  /// **'Via Bluetooth, solo con l’app aperta'**
   String get jamNearbyScanHint;
 
   /// Title of the single card shown when a streamed track's lyrics, trivia and credits did not arrive in time.
@@ -9373,7 +9373,7 @@ abstract class AppLocalizations {
   /// Short notice of a genre page without suggestions: metered network.
   ///
   /// In it, this message translates to:
-  /// **'Suggeriti spenti: rete a consumo'**
+  /// **'Suggeriti spenti: dati mobili'**
   String get genreMixOffMetered;
 
   /// Short notice of a genre page without suggestions: no network.
@@ -9421,7 +9421,7 @@ abstract class AppLocalizations {
   /// No description provided for @playerResumeLastQueue.
   ///
   /// In it, this message translates to:
-  /// **'Riprendi l\'ultima coda'**
+  /// **'Riprendi l’ultima coda'**
   String get playerResumeLastQueue;
 
   /// No description provided for @playerResumeLastQueueSub.
@@ -9475,7 +9475,7 @@ abstract class AppLocalizations {
   /// No description provided for @recogNoProposalsHint.
   ///
   /// In it, this message translates to:
-  /// **'Non c\'è più niente da controllare.'**
+  /// **'Non c’è più niente da controllare.'**
   String get recogNoProposalsHint;
 
   /// No description provided for @logToday.
@@ -9565,7 +9565,7 @@ abstract class AppLocalizations {
   /// No description provided for @logClearMenu.
   ///
   /// In it, this message translates to:
-  /// **'Pulisci registro'**
+  /// **'Svuota registro'**
   String get logClearMenu;
 
   /// No description provided for @logPauseAll.
@@ -9607,13 +9607,13 @@ abstract class AppLocalizations {
   /// No description provided for @logClearTitle.
   ///
   /// In it, this message translates to:
-  /// **'Pulire il registro?'**
+  /// **'Svuotare il registro?'**
   String get logClearTitle;
 
   /// No description provided for @logClearConfirm.
   ///
   /// In it, this message translates to:
-  /// **'Pulisci'**
+  /// **'Svuota'**
   String get logClearConfirm;
 
   /// No description provided for @logPendingSub.
@@ -9859,7 +9859,7 @@ abstract class AppLocalizations {
   /// No description provided for @logCountriesSub.
   ///
   /// In it, this message translates to:
-  /// **'Cercato il paese d\'origine degli artisti della libreria.'**
+  /// **'Cercato il paese d’origine degli artisti della libreria.'**
   String get logCountriesSub;
 
   /// No description provided for @logReleases.
@@ -10009,7 +10009,7 @@ abstract class AppLocalizations {
   /// No description provided for @logHowFileReadOnly.
   ///
   /// In it, this message translates to:
-  /// **'Togli la sola lettura al file o alla sua cartella, poi correggi di nuovo il brano.'**
+  /// **'Rimuovi la sola lettura al file o alla sua cartella, poi correggi di nuovo il brano.'**
   String get logHowFileReadOnly;
 
   /// No description provided for @logHowFileRetry.
@@ -10021,7 +10021,7 @@ abstract class AppLocalizations {
   /// No description provided for @logClearBody.
   ///
   /// In it, this message translates to:
-  /// **'Cancello tutte le voci e tolgo dalla lista i download finiti. Dopo non potrai più ripristinare le correzioni. I brani restano dove sono.'**
+  /// **'Svuoto tutte le voci e rimuovo dalla lista i download finiti. Dopo non potrai più ripristinare le correzioni. I brani restano dove sono.'**
   String get logClearBody;
 
   /// No description provided for @logHowResume.
@@ -10711,7 +10711,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastFollowing.
   ///
   /// In it, this message translates to:
-  /// **'Segui già'**
+  /// **'Già seguito'**
   String get podcastFollowing;
 
   /// No description provided for @podcastFollowLabel.
@@ -10783,7 +10783,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastDeleteDownloads.
   ///
   /// In it, this message translates to:
-  /// **'Cancella'**
+  /// **'Elimina'**
   String get podcastDeleteDownloads;
 
   /// No description provided for @lyricsWrite.
@@ -11869,7 +11869,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadMemorySdLegacy.
   ///
   /// In it, this message translates to:
-  /// **'Sulla scheda SD in questa versione di Android i file stanno nella cartella dell\'app e spariscono se la disinstalli.'**
+  /// **'Sulla scheda SD in questa versione di Android i file stanno nella cartella dell’app e spariscono se la disinstalli.'**
   String get downloadMemorySdLegacy;
 
   /// No description provided for @onboardingStorageSdHint.
@@ -12361,7 +12361,7 @@ abstract class AppLocalizations {
   /// No description provided for @albumMissingTitle.
   ///
   /// In it, this message translates to:
-  /// **'Altri brani dell\'album'**
+  /// **'Altri brani dell’album'**
   String get albumMissingTitle;
 
   /// No description provided for @incomingStreams.
@@ -12373,7 +12373,7 @@ abstract class AppLocalizations {
   /// No description provided for @keepOfflineMeteredAsk.
   ///
   /// In it, this message translates to:
-  /// **'Sei su una rete a consumo. {n, plural, one{1 brano} other{{n} brani}}, circa {mb} MB: scaricare?'**
+  /// **'Stai usando i dati mobili. {n, plural, one{1 brano} other{{n} brani}}, circa {mb} MB: scaricare?'**
   String keepOfflineMeteredAsk(int n, int mb);
 
   /// No description provided for @modelsTitle.
@@ -12469,7 +12469,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelsDownloadMeteredBody.
   ///
   /// In it, this message translates to:
-  /// **'Sei su una rete a consumo. Si scaricano circa {size}: continuare?'**
+  /// **'Stai usando i dati mobili. Si scaricano circa {size}: continuare?'**
   String modelsDownloadMeteredBody(String size);
 
   /// No description provided for @modelsDeleteTitle.
@@ -12781,7 +12781,7 @@ abstract class AppLocalizations {
   /// No description provided for @openPortalFile.
   ///
   /// In it, this message translates to:
-  /// **'Il file è fuori dalle cartelle che l\'app può leggere: aggiungi la sua cartella dalla Libreria'**
+  /// **'Il file è fuori dalle cartelle che l’app può leggere: aggiungi la sua cartella dalla Libreria'**
   String get openPortalFile;
 
   /// No description provided for @flatpakDataTitle.
@@ -12793,7 +12793,7 @@ abstract class AppLocalizations {
   /// No description provided for @flatpakDataBody.
   ///
   /// In it, this message translates to:
-  /// **'Questa app Flatpak usa una cartella dati sua, vuota. Se prima usavi AppImage o deb, la tua libreria è in {oldDir}. Per portarla qui chiudi l\'app, incolla in un terminale (fuori dal Flatpak) questo comando e poi riapri l\'app: i dati e le impostazioni finiranno in {newDir}. L\'app non copia nulla da sola.'**
+  /// **'Questa app Flatpak usa una cartella dati sua, vuota. Se prima usavi AppImage o deb, la tua libreria è in {oldDir}. Per portarla qui chiudi l’app, incolla in un terminale (fuori dal Flatpak) questo comando e poi riapri l’app: i dati e le impostazioni finiranno in {newDir}. L’app non copia nulla da sola.'**
   String flatpakDataBody(String oldDir, String newDir);
 
   /// No description provided for @flatpakDataCopy.
@@ -12805,7 +12805,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateFlatpakHint.
   ///
   /// In it, this message translates to:
-  /// **'Scarico il file; poi chiudi l\'app e incolla il comando in un terminale.'**
+  /// **'Scarico il file; poi chiudi l’app e incolla il comando in un terminale.'**
   String get updateFlatpakHint;
 
   /// No description provided for @tableSortBy.
@@ -12955,7 +12955,7 @@ abstract class AppLocalizations {
   /// No description provided for @shortcutShowList.
   ///
   /// In it, this message translates to:
-  /// **'Mostra l\'elenco delle scorciatoie'**
+  /// **'Mostra l’elenco delle scorciatoie'**
   String get shortcutShowList;
 
   /// No description provided for @shortcutQuit.
@@ -13003,7 +13003,7 @@ abstract class AppLocalizations {
   /// No description provided for @closeToTrayHint.
   ///
   /// In it, this message translates to:
-  /// **'Chiudere la finestra lascia la musica in sottofondo, con il menu nella barra di sistema. Spento su Linux: GNOME mostra la barra solo con l\'estensione AppIndicator.'**
+  /// **'Chiudere la finestra lascia la musica in sottofondo, con il menu nella barra di sistema. Spento su Linux: GNOME mostra la barra solo con l’estensione AppIndicator.'**
   String get closeToTrayHint;
 
   /// No description provided for @closeToTrayUnavailable.
@@ -13147,7 +13147,7 @@ abstract class AppLocalizations {
   /// No description provided for @continueOutdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiorna l\'app per continuare qui'**
+  /// **'Aggiorna l’app per continuare qui'**
   String get continueOutdated;
 
   /// No description provided for @continueJamNote.
@@ -13165,13 +13165,13 @@ abstract class AppLocalizations {
   /// No description provided for @continueListeningResume.
   ///
   /// In it, this message translates to:
-  /// **'In ascolto su {name}: Riprendi qui'**
+  /// **'In ascolto su {name}: Continua qui'**
   String continueListeningResume(String name);
 
   /// No description provided for @continueResumeTrack.
   ///
   /// In it, this message translates to:
-  /// **'Riprendi qui: {track}'**
+  /// **'Continua qui: {track}'**
   String continueResumeTrack(String track);
 
   /// No description provided for @continueArrived.
@@ -13225,13 +13225,13 @@ abstract class AppLocalizations {
   /// No description provided for @continueFailOutdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiorna l\'app su {name} per continuare'**
+  /// **'Aggiorna l’app su {name} per continuare'**
   String continueFailOutdated(String name);
 
   /// No description provided for @continueFailNothing.
   ///
   /// In it, this message translates to:
-  /// **'Non c\'è niente in riproduzione'**
+  /// **'Non c’è niente in riproduzione'**
   String get continueFailNothing;
 
   /// No description provided for @continuePausedThere.
@@ -13399,7 +13399,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineAutoSub.
   ///
   /// In it, this message translates to:
-  /// **'Scarica da solo i brani delle liste scelte, su una rete non a consumo'**
+  /// **'Scarica da solo i brani delle liste scelte, senza dati mobili'**
   String get offlineAutoSub;
 
   /// No description provided for @offlineBatteryNotice.
@@ -13429,7 +13429,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineCapTitle.
   ///
   /// In it, this message translates to:
-  /// **'Spazio per l\'Offline'**
+  /// **'Spazio per l’Offline'**
   String get offlineCapTitle;
 
   /// No description provided for @offlineRowTitle.
@@ -13471,13 +13471,13 @@ abstract class AppLocalizations {
   /// No description provided for @offlineClearFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile svuotare l\'area Offline'**
+  /// **'Impossibile svuotare l’area Offline'**
   String get offlineClearFailed;
 
   /// No description provided for @offlineClearAsk.
   ///
   /// In it, this message translates to:
-  /// **'Svuotare l\'area Offline? I brani torneranno in streaming.'**
+  /// **'Svuotare l’area Offline? I brani torneranno in streaming.'**
   String get offlineClearAsk;
 
   /// No description provided for @offlineNoNetwork.
@@ -13513,7 +13513,7 @@ abstract class AppLocalizations {
   /// No description provided for @resumePermissionDenied.
   ///
   /// In it, this message translates to:
-  /// **'Permesso negato: abilitalo dalle impostazioni dell\'app'**
+  /// **'Permesso negato: abilitalo dalle impostazioni dell’app'**
   String get resumePermissionDenied;
 
   /// No description provided for @resumeReadFailed.
@@ -13567,7 +13567,7 @@ abstract class AppLocalizations {
   /// No description provided for @betterNotFound.
   ///
   /// In it, this message translates to:
-  /// **'Online non c\'è una versione migliore di questa.'**
+  /// **'Online non c’è una versione migliore di questa.'**
   String get betterNotFound;
 
   /// No description provided for @betterNow.
@@ -13621,7 +13621,7 @@ abstract class AppLocalizations {
   /// No description provided for @betterTrashNote.
   ///
   /// In it, this message translates to:
-  /// **'Il vecchio file va nel Cestino dell\'app per 30 giorni: puoi ripristinarlo da lì. Playlist, ascolti, preferito e testi restano al brano. I tag si scrivono nel nuovo file solo se la scrittura dei tag è accesa.'**
+  /// **'Il vecchio file va nel Cestino dell’app per 30 giorni: puoi ripristinarlo da lì. Playlist, ascolti, preferito e testi restano al brano. I tag si scrivono nel nuovo file solo se la scrittura dei tag è accesa.'**
   String get betterTrashNote;
 
   /// No description provided for @betterListenFirst.
@@ -13645,31 +13645,31 @@ abstract class AppLocalizations {
   /// No description provided for @betterReplaced.
   ///
   /// In it, this message translates to:
-  /// **'File sostituito. Il vecchio è nel Cestino dell\'app.'**
+  /// **'File sostituito. Il vecchio è nel Cestino dell’app.'**
   String get betterReplaced;
 
   /// No description provided for @betterErrNetwork.
   ///
   /// In it, this message translates to:
-  /// **'Rete o download non riusciti: il brano è rimasto com\'è.'**
+  /// **'Rete o download non riusciti: il brano è rimasto com’è.'**
   String get betterErrNetwork;
 
   /// No description provided for @betterErrDeleteRefused.
   ///
   /// In it, this message translates to:
-  /// **'Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com\'è.'**
+  /// **'Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com’è.'**
   String get betterErrDeleteRefused;
 
   /// No description provided for @betterErrIo.
   ///
   /// In it, this message translates to:
-  /// **'Errore sul file: il brano è rimasto com\'è.'**
+  /// **'Errore sul file: il brano è rimasto com’è.'**
   String get betterErrIo;
 
   /// No description provided for @trashTitle.
   ///
   /// In it, this message translates to:
-  /// **'Cestino dell\'app'**
+  /// **'Cestino dell’app'**
   String get trashTitle;
 
   /// No description provided for @trashSubtitle.
@@ -13825,7 +13825,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveOfferBody.
   ///
   /// In it, this message translates to:
-  /// **'Porta qui libreria, playlist, podcast e file audio dal vecchio telefono o dal PC. Basta la stessa rete Wi-Fi.'**
+  /// **'Porta qui libreria, playlist, podcast e file audio dal vecchio telefono o dal computer. Basta la stessa rete Wi-Fi.'**
   String get moveOfferBody;
 
   /// No description provided for @moveOfferNote.
@@ -14953,7 +14953,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileDataNoteLocked.
   ///
   /// In it, this message translates to:
-  /// **'Disattivati: con «Usa i dati mobili» acceso tutto li usa già. Si attivano spegnendo l\'interruttore principale.'**
+  /// **'Disattivati: con «Usa i dati mobili» acceso tutto li usa già. Si attivano spegnendo l’interruttore principale.'**
   String get mobileDataNoteLocked;
 
   /// No description provided for @mobileDataNoteFree.
@@ -15223,7 +15223,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreNewerApp.
   ///
   /// In it, this message translates to:
-  /// **'Questo backup arriva da una versione più recente di FreeKmusic: aggiorna l\'app e riprova.'**
+  /// **'Questo backup arriva da una versione più recente di FreeKmusic: aggiorna l’app e riprova.'**
   String get restoreNewerApp;
 
   /// No description provided for @memoryBeforeRestore.
@@ -15247,7 +15247,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryClearBeforeRestoreBody.
   ///
   /// In it, this message translates to:
-  /// **'Il database com\'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.'**
+  /// **'Il database com’era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.'**
   String get memoryClearBeforeRestoreBody;
 
   /// No description provided for @memoryBeforeRestoreCleared.

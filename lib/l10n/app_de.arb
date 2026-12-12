@@ -181,7 +181,7 @@
   "autoEnrichHint": "Metadaten und Cover für neue Titel online suchen",
   "autoLyrics": "Automatische Songtexte",
   "autoLyricsHint": "Songtexte von LRCLIB für neue Titel laden",
-  "settingsAbout": "Info",
+  "settingsAbout": "Informationen",
   "appVersion": "Version {version}",
   "licenses": "Lizenzen",
   "aboutLicenseGpl": "Lizenz: GNU GPLv3",
@@ -412,8 +412,8 @@
   "removedFromQueue": "Aus der Warteschlange entfernt",
   "ytSearchPrompt": "Titel suchen oder Link einfügen",
   "loadFailed": "Die Daten konnten nicht geladen werden.",
-  "artistLoadingSongs": "Songs werden geladen…",
-  "artistTopMissing": "Top-Songs nicht verfügbar",
+  "artistLoadingSongs": "Titel werden geladen…",
+  "artistTopMissing": "Top-Titel nicht verfügbar",
   "@artistTopMissing": {"description": "Notice on an artist page when the top songs could not be read: only downloaded songs play"},
   "navHome": "Start",
   "navSearch": "Suche",
@@ -671,7 +671,7 @@
   "csvImportUpdate": "Bestehende aktualisieren (nur neue Titel)",
   "csvImportNew": "Neue Playlist anlegen",
   "csvImportGo": "Importieren",
-  "csvImportStarted": "Import gestartet: im Aktivitätscenter verfolgen",
+  "csvImportStarted": "Import gestartet: in der Aktivität verfolgen",
   "activityImport": "Import „{name}“: {done} von {total}",
   "@activityImport": {
     "placeholders": {
@@ -1315,10 +1315,10 @@
   "historyYesterday": "Gestern",
   "historyEmpty": "Hier erscheint, was du hörst.",
   "historyOff": "Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe ein.",
-  "historyClear": "Verlauf löschen",
-  "historyClearTitle": "Verlauf löschen?",
-  "historyClearBody": "Gelöscht wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.",
-  "historyCleared": "Verlauf gelöscht",
+  "historyClear": "Verlauf leeren",
+  "historyClearTitle": "Verlauf leeren?",
+  "historyClearBody": "Geleert wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.",
+  "historyCleared": "Verlauf geleert",
   "settingsRecordHistory": "Hörverlauf speichern",
   "settingsRecordHistoryHint": "Bleibt auf dem Gerät. Wenn aus, wird nichts mehr hinzugefügt.",
   "statsTitle": "Statistiken",
@@ -1893,7 +1893,7 @@
       }
     }
   },
-  "updateMeteredAsk": "Du bist in einem Netz mit Datenlimit. Die Datei ist {size} MB groß: herunterladen?",
+  "updateMeteredAsk": "Du nutzt mobile Daten. Die Datei ist {size} MB groß: herunterladen?",
   "@updateMeteredAsk": {
     "placeholders": {
       "size": {
@@ -2353,7 +2353,7 @@
   "ytmArtistNotFound": "Künstler nicht gefunden",
   "ytmPageUnreadable": "Die Seite lässt sich nicht lesen (YouTube hat etwas geändert)",
   "ytmArtistUnreadable": "Die Künstlerseite lässt sich nicht lesen (YouTube hat etwas geändert)",
-  "ytmSearchSongsOf": "Songs von {name} suchen",
+  "ytmSearchSongsOf": "Titel von {name} suchen",
   "ytmInYourLibrary": "In deiner Bibliothek",
   "ytmAbout": "Info",
   "ytmMore": "Mehr",
@@ -2428,7 +2428,7 @@
   "shufflePlusBlockJam": "Während einer Jam nicht aktiv",
   "shufflePlusBlockShort": "Braucht eine Liste mit mindestens 5 Titeln",
   "shufflePlusBlockNoTool": "yt-dlp nicht verfügbar",
-  "shufflePlusBlockMetered": "Pausiert: getaktetes Netz",
+  "shufflePlusBlockMetered": "Pausiert: mobile Daten",
   "shufflePlusBlockStopped": "Aus bis zum Neustart: zu viele Wiedergabefehler",
   "shufflePlusBlockOnline": "Für ein Streaming-Album nicht verfügbar",
   "shufflePlusBlockRadio": "Mit dem Radio nicht verfügbar",
@@ -2756,7 +2756,7 @@
   "exportifySyncNoChanges": "Keine Änderungen",
   "exportifySyncSkipped": "{n} Dateien übersprungen (keine lesbaren Playlists)",
   "exportifySyncGo": "{n} synchronisieren",
-  "exportifySyncDone": "{n} Playlists werden synchronisiert: im Aktivitätszentrum verfolgen",
+  "exportifySyncDone": "{n} Playlists werden synchronisiert: in der Aktivität verfolgen",
   "exportifySyncEmpty": "Keine Playlists in der ZIP-Datei",
   "exportifySyncPickTitle": "Playlist auswählen",
   "csvImportOpenExportify": "exportify.net öffnen",
@@ -3108,7 +3108,7 @@
   "librarySearchHint": "Bibliothek durchsuchen",
   "genreMixTag": "Vorgeschlagen",
   "genreMixOffJam": "Vorschläge aus: Jam läuft",
-  "genreMixOffMetered": "Vorschläge aus: getaktetes Netz",
+  "genreMixOffMetered": "Vorschläge aus: mobile Daten",
   "genreMixOffOffline": "Vorschläge aus: kein Netz",
   "genreMixOffNoTool": "Vorschläge aus: Online-Werkzeug fehlt",
   "genreMixOffRateLimited": "Vorschläge pausiert: zu viele Anfragen",
@@ -3720,7 +3720,7 @@
       }
     }
   },
-  "keepOfflineMeteredAsk": "Du bist in einem getakteten Netz. {n, plural, one{1 Titel} other{{n} Titel}}, etwa {mb} MB: herunterladen?",
+  "keepOfflineMeteredAsk": "Du nutzt mobile Daten. {n, plural, one{1 Titel} other{{n} Titel}}, etwa {mb} MB: herunterladen?",
   "@keepOfflineMeteredAsk": {
     "placeholders": {
       "n": {
@@ -3805,7 +3805,7 @@
       }
     }
   },
-  "modelsDownloadMeteredBody": "Du bist in einem getakteten Netz. Es werden etwa {size} geladen: fortfahren?",
+  "modelsDownloadMeteredBody": "Du nutzt mobile Daten. Es werden etwa {size} geladen: fortfahren?",
   "@modelsDownloadMeteredBody": {
     "placeholders": {
       "size": {
@@ -4055,7 +4055,7 @@
     }
   },
   "playlistAddFailed": "Titel konnten nicht zu einer Playlist hinzugefügt werden",
-  "smartMixSwitch": "Ähnliche Songs hinzufügen, die du nicht hast",
+  "smartMixSwitch": "Ähnliche Titel hinzufügen, die du nicht hast",
   "offerNothingToSend": "Keiner dieser Titel kann gesendet werden",
   "offerPartialMissing": "{sent, plural, one{1 Titel} other{{sent} Titel}} von {total} an {name} gesendet: {n, plural, one{1 Datei fehlt} other{{n} Dateien fehlen}}",
   "@offerPartialMissing": {
@@ -4320,7 +4320,7 @@
   },
   "podcastActionFailed": "Aktion bei einigen Folgen fehlgeschlagen",
   "offlineAutoTitle": "Automatisch offline",
-  "offlineAutoSub": "Lädt die Titel der gewählten Listen selbst herunter, in einem Netz ohne Datenlimit",
+  "offlineAutoSub": "Lädt die Titel der gewählten Listen selbst herunter, ohne mobile Daten",
   "offlineBatteryNotice": "Automatisches Herunterladen verbraucht Akku",
   "offlineListFavorites": "Favoriten",
   "offlineListDaylist": "Aktuelle Daylist",
@@ -4464,7 +4464,7 @@
   "moveReceive": "Hier empfangen",
   "moveReceiveHint": "Das ist das neue Gerät: Es wartet auf ein anderes.",
   "moveOfferTitle": "Kommst du von einem anderen Gerät?",
-  "moveOfferBody": "Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder PC hierher. Dasselbe WLAN genügt.",
+  "moveOfferBody": "Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder Computer hierher. Dasselbe WLAN genügt.",
   "moveOfferNote": "Das alte Gerät verliert nichts. Du findest das später in den Einstellungen unter Umzug.",
   "moveSkip": "Überspringen",
   "movePhasePair": "Koppeln",

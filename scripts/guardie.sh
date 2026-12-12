@@ -7,7 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 # Git lancia gli hook con GIT_DIR & co.: Flutter li eredita, legge il proprio SDK come «0.0.0-unknown» e pub get fallisce (nei worktree).
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
 base=${1:-origin/master}
-tests=(test/l10n/arb_test.dart test/ui/no_separator_literals_test.dart test/ui/architecture_test.dart test/ui/no_stray_colors_test.dart test/ui/no_stray_dims_test.dart test/architecture/ratchet_test.dart)
+tests=(test/l10n/arb_test.dart test/l10n/typography_test.dart test/ui/no_separator_literals_test.dart test/ui/architecture_test.dart test/ui/no_stray_colors_test.dart test/ui/no_stray_dims_test.dart test/architecture/ratchet_test.dart)
 if git diff --name-only "$base"...HEAD -- lib/ui | grep -q .; then
   tests+=(test/goldens/)
 fi

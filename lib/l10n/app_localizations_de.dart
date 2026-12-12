@@ -491,7 +491,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get autoLyricsHint => 'Songtexte von LRCLIB für neue Titel laden';
 
   @override
-  String get settingsAbout => 'Info';
+  String get settingsAbout => 'Informationen';
 
   @override
   String appVersion(String version) {
@@ -1063,10 +1063,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadFailed => 'Die Daten konnten nicht geladen werden.';
 
   @override
-  String get artistLoadingSongs => 'Songs werden geladen…';
+  String get artistLoadingSongs => 'Titel werden geladen…';
 
   @override
-  String get artistTopMissing => 'Top-Songs nicht verfügbar';
+  String get artistTopMissing => 'Top-Titel nicht verfügbar';
 
   @override
   String get navHome => 'Start';
@@ -1619,8 +1619,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvImportGo => 'Importieren';
 
   @override
-  String get csvImportStarted =>
-      'Import gestartet: im Aktivitätscenter verfolgen';
+  String get csvImportStarted => 'Import gestartet: in der Aktivität verfolgen';
 
   @override
   String activityImport(String name, int done, int total) {
@@ -2696,17 +2695,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe ein.';
 
   @override
-  String get historyClear => 'Verlauf löschen';
+  String get historyClear => 'Verlauf leeren';
 
   @override
-  String get historyClearTitle => 'Verlauf löschen?';
+  String get historyClearTitle => 'Verlauf leeren?';
 
   @override
   String get historyClearBody =>
-      'Gelöscht wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.';
+      'Geleert wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.';
 
   @override
-  String get historyCleared => 'Verlauf gelöscht';
+  String get historyCleared => 'Verlauf geleert';
 
   @override
   String get settingsRecordHistory => 'Hörverlauf speichern';
@@ -3568,7 +3567,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String updateMeteredAsk(int size) {
-    return 'Du bist in einem Netz mit Datenlimit. Die Datei ist $size MB groß: herunterladen?';
+    return 'Du nutzt mobile Daten. Die Datei ist $size MB groß: herunterladen?';
   }
 
   @override
@@ -4332,7 +4331,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ytmSearchSongsOf(String name) {
-    return 'Songs von $name suchen';
+    return 'Titel von $name suchen';
   }
 
   @override
@@ -4515,7 +4514,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shufflePlusBlockNoTool => 'yt-dlp nicht verfügbar';
 
   @override
-  String get shufflePlusBlockMetered => 'Pausiert: getaktetes Netz';
+  String get shufflePlusBlockMetered => 'Pausiert: mobile Daten';
 
   @override
   String get shufflePlusBlockStopped =>
@@ -5193,7 +5192,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String exportifySyncDone(int n) {
-    return '$n Playlists werden synchronisiert: im Aktivitätszentrum verfolgen';
+    return '$n Playlists werden synchronisiert: in der Aktivität verfolgen';
   }
 
   @override
@@ -5941,7 +5940,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get genreMixOffJam => 'Vorschläge aus: Jam läuft';
 
   @override
-  String get genreMixOffMetered => 'Vorschläge aus: getaktetes Netz';
+  String get genreMixOffMetered => 'Vorschläge aus: mobile Daten';
 
   @override
   String get genreMixOffOffline => 'Vorschläge aus: kein Netz';
@@ -7863,7 +7862,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$n Titel',
       one: '1 Titel',
     );
-    return 'Du bist in einem getakteten Netz. $_temp0, etwa $mb MB: herunterladen?';
+    return 'Du nutzt mobile Daten. $_temp0, etwa $mb MB: herunterladen?';
   }
 
   @override
@@ -7938,7 +7937,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String modelsDownloadMeteredBody(String size) {
-    return 'Du bist in einem getakteten Netz. Es werden etwa $size geladen: fortfahren?';
+    return 'Du nutzt mobile Daten. Es werden etwa $size geladen: fortfahren?';
   }
 
   @override
@@ -8411,7 +8410,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Titel konnten nicht zu einer Playlist hinzugefügt werden';
 
   @override
-  String get smartMixSwitch => 'Ähnliche Songs hinzufügen, die du nicht hast';
+  String get smartMixSwitch => 'Ähnliche Titel hinzufügen, die du nicht hast';
 
   @override
   String get offerNothingToSend => 'Keiner dieser Titel kann gesendet werden';
@@ -8692,7 +8691,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offlineAutoSub =>
-      'Lädt die Titel der gewählten Listen selbst herunter, in einem Netz ohne Datenlimit';
+      'Lädt die Titel der gewählten Listen selbst herunter, ohne mobile Daten';
 
   @override
   String get offlineBatteryNotice =>
@@ -8971,7 +8970,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveOfferBody =>
-      'Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder PC hierher. Dasselbe WLAN genügt.';
+      'Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder Computer hierher. Dasselbe WLAN genügt.';
 
   @override
   String get moveOfferNote =>

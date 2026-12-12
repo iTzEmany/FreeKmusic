@@ -545,7 +545,7 @@
   },
   "renamePlaylist": "Mudar o nome da playlist",
   "confirmRemoveFolderTitle": "Remover a pasta?",
-  "confirmClearCoversTitle": "Limpar a cache das capas?",
+  "confirmClearCoversTitle": "Esvaziar a cache das capas?",
   "confirmClearCoversBody": "As capas serão recriadas na próxima análise.",
   "confirmRestoreTitle": "Restaurar a partir das tags do ficheiro?",
   "confirmRestoreBody": "As suas alterações a esta faixa serão substituídas pelos dados do ficheiro.",
@@ -681,7 +681,7 @@
   "groupOther": "Outros",
   "queueNowPlaying": "A reproduzir",
   "queueNext": "A seguir",
-  "queueClear": "Limpar",
+  "queueClear": "Esvaziar",
   "queueCleared": "Fila limpa",
   "jamHostTag": "anfitrião",
   "jamSeekInvalid": "Posição inválida para esta faixa",
@@ -812,7 +812,7 @@
   "csvImportUpdate": "Atualizar a existente (adiciona apenas as faixas novas)",
   "csvImportNew": "Criar uma nova playlist",
   "csvImportGo": "Importar",
-  "csvImportStarted": "Importação iniciada: acompanhe-a no Centro de Atividades",
+  "csvImportStarted": "Importação iniciada: acompanhe-a em Atividade",
   "activityImport": "Importação «{name}»: {done} de {total}",
   "@activityImport": {
     "placeholders": {
@@ -1022,7 +1022,7 @@
   "downloadFormatMp3HighHint": "Compatível com tudo. Recodificado: ligeira perda, ficheiros grandes (~2,4 MB/min), transferência mais lenta.",
   "downloadFormatMp3Low": "MP3 192 kbps (qualidade mínima)",
   "downloadFormatMp3LowHint": "Compatível com tudo, metade do espaço do MP3 320 (~1,4 MB/min), mas a qualidade mais baixa.",
-  "searchCacheClear": "Limpar cache de pesquisas",
+  "searchCacheClear": "Esvaziar cache de pesquisas",
   "searchCacheCount": "{count, plural, =0{Vazia} one{1 pesquisa guardada} other{{count} pesquisas guardadas}}",
   "@searchCacheCount": {
     "placeholders": {
@@ -1456,9 +1456,9 @@
   "historyYesterday": "Ontem",
   "historyEmpty": "O que ouvir aparecerá aqui.",
   "historyOff": "O histórico está desligado: ative-o em Definições, Reprodução.",
-  "historyClear": "Limpar histórico",
-  "historyClearTitle": "Limpar o histórico?",
-  "historyClearBody": "Apenas a lista de reproduções é apagada: os contadores, os favoritos e as playlists ficam como estão.",
+  "historyClear": "Esvaziar histórico",
+  "historyClearTitle": "Esvaziar o histórico?",
+  "historyClearBody": "Apenas a lista de reproduções é esvaziada: os contadores, os favoritos e as playlists ficam como estão.",
   "historyCleared": "Histórico limpo",
   "settingsRecordHistory": "Guardar o histórico de reprodução",
   "settingsRecordHistoryHint": "Fica no dispositivo. Desligado, nada mais é adicionado à lista.",
@@ -1567,10 +1567,10 @@
       }
     }
   },
-  "tagDeleteBody": "Apenas a etiqueta é retirada das faixas: continuam na biblioteca.",
+  "tagDeleteBody": "Apenas a etiqueta é removida das faixas: continuam na biblioteca.",
   "tagsEmpty": "Ainda não há etiquetas: crie uma no menu de uma faixa.",
   "tagAddToSelection": "Adicionar etiqueta…",
-  "tagRemoveFromSelection": "Retirar etiqueta…",
+  "tagRemoveFromSelection": "Remover etiqueta…",
   "tagAssigned": "{count, plural, one{1 faixa etiquetada «{name}»} other{{count} faixas etiquetadas «{name}»}}",
   "@tagAssigned": {
     "placeholders": {
@@ -1582,7 +1582,7 @@
       }
     }
   },
-  "tagUnassigned": "{count, plural, one{«{name}» retirada de 1 faixa} other{«{name}» retirada de {count} faixas}}",
+  "tagUnassigned": "{count, plural, one{«{name}» removida de 1 faixa} other{«{name}» removida de {count} faixas}}",
   "@tagUnassigned": {
     "placeholders": {
       "count": {
@@ -1603,10 +1603,10 @@
   "duplicatesPickKeep": "Toca numa música para a manter",
   "duplicatesMerge": "Unir",
   "duplicatesNotDuplicates": "Não são duplicados",
-  "duplicatesDeleteListTitle": "Apagar estes ficheiros?",
-  "duplicatesDeleteListBody": "Serão apagados do dispositivo e não se podem recuperar. As músicas que manténs ficam onde estão.",
+  "duplicatesDeleteListTitle": "Eliminar estes ficheiros?",
+  "duplicatesDeleteListBody": "Serão eliminados do dispositivo e não se podem recuperar. As músicas que manténs ficam onde estão.",
   "duplicatesDeleteContinue": "Continuar",
-  "duplicatesDeleteFinalTitle": "{count, plural, one{Apagar definitivamente 1 ficheiro?} other{Apagar definitivamente {count} ficheiros?}}",
+  "duplicatesDeleteFinalTitle": "{count, plural, one{Eliminar definitivamente 1 ficheiro?} other{Eliminar definitivamente {count} ficheiros?}}",
   "@duplicatesDeleteFinalTitle": {
     "placeholders": {
       "count": {
@@ -1622,9 +1622,9 @@
       }
     }
   },
-  "duplicatesDeleteGo": "Apagar definitivamente",
+  "duplicatesDeleteGo": "Eliminar definitivamente",
   "duplicatesDeleteDoneTitle": "Concluído",
-  "duplicatesDeleteDone": "{count, plural, one{1 ficheiro apagado} other{{count} ficheiros apagados}} ({size}).",
+  "duplicatesDeleteDone": "{count, plural, one{1 ficheiro eliminado} other{{count} ficheiros eliminados}} ({size}).",
   "@duplicatesDeleteDone": {
     "placeholders": {
       "count": {
@@ -1635,7 +1635,7 @@
       }
     }
   },
-  "duplicatesDeleteFailed": "{count, plural, one{1 ficheiro não apagado:} other{{count} ficheiros não apagados:}}",
+  "duplicatesDeleteFailed": "{count, plural, one{1 ficheiro não eliminado:} other{{count} ficheiros não eliminados:}}",
   "@duplicatesDeleteFailed": {
     "placeholders": {
       "count": {
@@ -1651,7 +1651,7 @@
       }
     }
   },
-  "duplicatesDeleteAndroidHint": "No Android só se podem apagar ficheiros das pastas a que a app tem acesso.",
+  "duplicatesDeleteAndroidHint": "No Android só se podem eliminar ficheiros das pastas a que a app tem acesso.",
   "activityCleanup": "A procurar duplicados: {done} de {total}",
   "@activityCleanup": {
     "placeholders": {
@@ -1870,8 +1870,8 @@
   },
   "podcastMarkHeard": "Marcar como ouvido",
   "podcastMarkNotHeard": "Marcar como não ouvido",
-  "podcastDeleteFile": "Apagar o ficheiro",
-  "podcastAutoDelete": "Apagar os episódios ouvidos",
+  "podcastDeleteFile": "Eliminar o ficheiro",
+  "podcastAutoDelete": "Eliminar os episódios ouvidos",
   "podcastAutoDeleteNever": "Nunca",
   "podcastAutoDeleteAfter": "{days, plural, one{1 dia} other{{days} dias}}",
   "@podcastAutoDeleteAfter": {
@@ -1883,7 +1883,7 @@
   },
   "podcastUnsubscribe": "Eliminar podcast",
   "podcastUnsubscribeTitle": "Eliminar o podcast?",
-  "podcastUnsubscribeBody": "{count, plural, =0{O podcast será apagado do dispositivo.} one{O podcast e 1 episódio descarregado serão apagados do dispositivo.} other{O podcast e {count} episódios descarregados serão apagados do dispositivo.}}",
+  "podcastUnsubscribeBody": "{count, plural, =0{O podcast será eliminado do dispositivo.} one{O podcast e 1 episódio descarregado serão eliminados do dispositivo.} other{O podcast e {count} episódios descarregados serão eliminados do dispositivo.}}",
   "@podcastUnsubscribeBody": {
     "placeholders": {
       "count": {
@@ -1982,7 +1982,7 @@
   "trustedAutoAccept": "Aceitar automaticamente",
   "trustedAutoAcceptHint": "Receber faixas deste dispositivo sem perguntar.",
   "trustedMine": "Meu dispositivo",
-  "trustedMineHint": "As exclusões de playlists, favoritos e faixas guardadas só viajam entre os meus dispositivos. Os ficheiros no disco nunca são apagados.",
+  "trustedMineHint": "As exclusões de playlists, favoritos e faixas guardadas só viajam entre os meus dispositivos. Os ficheiros no disco nunca são eliminados.",
   "trustedRevoke": "Revogar",
   "trustedRevokeTitle": "Revogar «{name}»?",
   "@trustedRevokeTitle": {
@@ -2034,7 +2034,7 @@
       }
     }
   },
-  "updateMeteredAsk": "Estás numa rede com limite de dados. O ficheiro tem {size} MB: descarregá-lo?",
+  "updateMeteredAsk": "Estás a usar dados móveis. O ficheiro tem {size} MB: descarregá-lo?",
   "@updateMeteredAsk": {
     "placeholders": {
       "size": {
@@ -2046,9 +2046,9 @@
   "updateInterruptedTitle": "Transferência interrompida",
   "updateInterruptedBody": "Falta a ligação. A app fica como está.",
   "updateCorruptTitle": "Ficheiro danificado",
-  "updateCorruptBody": "O ficheiro descarregado não corresponde ao da Release e foi apagado.",
+  "updateCorruptBody": "O ficheiro descarregado não corresponde ao da Release e foi eliminado.",
   "updateSignatureTitle": "Assinatura inválida",
-  "updateSignatureBody": "O ficheiro descarregado não tem uma assinatura válida do FreeKmusic: não foi instalado e foi apagado.",
+  "updateSignatureBody": "O ficheiro descarregado não tem uma assinatura válida do FreeKmusic: não foi instalado e foi eliminado.",
   "updateDifferentSignerTitle": "Assinatura diferente",
   "updateDifferentSignerBody": "Esta cópia da app não vem da Release do GitHub (compilação de teste ou de depuração): o Android não a pode atualizar. Desinstala-a e instala a versão da Release.",
   "updateInstallFailed": "Não foi possível iniciar a instalação.",
@@ -2081,7 +2081,7 @@
   },
   "restoreReplace": "Substituir tudo (mesmo dispositivo)",
   "restoreMerge": "Juntar a esta biblioteca",
-  "restoreMergeHint": "Acrescenta favoritos, playlists, letras e edições às faixas que encontra. Não apaga nada.",
+  "restoreMergeHint": "Acrescenta favoritos, playlists, letras e edições às faixas que encontra. Não elimina nada.",
   "restoreReplaceConfirmTitle": "Substituir toda a biblioteca?",
   "restoreReplaceConfirmBody": "No próximo arranque, os dados desta app passam a ser os da cópia. Os atuais ficam numa cópia de segurança junto à base de dados.",
   "restoreReplaceGo": "Substituir",
@@ -2351,7 +2351,7 @@
       }
     }
   },
-  "deleteTrackBody": "O ficheiro é apagado do dispositivo e a faixa desaparece da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.",
+  "deleteTrackBody": "O ficheiro é eliminado do dispositivo e a faixa desaparece da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.",
   "deleteTracksTitle": "{count, plural, one{Eliminar 1 faixa?} other{Eliminar {count} faixas?}}",
   "@deleteTracksTitle": {
     "placeholders": {
@@ -2360,7 +2360,7 @@
       }
     }
   },
-  "deleteTracksBody": "Os ficheiros são apagados do dispositivo e as faixas desaparecem da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.",
+  "deleteTracksBody": "Os ficheiros são eliminados do dispositivo e as faixas desaparecem da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.",
   "deleteConfirm": "Eliminar",
   "trackDeleted": "Faixa eliminada",
   "trackDeleteFailed": "Não foi possível eliminar o ficheiro: {reason}",
@@ -2399,7 +2399,7 @@
       }
     }
   },
-  "reviewDismissed": "{count, plural, one{1 faixa retirada da lista} other{{count} faixas retiradas da lista}}",
+  "reviewDismissed": "{count, plural, one{1 faixa removida da lista} other{{count} faixas removidas da lista}}",
   "@reviewDismissed": {
     "placeholders": {
       "count": {
@@ -2441,7 +2441,7 @@
   "memoryHeaviestTracks": "Faixas",
   "memoryHeaviestAlbums": "Álbuns",
   "memoryNeverPlayed": "Nunca ouvidas",
-  "memoryNeverPlayedHint": "Faixas que nunca foram reproduzidas. Selecione algumas para apagá-las do dispositivo.",
+  "memoryNeverPlayedHint": "Faixas que nunca foram reproduzidas. Selecione algumas para eliminá-las do dispositivo.",
   "memoryNeverPlayedNone": "Você ouviu toda a sua música",
   "memoryAppData": "Dados do app",
   "memoryCovers": "Capas",
@@ -2470,7 +2470,7 @@
       }
     }
   },
-  "memoryClearFailed": "Não foi possível limpar o cache",
+  "memoryClearFailed": "Não foi possível esvaziar o cache",
   "memoryOfMusic": "de música",
   "memoryShowAll": "Mostrar tudo",
   "memoryCache": "Cache",
@@ -2591,7 +2591,7 @@
   "@dislikesArtistsTab": {"placeholders": {"count": {"type": "int"}}},
   "dislikesEmptyTracks": "Nenhuma música excluída",
   "dislikesEmptyArtists": "Nenhum artista excluído",
-  "dislikesEmptyHint": "Quando tocas em «Não gosto» numa sugestão, ela aparece aqui e podes retirá-la.",
+  "dislikesEmptyHint": "Quando tocas em «Não gosto» numa sugestão, ela aparece aqui e podes removê-la.",
   "dislikesRemove": "Remover",
   "dislikesRemoveLabel": "Remover «{name}» de Não gosto",
   "@dislikesRemoveLabel": {"placeholders": {"name": {"type": "String"}}},
@@ -2632,7 +2632,7 @@
   "shufflePlusBlockJam": "Inativo durante uma Jam",
   "shufflePlusBlockShort": "Precisa de uma lista com pelo menos 5 faixas",
   "shufflePlusBlockNoTool": "yt-dlp indisponível",
-  "shufflePlusBlockMetered": "Em pausa: rede com consumo limitado",
+  "shufflePlusBlockMetered": "Em pausa: dados móveis",
   "shufflePlusBlockStopped": "Desligado até reiniciar: demasiados erros de reprodução",
   "shufflePlusBlockOnline": "Indisponível para um álbum em streaming",
   "shufflePlusBlockRadio": "Indisponível com a rádio",
@@ -2640,7 +2640,7 @@
   "shufflePlusNoticeTooManyErrors": "Demasiados erros de reprodução: sugestões desligadas até reiniciar",
   "suggestionsRecentTitle": "Sugeridos recentemente",
   "suggestionsRecentEmpty": "Ainda não há sugestões. Aparecem aqui quando usas o Aleatório+.",
-  "suggestionsClear": "Limpar histórico",
+  "suggestionsClear": "Esvaziar histórico",
   "suggestionsClearBody": "Esquece as sugestões e os «Não gosto»: as músicas podem voltar.",
   "suggestionsRowNote": "parecido com «{seed}», {outcome}",
   "@suggestionsRowNote": {
@@ -2960,7 +2960,7 @@
   "exportifySyncNoChanges": "Sem alterações",
   "exportifySyncSkipped": "{n} arquivos ignorados (playlists ilegíveis)",
   "exportifySyncGo": "Sincronizar {n}",
-  "exportifySyncDone": "{n} playlists sincronizando: acompanhe no Centro de atividade",
+  "exportifySyncDone": "{n} playlists sincronizando: acompanhe em Atividade",
   "exportifySyncEmpty": "Nenhuma playlist no ZIP",
   "exportifySyncPickTitle": "Escolher a playlist",
   "csvImportOpenExportify": "Abrir exportify.net",
@@ -3312,7 +3312,7 @@
   "librarySearchHint": "Pesquisar na biblioteca",
   "genreMixTag": "Sugerida",
   "genreMixOffJam": "Sugestões desativadas: Jam em curso",
-  "genreMixOffMetered": "Sugestões desativadas: rede com consumo limitado",
+  "genreMixOffMetered": "Sugestões desativadas: dados móveis",
   "genreMixOffOffline": "Sugestões desativadas: sem rede",
   "genreMixOffNoTool": "Sugestões desativadas: ferramenta online ausente",
   "genreMixOffRateLimited": "Sugestões em pausa: demasiados pedidos",
@@ -3344,15 +3344,15 @@
   "logFilterErrors": "Erros",
   "logFailedLabel": "Falhou",
   "logStoppedLabel": "Parado",
-  "logClearMenu": "Limpar registo",
+  "logClearMenu": "Esvaziar registo",
   "logPauseAll": "Pausar tudo",
   "logCancelAll": "Cancelar tudo",
   "logImportsActionFailed": "A operação falhou em algumas importações (detalhes no registo)",
   "logCancelAllTitle": "Cancelar todas as importações?",
   "logCancelAllBody": "As importações em curso param para sempre. As faixas já descarregadas ficam.",
   "logCancelAllConfirm": "Cancelar tudo",
-  "logClearTitle": "Limpar o registo?",
-  "logClearConfirm": "Limpar",
+  "logClearTitle": "Esvaziar o registo?",
+  "logClearConfirm": "Esvaziar",
   "logPendingSub": "Correções sugeridas para as suas músicas",
   "logPendingReview": "Rever",
   "logPendingMore": "e mais {count}",
@@ -3418,9 +3418,9 @@
   "logChipNoResult": "{count} sem resultado",
   "logFileTitle": "Correção guardada, ficheiro não atualizado",
   "logHowFileMissing": "Verifique se a música ainda está na sua pasta.",
-  "logHowFileReadOnly": "Retire o só de leitura do ficheiro ou da sua pasta e corrija a música novamente.",
+  "logHowFileReadOnly": "Remova o modo só de leitura do ficheiro ou da sua pasta e corrija a música novamente.",
   "logHowFileRetry": "Verifique se há espaço no disco e se o ficheiro não está em uso e corrija a música novamente.",
-  "logClearBody": "Apaga todas as entradas e tira da lista as transferências concluídas. Depois já não poderá repor as correções. As suas músicas ficam onde estão.",
+  "logClearBody": "Elimina todas as entradas e remove da lista as transferências concluídas. Depois já não poderá repor as correções. As suas músicas ficam onde estão.",
   "logHowResume": "Toque em «{button}» na importação em pausa, na lista de atividades.",
   "logEnrichStopped": "Enriquecimento parado",
   "logCorrectionSem": "De {from} para {to}",
@@ -3468,7 +3468,7 @@
   "smartLimitShort": "Máximo",
   "smartIs": "É",
   "smartRestart": "Recomeçar com filtros",
-  "smartRestarted": "Regra apagada",
+  "smartRestarted": "Regra eliminada",
   "smartCountError": "Contagem indisponível",
   "artistMergedNote": "{count} perfis unidos",
   "artistSplit": "Separar perfis",
@@ -3486,7 +3486,7 @@
   "artistSeparate": "Separar",
   "artistSeparated": "Perfil separado.",
   "settingsMergedArtists": "Artistas unidos",
-  "settingsMergedArtistsHint": "Veja os perfis unidos e separe-os, ou tire as marcas de «diferentes».",
+  "settingsMergedArtistsHint": "Veja os perfis unidos e separe-os, ou remova as marcas de «diferentes».",
   "mergedArtistsEmpty": "Nenhum artista unido.",
   "mergedArtistsEmptyHelp": "Quando une dois perfis do mesmo artista, eles aparecem aqui.",
   "mergedArtistsSplitAll": "Separar tudo",
@@ -3556,10 +3556,10 @@
   "@podcastPlayStream": {"placeholders": {"title": {"type": "String"}}},
   "podcastStreamUnavailable": "Este podcast ainda não pode ser ouvido em streaming.",
   "podcastUnfollowTitle": "Deixar de seguir?",
-  "podcastUnfollowBody": "{count, plural, one{Tem 1 episódio transferido. Quer manter ou apagar?} other{Tem {count} episódios transferidos. Quer mantê-los ou apagá-los?}}",
+  "podcastUnfollowBody": "{count, plural, one{Tem 1 episódio transferido. Quer manter ou eliminar?} other{Tem {count} episódios transferidos. Quer mantê-los ou eliminá-los?}}",
   "@podcastUnfollowBody": {"placeholders": {"count": {"type": "int"}}},
   "podcastKeepDownloads": "Manter",
-  "podcastDeleteDownloads": "Apagar",
+  "podcastDeleteDownloads": "Eliminar",
   "lyricsWrite": "Escrever ou colar",
   "lyricsWriteA11y": "Escrever ou colar a letra",
   "lyricsEdit": "Editar letra",
@@ -3808,7 +3808,7 @@
   "qualityMedium": "Média (~128 kbps)",
   "qualityLow": "Baixa (~64 kbps)",
   "freeSpaceTitle": "Liberar espaço",
-  "freeSpaceIntro": "Estas músicas passam a streaming: o arquivo é apagado, ficam favoritos, playlists e reproduções.",
+  "freeSpaceIntro": "Estas músicas passam a streaming: o arquivo é eliminado, ficam favoritos, playlists e reproduções.",
   "freeSpaceStale": "Não ouvidas há 90 dias",
   "freeSpaceOthers": "Outros downloads",
   "freeSpaceAll": "Todos os downloads ({n}) {size}",
@@ -3816,7 +3816,7 @@
   "freeSpaceEmpty": "Nenhum download para liberar.",
   "freeSpaceBusy": "Há uma varredura em andamento: tente de novo quando terminar.",
   "freeSpaceConfirmTitle": "Liberar o espaço?",
-  "freeSpaceConfirmBody": "{n, plural, one{1 música passa a streaming e o arquivo é apagado.} other{{n} músicas passam a streaming e os arquivos são apagados.}}",
+  "freeSpaceConfirmBody": "{n, plural, one{1 música passa a streaming e o arquivo é eliminado.} other{{n} músicas passam a streaming e os arquivos são eliminados.}}",
   "freeSpaceDone": "{n, plural, one{1 música liberada} other{{n} músicas liberadas}}, {size}",
   "freeSpaceFailed": "{n, plural, one{1 música não foi liberada: o arquivo continua lá.} other{{n} músicas não foram liberadas: os arquivos continuam lá.}}",
   "keepOfflineQueued": "{n, plural, one{1 música em download} other{{n} músicas em download}}",
@@ -3889,7 +3889,7 @@
       }
     }
   },
-  "keepOfflineMeteredAsk": "Estás numa rede com tráfego limitado. {n, plural, one{1 faixa} other{{n} faixas}}, cerca de {mb} MB: descarregar?",
+  "keepOfflineMeteredAsk": "Estás a usar dados móveis. {n, plural, one{1 faixa} other{{n} faixas}}, cerca de {mb} MB: descarregar?",
   "@keepOfflineMeteredAsk": {
     "placeholders": {
       "n": {
@@ -3974,7 +3974,7 @@
       }
     }
   },
-  "modelsDownloadMeteredBody": "Estás numa rede com consumo limitado. Serão transferidos cerca de {size}: continuar?",
+  "modelsDownloadMeteredBody": "Estás a usar dados móveis. Serão transferidos cerca de {size}: continuar?",
   "@modelsDownloadMeteredBody": {
     "placeholders": {
       "size": {
@@ -4039,7 +4039,7 @@
   "syncSettingSortDirection": "Direção da ordenação",
   "syncSettingShuffleEvery": "Aleatório+: a cada quantas músicas um sugerido",
   "syncSettingCrossfade": "Duração do crossfade",
-  "syncRemovalNote": "Alguns itens serão removidos da biblioteca deste dispositivo. Os arquivos nunca são apagados.",
+  "syncRemovalNote": "Alguns itens serão removidos da biblioteca deste dispositivo. Os arquivos nunca são eliminados.",
   "syncApplyRemoving": "Aplicar e remover {count, plural, one{1 item} other{{count} itens}}",
   "@syncApplyRemoving": {"placeholders": {"count": {"type": "int"}}},
   "syncNotMineNote": "Só chegam as playlists. Se esperavas mais, marca este dispositivo como teu também no outro.",
@@ -4339,7 +4339,7 @@
       }
     }
   },
-  "continueListeningResume": "A ouvir em {name}: Retomar aqui",
+  "continueListeningResume": "A ouvir em {name}: Continuar aqui",
   "@continueListeningResume": {
     "placeholders": {
       "name": {
@@ -4347,7 +4347,7 @@
       }
     }
   },
-  "continueResumeTrack": "Retomar aqui: {track}",
+  "continueResumeTrack": "Continuar aqui: {track}",
   "@continueResumeTrack": {
     "placeholders": {
       "track": {
@@ -4489,7 +4489,7 @@
   },
   "podcastActionFailed": "A ação falhou em alguns episódios",
   "offlineAutoTitle": "Offline automático",
-  "offlineAutoSub": "Baixa sozinho as músicas das listas escolhidas, numa rede sem tarifa por uso",
+  "offlineAutoSub": "Baixa sozinho as músicas das listas escolhidas, sem dados móveis",
   "offlineBatteryNotice": "Baixar automaticamente consome bateria",
   "offlineListFavorites": "Favoritos",
   "offlineListDaylist": "Daylist do momento",
@@ -4563,7 +4563,7 @@
   "betterDiscard": "Descartar",
   "betterReplaced": "Ficheiro substituído. O antigo está no Lixo da app.",
   "betterErrNetwork": "Falha de rede ou de transferência: a música não mudou.",
-  "betterErrDeleteRefused": "O sistema recusou apagar o ficheiro antigo: a música não mudou.",
+  "betterErrDeleteRefused": "O sistema recusou eliminar o ficheiro antigo: a música não mudou.",
   "betterErrIo": "Erro de ficheiro: a música não mudou.",
   "trashTitle": "Lixo da app",
   "trashSubtitle": "{count, plural, =0{Vazio} one{1 ficheiro, guardado 30 dias} other{{count} ficheiros, guardados 30 dias}}",
@@ -4633,7 +4633,7 @@
   "moveReceive": "Receber aqui",
   "moveReceiveHint": "Este é o novo: espera por outro dispositivo.",
   "moveOfferTitle": "Vens de outro dispositivo?",
-  "moveOfferBody": "Traz para aqui a biblioteca, as playlists, os podcasts e os ficheiros de áudio do telemóvel ou PC antigo. Basta a mesma rede Wi-Fi.",
+  "moveOfferBody": "Traz para aqui a biblioteca, as playlists, os podcasts e os ficheiros de áudio do telemóvel ou computador antigo. Basta a mesma rede Wi-Fi.",
   "moveOfferNote": "O dispositivo antigo não perde nada. Encontras isto depois em Definições, em Mudança.",
   "moveSkip": "Saltar",
   "movePhasePair": "Emparelhar",
@@ -4674,9 +4674,9 @@
   "moveExistsTitle": "Já há faixas aqui",
   "moveExistsBody": "O que faço com elas?",
   "moveReplace": "Substituir",
-  "moveReplaceHint": "O novo fica igual ao antigo. O que existe agora é apagado e a app reinicia.",
+  "moveReplaceHint": "O novo fica igual ao antigo. O que existe agora é eliminado e a app reinicia.",
   "moveMerge": "Juntar",
-  "moveMergeHint": "Acrescenta-se o que falta, sem apagar nada.",
+  "moveMergeHint": "Acrescenta-se o que falta, sem eliminar nada.",
   "moveCopying": "A copiar os ficheiros de áudio",
   "moveProgress": "{done} de {total}",
   "@moveProgress": {
@@ -4978,7 +4978,7 @@
       }
     }
   },
-  "duplicatesDeleteFiles": "Apagar também os ficheiros ({count}, {size})",
+  "duplicatesDeleteFiles": "Eliminar também os ficheiros ({count}, {size})",
   "@duplicatesDeleteFiles": {
     "placeholders": {
       "count": {
