@@ -165,7 +165,7 @@ void main() {
       Stream.value(const GenreMixState(off: GenreMixOff.metered)),
     );
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('Suggeriti spenti: rete a consumo'), findsOneWidget);
+    expect(find.text('Suggeriti spenti: dati mobili'), findsOneWidget);
     expect(find.byType(Skeleton), findsNothing);
     expect(find.text('Suggerito'), findsNothing);
     expect(find.text('Song 3'), findsOneWidget);

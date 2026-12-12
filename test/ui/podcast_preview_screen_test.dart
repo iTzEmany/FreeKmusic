@@ -44,7 +44,7 @@ Future<void> _settle(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-    '«Segui» follows the show and turns into «Segui già»; touched again it unfollows',
+    '«Segui» follows the show and turns into «Già seguito»; touched again it unfollows',
     (tester) async {
       tester.view.physicalSize = const Size(420, 900);
       tester.view.devicePixelRatio = 1;
@@ -88,7 +88,7 @@ void main() {
       expect(find.text('Segui'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('follow')));
       await settle();
-      expect(find.text('Segui già'), findsOneWidget);
+      expect(find.text('Già seguito'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('follow')));
       await settle();
       expect(find.text('Segui'), findsOneWidget);
@@ -98,7 +98,7 @@ void main() {
     },
   );
 
-  /// A followed show opened as a preview, optionally with one downloaded episode; taps «Segui già».
+  /// A followed show opened as a preview, optionally with one downloaded episode; taps «Già seguito».
   Future<
     ({
       _Downloader dl,
@@ -163,7 +163,7 @@ void main() {
       ],
     );
     await _settle(tester);
-    expect(find.text('Segui già'), findsOneWidget);
+    expect(find.text('Già seguito'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('follow')));
     await _settle(tester);
     return (dl: dl, downloads: downloads, repo: repo, podcastId: id);
@@ -272,10 +272,10 @@ void main() {
   });
 
   testWidgets(
-    'unfollowing with downloads: «Cancella» deletes them and cancels the running ones',
+    'unfollowing with downloads: «Elimina» deletes them and cancels the running ones',
     (tester) async {
       final r = await unfollow(tester, downloaded: true);
-      await tester.tap(find.text('Cancella'));
+      await tester.tap(find.text('Elimina'));
       await _settle(tester);
       expect(r.dl.deleted, hasLength(1));
       expect(r.downloads.cancelledAll, hasLength(1));

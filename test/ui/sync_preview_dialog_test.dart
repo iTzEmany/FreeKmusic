@@ -59,7 +59,7 @@ void main() {
     expect(find.text('Gym'), findsOneWidget);
     expect(find.text('Newer here'), findsNothing, reason: 'it stays as it is: only counted');
     expect(find.textContaining('1 playlist è più recente qui'), findsOneWidget);
-    expect(find.textContaining('1 brano tolto'), findsOneWidget, reason: 'Gym loses «b»');
+    expect(find.textContaining('1 brano rimosso'), findsOneWidget, reason: 'Gym loses «b»');
     expect(find.text('Chiedi i brani mancanti'), findsOneWidget);
 
     await tester.tap(find.text('Applica'));
@@ -145,9 +145,9 @@ void main() {
     });
     expect(find.text('1 rimossa'), findsOneWidget);
     expect(find.text('1 preferito aggiunto'), findsOneWidget);
-    expect(find.text('1 preferito tolto'), findsOneWidget);
+    expect(find.text('1 preferito rimosso'), findsOneWidget);
     expect(find.text('In arrivo: 1 ascolto'), findsOneWidget);
-    expect(find.text('Applica e togli 2 elementi'), findsOneWidget, reason: 'explicit about removals');
+    expect(find.text('Applica e rimuovi 2 elementi'), findsOneWidget, reason: 'explicit about removals');
     expect(find.text('Applica'), findsNothing);
     await tester.tap(find.text('Annulla'));
     await tester.pumpAndSettle();
@@ -160,7 +160,7 @@ void main() {
     final h = await Harness.create(tester);
     SyncChoice? result;
     await open(tester, h, plan, (c) => result = c);
-    expect(find.text('qui: Colore d\'accento, lì: x'), findsNothing);
+    expect(find.text('qui: Colore d’accento, lì: x'), findsNothing);
     expect(find.text('Tema'), findsOneWidget);
     expect(find.text('qui: Notte viola, lì: Chiaro'), findsOneWidget);
     expect(find.text('qui: attivo, lì: disattivo'), findsOneWidget);
@@ -168,7 +168,7 @@ void main() {
     await tester.ensureVisible(find.text('Testi automatici'));
     await tester.tap(find.text('Testi automatici'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Applica e togli 2 elementi'));
+    await tester.tap(find.text('Applica e rimuovi 2 elementi'));
     await tester.pumpAndSettle();
     expect(result!.settings, {'autoLyrics'});
     await h.dispose(tester);

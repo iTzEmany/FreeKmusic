@@ -44,7 +44,7 @@ void main() {
     await _settle(t);
     expect(find.text('Niente in riproduzione'), findsOneWidget);
     expect(find.text('Ultima coda: Song 0, Artist'), findsOneWidget);
-    await _tapTooltip(t, "Riprendi l'ultima coda");
+    await _tapTooltip(t, "Riprendi l’ultima coda");
     expect(h.handler.currentTrack?.title, 'Song 0');
     expect(h.handler.queueIds, ids);
     expect(find.text('Niente in riproduzione'), findsNothing);
@@ -88,7 +88,7 @@ void main() {
     await _endedQueue(t, h);
     await h.pump(t, const NowPlayingScreen());
     await _settle(t);
-    expect(find.text("Riprendi l'ultima coda"), findsOneWidget);
+    expect(find.text("Riprendi l’ultima coda"), findsOneWidget);
     expect(find.text('Shuffle+ della libreria'), findsOneWidget);
     expect(find.text('Ultimi aggiunti'), findsOneWidget);
     expect(t.getSemantics(find.text('Niente in riproduzione')), isSemantics(isLiveRegion: true));
@@ -107,7 +107,7 @@ void main() {
     final h = await Harness.create(t, tracks: 2);
     await h.pump(t, const NowPlayingScreen());
     await _settle(t);
-    expect(find.text("Riprendi l'ultima coda"), findsNothing);
+    expect(find.text("Riprendi l’ultima coda"), findsNothing);
     await t.tap(find.text('Shuffle+ della libreria'));
     await _settle(t);
     expect(h.handler.queueIds, hasLength(2));
@@ -126,7 +126,7 @@ void main() {
     await _settle(t);
     expect(find.text('Niente in riproduzione'), findsOneWidget);
     expect(find.text('Ultima coda: Song 0, Artist'), findsOneWidget);
-    await _tapTooltip(t, "Riprendi l'ultima coda");
+    await _tapTooltip(t, "Riprendi l’ultima coda");
     expect(h.handler.currentTrack?.title, 'Song 0');
     await t.pumpWidget(const SizedBox());
     await h.dispose(t);

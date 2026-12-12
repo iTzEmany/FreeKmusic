@@ -120,23 +120,23 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byTooltip('Azioni'));
     await _settle(tester);
-    await tester.tap(find.text('Togli etichetta…'));
+    await tester.tap(find.text('Rimuovi etichetta…'));
     await _settle(tester);
     await tester.tap(find.text('Calm'));
     await _settle(tester);
-    expect(find.textContaining('«Calm» tolta da 1 brano'), findsOneWidget);
+    expect(find.textContaining('«Calm» rimossa da 1 brano'), findsOneWidget);
     expect((await counts(tester))[calm], 2);
     await h.dispose(tester);
   });
 
-  testWidgets('«Togli etichetta…» on tracks with no tags says so', (tester) async {
+  testWidgets('«Rimuovi etichetta…» on tracks with no tags says so', (tester) async {
     await open(tester, const AllTracksScreen());
     await tagWith(tester, 'Calm', [3]);
     await tester.longPress(_row('Song 0'));
     await _settle(tester);
     await tester.tap(find.byTooltip('Azioni'));
     await _settle(tester);
-    await tester.tap(find.text('Togli etichetta…'));
+    await tester.tap(find.text('Rimuovi etichetta…'));
     await _settle(tester);
     expect(find.text('I brani scelti non hanno etichette.'), findsOneWidget);
     await h.dispose(tester);

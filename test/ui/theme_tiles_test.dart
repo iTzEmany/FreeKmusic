@@ -42,7 +42,7 @@ void main() {
     }
     expect(find.text('Importa tema'), findsOneWidget);
     expect(find.byKey(const ValueKey('theme-edit')), findsNothing);
-    expect(find.text("Colore d'accento"), findsOneWidget);
+    expect(find.text("Colore d’accento"), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -68,7 +68,7 @@ void main() {
     for (final k in ['theme-edit', 'theme-duplicate', 'theme-export', 'theme-delete']) {
       expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
     }
-    expect(find.text("Colore d'accento"), findsNothing, reason: 'the accent is part of the theme now');
+    expect(find.text("Colore d’accento"), findsNothing, reason: 'the accent is part of the theme now');
     await h.dispose(tester);
   });
 

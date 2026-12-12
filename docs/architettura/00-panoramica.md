@@ -206,7 +206,7 @@ Aggiungere una funzione, dall'alto al basso:
 4. **Servizio** in `lib/services/<area>/` per la logica; niente import di `ui`.
 5. **Provider** in `lib/providers/`; se è un servizio in background, avviarlo da `CodecoreApp`.
 6. **UI** in `lib/ui/screens` o `widgets`, che osserva solo provider.
-7. **Stringhe**: `python3 scripts/arb_add.py` (6 lingue), poi `flutter gen-l10n`. `test/l10n/arb_test.dart` esige ogni chiave in tutte le lingue; fr e pt vogliono l'apostrofo tipografico `’`; le stringhe uguali all'italiano vanno in `_sameAsItalian`.
+7. **Stringhe**: `python3 scripts/arb_add.py` (6 lingue), poi `flutter gen-l10n`. `test/l10n/arb_test.dart` esige ogni chiave in tutte le lingue; glossario, apostrofi e francese: vedi `ui-e-design.md` § Testi; le stringhe uguali all'italiano vanno in `_sameAsItalian`.
 8. **Impostazione**: campo in `AppSettings` + chiave in `SettingsStore`. Se è legata al dispositivo, aggiungerla a `kDeviceBoundKeys` del backup.
 9. **Test mirati**: un test per comportamento, vicino al codice (`test/<stessa area>`). La suite completa la esegue la CI.
 10. **Guardie**: `scripts/guardie.sh` (pre-push) lancia `arb_test`, `no_separator_literals_test`, `architecture_test`, `no_stray_colors_test`, `no_stray_dims_test`, lo script `check_perf_labels.py` (+ goldens se cambia `lib/ui`).

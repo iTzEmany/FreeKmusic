@@ -43,7 +43,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-034 | Elimina dal dispositivo | `lib/ui/widgets/delete_tracks.dart` | Conferma ed elimina i file (anche da selezione) | libreria ba1cc555 2026-10-21 |  |
 | FE-035 | Azioni di gruppo su selezione | `lib/ui/widgets/bulk_actions.dart` | Barra di selezione: in coda, playlist, preferiti, scarica, condividi, elimina | fase 19 72ec5a06 2026-10-16 |  |
 | FE-036 | Menu azioni di un brano | `lib/ui/widgets/track_actions.dart:95 (TrackActionGroup)` | Un solo menu (foglio su telefono, menu contestuale su PC) con Raccolta, Vai a, Modifica, Coda, Altro | fase 11 94e69f20 2026-10-16 |  |
-| FE-037 | Tabella brani con colonne (PC) | `lib/ui/widgets/track_table.dart` | Tabella ordinabile con selezione e trascinamento | 156 84e849c9 2026-11-25 |  |
+| FE-037 | Tabella brani con colonne (computer) | `lib/ui/widgets/track_table.dart` | Tabella ordinabile con selezione e trascinamento | 156 84e849c9 2026-11-25 |  |
 | FE-038 | Scorciatoie della Libreria | `lib/ui/screens/library/library_shortcuts.dart` | Righe di accesso rapido sotto la ricerca | D-28 · anello 6d1e8894 2026-10-22 |  |
 
 ## Riproduzione e coda
@@ -66,7 +66,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-052 | Pausa a volume zero | `lib/providers/volume_zero_pause_provider.dart` | Mette in pausa quando il volume di sistema va a zero | 111 045364f0 2026-11-10 | pauseOnZeroVolume |
 | FE-053 | Timer di spegnimento | `lib/providers/sleep_timer_provider.dart` | Pausa dopo N minuti o a fine brano con dissolvenza di 5 s; chip nel player | fase 7 0c65d9a7 2026-10-14 |  |
 | FE-054 | Ripristino della coda al riavvio | `lib/services/audio/playback_persistence.dart` | Salva coda, posizione, volume, casuale, ripeti e contesto; ripristina dopo il primo frame | D-342 · fase 2 766b3748 2026-10-14 | lastQueueIds, lastQueueUser, lastIndex, lastPositionMs, volume, shuffle, repeat, lastContextKind, lastContextName, lastListKey |
-| FE-055 | Preascolto di un brano (PC) | `lib/ui/widgets/track_actions.dart:314` | Ascolto breve senza toccare la coda; solo desktop | fase 17 11c43f26 2026-10-16 |  |
+| FE-055 | Preascolto di un brano (computer) | `lib/ui/widgets/track_actions.dart:314` | Ascolto breve senza toccare la coda; solo desktop | fase 17 11c43f26 2026-10-16 |  |
 | FE-056 | Ripresa dopo il collegamento Bluetooth (Android) | `lib/services/audio/resume_on_connect.dart` | Un dispositivo scelto si collega e la coda riprende | 176 d7df1c7a 2026-12-02 | resumeDevices |
 | FE-057 | Scelta dispositivi per la ripresa | `lib/ui/screens/settings/resume_devices_tiles.dart` | Elenco di uscite Bluetooth e associazione col servizio companion; in Impostazioni > Riproduzione (Android) | 176 d7df1c7a 2026-12-02 | resumeDevices |
 | FE-058 | Uscite audio e rilevamento cuffie | `lib/services/audio/output_route.dart` | Aggiorna l'equalizzatore e il profilo secondo l'uscita | fase 17 40dc5aeb 2026-10-16 |  |
@@ -83,12 +83,12 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-063 | Schede del player (crediti, curiosità, testi) | `lib/ui/screens/now_playing/now_playing_cards.dart` | Schede espandibili sotto la copertina | fase 11 08e6cd03 2026-10-15 | creditsDetails, autoCuriosities |
 | FE-064 | Crediti del brano | `lib/ui/screens/now_playing/credits_card.dart` | Autori, produttori, ruoli e BPM da Deezer/MusicBrainz | 51 f59bb5ec 2026-10-26 | creditsDetails |
 | FE-065 | Mini player | `lib/ui/widgets/mini_player.dart` | Barra in basso con brano corrente e controlli | fase 3 dda28df1 2026-10-14 |  |
-| FE-066 | Barra del player e pannello laterale (PC) | `lib/ui/shell/desktop_player_bar.dart` | Barra completa; pannello coda/testi/info scelto e ricordato | fase 11 56e47a4b 2026-10-15 | sidePanel |
+| FE-066 | Barra del player e pannello laterale (computer) | `lib/ui/shell/desktop_player_bar.dart` | Barra completa; pannello coda/testi/info scelto e ricordato | fase 11 56e47a4b 2026-10-15 | sidePanel |
 | FE-067 | Modalità in auto | `lib/ui/screens/car/car_mode_screen.dart:22 (CarModeScreen)` | Pulsanti da 96 dp, foglio playlist, schermo acceso opzionale | fase 25 9aac377c 2026-10-17 |  |
 | FE-068 | Video karaoke a schermo intero | `lib/ui/screens/now_playing/karaoke_video_fullscreen.dart` | Video karaoke del brano, base audio del video | D-632 · 131 4949ba53 2026-11-19 |  |
 | FE-069 | Copertina che ruota | `lib/ui/screens/settings/settings_pages.dart:251` | Opzione, spenta di default, ferma con «riduci animazioni» | D-11 · anello 5ef79b00 2026-10-22 | spinCover |
 | FE-070 | Titoli che scorrono | `lib/ui/widgets/marquee_text.dart` | Testo lungo che scorre nelle righe | 109 1dd929a0 2026-11-10 |  |
-| FE-071 | Titolo della finestra con il brano (PC) | `lib/services/platform/window_title.dart` | Barra del titolo mostra «artista - titolo» mentre suona | 158 975f2e3b 2026-11-25 |  |
+| FE-071 | Titolo della finestra con il brano (computer) | `lib/services/platform/window_title.dart` | Barra del titolo mostra «artista - titolo» mentre suona | 158 975f2e3b 2026-11-25 |  |
 
 ## Playlist
 
@@ -117,7 +117,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-087 | Cerca (tab, build full) | `lib/ui/screens/search/search_screen.dart:26 (SearchScreen)` | Campo unico: libreria e YouTube/YouTube Music, ricerche recenti, griglia dei generi, link incollati | D-399, D-430 · fase 11 d4ca85f0 2026-10-16 | recentSearches |
 | FE-088 | Ricerche recenti | `lib/ui/screens/search/search_screen.dart:86` | Elenco con rimozione di una voce; nelle impostazioni sincronizzabili | fase 11 d4ca85f0 2026-10-16 | recentSearches |
 | FE-089 | Pagina di un genere (classifiche e mix) | `lib/ui/screens/search/genre_screen.dart:96 (GenreScreen)` | Classifica del genere per paese e «Mix del genere» che parte come coda | fase 11 d4ca85f0 2026-10-16 | chartCountry |
-| FE-090 | Incolla un link (Ctrl+L, PC) | `lib/ui/shell/shell_keys.dart:175` | Apre la ricerca con il link dagli appunti | D-718 · b82cec8f 2026-10-21 |  |
+| FE-090 | Incolla un link (Ctrl+L, computer) | `lib/ui/shell/shell_keys.dart:175` | Apre la ricerca con il link dagli appunti | D-718 · b82cec8f 2026-10-21 |  |
 | FE-091 | Ricerca intelligente e cache delle ricerche | `lib/services/online/search/smart_search.dart` | Abbina query a brano/artista/album, con cache locale delle risposte | 32 bdff42cc 2026-10-22 |  |
 | FE-276 | Risultati della libreria mentre si scrive | `lib/ui/screens/search/search_screen.dart` | Risultati a ogni tasto (250 ms) con la riga «Cerca online: <testo>» in cima; la rete parte solo con Invio o con un tocco su quella riga | D-866, D-881 · 187 f9ef4cad 2026-12-05 | |
 
@@ -231,7 +231,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-170 | Registro (schermata) | `lib/ui/screens/activity/activity_log_screen.dart:52 (ActivityLogScreen)` | Storico filtrabile di scansione, import, download, arricchimento, errori, con «come risolvere» | import 4ba5adb1 2026-10-21 |  |
 | FE-171 | Giro di arricchimento e proposte | `lib/ui/screens/activity/enrich_round_screen.dart:44 (EnrichRoundScreen)` | Cosa ha cambiato l'ultimo giro; ProposalsScreen: proposte di riconoscimento da confermare | 69e 820016bd 2026-11-02 |  |
 
-## Condivisione LAN e «Continua qui»
+## Condivisione in rete locale e «Continua qui»
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
@@ -312,12 +312,12 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-231 | Icona del launcher che segue il tema | `lib/ui/screens/settings/icon_follow_tile.dart` | 16 alias dell'activity per accento e chiaro/scuro (Android) | icona 6f7b9c63 2026-10-22 | iconFollow |
 | FE-232 | Registra la cronologia | `lib/ui/screens/settings/settings_pages.dart:308` | Spegne la cronologia e le statistiche | anello 5ef79b00 2026-10-22 | recordHistory |
 | FE-233 | Annulla dopo un'azione (snackbar) | `lib/ui/widgets/favorite_actions.dart` | «Annulla» dopo preferito, playlist, rimozione; nessun interruttore in UI | fase 4 452a445a 2026-10-14 | showUndoSnackbar |
-| FE-234 | Chiudi nella barra di sistema (PC) | `lib/ui/screens/settings/settings_pages.dart:612` | La X nasconde la finestra se c'è un tray | D-729 · 159 47c72b76 2026-11-25 | closeToTray |
+| FE-234 | Chiudi nella barra di sistema (computer) | `lib/ui/screens/settings/settings_pages.dart:612` | La X nasconde la finestra se c'è un tray | D-729 · 159 47c72b76 2026-11-25 | closeToTray |
 | FE-235 | Importa e ordina: Avanzate | `lib/ui/screens/settings/advanced_section.dart` | Soglie di abbinamento e ripristino | fase 15 70e5a8e4 2026-10-16 | importSureThreshold, importReviewThreshold |
 | FE-236 | Esporta il registro tecnico | `lib/ui/screens/settings/log_export_tile.dart` | Salva il log (con la versione e il sistema) | fase 13 e1f54870 2026-10-16 |  |
 | FE-237 | Segnala un problema | `lib/ui/screens/settings/report_issue_screen.dart:23 (ReportIssueScreen)` | Apre una segnalazione con anteprima di ciò che viene allegato | 5e6c08b3 2026-10-22 |  |
 | FE-238 | Informazioni, licenze e CC-CEDICT | `lib/ui/screens/settings/settings_pages.dart:643` | Versione, licenza GPL, nota del dizionario | anello 5ef79b00 2026-10-22 |  |
-| FE-239 | Scorciatoie da tastiera (PC) | `lib/ui/shell/shell_keys.dart:142 (ShortcutAction)` | Spazio, Ctrl+frecce, Alt+frecce, F5, Ctrl+, Ctrl+F, /, Ctrl+L, ?, Ctrl+Q | D-718 · 158 a08b404c 2026-11-25 |  |
+| FE-239 | Scorciatoie da tastiera (computer) | `lib/ui/shell/shell_keys.dart:142 (ShortcutAction)` | Spazio, Ctrl+frecce, Alt+frecce, F5, Ctrl+, Ctrl+F, /, Ctrl+L, ?, Ctrl+Q | D-718 · 158 a08b404c 2026-11-25 |  |
 | FE-240 | Salvataggio delle impostazioni in pausa | `lib/providers/settings_providers.dart:150` | Scrive le preferenze quando l'app va in pausa | fase 3 dda28df1 2026-10-14 |  |
 | FE-278 | Interruttore dei podcast in background | `lib/ui/screens/settings/podcast_background_tile.dart` | Impostazioni > Online: acceso di default, legato al dispositivo (non sincronizzato) | D-920 · 187 f9ef4cad 2026-12-05 | podcastsBackground |
 
@@ -333,8 +333,8 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-246 | Controlli di sistema su Windows (SMTC) | `lib/services/audio/smtc_controls.dart` | Overlay dei tasti multimediali | fase 17 19177c09 2026-10-19 |  |
 | FE-247 | Icona nella barra di sistema | `lib/services/window/tray_service.dart:24 (TrayService)` | Menu play/pausa, avanti, mostra/nascondi, esci | D-729 · 159 47c72b76 2026-11-25 | closeToTray |
 | FE-248 | Posizione e dimensione della finestra | `lib/services/window/window_state.dart` | Ricorda l'ultima finestra su questo schermo | D-739 · 159 47c72b76 2026-11-25 | windowBounds |
-| FE-249 | Istanza unica e «Apri con» (PC) | `lib/services/platform/open_files.dart:14 (OpenFiles)` | Un secondo avvio passa i file alla prima; brani in libreria, fuori cartella, portale Flatpak | D-736 · 158 975f2e3b 2026-11-25 |  |
-| FE-250 | Trascina file sulla finestra (PC) | `lib/ui/shell/drop_overlay.dart` | Rilascia file o cartelle per ascoltarli o aggiungerli | 159 47c72b76 2026-11-25 |  |
+| FE-249 | Istanza unica e «Apri con» (computer) | `lib/services/platform/open_files.dart:14 (OpenFiles)` | Un secondo avvio passa i file alla prima; brani in libreria, fuori cartella, portale Flatpak | D-736 · 158 975f2e3b 2026-11-25 |  |
+| FE-250 | Trascina file sulla finestra (computer) | `lib/ui/shell/drop_overlay.dart` | Rilascia file o cartelle per ascoltarli o aggiungerli | 159 47c72b76 2026-11-25 |  |
 | FE-251 | Avviso dati di Flatpak | `lib/ui/screens/onboarding/flatpak_data_dialog.dart` | Spiega dove sono i dati nel sandbox | 160 240e5910 2026-11-25 | flatpakNoticeShown |
 | FE-252 | Importa da altre app (Android: apri/condividi ZIP, CSV, testo) | `android/app/src/main/AndroidManifest.xml:59 (SEND)` | Intent VIEW/SEND per zip/csv e testo che aprono l'import e i link | 65d3ce57 2026-10-23 |  |
 | FE-253 | Link dell'app (itzemany.github.io/FreeKmusic) | `android/app/src/main/AndroidManifest.xml:71` | App Link che apre una raccolta condivisa | (storia non rintracciabile per questo file) |  |

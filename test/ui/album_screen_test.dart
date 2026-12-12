@@ -312,8 +312,8 @@ void main() {
       } else {
         expect(asked, 0);
         expect(find.text('Missing One'), findsNothing);
-        await tester.scrollUntilVisible(find.text("Altri brani dell'album"), 200, scrollable: find.byType(Scrollable).first);
-        await tester.tap(find.text("Altri brani dell'album"));
+        await tester.scrollUntilVisible(find.text("Altri brani dell’album"), 200, scrollable: find.byType(Scrollable).first);
+        await tester.tap(find.text("Altri brani dell’album"));
         await tester.runAsync(() => pumpEventQueue(times: 100));
         await tester.pump(const Duration(milliseconds: 300));
         await tester.scrollUntilVisible(find.text('Missing One'), 200, scrollable: find.byType(Scrollable).first);

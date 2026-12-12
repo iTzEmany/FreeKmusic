@@ -206,7 +206,7 @@ void main() {
     await _settle(tester);
     expect(find.text('1 selezionato'), findsOneWidget);
     expect(
-      find.byTooltip('Togli dai preferiti'),
+      find.byTooltip('Rimuovi dai preferiti'),
       findsOneWidget,
       reason: 'all favourites: the action removes',
     );

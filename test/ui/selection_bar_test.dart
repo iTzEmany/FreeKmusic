@@ -236,7 +236,7 @@ void main() {
     expect(find.text('Rimuovi dalla libreria'), findsOneWidget);
     await tester.tap(find.text('Rimuovi dalla libreria'));
     await settle(tester);
-    expect(find.text('Togliere 2 brani dalla libreria?'), findsOneWidget);
+    expect(find.text('Rimuovere 2 brani dalla libreria?'), findsOneWidget);
     await tester.tap(find.text('Rimuovi').last);
     await settle(tester);
     final left = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;

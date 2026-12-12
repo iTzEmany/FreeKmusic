@@ -916,7 +916,7 @@ void main() {
     client.capableAnswer = false;
     await ctl().refresh();
     p = c.read(continueProvider).peers.single;
-    expect((p.capable, p.reachable), (false, true)); // «Aggiorna l'app»
+    expect((p.capable, p.reachable), (false, true)); // «Aggiorna l’app»
     client.capableAnswer = true;
     client.capableError = const ContinueException(ContinueFailure.unreachable);
     await ctl().refresh();
@@ -1217,7 +1217,7 @@ void main() {
   });
 
   group('fix round 1', () {
-    test('a peer that answers 409 jam or 403 after /hello is still capable (not «Aggiorna l\'app»)', () async {
+    test('a peer that answers 409 jam or 403 after /hello is still capable (not «Aggiorna l’app»)', () async {
       client.remote = remoteSnap();
       await ctl().refresh();
       for (final f in [ContinueFailure.jam, ContinueFailure.refused, ContinueFailure.busy]) {

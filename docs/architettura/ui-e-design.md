@@ -162,6 +162,25 @@ Larghezza massima 600 dp, scelta Bug/Idea senza icone, descrizione da 4 a 6 righ
 - Il riquadro del video karaoke è un nodo «Video karaoke», `button` solo quando il video è pronto (tocco: schermo intero; un altro tocco o Indietro: esce).
 - Il supporto TalkBack sta sempre nel codice; le verifiche sono automatiche (test e `uiautomator`), non prove a mano.
 
+### Testi
+**Qui sta il glossario**: le altre pagine rimandano a questa sezione. Lo fanno rispettare `test/l10n/glossary_test.dart` (varianti vietate), `typography_test.dart` (apostrofi, francese, inglese) e `error_shape_test.dart` (errori).
+
+| Regola | Dettaglio |
+|---|---|
+| Rimuovi | Fuori da una lista; l'oggetto resta altrove (D-878) |
+| Elimina | Sparisce per sempre, con conferma (D-878) |
+| Svuota | Un contenitore intero: coda, cache, registro, cronologia (D-878) |
+| Cancella | Solo per un campo di testo (D-878). Mai «Togli», «Pulisci registro» |
+| Continua qui | La ripresa su un altro dispositivo; mai «Riprendi qui» |
+| Informazioni | Titolo delle pagine e dei fogli di dettaglio |
+| computer | Mai «PC» né «LAN» nei testi (si dice «rete locale»); «dati mobili», non «rete a consumo» |
+| Già seguito | Stato di chi è già nei seguiti |
+| Shuffle+ | Resta il nome della funzione in tutte le lingue; il comando è «Casuale» |
+| Apostrofo | Sempre `’` tipografico, mai `'` (quello dritto è solo escape ICU accanto a `{` `}`) |
+| Francese | Spazio unificato (NBSP) prima di `;` `:` `!` `?` e dentro `« »` |
+| Inglese | «track», mai «song» (D-880) |
+| Errori | Ogni `*Failed`/`*Error` dà una causa o un'azione («Riprova», «Controlla la connessione»), solo se la schermata la offre; le etichette di stato sono in lista di eccezioni con motivo |
+
 ### Localizzazione
 **Tutto ciò che l'utente legge è nelle sei lingue, anche il nativo**: notifica multimediale, canali di notifica, widget e tile Android stanno in `strings.xml` (`values`, `values-en/de/es/fr/pt`) o arrivano da Dart già tradotti. Le stringhe native (canali, widget, tile) seguono la lingua del telefono, i pulsanti della notifica multimediale quella scelta nell'app (le risorse Android non seguono l'impostazione interna). I test qui sopra (chiavi morte, testo fisso, parità dei `strings.xml`) ne impediscono il ritorno. Parole inglesi nel testo italiano solo se sono termini dell'app (file, playlist, podcast, Jam, download, online, backup, log): per il resto si usa la parola italiana già usata altrove (es. «Casuale», non «shuffle»).
 
@@ -249,7 +268,7 @@ Requisiti R-298…R-314 in [`feature/feature-azioni-complete.md`](../feature/fea
 
 **Dove sta il codice.**
 - Menu dei risultati online (I-01): `onlineResultActions` (`widgets/track_actions/online_result_actions.dart`) aggiunge a quello che `onlineTrackActions` già mostra «Preferito», «Vai all'album» (solo con `YtResult.albumId`, pagina online di D-70) e «Dettagli» (stesso foglio dei brani in streaming: `widgets/track_details_sheet.dart` mostra le righe secondo il tipo, brano su disco / streaming salvato / risultato non salvato / episodio podcast, e nasconde percorso e dimensione quando non esistono); «Condividi» usa `_shareAction`. Il cuore passa da `TrackOps.favoriteOnline(YtResult)` (`providers/track_ops.dart`): salva la riga `kind` 2 con `LibraryAdd.saveStreamNow` (D-65) e poi mette il cuore; se il file è già su disco (`downloadIndex.containsOnDisk`) il cuore va alla riga del file. `toggleFavorite` non va mai chiamato con id online (R77).
-- Selezione mista (I-07): `bulkActions` (`widgets/bulk_actions.dart`) dà a ogni selezione preferiti (`setFavoriteMany`, «Togli» se tutti hanno già il cuore), condividi (`shareTracks`), aggiungi a playlist (`TrackOps.addToPlaylists`, `pickPlaylist`) e coda. «Scarica» filtra i soli brani `kind` 2. `selection_bar.dart` mostra il cuore perché `bulkActions` lo emette. I casi dei brani locali non cambiano (R-314).
+- Selezione mista (I-07): `bulkActions` (`widgets/bulk_actions.dart`) dà a ogni selezione preferiti (`setFavoriteMany`, «Rimuovi» se tutti hanno già il cuore), condividi (`shareTracks`), aggiungi a playlist (`TrackOps.addToPlaylists`, `pickPlaylist`) e coda. «Scarica» filtra i soli brani `kind` 2. `selection_bar.dart` mostra il cuore perché `bulkActions` lo emette. I casi dei brani locali non cambiano (R-314).
 - Menu dell'elenco playlist (I-06): `showPlaylistMenu` e `showSmartPlaylistMenu` (`screens/playlists/playlists_screen.dart`) sono un foglio sul telefono (pressione lunga o ⋮) e un menu al puntatore sul desktop; «Elimina» è in rosso (D-157). `renamePlaylistDialog` (`playlist_dialogs.dart`) è il dialogo condiviso con la pagina della playlist.
 - Annulla dell'eliminazione (I-05): `providers/playlist_delete_providers.dart` contiene `PlaylistRef`, `PlaylistKind` (normal | smart), `pendingPlaylistDeletesProvider` (`Notifier` in memoria, non autoDispose) e `playlistDeleteDelayProvider` (10 s, iniettabile nei test). `deletePlaylistWithUndo` (`playlist_dialogs.dart`) mostra l'avviso con `showUndoSnack(duration: 10 s)`.
 

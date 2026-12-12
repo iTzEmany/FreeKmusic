@@ -266,7 +266,7 @@ const _selectionMenu = [
   'Aggiungi ai preferiti',
   'Aggiungi a playlist…',
   'Aggiungi etichetta…',
-  'Togli etichetta…',
+  'Rimuovi etichetta…',
   'Sposta in un nuovo album…',
   'Elimina dal dispositivo',
 ];

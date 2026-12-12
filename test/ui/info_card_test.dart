@@ -63,14 +63,14 @@ void main() {
     final (h, _) = await open(tester);
     expect(find.text('Cerca curiosità'), findsOneWidget);
     expect(find.text('Sul brano'), findsNothing);
-    expect(find.text('Sull\'artista'), findsNothing);
+    expect(find.text('Sull’artista'), findsNothing);
     await h.dispose(tester);
   });
 
   testWidgets('song and artist each have their own section', (tester) async {
     final (h, _) = await open(tester, songText: 'Testo sul brano', artistText: 'Testo sull artista');
     expect(find.text('Sul brano'), findsOneWidget);
-    expect(find.text('Sull\'artista'), findsOneWidget);
+    expect(find.text('Sull’artista'), findsOneWidget);
     expect(find.textContaining('Testo sul brano'), findsOneWidget);
     expect(find.textContaining('Testo sull artista'), findsOneWidget);
     expect(find.text('Mostra tutto'), findsNothing, reason: 'short text: nothing to expand');
@@ -107,7 +107,7 @@ void main() {
   testWidgets('only the artist found: the song says there is no page, the artist is shown', (tester) async {
     final (h, _) = await open(tester, artistText: 'Testo sull artista');
     expect(find.text('Nessuna pagina dedicata a questo brano'), findsOneWidget);
-    expect(find.text('Sull\'artista'), findsOneWidget);
+    expect(find.text('Sull’artista'), findsOneWidget);
     expect(find.text('Sul brano'), findsNothing);
     await h.dispose(tester);
   });
@@ -120,7 +120,7 @@ void main() {
     await _settle(tester);
     expect(find.text('[it] The song is about a lady.'), findsOneWidget);
     expect(tr.calls.single, ['The song is about a lady.']);
-    expect(find.text('Mostra solo l\'originale'), findsOneWidget);
+    expect(find.text('Mostra solo l’originale'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('curiosity-translate')));
     await _settle(tester);
@@ -231,7 +231,7 @@ void main() {
       final (h, _) = await run(tester, wiki(song: false, artist: false));
       expect(find.byKey(const ValueKey('curiosity-no-song')), findsOneWidget);
       expect(find.byKey(const ValueKey('curiosity-no-artist')), findsOneWidget);
-      expect(find.text("Nessuna pagina sull'artista"), findsOneWidget);
+      expect(find.text("Nessuna pagina sull’artista"), findsOneWidget);
       expect(find.text('Cerca curiosità'), findsNothing);
       await h.dispose(tester);
     });
@@ -239,7 +239,7 @@ void main() {
     testWidgets('the song found, the artist not: the artist part says it is missing', (tester) async {
       final (h, _) = await run(tester, wiki(artist: false));
       expect(find.text('Sul brano'), findsOneWidget);
-      expect(find.text("Nessuna pagina sull'artista"), findsOneWidget);
+      expect(find.text("Nessuna pagina sull’artista"), findsOneWidget);
       await h.dispose(tester);
     });
 
@@ -249,7 +249,7 @@ void main() {
       final saved = (await tester.runAsync(() => h.db.select(h.db.tracks).getSingle()))!;
       expect(saved.curiosities, isNotNull);
       expect(saved.id, track.id);
-      expect(find.text("Nessuna pagina sull'artista"), findsNothing);
+      expect(find.text("Nessuna pagina sull’artista"), findsNothing);
       expect(find.text('Servizio non disponibile, riprova più tardi'), findsWidgets);
       await h.dispose(tester);
     });

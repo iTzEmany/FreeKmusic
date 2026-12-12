@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Shakira'), findsOneWidget);
     expect(find.text('Despacito'), findsNothing);
 
-    await tester.tap(find.text('Togli'));
+    await tester.tap(find.text('Rimuovi'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600)); // not settle: the snackbar ring animates until it closes
     expect(store.artistBlocked('shakira'), isFalse);
@@ -79,7 +79,7 @@ void main() {
 
   testWidgets('Togli and Annulla on a song put the block back', (tester) async {
     final store = await open(tester);
-    await tester.tap(find.text('Togli'));
+    await tester.tap(find.text('Rimuovi'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600)); // not settle: the snackbar ring animates until it closes
     expect(store.trackBlocked('v1'), isFalse);
@@ -122,7 +122,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final store = await open(tester);
     expect(
-      find.bySemanticsLabel('Togli «Despacito» dai non mi piace'),
+      find.bySemanticsLabel('Rimuovi «Despacito» dai non mi piace'),
       findsOneWidget,
     );
     handle.dispose();

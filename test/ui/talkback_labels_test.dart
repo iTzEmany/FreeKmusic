@@ -282,7 +282,7 @@ void main() {
       expect(send.label, contains('Continua su Pc'));
       expect(send.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       final off = tester.getSemantics(find.widgetWithText(ListTile, 'Tablet'));
-      expect(off.label, contains("Aggiorna l'app per continuare qui"));
+      expect(off.label, contains("Aggiorna l’app per continuare qui"));
       expect(off.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       await h.dispose(tester);
     },
@@ -389,7 +389,7 @@ void main() {
         expect(n.getSemanticsData().hasAction(SemanticsAction.tap), isTrue, reason: l);
         expect(n.flagsCollection.isChecked, isNot(Tristate.none), reason: l);
       }
-      expect(find.semantics.byValue(RegExp("^Spazio per l'Offline: ")), findsOneWidget);
+      expect(find.semantics.byValue(RegExp("^Spazio per l’Offline: ")), findsOneWidget);
       final now = tester.getSemantics(find.bySemanticsLabel('Scarica ora'));
       expect(now.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       final clear = tester.getSemantics(find.bySemanticsLabel('Svuota'));

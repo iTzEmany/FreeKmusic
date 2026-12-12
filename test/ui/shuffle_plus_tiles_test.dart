@@ -44,7 +44,7 @@ void main() {
       });
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('In pausa: rete a consumo'), findsOneWidget);
+      expect(find.text('In pausa: dati mobili'), findsOneWidget);
       await h.dispose(tester);
     },
   );

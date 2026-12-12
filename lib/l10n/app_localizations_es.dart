@@ -744,7 +744,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareErrNotCodecore => 'No es un dispositivo FreeKmusic';
 
   @override
-  String get shareErrFailed => 'Transferencia fallida';
+  String get shareErrFailed =>
+      'La transferencia ha fallado. Revisa la conexión e inténtalo de nuevo.';
 
   @override
   String get shareNoNetwork => 'No se encontró red local';
@@ -1620,8 +1621,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get csvImportGo => 'Importar';
 
   @override
-  String get csvImportStarted =>
-      'Importación iniciada: síguela en el Centro de actividad';
+  String get csvImportStarted => 'Importación iniciada: síguela en Actividad';
 
   @override
   String activityImport(String name, int done, int total) {
@@ -2420,7 +2420,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Puede ralentizar los teléfonos menos potentes';
 
   @override
-  String get bgImageFailed => 'No se pudo usar la imagen';
+  String get bgImageFailed => 'No se pudo usar la imagen. Elige otra.';
 
   @override
   String themeCopyName(String name) {
@@ -2696,17 +2696,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'El historial está desactivado: actívalo en Ajustes, Reproducción.';
 
   @override
-  String get historyClear => 'Borrar historial';
+  String get historyClear => 'Vaciar historial';
 
   @override
-  String get historyClearTitle => '¿Borrar el historial?';
+  String get historyClearTitle => '¿Vaciar el historial?';
 
   @override
   String get historyClearBody =>
-      'Solo se borra la lista de reproducciones: los contadores, los favoritos y las listas se quedan como están.';
+      'Solo se vacía la lista de reproducciones: los contadores, los favoritos y las listas se quedan como están.';
 
   @override
-  String get historyCleared => 'Historial borrado';
+  String get historyCleared => 'Historial vaciado';
 
   @override
   String get settingsRecordHistory => 'Guardar el historial de escucha';
@@ -2951,7 +2951,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get duplicatesDeleteListBody =>
-      'Se borrarán del dispositivo y no se pueden recuperar. Las canciones que conservas se quedan donde están.';
+      'Se eliminarán del dispositivo y no se pueden recuperar. Las canciones que conservas se quedan donde están.';
 
   @override
   String get duplicatesDeleteContinue => 'Continuar';
@@ -3489,7 +3489,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trustedMineHint =>
-      'Las eliminaciones de listas, favoritos y canciones guardadas viajan solo entre mis dispositivos. Los archivos del disco nunca se borran.';
+      'Las eliminaciones de listas, favoritos y canciones guardadas viajan solo entre mis dispositivos. Los archivos del disco nunca se eliminan.';
 
   @override
   String get trustedRevoke => 'Revocar';
@@ -3565,7 +3565,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String updateMeteredAsk(int size) {
-    return 'Estás en una red de datos limitados. El archivo pesa $size MB: ¿descargarlo?';
+    return 'Estás usando datos móviles. El archivo pesa $size MB: ¿descargarlo?';
   }
 
   @override
@@ -3583,14 +3583,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateCorruptBody =>
-      'El archivo descargado no coincide con el de la Release y se ha borrado.';
+      'El archivo descargado no coincide con el de la Release y se ha eliminado.';
 
   @override
   String get updateSignatureTitle => 'Firma no válida';
 
   @override
   String get updateSignatureBody =>
-      'El archivo descargado no tiene una firma válida de FreeKmusic: no se ha instalado y se ha borrado.';
+      'El archivo descargado no tiene una firma válida de FreeKmusic: no se ha instalado y se ha eliminado.';
 
   @override
   String get updateDifferentSignerTitle => 'Firma distinta';
@@ -3630,7 +3630,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupSaved => 'Copia guardada';
 
   @override
-  String get backupFailed => 'La copia ha fallado';
+  String get backupFailed =>
+      'La copia ha fallado. Inténtalo de nuevo o revisa el espacio libre.';
 
   @override
   String get restoreTitle => 'Restaurar desde copia';
@@ -3648,7 +3649,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get restoreMergeHint =>
-      'Añade favoritos, listas, letras y ediciones a las canciones que encuentra. No borra nada.';
+      'Añade favoritos, listas, letras y ediciones a las canciones que encuentra. No elimina nada.';
 
   @override
   String get restoreReplaceConfirmTitle => '¿Sustituir toda la biblioteca?';
@@ -3755,7 +3756,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get restoreCopyList => 'Copiar lista';
 
   @override
-  String get restoreFailed => 'La restauración ha fallado';
+  String get restoreFailed =>
+      'La restauración ha fallado. Prueba con otra copia.';
 
   @override
   String get exportAllPlaylists => 'Exportar todas las listas';
@@ -3827,7 +3829,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pairExpired => 'La solicitud caducó: inténtalo de nuevo.';
 
   @override
-  String get pairFailed => 'El emparejamiento ha fallado.';
+  String get pairFailed =>
+      'El emparejamiento ha fallado. Revisa la conexión e inténtalo de nuevo.';
 
   @override
   String get syncDevice => 'Sincronizar listas';
@@ -3837,7 +3840,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'El dispositivo no está visible en la red local.';
 
   @override
-  String get syncFailed => 'La sincronización ha fallado.';
+  String get syncFailed => 'La sincronización ha fallado. Inténtalo de nuevo.';
 
   @override
   String syncAsked(int count) {
@@ -3887,7 +3890,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Modelo no descargado. Revisa la conexión y el espacio.';
 
   @override
-  String get translateFailed => 'No se pudo traducir.';
+  String get translateFailed =>
+      'No se pudo traducir. Revisa la conexión e inténtalo de nuevo.';
 
   @override
   String get translateSameLanguage => 'La letra ya está en este idioma.';
@@ -4053,7 +4057,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteTrackBody =>
-      'El archivo se borra del dispositivo y la canción desaparece de la biblioteca, las listas, los favoritos y el historial. No se puede deshacer.';
+      'El archivo se elimina del dispositivo y la canción desaparece de la biblioteca, las listas, los favoritos y el historial. No se puede deshacer.';
 
   @override
   String deleteTracksTitle(int count) {
@@ -4068,7 +4072,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteTracksBody =>
-      'Los archivos se borran del dispositivo y las canciones desaparecen de la biblioteca, las listas, los favoritos y el historial. No se puede deshacer.';
+      'Los archivos se eliminan del dispositivo y las canciones desaparecen de la biblioteca, las listas, los favoritos y el historial. No se puede deshacer.';
 
   @override
   String get deleteConfirm => 'Eliminar';
@@ -4209,7 +4213,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryNeverPlayedHint =>
-      'Canciones sin una sola reproducción. Selecciona algunas para borrarlas del dispositivo.';
+      'Canciones sin una sola reproducción. Selecciona algunas para eliminarlas del dispositivo.';
 
   @override
   String get memoryNeverPlayedNone => 'Has escuchado toda tu música';
@@ -4258,7 +4262,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get memoryClearFailed => 'No se pudo vaciar la caché';
+  String get memoryClearFailed =>
+      'No se pudo vaciar la caché. Inténtalo de nuevo.';
 
   @override
   String get memoryOfMusic => 'de música';
@@ -4510,7 +4515,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shufflePlusBlockNoTool => 'yt-dlp no disponible';
 
   @override
-  String get shufflePlusBlockMetered => 'En pausa: red de pago por uso';
+  String get shufflePlusBlockMetered => 'En pausa: datos móviles';
 
   @override
   String get shufflePlusBlockStopped =>
@@ -5185,7 +5190,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String exportifySyncDone(int n) {
-    return '$n listas sincronizándose: sigue el avance en el Centro de actividad';
+    return '$n listas sincronizándose: sigue el avance en Actividad';
   }
 
   @override
@@ -5205,7 +5210,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Con «Export All» obtienes un ZIP con todas tus listas: elígelo aquí y sincronízalas juntas.';
 
   @override
-  String get exportifySyncFailed => 'Error al sincronizar';
+  String get exportifySyncFailed =>
+      'La sincronización ha fallado. Revisa el ZIP e inténtalo de nuevo.';
 
   @override
   String get exportifySyncEntryFailed => 'No se puede leer esta lista';
@@ -5275,7 +5281,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay espacio suficiente para descargar la canción';
 
   @override
-  String get promoteFailed => 'No se pudo mover la canción';
+  String get promoteFailed =>
+      'No se pudo mover la canción. Inténtalo de nuevo.';
 
   @override
   String get creditsDetails => 'Créditos y detalles';
@@ -5577,7 +5584,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get speakerContinueOnPhoneLabel =>
-      'Seguir en el teléfono: la Jam suena por el altavoz de este teléfono, sin la caja';
+      'Continuar en el teléfono: la Jam suena por el altavoz de este teléfono, sin la caja';
 
   @override
   String get speakerOfferTitle => '¿Reproducir la Jam en tu altavoz?';
@@ -5747,7 +5754,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logRevert => 'Restaurar';
 
   @override
-  String get recogActionFailed => 'La acción falló';
+  String get recogActionFailed => 'La acción falló. Inténtalo de nuevo.';
 
   @override
   String get logRevertFailed => 'No se pudo restaurar esta corrección';
@@ -5930,8 +5937,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get genreMixOffJam => 'Sugerencias desactivadas: Jam en curso';
 
   @override
-  String get genreMixOffMetered =>
-      'Sugerencias desactivadas: red de pago por uso';
+  String get genreMixOffMetered => 'Sugerencias desactivadas: datos móviles';
 
   @override
   String get genreMixOffOffline => 'Sugerencias desactivadas: sin red';
@@ -6343,7 +6349,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get logClearBody =>
-      'Se borran todas las entradas y se quitan de la lista las descargas terminadas. Después ya no podrás restaurar las correcciones. Tus canciones se quedan donde están.';
+      'Se eliminan todas las entradas y se quitan de la lista las descargas terminadas. Después ya no podrás restaurar las correcciones. Tus canciones se quedan donde están.';
 
   @override
   String logHowResume(String button) {
@@ -6492,10 +6498,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smartRestart => 'Empezar de nuevo con filtros';
 
   @override
-  String get smartRestarted => 'Regla borrada';
+  String get smartRestarted => 'Regla eliminada';
 
   @override
-  String get smartCountError => 'Recuento no disponible';
+  String get smartCountError => 'Recuento no disponible. Revisa las reglas.';
 
   @override
   String artistMergedNote(int count) {
@@ -6777,8 +6783,8 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Tienes $count episodios descargados. ¿Quieres conservarlos o borrarlos?',
-      one: 'Tienes 1 episodio descargado. ¿Quieres conservarlo o borrarlo?',
+          'Tienes $count episodios descargados. ¿Quieres conservarlos o eliminarlos?',
+      one: 'Tienes 1 episodio descargado. ¿Quieres conservarlo o eliminarlo?',
     );
     return '$_temp0';
   }
@@ -6787,7 +6793,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get podcastKeepDownloads => 'Conservar';
 
   @override
-  String get podcastDeleteDownloads => 'Borrar';
+  String get podcastDeleteDownloads => 'Eliminar';
 
   @override
   String get lyricsWrite => 'Escribir o pegar';
@@ -7612,7 +7618,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get freeSpaceIntro =>
-      'Estas canciones pasan a streaming: se borra el archivo, quedan favoritos, listas y reproducciones.';
+      'Estas canciones pasan a streaming: se elimina el archivo, quedan favoritos, listas y reproducciones.';
 
   @override
   String get freeSpaceStale => 'Sin escuchar desde hace 90 días';
@@ -7645,8 +7651,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n canciones pasan a streaming y se borran sus archivos.',
-      one: '1 canción pasa a streaming y se borra su archivo.',
+      other: '$n canciones pasan a streaming y se eliminan sus archivos.',
+      one: '1 canción pasa a streaming y se elimina su archivo.',
     );
     return '$_temp0';
   }
@@ -7854,7 +7860,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$n canciones',
       one: '1 canción',
     );
-    return 'Estás en una red de uso medido. $_temp0, unos $mb MB: ¿descargar?';
+    return 'Estás usando datos móviles. $_temp0, unos $mb MB: ¿descargar?';
   }
 
   @override
@@ -7929,7 +7935,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String modelsDownloadMeteredBody(String size) {
-    return 'Estás en una red de datos limitados. Se descargarán unos $size: ¿continuar?';
+    return 'Estás usando datos móviles. Se descargarán unos $size: ¿continuar?';
   }
 
   @override
@@ -7942,12 +7948,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String modelsDownloadFailed(String name) {
-    return 'Descarga fallida: $name';
+    return 'Descarga fallida: $name. Revisa la conexión e inténtalo de nuevo.';
   }
 
   @override
   String modelsDeleteFailed(String name) {
-    return 'No se pudo eliminar: $name';
+    return 'No se pudo eliminar: $name. Inténtalo de nuevo.';
   }
 
   @override
@@ -8097,7 +8103,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syncRemovalNote =>
-      'Algunos elementos se quitarán de la biblioteca de este dispositivo. Los archivos nunca se borran.';
+      'Algunos elementos se quitarán de la biblioteca de este dispositivo. Los archivos nunca se eliminan.';
 
   @override
   String syncApplyRemoving(int count) {
@@ -8481,16 +8487,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get continueSection => 'Seguir';
+  String get continueSection => 'Continuar';
 
   @override
   String continueOn(String name) {
-    return 'Seguir en $name';
+    return 'Continuar en $name';
   }
 
   @override
   String continueFrom(String name) {
-    return 'Seguir aquí desde $name';
+    return 'Continuar aquí desde $name';
   }
 
   @override
@@ -8505,10 +8511,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get continueUnreachable => 'no accesible';
 
   @override
-  String get continueOutdated => 'Actualiza la app para seguir aquí';
+  String get continueOutdated => 'Actualiza la app para continuar aquí';
 
   @override
-  String get continueJamNote => 'Sal de la Jam para seguir en otro sitio';
+  String get continueJamNote => 'Sal de la Jam para continuar en otro sitio';
 
   @override
   String continueListeningOn(String name) {
@@ -8517,17 +8523,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String continueListeningResume(String name) {
-    return 'Escuchando en $name: Reanudar aquí';
+    return 'Escuchando en $name: Continuar aquí';
   }
 
   @override
   String continueResumeTrack(String track) {
-    return 'Reanudar aquí: $track';
+    return 'Continuar aquí: $track';
   }
 
   @override
   String continueArrived(String name) {
-    return 'Siguiendo desde $name';
+    return 'Continuando desde $name';
   }
 
   @override
@@ -8543,12 +8549,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String continueArrivedSkipped(String name, String skipped) {
-    return 'Siguiendo desde $name, $skipped';
+    return 'Continuando desde $name, $skipped';
   }
 
   @override
   String continueDone(String name) {
-    return 'Seguir en $name: hecho';
+    return 'Continuar en $name: hecho';
   }
 
   @override
@@ -8571,7 +8577,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String continueFailOutdated(String name) {
-    return 'Actualiza la app en $name para seguir';
+    return 'Actualiza la app en $name para continuar';
   }
 
   @override
@@ -8683,7 +8689,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get offlineAutoSub =>
-      'Descarga solo las canciones de las listas elegidas, en una red sin tarifa por uso';
+      'Descarga solo las canciones de las listas elegidas, sin datos móviles';
 
   @override
   String get offlineBatteryNotice =>
@@ -8834,7 +8840,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get betterErrDeleteRefused =>
-      'El sistema rechazó borrar el archivo antiguo: la canción no ha cambiado.';
+      'El sistema rechazó eliminar el archivo antiguo: la canción no ha cambiado.';
 
   @override
   String get betterErrIo => 'Error de archivo: la canción no ha cambiado.';
@@ -8880,7 +8886,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trashRestored => 'Archivo restaurado.';
 
   @override
-  String get trashRestoreFailed => 'No se pudo restaurar.';
+  String get trashRestoreFailed =>
+      'La restauración ha fallado. Inténtalo de nuevo.';
 
   @override
   String get healthBetterVersion => 'Mejor versión';
@@ -8959,7 +8966,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moveOfferBody =>
-      'Trae aquí tu biblioteca, listas, pódcasts y archivos de audio del móvil o PC antiguo. Basta la misma red Wi-Fi.';
+      'Trae aquí tu biblioteca, listas, pódcasts y archivos de audio del móvil u ordenador antiguo. Basta la misma red Wi-Fi.';
 
   @override
   String get moveOfferNote =>
@@ -9041,13 +9048,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moveReplaceHint =>
-      'El nuevo queda igual que el antiguo. Lo que hay ahora se borra y la app se reinicia.';
+      'El nuevo queda igual que el antiguo. Lo que hay ahora se elimina y la app se reinicia.';
 
   @override
   String get moveMerge => 'Combinar';
 
   @override
-  String get moveMergeHint => 'Se añade lo que falta, sin borrar nada.';
+  String get moveMergeHint => 'Se añade lo que falta, sin eliminar nada.';
 
   @override
   String get moveCopying => 'Copiando los archivos de audio';

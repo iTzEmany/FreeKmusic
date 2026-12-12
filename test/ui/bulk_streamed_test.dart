@@ -75,7 +75,7 @@ void main() {
       t.isFavorite,
   ];
 
-  testWidgets('mixed pick: favourites reach all four, then «Togli» takes them off (R-302, R-306)', (tester) async {
+  testWidgets('mixed pick: favourites reach all four, then «Rimuovi» takes them off (R-302, R-306)', (tester) async {
     await open(tester);
     await act(tester, 'Aggiungi ai preferiti');
     expect(await favs(tester), [true, true, true, true]);
@@ -86,7 +86,7 @@ void main() {
     picked = (await tester.runAsync(() => TrackRepository(h.db).getByIds([for (final t in picked) t.id])))!;
     await tester.tap(find.text('open'));
     await tester.pump();
-    await act(tester, 'Togli dai preferiti');
+    await act(tester, 'Rimuovi dai preferiti');
     expect(await favs(tester), [false, false, false, false]);
     await h.dispose(tester);
   });

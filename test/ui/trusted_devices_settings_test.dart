@@ -203,7 +203,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tema'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Applica e togli 1 elemento'));
+      await tester.tap(find.text('Applica e rimuovi 1 elemento'));
       await tester.pump();
       await tester.pump(
         const Duration(milliseconds: 500),

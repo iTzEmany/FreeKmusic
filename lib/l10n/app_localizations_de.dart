@@ -491,7 +491,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get autoLyricsHint => 'Songtexte von LRCLIB für neue Titel laden';
 
   @override
-  String get settingsAbout => 'Info';
+  String get settingsAbout => 'Informationen';
 
   @override
   String appVersion(String version) {
@@ -744,7 +744,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shareErrNotCodecore => 'Kein FreeKmusic-Gerät';
 
   @override
-  String get shareErrFailed => 'Übertragung fehlgeschlagen';
+  String get shareErrFailed =>
+      'Übertragung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get shareNoNetwork => 'Kein lokales Netzwerk gefunden';
@@ -1063,10 +1064,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadFailed => 'Die Daten konnten nicht geladen werden.';
 
   @override
-  String get artistLoadingSongs => 'Songs werden geladen…';
+  String get artistLoadingSongs => 'Titel werden geladen…';
 
   @override
-  String get artistTopMissing => 'Top-Songs nicht verfügbar';
+  String get artistTopMissing => 'Top-Titel nicht verfügbar';
 
   @override
   String get navHome => 'Start';
@@ -1619,8 +1620,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvImportGo => 'Importieren';
 
   @override
-  String get csvImportStarted =>
-      'Import gestartet: im Aktivitätscenter verfolgen';
+  String get csvImportStarted => 'Import gestartet: in der Aktivität verfolgen';
 
   @override
   String activityImport(String name, int done, int total) {
@@ -2421,7 +2421,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get blurredChromeHint => 'Kann auf schwächeren Handys bremsen';
 
   @override
-  String get bgImageFailed => 'Das Bild konnte nicht verwendet werden';
+  String get bgImageFailed =>
+      'Das Bild konnte nicht verwendet werden. Wähle ein anderes.';
 
   @override
   String themeCopyName(String name) {
@@ -2696,17 +2697,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe ein.';
 
   @override
-  String get historyClear => 'Verlauf löschen';
+  String get historyClear => 'Verlauf leeren';
 
   @override
-  String get historyClearTitle => 'Verlauf löschen?';
+  String get historyClearTitle => 'Verlauf leeren?';
 
   @override
   String get historyClearBody =>
-      'Gelöscht wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.';
+      'Geleert wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.';
 
   @override
-  String get historyCleared => 'Verlauf gelöscht';
+  String get historyCleared => 'Verlauf geleert';
 
   @override
   String get settingsRecordHistory => 'Hörverlauf speichern';
@@ -3568,7 +3569,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String updateMeteredAsk(int size) {
-    return 'Du bist in einem Netz mit Datenlimit. Die Datei ist $size MB groß: herunterladen?';
+    return 'Du nutzt mobile Daten. Die Datei ist $size MB groß: herunterladen?';
   }
 
   @override
@@ -3634,7 +3635,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupSaved => 'Backup gespeichert';
 
   @override
-  String get backupFailed => 'Backup fehlgeschlagen';
+  String get backupFailed =>
+      'Backup fehlgeschlagen. Versuche es erneut oder prüfe den freien Speicher.';
 
   @override
   String get restoreTitle => 'Aus Backup wiederherstellen';
@@ -3759,7 +3761,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restoreCopyList => 'Liste kopieren';
 
   @override
-  String get restoreFailed => 'Wiederherstellung fehlgeschlagen';
+  String get restoreFailed =>
+      'Wiederherstellung fehlgeschlagen. Versuche es mit einem anderen Backup.';
 
   @override
   String get exportAllPlaylists => 'Alle Playlists exportieren';
@@ -3831,7 +3834,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pairExpired => 'Die Anfrage ist abgelaufen: versuche es erneut.';
 
   @override
-  String get pairFailed => 'Kopplung fehlgeschlagen.';
+  String get pairFailed =>
+      'Kopplung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get syncDevice => 'Playlists abgleichen';
@@ -3841,7 +3845,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Gerät ist im lokalen Netzwerk nicht sichtbar.';
 
   @override
-  String get syncFailed => 'Abgleich fehlgeschlagen.';
+  String get syncFailed => 'Abgleich fehlgeschlagen. Versuche es erneut.';
 
   @override
   String syncAsked(int count) {
@@ -3891,7 +3895,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Modell nicht geladen. Prüfe Verbindung und Speicherplatz.';
 
   @override
-  String get translateFailed => 'Übersetzung fehlgeschlagen.';
+  String get translateFailed =>
+      'Übersetzung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get translateSameLanguage => 'Der Text ist bereits in dieser Sprache.';
@@ -4265,7 +4270,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get memoryClearFailed => 'Cache konnte nicht geleert werden';
+  String get memoryClearFailed =>
+      'Cache konnte nicht geleert werden. Versuche es erneut.';
 
   @override
   String get memoryOfMusic => 'Musik';
@@ -4332,7 +4338,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ytmSearchSongsOf(String name) {
-    return 'Songs von $name suchen';
+    return 'Titel von $name suchen';
   }
 
   @override
@@ -4515,7 +4521,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shufflePlusBlockNoTool => 'yt-dlp nicht verfügbar';
 
   @override
-  String get shufflePlusBlockMetered => 'Pausiert: getaktetes Netz';
+  String get shufflePlusBlockMetered => 'Pausiert: mobile Daten';
 
   @override
   String get shufflePlusBlockStopped =>
@@ -5193,7 +5199,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String exportifySyncDone(int n) {
-    return '$n Playlists werden synchronisiert: im Aktivitätszentrum verfolgen';
+    return '$n Playlists werden synchronisiert: in der Aktivität verfolgen';
   }
 
   @override
@@ -5213,7 +5219,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mit «Export All» erhältst du eine ZIP-Datei mit allen Playlists: wähle sie hier und synchronisiere alle zusammen.';
 
   @override
-  String get exportifySyncFailed => 'Synchronisierung fehlgeschlagen';
+  String get exportifySyncFailed =>
+      'Abgleich fehlgeschlagen. Prüfe die ZIP-Datei und versuche es erneut.';
 
   @override
   String get exportifySyncEntryFailed =>
@@ -5284,7 +5291,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get promoteNoSpace => 'Nicht genug Speicherplatz für den Download';
 
   @override
-  String get promoteFailed => 'Titel konnte nicht verschoben werden';
+  String get promoteFailed =>
+      'Titel konnte nicht verschoben werden. Versuche es erneut.';
 
   @override
   String get creditsDetails => 'Credits und Details';
@@ -5757,7 +5765,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logRevert => 'Wiederherstellen';
 
   @override
-  String get recogActionFailed => 'Aktion fehlgeschlagen';
+  String get recogActionFailed => 'Aktion fehlgeschlagen. Versuche es erneut.';
 
   @override
   String get logRevertFailed =>
@@ -5941,7 +5949,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get genreMixOffJam => 'Vorschläge aus: Jam läuft';
 
   @override
-  String get genreMixOffMetered => 'Vorschläge aus: getaktetes Netz';
+  String get genreMixOffMetered => 'Vorschläge aus: mobile Daten';
 
   @override
   String get genreMixOffOffline => 'Vorschläge aus: kein Netz';
@@ -6502,7 +6510,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get smartRestarted => 'Regel geleert';
 
   @override
-  String get smartCountError => 'Anzahl nicht verfügbar';
+  String get smartCountError => 'Anzahl nicht verfügbar. Prüfe die Regeln.';
 
   @override
   String artistMergedNote(int count) {
@@ -7863,7 +7871,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$n Titel',
       one: '1 Titel',
     );
-    return 'Du bist in einem getakteten Netz. $_temp0, etwa $mb MB: herunterladen?';
+    return 'Du nutzt mobile Daten. $_temp0, etwa $mb MB: herunterladen?';
   }
 
   @override
@@ -7938,7 +7946,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String modelsDownloadMeteredBody(String size) {
-    return 'Du bist in einem getakteten Netz. Es werden etwa $size geladen: fortfahren?';
+    return 'Du nutzt mobile Daten. Es werden etwa $size geladen: fortfahren?';
   }
 
   @override
@@ -7951,12 +7959,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String modelsDownloadFailed(String name) {
-    return 'Download fehlgeschlagen: $name';
+    return 'Download fehlgeschlagen: $name. Prüfe die Verbindung und versuche es erneut.';
   }
 
   @override
   String modelsDeleteFailed(String name) {
-    return 'Löschen nicht möglich: $name';
+    return 'Löschen nicht möglich: $name. Versuche es erneut.';
   }
 
   @override
@@ -8411,7 +8419,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Titel konnten nicht zu einer Playlist hinzugefügt werden';
 
   @override
-  String get smartMixSwitch => 'Ähnliche Songs hinzufügen, die du nicht hast';
+  String get smartMixSwitch => 'Ähnliche Titel hinzufügen, die du nicht hast';
 
   @override
   String get offerNothingToSend => 'Keiner dieser Titel kann gesendet werden';
@@ -8692,7 +8700,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offlineAutoSub =>
-      'Lädt die Titel der gewählten Listen selbst herunter, in einem Netz ohne Datenlimit';
+      'Lädt die Titel der gewählten Listen selbst herunter, ohne mobile Daten';
 
   @override
   String get offlineBatteryNotice =>
@@ -8891,7 +8899,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trashRestored => 'Datei wiederhergestellt.';
 
   @override
-  String get trashRestoreFailed => 'Wiederherstellung fehlgeschlagen.';
+  String get trashRestoreFailed =>
+      'Wiederherstellung fehlgeschlagen. Versuche es erneut.';
 
   @override
   String get healthBetterVersion => 'Bessere Version';
@@ -8971,7 +8980,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveOfferBody =>
-      'Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder PC hierher. Dasselbe WLAN genügt.';
+      'Hol Bibliothek, Playlists, Podcasts und Audiodateien vom alten Handy oder Computer hierher. Dasselbe WLAN genügt.';
 
   @override
   String get moveOfferNote =>

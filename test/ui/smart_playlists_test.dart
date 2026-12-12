@@ -647,7 +647,7 @@ void main() {
       await openEditor(tester, rules: 'preferiti', overrides: [
         liveRuleCountProvider.overrideWith((ref, a) async => throw StateError('boom')),
       ]);
-      expect(find.text('Conteggio non disponibile'), findsOneWidget);
+      expect(find.text('Conteggio non disponibile. Controlla le regole.'), findsOneWidget);
       await h.dispose(tester);
     });
 

@@ -49,13 +49,13 @@ void main() {
   }
 
   testWidgets(
-    '«Segui» follows the artist, runs its first check and turns into «Segui già»',
+    '«Segui» follows the artist, runs its first check and turns into «Già seguito»',
     (tester) async {
       await open(tester, const Scaffold(body: FollowButton(artist: _queen)));
       expect(find.text('Segui'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('follow-button')));
       await _settle(tester);
-      expect(find.text('Segui già'), findsOneWidget);
+      expect(find.text('Già seguito'), findsOneWidget);
       expect((await rows(tester)).map((r) => r.ytmId), ['UCq']);
       expect(checks.asked, ['UCq']);
       await close(tester);
@@ -86,7 +86,7 @@ void main() {
     expect(find.text('Smettere di seguire Queen?'), findsOneWidget);
     await tester.tap(find.text('Annulla'));
     await _settle(tester);
-    expect(find.text('Segui già'), findsOneWidget);
+    expect(find.text('Già seguito'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('following-button')));
     await _settle(tester);

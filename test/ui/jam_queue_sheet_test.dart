@@ -136,7 +136,7 @@ void main() {
 
   testWidgets('host: la riga della modalità cambia la coda', (tester) async {
     final (fake, h) = await _open(tester, _state(host: true));
-    expect(find.text("Coda dell'host"), findsOneWidget);
+    expect(find.text("Coda dell’host"), findsOneWidget);
     await tester.tap(find.text('Coda insieme'));
     await tester.pump();
     expect(fake.sent.single.type, JamCommandType.setMode);
@@ -144,7 +144,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('ospite: la riga c\'è ma non si tocca', (tester) async {
+  testWidgets('ospite: la riga c’è ma non si tocca', (tester) async {
     final (fake, h) = await _open(tester, _state(host: false));
     expect(find.text('Coda insieme'), findsOneWidget);
     await tester.tap(find.text('Coda insieme'), warnIfMissed: false);
@@ -188,7 +188,7 @@ void main() {
       return (idx, h);
     }
 
-    testWidgets('brano online non in libreria: c\'è; entra in libreria a foglio aperto: sparisce',
+    testWidgets('brano online non in libreria: c’è; entra in libreria a foglio aperto: sparisce',
         (tester) async {
       final (idx, h) = await openMenu(tester, online);
       expect(find.text('Scarica sul dispositivo'), findsOneWidget);
@@ -202,7 +202,7 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('brano di libreria: non c\'è', (tester) async {
+    testWidgets('brano di libreria: non c’è', (tester) async {
       final (_, h) = await openMenu(tester, local);
       expect(find.text('Salta qui'), findsOneWidget);
       expect(find.text('Scarica sul dispositivo'), findsNothing);

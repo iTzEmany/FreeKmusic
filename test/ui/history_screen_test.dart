@@ -84,16 +84,16 @@ void main() {
   testWidgets('clearing asks first, empties the list and keeps the play counts', (tester) async {
     await open(tester);
     await tester.runAsync(() => h.db.customUpdate('UPDATE tracks SET play_count = 4'));
-    await tester.tap(find.byTooltip('Cancella cronologia'));
+    await tester.tap(find.byTooltip('Svuota cronologia'));
     await _settle(tester);
-    expect(find.text('Cancellare la cronologia?'), findsOneWidget);
+    expect(find.text('Svuotare la cronologia?'), findsOneWidget);
     await tester.tap(find.text('Annulla'));
     await _settle(tester);
     expect(find.text('Song 1'), findsOneWidget, reason: 'cancelled');
 
-    await tester.tap(find.byTooltip('Cancella cronologia'));
+    await tester.tap(find.byTooltip('Svuota cronologia'));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Cancella cronologia'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Svuota cronologia'));
     await _settle(tester);
     expect(find.text('Qui comparirà quello che ascolti.'), findsOneWidget);
     expect(find.byIcon(Icons.history_rounded), findsOneWidget);
@@ -101,7 +101,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Apri tutti i brani'));
     await _settle(tester);
     expect(find.byType(AllTracksScreen), findsOneWidget);
-    expect(find.text('Cronologia cancellata'), findsOneWidget);
+    expect(find.text('Cronologia svuotata'), findsOneWidget);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     expect(rows.map((t) => t.playCount), [4, 4, 4]);
     await h.dispose(tester);
