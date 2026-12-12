@@ -227,7 +227,9 @@ Dalle vecchie trappole (ora archiviate in `../storico/gotchas.md`):
 - Gradle vuole `JAVA_HOME` su jbr-17.
 - Prima di "correggere" un bug, cercarlo in `decisioni.md` (es. D-155).
 
-## Glossario
+## Termini del codice
+
+Il glossario dei testi dell'interfaccia sta in `ui-e-design.md` § Testi.
 
 | Termine | Significato |
 |---|---|
