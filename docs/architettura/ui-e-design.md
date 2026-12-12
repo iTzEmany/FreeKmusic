@@ -162,6 +162,25 @@ Larghezza massima 600 dp, scelta Bug/Idea senza icone, descrizione da 4 a 6 righ
 - Il riquadro del video karaoke è un nodo «Video karaoke», `button` solo quando il video è pronto (tocco: schermo intero; un altro tocco o Indietro: esce).
 - Il supporto TalkBack sta sempre nel codice; le verifiche sono automatiche (test e `uiautomator`), non prove a mano.
 
+### Testi
+**Qui sta il glossario**: le altre pagine rimandano a questa sezione. Lo fanno rispettare `test/l10n/glossary_test.dart` (varianti vietate), `typography_test.dart` (apostrofi, francese, inglese) e `error_shape_test.dart` (errori).
+
+| Regola | Dettaglio |
+|---|---|
+| Rimuovi | Fuori da una lista; l'oggetto resta altrove (D-878) |
+| Elimina | Sparisce per sempre, con conferma (D-878) |
+| Svuota | Un contenitore intero: coda, cache, registro, cronologia (D-878) |
+| Cancella | Solo per un campo di testo (D-878). Mai «Togli», «Pulisci registro» |
+| Continua qui | La ripresa su un altro dispositivo; mai «Riprendi qui» |
+| Informazioni | Titolo delle pagine e dei fogli di dettaglio |
+| computer | Mai «PC» né «LAN» nei testi (si dice «rete locale»); «dati mobili», non «rete a consumo» |
+| Già seguito | Stato di chi è già nei seguiti |
+| Shuffle+ | Resta il nome della funzione in tutte le lingue; il comando è «Casuale» |
+| Apostrofo | Sempre `’` tipografico, mai `'` (quello dritto è solo escape ICU accanto a `{` `}`) |
+| Francese | Spazio unificato (NBSP) prima di `;` `:` `!` `?` e dentro `« »` |
+| Inglese | «track», mai «song» (D-880) |
+| Errori | Ogni `*Failed`/`*Error` dà una causa o un'azione («Riprova», «Controlla la connessione»), solo se la schermata la offre; le etichette di stato sono in lista di eccezioni con motivo |
+
 ### Localizzazione
 **Tutto ciò che l'utente legge è nelle sei lingue, anche il nativo**: notifica multimediale, canali di notifica, widget e tile Android stanno in `strings.xml` (`values`, `values-en/de/es/fr/pt`) o arrivano da Dart già tradotti. Le stringhe native (canali, widget, tile) seguono la lingua del telefono, i pulsanti della notifica multimediale quella scelta nell'app (le risorse Android non seguono l'impostazione interna). I test qui sopra (chiavi morte, testo fisso, parità dei `strings.xml`) ne impediscono il ritorno. Parole inglesi nel testo italiano solo se sono termini dell'app (file, playlist, podcast, Jam, download, online, backup, log): per il resto si usa la parola italiana già usata altrove (es. «Casuale», non «shuffle»).
 
