@@ -46,7 +46,6 @@
       "Bash(pkg-config:*)",
       "Bash(pwd:*)",
       "Bash(rm:*)",
-      "Bash(scripts/sorveglia.sh:*)",
       "Bash(sed:*)",
       "Bash(sort:*)",
       "Bash(tail:*)",
