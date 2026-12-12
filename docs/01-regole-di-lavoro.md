@@ -1,9 +1,9 @@
 # Regole di lavoro (obbligatorie)
 
-Scritte per un agente che lavora a task piccoli e precisi. Seguile alla lettera.
+Scritte per un agente che lavora a task piccoli e precisi. Seguile alla lettera. Le regole di codice in una riga stanno in `CODING_STANDARDS.md`.
 
 ## 1. Metodo
-1. Lavora **un task per volta**, nell'ordine del documento di fase.
+1. Lavora **un task per volta**, nell'ordine del documento di fase. Il parallelismo lo regola `/pilot`: al massimo 3 task, a file disgiunti.
 2. Prima di scrivere codice, leggi i file che stai per modificare (se esistono).
 3. Fai solo ciò che il task chiede. Niente refactoring "già che ci sono", niente funzioni extra.
 4. A fine task esegui, in questo ordine:
@@ -20,7 +20,7 @@ Scritte per un agente che lavora a task piccoli e precisi. Seguile alla lettera.
 - Un test o `flutter analyze` continua a fallire dopo 2 tentativi diversi.
 
 ## 3. Pacchetti e API
-- Aggiungi pacchetti solo con `flutter pub add <nome>` (così la versione è compatibile). Solo quelli elencati nella fase.
+- L'elenco dei pacchetti è `pubspec.yaml`. Un pacchetto nuovo richiede una riga D-NN in `decisioni.md` e il via dell'utente; si aggiunge con `flutter pub add <nome>` (versione compatibile).
 - Non ricordare le API a memoria: se un nome di metodo/campo del pacchetto non compila, apri il
   sorgente in `~/.pub-cache/hosted/pub.dev/<pacchetto>-<versione>/lib` e usa quello vero.
 - Ogni pacchetto "fragile" sta dietro un'interfaccia nostra (es. `TagReader`, `AudioBackend`),
@@ -28,11 +28,11 @@ Scritte per un agente che lavora a task piccoli e precisi. Seguile alla lettera.
 
 ## 4. Stile del codice
 - Dart idiomatico, `flutter_lints` attivo, nessun warning ignorato.
-- File ≤ ~300 righe. Widget piccoli (≤ ~120 righe di `build`); estrai sotto-widget con nome.
+- File ≤ 600 righe e metodo `build` ≤ 150 righe, file generati esclusi (D-873). Lo impongono `scripts/guardie.sh` e `test/architecture/ratchet_test.dart` (nessuna eccezione: un file nuovo oltre soglia o uno esistente che cresce è rosso). Estrai sotto-widget con nome.
 - Classi immutabili dove possibile (`final`, `const`).
-- Nomi in inglese; testi visibili all'utente **sempre** da ARB (dalla fase 4) — prima della fase 4 in un file `lib/ui/strings_it.dart`.
+- Nomi in inglese; testi visibili all'utente **sempre** da ARB (`lib/l10n/`).
 - Commenti: solo il "perché", mai il "cosa". Niente blocchi commentati.
-- Niente `print`. Usa `AppLog.d/i/w/e` (definito in `lib/core/app_log.dart`, fase 0).
+- Niente `print`. Usa `AppLog.d/i/w/e` (definito in `lib/core/app_log.dart`).
 
 ## 5. Errori e asincronia
 - Mai `catch (_) {}` vuoto. Cattura l'eccezione, `AppLog.e(...)`, e restituisci/mostra un errore utile.
@@ -60,20 +60,23 @@ La UI non ha test obbligatori: basta `flutter analyze` + avvio manuale descritto
 ## 8. Prestazioni (non negoziabili)
 - Liste lunghe: `ListView.builder` / `SliverList` con `itemExtent` fisso. Mai `Column` con N figli.
 - Copertine: `Image.file(..., cacheWidth: <px logici × devicePixelRatio>)`; mai decodificare a piena risoluzione.
-- Ricerca: debounce 250 ms, query SQL (non filtrare 5000 elementi in memoria a ogni tasto).
+- Ricerca: debounce 250 ms (`kInputDebounce`, `lib/core/constants.dart`), query SQL (non filtrare 5000 elementi in memoria a ogni tasto).
 - Nessun `setState` globale per aggiornare la posizione di riproduzione: usa uno stream/provider dedicato
   e ricostruisci solo il widget slider.
 - Target: 10.000 brani, scroll fluido, avvio < 2 s con DB già popolato.
 
 ## 9. Sicurezza e privacy
 - Nessuna chiave API nel codice (le API usate sono pubbliche senza chiave).
-- Nessuna telemetria. Le richieste web partono **solo** da azioni dell'utente o da opzioni
-  di arricchimento esplicitamente attive (default: spente).
-- Niente server in ascolto, salvo la fase 6 (e solo mentre la schermata di condivisione è aperta, con PIN).
+- Nessuna telemetria. Le richieste web partono **solo** da un'azione dell'utente o da un lavoro di fondo con interruttore (default: spento).
+- Server in ascolto (elenco verificato nel codice; tutti su `0.0.0.0`, porta scelta dal sistema, solo rete locale):
+  - **Hub** (`OfferNode`, `lib/services/share/offer_node.dart`): HTTPS per ricezione, sincronizzazione e «Continua qui»; HTTP semplice solo per le versioni 1.9.0 (offerte, file, `/hello`). Parte con la schermata di condivisione aperta, con «ricevi dalla LAN» attivo o con un lavoro in corso; si ferma quando nessuno lo vuole più.
+  - **Jam locale**: rotte `/jam` sul server HTTP dell'hub, tenuto acceso solo a sessione aperta.
+  - **Collegamento manuale** (`LanServer`, `lan_server.dart`): HTTPS con PIN e HTTP per la 1.9.0; solo finché la condivisione è attiva, si ferma dopo 10 minuti di inattività.
+  - **Jam a distanza**: nessun server, client MQTT (`mqtt_link.dart`) verso un broker.
 
 ## 10. Cosa NON fare
 - Non riscrivere i tag in-place; non cancellare file musicali dell'utente senza doppia conferma
-  esplicita (unica via: pulizia duplicati, Fase 21).
+  esplicita (unica via: pulizia duplicati, in «Controllo libreria»).
 - Non usare `dart:html`, WebView, o plugin non supportati su Linux/Windows/Android.
-- Non copiare codice Python riga per riga: porta la **logica** da `04-specifiche-da-python.md`.
+- Non copiare codice Python riga per riga: porta la **logica**, non il testo.
 - Non creare documentazione extra non richiesta.
