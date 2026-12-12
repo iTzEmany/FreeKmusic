@@ -3845,8 +3845,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Gerät ist im lokalen Netzwerk nicht sichtbar.';
 
   @override
-  String get syncFailed =>
-      'Abgleich fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.';
+  String get syncFailed => 'Abgleich fehlgeschlagen. Versuche es erneut.';
 
   @override
   String syncAsked(int count) {

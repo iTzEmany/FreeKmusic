@@ -174,7 +174,7 @@ Piccoli miglioramenti che nascono dall'uso reale (34 brani, ~25 min su telefono,
 
 1. **Anteprima degli abbinamenti prima di scaricare**: tabella «riga del CSV → candidato scelto (canale, durata, punteggio)» con la possibilità di cambiare prima dell'avvio. Oggi si vede solo dopo.
 2. **Soglie regolabili** («sicuro» ≥ 0,80, «da verificare» ≥ 0,55) in Impostazioni avanzate, per chi preferisce più revisioni o meno.
-3. **Contatore e stima del tempo residuo** nella riga del Centro Attività (oggi solo `fatti/totali`).
+3. **Contatore e stima del tempo residuo** nella riga del Attività (oggi solo `fatti/totali`).
 4. **Importa in una cartella dedicata** per playlist (opzionale) e **nome file con numero d'ordine** per riprodurre la cartella nel giusto ordine anche fuori dall'app.
 5. **Saltare i brani già scaricati con altro nome** (confronto per `videoId` in `downloads.json` oltre che per titolo/artista) — è già usato come ripiego, ma non nell'anteprima.
 6. **Copertina dalla riga del CSV**: il CSV non ha immagini, ma `Album Name` + `ISRC` permettono una ricerca iTunes più precisa del solo titolo.

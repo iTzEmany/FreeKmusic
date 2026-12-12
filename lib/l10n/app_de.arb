@@ -2084,7 +2084,7 @@
   "pairFailed": "Kopplung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
   "syncDevice": "Playlists abgleichen",
   "syncUnreachable": "Das Gerät ist im lokalen Netzwerk nicht sichtbar.",
-  "syncFailed": "Abgleich fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+  "syncFailed": "Abgleich fehlgeschlagen. Versuche es erneut.",
   "syncAsked": "{count, plural, =0{Keiner der Titel ist auf dem anderen Gerät} one{Anfrage gesendet: 1 Titel unterwegs} other{Anfrage gesendet: {count} Titel unterwegs}}",
   "@syncAsked": {
     "placeholders": {

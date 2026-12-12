@@ -24,7 +24,7 @@ Priorità: **I** indispensabile · **U** utile · **R** rimandabile. Tutto vale 
 ### Selezione multipla dei brani in streaming (I-07)
 | ID | Requisito | Priorità | Criterio di accettazione | Fase |
 |---|---|---|---|---|
-| R-302 | Preferiti: «Aggiungi ai preferiti» o, se lo sono già tutti, «Togli dai preferiti»; il cuore compare anche nella barra rapida | I | Test: 3 brani in streaming senza cuore → tutti col cuore; tutti col cuore → voce «Togli» e cuori tolti; test widget: icona nella barra | 173 |
+| R-302 | Preferiti: «Aggiungi ai preferiti» o, se lo sono già tutti, «Rimuovi dai preferiti»; il cuore compare anche nella barra rapida | I | Test: 3 brani in streaming senza cuore → tutti col cuore; tutti col cuore → voce «Togli» e cuori tolti; test widget: icona nella barra | 173 |
 | R-303 | Condividi come elenco di brani (`shareTracks`, come la condivisione di una playlist) | I | Test: selezione di 3 → una condivisione con i 3 brani nell'ordine della lista | 173 |
 | R-304 | Aggiungi a una playlist (foglio «Aggiungi» di oggi) | I | Test: 3 brani → in fondo alla playlist scelta, nell'ordine della lista | 173 |
 | R-305 | Metti in coda (dopo il brano corrente e in fondo, come per i brani locali) | I | Test: 3 brani → in coda nell'ordine della lista, nel blocco «in coda» | 173 |

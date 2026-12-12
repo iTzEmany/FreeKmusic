@@ -3825,7 +3825,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The device is not visible on the local network.';
 
   @override
-  String get syncFailed => 'Sync failed. Check the connection and try again.';
+  String get syncFailed => 'Sync failed. Try again.';
 
   @override
   String syncAsked(int count) {
@@ -8473,12 +8473,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String continueListeningResume(String name) {
-    return 'Listening on $name: Resume here';
+    return 'Listening on $name: Continue here';
   }
 
   @override
   String continueResumeTrack(String track) {
-    return 'Resume here: $track';
+    return 'Continue here: $track';
   }
 
   @override

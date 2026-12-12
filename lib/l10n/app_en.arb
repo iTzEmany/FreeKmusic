@@ -2084,7 +2084,7 @@
   "pairFailed": "Pairing failed. Check the connection and try again.",
   "syncDevice": "Sync playlists",
   "syncUnreachable": "The device is not visible on the local network.",
-  "syncFailed": "Sync failed. Check the connection and try again.",
+  "syncFailed": "Sync failed. Try again.",
   "syncAsked": "{count, plural, =0{None of the tracks is on the other device} one{Request sent: 1 track on its way} other{Request sent: {count} tracks on their way}}",
   "@syncAsked": {
     "placeholders": {
@@ -4170,7 +4170,7 @@
       }
     }
   },
-  "continueListeningResume": "Listening on {name}: Resume here",
+  "continueListeningResume": "Listening on {name}: Continue here",
   "@continueListeningResume": {
     "placeholders": {
       "name": {
@@ -4178,7 +4178,7 @@
       }
     }
   },
-  "continueResumeTrack": "Resume here: {track}",
+  "continueResumeTrack": "Continue here: {track}",
   "@continueResumeTrack": {
     "placeholders": {
       "track": {

@@ -3866,8 +3866,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’appareil n’est pas visible sur le réseau local.';
 
   @override
-  String get syncFailed =>
-      'Échec de la synchronisation. Vérifiez la connexion et réessayez.';
+  String get syncFailed => 'Échec de la synchronisation. Réessayez.';
 
   @override
   String syncAsked(int count) {

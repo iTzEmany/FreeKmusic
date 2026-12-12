@@ -3834,8 +3834,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get syncUnreachable => 'O dispositivo não está visível na rede local.';
 
   @override
-  String get syncFailed =>
-      'Falha na sincronização. Verifique a ligação e tente novamente.';
+  String get syncFailed => 'Falha na sincronização. Tente novamente.';
 
   @override
   String syncAsked(int count) {

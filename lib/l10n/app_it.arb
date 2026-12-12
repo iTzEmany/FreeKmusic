@@ -1526,7 +1526,7 @@
       }
     }
   },
-  "favoritesRemoved": "{count, plural, one{1 brano tolto dai preferiti} other{{count} brani tolti dai preferiti}}",
+  "favoritesRemoved": "{count, plural, one{1 brano rimosso dai preferiti} other{{count} brani rimossi dai preferiti}}",
   "@favoritesRemoved": {
     "placeholders": {
       "count": {
@@ -1562,7 +1562,7 @@
     }
   },
   "removeManyFromLibraryBody": "I file non esistono più: spariscono solo dalla libreria (perdi preferiti e playlist di questi brani).",
-  "removedManyFromLibrary": "{count, plural, one{1 brano tolto dalla libreria} other{{count} brani tolti dalla libreria}}",
+  "removedManyFromLibrary": "{count, plural, one{1 brano rimosso dalla libreria} other{{count} brani rimossi dalla libreria}}",
   "@removedManyFromLibrary": {
     "placeholders": {
       "count": {
@@ -1651,8 +1651,8 @@
   "historyOff": "La cronologia è spenta: attivala in Impostazioni, Riproduzione.",
   "historyClear": "Svuota cronologia",
   "historyClearTitle": "Svuotare la cronologia?",
-  "historyClearBody": "Si cancella solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.",
-  "historyCleared": "Cronologia cancellata",
+  "historyClearBody": "Si svuota solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.",
+  "historyCleared": "Cronologia svuotata",
   "settingsRecordHistory": "Registra la cronologia di ascolto",
   "settingsRecordHistoryHint": "Resta sul dispositivo. Spenta, non si aggiunge nient’altro all’elenco.",
   "statsTitle": "Statistiche",
@@ -1760,7 +1760,7 @@
       }
     }
   },
-  "tagDeleteBody": "Si toglie solo l’etichetta dai brani: i brani restano nella libreria.",
+  "tagDeleteBody": "Si rimuove solo l’etichetta dai brani: i brani restano nella libreria.",
   "tagsEmpty": "Nessuna etichetta: creane una dal menu di un brano.",
   "tagAddToSelection": "Aggiungi etichetta…",
   "tagRemoveFromSelection": "Rimuovi etichetta…",
@@ -1775,7 +1775,7 @@
       }
     }
   },
-  "tagUnassigned": "{count, plural, one{«{name}» tolta da 1 brano} other{«{name}» tolta da {count} brani}}",
+  "tagUnassigned": "{count, plural, one{«{name}» rimossa da 1 brano} other{«{name}» rimossa da {count} brani}}",
   "@tagUnassigned": {
     "placeholders": {
       "count": {
@@ -1797,7 +1797,7 @@
   "duplicatesMerge": "Unisci",
   "duplicatesNotDuplicates": "Non sono duplicati",
   "duplicatesDeleteListTitle": "Eliminare questi file?",
-  "duplicatesDeleteListBody": "Verranno cancellati dal dispositivo e non si possono recuperare. I brani che tieni restano dove sono.",
+  "duplicatesDeleteListBody": "Verranno eliminati dal dispositivo e non si possono recuperare. I brani che tieni restano dove sono.",
   "duplicatesDeleteContinue": "Continua",
   "duplicatesDeleteFinalTitle": "{count, plural, one{Eliminare definitivamente 1 file?} other{Eliminare definitivamente {count} file?}}",
   "@duplicatesDeleteFinalTitle": {
@@ -2145,7 +2145,7 @@
   "syncTagUpdated": "Aggiornata",
   "syncDetailRenamed": "rinominata",
   "syncDetailReordered": "riordinata",
-  "syncDetailRemoved": "{count, plural, one{1 brano tolto} other{{count} brani tolti}}",
+  "syncDetailRemoved": "{count, plural, one{1 brano rimosso} other{{count} brani rimossi}}",
   "@syncDetailRemoved": {
     "placeholders": {
       "count": {
@@ -2182,7 +2182,7 @@
   "trustedAutoAccept": "Accetta automaticamente",
   "trustedAutoAcceptHint": "Ricevi i brani da questo dispositivo senza chiedere.",
   "trustedMine": "Mio dispositivo",
-  "trustedMineHint": "Le cancellazioni di playlist, preferiti e brani salvati viaggiano solo fra i dispositivi miei. I file sul disco non si cancellano mai.",
+  "trustedMineHint": "Le eliminazioni di playlist, preferiti e brani salvati viaggiano solo fra i dispositivi miei. I file sul disco non si eliminano mai.",
   "trustedRevoke": "Revoca",
   "trustedRevokeTitle": "Revocare «{name}»?",
   "@trustedRevokeTitle": {
@@ -2246,9 +2246,9 @@
   "updateInterruptedTitle": "Download interrotto",
   "updateInterruptedBody": "Manca la connessione. L’app resta com’è.",
   "updateCorruptTitle": "File danneggiato",
-  "updateCorruptBody": "Il file scaricato non corrisponde a quello della Release ed è stato cancellato.",
+  "updateCorruptBody": "Il file scaricato non corrisponde a quello della Release ed è stato eliminato.",
   "updateSignatureTitle": "Firma non valida",
-  "updateSignatureBody": "Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato cancellato.",
+  "updateSignatureBody": "Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato eliminato.",
   "updateDifferentSignerTitle": "Firma diversa",
   "updateDifferentSignerBody": "Questa copia dell’app non viene dalla Release di GitHub (build di prova o di debug): Android non può aggiornarla. Disinstallala e installa la versione della Release.",
   "updateInstallFailed": "Non sono riuscito ad avviare l’installazione.",
@@ -2281,7 +2281,7 @@
   },
   "restoreReplace": "Sostituisci tutto (stesso dispositivo)",
   "restoreMerge": "Unisci a questa libreria",
-  "restoreMergeHint": "Aggiunge preferiti, playlist, testi e modifiche ai brani che trova. Non cancella niente.",
+  "restoreMergeHint": "Aggiunge preferiti, playlist, testi e modifiche ai brani che trova. Non elimina niente.",
   "restoreReplaceConfirmTitle": "Sostituire tutta la libreria?",
   "restoreReplaceConfirmBody": "Al prossimo avvio i dati di questa app diventano quelli del backup. Quelli attuali restano in una copia di sicurezza accanto al database.",
   "restoreReplaceGo": "Sostituisci",
@@ -2357,7 +2357,7 @@
   "restoreCopyList": "Copia elenco",
   "restoreFailed": "Ripristino non riuscito. Riprova con un altro backup.",
   "exportAllPlaylists": "Esporta tutte le playlist",
-  "shareErrIdentity": "L’identità di questo dispositivo è cambiata: toglilo dai fidati e abbinalo di nuovo.",
+  "shareErrIdentity": "L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e abbinalo di nuovo.",
   "incomingTrustedTitle": "{name} (fidato)",
   "@incomingTrustedTitle": {
     "placeholders": {
@@ -2425,7 +2425,7 @@
   "pairFailed": "Abbinamento non riuscito. Controlla la connessione e riprova.",
   "syncDevice": "Sincronizza playlist",
   "syncUnreachable": "Il dispositivo non è visibile sulla rete locale.",
-  "syncFailed": "Sincronizzazione non riuscita. Controlla la connessione e riprova.",
+  "syncFailed": "Sincronizzazione non riuscita. Riprova.",
   "syncAsked": "{count, plural, =0{Nessuno dei brani è sull’altro dispositivo} one{Richiesta inviata: 1 brano in arrivo} other{Richiesta inviata: {count} brani in arrivo}}",
   "@syncAsked": {
     "placeholders": {
@@ -2551,7 +2551,7 @@
       }
     }
   },
-  "deleteTrackBody": "Il file viene cancellato dal dispositivo e il brano sparisce dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.",
+  "deleteTrackBody": "Il file viene eliminato dal dispositivo e il brano sparisce dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.",
   "deleteTracksTitle": "{count, plural, one{Eliminare 1 brano?} other{Eliminare {count} brani?}}",
   "@deleteTracksTitle": {
     "placeholders": {
@@ -2560,7 +2560,7 @@
       }
     }
   },
-  "deleteTracksBody": "I file vengono cancellati dal dispositivo e i brani spariscono dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.",
+  "deleteTracksBody": "I file vengono eliminati dal dispositivo e i brani spariscono dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.",
   "deleteConfirm": "Elimina",
   "trackDeleted": "Brano eliminato",
   "trackDeleteFailed": "Impossibile eliminare il file: {reason}",
@@ -2599,7 +2599,7 @@
       }
     }
   },
-  "reviewDismissed": "{count, plural, one{1 brano tolto dall’elenco} other{{count} brani tolti dall’elenco}}",
+  "reviewDismissed": "{count, plural, one{1 brano rimosso dall’elenco} other{{count} brani rimossi dall’elenco}}",
   "@reviewDismissed": {
     "placeholders": {
       "count": {
@@ -2820,7 +2820,7 @@
   },
   "dislikesEmptyTracks": "Nessun brano escluso",
   "dislikesEmptyArtists": "Nessun artista escluso",
-  "dislikesEmptyHint": "Quando tocchi «Non mi piace» su un suggerito, lo trovi qui e puoi toglierlo.",
+  "dislikesEmptyHint": "Quando tocchi «Non mi piace» su un suggerito, lo trovi qui e puoi rimuoverlo.",
   "dislikesRemove": "Rimuovi",
   "dislikesRemoveLabel": "Rimuovi «{name}» dai non mi piace",
   "@dislikesRemoveLabel": {
@@ -2830,7 +2830,7 @@
       }
     }
   },
-  "dislikesRemoved": "«{name}» tolto dai non mi piace",
+  "dislikesRemoved": "«{name}» rimosso dai non mi piace",
   "@dislikesRemoved": {
     "placeholders": {
       "name": {
@@ -2994,7 +2994,7 @@
   "radioSave": "Salva in Le mie radio",
   "radioUnsave": "Rimuovi da Le mie radio",
   "radioSavedDone": "Radio salvata",
-  "radioRemovedDone": "Radio tolta da Le mie radio",
+  "radioRemovedDone": "Radio rimossa da Le mie radio",
   "radioNotResponding": "non risponde",
   "radioLive": "In diretta",
   "reasonRadioUnavailable": "la radio non risponde",
@@ -3256,7 +3256,7 @@
   },
   "reportNoLog": "Nessun avviso o errore recente nel log",
   "iconAskTitle": "Cambiare anche l’icona dell’app?",
-  "iconProblems": "L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene tolta o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.",
+  "iconProblems": "L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene rimossa o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.",
   "iconChange": "Cambia l’icona",
   "iconKeep": "Lascia com’è",
   "iconDontAsk": "Non chiederlo più",
@@ -3949,7 +3949,7 @@
   "artistSeparate": "Separa",
   "artistSeparated": "Profilo separato.",
   "settingsMergedArtists": "Artisti uniti",
-  "settingsMergedArtistsHint": "Vedi i profili uniti e separali, o togli i «diversi».",
+  "settingsMergedArtistsHint": "Vedi i profili uniti e separali, o rimuovi i «diversi».",
   "mergedArtistsEmpty": "Nessun artista unito.",
   "mergedArtistsEmptyHelp": "Quando unisci due profili dello stesso artista, compaiono qui.",
   "mergedArtistsSplitAll": "Separa tutto",
@@ -4062,7 +4062,7 @@
   "@podcastPlayStream": {"placeholders": {"title": {"type": "String"}}},
   "podcastStreamUnavailable": "Questo podcast non si ascolta ancora in streaming.",
   "podcastUnfollowTitle": "Smettere di seguire?",
-  "podcastUnfollowBody": "{count, plural, one{Hai 1 episodio scaricato. Vuoi tenerlo o cancellarlo?} other{Hai {count} episodi scaricati. Vuoi tenerli o cancellarli?}}",
+  "podcastUnfollowBody": "{count, plural, one{Hai 1 episodio scaricato. Vuoi tenerlo o eliminarlo?} other{Hai {count} episodi scaricati. Vuoi tenerli o eliminarli?}}",
   "@podcastUnfollowBody": {"placeholders": {"count": {"type": "int"}}},
   "podcastKeepDownloads": "Tieni",
   "podcastDeleteDownloads": "Elimina",
@@ -4151,8 +4151,8 @@
   "daylistAddPrefer": "Aggiungi un genere da preferire",
   "daylistAddAvoid": "Aggiungi un genere da evitare",
   "daylistAddNamed": "Aggiungi {genre}",
-  "daylistRemovePrefer": "{genre}, da preferire, tocca per togliere",
-  "daylistRemoveAvoid": "{genre}, da evitare, tocca per togliere",
+  "daylistRemovePrefer": "{genre}, da preferire, tocca per rimuovere",
+  "daylistRemoveAvoid": "{genre}, da evitare, tocca per rimuovere",
   "daylistMoods": "Umori",
   "daylistShare": "Quota di suggeriti online",
   "daylistShareFrom": "Suggeriti da YouTube Music",
@@ -4331,7 +4331,7 @@
   "qualityMedium": "Media (~128 kbps)",
   "qualityLow": "Bassa (~64 kbps)",
   "freeSpaceTitle": "Libera spazio",
-  "freeSpaceIntro": "Questi brani diventano in streaming: il file si cancella, restano preferiti, playlist e ascolti.",
+  "freeSpaceIntro": "Questi brani diventano in streaming: il file si elimina, restano preferiti, playlist e ascolti.",
   "freeSpaceStale": "Non ascoltati da 90 giorni",
   "freeSpaceOthers": "Altri download",
   "freeSpaceAll": "Tutti i download ({n}) {size}",
@@ -4341,7 +4341,7 @@
   "freeSpaceEmpty": "Nessun download da liberare.",
   "freeSpaceBusy": "Una scansione è in corso: riprova quando finisce.",
   "freeSpaceConfirmTitle": "Liberare lo spazio?",
-  "freeSpaceConfirmBody": "{n, plural, one{1 brano diventa in streaming e il suo file viene cancellato.} other{{n} brani diventano in streaming e i loro file vengono cancellati.}}",
+  "freeSpaceConfirmBody": "{n, plural, one{1 brano diventa in streaming e il suo file viene eliminato.} other{{n} brani diventano in streaming e i loro file vengono eliminati.}}",
   "@freeSpaceConfirmBody": {"placeholders": {"n": {"type": "int"}}},
   "freeSpaceDone": "{n, plural, one{1 brano liberato} other{{n} brani liberati}}, {size}",
   "@freeSpaceDone": {"placeholders": {"n": {"type": "int"}, "size": {"type": "String"}}},
@@ -4545,15 +4545,15 @@
   "@syncRemoved": {"placeholders": {"count": {"type": "int"}}},
   "syncFavAdded": "{count, plural, one{1 preferito aggiunto} other{{count} preferiti aggiunti}}",
   "@syncFavAdded": {"placeholders": {"count": {"type": "int"}}},
-  "syncFavRemoved": "{count, plural, one{1 preferito tolto} other{{count} preferiti tolti}}",
+  "syncFavRemoved": "{count, plural, one{1 preferito rimosso} other{{count} preferiti rimossi}}",
   "@syncFavRemoved": {"placeholders": {"count": {"type": "int"}}},
   "syncSavedAdded": "{count, plural, one{1 brano salvato} other{{count} brani salvati}}",
   "@syncSavedAdded": {"placeholders": {"count": {"type": "int"}}},
-  "syncSavedRemoved": "{count, plural, one{1 brano tolto dai salvati} other{{count} brani tolti dai salvati}}",
+  "syncSavedRemoved": "{count, plural, one{1 brano rimosso dai salvati} other{{count} brani rimossi dai salvati}}",
   "@syncSavedRemoved": {"placeholders": {"count": {"type": "int"}}},
   "syncHeartAdded": "{count, plural, one{1 cuore aggiunto} other{{count} cuori aggiunti}}",
   "@syncHeartAdded": {"placeholders": {"count": {"type": "int"}}},
-  "syncHeartRemoved": "{count, plural, one{1 cuore tolto} other{{count} cuori tolti}}",
+  "syncHeartRemoved": "{count, plural, one{1 cuore rimosso} other{{count} cuori rimossi}}",
   "@syncHeartRemoved": {"placeholders": {"count": {"type": "int"}}},
   "syncTexts": "{count, plural, one{1 testo} other{{count} testi}}",
   "@syncTexts": {"placeholders": {"count": {"type": "int"}}},
@@ -4572,8 +4572,8 @@
   "syncSettingSortDirection": "Direzione dell’ordinamento",
   "syncSettingShuffleEvery": "Casuale+: un suggerito ogni quanti brani",
   "syncSettingCrossfade": "Durata della dissolvenza",
-  "syncRemovalNote": "Alcuni elementi verranno tolti dalla libreria di questo dispositivo. I file non vengono mai cancellati.",
-  "syncApplyRemoving": "Applica e togli {count, plural, one{1 elemento} other{{count} elementi}}",
+  "syncRemovalNote": "Alcuni elementi verranno rimossi dalla libreria di questo dispositivo. I file non vengono mai eliminati.",
+  "syncApplyRemoving": "Applica e rimuovi {count, plural, one{1 elemento} other{{count} elementi}}",
   "@syncApplyRemoving": {"placeholders": {"count": {"type": "int"}}},
   "syncNotMineNote": "Arrivano solo le playlist. Se ti aspettavi altro, segna questo dispositivo come tuo anche sull’altro.",
   "syncDone": "{count, plural, =0{Niente da sincronizzare} one{Sincronizzato: 1 elemento} other{Sincronizzati: {count} elementi}}",
@@ -5096,7 +5096,7 @@
   "betterDiscard": "Scarta",
   "betterReplaced": "File sostituito. Il vecchio è nel Cestino dell’app.",
   "betterErrNetwork": "Rete o download non riusciti: il brano è rimasto com’è.",
-  "betterErrDeleteRefused": "Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com’è.",
+  "betterErrDeleteRefused": "Il sistema ha rifiutato l’eliminazione del vecchio file: il brano è rimasto com’è.",
   "betterErrIo": "Errore sul file: il brano è rimasto com’è.",
   "trashTitle": "Cestino dell’app",
   "trashSubtitle": "{count, plural, =0{Vuoto} one{1 file, restano 30 giorni} other{{count} file, restano 30 giorni}}",
@@ -5207,9 +5207,9 @@
   "moveExistsTitle": "Qui ci sono già dei brani",
   "moveExistsBody": "Come li tratto?",
   "moveReplace": "Sostituisci",
-  "moveReplaceHint": "Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene cancellato e l’app si riavvia.",
+  "moveReplaceHint": "Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene eliminato e l’app si riavvia.",
   "moveMerge": "Unisci",
-  "moveMergeHint": "Si aggiunge quello che manca, senza cancellare nulla.",
+  "moveMergeHint": "Si aggiunge quello che manca, senza eliminare nulla.",
   "moveCopying": "Sto copiando i file audio",
   "moveProgress": "{done} di {total}",
   "@moveProgress": {
@@ -5434,7 +5434,7 @@
   "lcheckLowQualityRule": "Regola: formato con perdita sotto i 128 kbps.",
   "lcheckLowQualityEmpty": "Nessun brano sotto i 128 kbps.",
   "lcheckUnavailableTitle": "Non più disponibili online",
-  "lcheckUnavailableSub": "Brano tolto dal catalogo online",
+  "lcheckUnavailableSub": "Brano rimosso dal catalogo online",
   "lcheckUnavailableRule": "Regola: il brano salvato da YouTube non si apre più online.",
   "lcheckUnavailableEmpty": "Tutti i brani salvati sono ancora online.",
   "lcheckSearch": "Cerca",

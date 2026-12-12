@@ -46,4 +46,4 @@ Codice: `lib/l10n/*.arb`, `scripts/guardie.sh`, `scripts/arb_add.py`, ~15-19 str
 Rileggere le stringhe tedesche, spagnole, francesi e portoghesi se hai chi le può controllare (il test verifica la struttura, non la qualità).
 
 ## Note di deviazione
-(vuoto)
+- 226.5: `offerFailed`, `importStatusFailed` e `tokenError` sono etichette di stato (chip, nome del token), non messaggi: lasciate com'erano e in lista di eccezioni del test con il motivo.

@@ -98,7 +98,7 @@ void main() {
       await tester.runAsync(() => TrackWriteRepository(h.db).setFavoriteMany([for (final t in [1, 2]) t], true));
       await runFavorites(tester, h, await _all(tester, h));
       expect([for (final t in await _all(tester, h)) t.isFavorite], [false, false]);
-      expect(find.text('2 brani tolti dai preferiti'), findsOneWidget);
+      expect(find.text('2 brani rimossi dai preferiti'), findsOneWidget);
       await h.dispose(tester);
     });
 

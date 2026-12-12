@@ -124,7 +124,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Calm'));
     await _settle(tester);
-    expect(find.textContaining('«Calm» tolta da 1 brano'), findsOneWidget);
+    expect(find.textContaining('«Calm» rimossa da 1 brano'), findsOneWidget);
     expect((await counts(tester))[calm], 2);
     await h.dispose(tester);
   });

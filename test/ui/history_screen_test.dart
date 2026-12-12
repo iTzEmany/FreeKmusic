@@ -101,7 +101,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Apri tutti i brani'));
     await _settle(tester);
     expect(find.byType(AllTracksScreen), findsOneWidget);
-    expect(find.text('Cronologia cancellata'), findsOneWidget);
+    expect(find.text('Cronologia svuotata'), findsOneWidget);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     expect(rows.map((t) => t.playCount), [4, 4, 4]);
     await h.dispose(tester);

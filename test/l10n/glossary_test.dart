@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Matched against ARB values (never keys), case-sensitive unless noted.
 final _banned = <String, List<RegExp>>{
   'it': [
-    RegExp(r'\bTogli'), // Rimuovi
-    RegExp(r'\bCancell'), // Elimina / Svuota (Cancella only for text fields)
+    RegExp(r'\btol[tg]', caseSensitive: false), // Rimuovi (tolto, togli...)
+    RegExp(r'\bcancell', caseSensitive: false), // Elimina / Svuota (Cancella only for text fields)
     RegExp(r'Pulisci registro'),
     RegExp(r'Riprendi qui'),
     RegExp(r'Centro Attività'),
@@ -19,7 +19,11 @@ final _banned = <String, List<RegExp>>{
     RegExp(r'rete a consumo'),
   ],
   // D-880: «track» everywhere, Shazam included.
-  'en': [RegExp(r'\bsongs?\b', caseSensitive: false)],
+  'en': [
+    RegExp(r'\bsongs?\b', caseSensitive: false),
+    RegExp(r'Resume here'), // Continue here
+  ],
+  // de/es/fr/pt: checked by typography and structure only; per-language bans are a recorded follow-up.
   'de': [],
   'es': [],
   'fr': [],

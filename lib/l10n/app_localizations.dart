@@ -4168,7 +4168,7 @@ abstract class AppLocalizations {
   /// No description provided for @favoritesRemoved.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano tolto dai preferiti} other{{count} brani tolti dai preferiti}}'**
+  /// **'{count, plural, one{1 brano rimosso dai preferiti} other{{count} brani rimossi dai preferiti}}'**
   String favoritesRemoved(int count);
 
   /// No description provided for @bulkAddToFavorites.
@@ -4216,7 +4216,7 @@ abstract class AppLocalizations {
   /// No description provided for @removedManyFromLibrary.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano tolto dalla libreria} other{{count} brani tolti dalla libreria}}'**
+  /// **'{count, plural, one{1 brano rimosso dalla libreria} other{{count} brani rimossi dalla libreria}}'**
   String removedManyFromLibrary(int count);
 
   /// No description provided for @ytDownloadsStarted.
@@ -4444,13 +4444,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyClearBody.
   ///
   /// In it, this message translates to:
-  /// **'Si cancella solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.'**
+  /// **'Si svuota solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.'**
   String get historyClearBody;
 
   /// No description provided for @historyCleared.
   ///
   /// In it, this message translates to:
-  /// **'Cronologia cancellata'**
+  /// **'Cronologia svuotata'**
   String get historyCleared;
 
   /// No description provided for @settingsRecordHistory.
@@ -4726,7 +4726,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagDeleteBody.
   ///
   /// In it, this message translates to:
-  /// **'Si toglie solo l’etichetta dai brani: i brani restano nella libreria.'**
+  /// **'Si rimuove solo l’etichetta dai brani: i brani restano nella libreria.'**
   String get tagDeleteBody;
 
   /// No description provided for @tagsEmpty.
@@ -4756,7 +4756,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagUnassigned.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{«{name}» tolta da 1 brano} other{«{name}» tolta da {count} brani}}'**
+  /// **'{count, plural, one{«{name}» rimossa da 1 brano} other{«{name}» rimossa da {count} brani}}'**
   String tagUnassigned(int count, String name);
 
   /// No description provided for @tagNoneToRemove.
@@ -4828,7 +4828,7 @@ abstract class AppLocalizations {
   /// No description provided for @duplicatesDeleteListBody.
   ///
   /// In it, this message translates to:
-  /// **'Verranno cancellati dal dispositivo e non si possono recuperare. I brani che tieni restano dove sono.'**
+  /// **'Verranno eliminati dal dispositivo e non si possono recuperare. I brani che tieni restano dove sono.'**
   String get duplicatesDeleteListBody;
 
   /// No description provided for @duplicatesDeleteContinue.
@@ -5398,7 +5398,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncDetailRemoved.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano tolto} other{{count} brani tolti}}'**
+  /// **'{count, plural, one{1 brano rimosso} other{{count} brani rimossi}}'**
   String syncDetailRemoved(int count);
 
   /// No description provided for @syncAskMissing.
@@ -5452,7 +5452,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedMineHint.
   ///
   /// In it, this message translates to:
-  /// **'Le cancellazioni di playlist, preferiti e brani salvati viaggiano solo fra i dispositivi miei. I file sul disco non si cancellano mai.'**
+  /// **'Le eliminazioni di playlist, preferiti e brani salvati viaggiano solo fra i dispositivi miei. I file sul disco non si eliminano mai.'**
   String get trustedMineHint;
 
   /// No description provided for @trustedRevoke.
@@ -5608,7 +5608,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateCorruptBody.
   ///
   /// In it, this message translates to:
-  /// **'Il file scaricato non corrisponde a quello della Release ed è stato cancellato.'**
+  /// **'Il file scaricato non corrisponde a quello della Release ed è stato eliminato.'**
   String get updateCorruptBody;
 
   /// No description provided for @updateSignatureTitle.
@@ -5620,7 +5620,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateSignatureBody.
   ///
   /// In it, this message translates to:
-  /// **'Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato cancellato.'**
+  /// **'Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato eliminato.'**
   String get updateSignatureBody;
 
   /// No description provided for @updateDifferentSignerTitle.
@@ -5722,7 +5722,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreMergeHint.
   ///
   /// In it, this message translates to:
-  /// **'Aggiunge preferiti, playlist, testi e modifiche ai brani che trova. Non cancella niente.'**
+  /// **'Aggiunge preferiti, playlist, testi e modifiche ai brani che trova. Non elimina niente.'**
   String get restoreMergeHint;
 
   /// No description provided for @restoreReplaceConfirmTitle.
@@ -5835,7 +5835,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareErrIdentity.
   ///
   /// In it, this message translates to:
-  /// **'L’identità di questo dispositivo è cambiata: toglilo dai fidati e abbinalo di nuovo.'**
+  /// **'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e abbinalo di nuovo.'**
   String get shareErrIdentity;
 
   /// No description provided for @incomingTrustedTitle.
@@ -5949,7 +5949,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncFailed.
   ///
   /// In it, this message translates to:
-  /// **'Sincronizzazione non riuscita. Controlla la connessione e riprova.'**
+  /// **'Sincronizzazione non riuscita. Riprova.'**
   String get syncFailed;
 
   /// No description provided for @syncAsked.
@@ -6267,7 +6267,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteTrackBody.
   ///
   /// In it, this message translates to:
-  /// **'Il file viene cancellato dal dispositivo e il brano sparisce dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.'**
+  /// **'Il file viene eliminato dal dispositivo e il brano sparisce dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.'**
   String get deleteTrackBody;
 
   /// No description provided for @deleteTracksTitle.
@@ -6279,7 +6279,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteTracksBody.
   ///
   /// In it, this message translates to:
-  /// **'I file vengono cancellati dal dispositivo e i brani spariscono dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.'**
+  /// **'I file vengono eliminati dal dispositivo e i brani spariscono dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.'**
   String get deleteTracksBody;
 
   /// No description provided for @deleteConfirm.
@@ -6327,7 +6327,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewDismissed.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano tolto dall’elenco} other{{count} brani tolti dall’elenco}}'**
+  /// **'{count, plural, one{1 brano rimosso dall’elenco} other{{count} brani rimossi dall’elenco}}'**
   String reviewDismissed(int count);
 
   /// No description provided for @activitySecondOpinion.
@@ -6819,7 +6819,7 @@ abstract class AppLocalizations {
   /// No description provided for @dislikesEmptyHint.
   ///
   /// In it, this message translates to:
-  /// **'Quando tocchi «Non mi piace» su un suggerito, lo trovi qui e puoi toglierlo.'**
+  /// **'Quando tocchi «Non mi piace» su un suggerito, lo trovi qui e puoi rimuoverlo.'**
   String get dislikesEmptyHint;
 
   /// No description provided for @dislikesRemove.
@@ -6837,7 +6837,7 @@ abstract class AppLocalizations {
   /// No description provided for @dislikesRemoved.
   ///
   /// In it, this message translates to:
-  /// **'«{name}» tolto dai non mi piace'**
+  /// **'«{name}» rimosso dai non mi piace'**
   String dislikesRemoved(String name);
 
   /// No description provided for @dislikesTileHint.
@@ -7245,7 +7245,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioRemovedDone.
   ///
   /// In it, this message translates to:
-  /// **'Radio tolta da Le mie radio'**
+  /// **'Radio rimossa da Le mie radio'**
   String get radioRemovedDone;
 
   /// No description provided for @radioNotResponding.
@@ -7977,7 +7977,7 @@ abstract class AppLocalizations {
   /// No description provided for @iconProblems.
   ///
   /// In it, this message translates to:
-  /// **'L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene tolta o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.'**
+  /// **'L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene rimossa o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.'**
   String get iconProblems;
 
   /// No description provided for @iconChange.
@@ -10411,7 +10411,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMergedArtistsHint.
   ///
   /// In it, this message translates to:
-  /// **'Vedi i profili uniti e separali, o togli i «diversi».'**
+  /// **'Vedi i profili uniti e separali, o rimuovi i «diversi».'**
   String get settingsMergedArtistsHint;
 
   /// No description provided for @mergedArtistsEmpty.
@@ -10771,7 +10771,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastUnfollowBody.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{Hai 1 episodio scaricato. Vuoi tenerlo o cancellarlo?} other{Hai {count} episodi scaricati. Vuoi tenerli o cancellarli?}}'**
+  /// **'{count, plural, one{Hai 1 episodio scaricato. Vuoi tenerlo o eliminarlo?} other{Hai {count} episodi scaricati. Vuoi tenerli o eliminarli?}}'**
   String podcastUnfollowBody(int count);
 
   /// No description provided for @podcastKeepDownloads.
@@ -11257,13 +11257,13 @@ abstract class AppLocalizations {
   /// No description provided for @daylistRemovePrefer.
   ///
   /// In it, this message translates to:
-  /// **'{genre}, da preferire, tocca per togliere'**
+  /// **'{genre}, da preferire, tocca per rimuovere'**
   String daylistRemovePrefer(Object genre);
 
   /// No description provided for @daylistRemoveAvoid.
   ///
   /// In it, this message translates to:
-  /// **'{genre}, da evitare, tocca per togliere'**
+  /// **'{genre}, da evitare, tocca per rimuovere'**
   String daylistRemoveAvoid(Object genre);
 
   /// No description provided for @daylistMoods.
@@ -12055,7 +12055,7 @@ abstract class AppLocalizations {
   /// No description provided for @freeSpaceIntro.
   ///
   /// In it, this message translates to:
-  /// **'Questi brani diventano in streaming: il file si cancella, restano preferiti, playlist e ascolti.'**
+  /// **'Questi brani diventano in streaming: il file si elimina, restano preferiti, playlist e ascolti.'**
   String get freeSpaceIntro;
 
   /// No description provided for @freeSpaceStale.
@@ -12103,7 +12103,7 @@ abstract class AppLocalizations {
   /// No description provided for @freeSpaceConfirmBody.
   ///
   /// In it, this message translates to:
-  /// **'{n, plural, one{1 brano diventa in streaming e il suo file viene cancellato.} other{{n} brani diventano in streaming e i loro file vengono cancellati.}}'**
+  /// **'{n, plural, one{1 brano diventa in streaming e il suo file viene eliminato.} other{{n} brani diventano in streaming e i loro file vengono eliminati.}}'**
   String freeSpaceConfirmBody(int n);
 
   /// No description provided for @freeSpaceDone.
@@ -12517,7 +12517,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncFavRemoved.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 preferito tolto} other{{count} preferiti tolti}}'**
+  /// **'{count, plural, one{1 preferito rimosso} other{{count} preferiti rimossi}}'**
   String syncFavRemoved(int count);
 
   /// No description provided for @syncSavedAdded.
@@ -12529,7 +12529,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncSavedRemoved.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano tolto dai salvati} other{{count} brani tolti dai salvati}}'**
+  /// **'{count, plural, one{1 brano rimosso dai salvati} other{{count} brani rimossi dai salvati}}'**
   String syncSavedRemoved(int count);
 
   /// No description provided for @syncHeartAdded.
@@ -12541,7 +12541,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncHeartRemoved.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 cuore tolto} other{{count} cuori tolti}}'**
+  /// **'{count, plural, one{1 cuore rimosso} other{{count} cuori rimossi}}'**
   String syncHeartRemoved(int count);
 
   /// No description provided for @syncTexts.
@@ -12619,13 +12619,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncRemovalNote.
   ///
   /// In it, this message translates to:
-  /// **'Alcuni elementi verranno tolti dalla libreria di questo dispositivo. I file non vengono mai cancellati.'**
+  /// **'Alcuni elementi verranno rimossi dalla libreria di questo dispositivo. I file non vengono mai eliminati.'**
   String get syncRemovalNote;
 
   /// No description provided for @syncApplyRemoving.
   ///
   /// In it, this message translates to:
-  /// **'Applica e togli {count, plural, one{1 elemento} other{{count} elementi}}'**
+  /// **'Applica e rimuovi {count, plural, one{1 elemento} other{{count} elementi}}'**
   String syncApplyRemoving(int count);
 
   /// No description provided for @syncNotMineNote.
@@ -13657,7 +13657,7 @@ abstract class AppLocalizations {
   /// No description provided for @betterErrDeleteRefused.
   ///
   /// In it, this message translates to:
-  /// **'Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com’è.'**
+  /// **'Il sistema ha rifiutato l’eliminazione del vecchio file: il brano è rimasto com’è.'**
   String get betterErrDeleteRefused;
 
   /// No description provided for @betterErrIo.
@@ -13969,7 +13969,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveReplaceHint.
   ///
   /// In it, this message translates to:
-  /// **'Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene cancellato e l’app si riavvia.'**
+  /// **'Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene eliminato e l’app si riavvia.'**
   String get moveReplaceHint;
 
   /// No description provided for @moveMerge.
@@ -13981,7 +13981,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveMergeHint.
   ///
   /// In it, this message translates to:
-  /// **'Si aggiunge quello che manca, senza cancellare nulla.'**
+  /// **'Si aggiunge quello che manca, senza eliminare nulla.'**
   String get moveMergeHint;
 
   /// No description provided for @moveCopying.
@@ -14545,7 +14545,7 @@ abstract class AppLocalizations {
   /// No description provided for @lcheckUnavailableSub.
   ///
   /// In it, this message translates to:
-  /// **'Brano tolto dal catalogo online'**
+  /// **'Brano rimosso dal catalogo online'**
   String get lcheckUnavailableSub;
 
   /// No description provided for @lcheckUnavailableRule.

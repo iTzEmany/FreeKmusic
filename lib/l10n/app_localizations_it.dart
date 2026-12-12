@@ -2490,8 +2490,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count brani tolti dai preferiti',
-      one: '1 brano tolto dai preferiti',
+      other: '$count brani rimossi dai preferiti',
+      one: '1 brano rimosso dai preferiti',
     );
     return '$_temp0';
   }
@@ -2548,8 +2548,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count brani tolti dalla libreria',
-      one: '1 brano tolto dalla libreria',
+      other: '$count brani rimossi dalla libreria',
+      one: '1 brano rimosso dalla libreria',
     );
     return '$_temp0';
   }
@@ -2696,10 +2696,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyClearBody =>
-      'Si cancella solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.';
+      'Si svuota solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.';
 
   @override
-  String get historyCleared => 'Cronologia cancellata';
+  String get historyCleared => 'Cronologia svuotata';
 
   @override
   String get settingsRecordHistory => 'Registra la cronologia di ascolto';
@@ -2874,7 +2874,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tagDeleteBody =>
-      'Si toglie solo l’etichetta dai brani: i brani restano nella libreria.';
+      'Si rimuove solo l’etichetta dai brani: i brani restano nella libreria.';
 
   @override
   String get tagsEmpty => 'Nessuna etichetta: creane una dal menu di un brano.';
@@ -2901,8 +2901,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '«$name» tolta da $count brani',
-      one: '«$name» tolta da 1 brano',
+      other: '«$name» rimossa da $count brani',
+      one: '«$name» rimossa da 1 brano',
     );
     return '$_temp0';
   }
@@ -2942,7 +2942,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get duplicatesDeleteListBody =>
-      'Verranno cancellati dal dispositivo e non si possono recuperare. I brani che tieni restano dove sono.';
+      'Verranno eliminati dal dispositivo e non si possono recuperare. I brani che tieni restano dove sono.';
 
   @override
   String get duplicatesDeleteContinue => 'Continua';
@@ -3433,8 +3433,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count brani tolti',
-      one: '1 brano tolto',
+      other: '$count brani rimossi',
+      one: '1 brano rimosso',
     );
     return '$_temp0';
   }
@@ -3478,7 +3478,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trustedMineHint =>
-      'Le cancellazioni di playlist, preferiti e brani salvati viaggiano solo fra i dispositivi miei. I file sul disco non si cancellano mai.';
+      'Le eliminazioni di playlist, preferiti e brani salvati viaggiano solo fra i dispositivi miei. I file sul disco non si eliminano mai.';
 
   @override
   String get trustedRevoke => 'Revoca';
@@ -3573,14 +3573,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get updateCorruptBody =>
-      'Il file scaricato non corrisponde a quello della Release ed è stato cancellato.';
+      'Il file scaricato non corrisponde a quello della Release ed è stato eliminato.';
 
   @override
   String get updateSignatureTitle => 'Firma non valida';
 
   @override
   String get updateSignatureBody =>
-      'Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato cancellato.';
+      'Il file scaricato non ha una firma valida di FreeKmusic: non è stato installato ed è stato eliminato.';
 
   @override
   String get updateDifferentSignerTitle => 'Firma diversa';
@@ -3640,7 +3640,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get restoreMergeHint =>
-      'Aggiunge preferiti, playlist, testi e modifiche ai brani che trova. Non cancella niente.';
+      'Aggiunge preferiti, playlist, testi e modifiche ai brani che trova. Non elimina niente.';
 
   @override
   String get restoreReplaceConfirmTitle => 'Sostituire tutta la libreria?';
@@ -3755,7 +3755,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareErrIdentity =>
-      'L’identità di questo dispositivo è cambiata: toglilo dai fidati e abbinalo di nuovo.';
+      'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e abbinalo di nuovo.';
 
   @override
   String incomingTrustedTitle(String name) {
@@ -3830,8 +3830,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il dispositivo non è visibile sulla rete locale.';
 
   @override
-  String get syncFailed =>
-      'Sincronizzazione non riuscita. Controlla la connessione e riprova.';
+  String get syncFailed => 'Sincronizzazione non riuscita. Riprova.';
 
   @override
   String syncAsked(int count) {
@@ -4046,7 +4045,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteTrackBody =>
-      'Il file viene cancellato dal dispositivo e il brano sparisce dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.';
+      'Il file viene eliminato dal dispositivo e il brano sparisce dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.';
 
   @override
   String deleteTracksTitle(int count) {
@@ -4061,7 +4060,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteTracksBody =>
-      'I file vengono cancellati dal dispositivo e i brani spariscono dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.';
+      'I file vengono eliminati dal dispositivo e i brani spariscono dalla libreria, dalle playlist, dai preferiti e dalla cronologia. Non si può annullare.';
 
   @override
   String get deleteConfirm => 'Elimina';
@@ -4116,8 +4115,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count brani tolti dall’elenco',
-      one: '1 brano tolto dall’elenco',
+      other: '$count brani rimossi dall’elenco',
+      one: '1 brano rimosso dall’elenco',
     );
     return '$_temp0';
   }
@@ -4428,7 +4427,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dislikesEmptyHint =>
-      'Quando tocchi «Non mi piace» su un suggerito, lo trovi qui e puoi toglierlo.';
+      'Quando tocchi «Non mi piace» su un suggerito, lo trovi qui e puoi rimuoverlo.';
 
   @override
   String get dislikesRemove => 'Rimuovi';
@@ -4440,7 +4439,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String dislikesRemoved(String name) {
-    return '«$name» tolto dai non mi piace';
+    return '«$name» rimosso dai non mi piace';
   }
 
   @override
@@ -4697,7 +4696,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get radioSavedDone => 'Radio salvata';
 
   @override
-  String get radioRemovedDone => 'Radio tolta da Le mie radio';
+  String get radioRemovedDone => 'Radio rimossa da Le mie radio';
 
   @override
   String get radioNotResponding => 'non risponde';
@@ -5128,7 +5127,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get iconProblems =>
-      'L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene tolta o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.';
+      'L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene rimossa o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.';
 
   @override
   String get iconChange => 'Cambia l’icona';
@@ -6540,7 +6539,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsMergedArtistsHint =>
-      'Vedi i profili uniti e separali, o togli i «diversi».';
+      'Vedi i profili uniti e separali, o rimuovi i «diversi».';
 
   @override
   String get mergedArtistsEmpty => 'Nessun artista unito.';
@@ -6762,8 +6761,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hai $count episodi scaricati. Vuoi tenerli o cancellarli?',
-      one: 'Hai 1 episodio scaricato. Vuoi tenerlo o cancellarlo?',
+      other: 'Hai $count episodi scaricati. Vuoi tenerli o eliminarli?',
+      one: 'Hai 1 episodio scaricato. Vuoi tenerlo o eliminarlo?',
     );
     return '$_temp0';
   }
@@ -7076,12 +7075,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String daylistRemovePrefer(Object genre) {
-    return '$genre, da preferire, tocca per togliere';
+    return '$genre, da preferire, tocca per rimuovere';
   }
 
   @override
   String daylistRemoveAvoid(Object genre) {
-    return '$genre, da evitare, tocca per togliere';
+    return '$genre, da evitare, tocca per rimuovere';
   }
 
   @override
@@ -7593,7 +7592,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get freeSpaceIntro =>
-      'Questi brani diventano in streaming: il file si cancella, restano preferiti, playlist e ascolti.';
+      'Questi brani diventano in streaming: il file si elimina, restano preferiti, playlist e ascolti.';
 
   @override
   String get freeSpaceStale => 'Non ascoltati da 90 giorni';
@@ -7626,9 +7625,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other:
-          '$n brani diventano in streaming e i loro file vengono cancellati.',
-      one: '1 brano diventa in streaming e il suo file viene cancellato.',
+      other: '$n brani diventano in streaming e i loro file vengono eliminati.',
+      one: '1 brano diventa in streaming e il suo file viene eliminato.',
     );
     return '$_temp0';
   }
@@ -7960,8 +7958,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count preferiti tolti',
-      one: '1 preferito tolto',
+      other: '$count preferiti rimossi',
+      one: '1 preferito rimosso',
     );
     return '$_temp0';
   }
@@ -7982,8 +7980,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count brani tolti dai salvati',
-      one: '1 brano tolto dai salvati',
+      other: '$count brani rimossi dai salvati',
+      one: '1 brano rimosso dai salvati',
     );
     return '$_temp0';
   }
@@ -8004,8 +8002,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count cuori tolti',
-      one: '1 cuore tolto',
+      other: '$count cuori rimossi',
+      one: '1 cuore rimosso',
     );
     return '$_temp0';
   }
@@ -8078,7 +8076,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncRemovalNote =>
-      'Alcuni elementi verranno tolti dalla libreria di questo dispositivo. I file non vengono mai cancellati.';
+      'Alcuni elementi verranno rimossi dalla libreria di questo dispositivo. I file non vengono mai eliminati.';
 
   @override
   String syncApplyRemoving(int count) {
@@ -8088,7 +8086,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$count elementi',
       one: '1 elemento',
     );
-    return 'Applica e togli $_temp0';
+    return 'Applica e rimuovi $_temp0';
   }
 
   @override
@@ -8815,7 +8813,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get betterErrDeleteRefused =>
-      'Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com’è.';
+      'Il sistema ha rifiutato l’eliminazione del vecchio file: il brano è rimasto com’è.';
 
   @override
   String get betterErrIo => 'Errore sul file: il brano è rimasto com’è.';
@@ -9022,14 +9020,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moveReplaceHint =>
-      'Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene cancellato e l’app si riavvia.';
+      'Il nuovo diventa uguale al vecchio. Quello che c’è adesso viene eliminato e l’app si riavvia.';
 
   @override
   String get moveMerge => 'Unisci';
 
   @override
   String get moveMergeHint =>
-      'Si aggiunge quello che manca, senza cancellare nulla.';
+      'Si aggiunge quello che manca, senza eliminare nulla.';
 
   @override
   String get moveCopying => 'Sto copiando i file audio';
@@ -9415,7 +9413,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lcheckUnavailableTitle => 'Non più disponibili online';
 
   @override
-  String get lcheckUnavailableSub => 'Brano tolto dal catalogo online';
+  String get lcheckUnavailableSub => 'Brano rimosso dal catalogo online';
 
   @override
   String get lcheckUnavailableRule =>

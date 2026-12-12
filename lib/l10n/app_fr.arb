@@ -2225,7 +2225,7 @@
   "pairFailed": "Échec de l’appairage. Vérifiez la connexion et réessayez.",
   "syncDevice": "Synchroniser les playlists",
   "syncUnreachable": "L’appareil n’est pas visible sur le réseau local.",
-  "syncFailed": "Échec de la synchronisation. Vérifiez la connexion et réessayez.",
+  "syncFailed": "Échec de la synchronisation. Réessayez.",
   "syncAsked": "{count, plural, =0{Aucun des titres n’est sur l’autre appareil} one{Demande envoyée : 1 titre en route} other{Demande envoyée : {count} titres en route}}",
   "@syncAsked": {
     "placeholders": {

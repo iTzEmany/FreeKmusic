@@ -2084,7 +2084,7 @@
   "pairFailed": "El emparejamiento ha fallado. Revisa la conexión e inténtalo de nuevo.",
   "syncDevice": "Sincronizar listas",
   "syncUnreachable": "El dispositivo no está visible en la red local.",
-  "syncFailed": "La sincronización ha fallado. Revisa la conexión e inténtalo de nuevo.",
+  "syncFailed": "La sincronización ha fallado. Inténtalo de nuevo.",
   "syncAsked": "{count, plural, =0{Ninguna de las canciones está en el otro dispositivo} one{Solicitud enviada: 1 canción en camino} other{Solicitud enviada: {count} canciones en camino}}",
   "@syncAsked": {
     "placeholders": {

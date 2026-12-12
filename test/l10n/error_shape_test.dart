@@ -27,8 +27,9 @@ const _labels = {
 };
 
 final _action = RegExp(
-  r'riprova|controlla|apri|try again|check|open|versuche|prüfe|öffne|'
-  r'inténtalo|revisa|abre|réessaie|vérifie|ouvre|tenta|verifica|abre',
+  r'\b(riprova|controlla|apri|try again|check|open|versuche|prüfe|öffne|'
+  r'inténtalo|revisa|abre|réessaie|réessayez|vérifie|vérifiez|ouvre|tenta|'
+  r'tente|verifica|verifique)\b',
   caseSensitive: false,
 );
 

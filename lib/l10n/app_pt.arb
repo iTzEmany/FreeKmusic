@@ -2225,7 +2225,7 @@
   "pairFailed": "Falha no emparelhamento. Verifique a ligação e tente novamente.",
   "syncDevice": "Sincronizar playlists",
   "syncUnreachable": "O dispositivo não está visível na rede local.",
-  "syncFailed": "Falha na sincronização. Verifique a ligação e tente novamente.",
+  "syncFailed": "Falha na sincronização. Tente novamente.",
   "syncAsked": "{count, plural, =0{Nenhuma das faixas está no outro dispositivo} one{Pedido enviado: 1 faixa a caminho} other{Pedido enviado: {count} faixas a caminho}}",
   "@syncAsked": {
     "placeholders": {
