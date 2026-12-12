@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:ui' show Locale;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../l10n/l10n_for.dart';
 import '../core/app_log.dart';
 import '../core/platform.dart';
 import '../l10n/app_localizations.dart';
@@ -70,7 +70,7 @@ const _channel = MethodChannel('codecore/import');
 /// most once a second; «Pausa» on it pauses the imports; a finished import
 /// leaves a summary. Watched once, from the app root.
 final importNotificationProvider = Provider<void>((ref) {
-  AppLocalizations l10n() => lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
+  AppLocalizations l10n() => l10nFor(ref.read(settingsProvider).language);
   if (!isAndroid) {
     // The computer (D-874): a single notice when an import ends; no service to keep alive.
     final desktop = ref.watch(desktopNotifierProvider);

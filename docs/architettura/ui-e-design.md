@@ -67,15 +67,17 @@ La scrittura passa dagli Ops (`lib/providers/*_ops.dart`: `TrackOps`, `PlaylistO
 | `test/ui/no_stray_colors_test.dart` | Niente `Color(0x…)` né `Colors.<nome>` fuori da `lib/ui/theme/` (eccezioni: QR in `manual_share.dart` e `jam_remote_sheets.dart`, `color_picker.dart`, `karaoke_video_fullscreen.dart` con lo sfondo nero in ogni tema, `share_card.dart` e `share_card_maker.dart`: la scheda di condivisione è sempre scura, D-712). Il secondo test dice se un'eccezione non serve più. |
 | `test/ui/no_separator_literals_test.dart` | Niente ` · `, `•`, `→`, `▾` nei letterali di `lib/` (fuori da `lib/l10n/` e dai parser di YouTube Music). |
 | `test/ui/widgets_test.dart` | Niente `showModalBottomSheet` fuori da `cc_sheet.dart` e `car_playlists_sheet.dart`. |
-| `test/l10n/arb_test.dart` | Stesse chiavi e segnaposto in tutte le lingue, niente stringhe vuote, apostrofo `’` in francese e portoghese, niente separatori, plurali con «other». |
+| `test/l10n/arb_test.dart` | Stesse chiavi e segnaposto in tutte le lingue, niente stringhe vuote, niente separatori, plurali con «other». |
+| `test/l10n/typography_test.dart` | Apostrofo `’` (mai `'`, salvo il quoting ICU accanto a `{}`) in tutte le lingue; spazio unificatore del francese. |
+| `test/l10n/glossary_test.dart`, `error_shape_test.dart` | Glossario dei termini; i messaggi `*Failed`/`*Error` dicono la causa o cosa fare (le eccezioni sono elencate nel test, e il test dice se una non serve più). |
 | `test/l10n/no_unused_keys_test.dart` | Ogni chiave ARB è usata in `lib/` (le eccezioni per riflessione sono elencate nel test). |
-| `test/ui/no_hardcoded_strings_test.dart` | Niente `Text('…')`, `tooltip:`, `semanticsLabel:`, `hintText:` o `labelText:` con testo fisso in `lib/ui` e `lib/services/android`; marchi, unità e formati di input stanno in una mappa `percorso\|letterale → motivo` che può solo restringersi. |
+| `test/ui/no_hardcoded_strings_test.dart` | Niente `Text('…')`, `tooltip:`, `semanticsLabel:`, `hintText:` o `labelText:` con testo fisso in `lib/ui` e nei servizi che parlano all'utente (`lib/services/android`, `window`, `audio`, `platform`, `notifications`); marchi, unità e formati di input stanno in una mappa `percorso\|letterale → motivo` che può solo restringersi. |
 | `StringsParityTest.kt` (`android/app/src/test`) | Le stringhe nativo (`strings.xml`) hanno le stesse chiavi nelle sei lingue. |
 | `test/ui/a11y_guidelines_test.dart` | Linee guida di accessibilità di Flutter sulle schermate principali, con una mappa di eccezioni che può solo restringersi. |
 | `test/ui/talkback_labels_test.dart`, `accessibility_characterization_test.dart`, `button_tap_sweep_test.dart` | Un nodo per controllo, ognuno col suo nome; ogni pulsante risponde al tocco. |
 | `test/theme/contrast_test.dart`, `tokens_test.dart` | Contrasto delle combinazioni e valori dei token. |
 | `test/goldens/` | Aspetto delle schermate (solo Linux). |
-| `scripts/guardie.sh` | Lancia in pochi secondi arb, separatori, architettura, colori (e i golden se il ramo tocca `lib/ui`); è l'hook `pre-push`. |
+| `scripts/guardie.sh` | Lancia in pochi secondi arb, tipografia, glossario, errori, chiavi inutilizzate, testi fissi, separatori, architettura, colori, misure (e i golden se il ramo tocca `lib/ui`); è l'hook `pre-push`. |
 
 ## Pagina Modelli e dizionari (D-673)
 

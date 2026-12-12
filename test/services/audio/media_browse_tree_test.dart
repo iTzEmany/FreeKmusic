@@ -144,8 +144,16 @@ void main() {
     expect(r.ids, [id]);
   });
 
+  test('the root list uses the labels set after the tree was built', () async {
+    tree.labels = BrowseLabels.forLanguage('de');
+    final titles = (await tree.children(MediaBrowseTree.root)).map((i) => i.title);
+    expect(titles, containsAll(['Favoriten', 'Meistgespielt']));
+    expect(titles, isNot(contains('Preferiti')));
+  });
+
   test('labels follow the language', () {
-    expect(BrowseLabels.forLanguage('en').favorites, 'Favourites');
+    expect(BrowseLabels.forLanguage('en').favorites, 'Favorites');
+    expect(BrowseLabels.forLanguage('de').top, 'Meistgespielt');
     expect(BrowseLabels.forLanguage('xx').favorites, 'Preferiti');
   });
 

@@ -69,7 +69,6 @@ const _sameAsItalian = {
   'kindPlaylist',
   'navHome',
   'pause',
-  'settingsAbout',
   'settingsOnline',
   'settingsTheme',
   'sharePin',
@@ -206,13 +205,13 @@ void main() {
     });
   }
 
-  test('French and Portuguese avoid the straight apostrophe (ICU escape)', () {
-    for (final lang in ['fr', 'pt']) {
-      final arb = _arb(lang);
-      for (final k in itKeys) {
-        expect((arb[k] as String).contains("'"), isFalse, reason: '$lang/$k');
-      }
-    }
+  test('every _sameAsItalian entry is still needed by some language', () {
+    final needed = {
+      for (final lang in _langs)
+        for (final k in itKeys)
+          if (_arb(lang)[k] == it[k]) k,
+    };
+    expect(_sameAsItalian.difference(needed), isEmpty, reason: 'remove from _sameAsItalian');
   });
 
   test('no separator dots or arrows', () {

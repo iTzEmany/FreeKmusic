@@ -1,8 +1,7 @@
-import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../l10n/app_localizations.dart';
+import '../l10n/l10n_for.dart';
 import '../services/notifications/desktop_hooks.dart';
 import '../services/podcast/podcast_background.dart';
 import 'desktop_notifier_providers.dart';
@@ -22,7 +21,7 @@ final podcastBackgroundProvider = Provider<PodcastBackgroundController>((ref) {
     notify: (n) async {
       // Optional: the same switch as the release notice (no key of its own).
       if (desktop == null || !ref.read(settingsStoreProvider).releasesNotify) return;
-      final l = lookupAppLocalizations(Locale(ref.read(settingsProvider).language));
+      final l = l10nFor(ref.read(settingsProvider).language);
       await notifyNewEpisodes(desktop, l, n);
     },
   );

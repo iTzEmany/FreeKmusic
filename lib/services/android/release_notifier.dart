@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:ui' show Locale;
 
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n_for.dart';
 import '../../core/app_log.dart';
-import '../../l10n/app_localizations.dart';
 import '../releases/release_check_controller.dart' show ReleaseNotifyHook;
 import '../releases/release_notification_text.dart';
 
@@ -65,7 +64,7 @@ class ReleaseNotifier {
 /// language ([language] is read when it fires) and posts it through [notifier].
 ReleaseNotifyHook releaseNotifyHookFor(ReleaseNotifier notifier, String Function() language) {
   return (fresh) async {
-    final l = lookupAppLocalizations(Locale(language()));
+    final l = l10nFor(language());
     final text = releaseNotificationText(fresh, l);
     if (text == null) return;
     await notifier.show(

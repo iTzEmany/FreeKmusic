@@ -1,4 +1,5 @@
 
+import 'package:codecore/l10n/l10n_for.dart';
 import 'package:codecore/data/settings/settings_store.dart' show SettingsStore, closeToTrayDefault, closeToTrayKey;
 import 'package:codecore/services/window/tray_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,21 @@ Future<(TrayService, FakeWindowHost, FakeTrayAdapter, List<String>)> _make({bool
 Future<void> _tick() => Future<void>.delayed(Duration.zero);
 
 void main() {
+  test('without a tray the menu is not touched', () async {
+    final (s, _, adapter, _) = await _make(supported: false);
+    final before = adapter.shown;
+    s.relabel(trayLabels('de'));
+    expect(adapter.shown, same(before));
+    expect(s.labels[TrayCommand.quit], l10nFor('de').trayQuit);
+  });
+
+  test('a language change renames the menu entries', () async {
+    final (s, _, adapter, _) = await _make();
+    s.relabel(trayLabels('de'));
+    expect(adapter.shown![TrayCommand.quit], l10nFor('de').trayQuit);
+    expect(trayLabels('zz')[TrayCommand.quit], l10nFor('it').trayQuit);
+  });
+
   test('the default is on for Windows, off for Linux', () {
     expect(closeToTrayDefault(windows: true), isTrue);
     expect(closeToTrayDefault(windows: false), isFalse);

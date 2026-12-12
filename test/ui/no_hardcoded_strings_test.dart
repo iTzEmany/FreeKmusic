@@ -33,7 +33,7 @@ void main() {
   Map<String, int> scan() {
     final found = <String, int>{};
     final files = [
-      for (final dir in ['lib/ui', 'lib/services/android'])
+      for (final dir in ['lib/ui', 'lib/services/android', 'lib/services/window', 'lib/services/audio', 'lib/services/platform', 'lib/services/notifications'])
         if (Directory(dir).existsSync()) ...Directory(dir).listSync(recursive: true).whereType<File>(),
       File('lib/app.dart'),
     ];
@@ -52,7 +52,7 @@ void main() {
     return found;
   }
 
-  test('no visible string literal in lib/ui or lib/services/android (bar the listed exceptions)', () {
+  test('no visible string literal in lib/ui or the user-facing services (bar the listed exceptions)', () {
     final offenders = scan().keys.where((k) => !allowed.containsKey(k));
     expect(offenders, isEmpty, reason: 'move the text to lib/l10n/*.arb (scripts/arb_add.py), or list it with a reason:\n${offenders.join('\n')}');
   });
