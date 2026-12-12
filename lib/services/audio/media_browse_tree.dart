@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 
 import '../../data/db/app_database.dart';
+import '../../l10n/l10n_for.dart';
 import '../../data/repositories/library_queries.dart';
 import '../../data/repositories/playlist_repository.dart';
 import '../../data/repositories/radio_repository.dart';
@@ -32,24 +33,21 @@ class BrowseLabels {
 
   final String favorites, playlists, albums, top, recent, radio, podcast, daylist, offline;
 
-  static BrowseLabels forLanguage(String code) => switch (code) {
-        'en' => const BrowseLabels(
-            favorites: 'Favourites', playlists: 'Playlists', albums: 'Albums',
-            top: 'Most played', recent: 'Recently added'),
-        'de' => const BrowseLabels(
-            favorites: 'Favoriten', playlists: 'Playlists', albums: 'Alben',
-            top: 'Am häufigsten gespielt', recent: 'Zuletzt hinzugefügt'),
-        'es' => const BrowseLabels(
-            favorites: 'Favoritos', playlists: 'Listas', albums: 'Álbumes',
-            top: 'Más escuchados', recent: 'Añadidos recientemente'),
-        'fr' => const BrowseLabels(
-            favorites: 'Favoris', playlists: 'Playlists', albums: 'Albums',
-            top: 'Les plus écoutés', recent: 'Ajoutés récemment'),
-        'pt' => const BrowseLabels(
-            favorites: 'Favoritos', playlists: 'Playlists', albums: 'Álbuns',
-            top: 'Mais ouvidas', recent: 'Adicionadas recentemente', radio: 'Rádio'),
-        _ => const BrowseLabels(),
-      };
+  /// The folder names from the ARB of [code] (Italian for an unsupported code).
+  factory BrowseLabels.forLanguage(String code) {
+    final l = l10nFor(code);
+    return BrowseLabels(
+      favorites: l.navFavorites,
+      playlists: l.navPlaylists,
+      albums: l.albums,
+      top: l.mostPlayed,
+      recent: l.playerRecentlyAdded,
+      radio: l.radioTitle,
+      podcast: l.podcastsTitle,
+      daylist: l.daylistTitle,
+      offline: l.offlineSection,
+    );
+  }
 }
 
 /// What the tree reads, as plain futures (the repositories give streams).
@@ -183,7 +181,8 @@ class MediaBrowseTree {
   });
 
   final BrowseSource _src;
-  final BrowseLabels labels;
+  /// Replaced when the app language changes.
+  BrowseLabels labels;
 
   /// Where the cover file of a cover key is (null = none).
   final Uri? Function(String coverKey)? coverUri;
@@ -222,6 +221,7 @@ class MediaBrowseTree {
       );
 
   Future<List<MediaItem>> children(String parentId) async {
+    final labels = this.labels; // one language per call, whatever changes across an await
     switch (parentId) {
       case root:
         return [
@@ -292,6 +292,7 @@ class MediaBrowseTree {
 
   /// The item of [mediaId] (a folder or a track), or null.
   Future<MediaItem?> item(String mediaId) async {
+    final labels = this.labels;
     final ref = parseTrackId(mediaId);
     if (ref == null) {
       return switch (mediaId) {

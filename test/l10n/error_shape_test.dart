@@ -26,11 +26,13 @@ const _labels = {
   'tagBackupRestoreFailed': 'the cause comes in the {reason} placeholder',
 };
 
+// \b is ASCII-only in Dart («Öffne» would not match): a letter lookaround instead.
 final _action = RegExp(
-  r'\b(riprova|controlla|apri|try again|check|open|versuche|prüfe|öffne|'
+  r'(?<![\p{L}])(riprova|controlla|apri|try again|check|open|versuche|prüfe|öffne|'
   r'inténtalo|revisa|abre|réessaie|réessayez|vérifie|vérifiez|ouvre|tenta|'
-  r'tente|verifica|verifique)\b',
+  r'tente|verifica|verifique)(?![\p{L}])',
   caseSensitive: false,
+  unicode: true,
 );
 
 Map<String, String> _values(String lang) {
@@ -47,6 +49,22 @@ void main() {
   test('allow-listed labels still exist', () {
     final keys = _values('it').keys.toSet();
     expect(_labels.keys.where((k) => !keys.contains(k)), isEmpty);
+  });
+
+  test('every allow-listed label is still needed (a short *Failed/*Error string with no action)', () {
+    final needed = {
+      for (final lang in _langs)
+        for (final e in _values(lang).entries)
+          if (RegExp(r'(Failed|Error)$').hasMatch(e.key) &&
+              e.value.split(RegExp(r'\s+')).length <= 3 &&
+              !_action.hasMatch(e.value))
+            e.key,
+    };
+    expect(_labels.keys.toSet().difference(needed), isEmpty, reason: 'remove from _labels');
+  });
+
+  test('the action pattern sees an accented German verb', () {
+    expect(_action.hasMatch('Öffne die Einstellungen'), isTrue);
   });
 
   for (final lang in _langs) {

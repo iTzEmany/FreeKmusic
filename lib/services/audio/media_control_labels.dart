@@ -1,7 +1,5 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/widgets.dart' show Locale;
-
-import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_for.dart';
 
 /// The notification buttons with their labels in the app language. The handler
 /// runs outside the widget tree, so the language is looked up, not inherited.
@@ -25,9 +23,8 @@ class MediaControlLabels {
 
   /// Built once per language; an unsupported code falls back to Italian.
   factory MediaControlLabels.forLanguage(String language) {
-    final code = AppLocalizations.supportedLocales.any((l) => l.languageCode == language) ? language : 'it';
-    return _cache.putIfAbsent(code, () {
-      final l = lookupAppLocalizations(Locale(code));
+    final l = l10nFor(language);
+    return _cache.putIfAbsent(l.localeName, () {
       return MediaControlLabels(
         previous: MediaControl.skipToPrevious.copyWith(label: l.previousTrack),
         play: MediaControl.play.copyWith(label: l.play),

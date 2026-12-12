@@ -1,6 +1,8 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/l10n/l10n_for.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
+import 'package:codecore/services/audio/media_browse_tree.dart';
 import 'package:codecore/services/audio/media_control_labels.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/settings/settings_store.dart';
@@ -38,11 +40,28 @@ void main() {
     expect(MediaControlLabels.forLanguage(''), same(MediaControlLabels.forLanguage('it')));
   });
 
+  test('a publish before the container exists uses the stored language and does not throw', () async {
+    SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final handler = CodecoreAudioHandler(FakeBackend(), PlayQueue(), TrackRepository(db),
+        streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
+    addTearDown(handler.dispose);
+    final language = LiveLanguage(() => 'de'); // never bound: no container yet
+    handler.controlLabels = () => MediaControlLabels.forLanguage(language());
+    handler.attachRemote(_Remote());
+    expect(_labels(handler), ['Wiedergabe', 'Nächster Titel']);
+    expect(language(), 'de');
+    language.bind(() => 'it');
+    expect(language(), 'it');
+  });
+
   group('with the real settings provider', () {
     late AppDatabase db;
     late CodecoreAudioHandler handler;
     late ProviderContainer container;
     late int id;
+    late LiveLanguage language;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
@@ -56,7 +75,8 @@ void main() {
         settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
       ]);
       // The same wiring as main.dart.
-      handler.controlLabels = () => MediaControlLabels.forLanguage(container.read(settingsProvider).language);
+      language = LiveLanguage(() => 'it')..bind(() => container.read(settingsProvider).language);
+      handler.controlLabels = () => MediaControlLabels.forLanguage(language());
       container.listen(settingsProvider.select((s) => s.language), (_, _) => handler.republishControls());
     });
     tearDown(() async {
@@ -74,6 +94,16 @@ void main() {
       expect(_labels(handler), ['Vorheriger Titel', 'Pause', 'Nächster Titel']);
     });
 
+    test('languageChanged relabels the buttons, the loading subtitle source and the browse folders', () async {
+      handler.browse = MediaBrowseTree(_NoSource());
+      await handler.playQueue([QueueId(id)], 0);
+      handler.languageChanged('de');
+      expect(handler.browse!.labels.favorites, 'Favoriten');
+      container.read(settingsProvider.notifier).update((s) => s.copyWith(language: 'de'));
+      handler.languageChanged('de');
+      expect(_labels(handler), ['Vorheriger Titel', 'Pause', 'Nächster Titel']);
+    });
+
     test('also while a Jam owns the controls', () async {
       handler.attachRemote(_Remote());
       container.read(settingsProvider.notifier).update((s) => s.copyWith(language: 'it'));
@@ -83,6 +113,11 @@ void main() {
       expect(handler.playbackState.value.androidCompactActionIndices, [0, 1]);
     });
   });
+}
+
+class _NoSource implements BrowseSource {
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 
 class _Remote implements RemoteTransport {

@@ -4,9 +4,21 @@ import 'dart:io';
 import 'package:tray_manager/tray_manager.dart' as tray;
 
 import '../../core/app_log.dart';
+import '../../l10n/l10n_for.dart';
 import 'window_host.dart';
 
 enum TrayCommand { playPause, next, toggleWindow, quit }
+
+/// The menu entries in the language of [code].
+Map<TrayCommand, String> trayLabels(String code) {
+  final l = l10nFor(code);
+  return {
+    TrayCommand.playPause: l.trayPlayPause,
+    TrayCommand.next: l.trayNext,
+    TrayCommand.toggleWindow: l.trayShowHide,
+    TrayCommand.quit: l.trayQuit,
+  };
+}
 
 /// The system tray icon and its menu. The real one is [NativeTrayAdapter];
 /// tests use a fake, so no icon is ever created there.
@@ -16,6 +28,9 @@ abstract class TrayAdapter {
 
   /// Asked again at every close: the tray host may be gone since the start (GNOME's extension turned off).
   Future<bool> stillAvailable();
+
+  /// Renames the entries of a menu already shown.
+  void relabel(Map<TrayCommand, String> labels);
 
   void dispose();
 }
@@ -37,7 +52,7 @@ class TrayService {
 
   final WindowHost host;
   final TrayAdapter adapter;
-  final Map<TrayCommand, String> labels;
+  Map<TrayCommand, String> labels;
   final bool Function() closeToTray;
   final Future<void> Function() playPause, next, quit;
   bool available = false;
@@ -52,6 +67,12 @@ class TrayService {
     }
     await host.setPreventClose(true);
     _sub = host.closeRequests.listen((_) => unawaited(onCloseRequested()));
+  }
+
+  /// A language change: the menu entries follow it.
+  void relabel(Map<TrayCommand, String> next) {
+    labels = next;
+    if (available) adapter.relabel(next);
   }
 
   /// Once the exit has started, destroying the window sends one more (not cancelable) close: ignored.
@@ -103,7 +124,7 @@ class TrayService {
 class NativeTrayAdapter implements TrayAdapter {
   tray.TrayIcon? _icon;
   tray.Menu? _menu;
-  final _items = <tray.MenuItem>[];
+  final _items = <TrayCommand, tray.MenuItem>{};
 
   @override
   Future<bool> show(Map<TrayCommand, String> labels, void Function(TrayCommand) onCommand) async {
@@ -120,7 +141,7 @@ class NativeTrayAdapter implements TrayAdapter {
         if (e is tray.MenuItemClickedEvent) onCommand(c);
       });
       menu.addItem(item);
-      _items.add(item); // held: a collected item would stop answering
+      _items[c] = item; // held: a collected item would stop answering
     }
     // Windows: left click shows or hides the window; on Linux the menu is all there is.
     // Right click opens the menu from Dart: the native trigger would open it inside the window procedure, outside any Open() call (cnativeapi warns), and it never showed.
@@ -137,6 +158,14 @@ class NativeTrayAdapter implements TrayAdapter {
     _icon = icon;
     _menu = menu;
     return true;
+  }
+
+  @override
+  void relabel(Map<TrayCommand, String> labels) {
+    for (final e in _items.entries) {
+      e.value.label = labels[e.key];
+    }
+    if (_menu != null) _icon?.setContextMenu(_menu!); // the menu is applied again so the host repaints
   }
 
   @override

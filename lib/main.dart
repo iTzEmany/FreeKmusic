@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'l10n/app_localizations.dart' show lookupAppLocalizations;
+import 'l10n/l10n_for.dart';
 
 import 'package:flutter/foundation.dart'
     show LicenseEntryWithLineBreaks, LicenseRegistry;
@@ -274,6 +274,9 @@ Future<void> main(List<String> args) async {
   final persistence = PlaybackPersistence(handler, settingsStore);
 
   if (kPerfProbe) PerfProbe.mark('settings', sinceMain);
+  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
+  // Until the container exists the store answers; then the live state (the store lags 400 ms behind a change).
+  final language = LiveLanguage(() => settingsStore.readSettings().language);
   handler.browse = MediaBrowseTree(
     DbBrowseSource(
       tracks,
@@ -285,15 +288,11 @@ Future<void> main(List<String> args) async {
       DaylistStore(() async => File(p.join(await appSupportDir(), daylistFileName))).trackIds,
       streamRows,
     ),
-    labels: BrowseLabels.forLanguage(settingsStore.readSettings().language),
+    labels: BrowseLabels.forLanguage(language()),
     coverUri: (k) => covers.fileFor(k)?.uri,
   );
-  handler.loadingLabel = () =>
-      lookupAppLocalizations(Locale(settingsStore.readSettings().language))
-          .playerLoading;
-  late final ProviderContainer container; // the tray's «Esci» needs it once the app runs
-  // The live state, not the store: the store lags 400 ms behind a change.
-  handler.controlLabels = () => MediaControlLabels.forLanguage(container.read(settingsProvider).language);
+  handler.loadingLabel = () => l10nFor(language()).playerLoading;
+  handler.controlLabels = () => MediaControlLabels.forLanguage(language());
   // Home-screen widget and quick tile (Android): fed from here, not from the
   // UI, because the player outlives the activity.
   if (Platform.isAndroid) {
@@ -347,16 +346,10 @@ Future<void> main(List<String> args) async {
       write: settingsStore.writeWindowBounds,
       wayland: Platform.isLinux && isWayland(Platform.environment),
     ).start();
-    final l = lookupAppLocalizations(Locale(settingsStore.readSettings().language));
     final tray = TrayService(
       host: windowHost,
       adapter: NativeTrayAdapter(),
-      labels: {
-        TrayCommand.playPause: l.trayPlayPause,
-        TrayCommand.next: l.trayNext,
-        TrayCommand.toggleWindow: l.trayShowHide,
-        TrayCommand.quit: l.trayQuit,
-      },
+      labels: trayLabels(language()),
       closeToTray: () => settingsStore.readSettings().closeToTray,
       playPause: () => handler.togglePlayPause(),
       next: () => handler.skipToNext(),
@@ -396,6 +389,12 @@ Future<void> main(List<String> args) async {
       shareCardPainterProvider.overrideWith(shareCardMaker),
     ],
   );
+  language.bind(() => container.read(settingsProvider).language);
+  // A language chosen later shows at once: buttons, loading subtitle, browse folders, tray menu.
+  container.listen(settingsProvider.select((s) => s.language), (_, code) {
+    handler.languageChanged(code);
+    trayService?.relabel(trayLabels(code));
+  });
   if (Platform.isLinux) {
     ResumeWatcher(
       events: LogindPowerEvents(),
@@ -447,11 +446,6 @@ Future<void> main(List<String> args) async {
       fireImmediately: true,
     );
   }
-  // A language chosen later shows on the notification buttons at once.
-  container.listen(
-    settingsProvider.select((s) => s.language),
-    (_, _) => handler.republishControls(),
-  );
   // The last queue comes back right after the first frame, not before it:
   // preparing the current song in the player is not needed to draw the app.
   unawaited(() async {
