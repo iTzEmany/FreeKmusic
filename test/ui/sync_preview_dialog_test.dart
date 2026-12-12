@@ -160,7 +160,7 @@ void main() {
     final h = await Harness.create(tester);
     SyncChoice? result;
     await open(tester, h, plan, (c) => result = c);
-    expect(find.text('qui: Colore d\'accento, lì: x'), findsNothing);
+    expect(find.text('qui: Colore d’accento, lì: x'), findsNothing);
     expect(find.text('Tema'), findsOneWidget);
     expect(find.text('qui: Notte viola, lì: Chiaro'), findsOneWidget);
     expect(find.text('qui: attivo, lì: disattivo'), findsOneWidget);

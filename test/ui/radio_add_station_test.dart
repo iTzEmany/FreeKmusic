@@ -46,10 +46,10 @@ void main() {
   }
 
   final cases = <(String, String, String, Future<String> Function(Uri)?)>[
-    ('empty', '', 'Scrivi l\'indirizzo dello stream', null),
+    ('empty', '', 'Scrivi l’indirizzo dello stream', null),
     ('not an address', 'radio105', 'Non sembra un indirizzo: scrivilo per intero, per esempio https://…', null),
-    ('wrong scheme', 'ftp://radio.test/live', 'L\'indirizzo deve iniziare con http:// o https://', null),
-    ('playlist without entries', 'http://radio.test/x.pls', 'Nel file non c\'è nessun indirizzo da ascoltare',
+    ('wrong scheme', 'ftp://radio.test/live', 'L’indirizzo deve iniziare con http:// o https://', null),
+    ('playlist without entries', 'http://radio.test/x.pls', 'Nel file non c’è nessun indirizzo da ascoltare',
         (_) async => '[playlist]\nNumberOfEntries=0\n'),
     ('playlist too big', 'http://radio.test/x.m3u', 'Il file è troppo grande per essere una lista di radio',
         (_) async => 'x' * 70000),

@@ -182,7 +182,7 @@ void main() {
     await tester.tap(find.byType(ActivityButton));
     await tester.pump(); // the route
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text("Completamento dell'arricchimento: 1530 di 2196"),
+    expect(find.text("Completamento dell’arricchimento: 1530 di 2196"),
         findsOneWidget);
     expect(find.byTooltip('Riprendi'), findsNothing);
 

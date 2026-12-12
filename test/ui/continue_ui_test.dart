@@ -96,7 +96,7 @@ void main() {
     expect(find.text('Continua su Pc'), findsOneWidget);
     expect(find.text('Continua qui da Pc'), findsOneWidget);
     expect(find.text('In riproduzione: Sale e Vento'), findsOneWidget);
-    expect(find.text("Aggiorna l'app per continuare qui"), findsOneWidget);
+    expect(find.text("Aggiorna l’app per continuare qui"), findsOneWidget);
     expect(find.text('non raggiungibile'), findsOneWidget);
     expect(find.text('Esci dalla Jam per continuare altrove'), findsNothing);
     await h.dispose(t);
@@ -146,9 +146,9 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('departure waiting: «Riprendi qui» resumes; failure is announced', (t) async {
+  testWidgets('departure waiting: «Continua qui» resumes; failure is announced', (t) async {
     final (h, fake) = await open(t, listening: 'Pc');
-    await t.tap(find.text('In ascolto su Pc: Riprendi qui'));
+    await t.tap(find.text('In ascolto su Pc: Continua qui'));
     await t.pump();
     expect(fake.calls, ['resume']);
     await h.dispose(t);
@@ -214,7 +214,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('pill: never next to «Riprendi qui»', (t) async {
+  testWidgets('pill: never next to «Continua qui»', (t) async {
     final (h, _) = await openPill(t, suggestion, listening: 'Pc');
     expect(find.text('Continua qui'), findsNothing);
     await h.dispose(t);

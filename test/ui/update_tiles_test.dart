@@ -176,7 +176,7 @@ void main() {
 
   testWidgets('metered network: asks with the size, «Scarica» goes on', (tester) async {
     final h = await open(tester, UpdateDownloadState(UpdatePhase.confirmSize, asset: apk));
-    expect(find.text('Sei su una rete a consumo. Il file pesa 84 MB: scaricarlo?'), findsOneWidget);
+    expect(find.text('Stai usando i dati mobili. Il file pesa 84 MB: scaricarlo?'), findsOneWidget);
     await tester.tap(find.text('Scarica'));
     expect(flow.calls, ['confirm']);
     await h.dispose(tester);

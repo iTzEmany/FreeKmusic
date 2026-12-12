@@ -58,14 +58,14 @@ Future<void> _settle(WidgetTester t) async {
 }
 
 void main() {
-  const title = "Cambiare anche l'icona dell'app?";
+  const title = "Cambiare anche l’icona dell’app?";
 
   testWidgets('asks when the new look has another icon; changing applies it', (tester) async {
     final (c, icon) = await _pump(tester);
     _accent(c, 'rosso');
     await _settle(tester);
     expect(find.text(title), findsOneWidget);
-    await tester.tap(find.text("Cambia l'icona"));
+    await tester.tap(find.text("Cambia l’icona"));
     await _settle(tester);
     expect(icon.asked, ['rosso_dark']);
     expect(c.read(settingsProvider).iconFollow, IconFollow.ask);
@@ -75,7 +75,7 @@ void main() {
     final (_, icon) = await _pump(tester, accent: 'ambra');
     await _settle(tester);
     expect(find.text(title), findsOneWidget);
-    await tester.tap(find.text("Cambia l'icona"));
+    await tester.tap(find.text("Cambia l’icona"));
     await _settle(tester);
     expect(icon.asked, ['ambra_dark']);
   });
@@ -95,7 +95,7 @@ void main() {
     _accent(c, 'blu');
     await _settle(tester);
     await tester.tap(find.text('Non chiederlo più'));
-    await tester.tap(find.text("Cambia l'icona"));
+    await tester.tap(find.text("Cambia l’icona"));
     await _settle(tester);
     expect(c.read(settingsProvider).iconFollow, IconFollow.on);
     _accent(c, 'verde');
@@ -109,7 +109,7 @@ void main() {
     _accent(c, 'blu');
     await _settle(tester);
     await tester.tap(find.text('Non chiederlo più'));
-    await tester.tap(find.text("Lascia com'è"));
+    await tester.tap(find.text("Lascia com’è"));
     await _settle(tester);
     expect(c.read(settingsProvider).iconFollow, IconFollow.off);
     expect(icon.asked, ['viola_dark']);

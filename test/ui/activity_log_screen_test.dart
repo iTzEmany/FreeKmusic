@@ -235,22 +235,22 @@ void main() {
     expect(find.byType(Dialog), findsOneWidget);
   });
 
-  testWidgets('«Pulisci registro» asks first; Annulla keeps the lines', (tester) async {
+  testWidgets('«Svuota registro» asks first; Annulla keeps the lines', (tester) async {
     await pump(tester);
     await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pulisci registro'));
+    await tester.tap(find.text('Svuota registro'));
     await tester.pumpAndSettle();
-    expect(find.text('Pulire il registro?'), findsOneWidget);
+    expect(find.text('Svuotare il registro?'), findsOneWidget);
     await tester.tap(find.text('Annulla'));
     await tester.pumpAndSettle();
     expect(_Log.cleared, 0);
     expect(find.text('Oggi'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pulisci registro'));
+    await tester.tap(find.text('Svuota registro'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pulisci'));
+    await tester.tap(find.text('Svuota'));
     await tester.pumpAndSettle();
     expect(_Log.cleared, 1);
   });
@@ -294,7 +294,7 @@ void main() {
     expect(find.text('Ripristina'), findsNothing);
     await tester.tap(find.text('Come risolvere'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Togli la sola lettura'), findsOneWidget);
+    expect(find.textContaining('Rimuovi la sola lettura'), findsOneWidget);
     expect(find.text('file in sola lettura'), findsOneWidget, reason: 'the technical line is the reason, not the enum name');
   });
 

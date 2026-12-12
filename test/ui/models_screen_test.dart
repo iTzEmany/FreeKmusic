@@ -177,7 +177,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Scarica selezionati (1)'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('rete a consumo'), findsOneWidget);
+    expect(find.textContaining('dati mobili'), findsOneWidget);
   });
 
   testWidgets('cancelling the confirmation downloads nothing', (tester) async {

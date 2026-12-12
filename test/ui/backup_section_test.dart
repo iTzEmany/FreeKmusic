@@ -93,7 +93,7 @@ class _Picker extends FilePickerPlatform {
 }
 
 void main() {
-  testWidgets('a backup of a newer app says «aggiorna l\'app», a foreign zip says «non è un backup»', (tester) async {
+  testWidgets('a backup of a newer app says «aggiorna l’app», a foreign zip says «non è un backup»', (tester) async {
     final dir = tempDir();
     String zip(String name, String manifest) {
       final a = Archive()..addFile(ArchiveFile.string('manifest.json', manifest));

@@ -140,7 +140,7 @@ void main() {
     expect(find.textContaining('Offline:'), findsOneWidget);
     await tester.tap(find.text('Svuota'));
     await tester.pump();
-    expect(find.text("Svuotare l'area Offline? I brani torneranno in streaming."), findsOneWidget);
+    expect(find.text("Svuotare l’area Offline? I brani torneranno in streaming."), findsOneWidget);
     await tester.tap(find.text('Svuota').last);
     await until(tester, () => Directory(p.join(tmp.path, 'offline')).listSync().isEmpty);
     await settle(tester);

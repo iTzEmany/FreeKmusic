@@ -648,7 +648,7 @@ void togetherTests() {
       // Nothing played yet: refused, and together never drops an unplayed track.
       expect(err(full(JamMode.together, 0), JamCommand.add(item(guest)), guest), JamError.full);
       expect(err(full(JamMode.together, 0), JamCommand.add(item(host, inherited: true)), host), JamError.full);
-      // «Coda dell'host»: no sliding.
+      // «Coda dell’host»: no sliding.
       expect(err(full(JamMode.host, 5), JamCommand.add(item(guest)), guest), JamError.full);
     });
 

@@ -184,7 +184,7 @@ void main() {
     return handler;
   }
 
-  test('the app closed in «Coda dell\'host» reopens on the queue and mode «Esci» would give', () async {
+  test('the app closed in «Coda dell’host» reopens on the queue and mode «Esci» would give', () async {
     await startIn(ShuffleMode.plus);
     await c.read(jamProvider.notifier).debugBegin(JamRole.guest, jamState);
     await handler.playQueue([QueueId(ids[3])], 0);

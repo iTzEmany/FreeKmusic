@@ -183,7 +183,7 @@ void main() {
     await _settle(tester);
     expect((await tester.runAsync(repo.getAll))!.map((r) => r.stationId), ['n1']);
     expect(find.text('Le mie radio'), findsOneWidget);
-    await tester.tap(find.byTooltip('Togli da Le mie radio').first);
+    await tester.tap(find.byTooltip('Rimuovi da Le mie radio').first);
     await _settle(tester);
     expect(await tester.runAsync(repo.getAll), isEmpty);
     await h.dispose(tester);

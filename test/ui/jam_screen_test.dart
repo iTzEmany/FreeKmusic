@@ -345,7 +345,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('la posizione in riproduzione segue l\'orologio dell\'host', (tester) async {
+  testWidgets('la posizione in riproduzione segue l\'orologio dell’host', (tester) async {
     final base = active(host: false);
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;

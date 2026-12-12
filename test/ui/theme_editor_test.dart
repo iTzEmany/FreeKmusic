@@ -245,8 +245,8 @@ void main() {
         dir: tempDir(),
       );
       await tester.tap(find.text('Scegli immagine…'));
-      await _until(tester, () => find.text("Impossibile usare l'immagine").evaluate().isNotEmpty);
-      expect(find.text("Impossibile usare l'immagine"), findsOneWidget);
+      await _until(tester, () => find.text("Impossibile usare l’immagine").evaluate().isNotEmpty);
+      expect(find.text("Impossibile usare l’immagine"), findsOneWidget);
       expect(seen, isEmpty);
       await h.dispose(tester);
     });

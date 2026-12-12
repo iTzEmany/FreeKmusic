@@ -48,7 +48,7 @@ void main() {
     await t.tap(find.text('Avanzate e info'));
     await t.pumpAndSettle();
     expect(find.textContaining('Ripristina i valori predefiniti'), findsOneWidget);
-    expect(find.text('Info'), findsOneWidget);
+    expect(find.text('Informazioni'), findsOneWidget);
     await h.dispose(t);
   });
 

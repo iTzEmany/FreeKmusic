@@ -226,7 +226,7 @@
   "autoEnrichHint": "Cerca metadati e copertine online per i brani nuovi",
   "autoLyrics": "Testi automatici",
   "autoLyricsHint": "Scarica i testi da LRCLIB per i brani nuovi",
-  "settingsAbout": "Info",
+  "settingsAbout": "Informazioni",
   "appVersion": "Versione {version}",
   "@appVersion": {
     "placeholders": {
@@ -507,9 +507,9 @@
   "jamIncomingBody": "Ascoltate insieme da una coda condivisa.",
   "jamIncomingDialog": "La musica parte da questo dispositivo e potete aggiungere brani entrambi.",
   "jamQueue": "Coda condivisa",
-  "jamModeHost": "Coda dell'host",
+  "jamModeHost": "Coda dell’host",
   "jamModeTogether": "Coda insieme",
-  "jamModeGuestHint": "La modalità della coda la sceglie l'host",
+  "jamModeGuestHint": "La modalità della coda la sceglie l’host",
   "jamSuggested": "Suggerito",
   "jamEmpty": "Metti in coda dalla libreria o dalla ricerca",
   "jamOnlineFailed": "Impossibile aggiungere «{title}» alla Jam",
@@ -981,7 +981,7 @@
   "csvImportUpdate": "Aggiorna quella esistente (aggiunge solo i brani nuovi)",
   "csvImportNew": "Crea una nuova playlist",
   "csvImportGo": "Importa",
-  "csvImportStarted": "Importazione avviata: la segui nel Centro Attività",
+  "csvImportStarted": "Importazione avviata: la segui in Attività",
   "activityImport": "Importazione «{name}»: {done} di {total}",
   "@activityImport": {
     "placeholders": {
@@ -1047,7 +1047,7 @@
   "csvImportReview": "Rivedi",
   "csvImportResume": "Riprendi",
   "csvImportPause": "Pausa",
-  "csvImportCancelTitle": "Annullare l'importazione?",
+  "csvImportCancelTitle": "Annullare l’importazione?",
   "csvImportCancelBody": "I brani già scaricati restano nella playlist.",
   "csvImportDone": "Importazione completata: {added} aggiunti, {review} da verificare, {missing} non trovati",
   "@csvImportDone": {
@@ -1091,7 +1091,7 @@
   "exportLog": "Esporta log",
   "exportLogHint": "File di testo senza percorsi personali, indirizzi di rete né PIN",
   "exportLogDebugOnly": "Disponibile solo nella versione installata (in debug il log non viene scritto su file)",
-  "exportLogNone": "Non c'è ancora nessun log da esportare",
+  "exportLogNone": "Non c’è ancora nessun log da esportare",
   "exportLogSaved": "Log salvato",
   "exportLogFailed": "Impossibile salvare il log",
   "exportPlaylist": "Esporta…",
@@ -1184,13 +1184,13 @@
   },
   "downloadFormat": "Formato dei download",
   "downloadFormatOriginal": "Originale (qualità massima)",
-  "downloadFormatOriginalHint": "L'audio di YouTube senza ricodifica, di solito Opus ~160 kbps. Non tutti i lettori e le autoradio lo leggono.",
+  "downloadFormatOriginalHint": "L’audio di YouTube senza ricodifica, di solito Opus ~160 kbps. Non tutti i lettori e le autoradio lo leggono.",
   "downloadFormatM4a": "M4A (consigliato)",
-  "downloadFormatM4aHint": "Quasi come l'originale, senza ricodifica: veloce, leggero (~1 MB/min), si legge ovunque.",
+  "downloadFormatM4aHint": "Quasi come l’originale, senza ricodifica: veloce, leggero (~1 MB/min), si legge ovunque.",
   "downloadFormatMp3High": "MP3 320 kbps",
   "downloadFormatMp3HighHint": "Compatibile con tutto. Ricodificato: lieve perdita, file grandi (~2,4 MB/min), download più lento.",
   "downloadFormatMp3Low": "MP3 192 kbps (qualità minima)",
-  "downloadFormatMp3LowHint": "Compatibile con tutto, metà spazio dell'MP3 320 (~1,4 MB/min), ma la qualità più bassa.",
+  "downloadFormatMp3LowHint": "Compatibile con tutto, metà spazio dell’MP3 320 (~1,4 MB/min), ma la qualità più bassa.",
   "searchCacheClear": "Svuota cache ricerche",
   "searchCacheCount": "{count, plural, =0{Vuota} one{1 ricerca salvata} other{{count} ricerche salvate}}",
   "searchCacheCleared": "Cache svuotata",
@@ -1241,13 +1241,13 @@
   },
   "settingsAdvanced": "Avanzate",
   "importSureThreshold": "Abbinamento sicuro da",
-  "importSureThresholdHint": "Sopra questo punteggio un brano dell'importazione si scarica senza chiedere",
+  "importSureThresholdHint": "Sopra questo punteggio un brano dell’importazione si scarica senza chiedere",
   "importReviewThreshold": "Da verificare da",
   "importReviewThresholdHint": "Tra questo punteggio e quello sicuro il brano finisce in «Da verificare»; sotto, in «Non trovati»",
   "importThresholdsReset": "Ripristina i valori predefiniti",
   "csvImportEstimateHours": "Tempo stimato: circa {hours} h {minutes} min",
   "csvImportBlocks": "Importa a blocchi da {size}",
-  "csvImportBigWarning": "Sono {n} brani da scaricare: ci vorranno ore. A blocchi, uno dopo l'altro, l'ordine della playlist resta giusto e puoi fermarti tra un blocco e l'altro.",
+  "csvImportBigWarning": "Sono {n} brani da scaricare: ci vorranno ore. A blocchi, uno dopo l’altro, l’ordine della playlist resta giusto e puoi fermarti tra un blocco e l’altro.",
   "@csvImportEstimateHours": {
     "placeholders": {
       "hours": {
@@ -1295,9 +1295,9 @@
   "csvImportOwnFolder": "Cartella per questa playlist",
   "csvImportOwnFolderHint": "Salva i brani scaricati in una sottocartella col nome della playlist",
   "csvImportNumberFiles": "Numera i file",
-  "csvImportNumberFilesHint": "07 - Artista - Titolo: la cartella si ascolta nell'ordine giusto anche fuori da FreeKmusic",
+  "csvImportNumberFilesHint": "07 - Artista - Titolo: la cartella si ascolta nell’ordine giusto anche fuori da FreeKmusic",
   "csvImportFetchCovers": "Cerca le copertine",
-  "csvImportFetchCoversHint": "Dopo ogni download cerca la copertina dell'album su iTunes (album e artista del file)",
+  "csvImportFetchCoversHint": "Dopo ogni download cerca la copertina dell’album su iTunes (album e artista del file)",
   "csvImportExport": "Esporta esito",
   "csvImportExported": "Esito salvato",
   "csvOutHeaderRow": "Riga",
@@ -1363,7 +1363,7 @@
   "eqPresetCustom": "Personalizzato",
   "eqReset": "Reimposta",
   "eqWaiting": "Le bande compaiono quando parte il primo brano.",
-  "eqUnavailable": "L'equalizzatore non è disponibile su questo dispositivo.",
+  "eqUnavailable": "L’equalizzatore non è disponibile su questo dispositivo.",
   "transitionMode": "Passaggio tra i brani",
   "transitionNormal": "Normale",
   "transitionGapless": "Senza pause",
@@ -1389,11 +1389,11 @@
     }
   },
   "curiositySong": "Sul brano",
-  "curiosityArtist": "Sull'artista",
+  "curiosityArtist": "Sull’artista",
   "showMore": "Mostra tutto",
   "showLess": "Mostra meno",
   "curiosityNoSong": "Nessuna pagina dedicata a questo brano",
-  "curiosityNoArtist": "Nessuna pagina sull'artista",
+  "curiosityNoArtist": "Nessuna pagina sull’artista",
   "themeNew": "Nuovo tema",
   "themeEdit": "Modifica",
   "themeDuplicate": "Duplica",
@@ -1427,7 +1427,7 @@
   "tokenSurface3": "Superficie 3",
   "tokenAccent": "Accento",
   "tokenAccentSoft": "Accento chiaro",
-  "tokenOnAccent": "Testo sull'accento",
+  "tokenOnAccent": "Testo sull’accento",
   "tokenText": "Testo",
   "tokenTextMuted": "Testo secondario",
   "tokenTextFaint": "Testo tenue",
@@ -1441,7 +1441,7 @@
   "pickerRecent": "Usati di recente",
   "contrastTextBg": "Testo su sfondo",
   "contrastMutedSurface": "Testo secondario su superficie",
-  "contrastOnAccent": "Testo sull'accento",
+  "contrastOnAccent": "Testo sull’accento",
   "contrastAccentBg": "Accento su sfondo",
   "contrastDangerSurface": "Pericolo su superficie",
   "themeBackground": "Sfondo delle pagine",
@@ -1457,7 +1457,7 @@
   "bgCoverBackdrop": "In riproduzione: tinta della copertina",
   "blurredChrome": "Dock e intestazioni sfocati",
   "blurredChromeHint": "Può rallentare sui telefoni meno potenti",
-  "bgImageFailed": "Impossibile usare l'immagine",
+  "bgImageFailed": "Impossibile usare l’immagine",
   "themeCopyName": "{name} (copia)",
   "@themeCopyName": {
     "placeholders": {
@@ -1535,7 +1535,7 @@
     }
   },
   "bulkAddToFavorites": "Aggiungi ai preferiti",
-  "bulkRemoveFromFavorites": "Togli dai preferiti",
+  "bulkRemoveFromFavorites": "Rimuovi dai preferiti",
   "removeManyFromPlaylistTitle": "{count, plural, one{Rimuovere 1 brano dalla playlist?} other{Rimuovere {count} brani dalla playlist?}}",
   "@removeManyFromPlaylistTitle": {
     "placeholders": {
@@ -1553,7 +1553,7 @@
       }
     }
   },
-  "removeManyFromLibraryTitle": "{count, plural, one{Togliere 1 brano dalla libreria?} other{Togliere {count} brani dalla libreria?}}",
+  "removeManyFromLibraryTitle": "{count, plural, one{Rimuovere 1 brano dalla libreria?} other{Rimuovere {count} brani dalla libreria?}}",
   "@removeManyFromLibraryTitle": {
     "placeholders": {
       "count": {
@@ -1591,7 +1591,7 @@
   },
   "ytNothingToDownload": "Sono già tutti in libreria o in corso",
   "themeChiaro": "Chiaro",
-  "settingsAccent": "Colore d'accento",
+  "settingsAccent": "Colore d’accento",
   "accentViola": "Viola",
   "accentBlu": "Blu",
   "accentAcqua": "Verde acqua",
@@ -1649,8 +1649,8 @@
   "historyYesterday": "Ieri",
   "historyEmpty": "Qui comparirà quello che ascolti.",
   "historyOff": "La cronologia è spenta: attivala in Impostazioni, Riproduzione.",
-  "historyClear": "Cancella cronologia",
-  "historyClearTitle": "Cancellare la cronologia?",
+  "historyClear": "Svuota cronologia",
+  "historyClearTitle": "Svuotare la cronologia?",
   "historyClearBody": "Si cancella solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.",
   "historyCleared": "Cronologia cancellata",
   "settingsRecordHistory": "Registra la cronologia di ascolto",
@@ -1763,7 +1763,7 @@
   "tagDeleteBody": "Si toglie solo l’etichetta dai brani: i brani restano nella libreria.",
   "tagsEmpty": "Nessuna etichetta: creane una dal menu di un brano.",
   "tagAddToSelection": "Aggiungi etichetta…",
-  "tagRemoveFromSelection": "Togli etichetta…",
+  "tagRemoveFromSelection": "Rimuovi etichetta…",
   "tagAssigned": "{count, plural, one{1 brano etichettato «{name}»} other{{count} brani etichettati «{name}»}}",
   "@tagAssigned": {
     "placeholders": {
@@ -2234,7 +2234,7 @@
       }
     }
   },
-  "updateMeteredAsk": "Sei su una rete a consumo. Il file pesa {size} MB: scaricarlo?",
+  "updateMeteredAsk": "Stai usando i dati mobili. Il file pesa {size} MB: scaricarlo?",
   "@updateMeteredAsk": {
     "placeholders": {
       "size": {
@@ -2437,7 +2437,7 @@
   "translateLyrics": "Traduci",
   "translateLyricsFrom": "Lingua del testo",
   "translateLyricsHint": "Traduzione sul telefono, nessun testo viene inviato in rete.",
-  "translateRemove": "Mostra solo l'originale",
+  "translateRemove": "Mostra solo l’originale",
   "translateDownloadTitle": "Scaricare il modello {language}?",
   "@translateDownloadTitle": {
     "placeholders": {
@@ -2477,7 +2477,7 @@
   "writeTagsToFiles": "Scrivi le modifiche nei file",
   "writeTagsToFilesHint": "Titolo, artista, album, anno, genere e traccia modificati qui vengono scritti anche in MP3, FLAC, M4A e OGG. Di ogni file si conserva l’originale. Spenta di default.",
   "writeTagsAfterDownload": "Scrivi i tag nei file scaricati",
-  "writeTagsAfterDownloadHint": "Solo nei file che FreeKmusic ha scaricato o ricevuto. L'ISRC resta nell'app.",
+  "writeTagsAfterDownloadHint": "Solo nei file che FreeKmusic ha scaricato o ricevuto. L’ISRC resta nell’app.",
   "writeTagsWarnTitle": "Scrivere le modifiche nei file?",
   "writeTagsWarnBody": "Salvando una modifica, i tag vengono riscritti anche nel file musicale (MP3, FLAC, M4A, OGG). Si lavora su una copia, si controlla il risultato e il file viene sostituito solo se tutto torna; prima l’originale è salvato in «Backup dei tag» (gli ultimi 200 o 2 GB). Copertina, testi e ReplayGain non vengono toccati. Prima di attivare conviene fare un backup della libreria (Impostazioni, Backup).",
   "writeTagsEnable": "Attiva",
@@ -2599,7 +2599,7 @@
       }
     }
   },
-  "reviewDismissed": "{count, plural, one{1 brano tolto dall'elenco} other{{count} brani tolti dall'elenco}}",
+  "reviewDismissed": "{count, plural, one{1 brano tolto dall’elenco} other{{count} brani tolti dall’elenco}}",
   "@reviewDismissed": {
     "placeholders": {
       "count": {
@@ -2633,7 +2633,7 @@
   "secondOpinionNetwork": "Rete non disponibile, da riprovare",
   "secondOpinionThrottled": "YouTube Music ha chiesto di rallentare",
   "sourceYoutubeMusic": "Fonte: YouTube Music",
-  "curiositySourceDiscogs": "Dall'album, da Discogs",
+  "curiositySourceDiscogs": "Dall’album, da Discogs",
   "navMemory": "Memoria",
   "memoryMusicLabel": "Musica",
   "memoryOtherLabel": "Altro",
@@ -2660,7 +2660,7 @@
   "memoryNeverPlayed": "Mai ascoltati",
   "memoryNeverPlayedHint": "Brani senza nemmeno un ascolto. Selezionane alcuni per eliminarli dal dispositivo.",
   "memoryNeverPlayedNone": "Hai ascoltato tutta la musica",
-  "memoryAppData": "Dati dell'app",
+  "memoryAppData": "Dati dell’app",
   "memoryCovers": "Copertine",
   "memoryDatabase": "Libreria",
   "memoryImageMemory": "Immagini in memoria",
@@ -2724,7 +2724,7 @@
   },
   "ytmArtistNotFound": "Artista non trovato",
   "ytmPageUnreadable": "La pagina non si legge (YouTube ha cambiato qualcosa)",
-  "ytmArtistUnreadable": "La pagina dell'artista non si legge (YouTube ha cambiato qualcosa)",
+  "ytmArtistUnreadable": "La pagina dell’artista non si legge (YouTube ha cambiato qualcosa)",
   "ytmSearchSongsOf": "Cerca i brani di {name}",
   "@ytmSearchSongsOf": {
     "placeholders": {
@@ -2821,8 +2821,8 @@
   "dislikesEmptyTracks": "Nessun brano escluso",
   "dislikesEmptyArtists": "Nessun artista escluso",
   "dislikesEmptyHint": "Quando tocchi «Non mi piace» su un suggerito, lo trovi qui e puoi toglierlo.",
-  "dislikesRemove": "Togli",
-  "dislikesRemoveLabel": "Togli «{name}» dai non mi piace",
+  "dislikesRemove": "Rimuovi",
+  "dislikesRemoveLabel": "Rimuovi «{name}» dai non mi piace",
   "@dislikesRemoveLabel": {
     "placeholders": {
       "name": {
@@ -2862,7 +2862,7 @@
   "shufflePlusBlockJam": "Non attivo durante una Jam",
   "shufflePlusBlockShort": "Serve una lista di almeno 5 brani",
   "shufflePlusBlockNoTool": "yt-dlp non disponibile",
-  "shufflePlusBlockMetered": "In pausa: rete a consumo",
+  "shufflePlusBlockMetered": "In pausa: dati mobili",
   "shufflePlusBlockStopped": "Spento fino al riavvio: troppi errori di riproduzione",
   "shufflePlusBlockOnline": "Non disponibile per un album in streaming",
   "shufflePlusBlockRadio": "Non disponibile con la radio",
@@ -2970,7 +2970,7 @@
   "radioGenres": "Generi",
   "radioTopListened": "Le più ascoltate",
   "radioChooseRegion": "Scegli la regione",
-  "radioRegionHint": "Le radio vicine si trovano dal paese e dalla regione che scegli: l'app non usa la tua posizione.",
+  "radioRegionHint": "Le radio vicine si trovano dal paese e dalla regione che scegli: l’app non usa la tua posizione.",
   "radioCountryChip": "Paese: {country}",
   "@radioCountryChip": {
     "placeholders": {
@@ -2992,13 +2992,13 @@
   "radioNoResults": "Nessuna radio trovata",
   "radioResults": "Risultati",
   "radioSave": "Salva in Le mie radio",
-  "radioUnsave": "Togli da Le mie radio",
+  "radioUnsave": "Rimuovi da Le mie radio",
   "radioSavedDone": "Radio salvata",
   "radioRemovedDone": "Radio tolta da Le mie radio",
   "radioNotResponding": "non risponde",
   "radioLive": "In diretta",
   "reasonRadioUnavailable": "la radio non risponde",
-  "radioDataPerHour": "≈ {mb} MB all'ora",
+  "radioDataPerHour": "≈ {mb} MB all’ora",
   "@radioDataPerHour": {
     "placeholders": {
       "mb": {
@@ -3016,10 +3016,10 @@
   "radioAddUrl": "Indirizzo dello stream",
   "radioAddTest": "Prova 10 secondi",
   "radioAddTesting": "Provo… se la senti, puoi salvarla.",
-  "radioLinkEmpty": "Scrivi l'indirizzo dello stream",
+  "radioLinkEmpty": "Scrivi l’indirizzo dello stream",
   "radioLinkNotAnAddress": "Non sembra un indirizzo: scrivilo per intero, per esempio https://…",
-  "radioLinkBadScheme": "L'indirizzo deve iniziare con http:// o https://",
-  "radioLinkNoEntries": "Nel file non c'è nessun indirizzo da ascoltare",
+  "radioLinkBadScheme": "L’indirizzo deve iniziare con http:// o https://",
+  "radioLinkNoEntries": "Nel file non c’è nessun indirizzo da ascoltare",
   "radioLinkTooBig": "Il file è troppo grande per essere una lista di radio",
   "radioLinkFetchFailed": "Non riesco a scaricare il file",
   "radioReorder": "Trascina per riordinare",
@@ -3100,7 +3100,7 @@
   "releasesFollowedLibrary": "Artisti seguiti",
   "followedEmpty": "Non segui ancora nessun artista. Apri la pagina di un artista e tocca «Segui».",
   "followAction": "Segui",
-  "followingAction": "Segui già",
+  "followingAction": "Già seguito",
   "followStopTitle": "Smettere di seguire {name}?",
   "@followStopTitle": {
     "placeholders": {
@@ -3234,10 +3234,10 @@
   "reportSent": "Segnalazione inviata, grazie. La trovi qui:",
   "reportOpenSent": "Apri la segnalazione",
   "reportSendFailed": "Invio non riuscito. Copia il testo, oppure aprilo su GitHub.",
-  "reportLogShortened": "Il log è stato accorciato per stare nei limiti dell'invio.",
-  "reportSendRateLimited": "Troppi invii di recente: riprova fra un'ora, oppure copia il testo.",
+  "reportLogShortened": "Il log è stato accorciato per stare nei limiti dell’invio.",
+  "reportSendRateLimited": "Troppi invii di recente: riprova fra un’ora, oppure copia il testo.",
   "reportSendUnsure": "Nessuna risposta: la segnalazione potrebbe essere già arrivata. Controlla su GitHub prima di riprovare, oppure copia il testo.",
-  "reportAnonNote": "Invio anonimo: crea subito una segnalazione pubblica su GitHub; il servizio intermedio vede l'indirizzo IP (GitHub no), nessun account richiesto.",
+  "reportAnonNote": "Invio anonimo: crea subito una segnalazione pubblica su GitHub; il servizio intermedio vede l’indirizzo IP (GitHub no), nessun account richiesto.",
   "reportWhyDisabled": "Per inviare scrivi un titolo e una descrizione di almeno {n} caratteri.",
   "@reportWhyDisabled": {
     "placeholders": {
@@ -3255,13 +3255,13 @@
     }
   },
   "reportNoLog": "Nessun avviso o errore recente nel log",
-  "iconAskTitle": "Cambiare anche l'icona dell'app?",
-  "iconProblems": "L'icona cambia quando esci dall'app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l'icona sulla schermata Home viene tolta o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l'app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l'app e la musica si ferma.\nSul computer l'icona non cambia.",
-  "iconChange": "Cambia l'icona",
-  "iconKeep": "Lascia com'è",
+  "iconAskTitle": "Cambiare anche l’icona dell’app?",
+  "iconProblems": "L’icona cambia quando esci dall’app. Possibili problemi:\n• il launcher può metterci qualche secondo ad aggiornarla, o mostrare per un attimo due icone o nessuna;\n• su alcuni launcher l’icona sulla schermata Home viene tolta o spostata e va rimessa a mano (i widget restano);\n• le scorciatoie sulla Home create con la vecchia icona possono smettere di funzionare;\n• l’app può sparire per un attimo dalle app recenti;\n• raramente Android chiude l’app e la musica si ferma.\nSul computer l’icona non cambia.",
+  "iconChange": "Cambia l’icona",
+  "iconKeep": "Lascia com’è",
   "iconDontAsk": "Non chiederlo più",
   "iconFollowTitle": "Icona a tema",
-  "iconFollowSubtitle": "L'icona segue tema e colore quando esci dall'app",
+  "iconFollowSubtitle": "L’icona segue tema e colore quando esci dall’app",
   "exportifySyncTitle": "Sincronizza da Spotify",
   "exportifySyncChanges": "+{added} nuovi, −{removed} rimossi",
   "@exportifySyncChanges": {
@@ -3293,7 +3293,7 @@
       }
     }
   },
-  "exportifySyncDone": "{n} playlist in sincronizzazione: le segui nel Centro Attività",
+  "exportifySyncDone": "{n} playlist in sincronizzazione: le segui in Attività",
   "@exportifySyncDone": {
     "placeholders": {
       "n": {
@@ -3313,10 +3313,10 @@
   "deezerMetaHint": "Solo dati (copertine, numeri di traccia), mai musica",
   "deezerMetaNote": "Uso privato e non commerciale. Le condizioni di Deezer vietano di promuovere lo scaricamento non autorizzato, e FreeKmusic scarica da YouTube: è un rischio tuo.",
   "acoustId": "Riconosci dal suono (AcoustID)",
-  "acoustIdHint": "Parte solo l'impronta del brano, mai l'audio",
+  "acoustIdHint": "Parte solo l’impronta del brano, mai l’audio",
   "settingsSpinCover": "Copertina che ruota",
   "settingsSpinCoverHint": "Nel player, quando la musica suona",
-  "themeLowContrastWarning": "Alcuni colori del testo si leggono male sullo sfondo (sotto 4,5:1). Il tema resta com'è.",
+  "themeLowContrastWarning": "Alcuni colori del testo si leggono male sullo sfondo (sotto 4,5:1). Il tema resta com’è.",
   "streamCacheTitle": "Spazio per lo streaming",
   "streamCacheUsage": "{used} su {limit}",
   "@streamCacheUsage": {
@@ -3340,7 +3340,7 @@
   "promoteFailed": "Impossibile spostare il brano",
   "creditsDetails": "Crediti e dettagli",
   "creditsDetailsHint": "Autori, produttori e dettagli dei brani",
-  "creditsDetailsNote": "Usa anche un'API non ufficiale di Deezer",
+  "creditsDetailsNote": "Usa anche un’API non ufficiale di Deezer",
   "creditRoleVocals": "Voce",
   "creditRoleBackingVocals": "Cori",
   "creditRoleGuitar": "Chitarra",
@@ -3415,7 +3415,7 @@
   },
   "activityPodcastRefresh": "Aggiornamento dei podcast",
   "activityRadio": "Controllo delle radio salvate",
-  "activityEnrichBackground": "Completamento dell'arricchimento: {done} di {total}",
+  "activityEnrichBackground": "Completamento dell’arricchimento: {done} di {total}",
   "@activityEnrichBackground": {
     "placeholders": {
       "done": {
@@ -3696,13 +3696,13 @@
   "jamFriendBadge": "Amico",
   "jamNearbyJoin": "Unisciti a una Jam qui vicino",
   "jamBleTitle": "Cerca le Jam vicine",
-  "jamBleBody12": "Android chiede il permesso «Dispositivi vicini» per cercare e annunciare le Jam via Bluetooth. L'app non legge dove sei.",
-  "jamBleBody11": "Serve il permesso della posizione: Android la richiede per cercare via Bluetooth; l'app non legge dove sei.",
+  "jamBleBody12": "Android chiede il permesso «Dispositivi vicini» per cercare e annunciare le Jam via Bluetooth. L’app non legge dove sei.",
+  "jamBleBody11": "Serve il permesso della posizione: Android la richiede per cercare via Bluetooth; l’app non legge dove sei.",
   "jamBleAllow": "Consenti",
   "jamBleNotNow": "Non ora",
   "jamBleLocationOff": "Accendi la posizione di Android: serve per cercare le Jam via Bluetooth. Intanto puoi usare il codice o il QR.",
   "jamNearbyScanTitle": "Cerca Jam vicine",
-  "jamNearbyScanHint": "Via Bluetooth, solo con l'app aperta",
+  "jamNearbyScanHint": "Via Bluetooth, solo con l’app aperta",
   "streamCardsUnavailable": "Non disponibile",
   "@streamCardsUnavailable": {"description": "Title of the single card shown when a streamed track's lyrics, trivia and credits did not arrive in time."},
   "streamCardsUnavailableBody": "Testo, curiosità e crediti di questo brano non sono arrivati. Può dipendere dalla rete o dalla fonte.",
@@ -3722,7 +3722,7 @@
   "@librarySearchHint": {"description": "Hint of the Library search field."},
   "genreMixTag": "Suggerito",
   "genreMixOffJam": "Suggeriti spenti: Jam in corso",
-  "genreMixOffMetered": "Suggeriti spenti: rete a consumo",
+  "genreMixOffMetered": "Suggeriti spenti: dati mobili",
   "genreMixOffOffline": "Suggeriti spenti: nessuna rete",
   "genreMixOffNoTool": "Suggeriti spenti: strumento online assente",
   "@genreMixTag": {"description": "Label of a suggested online song in a genre page, next to the online icon."},
@@ -3737,7 +3737,7 @@
   "playerEmptyNoQueue": "Scegli un brano per iniziare",
   "playerLastQueue": "Ultima coda: {name}",
   "@playerLastQueue": {"placeholders": {"name": {"type": "String"}}},
-  "playerResumeLastQueue": "Riprendi l'ultima coda",
+  "playerResumeLastQueue": "Riprendi l’ultima coda",
   "playerResumeLastQueueSub": "{name}, {tracks}",
   "@playerResumeLastQueueSub": {"placeholders": {"name": {"type": "String"}, "tracks": {"type": "String"}}},
   "playerShufflePlusLibrary": "Shuffle+ della libreria",
@@ -3768,7 +3768,7 @@
       }
     }
   },
-  "recogNoProposalsHint": "Non c'è più niente da controllare.",
+  "recogNoProposalsHint": "Non c’è più niente da controllare.",
   "logToday": "Oggi",
   "logYesterday": "Ieri",
   "logDayCount": "{count, plural, one{1 voce} other{{count} voci}}",
@@ -3784,15 +3784,15 @@
   "logFilterErrors": "Errori",
   "logFailedLabel": "Non riuscito",
   "logStoppedLabel": "Fermato",
-  "logClearMenu": "Pulisci registro",
+  "logClearMenu": "Svuota registro",
   "logPauseAll": "Ferma tutto",
   "logCancelAll": "Annulla tutto",
   "logImportsActionFailed": "Operazione non riuscita su alcune importazioni (dettagli nel log)",
   "logCancelAllTitle": "Annullare tutte le importazioni?",
   "logCancelAllBody": "Le importazioni in corso si fermano per sempre. I brani già scaricati restano.",
   "logCancelAllConfirm": "Annulla tutto",
-  "logClearTitle": "Pulire il registro?",
-  "logClearConfirm": "Pulisci",
+  "logClearTitle": "Svuotare il registro?",
+  "logClearConfirm": "Svuota",
   "logPendingSub": "Correzioni suggerite ai tuoi brani",
   "logPendingReview": "Rivedi",
   "logPendingMore": "e altre {count}",
@@ -3837,7 +3837,7 @@
   "logGenres": "Generi dei brani riletti",
   "logGenresSub": "Letti i tag dei brani per trovare tutti i generi.",
   "logCountries": "Paesi degli artisti cercati",
-  "logCountriesSub": "Cercato il paese d'origine degli artisti della libreria.",
+  "logCountriesSub": "Cercato il paese d’origine degli artisti della libreria.",
   "logReleases": "Nuove uscite controllate",
   "logReleasesSub": "Cercate le novità degli artisti che segui.",
   "logPodcasts": "Podcast aggiornati",
@@ -3870,9 +3870,9 @@
   "@logChipNoResult": {"placeholders": {"count": {"type": "int"}}},
   "logFileTitle": "Correzione salvata, file non aggiornato",
   "logHowFileMissing": "Controlla che il brano sia ancora nella sua cartella.",
-  "logHowFileReadOnly": "Togli la sola lettura al file o alla sua cartella, poi correggi di nuovo il brano.",
+  "logHowFileReadOnly": "Rimuovi la sola lettura al file o alla sua cartella, poi correggi di nuovo il brano.",
   "logHowFileRetry": "Controlla che ci sia spazio sul disco e che il file non sia in uso, poi correggi di nuovo il brano.",
-  "logClearBody": "Cancello tutte le voci e tolgo dalla lista i download finiti. Dopo non potrai più ripristinare le correzioni. I brani restano dove sono.",
+  "logClearBody": "Svuoto tutte le voci e rimuovo dalla lista i download finiti. Dopo non potrai più ripristinare le correzioni. I brani restano dove sono.",
   "logHowResume": "Tocca «{button}» sull’importazione in pausa, nell’elenco delle attività.",
   "@logHowResume": {"placeholders": {"button": {"type": "String"}}},
   "logEnrichStopped": "Arricchimento fermato",
@@ -4049,7 +4049,7 @@
     }
   },
   "podcastFollow": "Segui",
-  "podcastFollowing": "Segui già",
+  "podcastFollowing": "Già seguito",
   "podcastFollowLabel": "Segui {name}",
   "@podcastFollowLabel": {"placeholders": {"name": {"type": "String"}}},
   "podcastUnfollowLabel": "Smetti di seguire {name}",
@@ -4065,7 +4065,7 @@
   "podcastUnfollowBody": "{count, plural, one{Hai 1 episodio scaricato. Vuoi tenerlo o cancellarlo?} other{Hai {count} episodi scaricati. Vuoi tenerli o cancellarli?}}",
   "@podcastUnfollowBody": {"placeholders": {"count": {"type": "int"}}},
   "podcastKeepDownloads": "Tieni",
-  "podcastDeleteDownloads": "Cancella",
+  "podcastDeleteDownloads": "Elimina",
   "lyricsWrite": "Scrivi o incolla",
   "lyricsWriteA11y": "Scrivi o incolla il testo",
   "lyricsEdit": "Modifica testo",
@@ -4282,7 +4282,7 @@
   "downloadMemorySdMissing": "Scheda SD non inserita ({name})",
   "@downloadMemorySdMissing": {"placeholders": {"name": {"type": "String"}}},
   "downloadMemoryRestart": "Il cambio vale dal prossimo avvio.",
-  "downloadMemorySdLegacy": "Sulla scheda SD in questa versione di Android i file stanno nella cartella dell'app e spariscono se la disinstalli.",
+  "downloadMemorySdLegacy": "Sulla scheda SD in questa versione di Android i file stanno nella cartella dell’app e spariscono se la disinstalli.",
   "onboardingStorageSdHint": "Salva i download e la cache sulla scheda SD.",
   "onboardingStorageTitle": "Dove tieni la musica?",
   "onboardingStorageBody": "Puoi tenere i brani come file sul telefono o salvarli e ascoltarli in streaming. Si cambia quando vuoi nelle impostazioni.",
@@ -4413,7 +4413,7 @@
   "csvImportDownloadToo": "Scarica anche i file",
   "csvImportDownloadTooHint": "Di norma i brani si salvano in streaming, senza file. Accesa, li scarica anche sul dispositivo.",
   "onboardingFoldersDownloadsNote": "I brani che scarichi vanno nella cartella FreeKmusic, dentro la cartella che scegli qui.",
-  "albumMissingTitle": "Altri brani dell'album",
+  "albumMissingTitle": "Altri brani dell’album",
   "incomingStreams": "{n, plural, one{1 brano in streaming} other{{n} brani in streaming}}",
   "@incomingStreams": {
     "placeholders": {
@@ -4422,7 +4422,7 @@
       }
     }
   },
-  "keepOfflineMeteredAsk": "Sei su una rete a consumo. {n, plural, one{1 brano} other{{n} brani}}, circa {mb} MB: scaricare?",
+  "keepOfflineMeteredAsk": "Stai usando i dati mobili. {n, plural, one{1 brano} other{{n} brani}}, circa {mb} MB: scaricare?",
   "@keepOfflineMeteredAsk": {
     "placeholders": {
       "n": {
@@ -4507,7 +4507,7 @@
       }
     }
   },
-  "modelsDownloadMeteredBody": "Sei su una rete a consumo. Si scaricano circa {size}: continuare?",
+  "modelsDownloadMeteredBody": "Stai usando i dati mobili. Si scaricano circa {size}: continuare?",
   "@modelsDownloadMeteredBody": {
     "placeholders": {
       "size": {
@@ -4650,9 +4650,9 @@
     }
   },
   "openAddToLibrary": "Aggiungi alla libreria",
-  "openPortalFile": "Il file è fuori dalle cartelle che l'app può leggere: aggiungi la sua cartella dalla Libreria",
+  "openPortalFile": "Il file è fuori dalle cartelle che l’app può leggere: aggiungi la sua cartella dalla Libreria",
   "flatpakDataTitle": "Dati di una versione precedente?",
-  "flatpakDataBody": "Questa app Flatpak usa una cartella dati sua, vuota. Se prima usavi AppImage o deb, la tua libreria è in {oldDir}. Per portarla qui chiudi l'app, incolla in un terminale (fuori dal Flatpak) questo comando e poi riapri l'app: i dati e le impostazioni finiranno in {newDir}. L'app non copia nulla da sola.",
+  "flatpakDataBody": "Questa app Flatpak usa una cartella dati sua, vuota. Se prima usavi AppImage o deb, la tua libreria è in {oldDir}. Per portarla qui chiudi l’app, incolla in un terminale (fuori dal Flatpak) questo comando e poi riapri l’app: i dati e le impostazioni finiranno in {newDir}. L’app non copia nulla da sola.",
   "@flatpakDataBody": {
     "placeholders": {
       "oldDir": {
@@ -4664,7 +4664,7 @@
     }
   },
   "flatpakDataCopy": "Copia comando",
-  "updateFlatpakHint": "Scarico il file; poi chiudi l'app e incolla il comando in un terminale.",
+  "updateFlatpakHint": "Scarico il file; poi chiudi l’app e incolla il comando in un terminale.",
   "tableSortBy": "Ordina per {column}",
   "@tableSortBy": {
     "placeholders": {
@@ -4710,7 +4710,7 @@
   "shortcutSettings": "Apri le impostazioni",
   "shortcutSearch": "Vai a Cerca",
   "shortcutPasteLink": "Cerca e incolla un link",
-  "shortcutShowList": "Mostra l'elenco delle scorciatoie",
+  "shortcutShowList": "Mostra l’elenco delle scorciatoie",
   "shortcutQuit": "Chiudi FreeKmusic",
   "shortcutKeySpace": "Spazio",
   "trayPlayPause": "Riproduci/Pausa",
@@ -4718,7 +4718,7 @@
   "trayShowHide": "Mostra/Nascondi",
   "trayQuit": "Esci",
   "closeToTray": "Chiudi nella barra di sistema",
-  "closeToTrayHint": "Chiudere la finestra lascia la musica in sottofondo, con il menu nella barra di sistema. Spento su Linux: GNOME mostra la barra solo con l'estensione AppIndicator.",
+  "closeToTrayHint": "Chiudere la finestra lascia la musica in sottofondo, con il menu nella barra di sistema. Spento su Linux: GNOME mostra la barra solo con l’estensione AppIndicator.",
   "closeToTrayUnavailable": "Questo desktop non ha una barra di sistema: la finestra si chiude sempre.",
   "dropHint": "Rilascia per ascoltare",
   "dropRejected": "Trascina solo file audio, non cartelle",
@@ -4862,7 +4862,7 @@
   },
   "continueIdle": "fermo",
   "continueUnreachable": "non raggiungibile",
-  "continueOutdated": "Aggiorna l'app per continuare qui",
+  "continueOutdated": "Aggiorna l’app per continuare qui",
   "continueJamNote": "Esci dalla Jam per continuare altrove",
   "continueListeningOn": "In ascolto su {name}",
   "@continueListeningOn": {
@@ -4872,7 +4872,7 @@
       }
     }
   },
-  "continueListeningResume": "In ascolto su {name}: Riprendi qui",
+  "continueListeningResume": "In ascolto su {name}: Continua qui",
   "@continueListeningResume": {
     "placeholders": {
       "name": {
@@ -4880,7 +4880,7 @@
       }
     }
   },
-  "continueResumeTrack": "Riprendi qui: {track}",
+  "continueResumeTrack": "Continua qui: {track}",
   "@continueResumeTrack": {
     "placeholders": {
       "track": {
@@ -4948,7 +4948,7 @@
     }
   },
   "continueFailBusy": "Un passaggio è già in corso",
-  "continueFailOutdated": "Aggiorna l'app su {name} per continuare",
+  "continueFailOutdated": "Aggiorna l’app su {name} per continuare",
   "@continueFailOutdated": {
     "placeholders": {
       "name": {
@@ -4956,7 +4956,7 @@
       }
     }
   },
-  "continueFailNothing": "Non c'è niente in riproduzione",
+  "continueFailNothing": "Non c’è niente in riproduzione",
   "continuePausedThere": "In pausa: {title}",
   "@continuePausedThere": {
     "placeholders": {
@@ -5022,12 +5022,12 @@
   },
   "podcastActionFailed": "Operazione non riuscita su alcune puntate",
   "offlineAutoTitle": "Offline automatico",
-  "offlineAutoSub": "Scarica da solo i brani delle liste scelte, su una rete non a consumo",
+  "offlineAutoSub": "Scarica da solo i brani delle liste scelte, senza dati mobili",
   "offlineBatteryNotice": "Scaricare in automatico consuma batteria",
   "offlineListFavorites": "Preferiti",
   "offlineListDaylist": "Daylist del momento",
   "offlineListRecent": "Ultimi 50 ascoltati",
-  "offlineCapTitle": "Spazio per l'Offline",
+  "offlineCapTitle": "Spazio per l’Offline",
   "offlineRowTitle": "Offline: {size}",
   "@offlineRowTitle": {
     "placeholders": {
@@ -5051,14 +5051,14 @@
       }
     }
   },
-  "offlineClearFailed": "Impossibile svuotare l'area Offline",
-  "offlineClearAsk": "Svuotare l'area Offline? I brani torneranno in streaming.",
+  "offlineClearFailed": "Impossibile svuotare l’area Offline",
+  "offlineClearAsk": "Svuotare l’area Offline? I brani torneranno in streaming.",
   "offlineNoNetwork": "Nessuna connessione: impossibile scaricare ora",
   "resumeSection": "Riprendi quando si collega",
   "resumeHint": "La coda riparte da dove era quando si collega il dispositivo scelto",
   "resumeNoDevices": "Nessun dispositivo Bluetooth abbinato: abbinane uno dalle impostazioni di Android",
   "resumePermission": "Serve il permesso Bluetooth per vedere i dispositivi",
-  "resumePermissionDenied": "Permesso negato: abilitalo dalle impostazioni dell'app",
+  "resumePermissionDenied": "Permesso negato: abilitalo dalle impostazioni dell’app",
   "resumeReadFailed": "Impossibile leggere i dispositivi Bluetooth",
   "resumeAuto": "Riprendi da solo",
   "resumeAutoHint": "Android chiede una conferma per ogni dispositivo, una volta sola",
@@ -5074,7 +5074,7 @@
   "betterTitle": "Versione migliore",
   "betterSearching": "Cerco online…",
   "betterDownloading": "Scarico la versione trovata…",
-  "betterNotFound": "Online non c'è una versione migliore di questa.",
+  "betterNotFound": "Online non c’è una versione migliore di questa.",
   "betterNow": "Ora",
   "betterFound": "Trovata online",
   "betterQuality": "Qualità",
@@ -5090,15 +5090,15 @@
       }
     }
   },
-  "betterTrashNote": "Il vecchio file va nel Cestino dell'app per 30 giorni: puoi ripristinarlo da lì. Playlist, ascolti, preferito e testi restano al brano. I tag si scrivono nel nuovo file solo se la scrittura dei tag è accesa.",
+  "betterTrashNote": "Il vecchio file va nel Cestino dell’app per 30 giorni: puoi ripristinarlo da lì. Playlist, ascolti, preferito e testi restano al brano. I tag si scrivono nel nuovo file solo se la scrittura dei tag è accesa.",
   "betterListenFirst": "Ascolta la versione trovata prima di sostituire.",
   "betterReplace": "Sostituisci",
   "betterDiscard": "Scarta",
-  "betterReplaced": "File sostituito. Il vecchio è nel Cestino dell'app.",
-  "betterErrNetwork": "Rete o download non riusciti: il brano è rimasto com'è.",
-  "betterErrDeleteRefused": "Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com'è.",
-  "betterErrIo": "Errore sul file: il brano è rimasto com'è.",
-  "trashTitle": "Cestino dell'app",
+  "betterReplaced": "File sostituito. Il vecchio è nel Cestino dell’app.",
+  "betterErrNetwork": "Rete o download non riusciti: il brano è rimasto com’è.",
+  "betterErrDeleteRefused": "Il sistema ha rifiutato la cancellazione del vecchio file: il brano è rimasto com’è.",
+  "betterErrIo": "Errore sul file: il brano è rimasto com’è.",
+  "trashTitle": "Cestino dell’app",
   "trashSubtitle": "{count, plural, =0{Vuoto} one{1 file, restano 30 giorni} other{{count} file, restano 30 giorni}}",
   "@trashSubtitle": {
     "placeholders": {
@@ -5166,7 +5166,7 @@
   "moveReceive": "Ricevi qui",
   "moveReceiveHint": "Questo è il nuovo: aspetta da un altro dispositivo.",
   "moveOfferTitle": "Vieni da un altro dispositivo?",
-  "moveOfferBody": "Porta qui libreria, playlist, podcast e file audio dal vecchio telefono o dal PC. Basta la stessa rete Wi-Fi.",
+  "moveOfferBody": "Porta qui libreria, playlist, podcast e file audio dal vecchio telefono o dal computer. Basta la stessa rete Wi-Fi.",
   "moveOfferNote": "Il vecchio dispositivo non perde nulla. Lo trovi anche dopo in Impostazioni, alla voce Trasloco.",
   "moveSkip": "Salta",
   "movePhasePair": "Abbina",
@@ -5598,7 +5598,7 @@
   "mobileDataSuggestionsHint": "Proposte che scaricano dalla rete",
   "mobileDataReleases": "Nuove uscite",
   "mobileDataReleasesHint": "Controllo delle uscite degli artisti",
-  "mobileDataNoteLocked": "Disattivati: con «Usa i dati mobili» acceso tutto li usa già. Si attivano spegnendo l'interruttore principale.",
+  "mobileDataNoteLocked": "Disattivati: con «Usa i dati mobili» acceso tutto li usa già. Si attivano spegnendo l’interruttore principale.",
   "mobileDataNoteFree": "Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi‑Fi.",
   "mobileDataWhyWaiting": "Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi‑Fi.",
   "shufflePlusMobileData": "Dati mobili",
@@ -5657,11 +5657,11 @@
   "memoryClearTagCopiesBody": "Le copie dei file originali prima di ogni modifica ai tag verranno eliminate: non potrai più ripristinare i tag precedenti. I brani non cambiano.",
   "memoryTagCopiesCleared": "Copie dei tag eliminate",
   "moveReasonAlreadyThere": "già presente con lo stesso contenuto: non copiato di nuovo",
-  "restoreNewerApp": "Questo backup arriva da una versione più recente di FreeKmusic: aggiorna l'app e riprova.",
+  "restoreNewerApp": "Questo backup arriva da una versione più recente di FreeKmusic: aggiorna l’app e riprova.",
   "memoryBeforeRestore": "Copia prima del ripristino",
   "memoryBeforeRestoreHint": "Il database di prima, tenuto per qualche avvio",
   "memoryClearBeforeRestoreTitle": "Eliminare la copia di prima del ripristino?",
-  "memoryClearBeforeRestoreBody": "Il database com'era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.",
+  "memoryClearBeforeRestoreBody": "Il database com’era prima del ripristino verrà eliminato: non potrai più tornare indietro. I brani non cambiano.",
   "memoryBeforeRestoreCleared": "Copia eliminata",
   "jamCommandUnreachable": "Host non raggiungibile: comando non inviato",
   "jamCommandRefused": "La Jam ha rifiutato il comando",
