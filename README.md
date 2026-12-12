@@ -1,7 +1,7 @@
 # FreeKmusic (Flutter)
 
 Lettore musicale personale, standalone (nessun backend, salvo i servizi esterni di D-669: Worker delle segnalazioni e, dalla 145, Pages), per **Android, Linux e Windows**.
-Italiano, English, Deutsch, Español.
+Sei lingue: italiano, English, Deutsch, español, français e português.
 
 - Piano di lavoro: [`docs/00-INDICE.md`](docs/00-INDICE.md) · fasi chiuse: [`docs/storico/`](docs/storico/README.md)
 
@@ -12,14 +12,14 @@ Italiano, English, Deutsch, Español.
 - Pagine di album, artista, playlist e Preferiti con Play e Casuale; **Now Playing** con colore dalla copertina,
   testo, info e prossimi brani; coda a sezioni; pulsante **Dispositivi** per Jam e invio.
 - Desktop: barra laterale con le playlist, barra player completa, pannello destro (coda / testo), clic destro.
-- Temi: **Notte viola** (predefinito) e **Nero puro**.
+- Temi: **Notte viola** (predefinito), **Nero puro**, **Chiaro** con 8 colori d'accento e **Sistema** (segue il chiaro/scuro del dispositivo).
 
 ## Funzioni
 - **Libreria**: scansione incrementale di cartelle, tag letti (riscritti solo se lo chiedi), copertine, brani / album / artisti,
   ricerca e ordinamenti, brani mancanti gestiti senza perdere preferiti e playlist.
 - **Riproduzione**: coda separata dalla lista, shuffle senza ripetizioni, repeat off/all/one, ripresa all'avvio,
   notifica e tasti cuffie su Android, scorciatoie da tastiera su desktop, timer di spegnimento con fade-out.
-- **Preferiti, playlist** (copertina personalizzabile, riordino), modifica info (solo nel DB), temi (Notte viola, Nero puro, Chiaro) con 8 colori d'accento.
+- **Preferiti, playlist** (copertina personalizzabile, riordino), modifica info (solo nel DB), temi (Notte viola, Nero puro, Chiaro, Sistema) con 8 colori d'accento.
 - **Online (solo su azione tua o opzioni attive)**: info e copertine da iTunes, testi sincronizzati da LRCLIB,
   curiosità da Wikipedia, ricerca e download da YouTube, YouTube Music e SoundCloud con yt-dlp.
 - **Condivisione LAN** telefono ↔ PC senza server esterni: scoperta automatica dei dispositivi, richiesta con accettazione (anche da notifica su Android, anche in background), collegamento manuale con PIN e QR.
@@ -28,6 +28,8 @@ Italiano, English, Deutsch, Español.
   playlist), poi in Libreria tocca «+» → «Importa da Exportify (CSV)». I brani già in libreria vengono collegati, gli
   altri cercati su YouTube Music e scaricati, nello stesso ordine; i dubbi finiscono in «Rivedi». Serve `yt-dlp`
   recente (≥ 2025.11, `pip install -U yt-dlp`).
+- **Offline automatico**: Impostazioni → Offline scarica da solo i brani delle liste scelte (Preferiti, Daylist, playlist), senza dati mobili.
+- **Backup settimanale automatico**: acceso di serie sulle installazioni nuove (spento su quelle che aggiornano), in una cartella a tua scelta; si cambia in Impostazioni → Backup.
 - **Import** di preferiti, testi e playlist dalla vecchia app Python (Impostazioni → «Importa dalla vecchia app»).
 
 ## Installare
@@ -36,7 +38,7 @@ Italiano, English, Deutsch, Español.
 - **Linux**: `flutter build linux --release`, poi eseguire `build/linux/x64/release/bundle/freekmusic`.
   Servono `libmpv` (`sudo apt install libmpv-dev mpv`). Per YouTube: `yt-dlp` e `ffmpeg` nel PATH (`pip install -U yt-dlp`)
   e un runtime JavaScript (`node`, `deno` o `quickjs`).
-- **Linux, pacchetto .deb**: `flutter build linux --release && scripts/package-linux.sh --deb` produce `build/freekmusic_<versione>_amd64.deb` (dipende da `libmpv2`); lo zip resta in `build/freekmusic-linux-x64.zip`. AppImage, Flatpak e l'installer Windows aspettano l'approvazione degli strumenti di build (vedi `docs/storico/PROGRESS.md`, fase 26).
+- **Linux, pacchetto .deb**: `flutter build linux --release && scripts/package-linux.sh --deb` produce `build/freekmusic_<versione>_amd64.deb` (dipende da `libmpv2`); lo zip resta in `build/freekmusic-linux-x64.zip`. Un tag `v*` produce anche **AppImage**, bundle **Flatpak** e **installer Windows** (Inno Setup), allegati alla Release dal workflow `.github/workflows/release.yml` (`scripts/package-appimage.sh`, `packaging/flatpak/`, `packaging/windows/freekmusic.iss`).
 - **Android più leggero**: `flutter build apk --release --split-per-abi` (arm64 ≈ 67 MB) oppure la variante senza YouTube: `CODECORE_LITE=1 flutter build apk --release --split-per-abi --dart-define=CODECORE_YOUTUBE=false` (arm64 ≈ 13 MB).
 - **Guida**: [`docs/guida/`](docs/guida/README.md).
 - **macOS**: scarica `FreeKmusic-<versione>-macos.zip` dalla release e decomprimilo. L'app non è firmata: al primo avvio apri con tasto destro → Apri, oppure `xattr -dr com.apple.quarantine freekmusic.app`. Le build release di Flutter per macOS sono universali (Apple Silicon e Intel). Non include yt-dlp/ffmpeg.
@@ -88,7 +90,6 @@ senza il file la build release usa la chiave di debug.
 - **Cerca online:** tre chip sopra i risultati — **YouTube · YouTube Music · SoundCloud** (si ricorda la scelta). SoundCloud mostra solo brani interi: le anteprime da 30 s e i brani con DRM non si scaricano.
 - **Importazione:** Impostazioni → Download → «Cerca anche su SoundCloud se un brano non si trova» (spento di serie): una ricerca in più per le righe che YouTube non trova.
 - **Playlist e canali YouTube:** incolla l'indirizzo in Cerca → foglio con i video (tutti spuntati), un nome e «Scarica in una playlist»; i brani arrivano nell'ordine della playlist, con pausa, ripresa e annulla.
-- **Traduzione dei testi:** non ancora (aspetta l'approvazione di un pacchetto, vedi `docs/storico/PROGRESS.md`).
 
 ## Podcast (fase 23)
 - **Libreria → Podcast:** iscriviti incollando l'indirizzo del feed RSS o cercando per nome (elenco pubblico di iTunes); la pagina del podcast elenca gli episodi dal più recente. **Niente aggiornamenti o download da soli**: «Aggiorna» (o aprire un podcast controllato più di 6 ore fa) e «Scarica» partono solo da te.
@@ -100,7 +101,7 @@ senza il file la build release usa la chiave di debug.
 
 ## Dispositivi fidati e sincronia (fase 24, in parte)
 - Impostazioni → «Rete locale» → **Dispositivi fidati**: per ogni dispositivo abbinato si vede l'impronta, si può attivare «Accetta automaticamente» e **revocare** (con conferma). Il gruppo compare solo quando c'è almeno un abbinato.
-- Le playlist hanno un'identità (`uuid`) e una data di ultima modifica; il confronto tra due dispositivi (la più recente vince, con anteprima e conferma, mai cancellazioni) è pronto e provato nei test. **L'abbinamento con PIN/QR, l'HTTPS con impronta e il pulsante «Sincronizza playlist» non ci sono ancora**: aspettano l'approvazione dei pacchetti dei certificati e dello scanner (vedi `docs/storico/PROGRESS.md`). La Jam resta su HTTP con token.
+- Le playlist hanno un'identità (`uuid`) e una data di ultima modifica; il confronto tra due dispositivi (la più recente vince, con anteprima e conferma, mai cancellazioni) è pronto e provato nei test. Le fasi successive hanno aggiunto l'abbinamento con PIN/QR e l'HTTPS con impronta (vedi `docs/architettura/sync-backup-jam.md`).
 
 ## Widget, tile, Android Auto (fase 25, Android)
 - **Widget** «In riproduzione» 4×1 e 2×2 per la home (copertina, titolo, ⏮ ⏯ ⏭) e **tile** play/pausa nelle impostazioni rapide: anche con l'app chiusa (il primo tocco la riavvia e fa partire il brano dopo ~3 s).
@@ -122,11 +123,11 @@ CSV di **Exportify** (Spotify), **TuneMyMusic**, **Soundiiz**, **Last.fm** o qua
 Importando di nuovo un file aggiornato nella stessa playlist si sceglie **Sincronizza**: i brani nuovi vengono importati, quelli spariti dal file escono dalla playlist (restano in libreria e su disco), l'ordine segue il file e i brani aggiunti a mano restano al loro posto accanto al brano che li precedeva.
 
 ## Limiti noti
-- Jam: massimo 5 partecipanti; la sincronia è misurata sulla posizione del player (scarto tipico 10–30 ms, non acustico), con Bluetooth serve la compensazione manuale della latenza; nessun controllo da notifica di sistema/MPRIS; la richiesta Jam in background Android passa dalla notifica «Accetta/Rifiuta».
+- Jam: massimo 5 partecipanti; la sincronia è misurata sulla posizione del player (scarto tipico 10–30 ms, non acustico), con Bluetooth serve la compensazione manuale della latenza; la richiesta Jam in background Android passa dalla notifica «Accetta/Rifiuta».
 - La scrittura dei tag nei file è facoltativa (vedi «Tag nei file») e non cancella i campi; l'equalizzatore c'è solo su Android. Gapless e crossfade non valgono nella Jam.
-- Controlli multimediali di sistema (MPRIS / SMTC) non implementati; i tasti multimediali funzionano a finestra attiva.
-- Condivisione LAN in HTTP in chiaro (protetta da PIN, solo per reti domestiche).
-- Lo scanner QR non è incluso: inserire IP:porta e PIN o incollare il link del QR.
+- Controlli multimediali di sistema: MPRIS su Linux (`mpris_controls.dart`) e SMTC su Windows (`smtc_windows`).
+- Condivisione LAN: HTTPS con l'identità del dispositivo per abbinamento e sincronia; la Jam sulla rete locale e le offerte restano su HTTP in chiaro (protetta da PIN o abbinamento, solo per reti domestiche).
+- Lo scanner QR c'è (`qr_scan_screen.dart`); in alternativa si inserisce IP:porta e PIN o si incolla il link del QR.
 - yt-dlp cambia spesso: su Android viene aggiornato a ogni avvio; su desktop l'app avvisa se è troppo vecchio e lo aggiorna con «Aggiorna» (Impostazioni → Download).
 
 ## Note legali

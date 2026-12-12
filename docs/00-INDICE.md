@@ -7,7 +7,7 @@ App musicale **standalone** (nessun backend) in un'unica codebase Flutter per An
 ## Da leggere per primo
 1. [`01-regole-di-lavoro.md`](01-regole-di-lavoro.md): regole obbligatorie (stile, test, verifiche).
 2. [`architettura/00-panoramica.md`](architettura/00-panoramica.md): struttura, livelli, flusso dei dati, come si aggiunge una funzione.
-3. Il documento dell'area che tocchi (sotto) e, se c'è, il file della fase aperta in [`fasi/`](fasi/README.md).
+3. Il documento dell'area che tocchi (sotto) e, se c'è, il file della fase in corso: il piano attuale (fasi 181–229 del refactor «audit-completo») sta in [`fasi/`](fasi/README.md), con l'analisi in [`refactor/audit-completo/`](refactor/audit-completo/analisi.md).
 
 ## Architettura ufficiale (per macroarea)
 | File | Contenuto |
@@ -21,6 +21,10 @@ App musicale **standalone** (nessun backend) in un'unica codebase Flutter per An
 | [`architettura/ui-e-design.md`](architettura/ui-e-design.md) | Token, componenti, schermate, accessibilità, movimento, lingue |
 | [`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md) | Test, CI, guardie, misure di prestazioni, script, rilascio |
 | [`flaky.md`](flaky.md) | Test instabili sotto carico: causa e rimedio |
+| [`refactor/`](refactor/audit-completo/analisi.md) | Analisi, direzione, rete e misure del refactor corrente «audit-completo» (a fine refactor passa in `storico/refactor/`) |
+| [`mockups/`](mockups/audit-completo/) | Mockup approvati del refactor corrente (specifica visiva); quelli delle feature chiuse sono in `storico/feature/` |
+| [`patches/`](patches/) | Patch per i pacchetti di terzi |
+| [`site/`](site/) | Pagina pubblica (GitHub Pages) per i link di condivisione |
 
 Le **trappole** (cose che hanno già fatto perdere tempo) stanno nella sezione «Trappole» di ogni documento d'area; il vecchio elenco unico è archiviato in [`storico/gotchas.md`](storico/gotchas.md).
 
@@ -28,16 +32,18 @@ Le **trappole** (cose che hanno già fatto perdere tempo) stanno nella sezione �
 | File | Contenuto |
 |---|---|
 | [`decisioni.md`](decisioni.md) | Un solo registro di tutte le scelte (D-xxx), con indice per area in cima e decisioni superate segnate |
+| [`features.md`](features.md) | Inventario delle funzioni (FE-NN), una riga per funzione: da aggiornare con ogni funzione nuova |
 | [`prossimi-lavori.md`](prossimi-lavori.md) | Backlog aperto, per area |
+| [`ideas.md`](ideas.md) | Idee nuove con ID (I-xx) e stato; le vecchie sono in [`storico/13-idee-future.md`](storico/13-idee-future.md) |
+| [`handoff.md`](handoff.md) | Passaggio di consegne: stato, prossima sessione, «Tocca a te» |
 | [`99-rischi-e-fallback.md`](99-rischi-e-fallback.md) | Cosa può andare storto e il piano B |
-| [`13-idee-future.md`](13-idee-future.md) | Idee raccolte per dopo |
 | [`guida/`](guida/README.md) | Guida utente (Markdown; i link e le immagini li controlla `scripts/check_docs_links.py`) |
 
 ## Come si pianifica il lavoro nuovo
 - Una fase nuova si scrive in [`fasi/fase-N-<nome>.md`](fasi/README.md) (modello nel README della cartella: obiettivo, task, comando mirato, fatto quando).
 - L'avanzamento si spunta **nel file della fase** (niente più PROGRESS globale). A fase chiusa il file si sposta in `storico/fasi/` (`git mv`) e si aggiunge la riga alla tabella di [`storico/README.md`](storico/README.md).
 - Ogni scelta nuova è una riga in `decisioni.md`; il documento d'area si aggiorna nello stesso passo.
-- Modalità autonoma: `/obiettivo` (profilo in `.claude/obiettivo.md`), una PR per fase, un commit per task; la suite completa la esegue la CI.
+- Modalità autonoma: `/pilot` (profilo in `.claude/pilot.md`; fino alla fase 228 ancora `.claude/obiettivo.md`), una PR per fase, un commit per task; la suite completa la esegue la CI.
 
 ## Storico
 Tutte le fasi 0–116, le feature, i refactor, il vecchio PROGRESS e le vecchie architetture: [`storico/README.md`](storico/README.md). Non si aggiorna più.

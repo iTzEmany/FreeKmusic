@@ -1,7 +1,7 @@
 # Idee
 Scritto da `/ideas`. Stato: proposta · scelta · scartata · in sviluppo · fatta. Gli ID non si riusano; le idee scelte proseguono con `/kickoff feature I-xx`.
 Fonti: mappa delle funzioni dal codice (28/11), confronto con Namida, Symfonium, Musicolet, Poweramp, Metrolist, Spotube (ricerca web del 28/11),
-verifica nel codice dei casi d'uso. Le idee più vecchie stanno in [`13-idee-future.md`](13-idee-future.md); qui solo quelle nuove.
+verifica nel codice dei casi d'uso. Le idee più vecchie stanno in [`13-idee-future.md`](storico/13-idee-future.md); qui solo quelle nuove.
 
 | ID | Tipo (base/incompleta/nuova) | Titolo | Perché | Valore | Costo | Stato | Data |
 |---|---|---|---|---|---|---|---|

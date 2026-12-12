@@ -158,11 +158,10 @@ L'avvio ha tre fasi (`lib/core/startup.dart`): critica, primo frame, differita. 
 
 ### Regole sui dispositivi
 
-- Il volume del telefono resta a zero (D-535).
-- Il Redmi è solo per l'app: mai toccare i file già presenti (D-502). Il Mi A3 si può disinstallare (con `-k`), mai cancellare i suoi file musicali. Il Motorola ha dati veri: non si usa per le prove.
+- Telefono di test (Redmi, volume 0, solo l'app): regole in `.claude/obiettivo.md`. Il Motorola ha dati veri: non si usa per le prove.
 - Dopo una prova si ripristina la rotazione dello schermo dell'utente.
 - `uiautomator` vuole una UI ferma.
-- Su Mi A3 si installa con `install -r -d`. Con lo schermo spento si blocca col PIN.
+- Sul telefono di test si installa con `install -r -d`. Con lo schermo spento si blocca col PIN.
 - Test d'integrazione su Linux: un file alla volta, e il driver chiama `JustAudioMediaKit.ensureInitialized()`.
 
 ### Lavoro autonomo
@@ -242,7 +241,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audi
 - Nessun `catch (_) {}` muto: si logga con `AppLog`.
 - Ogni errore passa da `AppLog` (finisce in `codecore.log`, quindi in «Esporta log» e «Segnala un problema»). `installGlobalErrorHandler` (`lib/core/global_error_handler.dart`, chiamato in `main` prima di `runApp`) registra con stack ogni errore non catturato (`FlutterError.onError`, `PlatformDispatcher.onError`), con limite di frequenza: lo stesso errore al massimo 5 volte ogni 30 s, poi una riga di riepilogo. `unawaited` e `.then` si usano solo con un gestore che logga (F-1100).
 - La suite completa non si lancia in locale: lo fa la CI.
-- Sui telefoni di prova si tocca solo l'app (D-502), a volume zero (D-535).
+- Telefono di test: regole in `.claude/obiettivo.md`.
 
 ## Come si estende
 
@@ -264,7 +263,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../refactor/audi
 - `latestIs(x)` in `watch_with_countries_test.dart` ritorna subito se l'ultimo valore è già `x`: dopo una scrittura che deve dare lo stesso risultato, aspetta davvero la riesecuzione (contatore dello `_Spy` o attesa oltre i 300 ms).
 - Test instabili noti: `download_tagger_test`, `shuffle_plus_test`, `online_playback_test`, `smart_playlists_test`, `daylist_provider_test`, `seek_characterization`, `now_playing_loading`, `performance_backup`. Prima di dare la colpa al cambiamento, rilancia.
 - Su Windows sono instabili `stream_preparer_test` e i test di seek. `jam_gate_test` è rosso su Windows.
-- `pr-attendi.sh` legge le esecuzioni duplicate annullate come rosse: controlla "Analyze and test" con `gh pr checks`. Accetta i minuti come `15m` o `15`; `sorveglia.sh` vuole l'unità (`5m`).
+- Lo script locale di attesa delle PR legge le esecuzioni duplicate annullate come rosse: controlla "Analyze and test" con `gh pr checks`. Accetta i minuti come `15m` o `15`; `sorveglia.sh` vuole l'unità (`5m`).
 - `gradlew --stop` ferma anche le build degli altri.
 - Mai `dart format` su una cartella intera: riformatta file non toccati. Formatta i file che hai cambiato.
 - Un `FutureProvider` che fallisce può non riprovare come ti aspetti: vedi `../storico/gotchas.md`.
