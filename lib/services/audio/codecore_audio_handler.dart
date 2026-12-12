@@ -490,8 +490,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The app language changed: buttons, the «loading» subtitle of the current item and the browse folders follow.
   void languageChanged(String code) {
     republishControls();
-    final t = currentTrack;
-    if (!_disposed && t != null && _remote == null) mediaItem.add(_toMediaItem(t));
+    if (!_disposed && currentTrack != null && _remote == null) mediaItem.add(_toMediaItem(currentTrack!));
     browse?.labels = BrowseLabels.forLanguage(code);
   }
 
@@ -499,7 +498,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   bool get loadingStream => _ls.waitingStream && !isRadio;
 
   void _publish(AudioProcessingState processing) => _session.publish(processing);
-
   MediaItem _toMediaItem(Track t) => _session.toMediaItem(t);
 
   /// The current track changed: screens and the session show it.
