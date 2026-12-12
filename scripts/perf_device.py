@@ -62,6 +62,11 @@ class Device:
         # The phone may be in use: a tap or a text meant for the app must never land in another one.
         if cmd.startswith('input ') and 'WAKEUP' not in cmd and 'MEDIA_PAUSE' not in cmd:
             focus = self.adb('shell', 'dumpsys window | grep mCurrentFocus', check=False)
+            if 'Menu accessibilit' in focus or 'Accessibility menu' in focus:
+                # MIUI's accessibility menu overlay (a system service the owner keeps on): Back closes it, settings untouched.
+                self.adb('shell', 'input keyevent KEYCODE_BACK', check=False)
+                time.sleep(0.5)
+                focus = self.adb('shell', 'dumpsys window | grep mCurrentFocus', check=False)
             if f'{PKG}/' not in focus:
                 raise RuntimeError(f'{PKG} not in front ({focus.strip()}): «{cmd}» not sent')
         return self.adb('shell', cmd, check=check)

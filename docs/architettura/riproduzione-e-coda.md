@@ -111,7 +111,7 @@ Regole del blocco:
 | `WindowControl` | il modo di legare i brani (normale, gapless, crossfade), la finestra del prossimo, «pausa a fine brano» |
 | `VolumeControl` | il volume di base, la normalizzazione ReplayGain, `gainFactor` |
 
-Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce online, radio o LAN), le righe della tabella `TrackId`; restano `int` sul filo. Un solo predicato a lotti, `playableAmong` (in `playable_finder.dart`), dice quali id della coda hanno un file senza rete: lo usano il salto offline (a blocchi di 200 voci) e `queueOfflineOutProvider` (F-101). `PlayQueue.items` e `keys` sono viste non modificabili, non copie (F-126): chi aspetta (`await`) tenendole ne fa prima una copia (`queueIds`, `queueKeys`, `availableIndex`, `removeTracks`). Il handler è sceso da 2475 righe a meno di 600, ogni collaboratore sta sotto le 400 (`../refactor/audit-completo/misure.md`).
+Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce online, radio o LAN), le righe della tabella `TrackId`; restano `int` sul filo. Un solo predicato a lotti, `playableAmong` (in `playable_finder.dart`), dice quali id della coda hanno un file senza rete: lo usano il salto offline (a blocchi di 200 voci) e `queueOfflineOutProvider` (F-101). `PlayQueue.items` e `keys` sono viste non modificabili, non copie (F-126): chi aspetta (`await`) tenendole ne fa prima una copia (`queueIds`, `queueKeys`, `availableIndex`, `removeTracks`). Il handler è sceso da 2475 righe a meno di 600, ogni collaboratore sta sotto le 400 (`../storico/refactor/audit-completo/misure.md`).
 
 ### Gapless e crossfade
 

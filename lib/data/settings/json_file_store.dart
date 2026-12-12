@@ -17,7 +17,7 @@ import 'key_value_store.dart';
 const pluginKeyPrefix = 'flutter.';
 
 /// Linux and Windows settings (F-300, D-870): `<appSupport>/settings.json`, values in memory, written
-/// grouped and atomically. See `docs/refactor/audit-completo/direzione-struttura-dati-dipendenze.md` § 2.6.
+/// grouped and atomically. See `docs/storico/refactor/audit-completo/direzione-struttura-dati-dipendenze.md` § 2.6.
 class JsonFileStore implements KeyValueStore {
   JsonFileStore._(
     this._file,

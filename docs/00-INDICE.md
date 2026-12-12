@@ -7,7 +7,7 @@ App musicale **standalone** (nessun backend) in un'unica codebase Flutter per An
 ## Da leggere per primo
 1. [`01-regole-di-lavoro.md`](01-regole-di-lavoro.md): regole obbligatorie (stile, test, verifiche).
 2. [`architettura/00-panoramica.md`](architettura/00-panoramica.md): struttura, livelli, flusso dei dati, come si aggiunge una funzione.
-3. Il documento dell'area che tocchi (sotto) e, se c'è, il file della fase in corso: il piano attuale (fasi 181–229 del refactor «audit-completo») sta in [`fasi/`](fasi/README.md), con l'analisi in [`refactor/audit-completo/`](refactor/audit-completo/analisi.md).
+3. Il documento dell'area che tocchi (sotto) e, se c'è, il file della fase in corso in [`fasi/`](fasi/README.md) (oggi nessun piano è aperto; l'ultimo, il refactor «audit-completo», è in [`storico/refactor/audit-completo/`](storico/refactor/audit-completo/analisi.md)).
 
 ## Architettura ufficiale (per macroarea)
 | File | Contenuto |
@@ -21,8 +21,6 @@ App musicale **standalone** (nessun backend) in un'unica codebase Flutter per An
 | [`architettura/ui-e-design.md`](architettura/ui-e-design.md) | Token, componenti, schermate, accessibilità, movimento, lingue |
 | [`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md) | Test, CI, guardie, misure di prestazioni, script, rilascio |
 | [`flaky.md`](flaky.md) | Test instabili sotto carico: causa e rimedio |
-| [`refactor/`](refactor/audit-completo/analisi.md) | Analisi, direzione, rete e misure del refactor corrente «audit-completo» (a fine refactor passa in `storico/refactor/`) |
-| [`mockups/`](mockups/audit-completo/) | Mockup approvati del refactor corrente (specifica visiva); quelli delle feature chiuse sono in `storico/feature/` |
 | [`patches/`](patches/) | Patch per i pacchetti di terzi |
 | [`site/`](site/) | Pagina pubblica (GitHub Pages) per i link di condivisione |
 
@@ -49,3 +47,5 @@ Le **trappole** (cose che hanno già fatto perdere tempo) stanno nella sezione �
 Tutte le fasi 0–116, le feature, i refactor, il vecchio PROGRESS e le vecchie architetture: [`storico/README.md`](storico/README.md). Non si aggiorna più.
 
 Il refactor «desktop-e-coerenza» (fasi 150-161) è concluso e archiviato in [`storico/refactor/desktop-e-coerenza/`](storico/refactor/desktop-e-coerenza/analisi.md) (D-748).
+
+Il refactor «audit-completo» (fasi 181-229, D-851..D-898) è concluso e archiviato in [`storico/refactor/audit-completo/`](storico/refactor/audit-completo/analisi.md), con i mockup approvati in `mockup/` (misure finali in `misure.md`); il passaggio di consegne è in [`handoff.md`](handoff.md).

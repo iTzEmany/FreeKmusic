@@ -1,41 +1,62 @@
 # Handoff
-Aggiornato: 2026-12-04 · Stato: refactor «audit-completo» analizzato e pianificato (282 problemi, D-851..D-898, fasi 181–229); prima: fasi 171-180 **chiuse** (#270-#278, #280: «Continua qui», azioni complete, podcast, offline automatico, ripresa all'aggancio, controllo libreria, regole su dispositivo e «Un anno fa oggi», trasloco); correzione Windows #279; **rilascio 1.9.0** (#281, tag `v1.9.0` su `05c91a59`); CI completa verde anche su emulatore Android e Windows (#282, #283). Schema DB: vedi `architettura/libreria-e-dati.md`. Nessuna fase aperta oltre al piano in corso (refactor «audit-completo», fasi 181–229 in `fasi/`). **4/12: correzioni dalle prove su dispositivi veri** (#285 ricezione LAN su Android 11+ via MediaStore e mai bloccata; #286 suggerimenti per «Ricevi dalla rete locale»; #287 «Continua qui»: stesso brano via rete, «N brani saltati», niente arrivo bloccato, lease tenuti fino al passaggio; D-848..D-850).
+Aggiornato: 2026-12-12 · Stato: refactor «audit-completo» (fasi 181–229, D-851..D-900) **concluso**, nessuna fase aperta; ultimo rilascio pubblicato 1.9.0 (tag `v1.9.0`), la versione nuova non è ancora rilasciata. Schema DB 29 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Analisi, misure finali ed «Esito» (ogni F-ID con la sua fase) in [`storico/refactor/audit-completo/`](storico/refactor/audit-completo/analisi.md); le fasi in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
 
-## Prossima sessione
-Refactor «audit-completo» pianificato: fasi **181–229** in `fasi/` (260 task, una PR per fase con un commit per task). Partire in una chat nuova nella cartella del progetto con:
-
-```
-/pilot phase 181
-```
-
-La 181 è la rete di sicurezza (36 test di caratterizzazione, test a cricchetto, misure di partenza in `refactor/audit-completo/misure.md` con build di release `CODECORE_PERF=1` sul Mi A3): nessun passo di refactor prima che sia chiusa. Gli obiettivi 2 e 3 della lista precedente sono dentro il piano (F-400 memoria della griglia in fase 224; CI in fase 217).
+## Cosa cambia per l'utente (rispetto alla 1.9.0)
+- Controllo della libreria; «Collegamento manuale» e foglio Dispositivi unico (invio, «Continua qui», Jam con la cassa, Sincronizza, Trasloco); un solo «Offline» e un solo «Usa i dati mobili» con eccezioni per funzione (181–185).
+- Impostazioni riordinate in quattro gruppi, tema «Sistema», backup automatico nella pagina Backup; podcast aggiornati in background, notifiche sul computer, Podcast/Daylist/Offline in Android Auto, «Apri con», «Svuota» la coda con «Annulla» (186–187).
+- Schema v29 con «Rimuovi cartella» che nasconde senza perdere ascolti e playlist; su Android la scrittura dei tag non tronca più il file; backup, ripristino e trasloco senza residui; errori che dicono la verità (188–194).
+- Passaggio fra dispositivi più robusto (timeout di «Continua qui», Jam, rete locale), PIN su HTTPS, download, cache e podcast affidabili, avvio con splash (205–206, 212–214).
+- Android e computer: cleartext solo in rete locale, sospensione/ripresa, aggiornamenti Windows e AppImage **firmati** (Ed25519), CI con permessi minimi (215–217).
+- Percorsi più corti (Libreria, Home, playlist, Dettagli del brano, Radio, Podcast), Now Playing rifatto, contrasti ≥ 4,5:1 e bersagli ≥ 48 dp, token e dialoghi comuni, meno memoria nelle liste (219–224).
+- Tutti i testi nelle sei lingue (notifica, widget, tile), glossario unico («Rimuovi», «Elimina», «Svuota», «Cancella» solo per un campo), apostrofi e tono (225–226).
+- Interno: nessun file di `lib/` sopra 600 righe, nessun `build` sopra 150, strati rispettati, protocollo Jam tipizzato, suite più veloce (196–211, 218, 227–228).
 
 ## Tocca a te
-- [ ] Note di rilascio della prossima versione (`whatsNew`): citare il backup settimanale acceso di serie per le installazioni nuove e che la 1.9.0 rifiuta i backup nuovi («non è un backup») (fase 193).
-- [ ] «Continua qui» telefono↔telefono (serve il Redmi). Linux↔Mi A3 verificato il 4/12 sul desktop vero: invio di brano e playlist, «Continua qui» nei due sensi (stesso brano via rete, «1 brano saltato», niente 403, brano successivo che suona).
-- [ ] Doppio clic veloce sulla pillola «Continua qui» su Linux (un solo arrivo, pillola non bloccata); la pillola del telefono nella Home non è comparsa entro 25 s mentre Linux suonava (nel foglio Dispositivi sì).
-- [ ] **Redmi** (regole in `.claude/pilot.md`): prove delle fasi 166, 168 e 169, rimaste da fare perché il telefono era bloccato (APK di debug della 166 già installato). Per farle fare a me: `! install -m 600 /dev/stdin ~/.config/pilot/pin/8bbad1cd` (incolla il PIN, poi Ctrl-D), oppure sbloccalo a mano. 168: coda dopo «Sing King - Adele - Hello (Karaoke Version)» fatta solo di karaoke dei simili; 169: il casuale di «Casuale su tutto» passa solo fra Casuale e Casuale+ (anche dalla notifica e dopo un riavvio); 166: «Invia a un dispositivo» di una playlist dal Redmi a Linux arriva come playlist con nome e ordine.
-- [ ] La prova 161.2 (home con il Riprendi ad anello, player, collezioni, gesti D-721) va rifatta sul Redmi (il Mi A3 non c'è più).
-- [ ] **Flatpak** (161.4): `flatpak install --user` del bundle della prossima release (runtime 25.08 con `codecs-extra`), avvio, brano AAC, istanza unica, «Apri con», avviso di primo avvio, comando di aggiornamento.
-- [ ] **Windows**: compilare il runner (istanza unica, `WM_COPYDATA`, classe `FREEKMUSIC_RUNNER_WIN32_WINDOW`), tray e clic sull'icona, finestra nascosta rimostrata da un secondo avvio, «Chiudi nella barra di sistema» acceso di default.
-- [ ] **GNOME** con e senza l'estensione AppIndicator: con l'estensione la tray compare, senza la X chiude l'app.
-- [ ] Posizione della finestra ripristinata su un desktop vero (sotto Xvfb torna solo la dimensione).
+**Rilascio**
+- [ ] Decidere il rilascio e le note di versione (`whatsNew`): backup settimanale acceso di serie per le installazioni nuove, i limiti qui sotto, aggiornamenti firmati. Prima rileggere `misure.md` («Misure finali») ed «Esito» di `analisi.md`.
+- [ ] Rileggere `README.md`, `CLAUDE.md` e `.claude/pilot.md` (istruzioni dei prossimi agenti).
+- [ ] Protezione di `master` e segreti dalle impostazioni del repo se serve un cambio (`UPDATE_SIGNING_KEY` esiste, D-900). Patch Gradle 9 di `metadata_god`: proporla all'upstream, se vuoi.
 
-- [ ] **Prove della 147 e della 148 mai eseguite** (le fasi sono nello storico, `storico/fasi/fase-147-verifica-finale.md` e `fase-148-*.md`; pensate per il tag v1.7.0, il rilascio è ora 1.9.0): a vista sul telefono dell'utente, da rifare solo se servono: permesso audio tolto e ridato (un solo avviso, brani e daylist che suonano), karaoke dopo il riavvio, «Sostituisci» da un backup (processo nuovo), aggiunte in streaming con i file locali intatti, condivisione su WhatsApp, video karaoke mostrato dagli ospiti di una Jam.
+**Misure non chiuse** (`misure.md`, «Misure finali»)
+- [ ] Dimensione dell'APK lite e RSS del desktop: **non misurati** (memoria insufficiente, `perf_test` fermo sulla HOME isolata); da rifare a macchina libera.
+- [ ] Rimisurare i 10 test più lenti su una macchina senza altri job (le durate sono gonfiate dalla coda).
+- [ ] Decidere su `flutter pub outdated`: 5 dipendenze dirette con versione più recente (drift, file_picker, material_ui, mobile_scanner, permission_handler).
+
+**Testi e lingue**
+- [ ] Un solo registro per le stringhe fr/pt più vecchie: francese «tu» o «vous», portoghese «tu» o «você» (le nuove usano vous/você).
+- [ ] Divieti del glossario per lingua (de, es, fr, pt) e, in portoghese, «apagar» o «eliminar»; rileggere le stringhe tedesche, spagnole, francesi e portoghesi se hai chi le controlla.
+- [ ] Provare su un desktop Linux o Windows vero che la tray cambi etichette dopo un cambio lingua.
+- [ ] Android Auto aggiorna i nomi delle cartelle solo alla prossima navigazione (subito servirebbe `rxdart`, non approvato).
+
+**Prove su telefono** (Redmi `8bbad1cd`, regole in `.claude/pilot.md`)
+- [ ] Ascolto di controllo: coda, radio, podcast, cambio uscita, Bluetooth, chiamata, Android Auto in auto vera (202–203, 215, 187); avvio dopo un riavvio (214); un giorno d'uso normale (224).
+- [ ] Guardare Home, Libreria, Dettagli, Radio, Podcast (anche senza rete), Now Playing chiaro/scuro, editor dei temi e playlist intelligenti, Impostazioni (182, 186, 219–223).
+- [ ] Dati veri: rimuovere e riaggiungere una cartella (188); tag su qualche brano dopo un backup completo (192); backup e ripristino (193); «Gestiti da soli» per un giorno (185); lingua del telefono cambiata, poi notifica, widget e tile (225).
+- [ ] Due dispositivi tuoi: invio, «Continua qui», Jam a distanza con un amico, collegamento con PIN, import Exportify/CSV (184, 204–206, 212).
+
+**Desktop**
+- [ ] Windows: aggiornamento firmato, installer, avvio con il file delle impostazioni danneggiato a mano, runner (istanza unica, tray, finestra rimostrata) (187, 191, 216).
+- [ ] Linux: AppImage, Flatpak (`flatpak install --user` del bundle, brano AAC, «Apri con»), GNOME con e senza AppIndicator, posizione della finestra su un desktop vero, sospensione/ripresa (197, 215).
+
+## Limiti noti
+- **Ritorno alla 1.9.0 sul PC**: si ritrovano le impostazioni del giorno dell'aggiornamento (le chiavi nuove non tornano indietro); i dati per brano si copiano anche nelle preferenze vecchie (doppia scrittura, 189), le 10 chiavi di sessione vecchie si tolgono solo nella versione dopo (191).
+- **Backup nuovi (v29) rifiutati dalla 1.9.0** con «non è un backup»; le versioni nuove leggono sempre i backup vecchi (193).
+- Build di release locali: `key.properties` punta a una cartella che non c'è più (alla firma falliscono; la CI usa i secret). Cicli di import fra file: 3 (fase 211.4).
 
 ## Da sapere
-- **Refactor «audit-completo»**: analisi in `refactor/audit-completo/analisi.md` (tutti i problemi con F-NNN e priorità, § Scelte), direzione in `refactor/audit-completo/direzione-struttura-dati-dipendenze.md` e `direzione-funzioni-percorsi-testi-documenti.md`, rete in `refactor/audit-completo/rete.md`; inventario delle funzioni `features.md` (FE-NN, commit f168bf2f); mockup approvati (specifica visiva) in `mockups/audit-completo/` (`now-playing.html`, `controllo-libreria.html`, `dispositivi.html`, `offline-e-rete.html`, foto di oggi in `prima/`).
-- Decisioni aperte che `/pilot` deve chiedere: pacchetto per le notifiche su Windows (fase 187: D-874 lo permette solo senza pacchetti nuovi; l'utente ha detto su Telegram di volerle anche con un pacchetto nuovo ma la conferma va data in chat prima di aggiungerlo); chiave Ed25519 e segreto GitHub per gli aggiornamenti firmati (fase 216, li crea l'utente).
-- Sul telefono di test può restare installata una build di **debug** (F-1400): le misure di velocità e memoria si prendono solo con la build di release `CODECORE_PERF=1` (app id `.perf`).
-- «Continua qui» compare solo se l'altro dispositivo è abbinato **e** segnato «Mio dispositivo» su entrambi i lati; sotto Xvfb la pillola compare. Su desktop «Ricevi dalla rete locale» parte spento: dopo un riavvio il PC non si vede finché non si apre Condivisione (ora c'è l'interruttore lì).
-- L'utente autorizza le prove sul desktop vero (schermo e audio reali, volume basso dall'app, HOME finto, `FREEKMUSIC_NON_UNIQUE=1`) quando servono audio o schermo veri (4/12).
-- Test d'integrazione (`integration_test/support/app_driver.dart`): il banco apre la cache dello streaming come `main.dart`, segna la versione corrente come già vista (altrimenti «Novità» copre lo schermo con una libreria piena) e considera concesso il permesso audio (l'installazione di prova sull'emulatore non lo ha). Sull'emulatore le liste da 3000 brani arrivano lente: aspettare l'esito, mai pause fisse; in caso di errore `perf_test` stampa i testi sullo schermo.
-- CI completa con emulatore: `gh workflow run integration-android.yml --ref <ramo>` (gira anche ogni lunedì e sulle PR che toccano `integration_test/`, `lib/main.dart`); il job Windows ha un limite di 45 minuti (la suite ne impiega ~28). Un 429 di Maven Central è passeggero: rilanciare solo il job.
-- Refactor «karaoke-casuale» e «invia-playlist-completa»: analisi in `storico/refactor/karaoke-casuale/analisi.md` e `storico/refactor/invia-playlist-completa/analisi.md`; fasi e note di deviazione in `storico/fasi/fase-165-*.md` … `fase-169-*.md`; D-759..D-771.
-- Formato dell'offerta LAN con playlist (fase 166): `playlist` con `key`, `name`, `part`/`parts`, `order` e le righe ombra solo in `playlist.shadow`; un ricevente vecchio rifiuta la parte con sole righe ombra e il mittente prosegue. Dettagli in `architettura/sync-backup-jam.md`.
-- Refactor «playlist-aggiungi-e-casuale»: analisi, scelte, direzione e rete in `storico/refactor/playlist-aggiungi-e-casuale/analisi.md`; mockup approvato (variante A) in `storico/refactor/playlist-aggiungi-e-casuale/mockup/variante-a.html` (la variante B è scartata, resta per confronto); D-749..D-758.
-- Fasi del refactor e note di deviazione: `storico/fasi/fase-150-*.md` … `fase-161-*.md`; decisioni D-714..D-748.
-- Avvii di prova su Linux: sempre Xvfb, HOME finto **vuoto e nuovo**, `FREEKMUSIC_NON_UNIQUE=1` (istanza unica dalla 158); vedi `.claude/pilot.md`.
-- Pacchetti desktop: window_manager 0.6, tray_manager 0.8.3 su `nativeapi` (FFI con hook di build: in CI servono `libgtk-3-dev libx11-dev libxi-dev`), desktop_drop 0.8 (D-747).
-- Il Motorola edge 40 (ZY22HKD85K) è il telefono dell'utente, non di prova. Telefono di test: regole in `.claude/pilot.md`.
-- Stringhe nuove nelle 6 lingue con `scripts/arb_add.py`, poi `flutter gen-l10n`.
+- Misure di velocità e memoria solo con la build `--profile`/release `CODECORE_PERF=1` (app `.perf`); telefono di test solo il Redmi, `~/.claude/scripts/device.sh`. Avvii di prova su Linux: Xvfb, HOME finto vuoto e nuovo, `FREEKMUSIC_NON_UNIQUE=1`.
+- Stringhe nuove nelle 6 lingue con `scripts/arb_add.py`, poi `flutter gen-l10n`; `scripts/guardie.sh` è l'hook `pre-push`. CI con emulatore: `gh workflow run integration-android.yml --ref <ramo>`.
+- Debiti minori per area: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md) (I-17..I-23 ancora proposte).
+
+## Prossima sessione
+Partire in una chat nuova nella cartella del progetto. Prompt:
+
+```
+Leggi docs/handoff.md. Nessuna fase è aperta: proponimi l'obiettivo 1 (dipendenze e cicli) come piano di 2-3 fasi in docs/fasi/, poi aspetta il mio via.
+```
+
+Obiettivi possibili (consigliato il primo):
+1. **Dipendenze e ultimi cicli** (consigliato): le 5 dipendenze dirette indietro e i 3 cicli di import fra file rimasti; piccolo, misurabile con `misure.md`, nessun cambio visibile.
+2. **Rilascio 1.10**: chiudere le prove sopra, note di versione, tag; i limiti di compatibilità vanno detti.
+3. **Debito di `prossimi-lavori.md`**: backup senza `device_inventories`/`offline_files`, raster della Libreria con la 3.50, test instabili.
+4. **Idea nuova da `ideas.md`**: voto a stelle (I-17) o cartelle escluse dalla scansione (I-18), entrambe costo S; poi `/kickoff feature I-xx`.
