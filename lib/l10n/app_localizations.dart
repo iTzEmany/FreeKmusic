@@ -1306,7 +1306,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareErrFailed.
   ///
   /// In it, this message translates to:
-  /// **'Trasferimento non riuscito'**
+  /// **'Trasferimento non riuscito. Controlla la connessione e riprova.'**
   String get shareErrFailed;
 
   /// No description provided for @shareNoNetwork.
@@ -4102,7 +4102,7 @@ abstract class AppLocalizations {
   /// No description provided for @bgImageFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile usare l’immagine'**
+  /// **'Impossibile usare l’immagine. Scegline un’altra.'**
   String get bgImageFailed;
 
   /// No description provided for @themeCopyName.
@@ -5692,7 +5692,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupFailed.
   ///
   /// In it, this message translates to:
-  /// **'Backup non riuscito'**
+  /// **'Backup non riuscito. Riprova o controlla lo spazio libero.'**
   String get backupFailed;
 
   /// No description provided for @restoreTitle.
@@ -5823,7 +5823,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreFailed.
   ///
   /// In it, this message translates to:
-  /// **'Ripristino non riuscito'**
+  /// **'Ripristino non riuscito. Riprova con un altro backup.'**
   String get restoreFailed;
 
   /// No description provided for @exportAllPlaylists.
@@ -5931,7 +5931,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairFailed.
   ///
   /// In it, this message translates to:
-  /// **'Abbinamento non riuscito.'**
+  /// **'Abbinamento non riuscito. Controlla la connessione e riprova.'**
   String get pairFailed;
 
   /// No description provided for @syncDevice.
@@ -5949,7 +5949,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncFailed.
   ///
   /// In it, this message translates to:
-  /// **'Sincronizzazione non riuscita.'**
+  /// **'Sincronizzazione non riuscita. Controlla la connessione e riprova.'**
   String get syncFailed;
 
   /// No description provided for @syncAsked.
@@ -6015,7 +6015,7 @@ abstract class AppLocalizations {
   /// No description provided for @translateFailed.
   ///
   /// In it, this message translates to:
-  /// **'Traduzione non riuscita.'**
+  /// **'Traduzione non riuscita. Controlla la connessione e riprova.'**
   String get translateFailed;
 
   /// No description provided for @translateSameLanguage.
@@ -6567,7 +6567,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryClearFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile svuotare la cache'**
+  /// **'Impossibile svuotare la cache. Riprova.'**
   String get memoryClearFailed;
 
   /// No description provided for @memoryOfMusic.
@@ -8091,7 +8091,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportifySyncFailed.
   ///
   /// In it, this message translates to:
-  /// **'Sincronizzazione non riuscita'**
+  /// **'Sincronizzazione non riuscita. Controlla lo ZIP e riprova.'**
   String get exportifySyncFailed;
 
   /// No description provided for @exportifySyncEntryFailed.
@@ -8217,7 +8217,7 @@ abstract class AppLocalizations {
   /// No description provided for @promoteFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile spostare il brano'**
+  /// **'Impossibile spostare il brano. Riprova.'**
   String get promoteFailed;
 
   /// No description provided for @creditsDetails.
@@ -9055,7 +9055,7 @@ abstract class AppLocalizations {
   /// No description provided for @recogActionFailed.
   ///
   /// In it, this message translates to:
-  /// **'Operazione non riuscita'**
+  /// **'Operazione non riuscita. Riprova.'**
   String get recogActionFailed;
 
   /// No description provided for @logRevertFailed.
@@ -10309,7 +10309,7 @@ abstract class AppLocalizations {
   /// No description provided for @smartCountError.
   ///
   /// In it, this message translates to:
-  /// **'Conteggio non disponibile'**
+  /// **'Conteggio non disponibile. Controlla le regole.'**
   String get smartCountError;
 
   /// No description provided for @artistMergedNote.
@@ -12487,13 +12487,13 @@ abstract class AppLocalizations {
   /// No description provided for @modelsDownloadFailed.
   ///
   /// In it, this message translates to:
-  /// **'Download non riuscito: {name}'**
+  /// **'Download non riuscito: {name}. Controlla la connessione e riprova.'**
   String modelsDownloadFailed(String name);
 
   /// No description provided for @modelsDeleteFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile eliminare: {name}'**
+  /// **'Impossibile eliminare: {name}. Riprova.'**
   String modelsDeleteFailed(String name);
 
   /// No description provided for @syncNow.
@@ -13711,7 +13711,7 @@ abstract class AppLocalizations {
   /// No description provided for @trashRestoreFailed.
   ///
   /// In it, this message translates to:
-  /// **'Ripristino non riuscito.'**
+  /// **'Ripristino non riuscito. Riprova.'**
   String get trashRestoreFailed;
 
   /// No description provided for @healthBetterVersion.

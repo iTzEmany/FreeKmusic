@@ -744,7 +744,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareErrNotCodecore => 'No es un dispositivo FreeKmusic';
 
   @override
-  String get shareErrFailed => 'Transferencia fallida';
+  String get shareErrFailed =>
+      'La transferencia ha fallado. Revisa la conexión e inténtalo de nuevo.';
 
   @override
   String get shareNoNetwork => 'No se encontró red local';
@@ -2419,7 +2420,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Puede ralentizar los teléfonos menos potentes';
 
   @override
-  String get bgImageFailed => 'No se pudo usar la imagen';
+  String get bgImageFailed => 'No se pudo usar la imagen. Elige otra.';
 
   @override
   String themeCopyName(String name) {
@@ -3629,7 +3630,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupSaved => 'Copia guardada';
 
   @override
-  String get backupFailed => 'La copia ha fallado';
+  String get backupFailed =>
+      'La copia ha fallado. Inténtalo de nuevo o revisa el espacio libre.';
 
   @override
   String get restoreTitle => 'Restaurar desde copia';
@@ -3754,7 +3756,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get restoreCopyList => 'Copiar lista';
 
   @override
-  String get restoreFailed => 'La restauración ha fallado';
+  String get restoreFailed =>
+      'La restauración ha fallado. Prueba con otra copia.';
 
   @override
   String get exportAllPlaylists => 'Exportar todas las listas';
@@ -3826,7 +3829,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pairExpired => 'La solicitud caducó: inténtalo de nuevo.';
 
   @override
-  String get pairFailed => 'El emparejamiento ha fallado.';
+  String get pairFailed =>
+      'El emparejamiento ha fallado. Revisa la conexión e inténtalo de nuevo.';
 
   @override
   String get syncDevice => 'Sincronizar listas';
@@ -3836,7 +3840,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'El dispositivo no está visible en la red local.';
 
   @override
-  String get syncFailed => 'La sincronización ha fallado.';
+  String get syncFailed =>
+      'La sincronización ha fallado. Revisa la conexión e inténtalo de nuevo.';
 
   @override
   String syncAsked(int count) {
@@ -3886,7 +3891,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Modelo no descargado. Revisa la conexión y el espacio.';
 
   @override
-  String get translateFailed => 'No se pudo traducir.';
+  String get translateFailed =>
+      'No se pudo traducir. Revisa la conexión e inténtalo de nuevo.';
 
   @override
   String get translateSameLanguage => 'La letra ya está en este idioma.';
@@ -4257,7 +4263,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get memoryClearFailed => 'No se pudo vaciar la caché';
+  String get memoryClearFailed =>
+      'No se pudo vaciar la caché. Inténtalo de nuevo.';
 
   @override
   String get memoryOfMusic => 'de música';
@@ -5204,7 +5211,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Con «Export All» obtienes un ZIP con todas tus listas: elígelo aquí y sincronízalas juntas.';
 
   @override
-  String get exportifySyncFailed => 'Error al sincronizar';
+  String get exportifySyncFailed =>
+      'La sincronización ha fallado. Revisa el ZIP e inténtalo de nuevo.';
 
   @override
   String get exportifySyncEntryFailed => 'No se puede leer esta lista';
@@ -5274,7 +5282,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay espacio suficiente para descargar la canción';
 
   @override
-  String get promoteFailed => 'No se pudo mover la canción';
+  String get promoteFailed =>
+      'No se pudo mover la canción. Inténtalo de nuevo.';
 
   @override
   String get creditsDetails => 'Créditos y detalles';
@@ -5746,7 +5755,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logRevert => 'Restaurar';
 
   @override
-  String get recogActionFailed => 'La acción falló';
+  String get recogActionFailed => 'La acción falló. Inténtalo de nuevo.';
 
   @override
   String get logRevertFailed => 'No se pudo restaurar esta corrección';
@@ -6493,7 +6502,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smartRestarted => 'Regla eliminada';
 
   @override
-  String get smartCountError => 'Recuento no disponible';
+  String get smartCountError => 'Recuento no disponible. Revisa las reglas.';
 
   @override
   String artistMergedNote(int count) {
@@ -7940,12 +7949,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String modelsDownloadFailed(String name) {
-    return 'Descarga fallida: $name';
+    return 'Descarga fallida: $name. Revisa la conexión e inténtalo de nuevo.';
   }
 
   @override
   String modelsDeleteFailed(String name) {
-    return 'No se pudo eliminar: $name';
+    return 'No se pudo eliminar: $name. Inténtalo de nuevo.';
   }
 
   @override
@@ -8878,7 +8887,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trashRestored => 'Archivo restaurado.';
 
   @override
-  String get trashRestoreFailed => 'No se pudo restaurar.';
+  String get trashRestoreFailed =>
+      'La restauración ha fallado. Inténtalo de nuevo.';
 
   @override
   String get healthBetterVersion => 'Mejor versión';

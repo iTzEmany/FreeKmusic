@@ -349,7 +349,7 @@
   "shareErrPin": "PIN incorreto",
   "shareErrBlocked": "Demasiadas tentativas: tente novamente dentro de um minuto",
   "shareErrNotCodecore": "Não é um dispositivo FreeKmusic",
-  "shareErrFailed": "Falha na transferência",
+  "shareErrFailed": "Falha na transferência. Verifique a ligação e tente novamente.",
   "shareNoNetwork": "Nenhuma rede local encontrada",
   "shareFirewall": "O Windows pode pedir autorização da firewall na primeira partilha.",
   "shareHint": "Na mesma rede Wi‑Fi, abra «Ligação manual» no outro dispositivo e introduza o endereço e o PIN.",
@@ -1281,7 +1281,7 @@
   "bgCoverBackdrop": "Tocando: tom da capa",
   "blurredChrome": "Dock e cabeçalhos desfocados",
   "blurredChromeHint": "Pode deixar mais lento em telemóveis menos potentes",
-  "bgImageFailed": "Não foi possível usar a imagem",
+  "bgImageFailed": "Não foi possível usar a imagem. Escolha outra.",
   "themeCopyName": "{name} (cópia)",
   "selectedCount": "{count, plural, one{1 selecionado} other{{count} selecionados}}",
   "@selectedCount": {
@@ -2060,7 +2060,7 @@
   "backupRestoreHint": "Substituir esta biblioteca ou juntar os dados de outro dispositivo.",
   "backupCreating": "A criar a cópia…",
   "backupSaved": "Cópia guardada",
-  "backupFailed": "Falha na cópia",
+  "backupFailed": "Falha na cópia. Tente novamente ou verifique o espaço livre.",
   "restoreTitle": "Restaurar de cópia",
   "restoreInfo": "De {date}, app {version}, {tracks} faixas, {playlists} playlists",
   "@restoreInfo": {
@@ -2155,7 +2155,7 @@
   "restoreMergeDbUnreadable": "A base de dados da cópia não pode ser lida: histórico, etiquetas, playlists inteligentes e podcasts não foram unidos.",
   "restoreNotFound": "Faixas não encontradas",
   "restoreCopyList": "Copiar lista",
-  "restoreFailed": "Falha no restauro",
+  "restoreFailed": "Falha no restauro. Tente com outra cópia.",
   "exportAllPlaylists": "Exportar todas as playlists",
   "shareErrIdentity": "A identidade deste dispositivo mudou: remove-o dos de confiança e emparelha de novo.",
   "incomingTrustedTitle": "{name} (de confiança)",
@@ -2222,10 +2222,10 @@
   "pairBlocked": "Demasiadas tentativas erradas: tenta mais tarde.",
   "pairRejected": "Emparelhamento recusado.",
   "pairExpired": "O pedido expirou: tenta de novo.",
-  "pairFailed": "Falha no emparelhamento.",
+  "pairFailed": "Falha no emparelhamento. Verifique a ligação e tente novamente.",
   "syncDevice": "Sincronizar playlists",
   "syncUnreachable": "O dispositivo não está visível na rede local.",
-  "syncFailed": "Falha na sincronização.",
+  "syncFailed": "Falha na sincronização. Verifique a ligação e tente novamente.",
   "syncAsked": "{count, plural, =0{Nenhuma das faixas está no outro dispositivo} one{Pedido enviado: 1 faixa a caminho} other{Pedido enviado: {count} faixas a caminho}}",
   "@syncAsked": {
     "placeholders": {
@@ -2264,7 +2264,7 @@
     }
   },
   "translateDownloadFailed": "Modelo não baixado. Verifique a conexão e o espaço.",
-  "translateFailed": "A tradução falhou.",
+  "translateFailed": "A tradução falhou. Verifique a ligação e tente novamente.",
   "translateSameLanguage": "A letra já está neste idioma.",
   "translationModels": "Modelos de tradução",
   "scanCode": "Ler código",
@@ -2470,7 +2470,7 @@
       }
     }
   },
-  "memoryClearFailed": "Não foi possível esvaziar o cache",
+  "memoryClearFailed": "Não foi possível esvaziar o cache. Tente novamente.",
   "memoryOfMusic": "de música",
   "memoryShowAll": "Mostrar tudo",
   "memoryCache": "Cache",
@@ -2966,7 +2966,7 @@
   "csvImportOpenExportify": "Abrir exportify.net",
   "csvImportOpenFailed": "Não foi possível abrir o navegador",
   "csvImportZipHint": "Com «Export All» você obtém um ZIP com todas as playlists: escolha-o aqui e sincronize todas juntas.",
-  "exportifySyncFailed": "Falha na sincronização",
+  "exportifySyncFailed": "Falha na sincronização. Verifique o ZIP e tente novamente.",
   "exportifySyncEntryFailed": "Não foi possível ler esta playlist",
   "exportifySyncLoadFailed": "Não foi possível ler as playlists do ZIP",
   "deezerMeta": "Metadados do Deezer",
@@ -2997,7 +2997,7 @@
   "karaokeVideoFailed": "Vídeo indisponível: só toca a base.",
   "addedToLibrary": "Adicionada à biblioteca",
   "promoteNoSpace": "Espaço insuficiente para transferir a faixa",
-  "promoteFailed": "Não foi possível mover a faixa",
+  "promoteFailed": "Não foi possível mover a faixa. Tente novamente.",
   "creditsDetails": "Créditos e detalhes",
   "creditsDetailsHint": "Autores, produtores e detalhes das faixas",
   "creditsDetailsNote": "Usa também uma API não oficial do Deezer",
@@ -3245,7 +3245,7 @@
   "recogNoProposals": "Tudo confirmado",
   "recogFromTo": "De {from} para {to}",
   "logRevert": "Restaurar",
-  "recogActionFailed": "A ação falhou",
+  "recogActionFailed": "A ação falhou. Tente novamente.",
   "logRevertFailed": "Não foi possível restaurar esta correção",
   "jamInviteNearby": "Convidar quem está por perto",
   "jamInviteHint": "Quem ler o QR ou digitar o código entra na Jam.",
@@ -3469,7 +3469,7 @@
   "smartIs": "É",
   "smartRestart": "Recomeçar com filtros",
   "smartRestarted": "Regra eliminada",
-  "smartCountError": "Contagem indisponível",
+  "smartCountError": "Contagem indisponível. Verifique as regras.",
   "artistMergedNote": "{count} perfis unidos",
   "artistSplit": "Separar perfis",
   "artistMergeWith": "Unir com…",
@@ -3991,7 +3991,7 @@
       }
     }
   },
-  "modelsDownloadFailed": "Falha na transferência: {name}",
+  "modelsDownloadFailed": "Falha na transferência: {name}. Verifique a ligação e tente novamente.",
   "@modelsDownloadFailed": {
     "placeholders": {
       "name": {
@@ -3999,7 +3999,7 @@
       }
     }
   },
-  "modelsDeleteFailed": "Não foi possível eliminar: {name}",
+  "modelsDeleteFailed": "Não foi possível eliminar: {name}. Tente novamente.",
   "@modelsDeleteFailed": {
     "placeholders": {
       "name": {
@@ -4593,7 +4593,7 @@
     }
   },
   "trashRestored": "Ficheiro restaurado.",
-  "trashRestoreFailed": "Falha ao restaurar.",
+  "trashRestoreFailed": "Falha no restauro. Tente novamente.",
   "healthBetterVersion": "Versão melhor",
   "homeYearsAgo": "{count, plural, one{Há 1 ano} other{Há {count} anos}}",
   "@homeYearsAgo": {

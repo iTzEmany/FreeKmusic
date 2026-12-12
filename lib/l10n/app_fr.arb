@@ -349,7 +349,7 @@
   "shareErrPin": "PIN incorrect",
   "shareErrBlocked": "Trop de tentatives : réessayez dans une minute",
   "shareErrNotCodecore": "Ce n’est pas un appareil FreeKmusic",
-  "shareErrFailed": "Échec du transfert",
+  "shareErrFailed": "Échec du transfert. Vérifiez la connexion et réessayez.",
   "shareNoNetwork": "Aucun réseau local trouvé",
   "shareFirewall": "Windows peut demander l’autorisation du pare-feu lors du premier partage.",
   "shareHint": "Sur le même Wi‑Fi, ouvrez « Connexion manuelle » sur l’autre appareil et saisissez l’adresse et le PIN.",
@@ -1281,7 +1281,7 @@
   "bgCoverBackdrop": "Lecture : teinte de la pochette",
   "blurredChrome": "Dock et en-têtes floutés",
   "blurredChromeHint": "Peut ralentir les téléphones moins puissants",
-  "bgImageFailed": "Impossible d’utiliser l’image",
+  "bgImageFailed": "Impossible d’utiliser l’image. Choisissez-en une autre.",
   "themeCopyName": "{name} (copie)",
   "selectedCount": "{count, plural, =0{0 sélectionné} one{1 sélectionné} other{{count} sélectionnés}}",
   "@selectedCount": {
@@ -2060,7 +2060,7 @@
   "backupRestoreHint": "Remplacer cette bibliothèque ou fusionner les données d’un autre appareil.",
   "backupCreating": "Création de la sauvegarde…",
   "backupSaved": "Sauvegarde enregistrée",
-  "backupFailed": "Échec de la sauvegarde",
+  "backupFailed": "Échec de la sauvegarde. Réessayez ou vérifiez l’espace libre.",
   "restoreTitle": "Restaurer une sauvegarde",
   "restoreInfo": "Du {date}, app {version}, {tracks} titres, {playlists} playlists",
   "@restoreInfo": {
@@ -2155,7 +2155,7 @@
   "restoreMergeDbUnreadable": "La base de données de la sauvegarde est illisible : historique, tags, playlists intelligentes et podcasts n’ont pas été fusionnés.",
   "restoreNotFound": "Titres introuvables",
   "restoreCopyList": "Copier la liste",
-  "restoreFailed": "Échec de la restauration",
+  "restoreFailed": "Échec de la restauration. Réessayez avec une autre sauvegarde.",
   "exportAllPlaylists": "Exporter toutes les playlists",
   "shareErrIdentity": "L’identité de cet appareil a changé : retire-le des appareils de confiance et associe-le à nouveau.",
   "incomingTrustedTitle": "{name} (de confiance)",
@@ -2222,10 +2222,10 @@
   "pairBlocked": "Trop d’essais incorrects : réessaie plus tard.",
   "pairRejected": "Association refusée.",
   "pairExpired": "La demande a expiré : réessaie.",
-  "pairFailed": "Échec de l’association.",
+  "pairFailed": "Échec de l’appairage. Vérifiez la connexion et réessayez.",
   "syncDevice": "Synchroniser les playlists",
   "syncUnreachable": "L’appareil n’est pas visible sur le réseau local.",
-  "syncFailed": "Échec de la synchronisation.",
+  "syncFailed": "Échec de la synchronisation. Vérifiez la connexion et réessayez.",
   "syncAsked": "{count, plural, =0{Aucun des titres n’est sur l’autre appareil} one{Demande envoyée : 1 titre en route} other{Demande envoyée : {count} titres en route}}",
   "@syncAsked": {
     "placeholders": {
@@ -2264,7 +2264,7 @@
     }
   },
   "translateDownloadFailed": "Modèle non téléchargé. Vérifie la connexion et l’espace libre.",
-  "translateFailed": "La traduction a échoué.",
+  "translateFailed": "La traduction a échoué. Vérifiez la connexion et réessayez.",
   "translateSameLanguage": "Les paroles sont déjà dans cette langue.",
   "translationModels": "Modèles de traduction",
   "scanCode": "Scanner le code",
@@ -2470,7 +2470,7 @@
       }
     }
   },
-  "memoryClearFailed": "Impossible de vider le cache",
+  "memoryClearFailed": "Impossible de vider le cache. Réessayez.",
   "memoryOfMusic": "de musique",
   "memoryShowAll": "Tout afficher",
   "memoryCache": "Cache",
@@ -2990,7 +2990,7 @@
   "csvImportOpenExportify": "Ouvrir exportify.net",
   "csvImportOpenFailed": "Impossible d’ouvrir le navigateur",
   "csvImportZipHint": "Avec « Export All » vous obtenez un ZIP avec toutes vos playlists : choisissez-le ici et synchronisez-les ensemble.",
-  "exportifySyncFailed": "Échec de la synchronisation",
+  "exportifySyncFailed": "Échec de la synchronisation. Vérifiez le ZIP et réessayez.",
   "exportifySyncEntryFailed": "Impossible de lire cette playlist",
   "exportifySyncLoadFailed": "Impossible de lire les playlists du ZIP",
   "deezerMeta": "Métadonnées de Deezer",
@@ -3021,7 +3021,7 @@
   "karaokeVideoFailed": "Vidéo indisponible : seule la bande instrumentale joue.",
   "addedToLibrary": "Ajouté à la bibliothèque",
   "promoteNoSpace": "Espace insuffisant pour télécharger le titre",
-  "promoteFailed": "Impossible de déplacer le titre",
+  "promoteFailed": "Impossible de déplacer le titre. Réessayez.",
   "creditsDetails": "Crédits et détails",
   "creditsDetailsHint": "Auteurs, producteurs et détails des titres",
   "creditsDetailsNote": "Utilise aussi une API Deezer non officielle",
@@ -3269,7 +3269,7 @@
   "recogNoProposals": "Tout est confirmé",
   "recogFromTo": "De {from} à {to}",
   "logRevert": "Rétablir",
-  "recogActionFailed": "L’action a échoué",
+  "recogActionFailed": "L’action a échoué. Réessayez.",
   "logRevertFailed": "Impossible de rétablir cette correction",
   "jamInviteNearby": "Inviter les personnes à proximité",
   "jamInviteHint": "Quiconque scanne le QR ou saisit le code rejoint la Jam.",
@@ -3493,7 +3493,7 @@
   "smartIs": "Est",
   "smartRestart": "Recommencer avec des filtres",
   "smartRestarted": "Règle supprimée",
-  "smartCountError": "Décompte indisponible",
+  "smartCountError": "Comptage indisponible. Vérifiez les règles.",
   "artistMergedNote": "{count} profils réunis",
   "artistSplit": "Séparer les profils",
   "artistMergeWith": "Réunir avec…",
@@ -4015,7 +4015,7 @@
       }
     }
   },
-  "modelsDownloadFailed": "Échec du téléchargement : {name}",
+  "modelsDownloadFailed": "Échec du téléchargement : {name}. Vérifiez la connexion et réessayez.",
   "@modelsDownloadFailed": {
     "placeholders": {
       "name": {
@@ -4023,7 +4023,7 @@
       }
     }
   },
-  "modelsDeleteFailed": "Suppression impossible : {name}",
+  "modelsDeleteFailed": "Suppression impossible : {name}. Réessayez.",
   "@modelsDeleteFailed": {
     "placeholders": {
       "name": {
@@ -4617,7 +4617,7 @@
     }
   },
   "trashRestored": "Fichier restauré.",
-  "trashRestoreFailed": "Échec de la restauration.",
+  "trashRestoreFailed": "Échec de la restauration. Réessayez.",
   "healthBetterVersion": "Meilleure version",
   "homeYearsAgo": "{count, plural, one{Il y a 1 an} other{Il y a {count} ans}}",
   "@homeYearsAgo": {

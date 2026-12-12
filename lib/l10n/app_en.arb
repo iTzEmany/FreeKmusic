@@ -256,7 +256,7 @@
   "shareErrPin": "Wrong PIN",
   "shareErrBlocked": "Too many attempts: retry in a minute",
   "shareErrNotCodecore": "Not a FreeKmusic device",
-  "shareErrFailed": "Transfer failed",
+  "shareErrFailed": "Transfer failed. Check the connection and try again.",
   "shareNoNetwork": "No local network found",
   "shareFirewall": "Windows may ask for firewall permission the first time.",
   "shareHint": "On the same Wi‑Fi, open “Manual connection” on the other device and enter address and PIN.",
@@ -1140,7 +1140,7 @@
   "bgCoverBackdrop": "Now playing: tint of the cover",
   "blurredChrome": "Blurred dock and headers",
   "blurredChromeHint": "May slow down less powerful phones",
-  "bgImageFailed": "The picture could not be used",
+  "bgImageFailed": "The picture could not be used. Pick another one.",
   "themeCopyName": "{name} (copy)",
   "selectedCount": "{count, plural, one{1 selected} other{{count} selected}}",
   "@selectedCount": {
@@ -1919,7 +1919,7 @@
   "backupRestoreHint": "Replace this library or merge the data of another device.",
   "backupCreating": "Creating the backup…",
   "backupSaved": "Backup saved",
-  "backupFailed": "Backup failed",
+  "backupFailed": "Backup failed. Try again or check the free space.",
   "restoreTitle": "Restore from backup",
   "restoreInfo": "From {date}, app {version}, {tracks} tracks, {playlists} playlists",
   "@restoreInfo": {
@@ -2014,7 +2014,7 @@
   "restoreMergeDbUnreadable": "The backup database cannot be read: history, tags, smart playlists and podcasts were not merged.",
   "restoreNotFound": "Tracks not found",
   "restoreCopyList": "Copy list",
-  "restoreFailed": "Restore failed",
+  "restoreFailed": "Restore failed. Try again with another backup.",
   "exportAllPlaylists": "Export all playlists",
   "shareErrIdentity": "This device’s identity has changed: remove it from the trusted ones and pair again.",
   "incomingTrustedTitle": "{name} (trusted)",
@@ -2081,10 +2081,10 @@
   "pairBlocked": "Too many wrong attempts: try again later.",
   "pairRejected": "Pairing refused.",
   "pairExpired": "The request expired: try again.",
-  "pairFailed": "Pairing failed.",
+  "pairFailed": "Pairing failed. Check the connection and try again.",
   "syncDevice": "Sync playlists",
   "syncUnreachable": "The device is not visible on the local network.",
-  "syncFailed": "Sync failed.",
+  "syncFailed": "Sync failed. Check the connection and try again.",
   "syncAsked": "{count, plural, =0{None of the tracks is on the other device} one{Request sent: 1 track on its way} other{Request sent: {count} tracks on their way}}",
   "@syncAsked": {
     "placeholders": {
@@ -2123,7 +2123,7 @@
     }
   },
   "translateDownloadFailed": "Model not downloaded. Check the connection and the free space.",
-  "translateFailed": "Translation failed.",
+  "translateFailed": "Translation failed. Check the connection and try again.",
   "translateSameLanguage": "The lyrics are already in this language.",
   "translationModels": "Translation models",
   "scanCode": "Scan code",
@@ -2329,7 +2329,7 @@
       }
     }
   },
-  "memoryClearFailed": "Could not clear the cache",
+  "memoryClearFailed": "Could not clear the cache. Try again.",
   "memoryOfMusic": "of music",
   "memoryShowAll": "Show all",
   "memoryCache": "Cache",
@@ -2762,7 +2762,7 @@
   "csvImportOpenExportify": "Open exportify.net",
   "csvImportOpenFailed": "Cannot open the browser",
   "csvImportZipHint": "With «Export All» you get a ZIP with all your playlists: pick it here and sync them together.",
-  "exportifySyncFailed": "Sync failed",
+  "exportifySyncFailed": "Sync failed. Check the ZIP and try again.",
   "exportifySyncEntryFailed": "Cannot read this playlist",
   "exportifySyncLoadFailed": "Cannot read the playlists in the ZIP",
   "deezerMeta": "Metadata from Deezer",
@@ -2793,7 +2793,7 @@
   "karaokeVideoFailed": "Video unavailable: only the backing track plays.",
   "addedToLibrary": "Added to library",
   "promoteNoSpace": "Not enough space to download the track",
-  "promoteFailed": "Couldn’t move the track",
+  "promoteFailed": "Couldn’t move the track. Try again.",
   "creditsDetails": "Credits and details",
   "creditsDetailsHint": "Writers, producers and track details",
   "creditsDetailsNote": "Also uses an unofficial Deezer API",
@@ -3041,7 +3041,7 @@
   "recogNoProposals": "All confirmed",
   "recogFromTo": "From {from} to {to}",
   "logRevert": "Restore",
-  "recogActionFailed": "The action failed",
+  "recogActionFailed": "The action failed. Try again.",
   "logRevertFailed": "This correction could not be restored",
   "jamInviteNearby": "Invite people nearby",
   "jamInviteHint": "Anyone who scans the QR or types the code joins the Jam.",
@@ -3265,7 +3265,7 @@
   "smartIs": "Is",
   "smartRestart": "Start over with filters",
   "smartRestarted": "Rule cleared",
-  "smartCountError": "Count unavailable",
+  "smartCountError": "Count unavailable. Check the rules.",
   "artistMergedNote": "{count} profiles merged",
   "artistSplit": "Split profiles",
   "artistMergeWith": "Merge with…",
@@ -3822,7 +3822,7 @@
       }
     }
   },
-  "modelsDownloadFailed": "Download failed: {name}",
+  "modelsDownloadFailed": "Download failed: {name}. Check the connection and try again.",
   "@modelsDownloadFailed": {
     "placeholders": {
       "name": {
@@ -3830,7 +3830,7 @@
       }
     }
   },
-  "modelsDeleteFailed": "Could not delete: {name}",
+  "modelsDeleteFailed": "Could not delete: {name}. Try again.",
   "@modelsDeleteFailed": {
     "placeholders": {
       "name": {
@@ -4424,7 +4424,7 @@
     }
   },
   "trashRestored": "File restored.",
-  "trashRestoreFailed": "Restore failed.",
+  "trashRestoreFailed": "Restore failed. Try again.",
   "healthBetterVersion": "Better version",
   "homeYearsAgo": "{count, plural, one{1 year ago} other{{count} years ago}}",
   "@homeYearsAgo": {

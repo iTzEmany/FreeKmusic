@@ -742,7 +742,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareErrNotCodecore => 'Not a FreeKmusic device';
 
   @override
-  String get shareErrFailed => 'Transfer failed';
+  String get shareErrFailed =>
+      'Transfer failed. Check the connection and try again.';
 
   @override
   String get shareNoNetwork => 'No local network found';
@@ -2409,7 +2410,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blurredChromeHint => 'May slow down less powerful phones';
 
   @override
-  String get bgImageFailed => 'The picture could not be used';
+  String get bgImageFailed =>
+      'The picture could not be used. Pick another one.';
 
   @override
   String themeCopyName(String name) {
@@ -3615,7 +3617,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupSaved => 'Backup saved';
 
   @override
-  String get backupFailed => 'Backup failed';
+  String get backupFailed =>
+      'Backup failed. Try again or check the free space.';
 
   @override
   String get restoreTitle => 'Restore from backup';
@@ -3740,7 +3743,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreCopyList => 'Copy list';
 
   @override
-  String get restoreFailed => 'Restore failed';
+  String get restoreFailed => 'Restore failed. Try again with another backup.';
 
   @override
   String get exportAllPlaylists => 'Export all playlists';
@@ -3811,7 +3814,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairExpired => 'The request expired: try again.';
 
   @override
-  String get pairFailed => 'Pairing failed.';
+  String get pairFailed =>
+      'Pairing failed. Check the connection and try again.';
 
   @override
   String get syncDevice => 'Sync playlists';
@@ -3821,7 +3825,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The device is not visible on the local network.';
 
   @override
-  String get syncFailed => 'Sync failed.';
+  String get syncFailed => 'Sync failed. Check the connection and try again.';
 
   @override
   String syncAsked(int count) {
@@ -3871,7 +3875,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Model not downloaded. Check the connection and the free space.';
 
   @override
-  String get translateFailed => 'Translation failed.';
+  String get translateFailed =>
+      'Translation failed. Check the connection and try again.';
 
   @override
   String get translateSameLanguage =>
@@ -4240,7 +4245,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoryClearFailed => 'Could not clear the cache';
+  String get memoryClearFailed => 'Could not clear the cache. Try again.';
 
   @override
   String get memoryOfMusic => 'of music';
@@ -5179,7 +5184,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'With «Export All» you get a ZIP with all your playlists: pick it here and sync them together.';
 
   @override
-  String get exportifySyncFailed => 'Sync failed';
+  String get exportifySyncFailed => 'Sync failed. Check the ZIP and try again.';
 
   @override
   String get exportifySyncEntryFailed => 'Cannot read this playlist';
@@ -5248,7 +5253,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promoteNoSpace => 'Not enough space to download the track';
 
   @override
-  String get promoteFailed => 'Couldn’t move the track';
+  String get promoteFailed => 'Couldn’t move the track. Try again.';
 
   @override
   String get creditsDetails => 'Credits and details';
@@ -5719,7 +5724,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logRevert => 'Restore';
 
   @override
-  String get recogActionFailed => 'The action failed';
+  String get recogActionFailed => 'The action failed. Try again.';
 
   @override
   String get logRevertFailed => 'This correction could not be restored';
@@ -6460,7 +6465,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartRestarted => 'Rule cleared';
 
   @override
-  String get smartCountError => 'Count unavailable';
+  String get smartCountError => 'Count unavailable. Check the rules.';
 
   @override
   String artistMergedNote(int count) {
@@ -7895,12 +7900,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String modelsDownloadFailed(String name) {
-    return 'Download failed: $name';
+    return 'Download failed: $name. Check the connection and try again.';
   }
 
   @override
   String modelsDeleteFailed(String name) {
-    return 'Could not delete: $name';
+    return 'Could not delete: $name. Try again.';
   }
 
   @override
@@ -8827,7 +8832,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trashRestored => 'File restored.';
 
   @override
-  String get trashRestoreFailed => 'Restore failed.';
+  String get trashRestoreFailed => 'Restore failed. Try again.';
 
   @override
   String get healthBetterVersion => 'Better version';
