@@ -14,7 +14,8 @@ Scritte per un agente che lavora a task piccoli e precisi. Seguile alla lettera.
 6. Se un criterio di verifica non è raggiungibile, **fermati e riportalo**: non aggirarlo.
 
 ## 2. Quando fermarti e chiedere all'utente
-- Serve `sudo`, installare software di sistema, un telefono fisico, o accettare licenze Android.
+- Serve `sudo`, installare software di sistema, accettare licenze Android.
+- Un telefono fisico: solo il Redmi di test, dopo aver avvisato le altre chat; le regole sono in `.claude/pilot.md` § Telefoni.
 - Un pacchetto non esiste / ha API diversa da quella descritta e non trovi un'alternativa ovvia.
 - Una scelta cambierebbe lo stack o lo schema DB già definito.
 - Un test o `flutter analyze` continua a fallire dopo 2 tentativi diversi.
@@ -40,7 +41,7 @@ Scritte per un agente che lavora a task piccoli e precisi. Seguile alla lettera.
   `Isolate.run` / `compute`. Il thread UI fa solo UI.
 - In un `State`: dopo ogni `await` controlla `if (!mounted) return;` prima di usare `context`.
 - Cancella `StreamSubscription`, `Timer`, `TextEditingController`, `ScrollController` in `dispose`.
-- Nessuna rete senza timeout (`dio`: connect 8 s, receive 15 s) e senza `User-Agent` proprio.
+- Nessuna rete senza timeout e senza `User-Agent` proprio: il client si crea con `newDio` (`lib/services/net/http_factory.dart`), che imposta i timeout.
 
 ## 6. Stato e dati
 - Stato con Riverpod, provider scritti a mano (niente code-generation Riverpod).
@@ -55,7 +56,7 @@ Scritte per un agente che lavora a task piccoli e precisi. Seguile alla lettera.
 ## 7. Test (obbligatori per la logica pura)
 Scrivi test unitari per: pulizia query, scoring iTunes, parser LRC, sanitize filename, `PlayQueue`,
 chiave album, logica della scansione (con `TagReader` finto e cartella temporanea), repository (DB in memoria).
-La UI non ha test obbligatori: basta `flutter analyze` + avvio manuale descritto nella verifica.
+I test per singola schermata non sono obbligatori (bastano `flutter analyze` e l'avvio), ma le guardie di convenzione in `test/ui/` (testi, colori, misure, separatori, architettura) lo sono: girano in `scripts/guardie.sh` e in CI.
 
 ## 8. Prestazioni (non negoziabili)
 - Liste lunghe: `ListView.builder` / `SliverList` con `itemExtent` fisso. Mai `Column` con N figli.
@@ -69,10 +70,10 @@ La UI non ha test obbligatori: basta `flutter analyze` + avvio manuale descritto
 - Nessuna chiave API nel codice (le API usate sono pubbliche senza chiave).
 - Nessuna telemetria. Le richieste web partono **solo** da un'azione dell'utente o da un lavoro di fondo con interruttore (default: spento).
 - Server in ascolto (elenco verificato nel codice; tutti su `0.0.0.0`, porta scelta dal sistema, solo rete locale):
-  - **Hub** (`OfferNode`, `lib/services/share/offer_node.dart`): HTTPS per ricezione, sincronizzazione e «Continua qui»; HTTP semplice solo per le versioni 1.9.0 (offerte, file, `/hello`). Parte con la schermata di condivisione aperta, con «ricevi dalla LAN» attivo o con un lavoro in corso; si ferma quando nessuno lo vuole più.
+  - **Hub** (`OfferNode`, `lib/services/share/offer_node.dart`): HTTPS per ricezione, sincronizzazione e «Continua qui»; HTTP semplice per le versioni 1.9.0 (offerte, file, `/hello`), che monta anche `/jam`, `/continue` e `/move`; senza identità (certificato non creato) gira solo il server HTTP. Parte con la schermata di condivisione aperta, con «ricevi dalla LAN» attivo o con un lavoro in corso; si ferma quando nessuno lo vuole più.
   - **Jam locale**: rotte `/jam` sul server HTTP dell'hub, tenuto acceso solo a sessione aperta.
   - **Collegamento manuale** (`LanServer`, `lan_server.dart`): HTTPS con PIN e HTTP per la 1.9.0; solo finché la condivisione è attiva, si ferma dopo 10 minuti di inattività.
-  - **Jam a distanza**: nessun server, client MQTT (`mqtt_link.dart`) verso un broker.
+  - **Jam a distanza**: client MQTT (`mqtt_link.dart`) verso un broker, ma tiene acceso l'hub (`holdJam(remote: true)`, `jam_remote_providers.dart`): vale quanto detto per l'hub.
 
 ## 10. Cosa NON fare
 - Non riscrivere i tag in-place; non cancellare file musicali dell'utente senza doppia conferma

@@ -7,6 +7,7 @@ App musicale standalone (nessun backend), uso personale: una codebase Flutter/Da
 2. `docs/00-INDICE.md`, poi `docs/architettura/00-panoramica.md` e il documento d'area della parte che cambi (le «Trappole» sono lì).
 3. Il piano in corso: `docs/handoff.md` dice qual è; spunta ogni task finito nel suo file in `docs/fasi/`.
 `docs/storico/` è sola lettura.
+4. Prima di usare un telefono o avviare l'app con interfaccia grafica: `.claude/pilot.md` § Telefoni e § Regole del progetto.
 
 ## Stack
 Flutter 3.50 / Dart 3.14. `pubspec.yaml` è l'elenco dei pacchetti: un pacchetto nuovo richiede una riga D-NN in `docs/decisioni.md` e il via dell'utente; cambiare stack = chiedere.
