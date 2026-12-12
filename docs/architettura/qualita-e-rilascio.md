@@ -37,7 +37,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 | `package-linux.sh`, `package-appimage.sh` | Pacchetti Linux. |
 | `deps_report.sh`, `deps_report.py` | Rapporto sulle dipendenze (usato da `deps.yml`). |
 | `check_forks.sh` | Confronta ogni fork di `third_party/` con la base su pub.dev (vedi «Fork in `third_party/`»). Usato da `deps.yml`. |
-| `pulizia-auto.sh`, `sorveglia.sh`, `build_len.py` | Pulizia, sorveglianza di comandi pesanti, lunghezza della build. |
+| `pulizia-auto.sh`, `build_len.py` | Pulizia, lunghezza della build. I comandi pesanti passano da `~/.claude/scripts/watch.sh --heavy`. |
 
 ### CI (`.github/workflows/`)
 
@@ -263,7 +263,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refac
 - `latestIs(x)` in `watch_with_countries_test.dart` ritorna subito se l'ultimo valore è già `x`: dopo una scrittura che deve dare lo stesso risultato, aspetta davvero la riesecuzione (contatore dello `_Spy` o attesa oltre i 300 ms).
 - Test instabili noti: `download_tagger_test`, `shuffle_plus_test`, `online_playback_test`, `smart_playlists_test`, `daylist_provider_test`, `seek_characterization`, `now_playing_loading`, `performance_backup`. Prima di dare la colpa al cambiamento, rilancia.
 - Su Windows sono instabili `stream_preparer_test` e i test di seek. `jam_gate_test` è rosso su Windows.
-- Lo script locale di attesa delle PR legge le esecuzioni duplicate annullate come rosse: controlla "Analyze and test" con `gh pr checks`. Accetta i minuti come `15m` o `15`; `sorveglia.sh` vuole l'unità (`5m`).
+- Lo script di attesa delle PR (`~/.claude/scripts/pr-wait.sh`) legge le esecuzioni duplicate annullate come rosse: controlla "Analyze and test" con `gh pr checks`. Accetta i minuti come `15m` o `15`; `~/.claude/scripts/watch.sh` vuole l'unità (`5m`).
 - `gradlew --stop` ferma anche le build degli altri.
 - Mai `dart format` su una cartella intera: riformatta file non toccati. Formatta i file che hai cambiato.
 - Un `FutureProvider` che fallisce può non riprovare come ti aspetti: vedi `../storico/gotchas.md`.
