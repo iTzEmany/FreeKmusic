@@ -1,6 +1,6 @@
 # Fasi aperte
 
-**Nessun piano è aperto.** L'ultimo, il refactor «audit-completo» (fasi 181–229), è chiuso e sta in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le sue fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
+**Piano aperto: refactor «giro-dicembre», fasi 230–239** (rete di sicurezza, Daylist, esclusione dalle statistiche, Highlights, Riprendi a ruota, Memoria, artisti/ricerca/anteprima, equalizzatore e Shazam, playlist YTM, chiusura; una PR per fase). Analisi: [`../refactor/giro-dicembre/analisi.md`](../refactor/giro-dicembre/analisi.md); mockup approvati: `../mockups/giro-dicembre/`. Il refactor precedente, «audit-completo» (fasi 181–229), è chiuso in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le sue fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
 
 Qui vivono le fasi **non ancora chiuse**, una per file: `fase-N-<nome>.md` (N = numero successivo all'ultima in [`../storico/README.md`](../storico/README.md); lettera finale per le sotto-fasi, come `69a`). Quando una fase è chiusa (PR fusa) si sposta con `git mv` in `../storico/fasi/` e si aggiunge la riga alla tabella dello storico.
 

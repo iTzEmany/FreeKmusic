@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlights, le statistiche della Home (mockup)</title>
+<style>
+/* Tokens copied from lib/core/theme/cc_colors.dart (notte / chiaro). Radii from CcDims (4, 8, 12, 16). */
+[data-theme="dark"]{--bg:#07050C;--s1:#120E1C;--s2:#1D1630;--s3:#2A2140;--accent:#A06BFF;--accent-soft:#D9C8FF;--on-accent:#12081F;--text:#F4F0FA;--muted:#B3AAC2;--faint:#887F99;--hero:#3B1F70;--bar:#D9C8FF;--tint-l:24%;--tint-t:88%}
+[data-theme="light"]{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--accent:#6A35D8;--accent-soft:#5B2BBE;--on-accent:#FFFFFF;--text:#1B1427;--muted:#5C5170;--faint:#6D6280;--hero:#E6DAFA;--bar:#6A35D8;--tint-l:88%;--tint-t:25%}
+*{box-sizing:border-box}
+html{background:#0c0a11}
+body{margin:0;min-width:1180px;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;color:#EDE9F5;background:#0c0a11}
+.sheet{max-width:1240px;margin:0 auto;padding:24px 32px 64px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 6px}
+h2{font-size:20px;margin:36px 0 4px}
+.lead,.note{color:#B9B2C8;max-width:80ch;margin:0 0 12px}
+.note{font-size:14px}
+.cols{display:flex;gap:28px;align-items:flex-start;margin-top:12px}
+.col{width:360px;flex:none}
+.col h3{font-size:16px;margin:0 0 2px}
+.col p{font-size:14px;color:#B9B2C8;margin:0 0 10px}
+.bad{color:#F08A8A!important}
+.call{font-size:13px;color:#E3B04B;margin:8px 0 0}
+[hidden]{display:none!important}
+
+.phone{width:360px;background:var(--bg);color:var(--text);padding:8px 0 16px;border-radius:16px;overflow:hidden;position:relative}
+.desk{width:1100px;background:var(--bg);color:var(--text);border-radius:12px;overflow:hidden;display:flex;margin-top:12px;position:relative}
+.side{width:200px;flex:none;background:var(--s1);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.side b{font-size:18px;padding:0 12px 16px}
+.side span{display:flex;align-items:center;min-height:48px;padding:0 12px;border-radius:8px;color:var(--muted)}
+.side span.on{background:var(--s2);color:var(--text)}
+.main{flex:1;padding:24px 32px 32px;min-width:0}
+.main h4{margin:0 0 16px;font-size:24px}
+.stack{display:flex;flex-direction:column;gap:24px;padding:0 16px}
+.block{background:var(--s1);border-radius:12px;padding:0 12px 12px}
+.bhead{height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:18px;padding:0 4px}
+.bhead small{font-weight:400;font-size:14px;color:var(--muted)}
+.act{min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:flex-end;color:var(--accent-soft);font-weight:600;font-size:14px;background:none;border:0;font-family:inherit;cursor:pointer;padding:0 4px}
+
+/* month hero */
+.big{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.02em;padding:4px 4px 0;font-variant-numeric:tabular-nums}
+.big i{font-style:normal;font-size:20px;font-weight:600;color:var(--muted);margin:0 8px 0 3px;letter-spacing:0}
+.cap{padding:4px 4px 0;color:var(--muted);font-size:14px}
+.delta{padding:8px 4px 0;font-size:14px;color:var(--accent-soft);font-weight:600}
+.delta svg{width:10px;height:10px;fill:currentColor;margin-right:6px}
+.delta span{color:var(--muted);font-weight:400;display:block;margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:3px;padding:0 4px;margin-top:16px}
+.bars b{flex:1;border-radius:2px 2px 0 0;background:var(--bar);min-width:3px}
+.bars b.f{background:var(--s3);height:4px!important;border-radius:2px}
+.bars b.pk{background:var(--text)}
+.axis{display:flex;justify-content:space-between;padding:6px 4px 4px;font-size:12px;color:var(--muted)}
+.fact{padding:6px 4px 4px;font-size:14px;color:var(--muted)}
+.fact b{color:var(--text);font-weight:600}
+.hero2{background:var(--hero);border-radius:12px;padding:0 12px 12px}
+.hero2 .bhead{color:var(--text)}
+.hero2 .bhead small,.hero2 .cap,.hero2 .axis,.hero2 .fact{color:var(--muted)}
+.hero2 .fact b{color:var(--text)}
+.hero2 .delta{color:var(--text)}
+.hero2 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--accent-soft);border-radius:6px;padding:6px 10px;font-weight:600;font-size:14px}
+.hero2 .chip svg{width:10px;height:10px;fill:currentColor}
+.hero2 .act{color:var(--text)}
+
+/* rows */
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 4px;border-radius:8px;position:relative}
+.row .cv{width:44px;height:44px;border-radius:4px;overflow:hidden;flex:none}
+.row .cv svg{display:block;width:100%;height:100%}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx span{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .n b{color:var(--text);font-size:16px}
+.rank{width:28px;flex:none;text-align:center;font-size:28px;font-weight:800;line-height:1;color:var(--faint);font-variant-numeric:tabular-nums}
+.rank.r1{color:var(--accent-soft)}
+.mini{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:6px;background:var(--s2);flex:none}
+.mini svg{width:22px;height:22px;fill:var(--text)}
+.share{height:4px;border-radius:2px;background:var(--s3);margin-top:6px}
+.share i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.kebab{width:48px;height:48px;display:grid;place-items:center;background:none;border:0;color:var(--muted);border-radius:24px;flex:none;margin:-6px -8px -6px 0;cursor:pointer}
+.kebab svg{width:24px;height:24px;fill:currentColor}
+
+/* artists A: strip */
+.strip{display:flex;justify-content:space-between;gap:4px;padding:4px 0 4px}
+.art{width:72px;text-align:center;font-size:14px;min-height:48px}
+.art .av{margin:0 auto 6px}
+.art b{display:block;font-weight:600;line-height:1.2;font-size:14px}
+.art span{color:var(--muted);font-size:13px}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;background:hsl(var(--h) 38% var(--tint-l));color:hsl(var(--h) 60% var(--tint-t))}
+
+/* tracks B: podium */
+.pod1{display:flex;gap:12px;align-items:center;padding:4px}
+.pod1 .cv{width:96px;height:96px;border-radius:8px;overflow:hidden;flex:none}
+.pod1 .cv svg,.pod2 .cv svg{display:block;width:100%;height:100%}
+.pod1 .rk{font-size:56px;font-weight:800;line-height:.9;color:var(--accent-soft)}
+.pod1 b{display:block;font-size:20px;line-height:1.2}
+.pod1 span{font-size:14px;color:var(--muted);display:block}
+.pod1 .pl{margin-top:6px;font-weight:600;color:var(--text)!important}
+.pod{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pod2{background:var(--s2);border-radius:8px;padding:8px;display:flex;gap:10px;align-items:center;min-height:72px}
+.pod2 .cv{width:48px;height:48px;border-radius:4px;overflow:hidden;flex:none}
+.pod2 .rk{font-size:20px;font-weight:800;color:var(--faint);line-height:1}
+.pod2 b{display:block;font-size:15px;line-height:1.2;font-weight:600}
+.pod2 span{font-size:13px;color:var(--muted)}
+
+/* sheets and pages */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sheet-m{position:absolute;left:0;right:0;bottom:0;background:var(--s2);border-radius:16px 16px 0 0;padding:8px 0 16px}
+.sheet-m .grab{width:32px;height:4px;border-radius:2px;background:var(--faint);margin:0 auto 8px}
+.sheet-m .hd{display:flex;gap:12px;align-items:center;padding:4px 16px 12px}
+.sheet-m .hd .cv{width:44px;height:44px;border-radius:4px;overflow:hidden}
+.sheet-m .hd .cv svg{display:block;width:100%;height:100%}
+.mi{display:flex;align-items:center;gap:16px;min-height:48px;padding:0 16px;color:var(--text)}
+.mi svg{width:24px;height:24px;fill:var(--muted);flex:none}
+.mi.on{background:var(--s3)}
+.mi.on svg{fill:var(--accent-soft)}
+.mi small{display:block;color:var(--muted);font-size:13px;line-height:1.2}
+.mi.two{padding:8px 16px;min-height:56px}
+.sep{height:8px;background:var(--s1);margin:4px 0}
+.appbar{display:flex;align-items:center;gap:4px;height:56px;padding:0 4px;font-size:20px;font-weight:700}
+.appbar .bk{width:48px;height:48px;display:grid;place-items:center}
+.appbar svg{width:24px;height:24px;fill:var(--text)}
+.seg{display:flex;gap:8px;padding:0 16px 12px}
+.seg span{flex:1;min-height:48px;display:grid;place-items:center;border-radius:24px;background:var(--s1);color:var(--muted);font-weight:600}
+.seg span.on{background:var(--s3);color:var(--text)}
+.entry{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;background:var(--s1);border-radius:12px;font-weight:600;position:relative}
+.entry span{flex:1}
+.entry em{font-style:normal;color:var(--muted);font-weight:400}
+.entry svg{width:24px;height:24px;fill:var(--muted)}
+.help{padding:0 16px 8px;color:var(--muted);font-size:14px}
+.xrow{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px}
+.xrow .cv{width:44px;height:44px;border-radius:4px;overflow:hidden;flex:none}
+.xrow .cv svg{display:block;width:100%;height:100%}
+.xrow .tx{flex:1;min-width:0}
+.xrow .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xrow .tx span{font-size:14px;color:var(--muted)}
+.btn{min-height:48px;min-width:48px;padding:0 16px;border:0;border-radius:24px;background:var(--s2);color:var(--accent-soft);font:inherit;font-weight:700;cursor:pointer}
+.mark{font-size:13px;color:var(--muted);padding:8px 20px 0}
+.callout{position:absolute;right:8px;font-size:12px;font-weight:700;background:#E3B04B;color:#1a1204;border-radius:4px;padding:2px 6px}
+
+/* desktop */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:stretch}.facts{height:100%;grid-template-rows:repeat(3,1fr)}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c6{grid-column:span 6}.c12{grid-column:span 12}
+.desk .bars{height:150px}
+.facts{display:grid;gap:8px}
+.facts div{background:var(--s1);border-radius:12px;padding:12px 16px}
+.facts b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.facts span{font-size:14px;color:var(--muted)}
+.cmenu{position:absolute;background:var(--s2);border-radius:8px;padding:4px 0;width:300px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cmenu .mi{min-height:40px;padding:0 12px;gap:12px;font-size:15px}
+.cmenu .mi svg{width:20px;height:20px}
+.dlg{position:absolute;background:var(--s2);border-radius:16px;width:420px;padding:16px 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dlg h5{margin:0;padding:0 16px 4px;font-size:20px}
+.hover{background:var(--s2)}.dlg .btn{background:var(--s3)}
+</style>
+</head>
+<body>
+<div class="sheet">
+<h1>Highlights: statistiche della Home</h1>
+<p class="lead">Il mese diventa un dato grande con le barre dei giorni, i più ascoltati hanno una classifica, gli artisti un volto. Tutto piatto: toni di superficie, niente gradienti né ombre (solo il menu e il dialogo, che galleggiano). Ogni variante dà a ogni blocco una forma diversa.</p>
+
+<section data-view="phone">
+<h2>Home, telefono 360 px, tema Notte</h2>
+<p class="note">Variante A: mese su superficie, classifica con grandi numeri, artisti in fila di volti. Variante B: mese su campo colorato (heroBase), podio per i brani, artisti in elenco con barra di quota.</p>
+<div class="cols">
+ <div class="col"><h3>Prima (oggi)</h3><p class="bad">Tre elenchi identici da tre righe.</p><div class="phone" data-theme="dark" id="p0"></div></div>
+ <div class="col"><h3>Variante A</h3><p>Dato grande, classifica, volti.</p><div class="phone" data-theme="dark" data-v="A"></div></div>
+ <div class="col"><h3>Variante B</h3><p>Campo colorato, podio, quote.</p><div class="phone" data-theme="dark" data-v="B"></div></div>
+</div>
+</section>
+
+<section data-view="excl">
+<h2>Escludi dalle statistiche, telefono</h2>
+<p class="note">Tre punti dell'interfaccia: la voce nel menu ⋮ del brano, la voce «Esclusi dalle statistiche (3)» in fondo alla pagina Statistiche, la lista con «Riammetti» per ogni brano.</p>
+<div class="cols">
+ <div class="col"><h3>1. Menu ⋮ del brano</h3><p>Foglio con le azioni; la nuova voce sta in fondo, separata da un gradino di tono.</p><div class="phone" data-theme="dark" id="x1" style="height:640px"></div></div>
+ <div class="col"><h3>2. Pagina Statistiche</h3><p>Voce nuova sotto i blocchi, con il conteggio.</p><div class="phone" data-theme="dark" id="x2"></div></div>
+ <div class="col"><h3>3. Lista degli esclusi</h3><p>Una riga per brano, «Riammetti» da 48 dp.</p><div class="phone" data-theme="dark" id="x3"></div></div>
+</div>
+</section>
+
+<section data-view="light">
+<h2>Tema Chiaro, telefono</h2>
+<div class="cols">
+ <div class="col"><h3>Variante A</h3><div class="phone" data-theme="light" data-v="A"></div></div>
+ <div class="col"><h3>Variante B</h3><div class="phone" data-theme="light" data-v="B"></div></div>
+ <div class="col"><h3>Lista degli esclusi</h3><div class="phone" data-theme="light" id="x4"></div></div>
+</div>
+</section>
+
+<section data-view="desk-a">
+<h2>Desktop 1100 px, Variante A</h2>
+<p class="note">Le statistiche hanno la loro pagina: mese largo con barre alte e tre numeri a destra, poi i brani e gli artisti affiancati. Il clic destro (o il ⋮) sulla riga apre il menu con «Escludi dalle statistiche».</p>
+<div class="desk" data-theme="dark" data-d="A"></div>
+</section>
+<section data-view="desk-b">
+<h2>Desktop 1100 px, Variante B</h2>
+<p class="note">Il podio dei brani sta a sinistra, gli artisti con le quote a destra; «Esclusi dalle statistiche (3)» apre un dialogo con «Riammetti».</p>
+<div class="desk" data-theme="dark" data-d="B"></div>
+</section>
+<section data-view="desk-light">
+<h2>Desktop, tema Chiaro (Variante B)</h2>
+<div class="desk" data-theme="light" data-d="B"></div>
+</section>
+</div>
+
+<script>
+const T=[
+ {t:'Nuvole bianche',a:'Ludovico Einaudi',n:38,c:['#33424F','#A9C0D2'],sh:'diag',i:'NB',d:'5:57'},
+ {t:'Via del Campo',a:'Fabrizio De André',n:31,c:['#7A3B2E','#E8B27A'],sh:'diag',i:'VC',d:'3:35'},
+ {t:'Creep',a:'Radiohead',n:27,c:['#8A5A12','#F2D08A'],sh:'circle',i:'CR',d:'3:58'},
+ {t:'Albachiara',a:'Vasco Rossi',n:24,c:['#1F5F5B','#F0C36D'],sh:'sun',i:'AL',d:'4:30'},
+ {t:'Hallelujah',a:'Jeff Buckley',n:22,c:['#6A2C5E','#E8A6D5'],sh:'circle',i:'HA',d:'6:53'}];
+const AR=[{n:'Ludovico Einaudi',p:96,h:265},{n:'Fabrizio De André',p:74,h:25},{n:'Radiohead',p:61,h:160},{n:'Lucio Battisti',p:48,h:330},{n:'Mina',p:41,h:200}];
+const DAYS=[140,185,120,0,230,170,215,200,115,160,270,180,150,240,163]; // minutes, 1-15 dec
+const EX=[{t:'Rumore bianco',a:'Suoni per dormire',c:['#33424F','#A9C0D2'],sh:'wave',i:'RB'},{t:'Pioggia sul tetto',a:'Suoni per dormire',c:['#24507A','#9CD0F0'],sh:'bars',i:'PT'},{t:'Metronomo 120 BPM',a:'Strumenti',c:['#4B5D23','#C8DE8A'],sh:'circle',i:'MT'}];
+const IC={
+ up:'<svg viewBox="0 0 10 10"><path d="M5 1 9.5 9h-9z"/></svg>',
+ kebab:'<svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z"/></svg>',
+ off:'<svg viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2z"/></svg>',
+ q:'<svg viewBox="0 0 24 24"><path d="M4 10h12v2H4zm0-4h12v2H4zm0 8h8v2H4zm10 0v6l5-3z"/></svg>',
+ pl:'<svg viewBox="0 0 24 24"><path d="M14 10H3v2h11zm0-4H3v2h11zM3 16h7v-2H3zm11 0v-2h-2v2h-2v2h2v2h2v-2h2v-2z"/></svg>',
+ per:'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>',
+ alb:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 14a4 4 0 110-8 4 4 0 010 8z"/></svg>',
+ chev:'<svg viewBox="0 0 24 24"><path d="M8.6 6.4 10 5l7 7-7 7-1.4-1.4 5.6-5.6z"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15.4 6.4 14 5l-7 7 7 7 1.4-1.4L9.8 12z"/></svg>',
+ bar:'<svg viewBox="0 0 24 24"><path d="M5 9h3v10H5zm5-5h3v15h-3zm5 8h3v7h-3z"/></svg>'};
+function art(it){const [a,b]=it.c;let s='';
+ if(it.sh==='diag')s=`<polygon points="0,100 100,38 100,100" fill="${b}"/>`;
+ if(it.sh==='sun')s=`<circle cx="50" cy="78" r="34" fill="${b}"/>`;
+ if(it.sh==='circle')s=`<circle cx="66" cy="38" r="28" fill="${b}"/>`;
+ if(it.sh==='bars')s=[0,1,2].map(i=>`<rect x="0" y="${22+i*26}" width="100" height="13" fill="${b}"/>`).join('');
+ if(it.sh==='wave')s=[14,34,22,44,28,16,36].map((h,i)=>`<rect x="${10+i*12}" y="${50-h}" width="8" height="${h*2}" rx="4" fill="${b}"/>`).join('');
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${a}"/>${s}<text x="50" y="60" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" font-family="system-ui,sans-serif" stroke="${a}" stroke-width="6" paint-order="stroke">${it.i}</text></svg>`}
+const av=(a,s)=>`<span class="av" style="--h:${a.h};width:${s}px;height:${s}px;font-size:${Math.round(s*.36)}px" aria-hidden="true">${a.n.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>`;
+const hm=m=>{const h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`};
+const plays=n=>`${n} ascolti`;
+const MAX=Math.max(...DAYS);
+function bars(h,peakCls){let s='';for(let d=1;d<=31;d++){const v=DAYS[d-1];
+  if(v===undefined)s+='<b class="f"></b>';else if(v===0)s+='<b class="f"></b>';else s+=`<b class="${v===MAX?'pk':''}" style="height:${Math.max(6,Math.round(v/MAX*h))}px"></b>`}
+ return `<div class="bars" style="height:${h}px" role="img" aria-label="Minuti ascoltati al giorno, dal 1 al 15 dicembre. Il giorno più lungo è l'11 dicembre, 4 h 30 min.">${s}</div><div class="axis"><span>1 dic</span><span>15 dic</span><span>31 dic</span></div>`}
+const BIG='<div class="big">42<i>h</i>18<i>min</i></div>';
+const DELTA=`<div class="delta">${IC.up}+3 h 40 min<span>rispetto allo stesso periodo di novembre</span></div>`;
+
+/* ---- Prima ---- */
+function prima(h){
+ const rows=T.slice(0,3).map(t=>`<div class="row"><div class="cv">${art(t)}</div><div class="tx"><b>${t.t}</b><span>${t.a}</span></div></div>`).join('');
+ h.innerHTML=`<div class="stack"><div class="block"><div class="bhead">Il tuo mese<button class="act">Mostra tutto</button></div>
+  <div class="row"><div class="mini" style="width:44px;height:44px">${IC.bar}</div><div class="tx"><b>42 h 18 min</b></div></div>
+  ${AR.slice(0,2).map(a=>`<div class="row">${av(a,44)}<div class="tx"><b>${a.n}</b><span>${plays(a.p)}</span></div></div>`).join('')}</div>
+  <div class="block"><div class="bhead">I più ascoltati</div>${rows}</div></div>
+  <div class="mark">Il mese è una riga con un'icona; brani e artisti sono righe uguali, senza classifica né numeri di ascolti sui brani.</div>`;
+}
+/* ---- Variante A, phone ---- */
+function heroA(){return `<div class="block"><div class="bhead">Il tuo mese<small>Dicembre</small><button class="act">Tutte</button></div>${BIG}<div class="cap">ascoltati finora</div>${DELTA}${bars(72)}<div class="fact">Giorno più lungo: <b>11 dic, 4 h 30 min</b></div></div>`}
+function tracksA(n,menu,wide){return `<div class="block"><div class="bhead">I più ascoltati<small>Dicembre</small></div>${T.slice(0,n).map((t,i)=>`<div class="row${menu===i?' hover':''}"><div class="rank ${i?'':'r1'}">${i+1}</div><div class="cv">${art(t)}</div><div class="tx"><b>${t.t}</b><span>${t.a}</span></div>${wide?`<div class="n"><b>${t.n}</b> ascolti</div><button class="kebab" aria-label="Altre azioni">${IC.kebab}</button>`:`<div class="n" style="text-align:right"><b>${t.n}</b><br>ascolti</div>`}</div>`).join('')}</div>`}
+function artistsA(n){return `<div class="block"><div class="bhead">Artisti del mese</div><div class="strip">${AR.slice(0,n).map((a,i)=>`<div class="art">${av(a,i?64:72).replace('<span','<span').replace('class="av"','class="av"')}<b>${a.n}</b><span>${plays(a.p)}</span></div>`).join('')}</div></div>`}
+/* ---- Variante B, phone ---- */
+function heroB(){return `<div class="hero2"><div class="bhead">Il tuo mese<small>Dicembre</small><button class="act">Tutte</button></div>${BIG}<div class="cap">ascoltati finora</div><div style="padding:8px 4px 0"><span class="chip">${IC.up}+3 h 40 min su novembre</span></div>${bars(72)}<div class="fact">Giorno più lungo: <b>11 dic, 4 h 30 min</b></div></div>`}
+function tracksB(menu){const t=T;return `<div class="block"><div class="bhead">I più ascoltati<small>Dicembre</small></div>
+ <div class="pod1"><div class="cv">${art(t[0])}</div><div style="min-width:0"><div class="rk">1</div><b>${t[0].t}</b><span>${t[0].a}</span><span class="pl">${t[0].n} ascolti</span></div></div>
+ <div class="pod">${[1,2].map(i=>`<div class="pod2"><div class="cv">${art(t[i])}</div><div style="min-width:0"><div class="rk">${i+1}</div><b>${t[i].t}</b><span>${t[i].n} ascolti</span></div></div>`).join('')}</div></div>`}
+function artistsB(n){const m=AR[0].p;return `<div class="block"><div class="bhead">Artisti del mese</div>${AR.slice(0,n).map(a=>`<div class="row">${av(a,44)}<div class="tx"><b>${a.n}</b><div class="share"><i style="width:${Math.round(a.p/m*100)}%"></i></div></div><div class="n"><b>${a.p}</b> ascolti</div></div>`).join('')}</div>`}
+
+function phone(h,v){h.innerHTML=`<div class="stack">${v==='A'?heroA()+tracksA(3)+artistsA(4):heroB()+tracksB()+artistsB(4)}</div>`}
+
+/* ---- Escludi ---- */
+function menuPhone(h){
+ const t=T[0];
+ h.innerHTML=`<div class="stack" style="opacity:.6">${tracksA(3)}</div><div class="scrim"></div>
+ <div class="sheet-m"><div class="grab"></div><div class="hd"><div class="cv">${art(t)}</div><div><b>${t.t}</b><div style="color:var(--muted);font-size:14px">${t.a}</div></div></div>
+ <div class="mi">${IC.q}Aggiungi alla coda</div><div class="mi">${IC.pl}Aggiungi alla playlist</div><div class="mi">${IC.per}Vai all'artista</div><div class="mi">${IC.alb}Vai all'album</div>
+ <div class="sep"></div>
+ <div class="mi on two">${IC.off}<div>Escludi dalle statistiche<small>Non conta più negli ascolti e nei più ascoltati</small></div></div></div>`;
+}
+function statsPhone(h){
+ h.innerHTML=`<div class="appbar"><span class="bk">${IC.back}</span>Statistiche</div><div class="seg"><span class="on">Mese</span><span>Anno</span></div><div class="stack">${heroA()}${tracksA(2)}
+ <div class="entry"><span>Esclusi dalle statistiche <em>(3)</em></span>${IC.chev}</div></div><div class="mark" style="padding-top:12px">Voce nuova: apre la lista degli esclusi. Resta nascosta finché non c'è almeno un brano escluso.</div>`;
+}
+function exclList(h){
+ h.innerHTML=`<div class="appbar"><span class="bk">${IC.back}</span>Esclusi dalle statistiche</div>
+ <div class="help">Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.</div>
+ ${EX.map(e=>`<div class="xrow"><div class="cv">${art(e)}</div><div class="tx"><b>${e.t}</b><span>${e.a}</span></div><button class="btn">Riammetti</button></div>`).join('')}
+ <div class="mark" style="padding-top:12px">Vuota: «Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.»</div>`;
+}
+
+/* ---- Desktop ---- */
+function desk(h,v){
+ const side=`<nav class="side" aria-label="Schede"><b>FreeKmusic</b><span class="on">Home</span><span>Cerca</span><span>Libreria</span><span>Memoria</span></nav>`;
+ const entry=`<div class="entry" style="margin-top:24px"><span>Esclusi dalle statistiche <em>(3)</em></span>${IC.chev}</div>`;
+ const facts=`<div class="facts"><div><b>612</b><span>ascolti a dicembre</span></div><div><b>11 dic</b><span>giorno più lungo, 4 h 30 min</span></div><div><b>143</b><span>artisti diversi</span></div></div>`;
+ let body;
+ if(v==='A'){
+  body=`<div class="grid"><div class="c7"><div class="block"><div class="bhead">Il tuo mese<small>Dicembre 2026</small></div>${BIG}<div class="cap">ascoltati finora</div>${DELTA}${bars(150)}</div></div><div class="c5">${facts}</div>
+  <div class="c7">${tracksA(5,1,true)}</div><div class="c5"><div class="block"><div class="bhead">Artisti del mese</div>${AR.map((a,i)=>`<div class="row">${av(a,i?44:56)}<div class="tx"><b>${a.n}</b><span>${plays(a.p)}</span></div></div>`).join('')}</div></div></div>${entry}`;
+ }else{
+  body=`<div class="grid"><div class="c12"><div class="hero2" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;padding:0 24px 20px"><div><div class="bhead" style="padding:0">Il tuo mese<small>Dicembre 2026</small></div><div class="big" style="font-size:72px;padding:0">42<i style="font-size:28px">h</i>18<i style="font-size:28px">min</i></div><div class="cap" style="padding:0">ascoltati finora</div><div style="padding-top:12px"><span class="chip">${IC.up}+3 h 40 min su novembre</span></div></div><div>${bars(130)}</div></div></div>
+  <div class="c6"><div class="block"><div class="bhead">I più ascoltati<small>Dicembre</small></div><div class="pod1" style="gap:20px"><div class="cv" style="width:128px;height:128px">${art(T[0])}</div><div style="min-width:0"><div class="rk" style="font-size:72px">1</div><b style="font-size:24px">${T[0].t}</b><span>${T[0].a}</span><span class="pl">${T[0].n} ascolti</span></div></div><div class="pod" style="grid-template-columns:1fr 1fr">${[1,2,3,4].map(i=>`<div class="pod2"><div class="cv">${art(T[i])}</div><div style="min-width:0"><div class="rk">${i+1}</div><b>${T[i].t}</b><span>${T[i].n} ascolti</span></div></div>`).join('')}</div></div></div>
+  <div class="c6">${artistsB(5)}${entry}</div></div>`;
+ }
+ h.innerHTML=side+`<div class="main"><h4>Statistiche</h4>${body}</div>`;
+ if(v==='A'){ // context menu over row 2
+  h.insertAdjacentHTML('beforeend',`<div class="cmenu" style="left:470px;top:592px;width:270px"><div class="mi">${IC.q}Aggiungi alla coda</div><div class="mi">${IC.pl}Aggiungi alla playlist</div><div class="mi">${IC.per}Vai all'artista</div><div class="mi on">${IC.off}Escludi dalle statistiche</div></div>`);
+ }else{
+  h.insertAdjacentHTML('beforeend',`<div class="scrim"></div><div class="dlg" style="left:50%;margin-left:-110px;top:230px"><h5>Esclusi dalle statistiche</h5><div class="help" style="padding-top:4px">Non contano in ascolti e più ascoltati.</div>${EX.map(e=>`<div class="xrow" style="min-height:56px"><div class="cv">${art(e)}</div><div class="tx"><b>${e.t}</b><span>${e.a}</span></div><button class="btn">Riammetti</button></div>`).join('')}<div style="text-align:right;padding:4px 16px 0"><button class="btn" style="color:var(--text)">Chiudi</button></div></div>`);
+ }
+}
+
+prima(document.getElementById('p0'));
+document.querySelectorAll('[data-v]').forEach(h=>phone(h,h.dataset.v));
+document.querySelectorAll('[data-d]').forEach(h=>desk(h,h.dataset.d));
+menuPhone(document.getElementById('x1'));statsPhone(document.getElementById('x2'));exclList(document.getElementById('x3'));exclList(document.getElementById('x4'));
+const v=new URLSearchParams(location.search).get('v');
+if(v)document.querySelectorAll('section[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+</script>
+</body>
+</html>

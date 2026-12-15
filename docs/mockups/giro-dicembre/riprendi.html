@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riprendi, la ruota (mockup)</title>
+<style>
+/* Tokens copied from lib/core/theme/cc_colors.dart (notte / chiaro). Radii from CcDims. */
+[data-theme="dark"]{--bg:#07050C;--s1:#120E1C;--s2:#1D1630;--s3:#2A2140;--accent:#A06BFF;--accent-soft:#D9C8FF;--on-accent:#12081F;--text:#F4F0FA;--muted:#B3AAC2;--faint:#887F99;--hero:#3B1F70}
+[data-theme="light"]{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--accent:#6A35D8;--accent-soft:#5B2BBE;--on-accent:#FFFFFF;--text:#1B1427;--muted:#5C5170;--faint:#6D6280;--hero:#E6DAFA}
+*{box-sizing:border-box}
+html{background:#0c0a11}
+body{margin:0;min-width:1180px;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;color:#EDE9F5;background:#0c0a11}
+.sheet{max-width:1240px;margin:0 auto;padding:24px 32px 64px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 6px}
+h2{font-size:20px;margin:40px 0 4px}
+.lead{color:#B9B2C8;margin:0 0 16px;max-width:80ch}
+.bar{position:sticky;top:0;z-index:50;display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:10px 0;background:#0c0a11}
+.bar label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;color:#EDE9F5}
+.bar .legend{color:#E3B04B;font-size:14px}
+.cols{display:flex;gap:28px;align-items:flex-start}
+.col{width:360px;flex:none}
+.col h3{font-size:16px;margin:0 0 2px}
+.col p{font-size:14px;color:#B9B2C8;margin:0 0 10px}
+.note{font-size:14px;color:#B9B2C8;max-width:70ch}
+[hidden]{display:none!important}
+
+/* ---- device frames ---- */
+.phone{width:360px;background:var(--bg);color:var(--text);padding:8px 0 16px;border-radius:16px;overflow:hidden}
+.desk{width:1100px;background:var(--bg);color:var(--text);border-radius:12px;overflow:hidden;display:flex;min-height:640px}
+.side{width:200px;flex:none;background:var(--s1);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.side b{font-size:18px;padding:0 12px 16px;color:var(--text)}
+.side span{display:flex;align-items:center;min-height:48px;padding:0 12px;border-radius:8px;color:var(--muted)}
+.side span.on{background:var(--s2);color:var(--text)}
+.main{flex:1;padding:24px 32px}
+.main h4{margin:0 0 16px;font-size:24px}
+.block{background:var(--s1);border-radius:12px;padding:0 12px 16px;margin:0 16px}
+.desk .block{margin:0}
+.bhead{height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:18px;padding:0 4px}
+.bhead small{font-weight:400;font-size:14px;color:var(--muted)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+
+/* ---- the wheel ---- */
+.wheel{position:relative;margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;border-radius:12px}
+.wheel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tile{position:absolute;left:0;top:0;border:0;padding:0;margin:0;background:none;border-radius:50%;color:inherit;cursor:pointer;will-change:transform}
+.tile:focus-visible{outline:2px solid var(--accent-soft);outline-offset:3px}
+.tile svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tile .disc{position:absolute;border-radius:50%;overflow:hidden}
+.tile .disc svg{display:block;width:100%;height:100%}
+.tile .cov{position:absolute;border-radius:4px;overflow:hidden}
+.tile .cov svg{display:block;width:100%;height:100%}
+.spin{animation:spin 22s linear infinite}
+.paused .spin,.still .spin{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.now{text-align:left;padding:8px 8px 0;min-height:112px;text-align:center}
+.now .area{font-size:14px;font-weight:600;color:var(--accent-soft)}
+.now .ttl{font-size:26px;line-height:1.15;font-weight:700;margin:2px 0;overflow-wrap:anywhere}
+.now .sub{font-size:16px;color:var(--muted)}
+.now .meta{font-size:14px;color:var(--muted);margin-top:2px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.ctl button{font:inherit;cursor:pointer;border:0;color:var(--text);background:var(--s2);min-width:48px;min-height:48px;border-radius:24px;display:grid;place-items:center}
+.ctl button.go{background:var(--accent);color:var(--on-accent);padding:0 24px;font-weight:700;gap:8px;grid-auto-flow:column}
+.ctl button:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
+.ctl svg{width:24px;height:24px;fill:currentColor}
+.count{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.targets .ctl .t48,.targets .list .t48{outline:1.5px dashed #E3B04B;outline-offset:-1px}
+.list{display:flex;flex-direction:column;gap:2px}
+.list button{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.list button[aria-current="true"]{background:var(--s2)}
+.list button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.list .sw{width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none}
+.list .sw svg{display:block;width:100%;height:100%}
+.list .t{flex:1;min-width:0}.list .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .t span{font-size:14px;color:var(--muted)}
+.list .d{font-size:14px;color:var(--muted)}
+/* ---- Prima ---- */
+.old{position:relative;width:328px;margin:0 auto}
+.old .sq{position:absolute;border-radius:4px;overflow:hidden}
+.old .sq svg{display:block;width:100%;height:100%}
+.old .lb{position:absolute;font-size:12px;line-height:14px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.old .core{position:absolute;border-radius:12px;overflow:hidden}
+.old .core svg{display:block;width:100%;height:100%}
+.old .oring{position:absolute}
+.old .btn{display:flex;align-items:center;justify-content:center;height:40px;border-radius:20px;background:var(--accent);color:var(--on-accent);font-weight:600;padding:0 20px;position:absolute;left:50%;transform:translateX(-50%)}
+.old .tx{position:absolute;left:0;right:0;text-align:center}
+.bad{color:#F08A8A}
+.mark{font-size:13px;color:var(--muted);padding:6px 0 0}
+</style>
+</head>
+<body>
+<div class="sheet">
+<h1>Riprendi: una ruota di ascolti</h1>
+<p class="lead">Ogni voce è un tondo con l'anello spezzato da un puntino staccato (lo stesso motivo del conto alla rovescia degli avvisi). Al centro l'ultima cosa ascoltata o la coda in corso, il titolo si legge grande sotto la ruota. Trascina, usa le frecce ← → o tocca un tondo laterale.</p>
+<div class="bar">
+  <label><input type="checkbox" id="tgPause"> Copertina ferma (impostazione «copertina che gira» spenta o musica in pausa)</label>
+  <label><input type="checkbox" id="tgT" checked> Mostra bersagli 48 dp (pulsanti e righe)</label>
+  <span class="legend">Tratteggio ambra = area di tocco di almeno 48×48 dp</span>
+</div>
+
+<section data-view="phone">
+<h2>Telefono, tema Notte</h2>
+<p class="note">Variante A: la copertina è tagliata a cerchio dentro l'anello. Variante B: la copertina resta quadrata e sbuca dal lato dove l'anello è spezzato; il tondo che gira è il disco sotto, la copertina sta ferma come una custodia.</p>
+<div class="cols" style="margin-top:12px">
+  <div class="col"><h3>Prima (oggi)</h3><p class="bad">Titoli a 12 sp in 56 dp: illeggibili, tagliati.</p><div class="phone" data-theme="dark" id="old1"></div></div>
+  <div class="col"><h3>Variante A</h3><p>Tondo con copertina circolare che gira.</p><div class="phone" data-theme="dark" data-wheel="A"></div></div>
+  <div class="col"><h3>Variante B</h3><p>Copertina quadrata che sbuca dall'anello.</p><div class="phone" data-theme="dark" data-wheel="B"></div></div>
+</div>
+</section>
+
+<section data-view="light">
+<h2>Telefono, tema Chiaro</h2>
+<p class="note">Stessi token del tema Chiaro: anello neutro sui lati, accento solo sul tondo al centro (ciò che suona).</p>
+<div class="cols" style="margin-top:12px">
+  <div class="col"><h3>Prima (oggi)</h3><div class="phone" data-theme="light" id="old2"></div></div>
+  <div class="col"><h3>Variante A</h3><div class="phone" data-theme="light" data-wheel="A"></div></div>
+  <div class="col"><h3>Variante B</h3><div class="phone" data-theme="light" data-wheel="B"></div></div>
+</div>
+</section>
+
+<section data-view="desk-a">
+<h2>Desktop 1100 px, Variante A</h2>
+<p class="note">Sul desktop la ruota è più grande e a destra c'è l'elenco completo (stessa selezione): chi usa mouse o tastiera sceglie senza girare.</p>
+<div class="desk" data-theme="dark" data-desk="A" style="margin-top:12px"></div>
+</section>
+<section data-view="desk-b">
+<h2>Desktop 1100 px, Variante B</h2>
+<div class="desk" data-theme="dark" data-desk="B" style="margin-top:12px"></div>
+</section>
+<section data-view="desk-light">
+<h2>Desktop, tema Chiaro (Variante B)</h2>
+<div class="desk" data-theme="light" data-desk="B" style="margin-top:12px"></div>
+</section>
+</div>
+
+<script>
+const ITEMS=[
+ {area:'Brano',t:'Via del Campo',s:'Fabrizio De André',meta:'1:30 di 3:35',prog:.42,c:['#7A3B2E','#E8B27A'],shape:'diag',ini:'VC',d:'3:35'},
+ {area:'Album',t:'Hotel California',s:'Eagles',meta:'9 brani, 43 min',c:['#1F5F5B','#F0C36D'],shape:'sun',ini:'HC',d:'43 min'},
+ {area:'Playlist',t:'Corsa del mattino',s:'La tua playlist',meta:'32 brani, 2 h 05 min',c:['#24507A','#9CD0F0'],shape:'bars',ini:'CM',d:'2 h 05'},
+ {area:'Radio',t:'Rai Radio 3',s:'In diretta',meta:'Cultura e musica classica',c:['#8C2F39','#F4B6B0'],shape:'arcs',ini:'R3',d:'Live'},
+ {area:'Daylist',t:'Giovedì pomeriggio',s:'Indie e cantautori',meta:'25 brani, 1 h 40 min',c:['#6A2C5E','#E8A6D5'],shape:'circle',ini:'DL',d:'1 h 40'},
+ {area:'Podcast',t:'Cose Spiegate Bene',s:'Il Post',meta:'Episodio 214, restano 28 min',prog:.63,c:['#4B5D23','#C8DE8A'],shape:'wave',ini:'CS',d:'28 min'},
+ {area:'Brano',t:'Nuvole bianche',s:'Ludovico Einaudi',meta:'0:28 di 5:57',prog:.08,c:['#33424F','#A9C0D2'],shape:'diag',ini:'NB',d:'5:57'},
+ {area:'Album',t:'OK Computer',s:'Radiohead',meta:'12 brani, 53 min',c:['#8A5A12','#F2D08A'],shape:'circle',ini:'OK',d:'53 min'}
+];
+const N=ITEMS.length, STEP=360/N;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const G={pause:false,wheels:[]};
+
+function art(it,sq){
+  const [a,b]=it.c;let s='';
+  switch(it.shape){
+    case 'diag':s=`<polygon points="0,100 100,38 100,100" fill="${b}"/>`;break;
+    case 'sun':s=`<circle cx="50" cy="78" r="34" fill="${b}"/>`;break;
+    case 'bars':s=[0,1,2].map(i=>`<rect x="0" y="${22+i*26}" width="100" height="13" fill="${b}"/>`).join('');break;
+    case 'arcs':s=`<circle cx="50" cy="50" r="46" fill="${b}"/><circle cx="50" cy="50" r="31" fill="${a}"/><circle cx="50" cy="50" r="16" fill="${b}"/>`;break;
+    case 'circle':s=`<circle cx="66" cy="38" r="28" fill="${b}"/>`;break;
+    case 'wave':s=[14,34,22,44,28,16,36].map((h,i)=>`<rect x="${10+i*12}" y="${50-h}" width="8" height="${h*2}" rx="4" fill="${b}"/>`).join('');break;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${a}"/>${s}<text x="50" y="${it.shape==='arcs'?58:60}" text-anchor="middle" font-size="${sq?30:28}" font-weight="700" fill="#fff" font-family="system-ui,sans-serif" ${it.shape==='bars'||it.shape==='diag'?'stroke="'+a+'" stroke-width="6" paint-order="stroke"':''}>${it.ini}</text></svg>`;
+}
+function disc(it){ // record seen from above, for variant B
+  const [a,b]=it.c;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${a}"/><circle cx="50" cy="50" r="40" fill="${b}" opacity=".16"/><circle cx="50" cy="50" r="30" fill="${a}"/><circle cx="50" cy="50" r="20" fill="${b}" opacity=".16"/><rect x="47" y="2" width="6" height="12" rx="3" fill="${b}"/></svg>`;
+}
+const lerp=(a,b,t)=>a+(b-a)*t, mod=(a,n)=>((a%n)+n)%n;
+const rad=d=>d*Math.PI/180;
+
+/* Broken ring, imitates _RingPainter in show_msg.dart: 2 dp stroke, round caps, dot r 2.5 with a 2 dp gap.
+   The gap sits at the top of the svg; the svg is then rotated to face its direction. */
+function ringSVG(d,o){
+  const sw=2,r=(d-3)/2,c=d/2,P=a=>[c+r*Math.cos(rad(a)),c+r*Math.sin(rad(a))];
+  const dotR=2.5,gapPx=2,capPx=sw/2;
+  let gh,dotA;
+  if(o.poke){ // B: the gap is wide enough for the square cover, the dot waits beside it
+    const half=Math.asin(Math.min(.95,o.poke/r))*180/Math.PI;
+    const clear=(3+dotR)/r*180/Math.PI, end=(dotR+gapPx+capPx)/r*180/Math.PI;
+    dotA=half+clear; gh=dotA+end;
+  }else{ // A: dot in the middle of a small gap
+    dotA=0; gh=((dotR*2+gapPx*2+capPx*2)/r/2)*180/Math.PI;
+  }
+  const s=-90+gh, e=270-gh, full=360-2*gh;
+  const [x1,y1]=P(s),[x2,y2]=P(e);
+  let out=`<path d="M${x1} ${y1}A${r} ${r} 0 1 1 ${x2} ${y2}" fill="none" stroke="${o.track}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  if(o.prog){
+    const span=full*o.prog,[px,py]=P(s+span);
+    out+=`<path d="M${x1} ${y1}A${r} ${r} 0 ${span>180?1:0} 1 ${px} ${py}" fill="none" stroke="${o.color}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  }
+  const [dx,dy]=P(-90+dotA);
+  out+=`<circle cx="${dx}" cy="${dy}" r="${dotR}" fill="${o.color}"/>`;
+  return out;
+}
+
+class Wheel{
+  constructor(host,variant,u,withList){
+    this.v=variant;this.u=u;this.off=0;this.tgt=0;this.raf=0;this.host=host;this.drag=null;this.moved=false;
+    const W=328*u,H=268*u;this.cx=W/2;this.cy=152*u;
+    host.innerHTML=`<div class="wheel" tabindex="0" role="group" aria-roledescription="ruota di ascolti" aria-label="Riprendi, ${N} voci. Frecce sinistra e destra per girare." style="width:${W}px;height:${H}px"></div>
+    <div class="now" aria-live="polite"><div class="area"></div><div class="ttl"></div><div class="sub"></div><div class="meta"></div></div>
+    <div class="ctl"><button class="t48 prev" aria-label="Voce precedente"><svg viewBox="0 0 24 24"><path d="M15.4 6.4 14 5l-7 7 7 7 1.4-1.4L9.8 12z"/></svg></button>
+    <button class="t48 go"><svg viewBox="0 0 24 24"><path class="gi" d="M8 5v14l11-7z"/></svg><span class="gl">Riprendi</span></button>
+    <button class="t48 next" aria-label="Voce successiva"><svg viewBox="0 0 24 24"><path d="M8.6 6.4 10 5l7 7-7 7-1.4-1.4 5.6-5.6z"/></svg></button></div>
+    <div class="count"></div>`;
+    this.el=host.querySelector('.wheel');this.now=host.querySelector('.now');
+    this.tiles=ITEMS.map((it,i)=>{
+      const b=document.createElement('button');b.className='tile t48';b.type='button';
+      b.setAttribute('aria-label',`${it.area}: ${it.t}, ${it.s}. Porta al centro`);
+      b.innerHTML=`<span class="disc"></span><span class="cov"></span><svg class="ring" aria-hidden="true"></svg>`;
+      b.addEventListener('click',()=>{if(this.moved)return;this.goTo(i)});
+      this.el.appendChild(b);
+      const disc_=b.querySelector('.disc'),cov=b.querySelector('.cov');
+      if(this.v==='A'){disc_.innerHTML=art(it);cov.hidden=true}
+      else{disc_.innerHTML=disc(it);cov.innerHTML=art(it,true)}
+      return {b,disc:disc_,cov,ring:b.querySelector('.ring')};
+    });
+    host.querySelector('.prev').onclick=()=>this.step(-1);
+    host.querySelector('.next').onclick=()=>this.step(1);
+    host.querySelector('.go').onclick=()=>{G.pause=!G.pause;sync()};
+    this.el.addEventListener('keydown',e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowDown'){this.step(1);e.preventDefault()}
+      if(e.key==='ArrowLeft'||e.key==='ArrowUp'){this.step(-1);e.preventDefault()}
+    });
+    this.el.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,off:this.off,t:performance.now(),lx:e.clientX,lt:performance.now(),v:0,id:e.pointerId};this.moved=false});
+    this.el.addEventListener('pointermove',e=>{
+      const d=this.drag;if(!d)return;const dx=e.clientX-d.x;
+      if(!this.moved&&Math.abs(dx)>6){this.moved=true;this.el.setPointerCapture(d.id)}
+      if(!this.moved)return;
+      const now=performance.now();d.v=lerp(d.v,(e.clientX-d.lx)/Math.max(1,now-d.lt),.5);d.lx=e.clientX;d.lt=now;
+      this.off=d.off-dx/(70*this.u);this.tgt=this.off;this.draw();
+    });
+    const up=()=>{const d=this.drag;if(!d)return;this.drag=null;
+      if(this.moved){const fl=-d.v*260/(70*this.u);this.tgt=Math.round(this.off+Math.max(-3,Math.min(3,fl)));this.settle()}
+      setTimeout(()=>this.moved=false,0)};
+    this.el.addEventListener('pointerup',up);this.el.addEventListener('pointercancel',up);
+    if(withList){
+      this.list=document.createElement('div');this.list.className='list';this.list.setAttribute('aria-label','Tutte le voci');
+      this.list.innerHTML=ITEMS.map((it,i)=>`<button type="button" class="t48" data-i="${i}"><span class="sw">${art(it)}</span><span class="t"><b>${it.t}</b><span>${it.area}, ${it.s}</span></span><span class="d">${it.d}</span></button>`).join('');
+      this.list.addEventListener('click',e=>{const b=e.target.closest('button');if(b)this.goTo(+b.dataset.i)});
+    }
+    this.idx=-1;this.draw();this.announce();G.wheels.push(this);
+  }
+  centre(){return mod(Math.round(this.tgt),N)}
+  step(n){this.tgt=Math.round(this.tgt)+n;this.settle()}
+  goTo(i){const c=this.centre();let d=mod(i-c,N);if(d>N/2)d-=N;if(d===0){G.pause=!G.pause;sync();return}this.tgt=Math.round(this.tgt)+d;this.settle()}
+  settle(){this.announce();if(RM.matches){this.off=this.tgt;this.draw();return}if(!this.raf)this.raf=requestAnimationFrame(()=>this.tick())}
+  tick(){this.raf=0;const d=this.tgt-this.off;if(Math.abs(d)<.002){this.off=this.tgt;this.draw();return}
+    this.off+=d*.2;this.draw();this.raf=requestAnimationFrame(()=>this.tick())}
+  announce(){
+    const i=this.centre();if(i===this.idx)return;this.idx=i;const it=ITEMS[i];
+    this.now.querySelector('.area').textContent=it.area;
+    this.now.querySelector('.ttl').textContent=it.t;
+    this.now.querySelector('.sub').textContent=it.s;
+    this.now.querySelector('.meta').textContent=it.meta;
+    this.host.querySelector('.count').textContent=`${i+1} di ${N}`;
+    if(this.list)this.list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===i)));
+  }
+  draw(){
+    const u=this.u,R=114*u,CORE=108*u,TILE=60*u,cs=getComputedStyle(this.host.closest('[data-theme]'));
+    const accent=cs.getPropertyValue('--accent').trim(),faint=cs.getPropertyValue('--faint').trim(),s3=cs.getPropertyValue('--s3').trim();
+    const playing=!G.pause;
+    ITEMS.forEach((it,i)=>{
+      const p=mod(i-this.off,N);let t,a;
+      if(p<1){t=p;a=lerp(180,STEP,t)}
+      else if(p>N-1){t=N-p;a=lerp(180,(N-1)*STEP,t)}
+      else{t=1;a=STEP*p}
+      const sa=rad(a),rx=-R*Math.sin(sa),ry=R*Math.cos(sa);
+      const x=this.cx+rx*t,y=this.cy+ry*t,d=lerp(CORE,TILE,t);
+      const o=this.tiles[i],core=t<.5;
+      o.b.style.width=o.b.style.height=d+'px';
+      o.b.style.transform=`translate(${(x-d/2).toFixed(2)}px,${(y-d/2).toFixed(2)}px)`;
+      o.b.style.zIndex=Math.round(1000-t*100);
+      const inset=5,dd=d-2*inset;
+      o.disc.style.cssText=`left:${inset}px;top:${inset}px;width:${dd}px;height:${dd}px`;
+      o.disc.classList.toggle('spin',core&&playing);
+      o.b.classList.toggle('still',!(core&&playing));
+      let poke=0;
+      if(this.v==='B'){
+        const s=dd*.56,rr=(d-3)/2,off=rr+3-s/2,psi=rad(90+a);
+        poke=s/2;
+        o.cov.style.cssText=`width:${s}px;height:${s}px;left:${d/2-s/2+Math.cos(psi)*off}px;top:${d/2-s/2+Math.sin(psi)*off}px`;
+      }
+      o.ring.setAttribute('viewBox',`0 0 ${d} ${d}`);
+      o.ring.style.transform=`rotate(${a+180}deg)`;
+      o.ring.innerHTML=ringSVG(d,{poke,track:core?s3:faint,color:core?accent:faint,prog:core?it.prog:0});
+      o.b.tabIndex=core?-1:0;
+    });
+    const go=this.host.querySelector('.go');
+    go.querySelector('.gl').textContent=playing?'Pausa':'Riprendi';
+    go.querySelector('.gi').setAttribute('d',playing?'M6 5h4v14H6zm8 0h4v14h-4z':'M8 5v14l11-7z');
+  }
+}
+function sync(){G.wheels.forEach(w=>w.draw())}
+
+/* ---- Prima: today's layout (resume_rows.dart, D-725) ---- */
+function oldLayout(host){
+  const th=getComputedStyle(host),acc=th.getPropertyValue('--accent').trim(),s3=th.getPropertyValue('--s3').trim();
+  const R=108,cy=140,cx=164;let h='';
+  const ring=ITEMS.slice(1,8);
+  ring.forEach((it,i)=>{
+    const a=rad(-120+i*40),x=cx+R*Math.sin(a),y=cy-R*Math.cos(a);
+    h+=`<div class="sq" style="left:${x-28}px;top:${y-28}px;width:56px;height:56px">${art(it)}</div><div class="lb" style="left:${x-34}px;top:${y+30}px;width:68px">${it.t}</div>`;
+  });
+  h+=`<div class="oring" style="left:${cx-52}px;top:${cy-52}px"><svg width="104" height="104"><rect x="2" y="2" width="100" height="100" rx="14" fill="none" stroke="${s3}" stroke-width="3"/><rect x="2" y="2" width="100" height="100" rx="14" fill="none" stroke="${acc}" stroke-width="3" pathLength="100" stroke-dasharray="42 100"/></svg></div>`;
+  h+=`<div class="core" style="left:${cx-48}px;top:${cy-48}px;width:96px;height:96px">${art(ITEMS[0])}</div>`;
+  h+=`<div class="btn" style="top:${cy+130}px">Riprendi</div>`;
+  h+=`<div class="tx" style="top:${cy+184}px;font-size:16px">Via del Campo</div><div class="tx" style="top:${cy+206}px;font-size:14px;color:var(--muted)">Fabrizio De André</div>`;
+  host.innerHTML=`<div class="bhead" style="padding:0 20px;margin-top:0">Riprendi</div><div class="block" style="padding-bottom:12px"><div class="old" style="height:${cy+236}px">${h}</div></div><div class="mark" style="padding:8px 20px">Tondi da 56 dp con etichetta a 12 sp e 7 titoli stretti in 68 dp.</div>`;
+}
+
+/* ---- build ---- */
+function wrapPhone(host,v){
+  host.innerHTML=`<div class="bhead" style="padding:0 28px">Riprendi<small>Tutti</small></div><div class="block"><div class="slot"></div></div>`;
+  return new Wheel(host.querySelector('.slot'),v,1,false);
+}
+document.querySelectorAll('[data-wheel]').forEach(h=>wrapPhone(h,h.dataset.wheel));
+function buildDesk(h){
+  const v=h.dataset.desk;
+  h.innerHTML=`<nav class="side" aria-label="Schede"><b>FreeKmusic</b><span class="on">Home</span><span>Cerca</span><span>Libreria</span><span>Memoria</span></nav><div class="main"><h4>Home</h4><div class="block"><div class="bhead">Riprendi<small>8 voci, la più recente al centro</small></div><div class="cols2"><div class="l"></div><div class="r"></div></div></div></div>`;
+  const w=new Wheel(h.querySelector('.l'),v,1.25,true);
+  h.querySelector('.r').appendChild(w.list);
+}
+document.querySelectorAll('[data-desk]').forEach(buildDesk);
+['old1','old2'].forEach(id=>oldLayout(document.getElementById(id)));
+
+document.getElementById('tgPause').onchange=e=>{G.pause=e.target.checked;sync()};
+const orig=sync;
+document.getElementById('tgT').onchange=e=>document.body.classList.toggle('targets',e.target.checked);
+document.body.classList.add('targets');
+// keep the checkbox in step with the play/pause button
+setInterval(()=>{document.getElementById('tgPause').checked=G.pause},200);
+
+const v=new URLSearchParams(location.search).get('v');
+if(v)document.querySelectorAll('section[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+</script>
+</body>
+</html>
