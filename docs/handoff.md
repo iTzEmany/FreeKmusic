@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-12 · Stato: refactor «audit-completo» (fasi 181–229, D-851..D-900) **concluso**, nessuna fase aperta; ultimo rilascio pubblicato 1.9.0 (tag `v1.9.0`), la versione nuova non è ancora rilasciata. Schema DB 29 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Analisi, misure finali ed «Esito» (ogni F-ID con la sua fase) in [`storico/refactor/audit-completo/`](storico/refactor/audit-completo/analisi.md); le fasi in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-15 · Stato: **piano aperto**, refactor «giro-dicembre» (fasi 230–239, in `fasi/`), prossimo passo `/pilot phase 230`; il refactor «audit-completo» (fasi 181–229, D-851..D-900) è concluso; ultimo rilascio pubblicato 1.9.0 (tag `v1.9.0`), la versione nuova non è ancora rilasciata. Schema DB 29 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Analisi, misure finali ed «Esito» (ogni F-ID con la sua fase) in [`storico/refactor/audit-completo/`](storico/refactor/audit-completo/analisi.md); le fasi in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente (rispetto alla 1.9.0)
 - Controllo della libreria; «Collegamento manuale» e foglio Dispositivi unico (invio, «Continua qui», Jam con la cassa, Sincronizza, Trasloco); un solo «Offline» e un solo «Usa i dati mobili» con eccezioni per funzione (181–185).
@@ -44,16 +44,19 @@ Aggiornato: 2026-12-12 · Stato: refactor «audit-completo» (fasi 181–229, D-
 - Build di release locali: `key.properties` punta a una cartella che non c'è più (alla firma falliscono; la CI usa i secret). Cicli di import fra file: 3 (fase 211.4).
 
 ## Da sapere
+- **Piano «giro-dicembre»**: analisi con reperti F-1501..F-1523, scelte, rete e metriche in [`refactor/giro-dicembre/analisi.md`](refactor/giro-dicembre/analisi.md); mockup approvati in `docs/mockups/giro-dicembre/` (`riprendi.html`, `highlights.html`, `memoria.html`, `liste.html`); fasi in [`fasi/`](fasi/README.md).
 - Misure di velocità e memoria solo con la build `--profile`/release `CODECORE_PERF=1` (app `.perf`); telefono di test solo il Redmi, `~/.claude/scripts/device.sh`. Avvii di prova su Linux: Xvfb, HOME finto vuoto e nuovo, `FREEKMUSIC_NON_UNIQUE=1`.
 - Stringhe nuove nelle 6 lingue con `scripts/arb_add.py`, poi `flutter gen-l10n`; `scripts/guardie.sh` è l'hook `pre-push`. CI con emulatore: `gh workflow run integration-android.yml --ref <ramo>`.
 - Debiti minori per area: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md) (I-17..I-23 ancora proposte).
 
 ## Prossima sessione
-Partire in una chat nuova nella cartella del progetto. Prompt:
+Piano «giro-dicembre» aperto (fasi 230–239 in `fasi/`). Partire in una chat nuova nella cartella del progetto. Prompt:
 
 ```
-Leggi docs/handoff.md. Nessuna fase è aperta: proponimi l'obiettivo 1 (dipendenze e cicli) come piano di 2-3 fasi in docs/fasi/, poi aspetta il mio via.
+/pilot phase 230
 ```
+
+Gli obiettivi qui sotto restano validi dopo la chiusura del piano (fase 239).
 
 Obiettivi possibili (consigliato il primo):
 1. **Dipendenze e ultimi cicli** (consigliato): le 5 dipendenze dirette indietro e i 3 cicli di import fra file rimasti; piccolo, misurabile con `misure.md`, nessun cambio visibile.
