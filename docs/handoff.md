@@ -56,7 +56,9 @@ Piano «giro-dicembre» aperto (fasi 230–239 in `fasi/`). Partire in una chat 
 /pilot phase 230
 ```
 
-Gli obiettivi qui sotto restano validi dopo la chiusura del piano (fase 239).
+Dopo la 239: **feature «Taglio inizio e fine»** (kickoff del 15/12), fasi 240 (dati e riproduzione), 241 (editor e azioni in blocco), 242 (backup, sync e Jam) in `fasi/`; requisiti R-381…R-402 in [`feature/feature-taglio.md`](feature/feature-taglio.md), mockup approvato `mockups/taglio/a-foglio.html`, architettura in `architettura/riproduzione-e-coda.md` § «Taglio inizio e fine», rischi R140–R147. Prompt: `/pilot phase 240`. Lo schema atteso è 31 (la 30 è della fase 232).
+
+Gli obiettivi qui sotto restano validi dopo la chiusura del piano (fase 239) e della feature (fase 242).
 
 Obiettivi possibili (consigliato il primo):
 1. **Dipendenze e ultimi cicli** (consigliato): le 5 dipendenze dirette indietro e i 3 cicli di import fra file rimasti; piccolo, misurabile con `misure.md`, nessun cambio visibile.

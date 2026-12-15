@@ -248,3 +248,17 @@ Per ogni rischio: **sintomo** → **cosa fare**. Se scatta un fallback che cambi
 |---|---|---|---|
 | R138 | Companion (`CompanionResumeService`, associazione di un dispositivo Bluetooth) non verificabile sui telefoni di test: il permesso resta (F-807) ma il flusso vero non è provato | La musica non riparte quando si collega il dispositivo associato | Commento del motivo sul permesso e `ManifestPolicyTest`; prova a mano con un dispositivo associato quando c'è; se non serve, togliere permesso e servizio in una fase a sé |
 | R139 | Aggiornamento desktop non firmato o con firma errata (F-1304..F-1307, fase 216) | Windows/AppImage non si aggiornano da soli («Firma non valida») | Senza `UPDATE_SIGNING_KEY` il rilascio esce comunque, senza `.sig`: si scarica a mano dalla Release; chiave persa = nuova coppia, nuova `kUpdatePublicKey` in una versione installata a mano; l'AppImage vecchia resta finché la nuova non parte (`.old`) |
+
+## «Taglio inizio e fine» (kickoff del 15/12)
+In ordine di preoccupazione (scelti dall'utente i primi quattro).
+
+| # | Rischio | Sintomo | Piano B |
+|---|---|---|---|
+| R140 | Il cambio di firma del backend (`Clip?`) rompe gapless o dissolvenza anche per i brani senza taglio | Pause o salti tra brani normali dopo l'aggiornamento | Clip nullo = stessa sorgente di oggi; test di regressione su `JustAudioBackend._enqueue` e `CrossfadeEngine` con brani interi prima di ogni altro passo; prova sul Redmi di una coda mista |
+| R141 | Backup o sync perdono i tagli, o un backup vecchio dà errore | Dopo un ripristino i brani tornano interi; ripristino rifiutato | Test con un backup di prova senza il campo e uno con il campo; `kBackupFormat` invariato; unione per `updatedAt` testata nei due versi |
+| R142 | Il lettore desktop (mpv via media_kit) si comporta diversamente da Android su fine taglio, posizione e buffer | Barra oltre la durata, brano che non passa al successivo, buffer sfasato su Linux/Windows | Correzione di `bufferedPosition` nel backend; seek limitato nel controller; prova su Linux con `flutter run -d linux`; ripiego: fine applicata dal controller sulla posizione |
+| R143 | Ripresa o dissolvenza del taglio sbagliate | Il brano riparte dal punto sbagliato; volume che resta basso | Ripresa salvata assoluta e convertita in un solo punto (test con taglio cambiato dopo il salvataggio); fattore della rampa riportato a 1 a ogni cambio di brano, pausa, seek e stop (test) |
+| R144 | Conflitto di numero di schema con la fase 232 (v30) | Migrazione saltata o doppia | Il passo del DB usa il primo numero libero al momento del lavoro; test di migrazione da 29 e da 30 |
+| R145 | L'anteprima dell'editor disturba il lettore principale | Notifica che cambia, ascolto contato, coda alterata | Backend separato non registrato in `audio_service` e senza `ListenTracker`; test che coda e cronologia restano invariate |
+| R146 | Durata mostrata incoerente (un punto usa ancora `durationMs` intero) | Lista 4:40, barra 3:15 | Un solo helper Dart e una sola espressione SQL; grep di `durationMs` nelle UI nel passo delle liste |
+| R147 | `ClippingAudioSource` sugli stream remoti (cache, LAN, Jam) non si comporta come sui file | Stream tagliato che parte dall'inizio o non parte | Test con sorgente finta per ogni `streams.load*`; ripiego: seek all'inizio dopo il caricamento e fine dal controller |
