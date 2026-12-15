@@ -273,3 +273,6 @@ Requisiti R-346…R-366 in [`storico/feature/feature-libreria-e-regole.md`](../s
 **Invarianti.** Nessun file cancellato fuori da `trash/` e `better/`; un doppione «non tenuto» si nasconde, non si cancella; la scrittura dei tag solo via `SafeTagWriter`; regole salvate prima leggono uguale (i nomi nuovi non collidono con quelli di oggi); l'inventario non tocca `/sync/playlists` né `/sync/collections`.
 
 **Punti di prova.** Repository del controllo con un DB in memoria (un brano per categoria, un nascosto); risolutore finto per «non disponibili»; downloader finto e `TagReader` finto per I-13 con cartella temporanea e **file sentinella**; `app_trash` con orologio finto (31 giorni; ripristino al giorno 5); parser e `rule_sql` (andata e ritorno del testo, NULL senza inventario); sync con due nodi in memoria e un nodo vecchio senza la rotta; `yearAgo` con `nowMsOverride` (28/11/2025, 1/12/2024, 4 brani).
+
+## «Taglio inizio e fine» (kickoff del 15/12)
+Colonne `trimStartMs`, `trimEndMs`, `trimUpdatedAt` su `Tracks` (schema 31), durata suonata calcolata e mai salvata in `durationMs`, regola dei 2 s su file sostituito: vedi la sezione in [riproduzione-e-coda](riproduzione-e-coda.md#taglio-inizio-e-fine-kickoff-del-1512--da-costruire).

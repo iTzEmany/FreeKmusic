@@ -290,3 +290,6 @@ I file audio vanno in HTTP sul nodo in chiaro, `GET /move/<token>/file/<n>`, sul
 **Invarianti.** Il vecchio è solo letto (R-377): nessuna riga, impostazione o file cambia, salvo il flag `mine` del nuovo e i file temporanei dello zip; nessun percorso del manifest esce dalle sue cartelle della musica e dei podcast; sul nuovo nessun nome ricevuto esce dalla radice scelta (stesse guardie di `stageFullRestore` sui nomi); rotte di sync, invio e Jam invariate (R-379).
 
 **Punti di prova.** Due nodi in memoria con trasporto finto (PIN giusto e sbagliato, nodo senza `move`, schema più nuovo); spazio finto (10 GB contro 8 GB); interruzione dopo 2 file su 5 → ripresa con 3; rimappa dei percorsi su un sqlite di prova; confronto `sha256` del vecchio prima e dopo; flavor finto per la lite; prova adb a due telefoni con schermo spento 5 min.
+
+## «Taglio inizio e fine» (kickoff del 15/12)
+Campo `trim` in `TrackUserData` (backup, vince il più recente), sync come i cuori (`trimUpdatedAt`), campi `trimStartMs`/`trimEndMs` in `JamItem`; `kBackupFormat` invariato. Dettagli nella sezione in [riproduzione-e-coda](riproduzione-e-coda.md#taglio-inizio-e-fine-kickoff-del-1512--da-costruire).
