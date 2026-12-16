@@ -31,7 +31,7 @@ jobs:
       - name: ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg clang pkg-config libgtk-3-dev libx11-dev libxi-dev libmpv-dev
+          sudo apt-get install -y ffmpeg clang pkg-config libgtk-3-dev libx11-dev libxi-dev
       - name: yt-dlp (pinned, verified)
         run: |
           curl -fsSL -o yt-dlp "https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/yt-dlp_linux"
@@ -47,8 +47,8 @@ jobs:
         run: |
           export YTDLP="$PWD/yt-dlp"
           # The curiosity survey is left out: Wikimedia allows 10 requests a
-          # minute to an anonymous client, and runner addresses are shared.
-          flutter test $(ls test/live/*_test.dart | grep -v curiosity_survey) --reporter json > live.jsonl
+          # minute to an anonymous client, and runner addresses are shared. gapless_live needs a PipeWire sound server (pw-cli): home PC only.
+          flutter test $(ls test/live/*_test.dart | grep -v -e curiosity_survey -e gapless_live) --reporter json > live.jsonl
       - name: Summary
         if: always()
         run: python3 scripts/live_summary.py live.jsonl >> "$GITHUB_STEP_SUMMARY"
