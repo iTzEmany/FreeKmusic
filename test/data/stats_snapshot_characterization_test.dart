@@ -1,0 +1,180 @@
+// Characterization (fase 230.2): the full output of the stats queries today,
+// on a fixed library and fixed dates (no real clock). Green on current code.
+// Pinned for the refactor «giro-dicembre»: F-1506 (stats outputs), F-1507
+// (watchPeriod re-emits only on `plays`, flipped in fase 232).
+import 'dart:async';
+
+import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/home_sections.dart';
+import 'package:codecore/data/repositories/library_queries.dart';
+import 'package:codecore/data/repositories/play_history_repository.dart';
+import 'package:codecore/data/repositories/stats_queries.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+int _ms(int y, int m, int d, [int h = 12, int min = 0]) =>
+    DateTime(y, m, d, h, min).millisecondsSinceEpoch;
+
+void main() {
+  late AppDatabase db;
+  late PlayHistoryRepository history;
+  late StatsQueries stats;
+  late Map<String, int> id;
+
+  Future<int> track(
+    String title, {
+    String? artist,
+    String? album,
+    String? albumKey,
+    int playCount = 0,
+    int? lastPlayed,
+  }) async {
+    await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: '/$title.mp3', title: title, albumKey: albumKey ?? 'none',
+          format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
+          artist: Value(artist), album: Value(album),
+          playCount: Value(playCount), lastPlayedAt: Value(lastPlayed)));
+    return (await (db.select(db.tracks)..where((t) => t.path.equals('/$title.mp3'))).getSingle()).id;
+  }
+
+  Future<void> listen(String title, int at, int ms) =>
+      history.start(id[title]!, at, msPlayed: ms);
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    history = PlayHistoryRepository(db);
+    stats = StatsQueries(db);
+    id = {
+      'Alpha': await track('Alpha', artist: 'Aria', album: 'First', albumKey: 'aria|first', playCount: 5, lastPlayed: _ms(2026, 9, 10)),
+      'Beta': await track('Beta', artist: 'Aria', album: 'First', albumKey: 'aria|first', playCount: 4, lastPlayed: _ms(2026, 9, 20)),
+      'Gamma': await track('Gamma', artist: 'Bruno', album: 'Second', albumKey: 'bruno|second', playCount: 3, lastPlayed: _ms(2026, 10, 25)),
+      'Delta': await track('Delta', artist: 'Bruno', album: 'Second', albumKey: 'bruno|second', playCount: 1, lastPlayed: _ms(2026, 10, 3)),
+      'Echo': await track('Echo', artist: 'Carla', playCount: 2, lastPlayed: _ms(2026, 10, 12)),
+      'Foxtrot': await track('Foxtrot', artist: 'aria '),
+    };
+    // September.
+    await listen('Alpha', _ms(2026, 9, 10, 11), 70000);
+    await listen('Beta', _ms(2026, 9, 20, 10), 80000);
+    // October.
+    await listen('Gamma', _ms(2026, 10, 3, 9), 300000);
+    await listen('Alpha', _ms(2026, 10, 3, 21, 10), 200000);
+    await listen('Alpha', _ms(2026, 10, 10, 21, 30), 100000);
+    await listen('Echo', _ms(2026, 10, 12, 14), 60000);
+    await listen('Foxtrot', _ms(2026, 10, 12, 22), 40000);
+    await listen('Gamma', _ms(2026, 10, 25, 21, 45), 50000);
+  });
+  tearDown(() => db.close());
+
+  test('October snapshot: totals and rankings', () async {
+    final s = await stats.period(StatsPeriod.month(2026, 10));
+    expect((s.plays, s.playedMs, s.distinctTracks, s.isEmpty), (6, 750000, 4, false));
+    // Listens, then time, then id: Gamma and Alpha tie on 2 listens.
+    expect([for (final t in s.topTracks) (t.name, t.plays, t.playedMs, t.artist)], [
+      ('Gamma', 2, 350000, 'Bruno'),
+      ('Alpha', 2, 300000, 'Aria'),
+      ('Echo', 1, 60000, 'Carla'),
+      ('Foxtrot', 1, 40000, 'aria '),
+    ]);
+    // 'Aria' and 'aria ' are one artist; the smaller spelling is shown.
+    expect([for (final a in s.topArtists) (a.key, a.name, a.plays, a.playedMs)], [
+      ('aria', 'Aria', 3, 340000),
+      ('bruno', 'Bruno', 2, 350000),
+      ('carla', 'Carla', 1, 60000),
+    ]);
+    // Foxtrot has no album: left out.
+    expect([for (final a in s.topAlbums) (a.key, a.name, a.artist, a.plays, a.playedMs)], [
+      ('bruno|second', 'Second', 'Bruno', 2, 350000),
+      ('aria|first', 'First', 'Aria', 2, 300000),
+    ]);
+  });
+
+  test('October snapshot: bars, favourite hour, first listen', () async {
+    final s = await stats.period(StatsPeriod.month(2026, 10));
+    expect(s.msPerBucket, hasLength(31));
+    expect({
+      for (var i = 0; i < 31; i++)
+        if (s.msPerBucket[i] != 0) i + 1: s.msPerBucket[i],
+    }, {3: 500000, 10: 100000, 12: 100000, 25: 50000});
+    expect(s.favouriteHour, 21);
+    expect(s.firstTitle, 'Gamma');
+    expect(s.firstAt, DateTime(2026, 10, 3, 9));
+  });
+
+  test('year snapshot: one bar per month', () async {
+    final s = await stats.period(StatsPeriod.year(2026));
+    expect((s.plays, s.playedMs, s.distinctTracks), (8, 900000, 5));
+    expect(s.msPerBucket, [0, 0, 0, 0, 0, 0, 0, 0, 150000, 750000, 0, 0]);
+    expect(s.firstTitle, 'Alpha');
+    expect(s.firstAt, DateTime(2026, 9, 10, 11));
+    expect(s.topTracks.first.name, 'Alpha');
+    expect((s.topTracks.first.plays, s.topTracks.first.playedMs), (3, 370000));
+  });
+
+  test('topArtistsSince: by time played, main artist', () async {
+    final top = await stats.topArtistsSince(DateTime(2026, 9, 1));
+    expect([for (final a in top) (a.key, a.name, a.plays, a.playedMs)], [
+      ('aria', 'Aria', 5, 490000),
+      ('bruno', 'Bruno', 2, 350000),
+      ('carla', 'Carla', 1, 60000),
+    ]);
+    final oct = await stats.topArtistsSince(DateTime(2026, 10, 1), limit: 2);
+    expect([for (final a in oct) (a.key, a.plays, a.playedMs)], [
+      ('bruno', 2, 350000),
+      ('aria', 3, 340000),
+    ]);
+  });
+
+  test('top tracks by play_count', () async {
+    final top = await LibraryQueries(db).watchTopTracks(limit: 4).first;
+    expect([for (final t in top) t.title], ['Alpha', 'Beta', 'Gamma', 'Echo']);
+  });
+
+  test('albums to rediscover: played 3+ times, idle for 60 days', () async {
+    final albums = await LibraryQueries(db).watchAlbums().first;
+    expect([for (final a in albums) (a.albumKey, a.playCount)], [
+      ('none', 2), // no album title: sorts first
+      ('aria|first', 9),
+      ('bruno|second', 4),
+    ]);
+    // Cutoff 21 Oct: only «First» (last played 20 Sep) is idle enough.
+    expect([for (final a in rediscoverAlbums(albums, DateTime(2026, 12, 20))) a.albumKey], ['aria|first']);
+    // Cutoff 11 Nov: «Second» (last played 25 Oct) too, fewer plays after.
+    expect([for (final a in rediscoverAlbums(albums, DateTime(2027, 1, 10))) a.albumKey], ['aria|first', 'bruno|second']);
+  });
+
+  test('watchPeriod re-emits only on plays changes', () async {
+    // Today: a change to `tracks` does not re-emit; ribaltato da F-1507 nella fase 232.
+    final got = <PeriodStats>[];
+    final waiters = <Completer<void>>[];
+    final sub = stats.watchPeriod(StatsPeriod.month(2026, 10)).listen((s) {
+      got.add(s);
+      for (final w in waiters.toList()) {
+        if (!w.isCompleted) w.complete();
+      }
+    });
+    // The generator's cancel waits on drift's update stream, which db.close ends: do not await it.
+    addTearDown(() => unawaited(sub.cancel()));
+    Future<void> next() {
+      final c = Completer<void>();
+      waiters.add(c);
+      return c.future;
+    }
+
+    await next();
+    expect(got.single.plays, 6);
+    // Let the stream start listening to table updates.
+    await db.customSelect('SELECT 1').get();
+    await db.customSelect('SELECT 1').get();
+
+    final second = next();
+    await (db.update(db.tracks)..where((t) => t.id.equals(id['Echo']!)))
+        .write(const TracksCompanion(title: Value('Echo renamed')));
+    await listen('Echo', _ms(2026, 10, 30), 1000);
+    await second;
+    // The rename emitted nothing: the next emission is the new listen.
+    expect(got, hasLength(2));
+    expect(got.last.plays, 7);
+    expect(got.last.topTracks.map((t) => t.name), contains('Echo renamed'));
+  });
+}
