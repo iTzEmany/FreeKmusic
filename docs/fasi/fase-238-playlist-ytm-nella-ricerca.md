@@ -32,6 +32,7 @@ Specifica visiva: `docs/mockups/giro-dicembre/liste.html` (riga «Playlist» fra
   - Fatto quando: il test verifica che il tocco naviga con il riferimento atteso.
 
 ## Criteri di fine fase
+- Criteri comuni (230.8): `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart`; `flutter gen-l10n` poi `flutter test test/l10n/no_unused_keys_test.dart test/ui/no_hardcoded_strings_test.dart`; `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart`.
 - Prova dal vivo registrata; guardie di 230 verdi; CI verde (flavor `full` e `lite`).
 
 ## Tocca a te

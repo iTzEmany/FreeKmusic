@@ -43,6 +43,7 @@ Rete: 230.6 (mappa dei gruppi, chiavi dei test, `recentSearches` separata).
   - Fatto quando: con «Almeno una» e 2 schede le righe portano le chip giuste; con «Avanzate» nessuna chip; ratchet verde.
 
 ## Criteri di fine fase
+- Criteri comuni (230.8): `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart`; `flutter gen-l10n` poi `flutter test test/l10n/no_unused_keys_test.dart test/ui/no_hardcoded_strings_test.dart`; `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart`.
 - Guardie di 230 verdi; `flutter test test/data/rules` verde; CI verde.
 
 ## Tocca a te

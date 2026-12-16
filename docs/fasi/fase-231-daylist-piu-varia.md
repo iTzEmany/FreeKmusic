@@ -38,6 +38,7 @@ Rete: test di caratterizzazione di 230.3 (da ribaltare qui).
   - Fatto quando: la playlist contiene gli id propri e le righe ombra dei suggeriti, senza i bloccati; nessun cambio di schema.
 
 ## Criteri di fine fase
+- Criteri comuni (230.8): `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart`; `flutter gen-l10n` poi `flutter test test/l10n/no_unused_keys_test.dart test/ui/no_hardcoded_strings_test.dart`; `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart`.
 - `flutter test test/services/daylist` verde con le tre soglie di varietà; guardie di 230 (ratchet, l10n, a11y) verdi; CI verde.
 
 ## Tocca a te

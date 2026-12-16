@@ -1,6 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/memory_providers.dart';
 import 'package:codecore/providers/playlist_delete_providers.dart';
+import 'package:codecore/providers/stream_providers.dart' show streamCacheUsedProvider;
 import 'package:codecore/services/memory/app_data.dart';
 import 'package:codecore/services/memory/disk_space.dart';
 import 'package:drift/drift.dart' show Value;
@@ -57,6 +58,7 @@ void main() {
     Future<void> Function(AppDatabase db)? extraSeed,
     List<Override> extra = const [],
     List<AppDataItem> moreAppData = const [],
+    Widget screen = const MemoryScreen(),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -71,7 +73,7 @@ void main() {
     );
     await h.pump(
       tester,
-      const MemoryScreen(),
+      screen,
       textScale: textScale,
       extraOverrides: [...memoryOverrides(actions, disk, moreAppData: moreAppData), ...extra],
     );
@@ -370,4 +372,66 @@ void main() {
       await h.dispose(tester);
     },
   );
+
+  // cambia nella fase 235: today «Apri» is a plain text with an icon, no tooltip;
+  // the row carries the Semantics label.
+  testWidgets('folder row: «apri» has no tooltip, the row reads as a button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, disk: memoryDisk, extraSeed: (db) async {
+      final f = await db.into(db.folders).insert(FoldersCompanion.insert(path: '/m/Rock', addedAt: 1));
+      await (db.update(db.tracks)..where((t) => t.title.equals('Heavy 0'))).write(TracksCompanion(folderId: Value(f)));
+    });
+    await tester.tap(find.text('Cartelle'));
+    await tester.pump(const Duration(milliseconds: 400));
+    final row = find.ancestor(of: find.text('/m/Rock'), matching: find.byType(WeightRow));
+    expect(find.descendant(of: row, matching: find.text('apri')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byType(Tooltip)), findsNothing);
+    final node = tester.getSemantics(find.bySemanticsLabel(RegExp('Apri la cartella')));
+    expect(node, matchesSemantics(isButton: true, hasTapAction: true, label: node.label));
+    expect(node.label, startsWith('Apri la cartella Rock nel file manager. /m/Rock'));
+    semantics.dispose();
+    await h.dispose(tester);
+  });
+
+  // cambia nella fase 235: «Svuota» is a TextButton with no tooltip, disabled at 0 bytes.
+  testWidgets('«Svuota» has no tooltip and is disabled at 0 bytes', (tester) async {
+    await open(tester, disk: memoryDisk, screen: ProviderScope(overrides: [streamCacheUsedProvider.overrideWith((ref) async => 0)], child: const MemoryScreen()));
+    Finder button(String title) => find.descendant(
+      of: find.ancestor(of: find.text(title), matching: find.byType(WeightRow)),
+      matching: find.byType(TextButton),
+    );
+    final empty = button('Brani in streaming');
+    await tester.ensureVisible(empty);
+    expect(tester.widget<TextButton>(empty).onPressed, isNull);
+    expect(tester.widget<TextButton>(button('Cache generale')).onPressed, isNotNull);
+    expect(find.descendant(of: find.byType(WeightRow), matching: find.byType(Tooltip)), findsNothing);
+    expect(find.descendant(of: empty, matching: find.text('Svuota')), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  // cambia nella fase 235: Strumenti lists Statistiche, Duplicati, Brani non trovati.
+  testWidgets('Strumenti lists Statistiche, Duplicati and Brani non trovati', (tester) async {
+    await open(tester, disk: memoryDisk);
+    expect(find.text('Strumenti'), findsOneWidget);
+    for (final t in ['Statistiche', 'Duplicati', 'Brani non trovati']) {
+      expect(find.text(t), findsOneWidget);
+    }
+    await h.dispose(tester);
+  });
+
+  // cambia nella fase 235: a format row has no onTap.
+  testWidgets('format rows are not tappable and count hidden tracks', (tester) async {
+    await open(tester, disk: memoryDisk, extraSeed: (db) async {
+      // A hidden (merged-away) mp3 still takes space: the Memory row counts it.
+      await (db.update(db.tracks)..where((t) => t.title.equals('Heavy 0'))).write(const TracksCompanion(ignored: Value(true)));
+    });
+    await tester.tap(find.text('Formati'));
+    await tester.pump(const Duration(milliseconds: 400));
+    WeightRow row(String t) => tester.widget<WeightRow>(find.ancestor(of: find.text(t), matching: find.byType(WeightRow)));
+    expect(row('FLAC').onTap, isNull);
+    expect(row('MP3').onTap, isNull);
+    expect((row('FLAC').subtitle, row('FLAC').bytes), ('1 brano', 41231686042 - 6 * 10 * mb));
+    expect((row('MP3').subtitle, row('MP3').bytes), ('6 brani', 6 * 10 * mb));
+    await h.dispose(tester);
+  });
 }

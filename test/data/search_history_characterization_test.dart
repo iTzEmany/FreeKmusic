@@ -1,0 +1,23 @@
+import 'package:codecore/data/settings/pref_keys.dart';
+import 'package:codecore/data/settings/settings_store.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/settings_fixture.dart' show storedBy;
+
+// Characterization (230.6): today there is ONE search history, `recentSearches`, written by the
+// online search only. Phase 236 splits it per source (F-1513): the key and these tests change then.
+void main() {
+  test('recentSearches is stored as a plain list, order kept, and read back equal', () async {
+    final written = await storedBy(const AppSettings(recentSearches: ['queen', 'ABBA', 'abba 2']));
+    expect(written[PrefKeys.recentSearches], ['queen', 'ABBA', 'abba 2']);
+    SharedPreferences.setMockInitialValues({for (final e in written.entries) e.key: e.value!});
+    final read = (await SettingsStore.open()).readSettings();
+    expect(read.recentSearches, ['queen', 'ABBA', 'abba 2']);
+  });
+
+  test('no other settings key holds a search history', () async {
+    final written = await storedBy(const AppSettings(recentSearches: ['x']));
+    expect(written.keys.where((k) => k.toLowerCase().contains('search')), [PrefKeys.recentSearches]);
+  });
+}
