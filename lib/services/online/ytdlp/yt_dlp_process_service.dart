@@ -130,7 +130,7 @@ final _topicSuffix = RegExp(r'\s+-\s+Topic$');
 /// request for the whole page instead of one per track (a 24-track album took
 /// 64 s in full, 4.5 s flat). Flat entries carry no album nor artists: the
 /// album is the page title («Album - Name», «EP - …», «Single - …») and the
-/// artist the «Artist - Topic» channel.
+/// artist the channel («Artist - Topic», or just «Artist» since Dec 2026).
 List<YtResult> parseYtAlbumPage(String raw) {
   final data = jsonDecode(raw);
   if (data is! Map) return const [];
@@ -144,7 +144,7 @@ List<YtResult> parseYtAlbumPage(String raw) {
         channel: r.channel,
         duration: r.duration,
         thumbnailUrl: r.thumbnailUrl,
-        artists: r.artists.isNotEmpty || !_topicSuffix.hasMatch(r.channel)
+        artists: r.artists.isNotEmpty || r.channel.isEmpty
             ? r.artists
             : [r.channel.replaceFirst(_topicSuffix, '')],
         album: r.album ?? (album.isEmpty ? null : album),

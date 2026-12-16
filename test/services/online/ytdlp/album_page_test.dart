@@ -54,4 +54,14 @@ void main() {
     expect(t.album, 'Real');
     expect(t.artists, ['A']);
   });
+
+  test('a plain channel (no Topic suffix) is the artist too', () {
+    final raw = jsonEncode({
+      'title': 'Album - X',
+      'entries': [
+        {'id': 'a', 'title': 'T', 'channel': 'Lucio Corsi'},
+      ],
+    });
+    expect(parseYtAlbumPage(raw).single.artists, ['Lucio Corsi']);
+  });
 }
