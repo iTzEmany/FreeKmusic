@@ -25,22 +25,22 @@ Specifica visiva: nessuna (solo test).
   - Passi: 1) ≥ 80 brani con conteggi di fascia graduati, `now` e `randomSeed` fissi; 2) oggi la parte propria è esattamente la top-N e i semi sono i primi 5 (commento: «ribaltato da F-1515/F-1516 nella fase 231»); 3) invarianti che restano: 50 voci, quota di suggerimenti, nessun doppione, generi evitati, minimo 15; 4) due daylist consecutive oggi coincidono quasi del tutto (misura la sovrapposizione, base ~100%).
   - Comando mirato: `flutter test test/services/daylist` + `flutter analyze`
   - Fatto quando: il test è verde su master e stampa/asserisce la sovrapposizione di base.
-- [ ] 230.4 Playlist intelligenti: id del corpus (D-397)
+- [x] 230.4 Playlist intelligenti: id del corpus (D-397)
   - File: nuovo `test/data/rules/rule_order_limit_characterization_test.dart`; da leggere `test/data/rules/rule_corpus_test.dart`, `lib/data/rules/rule_sql.dart:28`, `track_repository.dart:238`.
   - Passi: 1) per ogni stringa di regola del corpus, con ordinamento e limite, l'elenco di id restituito da una libreria fissa; 2) includere «Almeno una», «Tutte», ordinamento casuale con seme, limite; 3) scrivere gli id attesi nel test.
   - Comando mirato: `flutter test test/data/rules` + `flutter analyze`
   - Fatto quando: 0 differenze negli id; il test è la metrica «Playlist intelligenti» di analisi.
-- [ ] 230.5 Memoria: «Apri», «Svuota», Strumenti (F-1508..F-1511)
+- [x] 230.5 Memoria: «Apri», «Svuota», Strumenti (F-1508..F-1511)
   - File: `test/ui/memory_screen_test.dart` (estendere), `test/ui/memory_layout_test.dart`; da leggere `memory_screen.dart:207-262, 455-480`, `memory_widgets.dart:9-130`, `memory_app_data.dart:62-76`.
   - Passi: 1) Semantics/tooltip di «Apri» e «Svuota» di oggi; 2) «Svuota» disattivato a 0 byte; 3) le voci sotto Strumenti (oggi «Duplicati» e «Brani non trovati»); 4) la riga di un formato non ha `onTap`; 5) i numeri per formato (conteggio e byte) su una libreria fissa, compresi i brani nascosti (la riga di Memoria li conta).
   - Comando mirato: `flutter test test/ui/memory_screen_test.dart test/ui/memory_layout_test.dart` + `flutter analyze`
   - Fatto quando: i casi sono verdi su master e i punti 1-4 portano un commento «cambia nella fase 235».
-- [ ] 230.6 Artisti uniti e cronologie di ricerca (F-1512, F-1513)
+- [x] 230.6 Artisti uniti e cronologie di ricerca (F-1512, F-1513)
   - File: `test/ui/merged_artists_screen_test.dart` (estendere), `test/ui/search_screen_test.dart`; nuovo `test/data/search_history_characterization_test.dart`; da leggere `follow_repository.dart:123` (`watchNames`), `providers/artist_merge_providers.dart:28-42`, `search/search_screen.dart:92-108, 236-275`.
   - Passi: 1) mappa e ordine dei gruppi restituiti oggi da `watchNames` e da `mergedGroupsProvider`; 2) salvare una ricerca online non cambia nulla in Libreria e viceversa (oggi la Libreria non salva: test della sola ricerca online, `recentSearches` max 10, più recente prima, doppioni senza maiuscole); 3) chiavi dei test esistenti (`group-row-*`, `separate-*`, `split-all-*`, `pair-*`, `unmark-*`) elencate nel commento di testa.
   - Comando mirato: `flutter test test/ui/merged_artists_screen_test.dart test/ui/search_screen_test.dart test/data/search_history_characterization_test.dart` + `flutter analyze`
   - Fatto quando: verdi su master; le chiavi da conservare sono scritte nel commento.
-- [ ] 230.7 Equalizzatore: preset salvato per nome (F-1520)
+- [x] 230.7 Equalizzatore: preset salvato per nome (F-1520)
   - File: `test/ui/equalizer_screen_test.dart` (estendere) o nuovo `test/data/eq_preset_persistence_test.dart`; da leggere `lib/core/audio/audio_prefs.dart:7`, `settings_reader.dart:34` (chiave `eqPresetPrefix`), `lib/services/audio/equalizer.dart:~25-36`.
   - Passi: 1) i 5 nomi attuali (`flat`, `bass`, `voice`, `treble`, `custom`) si rileggono; 2) un nome sconosciuto ricade su `flat`; 3) le curve attuali (`presetGains`) su 5 e su 10 bande, valori scritti nel test; 4) un valore salvato per uscita (FE-049) resta valido.
   - Comando mirato: `flutter test test/ui/equalizer_screen_test.dart test/data/eq_preset_persistence_test.dart` + `flutter analyze`
