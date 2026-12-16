@@ -47,8 +47,8 @@ jobs:
         run: |
           export YTDLP="$PWD/yt-dlp"
           # The curiosity survey is left out: Wikimedia allows 10 requests a
-          # minute to an anonymous client, and runner addresses are shared.
-          flutter test $(ls test/live/*_test.dart | grep -v curiosity_survey) --reporter json > live.jsonl
+          # minute to an anonymous client, and runner addresses are shared. gapless_live needs a PipeWire sound server (pw-cli): home PC only.
+          flutter test $(ls test/live/*_test.dart | grep -v -e curiosity_survey -e gapless_live) --reporter json > live.jsonl
       - name: Summary
         if: always()
         run: python3 scripts/live_summary.py live.jsonl >> "$GITHUB_STEP_SUMMARY"
