@@ -44,6 +44,7 @@ Rete: `stats_snapshot_characterization_test.dart` di 230.2 (senza esclusi i nume
   - Fatto quando: escludere un brano lo fa comparire con N giusto; «Riammetti» lo toglie e le statistiche tornano ai numeri di prima.
 
 ## Criteri di fine fase
+- Criteri comuni (230.8): `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart`; `flutter gen-l10n` poi `flutter test test/l10n/no_unused_keys_test.dart test/ui/no_hardcoded_strings_test.dart`; `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart`.
 - Suite «Schema» e «Statistiche» di analisi verdi; guardie di 230 verdi; CI verde. Reviewer Opus senza difetti aperti.
 
 ## Tocca a te

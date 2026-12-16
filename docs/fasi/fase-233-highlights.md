@@ -33,6 +33,7 @@ Rete: `resume_semantics_characterization_test.dart` e `a11y_guidelines_test.dart
   - Fatto quando: 0 chiavi inutilizzate, 0 testi fissi.
 
 ## Criteri di fine fase
+- Criteri comuni (230.8): `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart`; `flutter gen-l10n` poi `flutter test test/l10n/no_unused_keys_test.dart test/ui/no_hardcoded_strings_test.dart`; `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart`.
 - Guardie di 230 verdi; screenshot telefono e desktop allegati al messaggio della PR; CI verde.
 
 ## Tocca a te
