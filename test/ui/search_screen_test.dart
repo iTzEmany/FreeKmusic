@@ -326,7 +326,7 @@ void main() {
 
   // Characterization (230.6): only the online search saves a history today (the Library saves
   // none). Phase 236 changes this (F-1513): one history per source.
-  testWidgets('online search history: most recent first, case-insensitive duplicates, max 10; Library untouched', (tester) async {
+  testWidgets('online search history: most recent first, case-insensitive duplicates, max 10; a Library search leaves it alone', (tester) async {
     _size(tester, const Size(400, 900));
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(
@@ -338,13 +338,18 @@ void main() {
       ],
     );
     final c = ProviderScope.containerOf(tester.element(find.byType(SearchScreen)));
-    final before = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     Future<void> search(String q) async {
       typeSearch(tester, q);
       await tester.pump();
       submitSearch(tester);
       await tester.pump();
     }
+
+    // Typing only (the Library search, nothing submitted) saves no history.
+    typeSearch(tester, 'queen');
+    await tester.pump(const Duration(milliseconds: 400));
+    await _settle(tester);
+    expect(c.read(settingsProvider).recentSearches, isEmpty);
 
     await search('Queen');
     await search('abba');
@@ -357,7 +362,6 @@ void main() {
     }
     final recents = c.read(settingsProvider).recentSearches;
     expect(recents, [for (var i = 11; i >= 2; i--) 'q$i']);
-    expect(await tester.runAsync(() => h.db.select(h.db.tracks).get()), before);
     await _settle(tester);
     await h.dispose(tester);
   });

@@ -118,10 +118,7 @@ void main() {
       addTearDown(c.dispose);
       c.listen(mergedGroupsProvider, (_, _) {}); // autoDispose: keep it alive while loading
       final groups = await c.read(mergedGroupsProvider.future);
-      expect(groups.map((g) => g.first).toSet(), {'UCa', 'UCm'});
-      expect(groups.firstWhere((g) => g.first == 'UCa').toSet(), {'UCa', 'UCb', 'UCc'});
-      expect(groups.firstWhere((g) => g.first == 'UCm'), ['UCm', 'UCn']);
-      expect(groups, hasLength(2));
+      expect(groups, [['UCa', 'UCb', 'UCc'], ['UCm', 'UCn']]);
     });
 
     test('watchNames: lookups first, then followed (also excluded) which win; entries without id or name left out', () async {
