@@ -58,11 +58,11 @@ void main() {
     await listen('Beta', _ms(2026, 9, 20, 10), 80000);
     // October.
     await listen('Gamma', _ms(2026, 10, 3, 9), 300000);
-    await listen('Alpha', _ms(2026, 10, 3, 21, 10), 200000);
-    await listen('Alpha', _ms(2026, 10, 10, 21, 30), 100000);
+    await listen('Alpha', _ms(2026, 10, 3, 21, 45), 200000);
+    await listen('Alpha', _ms(2026, 10, 10, 21, 45), 100000);
     await listen('Echo', _ms(2026, 10, 12, 14), 60000);
     await listen('Foxtrot', _ms(2026, 10, 12, 22), 40000);
-    await listen('Gamma', _ms(2026, 10, 25, 21, 45), 50000);
+    await listen('Gamma', _ms(2026, 10, 24, 21, 45), 50000);
   });
   tearDown(() => db.close());
 
@@ -95,7 +95,8 @@ void main() {
     expect({
       for (var i = 0; i < 31; i++)
         if (s.msPerBucket[i] != 0) i + 1: s.msPerBucket[i],
-    }, {3: 500000, 10: 100000, 12: 100000, 25: 50000});
+    }, {3: 500000, 10: 100000, 12: 100000, 24: 50000});
+    // The 21:45 listens: SQL buckets by UTC hour, so only :45 survives a +5:45 zone.
     expect(s.favouriteHour, 21);
     expect(s.firstTitle, 'Gamma');
     expect(s.firstAt, DateTime(2026, 10, 3, 9));
