@@ -323,4 +323,42 @@ void main() {
       await h.dispose(tester);
     });
   }
+
+  // Characterization (230.6): only the online search saves a history today (the Library saves
+  // none). Phase 236 changes this (F-1513): one history per source.
+  testWidgets('online search history: most recent first, case-insensitive duplicates, max 10; Library untouched', (tester) async {
+    _size(tester, const Size(400, 900));
+    final h = await Harness.create(tester, tracks: 2);
+    await h.pump(
+      tester,
+      const SearchScreen(),
+      extraOverrides: [
+        youtubeServiceProvider.overrideWithValue(FakeYoutube()),
+        ytmCatalogProvider.overrideWithValue(FakeCatalog((_) async => null)),
+      ],
+    );
+    final c = ProviderScope.containerOf(tester.element(find.byType(SearchScreen)));
+    final before = await tester.runAsync(() => h.db.select(h.db.tracks).get());
+    Future<void> search(String q) async {
+      typeSearch(tester, q);
+      await tester.pump();
+      submitSearch(tester);
+      await tester.pump();
+    }
+
+    await search('Queen');
+    await search('abba');
+    await search('queen');
+    expect(c.read(settingsProvider).recentSearches, ['queen', 'abba']);
+    await search('   ');
+    expect(c.read(settingsProvider).recentSearches, ['queen', 'abba'], reason: 'blank is not saved');
+    for (var i = 0; i < 12; i++) {
+      await search('q$i');
+    }
+    final recents = c.read(settingsProvider).recentSearches;
+    expect(recents, [for (var i = 11; i >= 2; i--) 'q$i']);
+    expect(await tester.runAsync(() => h.db.select(h.db.tracks).get()), before);
+    await _settle(tester);
+    await h.dispose(tester);
+  });
 }

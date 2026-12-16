@@ -1,4 +1,12 @@
+// Characterization (230.6). Phase 236 changes this screen (F-1512, F-1513): keep these keys, tests
+// and the data tests below must keep passing or be updated on purpose.
+// Keys to keep: group-row-<mainId>, separate-<aliasId>, split-all-<mainId>,
+// pair-<a>-<b>, unmark-<a>-<b>.
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/follow_repository.dart';
+import 'package:codecore/providers/artist_merge_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/native.dart';
 import 'package:codecore/data/repositories/artist_alias_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/screens/settings/merged_artists_screen.dart';
@@ -93,5 +101,40 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
     await h.dispose(tester);
+  });
+
+  // Phase 236 may change the shape of what these return (F-1512).
+  group('data behind the page', () {
+    late AppDatabase db;
+    setUp(() => db = AppDatabase(NativeDatabase.memory()));
+    tearDown(() => db.close());
+
+    test('mergedGroupsProvider: main first, then its aliases, groups in table order', () async {
+      final repo = ArtistAliasRepository(db);
+      await repo.merge('UCa', 'UCb');
+      await repo.merge('UCa', 'UCc');
+      await repo.merge('UCm', 'UCn');
+      final c = ProviderContainer(overrides: [artistAliasRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      c.listen(mergedGroupsProvider, (_, _) {}); // autoDispose: keep it alive while loading
+      final groups = await c.read(mergedGroupsProvider.future);
+      expect(groups.map((g) => g.first).toSet(), {'UCa', 'UCm'});
+      expect(groups.firstWhere((g) => g.first == 'UCa').toSet(), {'UCa', 'UCb', 'UCc'});
+      expect(groups.firstWhere((g) => g.first == 'UCm'), ['UCm', 'UCn']);
+      expect(groups, hasLength(2));
+    });
+
+    test('watchNames: lookups first, then followed (also excluded) which win; entries without id or name left out', () async {
+      await db.into(db.artistLookups).insert(ArtistLookupsCompanion.insert(
+          artistKey: 'k1', name: 'n1', status: 0, checkedAt: 1, ytmId: const Value('UC1'), ytmName: const Value('Lookup One')));
+      await db.into(db.artistLookups).insert(ArtistLookupsCompanion.insert(
+          artistKey: 'k2', name: 'n2', status: 0, checkedAt: 1, ytmId: const Value('UC2'), ytmName: const Value('Lookup Two')));
+      await db.into(db.artistLookups).insert(ArtistLookupsCompanion.insert(artistKey: 'k3', name: 'n3', status: 0, checkedAt: 1));
+      await db.into(db.followedArtists).insert(FollowedArtistsCompanion.insert(ytmId: 'UC1', name: 'Followed One'));
+      await db.into(db.followedArtists).insert(FollowedArtistsCompanion.insert(ytmId: 'UC9', name: 'Excluded Nine', excluded: const Value(true)));
+      final names = await FollowRepository(db).watchNames().first;
+      expect(names, {'UC1': 'Followed One', 'UC2': 'Lookup Two', 'UC9': 'Excluded Nine'});
+      expect(names.keys.toList(), ['UC1', 'UC2', 'UC9']);
+    });
   });
 }
