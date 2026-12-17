@@ -59,13 +59,23 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.title),
-    content: TextField(
-      controller: _c,
-      autofocus: true,
-      maxLength: widget.maxLength,
-      textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(hintText: widget.hint, helperText: widget.note, helperMaxLines: 3),
-      onSubmitted: (_) => _submit(),
+    scrollable: widget.note != null,
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _c,
+          autofocus: true,
+          maxLength: widget.maxLength,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(hintText: widget.hint),
+          onSubmitted: (_) => _submit(),
+        ),
+        // Not a helperText: the counter beside it cuts it with a large font.
+        if (widget.note case final note?)
+          Text(note, style: Theme.of(context).textTheme.bodySmall),
+      ],
     ),
     actions: [
       TextButton(

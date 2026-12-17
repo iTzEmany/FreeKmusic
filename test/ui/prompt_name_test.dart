@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:codecore/ui/widgets/prompt_name.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ Future<(Harness, _Run)> _open(
   WidgetTester tester, {
   String initial = '',
   int? maxLength,
+  String? note,
 }) async {
   final h = await Harness.create(tester);
   final run = _Run();
@@ -29,6 +31,7 @@ Future<(Harness, _Run)> _open(
               hint: 'Suggerimento',
               initial: initial,
               maxLength: maxLength ?? 60,
+              note: note,
             );
             run.done = true;
           },
@@ -103,6 +106,19 @@ void main() {
     await _tap(tester, 'Annulla');
     expect(run.done, isTrue);
     expect(run.result, isNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a note is never cut, even with a large font', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const note = 'I 50 brani di adesso, una copia che non cambia più.';
+    final (h, _) = await _open(tester, initial: 'Pomeriggio, 15 dic', note: note);
+    expect(tester.renderObject<RenderParagraph>(find.text(note)).didExceedMaxLines, isFalse);
+    expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });
 }
