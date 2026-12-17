@@ -46,7 +46,7 @@ Facoltativo sul Redmi (`.claude/pilot.md` § Telefoni, volume 0): aprire la Dayl
 
 ## Note di deviazione
 - 231.1: bacino = primi 150 brani (3 × 50); peso = radice quadrata di (ascolti + 1); riscoperta = brani ascoltati almeno una volta e fermi da più di 60 giorni.
-- 231.2: la penalità dipende da quanto è recente la daylist (0,02 · 0,1 · 0,3 · 0,55 · 0,8 sulle ultime 5): un fattore unico si satura quando ogni brano del bacino è in una delle 5. `DaylistStore.clear()` cancella tutto (lo usa Memoria); `clear(keepRecent: true)` lascia lo storico per «Rigenera».
+- 231.2: la penalità dipende da quanto è recente la daylist (0,002 · 0,1 · 0,3 · 0,55 · 0,8 sulle ultime 5): un fattore unico si satura quando ogni brano del bacino è in una delle 5. `DaylistStore.clear()` cancella tutto (lo usa Memoria); `clear(keepRecent: true)` lascia lo storico per `regenerate()`, che però nessuna schermata chiama (già prima di questa fase).
 - 231.2, in più: una daylist non salvata (senza rete) usa un seme ricavato dalla fine della fascia, così resta la stessa a ogni avvio (D-1076).
-- 231.4, misure su 10 semi (massimo): due daylist di fila 8,6%; dopo un ascolto in più di ogni brano 8,6%; catena di 8 daylist 20%. Soglia 30%.
+- 231.4, misure su 10 semi (massimo): due daylist di fila 0%, anche dopo un ascolto in più di ogni brano; catena di 8 daylist 6%; catena con 90 brani e tutti i 50 posti propri 22% (il minimo possibile è 20%; sul Redmi, prima di rafforzare la penalità sull'ultima daylist, 32-46%). Soglia 30%.
 - 231.5: l'azione sta in `lib/providers/daylist_save_provider.dart` e non in `DaylistActions`; il nome è fascia e data come nel mockup, senza i generi di `daylistName`; i brani eliminati nel frattempo si saltano.
