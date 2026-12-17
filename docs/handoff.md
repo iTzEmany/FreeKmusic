@@ -17,8 +17,8 @@ Aggiornato: 2026-12-16 · Stato: **piano aperto**, refactor «giro-dicembre» (f
 - [ ] Rileggere `README.md`, `CLAUDE.md` e `.claude/pilot.md` (istruzioni dei prossimi agenti).
 - [ ] Protezione di `master` e segreti dalle impostazioni del repo se serve un cambio (`UPDATE_SIGNING_KEY` esiste, D-900). Patch Gradle 9 di `metadata_god`: proporla all'upstream, se vuoi.
 
-**Job notturno «Live sources»** (rosso dall'11/12; PR #364 ha corretto artista degli album YouTube Music e harness dell'import)
-- [ ] Resta rosso solo per cause esterne: YouTube blocca come bot gli IP dei runner GitHub (download_formats, import_e2e, innertube ISRC), radio_browser offline dal runner. Scegliere: test YouTube solo sul PC di casa (escluderli dal notturno) oppure cookie di yt-dlp come secret del repo.
+**Test dal vivo**
+- [ ] I test di YouTube non girano più di notte: lanciarli sul PC prima di un rilascio (comando in [`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md), «Test live»).
 - [ ] Cancellare 9 download di prova finiti il 16/12 nella cartella vera `~/Music/FreeKmusic` (Lucio Corsi «Sigarette» (2)-(4), Bob Dylan «Blowin' in the Wind» (3)-(5), Michael Jackson «Rockin' Robin» (3)-(5)): `ls -l --time-style=+%F ~/Music/FreeKmusic | grep 2026-12-16`.
 
 **Misure non chiuse** (`misure.md`, «Misure finali»)

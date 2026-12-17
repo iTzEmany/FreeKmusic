@@ -46,7 +46,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 | `ci.yml` | Push su `master`, tag `v*`, PR, avvio a mano | Job `check`, `test-windows`, `build-*`, `integration-linux`, `build-apple`. `integration-linux` (non bloccante, D-733): `integration_test/desktop_flow_test.dart` sull'app Linux vera sotto Xvfb (barra laterale, scansione, play, tasto destro, selezione, scorciatoie, ridimensionamento); saltato sulle PR di sola documentazione; resta fuori dai check obbligatori di `master` finché non ha due settimane verdi. |
 | `release.yml` | Tag `v*` o avvio a mano | Pacchetti per ogni piattaforma e pubblicazione. |
 | `deps.yml` | Settimanale | Rapporto sulle dipendenze (job `report`) e controllo dei fork (job `forks`, apre l'issue «fork da riallineare»). |
-| notturno (test live) | Pianificato | `flutter test` su `test/live/*` (senza `curiosity_survey`). |
+| notturno (test live) | Pianificato | `flutter test` sui test di `test/live/` che non chiamano YouTube. |
 
 ### Fork in `third_party/` (fase 195)
 
@@ -89,7 +89,7 @@ Ogni fork ha un `MODIFICHE.md` con la riga `Base: \`<pacchetto>\` <versione>`, l
 
 ### Test live
 
-I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LIVE=1`. Il workflow notturno li esegue con un `yt-dlp` fissato e verificato e scrive il riassunto con `scripts/live_summary.py`. Lo step dei test ha `continue-on-error` solo per produrre sempre riassunto e log; un passo finale fa fallire l'esecuzione se i test live sono rossi (F-511, D-876). Un rosso notturno non blocca nessuna PR; può dipendere dagli IP dei runner, da controllare dal PC di casa.
+I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LIVE=1`. Il workflow notturno esegue solo quelli che non chiamano YouTube (elenco in `nightly.yml`: Deezer, iTunes e LRCLIB, Radio Browser, broker della Jam, rilasci di yt-dlp) e scrive il riassunto con `scripts/live_summary.py`. Quelli di YouTube girano solo sul PC di casa, a mano, perché YouTube blocca gli IP dei runner (D-1075): `CODECORE_LIVE=1 YTDLP=$(command -v yt-dlp) flutter test --concurrency=1 $(ls test/live/*_test.dart | grep -v -e curiosity_survey -e gapless)`; vanno lanciati prima di un rilascio e quando la ricerca o i download online si comportano male. Lo step dei test ha `continue-on-error` solo per produrre sempre riassunto e log; un passo finale fa fallire l'esecuzione se i test live sono rossi (F-511, D-876). Un rosso notturno non blocca nessuna PR.
 
 ### `ci.yml`
 
