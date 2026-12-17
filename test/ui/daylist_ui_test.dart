@@ -1,8 +1,10 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/daylist_providers.dart';
+import 'package:codecore/providers/daylist_save_provider.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show ShuffleMode;
 import 'package:codecore/providers/list_shuffle_providers.dart' show listShuffleProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
@@ -38,6 +40,11 @@ class _FakeActions implements DaylistActions {
   Future<void> play({int? startIndex}) async => calls.add(startIndex);
   @override
   Future<void> regenerate() async {}
+}
+
+class _FailingSave implements DaylistSave {
+  @override
+  Future<Playlist?> save(DaylistState d, String name) async => null;
 }
 
 class _FakeSuggest implements SuggestionActions {
@@ -77,8 +84,9 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     Widget child,
-    DaylistState? Function(List<Track>) state,
-  ) async {
+    DaylistState? Function(List<Track>) state, {
+    List<Override> extra = const [],
+  }) async {
     tester.view.physicalSize = const Size(600, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -94,6 +102,7 @@ void main() {
         daylistActionsProvider.overrideWithValue(actions),
         suggestionActionsProvider.overrideWithValue(suggest),
         daylistClockProvider.overrideWithValue(() => DateTime(2026, 12, 15, 16)),
+        ...extra,
       ],
     );
     await tester.pump();
@@ -356,6 +365,28 @@ void main() {
       final saved = (await tester.runAsync(() => h.db.select(h.db.playlists).get()))!;
       expect(saved, isEmpty);
       expect(find.textContaining('creata'), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a failed save shows the error and no playlist message', (tester) async {
+      await pump(
+        tester,
+        const DaylistScreen(),
+        _state,
+        extra: [daylistSaveProvider.overrideWithValue(_FailingSave())],
+      );
+      await openDialog(tester);
+      await tester.tap(find.text('Salva'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Impossibile salvare la playlist. Riprova.'), findsOneWidget);
+      expect(find.textContaining('creata'), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('no ⋮ when the daylist has too few songs', (tester) async {
+      await pump(tester, const DaylistScreen(), (_) => _state(const [], tooFew: true));
+      expect(find.byKey(const ValueKey('daylist-more')), findsNothing);
       await h.dispose(tester);
     });
 

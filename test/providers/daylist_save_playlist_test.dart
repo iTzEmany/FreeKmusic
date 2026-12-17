@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:codecore/core/daylist/daylist_slots.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/providers/daylist_providers.dart';
 import 'package:codecore/providers/daylist_save_provider.dart';
 import 'package:codecore/providers/database_providers.dart';
@@ -28,6 +29,12 @@ YtResult _yt(String id) => YtResult(
 );
 
 SuggestionCandidate _sug(String id) => SuggestionCandidate(_yt(id), 's', RadioKind.song);
+
+class _Failing extends PlaylistRepository {
+  _Failing(super.db);
+  @override
+  Future<int> createWithStreams(String base, List<int> trackIds) => throw StateError('boom');
+}
 
 void main() {
   late AppDatabase db;
@@ -105,6 +112,26 @@ void main() {
     expect(b.name, 'Mix (2)');
     final streams = (await db.select(db.tracks).get()).where((t) => t.kind == 2);
     expect(streams, hasLength(1));
+  });
+
+  test('a deleted own song is skipped, the rest is saved', () async {
+    final gone = own[0];
+    await (db.delete(db.tracks)..where((t) => t.id.equals(gone.id))).go();
+    final d = state([DaylistItem.own(gone), DaylistItem.suggested(_sug('s1')), DaylistItem.own(own[1])]);
+    final pl = await c.read(daylistSaveProvider).save(d, 'Mix');
+    expect(await ids(pl!.id), [await idOf('s1'), own[1].id]);
+  });
+
+  test('a failing repository gives null, nothing is saved', () async {
+    final failing = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      dislikeStoreProvider.overrideWithValue(dislikes),
+      playlistRepositoryProvider.overrideWithValue(_Failing(db)),
+    ]);
+    addTearDown(failing.dispose);
+    final pl = await failing.read(daylistSaveProvider).save(state([DaylistItem.own(own[0])]), 'Mix');
+    expect(pl, isNull);
+    expect(await db.select(db.playlists).get(), isEmpty);
   });
 
   test('nothing left to save makes no playlist', () async {

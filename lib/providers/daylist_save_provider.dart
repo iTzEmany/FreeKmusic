@@ -20,10 +20,22 @@ class DaylistSave {
       final store = _ref.read(dislikeStoreProvider);
       await store.load();
       final streams = _ref.read(streamRowRepositoryProvider);
+      final items = withoutBlocked(d, store).result.items;
+      // An own song deleted since the daylist was made would break the foreign key: it is skipped.
+      final alive = {
+        for (final t in await _ref.read(trackRepositoryProvider).getByIdsLight([
+          for (final i in items) ?i.track?.id,
+        ]))
+          t.id,
+      };
       final ids = <int>[];
-      for (final i in withoutBlocked(d, store).result.items) {
+      for (final i in items) {
         final s = i.suggestion;
-        ids.add(s == null ? i.track!.id : await streams.ensureStreamRow(s.result));
+        if (s != null) {
+          ids.add(await streams.ensureStreamRow(s.result));
+        } else if (alive.contains(i.track!.id)) {
+          ids.add(i.track!.id);
+        }
       }
       if (ids.isEmpty) return null;
       final id = await _ref.read(playlistRepositoryProvider).createWithStreams(name, ids);

@@ -226,6 +226,7 @@ class DaylistScreen extends ConsumerWidget {
     final nav = Navigator.of(context);
     final date = DateFormat.MMMd(Localizations.localeOf(context).toString())
         .format(ref.read(daylistClockProvider)());
+    final save = ref.read(daylistSaveProvider);
     final name = await promptName(
       context,
       title: l.daylistSaveAsPlaylist,
@@ -234,7 +235,7 @@ class DaylistScreen extends ConsumerWidget {
       note: l.daylistSaveNote(d.result.items.length),
     );
     if (name == null) return;
-    final playlist = await ref.read(daylistSaveProvider).save(d, name);
+    final playlist = await save.save(d, name);
     if (playlist == null) {
       showMsgOn(messenger, l.daylistSaveFailed);
       return;
