@@ -10,6 +10,7 @@ Future<String?> promptName(
   required String confirmLabel,
   String initial = '',
   String? hint,
+  String? note,
   int maxLength = 60,
 }) => showDialog<String>(
   context: context,
@@ -18,6 +19,7 @@ Future<String?> promptName(
     confirmLabel: confirmLabel,
     initial: initial,
     hint: hint,
+    note: note,
     maxLength: maxLength,
   ),
 );
@@ -28,11 +30,12 @@ class _NameDialog extends StatefulWidget {
     required this.confirmLabel,
     required this.initial,
     required this.hint,
+    required this.note,
     required this.maxLength,
   });
 
   final String title, confirmLabel, initial;
-  final String? hint;
+  final String? hint, note;
   final int maxLength;
 
   @override
@@ -61,7 +64,7 @@ class _NameDialogState extends State<_NameDialog> {
       autofocus: true,
       maxLength: widget.maxLength,
       textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(hintText: widget.hint),
+      decoration: InputDecoration(hintText: widget.hint, helperText: widget.note, helperMaxLines: 3),
       onSubmitted: (_) => _submit(),
     ),
     actions: [

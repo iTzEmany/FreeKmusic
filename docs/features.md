@@ -214,7 +214,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-158 | Righe «Riprendi» | `lib/ui/screens/home/resume_rows.dart` | Riprendi coda, episodio, radio, playlist, Daylist | anello ba68cd70 2026-10-22 |  |
 | FE-159 | Blocchi della Home | `lib/ui/screens/home/home_blocks.dart` | Aggiunti di recente, Casuale su tutto, Preferiti, Playlist, Radio, Nuove uscite | anello ba68cd70 2026-10-22 |  |
 | FE-160 | Righe basse (riscopri, anni fa, più ascoltati, il tuo mese) | `lib/ui/screens/home/home_bottom_rows.dart` | Suggerimenti dalle statistiche | anello ba68cd70 2026-10-22 |  |
-| FE-161 | Daylist | `lib/ui/screens/daylist/daylist_screen.dart:39 (DaylistScreen)` | Mix che cambia con la fascia oraria e l'umore | D-433 · 104 d133f496 2026-11-09 | daylistSlots, daylistMoodTable |
+| FE-161 | Daylist | `lib/ui/screens/daylist/daylist_screen.dart:39 (DaylistScreen)` | Mix che cambia con la fascia oraria e l’umore; dal menu ⋮ si salva come playlist (copia fissa dei brani di adesso) | D-433 · 104 d133f496 2026-11-09 | daylistSlots, daylistMoodTable |
 | FE-162 | Carta della Daylist | `lib/ui/screens/daylist/daylist_card.dart` | Anteprima nella Home e nelle liste di ripresa | D-433 · 104 d133f496 2026-11-09 |  |
 | FE-163 | Impostazioni Daylist (fasce, preferisci/evita) | `lib/ui/screens/settings/daylist_settings.dart` | Fasce orarie, generi da preferire o evitare, quota; gruppo dentro Impostazioni > Online e download (non più una voce dell'indice) | D-433, D-439 · 104 d133f496 2026-11-09 | daylistSlots |
 | FE-164 | Tabella degli umori | `lib/ui/screens/settings/daylist_settings.dart:165 (DaylistMoodTableScreen)` | Cambia il legame fra genere e umore | D-440 · 104 d133f496 2026-11-09 | daylistMoodTable |

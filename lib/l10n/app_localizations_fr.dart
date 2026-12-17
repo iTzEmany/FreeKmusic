@@ -9992,4 +9992,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get smartNoFilterShort => 'Aucun filtre';
+
+  @override
+  String get daylistSaveAsPlaylist => 'Enregistrer comme playlist';
+
+  @override
+  String daylistSaveNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les $count titres actuels, une copie qui ne changera plus.',
+      one: 'Le titre actuel, une copie qui ne changera plus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistSaved(String name) {
+    return 'Playlist « $name » créée';
+  }
+
+  @override
+  String get daylistSavedOpen => 'Ouvrir';
+
+  @override
+  String get daylistSaveFailed =>
+      'Impossible d’enregistrer la playlist. Réessayez.';
 }

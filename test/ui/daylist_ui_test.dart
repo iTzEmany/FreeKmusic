@@ -15,12 +15,14 @@ import 'package:codecore/ui/screens/daylist/daylist_labels.dart'
     show genreDisplay;
 import 'package:codecore/ui/screens/daylist/daylist_card.dart';
 import 'package:codecore/ui/screens/daylist/daylist_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart' show PlaylistDetailScreen;
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/widgets/track_row.dart' show SwipeToQueue;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 /// A daylist state that never touches the database.
 class _FakeDaylist extends DaylistNotifier {
@@ -91,6 +93,7 @@ void main() {
         daylistProvider.overrideWith(() => _FakeDaylist(state(rows))),
         daylistActionsProvider.overrideWithValue(actions),
         suggestionActionsProvider.overrideWithValue(suggest),
+        daylistClockProvider.overrideWithValue(() => DateTime(2026, 12, 15, 16)),
       ],
     );
     await tester.pump();
@@ -316,6 +319,50 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
+      await h.dispose(tester);
+    });
+  });
+
+  group('save as playlist', () {
+    Future<void> openDialog(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('daylist-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salva come playlist'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('menu, prefilled name and note, then a message that opens the playlist', (tester) async {
+      await pump(tester, const DaylistScreen(), _state);
+      await openDialog(tester);
+      expect(find.widgetWithText(TextField, 'Tarda sera, 15 dic'), findsOneWidget);
+      expect(find.textContaining('una copia che non cambia più'), findsOneWidget);
+      await tester.tap(find.text('Salva'));
+      await pumpUntil(tester, () => find.text('Playlist «Tarda sera, 15 dic» creata').evaluate().isNotEmpty);
+      expect(find.text('Playlist «Tarda sera, 15 dic» creata'), findsOneWidget);
+      final saved = (await tester.runAsync(() => h.db.select(h.db.playlists).get()))!;
+      expect(saved.map((p) => p.name), ['Tarda sera, 15 dic']);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Apri'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaylistDetailScreen), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('cancel creates nothing', (tester) async {
+      await pump(tester, const DaylistScreen(), _state);
+      await openDialog(tester);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+      final saved = (await tester.runAsync(() => h.db.select(h.db.playlists).get()))!;
+      expect(saved, isEmpty);
+      expect(find.textContaining('creata'), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('no ⋮ without a daylist', (tester) async {
+      await pump(tester, const DaylistScreen(), (_) => null);
+      expect(find.byKey(const ValueKey('daylist-more')), findsNothing);
+      expect(find.byTooltip('Impostazioni daylist'), findsOneWidget);
       await h.dispose(tester);
     });
   });

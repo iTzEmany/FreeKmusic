@@ -15297,6 +15297,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun filtro'**
   String get smartNoFilterShort;
+
+  /// No description provided for @daylistSaveAsPlaylist.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva come playlist'**
+  String get daylistSaveAsPlaylist;
+
+  /// No description provided for @daylistSaveNote.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Il brano di adesso, una copia che non cambia più.} other{I {count} brani di adesso, una copia che non cambia più.}}'**
+  String daylistSaveNote(int count);
+
+  /// No description provided for @daylistSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Playlist «{name}» creata'**
+  String daylistSaved(String name);
+
+  /// No description provided for @daylistSavedOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri'**
+  String get daylistSavedOpen;
+
+  /// No description provided for @daylistSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile salvare la playlist. Riprova.'**
+  String get daylistSaveFailed;
 }
 
 class _AppLocalizationsDelegate
