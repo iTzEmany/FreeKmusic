@@ -15327,6 +15327,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impossibile salvare la playlist. Riprova.'**
   String get daylistSaveFailed;
+
+  /// No description provided for @daylistRegenerate.
+  ///
+  /// In it, this message translates to:
+  /// **'Rigenera'**
+  String get daylistRegenerate;
 }
 
 class _AppLocalizationsDelegate

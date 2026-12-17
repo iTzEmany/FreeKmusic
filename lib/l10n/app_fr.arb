@@ -5179,5 +5179,6 @@
     }
   },
   "daylistSavedOpen": "Ouvrir",
-  "daylistSaveFailed": "Impossible d’enregistrer la playlist. Réessayez."
+  "daylistSaveFailed": "Impossible d’enregistrer la playlist. Réessayez.",
+  "daylistRegenerate": "Régénérer"
 }

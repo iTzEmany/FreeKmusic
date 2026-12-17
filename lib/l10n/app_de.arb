@@ -4986,5 +4986,6 @@
     }
   },
   "daylistSavedOpen": "Öffnen",
-  "daylistSaveFailed": "Die Playlist konnte nicht gespeichert werden. Versuche es erneut."
+  "daylistSaveFailed": "Die Playlist konnte nicht gespeichert werden. Versuche es erneut.",
+  "daylistRegenerate": "Neu erstellen"
 }

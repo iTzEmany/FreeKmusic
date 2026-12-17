@@ -36,10 +36,11 @@ class _FakeDaylist extends DaylistNotifier {
 
 class _FakeActions implements DaylistActions {
   final calls = <int?>[];
+  var regenerated = 0;
   @override
   Future<void> play({int? startIndex}) async => calls.add(startIndex);
   @override
-  Future<void> regenerate() async {}
+  Future<void> regenerate() async => regenerated++;
 }
 
 class _FailingSave implements DaylistSave {
@@ -330,6 +331,16 @@ void main() {
       expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
       await h.dispose(tester);
     });
+  });
+
+  testWidgets('menu «Rigenera» calls regenerate once', (tester) async {
+    await pump(tester, const DaylistScreen(), _state);
+    await tester.tap(find.byKey(const ValueKey('daylist-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rigenera'));
+    await tester.pumpAndSettle();
+    expect(actions.regenerated, 1);
+    await h.dispose(tester);
   });
 
   group('save as playlist', () {

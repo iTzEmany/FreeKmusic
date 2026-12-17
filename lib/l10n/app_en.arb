@@ -4986,5 +4986,7 @@
     }
   },
   "daylistSavedOpen": "Open",
-  "daylistSaveFailed": "Could not save the playlist. Try again."
+  "daylistSaveFailed": "Could not save the playlist. Try again.",
+  "daylistRegenerate": "Regenerate",
+  "@daylistRegenerate": {"description": "Daylist menu entry: draws a fresh mix for the current slot."}
 }

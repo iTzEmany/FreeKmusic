@@ -9977,4 +9977,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get daylistSaveFailed =>
       'No se pudo guardar la lista. Inténtalo de nuevo.';
+
+  @override
+  String get daylistRegenerate => 'Regenerar';
 }

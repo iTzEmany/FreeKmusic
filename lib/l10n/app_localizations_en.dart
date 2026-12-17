@@ -9911,4 +9911,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistSaveFailed => 'Could not save the playlist. Try again.';
+
+  @override
+  String get daylistRegenerate => 'Regenerate';
 }
