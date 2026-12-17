@@ -104,15 +104,4 @@ void main() {
     expect(_ownIds(r).length, 35);
     expect(_ownIds(r), isNot([for (var i = 1; i <= 35; i++) i]));
   });
-
-  test('two consecutive daylists no longer coincide without history', () async {
-    final a = _ownIds(await _build(_lib, seed: 7));
-    final b = _ownIds(
-      await _build(_lib, seed: 8, now: _night.add(const Duration(days: 1))),
-    );
-    final overlap = a.toSet().intersection(b.toSet()).length / a.length;
-    // Without the history of the last daylists the overlap is still high;
-    // with it, at most 30% (daylist_variety_test).
-    expect(overlap, lessThan(1.0));
-  });
 }

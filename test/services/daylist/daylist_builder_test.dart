@@ -336,7 +336,7 @@ void main() {
     ];
     final r = await builder.build(inputs(l, suggest: fake()));
     expect(r.items.length, 50); // 35 own + 15 suggested
-    expect(seedsSeen.first.first.id, 40);
+    expect(seedsSeen.first.every((t) => t.id > 20), isTrue); // the 20 most played
     expect([for (final i in r.items) i.track?.id], isNot(contains(99)));
   });
 
@@ -573,6 +573,84 @@ void main() {
         fresh += plain.where(last.contains).length;
       }
       expect(back, lessThan(fresh));
+    });
+
+    test('a title|artist of an idle copy and a library copy is listed once, for every seed', () async {
+      final twin = [
+        for (var i = 1; i <= 40; i++)
+          track(i, 'jazz', artist: 'A$i').copyWith(playCount: 5, lastPlayedAt: Value(recentMs)),
+        track(100, 'jazz', artist: 'A1').copyWith(title: 'Song 1', playCount: 5, lastPlayedAt: Value(ago)),
+      ];
+      for (var seed = 1; seed <= 30; seed++) {
+        final r = await builder.build(inputs(twin, seed: seed));
+        final keys = [for (final id in own(r)) twin.firstWhere((t) => t.id == id)].map((t) => '${t.title}|${t.artist}');
+        expect(keys.toSet().length, keys.length, reason: 'seed $seed');
+      }
+    });
+
+    test('exactly 5 idle songs in the first 35 own songs (15%)', () async {
+      for (var seed = 1; seed <= 5; seed++) {
+        final r = await run(seed, tracks: withIdle(idle: true), plays: slotPlays);
+        expect(own(r).take(35).where((id) => id > 90).length, 5, reason: 'seed $seed');
+      }
+    });
+
+    test('never played, or played without a known last listen, is not a rediscovery', () async {
+      final odd = [
+        for (final t in lib)
+          t.id <= 90 ? t : t.copyWith(playCount: t.id <= 95 ? 0 : 1, lastPlayedAt: Value(t.id <= 95 ? ago : null)),
+      ];
+      final r = await run(5, tracks: odd, plays: slotPlays);
+      // 91..100 are not in the slot history and not rediscoveries: no better than any other song.
+      expect(idleIn(r), lessThan(4));
+    });
+
+    test('the penalty grows with the age of the set: tiers for 3 to 5 sets, and more than 5', () async {
+      Future<List<int>> counts(List<Set<int>> sets) async {
+        final c = List.filled(sets.length + 1, 0);
+        for (var seed = 1; seed <= 40; seed++) {
+          final r = await run(seed, recent: sets);
+          for (final id in own(r)) {
+            final g = sets.indexWhere((s) => s.contains(id));
+            c[g < 0 ? sets.length : g]++;
+          }
+        }
+        return c;
+      }
+      Set<int> block(int n) => {for (var i = n * 10 + 1; i <= n * 10 + 10; i++) i};
+      final five = await counts([for (var n = 0; n < 5; n++) block(n)]);
+      expect(five[0], lessThan(five[1]));
+      expect(five[1], lessThan(five[2]));
+      expect(five[2], lessThan(five[4]));
+      expect(five[4], lessThan(five[5]));
+      final three = await counts([for (var n = 0; n < 3; n++) block(n)]);
+      expect(three[0], lessThan(three[1]));
+      expect(three[1], lessThan(three[2]));
+      // a 6th and 7th set weigh as the oldest tier (clamped), not less than the newest
+      final seven = await counts([for (var n = 0; n < 7; n++) block(n)]);
+      expect(seven[0], lessThan(seven[6]));
+      expect(seven[6], lessThan(seven[7]));
+    });
+
+    test('a play or a new song leaves the unsaved daylist nearly the same', () async {
+      final lib2 = [...lib, track(500, 'jazz')];
+      final plays2 = [...played, ...playsOf([50, 51, 52, 500])];
+      final overlaps = <double>[];
+      for (var seed = 1; seed <= 10; seed++) {
+        List<int> top(List<Track> l, List<DaylistPlay> pl) => [
+          for (final t in DaylistBuilder.plan(
+            config: DaylistConfig.defaults(),
+            moods: MoodTable.defaults(),
+            now: night,
+            random: Random(seed),
+            library: l,
+            plays: pl,
+          ).candidates.take(35)) t.id,
+        ];
+        final a = top(lib, played), b = top(lib2, plays2);
+        overlaps.add(a.toSet().intersection(b.toSet()).length / 35);
+      }
+      expect(overlaps.reduce(min), greaterThanOrEqualTo(0.9)); // measured min 0.97 over 10 seeds
     });
   });
 }

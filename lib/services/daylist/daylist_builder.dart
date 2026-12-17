@@ -271,7 +271,13 @@ class DaylistBuilder {
         inSlot[p.trackId] = (inSlot[p.trackId] ?? 0) + 1;
       }
     }
-    final noise = {for (final t in ok) t.id: random.nextDouble()};
+    // Every random key depends only on the seed and the track id (not on how
+    // many songs or plays came before), so a play or a new song does not
+    // reshuffle the whole daylist (D-474, unsaved daylists).
+    final salt = random.nextInt(1 << 30);
+    double unit(int id, int purpose) =>
+        Random((salt * 31 + purpose) * 1000003 + id).nextDouble();
+    final noise = {for (final t in ok) t.id: unit(t.id, 0)};
     int rank(Track a, Track b, int Function(Track) score) {
       final c = score(b).compareTo(score(a));
       return c != 0 ? c : noise[a.id]!.compareTo(noise[b.id]!);
@@ -285,11 +291,10 @@ class DaylistBuilder {
     final overall = [...ok]..sort((a, b) => rank(a, b, (t) => t.playCount));
 
     // Seeds: drawn among the most played here (without history, anywhere).
-    final seeds = (hasHistory ? played : overall)
-        .take(_seedPool)
-        .toList()
-      ..shuffle(random);
-    seeds.removeRange(min(_seedCount, seeds.length), seeds.length);
+    final seeds = ((hasHistory ? played : overall).take(_seedPool).toList()
+          ..sort((a, b) => unit(a.id, 1).compareTo(unit(b.id, 1))))
+        .take(_seedCount)
+        .toList();
 
     // Own songs: played here, then the seeds' artists and genres; without
     // history, everything the slot's taste allows.
@@ -314,7 +319,7 @@ class DaylistBuilder {
     List<Track> draw(List<Track> pool, double Function(Track) weight) {
       final key = {
         for (final t in pool)
-          t.id: pow(1 - random.nextDouble(), 1 / weight(t)).toDouble(),
+          t.id: pow(1 - unit(t.id, 2), 1 / weight(t)).toDouble(),
       };
       return [...pool]..sort((a, b) => key[b.id]!.compareTo(key[a.id]!));
     }
@@ -328,21 +333,21 @@ class DaylistBuilder {
         if (t.playCount > 0 && (t.lastPlayedAt ?? cutoff) < cutoff) t,
     ], (t) => penalty(t.id));
     final idleIds = {for (final t in idle) t.id};
+    double weight(Track t) =>
+        sqrt((hasHistory ? inSlot[t.id] ?? 0 : t.playCount) + 1) *
+        penalty(t.id);
     final base = [
-      for (final t in _distinct(hasHistory ? [...played, ...related] : overall))
+      for (final t in hasHistory ? [...played, ...related] : overall)
         if (!idleIds.contains(t.id)) t,
     ];
     final poolSize = _poolFactor * size;
     final drawn = [
-      ...draw(
-        base.take(poolSize).toList(),
-        (t) =>
-            sqrt((hasHistory ? inSlot[t.id] ?? 0 : t.playCount) + 1) *
-            penalty(t.id),
-      ),
+      ...draw(base.take(poolSize).toList(), weight),
       ...base.skip(poolSize),
     ];
-    final candidates = _withRediscovery(drawn, _distinct(idle));
+    // One list for the whole daylist: a title|artist twice (idle copy and
+    // base copy) keeps only its first place.
+    final candidates = _distinct(_withRediscovery(drawn, idle));
     return DaylistPlan._(
       slotIndex: slotIndex,
       slot: slot,
@@ -350,7 +355,7 @@ class DaylistBuilder {
       off: false,
       seeds: seeds,
       candidates: candidates,
-      extra: _distinct(overall),
+      extra: _distinct(draw(overall, weight)),
       genreOf: genreOf,
       artistGenres: artistGenres,
       libraryKeys: libraryKeys,

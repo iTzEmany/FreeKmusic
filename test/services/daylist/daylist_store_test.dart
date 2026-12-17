@@ -162,6 +162,7 @@ void main() {
         );
       }
       final r = await store.recent();
+      expect((jsonDecode(await file().readAsString()) as Map)['recent'], hasLength(DaylistStore.recentKept));
       expect(r, hasLength(DaylistStore.recentKept));
       expect([for (final s in r) s.first ~/ 100], [6, 5, 4, 3, 2]);
     });
