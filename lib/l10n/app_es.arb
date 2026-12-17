@@ -4967,5 +4967,24 @@
   "settingsNotSaved": "No se pueden guardar los ajustes: los últimos cambios pueden perderse al reiniciar",
   "podcastErrOffline": "No se puede conectar: revisa la conexión a internet.",
   "logMixDiffers": "Mezcla o versión distinta: revisa antes de aceptar.",
-  "smartNoFilterShort": "Sin filtros"
+  "smartNoFilterShort": "Sin filtros",
+  "daylistSaveAsPlaylist": "Guardar como lista",
+  "daylistSaveNote": "{count, plural, one{La canción actual, una copia que ya no cambia.} other{Las {count} canciones actuales, una copia que ya no cambia.}}",
+  "@daylistSaveNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistSaved": "Lista «{name}» creada",
+  "@daylistSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSavedOpen": "Abrir",
+  "daylistSaveFailed": "No se pudo guardar la lista. Inténtalo de nuevo."
 }

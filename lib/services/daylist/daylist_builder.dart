@@ -40,6 +40,7 @@ class DaylistInputs {
     this.suggest,
     this.genresOfSuggestion,
     this.genresOf,
+    this.recent = const [],
   });
 
   final DaylistConfig config;
@@ -57,6 +58,9 @@ class DaylistInputs {
   /// Genres per library track id (track_genres); a track missing here or with
   /// an empty list uses its `genre` tag.
   final Map<int, List<String>>? genresOf;
+
+  /// Own track ids of the last daylists, newest first (DaylistStore.recent).
+  final List<Set<int>> recent;
 }
 
 /// One row of the daylist: a library track or a suggested song.
@@ -138,6 +142,27 @@ class DaylistBuilder {
   static const size = 50;
   static const minTracks = 15;
   static const _seedCount = 5;
+
+  /// Seeds are drawn among this many top songs, so the radio is not always
+  /// asked for the same five.
+  static const _seedPool = 20;
+
+  /// The draw looks at the first `_poolFactor * size` ranked songs; the rest
+  /// only fills in when the pool is not enough.
+  static const _poolFactor = 3;
+
+  /// Share of the own songs that are «rediscoveries» (liked once, idle now).
+  static const _rediscoveryPercent = 15;
+
+  /// A song idle for this long (60 days: about two months) can be rediscovered.
+  static const _rediscoveryIdleDays = 60;
+
+  /// Weight factor of a song of the last daylists, by the age of the newest
+  /// set holding it (0 = the previous daylist). Strongest on the newest; a flat
+  /// factor would saturate once every pool song sits in some kept set.
+  /// The first step is steep so that a small library (90 songs, 50 own) still
+  /// reuses little more than it must.
+  static const _recentPenalty = [0.002, 0.1, 0.3, 0.55, 0.8];
   static const _minGenres = 3;
   static const _maxNameGenres = 3;
 
@@ -159,6 +184,7 @@ class DaylistBuilder {
       library: inp.library,
       plays: inp.plays,
       genresOf: inp.genresOf,
+      recent: inp.recent,
     ),
     suggest: inp.suggest,
     genresOfSuggestion: inp.genresOfSuggestion,
@@ -174,6 +200,7 @@ class DaylistBuilder {
     required List<Track> library,
     required List<DaylistPlay> plays,
     Map<int, List<String>>? genresOf,
+    List<Set<int>> recent = const [],
   }) => Isolate.run(
     () => plan(
       config: config,
@@ -183,6 +210,7 @@ class DaylistBuilder {
       library: library,
       plays: plays,
       genresOf: genresOf,
+      recent: recent,
     ),
   );
 
@@ -195,6 +223,7 @@ class DaylistBuilder {
     required List<Track> library,
     required List<DaylistPlay> plays,
     Map<int, List<String>>? genresOf,
+    List<Set<int>> recent = const [],
   }) {
     final slotIndex = config.slotAt(now);
     final slot = config.slots[slotIndex];
@@ -244,7 +273,13 @@ class DaylistBuilder {
         inSlot[p.trackId] = (inSlot[p.trackId] ?? 0) + 1;
       }
     }
-    final noise = {for (final t in ok) t.id: random.nextDouble()};
+    // Every random key depends only on the seed and the track id (not on how
+    // many songs or plays came before), so a play or a new song does not
+    // reshuffle the whole daylist (D-474, unsaved daylists).
+    final salt = random.nextInt(1 << 30);
+    double unit(int id, int purpose) =>
+        Random((salt * 31 + purpose) * 1000003 + id).nextDouble();
+    final noise = {for (final t in ok) t.id: unit(t.id, 0)};
     int rank(Track a, Track b, int Function(Track) score) {
       final c = score(b).compareTo(score(a));
       return c != 0 ? c : noise[a.id]!.compareTo(noise[b.id]!);
@@ -257,8 +292,11 @@ class DaylistBuilder {
     final hasHistory = played.isNotEmpty;
     final overall = [...ok]..sort((a, b) => rank(a, b, (t) => t.playCount));
 
-    // Seeds: the most played here; without history, the most played anywhere.
-    final seeds = (hasHistory ? played : overall).take(_seedCount).toList();
+    // Seeds: drawn among the most played here (without history, anywhere).
+    final seeds = ((hasHistory ? played : overall).take(_seedPool).toList()
+          ..sort((a, b) => unit(a.id, 1).compareTo(unit(b.id, 1))))
+        .take(_seedCount)
+        .toList();
 
     // Own songs: played here, then the seeds' artists and genres; without
     // history, everything the slot's taste allows.
@@ -272,19 +310,76 @@ class DaylistBuilder {
                 genreOf[t.id]!.any(seedGenres.contains)))
           t,
     ];
+
+    // Weighted draw without replacement (key u^(1/w), as a
+    // logarithm because it underflows with small weights; biggest first). sqrt of
+    // the plays: the favourites stay likely but do not crowd out the rest.
+    double penalty(int id) {
+      final age = recent.indexWhere((s) => s.contains(id));
+      return age < 0 ? 1 : _recentPenalty[min(age, _recentPenalty.length - 1)];
+    }
+
+    List<Track> draw(List<Track> pool, double Function(Track) weight) {
+      final key = {
+        for (final t in pool)
+          t.id: log(1 - unit(t.id, 2)) / weight(t),
+      };
+      return [...pool]..sort((a, b) => key[b.id]!.compareTo(key[a.id]!));
+    }
+
+    // Rediscovery: songs of the slot's taste, played once but idle for a while.
+    final cutoff = now
+        .subtract(const Duration(days: _rediscoveryIdleDays))
+        .millisecondsSinceEpoch;
+    final idle = draw([
+      for (final t in overall)
+        if (t.playCount > 0 && (t.lastPlayedAt ?? cutoff) < cutoff) t,
+    ], (t) => penalty(t.id));
+    final idleIds = {for (final t in idle) t.id};
+    double weight(Track t) =>
+        sqrt((hasHistory ? inSlot[t.id] ?? 0 : t.playCount) + 1) *
+        penalty(t.id);
+    final base = [
+      for (final t in hasHistory ? [...played, ...related] : overall)
+        if (!idleIds.contains(t.id)) t,
+    ];
+    final poolSize = _poolFactor * size;
+    final drawn = [
+      ...draw(base.take(poolSize).toList(), weight),
+      ...base.skip(poolSize),
+    ];
+    // One list for the whole daylist: a title|artist twice (idle copy and
+    // base copy) keeps only its first place.
+    final candidates = _distinct(_withRediscovery(drawn, idle));
     return DaylistPlan._(
       slotIndex: slotIndex,
       slot: slot,
       moods: moods,
       off: false,
       seeds: seeds,
-      candidates: _distinct(hasHistory ? [...played, ...related] : overall),
-      extra: _distinct(overall),
+      candidates: candidates,
+      extra: _distinct(draw(overall, weight)),
       genreOf: genreOf,
       artistGenres: artistGenres,
       libraryKeys: libraryKeys,
       spelled: spelled,
     );
+  }
+
+  /// [main] with the [idle] songs spread in, so any prefix keeps the share.
+  static List<Track> _withRediscovery(List<Track> main, List<Track> idle) {
+    final out = <Track>[];
+    var m = 0, r = 0;
+    while (m < main.length || r < idle.length) {
+      final i = out.length;
+      final wantIdle =
+          r < idle.length &&
+          (m >= main.length ||
+              (i + 1) * _rediscoveryPercent ~/ 100 >
+                  i * _rediscoveryPercent ~/ 100);
+      out.add(wantIdle ? idle[r++] : main[m++]);
+    }
+    return out;
   }
 
   /// The suggestions and the final pick, on the isolate that holds [suggest].

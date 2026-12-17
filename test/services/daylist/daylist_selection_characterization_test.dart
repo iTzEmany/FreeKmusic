@@ -1,5 +1,5 @@
 // Characterization of how the daylist picks today's own songs (task 230.3).
-// Green on the current code; phase 231 (F-1515/F-1516, D-1060) changes it.
+// Phase 231 (F-1515/F-1516, D-1060) made the pick a weighted draw.
 import 'dart:math';
 
 import 'package:codecore/core/daylist/daylist_slots.dart';
@@ -80,8 +80,8 @@ void main() {
     expect(ok.items.length, 15);
   });
 
-  // ribaltato da F-1515/F-1516 nella fase 231 (flips in phase 231): today no variety is applied.
-  test('today the own part is exactly the top-N and the seeds the first 5', () async {
+  // Flipped in phase 231 (F-1515/F-1516): the own part is a weighted draw, not the top-N.
+  test('the own part is a draw from the wide pool, the seeds are among the first 20', () async {
     final seen = <List<int>>[];
     final base = _fake();
     final r = await DaylistBuilder().build(
@@ -98,18 +98,10 @@ void main() {
         },
       ),
     );
-    expect(seen.single, [1, 2, 3, 4, 5]);
-    // 35 own songs (50 - 15 suggested): the 35 most played, in rank order.
-    expect(_ownIds(r), [for (var i = 1; i <= 35; i++) i]);
-  });
-
-  test('two consecutive daylists almost coincide (baseline overlap)', () async {
-    final a = _ownIds(await _build(_lib, seed: 7));
-    final b = _ownIds(
-      await _build(_lib, seed: 8, now: _night.add(const Duration(days: 1))),
-    );
-    final overlap = a.toSet().intersection(b.toSet()).length / a.length;
-    // Phase 231 (D-1060) must bring this to at most 0.30.
-    expect(overlap, 1.0);
+    expect(seen.single.length, 5);
+    expect(seen.single.every((id) => id <= 20), isTrue);
+    expect(seen.single, isNot([1, 2, 3, 4, 5]));
+    expect(_ownIds(r).length, 35);
+    expect(_ownIds(r), isNot([for (var i = 1; i <= 35; i++) i]));
   });
 }

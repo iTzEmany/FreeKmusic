@@ -1,8 +1,10 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/daylist_providers.dart';
+import 'package:codecore/providers/daylist_save_provider.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show ShuffleMode;
 import 'package:codecore/providers/list_shuffle_providers.dart' show listShuffleProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
@@ -15,12 +17,14 @@ import 'package:codecore/ui/screens/daylist/daylist_labels.dart'
     show genreDisplay;
 import 'package:codecore/ui/screens/daylist/daylist_card.dart';
 import 'package:codecore/ui/screens/daylist/daylist_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart' show PlaylistDetailScreen;
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/widgets/track_row.dart' show SwipeToQueue;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 /// A daylist state that never touches the database.
 class _FakeDaylist extends DaylistNotifier {
@@ -36,6 +40,11 @@ class _FakeActions implements DaylistActions {
   Future<void> play({int? startIndex}) async => calls.add(startIndex);
   @override
   Future<void> regenerate() async {}
+}
+
+class _FailingSave implements DaylistSave {
+  @override
+  Future<Playlist?> save(DaylistState d, String name) async => null;
 }
 
 class _FakeSuggest implements SuggestionActions {
@@ -75,8 +84,9 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     Widget child,
-    DaylistState? Function(List<Track>) state,
-  ) async {
+    DaylistState? Function(List<Track>) state, {
+    List<Override> extra = const [],
+  }) async {
     tester.view.physicalSize = const Size(600, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -91,6 +101,8 @@ void main() {
         daylistProvider.overrideWith(() => _FakeDaylist(state(rows))),
         daylistActionsProvider.overrideWithValue(actions),
         suggestionActionsProvider.overrideWithValue(suggest),
+        daylistClockProvider.overrideWithValue(() => DateTime(2026, 12, 15, 16)),
+        ...extra,
       ],
     );
     await tester.pump();
@@ -316,6 +328,72 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
+      await h.dispose(tester);
+    });
+  });
+
+  group('save as playlist', () {
+    Future<void> openDialog(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('daylist-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salva come playlist'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('menu, prefilled name and note, then a message that opens the playlist', (tester) async {
+      await pump(tester, const DaylistScreen(), _state);
+      await openDialog(tester);
+      expect(find.widgetWithText(TextField, 'Tarda sera, 15 dic'), findsOneWidget);
+      expect(find.textContaining('una copia che non cambia più'), findsOneWidget);
+      await tester.tap(find.text('Salva'));
+      await pumpUntil(tester, () => find.text('Playlist «Tarda sera, 15 dic» creata').evaluate().isNotEmpty);
+      expect(find.text('Playlist «Tarda sera, 15 dic» creata'), findsOneWidget);
+      final saved = (await tester.runAsync(() => h.db.select(h.db.playlists).get()))!;
+      expect(saved.map((p) => p.name), ['Tarda sera, 15 dic']);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Apri'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaylistDetailScreen), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('cancel creates nothing', (tester) async {
+      await pump(tester, const DaylistScreen(), _state);
+      await openDialog(tester);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+      final saved = (await tester.runAsync(() => h.db.select(h.db.playlists).get()))!;
+      expect(saved, isEmpty);
+      expect(find.textContaining('creata'), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a failed save shows the error and no playlist message', (tester) async {
+      await pump(
+        tester,
+        const DaylistScreen(),
+        _state,
+        extra: [daylistSaveProvider.overrideWithValue(_FailingSave())],
+      );
+      await openDialog(tester);
+      await tester.tap(find.text('Salva'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Impossibile salvare la playlist. Riprova.'), findsOneWidget);
+      expect(find.textContaining('creata'), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('no ⋮ when the daylist has too few songs', (tester) async {
+      await pump(tester, const DaylistScreen(), (_) => _state(const [], tooFew: true));
+      expect(find.byKey(const ValueKey('daylist-more')), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('no ⋮ without a daylist', (tester) async {
+      await pump(tester, const DaylistScreen(), (_) => null);
+      expect(find.byKey(const ValueKey('daylist-more')), findsNothing);
+      expect(find.byTooltip('Impostazioni daylist'), findsOneWidget);
       await h.dispose(tester);
     });
   });

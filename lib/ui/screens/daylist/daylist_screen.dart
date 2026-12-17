@@ -18,7 +18,7 @@ import '../../widgets/play_buttons.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/shuffle_button.dart' show ShufflePill;
 import '../../../providers/player_providers.dart' show playerControllerProvider;
-import '../../widgets/show_msg.dart' show showQueued;
+import '../../widgets/show_msg.dart' show showMsgOn, showQueued;
 import '../../widgets/track_actions.dart' show showTrackActions;
 import '../online/online_song_row.dart' show queueOnline;
 import '../../theme/app_theme.dart' show trackRowExtentOf;
@@ -31,6 +31,11 @@ import '../../../providers/settings_providers.dart' show settingsProvider;
 import '../settings/settings_screen.dart';
 import 'daylist_labels.dart';
 import '../../widgets/action_catalog.dart';
+import '../../widgets/cc_sheet.dart' show CcAction, showCcActionSheet;
+import '../../widgets/prompt_name.dart';
+import '../playlists/playlist_detail_screen.dart';
+import '../../../providers/daylist_save_provider.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 /// The daylist of the current slot: title, genres, Play and Shuffle, when it
 /// changes next, and the songs (suggested ones marked as elsewhere).
@@ -65,19 +70,7 @@ class DaylistScreen extends ConsumerWidget {
         tracks: own,
         normal: CcAppBar(
         title: l.daylistTitle,
-        actions: [
-          IconButton(
-            tooltip: l.daylistSettingsOpen,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => ShellNav.open<void>(
-              context,
-              Scaffold(
-                appBar: CcAppBar(title: l.settingsPageDaylist),
-                body: const SettingsPageView(SettingsPage.daylist),
-              ),
-            ),
-          ),
-        ],
+        actions: _actions(context, ref, d),
         ),
       ),
       body: PageFrame(child: d == null || d.result.tooFew
@@ -183,6 +176,79 @@ class DaylistScreen extends ConsumerWidget {
               ],
             );
             })),
+      ),
+    );
+  }
+
+  List<Widget> _actions(BuildContext context, WidgetRef ref, DaylistState? d) {
+    final l = context.l10n;
+    return [
+      if (d != null && !d.result.tooFew)
+        IconButton(
+          key: const ValueKey('daylist-more'),
+          tooltip: CatalogAction.more.label(l),
+          icon: Icon(CatalogAction.more.icon),
+          onPressed: () => _menu(context, ref, d),
+        ),
+      IconButton(
+        tooltip: l.daylistSettingsOpen,
+        icon: const Icon(Icons.settings_outlined),
+        onPressed: () => ShellNav.open<void>(
+          context,
+          Scaffold(
+            appBar: CcAppBar(title: l.settingsPageDaylist),
+            body: const SettingsPageView(SettingsPage.daylist),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Future<void> _menu(BuildContext context, WidgetRef ref, DaylistState d) =>
+      showCcActionSheet<String>(
+        context: context,
+        groups: [
+          [
+            CcAction<String>(
+              icon: Icons.playlist_add_rounded,
+              label: context.l10n.daylistSaveAsPlaylist,
+              value: 'daylist-save',
+              onTap: () => _save(context, ref, d),
+            ),
+          ],
+        ],
+      );
+
+  /// Saves [d], the daylist as it was when the menu opened, even if the slot changes under the dialog.
+  Future<void> _save(BuildContext context, WidgetRef ref, DaylistState d) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final nav = Navigator.of(context);
+    final date = DateFormat.MMMd(Localizations.localeOf(context).toString())
+        .format(ref.read(daylistClockProvider)());
+    final save = ref.read(daylistSaveProvider);
+    final name = await promptName(
+      context,
+      title: l.daylistSaveAsPlaylist,
+      confirmLabel: l.save,
+      initial: '${daylistName(l, d.slotIndex, const [])}, $date',
+      note: l.daylistSaveNote(d.result.items.length),
+    );
+    if (name == null) return;
+    final playlist = await save.save(d, name);
+    if (playlist == null) {
+      showMsgOn(messenger, l.daylistSaveFailed);
+      return;
+    }
+    showMsgOn(
+      messenger,
+      l.daylistSaved(playlist.name),
+      persist: true,
+      action: SnackBarAction(
+        label: l.daylistSavedOpen,
+        onPressed: () => nav.push(
+          MaterialPageRoute<void>(builder: (_) => PlaylistDetailScreen(playlist: playlist)),
+        ),
       ),
     );
   }

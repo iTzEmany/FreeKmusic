@@ -10,6 +10,7 @@ Future<String?> promptName(
   required String confirmLabel,
   String initial = '',
   String? hint,
+  String? note,
   int maxLength = 60,
 }) => showDialog<String>(
   context: context,
@@ -18,6 +19,7 @@ Future<String?> promptName(
     confirmLabel: confirmLabel,
     initial: initial,
     hint: hint,
+    note: note,
     maxLength: maxLength,
   ),
 );
@@ -28,11 +30,12 @@ class _NameDialog extends StatefulWidget {
     required this.confirmLabel,
     required this.initial,
     required this.hint,
+    required this.note,
     required this.maxLength,
   });
 
   final String title, confirmLabel, initial;
-  final String? hint;
+  final String? hint, note;
   final int maxLength;
 
   @override
@@ -56,13 +59,23 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.title),
-    content: TextField(
-      controller: _c,
-      autofocus: true,
-      maxLength: widget.maxLength,
-      textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(hintText: widget.hint),
-      onSubmitted: (_) => _submit(),
+    scrollable: widget.note != null,
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _c,
+          autofocus: true,
+          maxLength: widget.maxLength,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(hintText: widget.hint),
+          onSubmitted: (_) => _submit(),
+        ),
+        // Not a helperText: the counter beside it cuts it with a large font.
+        if (widget.note case final note?)
+          Text(note, style: Theme.of(context).textTheme.bodySmall),
+      ],
     ),
     actions: [
       TextButton(

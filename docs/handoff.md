@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-16 · Stato: **piano aperto**, refactor «giro-dicembre» (fasi 230–239; 230 chiusa, le altre in `fasi/`), prossimo passo `/pilot phase 231`; il refactor «audit-completo» (fasi 181–229, D-851..D-900) è concluso; ultimo rilascio pubblicato 1.9.0 (tag `v1.9.0`), la versione nuova non è ancora rilasciata. Schema DB 29 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Analisi, misure finali ed «Esito» (ogni F-ID con la sua fase) in [`storico/refactor/audit-completo/`](storico/refactor/audit-completo/analisi.md); le fasi in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-17 · Stato: **piano aperto**, refactor «giro-dicembre» (fasi 230–239; 230 e 231 chiuse, le altre in `fasi/`), prossimo passo `/pilot phase 232`; il refactor «audit-completo» (fasi 181–229, D-851..D-900) è concluso; ultimo rilascio pubblicato 1.9.0 (tag `v1.9.0`), la versione nuova non è ancora rilasciata. Schema DB 29 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Analisi, misure finali ed «Esito» (ogni F-ID con la sua fase) in [`storico/refactor/audit-completo/`](storico/refactor/audit-completo/analisi.md); le fasi in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente (rispetto alla 1.9.0)
 - Controllo della libreria; «Collegamento manuale» e foglio Dispositivi unico (invio, «Continua qui», Jam con la cassa, Sincronizza, Trasloco); un solo «Offline» e un solo «Usa i dati mobili» con eccezioni per funzione (181–185).
@@ -54,10 +54,10 @@ Aggiornato: 2026-12-16 · Stato: **piano aperto**, refactor «giro-dicembre» (f
 - Debiti minori per area: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md) (I-17..I-23 ancora proposte).
 
 ## Prossima sessione
-Piano «giro-dicembre» aperto (230 chiusa; fasi 231–239 in `fasi/`). Partire in una chat nuova nella cartella del progetto. Prompt:
+Piano «giro-dicembre» aperto (230 e 231 chiuse; fasi 232–239 in `fasi/`). Partire in una chat nuova nella cartella del progetto. Prompt:
 
 ```
-/pilot phase 231
+/pilot phase 232
 ```
 
 Dopo la 239: **feature «Taglio inizio e fine»** (kickoff del 15/12), fasi 240 (dati e riproduzione), 241 (editor e azioni in blocco), 242 (backup, sync e Jam) in `fasi/`; requisiti R-381…R-402 in [`feature/feature-taglio.md`](feature/feature-taglio.md), mockup approvato `mockups/taglio/a-foglio.html`, architettura in `architettura/riproduzione-e-coda.md` § «Taglio inizio e fine», rischi R140–R147. Prompt: `/pilot phase 240`. Lo schema atteso è 31 (la 30 è della fase 232).

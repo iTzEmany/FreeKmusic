@@ -152,7 +152,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - L'identità tra dispositivi è `uuid` (`idByUuid`, `uuidOf`). Il nome è unico (`nameTaken`).
 - Smart playlist: `rules` salvate in forma canonica, `sort`, `limitCount`. La lista si calcola al volo con `watchByRules`. Il linguaggio delle regole è lo stesso della casella di ricerca.
 - «Da Shazam»: `kShazamPlaylistName` in `providers/shazam_providers.dart`; `ShazamInbox.add(ShazamShare)` restituisce `ShazamAdded/Duplicate/NotFound/Retry`; impostazione `shazamPlaylistUuid` (`shazamAutoDownload` è tolta dalla fase 182, in `kRetiredSettingKeys`).
-- Daylist: `daylist_builder` compone per fasce (`daylist_slots`) e salva in `daylist.json` (`daylist_store`).
+- Daylist: `daylist_builder` compone per fasce (`daylist_slots`) e salva in `daylist.json` (`daylist_store`). Dalla fase 231 la parte propria è un'estrazione pesata (radice degli ascolti nella fascia) dai primi 150 brani, con penalità decrescente sui brani delle ultime 5 daylist (`recent` in `daylist.json`, mantenuto da `clear(keepRecent: true)` ma tolto da `clear()`), ~15% di «riscoperte» (brani fermi da 60 giorni) e 5 semi estratti fra i primi 20; il seme casuale è derivato dalla fine della fascia finché la daylist non è salvata (D-474). Sovrapposizione fra due daylist consecutive ≤ 30% (`daylist_variety_test`).
 
 ### Impostazioni
 

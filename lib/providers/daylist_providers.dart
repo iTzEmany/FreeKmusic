@@ -204,7 +204,7 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
   /// Throws the saved daylist away and makes a new one now (the user asked:
   /// the radio is asked even inside the minute between requests).
   Future<void> regenerate() async {
-    await DaylistStore(ref.read(daylistFileProvider)).clear();
+    await DaylistStore(ref.read(daylistFileProvider)).clear(keepRecent: true);
     _force = true;
     ref.invalidateSelf();
   }
@@ -261,6 +261,7 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
     );
     if (saved != null) return of(saved);
 
+    final recent = await store.recent();
     final library = await tracks.musicLight();
     final plays = await stats.listensSince(now.subtract(daylistHistory));
     final genres = await r.read(trackGenreRepositoryProvider).musicGenres();
@@ -268,10 +269,15 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
       config: config,
       moods: moods,
       now: now,
-      randomSeed: Random().nextInt(1 << 30),
+      // Unsaved (offline) daylists must not change at every start inside the
+      // slot (D-474): their seed comes from the slot end, unless forced.
+      randomSeed: force
+          ? Random().nextInt(1 << 30)
+          : next.millisecondsSinceEpoch & ((1 << 30) - 1),
       library: library,
       plays: plays,
       genresOf: genres,
+      recent: recent,
     );
     DaylistSuggest? suggest;
     if (r.mounted) {

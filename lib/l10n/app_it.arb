@@ -5669,5 +5669,24 @@
   "settingsNotSaved": "Non riesco a salvare le impostazioni: le ultime modifiche potrebbero andare perse al riavvio",
   "podcastErrOffline": "Non riesco a collegarmi: controlla la connessione a internet.",
   "logMixDiffers": "Mix o versione diversa: controlla prima di accettare.",
-  "smartNoFilterShort": "Nessun filtro"
+  "smartNoFilterShort": "Nessun filtro",
+  "daylistSaveAsPlaylist": "Salva come playlist",
+  "daylistSaveNote": "{count, plural, one{Il brano di adesso, una copia che non cambia più.} other{I {count} brani di adesso, una copia che non cambia più.}}",
+  "@daylistSaveNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistSaved": "Playlist «{name}» creata",
+  "@daylistSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSavedOpen": "Apri",
+  "daylistSaveFailed": "Impossibile salvare la playlist. Riprova."
 }
