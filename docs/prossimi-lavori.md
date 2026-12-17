@@ -12,7 +12,6 @@ Solo ciò che è ancora aperto, per area (le stesse di [`architettura/`](archite
 - **Menu al clic destro più ricco**: il mockup ha «Riproduci ora», «Riproduci dopo», le scorciatoie a destra e il sottomenu di «Aggiungi a playlist»; oggi il menu ha le voci del foglio (155). Album e playlist hanno menu minimi.
 - **Daylist desktop**: i brani suggeriti online restano righe senza colonne; mancano l'intestazione a mosaico e i chip delle fasce del mockup (157.5).
 - **Daylist aperta e brano eliminato** (17 dic, prova sul Redmi): dopo aver cancellato un file e riscansionato, la pagina tiene la riga e il conteggio vecchi fino al riavvio; «Salva come playlist» lo salta già.
-- **`regenerate()` della Daylist senza pulsante** (17 dic): nessuna schermata lo chiama. Aggiungere «Rigenera» al menu ⋮ oppure togliere il codice: sceglie l'utente.
 - **Statistiche desktop**: i quattro numeri del mockup richiedono dati per periodo che l'app non ha (157.5).
 - **Player a tutto schermo**: confermare a vista il layout senza barra laterale né barra del player (161.3).
 - **Test instabili sotto carico**: `performance_lists_test` («in a background isolate…») e `daylist_provider_test` («the slot changes while the app runs…»).

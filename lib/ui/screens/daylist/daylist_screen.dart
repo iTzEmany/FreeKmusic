@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
 import '../../../services/daylist/daylist_builder.dart' show DaylistItem;
@@ -210,6 +211,12 @@ class DaylistScreen extends ConsumerWidget {
         groups: [
           [
             CcAction<String>(
+              icon: Icons.refresh_rounded,
+              label: context.l10n.daylistRegenerate,
+              value: 'daylist-regenerate',
+              onTap: () => _regenerate(ref),
+            ),
+            CcAction<String>(
               icon: Icons.playlist_add_rounded,
               label: context.l10n.daylistSaveAsPlaylist,
               value: 'daylist-save',
@@ -218,6 +225,15 @@ class DaylistScreen extends ConsumerWidget {
           ],
         ],
       );
+
+  Future<void> _regenerate(WidgetRef ref) async {
+    final actions = ref.read(daylistActionsProvider);
+    try {
+      await actions.regenerate();
+    } catch (e, st) {
+      AppLog.e('daylist regenerate failed', e, st);
+    }
+  }
 
   /// Saves [d], the daylist as it was when the menu opened, even if the slot changes under the dialog.
   Future<void> _save(BuildContext context, WidgetRef ref, DaylistState d) async {
