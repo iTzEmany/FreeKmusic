@@ -63,7 +63,7 @@ Per ogni rischio: **sintomo** → **cosa fare**. Se scatta un fallback che cambi
 |---|---|---|---|
 | R34 | Golden diversi tra macchine (font, antialiasing, versione Flutter) | Golden rossi in CI e verdi in locale (o viceversa) | Generati e confrontati solo su Linux con Flutter fissato (3.47.1); tolleranza 0,5 %; font dagli asset; rigenerare con `flutter test --update-goldens test/goldens` solo dopo aver guardato i PNG |
 | R35 | Test verdi in locale e rossi in CI (rete, HOME, percorsi, libmpv) | Un solo job rosso | La suite è verificata ermetica (HOME temporaneo, nessuna rete); i test live stanno dietro `CODECORE_LIVE`; per i percorsi `\` guardare il job Windows |
-| R36 | YouTube blocca i runner GitHub (IP dei datacenter) nei test live notturni | `nightly.yml` rosso | Sono informativi (`continue-on-error`); la verità resta la prova dal PC di casa |
+| R36 | YouTube blocca i runner GitHub (IP dei datacenter) nei test dal vivo | Test di YouTube rossi solo in CI | Dalla D-1075 i test dal vivo di YouTube girano solo sul PC di casa (comando in `architettura/qualita-e-rilascio.md`, «Test live»); il notturno tiene quelli che non chiamano YouTube |
 
 ## Riproduzione avanzata (fase 17)
 | # | Rischio | Sintomo | Piano B |
