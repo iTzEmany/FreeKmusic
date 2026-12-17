@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import '../../support/temp_dir.dart' show tempDir;
 
@@ -122,5 +123,57 @@ void main() {
     await save();
     expect(await load(key: 'other'), isNull);
     expect(await load(at: DateTime(2026, 11, 11)), isNull);
+  });
+
+  group('recent (phase 231)', () {
+    File file() => File(p.join(dir.path, 'daylist.json'));
+
+    test('an old daylist.json without recent loads, with no history', () async {
+      await save();
+      final j = jsonDecode(await file().readAsString()) as Map<String, dynamic>
+        ..remove('recent');
+      await file().writeAsString(jsonEncode(j));
+      expect(await load(), isNotNull);
+      expect(await store.recent(), isEmpty);
+    });
+
+    test('a malformed recent reads as empty and the daylist still loads', () async {
+      await save();
+      final j = jsonDecode(await file().readAsString()) as Map<String, dynamic>;
+      for (final bad in <Object>['x', 5, [1, 'a', null], {'a': 1}]) {
+        j['recent'] = bad;
+        await file().writeAsString(jsonEncode(j));
+        expect(await store.recent(), anyOf(isEmpty, [<int>{}]), reason: '$bad');
+        expect(await load(), isNotNull);
+      }
+    });
+
+    test('at most 5 sets, newest first', () async {
+      for (var n = 0; n < 7; n++) {
+        await store.save(
+          key: 'k',
+          until: until,
+          result: DaylistResult(
+            slotIndex: 5,
+            items: [for (var i = 1; i <= 15; i++) DaylistItem.own(track(n * 100 + i, 'Soul'))],
+            genres: const [],
+            tooFew: false,
+          ),
+        );
+      }
+      final r = await store.recent();
+      expect(r, hasLength(DaylistStore.recentKept));
+      expect([for (final s in r) s.first ~/ 100], [6, 5, 4, 3, 2]);
+    });
+
+    test('clear(keepRecent) drops the daylist but keeps the history; clear() drops all', () async {
+      await save();
+      await store.clear(keepRecent: true);
+      expect(await store.recent(), hasLength(1));
+      expect(await load(), isNull);
+      expect(await store.trackIds(), isEmpty);
+      await store.clear();
+      expect(await file().exists(), isFalse);
+    });
   });
 }

@@ -22,13 +22,24 @@ class DaylistStore {
 
   final Future<File> Function() file;
 
+  /// How many daylists the `recent` history keeps (newest first).
+  static const recentKept = 5;
+
   /// Not saved: a [DaylistResult.tooFew] one (it is cheap to work out again).
   Future<void> save({
     required String key,
     required DateTime until,
     required DaylistResult result,
   }) async {
+    final ownIds = [
+      for (final i in result.items)
+        if (i.track != null) i.track!.id,
+    ];
     final json = jsonEncode({
+      'recent': [
+        for (final s in [ownIds.toSet(), ...await recent()].take(recentKept))
+          s.toList(),
+      ],
       'key': key,
       'until': until.millisecondsSinceEpoch,
       'slot': result.slotIndex,
@@ -140,10 +151,40 @@ class DaylistStore {
     }
   }
 
-  Future<void> clear() async {
+  /// Own song ids of the last daylists, newest first, at most [recentKept]
+  /// sets. A missing or malformed field reads as empty.
+  Future<List<Set<int>>> recent() async {
     try {
       final f = await file();
-      if (await f.exists()) await f.delete();
+      if (!await f.exists()) return const [];
+      final j = jsonDecode(await f.readAsString());
+      final r = j is Map ? j['recent'] : null;
+      if (r is! List) return const [];
+      return [
+        for (final s in r.take(recentKept))
+          if (s is List) {for (final id in s) if (id is int) id},
+      ];
+    } on Object catch (e, st) {
+      AppLog.w('daylist history unreadable', e, st);
+      return const [];
+    }
+  }
+
+  /// Removes the saved daylist. With [keepRecent] the file keeps only the
+  /// `recent` history (a new daylist must avoid what it replaces); by default
+  /// everything goes (the user wiped the app data).
+  Future<void> clear({bool keepRecent = false}) async {
+    try {
+      final past = keepRecent ? await recent() : const <Set<int>>[];
+      final f = await file();
+      if (past.isNotEmpty) {
+        await writeAtomic(
+          f,
+          utf8.encode(jsonEncode({'recent': [for (final s in past) s.toList()]})),
+        );
+      } else if (await f.exists()) {
+        await f.delete();
+      }
     } on IOException catch (e, st) {
       AppLog.w('daylist file not removed', e, st);
     }

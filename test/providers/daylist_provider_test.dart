@@ -11,6 +11,7 @@ import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show PlayContext;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
+import 'package:codecore/services/daylist/daylist_store.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/catalog/ytm_radio_parser.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
@@ -256,6 +257,42 @@ void main() {
       expect(suggestAsked, 3);
     },
   );
+
+  DaylistStore history() => DaylistStore(() async => File(p.join(dir.path, 'daylist.json')));
+  List<int> ownIds(DaylistState s) => [for (final i in s.result.items) if (i.track != null) i.track!.id];
+
+  test('regenerate() avoids the songs of the daylist it throws away (231)', () async {
+    await addTracks(80);
+    final c = open();
+    final first = ownIds((await daylist(c))!);
+    await c.read(daylistActionsProvider).regenerate();
+    final second = ownIds((await daylist(c))!);
+    expect(first.toSet().intersection(second.toSet()).length, lessThanOrEqualTo(first.length * 0.3));
+    final kept = await history().recent();
+    expect(kept.length, 2);
+    expect(kept.first, second.toSet());
+    expect(kept.last, first.toSet());
+  });
+
+  test('an unsaved (offline) daylist is the same after a restart in the same slot (231, D-474)', () async {
+    await addTracks(80);
+    offline = true;
+    final first = ownIds((await daylist(open()))!);
+    final again = ownIds((await daylist(open()))!);
+    expect(first.length, 50);
+    expect(again, first);
+  });
+
+  test('the daylist of the slot stays the same until the slot changes (231, D-474)', () async {
+    await addTracks(80);
+    final first = ids((await daylist(open()))!);
+    expect(ids((await daylist(open()))!), first);
+    expect(await history().recent(), hasLength(1));
+    clock = () => evening;
+    final other = (await daylist(open()))!;
+    expect(other.slotIndex, 4);
+    expect(await history().recent(), hasLength(2));
+  });
 
   test('play: own songs and suggested ones as «suggerito» entries', () async {
     await addTracks(40);

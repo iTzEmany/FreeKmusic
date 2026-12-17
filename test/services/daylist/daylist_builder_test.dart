@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
 import 'package:codecore/core/daylist/mood_table.dart';
@@ -57,12 +58,15 @@ DaylistInputs inputs(
   DateTime? at,
   Map<int, List<String>>? genresOf,
   Iterable<String> Function(SuggestionCandidate)? genresOfSuggestion,
+  int seed = 1,
+  List<Set<int>> recent = const [],
 }) => DaylistInputs(
+  recent: recent,
   genresOf: genresOf,
   config: config ?? DaylistConfig.defaults(),
   moods: MoodTable.defaults(),
   now: () => at ?? night,
-  random: Random(1),
+  random: Random(seed),
   library: lib,
   plays: plays,
   suggest: suggest,
@@ -121,7 +125,7 @@ void main() {
     ];
     await builder.build(inputs(lib, plays: plays, suggest: fake()));
     final seeds = [for (final s in seedsSeen.first) s.id];
-    expect(seeds.take(2), [7, 3]);
+    expect(seeds.toSet(), {7, 3});
     expect(seeds, isNot(contains(11)));
   });
 
@@ -497,5 +501,78 @@ void main() {
     expect(ids, isNot(contains(99)));
     expect(ids.toSet().length, ids.length);
     expect(ids.length, 20);
+  });
+
+  group('variety (phase 231)', () {
+    final played = playsOf([for (var i = 1; i <= 100; i++) ...List.filled(i, i)]);
+    List<int> own(DaylistResult r) => [for (final i in r.items) if (i.track != null) i.track!.id];
+    Future<DaylistResult> run(int seed, {List<Track>? tracks, List<DaylistPlay>? plays, DaylistSuggest? suggest, List<Set<int>> recent = const []}) =>
+        builder.build(inputs(tracks ?? lib, plays: plays ?? played, suggest: suggest, seed: seed, recent: recent));
+
+    test('the same seed gives the same daylist, different seeds differ', () async {
+      expect(own(await run(3, suggest: fake())), own(await run(3, suggest: fake())));
+      expect(own(await run(3, suggest: fake())), isNot(own(await run(4, suggest: fake()))));
+    });
+
+    test('invariants hold with a seed drawn: 50, quota, no duplicates, no avoided genre', () async {
+      final mixed = [...lib, for (var i = 200; i < 230; i++) track(i, 'metal')];
+      final r = await run(9, tracks: mixed, plays: [...played, ...playsOf([200, 201, 202])], suggest: fake());
+      expect(r.items.length, 50);
+      expect(r.items.where((i) => i.suggestion != null).length, 15);
+      expect(own(r).toSet().length, own(r).length);
+      expect(own(r).where((id) => id >= 200), isEmpty);
+    });
+
+    test('seeds come from the first 20, vary with the seed, fewer than 20 use what there is', () async {
+      final sets = <Set<int>>{};
+      for (var s = 0; s < 10; s++) {
+        seedsSeen.clear();
+        await run(s, suggest: fake());
+        final ids = {for (final t in seedsSeen.first) t.id};
+        expect(ids.length, 5);
+        expect(ids.every((id) => id > 80), isTrue); // 81..100 are the 20 most played
+        sets.add(ids);
+      }
+      expect(sets.length, greaterThanOrEqualTo(2));
+      seedsSeen.clear();
+      await run(1, plays: playsOf([1, 2, 3]), suggest: fake());
+      expect({for (final t in seedsSeen.first) t.id}, {1, 2, 3});
+    });
+
+    // Songs 1..90 are played in the slot; 91..100 were played once, never in
+    // the slot, and are idle for 100 days (or not, when [idle] is false).
+    final ago = DateTime(2026, 11, 9).subtract(const Duration(days: 100)).millisecondsSinceEpoch;
+    final recentMs = DateTime(2026, 11, 8).millisecondsSinceEpoch;
+    List<Track> withIdle({required bool idle}) => [
+      for (final t in lib)
+        t.id <= 90 ? t : t.copyWith(playCount: 1, lastPlayedAt: Value(idle ? ago : recentMs)),
+    ];
+    final slotPlays = playsOf([for (var i = 1; i <= 90; i++) ...List.filled(20, i)]);
+    int idleIn(DaylistResult r) => own(r).where((id) => id > 90).length;
+
+    test('rediscovery: about 15% idle songs when there are some, fewer without', () async {
+      final r = await run(5, tracks: withIdle(idle: true), plays: slotPlays, suggest: fake());
+      expect(idleIn(r), inInclusiveRange(4, 6)); // 15% of 35
+      final none = await run(5, tracks: withIdle(idle: false), plays: slotPlays, suggest: fake());
+      expect(idleIn(none), lessThan(idleIn(r)));
+    });
+
+    test('rediscovery keeps its share when the suggestions fail and the own part is 50', () async {
+      final r = await run(5, tracks: withIdle(idle: true), plays: slotPlays);
+      expect(own(r).length, 50);
+      expect(idleIn(r), inInclusiveRange(6, 9)); // 15% of 50
+    });
+
+    test('songs of the last daylists come back less often', () async {
+      final last = {for (var i = 51; i <= 100; i++) i};
+      var back = 0, fresh = 0;
+      for (var s = 0; s < 5; s++) {
+        final plain = own(await run(s));
+        final pen = own(await run(s, recent: [last]));
+        back += pen.where(last.contains).length;
+        fresh += plain.where(last.contains).length;
+      }
+      expect(back, lessThan(fresh));
+    });
   });
 }
