@@ -44,6 +44,7 @@ Future<Set<int>> _daylist(
   int seed, {
   List<Set<int>> recent = const [],
   Set<int> listened = const {},
+  bool suggest = true,
 }) async {
   final r = await DaylistBuilder().build(
     DaylistInputs(
@@ -53,7 +54,7 @@ Future<Set<int>> _daylist(
       random: Random(seed),
       library: _lib,
       plays: _plays(extra: listened),
-      suggest: _fake(),
+      suggest: suggest ? _fake() : null,
       recent: recent,
     ),
   );
@@ -82,12 +83,14 @@ void main() {
     }
   });
 
-  test('a chain of 8 daylists with 5 kept sets: every step under 30%', () async {
+  // Without suggestions the 90 songs fill all 50 places: 20% is the least possible (seen at 32-46% on a phone).
+  for (final suggest in [true, false]) {
+  test('a chain of 8 daylists with 5 kept sets: every step under 30%, ${suggest ? 'with' : 'without'} suggestions', () async {
     for (final seed in _seeds) {
       final recent = <Set<int>>[];
       var listened = <int>{};
       for (var step = 0; step < 8; step++) {
-        final d = await _daylist(seed * 1000 + step, recent: recent, listened: listened);
+        final d = await _daylist(seed * 1000 + step, recent: recent, listened: listened, suggest: suggest);
         if (recent.isNotEmpty) {
           expect(
             _overlap(recent.first, d),
@@ -101,6 +104,7 @@ void main() {
       }
     }
   });
+  }
 
   test('over 10 seeds the union of own songs is at least twice one daylist', () async {
     final all = [for (final s in _seeds) await _daylist(s)];

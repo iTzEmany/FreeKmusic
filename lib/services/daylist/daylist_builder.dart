@@ -160,7 +160,9 @@ class DaylistBuilder {
   /// Weight factor of a song of the last daylists, by the age of the newest
   /// set holding it (0 = the previous daylist). Strongest on the newest; a flat
   /// factor would saturate once every pool song sits in some kept set.
-  static const _recentPenalty = [0.02, 0.1, 0.3, 0.55, 0.8];
+  /// The first step is steep so that a small library (90 songs, 50 own) still
+  /// reuses little more than it must.
+  static const _recentPenalty = [0.002, 0.1, 0.3, 0.55, 0.8];
   static const _minGenres = 3;
   static const _maxNameGenres = 3;
 
@@ -309,7 +311,8 @@ class DaylistBuilder {
           t,
     ];
 
-    // Weighted draw without replacement (key u^(1/w), biggest first). sqrt of
+    // Weighted draw without replacement (key u^(1/w), as a
+    // logarithm because it underflows with small weights; biggest first). sqrt of
     // the plays: the favourites stay likely but do not crowd out the rest.
     double penalty(int id) {
       final age = recent.indexWhere((s) => s.contains(id));
@@ -319,7 +322,7 @@ class DaylistBuilder {
     List<Track> draw(List<Track> pool, double Function(Track) weight) {
       final key = {
         for (final t in pool)
-          t.id: pow(1 - unit(t.id, 2), 1 / weight(t)).toDouble(),
+          t.id: log(1 - unit(t.id, 2)) / weight(t),
       };
       return [...pool]..sort((a, b) => key[b.id]!.compareTo(key[a.id]!));
     }
