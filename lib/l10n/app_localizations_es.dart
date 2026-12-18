@@ -10081,4 +10081,41 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.';
+
+  @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perfiles',
+      one: '1 perfil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Unidos el $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Perfil desconocido';
+
+  @override
+  String get smartPreviewTitle => 'Vista previa';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Coincide con: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'Ninguna canción cumple las reglas.';
+
+  @override
+  String get smartPreviewError =>
+      'Vista previa no disponible. Revisa las reglas.';
+
+  @override
+  String get smartPreviewLoading => 'Cargando la vista previa';
 }

@@ -10015,4 +10015,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics.';
+
+  @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count profiles',
+      one: '1 profile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Merged on $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Unknown profile';
+
+  @override
+  String get smartPreviewTitle => 'Preview';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Matches: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'No tracks match the rules.';
+
+  @override
+  String get smartPreviewError => 'Preview unavailable. Check the rules.';
+
+  @override
+  String get smartPreviewLoading => 'Loading the preview';
 }

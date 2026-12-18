@@ -111,6 +111,7 @@ abstract final class PrefKeys {
   static const radioRegion = 'radioRegion';
   static const receiveFromLan = 'receiveFromLan';
   static const recentSearches = 'recentSearches';
+  static const recentLibrarySearches = 'recentLibrarySearches';
   static const recogPassAfter = 'recogPassAfter';
   static const recogPassDone = 'recogPassDone';
   static const recordHistory = 'recordHistory';
