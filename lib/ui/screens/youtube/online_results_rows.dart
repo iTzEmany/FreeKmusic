@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../services/online/catalog/ytm_album_search.dart';
+import '../../../services/online/catalog/ytm_playlist_parser.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
@@ -93,6 +94,45 @@ class AlbumsRow extends StatelessWidget {
           subtitle: line,
           lines: 2,
           onTap: () => onOpen(release),
+        );
+      },
+    );
+  }
+}
+
+/// «Playlist»: playlists made by YouTube users, in a row that scrolls sideways.
+/// Nothing when [playlists] is empty.
+class PlaylistsRow extends StatelessWidget {
+  const PlaylistsRow({super.key, required this.playlists, required this.onOpen});
+
+  final List<YtmPlaylistHit> playlists;
+  final void Function(YtmPlaylistHit) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    if (playlists.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    return _Shelf(
+      shelfKey: const ValueKey('online-playlists'),
+      title: l.kindPlaylist,
+      width: _albumWidth,
+      lines: 1,
+      count: playlists.length,
+      tile: (context, i) {
+        final p = playlists[i];
+        return _ShelfTile(
+          key: ValueKey('playlist-hit-${p.url}'),
+          width: _albumWidth,
+          cover: NetThumbnail(
+            url: thumbAt(context, p.thumbnailUrl, _albumWidth),
+            width: _albumWidth,
+            height: _albumWidth,
+            radius: CcDims.rGrid,
+            icon: Icons.queue_music_rounded,
+          ),
+          title: p.title,
+          subtitle: p.author,
+          onTap: () => onOpen(p),
         );
       },
     );

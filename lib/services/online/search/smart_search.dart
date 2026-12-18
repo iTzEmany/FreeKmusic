@@ -13,6 +13,8 @@ import '../net/source_cooldown.dart';
 import '../ytdlp/youtube_service.dart';
 import '../../../core/online/yt_types.dart';
 import '../catalog/ytm_album_search.dart' show YtmAlbumHit;
+import '../catalog/ytm_playlist_parser.dart' show YtmPlaylistHit;
+import '../../../core/constants.dart' show kEnableYoutube;
 import '../../../core/online/ytm_artist.dart';
 import '../catalog/ytm_catalog.dart';
 import '../../../core/artist_key.dart';
@@ -45,6 +47,7 @@ class SmartSearch {
     this.cap = const Duration(milliseconds: 1500),
     this.libraryArtists,
     WindowLimiter? rowsLimiter,
+    this.playlistsRow = kEnableYoutube,
   }) : _now = now ?? DateTime.now,
        cooldown = cooldown ?? SourceCooldown(now: now),
        rowsLimiter =
@@ -55,8 +58,9 @@ class SmartSearch {
   final YtmCatalog catalog;
   final SourceCooldown cooldown;
 
-  /// The requests of the «Artisti» and «Album» rows; none left, no rows.
+  /// The requests of the «Artisti», «Album» and «Playlist» rows; none left, no rows.
   final WindowLimiter rowsLimiter;
+  final bool playlistsRow; // the «Playlist» row too: full flavor only
 
   /// [libraryArtistKey] of the artists in the library, read at each search: a
   /// phrase with no artist favours their results.
@@ -136,6 +140,7 @@ class _Run {
   final _notices = <SearchNotice>[];
   var _artists = const <YtmArtistRef>[];
   var _albums = const <YtmAlbumHit>[];
+  var _playlists = const <YtmPlaylistHit>[];
   var _rowsOpen = 0;
   var _rowsFailed = false;
   SmartSearchState? _shown;
@@ -284,23 +289,23 @@ class _Run {
     }
   }
 
-  /// Opens the artists/albums rows, or marks them left out; each calls [rowIn] when in.
+  /// The row requests, each one handling its own failure ([_row]).
+  int get _rowsCost => engine.playlistsRow ? 3 : 2;
+  List<Future<void>> _rowCalls() => [
+    _row(() => engine.catalog.searchArtists(query, hl, cancel: _token), (v) => _artists = v),
+    _row(() => engine.catalog.searchAlbums(query, hl, cancel: _token), (v) => _albums = v),
+    if (engine.playlistsRow)
+      _row(() => engine.catalog.searchPlaylists(query, hl, cancel: _token), (v) => _playlists = v),
+  ];
+
+  /// Opens the artists/albums/playlists rows, or marks them left out; each calls [rowIn] when in.
   void _openRows(void Function() rowIn, Completer<void> rowsDone) {
-    // Both rows or none: artists without albums would look like a result.
-    if (_cardAsked && engine.rowsLimiter.tryAcquire(2)) {
-      _rowsOpen = 2;
-      unawaited(
-        _row(
-          () => engine.catalog.searchArtists(query, hl, cancel: _token),
-          (v) => _artists = v,
-        ).then((_) => rowIn()),
-      );
-      unawaited(
-        _row(
-          () => engine.catalog.searchAlbums(query, hl, cancel: _token),
-          (v) => _albums = v,
-        ).then((_) => rowIn()),
-      );
+    // All rows or none: artists without albums would look like a result.
+    if (_cardAsked && engine.rowsLimiter.tryAcquire(_rowsCost)) {
+      _rowsOpen = _rowsCost;
+      for (final call in _rowCalls()) {
+        unawaited(call.then((_) => rowIn()));
+      }
     } else {
       if (_cardAsked) {
         AppLog.d('search rows: request budget used up, rows left out');
@@ -313,24 +318,15 @@ class _Run {
   /// A saved page that has no rows: asked again when the budget allows, the
   /// main requests are not repeated.
   Future<void> _lateRows(String key, _Cached hit) async {
-    // The two rows are one budgeted call of cost 2; each row still handles its own failure.
+    // The rows are one budgeted call of cost [_rowsCost].
     final rows = budgetedYtm(engine.cooldown, engine.rowsLimiter, () {
-      _rowsOpen = 2;
-      return Future.wait([
-        _row(
-          () => engine.catalog.searchArtists(query, hl, cancel: _token),
-          (v) => _artists = v,
-        ),
-        _row(
-          () => engine.catalog.searchAlbums(query, hl, cancel: _token),
-          (v) => _albums = v,
-        ),
-      ]);
-    }, cost: 2);
+      _rowsOpen = _rowsCost;
+      return Future.wait(_rowCalls());
+    }, cost: _rowsCost);
     if (rows == null) return;
     await rows;
     if (_cancelled) return;
-    final state = hit.state.copyWith(artists: _artists, albums: _albums);
+    final state = hit.state.copyWith(artists: _artists, albums: _albums, playlists: _playlists);
     _emit(state);
     if (!_rowsFailed) engine._store(key, state, storedAt: hit.storedAt);
   }
@@ -491,6 +487,7 @@ class _Run {
       notices: [..._notices],
       artists: _artists,
       albums: _albums,
+      playlists: _playlists,
     );
     _shown = state;
     _emit(state);
@@ -539,6 +536,7 @@ class _Run {
       notices: [..._notices],
       artists: _artists,
       albums: _albums,
+      playlists: _playlists,
     );
     final changed =
         !identical(state.card, prev.card) ||
@@ -549,7 +547,8 @@ class _Run {
         state.pending.length != prev.pending.length ||
         state.notices.length != prev.notices.length ||
         state.artists.length != prev.artists.length ||
-        state.albums.length != prev.albums.length;
+        state.albums.length != prev.albums.length ||
+        state.playlists.length != prev.playlists.length;
     _shown = state;
     if (changed) _emit(state);
   }
@@ -592,7 +591,7 @@ class _Run {
     final shown = _shown!;
     engine._store(
       key,
-      rowsIn ? shown : shown.copyWith(artists: const [], albums: const []),
+      rowsIn ? shown : shown.copyWith(artists: const [], albums: const [], playlists: const []),
       rowsMissing: !rowsIn,
     );
   }

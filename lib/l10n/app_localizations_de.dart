@@ -10098,6 +10098,59 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.';
 
   @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Profile',
+      one: '1 Profil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Vereint am $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Unbekanntes Profil';
+
+  @override
+  String get smartPreviewTitle => 'Vorschau';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Entspricht: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'Keine Titel entsprechen den Regeln.';
+
+  @override
+  String get smartPreviewError => 'Vorschau nicht verfügbar. Prüfe die Regeln.';
+
+  @override
+  String get smartPreviewLoading => 'Vorschau wird geladen';
+
+  @override
+  String get resumePrev => 'Vorheriger Eintrag';
+
+  @override
+  String get resumeNext => 'Nächster Eintrag';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0, mit den Pfeiltasten links und rechts drehen';
+  }
+
+  @override
   String get trimSection => 'Kürzen';
 
   @override

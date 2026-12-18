@@ -6,6 +6,7 @@ import 'catalog_cache.dart';
 import 'innertube_client.dart';
 import 'ytm_album_parser.dart';
 import 'ytm_album_search.dart';
+import 'ytm_playlist_parser.dart';
 import '../../../core/online/ytm_artist.dart';
 import 'ytm_artist_parser.dart';
 import '../ytdlp/youtube_service.dart';
@@ -54,6 +55,16 @@ const albumsFilter = 'EgWKAQIYAWoKEAkQBRAKEAMQBA%3D%3D';
 
 /// Same shelf of list items as the artists filter.
 const albumsMask = artistsMask;
+
+/// YouTube Music search filter: «Community playlists» (made by users). Probed
+/// live on 2026-12-18 with WEB_REMIX 1.20250101.01.00 and «lofi», «jazz»,
+/// «daft punk»: only `MUSIC_PAGE_TYPE_PLAYLIST` rows (`VLPL…`) came back. The
+/// `…oAEABqChAE…` code from ytmusicapi's notes was NOT understood (it gave the
+/// mixed list); this one (filter 0x40, as for the other kinds) is.
+const playlistsFilter = 'EgeKAQQoAEABagwQDhAKEAMQBRAJEAQ%3D';
+
+/// Same shelf of list items as the artists filter.
+const playlistsMask = artistsMask;
 
 const _languages = {'it', 'en', 'de', 'es', 'fr', 'pt'};
 
@@ -116,6 +127,11 @@ class YtmCatalog {
   Future<List<YtmAlbumHit>> searchAlbums(String query, String hl, {CancelToken? cancel}) =>
       client.searchMusic(query, parseAlbumSearch,
           params: albumsFilter, hl: hl, mask: albumsMask, isEmpty: (r) => r.isEmpty, cancel: cancel);
+
+  /// Playlists published by users matching [query], best first. Not cached.
+  Future<List<YtmPlaylistHit>> searchPlaylists(String query, String hl, {CancelToken? cancel}) =>
+      client.searchMusic(query, parsePlaylistSearch,
+          params: playlistsFilter, hl: hl, mask: playlistsMask, isEmpty: (r) => r.isEmpty, cancel: cancel);
 
   Future<YtmArtistRef?> _cachedArtist(String name) async {
     final want = normalize(name);

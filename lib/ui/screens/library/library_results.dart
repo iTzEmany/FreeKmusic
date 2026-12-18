@@ -31,6 +31,7 @@ class LibraryResults extends ConsumerWidget {
     required this.text,
     required this.onOnline,
     this.kind,
+    this.onOpened,
   });
 
   final String text;
@@ -38,6 +39,9 @@ class LibraryResults extends ConsumerWidget {
   /// The island's tab: only that kind of result (null = everything).
   final LibraryKind? kind;
   final VoidCallback onOnline;
+
+  /// A result row was tapped (not a header, a button or the empty message).
+  final VoidCallback? onOpened;
 
   /// Header, up to three rows, and «Tutti» when more matched; nothing when none.
   List<Widget> _section(
@@ -58,7 +62,7 @@ class LibraryResults extends ConsumerWidget {
           SearchSectionScreen(text: text, kind: kind),
         ),
       ),
-      ...searchSectionRows(context, kind, res),
+      ...searchSectionRows(context, kind, res, onOpened: onOpened),
     ];
   }
 
@@ -127,11 +131,14 @@ class LibraryResults extends ConsumerWidget {
                   compact: compact,
                   selection: selection,
                   // The queue is every match, not just the rows shown.
-                  onTap: () => ctrl.playFromList(
-                    ref.read(searchTracksProvider(text)).value ?? res.tracks,
-                    i,
-                    context: const PlayContext(PlayContextKind.search),
-                  ),
+                  onTap: () {
+                    onOpened?.call();
+                    ctrl.playFromList(
+                      ref.read(searchTracksProvider(text)).value ?? res.tracks,
+                      i,
+                      context: const PlayContext(PlayContextKind.search),
+                    );
+                  },
                 ),
               ),
           ],
@@ -147,11 +154,14 @@ class LibraryResults extends ConsumerWidget {
                 child: LiveTrackRow(
                   track: res.credited[i],
                   compact: compact,
-                  onTap: () => ctrl.playFromList(
-                    res.credited,
-                    i,
-                    context: const PlayContext(PlayContextKind.search),
-                  ),
+                  onTap: () {
+                    onOpened?.call();
+                    ctrl.playFromList(
+                      res.credited,
+                      i,
+                      context: const PlayContext(PlayContextKind.search),
+                    );
+                  },
                 ),
               ),
           ],

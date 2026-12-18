@@ -1,6 +1,7 @@
 import '../../../core/online/yt_types.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../catalog/ytm_album_search.dart' show YtmAlbumHit;
+import '../catalog/ytm_playlist_parser.dart' show YtmPlaylistHit;
 import 'merge_results.dart';
 import 'query_intent.dart';
 import 'query_match.dart' show MediaKind;
@@ -41,6 +42,7 @@ class SmartSearchState {
     this.notices = const [],
     this.artists = const [],
     this.albums = const [],
+    this.playlists = const [],
     this.error,
   });
 
@@ -75,6 +77,9 @@ class SmartSearchState {
   final List<YtmArtistRef> artists;
   final List<YtmAlbumHit> albums;
 
+  /// The «Playlist» row, same rules (full flavor only).
+  final List<YtmPlaylistHit> playlists;
+
   /// Every source failed: the first error ([YtException] for the known ones).
   final Object? error;
 
@@ -96,6 +101,7 @@ class SmartSearchState {
     List<SearchNotice>? notices,
     List<YtmArtistRef>? artists,
     List<YtmAlbumHit>? albums,
+    List<YtmPlaylistHit>? playlists,
     Object? error,
   }) => SmartSearchState(
     query: query,
@@ -111,6 +117,7 @@ class SmartSearchState {
     notices: notices ?? this.notices,
     artists: artists ?? this.artists,
     albums: albums ?? this.albums,
+    playlists: playlists ?? this.playlists,
     error: error ?? this.error,
   );
 }

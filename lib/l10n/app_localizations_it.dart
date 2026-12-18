@@ -10053,6 +10053,60 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.';
 
   @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count profili',
+      one: '1 profilo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Uniti il $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Profilo sconosciuto';
+
+  @override
+  String get smartPreviewTitle => 'Anteprima';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Corrisponde a: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'Nessun brano corrisponde alle regole.';
+
+  @override
+  String get smartPreviewError =>
+      'Anteprima non disponibile. Controlla le regole.';
+
+  @override
+  String get smartPreviewLoading => 'Caricamento dell’anteprima';
+
+  @override
+  String get resumePrev => 'Voce precedente';
+
+  @override
+  String get resumeNext => 'Voce successiva';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci',
+      one: '1 voce',
+    );
+    return '$_temp0, frecce sinistra e destra per girare';
+  }
+
+  @override
   String get trimSection => 'Taglio';
 
   @override

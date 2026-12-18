@@ -16,6 +16,10 @@ import 'track_kinds.dart';
 
 enum SortOption { defaultOrder, title, artist, album, year, addedAt, duration }
 
+/// A row of [TrackRepository.previewByRules]: the track and the indexes (in the `cards` given)
+/// of the cards it satisfies.
+typedef RulePreviewRow = ({Track track, List<int> cards});
+
 /// See [TrackRepository.watchCounts].
 typedef LibraryCounts = ({int visible, int hidden, int durationMs});
 
@@ -185,14 +189,19 @@ class TrackRepository {
     int nowMs,
     Map<String, List<String>> countryArtists, {
     bool mostPlayed = false,
+    List<RuleExpr> cards = const [],
   }) {
     final q = toSql(rules, nowMs: nowMs, countryArtists: countryArtists);
-    final vars = [...q.vars];
+    // One 0/1 column per card, before the WHERE: its variables come first.
+    final flags = [for (final c in cards) toSql(c, nowMs: nowMs, countryArtists: countryArtists)];
+    final vars = [for (final f in flags) ...f.vars, ...q.vars];
     final lim = limit == null ? '' : ' LIMIT ?';
     if (limit != null) vars.add(Variable<int>(limit));
     return (
       sql:
-          'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE ${q.where} '
+          'SELECT ${lightTrackColumns(_db)}'
+          '${[for (var i = 0; i < flags.length; i++) ', CASE WHEN (${flags[i].where}) THEN 1 ELSE 0 END AS card_$i'].join()} '
+          'FROM tracks WHERE ${q.where} '
           'ORDER BY ${_orderSql(sort, randomSeed, mostPlayed: mostPlayed)}$lim',
       vars: vars,
     );
@@ -289,6 +298,31 @@ class TrackRepository {
       final rows = await _db.customSelect(q.sql, variables: q.vars).get();
       return [for (final r in rows) _db.tracks.map(r.data)];
     });
+  }
+
+  /// The first [limit] tracks of a rule, once: the editor's preview. Same filter, order and
+  /// limit as [watchByRules]. With [cards] (the complete cards of an «Almeno una» rule) each row
+  /// also tells which cards it satisfies.
+  Future<List<RulePreviewRow>> previewByRules(
+    RuleExpr rules, {
+    SortOption sort = SortOption.defaultOrder,
+    int limit = 30,
+    int? randomSeed,
+    bool mostPlayed = false,
+    List<RuleExpr> cards = const [],
+    DateTime? now,
+  }) async {
+    final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    final q = _byRules(rules, sort, limit, randomSeed, nowMs, await countryArtistsOf(_db, rules),
+        mostPlayed: mostPlayed, cards: cards);
+    final rows = await _db.customSelect(q.sql, variables: q.vars, readsFrom: _ruleTables(rules)).get();
+    return [
+      for (final r in rows)
+        (
+          track: _db.tracks.map(r.data),
+          cards: [for (var i = 0; i < cards.length; i++) if (r.read<int>('card_$i') == 1) i],
+        ),
+    ];
   }
 
   Stream<List<Track>> _watchWithCountries(
