@@ -114,6 +114,7 @@ enum SelectionKey {
   static String artistOf(String artistKey) => 'artist:$artistKey';
   static String smartOf(int id) => PlaylistRef(PlaylistKind.smart, id).settingsKey;
   static String albumOf(String albumKey) => 'album:$albumKey';
+  static String formatOf(String format) => 'format:$format';
   static String tagOf(String name) => 'tag:$name';
   static String ytmArtistOf(String id) => 'ytm-artist:$id';
   static String ytmAlbumOf(String browseId) => 'ytm-album:$browseId';
