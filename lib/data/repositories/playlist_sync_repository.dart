@@ -24,6 +24,7 @@ import 'track_kinds.dart';
 import 'stream_row_repository.dart';
 import 'track_repository.dart';
 import 'track_trim.dart';
+import 'trim_policy.dart';
 import '../db/chunked.dart';
 
 part 'playlist_sync_texts.dart';
@@ -407,8 +408,10 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
           for (final e in tables.trims) {
             final id = await idOf(e.ref);
             if (id == null) continue;
-            await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(
-                TracksCompanion(trimStartMs: Value(e.startMs), trimEndMs: Value(e.endMs), trimUpdatedAt: Value(e.at)));
+            // Re-checked here: the user may have trimmed again while the preview was open (newest wins).
+            await (_db.update(_db.tracks)
+                  ..where((t) => t.id.equals(id) & (t.trimUpdatedAt.isNull() | t.trimUpdatedAt.isSmallerThanValue(e.at))))
+                .write(TracksCompanion(trimStartMs: Value(e.startMs), trimEndMs: Value(e.endMs), trimUpdatedAt: Value(e.at)));
           }
           await mergeUserData(
             _db,

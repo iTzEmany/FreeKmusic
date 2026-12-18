@@ -15,7 +15,6 @@ import '../tags/safe_tag_writer.dart' show SafeTagWriter;
 import '../tags/tag_backups.dart' show FileStamp;
 import '../../core/tags/tag_reader.dart';
 import '../tags/tag_writer.dart';
-import '../../core/clock.dart';
 import 'app_trash.dart';
 import '../../data/repositories/trim_policy.dart';
 
@@ -257,7 +256,7 @@ class BetterVersionService {
           channels: Value(info.channels),
           sha256: const Value(null),
         ));
-        final drop = TrimPolicy.onDurationChanged(t, info.durationMs ?? t.durationMs, nowMs());
+        final drop = TrimPolicy.onDurationChanged(t, info.durationMs ?? t.durationMs);
         if (drop != null) await (db.update(db.tracks)..where((x) => x.id.equals(t.id))).write(drop);
         trimDropped = drop != null;
       });

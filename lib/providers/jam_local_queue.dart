@@ -43,8 +43,9 @@ class JamLocalQueue {
     var position = handler.playbackState.value.position;
     // audio_service extrapolates a playing position: past the end of the played part (the player's
     // timeline is the part's, R-390) it is stale.
+    // «Ascolta intero» reports the file's time: the part's own is what the length is compared with.
     final t = handler.currentTrack;
-    if (isPastEnd(position, t == null ? 0 : playedDurationMs(t))) position = Duration.zero;
+    if (isPastEnd(position - handler.wholePlayShift, t == null ? 0 : playedDurationMs(t))) position = Duration.zero;
     saved = (
       ids: [for (final q in handler.queueIds) q.value],
       index: handler.currentIndex < 0 ? 0 : handler.currentIndex,

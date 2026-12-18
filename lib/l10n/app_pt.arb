@@ -5639,5 +5639,13 @@
     }
   },
   "memoryFormatUnknown": "Formato desconhecido",
-  "memoryFormatEmpty": "Nenhuma faixa neste formato"
+  "memoryFormatEmpty": "Nenhuma faixa neste formato",
+  "syncTrims": "{n, plural, one{1 corte de faixa} other{{n} cortes de faixas}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

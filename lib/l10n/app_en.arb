@@ -5432,5 +5432,13 @@
     }
   },
   "memoryFormatUnknown": "Unknown format",
-  "memoryFormatEmpty": "No tracks in this format"
+  "memoryFormatEmpty": "No tracks in this format",
+  "syncTrims": "{n, plural, one{1 track trim} other{{n} track trims}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

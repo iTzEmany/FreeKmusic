@@ -139,8 +139,9 @@ class JamItem {
     final dur = j['dur'], size = j['size'];
     // Tolerant: anything but a sane pair of ints means the whole track, never an error.
     var ts = j['trimStartMs'], te = j['trimEndMs'];
-    ts = ts is int && ts >= 0 ? ts : null;
-    te = te is int && te > 0 ? te : null;
+    const day = 24 * 3600 * 1000; // a point past a day is garbage (a guest's value must not overflow the player)
+    ts = ts is int && ts >= 0 && ts <= day ? ts : null;
+    te = te is int && te > 0 && te <= day ? te : null;
     if (ts != null && te != null && te <= ts) ts = te = null;
     return JamItem(
       id: id,

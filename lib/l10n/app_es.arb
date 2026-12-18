@@ -5429,5 +5429,13 @@
     }
   },
   "memoryFormatUnknown": "Formato desconocido",
-  "memoryFormatEmpty": "Ninguna canción en este formato"
+  "memoryFormatEmpty": "Ninguna canción en este formato",
+  "syncTrims": "{n, plural, one{1 recorte de canción} other{{n} recortes de canciones}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

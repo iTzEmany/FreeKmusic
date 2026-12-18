@@ -15656,6 +15656,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun brano in questo formato'**
   String get memoryFormatEmpty;
+
+  /// No description provided for @syncTrims.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 taglio di un brano} other{{n} tagli di brani}}'**
+  String syncTrims(int n);
 }
 
 class _AppLocalizationsDelegate

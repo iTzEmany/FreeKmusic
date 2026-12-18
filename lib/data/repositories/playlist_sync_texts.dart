@@ -101,9 +101,10 @@ mixin _PlaylistSyncTexts {
         if (local != null && local.$1 != e.excluded && (e.at > local.$2 || (e.at == local.$2 && e.excluded))) excluded.add(e);
       }
     }
-    // Newest wins (TrimEntry): a strictly newer date than here (none here = -1); a trim that checkTrim refuses against
-    // the local file length is ignored, so a wrong point never reaches the player.
-    final trims = <TrimEntry>[];
+    // Newest wins (TrimEntry): a strictly newer date than here (none here = -1), one entry per track (the newest). A
+    // trim is ignored when checkTrim refuses it against the local file length, or when the sender's file lasts
+    // another time than ours (another rip: the points would cut the wrong part, R-395), so a wrong point never plays.
+    final best = <int, TrimEntry>{};
     if (remote.trims.isNotEmpty) {
       final t = _db.tracks;
       final here = {
@@ -112,16 +113,21 @@ mixin _PlaylistSyncTexts {
       };
       for (final e in remote.trims) {
         final id = await idOf(e.ref), local = id == null ? null : here[id];
-        if (local == null || local.$3 != kMusicKind || e.at <= local.$2) continue;
-        if (e.startMs == null && e.endMs == null) {
-          trims.add(e);
-        } else if (checkTrim(e.startMs, e.endMs, local.$1) case final err?) {
-          AppLog.w('sync: trim of "${e.ref.title}" ignored ($err)');
-        } else {
-          trims.add(e);
+        if (local == null || local.$3 != kMusicKind || e.at <= local.$2 || e.at <= (best[id!]?.at ?? -1)) continue;
+        if (e.startMs != null || e.endMs != null) {
+          final sent = e.ref.durationMs;
+          final err = sent > 0 && local.$1 > 0 && (sent - local.$1).abs() > TrimPolicy.toleranceMs
+              ? 'another file'
+              : checkTrim(e.startMs, e.endMs, local.$1);
+          if (err != null) {
+            AppLog.w('sync: trim of "${e.ref.title}" ignored ($err)');
+            continue;
+          }
         }
+        best[id] = e;
       }
     }
+    final trims = best.values.toList();
     return TablesBundle(
       trims: trims,
       excluded: excluded,

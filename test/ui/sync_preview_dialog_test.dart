@@ -156,6 +156,17 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('a plan whose only change is trims lists them and is not «up to date»', (tester) async {
+    final h = await Harness.create(tester);
+    final only = SyncPlan([], CollectionPlan(tables: TablesBundle(trims: [
+      for (var i = 0; i < 3; i++) TrimEntry(ref: TrackRef(title: 't$i'), startMs: 1000, at: 5),
+    ])));
+    await open(tester, h, only, (c) {});
+    expect(find.text('In arrivo: 3 tagli di brani'), findsOneWidget);
+    expect(find.text('Le playlist sono già allineate'), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('settings: none picked by default, only the ticked ones are returned', (tester) async {
     final h = await Harness.create(tester);
     SyncChoice? result;

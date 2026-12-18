@@ -20,6 +20,18 @@ JamState state(JamItem i) => JamState(
     );
 
 void main() {
+  test('tolerant read: boundaries 0 and equal points, and points past a day are the whole track', () {
+    expect(JamItem.tryParse(msg({'trimStartMs': 0, 'trimEndMs': 9000}))!.trimStartMs, 0);
+    expect(JamItem.tryParse(msg({'trimStartMs': 0}))!.trimEndMs, isNull);
+    expect(JamItem.tryParse(msg({'trimEndMs': 0}))!.trimEndMs, isNull, reason: 'an end at 0 is no end');
+    expect(JamItem.tryParse(msg({'trimStartMs': 1000, 'trimEndMs': 1001}))!.trimEndMs, 1001);
+    expect(JamItem.tryParse(msg({'trimStartMs': 1000, 'trimEndMs': 1000}))!.trimStartMs, isNull);
+    final day = 24 * 3600 * 1000;
+    expect(JamItem.tryParse(msg({'trimStartMs': day, 'trimEndMs': day + 5000}))!.trimStartMs, day);
+    expect(JamItem.tryParse(msg({'trimStartMs': day, 'trimEndMs': day + 5000}))!.trimEndMs, isNull);
+    expect(JamItem.tryParse(msg({'trimStartMs': 9000000000000000000}))!.trimStartMs, isNull);
+  });
+
   test('trim round trips and is omitted when absent (R-398)', () {
     const i = JamItem(id: 1, ownerDeviceId: 'me', title: 'A', ext: 'mp3', trimStartMs: 1000, trimEndMs: 9000);
     final back = JamItem.tryParse(i.toJson())!;

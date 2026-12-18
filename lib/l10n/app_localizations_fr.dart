@@ -10256,4 +10256,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Aucun titre dans ce format';
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n découpes de titres',
+      one: '1 découpe de titre',
+    );
+    return '$_temp0';
+  }
 }
