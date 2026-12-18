@@ -147,6 +147,15 @@ void main() {
     expect(backend.loadClips.last, _clip);
   });
 
+  test('a normal tap on the same track after «Ascolta intero» plays its clip again', () async {
+    final a = await insert('a', start: 35000, end: 230000);
+    await play([a]);
+    await handler.skipToQueueItemFull(0);
+    await handler.skipToQueueItem(0);
+    await pumpEventQueue();
+    expect(backend.loadClips, [_clip, null, _clip]);
+  });
+
   test('a streamed track plays its trim from the address and from the cached file', () async {
     final s = await insert('s', kind: kStreamKind, path: 'stream:youtube:v1', start: 35000, end: 230000);
     preparer.urls['youtube:v1'] = (Uri.parse('https://x/v1'), {});

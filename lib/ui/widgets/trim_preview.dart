@@ -40,7 +40,12 @@ class TrimPreview {
       await b.load(path, clip: Clip(startMs: startMs, endMs: endMs));
       if (_backend == b) await b.play();
     } on Object catch (e, st) {
-      AppLog.w('trim preview failed', e, st);
+      // A newer preview cut this load: expected, not a failure.
+      if (e is BackendException && e.interrupted) {
+        AppLog.d('trim preview: load superseded');
+      } else {
+        AppLog.w('trim preview failed', e, st);
+      }
     }
   }
 
