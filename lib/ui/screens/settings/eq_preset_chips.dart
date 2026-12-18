@@ -69,12 +69,18 @@ class _ChipState extends State<_Chip> {
   @override
   void initState() {
     super.initState();
-    if (widget.selected) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (widget.selected) _show();
+  }
+
+  @override
+  void didUpdateWidget(_Chip old) {
+    super.didUpdateWidget(old);
+    if (widget.selected && !old.selected) _show();
+  }
+
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Scrollable.ensureVisible(context, alignment: 0.5);
       });
-    }
-  }
 
   @override
   Widget build(BuildContext context) => ChoiceChip(

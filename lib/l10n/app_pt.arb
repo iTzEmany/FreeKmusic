@@ -2723,7 +2723,7 @@
   "radioGenreBlues": "Blues",
   "radioGenreClassical": "Clássica",
   "radioGenreDance": "Dance",
-  "radioGenreElectronic": "Eletrónica",
+  "radioGenreElectronic": "Eletrônica",
   "radioGenreHouse": "House",
   "radioGenreHipHop": "Hip hop",
   "radioGenreLoFi": "Lo-fi",
@@ -5271,12 +5271,12 @@
   "eqPresetPop": "Pop",
   "eqPresetJazz": "Jazz",
   "eqPresetClassical": "Clássica",
-  "eqPresetElectronic": "Eletrónica",
+  "eqPresetElectronic": "Eletrônica",
   "eqPresetHiphop": "Hip-hop",
   "eqPresetDance": "Dance",
   "eqPresetAcoustic": "Acústica",
   "eqPresetPodcast": "Voz/Podcast",
   "eqPresetBassBoost": "Graves reforçados",
   "eqUnavailableDesktop": "O equalizador não está disponível no computador.",
-  "shazamNote": "Aqui encontra as músicas que partilha a partir do Shazam. Não há ligação automática: no Shazam toque em Partilhar e escolha FreeKmusic."
+  "shazamNote": "Aqui você encontra as músicas que compartilha do Shazam. Não há vínculo automático: no Shazam, toque em Compartilhar e escolha FreeKmusic."
 }

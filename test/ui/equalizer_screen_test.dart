@@ -4,6 +4,7 @@ import 'package:codecore/providers/equalizer_providers.dart';
 import 'package:codecore/services/audio/equalizer.dart';
 import 'package:codecore/core/audio/audio_prefs.dart';
 import 'package:codecore/services/audio/output_route.dart';
+import 'package:codecore/ui/screens/settings/eq_preset_chips.dart';
 import 'package:codecore/ui/screens/settings/equalizer_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -72,10 +73,13 @@ void main() {
         extraOverrides: [equalizerProvider.overrideWithValue(FakeEq())]);
     await tester.pump(const Duration(milliseconds: 200));
     final chip = find.widgetWithText(ChoiceChip, 'Bassi potenziati');
-    await tester.scrollUntilVisible(chip, 100, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(chip, 100, scrollable: find.descendant(of: find.byType(EqPresetChips), matching: find.byType(Scrollable)));
     await tester.tap(chip);
     await tester.pump(const Duration(milliseconds: 500));
     expect(h.store.readSettings().eqSpeaker.preset, EqPreset.bassBoost);
+    for (final c in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) {
+      expect(tester.getSize(find.byWidget(c)).height, greaterThanOrEqualTo(48));
+    }
     expect(presetGains(EqPreset.bassBoost, FakeEq.five.centerHz).first, greaterThan(4));
     await h.dispose(tester);
   });

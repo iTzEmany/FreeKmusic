@@ -4803,7 +4803,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get radioGenreDance => 'Dance';
 
   @override
-  String get radioGenreElectronic => 'Eletrónica';
+  String get radioGenreElectronic => 'Eletrônica';
 
   @override
   String get radioGenreHouse => 'House';
@@ -10075,7 +10075,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eqPresetClassical => 'Clássica';
 
   @override
-  String get eqPresetElectronic => 'Eletrónica';
+  String get eqPresetElectronic => 'Eletrônica';
 
   @override
   String get eqPresetHiphop => 'Hip-hop';
@@ -10098,5 +10098,5 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shazamNote =>
-      'Aqui encontra as músicas que partilha a partir do Shazam. Não há ligação automática: no Shazam toque em Partilhar e escolha FreeKmusic.';
+      'Aqui você encontra as músicas que compartilha do Shazam. Não há vínculo automático: no Shazam, toque em Compartilhar e escolha FreeKmusic.';
 }
