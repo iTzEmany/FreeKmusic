@@ -165,7 +165,7 @@ class StreamLoader {
     if (file == null) {
       ls.waitingStream = false;
       try {
-        await backend.loadUri(began.url!, headers: began.headers);
+        await backend.loadUri(began.url!, headers: began.headers, clip: ls.clip);
         if (token != ls.token) return null;
         // Plays count on the shadow row, which exists once the file does (the same job).
         unawaited(
@@ -192,7 +192,7 @@ class StreamLoader {
     await bindShadow(key, entryId, token);
     if (token != ls.token) return null;
     ls.waitingStream = false;
-    await backend.load(ready.path);
+    await backend.load(ready.path, clip: ls.clip);
     return token == ls.token ? false : null;
   }
 

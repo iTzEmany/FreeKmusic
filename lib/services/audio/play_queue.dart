@@ -39,6 +39,9 @@ class PlayQueue {
 
   static const _maxHistory = 100;
 
+  /// The entry that plays whole this time («Ascolta intero»); transient: not saved, forgotten when another entry loads.
+  int? fullId;
+
   final Random _random;
   final List<int> _items = [];
   final List<int> _keys = []; // one per item, never reused

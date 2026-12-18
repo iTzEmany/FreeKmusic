@@ -1,6 +1,7 @@
 import '../../core/audio/queue_id.dart';
 import '../../core/online/yt_types.dart';
 import '../../data/db/app_database.dart';
+import 'audio_backend.dart';
 import 'online_entries.dart';
 
 /// What the loading of the current entry shares between the handler, the loader and
@@ -34,6 +35,9 @@ class LoadState {
 
   /// The token of a start-up restore load (D-679); -1 when the last load was not one.
   int coldToken = -1;
+
+  /// The part of the file the current load plays (null: all of it); set by the loader, read by the stream loads.
+  Clip? clip;
 
   /// The skip that loads the next track goes backwards (Previous).
   bool skipBack = false;
@@ -74,6 +78,7 @@ class LoadPlan {
   bool directUrl = false;
   bool baseLoaded = false;
   Duration? start;
+  Clip? clip;
   late Future<void> synced;
 
   LoadTiming timingOf(String key, String from) => (

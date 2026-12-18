@@ -177,6 +177,12 @@ class PlayControls {
     final jam = remote();
     if (jam != null) return jam.seek(position);
     if (radioNow() != null || ls.waitingStream) return; // live, or the old file is still loaded
+    // A trimmed track only plays [0, length): a seek to its end goes to the next track (just_audio #778).
+    final total = ps.duration;
+    if (ps.clip != null && total != null && total > Duration.zero) {
+      if (position >= total) return skipToNext();
+      if (position < Duration.zero) position = Duration.zero;
+    }
     // A remote episode may not get there (no network): no place is saved until the player reports it.
     final before = ps.position;
     final c = ps.current;
@@ -273,5 +279,10 @@ class PlayControls {
     // The block moved behind the new current entry: lists must see the new order.
     queueChanged();
     await loadChosen();
+  }
+
+  Future<void> skipToQueueItemFull(int index) {
+    if (index >= 0 && index < queue.items.length) queue.fullId = queue.items[index];
+    return skipToQueueItem(index);
   }
 }

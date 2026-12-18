@@ -214,9 +214,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   late final _bookmarks = EpisodeBookmarks(
     current: () => _ps.current,
-    position: () => _ps.position,
+    position: () => _ps.absolutePosition,
     seeking: () => _ls.seekTo != null,
-    lengthOf: _ps.lengthOf,
+    lengthOf: _ps.fileLengthOf,
     setResumePosition: trackWrites.setResumePosition,
     onEpisodeHeard: onEpisodeHeard,
     onEpisodeResumed: onEpisodeResumed,
@@ -532,7 +532,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> skipToPrevious() => _ctl.skipToPrevious();
   @override
   Future<void> skipToQueueItem(int index) => _ctl.skipToQueueItem(index);
-
+  Future<void> skipToQueueItemFull(int index) => _ctl.skipToQueueItemFull(index); // «Ascolta intero»
   Future<void> removeFromQueue(int index) => _edit.removeFromQueue(index);
   Future<void> removeTracks(Set<int> ids) => _edit.removeTracks(ids);
   int insertAt(int index, QueueId id) => _edit.insertAt(index, id);

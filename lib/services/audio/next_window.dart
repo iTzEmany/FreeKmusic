@@ -1,5 +1,6 @@
 import '../../data/db/app_database.dart';
 import 'audio_backend.dart';
+import 'track_clip.dart';
 import 'play_queue.dart';
 import 'resume_point.dart';
 
@@ -90,6 +91,7 @@ class NextWindow {
       next == null ? null : path,
       volume: next == null ? 1.0 : volumeFor(next),
       overlap: next != null && overlap(current, next),
+      clip: next == null ? null : clipOf(next),
     );
   }
 
