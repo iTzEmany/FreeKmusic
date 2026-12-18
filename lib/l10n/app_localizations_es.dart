@@ -10043,4 +10043,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.';
+
+  @override
+  String get resumePrev => 'Elemento anterior';
+
+  @override
+  String get resumeNext => 'Elemento siguiente';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0, flechas izquierda y derecha para girar';
+  }
 }

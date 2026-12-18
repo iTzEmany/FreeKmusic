@@ -5735,5 +5735,15 @@
   },
   "statsExcludedScreenTitle": "Esclusi dalle statistiche",
   "statsExcludedHelp": "Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.",
-  "statsExcludedEmpty": "Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche."
+  "statsExcludedEmpty": "Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.",
+  "resumePrev": "Voce precedente",
+  "resumeNext": "Voce successiva",
+  "resumeWheelLabel": "{count, plural, one{1 voce} other{{count} voci}}, frecce sinistra e destra per girare",
+  "@resumeWheelLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

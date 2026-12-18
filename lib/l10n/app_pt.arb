@@ -5202,5 +5202,15 @@
   },
   "statsExcludedScreenTitle": "Excluídas das estatísticas",
   "statsExcludedHelp": "Estas faixas não contam em reproduções, mais ouvidas nem tempo total. Continuam na biblioteca e tocam como sempre.",
-  "statsExcludedEmpty": "Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas."
+  "statsExcludedEmpty": "Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas.",
+  "resumePrev": "Item anterior",
+  "resumeNext": "Item seguinte",
+  "resumeWheelLabel": "{count, plural, one{1 item} other{{count} itens}}, setas esquerda e direita para girar",
+  "@resumeWheelLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

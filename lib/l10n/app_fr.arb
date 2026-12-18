@@ -5226,5 +5226,15 @@
   },
   "statsExcludedScreenTitle": "Exclus des statistiques",
   "statsExcludedHelp": "Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.",
-  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques."
+  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.",
+  "resumePrev": "Élément précédent",
+  "resumeNext": "Élément suivant",
+  "resumeWheelLabel": "{count, plural, one{1 élément} other{{count} éléments}}, flèches gauche et droite pour tourner",
+  "@resumeWheelLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

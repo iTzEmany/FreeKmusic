@@ -15399,6 +15399,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.'**
   String get statsExcludedEmpty;
+
+  /// No description provided for @resumePrev.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce precedente'**
+  String get resumePrev;
+
+  /// No description provided for @resumeNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce successiva'**
+  String get resumeNext;
+
+  /// No description provided for @resumeWheelLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 voce} other{{count} voci}}, frecce sinistra e destra per girare'**
+  String resumeWheelLabel(int count);
 }
 
 class _AppLocalizationsDelegate

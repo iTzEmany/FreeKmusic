@@ -160,12 +160,15 @@ void main() {
 
   testWidgets('a tap goes where it goes today, per kind', (tester) async {
     final (h, ctrl, day) = await openRing(tester);
-    Future<void> tap(String key) async {
-      await tester.tap(find.byKey(ValueKey(key)));
-      await _settle(tester);
+    // A side tile first comes to the middle (234.4), the second tap acts.
+    Future<void> tap(String key, {bool side = true}) async {
+      for (var i = 0; i < (side ? 2 : 1); i++) {
+        await tester.tap(find.byKey(ValueKey(key)));
+        await _settle(tester);
+      }
     }
 
-    await tap('resume-track'); // the queue: pause/resume, never a restart
+    await tap('resume-track', side: false); // the queue: pause/resume, never a restart
     expect(ctrl.calls, ['togglePlayPause']);
     await tap('resume-track-1'); // a track: plays it alone
     expect(ctrl.calls.last, 'playFromList:Song 3@0');
@@ -181,16 +184,20 @@ void main() {
 
   testWidgets('the album item opens that album', (tester) async {
     final (h, _, _) = await openRing(tester, spy: false);
-    await tester.tap(find.byKey(const ValueKey('resume-album')));
-    await _settle(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('resume-album')));
+      await _settle(tester);
+    }
     expect(find.byType(AlbumDetailScreen), findsOneWidget);
     await h.dispose(tester);
   });
 
   testWidgets('the playlist item opens that playlist', (tester) async {
     final (h, _, _) = await openRing(tester, spy: false);
-    await tester.tap(find.byKey(const ValueKey('resume-playlist')));
-    await _settle(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('resume-playlist')));
+      await _settle(tester);
+    }
     expect(find.byType(PlaylistDetailScreen), findsOneWidget);
     await h.dispose(tester);
   });

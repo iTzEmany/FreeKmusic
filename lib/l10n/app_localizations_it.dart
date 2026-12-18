@@ -10013,4 +10013,21 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.';
+
+  @override
+  String get resumePrev => 'Voce precedente';
+
+  @override
+  String get resumeNext => 'Voce successiva';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci',
+      one: '1 voce',
+    );
+    return '$_temp0, frecce sinistra e destra per girare';
+  }
 }

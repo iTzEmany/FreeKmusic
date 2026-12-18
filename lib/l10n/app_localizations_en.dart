@@ -9977,4 +9977,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics.';
+
+  @override
+  String get resumePrev => 'Previous item';
+
+  @override
+  String get resumeNext => 'Next item';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0, left and right arrows to turn';
+  }
 }

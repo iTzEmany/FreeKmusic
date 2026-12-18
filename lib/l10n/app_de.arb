@@ -5033,5 +5033,15 @@
   },
   "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
   "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
-  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen."
+  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.",
+  "resumePrev": "Vorheriger Eintrag",
+  "resumeNext": "Nächster Eintrag",
+  "resumeWheelLabel": "{count, plural, one{1 Eintrag} other{{count} Einträge}}, mit den Pfeiltasten links und rechts drehen",
+  "@resumeWheelLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
