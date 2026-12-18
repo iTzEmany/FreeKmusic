@@ -5429,5 +5429,37 @@
     }
   },
   "memoryFormatUnknown": "Unbekanntes Format",
-  "memoryFormatEmpty": "Keine Titel in diesem Format"
+  "memoryFormatEmpty": "Keine Titel in diesem Format",
+  "trimMenuEntry": "Anfang/Ende kürzen",
+  "trimSheetSubtitle": "{title}, ganze Datei {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Dauer",
+  "trimStepBack": "{field}: 1 Sekunde zurück",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 Sekunde vor",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Anfang anhören",
+  "trimPreviewEnd": "Ende anhören",
+  "trimOpenEditor": "Editor öffnen"
 }

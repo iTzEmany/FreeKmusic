@@ -5432,5 +5432,37 @@
     }
   },
   "memoryFormatUnknown": "Unknown format",
-  "memoryFormatEmpty": "No tracks in this format"
+  "memoryFormatEmpty": "No tracks in this format",
+  "trimMenuEntry": "Trim start/end",
+  "trimSheetSubtitle": "{title}, whole file {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Length",
+  "trimStepBack": "{field}: 1 second back",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 second forward",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Listen from the start",
+  "trimPreviewEnd": "Listen to the end",
+  "trimOpenEditor": "Open editor"
 }

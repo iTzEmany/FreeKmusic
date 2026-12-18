@@ -10256,4 +10256,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Aucun titre dans ce format';
+
+  @override
+  String get trimMenuEntry => 'Couper début/fin';
+
+  @override
+  String trimSheetSubtitle(String title, String duration) {
+    return '$title, fichier entier $duration';
+  }
+
+  @override
+  String get trimPlayedLabel => 'Durée';
+
+  @override
+  String trimStepBack(String field) {
+    return '$field : 1 seconde en arrière';
+  }
+
+  @override
+  String trimStepForward(String field) {
+    return '$field : 1 seconde en avant';
+  }
+
+  @override
+  String get trimPreviewStart => 'Écouter depuis le début';
+
+  @override
+  String get trimPreviewEnd => 'Écouter la fin';
+
+  @override
+  String get trimOpenEditor => 'Ouvrir l’éditeur';
 }

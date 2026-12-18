@@ -10,12 +10,12 @@ Codice: `lib/ui/widgets/track_actions/menu.dart:157`, `lib/ui/widgets/bulk_actio
 **Specifica visiva**: `../mockups/taglio/a-foglio.html` (editor, stato d'errore, desktop come finestra centrata da 560 px, selezione multipla).
 
 ## Task
-- [ ] 241.1 `TrimSheet` e maniglie accessibili
+- [x] 241.1 `TrimSheet` e maniglie accessibili
   - File: nuovo `lib/ui/widgets/trim_sheet.dart` (+ `trim_handles.dart` se il build supera ~120 righe), voce «Taglia inizio/fine» in `menu.dart` (non sugli episodi), tasto «Apri editor» in `track_edit_dialog.dart`, ARB; test `test/ui/trim_sheet_test.dart`, `test/ui/tap_targets_test.dart`, `test/ui/a11y_guidelines_test.dart`.
   - Passi: 1) barra intera, maniglie, tempi, «Durata», ±1 s, «Ripristina intero», «Annulla», «Salva» spento con errore (mockup); 2) azioni semantiche ±1 s e valore letto come tempo; frecce 1 s, Maiusc+frecce 10 s su desktop; 3) foglio su telefono, finestra centrata su desktop.
   - Comando mirato: `flutter test test/ui/trim_sheet_test.dart test/ui/tap_targets_test.dart test/ui/a11y_guidelines_test.dart test/ui/track_actions_test.dart` + `flutter analyze`
   - Fatto quando: i criteri di R-381 e R-400 sono verdi.
-- [ ] 241.2 Anteprima su backend separato
+- [x] 241.2 Anteprima su backend separato
   - File: `trim_sheet.dart` (o `trim_preview.dart`), fabbrica di un `AudioBackend` non registrato in `audio_service`; test `test/ui/trim_preview_test.dart` con backend finti.
   - Passi: 1) «Ascolta dall'inizio» = [inizio, inizio + 5 s], «Ascolta la fine» = [fine − 5 s, fine]; 2) il lettore principale va in pausa e resta dov'era; 3) backend chiuso alla chiusura del foglio; nessuna voce di cronologia, coda invariata.
   - Comando mirato: `flutter test test/ui/trim_preview_test.dart` + `flutter analyze`
@@ -33,4 +33,7 @@ Comandi mirati verdi, `flutter analyze` pulito, CI verde, editor uguale al mocku
 Sul Redmi: aprire l'editor da un brano, trascinare le maniglie, provare le anteprime e le frecce su Linux.
 
 ## Note di deviazione
-(vuoto)
+- 241.1/241.2: foglio in `trim_sheet.dart`, barra e maniglie in `trim_handles.dart`, anteprima in `trim_preview.dart` (backend da `previewBackendFactoryProvider`, non registrato in audio_service). Il foglio usa `showCcSheet` (dialogo centrato ≤ 560 px su desktop largo). La barra lascia mezza maniglia (24 dp) a ogni estremo per tenere il bersaglio da 48 dp dentro il suo riquadro. Trascinamento arrotondato al secondo.
+- Anteprima solo per brani con file (non per le righe `kStreamKind`): i pulsanti «Ascolta…» non compaiono per quelli in streaming.
+- Voce di menu solo con id > 0 e durata nota (> 0). Il pulsante «Apri editor» in «Modifica brano» salva da solo e poi ricarica i campi Inizio/Fine.
+- Le verifiche di tap target e etichette (R-400) stanno in `trim_sheet_test.dart` (guideline sul foglio aperto), non in `tap_targets_test.dart` / `a11y_guidelines_test.dart`, che coprono le schermate principali.

@@ -15656,6 +15656,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun brano in questo formato'**
   String get memoryFormatEmpty;
+
+  /// No description provided for @trimMenuEntry.
+  ///
+  /// In it, this message translates to:
+  /// **'Taglia inizio/fine'**
+  String get trimMenuEntry;
+
+  /// No description provided for @trimSheetSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{title}, file intero {duration}'**
+  String trimSheetSubtitle(String title, String duration);
+
+  /// No description provided for @trimPlayedLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata'**
+  String get trimPlayedLabel;
+
+  /// No description provided for @trimStepBack.
+  ///
+  /// In it, this message translates to:
+  /// **'{field}: 1 secondo indietro'**
+  String trimStepBack(String field);
+
+  /// No description provided for @trimStepForward.
+  ///
+  /// In it, this message translates to:
+  /// **'{field}: 1 secondo avanti'**
+  String trimStepForward(String field);
+
+  /// No description provided for @trimPreviewStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta dall’inizio'**
+  String get trimPreviewStart;
+
+  /// No description provided for @trimPreviewEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta la fine'**
+  String get trimPreviewEnd;
+
+  /// No description provided for @trimOpenEditor.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri editor'**
+  String get trimOpenEditor;
 }
 
 class _AppLocalizationsDelegate

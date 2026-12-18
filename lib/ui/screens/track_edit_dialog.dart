@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/text/format_utils.dart';
 import '../../core/text/trim_time.dart';
+import 'package:drift/drift.dart' show Value;
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart' show kEpisodeKind;
 import '../../data/repositories/track_trim.dart';
@@ -17,6 +18,7 @@ import '../../services/library/track_editor.dart';
 import '../../services/library/track_file_sync.dart';
 import '../../providers/tag_backup_providers.dart';
 import '../widgets/confirm.dart';
+import '../widgets/trim_sheet.dart';
 import '../widgets/tag_write_ui.dart';
 import '../widgets/cc_app_bar.dart';
 
@@ -127,6 +129,23 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
       _endError = onStart ? null : msg;
     });
     return false;
+  }
+
+  /// The sheet saves on its own: the fields take what it stored.
+  Future<void> _openEditor() async {
+    final id = widget.track.id;
+    await showTrimSheet(context, widget.track.copyWith(trimStartMs: Value(_savedStart), trimEndMs: Value(_savedEnd)));
+    if (!mounted) return;
+    final rows = await ref.read(trackOpsProvider).byIds([id]);
+    if (rows.isEmpty || !mounted) return;
+    final t = rows.first;
+    _savedStart = t.trimStartMs;
+    _savedEnd = t.trimEndMs;
+    setState(() {
+      _start.text = _trimText(t.trimStartMs);
+      _end.text = _trimText(t.trimEndMs);
+      _startError = _endError = null;
+    });
   }
 
   Future<void> _restoreWhole() async {
@@ -241,11 +260,16 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cc.textMuted),
           ),
         ),
-      if (hasTrim)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(onPressed: _restoreWhole, child: Text(l.trimRestoreWhole)),
-        ),
+      Wrap(
+        children: [
+          TextButton.icon(
+            onPressed: _openEditor,
+            icon: const Icon(Icons.content_cut_rounded),
+            label: Text(l.trimOpenEditor),
+          ),
+          if (hasTrim) TextButton(onPressed: _restoreWhole, child: Text(l.trimRestoreWhole)),
+        ],
+      ),
     ];
   }
 

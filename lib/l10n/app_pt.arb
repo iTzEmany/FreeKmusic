@@ -5639,5 +5639,37 @@
     }
   },
   "memoryFormatUnknown": "Formato desconhecido",
-  "memoryFormatEmpty": "Nenhuma faixa neste formato"
+  "memoryFormatEmpty": "Nenhuma faixa neste formato",
+  "trimMenuEntry": "Cortar início/fim",
+  "trimSheetSubtitle": "{title}, ficheiro inteiro {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Duração",
+  "trimStepBack": "{field}: 1 segundo para trás",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 segundo para a frente",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Ouvir desde o início",
+  "trimPreviewEnd": "Ouvir o fim",
+  "trimOpenEditor": "Abrir editor"
 }
