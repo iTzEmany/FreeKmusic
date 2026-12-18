@@ -67,6 +67,10 @@ class TrackOps {
     return (count: changed.length, undo: () => _writes.setExcludeFromStats(changed, !value));
   }
 
+  /// «Salta inizio/fine…» on [ids] (R-394); see [TrackWriteRepository.trimMany].
+  Future<({int trimmed, int skipped})> trimMany(List<int> ids, int skipStartMs, int cutEndMs) =>
+      _writes.trimMany(ids, skipStartMs: skipStartMs, cutEndMs: cutEndMs);
+
   /// Flips the exclusion of one track from its stored state; null when the row is gone.
   Future<({bool excluded, Future<void> Function() undo})?> toggleExcludeFromStats(int id) async {
     final fresh = await _repo.getById(id);

@@ -5433,6 +5433,58 @@
   },
   "memoryFormatUnknown": "Unknown format",
   "memoryFormatEmpty": "No tracks in this format",
+  "trimErrNotFound": "The track changed or no longer exists: not saved",
+  "trimMenuEntry": "Trim start/end",
+  "trimSheetSubtitle": "{title}, whole file {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Length",
+  "trimStepBack": "{field}: 1 second back",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 second forward",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Listen from the start",
+  "trimPreviewEnd": "Listen to the end",
+  "trimOpenEditor": "Open editor",
+  "bulkTrimEntry": "Skip start/end…",
+  "bulkTrimClear": "Remove trim",
+  "bulkTrimTitle": "Skip start/end",
+  "bulkTrimSkipStart": "Skip the first (seconds)",
+  "bulkTrimCutEnd": "Cut the last (seconds)",
+  "bulkTrimNote": "Same for all. Tracks that would be left under 5 seconds and episodes are not touched.",
+  "bulkTrimApply": "Apply",
+  "bulkTrimCleared": "Trims removed",
+  "bulkTrimResult": "{trimmed, plural, one{1 trimmed} other{{trimmed} trimmed}}, {skipped, plural, one{1 skipped} other{{skipped} skipped}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "syncTrims": "{n, plural, one{1 track trim} other{{n} track trims}}",
   "@syncTrims": {
     "placeholders": {

@@ -5640,6 +5640,58 @@
   },
   "memoryFormatUnknown": "Format inconnu",
   "memoryFormatEmpty": "Aucun titre dans ce format",
+  "trimErrNotFound": "Le titre a changé ou n’existe plus : non enregistré",
+  "trimMenuEntry": "Couper début/fin",
+  "trimSheetSubtitle": "{title}, fichier entier {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Durée",
+  "trimStepBack": "{field} : 1 seconde en arrière",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field} : 1 seconde en avant",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Écouter depuis le début",
+  "trimPreviewEnd": "Écouter la fin",
+  "trimOpenEditor": "Ouvrir l’éditeur",
+  "bulkTrimEntry": "Ignorer début/fin…",
+  "bulkTrimClear": "Retirer la coupe",
+  "bulkTrimTitle": "Ignorer début/fin",
+  "bulkTrimSkipStart": "Ignorer les premières (secondes)",
+  "bulkTrimCutEnd": "Retirer les dernières (secondes)",
+  "bulkTrimNote": "Identique pour tous. Les titres qui feraient moins de 5 secondes et les épisodes ne sont pas modifiés.",
+  "bulkTrimApply": "Appliquer",
+  "bulkTrimCleared": "Coupes retirées",
+  "bulkTrimResult": "{trimmed, plural, =0{0 coupés} one{1 coupé} other{{trimmed} coupés}}, {skipped, plural, =0{0 ignoré} one{1 ignoré} other{{skipped} ignorés}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "syncTrims": "{n, plural, one{1 découpe de titre} other{{n} découpes de titres}}",
   "@syncTrims": {
     "placeholders": {

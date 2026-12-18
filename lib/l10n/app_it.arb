@@ -6485,6 +6485,58 @@
   },
   "memoryFormatUnknown": "Formato sconosciuto",
   "memoryFormatEmpty": "Nessun brano in questo formato",
+  "trimErrNotFound": "Il brano è cambiato o non esiste più: non salvato",
+  "trimMenuEntry": "Taglia inizio/fine",
+  "trimSheetSubtitle": "{title}, file intero {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Durata",
+  "trimStepBack": "{field}: 1 secondo indietro",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 secondo avanti",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Ascolta dall’inizio",
+  "trimPreviewEnd": "Ascolta la fine",
+  "trimOpenEditor": "Apri editor",
+  "bulkTrimEntry": "Salta inizio/fine…",
+  "bulkTrimClear": "Togli taglio",
+  "bulkTrimTitle": "Salta inizio/fine",
+  "bulkTrimSkipStart": "Salta i primi (secondi)",
+  "bulkTrimCutEnd": "Togli gli ultimi (secondi)",
+  "bulkTrimNote": "Uguale per tutti. I brani che resterebbero sotto i 5 secondi e gli episodi non si toccano.",
+  "bulkTrimApply": "Applica",
+  "bulkTrimCleared": "Tagli rimossi",
+  "bulkTrimResult": "{trimmed, plural, one{1 tagliato} other{{trimmed} tagliati}}, {skipped, plural, one{1 saltato} other{{skipped} saltati}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "syncTrims": "{n, plural, one{1 taglio di un brano} other{{n} tagli di brani}}",
   "@syncTrims": {
     "placeholders": {

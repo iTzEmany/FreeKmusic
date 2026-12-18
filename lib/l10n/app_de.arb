@@ -5430,6 +5430,58 @@
   },
   "memoryFormatUnknown": "Unbekanntes Format",
   "memoryFormatEmpty": "Keine Titel in diesem Format",
+  "trimErrNotFound": "Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert",
+  "trimMenuEntry": "Anfang/Ende kürzen",
+  "trimSheetSubtitle": "{title}, ganze Datei {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Dauer",
+  "trimStepBack": "{field}: 1 Sekunde zurück",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 Sekunde vor",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Anfang anhören",
+  "trimPreviewEnd": "Ende anhören",
+  "trimOpenEditor": "Editor öffnen",
+  "bulkTrimEntry": "Anfang/Ende überspringen…",
+  "bulkTrimClear": "Kürzung entfernen",
+  "bulkTrimTitle": "Anfang/Ende überspringen",
+  "bulkTrimSkipStart": "Die ersten (Sekunden) überspringen",
+  "bulkTrimCutEnd": "Die letzten (Sekunden) abschneiden",
+  "bulkTrimNote": "Für alle gleich. Titel, die unter 5 Sekunden blieben, und Episoden bleiben unverändert.",
+  "bulkTrimApply": "Anwenden",
+  "bulkTrimCleared": "Kürzungen entfernt",
+  "bulkTrimResult": "{trimmed, plural, one{1 gekürzt} other{{trimmed} gekürzt}}, {skipped, plural, one{1 übersprungen} other{{skipped} übersprungen}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "syncTrims": "{n, plural, one{1 Titel-Kürzung} other{{n} Titel-Kürzungen}}",
   "@syncTrims": {
     "placeholders": {

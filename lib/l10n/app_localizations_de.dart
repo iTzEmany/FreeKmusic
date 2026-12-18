@@ -10231,6 +10231,82 @@ class AppLocalizationsDe extends AppLocalizations {
   String get memoryFormatEmpty => 'Keine Titel in diesem Format';
 
   @override
+  String get trimErrNotFound =>
+      'Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert';
+
+  @override
+  String get trimMenuEntry => 'Anfang/Ende kürzen';
+
+  @override
+  String trimSheetSubtitle(String title, String duration) {
+    return '$title, ganze Datei $duration';
+  }
+
+  @override
+  String get trimPlayedLabel => 'Dauer';
+
+  @override
+  String trimStepBack(String field) {
+    return '$field: 1 Sekunde zurück';
+  }
+
+  @override
+  String trimStepForward(String field) {
+    return '$field: 1 Sekunde vor';
+  }
+
+  @override
+  String get trimPreviewStart => 'Anfang anhören';
+
+  @override
+  String get trimPreviewEnd => 'Ende anhören';
+
+  @override
+  String get trimOpenEditor => 'Editor öffnen';
+
+  @override
+  String get bulkTrimEntry => 'Anfang/Ende überspringen…';
+
+  @override
+  String get bulkTrimClear => 'Kürzung entfernen';
+
+  @override
+  String get bulkTrimTitle => 'Anfang/Ende überspringen';
+
+  @override
+  String get bulkTrimSkipStart => 'Die ersten (Sekunden) überspringen';
+
+  @override
+  String get bulkTrimCutEnd => 'Die letzten (Sekunden) abschneiden';
+
+  @override
+  String get bulkTrimNote =>
+      'Für alle gleich. Titel, die unter 5 Sekunden blieben, und Episoden bleiben unverändert.';
+
+  @override
+  String get bulkTrimApply => 'Anwenden';
+
+  @override
+  String get bulkTrimCleared => 'Kürzungen entfernt';
+
+  @override
+  String bulkTrimResult(int trimmed, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trimmed,
+      locale: localeName,
+      other: '$trimmed gekürzt',
+      one: '1 gekürzt',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped übersprungen',
+      one: '1 übersprungen',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
   String syncTrims(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

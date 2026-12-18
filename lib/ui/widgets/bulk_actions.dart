@@ -15,6 +15,7 @@ import '../../core/share/share_fragment.dart' show SharedKind;
 import '../screens/cleanup/move_to_album_dialog.dart';
 import '../screens/playlists/playlist_dialogs.dart';
 import '../screens/tags/tags_sheet.dart';
+import 'bulk_trim_dialog.dart';
 import 'confirm.dart';
 import 'delete_tracks.dart';
 import 'share_collection.dart';
@@ -135,6 +136,27 @@ List<TrackActionGroup> bulkActions(
     done();
   }
 
+  final music = [
+    for (final t in tracks)
+      if (t.kind == kMusicKind) t,
+  ];
+
+  Future<void> trimMany() async {
+    final r = await showBulkTrimDialog(outer);
+    if (r == null || !outer.mounted) return;
+    final res = await ref.read(trackOpsProvider).trimMany([for (final t in tracks) t.id], r.start * 1000, r.end * 1000);
+    if (!outer.mounted) return;
+    snack(l.bulkTrimResult(res.trimmed, res.skipped));
+    done();
+  }
+
+  Future<void> clearTrim() async {
+    await ref.read(trackOpsProvider).clearTrim([for (final t in tracks) t.id]);
+    if (!outer.mounted) return;
+    snack(l.bulkTrimCleared);
+    done();
+  }
+
   final savedStreams = [
     for (final t in playable)
       if (t.kind == kStreamKind && t.saved) t,
@@ -150,11 +172,6 @@ List<TrackActionGroup> bulkActions(
     await keepOfflineFlow(outer, ref, savedStreams);
     done();
   }
-
-  final music = [
-    for (final t in tracks)
-      if (t.kind == kMusicKind) t,
-  ];
 
   Future<void> deleteFromDevice() async {
     if (await confirmAndDeleteTracks(outer, ref, music)) done();
@@ -230,6 +247,9 @@ List<TrackActionGroup> bulkActions(
       TrackAction(Icons.album_outlined, l.moveToAlbum, () async {
         if (await showMoveToAlbumDialog(outer, ref, tracks)) done();
       }),
+      if (music.isNotEmpty) TrackAction(Icons.content_cut_rounded, l.bulkTrimEntry, trimMany),
+      if (tracks.any((t) => t.trimStartMs != null || t.trimEndMs != null))
+        TrackAction(Icons.content_cut_rounded, l.bulkTrimClear, clearTrim),
       ],
       if (ctx.playlistId != null)
         TrackAction(

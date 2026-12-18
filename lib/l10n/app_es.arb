@@ -5430,6 +5430,58 @@
   },
   "memoryFormatUnknown": "Formato desconocido",
   "memoryFormatEmpty": "Ninguna canción en este formato",
+  "trimErrNotFound": "La pista cambió o ya no existe: no se guardó",
+  "trimMenuEntry": "Recortar inicio/fin",
+  "trimSheetSubtitle": "{title}, archivo completo {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Duración",
+  "trimStepBack": "{field}: 1 segundo atrás",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 segundo adelante",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Escuchar desde el inicio",
+  "trimPreviewEnd": "Escuchar el final",
+  "trimOpenEditor": "Abrir editor",
+  "bulkTrimEntry": "Saltar inicio/final…",
+  "bulkTrimClear": "Quitar recorte",
+  "bulkTrimTitle": "Saltar inicio/final",
+  "bulkTrimSkipStart": "Saltar los primeros (segundos)",
+  "bulkTrimCutEnd": "Quitar los últimos (segundos)",
+  "bulkTrimNote": "Igual para todos. Las canciones que quedarían por debajo de 5 segundos y los episodios no se tocan.",
+  "bulkTrimApply": "Aplicar",
+  "bulkTrimCleared": "Recortes quitados",
+  "bulkTrimResult": "{trimmed, plural, one{1 recortada} other{{trimmed} recortadas}}, {skipped, plural, one{1 omitida} other{{skipped} omitidas}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "syncTrims": "{n, plural, one{1 recorte de canción} other{{n} recortes de canciones}}",
   "@syncTrims": {
     "placeholders": {

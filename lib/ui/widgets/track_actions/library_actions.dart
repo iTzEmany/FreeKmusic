@@ -168,6 +168,9 @@ List<TrackActionGroup> trackActions(
         () async => showTrackEditDialog(outer, track),
         onOnlineEntry: true,
       ),
+      // Songs only (not episodes), and only where the file's length is known (R-381).
+      if (track.kind != kEpisodeKind && track.id > 0 && track.durationMs > 0)
+        TrackAction(Icons.content_cut_rounded, l.trimMenuEntry, () async => showTrimSheet(outer, track)),
       if (track.kind == kMusicKind) ...[
         TrackAction(
           Icons.image_outlined,

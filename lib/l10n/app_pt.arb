@@ -5640,6 +5640,58 @@
   },
   "memoryFormatUnknown": "Formato desconhecido",
   "memoryFormatEmpty": "Nenhuma faixa neste formato",
+  "trimErrNotFound": "A faixa mudou ou não existe mais: não salvo",
+  "trimMenuEntry": "Cortar início/fim",
+  "trimSheetSubtitle": "{title}, arquivo inteiro {duration}",
+  "@trimSheetSubtitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPlayedLabel": "Duração",
+  "trimStepBack": "{field}: 1 segundo para trás",
+  "@trimStepBack": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimStepForward": "{field}: 1 segundo para frente",
+  "@trimStepForward": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "trimPreviewStart": "Ouvir desde o início",
+  "trimPreviewEnd": "Ouvir o fim",
+  "trimOpenEditor": "Abrir editor",
+  "bulkTrimEntry": "Pular início/fim…",
+  "bulkTrimClear": "Remover corte",
+  "bulkTrimTitle": "Pular início/fim",
+  "bulkTrimSkipStart": "Pular os primeiros (segundos)",
+  "bulkTrimCutEnd": "Cortar os últimos (segundos)",
+  "bulkTrimNote": "Igual para todos. Faixas que ficariam com menos de 5 segundos e episódios não são alterados.",
+  "bulkTrimApply": "Aplicar",
+  "bulkTrimCleared": "Cortes removidos",
+  "bulkTrimResult": "{trimmed, plural, =0{0 cortadas} one{1 cortada} other{{trimmed} cortadas}}, {skipped, plural, =0{0 ignoradas} one{1 ignorada} other{{skipped} ignoradas}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "syncTrims": "{n, plural, one{1 corte de faixa} other{{n} cortes de faixas}}",
   "@syncTrims": {
     "placeholders": {

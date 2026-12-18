@@ -10260,6 +10260,84 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoryFormatEmpty => 'Aucun titre dans ce format';
 
   @override
+  String get trimErrNotFound =>
+      'Le titre a changé ou n’existe plus : non enregistré';
+
+  @override
+  String get trimMenuEntry => 'Couper début/fin';
+
+  @override
+  String trimSheetSubtitle(String title, String duration) {
+    return '$title, fichier entier $duration';
+  }
+
+  @override
+  String get trimPlayedLabel => 'Durée';
+
+  @override
+  String trimStepBack(String field) {
+    return '$field : 1 seconde en arrière';
+  }
+
+  @override
+  String trimStepForward(String field) {
+    return '$field : 1 seconde en avant';
+  }
+
+  @override
+  String get trimPreviewStart => 'Écouter depuis le début';
+
+  @override
+  String get trimPreviewEnd => 'Écouter la fin';
+
+  @override
+  String get trimOpenEditor => 'Ouvrir l’éditeur';
+
+  @override
+  String get bulkTrimEntry => 'Ignorer début/fin…';
+
+  @override
+  String get bulkTrimClear => 'Retirer la coupe';
+
+  @override
+  String get bulkTrimTitle => 'Ignorer début/fin';
+
+  @override
+  String get bulkTrimSkipStart => 'Ignorer les premières (secondes)';
+
+  @override
+  String get bulkTrimCutEnd => 'Retirer les dernières (secondes)';
+
+  @override
+  String get bulkTrimNote =>
+      'Identique pour tous. Les titres qui feraient moins de 5 secondes et les épisodes ne sont pas modifiés.';
+
+  @override
+  String get bulkTrimApply => 'Appliquer';
+
+  @override
+  String get bulkTrimCleared => 'Coupes retirées';
+
+  @override
+  String bulkTrimResult(int trimmed, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trimmed,
+      locale: localeName,
+      other: '$trimmed coupés',
+      one: '1 coupé',
+      zero: '0 coupés',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped ignorés',
+      one: '1 ignoré',
+      zero: '0 ignoré',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
   String syncTrims(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

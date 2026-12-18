@@ -10188,6 +10188,82 @@ class AppLocalizationsIt extends AppLocalizations {
   String get memoryFormatEmpty => 'Nessun brano in questo formato';
 
   @override
+  String get trimErrNotFound =>
+      'Il brano è cambiato o non esiste più: non salvato';
+
+  @override
+  String get trimMenuEntry => 'Taglia inizio/fine';
+
+  @override
+  String trimSheetSubtitle(String title, String duration) {
+    return '$title, file intero $duration';
+  }
+
+  @override
+  String get trimPlayedLabel => 'Durata';
+
+  @override
+  String trimStepBack(String field) {
+    return '$field: 1 secondo indietro';
+  }
+
+  @override
+  String trimStepForward(String field) {
+    return '$field: 1 secondo avanti';
+  }
+
+  @override
+  String get trimPreviewStart => 'Ascolta dall’inizio';
+
+  @override
+  String get trimPreviewEnd => 'Ascolta la fine';
+
+  @override
+  String get trimOpenEditor => 'Apri editor';
+
+  @override
+  String get bulkTrimEntry => 'Salta inizio/fine…';
+
+  @override
+  String get bulkTrimClear => 'Togli taglio';
+
+  @override
+  String get bulkTrimTitle => 'Salta inizio/fine';
+
+  @override
+  String get bulkTrimSkipStart => 'Salta i primi (secondi)';
+
+  @override
+  String get bulkTrimCutEnd => 'Togli gli ultimi (secondi)';
+
+  @override
+  String get bulkTrimNote =>
+      'Uguale per tutti. I brani che resterebbero sotto i 5 secondi e gli episodi non si toccano.';
+
+  @override
+  String get bulkTrimApply => 'Applica';
+
+  @override
+  String get bulkTrimCleared => 'Tagli rimossi';
+
+  @override
+  String bulkTrimResult(int trimmed, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trimmed,
+      locale: localeName,
+      other: '$trimmed tagliati',
+      one: '1 tagliato',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped saltati',
+      one: '1 saltato',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
   String syncTrims(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

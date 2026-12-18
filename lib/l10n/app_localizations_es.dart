@@ -10216,6 +10216,81 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryFormatEmpty => 'Ninguna canción en este formato';
 
   @override
+  String get trimErrNotFound => 'La pista cambió o ya no existe: no se guardó';
+
+  @override
+  String get trimMenuEntry => 'Recortar inicio/fin';
+
+  @override
+  String trimSheetSubtitle(String title, String duration) {
+    return '$title, archivo completo $duration';
+  }
+
+  @override
+  String get trimPlayedLabel => 'Duración';
+
+  @override
+  String trimStepBack(String field) {
+    return '$field: 1 segundo atrás';
+  }
+
+  @override
+  String trimStepForward(String field) {
+    return '$field: 1 segundo adelante';
+  }
+
+  @override
+  String get trimPreviewStart => 'Escuchar desde el inicio';
+
+  @override
+  String get trimPreviewEnd => 'Escuchar el final';
+
+  @override
+  String get trimOpenEditor => 'Abrir editor';
+
+  @override
+  String get bulkTrimEntry => 'Saltar inicio/final…';
+
+  @override
+  String get bulkTrimClear => 'Quitar recorte';
+
+  @override
+  String get bulkTrimTitle => 'Saltar inicio/final';
+
+  @override
+  String get bulkTrimSkipStart => 'Saltar los primeros (segundos)';
+
+  @override
+  String get bulkTrimCutEnd => 'Quitar los últimos (segundos)';
+
+  @override
+  String get bulkTrimNote =>
+      'Igual para todos. Las canciones que quedarían por debajo de 5 segundos y los episodios no se tocan.';
+
+  @override
+  String get bulkTrimApply => 'Aplicar';
+
+  @override
+  String get bulkTrimCleared => 'Recortes quitados';
+
+  @override
+  String bulkTrimResult(int trimmed, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trimmed,
+      locale: localeName,
+      other: '$trimmed recortadas',
+      one: '1 recortada',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped omitidas',
+      one: '1 omitida',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
   String syncTrims(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

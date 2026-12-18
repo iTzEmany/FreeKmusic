@@ -251,6 +251,7 @@ const _contextMenu = [
   'Vai all’artista',
   'Artista su YouTube Music',
   'Modifica dati',
+  'Taglia inizio/fine',
   'Cambia copertina',
   'Cerca info sul web',
   'Cerca una versione migliore',
@@ -270,6 +271,7 @@ const _selectionMenu = [
   'Aggiungi etichetta…',
   'Rimuovi etichetta…',
   'Sposta in un nuovo album…',
+  'Salta inizio/fine…',
   'Elimina dal dispositivo',
 ];
 

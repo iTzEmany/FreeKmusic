@@ -461,6 +461,18 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('«Taglia inizio/fine» on songs, never on an episode or an online entry', (tester) async {
+    var h = await openSheet(tester, (t) => t);
+    expect(find.text('Taglia inizio/fine', skipOffstage: false), findsOneWidget);
+    await h.dispose(tester);
+    h = await openSheet(tester, (t) => t.copyWith(kind: 1));
+    expect(find.text('Taglia inizio/fine', skipOffstage: false), findsNothing);
+    await h.dispose(tester);
+    h = await openSheet(tester, (t) => t.copyWith(id: -5));
+    expect(find.text('Taglia inizio/fine', skipOffstage: false), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('a trimmed row has scissors spoken «tagliato»; a whole one has neither', (tester) async {
     final sem = tester.ensureSemantics();
     final h = await Harness.create(tester, tracks: 1);

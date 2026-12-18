@@ -10198,6 +10198,83 @@ class AppLocalizationsPt extends AppLocalizations {
   String get memoryFormatEmpty => 'Nenhuma faixa neste formato';
 
   @override
+  String get trimErrNotFound => 'A faixa mudou ou não existe mais: não salvo';
+
+  @override
+  String get trimMenuEntry => 'Cortar início/fim';
+
+  @override
+  String trimSheetSubtitle(String title, String duration) {
+    return '$title, arquivo inteiro $duration';
+  }
+
+  @override
+  String get trimPlayedLabel => 'Duração';
+
+  @override
+  String trimStepBack(String field) {
+    return '$field: 1 segundo para trás';
+  }
+
+  @override
+  String trimStepForward(String field) {
+    return '$field: 1 segundo para frente';
+  }
+
+  @override
+  String get trimPreviewStart => 'Ouvir desde o início';
+
+  @override
+  String get trimPreviewEnd => 'Ouvir o fim';
+
+  @override
+  String get trimOpenEditor => 'Abrir editor';
+
+  @override
+  String get bulkTrimEntry => 'Pular início/fim…';
+
+  @override
+  String get bulkTrimClear => 'Remover corte';
+
+  @override
+  String get bulkTrimTitle => 'Pular início/fim';
+
+  @override
+  String get bulkTrimSkipStart => 'Pular os primeiros (segundos)';
+
+  @override
+  String get bulkTrimCutEnd => 'Cortar os últimos (segundos)';
+
+  @override
+  String get bulkTrimNote =>
+      'Igual para todos. Faixas que ficariam com menos de 5 segundos e episódios não são alterados.';
+
+  @override
+  String get bulkTrimApply => 'Aplicar';
+
+  @override
+  String get bulkTrimCleared => 'Cortes removidos';
+
+  @override
+  String bulkTrimResult(int trimmed, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trimmed,
+      locale: localeName,
+      other: '$trimmed cortadas',
+      one: '1 cortada',
+      zero: '0 cortadas',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped ignoradas',
+      one: '1 ignorada',
+      zero: '0 ignoradas',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
   String syncTrims(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
