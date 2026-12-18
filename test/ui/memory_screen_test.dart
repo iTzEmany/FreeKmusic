@@ -373,9 +373,9 @@ void main() {
     },
   );
 
-  // cambia nella fase 235: today «Apri» is a plain text with an icon, no tooltip;
-  // the row carries the Semantics label.
-  testWidgets('folder row: «apri» has no tooltip, the row reads as a button', (tester) async {
+  // cambiato nella fase 235: «Apri» is only an icon with a tooltip, no «apri» text;
+  // the row keeps the Semantics label.
+  testWidgets('folder row: icon-only «Apri» with a tooltip, the row reads as a button', (tester) async {
     final semantics = tester.ensureSemantics();
     await open(tester, disk: memoryDisk, extraSeed: (db) async {
       final f = await db.into(db.folders).insert(FoldersCompanion.insert(path: '/m/Rock', addedAt: 1));
@@ -384,8 +384,8 @@ void main() {
     await tester.tap(find.text('Cartelle'));
     await tester.pump(const Duration(milliseconds: 400));
     final row = find.ancestor(of: find.text('/m/Rock'), matching: find.byType(WeightRow));
-    expect(find.descendant(of: row, matching: find.text('apri')), findsOneWidget);
-    expect(find.descendant(of: row, matching: find.byType(Tooltip)), findsNothing);
+    expect(find.descendant(of: row, matching: find.text('apri')), findsNothing);
+    expect(find.descendant(of: row, matching: find.byTooltip(RegExp('^Apri la cartella Rock'))), findsOneWidget);
     final node = tester.getSemantics(find.bySemanticsLabel(RegExp('Apri la cartella')));
     expect(node, matchesSemantics(isButton: true, hasTapAction: true, label: node.label));
     expect(node.label, startsWith('Apri la cartella Rock nel file manager. /m/Rock'));
@@ -393,7 +393,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  // cambia nella fase 235: «Svuota» is a TextButton with no tooltip, disabled at 0 bytes.
+  // «Svuota» stays a TextButton with no tooltip, disabled at 0 bytes (now in the fixed final slot).
   testWidgets('«Svuota» has no tooltip and is disabled at 0 bytes', (tester) async {
     await open(tester, disk: memoryDisk, screen: ProviderScope(overrides: [streamCacheUsedProvider.overrideWith((ref) async => 0)], child: const MemoryScreen()));
     Finder button(String title) => find.descendant(
@@ -409,12 +409,15 @@ void main() {
     await h.dispose(tester);
   });
 
-  // cambia nella fase 235: Strumenti lists Statistiche, Duplicati, Brani non trovati.
-  testWidgets('Strumenti lists Statistiche, Duplicati and Brani non trovati', (tester) async {
+  // cambiato nella fase 235: Strumenti lists Statistiche and one «Controllo libreria».
+  testWidgets('Strumenti lists Statistiche and one Controllo libreria', (tester) async {
     await open(tester, disk: memoryDisk);
     expect(find.text('Strumenti'), findsOneWidget);
-    for (final t in ['Statistiche', 'Duplicati', 'Brani non trovati']) {
+    for (final t in ['Statistiche', 'Controllo libreria']) {
       expect(find.text(t), findsOneWidget);
+    }
+    for (final t in ['Duplicati', 'Brani non trovati']) {
+      expect(find.text(t), findsNothing);
     }
     await h.dispose(tester);
   });

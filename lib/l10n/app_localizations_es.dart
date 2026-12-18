@@ -242,11 +242,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get collectionNoTracks => 'Ninguna canción';
 
   @override
-  String missingTracksCount(int count) {
-    return 'Canciones no encontradas ($count)';
-  }
-
-  @override
   String get addedToFavorites => 'Añadido a favoritos';
 
   @override
@@ -504,9 +499,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutLicenseGpl => 'Licencia: GNU GPLv3';
-
-  @override
-  String get missingTracksTitle => 'Canciones no encontradas';
 
   @override
   String get removeFromLibrary => 'Quitar de la biblioteca';
@@ -2925,10 +2917,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get duplicatesTitle => 'Duplicados';
 
   @override
-  String get duplicatesTileHint =>
-      'La misma canción en varias copias o calidades';
-
-  @override
   String get duplicatesExactBadge => 'Idénticos';
 
   @override
@@ -4286,21 +4274,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryTinyNote => 'Los datos de menos de 1 MB no se muestran.';
-
-  @override
-  String memoryDuplicateGroups(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString grupos',
-      one: '1 grupo',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get memoryTools => 'Herramientas';
@@ -6853,9 +6826,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get lyricsSyncedKept =>
       'Se conserva la versión sincronizada: vuelve a activarla desde el menú.';
-
-  @override
-  String get memoryOpenFolder => 'abrir';
 
   @override
   String memoryOpenFolderLabel(String name, String path) {
@@ -10081,4 +10051,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.';
+
+  @override
+  String lcheckEntryMeta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones por revisar',
+      one: '1 canción por revisar',
+    );
+    return '$_temp0';
+  }
 }

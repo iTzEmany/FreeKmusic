@@ -77,12 +77,14 @@ class MemoryAppDataSection extends ConsumerWidget {
     title: title,
     subtitle: hint,
     bytes: bytes,
-    trailing: Padding(
-      padding: const EdgeInsets.only(left: CcDims.gap8),
-      child: TextButton(
-        onPressed: bytes > 0 ? onClear : null,
-        child: Text(context.l10n.streamCacheClear),
+    trailing: TextButton(
+      onPressed: bytes > 0 ? onClear : null,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.only(left: CcDims.gap8),
+        minimumSize: const Size(trailingSlotWidth, trailingSlotWidth),
+        alignment: Alignment.centerRight,
       ),
+      child: Text(context.l10n.streamCacheClear),
     ),
   );
 

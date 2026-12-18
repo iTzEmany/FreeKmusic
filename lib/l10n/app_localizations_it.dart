@@ -242,11 +242,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get collectionNoTracks => 'Nessun brano';
 
   @override
-  String missingTracksCount(int count) {
-    return 'Brani non trovati ($count)';
-  }
-
-  @override
   String get addedToFavorites => 'Aggiunto ai preferiti';
 
   @override
@@ -502,9 +497,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aboutLicenseGpl => 'Licenza: GNU GPLv3';
-
-  @override
-  String get missingTracksTitle => 'Brani non trovati';
 
   @override
   String get removeFromLibrary => 'Rimuovi dalla libreria';
@@ -2917,9 +2909,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get duplicatesTitle => 'Duplicati';
 
   @override
-  String get duplicatesTileHint => 'Lo stesso brano in più copie o qualità';
-
-  @override
   String get duplicatesExactBadge => 'Identici';
 
   @override
@@ -4273,21 +4262,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get memoryTinyNote => 'I dati sotto 1 MB non sono elencati.';
-
-  @override
-  String memoryDuplicateGroups(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString gruppi',
-      one: '1 gruppo',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get memoryTools => 'Strumenti';
@@ -6831,9 +6805,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get lyricsSyncedKept =>
       'La versione sincronizzata è conservata: riattivala dal menu.';
-
-  @override
-  String get memoryOpenFolder => 'apri';
 
   @override
   String memoryOpenFolderLabel(String name, String path) {
@@ -10051,4 +10022,15 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.';
+
+  @override
+  String lcheckEntryMeta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani da controllare',
+      one: '1 brano da controllare',
+    );
+    return '$_temp0';
+  }
 }

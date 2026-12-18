@@ -415,12 +415,6 @@ abstract class AppLocalizations {
   /// **'Nessun brano'**
   String get collectionNoTracks;
 
-  /// No description provided for @missingTracksCount.
-  ///
-  /// In it, this message translates to:
-  /// **'Brani non trovati ({count})'**
-  String missingTracksCount(int count);
-
   /// No description provided for @addedToFavorites.
   ///
   /// In it, this message translates to:
@@ -876,12 +870,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Licenza: GNU GPLv3'**
   String get aboutLicenseGpl;
-
-  /// No description provided for @missingTracksTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Brani non trovati'**
-  String get missingTracksTitle;
 
   /// No description provided for @removeFromLibrary.
   ///
@@ -4777,12 +4765,6 @@ abstract class AppLocalizations {
   /// **'Duplicati'**
   String get duplicatesTitle;
 
-  /// No description provided for @duplicatesTileHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Lo stesso brano in più copie o qualità'**
-  String get duplicatesTileHint;
-
   /// No description provided for @duplicatesExactBadge.
   ///
   /// In it, this message translates to:
@@ -6611,12 +6593,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I dati sotto 1 MB non sono elencati.'**
   String get memoryTinyNote;
-
-  /// No description provided for @memoryDuplicateGroups.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 gruppo} other{{count} gruppi}}'**
-  String memoryDuplicateGroups(int count);
 
   /// No description provided for @memoryTools.
   ///
@@ -10893,12 +10869,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La versione sincronizzata è conservata: riattivala dal menu.'**
   String get lyricsSyncedKept;
-
-  /// No description provided for @memoryOpenFolder.
-  ///
-  /// In it, this message translates to:
-  /// **'apri'**
-  String get memoryOpenFolder;
 
   /// No description provided for @memoryOpenFolderLabel.
   ///
@@ -15446,6 +15416,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.'**
   String get statsExcludedEmpty;
+
+  /// No description provided for @lcheckEntryMeta.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano da controllare} other{{count} brani da controllare}}'**
+  String lcheckEntryMeta(int count);
 }
 
 class _AppLocalizationsDelegate

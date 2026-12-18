@@ -108,7 +108,6 @@
     }
   },
   "collectionNoTracks": "Ninguna canción",
-  "missingTracksCount": "Canciones no encontradas ({count})",
   "addedToFavorites": "Añadido a favoritos",
   "removedFromFavorites": "Quitado de favoritos",
   "undo": "Deshacer",
@@ -185,7 +184,6 @@
   "appVersion": "Versión {version}",
   "licenses": "Licencias",
   "aboutLicenseGpl": "Licencia: GNU GPLv3",
-  "missingTracksTitle": "Canciones no encontradas",
   "removeFromLibrary": "Quitar de la biblioteca",
   "ignore": "Ignorar",
   "retry": "Reintentar",
@@ -1455,7 +1453,6 @@
   "tagNoneToRemove": "Las canciones elegidas no tienen etiquetas.",
   "cleanupSection": "Limpieza de la biblioteca",
   "duplicatesTitle": "Duplicados",
-  "duplicatesTileHint": "La misma canción en varias copias o calidades",
   "duplicatesExactBadge": "Idénticos",
   "duplicatesProbableBadge": "Probables",
   "duplicatesKeepLabel": "Conservar",
@@ -2337,15 +2334,6 @@
   "memoryDatabaseHint": "La base de datos con canciones y reproducciones",
   "memoryTagBackupsHint": "Antes de cada cambio en los archivos",
   "memoryTinyNote": "Los datos de menos de 1 MB no se muestran.",
-  "memoryDuplicateGroups": "{count, plural, one{1 grupo} other{{count} grupos}}",
-  "@memoryDuplicateGroups": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "memoryTools": "Herramientas",
   "memoryUnavailable": "No disponible",
   "ytmArtistWithAudience": "Artista, {audience}",
@@ -3410,7 +3398,6 @@
   "lyricsSavedPlain": "Letra guardada, texto simple",
   "lyricsDeleted": "Letra eliminada",
   "lyricsSyncedKept": "Se conserva la versión sincronizada: vuelve a activarla desde el menú.",
-  "memoryOpenFolder": "abrir",
   "memoryOpenFolderLabel": "Abrir la carpeta {name} en el gestor de archivos. {path}",
   "@memoryOpenFolderLabel": {
     "placeholders": {
@@ -5097,5 +5084,13 @@
   },
   "statsExcludedScreenTitle": "Excluidas de las estadísticas",
   "statsExcludedHelp": "Estas canciones no cuentan en reproducciones, más escuchadas ni tiempo total. Siguen en la biblioteca y se reproducen como siempre.",
-  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas."
+  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.",
+  "lcheckEntryMeta": "{count, plural, one{1 canción por revisar} other{{count} canciones por revisar}}",
+  "@lcheckEntryMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

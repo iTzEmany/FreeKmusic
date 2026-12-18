@@ -52,4 +52,31 @@ void main() {
     ];
     expect(widths[0], widths[1]);
   });
+
+  testWidgets('every row has the same final slot, with or without an action', (
+    tester,
+  ) async {
+    final h = await Harness.create(tester, tracks: 1);
+    await h.pump(
+      tester,
+      Scaffold(
+        body: Column(
+          children: [
+            const WeightRow(title: 'a', bytes: 5),
+            WeightRow(
+              title: 'b',
+              bytes: 5,
+              trailing: IconButton(icon: const Icon(Icons.folder), onPressed: () {}),
+            ),
+          ],
+        ),
+      ),
+    );
+    final sizes = find.text('5 B');
+    expect(sizes, findsNWidgets(2));
+    expect(
+      tester.getTopRight(sizes.at(0)).dx,
+      tester.getTopRight(sizes.at(1)).dx,
+    );
+  });
 }
