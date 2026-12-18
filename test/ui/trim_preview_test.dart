@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/preview_providers.dart';
 import 'package:codecore/services/audio/audio_backend.dart';
+import 'package:codecore/ui/widgets/trim_preview.dart';
 import 'package:codecore/ui/widgets/trim_sheet.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
@@ -102,4 +105,40 @@ void main() {
     expect(h.handler.isPlaying, isFalse);
     await h.dispose(tester);
   });
+
+  test('closing while the main player is still pausing hands it back afterwards', () async {
+    final pause = Completer<bool>();
+    var resumed = 0;
+    final p = TrimPreview(FakeBackend.new, pauseMain: () => pause.future, resumeMain: () async => resumed++);
+    final playing = p.play('/a.mp3', 0, 5000);
+    await p.close();
+    expect(resumed, 0);
+    pause.complete(true);
+    await playing;
+    expect(resumed, 1);
+  });
+
+  test('two plays in the same window leave one backend', () async {
+    final made = <FakeBackend>[];
+    final p = TrimPreview(() => FakeBackend()..also(made), pauseMain: () async => false, resumeMain: () async {});
+    await Future.wait([p.play('/a.mp3', 0, 5000), p.play('/a.mp3', 0, 5000)]);
+    expect(made, hasLength(1));
+    await p.close();
+    expect(made.single.disposed, isTrue);
+  });
+
+  test('a load that throws something else is logged, not thrown', () async {
+    final p = TrimPreview(_ThrowingBackend.new, pauseMain: () async => false, resumeMain: () async {});
+    await p.play('/a.mp3', 0, 5000);
+    await p.close();
+  });
+}
+
+class _ThrowingBackend extends FakeBackend {
+  @override
+  Future<void> load(String filePath, {Clip? clip}) async => throw StateError('disposed');
+}
+
+extension on FakeBackend {
+  void also(List<FakeBackend> into) => into.add(this);
 }

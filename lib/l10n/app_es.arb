@@ -5414,6 +5414,7 @@
   },
   "trimErrTooShort": "Quedarían menos de 5 segundos",
   "trimErrEpisode": "Los episodios no se recortan",
+  "trimErrNotFound": "La pista cambió o ya no existe: no se guardó",
   "trimmedLabel": "recortado",
   "listenWhole": "Escuchar completo",
   "trimDroppedNotice": "El archivo cambió: se quitó el recorte.",

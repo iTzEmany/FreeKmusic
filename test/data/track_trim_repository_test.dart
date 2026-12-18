@@ -96,9 +96,13 @@ void main() {
       t = await get(id);
       expect((t.trimStartMs, t.trimEndMs), (null, null));
     }
-    // Only the end: the start stays the file start.
+    // Only the end: the start trim already there is kept.
     await repo.trimMany([a], skipStartMs: 0, cutEndMs: 5000);
     t = await get(a);
-    expect((t.trimStartMs, t.trimEndMs), (null, 235000));
+    expect((t.trimStartMs, t.trimEndMs), (15000, 235000));
+    // Only the start: the end trim is kept, not erased.
+    await repo.trimMany([a], skipStartMs: 20000, cutEndMs: 0);
+    t = await get(a);
+    expect((t.trimStartMs, t.trimEndMs), (20000, 235000));
   });
 }

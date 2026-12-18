@@ -10170,6 +10170,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trimErrEpisode => 'Episódios não podem ser cortados';
 
   @override
+  String get trimErrNotFound => 'A faixa mudou ou não existe mais: não salvo';
+
+  @override
   String get trimmedLabel => 'cortado';
 
   @override
@@ -10200,7 +10203,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String trimSheetSubtitle(String title, String duration) {
-    return '$title, ficheiro inteiro $duration';
+    return '$title, arquivo inteiro $duration';
   }
 
   @override
@@ -10213,7 +10216,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String trimStepForward(String field) {
-    return '$field: 1 segundo para a frente';
+    return '$field: 1 segundo para frente';
   }
 
   @override
@@ -10257,12 +10260,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$trimmed cortadas',
       one: '1 cortada',
+      zero: '0 cortadas',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped ignoradas',
       one: '1 ignorada',
+      zero: '0 ignoradas',
     );
     return '$_temp0, $_temp1';
   }

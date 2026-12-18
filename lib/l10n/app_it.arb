@@ -6469,6 +6469,7 @@
   },
   "trimErrTooShort": "Restano meno di 5 secondi",
   "trimErrEpisode": "Gli episodi non si tagliano",
+  "trimErrNotFound": "Il brano è cambiato o non esiste più: non salvato",
   "trimmedLabel": "tagliato",
   "listenWhole": "Ascolta intero",
   "trimDroppedNotice": "Il file è cambiato: il taglio è stato rimosso.",

@@ -5414,6 +5414,7 @@
   },
   "trimErrTooShort": "Es blieben weniger als 5 Sekunden",
   "trimErrEpisode": "Episoden lassen sich nicht kürzen",
+  "trimErrNotFound": "Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert",
   "trimmedLabel": "gekürzt",
   "listenWhole": "Ganz anhören",
   "trimDroppedNotice": "Die Datei hat sich geändert: Die Kürzung wurde entfernt.",

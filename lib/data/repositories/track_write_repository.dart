@@ -333,15 +333,15 @@ class TrackWriteRepository {
   }
 
   /// «Salta inizio/fine…» on many tracks (R-394): the same [skipStartMs] off the start and [cutEndMs] off the end of each
-  /// file, replacing any trim. Episodes, unknown lengths and results under [kMinPlayedMs] are skipped. One transaction.
+  /// file; a part given as 0 keeps the point the track already has. Episodes, unknown lengths and results under [kMinPlayedMs] are skipped. One transaction.
   Future<({int trimmed, int skipped})> trimMany(List<int> ids, {required int skipStartMs, required int cutEndMs}) async {
     var trimmed = 0;
     final now = nowMs();
     await _db.transaction(() async {
       for (final chunk in chunked(ids)) {
         for (final t in await (_db.select(_db.tracks)..where((r) => r.id.isIn(chunk))).get()) {
-          final start = skipStartMs > 0 ? skipStartMs : null;
-          final end = cutEndMs > 0 ? t.durationMs - cutEndMs : null;
+          final start = skipStartMs > 0 ? skipStartMs : t.trimStartMs;
+          final end = cutEndMs > 0 ? t.durationMs - cutEndMs : t.trimEndMs;
           if (t.kind == kEpisodeKind || t.durationMs <= 0 || checkTrim(start, end, t.durationMs) != null) continue;
           await (_db.update(_db.tracks)..where((r) => r.id.equals(t.id))).write(
             TracksCompanion(trimStartMs: Value(start), trimEndMs: Value(end), trimUpdatedAt: Value(now)),

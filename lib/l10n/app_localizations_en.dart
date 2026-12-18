@@ -10123,6 +10123,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trimErrEpisode => 'Episodes cannot be trimmed';
 
   @override
+  String get trimErrNotFound =>
+      'The track changed or no longer exists: not saved';
+
+  @override
   String get trimmedLabel => 'trimmed';
 
   @override

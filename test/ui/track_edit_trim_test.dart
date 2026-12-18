@@ -4,6 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/tag_backup_providers.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:codecore/ui/screens/track_edit_dialog.dart';
+import 'package:codecore/ui/widgets/trim_sheet.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +159,33 @@ void main() {
     await tester.tap(find.text('open'));
     await _settle(tester);
     expect(find.text('Inizio'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the editor opens on the typed, unsaved points and leaves them when cancelled', (tester) async {
+    await open(tester);
+    await tester.enterText(field('Inizio'), '0:20');
+    await tester.tap(find.text('Apri editor'));
+    await _settle(tester);
+    expect(find.descendant(of: find.byType(TrimSheet), matching: find.text('0:20')), findsWidgets);
+    await tester.tap(find.descendant(of: find.byType(TrimSheet), matching: find.text('Annulla')));
+    await _settle(tester);
+    expect(tester.widget<TextField>(field('Inizio')).controller!.text, '0:20');
+    await h.dispose(tester);
+  });
+
+  testWidgets('no «Apri editor» on a track of unknown length', (tester) async {
+    tester.view.physicalSize = const Size(700, 1200);
+    addTearDown(tester.view.reset);
+    h = await Harness.create(tester, tracks: 1);
+    await h.db.update(h.db.tracks).write(const TracksCompanion(durationMs: Value(0)));
+    final t0 = (await tester.runAsync(() => h.db.select(h.db.tracks).getSingle()))!;
+    await h.pump(tester, Builder(builder: (c) => TextButton(onPressed: () => showTrackEditDialog(c, t0), child: const Text('open'))));
+    await _settle(tester);
+    await tester.tap(find.text('open'));
+    await _settle(tester);
+    expect(find.text('Inizio'), findsWidgets);
+    expect(find.text('Apri editor'), findsNothing);
     await h.dispose(tester);
   });
 }

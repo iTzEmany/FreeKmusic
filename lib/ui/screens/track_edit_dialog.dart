@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/app_log.dart';
 import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
@@ -131,14 +133,26 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
     return false;
   }
 
-  /// The sheet saves on its own: the fields take what it stored.
+  /// The sheet starts from what is typed (a field that is not a time keeps the saved point) and saves on its own:
+  /// the fields take what it stored, and stay as typed when it saved nothing.
   Future<void> _openEditor() async {
     final id = widget.track.id;
-    await showTrimSheet(context, widget.track.copyWith(trimStartMs: Value(_savedStart), trimEndMs: Value(_savedEnd)));
+    final dur = widget.track.durationMs;
+    int? typed(TextEditingController c, int? saved) {
+      if (c.text.trim().isEmpty) return null;
+      final ms = parseTrimTime(c.text);
+      return ms == null ? saved : math.min(ms, dur);
+    }
+
+    await showTrimSheet(
+      context,
+      widget.track.copyWith(trimStartMs: Value(typed(_start, _savedStart)), trimEndMs: Value(typed(_end, _savedEnd))),
+    );
     if (!mounted) return;
     final rows = await ref.read(trackOpsProvider).byIds([id]);
     if (rows.isEmpty || !mounted) return;
     final t = rows.first;
+    if (t.trimStartMs == _savedStart && t.trimEndMs == _savedEnd) return;
     _savedStart = t.trimStartMs;
     _savedEnd = t.trimEndMs;
     setState(() {
@@ -262,11 +276,12 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
         ),
       Wrap(
         children: [
-          TextButton.icon(
-            onPressed: _openEditor,
-            icon: const Icon(Icons.content_cut_rounded),
-            label: Text(l.trimOpenEditor),
-          ),
+          if (widget.track.durationMs > 0)
+            TextButton.icon(
+              onPressed: _openEditor,
+              icon: const Icon(Icons.content_cut_rounded),
+              label: Text(l.trimOpenEditor),
+            ),
           if (hasTrim) TextButton(onPressed: _restoreWhole, child: Text(l.trimRestoreWhole)),
         ],
       ),

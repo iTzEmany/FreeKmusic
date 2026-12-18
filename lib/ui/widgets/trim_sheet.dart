@@ -39,6 +39,9 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
   late int _start = widget.track.trimStartMs ?? 0;
   late int _end = widget.track.trimEndMs ?? _dur;
   late final TrimPreview _preview;
+  late final AppLifecycleListener _lifecycle;
+  bool _saving = false;
+  String? _saveError;
 
   @override
   void initState() {
@@ -54,6 +57,7 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
       },
       resumeMain: handler.play,
     );
+    _lifecycle = AppLifecycleListener(onPause: () => _preview.stop().ignore());
   }
 
   int get _dur => widget.track.durationMs;
@@ -63,6 +67,7 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _preview.close().ignore(); // it logs its own failures
     super.dispose();
   }
@@ -72,11 +77,20 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
   void _setEnd(int ms) => setState(() => _end = ms.clamp(_start, _dur));
 
   Future<void> _save() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
     final nav = Navigator.of(context);
     final err = await ref.read(trackOpsProvider).setTrim(widget.track.id, _start, _end);
-    // A refusal cannot happen with the points the bar allows; a vanished row has nothing to trim.
-    if (err != null) AppLog.w('trim sheet: save refused ($err)');
-    if (mounted) nav.pop();
+    if (!mounted) return;
+    if (err == null) return nav.pop();
+    AppLog.w('trim sheet: save refused ($err)');
+    setState(() {
+      _saving = false;
+      _saveError = _errorText(context.l10n, err);
+    });
   }
 
   Future<void> _listen(bool fromStart) {
@@ -90,7 +104,7 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
     TrimError.pastEnd => l.trimErrPastEnd(formatDuration(_dur)),
     TrimError.tooShort => l.trimErrTooShort,
     TrimError.episode => l.trimErrEpisode,
-    TrimError.notFound => '',
+    TrimError.notFound => l.trimErrNotFound,
   };
 
   @override
@@ -99,6 +113,7 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
     final c = context.cc;
     final text = Theme.of(context).textTheme;
     final err = _error;
+    final shown = err == null ? _saveError : _errorText(l, err);
     final played = formatDuration(math.max(0, _end - _start));
     final canListen = widget.track.kind != kStreamKind && !widget.track.missing;
     return SingleChildScrollView(
@@ -142,14 +157,14 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
               Text(played, style: text.displaySmall?.copyWith(color: err == null ? c.text : c.error)),
             ],
           ),
-          if (err != null)
+          if (shown != null)
             Padding(
               padding: const EdgeInsets.only(top: CcDims.gap6),
               child: Row(
                 children: [
                   Icon(Icons.warning_amber_rounded, color: c.error),
                   const SizedBox(width: CcDims.gap8),
-                  Expanded(child: Text(_errorText(l, err), style: text.labelLarge?.copyWith(color: c.error))),
+                  Expanded(child: Text(shown, style: text.labelLarge?.copyWith(color: c.error))),
                 ],
               ),
             ),
@@ -184,7 +199,7 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
               ),
               TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
               const SizedBox(width: CcDims.gap4),
-              FilledButton(onPressed: err == null ? _save : null, child: Text(l.save)),
+              FilledButton(onPressed: err == null && !_saving ? _save : null, child: Text(l.save)),
             ],
           ),
         ],

@@ -35,7 +35,11 @@ void main() {
 
     [for (final g in groups) ...g.actions].firstWhere((a) => a.label == 'Salta inizio/fine…').run();
     await tester.pumpAndSettle();
+    FilledButton apply() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Applica'));
+    expect(apply().onPressed, isNull, reason: 'both fields 0');
     await tester.enterText(find.byType(TextField).at(0), '15');
+    await tester.pump();
+    expect(apply().onPressed, isNotNull);
     await tester.enterText(find.byType(TextField).at(1), '10');
     await tester.tap(find.text('Applica'));
     // fixed wait: db write chain, no observable signal

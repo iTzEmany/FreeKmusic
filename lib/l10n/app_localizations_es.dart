@@ -10190,6 +10190,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trimErrEpisode => 'Los episodios no se recortan';
 
   @override
+  String get trimErrNotFound => 'La pista cambió o ya no existe: no se guardó';
+
+  @override
   String get trimmedLabel => 'recortado';
 
   @override

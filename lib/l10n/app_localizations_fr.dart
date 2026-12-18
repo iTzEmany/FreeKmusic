@@ -10231,6 +10231,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trimErrEpisode => 'Les épisodes ne se découpent pas';
 
   @override
+  String get trimErrNotFound =>
+      'Le titre a changé ou n’existe plus : non enregistré';
+
+  @override
   String get trimmedLabel => 'découpé';
 
   @override
@@ -10319,12 +10323,14 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$trimmed coupés',
       one: '1 coupé',
+      zero: '0 coupés',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped ignorés',
       one: '1 ignoré',
+      zero: '0 ignoré',
     );
     return '$_temp0, $_temp1';
   }

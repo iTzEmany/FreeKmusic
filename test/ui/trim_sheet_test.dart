@@ -168,4 +168,24 @@ void main() {
     await h.dispose(tester);
   });
 
+
+  testWidgets('a refused save shows the error and keeps the sheet open', (tester) async {
+    final h = await _open(tester);
+    await tester.runAsync(() => h.db.delete(h.db.tracks).go());
+    await tester.tap(find.text('Salva'));
+    await _settle(tester);
+    expect(find.text('Il brano è cambiato o non esiste più: non salvato'), findsOneWidget);
+    expect(find.byType(TrimSheet), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('handles on top of each other: the left half grabs the start, the right half the end', (tester) async {
+    final h = await _open(tester, start: 60000, end: 60000);
+    final box = tester.getRect(find.byType(TrimHandle).first);
+    await tester.dragFrom(box.center + const Offset(-10, 0), const Offset(-30, 0));
+    await tester.pump();
+    expect(tester.widget<TrimHandle>(find.byType(TrimHandle).first).valueMs, lessThan(60000));
+    expect(tester.widget<TrimHandle>(find.byType(TrimHandle).last).valueMs, 60000);
+    await h.dispose(tester);
+  });
 }

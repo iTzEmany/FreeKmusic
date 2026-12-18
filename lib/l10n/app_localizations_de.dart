@@ -10204,6 +10204,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trimErrEpisode => 'Episoden lassen sich nicht kürzen';
 
   @override
+  String get trimErrNotFound =>
+      'Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert';
+
+  @override
   String get trimmedLabel => 'gekürzt';
 
   @override

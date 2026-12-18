@@ -5417,6 +5417,7 @@
   },
   "trimErrTooShort": "Less than 5 seconds would remain",
   "trimErrEpisode": "Episodes cannot be trimmed",
+  "trimErrNotFound": "The track changed or no longer exists: not saved",
   "trimmedLabel": "trimmed",
   "listenWhole": "Listen to whole",
   "trimDroppedNotice": "The file changed: the trim was removed.",

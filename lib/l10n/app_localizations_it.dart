@@ -10161,6 +10161,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trimErrEpisode => 'Gli episodi non si tagliano';
 
   @override
+  String get trimErrNotFound =>
+      'Il brano è cambiato o non esiste più: non salvato';
+
+  @override
   String get trimmedLabel => 'tagliato';
 
   @override

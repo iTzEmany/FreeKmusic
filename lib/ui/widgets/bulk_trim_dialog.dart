@@ -25,9 +25,12 @@ class _BulkTrimDialogState extends State<_BulkTrimDialog> {
     super.dispose();
   }
 
+  int get _s => int.tryParse(_start.text) ?? 0;
+  int get _e => int.tryParse(_end.text) ?? 0;
+  bool get _ok => _s > 0 || _e > 0;
+
   void _submit() {
-    final s = int.tryParse(_start.text) ?? 0, e = int.tryParse(_end.text) ?? 0;
-    if (s > 0 || e > 0) Navigator.of(context).pop((start: s, end: e));
+    if (_ok) Navigator.of(context).pop((start: _s, end: _e));
   }
 
   Widget _field(TextEditingController c, String label, {bool last = false}) => TextField(
@@ -36,6 +39,7 @@ class _BulkTrimDialogState extends State<_BulkTrimDialog> {
     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
     textInputAction: last ? TextInputAction.done : TextInputAction.next,
     decoration: InputDecoration(labelText: label),
+    onChanged: (_) => setState(() {}),
     onSubmitted: last ? (_) => _submit() : null,
   );
 
@@ -56,7 +60,7 @@ class _BulkTrimDialogState extends State<_BulkTrimDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
-        FilledButton(onPressed: _submit, child: Text(l.bulkTrimApply)),
+        FilledButton(onPressed: _ok ? _submit : null, child: Text(l.bulkTrimApply)),
       ],
     );
   }

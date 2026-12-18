@@ -15621,6 +15621,12 @@ abstract class AppLocalizations {
   /// **'Gli episodi non si tagliano'**
   String get trimErrEpisode;
 
+  /// No description provided for @trimErrNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brano è cambiato o non esiste più: non salvato'**
+  String get trimErrNotFound;
+
   /// No description provided for @trimmedLabel.
   ///
   /// In it, this message translates to:

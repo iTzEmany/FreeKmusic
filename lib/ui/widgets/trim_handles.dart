@@ -55,14 +55,19 @@ class TrimBar extends StatelessWidget {
             height: h,
             child: DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(CcDims.rBar))),
           );
+          // Handles closer than a target apart share the gap: the start one takes its left half, the end one the right half,
+          // and each time is written on the free outer side (hidden when that side has no room).
+          final close = xe - xs < _hit;
+          final startRoom = xs - pad >= _labelFlip, endRoom = w - pad - xe >= _labelFlip;
+          final crowded = xe - xs < 2 * _labelFlip;
           return Stack(
             clipBehavior: Clip.none,
             children: [
               band(pad, xs, _outsideH, c.textFaint),
               band(xe, w - pad, _outsideH, c.textFaint),
               band(xs, xe, _playedH, c.accent),
-              TrimHandle(label: startLabel, valueMs: startMs, x: xs, trackWidth: inner, durationMs: durationMs, labelBefore: xs - pad >= _labelFlip, onChanged: onStart),
-              TrimHandle(label: endLabel, valueMs: endMs, x: xe, trackWidth: inner, durationMs: durationMs, labelBefore: w - pad - xe < _labelFlip, onChanged: onEnd),
+              TrimHandle(label: startLabel, valueMs: startMs, x: xs, trackWidth: inner, durationMs: durationMs, labelBefore: crowded || startRoom, showLabel: !crowded || startRoom, half: close ? -1 : 0, onChanged: onStart),
+              TrimHandle(label: endLabel, valueMs: endMs, x: xe, trackWidth: inner, durationMs: durationMs, labelBefore: !crowded && !endRoom, showLabel: !crowded || endRoom, half: close ? 1 : 0, onChanged: onEnd),
             ],
           );
         },
@@ -82,6 +87,8 @@ class TrimHandle extends StatefulWidget {
     required this.trackWidth,
     required this.durationMs,
     required this.labelBefore,
+    this.showLabel = true,
+    this.half = 0,
     required this.onChanged,
   });
 
@@ -92,7 +99,10 @@ class TrimHandle extends StatefulWidget {
   final double x, trackWidth;
 
   /// The time is written to the left of the handle (else to the right).
-  final bool labelBefore;
+  final bool labelBefore, showLabel;
+
+  /// -1 / 1: only the left / right half of the 48 dp target takes touches (two handles on top of each other); 0: all of it.
+  final int half;
   final ValueChanged<int> onChanged;
 
   @override
@@ -145,11 +155,12 @@ class _TrimHandleState extends State<TrimHandle> {
             // A label of any width hangs off the handle's edge, away from the bar's end.
             left: widget.labelBefore ? null : _hit / 2 + CcDims.gap8,
             right: widget.labelBefore ? _hit / 2 + CcDims.gap8 : null,
-            child: ExcludeSemantics(child: Text(time, style: style, softWrap: false)),
+            child: ExcludeSemantics(child: widget.showLabel ? Text(time, style: style, softWrap: false) : const SizedBox.shrink()),
           ),
           Positioned(
             top: _labelRoom,
-            width: _hit,
+            left: widget.half == 1 ? _hit / 2 : 0,
+            width: widget.half == 0 ? _hit : _hit / 2,
             height: _row,
             child: Semantics(
               slider: true,
@@ -173,7 +184,8 @@ class _TrimHandleState extends State<TrimHandle> {
                     _drag += d.delta.dx * widget.durationMs / widget.trackWidth;
                     widget.onChanged(_whole(_drag));
                   },
-                  child: Center(
+                  child: Align(
+                    alignment: Alignment(-widget.half.toDouble(), 0),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: c.text,
