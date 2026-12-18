@@ -263,17 +263,22 @@ void main() {
   ) async {
     final sem = tester.ensureSemantics();
     await _pump(tester);
+    await tester.pump(); // build the semantics tree after ensureSemantics
     final nodes = <SemanticsNode>[];
     void walk(SemanticsNode n) {
-      if (n.getSemanticsData().hasAction(SemanticsAction.scrollLeft)) nodes.add(n);
+      final d = n.getSemanticsData();
+      if (d.hasAction(SemanticsAction.scrollLeft) ||
+          d.hasAction(SemanticsAction.scrollRight)) {
+        nodes.add(n);
+      }
       n.visitChildren((c) {
         walk(c);
         return true;
       });
     }
-    walk(tester.binding.rootPipelineOwner.semanticsOwner!.rootSemanticsNode!);
+    walk(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
     expect(nodes, hasLength(1));
-    tester.binding.rootPipelineOwner.semanticsOwner!
+    tester.binding.renderViews.first.owner!.semanticsOwner!
         .performAction(nodes.single.id, SemanticsAction.scrollLeft);
     await tester.pumpAndSettle();
     expect(find.text('go 1'), findsOneWidget);
