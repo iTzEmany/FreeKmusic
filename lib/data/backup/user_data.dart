@@ -490,8 +490,6 @@ class FavoriteCollectionData {
   }
 }
 
-/// A JSON number as int; anything else (wrong type, NaN, infinity) is null.
-
 class UserData {
   const UserData({
     required this.createdAt,
