@@ -246,7 +246,6 @@ class StreamRowRepository {
         // Another video: the old points would cut the wrong part.
         trimStartMs: hadTrim ? const Value(null) : const Value.absent(),
         trimEndMs: hadTrim ? const Value(null) : const Value.absent(),
-        trimUpdatedAt: hadTrim ? Value(nowMs()) : const Value.absent(),
       ),
     );
     // The old key is gone from here (the peer must drop it), the new one is back.

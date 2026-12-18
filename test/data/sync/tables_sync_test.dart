@@ -4,6 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/play_context_kind.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:codecore/data/sync/collection_sync.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/data/sync/playlist_sync.dart';
@@ -415,5 +416,21 @@ void main() {
       mine: false,
     );
     expect(plan.additions, 0);
+  });
+
+  test('TrimEntry.tryParse: a bad date or a point that is not an int is dropped, never thrown; checkTrim has a 24 h cap', () {
+    Map<String, Object?> j(Object? s, Object? e, Object? at) =>
+        {'ref': const TrackRef(title: 'b', relPath: 'b.mp3').toJson(), 'trimStartMs': s, 'trimEndMs': e, 'at': at};
+    final ok = TrimEntry.tryParse(j(1000, null, 5000))!;
+    expect((ok.startMs, ok.endMs, ok.at), (1000, null, 5000));
+    expect(TrimEntry.tryParse(j(null, null, 5000))!.startMs, isNull, reason: 'a removal');
+    for (final bad in [j(1000, null, 0), j(1000, null, -1), j('1000', null, 5000), j(1000, '9', 5000), j(1.5, null, 5000), j(1000, 9.5, 5000)]) {
+      expect(TrimEntry.tryParse(bad), isNull);
+    }
+    expect(TrimEntry.tryParse('x'), isNull);
+    expect(parseTrims([j(1000, null, 5000), 'x', j('a', null, 5000)]).length, 1);
+    expect(checkTrim(9000000000000000000, null, 0), TrimError.pastEnd);
+    expect(checkTrim(1000, kMaxTrimMs, 0), isNull);
+    expect(checkTrim(1000, kMaxTrimMs + 1, 0), TrimError.pastEnd);
   });
 }

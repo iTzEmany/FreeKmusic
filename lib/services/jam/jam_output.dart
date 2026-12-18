@@ -136,9 +136,9 @@ class JamOutput {
       }
       try {
         if (src.path != null) {
-          await backend.load(src.path!);
+          await backend.load(src.path!, clip: item.clip);
         } else {
-          await backend.loadUri(src.uri!, headers: src.headers);
+          await backend.loadUri(src.uri!, headers: src.headers, clip: item.clip);
         }
       } on BackendException catch (e) {
         AppLog.w('jam output: ${e.message}');

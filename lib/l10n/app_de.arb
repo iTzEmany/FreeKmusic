@@ -5429,5 +5429,13 @@
     }
   },
   "memoryFormatUnknown": "Unbekanntes Format",
-  "memoryFormatEmpty": "Keine Titel in diesem Format"
+  "memoryFormatEmpty": "Keine Titel in diesem Format",
+  "syncTrims": "{n, plural, one{1 Titel-Kürzung} other{{n} Titel-Kürzungen}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

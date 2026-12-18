@@ -10196,4 +10196,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Nenhuma faixa neste formato';
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cortes de faixas',
+      one: '1 corte de faixa',
+    );
+    return '$_temp0';
+  }
 }

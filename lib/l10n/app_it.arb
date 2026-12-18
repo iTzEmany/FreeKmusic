@@ -6484,5 +6484,13 @@
     }
   },
   "memoryFormatUnknown": "Formato sconosciuto",
-  "memoryFormatEmpty": "Nessun brano in questo formato"
+  "memoryFormatEmpty": "Nessun brano in questo formato",
+  "syncTrims": "{n, plural, one{1 taglio di un brano} other{{n} tagli di brani}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

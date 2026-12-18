@@ -10214,4 +10214,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Ninguna canción en este formato';
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n recortes de canciones',
+      one: '1 recorte de canción',
+    );
+    return '$_temp0';
+  }
 }

@@ -6,7 +6,9 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/favorite_collections_repository.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
+import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/repositories/trim_policy.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/sync/collection_sync.dart';
@@ -18,6 +20,7 @@ import 'package:codecore/services/share/sync_client.dart';
 import 'package:codecore/services/share/sync_routes.dart';
 import 'package:codecore/data/sync/playlist_sync.dart';
 import 'package:codecore/data/sync/settings_sync.dart';
+import 'package:codecore/core/share/track_ref.dart';
 import 'package:codecore/data/sync/tables_sync.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -211,6 +214,7 @@ Future<SyncPlan> _plan(_Dev me, _Dev other, {required bool mine}) async {
             tags: [for (final t in tags.tags) ?TagEntry.tryParse(wire(t.toJson()))],
             tagged: [for (final t in tags.tagged) ?TaggedTrack.tryParse(wire(t.toJson()))],
             excluded: parseExcluded(wire([for (final e in await other.sync.excluded()) e.toJson()])),
+            trims: parseTrims(wire([for (final e in await other.sync.trims()) e.toJson()])),
           ),
         );
   return me.sync.plan(
@@ -444,6 +448,138 @@ void main() {
     expect([await flag(a), await flag(b)], [true, true]);
   });
 
+  test('the trim: newest wins in both directions, a removal included; invalid points and old packages change nothing (R-397)', () async {
+    Future<(int?, int?, int?)> trim(_Dev d) async {
+      final t = await (d.db.select(d.db.tracks)..where((t) => t.title.equals('b'))).getSingle();
+      return (t.trimStartMs, t.trimEndMs, t.trimUpdatedAt);
+    }
+
+    Future<void> raw(_Dev d, int? s, int? e, int? at) => (d.db.update(d.db.tracks)..where((t) => t.title.equals('b')))
+        .write(TracksCompanion(trimStartMs: Value(s), trimEndMs: Value(e), trimUpdatedAt: Value(at)));
+    await raw(a, 10000, 100000, 5000);
+    expect(await _pull(b, a), isTrue);
+    expect(await trim(b), (10000, 100000, 5000));
+    // b changes it later: a pull of b from a changes nothing, a pull of a from b takes it.
+    await raw(b, 20000, null, 6000);
+    expect(await _pull(b, a), isFalse);
+    expect(await _pull(a, b), isTrue);
+    expect(await trim(a), (20000, null, 6000));
+    // A removal is dated and wins over the older trim.
+    await raw(a, null, null, 7000);
+    expect(await _pull(b, a), isTrue);
+    expect(await trim(b), (null, null, 7000));
+    // The same date: nothing moves.
+    await raw(a, 30000, null, 7000);
+    expect(await _pull(b, a), isFalse);
+    // A point past the local file (180000 ms) is ignored.
+    await raw(a, 10000, 999999, 9000);
+    expect(await _pull(b, a), isFalse);
+    expect(await trim(b), (null, null, 7000));
+    // A package from an app without the fields (no `trims` key) leaves the local trim alone, even with a newer valid one there.
+    await raw(a, 10000, 100000, 9500);
+    await raw(b, 40000, null, 8000);
+    final old = await a.sync.plan(await a.sync.export(), const SyncSide(), resolver: await b.sync.resolver(), settings: const {}, mine: true, history: true);
+    expect(old.collections.tables.trims, isEmpty);
+    expect(parseTrims(null), isEmpty);
+    expect((await _plan(b, a, mine: true)).collections.tables.trims.single.at, 9500, reason: 'with the key, the newer one comes');
+    expect(await trim(b), (40000, null, 8000));
+    expect(TrimEntry.tryParse({'ref': const TrackRef(title: 'b', relPath: 'b.mp3').toJson(), 'trimStartMs': 1}), isNull, reason: 'no date');
+  });
+
+  test('trim: a file swap here is not a removal for the others; a sender file of another length is ignored; the newest wins at apply', () async {
+    Future<(int?, int?, int?)> trim(_Dev d) async {
+      final t = await (d.db.select(d.db.tracks)..where((t) => t.title.equals('b'))).getSingle();
+      return (t.trimStartMs, t.trimEndMs, t.trimUpdatedAt);
+    }
+
+    Future<void> raw(_Dev d, int? s, int? e, int? at) => (d.db.update(d.db.tracks)..where((t) => t.title.equals('b')))
+        .write(TracksCompanion(trimStartMs: Value(s), trimEndMs: Value(e), trimUpdatedAt: Value(at)));
+    await raw(a, 10000, 100000, 5000);
+    expect(await _pull(b, a), isTrue);
+    // b swaps the file for a longer rip: the trim goes by itself, with the old date.
+    final row = await (b.db.select(b.db.tracks)..where((t) => t.title.equals('b'))).getSingle();
+    final drop = TrimPolicy.onDurationChanged(row, 240000)!;
+    await (b.db.update(b.db.tracks)..where((t) => t.title.equals('b'))).write(drop.copyWith(durationMs: const Value(240000)));
+    expect(await trim(b), (null, null, 5000));
+    expect(await _pull(a, b), isFalse, reason: 'not a removal by the user');
+    expect(await trim(a), (10000, 100000, 5000));
+    // a trims again on its 180 s file: b's file lasts 240 s, so the points would cut another audio.
+    await raw(a, 20000, 90000, 6000);
+    expect(await _pull(b, a), isFalse);
+    expect(await trim(b), (null, null, 5000));
+    // The same file again: the trim comes; but a trim made on b after the plan survives the apply.
+    await (b.db.update(b.db.tracks)..where((t) => t.title.equals('b'))).write(const TracksCompanion(durationMs: Value(180000)));
+    final plan = await _plan(b, a, mine: true);
+    expect(plan.collections.tables.trims.single.at, 6000);
+    await raw(b, 30000, null, 9000);
+    _current = b.i;
+    await b.sync.apply(plan, applyCollections: true, resolver: await b.sync.resolver());
+    expect(await trim(b), (30000, null, 9000));
+  });
+
+  test('trims: a duplicate entry for one track keeps the newest; a trim of a stream row is not carried', () async {
+    const r = TrackRef(title: 'b', relPath: 'b.mp3', artist: 'Art', durationMs: 180000);
+    final remote = TablesBundle(trims: [
+      TrimEntry(ref: r, startMs: 10000, endMs: 100000, at: 8000),
+      TrimEntry(ref: r, startMs: 20000, endMs: 100000, at: 9000),
+      TrimEntry(ref: r, startMs: 30000, endMs: 100000, at: 7000),
+    ]);
+    final news = await b.sync.newTables(remote, await b.sync.resolver());
+    expect([for (final e in news.trims) (e.startMs, e.at)], [(20000, 9000)]);
+    // A removal with no points is accepted whatever the length; a half-open one is checked.
+    final half = await b.sync.newTables(
+        TablesBundle(trims: [TrimEntry(ref: r, endMs: 3000, at: 9000)]), await b.sync.resolver());
+    expect(half.trims, isEmpty, reason: 'under 5 s');
+    await b.db.into(b.db.tracks).insert(TracksCompanion.insert(
+        path: 'stream:x', title: 's', albumKey: 'k', format: '', sizeBytes: 0, mtimeMs: 0, addedAt: 1,
+        kind: const Value(kStreamKind), trimStartMs: const Value(1000), trimUpdatedAt: const Value(5)));
+    expect(await b.sync.trims(), isEmpty, reason: 'only library tracks');
+  });
+
+  test('trims over the routes: a device that is not «mine» gets none, a «mine» one gets them, and the client reads the key', () async {
+    final ids = Directory(p.join(dir.path, 'ids2'));
+    final idA = await DeviceIdentity.loadOrCreate(Directory(p.join(ids.path, 'a')));
+    final idB = await DeviceIdentity.loadOrCreate(Directory(p.join(ids.path, 'b')));
+    await (b.db.update(b.db.tracks)..where((t) => t.title.equals('b')))
+        .write(const TracksCompanion(trimStartMs: Value(10000), trimEndMs: Value(100000), trimUpdatedAt: Value(5000)));
+    var mine = false;
+    final node = OfferNode(
+      OfferService(deviceId: 'b', deviceName: 'B', allowLoopback: true),
+      allowLoopback: true,
+      identity: idB,
+      secureRoutes: {
+        '/sync': buildSyncRouter(
+          export: b.sync.export,
+          exportFavorites: b.sync.favorites,
+          exportStreams: b.sync.streams,
+          exportTombstones: b.sync.tombstones,
+          exportSettings: () async => <String, Object>{},
+          exportPlays: b.sync.plays,
+          exportTags: b.sync.tags,
+          exportExcluded: b.sync.excluded,
+          exportTrims: b.sync.trims,
+          exportTexts: b.sync.texts,
+          isTrusted: (fp) => fp == idA.fingerprint,
+          isMine: (fp) => mine && fp == idA.fingerprint,
+          onWant: (host, fp, req) async => 0,
+        ).call,
+      },
+    );
+    await node.start();
+    addTearDown(node.stop);
+    final client = SyncClient(LanClient(identity: idA));
+    Future<List<TrimEntry>> fetch(bool asMine) async => (await client.collections('127.0.0.1', node.tlsPort!,
+            pin: idB.fingerprint, mine: asMine, keepTexts: (page) async => page))
+        .tables
+        .trims;
+    mine = true;
+    final got = await fetch(true);
+    expect([for (final e in got) (e.ref.title, e.startMs, e.endMs, e.at)], [('b', 10000, 100000, 5000)]);
+    mine = false;
+    expect(await fetch(false), isEmpty);
+    expect(await fetch(true), isEmpty, reason: 'the server does not trust it as «mine»: empty trims');
+  });
+
   test('a device that is not «mine» gets no tombstone and no deletion, only playlists are added', () async {
     // Both sides have history with deletions, as in the scenario.
     await a.at(() async {
@@ -606,6 +742,7 @@ void main() {
           exportPlays: b.sync.plays,
           exportTags: b.sync.tags,
           exportExcluded: b.sync.excluded,
+          exportTrims: b.sync.trims,
           exportTexts: b.sync.texts,
           isTrusted: (fp) => fp == idA.fingerprint,
           isMine: (fp) => fp == idA.fingerprint,

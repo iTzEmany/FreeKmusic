@@ -5639,5 +5639,13 @@
     }
   },
   "memoryFormatUnknown": "Format inconnu",
-  "memoryFormatEmpty": "Aucun titre dans ce format"
+  "memoryFormatEmpty": "Aucun titre dans ce format",
+  "syncTrims": "{n, plural, one{1 découpe de titre} other{{n} découpes de titres}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

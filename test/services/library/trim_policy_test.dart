@@ -19,39 +19,39 @@ void main() {
     return (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingle();
   }
 
-  test('a duration change over 2 s drops both points and dates it', () async {
-    final drop = TrimPolicy.onDurationChanged(await trimmed(), 285000, 999)!;
+  test('a duration change over 2 s drops both points and keeps the old date (not a user removal: sync, R-397)', () async {
+    final drop = TrimPolicy.onDurationChanged(await trimmed(), 285000)!;
     expect(drop.trimStartMs.value, isNull);
     expect(drop.trimEndMs.value, isNull);
-    expect(drop.trimUpdatedAt.value, 999);
+    expect(drop.trimUpdatedAt.present, isFalse);
   });
 
   test('within 2 s, or with no trim, nothing changes', () async {
-    expect(TrimPolicy.onDurationChanged(await trimmed(), 281000, 1), isNull);
-    expect(TrimPolicy.onDurationChanged(await trimmed(), 282000, 1), isNull);
-    expect(TrimPolicy.onDurationChanged(await trimmed(start: null, end: null), 400000, 1), isNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(), 281000), isNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(), 282000), isNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(start: null, end: null), 400000), isNull);
   });
 
   test('a duration of 0 (unknown), old or new, never drops the trim', () async {
-    expect(TrimPolicy.onDurationChanged(await trimmed(), 0, 1), isNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(), 0), isNull);
     final id = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/z.mp3', title: 'A', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
         trimStartMs: const Value(35000), trimEndMs: const Value(230000)));
     final zero = await (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingle();
-    expect(TrimPolicy.onDurationChanged(zero, 280000, 1), isNull);
-    expect(TrimPolicy.onDurationChanged(zero, 100000, 1), isNotNull); // the points do not fit the real length
+    expect(TrimPolicy.onDurationChanged(zero, 280000), isNull);
+    expect(TrimPolicy.onDurationChanged(zero, 100000), isNotNull); // the points do not fit the real length
   });
 
   test('start-only and end-only trims are policy targets too', () async {
-    expect(TrimPolicy.onDurationChanged(await trimmed(end: null), 290000, 1), isNotNull);
-    expect(TrimPolicy.onDurationChanged(await trimmed(start: null), 290000, 1), isNotNull);
-    expect(TrimPolicy.onDurationChanged(await trimmed(end: null), 281000, 1), isNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(end: null), 290000), isNotNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(start: null), 290000), isNotNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(end: null), 281000), isNull);
   });
 
   test('within tolerance, a shorter file that leaves the end past it or under 5 s drops the trim', () async {
-    expect(TrimPolicy.onDurationChanged(await trimmed(start: null, end: 280000), 278500, 1), isNotNull);
-    expect(TrimPolicy.onDurationChanged(await trimmed(start: 274000, end: null), 278500, 1), isNotNull);
-    expect(TrimPolicy.onDurationChanged(await trimmed(start: 100000, end: 200000), 278500, 1), isNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(start: null, end: 280000), 278500), isNotNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(start: 274000, end: null), 278500), isNotNull);
+    expect(TrimPolicy.onDurationChanged(await trimmed(start: 100000, end: 200000), 278500), isNull);
   });
 
   test('rescan: the length changing by 5 s drops the trim, by 1 s or to 0 keeps it', () async {

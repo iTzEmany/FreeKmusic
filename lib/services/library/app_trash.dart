@@ -287,7 +287,7 @@ class AppTrash {
         ),
       );
       if (!hasTrimMeta) {
-        final drop = TrimPolicy.onDurationChanged(row, m['durationMs'] as int? ?? row.durationMs, nowMs());
+        final drop = TrimPolicy.onDurationChanged(row, m['durationMs'] as int? ?? row.durationMs);
         if (drop != null) await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(drop);
         trimDropped = drop != null;
       }

@@ -23,6 +23,8 @@ import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
 import 'stream_row_repository.dart';
 import 'track_repository.dart';
+import 'track_trim.dart';
+import 'trim_policy.dart';
 import '../db/chunked.dart';
 
 part 'playlist_sync_texts.dart';
@@ -240,6 +242,20 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     ];
   }
 
+  /// What `GET /sync/collections` sends under `trims`: every library track with a dated trim, a removal included.
+  Future<List<TrimEntry>> trims() async {
+    final rows = await (_db.select(_db.tracks)
+          ..where((t) => t.trimUpdatedAt.isNotNull() & t.kind.equals(kMusicKind))
+          ..limit(kMaxExcludedTracks))
+        .get();
+    final refs = await _refsOf({for (final t in rows) t.id});
+    return [
+      for (final t in rows)
+        if (refs[t.id] case final ref?)
+          TrimEntry(ref: ref, startMs: t.trimStartMs, endMs: t.trimEndMs, at: t.trimUpdatedAt!),
+    ];
+  }
+
   /// This device's side of a sync besides the playlists, for [planSync]; [settings] are the allowed ones (`syncedSettings`).
   Future<SyncSide> side({Map<String, Object> settings = const {}}) async => SyncSide(
         favorites: await favorites(),
@@ -389,6 +405,14 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
           await mergeTablesData(_db, tables.toBackupData(), found);
           final idOf = _lookup(found);
           await _refreshPlayStats([for (final p in tables.plays) ?await idOf(p.ref)]);
+          for (final e in tables.trims) {
+            final id = await idOf(e.ref);
+            if (id == null) continue;
+            // Re-checked here: the user may have trimmed again while the preview was open (newest wins).
+            await (_db.update(_db.tracks)
+                  ..where((t) => t.id.equals(id) & (t.trimUpdatedAt.isNull() | t.trimUpdatedAt.isSmallerThanValue(e.at))))
+                .write(TracksCompanion(trimStartMs: Value(e.startMs), trimEndMs: Value(e.endMs), trimUpdatedAt: Value(e.at)));
+          }
           await mergeUserData(
             _db,
             UserData(createdAt: nowMs(), tracks: [

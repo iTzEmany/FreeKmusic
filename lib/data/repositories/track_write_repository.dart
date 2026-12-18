@@ -104,7 +104,7 @@ class TrackWriteRepository {
         );
         // A rescan that finds another length (file replaced outside the app) drops the trim (R-395).
         if (row.durationMs.present) {
-          final drop = TrimPolicy.onDurationChanged(existing, row.durationMs.value, nowMs());
+          final drop = TrimPolicy.onDurationChanged(existing, row.durationMs.value);
           if (drop != null) {
             AppLog.i('trim of track ${existing.id} dropped: duration ${existing.durationMs} -> ${row.durationMs.value}');
             await (_db.update(_db.tracks)..where((t) => t.id.equals(existing.id))).write(drop);

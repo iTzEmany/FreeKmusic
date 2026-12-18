@@ -6,6 +6,7 @@ import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/jam/jam_part_feeder.dart';
 import 'package:codecore/services/jam/jam_state.dart';
 import 'package:codecore/services/jam/remote/jam_remote_items.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
 Track track(int id, String title) => Track(hiddenByFolder: false, excludeFromStats: false, saved: false, 
@@ -299,5 +300,14 @@ void main() {
     gate.complete();
     await run;
     expect(sent, isEmpty);
+  });
+
+  test('a trimmed track becomes an item with its points and the length of the part (R-398)', () {
+    final t = track(1, 'Time').copyWith(trimStartMs: const Value(10000), trimEndMs: const Value(70000));
+    final i = jamItemOfTrack(t, 'me')!;
+    expect(i.trimStartMs, 10000);
+    expect(i.trimEndMs, 70000);
+    expect(i.durationMs, 60000);
+    expect(jamItemOfTrack(track(1, 'Time'), 'me')!.durationMs, 335000);
   });
 }

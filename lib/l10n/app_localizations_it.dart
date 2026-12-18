@@ -10186,4 +10186,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Nessun brano in questo formato';
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tagli di brani',
+      one: '1 taglio di un brano',
+    );
+    return '$_temp0';
+  }
 }

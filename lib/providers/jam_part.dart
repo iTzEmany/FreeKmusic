@@ -6,6 +6,7 @@ import '../data/db/app_database.dart';
 import '../data/repositories/library_queries.dart';
 import '../data/repositories/track_kinds.dart';
 import '../data/repositories/track_repository.dart';
+import '../services/audio/track_clip.dart';
 import '../services/jam/jam_models.dart';
 import '../services/jam/jam_part_feeder.dart';
 import '../services/jam/remote/jam_remote_items.dart';
@@ -24,6 +25,7 @@ JamItem? jamItemOfTrack(
   if (isRemoteEpisodePath(t.path)) {
     return null; // no file on this device to send
   }
+  final clip = clipOf(t);
   final ext = p.extension(t.path).replaceFirst('.', '').toLowerCase();
   if (!jamExts.contains(ext)) return null;
   return JamItem(
@@ -32,7 +34,7 @@ JamItem? jamItemOfTrack(
     title: t.title,
     artist: t.artist,
     album: t.album,
-    durationMs: t.durationMs,
+    durationMs: clip == null ? t.durationMs : clipLengthMs(clip, t.durationMs),
     ext: ext,
     sizeBytes: t.sizeBytes,
     ref: t.id.toString(),
@@ -40,6 +42,8 @@ JamItem? jamItemOfTrack(
     inherited: inherited,
     suggested: suggested,
     partKey: partKey,
+    trimStartMs: t.trimStartMs,
+    trimEndMs: t.trimEndMs,
   );
 }
 
