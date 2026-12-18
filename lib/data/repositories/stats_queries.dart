@@ -7,6 +7,12 @@ import '../../core/artist_key.dart';
 
 final _listenKinds = listenKinds.join(',');
 
+/// The one condition that keeps tracks excluded from the statistics (D-1047)
+/// out of Statistics and Highlights. Not for «Riprendi» nor the Daylist.
+const statsIncludedBareSql = 'exclude_from_stats = 0';
+String statsIncludedSql([String? alias]) =>
+    alias == null ? statsIncludedBareSql : '$alias.$statsIncludedBareSql';
+
 /// A month or a year, in local time: [start] inclusive, [end] exclusive.
 class StatsPeriod {
   const StatsPeriod._(this.start, this.end, this.isYear);
@@ -124,7 +130,7 @@ class StatsQueries {
   Stream<PeriodStats> watchPeriod(StatsPeriod p) async* {
     yield await period(p);
     await for (final _ in _db.tableUpdates(
-      TableUpdateQuery.onTable(_db.plays),
+      TableUpdateQuery.onAllTables([_db.plays, _db.tracks]),
     )) {
       yield await period(p);
     }
@@ -141,7 +147,8 @@ class StatsQueries {
 
   Future<int> playsIn(StatsPeriod p) async {
     final r = await _q(
-      'SELECT COUNT(*) AS n FROM plays WHERE played_at >= ? AND played_at < ?',
+      'SELECT COUNT(*) AS n FROM plays p JOIN tracks t ON t.id = p.track_id '
+      'WHERE p.played_at >= ? AND p.played_at < ? AND ${statsIncludedSql('t')}',
       [Variable.withInt(p.startMs), Variable.withInt(p.endMs)],
     );
     return r.single.read<int>('n');
@@ -163,7 +170,7 @@ class StatsQueries {
       // covering index. A month is better served by the range on `played_at`.
       'FROM plays p ${p.isYear ? 'INDEXED BY plays_track ' : ''}'
       'WHERE $where GROUP BY p.track_id) a '
-      'JOIN tracks t ON t.id = a.tid',
+      'JOIN tracks t ON t.id = a.tid WHERE ${statsIncludedSql('t')}',
       range,
     );
     // One pass over the rows (raw maps: this loop runs once per track of the
@@ -338,7 +345,8 @@ class StatsQueries {
     ];
     final sums = [
       for (var i = 0; i + 1 < bounds.length; i++)
-        '(SELECT SUM(ms_played) FROM plays WHERE played_at >= ? AND played_at < ?) AS b$i',
+        '(SELECT SUM(p.ms_played) FROM plays p JOIN tracks t ON t.id = p.track_id '
+            'WHERE p.played_at >= ? AND p.played_at < ? AND ${statsIncludedSql('t')}) AS b$i',
     ];
     final bucketRow = (await _q('SELECT ${sums.join(', ')}', [
       for (var i = 0; i + 1 < bounds.length; i++) ...[
@@ -358,7 +366,8 @@ class StatsQueries {
     // for the previous hour: it only matters to a tie between two hours.
     final hours = await _q(
       'SELECT p.played_at / 3600000 AS h, COUNT(*) AS n FROM plays p '
-      'WHERE $where GROUP BY h',
+      'JOIN tracks t ON t.id = p.track_id '
+      'WHERE $where AND ${statsIncludedSql('t')} GROUP BY h',
       range,
     );
     final perHour = List.filled(24, 0);
@@ -375,7 +384,7 @@ class StatsQueries {
 
     final first = await _q(
       'SELECT t.title AS title, p.played_at AS at FROM plays p '
-      'JOIN tracks t ON t.id = p.track_id WHERE $where '
+      'JOIN tracks t ON t.id = p.track_id WHERE $where AND ${statsIncludedSql('t')} '
       'ORDER BY p.played_at, p.id LIMIT 1',
       range,
     );
@@ -432,12 +441,13 @@ class StatsQueries {
             'SELECT t.artist AS artist, COUNT(*) AS n, SUM(p.ms_played) AS ms '
             'FROM plays p JOIN tracks t ON t.id = p.track_id '
             'WHERE p.played_at >= ? AND t.kind IN ($_listenKinds) AND t.artist IS NOT NULL '
-            'GROUP BY t.artist',
+            'AND ${statsIncludedSql('t')} GROUP BY t.artist',
             [Variable.withInt(from.millisecondsSinceEpoch)],
           )
         : await _q(
             'SELECT artist, SUM(play_count) AS n, 0 AS ms FROM tracks '
-            'WHERE kind IN ($_listenKinds) AND artist IS NOT NULL AND play_count > 0 GROUP BY artist',
+            'WHERE kind IN ($_listenKinds) AND artist IS NOT NULL AND play_count > 0 '
+            'AND ${statsIncludedSql()} GROUP BY artist',
             const [],
           );
     final groups = <String, ({String name, int n, int ms, int best})>{};

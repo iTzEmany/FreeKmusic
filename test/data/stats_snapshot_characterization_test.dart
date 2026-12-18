@@ -9,7 +9,7 @@ import 'package:codecore/data/repositories/home_sections.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/stats_queries.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show Value, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,6 +37,10 @@ void main() {
           playCount: Value(playCount), lastPlayedAt: Value(lastPlayed)));
     return (await (db.select(db.tracks)..where((t) => t.path.equals('/$title.mp3'))).getSingle()).id;
   }
+
+  Future<void> setExcluded(String title, bool v) =>
+      (db.update(db.tracks)..where((t) => t.id.equals(id[title]!)))
+          .write(TracksCompanion(excludeFromStats: Value(v)));
 
   Future<void> listen(String title, int at, int ms) =>
       history.start(id[title]!, at, msPlayed: ms);
@@ -144,8 +148,7 @@ void main() {
     expect([for (final a in rediscoverAlbums(albums, DateTime(2027, 1, 10))) a.albumKey], ['aria|first', 'bruno|second']);
   });
 
-  test('watchPeriod re-emits only on plays changes', () async {
-    // Today: a change to `tracks` does not re-emit; ribaltato da F-1507 nella fase 232.
+  test('watchPeriod re-emits when a track flag changes (F-1507)', () async {
     final got = <PeriodStats>[];
     final waiters = <Completer<void>>[];
     final sub = stats.watchPeriod(StatsPeriod.month(2026, 10)).listen((s) {
@@ -169,13 +172,54 @@ void main() {
     await db.customSelect('SELECT 1').get();
 
     final second = next();
-    await (db.update(db.tracks)..where((t) => t.id.equals(id['Echo']!)))
-        .write(const TracksCompanion(title: Value('Echo renamed')));
-    await listen('Echo', _ms(2026, 10, 30), 1000);
+    await setExcluded('Echo', true);
     await second;
-    // The rename emitted nothing: the next emission is the new listen.
     expect(got, hasLength(2));
-    expect(got.last.plays, 7);
-    expect(got.last.topTracks.map((t) => t.name), contains('Echo renamed'));
+    expect((got.last.plays, got.last.playedMs), (5, 690000));
+    expect(got.last.topTracks.map((t) => t.name), isNot(contains('Echo')));
+  });
+
+  group('excluded from stats (D-1047)', () {
+    test('nothing excluded: October as before, Gamma out changes only Gamma', () async {
+      await setExcluded('Gamma', true);
+      final s = await stats.period(StatsPeriod.month(2026, 10));
+      expect((s.plays, s.playedMs, s.distinctTracks), (4, 400000, 3));
+      expect([for (final t in s.topTracks) t.name], ['Alpha', 'Echo', 'Foxtrot']);
+      expect([for (final a in s.topArtists) (a.key, a.plays)], [('aria', 3), ('carla', 1)]);
+      expect([for (final a in s.topAlbums) a.key], ['aria|first']);
+      expect({
+        for (var i = 0; i < 31; i++)
+          if (s.msPerBucket[i] != 0) i + 1: s.msPerBucket[i],
+      }, {3: 200000, 10: 100000, 12: 100000});
+      expect(s.firstTitle, 'Alpha');
+      expect(await stats.playsIn(StatsPeriod.month(2026, 10)), 4);
+      // September is untouched.
+      expect((await stats.period(StatsPeriod.month(2026, 9))).plays, 2);
+      final top = await stats.topArtistsSince(DateTime(2026, 9, 1));
+      expect(top.map((a) => a.key), isNot(contains('bruno')));
+      // Back in: identical to the pinned October numbers.
+      await setExcluded('Gamma', false);
+      expect((await stats.period(StatsPeriod.month(2026, 10))).playedMs, 750000);
+    });
+
+    test('topArtistsSince falls back to play_count without the excluded', () async {
+      await db.customStatement('DELETE FROM plays');
+      expect((await stats.topArtistsSince(DateTime(2026, 1, 1))).map((a) => a.key), contains('bruno'));
+      await setExcluded('Gamma', true);
+      await setExcluded('Delta', true);
+      expect((await stats.topArtistsSince(DateTime(2026, 1, 1))).map((a) => a.key), isNot(contains('bruno')));
+    });
+
+    test('Highlights top tracks skip the excluded; Daylist listens and Resume do not', () async {
+      final lib = LibraryQueries(db);
+      await setExcluded('Alpha', true);
+      expect([for (final t in await lib.watchTopTracks().first) t.title], isNot(contains('Alpha')));
+      final listens = await stats.listensSince(DateTime(2026, 1, 1));
+      expect(listens.where((l) => l.trackId == id['Alpha']), isNotEmpty);
+      await listen('Alpha', _ms(2026, 11, 1), 1000); // latest play overall
+      // Resume's SQL (fixed `since`, no real clock).
+      final resume = await db.customSelect(lastPlayPerContextSql, variables: [Variable.withInt(0)]).get();
+      expect(resume.any((r) => r.read<int>('id') == id['Alpha']), isTrue);
+    });
   });
 }
