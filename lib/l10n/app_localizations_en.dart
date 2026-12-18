@@ -9976,5 +9976,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsExcludedEmpty =>
-      'No tracks excluded. From a track\'s ⋮ menu you can exclude it from statistics.';
+      'No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics.';
 }

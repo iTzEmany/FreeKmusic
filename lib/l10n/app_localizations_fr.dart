@@ -10079,9 +10079,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statsExcludedHelp =>
-      'Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d\'habitude.';
+      'Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.';
 
   @override
   String get statsExcludedEmpty =>
-      'Aucun titre exclu. Depuis le menu ⋮ d\'un titre, vous pouvez l\'exclure des statistiques.';
+      'Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.';
 }
