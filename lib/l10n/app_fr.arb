@@ -5180,5 +5180,40 @@
   },
   "daylistSavedOpen": "Ouvrir",
   "daylistSaveFailed": "Impossible d’enregistrer la playlist. Réessayez.",
-  "daylistRegenerate": "Régénérer"
+  "daylistRegenerate": "Régénérer",
+  "excludeFromStats": "Exclure des statistiques",
+  "includeInStats": "Réintégrer dans les statistiques",
+  "statsExcludedDone": "{count, plural, one{1 titre exclu des statistiques} other{{count} titres exclus des statistiques}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 titre réintégré dans les statistiques} other{{count} titres réintégrés dans les statistiques}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Exclus des statistiques ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Réintégrer",
+  "statsReadmitLabel": "Réintégrer {title} dans les statistiques",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

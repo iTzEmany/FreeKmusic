@@ -15,6 +15,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/segmented_blocks.dart';
 import 'stats_charts.dart';
+import 'stats_excluded_section.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/async_body.dart';
 
@@ -294,6 +295,7 @@ class _Body extends StatelessWidget {
               : rankings;
         })(),
         const SizedBox(height: CcDims.gap24),
+        const StatsExcludedSection(),
       ],
     );
   }

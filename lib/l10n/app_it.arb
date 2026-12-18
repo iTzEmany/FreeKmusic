@@ -5689,5 +5689,40 @@
   },
   "daylistSavedOpen": "Apri",
   "daylistSaveFailed": "Impossibile salvare la playlist. Riprova.",
-  "daylistRegenerate": "Rigenera"
+  "daylistRegenerate": "Rigenera",
+  "excludeFromStats": "Escludi dalle statistiche",
+  "includeInStats": "Riammetti nelle statistiche",
+  "statsExcludedDone": "{count, plural, one{1 brano escluso dalle statistiche} other{{count} brani esclusi dalle statistiche}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 brano riammesso nelle statistiche} other{{count} brani riammessi nelle statistiche}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Esclusi dalle statistiche ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Riammetti",
+  "statsReadmitLabel": "Riammetti {title} nelle statistiche",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

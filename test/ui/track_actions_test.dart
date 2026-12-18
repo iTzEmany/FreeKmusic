@@ -92,6 +92,28 @@ void _phone(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('«Escludi dalle statistiche» sets the flag; the entry then reads «Riammetti»', (tester) async {
+    _phone(tester);
+    final h = await Harness.create(tester, tracks: 3);
+    await h.pump(tester, const AppShell());
+    await tester.tap(find.text('Libreria'));
+    await _settle(tester);
+    await tester.tap(find.text('Tutti i brani'));
+    await _settle(tester);
+    await _openMenu(tester, 'Song 1');
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Escludi dalle statistiche'));
+    await tester.tap(find.text('Escludi dalle statistiche'));
+    await _settle(tester);
+    final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    expect([for (final t in rows) if (t.excludeFromStats) t.title], ['Song 1']);
+    expect(find.textContaining('escluso dalle statistiche'), findsOneWidget);
+    await _openMenu(tester, 'Song 1');
+    await _settle(tester);
+    expect(find.text('Riammetti nelle statistiche'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('⋯ → menu groups → «Vai all\'album» opens the album', (
     tester,
   ) async {

@@ -209,6 +209,15 @@ List<TrackActionGroup> trackActions(
       TrackAction(Icons.info_outline_rounded, l.details, () async {
         await showTrackDetails(outer, track);
       }, onStreamRow: true),
+      TrackAction(
+        Icons.visibility_off_outlined,
+        track.excludeFromStats ? l.includeInStats : l.excludeFromStats,
+        () async {
+          final value = !track.excludeFromStats;
+          final undo = await ref.read(trackOpsProvider).setExcludeFromStats([track.id], value);
+          if (outer.mounted) showUndoSnack(outer, value ? l.statsExcludedDone(1) : l.statsIncludedDone(1), undo);
+        },
+      ),
       if (isDesktop && track.kind != kStreamKind)
         TrackAction(
           Icons.folder_open_rounded,

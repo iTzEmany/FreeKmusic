@@ -56,6 +56,12 @@ class TrackOps {
     );
   }
 
+  /// Leaves [ids] out of the statistics (or back in); [undo] reverts.
+  Future<Future<void> Function()> setExcludeFromStats(List<int> ids, bool value) async {
+    await _writes.setExcludeFromStats(ids, value);
+    return () => _writes.setExcludeFromStats(ids, !value);
+  }
+
   /// Flips one track from its stored state; null when the row is gone.
   Future<({bool added, Future<void> Function() undo})?> toggleFavorite(
     int id,

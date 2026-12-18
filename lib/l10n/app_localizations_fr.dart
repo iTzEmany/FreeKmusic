@@ -10021,4 +10021,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get daylistRegenerate => 'Régénérer';
+
+  @override
+  String get excludeFromStats => 'Exclure des statistiques';
+
+  @override
+  String get includeInStats => 'Réintégrer dans les statistiques';
+
+  @override
+  String statsExcludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres exclus des statistiques',
+      one: '1 titre exclu des statistiques',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsIncludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres réintégrés dans les statistiques',
+      one: '1 titre réintégré dans les statistiques',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsExcludedTitle(int count) {
+    return 'Exclus des statistiques ($count)';
+  }
+
+  @override
+  String get statsReadmit => 'Réintégrer';
+
+  @override
+  String statsReadmitLabel(String title) {
+    return 'Réintégrer $title dans les statistiques';
+  }
 }

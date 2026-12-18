@@ -5156,5 +5156,40 @@
   },
   "daylistSavedOpen": "Abrir",
   "daylistSaveFailed": "Não foi possível salvar a playlist. Tente novamente.",
-  "daylistRegenerate": "Regenerar"
+  "daylistRegenerate": "Regenerar",
+  "excludeFromStats": "Excluir das estatísticas",
+  "includeInStats": "Incluir novamente nas estatísticas",
+  "statsExcludedDone": "{count, plural, one{1 faixa excluída das estatísticas} other{{count} faixas excluídas das estatísticas}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 faixa incluída novamente nas estatísticas} other{{count} faixas incluídas novamente nas estatísticas}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Excluídas das estatísticas ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Incluir novamente",
+  "statsReadmitLabel": "Incluir {title} novamente nas estatísticas",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

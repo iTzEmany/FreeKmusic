@@ -64,6 +64,7 @@ List<TrackActionGroup> bulkActions(
 
   // Favourites, playlist, share and queue take streamed rows too (D-782); the rest only `tracks`.
   final allFavorite = playable.every((t) => t.isFavorite);
+  final allExcluded = tracks.isNotEmpty && tracks.every((t) => t.excludeFromStats);
   final allMissing = tracks.isNotEmpty && tracks.every((t) => t.missing);
 
   Future<void> favorites() async {
@@ -199,6 +200,17 @@ List<TrackActionGroup> bulkActions(
         favorites,
       ),
       TrackAction(CatalogAction.playlist.icon, CatalogAction.playlist.label(l), addToPlaylist),
+      if (tracks.isNotEmpty)
+        TrackAction(
+          Icons.visibility_off_outlined,
+          allExcluded ? l.includeInStats : l.excludeFromStats,
+          () async {
+            final undo = await ref.read(trackOpsProvider).setExcludeFromStats([for (final t in tracks) t.id], !allExcluded);
+            if (!outer.mounted) return;
+            showUndoSnack(outer, allExcluded ? l.statsIncludedDone(n) : l.statsExcludedDone(n), undo);
+            done();
+          },
+        ),
       // New for streamed rows only: a local-only selection keeps its menu (R100, D-782).
       if (playable.length != tracks.length) TrackAction(
         CatalogAction.share.icon,

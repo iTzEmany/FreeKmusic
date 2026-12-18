@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/db/app_database.dart' show Track;
 import '../data/repositories/play_history_repository.dart';
 import '../core/clock.dart';
 import '../data/repositories/stats_queries.dart';
@@ -44,3 +45,8 @@ DateTime yearAgoToday() {
   final n = DateTime.fromMillisecondsSinceEpoch(nowMs());
   return DateTime(n.year, n.month, n.day);
 }
+
+/// Tracks left out of the statistics (D-1047), for the list at the bottom of Statistiche.
+final excludedFromStatsProvider = StreamProvider.autoDispose<List<Track>>(
+  (ref) => ref.watch(trackRepositoryProvider).watchExcludedFromStats(),
+);

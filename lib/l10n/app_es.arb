@@ -4987,5 +4987,40 @@
   },
   "daylistSavedOpen": "Abrir",
   "daylistSaveFailed": "No se pudo guardar la lista. Inténtalo de nuevo.",
-  "daylistRegenerate": "Regenerar"
+  "daylistRegenerate": "Regenerar",
+  "excludeFromStats": "Excluir de las estadísticas",
+  "includeInStats": "Volver a incluir en las estadísticas",
+  "statsExcludedDone": "{count, plural, one{1 canción excluida de las estadísticas} other{{count} canciones excluidas de las estadísticas}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 canción incluida de nuevo en las estadísticas} other{{count} canciones incluidas de nuevo en las estadísticas}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Excluidas de las estadísticas ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Volver a incluir",
+  "statsReadmitLabel": "Volver a incluir {title} en las estadísticas",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }
