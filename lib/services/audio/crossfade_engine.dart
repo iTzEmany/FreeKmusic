@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../../core/app_log.dart';
 import 'audio_backend.dart';
 import 'equalizer.dart';
+import 'trim_fade.dart';
 
 /// Calls [onTick] every [period] until the timer is cancelled (replaced in
 /// tests by one that ticks by hand).
@@ -21,6 +22,7 @@ class _Side {
   final AudioBackend backend;
   double volume = 1.0;
   double factor = 1.0; // 0..1, from the fade
+  double trim = 1.0; // 0..1, from the trim-point ramp (TrimFade)
   bool ready = false; // holds the prepared next track
   Duration? duration;
 
@@ -32,7 +34,7 @@ class _Side {
   }
 
   void apply() {
-    backend.setVolume((volume * factor).clamp(0.0, 1.0).toDouble()).catchError(
+    backend.setVolume((volume * factor * trim).clamp(0.0, 1.0).toDouble()).catchError(
         (Object e, StackTrace st) => AppLog.w('crossfade: volume failed', e, st));
   }
 }
@@ -46,12 +48,18 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
   CrossfadeEngine(this._factory, {RampTicker? ticker})
       : _ticker = ticker ?? _realTicker {
     _main = _attach(_factory());
+    _trim = TrimFade(_ticker, (f) {
+      _main.trim = f;
+      _main.apply();
+    });
   }
 
   static const steps = 20;
 
   final AudioBackend Function() _factory;
   final RampTicker _ticker;
+  late final TrimFade _trim;
+  Clip? _plainClip; // clip of the track the backend's own gapless join leads to
   late _Side _main;
   _Side? _other;
   final _subs = <StreamSubscription<Object?>>[];
@@ -92,6 +100,9 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
       ..add(b.position.listen((p) {
         if (!isMain()) return;
         _positionC.add(p);
+        _trim.onPosition(p, side.duration, _speed,
+            crossfadeNext: _fading ||
+                (crossfade != null && _nextPath != null && !_skipFade));
         _onMainPosition(p);
       }))
       ..add(b.duration.listen((d) {
@@ -103,7 +114,9 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
       }));
     if (b is GaplessCapable) {
       _subs.add((b as GaplessCapable).advanced.listen((_) {
-        if (isMain()) _advancedC.add(null);
+        if (!isMain()) return;
+        _trim.arm(_plainClip);
+        _advancedC.add(null);
       }));
     }
     return side;
@@ -147,6 +160,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
         !(mainLength != null && mainLength < window * 2);
     if (!overlaps) {
       _nextPath = null;
+      _plainClip = clip;
       _skipFade = false;
       await _releaseOther();
       await _mainGapless?.setNext(path, volume: volume, overlap: false, clip: clip);
@@ -169,6 +183,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
     other.ready = false;
     other.volume = volume;
     other.factor = 0;
+    other.trim = 1;
     other.duration = null;
     try {
       await other.backend.load(path, clip: clip);
@@ -212,6 +227,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
   Future<void> _startFade(Duration remaining) async {
     final incoming = _other!;
     _fading = true;
+    _trim.reset();
     _swapped = false;
     _step = 0;
     _out = _main;
@@ -242,6 +258,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
     _other = _main;
     _main = incoming;
     _nextPath = null;
+    _trim.arm(_nextClip, fadeIn: false);
     _durationC.add(incoming.duration);
     _advancedC.add(null);
   }
@@ -298,6 +315,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
   @override
   Future<void> load(String filePath, {Clip? clip}) async {
     await _forgetNext();
+    _trim.arm(clip);
     await _main.backend.load(filePath, clip: clip);
   }
 
@@ -305,6 +323,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
   Future<void> loadUri(Uri uri,
       {Map<String, String> headers = const {}, Clip? clip}) async {
     await _forgetNext();
+    _trim.arm(clip);
     await _main.backend.loadUri(uri, headers: headers, clip: clip);
   }
 
@@ -340,6 +359,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
 
   @override
   Future<void> pause() async {
+    _trim.reset();
     _timer?.cancel();
     _timer = null;
     if (_fading) {
@@ -353,12 +373,14 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
 
   @override
   Future<void> stop() async {
+    _trim.reset();
     await _forgetNext();
     await _main.backend.stop();
   }
 
   @override
   Future<void> seek(Duration position) async {
+    _trim.reset();
     await _cancelFade();
     await _main.backend.seek(position);
   }
@@ -378,6 +400,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
 
   @override
   Future<void> dispose() async {
+    _trim.dispose();
     _timer?.cancel();
     for (final s in _subs) {
       await s.cancel();
