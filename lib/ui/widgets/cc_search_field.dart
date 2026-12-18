@@ -81,24 +81,25 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
   // clear() does not fire onChanged: do it so the results follow.
   void _clear() {
     widget.controller.clear();
-    _changed('', now: true);
+    _changed('', now: true, force: true);
   }
 
-  void _changed(String text, {bool now = false}) {
+  void _changed(String text, {bool now = false, bool force = false}) {
     widget.onChanged?.call(text);
     if (text != _last) {
       _last = text;
       ref.read(userActivityProvider).touch();
     }
-    _schedule(text, now: now);
+    _schedule(text, now: now, force: force);
   }
 
-  void _schedule(String text, {bool now = false}) {
+  // [force]: the owner may have changed the text behind our back (a picked history entry), so always report.
+  void _schedule(String text, {bool now = false, bool force = false}) {
     final onQuery = widget.onQuery;
     if (onQuery == null) return;
     _debounce?.cancel();
     final v = text.trim();
-    if (v == _query) return;
+    if (v == _query && !force) return;
     void run() {
       _query = v;
       onQuery(v);

@@ -412,6 +412,15 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('the preview is open, waits the debounce, and labels the cards of «Almeno una»', (tester) async {
+      await openEditor(tester, rules: 'artista:"Artist", OR -preferiti');
+      await _settle(tester);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Artista: Artist'), findsWidgets);
+      expect(find.text('− Preferiti'), findsWidgets);
+      await h.dispose(tester);
+    });
+
     testWidgets('the local flags are in the list and save their canonical text', (tester) async {
       await openEditor(tester);
       await addFilter(tester, 'Solo in streaming');
@@ -710,7 +719,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('value:Artist')));
       await tester.tapAt(const Offset(200, 20)); // the barrier above the sheet
       await _settle(tester);
-      expect(find.text('Artist'), findsOneWidget, reason: 'the value became a chip');
+      expect(find.text('Artist'), findsWidgets, reason: 'the value became a chip');
       expect(find.text('Incompleto: completalo o rimuovilo per salvare.'), findsNothing);
       await h.dispose(tester);
     });

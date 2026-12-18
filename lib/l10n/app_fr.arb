@@ -5290,5 +5290,34 @@
   },
   "statsExcludedScreenTitle": "Exclus des statistiques",
   "statsExcludedHelp": "Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.",
-  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques."
+  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.",
+  "mergedProfilesCount": "{count, plural, one{1 profil} other{{count} profils}}",
+  "@mergedProfilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergedOnDate": "Fusionnés le {date}",
+  "@mergedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnknownProfile": "Profil inconnu",
+  "smartPreviewTitle": "Aperçu",
+  "smartPreviewMatches": "Correspond à : {cards}",
+  "@smartPreviewMatches": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPreviewEmpty": "Aucun titre ne correspond aux règles.",
+  "smartPreviewError": "Aperçu indisponible. Vérifiez les règles.",
+  "smartPreviewLoading": "Chargement de l’aperçu"
 }
