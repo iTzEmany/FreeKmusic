@@ -10021,4 +10021,67 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get daylistRegenerate => 'Régénérer';
+
+  @override
+  String get excludeFromStats => 'Exclure des statistiques';
+
+  @override
+  String get includeInStats => 'Réintégrer dans les statistiques';
+
+  @override
+  String statsExcludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres exclus des statistiques',
+      one: '1 titre exclu des statistiques',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsIncludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres réintégrés dans les statistiques',
+      one: '1 titre réintégré dans les statistiques',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsExcludedTitle(int count) {
+    return 'Exclus des statistiques ($count)';
+  }
+
+  @override
+  String get statsReadmit => 'Réintégrer';
+
+  @override
+  String statsReadmitLabel(String title) {
+    return 'Réintégrer $title dans les statistiques';
+  }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n titres exclus ou réadmis dans les statistiques',
+      one: '1 titre exclu ou réadmis dans les statistiques',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsExcludedScreenTitle => 'Exclus des statistiques';
+
+  @override
+  String get statsExcludedHelp =>
+      'Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.';
 }

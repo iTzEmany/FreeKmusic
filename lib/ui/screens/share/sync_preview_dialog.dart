@@ -60,6 +60,7 @@ class _SyncPreviewDialogState extends State<SyncPreviewDialog> {
       if (t.texts.isNotEmpty) l.syncTexts(t.texts.length),
       if (t.plays.isNotEmpty) l.syncPlays(t.plays.length),
       if (t.tags.isNotEmpty || t.taggedCount > 0) l.syncTags(t.tags.length + t.taggedCount),
+      if (t.excluded.isNotEmpty) l.syncExcluded(t.excluded.length),
     ];
     final lines = [
       if (playlists.isNotEmpty) playlists.join(', '),

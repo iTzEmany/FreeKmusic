@@ -47,6 +47,8 @@ Future<UserData> collectUserData(
       if (!(t.isFavorite ||
           t.saved ||
           t.userEdited ||
+          t.excludeFromStats ||
+          t.excludeFromStatsAt != null ||
           hasLyrics ||
           t.playCount > 0 ||
           portable[t.id]!.credits.isNotEmpty ||
@@ -85,6 +87,8 @@ Future<UserData> collectUserData(
           genres: genresOf[t.id] ?? const [],
           coverSource: t.coverKey == null ? 0 : t.coverSource,
           coverKey: t.coverKey,
+          excludeFromStats: t.excludeFromStats,
+          excludeFromStatsAt: t.excludeFromStatsAt,
         ),
       );
     }

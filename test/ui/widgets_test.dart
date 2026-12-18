@@ -30,7 +30,7 @@ Track _track({
   int? trackNumber,
   int? bitDepth,
   int? rate,
-}) => Track(hiddenByFolder: false,
+}) => Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false,
   coverSource: 0,
   id: 1,

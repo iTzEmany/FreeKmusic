@@ -47,7 +47,7 @@ import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
-Track _stub() => const Track(hiddenByFolder: false,
+Track _stub() => const Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false, coverSource: 0, id: 1, path: '/m/1.mp3', title: 'Song', artist: 'Band', album: null, albumKey: 'k',
   durationMs: 1000, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0,
   userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0,
@@ -92,6 +92,35 @@ void _phone(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('«Escludi dalle statistiche» sets the flag; the entry then reads «Riammetti»', (tester) async {
+    _phone(tester);
+    final h = await Harness.create(tester, tracks: 3);
+    await h.pump(tester, const AppShell());
+    await tester.tap(find.text('Libreria'));
+    await _settle(tester);
+    await tester.tap(find.text('Tutti i brani'));
+    await _settle(tester);
+    await _openMenu(tester, 'Song 1');
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Escludi dalle statistiche'));
+    await tester.tap(find.text('Escludi dalle statistiche'));
+    await _settle(tester);
+    final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    expect([for (final t in rows) if (t.excludeFromStats) t.title], ['Song 1']);
+    expect(find.textContaining('escluso dalle statistiche'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5)); // the snackbar covers the sheet's last rows
+    await tester.pump(const Duration(seconds: 1));
+    await _openMenu(tester, 'Song 1');
+    await _settle(tester);
+    expect(find.text('Riammetti nelle statistiche'), findsOneWidget);
+    await tester.ensureVisible(find.text('Riammetti nelle statistiche'));
+    await tester.tap(find.text('Riammetti nelle statistiche'));
+    await _settle(tester);
+    final back = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    expect(back.where((t) => t.excludeFromStats), isEmpty);
+    await h.dispose(tester);
+  });
+
   testWidgets('⋯ → menu groups → «Vai all\'album» opens the album', (
     tester,
   ) async {

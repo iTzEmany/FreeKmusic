@@ -4988,5 +4988,51 @@
   "daylistSavedOpen": "Open",
   "daylistSaveFailed": "Could not save the playlist. Try again.",
   "daylistRegenerate": "Regenerate",
-  "@daylistRegenerate": {"description": "Daylist menu entry: draws a fresh mix for the current slot."}
+  "@daylistRegenerate": {"description": "Daylist menu entry: draws a fresh mix for the current slot."},
+  "excludeFromStats": "Exclude from statistics",
+  "includeInStats": "Include in statistics again",
+  "statsExcludedDone": "{count, plural, one{1 track excluded from statistics} other{{count} tracks excluded from statistics}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 track included in statistics again} other{{count} tracks included in statistics again}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Excluded from statistics ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Include again",
+  "statsReadmitLabel": "Include {title} in statistics again",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "syncExcluded": "{n, plural, one{1 track excluded or re-admitted in the statistics} other{{n} tracks excluded or re-admitted in the statistics}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedScreenTitle": "Excluded from statistics",
+  "statsExcludedHelp": "These tracks do not count in listens, most played or total time. They stay in the library and play as usual.",
+  "statsExcludedEmpty": "No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics."
 }

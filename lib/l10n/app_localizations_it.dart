@@ -9950,4 +9950,67 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get daylistRegenerate => 'Rigenera';
+
+  @override
+  String get excludeFromStats => 'Escludi dalle statistiche';
+
+  @override
+  String get includeInStats => 'Riammetti nelle statistiche';
+
+  @override
+  String statsExcludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani esclusi dalle statistiche',
+      one: '1 brano escluso dalle statistiche',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsIncludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani riammessi nelle statistiche',
+      one: '1 brano riammesso nelle statistiche',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsExcludedTitle(int count) {
+    return 'Esclusi dalle statistiche ($count)';
+  }
+
+  @override
+  String get statsReadmit => 'Riammetti';
+
+  @override
+  String statsReadmitLabel(String title) {
+    return 'Riammetti $title nelle statistiche';
+  }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n brani esclusi o riammessi nelle statistiche',
+      one: '1 brano escluso o riammesso nelle statistiche',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsExcludedScreenTitle => 'Esclusi dalle statistiche';
+
+  @override
+  String get statsExcludedHelp =>
+      'Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.';
 }

@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/temp_dir.dart';
 
-Track track(int id) => Track(hiddenByFolder: false, saved: false, 
+Track track(int id) => Track(hiddenByFolder: false, excludeFromStats: false, saved: false, 
   coverSource: 0,
   id: id,
   path: '/m/$id.mp3',

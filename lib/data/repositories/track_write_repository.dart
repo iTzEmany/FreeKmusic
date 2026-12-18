@@ -291,6 +291,17 @@ class TrackWriteRepository {
     });
   }
 
+  /// Sets `exclude_from_stats` (D-1047) on [ids] and dates the change (exclude and re-admit alike); the listens stay recorded.
+  Future<void> setExcludeFromStats(List<int> ids, bool value) async {
+    if (ids.isEmpty) return;
+    final now = nowMs();
+    await _db.transaction(() async {
+      for (final chunk in chunked(ids)) {
+        await (_db.update(_db.tracks)..where((t) => t.id.isIn(chunk))).write(TracksCompanion(excludeFromStats: Value(value), excludeFromStatsAt: Value(now)));
+      }
+    });
+  }
+
   /// Forgets library rows, but only those whose file is gone (`missing`): a
   /// track that is still there is never touched. Returns how many went.
   Future<int> deleteMissingTracks(List<int> ids) async {

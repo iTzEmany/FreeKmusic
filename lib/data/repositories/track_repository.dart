@@ -402,6 +402,13 @@ class TrackRepository {
     ];
   }
 
+  /// Tracks kept out of the statistics (D-1047), by title.
+  Stream<List<Track>> watchExcludedFromStats() =>
+      (_db.select(_db.tracks)
+            ..where((t) => t.excludeFromStats.equals(true))
+            ..orderBy([(t) => OrderingTerm(expression: t.title.collate(Collate.noCase))]))
+          .watch();
+
   Stream<List<Track>> watchIgnored() =>
       (_db.select(_db.tracks)
             ..where(

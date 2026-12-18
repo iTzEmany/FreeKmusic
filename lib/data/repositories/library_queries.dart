@@ -91,7 +91,7 @@ SELECT album_key,
   $albumCoverSql AS cover_key,
   MAX(last_played_at) AS last_played,
   MAX(added_at) AS added,
-  SUM(play_count) AS plays,
+  SUM(CASE WHEN $statsIncludedBareSql THEN play_count ELSE 0 END) AS plays,
   SUM(size_bytes) AS size_bytes
 FROM tracks
 ''';
@@ -198,7 +198,7 @@ FROM (
   SELECT lower(trim(COALESCE(artist, ''))) AS k, MIN(artist) AS name,
     COUNT(*) AS track_count, COUNT(DISTINCT album_key) AS album_count,
     MAX(last_played_at) AS last_played, MAX(added_at) AS added,
-    SUM(play_count) AS plays, SUM(duration_ms) AS duration
+    SUM(CASE WHEN ${statsIncludedSql()} THEN play_count ELSE 0 END) AS plays, SUM(duration_ms) AS duration
   FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql(null, filter)} GROUP BY k
 ) g
 LEFT JOIN best ON best.k = g.k
@@ -295,7 +295,7 @@ ORDER BY g.k COLLATE NOCASE
   Stream<List<Track>> watchTopTracks({int limit = 10}) {
     return _db
         .customSelect(
-          'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND play_count > 0 '
+          'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND play_count > 0 AND ${statsIncludedSql()} '
           'ORDER BY play_count DESC, last_played_at DESC, title COLLATE NOCASE '
           'LIMIT ?',
           variables: [Variable<int>(limit)],

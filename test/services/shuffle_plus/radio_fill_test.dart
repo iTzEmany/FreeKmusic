@@ -79,7 +79,7 @@ void main() {
       asked = [];
     });
 
-    Track libTrack(int id) => Track(hiddenByFolder: false, saved: false, 
+    Track libTrack(int id) => Track(hiddenByFolder: false, excludeFromStats: false, saved: false, 
       coverSource: 0,
       id: id,
       path: '/m/$id.mp3',

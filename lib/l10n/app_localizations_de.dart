@@ -9994,4 +9994,68 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get daylistRegenerate => 'Neu erstellen';
+
+  @override
+  String get excludeFromStats => 'Aus den Statistiken ausschließen';
+
+  @override
+  String get includeInStats => 'Wieder in die Statistiken aufnehmen';
+
+  @override
+  String statsExcludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel aus den Statistiken ausgeschlossen',
+      one: '1 Titel aus den Statistiken ausgeschlossen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsIncludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel wieder in den Statistiken',
+      one: '1 Titel wieder in den Statistiken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsExcludedTitle(int count) {
+    return 'Aus den Statistiken ausgeschlossen ($count)';
+  }
+
+  @override
+  String get statsReadmit => 'Wieder aufnehmen';
+
+  @override
+  String statsReadmitLabel(String title) {
+    return '$title wieder in die Statistiken aufnehmen';
+  }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n Titel in den Statistiken ausgeschlossen oder wieder aufgenommen',
+      one: '1 Titel in den Statistiken ausgeschlossen oder wieder aufgenommen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsExcludedScreenTitle => 'Aus den Statistiken ausgeschlossen';
+
+  @override
+  String get statsExcludedHelp =>
+      'Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.';
 }

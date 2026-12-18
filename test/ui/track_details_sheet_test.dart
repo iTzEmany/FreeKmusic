@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/app_harness.dart';
 
 Track _row({int kind = 0, String path = '/m/a.flac', bool saved = false, String format = 'flac', int size = 3145728}) => Track(
-  hiddenByFolder: false,
+  hiddenByFolder: false, excludeFromStats: false,
   saved: saved,
   coverSource: 0,
   id: 7,

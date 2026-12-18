@@ -46,7 +46,7 @@ class _DaylistSpy implements DaylistActions {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-Track _song(int id) => Track(hiddenByFolder: false,
+Track _song(int id) => Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false,
   coverSource: 0,
   id: id,
@@ -291,7 +291,7 @@ void main() {
     'an episode row names the podcast, where it was left and plays it',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      final episode = Track(hiddenByFolder: false,
+      final episode = Track(hiddenByFolder: false, excludeFromStats: false,
         saved: false,
         coverSource: 0,
         id: 7,
@@ -365,7 +365,7 @@ void main() {
   testWidgets(
     'a song with a bookmark keeps its usual subtitle (no podcast wording)',
     (tester) async {
-      final song = Track(hiddenByFolder: false,
+      final song = Track(hiddenByFolder: false, excludeFromStats: false,
         saved: false,
         coverSource: 0,
         id: 8,

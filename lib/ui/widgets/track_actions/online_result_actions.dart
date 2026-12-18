@@ -70,7 +70,7 @@ List<TrackAction> onlineResultActions(
 }
 
 /// A throwaway streamed row of [r] for the details sheet and the share: never stored.
-Track _streamTrackOf(YtResult r) => Track(hiddenByFolder: false,
+Track _streamTrackOf(YtResult r) => Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false,
   coverSource: 0,
   id: 0,

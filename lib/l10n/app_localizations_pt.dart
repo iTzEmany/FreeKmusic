@@ -9960,4 +9960,67 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get daylistRegenerate => 'Regenerar';
+
+  @override
+  String get excludeFromStats => 'Excluir das estatísticas';
+
+  @override
+  String get includeInStats => 'Incluir novamente nas estatísticas';
+
+  @override
+  String statsExcludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas excluídas das estatísticas',
+      one: '1 faixa excluída das estatísticas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsIncludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas incluídas novamente nas estatísticas',
+      one: '1 faixa incluída novamente nas estatísticas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsExcludedTitle(int count) {
+    return 'Excluídas das estatísticas ($count)';
+  }
+
+  @override
+  String get statsReadmit => 'Incluir novamente';
+
+  @override
+  String statsReadmitLabel(String title) {
+    return 'Incluir $title novamente nas estatísticas';
+  }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n faixas excluídas ou readmitidas nas estatísticas',
+      one: '1 faixa excluída ou readmitida nas estatísticas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsExcludedScreenTitle => 'Excluídas das estatísticas';
+
+  @override
+  String get statsExcludedHelp =>
+      'Estas faixas não contam em reproduções, mais ouvidas nem tempo total. Continuam na biblioteca e tocam como sempre.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas.';
 }

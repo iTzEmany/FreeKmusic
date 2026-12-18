@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
 import 'library_queries.dart' show albumCoverSql;
 import 'track_kinds.dart';
+import '../../core/app_log.dart';
 import '../../core/artist_key.dart';
 
 final _listenKinds = listenKinds.join(',');
@@ -120,28 +123,57 @@ class StatsQueries {
       .customSelect(sql, variables: vars, readsFrom: {_db.plays, _db.tracks})
       .get();
 
-  /// The stats of [p], computed again whenever the history changes.
-  Stream<PeriodStats> watchPeriod(StatsPeriod p) async* {
-    yield await period(p);
-    await for (final _ in _db.tableUpdates(
-      TableUpdateQuery.onTable(_db.plays),
-    )) {
-      yield await period(p);
+  /// Public for the test of its error path. [compute] once, then again after every change to `plays` or `tracks`.
+  /// Updates that arrive while it runs collapse into one more run (no timers).
+  Stream<T> watchRecomputed<T>(Future<T> Function() compute) {
+    late final StreamController<T> out;
+    StreamSubscription<Object?>? sub;
+    var running = false, dirty = false;
+    Future<void> run() async {
+      if (running) {
+        dirty = true;
+        return;
+      }
+      running = true;
+      try {
+        do {
+          dirty = false;
+          // An error is reported but must not drop an update that arrived during the run.
+          try {
+            final v = await compute();
+            if (!out.isClosed) out.add(v);
+          } catch (e, st) {
+            AppLog.e('stats: recompute failed', e, st);
+            if (!out.isClosed) out.addError(e, st);
+          }
+        } while (dirty && !out.isClosed);
+      } finally {
+        running = false;
+      }
     }
+
+    out = StreamController<T>(
+      onListen: () {
+        sub = _db
+            .tableUpdates(TableUpdateQuery.onAllTables([_db.plays, _db.tracks]))
+            .listen((_) => run());
+        run();
+      },
+      onCancel: () => sub?.cancel(),
+    );
+    return out.stream;
   }
 
-  Stream<int> watchPlaysIn(StatsPeriod p) async* {
-    yield await playsIn(p);
-    await for (final _ in _db.tableUpdates(
-      TableUpdateQuery.onTable(_db.plays),
-    )) {
-      yield await playsIn(p);
-    }
-  }
+  /// The stats of [p], computed again whenever the history or a track changes.
+  Stream<PeriodStats> watchPeriod(StatsPeriod p) =>
+      watchRecomputed(() => period(p));
+
+  Stream<int> watchPlaysIn(StatsPeriod p) => watchRecomputed(() => playsIn(p));
 
   Future<int> playsIn(StatsPeriod p) async {
     final r = await _q(
-      'SELECT COUNT(*) AS n FROM plays WHERE played_at >= ? AND played_at < ?',
+      'SELECT COUNT(*) AS n FROM plays p JOIN tracks t ON t.id = p.track_id '
+      'WHERE p.played_at >= ? AND p.played_at < ? AND ${statsIncludedSql('t')}',
       [Variable.withInt(p.startMs), Variable.withInt(p.endMs)],
     );
     return r.single.read<int>('n');
@@ -163,7 +195,7 @@ class StatsQueries {
       // covering index. A month is better served by the range on `played_at`.
       'FROM plays p ${p.isYear ? 'INDEXED BY plays_track ' : ''}'
       'WHERE $where GROUP BY p.track_id) a '
-      'JOIN tracks t ON t.id = a.tid',
+      'JOIN tracks t ON t.id = a.tid WHERE ${statsIncludedSql('t')}',
       range,
     );
     // One pass over the rows (raw maps: this loop runs once per track of the
@@ -338,7 +370,8 @@ class StatsQueries {
     ];
     final sums = [
       for (var i = 0; i + 1 < bounds.length; i++)
-        '(SELECT SUM(ms_played) FROM plays WHERE played_at >= ? AND played_at < ?) AS b$i',
+        '(SELECT SUM(p.ms_played) FROM plays p JOIN tracks t ON t.id = p.track_id '
+            'WHERE p.played_at >= ? AND p.played_at < ? AND ${statsIncludedSql('t')}) AS b$i',
     ];
     final bucketRow = (await _q('SELECT ${sums.join(', ')}', [
       for (var i = 0; i + 1 < bounds.length; i++) ...[
@@ -358,7 +391,8 @@ class StatsQueries {
     // for the previous hour: it only matters to a tie between two hours.
     final hours = await _q(
       'SELECT p.played_at / 3600000 AS h, COUNT(*) AS n FROM plays p '
-      'WHERE $where GROUP BY h',
+      'JOIN tracks t ON t.id = p.track_id '
+      'WHERE $where AND ${statsIncludedSql('t')} GROUP BY h',
       range,
     );
     final perHour = List.filled(24, 0);
@@ -375,7 +409,7 @@ class StatsQueries {
 
     final first = await _q(
       'SELECT t.title AS title, p.played_at AS at FROM plays p '
-      'JOIN tracks t ON t.id = p.track_id WHERE $where '
+      'JOIN tracks t ON t.id = p.track_id WHERE $where AND ${statsIncludedSql('t')} '
       'ORDER BY p.played_at, p.id LIMIT 1',
       range,
     );
@@ -432,12 +466,13 @@ class StatsQueries {
             'SELECT t.artist AS artist, COUNT(*) AS n, SUM(p.ms_played) AS ms '
             'FROM plays p JOIN tracks t ON t.id = p.track_id '
             'WHERE p.played_at >= ? AND t.kind IN ($_listenKinds) AND t.artist IS NOT NULL '
-            'GROUP BY t.artist',
+            'AND ${statsIncludedSql('t')} GROUP BY t.artist',
             [Variable.withInt(from.millisecondsSinceEpoch)],
           )
         : await _q(
             'SELECT artist, SUM(play_count) AS n, 0 AS ms FROM tracks '
-            'WHERE kind IN ($_listenKinds) AND artist IS NOT NULL AND play_count > 0 GROUP BY artist',
+            'WHERE kind IN ($_listenKinds) AND artist IS NOT NULL AND play_count > 0 '
+            'AND ${statsIncludedSql()} GROUP BY artist',
             const [],
           );
     final groups = <String, ({String name, int n, int ms, int best})>{};
