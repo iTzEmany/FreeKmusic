@@ -7,7 +7,7 @@ La Daylist smette di proporre sempre gli stessi ~35 brani propri: estrazione pes
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1515, F-1516, F-1517, F-1518, F-1519). Closes F-1515, F-1516, F-1517, F-1518, F-1519.
 Decisioni: «Daylist più varia (giro-dicembre)», «Soglia di varietà della Daylist (giro-dicembre)» (sovrapposizione ≤ 30%), «Salva Daylist come playlist (giro-dicembre)» (sostituisce l'alternativa scartata in D-433), D-474 (una daylist per fascia), D-761 (righe ombra nelle playlist).
 Codice: `lib/services/daylist/daylist_builder.dart` (`plan` ~230-270, `_pickOwn` ~395, `take(_seedCount)`), `daylist_store.dart`, `lib/providers/daylist_providers.dart:107, 206, 265, 271, 359`, `lib/ui/screens/daylist/daylist_screen.dart:39`, `playlist_repository.dart:382` (`createWithStreams`), `StreamRowRepository.ensureStreamRow`, `daylist_labels.dart` (`daylistName`). Area: `../architettura/riproduzione.md` o l'area che descrive la Daylist.
-Specifica visiva: `docs/mockups/giro-dicembre/liste.html` (parte d: menu ⋮ della Daylist).
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/liste.html` (parte d: menu ⋮ della Daylist).
 Rete: test di caratterizzazione di 230.3 (da ribaltare qui).
 
 ## Task

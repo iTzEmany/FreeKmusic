@@ -7,7 +7,7 @@ Un brano si può escludere dalle statistiche e da Highlights dal suo menu e riam
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1506, F-1507). Closes F-1506, F-1507.
 Decisioni: «Esclusione dalle statistiche (giro-dicembre)», «Vincoli di giro-dicembre» (v30 è l'unico cambio di dati), D-882/D-926 (brani nascosti fuori dalle statistiche), FE-232 (`recordHistory` globale).
 Codice: `lib/data/db/tables/library.dart:44, 83, 130`, `app_database.dart:14` (`kSchemaVersion`), `lib/data/repositories/stats_queries.dart:107, 127, 144, 161-168, 341, 360, 377, 433, 439`, `library_queries.dart:94, 201, 298`, `memory_queries.dart:16`, `backup_merge_tables.dart`, il controllo di sincronizzazione per brano, `TrackMenuHost`, `lib/ui/screens/stats/stats_screen.dart:30`. Area: `../architettura/libreria-e-dati.md`.
-Specifica visiva: `docs/mockups/giro-dicembre/highlights.html` (parte «esclusi» con «Riammetti»).
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/highlights.html` (parte «esclusi» con «Riammetti»).
 Rete: `stats_snapshot_characterization_test.dart` di 230.2 (senza esclusi i numeri restano identici).
 **Revisione**: la fase tocca dati salvati (migrazione, ripristino del backup, sincronizzazione): il `reviewer` di questa fase è su Opus, come da routine dell'utente.
 

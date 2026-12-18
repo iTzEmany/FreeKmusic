@@ -55,7 +55,7 @@ Diagnosi confermata dall'utente (2026-12-15). Righe «giro-dicembre» in `docs/d
 - **Da non toccare**: nessun pacchetto nuovo; dati salvati invariati tranne la colonna di esclusione (schema v30, con backup e sincronizzazione); playlist intelligenti esistenti identiche; `spinCover` spento di serie; stile piatto (`ui-e-design.md:136`); limiti D-873 (file ≤ 600 righe, `build` ≤ 150); testi nelle 6 lingue con il glossario.
 - **Ambizione**: ritocchi ovunque, tranne due ridisegni (Riprendi e Highlights) e il nuovo algoritmo della Daylist.
 ## Obiettivo
-Direzione: lo stile resta quello di `ui-e-design.md` (superfici piatte, anello come unico segno di stato, token di `cc_colors.dart`); niente nuova direzione estetica, solo le schermate che cambiano. Mockup approvati il 2026-12-15 (`docs/mockups/giro-dicembre/`), specifica visiva per `/pilot`:
+Direzione: lo stile resta quello di `ui-e-design.md` (superfici piatte, anello come unico segno di stato, token di `cc_colors.dart`); niente nuova direzione estetica, solo le schermate che cambiano. Mockup approvati il 2026-12-15 (`docs/storico/refactor/giro-dicembre/mockup/`), specifica visiva per `/pilot`:
 
 | Schermata | Mockup | Variante | Reperti |
 |---|---|---|---|
@@ -94,3 +94,54 @@ Dal `test-strategist` del 2026-12-15. Regole anti-instabilità del progetto: car
 | Schema | `kSchemaVersion` = 30; catena e uguaglianza verdi | `flutter test test/data/migration_chain_test.dart test/data/migration_schema_equality_test.dart test/data/migration_idempotent_test.dart test/data/migration_v30_exclude_test.dart` |
 
 **«Comportamento invariato» qui** significa: tutto ciò che non è nell'elenco dei cambi approvati dà la stessa uscita per lo stesso ingresso. Quindi stessi id per le playlist intelligenti esistenti, stessi numeri delle statistiche senza brani esclusi, stessi elementi, ordine ed etichette di Riprendi, impostazioni salvate invariate (si aggiungono solo valori), dati v29 intatti dopo la migrazione, `spinCover` spento di serie, nessun pacchetto nuovo.
+
+## Misure finali
+Misurate il 2026-12-18 su `663b9780` (origine di master dopo le fasi 230–238 e 240), un comando alla volta con `watch.sh --heavy`. Base: fase 230 (16/12), schema v29.
+
+| Metrica | Soglia | Base | Finale | Esito |
+|---|---|---|---|---|
+| Analisi statica | 0 problemi | 0 | 0 («No issues found!») | in soglia |
+| Limiti D-873 | file ≤ 600 righe, `build` ≤ 150 | file più grandi 600 / 599 / 599 / 598 / 596 | ratchet verde (14 prove); file più grandi `codecore_audio_handler.dart` 600 e `user_data.dart` 600, `jam_bridge_host.dart` 599, `smart_search.dart` 598 | in soglia (due file esattamente sul limite) |
+| Testi | 0 chiavi inutilizzate, 0 testi fissi | 0 / 0 | 3 prove verdi | in soglia |
+| Accessibilità | bersagli ≥ 48dp, tocchi etichettati, contrasto | verde | 30 prove verdi | in soglia |
+| Daylist: sovrapposizione fra due daylist consecutive | ≤ 30% | ~100% (minimo 97% su 10 semi) | 0% (massimo su 10 semi, anche dopo un ascolto in più; catena di 8 daylist 6%; catena con tutti i 50 posti propri 22%) | in soglia |
+| Daylist: unione su 10 semi | ≥ 2× una daylist | 1× | 86 brani su 35 (2,5×) | in soglia |
+| Daylist: insiemi di semi della radio su 10 semi | ≥ 2 diversi | 1 | 10 diversi | in soglia |
+| Playlist intelligenti | 0 differenze negli id del corpus | corpus fissato | 107 prove verdi, 0 differenze | in soglia |
+| Statistiche | senza esclusi numeri identici; con 1 escluso cambia solo ciò che lo riguarda | fixture fissata | 31 prove verdi | in soglia |
+| Schema | `kSchemaVersion` = 30; catena e uguaglianza verdi | 29 | **31**; 33 prove verdi (catena, uguaglianza, idempotenza, v30) | in soglia, con deviazione: il valore atteso 30 è superato dalla fase 240 («Taglio», schema v31), fuori da questo refactor |
+
+La Daylist è misurata con un test usa e getta (stessa fixture di `daylist_variety_test.dart`, 10 semi, non versionato): il test versionato verifica solo le soglie.
+Suite completa: non rieseguita qui (compito della CI).
+
+## Esito
+Stato reale per ogni reperto (fasi in `docs/storico/fasi/`, note di deviazione nel file di ciascuna).
+
+| F-NN | Fase | Stato | Note |
+|---|---|---|---|
+| Rete (test di caratterizzazione) | 230 | fatto | PR #365; base misurata il 16/12 |
+| F-1501 | 234 | fatto | titolo grande sotto la ruota, regione live |
+| F-1502 | 234 | fatto | `BrokenRingPainter` pubblico; centro 108 dp e tessere 60 dp come nel mockup (non 96/56) |
+| F-1503 | 234 | fatto | ruota scritta a mano, inerzia fino a 3 voci, tocco laterale, ‹ ›, frecce, azioni di scorrimento; su desktop stretto l'elenco va sotto la ruota |
+| F-1504 | 234 | fatto | il centro gira solo se è la coda in riproduzione e `spinCover` è acceso |
+| F-1505 | 233 | fatto | scarto rispetto a tutto il mese precedente; azione «Tutti» |
+| F-1506 | 232 | fatto | schema v30 con seconda colonna `exclude_from_stats_at` (D-1077); backup e sincronizzazione; schermata degli esclusi |
+| F-1507 | 232 | fatto | `watchPeriod` ascolta anche `tracks` |
+| F-1508 | 235 | fatto | slot finale `minWidth` 48 dp; chiave `memoryOpenFolder` tolta |
+| F-1509 | 235 | fatto | «Svuota» a filo destro, disattivato a 0 byte |
+| F-1510 | 235 | fatto | una voce «Controllo libreria»; in `hidden_tracks_screen` resta «Duplicati» dello stato vuoto (azione di contesto) |
+| F-1511 | 235 | fatto | `format_tracks_screen.dart`, query per `lower(format)` |
+| F-1512 | 236 | fatto | avatar, numero di profili, data, «Già seguito»; mai `UC…` |
+| F-1513 | 236 | fatto | cronologia salvata su Invio o al tocco di un risultato |
+| F-1514 | 236 | fatto | anteprima fino a 30 brani e chip per scheda; non per «Avanzate» |
+| F-1515 | 231 | fatto | bacino di 150, peso radice, penalità sulle ultime 5 daylist |
+| F-1516 | 231 | fatto | semi a caso fra i primi 20 |
+| F-1517 | 231 | fatto | peso attenuato e quota di riscoperta (brani fermi da più di 60 giorni) |
+| F-1518 | 231 | fatto | `DaylistStore` tiene le ultime daylist; senza rete il seme viene dalla fascia (D-1076) |
+| F-1519 | 231 | fatto | «Salva come playlist»; D-433 annotata come modificata |
+| F-1520 | 237 | fatto | preset per genere, nomi permanenti; un nome sconosciuto ricade su `flat`; curve non misurate |
+| F-1521 | 237 | fatto | limite dichiarato (`eqUnavailableDesktop`); l'equalizzatore sul computer resta rinviato |
+| F-1522 | 238 | fatto | filtro provato dal vivo il 18/12: il valore del piano non funzionava, ne funziona un altro; schede con titolo e autore (manca il numero di brani) |
+| F-1523 | 237 | fatto | nota nell'intestazione di «Da Shazam» |
+
+Nessun reperto rinviato o parziale. Debiti nuovi in `docs/prossimi-lavori.md`: vedi sezione «Dal giro-dicembre».

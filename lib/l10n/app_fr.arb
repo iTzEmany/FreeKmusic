@@ -184,7 +184,7 @@
   "settingsPageNetwork": "Réseau et appareils",
   "settingsPageBackup": "Sauvegarde",
   "settingsPageAdvanced": "Avancé et infos",
-  "summaryLibrary": "{folders, plural, =1{1 dossier} other{{folders} dossiers}}, {tracks, plural, =1{1 titre} other{{tracks} titres}}",
+  "summaryLibrary": "{folders, plural, =0{0 dossier} one{1 dossier} other{{folders} dossiers}}, {tracks, plural, =0{0 titre} one{1 titre} other{{tracks} titres}}",
   "summaryTrusted": "{count, plural, =1{1 appareil de confiance} other{{count} appareils de confiance}}",
   "summaryNormalizeOn": "normalisation activée",
   "summaryBackup": "Exporter et restaurer la bibliothèque",

@@ -437,12 +437,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$folders pastas',
       one: '1 pasta',
+      zero: '0 pasta',
     );
     String _temp1 = intl.Intl.pluralLogic(
       tracks,
       locale: localeName,
       other: '$tracks faixas',
       one: '1 faixa',
+      zero: '0 faixa',
     );
     return '$_temp0, $_temp1';
   }

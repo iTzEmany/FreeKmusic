@@ -217,3 +217,12 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - `receive_tab.dart`: se `receiveDir` fallisce il tasto non mostra nessun errore (il nuovo tentativo funziona); avvolgere la chiamata e mostrare `_error`.
 - `PartFile`: `commit` e `abort` rilasciano entrambi la prenotazione (finestra minima in cui `abort` libera il nome di un altro); controllo in `commit` e rename non atomici rispetto ad altri processi (accettato).
 - `download_merge_test` rosso a intermittenza su Windows e in locale: passo di stabilizzazione.
+
+## Dal giro-dicembre (fasi 230-238, chiuso il 18/12)
+- Equalizzatore sul computer: non c'è (la schermata lo dice); mpv avrebbe il filtro `af` ma il wrapper non espone il Player, non verificato.
+- Curve dei preset per genere (`_curves` in `equalizer.dart`): punto di partenza non misurato; da regolare all'ascolto.
+- Playlist YTM nella ricerca: la scheda mostra titolo e autore, non il numero di brani (InnerTube dà solo le visualizzazioni); il valore del filtro può cambiare lato YouTube: rifare la prova dal vivo se la riga resta vuota.
+- Esclusione dalle statistiche: solo per brano (non per artista o album interi); non vale per la Daylist né per la pulizia della Memoria.
+- Due file di `lib/` esattamente a 600 righe (`codecore_audio_handler.dart`, `data/backup/user_data.dart`) e due a 598-599: il prossimo ritocco li deve prima spezzare (D-873).
+- Backup con schema 30 o 31 sono rifiutati dalla 1.9.0 (schema 29): vale finché non esce una versione con il nuovo schema.
+- `DaylistStore.clear(keepRecent: true)` e `regenerate()`: verificare che il menu «Rigenera» (PR #369) usi lo storico come previsto.

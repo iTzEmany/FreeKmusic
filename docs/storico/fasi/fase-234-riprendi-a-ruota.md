@@ -7,7 +7,7 @@ Riprendi diventa una ruota: tessere rotonde con anello spezzato dal pallino, si 
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1501, F-1502, F-1503, F-1504). Closes F-1501, F-1502, F-1503, F-1504.
 Decisioni: «Riprendi, rotazione del centro (giro-dicembre)», «Mockup approvati (giro-dicembre)» (variante A), «Vincoli di giro-dicembre» (ruota scritta a mano), D-725 (Riprendi ad anello aperto: la forma cambia, serve la riga nuova del task 234.7), D-541 (anello della snackbar), D-486 (niente marquee in Home), D-11/FE-069 (`spinCover`).
 Codice: `lib/ui/screens/home/resume_rows.dart:31, 51, 221-380` (`_ringBlock`, `_ringItem`, `_core`, `_SlotButton`; costanti :297-298), `lib/ui/widgets/show_msg.dart:87-131` (`_RingPainter`), `lib/ui/widgets/motion.dart:252-330` (`SpinWhilePlaying`), `lib/ui/widgets/ring_progress.dart:414`, `lib/providers/resume_providers.dart:16`, `home_sections.dart:83`, `tokens.dart` (`ccDuration`, `CcTiming`). Area: `../architettura/ui-e-design.md:136-137`.
-Specifica visiva: `docs/mockups/giro-dicembre/riprendi.html`, variante A (telefono e desktop con elenco completo a destra).
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/riprendi.html`, variante A (telefono e desktop con elenco completo a destra).
 Rete: `resume_semantics_characterization_test.dart` (230.1), `ring_progress_test.dart`, `resume_rows_test.dart`.
 
 ## Task
