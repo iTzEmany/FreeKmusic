@@ -88,6 +88,15 @@ class Tracks extends Table {
   /// When the flag was last changed by the user (epoch ms, also a re-admit); null = never. Last write wins in a
   /// backup merge and a sync (D-1077).
   IntColumn get excludeFromStatsAt => integer().nullable()();
+
+  /// Play only from here (v31, D-1062; ms of the file); null = from the start. The file is never touched.
+  IntColumn get trimStartMs => integer().nullable()();
+
+  /// Play only up to here (ms of the file); null = to the end of the file.
+  IntColumn get trimEndMs => integer().nullable()();
+
+  /// When the user last changed the trim (epoch ms, also a clear); null = never.
+  IntColumn get trimUpdatedAt => integer().nullable()();
 }
 
 class Folders extends Table {

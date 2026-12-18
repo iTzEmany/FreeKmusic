@@ -11,6 +11,7 @@ import '../db/chunked.dart';
 import 'track_genre_repository.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
+import 'track_trim.dart';
 import './cover_rows_repository.dart';
 
 /// Writes to `tracks`: scan upsert, received meta, flags, lengths, play counters and deletes.
@@ -298,6 +299,31 @@ class TrackWriteRepository {
     await _db.transaction(() async {
       for (final chunk in chunked(ids)) {
         await (_db.update(_db.tracks)..where((t) => t.id.isIn(chunk))).write(TracksCompanion(excludeFromStats: Value(value), excludeFromStatsAt: Value(now)));
+      }
+    });
+  }
+
+  /// Sets the trim of [id] (D-1062); null start/end = file start/end. Returns why it was refused, null when saved.
+  /// Episodes (kind 1) are refused (R-384); both null clears the trim.
+  Future<TrimError?> setTrim(int id, int? start, int? end) async {
+    final t = await (_db.select(_db.tracks)..where((r) => r.id.equals(id))).getSingleOrNull();
+    if (t == null || t.kind == kEpisodeKind) return TrimError.episode;
+    final err = checkTrim(start, end, t.durationMs);
+    if (err != null) return err;
+    await (_db.update(_db.tracks)..where((r) => r.id.equals(id))).write(
+      TracksCompanion(trimStartMs: Value(start), trimEndMs: Value(end), trimUpdatedAt: Value(nowMs())),
+    );
+    return null;
+  }
+
+  /// «Ripristina intero» (R-385): removes both points from [ids] and dates the change; rows with no trim stay as they are.
+  Future<void> clearTrim(List<int> ids) async {
+    if (ids.isEmpty) return;
+    final now = nowMs();
+    await _db.transaction(() async {
+      for (final chunk in chunked(ids)) {
+        await (_db.update(_db.tracks)..where((t) => t.id.isIn(chunk) & (t.trimStartMs.isNotNull() | t.trimEndMs.isNotNull())))
+            .write(TracksCompanion(trimStartMs: const Value(null), trimEndMs: const Value(null), trimUpdatedAt: Value(now)));
       }
     });
   }

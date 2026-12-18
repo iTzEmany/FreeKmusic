@@ -19,12 +19,26 @@ Map<String, String> _entries(String dump) => {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('a fresh database has exactly the v30 sqlite_master', () async {
+  test('a fresh database has exactly the v31 sqlite_master', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final dump = await dumpSqliteMaster(db);
-    expect(await userVersion(db), 30);
+    expect(await userVersion(db), 31);
     await db.close();
-    expect(dump, File('test/fixtures/db/schema_v30.sql').readAsStringSync());
+    expect(dump, File('test/fixtures/db/schema_v31.sql').readAsStringSync());
+  });
+
+  test('v30 -> v31: only tracks changes, by trim_start_ms, trim_end_ms and trim_updated_at (D-1062)', () {
+    final v30 = _entries(File('test/fixtures/db/schema_v30.sql').readAsStringSync());
+    final v31 = _entries(File('test/fixtures/db/schema_v31.sql').readAsStringSync());
+    expect(v31.keys.toSet(), v30.keys.toSet());
+    expect({for (final k in v30.keys) if (v30[k] != v31[k]) k}, {'-- table tracks (tracks)'});
+    expect(
+      v31['-- table tracks (tracks)'],
+      v30['-- table tracks (tracks)']!.replaceFirst(
+        ');',
+        ', "trim_start_ms" INTEGER NULL, "trim_end_ms" INTEGER NULL, "trim_updated_at" INTEGER NULL);',
+      ),
+    );
   });
 
   test('v29 -> v30: only tracks changes, by exclude_from_stats and exclude_from_stats_at (D-1047, D-1077)', () {
