@@ -42,7 +42,7 @@
   "sortYear": "Ano",
   "sortAdded": "Adicionados recentemente",
   "sortDuration": "Duração",
-  "tracksCount": "{count, plural, one{1 faixa} other{{count} faixas}}",
+  "tracksCount": "{count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}}",
   "@tracksCount": {
     "placeholders": {
       "count": {
@@ -50,7 +50,7 @@
       }
     }
   },
-  "albumsCount": "{count, plural, one{1 álbum} other{{count} álbuns}}",
+  "albumsCount": "{count, plural, =0{0 álbuns} one{1 álbum} other{{count} álbuns}}",
   "@albumsCount": {
     "placeholders": {
       "count": {
@@ -60,7 +60,7 @@
     }
   },
   "libraryAll": "Tudo",
-  "libraryItemsCount": "{count, plural, one{1 item} other{{count} itens}}",
+  "libraryItemsCount": "{count, plural, =0{0 itens} one{1 item} other{{count} itens}}",
   "@libraryItemsCount": {
     "placeholders": {
       "count": {
@@ -69,7 +69,7 @@
       }
     }
   },
-  "playlistsCount": "{count, plural, one{1 playlist} other{{count} playlists}}",
+  "playlistsCount": "{count, plural, =0{0 playlists} one{1 playlist} other{{count} playlists}}",
   "@playlistsCount": {
     "placeholders": {
       "count": {
@@ -78,7 +78,7 @@
       }
     }
   },
-  "artistsCount": "{count, plural, one{1 artista} other{{count} artistas}}",
+  "artistsCount": "{count, plural, =0{0 artistas} one{1 artista} other{{count} artistas}}",
   "@artistsCount": {
     "placeholders": {
       "count": {
@@ -87,7 +87,7 @@
       }
     }
   },
-  "minutesWords": "{n, plural, one{1 minuto} other{{n} minutos}}",
+  "minutesWords": "{n, plural, =0{0 minutos} one{1 minuto} other{{n} minutos}}",
   "@minutesWords": {
     "placeholders": {
       "n": {
@@ -95,7 +95,7 @@
       }
     }
   },
-  "hoursWords": "{n, plural, one{1 hora} other{{n} horas}}",
+  "hoursWords": "{n, plural, =0{0 horas} one{1 hora} other{{n} horas}}",
   "@hoursWords": {
     "placeholders": {
       "n": {
@@ -553,7 +553,7 @@
   "navSearch": "Pesquisar",
   "devicesTitle": "Dispositivos",
   "devicesJamActive": "Jam ativa",
-  "jamPeople": "{n, plural, one{Jam, 1 pessoa} other{Jam, {n} pessoas}}",
+  "jamPeople": "{n, plural, =0{Jam, 0 pessoas} one{Jam, 1 pessoa} other{Jam, {n} pessoas}}",
   "@jamPeople": {
     "placeholders": {
       "n": {
@@ -585,7 +585,7 @@
   "moreActions": "Mais ações",
   "sleepChipEnd": "fim da faixa",
   "yourLibrary": "A sua biblioteca",
-  "playlistCountLabel": "{n, plural, one{Playlist com 1 faixa} other{Playlist com {n} faixas}}",
+  "playlistCountLabel": "{n, plural, =0{Playlist com 0 faixas} one{Playlist com 1 faixa} other{Playlist com {n} faixas}}",
   "@playlistCountLabel": {
     "placeholders": {
       "n": {
@@ -655,8 +655,8 @@
   "homeAddedLately": "Adicionados há pouco",
   "homeResumeQueue": "Faixa {n} de {m}",
   "homeResumeQueueFrom": "{source}: faixa {n} de {m}",
-  "homeMinutesLeft": "{count, plural, one{Falta 1 minuto} other{Faltam {count} minutos}}",
-  "homeEpisodeLeft": "{count, plural, one{falta 1 min} other{faltam {count} min}}",
+  "homeMinutesLeft": "{count, plural, =0{Faltam 0 minutos} one{Falta 1 minuto} other{Faltam {count} minutos}}",
+  "homeEpisodeLeft": "{count, plural, =0{faltam 0 min} one{falta 1 min} other{faltam {count} min}}",
   "homeFanOpen": "Mostrar as músicas adicionadas recentemente",
   "showAll": "Todos",
   "recentSearches": "Pesquisas recentes",
@@ -681,7 +681,7 @@
   "jamEndConfirmTitle": "Terminar a Jam para todos?",
   "jamEndConfirmBody": "{n, plural, one{O convidado será desconectado e a fila partilhada será fechada.} other{Os {n} convidados serão desconectados e a fila partilhada será fechada.}}",
   "jamEndConfirmAction": "Terminar",
-  "jamParticipantsLabel": "{n, plural, one{1 participante: {names}} other{{n} participantes: {names}}}",
+  "jamParticipantsLabel": "{n, plural, =0{0 participantes: {names}} one{1 participante: {names}} other{{n} participantes: {names}}}",
   "jamWaitingEmpty": "Nenhuma Jam em curso",
   "activityTitle": "Atividade",
   "activityScan": "Análise: {done} de {total}",
@@ -1045,7 +1045,7 @@
   "csvImportPlanFirst": "Rever antes de descarregar",
   "csvImportPlanFirstHint": "Procura tudo e depois escolha o que descarregar",
   "csvImportPlanTitle": "Correspondências",
-  "csvImportPlanGo": "{n, plural, one{Descarregar 1 faixa} other{Descarregar {n} faixas}}",
+  "csvImportPlanGo": "{n, plural, =0{Descarregar 0 faixas} one{Descarregar 1 faixa} other{Descarregar {n} faixas}}",
   "@csvImportPlanGo": {
     "placeholders": {
       "n": {
@@ -1055,7 +1055,7 @@
   },
   "csvImportPlanKnown": "já descarregada",
   "csvImportPlanEmpty": "Nada para descarregar",
-  "csvImportBannerPlanned": "Correspondências prontas: {n, plural, one{1 faixa por descarregar} other{{n} faixas por descarregar}}",
+  "csvImportBannerPlanned": "Correspondências prontas: {n, plural, =0{0 faixas por descarregar} one{1 faixa por descarregar} other{{n} faixas por descarregar}}",
   "@csvImportBannerPlanned": {
     "placeholders": {
       "n": {
@@ -1276,7 +1276,7 @@
   "blurredChromeHint": "Pode deixar mais lento em telemóveis menos potentes",
   "bgImageFailed": "Não foi possível usar a imagem. Escolha outra.",
   "themeCopyName": "{name} (cópia)",
-  "selectedCount": "{count, plural, one{1 selecionado} other{{count} selecionados}}",
+  "selectedCount": "{count, plural, =0{0 selecionados} one{1 selecionado} other{{count} selecionados}}",
   "@selectedCount": {
     "placeholders": {
       "count": {
@@ -1287,7 +1287,7 @@
   "selectAll": "Selecionar tudo",
   "exitSelection": "Sair da seleção",
   "bulkActions": "Ações",
-  "addedToQueueMany": "{count, plural, one{1 faixa adicionada à fila} other{{count} faixas adicionadas à fila}}",
+  "addedToQueueMany": "{count, plural, =0{0 faixas adicionadas à fila} one{1 faixa adicionada à fila} other{{count} faixas adicionadas à fila}}",
   "@addedToQueueMany": {
     "placeholders": {
       "count": {
@@ -1295,7 +1295,7 @@
       }
     }
   },
-  "addedToPlaylistMany": "{count, plural, one{1 faixa adicionada a «{name}»} other{{count} faixas adicionadas a «{name}»}}",
+  "addedToPlaylistMany": "{count, plural, =0{0 faixas adicionadas a «{name}»} one{1 faixa adicionada a «{name}»} other{{count} faixas adicionadas a «{name}»}}",
   "@addedToPlaylistMany": {
     "placeholders": {
       "count": {
@@ -1328,7 +1328,7 @@
       }
     }
   },
-  "favoritesAdded": "{count, plural, one{1 faixa nos favoritos} other{{count} faixas nos favoritos}}",
+  "favoritesAdded": "{count, plural, =0{0 faixas nos favoritos} one{1 faixa nos favoritos} other{{count} faixas nos favoritos}}",
   "@favoritesAdded": {
     "placeholders": {
       "count": {
@@ -1336,7 +1336,7 @@
       }
     }
   },
-  "favoritesRemoved": "{count, plural, one{1 faixa removida dos favoritos} other{{count} faixas removidas dos favoritos}}",
+  "favoritesRemoved": "{count, plural, =0{0 faixas removidas dos favoritos} one{1 faixa removida dos favoritos} other{{count} faixas removidas dos favoritos}}",
   "@favoritesRemoved": {
     "placeholders": {
       "count": {
@@ -1346,7 +1346,7 @@
   },
   "bulkAddToFavorites": "Adicionar aos favoritos",
   "bulkRemoveFromFavorites": "Remover dos favoritos",
-  "removeManyFromPlaylistTitle": "{count, plural, one{Remover 1 faixa da playlist?} other{Remover {count} faixas da playlist?}}",
+  "removeManyFromPlaylistTitle": "{count, plural, =0{Remover 0 faixas da playlist?} one{Remover 1 faixa da playlist?} other{Remover {count} faixas da playlist?}}",
   "@removeManyFromPlaylistTitle": {
     "placeholders": {
       "count": {
@@ -1355,7 +1355,7 @@
     }
   },
   "removeManyFromPlaylistBody": "Os ficheiros e a biblioteca não são alterados.",
-  "removedManyFromPlaylist": "{count, plural, one{1 faixa removida} other{{count} faixas removidas}}",
+  "removedManyFromPlaylist": "{count, plural, =0{0 faixas removidas} one{1 faixa removida} other{{count} faixas removidas}}",
   "@removedManyFromPlaylist": {
     "placeholders": {
       "count": {
@@ -1363,7 +1363,7 @@
       }
     }
   },
-  "removeManyFromLibraryTitle": "{count, plural, one{Remover 1 faixa da biblioteca?} other{Remover {count} faixas da biblioteca?}}",
+  "removeManyFromLibraryTitle": "{count, plural, =0{Remover 0 faixas da biblioteca?} one{Remover 1 faixa da biblioteca?} other{Remover {count} faixas da biblioteca?}}",
   "@removeManyFromLibraryTitle": {
     "placeholders": {
       "count": {
@@ -1372,7 +1372,7 @@
     }
   },
   "removeManyFromLibraryBody": "Os ficheiros já não existem: desaparecem apenas da biblioteca (perde os favoritos e as playlists destas faixas).",
-  "removedManyFromLibrary": "{count, plural, one{1 faixa removida da biblioteca} other{{count} faixas removidas da biblioteca}}",
+  "removedManyFromLibrary": "{count, plural, =0{0 faixas removidas da biblioteca} one{1 faixa removida da biblioteca} other{{count} faixas removidas da biblioteca}}",
   "@removedManyFromLibrary": {
     "placeholders": {
       "count": {
@@ -1380,7 +1380,7 @@
       }
     }
   },
-  "ytDownloadsStarted": "{count, plural, one{1 transferência iniciada} other{{count} transferências iniciadas}}",
+  "ytDownloadsStarted": "{count, plural, =0{0 transferências iniciadas} one{1 transferência iniciada} other{{count} transferências iniciadas}}",
   "@ytDownloadsStarted": {
     "placeholders": {
       "count": {
@@ -1428,7 +1428,7 @@
   "onboardingWelcomeBody": "O seu leitor de música pessoal: sem conta e sem servidor. A sua música fica no seu dispositivo.",
   "onboardingFoldersTitle": "A sua música",
   "onboardingFoldersBody": "Escolha as pastas onde guarda as suas faixas. O FreeKmusic apenas as lê: não as altera nem as move.",
-  "onboardingFoldersAdded": "{count, plural, one{1 pasta adicionada} other{{count} pastas adicionadas}}",
+  "onboardingFoldersAdded": "{count, plural, =0{0 pastas adicionadas} one{1 pasta adicionada} other{{count} pastas adicionadas}}",
   "@onboardingFoldersAdded": {
     "placeholders": {
       "count": {
@@ -1461,7 +1461,7 @@
   "statsPrevious": "Período anterior",
   "statsNext": "Período seguinte",
   "statsEmpty": "Nenhuma reprodução neste período.",
-  "statsPlays": "{count, plural, one{1 reprodução} other{{count} reproduções}}",
+  "statsPlays": "{count, plural, =0{0 reproduções} one{1 reprodução} other{{count} reproduções}}",
   "@statsPlays": {
     "placeholders": {
       "count": {
@@ -1469,7 +1469,7 @@
       }
     }
   },
-  "statsDistinct": "{count, plural, one{1 faixa diferente} other{{count} faixas diferentes}}",
+  "statsDistinct": "{count, plural, =0{0 faixas diferentes} one{1 faixa diferente} other{{count} faixas diferentes}}",
   "@statsDistinct": {
     "placeholders": {
       "count": {
@@ -1538,7 +1538,7 @@
   },
   "smartAutoNote": "A lista atualiza-se sozinha.",
   "tagsTitle": "Etiquetas",
-  "tagsCount": "{count, plural, one{1 etiqueta} other{{count} etiquetas}}",
+  "tagsCount": "{count, plural, =0{0 etiquetas} one{1 etiqueta} other{{count} etiquetas}}",
   "@tagsCount": {
     "placeholders": {
       "count": {
@@ -1564,7 +1564,7 @@
   "tagsEmpty": "Ainda não há etiquetas: crie uma no menu de uma faixa.",
   "tagAddToSelection": "Adicionar etiqueta…",
   "tagRemoveFromSelection": "Remover etiqueta…",
-  "tagAssigned": "{count, plural, one{1 faixa etiquetada «{name}»} other{{count} faixas etiquetadas «{name}»}}",
+  "tagAssigned": "{count, plural, =0{0 faixas etiquetadas «{name}»} one{1 faixa etiquetada «{name}»} other{{count} faixas etiquetadas «{name}»}}",
   "@tagAssigned": {
     "placeholders": {
       "count": {
@@ -1575,7 +1575,7 @@
       }
     }
   },
-  "tagUnassigned": "{count, plural, one{«{name}» removida de 1 faixa} other{«{name}» removida de {count} faixas}}",
+  "tagUnassigned": "{count, plural, =0{«{name}» removida de 0 faixas} one{«{name}» removida de 1 faixa} other{«{name}» removida de {count} faixas}}",
   "@tagUnassigned": {
     "placeholders": {
       "count": {
@@ -1598,7 +1598,7 @@
   "duplicatesDeleteListTitle": "Eliminar estes ficheiros?",
   "duplicatesDeleteListBody": "Serão eliminados do dispositivo e não se podem recuperar. As músicas que manténs ficam onde estão.",
   "duplicatesDeleteContinue": "Continuar",
-  "duplicatesDeleteFinalTitle": "{count, plural, one{Eliminar definitivamente 1 ficheiro?} other{Eliminar definitivamente {count} ficheiros?}}",
+  "duplicatesDeleteFinalTitle": "{count, plural, =0{Eliminar definitivamente 0 ficheiros?} one{Eliminar definitivamente 1 ficheiro?} other{Eliminar definitivamente {count} ficheiros?}}",
   "@duplicatesDeleteFinalTitle": {
     "placeholders": {
       "count": {
@@ -1616,7 +1616,7 @@
   },
   "duplicatesDeleteGo": "Eliminar definitivamente",
   "duplicatesDeleteDoneTitle": "Concluído",
-  "duplicatesDeleteDone": "{count, plural, one{1 ficheiro eliminado} other{{count} ficheiros eliminados}} ({size}).",
+  "duplicatesDeleteDone": "{count, plural, =0{0 ficheiros eliminados} one{1 ficheiro eliminado} other{{count} ficheiros eliminados}} ({size}).",
   "@duplicatesDeleteDone": {
     "placeholders": {
       "count": {
@@ -1627,7 +1627,7 @@
       }
     }
   },
-  "duplicatesDeleteFailed": "{count, plural, one{1 ficheiro não eliminado:} other{{count} ficheiros não eliminados:}}",
+  "duplicatesDeleteFailed": "{count, plural, =0{0 ficheiros não eliminados:} one{1 ficheiro não eliminado:} other{{count} ficheiros não eliminados:}}",
   "@duplicatesDeleteFailed": {
     "placeholders": {
       "count": {
@@ -1635,7 +1635,7 @@
       }
     }
   },
-  "duplicatesDeleteSkipped": "{count, plural, one{1 ficheiro intocado: é o mesmo ficheiro da música mantida.} other{{count} ficheiros intocados: são o mesmo ficheiro da música mantida.}}",
+  "duplicatesDeleteSkipped": "{count, plural, =0{0 ficheiros intocados: são o mesmo ficheiro da música mantida.} one{1 ficheiro intocado: é o mesmo ficheiro da música mantida.} other{{count} ficheiros intocados: são o mesmo ficheiro da música mantida.}}",
   "@duplicatesDeleteSkipped": {
     "placeholders": {
       "count": {
@@ -1656,7 +1656,7 @@
     }
   },
   "unnamedPlaylist": "Sem nome",
-  "hiddenExcludedNote": "{count, plural, one{1 oculta excluída} other{{count} ocultas excluídas}}",
+  "hiddenExcludedNote": "{count, plural, =0{0 ocultas excluídas} one{1 oculta excluída} other{{count} ocultas excluídas}}",
   "hiddenTracksTitle": "Músicas ocultas",
   "hiddenTracksCount": "Músicas ocultas ({count})",
   "@hiddenTracksCount": {
@@ -1669,7 +1669,7 @@
   "hiddenTracksEmpty": "Nenhuma música oculta",
   "hiddenTracksHint": "Os duplicados unidos não aparecem na biblioteca. «Restaurar» volta a pô-los no lugar.",
   "hiddenRestore": "Restaurar",
-  "hiddenRestored": "{count, plural, one{1 música restaurada} other{{count} músicas restauradas}}",
+  "hiddenRestored": "{count, plural, =0{0 músicas restauradas} one{1 música restaurada} other{{count} músicas restauradas}}",
   "@hiddenRestored": {
     "placeholders": {
       "count": {
@@ -1692,7 +1692,7 @@
   "albumFieldTitle": "Título do álbum",
   "albumFieldArtist": "Artista do álbum",
   "albumMergeAction": "Unir álbuns",
-  "albumMerged": "{count, plural, one{1 álbum unido em «{name}»} other{{count} álbuns unidos em «{name}»}}",
+  "albumMerged": "{count, plural, =0{0 álbuns unidos em «{name}»} one{1 álbum unido em «{name}»} other{{count} álbuns unidos em «{name}»}}",
   "@albumMerged": {
     "placeholders": {
       "count": {
@@ -1705,7 +1705,7 @@
   },
   "moveToAlbum": "Mover para um álbum novo…",
   "moveToAlbumTitle": "Mover para um álbum",
-  "moveToAlbumBody": "{count, plural, one{1 música irá} other{{count} músicas irão}} para o álbum indicado. Se já existir, juntam-se a ele.",
+  "moveToAlbumBody": "{count, plural, =0{0 músicas irão} one{1 música irá} other{{count} músicas irão}} para o álbum indicado. Se já existir, juntam-se a ele.",
   "@moveToAlbumBody": {
     "placeholders": {
       "count": {
@@ -1714,7 +1714,7 @@
     }
   },
   "moveToAlbumGo": "Mover",
-  "movedToAlbum": "{count, plural, one{1 música movida para «{name}»} other{{count} músicas movidas para «{name}»}}",
+  "movedToAlbum": "{count, plural, =0{0 músicas movidas para «{name}»} one{1 música movida para «{name}»} other{{count} músicas movidas para «{name}»}}",
   "@movedToAlbum": {
     "placeholders": {
       "count": {
@@ -1731,7 +1731,7 @@
   "playlistSourceTitle": "Playlist ou canal do YouTube",
   "playlistSourceLoading": "A ler a lista de vídeos…",
   "playlistSourceName": "Nome da playlist",
-  "playlistSourceCount": "{count, plural, one{1 vídeo} other{{count} vídeos}}",
+  "playlistSourceCount": "{count, plural, =0{0 vídeos} one{1 vídeo} other{{count} vídeos}}",
   "@playlistSourceCount": {
     "placeholders": {
       "count": {
@@ -1739,7 +1739,7 @@
       }
     }
   },
-  "playlistSourceUnavailable": "{count, plural, one{1 vídeo indisponível (privado ou removido)} other{{count} vídeos indisponíveis (privados ou removidos)}}",
+  "playlistSourceUnavailable": "{count, plural, =0{0 vídeos indisponíveis (privados ou removidos)} one{1 vídeo indisponível (privado ou removido)} other{{count} vídeos indisponíveis (privados ou removidos)}}",
   "@playlistSourceUnavailable": {
     "placeholders": {
       "count": {
@@ -1784,7 +1784,7 @@
     }
   },
   "podcastsTitle": "Podcasts",
-  "podcastsSubtitle": "{count, plural, one{1 podcast} other{{count} podcasts}}",
+  "podcastsSubtitle": "{count, plural, =0{0 podcasts} one{1 podcast} other{{count} podcasts}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -1805,7 +1805,7 @@
       }
     }
   },
-  "podcastRefreshFailed": "{count, plural, one{1 podcast por atualizar} other{{count} podcasts por atualizar}}",
+  "podcastRefreshFailed": "{count, plural, =0{0 podcasts por atualizar} one{1 podcast por atualizar} other{{count} podcasts por atualizar}}",
   "@podcastRefreshFailed": {
     "placeholders": {
       "count": {
@@ -1825,7 +1825,7 @@
       }
     }
   },
-  "podcastEpisodesCount": "{count, plural, one{1 episódio} other{{count} episódios}}",
+  "podcastEpisodesCount": "{count, plural, =0{0 episódios} one{1 episódio} other{{count} episódios}}",
   "@podcastEpisodesCount": {
     "placeholders": {
       "count": {
@@ -1865,7 +1865,7 @@
   "podcastDeleteFile": "Eliminar o ficheiro",
   "podcastAutoDelete": "Eliminar os episódios ouvidos",
   "podcastAutoDeleteNever": "Nunca",
-  "podcastAutoDeleteAfter": "{days, plural, one{1 dia} other{{days} dias}}",
+  "podcastAutoDeleteAfter": "{days, plural, =0{0 dias} one{1 dia} other{{days} dias}}",
   "@podcastAutoDeleteAfter": {
     "placeholders": {
       "days": {
@@ -1899,7 +1899,7 @@
   "podcastErrUnsupportedFormat": "Formato de áudio não suportado.",
   "podcastErrEpisodeTooLarge": "O episódio é demasiado grande ou não há espaço livre suficiente.",
   "syncTitle": "Sincronizar playlists",
-  "syncAdded": "{count, plural, one{1 nova} other{{count} novas}}",
+  "syncAdded": "{count, plural, =0{0 novas} one{1 nova} other{{count} novas}}",
   "@syncAdded": {
     "placeholders": {
       "count": {
@@ -1907,7 +1907,7 @@
       }
     }
   },
-  "syncUpdated": "{count, plural, one{1 atualizada} other{{count} atualizadas}}",
+  "syncUpdated": "{count, plural, =0{0 atualizadas} one{1 atualizada} other{{count} atualizadas}}",
   "@syncUpdated": {
     "placeholders": {
       "count": {
@@ -1915,7 +1915,7 @@
       }
     }
   },
-  "syncMissing": "{count, plural, one{1 faixa em falta} other{{count} faixas em falta}}",
+  "syncMissing": "{count, plural, =0{0 faixas em falta} one{1 faixa em falta} other{{count} faixas em falta}}",
   "@syncMissing": {
     "placeholders": {
       "count": {
@@ -1924,7 +1924,7 @@
     }
   },
   "syncUpToDate": "As playlists já estão sincronizadas",
-  "syncKept": "{count, plural, one{1 playlist é mais recente aqui e fica como está} other{{count} playlists são mais recentes aqui e ficam como estão}}",
+  "syncKept": "{count, plural, =0{0 playlists são mais recentes aqui e ficam como estão} one{1 playlist é mais recente aqui e fica como está} other{{count} playlists são mais recentes aqui e ficam como estão}}",
   "@syncKept": {
     "placeholders": {
       "count": {
@@ -1937,7 +1937,7 @@
   "syncTagUpdated": "Atualizada",
   "syncDetailRenamed": "renomeada",
   "syncDetailReordered": "reordenada",
-  "syncDetailRemoved": "{count, plural, one{1 faixa removida} other{{count} faixas removidas}}",
+  "syncDetailRemoved": "{count, plural, =0{0 faixas removidas} one{1 faixa removida} other{{count} faixas removidas}}",
   "@syncDetailRemoved": {
     "placeholders": {
       "count": {
@@ -1946,7 +1946,7 @@
     }
   },
   "syncAskMissing": "Pedir as faixas em falta",
-  "syncApplied": "{count, plural, one{1 playlist sincronizada} other{{count} playlists sincronizadas}}",
+  "syncApplied": "{count, plural, =0{0 playlists sincronizadas} one{1 playlist sincronizada} other{{count} playlists sincronizadas}}",
   "@syncApplied": {
     "placeholders": {
       "count": {
@@ -2096,7 +2096,7 @@
       }
     }
   },
-  "restoreMergePlays": "{count, plural, one{1 reprodução adicionada ao histórico} other{{count} reproduções adicionadas ao histórico}}",
+  "restoreMergePlays": "{count, plural, =0{0 reproduções adicionadas ao histórico} one{1 reprodução adicionada ao histórico} other{{count} reproduções adicionadas ao histórico}}",
   "@restoreMergePlays": {
     "placeholders": {
       "count": {
@@ -2104,7 +2104,7 @@
       }
     }
   },
-  "restoreMergeTags": "{count, plural, one{1 etiqueta adicionada} other{{count} etiquetas adicionadas}}",
+  "restoreMergeTags": "{count, plural, =0{0 etiquetas adicionadas} one{1 etiqueta adicionada} other{{count} etiquetas adicionadas}}",
   "@restoreMergeTags": {
     "placeholders": {
       "count": {
@@ -2112,7 +2112,7 @@
       }
     }
   },
-  "restoreMergeSmart": "{count, plural, one{1 playlist inteligente adicionada} other{{count} playlists inteligentes adicionadas}}",
+  "restoreMergeSmart": "{count, plural, =0{0 playlists inteligentes adicionadas} one{1 playlist inteligente adicionada} other{{count} playlists inteligentes adicionadas}}",
   "@restoreMergeSmart": {
     "placeholders": {
       "count": {
@@ -2120,7 +2120,7 @@
       }
     }
   },
-  "restoreMergePodcasts": "{count, plural, one{1 podcast adicionado} other{{count} podcasts adicionados}}",
+  "restoreMergePodcasts": "{count, plural, =0{0 podcasts adicionados} one{1 podcast adicionado} other{{count} podcasts adicionados}}",
   "@restoreMergePodcasts": {
     "placeholders": {
       "count": {
@@ -2128,7 +2128,7 @@
       }
     }
   },
-  "restoreMergeUnlinked": "{count, plural, one{1 reprodução não associada} other{{count} reproduções não associadas}}",
+  "restoreMergeUnlinked": "{count, plural, =0{0 reproduções não associadas} one{1 reprodução não associada} other{{count} reproduções não associadas}}",
   "@restoreMergeUnlinked": {
     "placeholders": {
       "count": {
@@ -2136,7 +2136,7 @@
       }
     }
   },
-  "restoreMergeThemesDropped": "{count, plural, one{1 tema personalizado não adicionado: limite atingido} other{{count} temas personalizados não adicionados: limite atingido}}",
+  "restoreMergeThemesDropped": "{count, plural, =0{0 temas personalizados não adicionados: limite atingido} one{1 tema personalizado não adicionado: limite atingido} other{{count} temas personalizados não adicionados: limite atingido}}",
   "@restoreMergeThemesDropped": {
     "placeholders": {
       "count": {
@@ -2284,7 +2284,7 @@
   },
   "tagsNoWriteReadOnly": "Ficheiro só de leitura: só a biblioteca muda",
   "tagsNoWriteMissing": "Ficheiro não encontrado: só a biblioteca muda",
-  "tagsFileWriteFailed": "Guardado na biblioteca, mas {count, plural, one{1 ficheiro não foi alterado} other{{count} ficheiros não foram alterados}}: {reason}",
+  "tagsFileWriteFailed": "Guardado na biblioteca, mas {count, plural, =0{0 ficheiros não foram alterados} one{1 ficheiro não foi alterado} other{{count} ficheiros não foram alterados}}: {reason}",
   "@tagsFileWriteFailed": {
     "placeholders": {
       "count": {
@@ -2344,7 +2344,7 @@
     }
   },
   "deleteTrackBody": "O ficheiro é eliminado do dispositivo e a faixa desaparece da biblioteca, das playlists, dos favoritos e do histórico. Não é possível anular.",
-  "deleteTracksTitle": "{count, plural, one{Eliminar 1 faixa?} other{Eliminar {count} faixas?}}",
+  "deleteTracksTitle": "{count, plural, =0{Eliminar 0 faixas?} one{Eliminar 1 faixa?} other{Eliminar {count} faixas?}}",
   "@deleteTracksTitle": {
     "placeholders": {
       "count": {
@@ -2363,7 +2363,7 @@
       }
     }
   },
-  "tracksDeleted": "{count, plural, one{1 faixa eliminada} other{{count} faixas eliminadas}}",
+  "tracksDeleted": "{count, plural, =0{0 faixas eliminadas} one{1 faixa eliminada} other{{count} faixas eliminadas}}",
   "@tracksDeleted": {
     "placeholders": {
       "count": {
@@ -2371,7 +2371,7 @@
       }
     }
   },
-  "tracksDeletedSome": "{count, plural, one{1 faixa eliminada} other{{count} faixas eliminadas}}, {failed} não eliminadas",
+  "tracksDeletedSome": "{count, plural, =0{0 faixas eliminadas} one{1 faixa eliminada} other{{count} faixas eliminadas}}, {failed} não eliminadas",
   "@tracksDeletedSome": {
     "placeholders": {
       "count": {
@@ -2383,7 +2383,7 @@
     }
   },
   "trackDeleteRefused": "O Android não permitiu eliminar o ficheiro",
-  "reviewRetryStarted": "Pesquisa iniciada para {count, plural, one{1 faixa} other{{count} faixas}}",
+  "reviewRetryStarted": "Pesquisa iniciada para {count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}}",
   "@reviewRetryStarted": {
     "placeholders": {
       "count": {
@@ -2391,7 +2391,7 @@
       }
     }
   },
-  "reviewDismissed": "{count, plural, one{1 faixa removida da lista} other{{count} faixas removidas da lista}}",
+  "reviewDismissed": "{count, plural, =0{0 faixas removidas da lista} one{1 faixa removida da lista} other{{count} faixas removidas da lista}}",
   "@reviewDismissed": {
     "placeholders": {
       "count": {
@@ -2512,7 +2512,7 @@
       }
     }
   },
-  "ytmAlbumConfirmBody": "{tracks, plural, one{1 faixa} other{{tracks} faixas}}, {duration}, cerca de {size}",
+  "ytmAlbumConfirmBody": "{tracks, plural, =0{0 faixas} one{1 faixa} other{{tracks} faixas}}, {duration}, cerca de {size}",
   "@ytmAlbumConfirmBody": {
     "placeholders": {
       "tracks": {
@@ -2526,7 +2526,7 @@
       }
     }
   },
-  "ytmAlbumConfirmOwned": "{count, plural, one{1 faixa já está na biblioteca e será vinculada} other{{count} faixas já estão na biblioteca e serão vinculadas}}",
+  "ytmAlbumConfirmOwned": "{count, plural, =0{0 faixas já estão na biblioteca e serão vinculadas} one{1 faixa já está na biblioteca e será vinculada} other{{count} faixas já estão na biblioteca e serão vinculadas}}",
   "@ytmAlbumConfirmOwned": {
     "placeholders": {
       "count": {
@@ -2696,7 +2696,7 @@
   "onlineNoneSure": "Nenhum resultado seguro",
   "onlineInLibrary": "Na sua biblioteca",
   "onlineShowAllCount": "Mostrar tudo ({count})",
-  "onlineOwnedHidden": "{count, plural, one{1 resultado já na biblioteca oculto} other{{count} resultados já na biblioteca ocultos}}",
+  "onlineOwnedHidden": "{count, plural, =0{0 resultados já na biblioteca ocultos} one{1 resultado já na biblioteca oculto} other{{count} resultados já na biblioteca ocultos}}",
   "onlineArtistSongs": "Músicas de {artist}",
   "onlineFilterAll": "Todas",
   "onlineFromSource": "De {source}",
@@ -2799,7 +2799,7 @@
   },
   "releasesChecking": "Verificando…",
   "releasesCheckNone": "Sem novidades",
-  "releasesCheckFound": "{count, plural, one{1 novidade} other{{count} novidades}}",
+  "releasesCheckFound": "{count, plural, =0{0 novidades} one{1 novidade} other{{count} novidades}}",
   "@releasesCheckFound": {
     "placeholders": {
       "count": {
@@ -2866,7 +2866,7 @@
   },
   "releaseAlbumPlain": "Álbum",
   "releaseSinglePlain": "Single",
-  "releaseVariants": "{count, plural, one{e mais 1 versão} other{e mais {count} versões}}",
+  "releaseVariants": "{count, plural, =0{e mais 0 versões} one{e mais 1 versão} other{e mais {count} versões}}",
   "@releaseVariants": {
     "placeholders": {
       "count": {
@@ -3336,7 +3336,7 @@
   "streamCardsUnavailableBody": "A letra, as curiosidades e os créditos desta faixa não chegaram. Pode ser da rede ou da fonte.",
   "closeKeyboard": "Fechar teclado",
   "loadingContent": "Carregando…",
-  "shufflePlusChoosing": "{count, plural, one{Shuffle+ está escolhendo 1 faixa…} other{Shuffle+ está escolhendo {count} faixas…}}",
+  "shufflePlusChoosing": "{count, plural, =0{Shuffle+ está escolhendo 0 faixas…} one{Shuffle+ está escolhendo 1 faixa…} other{Shuffle+ está escolhendo {count} faixas…}}",
   "homeRadioLive": "Ao vivo",
   "statsBarValue": "{when}, {time}",
   "closeSearch": "Fechar a pesquisa",
@@ -3357,13 +3357,13 @@
   "playerShufflePlusLibrarySub": "A tua biblioteca aleatória, com sugestões",
   "playerRecentlyAdded": "Adicionadas há pouco",
   "recogTitle": "Por confirmar",
-  "recogSuggested": "{count, plural, one{1 correção sugerida} other{{count} correções sugeridas. Revê-as uma a uma ou aceita todas.}}",
+  "recogSuggested": "{count, plural, =0{0 correções sugeridas. Revê-as uma a uma ou aceita todas.} one{1 correção sugerida} other{{count} correções sugeridas. Revê-as uma a uma ou aceita todas.}}",
   "recogAcceptAllCount": "Aceitar todas ({count})",
-  "recogAcceptedAll": "{count, plural, one{1 correção aceite} other{{count} correções aceites}}. Os ficheiros são atualizados em segundo plano.",
+  "recogAcceptedAll": "{count, plural, =0{0 correções aceites} one{1 correção aceite} other{{count} correções aceites}}. Os ficheiros são atualizados em segundo plano.",
   "recogNoProposalsHint": "Já não há nada para verificar.",
   "logToday": "Hoje",
   "logYesterday": "Ontem",
-  "logDayCount": "{count, plural, one{1 entrada} other{{count} entradas}}",
+  "logDayCount": "{count, plural, =0{0 entradas} one{1 entrada} other{{count} entradas}}",
   "logRetention": "O registo guarda os últimos 30 dias.",
   "logNoMatch": "Nenhuma entrada com este filtro.",
   "logPickEntry": "Escolha uma entrada para ver os detalhes.",
@@ -3396,7 +3396,7 @@
   "logHowOnline": "Verifique se está online.",
   "logDlDone": "Música transferida",
   "logDlFailed": "Transferência falhada",
-  "logDlGroup": "{count, plural, one{1 música transferida} other{{count} músicas transferidas}}",
+  "logDlGroup": "{count, plural, =0{0 músicas transferidas} one{1 música transferida} other{{count} músicas transferidas}}",
   "logDlGroupShow": "Mostrar as músicas",
   "logDlGroupHide": "Ocultar as músicas",
   "logTransferDone": "Músicas enviadas",
@@ -3441,8 +3441,8 @@
   "logWhyRate": "O YouTube pediu para abrandar.",
   "logWhyFailing": "Demasiados erros seguidos: coloquei-a em pausa.",
   "logCorrectionTitle": "Título e artista corrigidos",
-  "logChipSongs": "{count, plural, one{1 música} other{{count} músicas}}",
-  "logChipArtists": "{count, plural, one{1 artista} other{{count} artistas}}",
+  "logChipSongs": "{count, plural, =0{0 músicas} one{1 música} other{{count} músicas}}",
+  "logChipArtists": "{count, plural, =0{0 artistas} one{1 artista} other{{count} artistas}}",
   "logChipSongsOf": "{done} de {total} músicas",
   "logChipUpdated": "{count} atualizadas",
   "logChipNotFound": "{count} não encontradas",
@@ -3569,7 +3569,7 @@
   "searchSeeQueue": "Ver fila",
   "queueSimilarTo": "Semelhantes a «{title}»",
   "queueSimilarTag": "rádio do YouTube Music",
-  "queueSimilarCount": "{total, plural, one{1 música} other{{total} músicas}}, {owned} já na biblioteca",
+  "queueSimilarCount": "{total, plural, =0{0 músicas} one{1 música} other{{total} músicas}}, {owned} já na biblioteca",
   "queueSimilarSearching": "A procurar músicas semelhantes…",
   "dislikesBlockedOn": "Excluído em {date}",
   "@dislikesBlockedOn": {
@@ -3611,7 +3611,7 @@
   },
   "podcastStreamUnavailable": "Este podcast ainda não pode ser ouvido em streaming.",
   "podcastUnfollowTitle": "Deixar de seguir?",
-  "podcastUnfollowBody": "{count, plural, one{Tem 1 episódio transferido. Quer manter ou eliminar?} other{Tem {count} episódios transferidos. Quer mantê-los ou eliminá-los?}}",
+  "podcastUnfollowBody": "{count, plural, =0{Tem 0 episódios transferidos. Quer mantê-los ou eliminá-los?} one{Tem 1 episódio transferido. Quer manter ou eliminar?} other{Tem {count} episódios transferidos. Quer mantê-los ou eliminá-los?}}",
   "@podcastUnfollowBody": {
     "placeholders": {
       "count": {
@@ -3678,18 +3678,18 @@
   "daylistMoodFocus": "Concentração",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, agora",
-  "daylistCardMeta": "{count, plural, one{1 faixa} other{{count} faixas}}, muda às {time}",
-  "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 faixa} other{{count} faixas}}. Atualiza às {time}",
+  "daylistCardMeta": "{count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}}, muda às {time}",
+  "daylistCardLabel": "Daylist: {name}. {count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}}. Atualiza às {time}",
   "daylistPlay": "Reproduzir a daylist",
   "daylistUpdates": "Atualiza às {time} com «{slot}»",
-  "daylistShortNote": "{count, plural, one{Só 1 faixa: a biblioteca tem poucas para esta parte do dia.} other{Só {count} faixas: a biblioteca tem poucas para esta parte do dia.}}",
-  "daylistSuggestedCount": "{count, plural, one{1 sugestão} other{{count} sugestões}} do YouTube Music",
+  "daylistShortNote": "{count, plural, =0{Só 0 faixas: a biblioteca tem poucas para esta parte do dia.} one{Só 1 faixa: a biblioteca tem poucas para esta parte do dia.} other{Só {count} faixas: a biblioteca tem poucas para esta parte do dia.}}",
+  "daylistSuggestedCount": "{count, plural, =0{0 sugestões} one{1 sugestão} other{{count} sugestões}} do YouTube Music",
   "daylistGenres": "Géneros da daylist",
   "daylistSettingsOpen": "Definições da daylist",
   "daylistEmpty": "Sem daylist nesta parte do dia",
   "settingsPageDaylist": "Daylist",
   "daylistIntro": "Uma playlist de 50 faixas que muda em cada parte do dia. Toca numa parte para escolher géneros e estados de espírito.",
-  "daylistSummaryPage": "{count, plural, one{1 parte ativa} other{{count} partes ativas}}",
+  "daylistSummaryPage": "{count, plural, =0{0 partes ativas} one{1 parte ativa} other{{count} partes ativas}}",
   "daylistSlotSummary": "{genres}, parte {percent}%",
   "daylistSlotOff": "Desligada",
   "daylistTooFewWarn": "Menos de 15 faixas: a daylist não é criada",
@@ -3726,7 +3726,7 @@
   "daylistGenreSearch": "Procurar um género",
   "daylistGenreCount": "{n} de {total} géneros",
   "daylistNoMood": "nenhum estado",
-  "daylistMoodCount": "{count, plural, one{1 estado} other{{count} estados}}",
+  "daylistMoodCount": "{count, plural, =0{0 estados} one{1 estado} other{{count} estados}}",
   "daylistNoGenre": "Nenhum género com «{query}». Os géneros novos da biblioteca aparecem aqui sem estado.",
   "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Transliteração",
@@ -3769,10 +3769,10 @@
       }
     }
   },
-  "queueCountShuffle": "{count, plural, one{1 faixa, Aleatório} other{{count} faixas, Aleatório}}",
+  "queueCountShuffle": "{count, plural, =0{0 faixas, Aleatório} one{1 faixa, Aleatório} other{{count} faixas, Aleatório}}",
   "queueBlockPosition": "Posição {n} de {total}",
   "queueReorderHandle": "Arraste para reordenar",
-  "resultsCount": "{count, plural, one{1 resultado} other{{count} resultados}}",
+  "resultsCount": "{count, plural, =0{0 resultados} one{1 resultado} other{{count} resultados}}",
   "extSaveToLibrary": "Guardar na biblioteca",
   "extSavedAs": "Guardada como «{name}»",
   "@extSavedAs": {
@@ -3788,7 +3788,7 @@
   "shareImportNeedsYoutube": "Esta versão não pode procurar músicas online",
   "shareImportOffline": "É necessária ligação para importar as músicas",
   "shareImportNetwork": "Verifica a ligação e tenta de novo",
-  "shareImportSearching": "A procurar {count, plural, one{1 música} other{{count} músicas}}…",
+  "shareImportSearching": "A procurar {count, plural, =0{0 músicas} one{1 música} other{{count} músicas}}…",
   "@shareImportSearching": {
     "placeholders": {
       "count": {
@@ -3889,7 +3889,7 @@
   },
   "onboardingStorageDeviceHint": "«Adicionar» descarrega o ficheiro: fica no dispositivo e toca sem rede.",
   "onboardingStorageStreamHint": "«Adicionar» guarda a música na biblioteca sem ficheiro: ouve-se em streaming e ocupa pouco espaço.",
-  "queueOfflineBanner": "Sem rede: {count, plural, one{1 faixa disponível} other{{count} faixas disponíveis}}",
+  "queueOfflineBanner": "Sem rede: {count, plural, =0{0 faixas disponíveis} one{1 faixa disponível} other{{count} faixas disponíveis}}",
   "addToLibrary": "Adicionar à biblioteca",
   "ytDownloadOnDevice": "Transferir para o dispositivo",
   "libraryFilterLabel": "Filtro da biblioteca",
@@ -3905,7 +3905,7 @@
       }
     }
   },
-  "libraryAddedMany": "{count, plural, one{1 música adicionada à biblioteca} other{{count} músicas adicionadas à biblioteca}}",
+  "libraryAddedMany": "{count, plural, =0{0 músicas adicionadas à biblioteca} one{1 música adicionada à biblioteca} other{{count} músicas adicionadas à biblioteca}}",
   "@libraryAddedMany": {
     "placeholders": {
       "count": {
@@ -3958,10 +3958,10 @@
   "freeSpaceEmpty": "Nenhum download para liberar.",
   "freeSpaceBusy": "Há uma varredura em andamento: tente de novo quando terminar.",
   "freeSpaceConfirmTitle": "Liberar o espaço?",
-  "freeSpaceConfirmBody": "{n, plural, one{1 música passa a streaming e o arquivo é eliminado.} other{{n} músicas passam a streaming e os arquivos são eliminados.}}",
-  "freeSpaceDone": "{n, plural, one{1 música liberada} other{{n} músicas liberadas}}, {size}",
-  "freeSpaceFailed": "{n, plural, one{1 música não foi liberada: o arquivo continua lá.} other{{n} músicas não foram liberadas: os arquivos continuam lá.}}",
-  "keepOfflineQueued": "{n, plural, one{1 música em download} other{{n} músicas em download}}",
+  "freeSpaceConfirmBody": "{n, plural, =0{0 músicas passam a streaming e os arquivos são eliminados.} one{1 música passa a streaming e o arquivo é eliminado.} other{{n} músicas passam a streaming e os arquivos são eliminados.}}",
+  "freeSpaceDone": "{n, plural, =0{0 músicas liberadas} one{1 música liberada} other{{n} músicas liberadas}}, {size}",
+  "freeSpaceFailed": "{n, plural, =0{0 músicas não foram liberadas: os arquivos continuam lá.} one{1 música não foi liberada: o arquivo continua lá.} other{{n} músicas não foram liberadas: os arquivos continuam lá.}}",
+  "keepOfflineQueued": "{n, plural, =0{0 músicas em download} one{1 música em download} other{{n} músicas em download}}",
   "keepOfflineAlready": "Já está tudo offline",
   "logVanishedReplaced": "Música substituída: {name}",
   "logVanishedGone": "Música não está mais disponível: {name}",
@@ -3990,7 +3990,7 @@
   "karaokeRetry": "Tentar de novo",
   "grantPermission": "Conceder",
   "audioPermissionBanner": "Sem a permissão para ler áudio, o FreeKmusic não vê a sua música.",
-  "playbackErrorsInRow": "{count, plural, one{1 música não pode ser reproduzida} other{{count} músicas não podem ser reproduzidas}}",
+  "playbackErrorsInRow": "{count, plural, =0{0 músicas não podem ser reproduzidas} one{1 música não pode ser reproduzida} other{{count} músicas não podem ser reproduzidas}}",
   "@playbackErrorsInRow": {
     "placeholders": {
       "count": {
@@ -4023,7 +4023,7 @@
   "csvImportDownloadTooHint": "Normalmente as músicas são guardadas para streaming, sem ficheiro. Ligado, também são transferidas para o dispositivo.",
   "onboardingFoldersDownloadsNote": "As músicas que transferir vão para a pasta FreeKmusic, dentro da pasta que escolher aqui.",
   "albumMissingTitle": "Mais músicas do álbum",
-  "incomingStreams": "{n, plural, one{1 música em streaming} other{{n} músicas em streaming}}",
+  "incomingStreams": "{n, plural, =0{0 músicas em streaming} one{1 música em streaming} other{{n} músicas em streaming}}",
   "@incomingStreams": {
     "placeholders": {
       "n": {
@@ -4031,7 +4031,7 @@
       }
     }
   },
-  "keepOfflineMeteredAsk": "Estás a usar dados móveis. {n, plural, one{1 faixa} other{{n} faixas}}, cerca de {mb} MB: descarregar?",
+  "keepOfflineMeteredAsk": "Estás a usar dados móveis. {n, plural, =0{0 faixas} one{1 faixa} other{{n} faixas}}, cerca de {mb} MB: descarregar?",
   "@keepOfflineMeteredAsk": {
     "placeholders": {
       "n": {
@@ -4150,7 +4150,7 @@
     }
   },
   "syncNow": "Sincronizar agora",
-  "syncRemoved": "{count, plural, one{1 removida} other{{count} removidas}}",
+  "syncRemoved": "{count, plural, =0{0 removidas} one{1 removida} other{{count} removidas}}",
   "@syncRemoved": {
     "placeholders": {
       "count": {
@@ -4158,7 +4158,7 @@
       }
     }
   },
-  "syncFavAdded": "{count, plural, one{1 favorito adicionado} other{{count} favoritos adicionados}}",
+  "syncFavAdded": "{count, plural, =0{0 favoritos adicionados} one{1 favorito adicionado} other{{count} favoritos adicionados}}",
   "@syncFavAdded": {
     "placeholders": {
       "count": {
@@ -4166,7 +4166,7 @@
       }
     }
   },
-  "syncFavRemoved": "{count, plural, one{1 favorito removido} other{{count} favoritos removidos}}",
+  "syncFavRemoved": "{count, plural, =0{0 favoritos removidos} one{1 favorito removido} other{{count} favoritos removidos}}",
   "@syncFavRemoved": {
     "placeholders": {
       "count": {
@@ -4174,7 +4174,7 @@
       }
     }
   },
-  "syncSavedAdded": "{count, plural, one{1 faixa salva} other{{count} faixas salvas}}",
+  "syncSavedAdded": "{count, plural, =0{0 faixas salvas} one{1 faixa salva} other{{count} faixas salvas}}",
   "@syncSavedAdded": {
     "placeholders": {
       "count": {
@@ -4182,7 +4182,7 @@
       }
     }
   },
-  "syncSavedRemoved": "{count, plural, one{1 faixa removida das salvas} other{{count} faixas removidas das salvas}}",
+  "syncSavedRemoved": "{count, plural, =0{0 faixas removidas das salvas} one{1 faixa removida das salvas} other{{count} faixas removidas das salvas}}",
   "@syncSavedRemoved": {
     "placeholders": {
       "count": {
@@ -4190,7 +4190,7 @@
       }
     }
   },
-  "syncHeartAdded": "{count, plural, one{1 coração adicionado} other{{count} corações adicionados}}",
+  "syncHeartAdded": "{count, plural, =0{0 corações adicionados} one{1 coração adicionado} other{{count} corações adicionados}}",
   "@syncHeartAdded": {
     "placeholders": {
       "count": {
@@ -4198,7 +4198,7 @@
       }
     }
   },
-  "syncHeartRemoved": "{count, plural, one{1 coração removido} other{{count} corações removidos}}",
+  "syncHeartRemoved": "{count, plural, =0{0 corações removidos} one{1 coração removido} other{{count} corações removidos}}",
   "@syncHeartRemoved": {
     "placeholders": {
       "count": {
@@ -4206,7 +4206,7 @@
       }
     }
   },
-  "syncTexts": "{count, plural, one{1 letra} other{{count} letras}}",
+  "syncTexts": "{count, plural, =0{0 letras} one{1 letra} other{{count} letras}}",
   "@syncTexts": {
     "placeholders": {
       "count": {
@@ -4214,7 +4214,7 @@
       }
     }
   },
-  "syncPlays": "{count, plural, one{1 reprodução} other{{count} reproduções}}",
+  "syncPlays": "{count, plural, =0{0 reproduções} one{1 reprodução} other{{count} reproduções}}",
   "@syncPlays": {
     "placeholders": {
       "count": {
@@ -4222,7 +4222,7 @@
       }
     }
   },
-  "syncTags": "{count, plural, one{1 etiqueta} other{{count} etiquetas}}",
+  "syncTags": "{count, plural, =0{0 etiquetas} one{1 etiqueta} other{{count} etiquetas}}",
   "@syncTags": {
     "placeholders": {
       "count": {
@@ -4257,7 +4257,7 @@
   "syncSettingShuffleEvery": "Aleatório+: a cada quantas músicas um sugerido",
   "syncSettingCrossfade": "Duração do crossfade",
   "syncRemovalNote": "Alguns itens serão removidos da biblioteca deste dispositivo. Os arquivos nunca são eliminados.",
-  "syncApplyRemoving": "Aplicar e remover {count, plural, one{1 item} other{{count} itens}}",
+  "syncApplyRemoving": "Aplicar e remover {count, plural, =0{0 itens} one{1 item} other{{count} itens}}",
   "@syncApplyRemoving": {
     "placeholders": {
       "count": {
@@ -4329,7 +4329,7 @@
   "shareKindTrack": "Faixa",
   "shareUntitled": "Sem título",
   "libraryHistorySub": "Ouvidos recentemente",
-  "genresCount": "{count, plural, one{1 género} other{{count} géneros}}",
+  "genresCount": "{count, plural, =0{0 géneros} one{1 género} other{{count} géneros}}",
   "@genresCount": {
     "placeholders": {
       "count": {
@@ -4427,7 +4427,7 @@
       }
     }
   },
-  "addToNPlaylists": "{n, plural, one{Adicionar a 1 playlist} other{Adicionar a {n} playlists}}",
+  "addToNPlaylists": "{n, plural, =0{Adicionar a 0 playlists} one{Adicionar a 1 playlist} other{Adicionar a {n} playlists}}",
   "@addToNPlaylists": {
     "placeholders": {
       "n": {
@@ -4436,7 +4436,7 @@
     }
   },
   "alreadyPresent": "Já está",
-  "addedToNPlaylists": "{n, plural, one{Adicionado a 1 playlist} other{Adicionado a {n} playlists}}",
+  "addedToNPlaylists": "{n, plural, =0{Adicionado a 0 playlists} one{Adicionado a 1 playlist} other{Adicionado a {n} playlists}}",
   "@addedToNPlaylists": {
     "placeholders": {
       "n": {
@@ -4455,7 +4455,7 @@
   "playlistAddFailed": "Não foi possível adicionar as faixas a uma playlist",
   "smartMixSwitch": "Adicionar músicas parecidas que você não tem",
   "offerNothingToSend": "Nenhuma destas músicas pode ser enviada",
-  "offerPartialMissing": "{sent, plural, one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, one{1 arquivo em falta} other{{n} arquivos em falta}}",
+  "offerPartialMissing": "{sent, plural, =0{Enviadas 0 músicas} one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, =0{0 arquivos em falta} one{1 arquivo em falta} other{{n} arquivos em falta}}",
   "@offerPartialMissing": {
     "placeholders": {
       "sent": {
@@ -4472,7 +4472,7 @@
       }
     }
   },
-  "offerPartialUnsupported": "{sent, plural, one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, one{1 stream que não é do YouTube não pode ser enviado} other{{n} streams que não são do YouTube não podem ser enviados}}",
+  "offerPartialUnsupported": "{sent, plural, =0{Enviadas 0 músicas} one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, =0{0 streams que não são do YouTube não podem ser enviados} one{1 stream que não é do YouTube não pode ser enviado} other{{n} streams que não são do YouTube não podem ser enviados}}",
   "@offerPartialUnsupported": {
     "placeholders": {
       "sent": {
@@ -4489,7 +4489,7 @@
       }
     }
   },
-  "offerPartialShadow": "{sent, plural, one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, one{1 não disponível neste dispositivo} other{{n} não disponíveis neste dispositivo}}",
+  "offerPartialShadow": "{sent, plural, =0{Enviadas 0 músicas} one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, =0{0 não disponíveis neste dispositivo} one{1 não disponível neste dispositivo} other{{n} não disponíveis neste dispositivo}}",
   "@offerPartialShadow": {
     "placeholders": {
       "sent": {
@@ -4506,7 +4506,7 @@
       }
     }
   },
-  "offerPartialMixed": "{sent, plural, one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, one{1 não pode ser enviada} other{{n} não podem ser enviadas}}",
+  "offerPartialMixed": "{sent, plural, =0{Enviadas 0 músicas} one{Enviada 1 música} other{Enviadas {sent} músicas}} de {total} para {name}: {n, plural, =0{0 não podem ser enviadas} one{1 não pode ser enviada} other{{n} não podem ser enviadas}}",
   "@offerPartialMixed": {
     "placeholders": {
       "sent": {
@@ -4592,7 +4592,7 @@
       }
     }
   },
-  "continueSkipped": "{count, plural, one{1 faixa ignorada} other{{count} faixas ignoradas}}",
+  "continueSkipped": "{count, plural, =0{0 faixas ignoradas} one{1 faixa ignorada} other{{count} faixas ignoradas}}",
   "@continueSkipped": {
     "placeholders": {
       "count": {
@@ -4687,7 +4687,7 @@
   "playlistDeleted": "Playlist eliminada",
   "podcastDeleteFileTitle": "Eliminar o ficheiro?",
   "podcastDeleteFileBody": "Poderá descarregá-lo de novo.",
-  "podcastDeleteFilesTitle": "{count, plural, one{Eliminar 1 ficheiro?} other{Eliminar {count} ficheiros?}}",
+  "podcastDeleteFilesTitle": "{count, plural, =0{Eliminar 0 ficheiros?} one{Eliminar 1 ficheiro?} other{Eliminar {count} ficheiros?}}",
   "@podcastDeleteFilesTitle": {
     "placeholders": {
       "count": {
@@ -4708,7 +4708,7 @@
   "podcastEpisodeSearchHint": "Pesquisar nos episódios",
   "podcastOrderNewest": "Mostrar primeiro os mais recentes",
   "podcastOrderOldest": "Mostrar primeiro os mais antigos",
-  "podcastFilesNotDeleted": "{count, plural, one{1 ficheiro não eliminado} other{{count} ficheiros não eliminados}}",
+  "podcastFilesNotDeleted": "{count, plural, =0{0 ficheiros não eliminados} one{1 ficheiro não eliminado} other{{count} ficheiros não eliminados}}",
   "@podcastFilesNotDeleted": {
     "placeholders": {
       "count": {
@@ -4813,7 +4813,7 @@
       }
     }
   },
-  "trashDaysLeft": "{days, plural, one{Expira em 1 dia} other{Expira em {days} dias}}",
+  "trashDaysLeft": "{days, plural, =0{Expira em 0 dias} one{Expira em 1 dia} other{Expira em {days} dias}}",
   "@trashDaysLeft": {
     "placeholders": {
       "days": {
@@ -4824,7 +4824,7 @@
   "trashRestored": "Ficheiro restaurado.",
   "trashRestoreFailed": "Falha no restauro. Tente novamente.",
   "healthBetterVersion": "Versão melhor",
-  "homeYearsAgo": "{count, plural, one{Há 1 ano} other{Há {count} anos}}",
+  "homeYearsAgo": "{count, plural, =0{Há 0 anos} one{Há 1 ano} other{Há {count} anos}}",
   "@homeYearsAgo": {
     "placeholders": {
       "count": {
@@ -4847,7 +4847,7 @@
   "smartDeviceNeverSynced": "ainda não sincronizado",
   "smartDeviceUnknown": "dispositivo desconhecido",
   "smartDeviceNone": "Nenhum dispositivo seu: marque um dispositivo confiável como seu nas configurações.",
-  "homeYearsAgoPlay": "{count, plural, one{Reproduzir as faixas de há 1 ano} other{Reproduzir as faixas de há {count} anos}}",
+  "homeYearsAgoPlay": "{count, plural, =0{Reproduzir as faixas de há 0 anos} one{Reproduzir as faixas de há 1 ano} other{Reproduzir as faixas de há {count} anos}}",
   "@homeYearsAgoPlay": {
     "placeholders": {
       "count": {
@@ -5019,7 +5019,7 @@
   },
   "moveResume": "Retomar",
   "moveRestart": "Recomeçar",
-  "moveSumTracks": "{count, plural, one{1 música} other{{count} músicas}}",
+  "moveSumTracks": "{count, plural, =0{0 músicas} one{1 música} other{{count} músicas}}",
   "@moveSumTracks": {
     "placeholders": {
       "count": {
@@ -5027,7 +5027,7 @@
       }
     }
   },
-  "moveSumPlaylists": "{count, plural, one{1 playlist} other{{count} playlists}}",
+  "moveSumPlaylists": "{count, plural, =0{0 playlists} one{1 playlist} other{{count} playlists}}",
   "@moveSumPlaylists": {
     "placeholders": {
       "count": {
@@ -5035,7 +5035,7 @@
       }
     }
   },
-  "moveSumCopied": "{count, plural, one{1 ficheiro copiado} other{{count} ficheiros copiados}}",
+  "moveSumCopied": "{count, plural, =0{0 ficheiros copiados} one{1 ficheiro copiado} other{{count} ficheiros copiados}}",
   "@moveSumCopied": {
     "placeholders": {
       "count": {
@@ -5043,7 +5043,7 @@
       }
     }
   },
-  "moveSumSkipped": "{count, plural, one{1 ficheiro ignorado} other{{count} ficheiros ignorados}}",
+  "moveSumSkipped": "{count, plural, =0{0 ficheiros ignorados} one{1 ficheiro ignorado} other{{count} ficheiros ignorados}}",
   "@moveSumSkipped": {
     "placeholders": {
       "count": {
@@ -5063,7 +5063,7 @@
       }
     }
   },
-  "lcheckSummary": "{count, plural, one{1 faixa tem} other{{count} faixas têm}} pelo menos um problema. Uma faixa pode estar em mais de uma seção.",
+  "lcheckSummary": "{count, plural, =0{0 faixas têm} one{1 faixa tem} other{{count} faixas têm}} pelo menos um problema. Uma faixa pode estar em mais de uma seção.",
   "@lcheckSummary": {
     "placeholders": {
       "count": {
@@ -5082,7 +5082,7 @@
       }
     }
   },
-  "lcheckSectionsCount": "{count, plural, one{1 verificação, uma regra} other{{count} verificações, uma regra cada}}",
+  "lcheckSectionsCount": "{count, plural, =0{0 verificações, uma regra cada} one{1 verificação, uma regra} other{{count} verificações, uma regra cada}}",
   "@lcheckSectionsCount": {
     "placeholders": {
       "count": {
@@ -5111,7 +5111,7 @@
   "lcheckMissingRule": "Regra: o arquivo não está mais no caminho salvo. A faixa fica nas playlists até você removê-la.",
   "lcheckMissingEmpty": "Todos os arquivos estão no lugar.",
   "lcheckDuplicatesTitle": "Duplicados",
-  "lcheckDuplicatesSub": "{count, plural, one{1 grupo} other{{count} grupos}}",
+  "lcheckDuplicatesSub": "{count, plural, =0{0 grupos} one{1 grupo} other{{count} grupos}}",
   "@lcheckDuplicatesSub": {
     "placeholders": {
       "count": {
@@ -5147,7 +5147,7 @@
   "lcheckHide": "Ocultar",
   "lcheckDismiss": "Está bom assim",
   "lcheckIgnoreAll": "Ignorar…",
-  "lcheckIgnoreTitle": "{count, plural, one{Ignorar 1 faixa?} other{Ignorar {count} faixas?}}",
+  "lcheckIgnoreTitle": "{count, plural, =0{Ignorar 0 faixas?} one{Ignorar 1 faixa?} other{Ignorar {count} faixas?}}",
   "@lcheckIgnoreTitle": {
     "placeholders": {
       "count": {
@@ -5173,7 +5173,7 @@
     }
   },
   "lcheckRemoveNote": "Pede confirmação: o arquivo não é tocado.",
-  "lcheckRemoveTitle": "{count, plural, one{Remover 1 faixa da biblioteca?} other{Remover {count} faixas da biblioteca?}}",
+  "lcheckRemoveTitle": "{count, plural, =0{Remover 0 faixas da biblioteca?} one{Remover 1 faixa da biblioteca?} other{Remover {count} faixas da biblioteca?}}",
   "@lcheckRemoveTitle": {
     "placeholders": {
       "count": {
@@ -5183,7 +5183,7 @@
   },
   "lcheckRemoveBodyFiles": "Os arquivos não existem mais. Você perde favoritos e playlists dessas faixas.",
   "lcheckRemoveBodyStreams": "Ficam nas playlists e no histórico; saem só da biblioteca.",
-  "lcheckRemoved": "{count, plural, one{1 faixa removida da biblioteca} other{{count} faixas removidas da biblioteca}}",
+  "lcheckRemoved": "{count, plural, =0{0 faixas removidas da biblioteca} one{1 faixa removida da biblioteca} other{{count} faixas removidas da biblioteca}}",
   "@lcheckRemoved": {
     "placeholders": {
       "count": {
@@ -5191,7 +5191,7 @@
       }
     }
   },
-  "lcheckHidden": "{count, plural, one{1 faixa oculta} other{{count} faixas ocultas}}",
+  "lcheckHidden": "{count, plural, =0{0 faixas ocultas} one{1 faixa oculta} other{{count} faixas ocultas}}",
   "@lcheckHidden": {
     "placeholders": {
       "count": {
@@ -5199,7 +5199,7 @@
       }
     }
   },
-  "lcheckDismissed": "{count, plural, one{1 faixa ignorada} other{{count} faixas ignoradas}}",
+  "lcheckDismissed": "{count, plural, =0{0 faixas ignoradas} one{1 faixa ignorada} other{{count} faixas ignoradas}}",
   "@lcheckDismissed": {
     "placeholders": {
       "count": {
@@ -5218,7 +5218,7 @@
       }
     }
   },
-  "lcheckMerged": "{count, plural, one{1 cópia oculta} other{{count} cópias ocultas}}",
+  "lcheckMerged": "{count, plural, =0{0 cópias ocultas} one{1 cópia oculta} other{{count} cópias ocultas}}",
   "@lcheckMerged": {
     "placeholders": {
       "count": {
@@ -5273,7 +5273,7 @@
       }
     }
   },
-  "trustedRemoveOldTitle": "Remover {count, plural, one{1 dispositivo antigo} other{{count} dispositivos antigos}} «{name}»?",
+  "trustedRemoveOldTitle": "Remover {count, plural, =0{0 dispositivos antigos} one{1 dispositivo antigo} other{{count} dispositivos antigos}} «{name}»?",
   "@trustedRemoveOldTitle": {
     "placeholders": {
       "name": {
@@ -5292,7 +5292,7 @@
       }
     }
   },
-  "trustedRemoveOldKept": "{count, plural, one{1 dispositivo marcado como «meu» fica} other{{count} dispositivos marcados como «meus» ficam}}.",
+  "trustedRemoveOldKept": "{count, plural, =0{0 dispositivos marcados como «meus» ficam} one{1 dispositivo marcado como «meu» fica} other{{count} dispositivos marcados como «meus» ficam}}.",
   "@trustedRemoveOldKept": {
     "placeholders": {
       "count": {
@@ -5376,7 +5376,7 @@
   "podcastsBackground": "Atualizar os podcasts em segundo plano",
   "podcastsBackgroundHint": "Uma vez por dia, só com Wi-Fi (ou com os dados móveis ligados). No computador avisa dos novos episódios.",
   "podcastsNewEpisodesTitle": "Novos episódios",
-  "podcastsNewEpisodesBody": "{count, plural, one{1 novo episódio} other{{count} novos episódios}}",
+  "podcastsNewEpisodesBody": "{count, plural, =0{0 novos episódios} one{1 novo episódio} other{{count} novos episódios}}",
   "@podcastsNewEpisodesBody": {
     "placeholders": {
       "count": {
@@ -5497,7 +5497,7 @@
   },
   "excludeFromStats": "Excluir das estatísticas",
   "includeInStats": "Incluir novamente nas estatísticas",
-  "statsExcludedDone": "{count, plural, one{1 faixa excluída das estatísticas} other{{count} faixas excluídas das estatísticas}}",
+  "statsExcludedDone": "{count, plural, =0{0 faixas excluídas das estatísticas} one{1 faixa excluída das estatísticas} other{{count} faixas excluídas das estatísticas}}",
   "@statsExcludedDone": {
     "placeholders": {
       "count": {
@@ -5505,7 +5505,7 @@
       }
     }
   },
-  "statsIncludedDone": "{count, plural, one{1 faixa incluída novamente nas estatísticas} other{{count} faixas incluídas novamente nas estatísticas}}",
+  "statsIncludedDone": "{count, plural, =0{0 faixas incluídas novamente nas estatísticas} one{1 faixa incluída novamente nas estatísticas} other{{count} faixas incluídas novamente nas estatísticas}}",
   "@statsIncludedDone": {
     "placeholders": {
       "count": {
@@ -5530,7 +5530,7 @@
       }
     }
   },
-  "syncExcluded": "{n, plural, one{1 faixa excluída ou readmitida nas estatísticas} other{{n} faixas excluídas ou readmitidas nas estatísticas}}",
+  "syncExcluded": "{n, plural, =0{0 faixas excluídas ou readmitidas nas estatísticas} one{1 faixa excluída ou readmitida nas estatísticas} other{{n} faixas excluídas ou readmitidas nas estatísticas}}",
   "@syncExcluded": {
     "placeholders": {
       "n": {
@@ -5553,7 +5553,7 @@
   "eqPresetBassBoost": "Graves reforçados",
   "eqUnavailableDesktop": "O equalizador não está disponível no computador.",
   "shazamNote": "Aqui você encontra as músicas que compartilha do Shazam. Não há vínculo automático: no Shazam, toque em Compartilhar e escolha FreeKmusic.",
-  "lcheckEntryMeta": "{count, plural, one{1 faixa a verificar} other{{count} faixas a verificar}}",
+  "lcheckEntryMeta": "{count, plural, =0{0 faixas a verificar} one{1 faixa a verificar} other{{count} faixas a verificar}}",
   "@lcheckEntryMeta": {
     "placeholders": {
       "count": {
@@ -5561,7 +5561,7 @@
       }
     }
   },
-  "mergedProfilesCount": "{count, plural, one{1 perfil} other{{count} perfis}}",
+  "mergedProfilesCount": "{count, plural, =0{0 perfis} one{1 perfil} other{{count} perfis}}",
   "@mergedProfilesCount": {
     "placeholders": {
       "count": {
@@ -5592,7 +5592,7 @@
   "smartPreviewLoading": "A carregar a pré-visualização",
   "resumePrev": "Item anterior",
   "resumeNext": "Item seguinte",
-  "resumeWheelLabel": "{count, plural, one{1 item} other{{count} itens}}, setas esquerda e direita para girar",
+  "resumeWheelLabel": "{count, plural, =0{0 itens} one{1 item} other{{count} itens}}, setas esquerda e direita para girar",
   "@resumeWheelLabel": {
     "placeholders": {
       "count": {
@@ -5627,7 +5627,7 @@
   "trimmedLabel": "cortado",
   "listenWhole": "Ouvir inteiro",
   "trimDroppedNotice": "O arquivo mudou: o corte foi removido.",
-  "memoryFormatTitle": "{format} ({count, plural, one{1 faixa} other{{count} faixas}})",
+  "memoryFormatTitle": "{format} ({count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}})",
   "@memoryFormatTitle": {
     "placeholders": {
       "format": {
@@ -5692,7 +5692,7 @@
       }
     }
   },
-  "syncTrims": "{n, plural, one{1 corte de faixa} other{{n} cortes de faixas}}",
+  "syncTrims": "{n, plural, =0{0 cortes de faixas} one{1 corte de faixa} other{{n} cortes de faixas}}",
   "@syncTrims": {
     "placeholders": {
       "n": {

@@ -207,7 +207,7 @@ List<ExcludeEntry> parseExcluded(Object? j) => [
 
 const kMaxExcludedTracks = 20000;
 
-/// The trim of one library track (R-384) with the moment it was last changed (D-1078 scheme of [ExcludeEntry]):
+/// The trim of one library track (R-384) with the moment it was last changed (D-1077 scheme of [ExcludeEntry]):
 /// newest wins, a removal (both ends null) included. Entries without a valid date are dropped: they say nothing.
 class TrimEntry {
   const TrimEntry({required this.ref, this.startMs, this.endMs, required this.at});
