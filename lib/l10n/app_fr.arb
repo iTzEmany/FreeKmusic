@@ -5290,5 +5290,32 @@
   },
   "statsExcludedScreenTitle": "Exclus des statistiques",
   "statsExcludedHelp": "Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.",
-  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques."
+  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.",
+  "trimSection": "Découpe",
+  "trimStart": "Début",
+  "trimEnd": "Fin",
+  "trimHelp": "Format m:ss. Vide = aucun point. Partie lue : {duration}.",
+  "@trimHelp": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimRestoreWhole": "Rétablir en entier",
+  "trimErrFormat": "Écrivez le temps sous la forme m:ss, par exemple 3:50",
+  "trimErrNegative": "Le temps ne peut pas être négatif",
+  "trimErrPastEnd": "Au-delà de la fin du fichier ({duration})",
+  "@trimErrPastEnd": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimErrTooShort": "Il resterait moins de 5 secondes",
+  "trimErrEpisode": "Les épisodes ne se découpent pas",
+  "trimmedLabel": "découpé",
+  "listenWhole": "Écouter en entier",
+  "trimDroppedNotice": "Le fichier a changé : la découpe a été retirée."
 }

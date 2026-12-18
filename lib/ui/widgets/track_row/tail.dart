@@ -16,10 +16,9 @@ extension _TrackRowTail on _TrackRowState {
         children: [
           SizedBox(
             width: 56,
-            child: Text(
-              formatDuration(playedDurationMs(widget.track)),
-              textAlign: TextAlign.end,
-              style: theme.labelSmall,
+            child: _withTrimMark(
+              context,
+              Text(formatDuration(playedDurationMs(widget.track)), textAlign: TextAlign.end, style: theme.labelSmall),
             ),
           ),
           _trailing(context, true),
@@ -46,11 +45,12 @@ extension _TrackRowTail on _TrackRowState {
         ),
         SizedBox(
           width: 56,
-          child: Text(
-            formatDuration(playedDurationMs(widget.track)),
-            textAlign: TextAlign.center,
-            style: theme.labelSmall?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+          child: _withTrimMark(
+            context,
+            Text(
+              formatDuration(playedDurationMs(widget.track)),
+              textAlign: TextAlign.center,
+              style: theme.labelSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ),
         ),
@@ -61,6 +61,31 @@ extension _TrackRowTail on _TrackRowState {
               : _moreButton(context, visible: _revealMore(context)),
         ),
       ],
+    );
+  }
+
+  /// Scissors of a trimmed track (R-393), spoken «tagliato»; nothing when the track is whole.
+  Widget _trimMark(BuildContext context) {
+    final t = widget.track;
+    if (t.trimStartMs == null && t.trimEndMs == null) return const SizedBox.shrink();
+    return Semantics(
+      label: context.l10n.trimmedLabel,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: CcDims.gap4),
+          child: Icon(Icons.content_cut_rounded, size: 16, color: context.cc.accentSoft),
+        ),
+      ),
+    );
+  }
+
+  /// [duration] with the scissors before it, scaled to fit its fixed column; whole tracks keep the plain text.
+  Widget _withTrimMark(BuildContext context, Widget duration) {
+    final t = widget.track;
+    if (t.trimStartMs == null && t.trimEndMs == null) return duration;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [_trimMark(context), duration]),
     );
   }
 

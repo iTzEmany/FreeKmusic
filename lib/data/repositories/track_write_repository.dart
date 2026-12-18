@@ -12,6 +12,8 @@ import 'track_genre_repository.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
 import 'track_trim.dart';
+import 'trim_policy.dart';
+import '../../core/app_log.dart';
 import './cover_rows_repository.dart';
 
 /// Writes to `tracks`: scan upsert, received meta, flags, lengths, play counters and deletes.
@@ -100,6 +102,14 @@ class TrackWriteRepository {
             sha256: changed ? const Value(null) : const Value.absent(),
           ),
         );
+        // A rescan that finds another length (file replaced outside the app) drops the trim (R-395).
+        if (row.durationMs.present) {
+          final drop = TrimPolicy.onDurationChanged(existing, row.durationMs.value, nowMs());
+          if (drop != null) {
+            AppLog.i('trim of track ${existing.id} dropped: duration ${existing.durationMs} -> ${row.durationMs.value}');
+            await (_db.update(_db.tracks)..where((t) => t.id.equals(existing.id))).write(drop);
+          }
+        }
         final g = genresByPath[path];
         if (g != null) newGenres[existing.id] = g;
       }

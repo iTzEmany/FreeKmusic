@@ -5097,5 +5097,32 @@
   },
   "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
   "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
-  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen."
+  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.",
+  "trimSection": "Kürzen",
+  "trimStart": "Anfang",
+  "trimEnd": "Ende",
+  "trimHelp": "Format m:ss. Leer = kein Punkt. Gespielter Teil: {duration}.",
+  "@trimHelp": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimRestoreWhole": "Ganz wiederherstellen",
+  "trimErrFormat": "Zeit als m:ss schreiben, zum Beispiel 3:50",
+  "trimErrNegative": "Die Zeit darf nicht negativ sein",
+  "trimErrPastEnd": "Hinter dem Dateiende ({duration})",
+  "@trimErrPastEnd": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimErrTooShort": "Es blieben weniger als 5 Sekunden",
+  "trimErrEpisode": "Episoden lassen sich nicht kürzen",
+  "trimmedLabel": "gekürzt",
+  "listenWhole": "Ganz anhören",
+  "trimDroppedNotice": "Die Datei hat sich geändert: Die Kürzung wurde entfernt."
 }

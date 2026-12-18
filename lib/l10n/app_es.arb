@@ -5097,5 +5097,32 @@
   },
   "statsExcludedScreenTitle": "Excluidas de las estadísticas",
   "statsExcludedHelp": "Estas canciones no cuentan en reproducciones, más escuchadas ni tiempo total. Siguen en la biblioteca y se reproducen como siempre.",
-  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas."
+  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.",
+  "trimSection": "Recorte",
+  "trimStart": "Inicio",
+  "trimEnd": "Fin",
+  "trimHelp": "Formato m:ss. Vacío = sin punto. Parte reproducida: {duration}.",
+  "@trimHelp": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimRestoreWhole": "Restaurar completo",
+  "trimErrFormat": "Escribe el tiempo como m:ss, por ejemplo 3:50",
+  "trimErrNegative": "El tiempo no puede ser negativo",
+  "trimErrPastEnd": "Más allá del final del archivo ({duration})",
+  "@trimErrPastEnd": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimErrTooShort": "Quedarían menos de 5 segundos",
+  "trimErrEpisode": "Los episodios no se recortan",
+  "trimmedLabel": "recortado",
+  "listenWhole": "Escuchar completo",
+  "trimDroppedNotice": "El archivo cambió: se quitó el recorte."
 }

@@ -262,6 +262,7 @@ class _TrackRowState extends State<TrackRow> {
         _leading(context, cover),
         const SizedBox(width: CcDims.gap12),
         Expanded(child: titleBlock),
+        _trimMark(context),
         if (widget.variant == TrackRowVariant.album)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),

@@ -117,7 +117,7 @@ class _BetterVersionBodyState extends ConsumerState<_BetterVersionBody> {
       _replaced = true;
       ref.read(libraryCheckActionsProvider).refresh(); // counts, lists and the trash row follow
       widget.messenger.hideCurrentSnackBar();
-      showMsgOn(widget.messenger, context.l10n.betterReplaced);
+      showMsgOn(widget.messenger, r.trimDropped ? '${context.l10n.betterReplaced} ${context.l10n.trimDroppedNotice}' : context.l10n.betterReplaced);
       Navigator.pop(context);
     } else {
       setState(() {

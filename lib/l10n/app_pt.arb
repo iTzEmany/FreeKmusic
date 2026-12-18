@@ -5266,5 +5266,32 @@
   },
   "statsExcludedScreenTitle": "Excluídas das estatísticas",
   "statsExcludedHelp": "Estas faixas não contam em reproduções, mais ouvidas nem tempo total. Continuam na biblioteca e tocam como sempre.",
-  "statsExcludedEmpty": "Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas."
+  "statsExcludedEmpty": "Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas.",
+  "trimSection": "Corte",
+  "trimStart": "Início",
+  "trimEnd": "Fim",
+  "trimHelp": "Formato m:ss. Vazio = sem ponto. Parte reproduzida: {duration}.",
+  "@trimHelp": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimRestoreWhole": "Restaurar inteiro",
+  "trimErrFormat": "Escreva o tempo como m:ss, por exemplo 3:50",
+  "trimErrNegative": "O tempo não pode ser negativo",
+  "trimErrPastEnd": "Depois do fim do arquivo ({duration})",
+  "@trimErrPastEnd": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimErrTooShort": "Restariam menos de 5 segundos",
+  "trimErrEpisode": "Episódios não podem ser cortados",
+  "trimmedLabel": "cortado",
+  "listenWhole": "Ouvir inteiro",
+  "trimDroppedNotice": "O arquivo mudou: o corte foi removido."
 }

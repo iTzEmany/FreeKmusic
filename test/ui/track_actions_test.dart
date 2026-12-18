@@ -452,6 +452,29 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('«Ascolta intero» only on a trimmed track', (tester) async {
+    var h = await openSheet(tester, (t) => t);
+    expect(find.text('Ascolta intero', skipOffstage: false), findsNothing);
+    await h.dispose(tester);
+    h = await openSheet(tester, (t) => t.copyWith(trimStartMs: const Value(35000)));
+    expect(find.text('Ascolta intero', skipOffstage: false), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a trimmed row has scissors spoken «tagliato»; a whole one has neither', (tester) async {
+    final sem = tester.ensureSemantics();
+    final h = await Harness.create(tester, tracks: 1);
+    final t = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!.first;
+    await h.pump(tester, Scaffold(body: Column(children: [
+      TrackRow(track: t, onTap: () {}),
+      TrackRow(track: t.copyWith(trimStartMs: const Value(35000), trimEndMs: const Value(170000)), onTap: () {}),
+    ])));
+    expect(find.byIcon(Icons.content_cut_rounded), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('tagliato')), findsOneWidget);
+    sem.dispose();
+    await h.dispose(tester);
+  });
+
   testWidgets('menu entries by state: local, online unsaved, saved stream, downloaded', (tester) async {
     // Local (kind 0) and downloaded rows are the same today: the full menu, no «Scarica».
     var h = await openSheet(tester, (t) => t);

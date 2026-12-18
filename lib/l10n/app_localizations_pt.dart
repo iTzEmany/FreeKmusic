@@ -10061,4 +10061,47 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas.';
+
+  @override
+  String get trimSection => 'Corte';
+
+  @override
+  String get trimStart => 'Início';
+
+  @override
+  String get trimEnd => 'Fim';
+
+  @override
+  String trimHelp(String duration) {
+    return 'Formato m:ss. Vazio = sem ponto. Parte reproduzida: $duration.';
+  }
+
+  @override
+  String get trimRestoreWhole => 'Restaurar inteiro';
+
+  @override
+  String get trimErrFormat => 'Escreva o tempo como m:ss, por exemplo 3:50';
+
+  @override
+  String get trimErrNegative => 'O tempo não pode ser negativo';
+
+  @override
+  String trimErrPastEnd(String duration) {
+    return 'Depois do fim do arquivo ($duration)';
+  }
+
+  @override
+  String get trimErrTooShort => 'Restariam menos de 5 segundos';
+
+  @override
+  String get trimErrEpisode => 'Episódios não podem ser cortados';
+
+  @override
+  String get trimmedLabel => 'cortado';
+
+  @override
+  String get listenWhole => 'Ouvir inteiro';
+
+  @override
+  String get trimDroppedNotice => 'O arquivo mudou: o corte foi removido.';
 }

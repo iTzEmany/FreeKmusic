@@ -10081,4 +10081,47 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.';
+
+  @override
+  String get trimSection => 'Recorte';
+
+  @override
+  String get trimStart => 'Inicio';
+
+  @override
+  String get trimEnd => 'Fin';
+
+  @override
+  String trimHelp(String duration) {
+    return 'Formato m:ss. Vacío = sin punto. Parte reproducida: $duration.';
+  }
+
+  @override
+  String get trimRestoreWhole => 'Restaurar completo';
+
+  @override
+  String get trimErrFormat => 'Escribe el tiempo como m:ss, por ejemplo 3:50';
+
+  @override
+  String get trimErrNegative => 'El tiempo no puede ser negativo';
+
+  @override
+  String trimErrPastEnd(String duration) {
+    return 'Más allá del final del archivo ($duration)';
+  }
+
+  @override
+  String get trimErrTooShort => 'Quedarían menos de 5 segundos';
+
+  @override
+  String get trimErrEpisode => 'Los episodios no se recortan';
+
+  @override
+  String get trimmedLabel => 'recortado';
+
+  @override
+  String get listenWhole => 'Escuchar completo';
+
+  @override
+  String get trimDroppedNotice => 'El archivo cambió: se quitó el recorte.';
 }
