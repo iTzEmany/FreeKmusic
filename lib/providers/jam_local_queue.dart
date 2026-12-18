@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
+import '../data/repositories/track_trim.dart' show playedDurationMs;
 import '../data/settings/settings_store.dart' show SavedPlayback;
 import '../services/audio/codecore_audio_handler.dart';
 import '../services/audio/playback_persistence.dart';
@@ -40,8 +41,10 @@ class JamLocalQueue {
     _mode = _shuffleMode(handler);
     // The live position: a paused player emits none, so the stream can be 0.
     var position = handler.playbackState.value.position;
-    // audio_service extrapolates a playing position: past the track's end it is stale.
-    if (isPastEnd(position, handler.currentTrack?.durationMs ?? 0)) position = Duration.zero;
+    // audio_service extrapolates a playing position: past the end of the played part (the player's
+    // timeline is the part's, R-390) it is stale.
+    final t = handler.currentTrack;
+    if (isPastEnd(position, t == null ? 0 : playedDurationMs(t))) position = Duration.zero;
     saved = (
       ids: [for (final q in handler.queueIds) q.value],
       index: handler.currentIndex < 0 ? 0 : handler.currentIndex,

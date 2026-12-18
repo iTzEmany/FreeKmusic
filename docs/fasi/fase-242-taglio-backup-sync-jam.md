@@ -19,7 +19,7 @@ Codice: `lib/data/backup/user_data.dart:78,136,158` (`TrackUserData`), `lib/data
   - Passi: 1) il taglio (anche la rimozione) viaggia con `trimUpdatedAt`; 2) vince il più recente; 3) un pacchetto di un'app senza i campi non tocca i tagli locali.
   - Comando mirato: `flutter test test/data/playlist_sync_repository_test.dart test/data/sync test/data/sync_tombstone_test.dart` + `flutter analyze`
   - Fatto quando: il criterio di R-397 è verde, rimozione compresa.
-- [ ] 242.3 Jam
+- [x] 242.3 Jam
   - File: `jam_models.dart` (`trimStartMs`, `trimEndMs` omessi se assenti), `jam_media.dart` (clip anche per `JamSource.remote`); test in `test/services/jam/`.
   - Passi: 1) serializzazione e lettura tollerante; 2) l'ospite carica la sorgente con il clip; 3) messaggio senza i campi → brano intero.
   - Comando mirato: `flutter test test/services/jam` + `flutter analyze`
@@ -32,4 +32,4 @@ Comandi mirati verdi, CI verde, reviewer Opus senza difetti aperti; aggiornare `
 Fare un backup con un brano tagliato e ripristinarlo su un'installazione pulita; Jam con due dispositivi (Redmi + Linux) su un brano tagliato.
 
 ## Note di deviazione
-(vuoto)
+- 242.3: i test stanno in `test/jam/` (la cartella esistente), non in `test/services/jam/`. Il clip si applica in `JamOutput` (`item.clip` a `backend.load`/`loadUri`), non in `jam_media.dart`: vale per ogni sorgente (locale, cache, LAN, remota). `jamItemOfTrack` mette in `durationMs` la lunghezza della parte; `JamLocalQueue.save` confronta la posizione con quella lunghezza.
