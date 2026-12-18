@@ -140,7 +140,7 @@ class HomeScreen extends ConsumerWidget {
                           Expanded(
                             flex: 7,
                             child: Column(
-                              children: [ResumeList(), DaylistCard()],
+                              children: [ResumeList(wide: true), DaylistCard()],
                             ),
                           ),
                         ],

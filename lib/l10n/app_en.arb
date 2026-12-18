@@ -414,7 +414,9 @@
   "loadFailed": "Couldn’t load the data.",
   "artistLoadingSongs": "Loading tracks…",
   "artistTopMissing": "Top tracks unavailable",
-  "@artistTopMissing": {"description": "Notice on an artist page when the top songs could not be read: only downloaded songs play"},
+  "@artistTopMissing": {
+    "description": "Notice on an artist page when the top songs could not be read: only downloaded songs play"
+  },
   "navHome": "Home",
   "navSearch": "Search",
   "devicesTitle": "Devices",
@@ -3247,7 +3249,13 @@
   "smartIncomplete": "Incomplete: finish it or remove it to save.",
   "smartRemoveFilter": "Remove filter",
   "smartRemoveValue": "Remove {value}",
-  "@smartRemoveValue": {"placeholders": {"value": {"type": "String"}}},
+  "@smartRemoveValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "smartFrom": "From",
   "smartTo": "To",
   "smartMoreThan": "More than",
@@ -3376,19 +3384,43 @@
   "podcastFollow": "Follow",
   "podcastFollowing": "Following",
   "podcastFollowLabel": "Follow {name}",
-  "@podcastFollowLabel": {"placeholders": {"name": {"type": "String"}}},
+  "@podcastFollowLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "podcastUnfollowLabel": "Stop following {name}",
-  "@podcastUnfollowLabel": {"placeholders": {"name": {"type": "String"}}},
+  "@podcastUnfollowLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "podcastPreviewNote": "Preview: you do not follow it yet. Episodes play as a stream.",
   "podcastPreviewFollowed": "It is now in your podcasts. Your place is still saved.",
   "podcastFollowedMsg": "Added to your podcasts",
   "podcastUnfollowedMsg": "You no longer follow it. Episodes stay playable",
   "podcastPlayStream": "Play as a stream: {title}",
-  "@podcastPlayStream": {"placeholders": {"title": {"type": "String"}}},
+  "@podcastPlayStream": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "podcastStreamUnavailable": "This podcast cannot be streamed yet.",
   "podcastUnfollowTitle": "Stop following?",
   "podcastUnfollowBody": "{count, plural, one{You have 1 downloaded episode. Keep it or delete it?} other{You have {count} downloaded episodes. Keep them or delete them?}}",
-  "@podcastUnfollowBody": {"placeholders": {"count": {"type": "int"}}},
+  "@podcastUnfollowBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "podcastKeepDownloads": "Keep",
   "podcastDeleteDownloads": "Delete",
   "lyricsWrite": "Write or paste",
@@ -3403,7 +3435,13 @@
   "lyricsEditorSaveA11y": "Save the lyrics",
   "lyricsDetectNone": "Nothing to save yet",
   "lyricsDetectSynced": "Recognised as synced: {count} timed lines",
-  "@lyricsDetectSynced": {"placeholders": {"count": {"type": "int"}}},
+  "@lyricsDetectSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lyricsDetectPlain": "Plain text, no timestamps",
   "lyricsEmptyWarn": "Write something before saving",
   "lyricsSavedSynced": "Lyrics saved, synced",
@@ -3414,8 +3452,12 @@
   "memoryOpenFolderLabel": "Open the folder {name} in the file manager. {path}",
   "@memoryOpenFolderLabel": {
     "placeholders": {
-      "name": {"type": "String"},
-      "path": {"type": "String"}
+      "name": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
     }
   },
   "memoryOpenFolderFailed": "Can’t open the folder: path copied",
@@ -3550,9 +3592,27 @@
   "shareImportOffline": "A connection is needed to import the tracks",
   "shareImportNetwork": "Check your connection and try again",
   "shareImportSearching": "Looking up {count, plural, one{1 track} other{{count} tracks}}…",
-  "@shareImportSearching": {"placeholders": {"count": {"type": "int"}}},
+  "@shareImportSearching": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "extSavedPartial": "Saved as «{name}»: {found} of {total}",
-  "@extSavedPartial": {"placeholders": {"name": {"type": "String"}, "found": {"type": "int"}, "total": {"type": "int"}}},
+  "@extSavedPartial": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "extRefresh": "Refresh",
   "shazamAdded": "Added to Da Shazam: {title}",
   "shazamDuplicate": "Already in Da Shazam: {title}",
@@ -3564,7 +3624,16 @@
   "csvImportNoPortal": "The file picker does not answer: install xdg-desktop-portal-gtk (or xdg-desktop-portal-kde) and restart the session",
   "logPlayFailed": "Playback failed",
   "logPlayFailedSub": "{title}: {reason}",
-  "@logPlayFailedSub": {"placeholders": {"title": {"type": "String"}, "reason": {"type": "String"}}},
+  "@logPlayFailedSub": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "chartGenrePop": "Pop",
   "chartGenreRap": "Rap & Hip-hop",
   "chartGenreRock": "Rock",
@@ -3593,9 +3662,21 @@
   "downloadMemory": "Download storage",
   "downloadMemoryInternal": "Internal storage",
   "downloadMemorySd": "SD card ({name})",
-  "@downloadMemorySd": {"placeholders": {"name": {"type": "String"}}},
+  "@downloadMemorySd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "downloadMemorySdMissing": "SD card not inserted ({name})",
-  "@downloadMemorySdMissing": {"placeholders": {"name": {"type": "String"}}},
+  "@downloadMemorySdMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "downloadMemoryRestart": "The change applies at the next start.",
   "downloadMemorySdLegacy": "On this Android version the files on the SD card live in the app folder and disappear if you uninstall the app.",
   "onboardingStorageSdHint": "Keep downloads and cache on the SD card.",
@@ -3617,18 +3698,51 @@
   "libraryFilterLabel": "Library filter",
   "libraryAddFailed": "Could not add the track to the library",
   "libraryAddedSomeFailed": "{added} added to the library, {failed} failed",
-  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
+  "@libraryAddedSomeFailed": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "libraryAddedMany": "{count, plural, one{1 track added to the library} other{{count} tracks added to the library}}",
-  "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
+  "@libraryAddedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "libraryAddedSkipped": "{added} added to the library, {skipped} already there or in progress",
-  "@libraryAddedSkipped": {"placeholders": {"added": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@libraryAddedSkipped": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "noStreamedTracks": "No streamed tracks. Use “Add to library” on an online track.",
   "autoBackup": "Automatic backup",
   "autoBackupHint": "Once a week it saves a backup in the folder you choose, keeping the last 3.",
   "autoBackupFolder": "Backup folder",
   "autoBackupNever": "never",
   "autoBackupSummary": "{folder}, last: {last}",
-  "@autoBackupSummary": {"placeholders": {"folder": {"type": "String"}, "last": {"type": "String"}}},
+  "@autoBackupSummary": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "logBackup": "Automatic backup",
   "logBackupSub": "Saved in the chosen folder.",
   "autoBackupHintAndroid": "Backups go to Documents/FreeKmusic: copy them elsewhere to keep them safe.",
@@ -3840,30 +3954,105 @@
   },
   "syncNow": "Sync now",
   "syncRemoved": "{count, plural, one{1 removed} other{{count} removed}}",
-  "@syncRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncFavAdded": "{count, plural, one{1 favorite added} other{{count} favorites added}}",
-  "@syncFavAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@syncFavAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncFavRemoved": "{count, plural, one{1 favorite removed} other{{count} favorites removed}}",
-  "@syncFavRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncFavRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncSavedAdded": "{count, plural, one{1 track saved} other{{count} tracks saved}}",
-  "@syncSavedAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@syncSavedAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncSavedRemoved": "{count, plural, one{1 track removed from saved} other{{count} tracks removed from saved}}",
-  "@syncSavedRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncSavedRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncHeartAdded": "{count, plural, one{1 heart added} other{{count} hearts added}}",
-  "@syncHeartAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@syncHeartAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncHeartRemoved": "{count, plural, one{1 heart removed} other{{count} hearts removed}}",
-  "@syncHeartRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncHeartRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncTexts": "{count, plural, one{1 lyrics} other{{count} lyrics}}",
-  "@syncTexts": {"placeholders": {"count": {"type": "int"}}},
+  "@syncTexts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncPlays": "{count, plural, one{1 listen} other{{count} listens}}",
-  "@syncPlays": {"placeholders": {"count": {"type": "int"}}},
+  "@syncPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncTags": "{count, plural, one{1 tag} other{{count} tags}}",
-  "@syncTags": {"placeholders": {"count": {"type": "int"}}},
+  "@syncTags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncIncoming": "Incoming: {items}",
-  "@syncIncoming": {"placeholders": {"items": {"type": "String"}}},
+  "@syncIncoming": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "syncSettingsTitle": "Different settings (choose which to apply)",
   "syncSettingValues": "here: {local}, there: {remote}",
-  "@syncSettingValues": {"placeholders": {"local": {"type": "String"}, "remote": {"type": "String"}}},
+  "@syncSettingValues": {
+    "placeholders": {
+      "local": {
+        "type": "String"
+      },
+      "remote": {
+        "type": "String"
+      }
+    }
+  },
   "syncOn": "on",
   "syncOff": "off",
   "syncSettingUndo": "Undo message after an action",
@@ -3872,10 +4061,22 @@
   "syncSettingCrossfade": "Crossfade length",
   "syncRemovalNote": "Some items will be removed from this device’s library. Files are never deleted.",
   "syncApplyRemoving": "Apply and remove {count, plural, one{1 item} other{{count} items}}",
-  "@syncApplyRemoving": {"placeholders": {"count": {"type": "int"}}},
+  "@syncApplyRemoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncNotMineNote": "Only playlists are coming. If you expected more, mark this device as yours on the other one too.",
   "syncDone": "{count, plural, =0{Nothing to sync} one{Synced: 1 item} other{Synced: {count} items}}",
-  "@syncDone": {"placeholders": {"count": {"type": "int"}}},
+  "@syncDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "updateArrived": "{version} has arrived",
   "@updateArrived": {
     "placeholders": {
@@ -4854,17 +5055,62 @@
     }
   },
   "trustedFpPaired": "Fingerprint {fingerprint}, paired on {date}",
-  "@trustedFpPaired": {"placeholders": {"fingerprint": {"type": "String"}, "date": {"type": "String"}}},
+  "@trustedFpPaired": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "trustedRemoveOld": "Remove the old «{name}» ({count})",
-  "@trustedRemoveOld": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@trustedRemoveOld": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "trustedRemoveOldTitle": "Remove {count, plural, one{1 old device} other{{count} old devices}} «{name}»?",
-  "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@trustedRemoveOldTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "trustedRemoveOldBody": "Only the newest one (paired on {date}) stays. To send to the others without a PIN again you will have to pair again.",
-  "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "@trustedRemoveOldBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "trustedRemoveOldKept": "{count, plural, one{1 device marked as “mine” stays} other{{count} devices marked as “mine” stay}}.",
-  "@trustedRemoveOldKept": {"placeholders": {"count": {"type": "int"}}},
+  "@trustedRemoveOldKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "jamBrokerRemoveTitle": "Remove the broker {broker}?",
-  "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
+  "@jamBrokerRemoveTitle": {
+    "placeholders": {
+      "broker": {
+        "type": "String"
+      }
+    }
+  },
   "jamBrokerRemoveBody": "It leaves the list; you can add it again or restore the defaults.",
   "devicesSyncShort": "Sync",
   "devicesOtherSection": "Other",
@@ -4988,7 +5234,9 @@
   "daylistSavedOpen": "Open",
   "daylistSaveFailed": "Could not save the playlist. Try again.",
   "daylistRegenerate": "Regenerate",
-  "@daylistRegenerate": {"description": "Daylist menu entry: draws a fresh mix for the current slot."},
+  "@daylistRegenerate": {
+    "description": "Daylist menu entry: draws a fresh mix for the current slot."
+  },
   "highlightsDeltaMore": "{time} more than last month",
   "@highlightsDeltaMore": {
     "placeholders": {
@@ -5127,5 +5375,15 @@
   },
   "smartPreviewEmpty": "No tracks match the rules.",
   "smartPreviewError": "Preview unavailable. Check the rules.",
-  "smartPreviewLoading": "Loading the preview"
+  "smartPreviewLoading": "Loading the preview",
+  "resumePrev": "Previous item",
+  "resumeNext": "Next item",
+  "resumeWheelLabel": "{count, plural, one{1 item} other{{count} items}}, left and right arrows to turn",
+  "@resumeWheelLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

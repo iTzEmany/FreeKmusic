@@ -10088,4 +10088,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get smartPreviewLoading => 'Caricamento dell’anteprima';
+
+  @override
+  String get resumePrev => 'Voce precedente';
+
+  @override
+  String get resumeNext => 'Voce successiva';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci',
+      one: '1 voce',
+    );
+    return '$_temp0, frecce sinistra e destra per girare';
+  }
 }
