@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/create_flows.dart';
 import '../../widgets/page_frame.dart';
@@ -95,7 +96,7 @@ class TagTracksScreen extends ConsumerWidget {
     );
     final ctx = PlayContext(PlayContextKind.playlist, name);
     final l = context.l10n;
-    final durationMs = tracks.fold<int>(0, (a, t) => a + t.durationMs);
+    final durationMs = tracks.fold<int>(0, (a, t) => a + playedDurationMs(t));
     // One key for the pill and Play: they must be the same list (D-534).
     final shuffleKey = listKeyOf([for (final t in tracks) t.id]);
     return SelectionScope(

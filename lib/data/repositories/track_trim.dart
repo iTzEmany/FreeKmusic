@@ -20,3 +20,10 @@ TrimError? checkTrim(int? start, int? end, int durationMs) {
   if (last != null && last - (start ?? 0) < kMinPlayedMs) return TrimError.tooShort;
   return null;
 }
+
+/// SQL twin of [playedDurationMs] (D-1064): rules, sorting and totals by duration use this one expression.
+/// [alias] is the table alias in the query, when it has one.
+String playedDurationSql([String? alias]) {
+  final a = alias == null ? '' : '$alias.';
+  return 'MAX(0, COALESCE(${a}trim_end_ms, ${a}duration_ms) - COALESCE(${a}trim_start_ms, 0))';
+}

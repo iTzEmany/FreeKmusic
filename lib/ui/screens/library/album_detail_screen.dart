@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -98,7 +99,7 @@ class AlbumDetailScreen extends ConsumerWidget {
       year: album.year,
       tracks: tracks.hasValue ? list.length : album.trackCount,
       durationMs: tracks.hasValue
-          ? list.fold<int>(0, (sum, t) => sum + t.durationMs)
+          ? list.fold<int>(0, (sum, t) => sum + playedDurationMs(t))
           : album.durationMs,
     );
 

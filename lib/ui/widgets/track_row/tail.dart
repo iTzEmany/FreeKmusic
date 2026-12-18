@@ -17,7 +17,7 @@ extension _TrackRowTail on _TrackRowState {
           SizedBox(
             width: 56,
             child: Text(
-              formatDuration(widget.track.durationMs),
+              formatDuration(playedDurationMs(widget.track)),
               textAlign: TextAlign.end,
               style: theme.labelSmall,
             ),
@@ -47,7 +47,7 @@ extension _TrackRowTail on _TrackRowState {
         SizedBox(
           width: 56,
           child: Text(
-            formatDuration(widget.track.durationMs),
+            formatDuration(playedDurationMs(widget.track)),
             textAlign: TextAlign.center,
             style: theme.labelSmall?.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],

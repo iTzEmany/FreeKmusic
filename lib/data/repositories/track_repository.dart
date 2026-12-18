@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'track_trim.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/import_row.dart';
@@ -170,7 +171,7 @@ class TrackRepository {
       SortOption.album => 'album COLLATE NOCASE, disc_number, track_number',
       SortOption.year => 'year DESC, title COLLATE NOCASE',
       SortOption.addedAt => 'added_at DESC',
-      SortOption.duration => 'duration_ms DESC',
+      SortOption.duration => '${playedDurationSql()} DESC',
       SortOption.defaultOrder =>
         'album_key, disc_number, track_number, title COLLATE NOCASE',
     };
@@ -548,7 +549,7 @@ class TrackRepository {
   Stream<LibraryCounts> watchCounts() => _db
       .customSelect(
         'SELECT COALESCE(SUM(ignored = 0), 0) AS visible, COALESCE(SUM(ignored = 1), 0) AS hidden, '
-        'COALESCE(SUM(CASE WHEN ignored = 0 THEN duration_ms END), 0) AS ms '
+        'COALESCE(SUM(CASE WHEN ignored = 0 THEN ${playedDurationSql()} END), 0) AS ms '
         'FROM tracks WHERE missing = 0 AND ${libraryRowSql()}',
         readsFrom: {_db.tracks},
       )

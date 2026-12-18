@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/platform.dart' show isDesktop;
 import '../../widgets/context_menu.dart';
@@ -67,7 +68,7 @@ class ArtistDetailScreen extends ConsumerWidget {
       l,
       albums: albumList.length,
       tracks: list.length,
-      durationMs: list.fold<int>(0, (sum, t) => sum + t.durationMs),
+      durationMs: list.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
     );
     // The rows shown here are the most played ones.
     final key = SelectionKey.artistOf(artist.key);

@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'dart:math' as math;
 
 
@@ -265,7 +266,7 @@ class _TrackRowState extends State<TrackRow> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),
             child: Text(
-              formatDuration(t.durationMs),
+              formatDuration(playedDurationMs(t)),
               style: theme.textTheme.labelSmall?.copyWith(
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),

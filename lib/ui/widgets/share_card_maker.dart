@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'dart:async' show TimeoutException;
 import 'dart:io';
 import 'dart:ui' show Color;
@@ -35,7 +36,7 @@ ShareCardPainter shareCardMaker(
     }
   }
   final base = CcColors.notte.heroBase;
-  final ms = tracks.fold<int>(0, (a, t) => a + t.durationMs);
+  final ms = tracks.fold<int>(0, (a, t) => a + playedDurationMs(t));
   final time = ms > 0 ? formatDuration(ms) : null;
   final count = l.tracksCount(tracks.length);
   return renderShareCardPng(

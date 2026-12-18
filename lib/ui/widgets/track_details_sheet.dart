@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,7 @@ class TrackDetailsSheet extends StatelessWidget {
               Align(alignment: Alignment.centerLeft, child: QualityTag(track)),
               if (track.sizeBytes > 0) row(l.detailSize, '${(track.sizeBytes / 1048576).toStringAsFixed(1)} MB'),
             ],
-            if (track.durationMs > 0) row(l.detailDuration, formatDuration(track.durationMs)),
+            if (playedDurationMs(track) > 0) row(l.detailDuration, formatDuration(playedDurationMs(track))),
             if (inLibrary) ...[
               row(l.detailAdded, added),
               row(l.detailPlays, '${track.playCount}'),

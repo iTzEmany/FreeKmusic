@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -134,7 +135,7 @@ class GenreScreen extends ConsumerWidget {
         meta: collectionMeta(
           l,
           tracks: tracks.length,
-          durationMs: tracks.fold<int>(0, (sum, t) => sum + t.durationMs),
+          durationMs: tracks.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
         ),
         downloadTracks: tracks,
         // The list as shown: the suggested songs that have arrived, in place.

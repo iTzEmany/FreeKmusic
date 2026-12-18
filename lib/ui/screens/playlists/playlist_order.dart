@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/library_entries.dart';
 
@@ -60,7 +61,7 @@ class PlaylistOrder {
       // Never played comes last, as in the Library.
       PlaylistSort.recent => [(t) => t.lastPlayedAt],
       PlaylistSort.plays => [(t) => t.playCount],
-      _ => [(t) => number(t.durationMs)],
+      _ => [(t) => number(playedDurationMs(t))],
     };
     // Keys computed once per track, not once per comparison.
     final keys = [

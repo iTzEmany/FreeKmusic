@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -91,7 +92,7 @@ class _AllTracksHeader extends StatelessWidget {
                       l.tracksCount(shown.length),
                       durationWords(
                         l,
-                        shown.fold<int>(0, (sum, t) => sum + t.durationMs),
+                        shown.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
                       ),
                     ),
                     style: theme.bodyMedium?.copyWith(color: cc.textMuted),

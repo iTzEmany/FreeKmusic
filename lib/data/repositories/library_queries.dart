@@ -1,4 +1,5 @@
 
+import 'track_trim.dart';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
@@ -79,14 +80,14 @@ class ArtistSummary {
 const albumCoverSql = "COALESCE(MIN(CASE WHEN cover_source = 1 THEN cover_key END), MIN(CASE WHEN cover_source = 0 THEN cover_key END), MIN(cover_key))";
 
 /// The columns an [AlbumSummary] is built from (add `WHERE ... GROUP BY album_key`).
-const albumSelectSql = '''
+final albumSelectSql = '''
 SELECT album_key,
   MIN(album) AS album,
   MAX(album_artist) AS album_artist,
   MIN(artist) AS artist,
   COUNT(DISTINCT lower(trim(COALESCE(artist, '')))) AS artist_count,
   COUNT(*) AS track_count,
-  SUM(duration_ms) AS duration_ms,
+  SUM(${playedDurationSql()}) AS duration_ms,
   MAX(year) AS year,
   $albumCoverSql AS cover_key,
   MAX(last_played_at) AS last_played,
@@ -198,7 +199,7 @@ FROM (
   SELECT lower(trim(COALESCE(artist, ''))) AS k, MIN(artist) AS name,
     COUNT(*) AS track_count, COUNT(DISTINCT album_key) AS album_count,
     MAX(last_played_at) AS last_played, MAX(added_at) AS added,
-    SUM(CASE WHEN ${statsIncludedSql()} THEN play_count ELSE 0 END) AS plays, SUM(duration_ms) AS duration
+    SUM(CASE WHEN ${statsIncludedSql()} THEN play_count ELSE 0 END) AS plays, SUM(${playedDurationSql()}) AS duration
   FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql(null, filter)} GROUP BY k
 ) g
 LEFT JOIN best ON best.k = g.k

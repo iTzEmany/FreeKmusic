@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/track_table.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,7 +117,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     final albums = ref.watch(favoriteAlbumsProvider).value ?? const <AlbumSummary>[];
     final playlists = ref.watch(favoritePlaylistsProvider).value ?? const <PlaylistSummary>[];
     const playCtx = PlayContext(PlayContextKind.favorites);
-    final durationMs = list.fold<int>(0, (a, t) => a + t.durationMs);
+    final durationMs = list.fold<int>(0, (a, t) => a + playedDurationMs(t));
     final extent = trackRowExtentOf(context, compact);
     final key = SelectionKey.favorites.key;
     final selection = RowSelection(
