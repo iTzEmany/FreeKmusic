@@ -28,6 +28,7 @@ class ResumeWheel extends StatefulWidget {
     required this.tile,
     required this.action,
     this.initial = 0,
+    this.list,
   });
 
   final List<String> titles, subtitles;
@@ -36,6 +37,9 @@ class ResumeWheel extends StatefulWidget {
   /// The button between ‹ and › for the item in the middle.
   final Widget Function(int center) action;
   final int initial;
+
+  /// Desktop: the full list shown right of the wheel; gets the middle item and a way to bring one there.
+  final Widget Function(int center, ValueChanged<int> goTo)? list;
 
   @override
   State<ResumeWheel> createState() => _ResumeWheelState();
@@ -185,7 +189,7 @@ class _ResumeWheelState extends State<ResumeWheel>
         ),
       ),
     );
-    return Column(
+    final main = Column(
       children: [
         FittedBox(fit: BoxFit.scaleDown, child: wheel),
         Row(
@@ -235,6 +239,16 @@ class _ResumeWheelState extends State<ResumeWheel>
             ),
           ),
         ),
+      ],
+    );
+    final list = widget.list;
+    if (list == null) return main;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 5, child: main),
+        const SizedBox(width: CcDims.gap16),
+        Expanded(flex: 6, child: list(c, _toCenter)),
       ],
     );
   }

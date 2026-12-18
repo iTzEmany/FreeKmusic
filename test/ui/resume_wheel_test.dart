@@ -66,6 +66,17 @@ void main() {
     expect(find.text('go 1'), findsOneWidget);
   });
 
+  testWidgets('a fast flick carries the wheel past the nearest item', (tester) async {
+    await _pump(tester);
+    await tester.timedDrag(
+      find.byKey(const ValueKey('tile-0')),
+      const Offset(-40, 0),
+      const Duration(milliseconds: 40),
+    );
+    await tester.pumpAndSettle();
+    expect(_title('Title 4'), findsOneWidget);
+  });
+
   testWidgets('a vertical drag does not move the wheel', (tester) async {
     await _pump(tester);
     await tester.timedDrag(

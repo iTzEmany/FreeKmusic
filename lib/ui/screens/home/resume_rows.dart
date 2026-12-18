@@ -16,6 +16,7 @@ import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/broken_ring_painter.dart';
 import '../../widgets/cover_image.dart';
+import '../../widgets/motion.dart' show SpinWhilePlaying;
 import '../../../core/text/format_utils.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/radio_art.dart';
@@ -29,7 +30,10 @@ import 'resume_wheel.dart';
 /// «Riprendi»: the latest thing played big in the middle, the others on an open arc
 /// around it (D-725, F-21). Hidden when empty; with few items the arc has fewer slots.
 class ResumeList extends ConsumerWidget {
-  const ResumeList({super.key});
+  const ResumeList({super.key, this.wide = false});
+
+  /// Desktop: the full list of the items sits right of the wheel.
+  final bool wide;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,6 +65,9 @@ class ResumeList extends ConsumerWidget {
             CcDims.gap12,
           ),
           child: ResumeWheel(
+            list: wide
+                ? (c, goTo) => _fullList(context, slots, c, goTo)
+                : null,
             titles: [for (final s in slots) s.title],
             subtitles: [for (final s in slots) s.subtitle],
             tile: (i, size, t, toCenter) =>
@@ -75,6 +82,64 @@ class ResumeList extends ConsumerWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  /// Desktop: every item as a row (the mockup's list), the middle one marked.
+  Widget _fullList(
+    BuildContext context,
+    List<_Slot> slots,
+    int center,
+    ValueChanged<int> goTo,
+  ) {
+    final cc = context.cc;
+    return Column(
+      children: [
+        for (var i = 0; i < slots.length; i++)
+          Material(
+            color: i == center ? cc.surface2 : Colors.transparent,
+            borderRadius: BorderRadius.circular(CcDims.rCard),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(CcDims.rCard),
+              onTap: () => goTo(i),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CcDims.gap12,
+                    vertical: CcDims.gap4,
+                  ),
+                  child: Row(
+                    children: [
+                      ClipOval(child: slots[i].cover(36, 18)),
+                      const SizedBox(width: CcDims.gap12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              slots[i].title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            Text(
+                              '${slots[i].areaLabel}, ${slots[i].subtitle}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: cc.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -118,6 +183,7 @@ class ResumeList extends ConsumerWidget {
         key: key,
         radio: r.area == ResumeArea.radio,
         areaLabel: areaLabel,
+        playing: r.queueIndex != null,
         title: title,
         subtitle: subtitle,
         cover: (size, radius) => switch (r.area) {
@@ -200,6 +266,7 @@ class ResumeList extends ConsumerWidget {
             radius: size / 2,
             index: i,
             lead: core ? context.l10n.homeResume : null,
+            spin: core && s.playing,
             onTap: core ? s.onTap : toCenter ?? s.onTap,
           ),
         ),
@@ -269,11 +336,12 @@ class _Slot {
     required this.subtitle,
     required this.cover,
     required this.onTap,
+    this.playing = false,
     this.progress,
     this.radio = false,
   });
 
-  final bool radio;
+  final bool radio, playing;
   final String key, areaLabel, title, subtitle;
   final Widget Function(double size, double radius) cover;
   final VoidCallback? onTap;
@@ -289,12 +357,14 @@ class _SlotButton extends StatelessWidget {
     required this.index,
     required this.onTap,
     this.lead,
+    this.spin = false,
   });
 
   final _Slot slot;
   final double size, radius;
   final int index;
   final String? lead;
+  final bool spin;
   final VoidCallback? onTap;
 
   @override
@@ -317,7 +387,13 @@ class _SlotButton extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(radius),
             onTap: onTap,
-            child: slot.cover(size - 2 * inset, radius - inset),
+            child: spin
+                // Only the middle one, and only the queue that plays (D-11, F-1504).
+                ? SpinWhilePlaying(
+                    trackKey: slot.key,
+                    child: slot.cover(size - 2 * inset, radius - inset),
+                  )
+                : slot.cover(size - 2 * inset, radius - inset),
           ),
         ),
       ),
