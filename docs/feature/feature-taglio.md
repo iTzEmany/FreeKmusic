@@ -3,12 +3,12 @@
 Per ogni brano si possono fissare un punto d'inizio e uno di fine; la riproduzione salta quello che sta prima e dopo, senza toccare il file audio (i due punti stanno nel database).
 Per chi: l'utente e i suoi amici con brani presi da YouTube che hanno intro o code lunghe. Perché ora: richiesta di un amico; serve anche sapere cosa succede ai backup fatti prima.
 
-Kickoff del 2026-12-15. Decisioni: D-1062…D-1073 in `docs/decisioni.md`.
+Stato: **fatta** (fasi 240 #377, 241 #380, 242 #379, chiuse il 2026-12-18; correzioni sul tablet vero: foglio sopra la barra di navigazione, «Ascolta intero» che si riarma). Kickoff del 2026-12-15. Decisioni: D-1062…D-1073 in `docs/decisioni.md`.
 Codice di partenza: `Tracks` (`lib/data/db/tables/library.dart`, schema 29 in `app_database.dart`), `just_audio_backend.dart` (`setFilePath`, `loadUri`, finestra gapless `setNext`),
 `track_loader.dart` (`startAt`), `stream_loader.dart`, `crossfade_engine.dart`, `listen_tracker.dart`, `media_session_publisher.dart` (durata del `MediaItem`),
 backup `lib/data/backup/user_data.dart` e `restore_service.dart`, sync `lib/data/sync/track_meta.dart`, Jam `lib/services/jam/jam_models.dart`,
 UI `track_edit_dialog.dart`, `track_details_sheet.dart`, `seek_bar.dart`.
-Fasi: vedi la colonna «Fase» (file in `docs/fasi/`).
+Fasi (colonna «Fase»): [240](../storico/fasi/fase-240-taglio-riproduzione.md), [241](../storico/fasi/fase-241-taglio-editor.md), [242](../storico/fasi/fase-242-taglio-backup-sync-jam.md).
 
 ## Requisiti
 Priorità: **I** indispensabile · **U** utile · **R** rimandabile. Tutto vale su Android, Linux e Windows.

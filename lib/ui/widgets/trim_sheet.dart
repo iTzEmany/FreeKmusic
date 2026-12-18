@@ -116,7 +116,9 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
     final shown = err == null ? _saveError : _errorText(l, err);
     final played = formatDuration(math.max(0, _end - _start));
     final canListen = widget.track.kind != kStreamKind && !widget.track.missing;
-    return SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(CcDims.gap16, CcDims.gap8, CcDims.gap16, CcDims.gap16 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -204,7 +206,7 @@ class _TrimSheetState extends ConsumerState<TrimSheet> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _previewButton(String label, VoidCallback onTap) => FilledButton.tonalIcon(

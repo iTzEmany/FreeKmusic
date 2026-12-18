@@ -39,6 +39,15 @@ Future<Track> _row(WidgetTester tester, Harness h) async => (await tester.runAsy
 Finder _handle(String label) => find.bySemanticsLabel(label);
 
 void main() {
+  testWidgets('keeps the bottom row above the system navigation bar', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 83);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 83);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await _open(tester);
+    expect(tester.getBottomLeft(find.text('Salva')).dy, lessThanOrEqualTo(1200 - 83));
+  });
+
   testWidgets('keys 1 s and Shift 10 s move the start; save stores 0:35', (tester) async {
     final h = await _open(tester);
     await tester.tap(find.byType(TrimHandle).first);

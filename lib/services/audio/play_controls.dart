@@ -65,8 +65,9 @@ class PlayControls {
   final void Function() showPaused;
 
   /// A track chosen by the user starts a new series of failures.
-  Future<void> loadChosen() {
+  Future<void> loadChosen({bool full = false}) {
     failures.resetErrors();
+    queue.fullId = full ? queue.currentId : null; // «Ascolta intero» lasts for this one request
     return loader.loadCurrent(play: true);
   }
 
@@ -274,15 +275,12 @@ class PlayControls {
     await loadChosen();
   }
 
-  Future<void> skipToQueueItem(int index) async {
+  Future<void> skipToQueueItem(int index, {bool full = false}) async {
     queue.jumpTo(index);
     // The block moved behind the new current entry: lists must see the new order.
     queueChanged();
-    await loadChosen();
+    await loadChosen(full: full);
   }
 
-  Future<void> skipToQueueItemFull(int index) {
-    if (index >= 0 && index < queue.items.length) queue.fullId = queue.items[index];
-    return skipToQueueItem(index);
-  }
+  Future<void> skipToQueueItemFull(int index) => skipToQueueItem(index, full: true);
 }
