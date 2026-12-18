@@ -41,22 +41,21 @@ class MergedArtistTile extends StatelessWidget {
         l.mergedOnDate(DateFormat.yMMMd(locale).format(DateTime.fromMillisecondsSinceEpoch(mergedAt!))),
       if (profile?.followed ?? false) l.followingAction,
     ];
-    return Semantics(
-      container: true,
-      label: [name, ...parts].join(', '),
-      child: ExcludeSemantics(
-        child: ListTile(
+    // One label for the row (title); picture and subtitle are left out so the tap and «Separa» stay reachable.
+    return ListTile(
           minTileHeight: 56,
-          leading: NetThumbnail(
+          leading: ExcludeSemantics(child: NetThumbnail(
             url: thumbAt(context, profile?.thumbUrl, 40),
             width: 40,
             height: 40,
             icon: Icons.person_rounded,
             circle: true,
             placeholderChild: Text(artistMonogram(name), style: Theme.of(context).textTheme.titleSmall),
-          ),
-          title: Text(name),
-          subtitle: parts.isEmpty ? null : Wrap(spacing: CcDims.gap8, children: [for (final p in parts) Text(p)]),
+          )),
+          title: Text(name, semanticsLabel: [name, ...parts].join(', ')),
+          subtitle: parts.isEmpty
+              ? null
+              : ExcludeSemantics(child: Wrap(spacing: CcDims.gap8, children: [for (final p in parts) Text(p)])),
           onTap: onTap,
           trailing: onSeparate == null
               ? null
@@ -66,8 +65,6 @@ class MergedArtistTile extends StatelessWidget {
                   onPressed: onSeparate,
                   child: Text(l.artistSeparate),
                 ),
-        ),
-      ),
     );
   }
 }

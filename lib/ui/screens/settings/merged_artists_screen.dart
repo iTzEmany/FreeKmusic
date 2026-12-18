@@ -49,7 +49,7 @@ class MergedArtistsScreen extends ConsumerWidget {
       return main == null ? l.artistUnknownProfile : l.artistOtherProfileOf(main);
     }
     void open(String id) =>
-        ShellNav.open<void>(context, ArtistPageScreen(artist: YtmArtistRef(id: id, name: name(id))));
+        ShellNav.open<void>(context, ArtistPageScreen(artist: YtmArtistRef(id: id, name: names[id] ?? names[mainOf[id]] ?? '')));
     final ops = ref.read(artistMergeOpsProvider);
     final theme = Theme.of(context).textTheme;
     Widget header(String text) => SectionHeader(text);

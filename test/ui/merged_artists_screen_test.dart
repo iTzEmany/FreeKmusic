@@ -11,6 +11,7 @@ import 'package:codecore/data/repositories/artist_alias_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/screens/settings/merged_artists_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -94,6 +95,17 @@ void main() {
   testWidgets('nothing merged: a clear empty state', (tester) async {
     final (h, _) = await open(tester, data: false);
     expect(find.text('Nessun artista unito.'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a row keeps its tap action and a «Separa» button for TalkBack', (tester) async {
+    final (h, _) = await open(tester);
+    final handle = tester.ensureSemantics();
+    final row = tester.getSemantics(find.descendant(of: find.byKey(const ValueKey('group-row-UCb')), matching: find.byType(Text)).first);
+    expect(row.label, contains('Profilo sconosciuto'));
+    expect(find.bySemanticsLabel('Separa'), findsWidgets);
+    expect(tester.getSemantics(find.byKey(const ValueKey('group-row-UCb'))).getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
     await h.dispose(tester);
   });
 
