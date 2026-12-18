@@ -15,6 +15,7 @@ import '../../../providers/player_streams.dart' show PlayContext, playContextPro
 import '../../../providers/resume_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/broken_ring_painter.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/marquee_text.dart';
 import '../../../core/text/format_utils.dart';
@@ -227,7 +228,7 @@ class ResumeList extends ConsumerWidget {
       child: _SlotButton(
         slot: s,
         size: _itemSize,
-        radius: s.radio ? _itemSize / 2 : CcDims.rList,
+        radius: _itemSize / 2,
         named: true,
       ),
     );
@@ -237,19 +238,23 @@ class ResumeList extends ConsumerWidget {
     alignment: Alignment.center,
     children: [
       if (s.progress != null && s.progress! > 0)
-        SizedBox(
-          width: _coreSize + 8,
-          height: _coreSize + 8,
-          child: CircularProgressIndicator(
-            value: s.progress,
-            strokeWidth: 3,
-            backgroundColor: context.cc.surface3,
+        ExcludeSemantics(
+          child: SizedBox(
+            width: _coreSize + 8,
+            height: _coreSize + 8,
+            // The ring empties as the item is played; the text keeps the figure.
+            child: CustomPaint(
+              painter: BrokenRingPainter(
+                progress: 1 - s.progress!.clamp(0.0, 1.0),
+                color: context.cc.accent,
+              ),
+            ),
           ),
         ),
       _SlotButton(
         slot: s,
         size: _coreSize,
-        radius: s.radio ? _coreSize / 2 : CcDims.rCard,
+        radius: _coreSize / 2,
         lead: lead,
       ),
     ],

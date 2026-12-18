@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../../services/jam/jam_models.dart' show JamAddResult;
 import '../theme/tokens.dart';
+import 'broken_ring_painter.dart';
 
 /// The one snackbar: replaces the current one and the queue, fixed duration.
 /// [persist] keeps an action snackbar longer ([CcTiming.msgLong]); none stays forever (D-541). Safe after an `await` (does nothing if [context] is gone).
@@ -100,7 +99,7 @@ class CcSnackContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.cc.accent;
     final ring = MediaQuery.disableAnimationsOf(context)
-        ? CustomPaint(painter: _RingPainter(1, color))
+        ? CustomPaint(painter: BrokenRingPainter(progress: 1, color: color))
         : TweenAnimationBuilder<double>(
             tween: Tween(begin: 1, end: 0),
             duration: duration + _snackEnter,
@@ -109,7 +108,7 @@ class CcSnackContent extends StatelessWidget {
                   (duration + _snackEnter).inMilliseconds,
               1,
             ),
-            builder: (_, t, _) => CustomPaint(painter: _RingPainter(t, color)),
+            builder: (_, t, _) => CustomPaint(painter: BrokenRingPainter(progress: t, color: color)),
           );
     return Row(
       children: [
@@ -126,44 +125,4 @@ class CcSnackContent extends StatelessWidget {
       ],
     );
   }
-}
-
-/// [left] (1 → 0) is the part of the ring still to go; it ends at the top, the dot sits at its start.
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.left, this.color);
-  final double left;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 2.0;
-    final c = size.center(Offset.zero);
-    final r = (size.width - 3) / 2;
-    final start = -math.pi / 2 + 2 * math.pi * (1 - left);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: r),
-      start,
-      2 * math.pi * left,
-      false,
-      paint,
-    );
-    if (left > 0) {
-      // The dot trails the ring's moving end on the emptied part, with a clear gap (D-541).
-      const dotR = 2.5, gap = 2.0;
-      final a = start - (stroke / 2 + gap + dotR) / r;
-      canvas.drawCircle(
-        c + Offset(math.cos(a), math.sin(a)) * r,
-        dotR,
-        paint..style = PaintingStyle.fill,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter o) => o.left != left || o.color != color;
 }
