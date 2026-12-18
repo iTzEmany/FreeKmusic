@@ -269,7 +269,7 @@ unawaited lib/services/library/download_tagger.dart 4
 unawaited lib/services/offline/offline_runner.dart 1
 unawaited lib/services/online/enrich/enrich_runner.dart 1
 unawaited lib/services/online/enrich/quiet_enricher.dart 1
-unawaited lib/services/online/search/smart_search.dart 7
+unawaited lib/services/online/search/smart_search.dart 6
 unawaited lib/services/online/ytdlp/android_yt_dlp_service.dart 3
 unawaited lib/services/online/ytdlp/download_queue.dart 2
 unawaited lib/services/perf/perf_probe.dart 2
