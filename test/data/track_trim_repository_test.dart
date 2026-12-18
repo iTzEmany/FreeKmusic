@@ -52,7 +52,7 @@ void main() {
   test('refuses an episode and an unknown id', () async {
     final id = await add('/e.mp3', kind: kEpisodeKind);
     expect(await repo.setTrim(id, 10000, 20000), TrimError.episode);
-    expect(await repo.setTrim(999, 10000, 20000), TrimError.episode);
+    expect(await repo.setTrim(999, 10000, 20000), TrimError.notFound);
     expect((await get(id)).trimStartMs, isNull);
   });
 
@@ -66,5 +66,20 @@ void main() {
     expect((ta.trimStartMs, ta.trimEndMs, ta.trimUpdatedAt), (null, null, 888));
     expect((await get(b)).trimUpdatedAt, isNull);
     expect(playedDurationMs(ta), 240000);
+  });
+
+  test('a no-op trim is stored as null; null/null clears even a file under 5 s', () async {
+    final id = await add('/a.mp3');
+    expect(await repo.setTrim(id, 0, 240000), isNull);
+    var t = await get(id);
+    expect((t.trimStartMs, t.trimEndMs), (null, null));
+    expect(await repo.setTrim(id, 0, 100000), isNull);
+    t = await get(id);
+    expect((t.trimStartMs, t.trimEndMs), (null, 100000));
+    expect(await repo.setTrim(id, 20000, 240000), isNull);
+    t = await get(id);
+    expect((t.trimStartMs, t.trimEndMs), (20000, null));
+    final short = await add('/s.mp3', duration: 3000);
+    expect(await repo.setTrim(short, null, null), isNull);
   });
 }

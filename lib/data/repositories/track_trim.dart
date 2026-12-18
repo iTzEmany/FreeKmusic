@@ -4,7 +4,7 @@ import '../db/app_database.dart';
 const kMinPlayedMs = 5000;
 
 /// Why a trim was refused (R-384); null from [checkTrim] = accepted.
-enum TrimError { negative, pastEnd, tooShort, episode }
+enum TrimError { negative, pastEnd, tooShort, episode, notFound }
 
 /// Length of the part that plays (D-1064): the trimmed window, or the whole file when there is no trim.
 int playedDurationMs(Track t) {

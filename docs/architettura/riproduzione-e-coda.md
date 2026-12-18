@@ -280,7 +280,7 @@ Costruito come descritto sotto; R-337 (download ad app chiusa) resta «Dopo v1»
 
 **Punti di prova.** `offline_plan` puro (tetto 100 MB, liste da 150 MB, spazio sotto il margine); `OfflineStore` su cartella temporanea con **file sentinella** fuori da `offline/` e un file in libreria della stessa chiave; `NetworkProbe` con canale finto (a consumo → fermo, Wi-Fi → ripresa); `StreamPreparer` con Offline finto (rete spenta → file Offline); `ResumeOnConnect` con canale Bluetooth finto, stato di riproduzione e Jam finti; ricevitore Kotlin provato con adb (nessun test strumentale).
 
-## «Taglio inizio e fine» (kickoff del 15/12) — da costruire
+## «Taglio inizio e fine» (kickoff del 15/12) — costruito, fase 240
 
 Requisiti R-381…R-402 in [`feature/feature-taglio.md`](../feature/feature-taglio.md); aspetto: `docs/mockups/taglio/a-foglio.html`. Il file audio non si tocca mai: i punti stanno nel DB e li applica il lettore.
 
@@ -292,9 +292,8 @@ Requisiti R-381…R-402 in [`feature/feature-taglio.md`](../feature/feature-tagl
 - **Dissolvenza del taglio (0,5 s)**: riusa `RampTicker` e `Side.factor/apply` di `crossfade_engine.dart`; rampa in entrata se c'è l'inizio, in uscita a `durata − 0,5 s` se c'è la fine; mai quando la dissolvenza incrociata è attiva; il fattore torna a 1 a ogni cambio di brano, pausa, seek o stop (il volume non resta mai basso).
 - **«Ascolta intero»**: flag transitorio sull'elemento della coda (non nel DB, non nella coda salvata): quel caricamento usa `Clip` nullo.
 - **Anteprima dell'editor**: un `AudioBackend` a parte, creato dall'editor e chiuso alla chiusura, non registrato in `audio_service`, senza `ListenTracker` né cronologia; il lettore principale va in pausa all'apertura dell'anteprima e resta dov'era.
-- **desktop**: `bufferedPosition` di `just_audio_media_kit` non sottrae l'inizio (`mediakit_player.dart:113,217`): il backend lo corregge prima di esporlo.
 
-**File sostituito.** Una sola funzione (`TrimPolicy.onDurationChanged(old, new)`) chiamata da `BetterVersionService.replace` (e dal suo annullamento) e dall'aggiornamento della scansione quando `durationMs` cambia: oltre 2 s di differenza → punti a null, `trimUpdatedAt` aggiornato, avviso; entro 2 s restano.
+**File sostituito.** Una sola funzione (`TrimPolicy.onDurationChanged(old, new)`) chiamata da `BetterVersionService.replace`, da `AppTrash.restore` (il cestino salva i punti in `meta.json` e li rimette con la riga, in una transazione; una voce vecchia senza chiavi passa dalla funzione) e dall'aggiornamento della scansione (`upsertBatch`, senza avviso) quando `durationMs` cambia; l'annullamento di `replace` rimette le tre colonne. Oltre 2 s di differenza → punti a null, `trimUpdatedAt` aggiornato, avviso (`ReplaceResult.trimDropped`); entro 2 s restano, ma si tolgono anche se non stanno più nel file (fine oltre la nuova durata o parte suonata sotto 5 s). Durata 0 (sconosciuta), vecchia o nuova, non toglie mai i punti per la differenza. «Scarica» di un brano in streaming (`mergeStreamRow`) porta i punti sulla riga del file se questa non ne ha; `rekeyStream` (altro video) li toglie. `setTrim` salva `null` per i punti che non cambiano nulla (inizio 0, fine = durata); id sconosciuto → `TrimError.notFound`.
 
 **Dove viaggia.** Backup: campo `trim` (`{startMs, endMs, updatedAt}`, omesso se assente) in `TrackUserData` (`user_data.dart`), scritto da `collectUserData` (`backup_queries.dart`) e unito da `mergeUserData` (`backup_merge.dart`): vince il `updatedAt` più recente; chiave assente = nulla da fare (backup vecchi), chiave ignota per le app vecchie (`fromJson` legge per chiave). `kBackupFormat` non cambia. Sync: stesso schema dei cuori (`playlist_sync_repository.dart`, `favoritedAt`): vince `trimUpdatedAt` più recente, rimozione compresa. Jam: `JamItem` riceve `trimStartMs`/`trimEndMs` (omessi se assenti); l'ospite costruisce il clip anche per `JamSource.remote`.
 

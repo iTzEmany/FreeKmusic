@@ -140,7 +140,7 @@ class TrackRepository {
         (t) => nocase(t.title),
       ],
       SortOption.addedAt => [(t) => OrderingTerm.desc(t.addedAt)],
-      SortOption.duration => [(t) => OrderingTerm.desc(t.durationMs)],
+      SortOption.duration => [(t) => OrderingTerm.desc(CustomExpression<int>(playedDurationSql()))],
       SortOption.defaultOrder => [
         (t) => OrderingTerm.asc(t.albumKey),
         (t) => OrderingTerm.asc(t.discNumber),

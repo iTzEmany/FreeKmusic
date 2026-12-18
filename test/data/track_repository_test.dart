@@ -1045,6 +1045,50 @@ void main() {
       expect(await streamRows.ingestStream(r(), at: 100, save: false), isNull);
     });
   });
+
+  Future<Track?> tracksOrNull(int id) => (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<int> putRow(String path, int duration, {int kind = 0, int? start, int? end}) => db.into(db.tracks).insert(TracksCompanion.insert(
+      path: path, title: path, albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
+      kind: kind == 0 ? const Value.absent() : Value(kind), durationMs: Value(duration),
+      trimStartMs: Value(start), trimEndMs: Value(end), trimUpdatedAt: Value(start == null && end == null ? null : 9)));
+  Future<Track> rowOf(int id) => (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingle();
+
+  test('watchTracks by duration sorts by the played part, not the file length (D-1064)', () async {
+    await putRow('/long.mp3', 240000);
+    await putRow('/cut.mp3', 240000, start: 0, end: 15000);
+    await putRow('/mid.mp3', 100000);
+    expect([for (final t in await repo.watchTracks(sort: SortOption.duration).first) t.path], ['/long.mp3', '/mid.mp3', '/cut.mp3']);
+  });
+
+  test('mergeStreamRow carries the shadow trim to a file row that has none; the file own trim wins', () async {
+    final shadow = await putRow('stream:youtube:v1', 240000, kind: 2, start: 10000, end: 200000);
+    final file = await putRow('/a.mp3', 241000);
+    await streamRows.mergeStreamRow('youtube:v1', file);
+    var t = await rowOf(file);
+    expect((t.trimStartMs, t.trimEndMs, t.trimUpdatedAt), (10000, 200000, 9));
+    expect(await tracksOrNull(shadow), isNull);
+
+    await putRow('stream:youtube:v2', 240000, kind: 2, start: 30000, end: 90000);
+    final own = await putRow('/b.mp3', 240000, start: 5000, end: 100000);
+    await streamRows.mergeStreamRow('youtube:v2', own);
+    t = await rowOf(own);
+    expect((t.trimStartMs, t.trimEndMs), (5000, 100000));
+  });
+
+  test('mergeStreamRow does not carry a trim to a file of another length', () async {
+    await putRow('stream:youtube:v3', 240000, kind: 2, start: 10000, end: 200000);
+    final file = await putRow('/c.mp3', 250000);
+    await streamRows.mergeStreamRow('youtube:v3', file);
+    expect((await rowOf(file)).trimStartMs, isNull);
+  });
+
+  test('rekeyStream drops the trim: another video would be cut in the wrong place', () async {
+    final id = await putRow('stream:youtube:old1', 240000, kind: 2, start: 10000, end: 200000);
+    expect(await streamRows.rekeyStream(id, 'youtube:new1'), isTrue);
+    final t = await rowOf(id);
+    expect((t.path, t.trimStartMs, t.trimEndMs), ('stream:youtube:new1', null, null));
+  });
 }
 
 class _FlakyRepo extends TrackRepository {

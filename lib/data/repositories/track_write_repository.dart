@@ -317,9 +317,15 @@ class TrackWriteRepository {
   /// Episodes (kind 1) are refused (R-384); both null clears the trim.
   Future<TrimError?> setTrim(int id, int? start, int? end) async {
     final t = await (_db.select(_db.tracks)..where((r) => r.id.equals(id))).getSingleOrNull();
-    if (t == null || t.kind == kEpisodeKind) return TrimError.episode;
-    final err = checkTrim(start, end, t.durationMs);
-    if (err != null) return err;
+    if (t == null) return TrimError.notFound;
+    if (t.kind == kEpisodeKind) return TrimError.episode;
+    // A point that changes nothing is no trim: 0 start and an end at the file end are stored as null.
+    if (start == 0) start = null;
+    if (end != null && end == t.durationMs) end = null;
+    if (start != null || end != null) {
+      final err = checkTrim(start, end, t.durationMs);
+      if (err != null) return err;
+    }
     await (_db.update(_db.tracks)..where((r) => r.id.equals(id))).write(
       TracksCompanion(trimStartMs: Value(start), trimEndMs: Value(end), trimUpdatedAt: Value(nowMs())),
     );

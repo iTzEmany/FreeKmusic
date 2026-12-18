@@ -168,6 +168,8 @@ class AppTrash {
         'sampleRateHz': t.sampleRateHz,
         'bitDepth': t.bitDepth,
         'channels': t.channels,
+        'trimStartMs': t.trimStartMs,
+        'trimEndMs': t.trimEndMs,
       };
       await File(p.join(dir, 'meta.json')).writeAsString(jsonEncode(meta), flush: true);
       return _parse(dir, meta)!;
@@ -261,6 +263,10 @@ class AppTrash {
         if (!await dropNew()) return const ReplaceResult.error(ReplaceCause.deleteRefused);
         await part.rename(dest);
       }
+      var trimDropped = false;
+      await db.transaction(() async {
+      // The old file comes back with the points it had (an entry from before the trim has no keys: the policy decides).
+      final hasTrimMeta = m.containsKey('trimStartMs');
       await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(
         TracksCompanion(
           path: Value(dest),
@@ -273,12 +279,21 @@ class AppTrash {
           sampleRateHz: Value(m['sampleRateHz'] as int?),
           bitDepth: Value(m['bitDepth'] as int?),
           channels: Value(m['channels'] as int?),
+          trimStartMs: hasTrimMeta ? Value(m['trimStartMs'] as int?) : const Value.absent(),
+          trimEndMs: hasTrimMeta ? Value(m['trimEndMs'] as int?) : const Value.absent(),
+          trimUpdatedAt: hasTrimMeta && (row.trimStartMs != null || row.trimEndMs != null || m['trimStartMs'] != null || m['trimEndMs'] != null)
+              ? Value(nowMs())
+              : const Value.absent(),
         ),
       );
-      final drop = TrimPolicy.onDurationChanged(row, m['durationMs'] as int? ?? row.durationMs, nowMs());
-      if (drop != null) await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(drop);
+      if (!hasTrimMeta) {
+        final drop = TrimPolicy.onDurationChanged(row, m['durationMs'] as int? ?? row.durationMs, nowMs());
+        if (drop != null) await (db.update(db.tracks)..where((t) => t.id.equals(e.trackId))).write(drop);
+        trimDropped = drop != null;
+      }
+      });
       await remove(e);
-      return ReplaceResult.ok(trimDropped: drop != null);
+      return ReplaceResult.ok(trimDropped: trimDropped);
     } on Object catch (err, st) {
       AppLog.w('trash restore failed', err, st);
       return ReplaceResult.error(ReplaceCause.io, '$err');
