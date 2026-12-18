@@ -5114,5 +5114,17 @@
       }
     }
   },
-  "artistUnknownProfile": "Unbekanntes Profil"
+  "artistUnknownProfile": "Unbekanntes Profil",
+  "smartPreviewTitle": "Vorschau",
+  "smartPreviewMatches": "Entspricht: {cards}",
+  "@smartPreviewMatches": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPreviewEmpty": "Keine Titel entsprechen den Regeln.",
+  "smartPreviewError": "Vorschau nicht verfügbar. Prüfe die Regeln.",
+  "smartPreviewLoading": "Vorschau wird geladen"
 }

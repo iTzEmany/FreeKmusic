@@ -15464,6 +15464,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Profilo sconosciuto'**
   String get artistUnknownProfile;
+
+  /// No description provided for @smartPreviewTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima'**
+  String get smartPreviewTitle;
+
+  /// No description provided for @smartPreviewMatches.
+  ///
+  /// In it, this message translates to:
+  /// **'Corrisponde a: {cards}'**
+  String smartPreviewMatches(String cards);
+
+  /// No description provided for @smartPreviewEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano corrisponde alle regole.'**
+  String get smartPreviewEmpty;
+
+  /// No description provided for @smartPreviewError.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima non disponibile. Controlla le regole.'**
+  String get smartPreviewError;
+
+  /// No description provided for @smartPreviewLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'Caricamento dell’anteprima'**
+  String get smartPreviewLoading;
 }
 
 class _AppLocalizationsDelegate

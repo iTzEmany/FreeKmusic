@@ -10034,4 +10034,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get artistUnknownProfile => 'Unknown profile';
+
+  @override
+  String get smartPreviewTitle => 'Preview';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Matches: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'No tracks match the rules.';
+
+  @override
+  String get smartPreviewError => 'Preview unavailable. Check the rules.';
+
+  @override
+  String get smartPreviewLoading => 'Loading the preview';
 }

@@ -10115,4 +10115,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get artistUnknownProfile => 'Unbekanntes Profil';
+
+  @override
+  String get smartPreviewTitle => 'Vorschau';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Entspricht: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'Keine Titel entsprechen den Regeln.';
+
+  @override
+  String get smartPreviewError => 'Vorschau nicht verfügbar. Prüfe die Regeln.';
+
+  @override
+  String get smartPreviewLoading => 'Vorschau wird geladen';
 }

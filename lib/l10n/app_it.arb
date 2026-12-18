@@ -5816,5 +5816,17 @@
       }
     }
   },
-  "artistUnknownProfile": "Profilo sconosciuto"
+  "artistUnknownProfile": "Profilo sconosciuto",
+  "smartPreviewTitle": "Anteprima",
+  "smartPreviewMatches": "Corrisponde a: {cards}",
+  "@smartPreviewMatches": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPreviewEmpty": "Nessun brano corrisponde alle regole.",
+  "smartPreviewError": "Anteprima non disponibile. Controlla le regole.",
+  "smartPreviewLoading": "Caricamento dell’anteprima"
 }

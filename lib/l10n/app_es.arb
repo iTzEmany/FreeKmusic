@@ -5114,5 +5114,17 @@
       }
     }
   },
-  "artistUnknownProfile": "Perfil desconocido"
+  "artistUnknownProfile": "Perfil desconocido",
+  "smartPreviewTitle": "Vista previa",
+  "smartPreviewMatches": "Coincide con: {cards}",
+  "@smartPreviewMatches": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPreviewEmpty": "Ninguna canción cumple las reglas.",
+  "smartPreviewError": "Vista previa no disponible. Revisa las reglas.",
+  "smartPreviewLoading": "Cargando la vista previa"
 }

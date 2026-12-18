@@ -5283,5 +5283,17 @@
       }
     }
   },
-  "artistUnknownProfile": "Perfil desconhecido"
+  "artistUnknownProfile": "Perfil desconhecido",
+  "smartPreviewTitle": "Pré-visualização",
+  "smartPreviewMatches": "Corresponde a: {cards}",
+  "@smartPreviewMatches": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPreviewEmpty": "Nenhuma faixa corresponde às regras.",
+  "smartPreviewError": "Pré-visualização indisponível. Verifique as regras.",
+  "smartPreviewLoading": "A carregar a pré-visualização"
 }

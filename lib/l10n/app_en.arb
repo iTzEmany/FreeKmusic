@@ -5115,5 +5115,17 @@
       }
     }
   },
-  "artistUnknownProfile": "Unknown profile"
+  "artistUnknownProfile": "Unknown profile",
+  "smartPreviewTitle": "Preview",
+  "smartPreviewMatches": "Matches: {cards}",
+  "@smartPreviewMatches": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPreviewEmpty": "No tracks match the rules.",
+  "smartPreviewError": "Preview unavailable. Check the rules.",
+  "smartPreviewLoading": "Loading the preview"
 }
