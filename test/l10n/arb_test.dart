@@ -8,6 +8,8 @@ const _langs = ['en', 'de', 'es', 'fr', 'pt'];
 /// Strings that may read the same as the Italian: names, formats, units and
 /// words that are the same in the other languages.
 const _sameAsItalian = {
+  'highlightsTopSemantics', // «{rank}, {title}, {artist}, {plays}», same in every language
+  'highlightsArtistSemantics', // «{name}, {plays}», same in every language
   'moveIssueLine', // «{name}: {reason}», all but fr
   'offlineSection', // «Offline» in every language
   'offlineRowTitle', // «Offline: {size}», en/de/es/pt

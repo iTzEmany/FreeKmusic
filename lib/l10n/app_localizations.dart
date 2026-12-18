@@ -15333,6 +15333,53 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Rigenera'**
   String get daylistRegenerate;
+
+  /// No description provided for @highlightsDeltaMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{time} in più del mese scorso'**
+  String highlightsDeltaMore(String time);
+
+  /// No description provided for @highlightsDeltaLess.
+  ///
+  /// In it, this message translates to:
+  /// **'{time} in meno del mese scorso'**
+  String highlightsDeltaLess(String time);
+
+  /// No description provided for @highlightsMonthSemantics.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo mese hai ascoltato {time}'**
+  String highlightsMonthSemantics(String time);
+
+  /// No description provided for @highlightsMonthSemanticsDelta.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo mese hai ascoltato {time}, {delta}'**
+  String highlightsMonthSemanticsDelta(String time, String delta);
+
+  /// No description provided for @highlightsTopSemantics.
+  ///
+  /// In it, this message translates to:
+  /// **'{rank}, {title}, {artist}, {plays}'**
+  String highlightsTopSemantics(
+    int rank,
+    String title,
+    String artist,
+    String plays,
+  );
+
+  /// No description provided for @highlightsArtistsMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Artisti del mese'**
+  String get highlightsArtistsMonth;
+
+  /// No description provided for @highlightsArtistSemantics.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}, {plays}'**
+  String highlightsArtistSemantics(String name, String plays);
 }
 
 class _AppLocalizationsDelegate

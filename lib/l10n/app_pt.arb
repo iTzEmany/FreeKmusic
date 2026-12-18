@@ -5156,5 +5156,69 @@
   },
   "daylistSavedOpen": "Abrir",
   "daylistSaveFailed": "Não foi possível salvar a playlist. Tente novamente.",
-  "daylistRegenerate": "Regenerar"
+  "daylistRegenerate": "Regenerar",
+  "highlightsDeltaMore": "mais {time} do que no mês passado",
+  "@highlightsDeltaMore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsDeltaLess": "menos {time} do que no mês passado",
+  "@highlightsDeltaLess": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsMonthSemantics": "Este mês ouviu {time}",
+  "@highlightsMonthSemantics": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsMonthSemanticsDelta": "Este mês ouviu {time}, {delta}",
+  "@highlightsMonthSemanticsDelta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsTopSemantics": "{rank}, {title}, {artist}, {plays}",
+  "@highlightsTopSemantics": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "artist": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsArtistsMonth": "Artistas do mês",
+  "highlightsArtistSemantics": "{name}, {plays}",
+  "@highlightsArtistSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      }
+    }
+  }
 }
