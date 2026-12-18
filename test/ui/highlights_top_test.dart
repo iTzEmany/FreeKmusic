@@ -5,12 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
-
-Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150))); // fixed wait: drift streams emit on real time
-  await tester.pump(const Duration(milliseconds: 300));
-  await tester.pump(const Duration(milliseconds: 300));
-}
+import '../support/wait_until.dart';
 
 void main() {
   testWidgets('ranked rows: position, listens, label and tap plays that row', (tester) async {
@@ -26,7 +21,7 @@ void main() {
       }
     });
     await h.pump(tester, const HighlightsTop());
-    await _settle(tester);
+    await pumpUntil(tester, () => find.text('14 ascolti').evaluate().isNotEmpty);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('14 ascolti'), findsOneWidget);
     expect(find.text('1 ascolto'), findsOneWidget);
@@ -36,7 +31,7 @@ void main() {
         .firstWhere((t) => t.title == 'Song 1')
         .id;
     await tester.tap(find.text('Song 1'));
-    await _settle(tester);
+    await pumpUntil(tester, () => h.handler.queueIds.isNotEmpty);
     expect(h.handler.queueIds[h.handler.currentIndex], song1);
     await h.dispose(tester);
     handle.dispose();

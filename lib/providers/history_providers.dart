@@ -26,7 +26,7 @@ final periodStatsProvider = StreamProvider.autoDispose
 
 /// How many listens this month so far (the Home card needs ten).
 final monthPlaysProvider = StreamProvider.autoDispose<int>((ref) {
-  final now = DateTime.now();
+  final now = DateTime.fromMillisecondsSinceEpoch(nowMs());
   return ref
       .watch(statsQueriesProvider)
       .watchPlaysIn(StatsPeriod.month(now.year, now.month));

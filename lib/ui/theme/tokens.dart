@@ -44,6 +44,8 @@ abstract final class CcDims {
   static const gap18 = 18.0;
   static const gap20 = 20.0;
   static const gap48 = 48.0;
+  static const highlightBars = 56.0; // day bars of the Home month
+  static const highlightFace = 64.0; // artist faces of the Home highlights
 
   /// Space between two blocks (24 dp phone, 32 px desktop); each block puts
   /// half of it above and half below, so the gap is the same on both sides.

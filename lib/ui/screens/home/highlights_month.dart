@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/clock.dart';
 import '../../../data/repositories/stats_queries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/history_providers.dart';
@@ -12,8 +13,8 @@ import '../stats/stats_screen.dart';
 import 'home_row.dart';
 
 /// The month so far, once there are ten listens; null while it is not worth showing.
-PeriodStats? _monthStats(WidgetRef ref) {
-  final today = DateTime.now();
+PeriodStats? monthStats(WidgetRef ref) {
+  final today = DateTime.fromMillisecondsSinceEpoch(nowMs());
   if ((ref.watch(monthPlaysProvider).value ?? 0) < 10) return null;
   final s = ref
       .watch(periodStatsProvider((year: false, y: today.year, m: today.month)))
@@ -31,10 +32,10 @@ class HighlightsMonth extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final month = _monthStats(ref);
+    final month = monthStats(ref);
     if (month == null) return const SizedBox.shrink();
     final l = context.l10n;
-    final today = DateTime.now();
+    final today = DateTime.fromMillisecondsSinceEpoch(nowMs());
     final before = DateTime(today.year, today.month - 1);
     final prev = ref
         .watch(periodStatsProvider((year: false, y: before.year, m: before.month)))
@@ -74,14 +75,15 @@ class HighlightsMonth extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(time, style: theme.displaySmall),
-                  if (delta != null)
+                  // While last month loads the line keeps its space (no jump).
+                  if (delta != null || prev == null)
                     Padding(
                       padding: const EdgeInsets.only(top: CcDims.gap4),
-                      child: Text(delta, style: theme.bodyMedium),
+                      child: Text(delta ?? '\u00A0', style: theme.bodyMedium),
                     ),
                   const SizedBox(height: CcDims.gap12),
                   SizedBox(
-                    height: 56,
+                    height: CcDims.highlightBars,
                     width: double.infinity,
                     child: CustomPaint(
                       painter: DayBarsPainter(
@@ -108,19 +110,27 @@ class DayBarsPainter extends CustomPainter {
   final List<int> ms;
   final Color color, emptyColor;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (ms.isEmpty) return;
+  /// The bar rectangles, one per day; an empty day is a 2 dp stub.
+  List<Rect> bars(Size size) {
+    if (ms.isEmpty) return const [];
     final max = ms.reduce((a, b) => a > b ? a : b);
     const gap = 2.0;
     final w = (size.width - gap * (ms.length - 1)) / ms.length;
-    for (var i = 0; i < ms.length; i++) {
-      final h = ms[i] == 0 || max == 0 ? 2.0 : (ms[i] / max * size.height).clamp(4.0, size.height);
+    return [
+      for (var i = 0; i < ms.length; i++)
+        () {
+          final h = ms[i] == 0 || max == 0 ? 2.0 : ms[i] / max * size.height;
+          return Rect.fromLTWH(i * (w + gap), size.height - h, w, h);
+        }(),
+    ];
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rects = bars(size);
+    for (var i = 0; i < rects.length; i++) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(i * (w + gap), size.height - h, w, h),
-          const Radius.circular(CcDims.rBar),
-        ),
+        RRect.fromRectAndRadius(rects[i], const Radius.circular(CcDims.rBar)),
         Paint()..color = ms[i] == 0 ? emptyColor : color,
       );
     }
@@ -137,7 +147,7 @@ class HighlightsArtists extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final month = _monthStats(ref);
+    final month = monthStats(ref);
     if (month == null || month.topArtists.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
@@ -174,7 +184,7 @@ class HighlightsArtists extends ConsumerWidget {
                           children: [
                             ArtistAvatar(
                               name: a.name,
-                              size: 64,
+                              size: CcDims.highlightFace,
                               coverKey: a.coverKey,
                             ),
                             const SizedBox(height: CcDims.gap8),
