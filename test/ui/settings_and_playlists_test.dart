@@ -3,7 +3,6 @@ import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
-import 'package:codecore/providers/library_check_providers.dart' show LibraryCheckSection;
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:drift/drift.dart' show Value;
@@ -69,7 +68,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('settings has «Pulizia libreria»: duplicates open their screen, hidden tracks are counted',
+  testWidgets('settings has «Pulizia libreria»: one library check entry opens it, hidden tracks are counted',
       (tester) async {
     tester.view.physicalSize = const Size(500, 2400);
     tester.view.devicePixelRatio = 1;
@@ -82,12 +81,12 @@ void main() {
     expect(find.text('Pulizia libreria'), findsOneWidget);
     expect(find.text('Brani nascosti (1)'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Duplicati'));
-    await tester.tap(find.text('Duplicati'));
+    await tester.ensureVisible(find.text('Controllo libreria'));
+    await tester.tap(find.text('Controllo libreria'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(LibraryCheckScreen, skipOffstage: false), findsOneWidget);
-    expect(tester.widget<LibraryCheckScreen>(find.byType(LibraryCheckScreen, skipOffstage: false)).initialSection, LibraryCheckSection.duplicates);
+    expect(find.text('Duplicati'), findsNothing);
     await h.dispose(tester);
   });
 

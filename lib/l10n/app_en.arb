@@ -108,7 +108,6 @@
     }
   },
   "collectionNoTracks": "No tracks",
-  "missingTracksCount": "Missing tracks ({count})",
   "addedToFavorites": "Added to favorites",
   "removedFromFavorites": "Removed from favorites",
   "undo": "Undo",
@@ -185,7 +184,6 @@
   "appVersion": "Version {version}",
   "licenses": "Licenses",
   "aboutLicenseGpl": "License: GNU GPLv3",
-  "missingTracksTitle": "Missing tracks",
   "removeFromLibrary": "Remove from library",
   "ignore": "Ignore",
   "retry": "Retry",
@@ -1457,7 +1455,6 @@
   "tagNoneToRemove": "The chosen tracks have no tags.",
   "cleanupSection": "Library cleanup",
   "duplicatesTitle": "Duplicates",
-  "duplicatesTileHint": "The same track in several copies or qualities",
   "duplicatesExactBadge": "Identical",
   "duplicatesProbableBadge": "Probable",
   "duplicatesKeepLabel": "Keep",
@@ -2339,15 +2336,6 @@
   "memoryDatabaseHint": "The database with tracks and plays",
   "memoryTagBackupsHint": "Before every change to the files",
   "memoryTinyNote": "Data under 1 MB is not listed.",
-  "memoryDuplicateGroups": "{count, plural, one{1 group} other{{count} groups}}",
-  "@memoryDuplicateGroups": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "memoryTools": "Tools",
   "memoryUnavailable": "Not available",
   "ytmArtistWithAudience": "Artist, {audience}",
@@ -3448,7 +3436,6 @@
   "lyricsSavedPlain": "Lyrics saved, plain text",
   "lyricsDeleted": "Lyrics deleted",
   "lyricsSyncedKept": "The synced version is kept: turn it back on from the menu.",
-  "memoryOpenFolder": "open",
   "memoryOpenFolderLabel": "Open the folder {name} in the file manager. {path}",
   "@memoryOpenFolderLabel": {
     "placeholders": {
@@ -5347,6 +5334,14 @@
   "statsExcludedScreenTitle": "Excluded from statistics",
   "statsExcludedHelp": "These tracks do not count in listens, most played or total time. They stay in the library and play as usual.",
   "statsExcludedEmpty": "No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics.",
+  "lcheckEntryMeta": "{count, plural, one{1 track to check} other{{count} tracks to check}}",
+  "@lcheckEntryMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mergedProfilesCount": "{count, plural, one{1 profile} other{{count} profiles}}",
   "@mergedProfilesCount": {
     "placeholders": {
@@ -5412,5 +5407,18 @@
   "trimErrEpisode": "Episodes cannot be trimmed",
   "trimmedLabel": "trimmed",
   "listenWhole": "Listen to whole",
-  "trimDroppedNotice": "The file changed: the trim was removed."
+  "trimDroppedNotice": "The file changed: the trim was removed.",
+  "memoryFormatTitle": "{format} ({count, plural, one{1 track} other{{count} tracks}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryFormatUnknown": "Unknown format",
+  "memoryFormatEmpty": "No tracks in this format"
 }
