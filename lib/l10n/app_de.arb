@@ -108,7 +108,6 @@
     }
   },
   "collectionNoTracks": "Keine Titel",
-  "missingTracksCount": "Fehlende Titel ({count})",
   "addedToFavorites": "Zu Favoriten hinzugefügt",
   "removedFromFavorites": "Aus Favoriten entfernt",
   "undo": "Rückgängig",
@@ -185,7 +184,6 @@
   "appVersion": "Version {version}",
   "licenses": "Lizenzen",
   "aboutLicenseGpl": "Lizenz: GNU GPLv3",
-  "missingTracksTitle": "Fehlende Titel",
   "removeFromLibrary": "Aus Bibliothek entfernen",
   "ignore": "Ignorieren",
   "retry": "Erneut versuchen",
@@ -1457,7 +1455,6 @@
   "tagNoneToRemove": "Die gewählten Titel haben keine Labels.",
   "cleanupSection": "Mediathek aufräumen",
   "duplicatesTitle": "Duplikate",
-  "duplicatesTileHint": "Derselbe Titel in mehreren Kopien oder Qualitäten",
   "duplicatesExactBadge": "Identisch",
   "duplicatesProbableBadge": "Wahrscheinlich",
   "duplicatesKeepLabel": "Behalten",
@@ -2339,15 +2336,6 @@
   "memoryDatabaseHint": "Die Datenbank mit Titeln und Wiedergaben",
   "memoryTagBackupsHint": "Vor jeder Änderung an den Dateien",
   "memoryTinyNote": "Daten unter 1 MB werden nicht aufgelistet.",
-  "memoryDuplicateGroups": "{count, plural, one{1 Gruppe} other{{count} Gruppen}}",
-  "@memoryDuplicateGroups": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "memoryTools": "Werkzeuge",
   "memoryUnavailable": "Nicht verfügbar",
   "ytmArtistWithAudience": "Künstler, {audience}",
@@ -3448,7 +3436,6 @@
   "lyricsSavedPlain": "Songtext gespeichert, einfacher Text",
   "lyricsDeleted": "Songtext gelöscht",
   "lyricsSyncedKept": "Die synchronisierte Version bleibt gespeichert: Im Menü wieder einschalten.",
-  "memoryOpenFolder": "öffnen",
   "memoryOpenFolderLabel": "Ordner {name} im Dateimanager öffnen. {path}",
   "@memoryOpenFolderLabel": {
     "placeholders": {
@@ -5344,6 +5331,14 @@
   "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
   "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
   "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.",
+  "lcheckEntryMeta": "{count, plural, one{1 Titel zu prüfen} other{{count} Titel zu prüfen}}",
+  "@lcheckEntryMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mergedProfilesCount": "{count, plural, one{1 Profil} other{{count} Profile}}",
   "@mergedProfilesCount": {
     "placeholders": {
@@ -5382,5 +5377,18 @@
         "type": "int"
       }
     }
-  }
+  },
+  "memoryFormatTitle": "{format} ({count, plural, one{1 Titel} other{{count} Titel}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryFormatUnknown": "Unbekanntes Format",
+  "memoryFormatEmpty": "Keine Titel in diesem Format"
 }

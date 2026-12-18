@@ -170,6 +170,26 @@ void main() {
     expect(g.last.totals.trackCount, 2);
   });
 
+  test('tracks of a format match byFormat and follow the table', () async {
+    await add('a', 10, format: 'MP3');
+    await add('b', 20, format: 'mp3');
+    await add('c', 100, format: 'flac');
+    await add('gone', 5, format: 'mp3', missing: true);
+    await add('ep', 5, format: 'mp3', kind: 1);
+    final n = (await q.byFormat()).firstWhere((x) => x.name == 'mp3');
+    final seen = <List<String>>[];
+    final sub = q
+        .watchTracksOfFormat('mp3')
+        .listen((l) => seen.add([for (final t in l) t.title]));
+    await pumpEventQueue();
+    expect(seen.single, ['b', 'a']);
+    expect(seen.single.length, n.totals.trackCount);
+    await add('d', 1, format: 'Mp3');
+    await pumpEventQueue();
+    expect(seen.last.length, n.totals.trackCount + 1);
+    await sub.cancel();
+  });
+
   test(
     'folders: label or last segment, and tracks outside any folder',
     () async {

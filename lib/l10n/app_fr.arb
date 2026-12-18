@@ -115,14 +115,6 @@
     }
   },
   "collectionNoTracks": "Aucun titre",
-  "missingTracksCount": "Titres introuvables ({count})",
-  "@missingTracksCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "addedToFavorites": "Ajouté aux favoris",
   "removedFromFavorites": "Retiré des favoris",
   "undo": "Annuler",
@@ -213,7 +205,6 @@
   },
   "licenses": "Licences",
   "aboutLicenseGpl": "Licence : GNU GPLv3",
-  "missingTracksTitle": "Titres introuvables",
   "removeFromLibrary": "Retirer de la bibliothèque",
   "ignore": "Ignorer",
   "retry": "Réessayer",
@@ -1598,7 +1589,6 @@
   "tagNoneToRemove": "Les titres choisis n’ont pas d’étiquettes.",
   "cleanupSection": "Nettoyage de la bibliothèque",
   "duplicatesTitle": "Doublons",
-  "duplicatesTileHint": "Le même morceau en plusieurs copies ou qualités",
   "duplicatesExactBadge": "Identiques",
   "duplicatesProbableBadge": "Probables",
   "duplicatesKeepLabel": "À garder",
@@ -2480,15 +2470,6 @@
   "memoryDatabaseHint": "La base de données avec les titres et les écoutes",
   "memoryTagBackupsHint": "Avant chaque modification des fichiers",
   "memoryTinyNote": "Les données de moins de 1 Mo ne sont pas listées.",
-  "memoryDuplicateGroups": "{count, plural, one{1 groupe} other{{count} groupes}}",
-  "@memoryDuplicateGroups": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "memoryTools": "Outils",
   "memoryUnavailable": "Indisponible",
   "ytmArtistWithAudience": "Artiste, {audience}",
@@ -3665,7 +3646,6 @@
   "lyricsSavedPlain": "Paroles enregistrées, texte simple",
   "lyricsDeleted": "Paroles supprimées",
   "lyricsSyncedKept": "La version synchronisée est conservée : réactivez-la depuis le menu.",
-  "memoryOpenFolder": "ouvrir",
   "memoryOpenFolderLabel": "Ouvrir le dossier {name} dans le gestionnaire de fichiers. {path}",
   "@memoryOpenFolderLabel": {
     "placeholders": {
@@ -5561,6 +5541,14 @@
   "statsExcludedScreenTitle": "Exclus des statistiques",
   "statsExcludedHelp": "Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.",
   "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.",
+  "lcheckEntryMeta": "{count, plural, one{1 titre à vérifier} other{{count} titres à vérifier}}",
+  "@lcheckEntryMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mergedProfilesCount": "{count, plural, one{1 profil} other{{count} profils}}",
   "@mergedProfilesCount": {
     "placeholders": {
@@ -5599,5 +5587,18 @@
         "type": "int"
       }
     }
-  }
+  },
+  "memoryFormatTitle": "{format} ({count, plural, one{1 titre} other{{count} titres}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryFormatUnknown": "Format inconnu",
+  "memoryFormatEmpty": "Aucun titre dans ce format"
 }

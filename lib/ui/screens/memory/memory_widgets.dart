@@ -6,6 +6,9 @@ import '../../../core/text/format_utils.dart';
 /// Width (at normal text size) of the size label column of a [WeightRow].
 const sizeColumnWidth = 76.0;
 
+/// Width of the final action slot of a [WeightRow].
+const trailingSlotWidth = 48.0;
+
 /// A row of a «Memoria» list: name, what it holds, how much space it takes,
 /// and a thin dimmed bar of its share ([fraction] 0–1, null = no bar).
 /// [detail] is a small faint line (a folder path).
@@ -30,7 +33,7 @@ class WeightRow extends StatelessWidget {
   final double? fraction;
   final VoidCallback? onTap;
 
-  /// After the size (the «apri» hint of a folder row).
+  /// In the final slot after the size (a folder's «apri» icon, «Svuota»).
   final Widget? trailing;
 
   /// Replaces what a screen reader reads for the whole row.
@@ -103,7 +106,15 @@ class WeightRow extends StatelessWidget {
                 style: theme.titleSmall?.copyWith(color: cc.text),
               ),
             ),
-            if (trailing != null) Flexible(child: trailing!),
+            // Same final slot in every row (empty without an action), so the
+            // size column lines up; a wider action (text) only grows the slot.
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: trailingSlotWidth,
+                minHeight: trailingSlotWidth,
+              ),
+              child: Align(alignment: Alignment.centerRight, child: trailing),
+            ),
           ],
         ),
       ),

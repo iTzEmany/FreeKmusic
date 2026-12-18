@@ -6,14 +6,11 @@ import '../settings_group.dart';
 import '../../../../core/constants.dart';
 import '../../../../data/settings/settings_store.dart' show StorageMode;
 import '../../../../providers/folder_actions.dart';
-import '../../../../providers/library_check_providers.dart'
-    show LibraryCheckSection;
 import '../../../../providers/library_providers.dart';
 import '../../../../providers/permission_providers.dart';
 import '../../../../providers/settings_providers.dart';
 import '../../../widgets/choice_dialog.dart';
 import '../../library/folders_sheet.dart';
-import '../../library/library_check_screen.dart';
 import '../cleanup_tiles.dart';
 import '../offline_tiles.dart';
 import '../quality_tiles.dart';
@@ -22,7 +19,6 @@ import '../stream_cache_tile.dart';
 List<SettingsGroup> libraryGroups(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   final folders = ref.watch(foldersProvider).value ?? const [];
-  final missing = ref.watch(missingTracksProvider).value ?? const [];
   final storageMode = ref.watch(settingsProvider.select((s) => s.storageMode));
   final hasPermission = ref.watch(audioPermissionProvider);
   return [
@@ -58,16 +54,6 @@ List<SettingsGroup> libraryGroups(BuildContext context, WidgetRef ref) {
           title: Text(l.rescanNow),
           onTap: () => scanWithPermission(ref),
         ),
-        if (missing.isNotEmpty)
-          ListTile(
-            leading: const Icon(Icons.report_problem_outlined),
-            title: Text(l.missingTracksCount(missing.length)),
-            onTap: () => LibraryCheckScreen.open(
-              context,
-              ref,
-              section: LibraryCheckSection.missing,
-            ),
-          ),
       ],
     ),
     SettingsGroup(

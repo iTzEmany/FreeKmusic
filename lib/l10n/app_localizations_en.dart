@@ -242,11 +242,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collectionNoTracks => 'No tracks';
 
   @override
-  String missingTracksCount(int count) {
-    return 'Missing tracks ($count)';
-  }
-
-  @override
   String get addedToFavorites => 'Added to favorites';
 
   @override
@@ -503,9 +498,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutLicenseGpl => 'License: GNU GPLv3';
-
-  @override
-  String get missingTracksTitle => 'Missing tracks';
 
   @override
   String get removeFromLibrary => 'Remove from library';
@@ -2913,10 +2905,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duplicatesTitle => 'Duplicates';
 
   @override
-  String get duplicatesTileHint =>
-      'The same track in several copies or qualities';
-
-  @override
   String get duplicatesExactBadge => 'Identical';
 
   @override
@@ -4267,21 +4255,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryTinyNote => 'Data under 1 MB is not listed.';
-
-  @override
-  String memoryDuplicateGroups(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString groups',
-      one: '1 group',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get memoryTools => 'Tools';
@@ -6815,9 +6788,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lyricsSyncedKept =>
       'The synced version is kept: turn it back on from the menu.';
-
-  @override
-  String get memoryOpenFolder => 'open';
 
   @override
   String memoryOpenFolderLabel(String name, String path) {
@@ -10017,6 +9987,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics.';
 
   @override
+  String lcheckEntryMeta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks to check',
+      one: '1 track to check',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String mergedProfilesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10068,4 +10049,21 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0, left and right arrows to turn';
   }
+
+  @override
+  String memoryFormatTitle(String format, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+    );
+    return '$format ($_temp0)';
+  }
+
+  @override
+  String get memoryFormatUnknown => 'Unknown format';
+
+  @override
+  String get memoryFormatEmpty => 'No tracks in this format';
 }

@@ -115,14 +115,6 @@
     }
   },
   "collectionNoTracks": "Nessun brano",
-  "missingTracksCount": "Brani non trovati ({count})",
-  "@missingTracksCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "addedToFavorites": "Aggiunto ai preferiti",
   "removedFromFavorites": "Rimosso dai preferiti",
   "undo": "Annulla",
@@ -237,7 +229,6 @@
   },
   "licenses": "Licenze",
   "aboutLicenseGpl": "Licenza: GNU GPLv3",
-  "missingTracksTitle": "Brani non trovati",
   "removeFromLibrary": "Rimuovi dalla libreria",
   "ignore": "Ignora",
   "retry": "Riprova",
@@ -1793,7 +1784,6 @@
   "tagNoneToRemove": "I brani scelti non hanno etichette.",
   "cleanupSection": "Pulizia libreria",
   "duplicatesTitle": "Duplicati",
-  "duplicatesTileHint": "Lo stesso brano in più copie o qualità",
   "duplicatesExactBadge": "Identici",
   "duplicatesProbableBadge": "Probabili",
   "duplicatesKeepLabel": "Da tenere",
@@ -2699,15 +2689,6 @@
   "memoryDatabaseHint": "Il database con brani e ascolti",
   "memoryTagBackupsHint": "Prima di ogni modifica ai file",
   "memoryTinyNote": "I dati sotto 1 MB non sono elencati.",
-  "memoryDuplicateGroups": "{count, plural, one{1 gruppo} other{{count} gruppi}}",
-  "@memoryDuplicateGroups": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "memoryTools": "Strumenti",
   "memoryUnavailable": "Non disponibile",
   "ytmArtistWithAudience": "Artista, {audience}",
@@ -4349,7 +4330,6 @@
   "lyricsSavedPlain": "Testo salvato, testo semplice",
   "lyricsDeleted": "Testo eliminato",
   "lyricsSyncedKept": "La versione sincronizzata è conservata: riattivala dal menu.",
-  "memoryOpenFolder": "apri",
   "memoryOpenFolderLabel": "Apri la cartella {name} nel file manager. {path}",
   "@memoryOpenFolderLabel": {
     "placeholders": {
@@ -6406,6 +6386,14 @@
   "statsExcludedScreenTitle": "Esclusi dalle statistiche",
   "statsExcludedHelp": "Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.",
   "statsExcludedEmpty": "Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.",
+  "lcheckEntryMeta": "{count, plural, one{1 brano da controllare} other{{count} brani da controllare}}",
+  "@lcheckEntryMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mergedProfilesCount": "{count, plural, one{1 profilo} other{{count} profili}}",
   "@mergedProfilesCount": {
     "placeholders": {
@@ -6444,5 +6432,18 @@
         "type": "int"
       }
     }
-  }
+  },
+  "memoryFormatTitle": "{format} ({count, plural, one{1 brano} other{{count} brani}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryFormatUnknown": "Formato sconosciuto",
+  "memoryFormatEmpty": "Nessun brano in questo formato"
 }
