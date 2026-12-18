@@ -6,6 +6,7 @@ import 'package:codecore/services/online/search/smart_search.dart';
 import 'package:codecore/services/online/search/query_match.dart';
 import 'package:codecore/services/online/net/request_budget.dart';
 import 'package:codecore/services/online/catalog/ytm_album_search.dart';
+import 'package:codecore/services/online/catalog/ytm_playlist_parser.dart';
 import 'package:codecore/services/online/ytdlp/youtube_service.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
@@ -75,6 +76,8 @@ class _FakeCatalog implements YtmCatalog {
   /// What the «Artisti» and «Album» rows get; [rowsError] makes both fail.
   var artistRows = <YtmArtistRef>[];
   var albumRows = <YtmAlbumHit>[];
+  var playlistRows = <YtmPlaylistHit>[];
+  Completer<void>? playlistsGate;
   Object? rowsError;
 
   /// Fails the albums request only.
@@ -99,8 +102,21 @@ class _FakeCatalog implements YtmCatalog {
   }
 
   @override
+  Future<List<YtmPlaylistHit>> searchPlaylists(String query, String hl, {CancelToken? cancel}) async {
+    rowCalls++;
+    await playlistsGate?.future;
+    if (rowsError != null) throw rowsError!;
+    return playlistRows;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('$invocation');
 }
+
+List<YtmPlaylistHit> _hits(int n) => [
+  for (var i = 0; i < n; i++)
+    (url: 'https://www.youtube.com/playlist?list=PL$i', title: 'Mix $i', author: 'Ann', thumbnailUrl: null),
+];
 
 void main() {
   late SmartCase sigarette;
@@ -119,6 +135,7 @@ void main() {
       catalog: catalog,
       now: () => clock,
       cap: const Duration(milliseconds: 50),
+      playlistsRow: true,
     );
   });
 
@@ -336,7 +353,8 @@ void main() {
       await again.sub.cancel();
     });
 
-    SmartSearch withBudget(int perMinute) => SmartSearch(
+    SmartSearch withBudget(int perMinute, {bool playlists = true}) => SmartSearch(
+          playlistsRow: playlists,
           youtube: youtube,
           catalog: catalog,
           now: () => clock,
@@ -364,10 +382,10 @@ void main() {
     });
 
     test('a page saved with the budget used up gets its rows when the budget is back', () async {
-      engine = withBudget(2);
+      engine = withBudget(3);
       catalog.artistRows = artists(3);
       catalog.albumRows = albums(3);
-      expect(engine.rowsLimiter.tryAcquire(2), isTrue, reason: 'budget used up');
+      expect(engine.rowsLimiter.tryAcquire(3), isTrue, reason: 'budget used up');
       final s = await page();
       expect(s.artists, isEmpty);
       expect(catalog.rowCalls, 0);
@@ -379,21 +397,21 @@ void main() {
       expect(catalog.cards, hasLength(1));
       expect(again.states.first.best, isNotEmpty);
       expect(again.states.first.artists, isEmpty);
-      expect(catalog.rowCalls, 2, reason: 'the budget is back: the rows are asked again');
+      expect(catalog.rowCalls, 3, reason: 'the budget is back: the rows are asked again');
       expect([again.states.last.artists.length, again.states.last.albums.length], [3, 3]);
       expect(again.states.last.best.map((r) => r.primary.id), again.states.first.best.map((r) => r.primary.id));
       await again.sub.cancel();
 
       final third = start('lucio corsi sigarette');
       await pumpEventQueue();
-      expect(catalog.rowCalls, 2, reason: 'the copy has the rows now');
+      expect(catalog.rowCalls, 3, reason: 'the copy has the rows now');
       expect(third.states.single.artists, hasLength(3));
       await third.sub.cancel();
     });
 
     test('a copy without rows does not ask for them while YouTube Music is paused', () async {
-      engine = withBudget(2);
-      engine.rowsLimiter.tryAcquire(2);
+      engine = withBudget(3);
+      engine.rowsLimiter.tryAcquire(3);
       await page();
       engine.cooldown.trip(MediaKind.ytmSong);
       clock = clock.add(const Duration(minutes: 1));
@@ -407,6 +425,7 @@ void main() {
     test('one failed row: the copy has no half rows and is not taken for whole', () async {
       catalog.artistRows = artists(3);
       catalog.albumRows = albums(3);
+      catalog.playlistRows = _hits(2);
       catalog.albumsError = const YtException(YtErrorKind.network);
       final run = start('lucio corsi sigarette');
       await pumpEventQueue();
@@ -415,26 +434,66 @@ void main() {
       await answerVideos();
       expect(run.states.last.artists, hasLength(3), reason: 'on screen the row that came is kept');
       await run.sub.cancel();
-      expect(catalog.rowCalls, 2);
+      expect(catalog.rowCalls, 3);
 
       catalog.albumsError = null;
       final again = start('lucio corsi sigarette');
       await pumpEventQueue();
       expect(again.states.first.artists, isEmpty, reason: 'no half rows in the copy');
       expect(again.states.first.albums, isEmpty);
+      expect(again.states.first.playlists, isEmpty, reason: 'no half rows in the copy');
       expect(youtube.songs, hasLength(1), reason: 'the page came from the copy');
-      expect(catalog.rowCalls, 4, reason: 'the copy is not whole: both rows are asked again');
+      expect(catalog.rowCalls, 6, reason: 'the copy is not whole: both rows are asked again');
       expect([again.states.last.artists.length, again.states.last.albums.length], [3, 3]);
       await again.sub.cancel();
     });
 
-    test('budget for two requests: both rows are asked together', () async {
-      engine = withBudget(2);
+    test('budget for three requests: the three rows are asked together', () async {
+      engine = withBudget(3);
       catalog.artistRows = artists(3);
       catalog.albumRows = albums(3);
+      catalog.playlistRows = _hits(3);
+      final s = await page();
+      expect(catalog.rowCalls, 3);
+      expect([s.artists.length, s.albums.length, s.playlists.length], [3, 3, 3]);
+    });
+
+    test('a late Playlist row is shown when it answers after the others', () async {
+      catalog.artistRows = artists(3);
+      catalog.albumRows = albums(3);
+      catalog.playlistRows = _hits(2);
+      catalog.playlistsGate = Completer<void>();
+      final run = start('lucio corsi sigarette');
+      await pumpEventQueue();
+      await answerCard();
+      await answerSongs();
+      await answerVideos();
+      expect(run.states.last.artists, hasLength(3));
+      expect(run.states.last.playlists, isEmpty);
+      catalog.playlistsGate!.complete();
+      await pumpEventQueue();
+      expect(run.states.last.playlists, hasLength(2));
+      await run.sub.cancel();
+    });
+
+    test('without the playlists row (lite) the cost is 2, none is asked, none is shown', () async {
+      engine = withBudget(2, playlists: false);
+      catalog.artistRows = artists(3);
+      catalog.albumRows = albums(3);
+      catalog.playlistRows = _hits(2);
       final s = await page();
       expect(catalog.rowCalls, 2);
       expect([s.artists.length, s.albums.length], [3, 3]);
+      expect(s.playlists, isEmpty);
+    });
+
+    test('budget for two requests is not enough for the three rows: none is asked', () async {
+      engine = withBudget(2);
+      catalog.artistRows = artists(3);
+      final s = await page();
+      expect(catalog.rowCalls, 0, reason: 'the playlists row costs one more request');
+      expect(s.artists, isEmpty);
+      expect(s.playlists, isEmpty);
     });
 
     test('the saved copy has the rows when none failed', () async {

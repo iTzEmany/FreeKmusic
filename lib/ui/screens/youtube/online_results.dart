@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants.dart' show kEnableYoutube;
+import '../../../services/online/catalog/ytm_playlist_parser.dart' show YtmPlaylistHit;
 import '../../../l10n/l10n_ext.dart';
 import '../../../core/app_log.dart';
 import '../../../providers/online_collection_providers.dart';
@@ -221,6 +223,11 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
 
   void _openArtist(YtmArtistRef artist) =>
       ShellNav.open<void>(context, ArtistPageScreen(artist: artist));
+
+  void _openPlaylist(YtmPlaylistHit p) => ShellNav.open<void>(
+    context,
+    OnlinePlaylistScreen(OnlineCollectionRef.youtubeListing(p.url)),
+  );
 
   void _openAlbum(YtmRelease r) => ShellNav.open<void>(
     context,
@@ -480,6 +487,8 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
       onOpen: _openArtist,
     );
     children.addAll(card is TopAlbum ? [albums, artists] : [artists, albums]);
+    // Full flavor only: the lite one asks for no playlists, so the list is empty.
+    if (kEnableYoutube) children.add(PlaylistsRow(playlists: s.playlists, onOpen: _openPlaylist));
     var rest = best;
     if (s.intent == SearchIntent.artistPage && card is TopArtist) {
       final mine = [
