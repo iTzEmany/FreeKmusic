@@ -4989,6 +4989,70 @@
   "daylistSaveFailed": "Could not save the playlist. Try again.",
   "daylistRegenerate": "Regenerate",
   "@daylistRegenerate": {"description": "Daylist menu entry: draws a fresh mix for the current slot."},
+  "highlightsDeltaMore": "{time} more than last month",
+  "@highlightsDeltaMore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsDeltaLess": "{time} less than last month",
+  "@highlightsDeltaLess": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsMonthSemantics": "This month you listened for {time}",
+  "@highlightsMonthSemantics": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsMonthSemanticsDelta": "This month you listened for {time}, {delta}",
+  "@highlightsMonthSemanticsDelta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsTopSemantics": "{rank}, {title}, {artist}, {plays}",
+  "@highlightsTopSemantics": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "artist": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      }
+    }
+  },
+  "highlightsArtistsMonth": "Artists of the month",
+  "highlightsArtistSemantics": "{name}, {plays}",
+  "@highlightsArtistSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      }
+    }
+  },
   "excludeFromStats": "Exclude from statistics",
   "includeInStats": "Include in statistics again",
   "statsExcludedDone": "{count, plural, one{1 track excluded from statistics} other{{count} tracks excluded from statistics}}",

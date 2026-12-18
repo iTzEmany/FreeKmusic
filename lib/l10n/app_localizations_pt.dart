@@ -9962,6 +9962,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String get daylistRegenerate => 'Regenerar';
 
   @override
+  String highlightsDeltaMore(String time) {
+    return 'mais $time do que no mês passado';
+  }
+
+  @override
+  String highlightsDeltaLess(String time) {
+    return 'menos $time do que no mês passado';
+  }
+
+  @override
+  String highlightsMonthSemantics(String time) {
+    return 'Este mês ouviu $time';
+  }
+
+  @override
+  String highlightsMonthSemanticsDelta(String time, String delta) {
+    return 'Este mês ouviu $time, $delta';
+  }
+
+  @override
+  String highlightsTopSemantics(
+    int rank,
+    String title,
+    String artist,
+    String plays,
+  ) {
+    return '$rank, $title, $artist, $plays';
+  }
+
+  @override
+  String get highlightsArtistsMonth => 'Artistas do mês';
+
+  @override
+  String highlightsArtistSemantics(String name, String plays) {
+    return '$name, $plays';
+  }
+
+  @override
   String get excludeFromStats => 'Excluir das estatísticas';
 
   @override

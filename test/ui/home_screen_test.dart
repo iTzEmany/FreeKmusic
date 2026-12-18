@@ -9,6 +9,7 @@ import 'package:codecore/ui/widgets/play_buttons.dart';
 import 'package:codecore/ui/widgets/shuffle_button.dart' show ShufflePill;
 import 'package:codecore/ui/widgets/shelf_scroller.dart';
 import 'package:codecore/ui/screens/home/home_blocks.dart' show ShortcutsRow;
+import 'package:codecore/ui/screens/home/highlights_top.dart';
 import 'package:codecore/ui/screens/home/home_row.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/widgets/marquee_text.dart';
@@ -433,7 +434,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.bySemanticsLabel(RegExp(r'^Song 3\n')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^1, Song 3, .*, 9 ascolti$')), findsOneWidget);
     await h.dispose(tester);
     handle.dispose();
   });
@@ -447,7 +448,7 @@ void main() {
     double row(String title) => tester
         .getTopLeft(
           find
-              .descendant(of: find.byType(HomeRow), matching: find.text(title))
+              .descendant(of: find.byType(HighlightsTop), matching: find.text(title))
               .last,
         )
         .dy;
@@ -606,7 +607,7 @@ void main() {
         .firstWhere((t) => t.title == 'Song 1')
         .id;
     await tester.tap(
-      find.descendant(of: find.byType(HomeRow), matching: find.text('Song 1')),
+      find.descendant(of: find.byType(HighlightsTop), matching: find.text('Song 1')),
     );
     await _settle(tester);
     expect(h.handler.queueIds, hasLength(4));
