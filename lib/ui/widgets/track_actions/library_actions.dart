@@ -209,6 +209,15 @@ List<TrackActionGroup> trackActions(
       TrackAction(Icons.info_outline_rounded, l.details, () async {
         await showTrackDetails(outer, track);
       }, onStreamRow: true),
+      TrackAction(
+        Icons.visibility_off_outlined,
+        track.excludeFromStats ? l.includeInStats : l.excludeFromStats,
+        () async {
+          // From the stored flag, not the Track the menu was opened with (it may be stale).
+          final r = await ref.read(trackOpsProvider).toggleExcludeFromStats(track.id);
+          if (r != null && outer.mounted) showUndoSnack(outer, r.excluded ? l.statsExcludedDone(1) : l.statsIncludedDone(1), r.undo);
+        },
+      ),
       if (isDesktop && track.kind != kStreamKind)
         TrackAction(
           Icons.folder_open_rounded,

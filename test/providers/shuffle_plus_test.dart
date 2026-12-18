@@ -147,7 +147,7 @@ class _Host implements ShuffleHost {
   );
 }
 
-Track track(int id) => Track(hiddenByFolder: false, saved: false, 
+Track track(int id) => Track(hiddenByFolder: false, excludeFromStats: false, saved: false, 
   coverSource: 0,
   id: id,
   path: '/m/$id.mp3',

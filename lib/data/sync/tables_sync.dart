@@ -174,6 +174,39 @@ class TaggedTrack {
   }
 }
 
+/// The state of «excluded from the statistics» of one library track, with the moment it was last changed (D-1077).
+/// Conflict rule: last write wins, a re-admit included; a missing date ([at] 0) is older than any. A device that
+/// sends a bare track reference (an older peer) means «excluded, no date»: it never overrides a dated change here.
+/// Only tracks of the library are synced: a saved streamed track (kind 2) has no flag on the wire.
+class ExcludeEntry {
+  const ExcludeEntry({required this.ref, required this.excluded, this.at = 0});
+
+  final TrackRef ref;
+  final bool excluded;
+  final int at;
+
+  Map<String, Object?> toJson() => {'ref': ref.toJson(), 'excluded': excluded, 'at': at};
+
+  /// Null for a malformed entry, a streamed track, or a re-admit with no date (it says nothing).
+  static ExcludeEntry? tryParse(Object? j) {
+    if (j is! Map) return null;
+    if (!j.containsKey('ref')) {
+      final r = _ref(j, stream: false); // an older peer: the bare reference
+      return r == null ? null : ExcludeEntry(ref: r, excluded: true);
+    }
+    final ref = _ref(j['ref'], stream: false);
+    if (ref == null) return null;
+    final at = sanePastDate(j['at']) ?? 0, excluded = j['excluded'] != false;
+    return !excluded && at == 0 ? null : ExcludeEntry(ref: ref, excluded: excluded, at: at);
+  }
+}
+
+List<ExcludeEntry> parseExcluded(Object? j) => [
+  if (j is List) for (final e in j.take(kMaxExcludedTracks)) ?ExcludeEntry.tryParse(e),
+];
+
+const kMaxExcludedTracks = 20000;
+
 /// What a device sends besides playlists and collections, or what a sync would add here (the plan keeps only the
 /// news): lyrics and curiosities, listens and tags. Merged with the rules of a backup's merge: nothing is lost.
 class TablesBundle {
@@ -182,15 +215,18 @@ class TablesBundle {
     this.plays = const [],
     this.tags = const [],
     this.tagged = const [],
+    this.excluded = const [],
   });
 
+  /// Tracks excluded from or re-admitted to the statistics (v30, D-1047); last write wins ([ExcludeEntry]).
+  final List<ExcludeEntry> excluded;
   final List<TextEntry> texts;
   final List<PlayEntry> plays;
   final List<TagEntry> tags;
   final List<TaggedTrack> tagged;
 
   bool get isEmpty =>
-      texts.isEmpty && plays.isEmpty && tags.isEmpty && tagged.isEmpty;
+      texts.isEmpty && plays.isEmpty && tags.isEmpty && tagged.isEmpty && excluded.isEmpty;
 
   /// How many (track, tag) pairs.
   int get taggedCount => tagged.fold(0, (n, t) => n + t.tags.length);

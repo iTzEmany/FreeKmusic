@@ -50,7 +50,7 @@ void main() {
   });
 
   group('«Riprendi» finds a playlist by uuid, then by name (F-313)', () {
-    final track = Track(hiddenByFolder: false, saved: false, coverSource: 0, id: 1, path: '/a.mp3', title: 'T', albumKey: 'k',
+    final track = Track(hiddenByFolder: false, excludeFromStats: false, saved: false, coverSource: 0, id: 1, path: '/a.mp3', title: 'T', albumKey: 'k',
         durationMs: 1, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0,
         userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0);
     LibraryEntry list(String name, String uuid) => PlaylistEntry(PlaylistSummary(

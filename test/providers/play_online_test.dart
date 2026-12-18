@@ -219,7 +219,7 @@ void main() {
 
     test('a genre mix of 2 library songs and 3 suggestions is a short list for the player button', () async {
       await player.playMixed([
-        for (final id in ids) (track: Track(hiddenByFolder: false, saved: false, coverSource: 0, id: id, path: '/m/$id.mp3', title: 'S', albumKey: 'k', durationMs: 1, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0, userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0), online: null, seedTitle: null),
+        for (final id in ids) (track: Track(hiddenByFolder: false, excludeFromStats: false, saved: false, coverSource: 0, id: id, path: '/m/$id.mp3', title: 'S', albumKey: 'k', durationMs: 1, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0, userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0), online: null, seedTitle: null),
         for (var i = 0; i < 3; i++) (track: null, online: _r('g$i'), seedTitle: 'Song a'),
       ]);
       expect(handler.queueIds.where((i) => QueueId(i.value).isOnline), hasLength(3));

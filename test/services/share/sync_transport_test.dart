@@ -26,6 +26,7 @@ void main() {
   late int favoritesCalls, streamsCalls, tombstoneCalls, settingsCalls;
   late Future<({List<TextEntry> texts, int? next})> Function(int after) textsOf;
   late List<(String, TrackRequest)> wanted;
+  var excludedOf = <ExcludeEntry>[];
 
   // Making a key pair is the slow part: once for the whole file.
   final idsDir = tempDirAll('sync-ids');
@@ -45,6 +46,7 @@ void main() {
     favoritesCalls = streamsCalls = tombstoneCalls = settingsCalls = 0;
     textsOf = (after) async => (texts: <TextEntry>[], next: null);
     wanted = [];
+    excludedOf = [];
     nodeB = OfferNode(
       OfferService(deviceId: 'b', deviceName: 'B', allowLoopback: true),
       allowLoopback: true,
@@ -96,6 +98,7 @@ void main() {
             tags: [const TagEntry(name: 'rock', color: 3)],
             tagged: [const TaggedTrack(ref: TrackRef(title: 'x', relPath: 'x.mp3'), tags: ['rock'])],
           ),
+          exportExcluded: () async => excludedOf,
           exportTexts: (after) => textsOf(after),
           isTrusted: trusted.contains,
           isMine: mine.contains,
@@ -137,6 +140,7 @@ void main() {
             tags: [const TagEntry(name: 'rock', color: 3)],
             tagged: [for (var i = 0; i < 20000; i++) TaggedTrack(ref: ref(i), tags: const ['rock'])],
           ),
+          exportExcluded: () async => [],
           exportTexts: (after) async => (texts: <TextEntry>[], next: null),
           isTrusted: trusted.contains,
           isMine: mine.contains,
@@ -218,6 +222,18 @@ void main() {
         );
       },
     );
+
+    test('the exclusion flags (with dates, a re-admit too) travel over the real route and client (D-1077)', () async {
+      excludedOf = [
+        const ExcludeEntry(ref: TrackRef(title: 'x', relPath: 'x.mp3'), excluded: true, at: 5000),
+        const ExcludeEntry(ref: TrackRef(title: 'y', relPath: 'y.mp3'), excluded: false, at: 6000),
+      ];
+      final side = await client(idA).collections('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint, mine: true);
+      expect([for (final e in side.tables.excluded) (e.ref.title, e.excluded, e.at)], [('x', true, 5000), ('y', false, 6000)]);
+      // Not «mine»: nothing is served.
+      final none = await client(idD).collections('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint, mine: true);
+      expect(none.tables.excluded, isEmpty);
+    });
 
     test('a trusted device that is not «mine» is served only the playlists: empty lists and settings, no tombstones, empty texts, and the server reads nothing for it', () async {
       tombstones = [const TombstoneData(kind: 'playlist', key: uuid, deletedAt: 50)];

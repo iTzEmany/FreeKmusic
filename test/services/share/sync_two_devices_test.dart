@@ -210,6 +210,7 @@ Future<SyncPlan> _plan(_Dev me, _Dev other, {required bool mine}) async {
             plays: [for (final x in await other.sync.plays()) ?PlayEntry.tryParse(wire(x.toJson()))],
             tags: [for (final t in tags.tags) ?TagEntry.tryParse(wire(t.toJson()))],
             tagged: [for (final t in tags.tagged) ?TaggedTrack.tryParse(wire(t.toJson()))],
+            excluded: parseExcluded(wire([for (final e in await other.sync.excluded()) e.toJson()])),
           ),
         );
   return me.sync.plan(
@@ -410,6 +411,39 @@ void main() {
     await twoRoundsThenQuiet('skewed clocks');
   });
 
+  test('the exclusion from the statistics: last write wins in both directions, a re-admit included (D-1077)', () async {
+    Future<bool> flag(_Dev d, String n) async =>
+        (await (d.db.select(d.db.tracks)..where((t) => t.title.equals(n))).getSingle()).excludeFromStats;
+    Future<void> set(_Dev d, String n, bool v) => d.at(() async => d.trackWrites.setExcludeFromStats([await d.id(n)], v));
+    await set(a, 'b', true);
+    expect(await _pull(b, a), isTrue);
+    expect([await flag(b, 'b'), await flag(b, 'a')], [true, false]);
+    // b re-admits it later: a pull of b from a (older exclusion) changes nothing, a pull of a from b re-admits it.
+    await set(b, 'b', false);
+    expect(await _pull(b, a), isFalse);
+    expect(await flag(b, 'b'), isFalse);
+    expect(await _pull(a, b), isTrue);
+    expect(await flag(a, 'b'), isFalse);
+    // And the other way: a excludes it again, later than b's re-admit.
+    await set(a, 'b', true);
+    expect(await _pull(b, a), isTrue);
+    expect(await flag(b, 'b'), isTrue);
+    expect((await _plan(a, b, mine: true)).isEmpty, isTrue);
+    expect((await _plan(b, a, mine: true)).isEmpty, isTrue);
+  });
+
+  test('the exclusion from the statistics: the same date with different flags converges on «excluded»', () async {
+    Future<void> raw(_Dev d, bool v) async => (d.db.update(d.db.tracks)..where((t) => t.title.equals('b')))
+        .write(TracksCompanion(excludeFromStats: Value(v), excludeFromStatsAt: const Value(5000)));
+    Future<bool> flag(_Dev d) async =>
+        (await (d.db.select(d.db.tracks)..where((t) => t.title.equals('b'))).getSingle()).excludeFromStats;
+    await raw(a, true);
+    await raw(b, false);
+    await _pull(b, a);
+    await _pull(a, b);
+    expect([await flag(a), await flag(b)], [true, true]);
+  });
+
   test('a device that is not «mine» gets no tombstone and no deletion, only playlists are added', () async {
     // Both sides have history with deletions, as in the scenario.
     await a.at(() async {
@@ -571,6 +605,7 @@ void main() {
           exportSettings: () async => syncedSettings(b.settings),
           exportPlays: b.sync.plays,
           exportTags: b.sync.tags,
+          exportExcluded: b.sync.excluded,
           exportTexts: b.sync.texts,
           isTrusted: (fp) => fp == idA.fingerprint,
           isMine: (fp) => fp == idA.fingerprint,

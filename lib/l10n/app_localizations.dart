@@ -15380,6 +15380,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{name}, {plays}'**
   String highlightsArtistSemantics(String name, String plays);
+
+  /// No description provided for @excludeFromStats.
+  ///
+  /// In it, this message translates to:
+  /// **'Escludi dalle statistiche'**
+  String get excludeFromStats;
+
+  /// No description provided for @includeInStats.
+  ///
+  /// In it, this message translates to:
+  /// **'Riammetti nelle statistiche'**
+  String get includeInStats;
+
+  /// No description provided for @statsExcludedDone.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano escluso dalle statistiche} other{{count} brani esclusi dalle statistiche}}'**
+  String statsExcludedDone(int count);
+
+  /// No description provided for @statsIncludedDone.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano riammesso nelle statistiche} other{{count} brani riammessi nelle statistiche}}'**
+  String statsIncludedDone(int count);
+
+  /// No description provided for @statsExcludedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esclusi dalle statistiche ({count})'**
+  String statsExcludedTitle(int count);
+
+  /// No description provided for @statsReadmit.
+  ///
+  /// In it, this message translates to:
+  /// **'Riammetti'**
+  String get statsReadmit;
+
+  /// No description provided for @statsReadmitLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Riammetti {title} nelle statistiche'**
+  String statsReadmitLabel(String title);
+
+  /// No description provided for @syncExcluded.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 brano escluso o riammesso nelle statistiche} other{{n} brani esclusi o riammessi nelle statistiche}}'**
+  String syncExcluded(int n);
+
+  /// No description provided for @statsExcludedScreenTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esclusi dalle statistiche'**
+  String get statsExcludedScreenTitle;
+
+  /// No description provided for @statsExcludedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.'**
+  String get statsExcludedHelp;
+
+  /// No description provided for @statsExcludedEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.'**
+  String get statsExcludedEmpty;
 }
 
 class _AppLocalizationsDelegate

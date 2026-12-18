@@ -5051,5 +5051,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "excludeFromStats": "Aus den Statistiken ausschließen",
+  "includeInStats": "Wieder in die Statistiken aufnehmen",
+  "statsExcludedDone": "{count, plural, one{1 Titel aus den Statistiken ausgeschlossen} other{{count} Titel aus den Statistiken ausgeschlossen}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 Titel wieder in den Statistiken} other{{count} Titel wieder in den Statistiken}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Aus den Statistiken ausgeschlossen ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Wieder aufnehmen",
+  "statsReadmitLabel": "{title} wieder in die Statistiken aufnehmen",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "syncExcluded": "{n, plural, one{1 Titel in den Statistiken ausgeschlossen oder wieder aufgenommen} other{{n} Titel in den Statistiken ausgeschlossen oder wieder aufgenommen}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
+  "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
+  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen."
 }

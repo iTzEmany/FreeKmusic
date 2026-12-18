@@ -219,7 +219,7 @@ class OnlineEntries {
     final e = _entries[id];
     if (e == null) return null;
     final r = e.result;
-    return Track(hiddenByFolder: false, saved: false, coverSource: 0, 
+    return Track(hiddenByFolder: false, excludeFromStats: false, saved: false, coverSource: 0, 
       id: id.value,
       path: 'online:${r.source.name}:${r.id}',
       title: r.title,
@@ -243,7 +243,7 @@ class OnlineEntries {
     );
   }
 
-  Track _lanTrack(QueueId id, LanSource s) => Track(hiddenByFolder: false, saved: false, coverSource: 0,
+  Track _lanTrack(QueueId id, LanSource s) => Track(hiddenByFolder: false, excludeFromStats: false, saved: false, coverSource: 0,
         id: id.value,
         path: 'lan:${id.value}',
         title: s.title,
@@ -266,7 +266,7 @@ class OnlineEntries {
         playCount: 0,
       );
 
-  Track _radioTrack(RadioEntry e) => Track(hiddenByFolder: false, saved: false, coverSource: 0, 
+  Track _radioTrack(RadioEntry e) => Track(hiddenByFolder: false, excludeFromStats: false, saved: false, coverSource: 0, 
         id: e.id.value,
         path: 'online:radio:${e.station.id}',
         title: e.station.name,

@@ -10,7 +10,7 @@ Track syntheticTrack({
   String format = '',
   int kind = kMusicKind,
 }) =>
-    Track(hiddenByFolder: false, saved: false, 
+    Track(hiddenByFolder: false, excludeFromStats: false, saved: false, 
       id: 0,
       path: '',
       title: title,

@@ -10018,4 +10018,67 @@ class AppLocalizationsEs extends AppLocalizations {
   String highlightsArtistSemantics(String name, String plays) {
     return '$name, $plays';
   }
+
+  @override
+  String get excludeFromStats => 'Excluir de las estadísticas';
+
+  @override
+  String get includeInStats => 'Volver a incluir en las estadísticas';
+
+  @override
+  String statsExcludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones excluidas de las estadísticas',
+      one: '1 canción excluida de las estadísticas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsIncludedDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones incluidas de nuevo en las estadísticas',
+      one: '1 canción incluida de nuevo en las estadísticas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsExcludedTitle(int count) {
+    return 'Excluidas de las estadísticas ($count)';
+  }
+
+  @override
+  String get statsReadmit => 'Volver a incluir';
+
+  @override
+  String statsReadmitLabel(String title) {
+    return 'Volver a incluir $title en las estadísticas';
+  }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n canciones excluidas o readmitidas en las estadísticas',
+      one: '1 canción excluida o readmitida en las estadísticas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsExcludedScreenTitle => 'Excluidas de las estadísticas';
+
+  @override
+  String get statsExcludedHelp =>
+      'Estas canciones no cuentan en reproducciones, más escuchadas ni tiempo total. Siguen en la biblioteca y se reproducen como siempre.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.';
 }

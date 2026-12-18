@@ -278,6 +278,32 @@ void main() {
     expect(await db.select(db.playlistTracks).get(), hasLength(1));
   });
 
+  test('the exclusion from the statistics follows the newer date, a re-admit included; no date is older than any (D-1077)', () async {
+    Future<void> local(String n, bool v, int? at) => (db.update(db.tracks)..where((r) => r.title.equals(n)))
+        .write(TracksCompanion(excludeFromStats: Value(v), excludeFromStatsAt: Value(at)));
+    await local('a', true, 100); // backup re-admits later: wins
+    await local('b', false, 300); // backup excludes earlier: loses
+    await local('c', false, null); // never dated here: a bare exclusion fills it
+    await merge(UserData(createdAt: 1, tracks: [
+      TrackUserData(ref: ref('a'), excludeFromStatsAt: 200),
+      TrackUserData(ref: ref('b'), excludeFromStats: true, excludeFromStatsAt: 200),
+      TrackUserData(ref: ref('c'), excludeFromStats: true),
+    ]));
+    expect(((await track('a')).excludeFromStats, (await track('a')).excludeFromStatsAt), (false, 200));
+    expect(((await track('b')).excludeFromStats, (await track('b')).excludeFromStatsAt), (false, 300));
+    expect(((await track('c')).excludeFromStats, (await track('c')).excludeFromStatsAt), (true, null));
+    // A v29 backup (no flag, no date) changes nothing; merging twice is quiet.
+    await merge(UserData(createdAt: 1, tracks: [TrackUserData(ref: ref('c'))]));
+    expect((await track('c')).excludeFromStats, isTrue);
+  });
+
+  test('the exclusion from the statistics: the same date with different flags ends excluded (D-1077)', () async {
+    await (db.update(db.tracks)..where((r) => r.title.equals('a')))
+        .write(const TracksCompanion(excludeFromStats: Value(false), excludeFromStatsAt: Value(100)));
+    await merge(UserData(createdAt: 1, tracks: [TrackUserData(ref: ref('a'), excludeFromStats: true, excludeFromStatsAt: 100)]));
+    expect((await track('a')).excludeFromStats, isTrue);
+  });
+
   test('a track the library lacks is listed as not found, and nothing is deleted', () async {
     final before = (await db.select(db.tracks).get()).length;
     final r = await merge(UserData(createdAt: 1, tracks: [

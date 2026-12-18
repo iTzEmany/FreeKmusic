@@ -5220,5 +5220,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "excludeFromStats": "Excluir das estatísticas",
+  "includeInStats": "Incluir novamente nas estatísticas",
+  "statsExcludedDone": "{count, plural, one{1 faixa excluída das estatísticas} other{{count} faixas excluídas das estatísticas}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 faixa incluída novamente nas estatísticas} other{{count} faixas incluídas novamente nas estatísticas}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Excluídas das estatísticas ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Incluir novamente",
+  "statsReadmitLabel": "Incluir {title} novamente nas estatísticas",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "syncExcluded": "{n, plural, one{1 faixa excluída ou readmitida nas estatísticas} other{{n} faixas excluídas ou readmitidas nas estatísticas}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedScreenTitle": "Excluídas das estatísticas",
+  "statsExcludedHelp": "Estas faixas não contam em reproduções, mais ouvidas nem tempo total. Continuam na biblioteca e tocam como sempre.",
+  "statsExcludedEmpty": "Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas."
 }

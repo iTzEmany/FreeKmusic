@@ -96,6 +96,8 @@ class TrackUserData {
     this.genres = const [],
     this.coverSource = 0,
     this.coverKey,
+    this.excludeFromStats = false,
+    this.excludeFromStatsAt,
   });
 
   final TrackRef ref;
@@ -128,10 +130,13 @@ class TrackUserData {
   /// `track_genres` in order (absent in older backups = none).
   final List<String> genres;
 
-  /// Cover source (0 automatic, 1 album, 2 track by hand) and its file key in
-  /// the covers folder (absent in older backups for an automatic cover).
+  /// Cover source (0 automatic, 1 album, 2 by hand) and its file key in the covers folder (absent = automatic).
   final int coverSource;
   final String? coverKey;
+
+  /// Out of the statistics (v30; absent in older backups = false), and when it last changed (epoch ms, also on re-admit).
+  final bool excludeFromStats;
+  final int? excludeFromStatsAt;
 
   Map<String, Object?> toJson() => _nonNull({
         'ref': ref.toJson(),
@@ -153,6 +158,8 @@ class TrackUserData {
         'genres': genres.isEmpty ? null : genres,
         'coverSource': coverSource == 0 ? null : coverSource,
         'coverKey': coverKey,
+        'excludeFromStats': excludeFromStats ? true : null,
+        'excludeFromStatsAt': excludeFromStatsAt,
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
@@ -175,6 +182,8 @@ class TrackUserData {
         genres: [for (final g in (j['genres'] as List? ?? const [])) if (g is String && g.trim().isNotEmpty) g],
         coverSource: switch (j['coverSource']) { final num n when n == 1 || n == 2 => n.toInt(), _ => 0 },
         coverKey: j['coverKey'] is String ? j['coverKey'] as String : null,
+        excludeFromStats: j['excludeFromStats'] == true,
+        excludeFromStatsAt: sanePastDate(j['excludeFromStatsAt']),
       );
 }
 
@@ -574,8 +583,7 @@ class UserData {
           ArtistCountryData.fromJson(a as Map<String, dynamic>),
       ],
       artistAliases: [
-        for (final a in (j['artistAliases'] as List? ?? const []))
-          ?ArtistAliasData.tryParse(a),
+        for (final a in (j['artistAliases'] as List? ?? const [])) ?ArtistAliasData.tryParse(a),
       ],
       artistNotSame: [
         for (final a in (j['artistNotSame'] as List? ?? const []))

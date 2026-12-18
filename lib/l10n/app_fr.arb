@@ -5244,5 +5244,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "excludeFromStats": "Exclure des statistiques",
+  "includeInStats": "Réintégrer dans les statistiques",
+  "statsExcludedDone": "{count, plural, one{1 titre exclu des statistiques} other{{count} titres exclus des statistiques}}",
+  "@statsExcludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsIncludedDone": "{count, plural, one{1 titre réintégré dans les statistiques} other{{count} titres réintégrés dans les statistiques}}",
+  "@statsIncludedDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedTitle": "Exclus des statistiques ({count})",
+  "@statsExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsReadmit": "Réintégrer",
+  "statsReadmitLabel": "Réintégrer {title} dans les statistiques",
+  "@statsReadmitLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "syncExcluded": "{n, plural, one{1 titre exclu ou réadmis dans les statistiques} other{{n} titres exclus ou réadmis dans les statistiques}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcludedScreenTitle": "Exclus des statistiques",
+  "statsExcludedHelp": "Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.",
+  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques."
 }

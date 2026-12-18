@@ -95,7 +95,8 @@ class PlayHistoryRepository {
               inAny &
                   _db.tracks.kind.equals(kMusicKind) &
                   _db.tracks.missing.equals(false) &
-                  _db.tracks.ignored.equals(false),
+                  _db.tracks.ignored.equals(false) &
+                  _db.tracks.excludeFromStats.equals(false),
             ))
             .get();
     final byYear = <int, Map<int, (Track, int)>>{};

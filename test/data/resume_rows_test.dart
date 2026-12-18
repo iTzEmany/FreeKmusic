@@ -5,7 +5,7 @@ import 'package:codecore/data/repositories/library_entries.dart';
 import '../support/library_entry_fakes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Track track(int id, {int kind = 0, int? lastPlayedAt}) => Track(hiddenByFolder: false,
+Track track(int id, {int kind = 0, int? lastPlayedAt}) => Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false,
   coverSource: 0,
   id: id,
