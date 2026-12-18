@@ -10094,6 +10094,44 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.';
 
   @override
+  String get eqPresetRock => 'Rock';
+
+  @override
+  String get eqPresetPop => 'Pop';
+
+  @override
+  String get eqPresetJazz => 'Jazz';
+
+  @override
+  String get eqPresetClassical => 'Classique';
+
+  @override
+  String get eqPresetElectronic => 'Électronique';
+
+  @override
+  String get eqPresetHiphop => 'Hip-hop';
+
+  @override
+  String get eqPresetDance => 'Dance';
+
+  @override
+  String get eqPresetAcoustic => 'Acoustique';
+
+  @override
+  String get eqPresetPodcast => 'Voix/Podcast';
+
+  @override
+  String get eqPresetBassBoost => 'Basses renforcées';
+
+  @override
+  String get eqUnavailableDesktop =>
+      'L’égaliseur n’est pas disponible sur l’ordinateur.';
+
+  @override
+  String get shazamNote =>
+      'Vous trouvez ici les titres que vous partagez depuis Shazam. Il n’y a pas de lien automatique : dans Shazam, touchez Partager et choisissez FreeKmusic.';
+
+  @override
   String lcheckEntryMeta(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

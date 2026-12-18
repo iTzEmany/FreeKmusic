@@ -34,6 +34,17 @@ const _curves = <EqPreset, List<double>>{
   EqPreset.bass: [6, 5, 4, 2, 1, 0, 0, 0, 0, 0],
   EqPreset.voice: [-2, -2, -1, 0, 2, 3, 3, 2, 0, -1],
   EqPreset.treble: [0, 0, 0, 0, 0, 1, 2, 4, 5, 6],
+  // Genre curves: a starting point chosen by ear-of-the-designer, NOT measured. Keep within ±12 dB.
+  EqPreset.rock: [5, 4, 3, 1, -1, -1, 1, 3, 4, 5],
+  EqPreset.pop: [-1, 1, 3, 4, 3, 0, -1, -1, 1, 2],
+  EqPreset.jazz: [3, 2, 1, 2, -2, -2, 0, 1, 2, 3],
+  EqPreset.classical: [4, 3, 2, 1, -1, -1, 0, 2, 3, 4],
+  EqPreset.electronic: [5, 4, 1, 0, -2, 2, 1, 2, 4, 5],
+  EqPreset.hiphop: [5, 5, 3, 3, -1, -1, 1, 0, 2, 3],
+  EqPreset.dance: [6, 5, 3, 0, 0, 2, 3, 3, 3, 0],
+  EqPreset.acoustic: [4, 4, 3, 1, 1, 1, 2, 3, 3, 2],
+  EqPreset.podcast: [-4, -3, -1, 1, 3, 4, 4, 2, 0, -2],
+  EqPreset.bassBoost: [8, 7, 5, 3, 1, 0, 0, 0, 0, 0],
 };
 
 /// The gains of [preset] for bands centred at [centerHz]: the reference curve

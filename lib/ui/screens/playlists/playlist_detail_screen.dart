@@ -438,6 +438,15 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         ),
         slivers: [
           SliverToBoxAdapter(child: ImportBanner(playlistId: id)),
+          if (widget.playlist.uuid != null &&
+              widget.playlist.uuid == ref.watch(settingsStoreProvider).readShazamPlaylistUuid())
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
+                child: Text(l.shazamNote,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cc.textMuted)),
+              ),
+            ),
           if (tracks.isNotEmpty)
             SliverToBoxAdapter(
               child: Padding(

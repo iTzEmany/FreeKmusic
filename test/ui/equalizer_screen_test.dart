@@ -4,6 +4,7 @@ import 'package:codecore/providers/equalizer_providers.dart';
 import 'package:codecore/services/audio/equalizer.dart';
 import 'package:codecore/core/audio/audio_prefs.dart';
 import 'package:codecore/services/audio/output_route.dart';
+import 'package:codecore/ui/screens/settings/eq_preset_chips.dart';
 import 'package:codecore/ui/screens/settings/equalizer_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -30,9 +31,11 @@ void main() {
     expect(find.text('Equalizzatore'), findsWidgets);
     expect(find.text('Altoparlante'), findsOneWidget);
     expect(find.text('Cuffie'), findsOneWidget);
-    for (final p in ['Piatto', 'Bassi', 'Voce', 'Acuti', 'Personalizzato']) {
+    // Presets sit in one scrolling row: the first ones are built, the last may be off screen.
+    for (final p in ['Piatto', 'Bassi', 'Voce', 'Acuti']) {
       expect(find.text(p), findsOneWidget, reason: p);
     }
+    expect(find.byType(ChoiceChip), findsWidgets);
     expect(find.byType(Slider), findsNWidgets(5));
     expect(find.text('60 Hz'), findsOneWidget);
     expect(find.text('3,6 kHz'), findsOneWidget);
@@ -60,6 +63,24 @@ void main() {
     expect(h.store.readSettings().eqHeadphones.preset, EqPreset.treble);
     expect(h.store.readSettings().eqSpeaker.preset, EqPreset.bass,
         reason: 'the speaker keeps its curve');
+    await h.dispose(tester);
+  });
+
+  testWidgets('a genre preset is saved and the selected chip is shown on open', (tester) async {
+    tall(tester);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const EqualizerScreen(),
+        extraOverrides: [equalizerProvider.overrideWithValue(FakeEq())]);
+    await tester.pump(const Duration(milliseconds: 200));
+    final chip = find.widgetWithText(ChoiceChip, 'Bassi potenziati');
+    await tester.scrollUntilVisible(chip, 100, scrollable: find.descendant(of: find.byType(EqPresetChips), matching: find.byType(Scrollable)));
+    await tester.tap(chip);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(h.store.readSettings().eqSpeaker.preset, EqPreset.bassBoost);
+    for (final c in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) {
+      expect(tester.getSize(find.byWidget(c)).height, greaterThanOrEqualTo(48));
+    }
+    expect(presetGains(EqPreset.bassBoost, FakeEq.five.centerHz).first, greaterThan(4));
     await h.dispose(tester);
   });
 
@@ -120,7 +141,8 @@ void main() {
     final h = await Harness.create(tester);
     await h.pump(tester, const EqualizerScreen(),
         extraOverrides: [equalizerProvider.overrideWithValue(null)]);
-    expect(find.textContaining('non è disponibile'), findsOneWidget);
+    expect(find.textContaining('non è disponibile sul computer'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing);
     await h.dispose(tester);
   });
 

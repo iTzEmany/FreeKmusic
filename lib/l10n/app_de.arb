@@ -5331,6 +5331,18 @@
   "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
   "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
   "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.",
+  "eqPresetRock": "Rock",
+  "eqPresetPop": "Pop",
+  "eqPresetJazz": "Jazz",
+  "eqPresetClassical": "Klassik",
+  "eqPresetElectronic": "Elektronisch",
+  "eqPresetHiphop": "Hip-Hop",
+  "eqPresetDance": "Dance",
+  "eqPresetAcoustic": "Akustisch",
+  "eqPresetPodcast": "Stimme/Podcast",
+  "eqPresetBassBoost": "Bassverstärkung",
+  "eqUnavailableDesktop": "Der Equalizer ist auf dem Computer nicht verfügbar.",
+  "shazamNote": "Hier findest du die Titel, die du aus Shazam teilst. Es gibt keine automatische Verknüpfung: Tippe in Shazam auf Teilen und wähle FreeKmusic.",
   "lcheckEntryMeta": "{count, plural, one{1 Titel zu prüfen} other{{count} Titel zu prüfen}}",
   "@lcheckEntryMeta": {
     "placeholders": {

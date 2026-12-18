@@ -4776,7 +4776,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get radioGenreDance => 'Dance';
 
   @override
-  String get radioGenreElectronic => 'Eletrónica';
+  String get radioGenreElectronic => 'Eletrônica';
 
   @override
   String get radioGenreHouse => 'House';
@@ -10031,6 +10031,44 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas.';
+
+  @override
+  String get eqPresetRock => 'Rock';
+
+  @override
+  String get eqPresetPop => 'Pop';
+
+  @override
+  String get eqPresetJazz => 'Jazz';
+
+  @override
+  String get eqPresetClassical => 'Clássica';
+
+  @override
+  String get eqPresetElectronic => 'Eletrônica';
+
+  @override
+  String get eqPresetHiphop => 'Hip-hop';
+
+  @override
+  String get eqPresetDance => 'Dance';
+
+  @override
+  String get eqPresetAcoustic => 'Acústica';
+
+  @override
+  String get eqPresetPodcast => 'Voz/Podcast';
+
+  @override
+  String get eqPresetBassBoost => 'Graves reforçados';
+
+  @override
+  String get eqUnavailableDesktop =>
+      'O equalizador não está disponível no computador.';
+
+  @override
+  String get shazamNote =>
+      'Aqui você encontra as músicas que compartilha do Shazam. Não há vínculo automático: no Shazam, toque em Compartilhar e escolha FreeKmusic.';
 
   @override
   String lcheckEntryMeta(int count) {
