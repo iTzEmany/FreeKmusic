@@ -10105,6 +10105,59 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count profils',
+      one: '1 profil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Fusionnés le $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Profil inconnu';
+
+  @override
+  String get smartPreviewTitle => 'Aperçu';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Correspond à : $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'Aucun titre ne correspond aux règles.';
+
+  @override
+  String get smartPreviewError => 'Aperçu indisponible. Vérifiez les règles.';
+
+  @override
+  String get smartPreviewLoading => 'Chargement de l’aperçu';
+
+  @override
+  String get resumePrev => 'Élément précédent';
+
+  @override
+  String get resumeNext => 'Élément suivant';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '1 élément',
+    );
+    return '$_temp0, flèches gauche et droite pour tourner';
+  }
+
+  @override
   String memoryFormatTitle(String format, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

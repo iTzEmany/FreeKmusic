@@ -12,6 +12,7 @@ import 'package:codecore/ui/screens/home/home_blocks.dart' show ShortcutsRow;
 import 'package:codecore/ui/screens/home/highlights_top.dart';
 import 'package:codecore/ui/screens/home/home_row.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
+import 'package:codecore/ui/widgets/marquee_text.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/favorites_screen.dart';
@@ -83,7 +84,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('a long Riprendi label scrolls a bounded time, then no ticker', (tester) async {
+  testWidgets('a long Riprendi title wraps under the wheel: no marquee, no ticker', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -100,12 +101,8 @@ void main() {
     await h.pump(tester, const HomeScreen());
     await _settle(tester);
     await tester.pump(const Duration(milliseconds: 100));
-    // The label overflows, so the marquee really runs before it rests.
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
-    // One pass ends per pump of a long step.
-    for (var i = 0; i < 3; i++) {
-      await tester.pump(const Duration(minutes: 1));
-    }
+    expect(find.byType(MarqueeText), findsNothing);
+    await tester.pump(const Duration(minutes: 1));
     expect(tester.binding.transientCallbackCount, 0);
     await h.dispose(tester);
   });

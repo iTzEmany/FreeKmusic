@@ -15423,6 +15423,72 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 brano da controllare} other{{count} brani da controllare}}'**
   String lcheckEntryMeta(int count);
 
+  /// No description provided for @mergedProfilesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 profilo} other{{count} profili}}'**
+  String mergedProfilesCount(int count);
+
+  /// No description provided for @mergedOnDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Uniti il {date}'**
+  String mergedOnDate(String date);
+
+  /// No description provided for @artistUnknownProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo sconosciuto'**
+  String get artistUnknownProfile;
+
+  /// No description provided for @smartPreviewTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima'**
+  String get smartPreviewTitle;
+
+  /// No description provided for @smartPreviewMatches.
+  ///
+  /// In it, this message translates to:
+  /// **'Corrisponde a: {cards}'**
+  String smartPreviewMatches(String cards);
+
+  /// No description provided for @smartPreviewEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano corrisponde alle regole.'**
+  String get smartPreviewEmpty;
+
+  /// No description provided for @smartPreviewError.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima non disponibile. Controlla le regole.'**
+  String get smartPreviewError;
+
+  /// No description provided for @smartPreviewLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'Caricamento dell’anteprima'**
+  String get smartPreviewLoading;
+
+  /// No description provided for @resumePrev.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce precedente'**
+  String get resumePrev;
+
+  /// No description provided for @resumeNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce successiva'**
+  String get resumeNext;
+
+  /// No description provided for @resumeWheelLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 voce} other{{count} voci}}, frecce sinistra e destra per girare'**
+  String resumeWheelLabel(int count);
+
   /// No description provided for @memoryFormatTitle.
   ///
   /// In it, this message translates to:

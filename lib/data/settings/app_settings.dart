@@ -68,6 +68,7 @@ class AppSettings {
     this.libraryGrid,
     this.libraryDensity = 1,
     this.recentSearches = const [],
+    this.recentLibrarySearches = const [],
     this.ytNoticeSeen = false,
     this.onboardingDone = false,
     this.recordHistory = true,
@@ -189,6 +190,9 @@ class AppSettings {
 
   /// Latest library searches, newest first (max 10).
   final List<String> recentSearches;
+
+  /// Searches typed in the Library (Enter or a tapped result), newest first, at most 10 (D-1048).
+  final List<String> recentLibrarySearches;
 
   /// The YouTube legal notice was dismissed once.
   final bool ytNoticeSeen;
@@ -328,6 +332,7 @@ class AppSettings {
     bool? libraryGrid,
     int? libraryDensity,
     List<String>? recentSearches,
+    List<String>? recentLibrarySearches,
     bool? ytNoticeSeen,
     bool? onboardingDone,
     bool? recordHistory,
@@ -410,6 +415,7 @@ class AppSettings {
     libraryGrid: clearLibraryGrid ? null : libraryGrid ?? this.libraryGrid,
     libraryDensity: libraryDensity ?? this.libraryDensity,
     recentSearches: recentSearches ?? this.recentSearches,
+    recentLibrarySearches: recentLibrarySearches ?? this.recentLibrarySearches,
     ytNoticeSeen: ytNoticeSeen ?? this.ytNoticeSeen,
     onboardingDone: onboardingDone ?? this.onboardingDone,
     recordHistory: recordHistory ?? this.recordHistory,

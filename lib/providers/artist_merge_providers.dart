@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/app_log.dart';
 import '../data/repositories/artist_alias_repository.dart'
     show ArtistAliasRepository;
+import '../data/repositories/follow_repository.dart' show ArtistProfile;
 import '../services/online/net/budgeted_call.dart';
 import '../core/online/ytm_artist.dart';
 import '../services/online/catalog/ytm_artist_resolver.dart'
@@ -38,9 +39,14 @@ final mergedGroupsProvider = StreamProvider.autoDispose<List<List<String>>>(
   }),
 );
 
-/// Artist names by `UC…` id known locally (followed artists, lookups): for the lists of profiles.
-final artistNamesProvider = StreamProvider.autoDispose<Map<String, String>>(
-  (ref) => ref.watch(followRepositoryProvider).watchNames(),
+/// Name, picture and followed flag by `UC…` id known locally (followed artists, lookups): for the lists of profiles.
+final artistProfilesProvider = StreamProvider.autoDispose<Map<String, ArtistProfile>>(
+  (ref) => ref.watch(followRepositoryProvider).watchProfiles(),
+);
+
+/// When each merged alias joined its group (ms), by alias id.
+final mergedAtProvider = StreamProvider.autoDispose<Map<String, int>>(
+  (ref) => ref.watch(artistAliasRepositoryProvider).watchMergedAt(),
 );
 
 /// The pairs the user marked «diversi».

@@ -21,6 +21,7 @@ import '../playlists/playlists_screen.dart' show showPlaylistMenu, showSmartPlay
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/library_filter_bar.dart';
+import 'library_recent_searches.dart';
 import 'library_results.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
@@ -83,6 +84,30 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     if (v) _shrink.value = 0; // the field lives in the title row
     setState(() => _searching = v);
   }
+
+  /// Recent searches while the field is empty, the results otherwise.
+  Widget _resultsPane(String text) => text.isEmpty
+                          ? LibraryRecentSearches(
+                              onPick: (q) {
+                                _searchController.text = q;
+                                _searchController.selection =
+                                    TextSelection.collapsed(offset: q.length);
+                                setState(() => _text = q.trim());
+                                rememberLibrarySearch(ref, q);
+                              },
+                            )
+                          : LibraryResults(
+                              onOpened: () => rememberLibrarySearch(ref, text),
+                              text: text,
+                              kind: _kind,
+                              onOnline: () {
+                                ref
+                                    .read(searchPrefillProvider.notifier)
+                                    .set(text);
+                                _setSearching(false);
+                                ShellNav.showSearch(context, ref);
+                              },
+                            );
 
   /// Back and Esc first leave a selection made in the results.
   void _back() {
@@ -338,19 +363,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         padding: EdgeInsets.only(top: inset - rows.toolbar * t),
                         child: child,
                       ),
-                      child: text.isEmpty
-                          ? const SizedBox.shrink()
-                          : LibraryResults(
-                              text: text,
-                              kind: _kind,
-                              onOnline: () {
-                                ref
-                                    .read(searchPrefillProvider.notifier)
-                                    .set(text);
-                                _setSearching(false);
-                                ShellNav.showSearch(context, ref);
-                              },
-                            ),
+                      child: _resultsPane(text),
                     ),
                   ),
                 Positioned(
@@ -369,6 +382,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       onQuery: (v) {
                         if (_searching) setState(() => _text = v);
                       },
+                      onSubmitted: (v) => rememberLibrarySearch(ref, v),
                       onCloseEmpty: () => _setSearching(false),
                     ),
                     kind: _kind,

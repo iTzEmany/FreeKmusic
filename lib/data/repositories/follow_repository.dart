@@ -118,17 +118,28 @@ class FollowRepository {
         ..orderBy([(a) => OrderingTerm.asc(a.name.collate(Collate.noCase))]))
       .watch();
 
-  /// Names by `UC…` id from what is stored locally: the lookups of most-listened names, then the
-  /// followed artists (also the excluded), which win. No request.
-  Stream<Map<String, String>> watchNames() => _db
+  /// Profiles by `UC…` id from what is stored locally: the lookups of most-listened names, then the
+  /// followed artists (also the excluded), which win (a missing picture keeps the lookup's). No request.
+  Stream<Map<String, ArtistProfile>> watchProfiles() => _db
           .customSelect(
-            'SELECT ytm_id AS id, ytm_name AS name, 0 AS pri FROM artist_lookups '
+            'SELECT ytm_id AS id, ytm_name AS name, thumb_url AS thumb, 0 AS pri, 0 AS followed FROM artist_lookups '
             'WHERE ytm_id IS NOT NULL AND ytm_name IS NOT NULL '
-            'UNION ALL SELECT ytm_id, name, 1 FROM followed_artists ORDER BY pri',
+            'UNION ALL SELECT ytm_id, name, thumb_url, 1, 1 - excluded FROM followed_artists ORDER BY pri',
             readsFrom: {_db.artistLookups, _db.followedArtists},
           )
           .watch()
-          .map((rows) => {for (final r in rows) r.read<String>('id'): r.read<String>('name')});
+          .map((rows) {
+            final out = <String, ArtistProfile>{};
+            for (final r in rows) {
+              final id = r.read<String>('id');
+              out[id] = ArtistProfile(
+                name: r.read<String>('name'),
+                thumbUrl: r.read<String?>('thumb') ?? out[id]?.thumbUrl,
+                followed: r.read<int>('followed') == 1,
+              );
+            }
+            return out;
+          });
 
   Future<List<FollowedArtist>> all() => _db.select(_db.followedArtists).get();
 
@@ -215,4 +226,15 @@ class FollowRepository {
         thumbUrl: Value(artist?.thumbnailUrl),
         checkedAt: _now(),
       ));
+}
+
+/// What is known locally about a YouTube Music profile.
+class ArtistProfile {
+  const ArtistProfile({required this.name, this.thumbUrl, this.followed = false});
+
+  final String name;
+  final String? thumbUrl;
+
+  /// Followed and not excluded.
+  final bool followed;
 }
