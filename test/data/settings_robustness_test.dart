@@ -32,6 +32,7 @@ void main() {
       'libraryDensity': 'x',
       'offlineLists': 'str',
       'recentSearches': 3,
+      'recentLibrarySearches': 3,
       'storageMode': 7,
     });
     final s = store.readSettings();
@@ -39,6 +40,7 @@ void main() {
     await store.writeSettings(s);
     expect((prefs.getString('theme'), prefs.getBool('compactMode'), prefs.getDouble('importSureThreshold')), ('notte', false, 0.8));
     expect(prefs.getStringList('recentSearches'), isEmpty);
+    expect(s.recentLibrarySearches, isEmpty);
     expect(store.readSettings().theme, 'notte');
   });
 

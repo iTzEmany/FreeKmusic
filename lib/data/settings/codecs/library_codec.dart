@@ -18,6 +18,7 @@ abstract final class LibraryCodec {
     libraryGrid: r.get<bool>(PrefKeys.libraryGridChosen) == true ? r.get<bool>(PrefKeys.libraryGrid) : null,
     libraryDensity: r.get<int>(PrefKeys.libraryDensity) ?? 1,
     recentSearches: r.get<List<String>>(PrefKeys.recentSearches) ?? const [],
+    recentLibrarySearches: (r.get<List<String>>(PrefKeys.recentLibrarySearches) ?? const []).take(10).toList(),
     recordHistory: r.get<bool>(PrefKeys.recordHistory) ?? true,
     suggestContinueHere: r.get<bool>(PrefKeys.suggestContinueHere) ?? true,
   );
@@ -39,6 +40,7 @@ abstract final class LibraryCodec {
     PrefKeys.libraryGridChosen: s.libraryGrid == null ? null : true,
     PrefKeys.libraryDensity: s.libraryDensity,
     PrefKeys.recentSearches: s.recentSearches,
+    PrefKeys.recentLibrarySearches: s.recentLibrarySearches,
     PrefKeys.recordHistory: s.recordHistory,
     PrefKeys.suggestContinueHere: s.suggestContinueHere,
   };

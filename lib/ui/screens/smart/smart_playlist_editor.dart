@@ -19,6 +19,7 @@ import '../../widgets/segmented_blocks.dart';
 import '../../widgets/show_msg.dart';
 import 'smart_filter_model.dart';
 import 'smart_filter_widgets.dart';
+import 'smart_preview.dart';
 
 String smartSortLabel(AppLocalizations l, SmartSort s) => switch (s) {
   SmartSort.defaultOrder => l.sortDefault,
@@ -465,6 +466,16 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
                   value: _mix,
                   onChanged: (v) => setState(() => _mix = v),
                 ),
+                if (_rules.isNotEmpty || _emptyOk)
+                  SmartPreview(
+                    rules: _rules,
+                    sort: _sort,
+                    limit: _limitValue,
+                    // Labels only for «Almeno una» with 2+ complete cards (not for «Avanzate»).
+                    cards: _raw == null && _model.any && _model.cards.where((c) => c.toExpr() != null).length > 1
+                        ? [for (final c in _model.cards) if (c.toExpr() != null) c]
+                        : const [],
+                  ),
                 const SizedBox(height: CcDims.gap8),
                 ListTile(
                   contentPadding: EdgeInsets.zero,

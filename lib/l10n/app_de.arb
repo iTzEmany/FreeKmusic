@@ -414,7 +414,9 @@
   "loadFailed": "Die Daten konnten nicht geladen werden.",
   "artistLoadingSongs": "Titel werden geladen…",
   "artistTopMissing": "Top-Titel nicht verfügbar",
-  "@artistTopMissing": {"description": "Notice on an artist page when the top songs could not be read: only downloaded songs play"},
+  "@artistTopMissing": {
+    "description": "Notice on an artist page when the top songs could not be read: only downloaded songs play"
+  },
   "navHome": "Start",
   "navSearch": "Suche",
   "devicesTitle": "Geräte",
@@ -3247,7 +3249,13 @@
   "smartIncomplete": "Unvollständig: ergänze oder entferne ihn, um zu speichern.",
   "smartRemoveFilter": "Filter entfernen",
   "smartRemoveValue": "{value} entfernen",
-  "@smartRemoveValue": {"placeholders": {"value": {"type": "String"}}},
+  "@smartRemoveValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "smartFrom": "Von",
   "smartTo": "Bis",
   "smartMoreThan": "Mehr als",
@@ -3376,19 +3384,43 @@
   "podcastFollow": "Folgen",
   "podcastFollowing": "Gefolgt",
   "podcastFollowLabel": "{name} folgen",
-  "@podcastFollowLabel": {"placeholders": {"name": {"type": "String"}}},
+  "@podcastFollowLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "podcastUnfollowLabel": "{name} nicht mehr folgen",
-  "@podcastUnfollowLabel": {"placeholders": {"name": {"type": "String"}}},
+  "@podcastUnfollowLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "podcastPreviewNote": "Vorschau: Du folgst dem Podcast noch nicht. Folgen werden gestreamt.",
   "podcastPreviewFollowed": "Jetzt in deinen Podcasts. Deine Hörposition bleibt gespeichert.",
   "podcastFollowedMsg": "Zu deinen Podcasts hinzugefügt",
   "podcastUnfollowedMsg": "Du folgst dem Podcast nicht mehr. Folgen bleiben abspielbar",
   "podcastPlayStream": "Als Stream abspielen: {title}",
-  "@podcastPlayStream": {"placeholders": {"title": {"type": "String"}}},
+  "@podcastPlayStream": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "podcastStreamUnavailable": "Dieser Podcast lässt sich noch nicht streamen.",
   "podcastUnfollowTitle": "Nicht mehr folgen?",
   "podcastUnfollowBody": "{count, plural, one{Du hast 1 heruntergeladene Folge. Behalten oder löschen?} other{Du hast {count} heruntergeladene Folgen. Behalten oder löschen?}}",
-  "@podcastUnfollowBody": {"placeholders": {"count": {"type": "int"}}},
+  "@podcastUnfollowBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "podcastKeepDownloads": "Behalten",
   "podcastDeleteDownloads": "Löschen",
   "lyricsWrite": "Schreiben oder einfügen",
@@ -3403,7 +3435,13 @@
   "lyricsEditorSaveA11y": "Songtext speichern",
   "lyricsDetectNone": "Noch nichts zu speichern",
   "lyricsDetectSynced": "Als synchronisiert erkannt: {count} Zeilen mit Zeit",
-  "@lyricsDetectSynced": {"placeholders": {"count": {"type": "int"}}},
+  "@lyricsDetectSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lyricsDetectPlain": "Einfacher Text, ohne Zeiten",
   "lyricsEmptyWarn": "Schreibe etwas, bevor du speicherst",
   "lyricsSavedSynced": "Songtext gespeichert, synchronisiert",
@@ -3414,8 +3452,12 @@
   "memoryOpenFolderLabel": "Ordner {name} im Dateimanager öffnen. {path}",
   "@memoryOpenFolderLabel": {
     "placeholders": {
-      "name": {"type": "String"},
-      "path": {"type": "String"}
+      "name": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
     }
   },
   "memoryOpenFolderFailed": "Ordner lässt sich nicht öffnen: Pfad kopiert",
@@ -3550,9 +3592,27 @@
   "shareImportOffline": "Zum Importieren der Titel ist eine Verbindung nötig",
   "shareImportNetwork": "Prüfe die Verbindung und versuche es erneut",
   "shareImportSearching": "Suche {count, plural, one{1 Titel} other{{count} Titel}}…",
-  "@shareImportSearching": {"placeholders": {"count": {"type": "int"}}},
+  "@shareImportSearching": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "extSavedPartial": "Gespeichert als «{name}»: {found} von {total}",
-  "@extSavedPartial": {"placeholders": {"name": {"type": "String"}, "found": {"type": "int"}, "total": {"type": "int"}}},
+  "@extSavedPartial": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "extRefresh": "Aktualisieren",
   "shazamAdded": "Zu Da Shazam hinzugefügt: {title}",
   "shazamDuplicate": "Schon in Da Shazam: {title}",
@@ -3564,7 +3624,16 @@
   "csvImportNoPortal": "Der Dateiauswahldialog antwortet nicht: installiere xdg-desktop-portal-gtk (oder xdg-desktop-portal-kde) und starte die Sitzung neu",
   "logPlayFailed": "Wiedergabe fehlgeschlagen",
   "logPlayFailedSub": "{title}: {reason}",
-  "@logPlayFailedSub": {"placeholders": {"title": {"type": "String"}, "reason": {"type": "String"}}},
+  "@logPlayFailedSub": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "chartGenrePop": "Pop",
   "chartGenreRap": "Rap & Hip-Hop",
   "chartGenreRock": "Rock",
@@ -3593,9 +3662,21 @@
   "downloadMemory": "Speicher für Downloads",
   "downloadMemoryInternal": "Interner Speicher",
   "downloadMemorySd": "SD-Karte ({name})",
-  "@downloadMemorySd": {"placeholders": {"name": {"type": "String"}}},
+  "@downloadMemorySd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "downloadMemorySdMissing": "SD-Karte nicht eingelegt ({name})",
-  "@downloadMemorySdMissing": {"placeholders": {"name": {"type": "String"}}},
+  "@downloadMemorySdMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "downloadMemoryRestart": "Die Änderung gilt ab dem nächsten Start.",
   "downloadMemorySdLegacy": "Unter dieser Android-Version liegen die Dateien auf der SD-Karte im App-Ordner und verschwinden beim Deinstallieren der App.",
   "onboardingStorageSdHint": "Downloads und Cache auf der SD-Karte speichern.",
@@ -3617,18 +3698,51 @@
   "libraryFilterLabel": "Bibliotheksfilter",
   "libraryAddFailed": "Der Titel konnte nicht zur Mediathek hinzugefügt werden",
   "libraryAddedSomeFailed": "{added} zur Mediathek hinzugefügt, {failed} fehlgeschlagen",
-  "@libraryAddedSomeFailed": {"placeholders": {"added": {"type": "int"}, "failed": {"type": "int"}}},
+  "@libraryAddedSomeFailed": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "libraryAddedMany": "{count, plural, one{1 Titel zur Mediathek hinzugefügt} other{{count} Titel zur Mediathek hinzugefügt}}",
-  "@libraryAddedMany": {"placeholders": {"count": {"type": "int"}}},
+  "@libraryAddedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "libraryAddedSkipped": "{added} zur Mediathek hinzugefügt, {skipped} bereits vorhanden oder in Arbeit",
-  "@libraryAddedSkipped": {"placeholders": {"added": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@libraryAddedSkipped": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "noStreamedTracks": "Keine Streaming-Titel. Nutze „Zur Mediathek hinzufügen“ bei einem Online-Titel.",
   "autoBackup": "Automatisches Backup",
   "autoBackupHint": "Einmal pro Woche wird ein Backup im gewählten Ordner gespeichert; die letzten 3 bleiben erhalten.",
   "autoBackupFolder": "Backup-Ordner",
   "autoBackupNever": "nie",
   "autoBackupSummary": "{folder}, zuletzt: {last}",
-  "@autoBackupSummary": {"placeholders": {"folder": {"type": "String"}, "last": {"type": "String"}}},
+  "@autoBackupSummary": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "logBackup": "Automatisches Backup",
   "logBackupSub": "Im gewählten Ordner gespeichert.",
   "autoBackupHintAndroid": "Backups landen in Dokumente/FreeKmusic: Kopiere sie an einen anderen Ort, um sie zu sichern.",
@@ -3840,30 +3954,105 @@
   },
   "syncNow": "Jetzt synchronisieren",
   "syncRemoved": "{count, plural, one{1 entfernt} other{{count} entfernt}}",
-  "@syncRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncFavAdded": "{count, plural, one{1 Favorit hinzugefügt} other{{count} Favoriten hinzugefügt}}",
-  "@syncFavAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@syncFavAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncFavRemoved": "{count, plural, one{1 Favorit entfernt} other{{count} Favoriten entfernt}}",
-  "@syncFavRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncFavRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncSavedAdded": "{count, plural, one{1 Titel gespeichert} other{{count} Titel gespeichert}}",
-  "@syncSavedAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@syncSavedAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncSavedRemoved": "{count, plural, one{1 Titel aus den gespeicherten entfernt} other{{count} Titel aus den gespeicherten entfernt}}",
-  "@syncSavedRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncSavedRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncHeartAdded": "{count, plural, one{1 Herz hinzugefügt} other{{count} Herzen hinzugefügt}}",
-  "@syncHeartAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@syncHeartAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncHeartRemoved": "{count, plural, one{1 Herz entfernt} other{{count} Herzen entfernt}}",
-  "@syncHeartRemoved": {"placeholders": {"count": {"type": "int"}}},
+  "@syncHeartRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncTexts": "{count, plural, one{1 Songtext} other{{count} Songtexte}}",
-  "@syncTexts": {"placeholders": {"count": {"type": "int"}}},
+  "@syncTexts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncPlays": "{count, plural, one{1 Wiedergabe} other{{count} Wiedergaben}}",
-  "@syncPlays": {"placeholders": {"count": {"type": "int"}}},
+  "@syncPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncTags": "{count, plural, one{1 Tag} other{{count} Tags}}",
-  "@syncTags": {"placeholders": {"count": {"type": "int"}}},
+  "@syncTags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncIncoming": "Eingehend: {items}",
-  "@syncIncoming": {"placeholders": {"items": {"type": "String"}}},
+  "@syncIncoming": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "syncSettingsTitle": "Abweichende Einstellungen (wähle, welche übernommen werden)",
   "syncSettingValues": "hier: {local}, dort: {remote}",
-  "@syncSettingValues": {"placeholders": {"local": {"type": "String"}, "remote": {"type": "String"}}},
+  "@syncSettingValues": {
+    "placeholders": {
+      "local": {
+        "type": "String"
+      },
+      "remote": {
+        "type": "String"
+      }
+    }
+  },
   "syncOn": "an",
   "syncOff": "aus",
   "syncSettingUndo": "Rückgängig-Hinweis nach einer Aktion",
@@ -3872,10 +4061,22 @@
   "syncSettingCrossfade": "Länge der Überblendung",
   "syncRemovalNote": "Einige Einträge werden aus der Bibliothek dieses Geräts entfernt. Dateien werden nie gelöscht.",
   "syncApplyRemoving": "Anwenden und {count, plural, one{1 Eintrag} other{{count} Einträge}} entfernen",
-  "@syncApplyRemoving": {"placeholders": {"count": {"type": "int"}}},
+  "@syncApplyRemoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncNotMineNote": "Es kommen nur Playlists an. Wenn du mehr erwartet hast, markiere dieses Gerät auch auf dem anderen als dein eigenes.",
   "syncDone": "{count, plural, =0{Nichts zu synchronisieren} one{Synchronisiert: 1 Eintrag} other{Synchronisiert: {count} Einträge}}",
-  "@syncDone": {"placeholders": {"count": {"type": "int"}}},
+  "@syncDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "updateArrived": "Version {version} ist da",
   "@updateArrived": {
     "placeholders": {
@@ -4854,17 +5055,62 @@
     }
   },
   "trustedFpPaired": "Fingerabdruck {fingerprint}, gekoppelt am {date}",
-  "@trustedFpPaired": {"placeholders": {"fingerprint": {"type": "String"}, "date": {"type": "String"}}},
+  "@trustedFpPaired": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "trustedRemoveOld": "Alte «{name}» entfernen ({count})",
-  "@trustedRemoveOld": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@trustedRemoveOld": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "trustedRemoveOldTitle": "{count, plural, one{1 altes Gerät} other{{count} alte Geräte}} «{name}» entfernen?",
-  "@trustedRemoveOldTitle": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@trustedRemoveOldTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "trustedRemoveOldBody": "Nur das neueste (gekoppelt am {date}) bleibt. Für die anderen müsst ihr euch erneut koppeln, um ohne PIN zu senden.",
-  "@trustedRemoveOldBody": {"placeholders": {"date": {"type": "String"}}},
+  "@trustedRemoveOldBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "trustedRemoveOldKept": "{count, plural, one{1 als „mein“ markiertes Gerät bleibt} other{{count} als „mein“ markierte Geräte bleiben}}.",
-  "@trustedRemoveOldKept": {"placeholders": {"count": {"type": "int"}}},
+  "@trustedRemoveOldKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "jamBrokerRemoveTitle": "Broker {broker} entfernen?",
-  "@jamBrokerRemoveTitle": {"placeholders": {"broker": {"type": "String"}}},
+  "@jamBrokerRemoveTitle": {
+    "placeholders": {
+      "broker": {
+        "type": "String"
+      }
+    }
+  },
   "jamBrokerRemoveBody": "Er verschwindet aus der Liste; du kannst ihn wieder hinzufügen oder die Standardliste wiederherstellen.",
   "devicesSyncShort": "Abgleichen",
   "devicesOtherSection": "Weiteres",
@@ -5098,6 +5344,35 @@
   "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
   "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
   "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.",
+  "mergedProfilesCount": "{count, plural, one{1 Profil} other{{count} Profile}}",
+  "@mergedProfilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergedOnDate": "Vereint am {date}",
+  "@mergedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnknownProfile": "Unbekanntes Profil",
+  "smartPreviewTitle": "Vorschau",
+  "smartPreviewMatches": "Entspricht: {cards}",
+  "@smartPreviewMatches": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPreviewEmpty": "Keine Titel entsprechen den Regeln.",
+  "smartPreviewError": "Vorschau nicht verfügbar. Prüfe die Regeln.",
+  "smartPreviewLoading": "Vorschau wird geladen",
   "resumePrev": "Vorheriger Eintrag",
   "resumeNext": "Nächster Eintrag",
   "resumeWheelLabel": "{count, plural, one{1 Eintrag} other{{count} Einträge}}, mit den Pfeiltasten links und rechts drehen",
