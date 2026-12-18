@@ -226,3 +226,11 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Due file di `lib/` esattamente a 600 righe (`codecore_audio_handler.dart`, `data/backup/user_data.dart`) e due a 598-599: il prossimo ritocco li deve prima spezzare (D-873).
 - Backup con schema 30 o 31 sono rifiutati dalla 1.9.0 (schema 29): vale finché non esce una versione con il nuovo schema.
 - `DaylistStore.clear(keepRecent: true)` e `regenerate()`: verificare che il menu «Rigenera» (PR #369) usi lo storico come previsto.
+
+## Dalla revisione di architettura (fine fase)
+- Le statistiche si ricalcolano a ogni scrittura su `tracks` (`stats_queries.dart:158` `watchRecomputed`; Highlights tiene 3 stream): trigger distinto economico + caso di prestazioni.
+- «Il più recente vince» del taglio e il controllo «altro rip» sono duplicati in `backup_merge`, `playlist_sync_texts`, `playlist_sync_repository`, `stream_row_repository`: un solo percorso `mergeUserData` + `TrimPolicy.accepts`.
+- Da spezzare (≥ 595 righe): `codecore_audio_handler`, `user_data`, `smart_search`, `track_repository`.
+- La durata ascoltata è calcolata in 5 punti: un solo helper.
+- `riproduzione-e-coda.md` (~287, ~300) non allineato al codice.
+- Primo import di `drift` in `lib/ui`: `track_edit_dialog.dart` (~149).

@@ -144,6 +144,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas',
       one: '1 faixa',
+      zero: '0 faixas',
     );
     return '$_temp0';
   }
@@ -159,6 +160,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString álbuns',
       one: '1 álbum',
+      zero: '0 álbuns',
     );
     return '$_temp0';
   }
@@ -177,6 +179,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString itens',
       one: '1 item',
+      zero: '0 itens',
     );
     return '$_temp0';
   }
@@ -192,6 +195,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString playlists',
       one: '1 playlist',
+      zero: '0 playlists',
     );
     return '$_temp0';
   }
@@ -207,6 +211,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString artistas',
       one: '1 artista',
+      zero: '0 artistas',
     );
     return '$_temp0';
   }
@@ -218,6 +223,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n minutos',
       one: '1 minuto',
+      zero: '0 minutos',
     );
     return '$_temp0';
   }
@@ -229,6 +235,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n horas',
       one: '1 hora',
+      zero: '0 horas',
     );
     return '$_temp0';
   }
@@ -1083,6 +1090,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Jam, $n pessoas',
       one: 'Jam, 1 pessoa',
+      zero: 'Jam, 0 pessoas',
     );
     return '$_temp0';
   }
@@ -1148,6 +1156,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Playlist com $n faixas',
       one: 'Playlist com 1 faixa',
+      zero: 'Playlist com 0 faixas',
     );
     return '$_temp0';
   }
@@ -1294,6 +1303,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Faltam $count minutos',
       one: 'Falta 1 minuto',
+      zero: 'Faltam 0 minutos',
     );
     return '$_temp0';
   }
@@ -1305,6 +1315,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'faltam $count min',
       one: 'falta 1 min',
+      zero: 'faltam 0 min',
     );
     return '$_temp0';
   }
@@ -1399,6 +1410,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n participantes: $names',
       one: '1 participante: $names',
+      zero: '0 participantes: $names',
     );
     return '$_temp0';
   }
@@ -1925,6 +1937,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Descarregar $n faixas',
       one: 'Descarregar 1 faixa',
+      zero: 'Descarregar 0 faixas',
     );
     return '$_temp0';
   }
@@ -1942,6 +1955,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n faixas por descarregar',
       one: '1 faixa por descarregar',
+      zero: '0 faixas por descarregar',
     );
     return 'Correspondências prontas: $_temp0';
   }
@@ -2429,6 +2443,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count selecionados',
       one: '1 selecionado',
+      zero: '0 selecionados',
     );
     return '$_temp0';
   }
@@ -2449,6 +2464,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas adicionadas à fila',
       one: '1 faixa adicionada à fila',
+      zero: '0 faixas adicionadas à fila',
     );
     return '$_temp0';
   }
@@ -2460,6 +2476,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas adicionadas a «$name»',
       one: '1 faixa adicionada a «$name»',
+      zero: '0 faixas adicionadas a «$name»',
     );
     return '$_temp0';
   }
@@ -2481,6 +2498,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas nos favoritos',
       one: '1 faixa nos favoritos',
+      zero: '0 faixas nos favoritos',
     );
     return '$_temp0';
   }
@@ -2492,6 +2510,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas removidas dos favoritos',
       one: '1 faixa removida dos favoritos',
+      zero: '0 faixas removidas dos favoritos',
     );
     return '$_temp0';
   }
@@ -2509,6 +2528,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Remover $count faixas da playlist?',
       one: 'Remover 1 faixa da playlist?',
+      zero: 'Remover 0 faixas da playlist?',
     );
     return '$_temp0';
   }
@@ -2524,6 +2544,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas removidas',
       one: '1 faixa removida',
+      zero: '0 faixas removidas',
     );
     return '$_temp0';
   }
@@ -2535,6 +2556,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Remover $count faixas da biblioteca?',
       one: 'Remover 1 faixa da biblioteca?',
+      zero: 'Remover 0 faixas da biblioteca?',
     );
     return '$_temp0';
   }
@@ -2550,6 +2572,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas removidas da biblioteca',
       one: '1 faixa removida da biblioteca',
+      zero: '0 faixas removidas da biblioteca',
     );
     return '$_temp0';
   }
@@ -2561,6 +2584,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count transferências iniciadas',
       one: '1 transferência iniciada',
+      zero: '0 transferências iniciadas',
     );
     return '$_temp0';
   }
@@ -2640,6 +2664,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count pastas adicionadas',
       one: '1 pasta adicionada',
+      zero: '0 pastas adicionadas',
     );
     return '$_temp0';
   }
@@ -2734,6 +2759,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count reproduções',
       one: '1 reprodução',
+      zero: '0 reproduções',
     );
     return '$_temp0';
   }
@@ -2745,6 +2771,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas diferentes',
       one: '1 faixa diferente',
+      zero: '0 faixas diferentes',
     );
     return '$_temp0';
   }
@@ -2845,6 +2872,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count etiquetas',
       one: '1 etiqueta',
+      zero: '0 etiquetas',
     );
     return '$_temp0';
   }
@@ -2893,6 +2921,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas etiquetadas «$name»',
       one: '1 faixa etiquetada «$name»',
+      zero: '0 faixas etiquetadas «$name»',
     );
     return '$_temp0';
   }
@@ -2904,6 +2933,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '«$name» removida de $count faixas',
       one: '«$name» removida de 1 faixa',
+      zero: '«$name» removida de 0 faixas',
     );
     return '$_temp0';
   }
@@ -2952,6 +2982,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Eliminar definitivamente $count ficheiros?',
       one: 'Eliminar definitivamente 1 ficheiro?',
+      zero: 'Eliminar definitivamente 0 ficheiros?',
     );
     return '$_temp0';
   }
@@ -2974,6 +3005,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ficheiros eliminados',
       one: '1 ficheiro eliminado',
+      zero: '0 ficheiros eliminados',
     );
     return '$_temp0 ($size).';
   }
@@ -2985,6 +3017,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ficheiros não eliminados:',
       one: '1 ficheiro não eliminado:',
+      zero: '0 ficheiros não eliminados:',
     );
     return '$_temp0';
   }
@@ -2997,6 +3030,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other:
           '$count ficheiros intocados: são o mesmo ficheiro da música mantida.',
       one: '1 ficheiro intocado: é o mesmo ficheiro da música mantida.',
+      zero: '0 ficheiros intocados: são o mesmo ficheiro da música mantida.',
     );
     return '$_temp0';
   }
@@ -3020,6 +3054,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ocultas excluídas',
       one: '1 oculta excluída',
+      zero: '0 ocultas excluídas',
     );
     return '$_temp0';
   }
@@ -3049,6 +3084,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas restauradas',
       one: '1 música restaurada',
+      zero: '0 músicas restauradas',
     );
     return '$_temp0';
   }
@@ -3086,6 +3122,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count álbuns unidos em «$name»',
       one: '1 álbum unido em «$name»',
+      zero: '0 álbuns unidos em «$name»',
     );
     return '$_temp0';
   }
@@ -3103,6 +3140,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas irão',
       one: '1 música irá',
+      zero: '0 músicas irão',
     );
     return '$_temp0 para o álbum indicado. Se já existir, juntam-se a ele.';
   }
@@ -3117,6 +3155,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas movidas para «$name»',
       one: '1 música movida para «$name»',
+      zero: '0 músicas movidas para «$name»',
     );
     return '$_temp0';
   }
@@ -3146,6 +3185,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count vídeos',
       one: '1 vídeo',
+      zero: '0 vídeos',
     );
     return '$_temp0';
   }
@@ -3157,6 +3197,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count vídeos indisponíveis (privados ou removidos)',
       one: '1 vídeo indisponível (privado ou removido)',
+      zero: '0 vídeos indisponíveis (privados ou removidos)',
     );
     return '$_temp0';
   }
@@ -3194,6 +3235,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count podcasts',
       one: '1 podcast',
+      zero: '0 podcasts',
     );
     return '$_temp0';
   }
@@ -3232,6 +3274,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count podcasts por atualizar',
       one: '1 podcast por atualizar',
+      zero: '0 podcasts por atualizar',
     );
     return '$_temp0';
   }
@@ -3260,6 +3303,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count episódios',
       one: '1 episódio',
+      zero: '0 episódios',
     );
     return '$_temp0';
   }
@@ -3310,6 +3354,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     return '$_temp0';
   }
@@ -3370,6 +3415,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count novas',
       one: '1 nova',
+      zero: '0 novas',
     );
     return '$_temp0';
   }
@@ -3381,6 +3427,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count atualizadas',
       one: '1 atualizada',
+      zero: '0 atualizadas',
     );
     return '$_temp0';
   }
@@ -3392,6 +3439,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas em falta',
       one: '1 faixa em falta',
+      zero: '0 faixas em falta',
     );
     return '$_temp0';
   }
@@ -3406,6 +3454,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count playlists são mais recentes aqui e ficam como estão',
       one: '1 playlist é mais recente aqui e fica como está',
+      zero: '0 playlists são mais recentes aqui e ficam como estão',
     );
     return '$_temp0';
   }
@@ -3433,6 +3482,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas removidas',
       one: '1 faixa removida',
+      zero: '0 faixas removidas',
     );
     return '$_temp0';
   }
@@ -3447,6 +3497,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count playlists sincronizadas',
       one: '1 playlist sincronizada',
+      zero: '0 playlists sincronizadas',
     );
     return '$_temp0';
   }
@@ -3673,6 +3724,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count reproduções adicionadas ao histórico',
       one: '1 reprodução adicionada ao histórico',
+      zero: '0 reproduções adicionadas ao histórico',
     );
     return '$_temp0';
   }
@@ -3684,6 +3736,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count etiquetas adicionadas',
       one: '1 etiqueta adicionada',
+      zero: '0 etiquetas adicionadas',
     );
     return '$_temp0';
   }
@@ -3695,6 +3748,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count playlists inteligentes adicionadas',
       one: '1 playlist inteligente adicionada',
+      zero: '0 playlists inteligentes adicionadas',
     );
     return '$_temp0';
   }
@@ -3706,6 +3760,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count podcasts adicionados',
       one: '1 podcast adicionado',
+      zero: '0 podcasts adicionados',
     );
     return '$_temp0';
   }
@@ -3717,6 +3772,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count reproduções não associadas',
       one: '1 reprodução não associada',
+      zero: '0 reproduções não associadas',
     );
     return '$_temp0';
   }
@@ -3728,6 +3784,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count temas personalizados não adicionados: limite atingido',
       one: '1 tema personalizado não adicionado: limite atingido',
+      zero: '0 temas personalizados não adicionados: limite atingido',
     );
     return '$_temp0';
   }
@@ -3954,6 +4011,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ficheiros não foram alterados',
       one: '1 ficheiro não foi alterado',
+      zero: '0 ficheiros não foram alterados',
     );
     return 'Guardado na biblioteca, mas $_temp0: $reason';
   }
@@ -4050,6 +4108,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Eliminar $count faixas?',
       one: 'Eliminar 1 faixa?',
+      zero: 'Eliminar 0 faixas?',
     );
     return '$_temp0';
   }
@@ -4076,6 +4135,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas eliminadas',
       one: '1 faixa eliminada',
+      zero: '0 faixas eliminadas',
     );
     return '$_temp0';
   }
@@ -4087,6 +4147,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas eliminadas',
       one: '1 faixa eliminada',
+      zero: '0 faixas eliminadas',
     );
     return '$_temp0, $failed não eliminadas';
   }
@@ -4101,6 +4162,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas',
       one: '1 faixa',
+      zero: '0 faixas',
     );
     return 'Pesquisa iniciada para $_temp0';
   }
@@ -4112,6 +4174,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas removidas da lista',
       one: '1 faixa removida da lista',
+      zero: '0 faixas removidas da lista',
     );
     return '$_temp0';
   }
@@ -4330,6 +4393,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$tracks faixas',
       one: '1 faixa',
+      zero: '0 faixas',
     );
     return '$_temp0, $duration, cerca de $size';
   }
@@ -4341,6 +4405,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas já estão na biblioteca e serão vinculadas',
       one: '1 faixa já está na biblioteca e será vinculada',
+      zero: '0 faixas já estão na biblioteca e serão vinculadas',
     );
     return '$_temp0';
   }
@@ -4571,6 +4636,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count resultados já na biblioteca ocultos',
       one: '1 resultado já na biblioteca oculto',
+      zero: '0 resultados já na biblioteca ocultos',
     );
     return '$_temp0';
   }
@@ -4884,6 +4950,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count novidades',
       one: '1 novidade',
+      zero: '0 novidades',
     );
     return '$_temp0';
   }
@@ -4981,6 +5048,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'e mais $count versões',
       one: 'e mais 1 versão',
+      zero: 'e mais 0 versões',
     );
     return '$_temp0';
   }
@@ -5878,6 +5946,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Shuffle+ está escolhendo $count faixas…',
       one: 'Shuffle+ está escolhendo 1 faixa…',
+      zero: 'Shuffle+ está escolhendo 0 faixas…',
     );
     return '$_temp0';
   }
@@ -5957,6 +6026,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count correções sugeridas. Revê-as uma a uma ou aceita todas.',
       one: '1 correção sugerida',
+      zero: '0 correções sugeridas. Revê-as uma a uma ou aceita todas.',
     );
     return '$_temp0';
   }
@@ -5973,6 +6043,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count correções aceites',
       one: '1 correção aceite',
+      zero: '0 correções aceites',
     );
     return '$_temp0. Os ficheiros são atualizados em segundo plano.';
   }
@@ -5993,6 +6064,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count entradas',
       one: '1 entrada',
+      zero: '0 entradas',
     );
     return '$_temp0';
   }
@@ -6108,6 +6180,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas transferidas',
       one: '1 música transferida',
+      zero: '0 músicas transferidas',
     );
     return '$_temp0';
   }
@@ -6261,6 +6334,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas',
       one: '1 música',
+      zero: '0 músicas',
     );
     return '$_temp0';
   }
@@ -6272,6 +6346,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count artistas',
       one: '1 artista',
+      zero: '0 artistas',
     );
     return '$_temp0';
   }
@@ -6657,6 +6732,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$total músicas',
       one: '1 música',
+      zero: '0 músicas',
     );
     return '$_temp0, $owned já na biblioteca';
   }
@@ -6749,6 +6825,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other:
           'Tem $count episódios transferidos. Quer mantê-los ou eliminá-los?',
       one: 'Tem 1 episódio transferido. Quer manter ou eliminar?',
+      zero: 'Tem 0 episódios transferidos. Quer mantê-los ou eliminá-los?',
     );
     return '$_temp0';
   }
@@ -6894,6 +6971,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas',
       one: '1 faixa',
+      zero: '0 faixas',
     );
     return '$_temp0, muda às $time';
   }
@@ -6905,6 +6983,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas',
       one: '1 faixa',
+      zero: '0 faixas',
     );
     return 'Daylist: $name. $_temp0. Atualiza às $time';
   }
@@ -6925,6 +7004,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other:
           'Só $count faixas: a biblioteca tem poucas para esta parte do dia.',
       one: 'Só 1 faixa: a biblioteca tem poucas para esta parte do dia.',
+      zero: 'Só 0 faixas: a biblioteca tem poucas para esta parte do dia.',
     );
     return '$_temp0';
   }
@@ -6936,6 +7016,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count sugestões',
       one: '1 sugestão',
+      zero: '0 sugestões',
     );
     return '$_temp0 do YouTube Music';
   }
@@ -6963,6 +7044,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count partes ativas',
       one: '1 parte ativa',
+      zero: '0 partes ativas',
     );
     return '$_temp0';
   }
@@ -7107,6 +7189,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count estados',
       one: '1 estado',
+      zero: '0 estados',
     );
     return '$_temp0';
   }
@@ -7237,6 +7320,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas, Aleatório',
       one: '1 faixa, Aleatório',
+      zero: '0 faixas, Aleatório',
     );
     return '$_temp0';
   }
@@ -7256,6 +7340,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count resultados',
       one: '1 resultado',
+      zero: '0 resultados',
     );
     return '$_temp0';
   }
@@ -7295,6 +7380,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas',
       one: '1 música',
+      zero: '0 músicas',
     );
     return 'A procurar $_temp0…';
   }
@@ -7485,6 +7571,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas disponíveis',
       one: '1 faixa disponível',
+      zero: '0 faixas disponíveis',
     );
     return 'Sem rede: $_temp0';
   }
@@ -7514,6 +7601,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas adicionadas à biblioteca',
       one: '1 música adicionada à biblioteca',
+      zero: '0 músicas adicionadas à biblioteca',
     );
     return '$_temp0';
   }
@@ -7613,6 +7701,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n músicas passam a streaming e os arquivos são eliminados.',
       one: '1 música passa a streaming e o arquivo é eliminado.',
+      zero: '0 músicas passam a streaming e os arquivos são eliminados.',
     );
     return '$_temp0';
   }
@@ -7624,6 +7713,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n músicas liberadas',
       one: '1 música liberada',
+      zero: '0 músicas liberadas',
     );
     return '$_temp0, $size';
   }
@@ -7635,6 +7725,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n músicas não foram liberadas: os arquivos continuam lá.',
       one: '1 música não foi liberada: o arquivo continua lá.',
+      zero: '0 músicas não foram liberadas: os arquivos continuam lá.',
     );
     return '$_temp0';
   }
@@ -7646,6 +7737,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n músicas em download',
       one: '1 música em download',
+      zero: '0 músicas em download',
     );
     return '$_temp0';
   }
@@ -7734,6 +7826,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas não podem ser reproduzidas',
       one: '1 música não pode ser reproduzida',
+      zero: '0 músicas não podem ser reproduzidas',
     );
     return '$_temp0';
   }
@@ -7807,6 +7900,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n músicas em streaming',
       one: '1 música em streaming',
+      zero: '0 músicas em streaming',
     );
     return '$_temp0';
   }
@@ -7818,6 +7912,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n faixas',
       one: '1 faixa',
+      zero: '0 faixas',
     );
     return 'Estás a usar dados móveis. $_temp0, cerca de $mb MB: descarregar?';
   }
@@ -7924,6 +8019,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count removidas',
       one: '1 removida',
+      zero: '0 removidas',
     );
     return '$_temp0';
   }
@@ -7935,6 +8031,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count favoritos adicionados',
       one: '1 favorito adicionado',
+      zero: '0 favoritos adicionados',
     );
     return '$_temp0';
   }
@@ -7946,6 +8043,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count favoritos removidos',
       one: '1 favorito removido',
+      zero: '0 favoritos removidos',
     );
     return '$_temp0';
   }
@@ -7957,6 +8055,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas salvas',
       one: '1 faixa salva',
+      zero: '0 faixas salvas',
     );
     return '$_temp0';
   }
@@ -7968,6 +8067,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas removidas das salvas',
       one: '1 faixa removida das salvas',
+      zero: '0 faixas removidas das salvas',
     );
     return '$_temp0';
   }
@@ -7979,6 +8079,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count corações adicionados',
       one: '1 coração adicionado',
+      zero: '0 corações adicionados',
     );
     return '$_temp0';
   }
@@ -7990,6 +8091,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count corações removidos',
       one: '1 coração removido',
+      zero: '0 corações removidos',
     );
     return '$_temp0';
   }
@@ -8001,6 +8103,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count letras',
       one: '1 letra',
+      zero: '0 letras',
     );
     return '$_temp0';
   }
@@ -8012,6 +8115,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count reproduções',
       one: '1 reprodução',
+      zero: '0 reproduções',
     );
     return '$_temp0';
   }
@@ -8023,6 +8127,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count etiquetas',
       one: '1 etiqueta',
+      zero: '0 etiquetas',
     );
     return '$_temp0';
   }
@@ -8071,6 +8176,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count itens',
       one: '1 item',
+      zero: '0 itens',
     );
     return 'Aplicar e remover $_temp0';
   }
@@ -8171,6 +8277,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count géneros',
       one: '1 género',
+      zero: '0 géneros',
     );
     return '$_temp0';
   }
@@ -8339,6 +8446,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Adicionar a $n playlists',
       one: 'Adicionar a 1 playlist',
+      zero: 'Adicionar a 0 playlists',
     );
     return '$_temp0';
   }
@@ -8353,6 +8461,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Adicionado a $n playlists',
       one: 'Adicionado a 1 playlist',
+      zero: 'Adicionado a 0 playlists',
     );
     return '$_temp0';
   }
@@ -8379,12 +8488,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Enviadas $sent músicas',
       one: 'Enviada 1 música',
+      zero: 'Enviadas 0 músicas',
     );
     String _temp1 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n arquivos em falta',
       one: '1 arquivo em falta',
+      zero: '0 arquivos em falta',
     );
     return '$_temp0 de $total para $name: $_temp1';
   }
@@ -8396,12 +8507,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Enviadas $sent músicas',
       one: 'Enviada 1 música',
+      zero: 'Enviadas 0 músicas',
     );
     String _temp1 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n streams que não são do YouTube não podem ser enviados',
       one: '1 stream que não é do YouTube não pode ser enviado',
+      zero: '0 streams que não são do YouTube não podem ser enviados',
     );
     return '$_temp0 de $total para $name: $_temp1';
   }
@@ -8413,12 +8526,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Enviadas $sent músicas',
       one: 'Enviada 1 música',
+      zero: 'Enviadas 0 músicas',
     );
     String _temp1 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n não disponíveis neste dispositivo',
       one: '1 não disponível neste dispositivo',
+      zero: '0 não disponíveis neste dispositivo',
     );
     return '$_temp0 de $total para $name: $_temp1';
   }
@@ -8430,12 +8545,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Enviadas $sent músicas',
       one: 'Enviada 1 música',
+      zero: 'Enviadas 0 músicas',
     );
     String _temp1 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n não podem ser enviadas',
       one: '1 não pode ser enviada',
+      zero: '0 não podem ser enviadas',
     );
     return '$_temp0 de $total para $name: $_temp1';
   }
@@ -8502,6 +8619,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas ignoradas',
       one: '1 faixa ignorada',
+      zero: '0 faixas ignoradas',
     );
     return '$_temp0';
   }
@@ -8586,6 +8704,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Eliminar $count ficheiros?',
       one: 'Eliminar 1 ficheiro?',
+      zero: 'Eliminar 0 ficheiros?',
     );
     return '$_temp0';
   }
@@ -8636,6 +8755,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ficheiros não eliminados',
       one: '1 ficheiro não eliminado',
+      zero: '0 ficheiros não eliminados',
     );
     return '$_temp0';
   }
@@ -8836,6 +8956,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Expira em $days dias',
       one: 'Expira em 1 dia',
+      zero: 'Expira em 0 dias',
     );
     return '$_temp0';
   }
@@ -8856,6 +8977,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Há $count anos',
       one: 'Há 1 ano',
+      zero: 'Há 0 anos',
     );
     return '$_temp0';
   }
@@ -8894,6 +9016,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Reproduzir as faixas de há $count anos',
       one: 'Reproduzir as faixas de há 1 ano',
+      zero: 'Reproduzir as faixas de há 0 anos',
     );
     return '$_temp0';
   }
@@ -9196,6 +9319,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas',
       one: '1 música',
+      zero: '0 músicas',
     );
     return '$_temp0';
   }
@@ -9207,6 +9331,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count playlists',
       one: '1 playlist',
+      zero: '0 playlists',
     );
     return '$_temp0';
   }
@@ -9218,6 +9343,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ficheiros copiados',
       one: '1 ficheiro copiado',
+      zero: '0 ficheiros copiados',
     );
     return '$_temp0';
   }
@@ -9229,6 +9355,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ficheiros ignorados',
       one: '1 ficheiro ignorado',
+      zero: '0 ficheiros ignorados',
     );
     return '$_temp0';
   }
@@ -9259,6 +9386,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas têm',
       one: '1 faixa tem',
+      zero: '0 faixas têm',
     );
     return '$_temp0 pelo menos um problema. Uma faixa pode estar em mais de uma seção.';
   }
@@ -9275,6 +9403,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count verificações, uma regra cada',
       one: '1 verificação, uma regra',
+      zero: '0 verificações, uma regra cada',
     );
     return '$_temp0';
   }
@@ -9355,6 +9484,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count grupos',
       one: '1 grupo',
+      zero: '0 grupos',
     );
     return '$_temp0';
   }
@@ -9436,6 +9566,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Ignorar $count faixas?',
       one: 'Ignorar 1 faixa?',
+      zero: 'Ignorar 0 faixas?',
     );
     return '$_temp0';
   }
@@ -9464,6 +9595,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Remover $count faixas da biblioteca?',
       one: 'Remover 1 faixa da biblioteca?',
+      zero: 'Remover 0 faixas da biblioteca?',
     );
     return '$_temp0';
   }
@@ -9483,6 +9615,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas removidas da biblioteca',
       one: '1 faixa removida da biblioteca',
+      zero: '0 faixas removidas da biblioteca',
     );
     return '$_temp0';
   }
@@ -9494,6 +9627,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas ocultas',
       one: '1 faixa oculta',
+      zero: '0 faixas ocultas',
     );
     return '$_temp0';
   }
@@ -9505,6 +9639,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas ignoradas',
       one: '1 faixa ignorada',
+      zero: '0 faixas ignoradas',
     );
     return '$_temp0';
   }
@@ -9521,6 +9656,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count cópias ocultas',
       one: '1 cópia oculta',
+      zero: '0 cópias ocultas',
     );
     return '$_temp0';
   }
@@ -9573,6 +9709,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count dispositivos antigos',
       one: '1 dispositivo antigo',
+      zero: '0 dispositivos antigos',
     );
     return 'Remover $_temp0 «$name»?';
   }
@@ -9589,6 +9726,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count dispositivos marcados como «meus» ficam',
       one: '1 dispositivo marcado como «meu» fica',
+      zero: '0 dispositivos marcados como «meus» ficam',
     );
     return '$_temp0.';
   }
@@ -9803,6 +9941,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count novos episódios',
       one: '1 novo episódio',
+      zero: '0 novos episódios',
     );
     return '$_temp0';
   }
@@ -9984,6 +10123,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas excluídas das estatísticas',
       one: '1 faixa excluída das estatísticas',
+      zero: '0 faixas excluídas das estatísticas',
     );
     return '$_temp0';
   }
@@ -9995,6 +10135,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas incluídas novamente nas estatísticas',
       one: '1 faixa incluída novamente nas estatísticas',
+      zero: '0 faixas incluídas novamente nas estatísticas',
     );
     return '$_temp0';
   }
@@ -10019,6 +10160,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n faixas excluídas ou readmitidas nas estatísticas',
       one: '1 faixa excluída ou readmitida nas estatísticas',
+      zero: '0 faixas excluídas ou readmitidas nas estatísticas',
     );
     return '$_temp0';
   }
@@ -10079,6 +10221,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas a verificar',
       one: '1 faixa a verificar',
+      zero: '0 faixas a verificar',
     );
     return '$_temp0';
   }
@@ -10090,6 +10233,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count perfis',
       one: '1 perfil',
+      zero: '0 perfis',
     );
     return '$_temp0';
   }
@@ -10133,6 +10277,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count itens',
       one: '1 item',
+      zero: '0 itens',
     );
     return '$_temp0, setas esquerda e direita para girar';
   }
@@ -10187,6 +10332,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count faixas',
       one: '1 faixa',
+      zero: '0 faixas',
     );
     return '$format ($_temp0)';
   }
@@ -10281,6 +10427,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n cortes de faixas',
       one: '1 corte de faixa',
+      zero: '0 cortes de faixas',
     );
     return '$_temp0';
   }
