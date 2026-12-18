@@ -87,7 +87,7 @@ mixin _PlaylistSyncTexts {
       ];
       if (news.isNotEmpty) tagged.add(TaggedTrack(ref: t.ref, tags: news));
     }
-    // Last write wins (ExcludeEntry): news only when the flag differs and the remote date is newer (none here = -1).
+    // Last write wins (ExcludeEntry): news only when the flag differs and the remote date is newer (none here = -1); on a tie «excluded» wins.
     final excluded = <ExcludeEntry>[];
     if (remote.excluded.isNotEmpty) {
       final t = _db.tracks;
@@ -98,7 +98,7 @@ mixin _PlaylistSyncTexts {
       for (final e in remote.excluded) {
         final id = await idOf(e.ref);
         final local = id == null ? null : here[id];
-        if (local != null && local.$1 != e.excluded && e.at > local.$2) excluded.add(e);
+        if (local != null && local.$1 != e.excluded && (e.at > local.$2 || (e.at == local.$2 && e.excluded))) excluded.add(e);
       }
     }
     return TablesBundle(

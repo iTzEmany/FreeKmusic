@@ -297,6 +297,13 @@ void main() {
     expect((await track('c')).excludeFromStats, isTrue);
   });
 
+  test('the exclusion from the statistics: the same date with different flags ends excluded (D-1077)', () async {
+    await (db.update(db.tracks)..where((r) => r.title.equals('a')))
+        .write(const TracksCompanion(excludeFromStats: Value(false), excludeFromStatsAt: Value(100)));
+    await merge(UserData(createdAt: 1, tracks: [TrackUserData(ref: ref('a'), excludeFromStats: true, excludeFromStatsAt: 100)]));
+    expect((await track('a')).excludeFromStats, isTrue);
+  });
+
   test('a track the library lacks is listed as not found, and nothing is deleted', () async {
     final before = (await db.select(db.tracks).get()).length;
     final r = await merge(UserData(createdAt: 1, tracks: [

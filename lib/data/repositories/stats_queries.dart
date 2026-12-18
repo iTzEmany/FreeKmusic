@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import 'library_queries.dart' show albumCoverSql;
 import 'track_kinds.dart';
+import '../../core/app_log.dart';
 import '../../core/artist_key.dart';
 
 final _listenKinds = listenKinds.join(',');
@@ -122,9 +123,9 @@ class StatsQueries {
       .customSelect(sql, variables: vars, readsFrom: {_db.plays, _db.tracks})
       .get();
 
-  /// [compute] once, then again after every change to `plays` or `tracks`.
+  /// Public for the test of its error path. [compute] once, then again after every change to `plays` or `tracks`.
   /// Updates that arrive while it runs collapse into one more run (no timers).
-  Stream<T> _watchRecomputed<T>(Future<T> Function() compute) {
+  Stream<T> watchRecomputed<T>(Future<T> Function() compute) {
     late final StreamController<T> out;
     StreamSubscription<Object?>? sub;
     var running = false, dirty = false;
@@ -137,11 +138,15 @@ class StatsQueries {
       try {
         do {
           dirty = false;
-          final v = await compute();
-          if (!out.isClosed) out.add(v);
+          // An error is reported but must not drop an update that arrived during the run.
+          try {
+            final v = await compute();
+            if (!out.isClosed) out.add(v);
+          } catch (e, st) {
+            AppLog.e('stats: recompute failed', e, st);
+            if (!out.isClosed) out.addError(e, st);
+          }
         } while (dirty && !out.isClosed);
-      } catch (e, st) {
-        if (!out.isClosed) out.addError(e, st);
       } finally {
         running = false;
       }
@@ -161,9 +166,9 @@ class StatsQueries {
 
   /// The stats of [p], computed again whenever the history or a track changes.
   Stream<PeriodStats> watchPeriod(StatsPeriod p) =>
-      _watchRecomputed(() => period(p));
+      watchRecomputed(() => period(p));
 
-  Stream<int> watchPlaysIn(StatsPeriod p) => _watchRecomputed(() => playsIn(p));
+  Stream<int> watchPlaysIn(StatsPeriod p) => watchRecomputed(() => playsIn(p));
 
   Future<int> playsIn(StatsPeriod p) async {
     final r = await _q(

@@ -9,7 +9,7 @@ import 'package:codecore/data/repositories/home_sections.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/stats_queries.dart';
-import 'package:drift/drift.dart' show Value, Variable;
+import 'package:drift/drift.dart' show TableUpdateQuery, Value, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -206,11 +206,41 @@ void main() {
         (db.update(db.tracks)..where((t) => t.id.equals(id['Echo']!)))
             .write(TracksCompanion(title: Value('E$i'))),
     ]);
-    for (var i = 0; i < 50; i++) {
+    // Until the last write shows (bounded: a missing update fails the expectation below, not a hang).
+    for (var i = 0; i < 5000 && !got.last.topTracks.any((t) => t.name == 'E19'); i++) {
       await Future<void>.delayed(Duration.zero);
     }
     expect(got.length, lessThanOrEqualTo(3));
     expect(got.last.topTracks.map((t) => t.name), contains('E19'));
+  });
+
+  test('a failed recompute still lets an update that arrived during it trigger one more', () async {
+    final started = Completer<void>(), release = Completer<void>();
+    var calls = 0;
+    final values = <int>[], errors = <Object>[];
+    final done = Completer<void>();
+    final sub = stats.watchRecomputed<int>(() async {
+      final n = ++calls;
+      if (n == 1) {
+        started.complete();
+        await release.future;
+        throw StateError('transient');
+      }
+      return n;
+    }).listen((v) {
+      values.add(v);
+      done.complete();
+    }, onError: errors.add);
+    addTearDown(() => unawaited(sub.cancel()));
+    await started.future;
+    // A write lands while the first run is still going; the probe listens after the watcher, so it sees it second.
+    final seen = db.tableUpdates(TableUpdateQuery.onAllTables([db.tracks])).first;
+    await (db.update(db.tracks)..where((t) => t.id.equals(id['Echo']!))).write(const TracksCompanion(title: Value('X')));
+    await seen;
+    release.complete();
+    await done.future.timeout(const Duration(seconds: 20));
+    expect([calls, errors.length], [2, 1]);
+    expect(values, [2]);
   });
 
   test('library sums and favourite hour skip the excluded', () async {

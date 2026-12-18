@@ -432,6 +432,18 @@ void main() {
     expect((await _plan(b, a, mine: true)).isEmpty, isTrue);
   });
 
+  test('the exclusion from the statistics: the same date with different flags converges on «excluded»', () async {
+    Future<void> raw(_Dev d, bool v) async => (d.db.update(d.db.tracks)..where((t) => t.title.equals('b')))
+        .write(TracksCompanion(excludeFromStats: Value(v), excludeFromStatsAt: const Value(5000)));
+    Future<bool> flag(_Dev d) async =>
+        (await (d.db.select(d.db.tracks)..where((t) => t.title.equals('b'))).getSingle()).excludeFromStats;
+    await raw(a, true);
+    await raw(b, false);
+    await _pull(b, a);
+    await _pull(a, b);
+    expect([await flag(a), await flag(b)], [true, true]);
+  });
+
   test('a device that is not «mine» gets no tombstone and no deletion, only playlists are added', () async {
     // Both sides have history with deletions, as in the scenario.
     await a.at(() async {

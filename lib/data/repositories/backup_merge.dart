@@ -183,7 +183,8 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
       // without a date: it changes nothing; an excluded entry without a date only fills a track never dated here).
       if (u.excludeFromStats || u.excludeFromStatsAt != null) {
         final incoming = u.excludeFromStatsAt ?? 0, here = t.excludeFromStatsAt ?? -1;
-        if (incoming > here && u.excludeFromStats != t.excludeFromStats) {
+        // A tie with different flags: «excluded» wins, so two devices that changed it in the same ms converge.
+        if ((incoming > here || (incoming == here && u.excludeFromStats)) && u.excludeFromStats != t.excludeFromStats) {
           upd = upd.copyWith(
             excludeFromStats: Value(u.excludeFromStats),
             excludeFromStatsAt: u.excludeFromStatsAt == null ? const Value.absent() : Value(u.excludeFromStatsAt),
