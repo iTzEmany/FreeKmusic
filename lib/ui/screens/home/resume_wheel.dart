@@ -23,6 +23,7 @@ typedef WheelTile = Widget Function(
 class ResumeWheel extends StatefulWidget {
   const ResumeWheel({
     super.key,
+    required this.ids,
     required this.titles,
     required this.subtitles,
     required this.tile,
@@ -31,6 +32,9 @@ class ResumeWheel extends StatefulWidget {
     this.list,
   });
 
+  /// One stable identity per item: the wheel keeps the same item in the middle when the
+  /// list changes or is reordered (titles are not unique).
+  final List<String> ids;
   final List<String> titles, subtitles;
   final WheelTile tile;
 
@@ -38,7 +42,8 @@ class ResumeWheel extends StatefulWidget {
   final Widget Function(int center) action;
   final int initial;
 
-  /// Desktop: the full list shown right of the wheel; gets the middle item and a way to bring one there.
+  /// Desktop: the full list, right of the wheel when there is room, else under it; gets the
+  /// middle item and a way to bring one there.
   final Widget Function(int center, ValueChanged<int> goTo)? list;
 
   @override
@@ -46,18 +51,43 @@ class ResumeWheel extends StatefulWidget {
 }
 
 const _w = 328.0, _h = 268.0, _cy = 152.0, _r = 114.0;
-const _coreSize = 108.0, _tileSize = 60.0;
+const _coreSize = resumeWheelCoreSize, _tileSize = 60.0;
+
+/// The cover is built once at this size and scaled by the tile: a new size every frame
+/// would decode the image again (the cache key is the size).
+const resumeWheelCoreSize = 108.0;
+
+/// Width of the wheel with its focus border: a tile never gets below 48 dp (60 x 0.8).
+const _wheelW = _w + 4;
+const _gap = CcDims.gap16;
+
+/// The list needs this much beside the wheel, else it goes under it.
+const _listMinW = 200.0;
 
 const _target48 = BoxConstraints(minWidth: 48, minHeight: 48);
 
-/// Drag distance (dp) that turns the wheel by one item.
+/// Drag distance (dp, on screen) that turns the wheel by one item.
 const _pxPerItem = 70.0;
+
+/// A release carries the wheel for this long at the speed of the finger (the mockup's
+/// feel: a flick of 1000 dp/s goes ~3.7 items), at most [_maxFling] items.
+const _flingSeconds = 0.26;
+const _maxFling = 3.0;
+
+/// Below this speed (dp/s) the release is a placement, not a flick: snap to the nearest item.
+const _minFlingSpeed = 300.0;
 
 class _ResumeWheelState extends State<ResumeWheel>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c;
+
+  /// Where the wheel is heading (and what the title shows): set when a move is decided,
+  /// never while the finger is still moving, so a screen reader hears one announcement.
   late int _target;
   bool _focused = false;
+
+  /// How much the surrounding box shrinks the wheel (1 = full size).
+  double _scale = 1;
 
   int get _n => widget.titles.length;
   bool get _turns => _n > 2;
@@ -76,10 +106,15 @@ class _ResumeWheelState extends State<ResumeWheel>
   @override
   void didUpdateWidget(ResumeWheel old) {
     super.didUpdateWidget(old);
-    // shortcut: a list that changes keeps the same position, not the same item.
-    if (_n != old.titles.length) {
-      _target = _mod(_target, _n);
-      _c.value = _target.toDouble();
+    if (old.ids.isEmpty) return;
+    final was = old.ids[_mod(_target, old.ids.length)];
+    final now = widget.ids.indexOf(was);
+    // The item in the middle stays there; if it is gone the position stays (clamped).
+    final target = now >= 0 ? now : _mod(_target, _n);
+    if (now != _mod(_target, old.ids.length) || _n != old.ids.length) {
+      _c.stop();
+      _target = target;
+      _c.value = target.toDouble();
     }
   }
 
@@ -108,16 +143,18 @@ class _ResumeWheelState extends State<ResumeWheel>
   }
 
   void _dragUpdate(DragUpdateDetails d) {
-    _c.value -= d.delta.dx / _pxPerItem;
-    _target = _c.value.round();
+    _c.value -= d.delta.dx / (_pxPerItem * _scale);
   }
 
   void _dragEnd(DragEndDetails d) {
-    // Inertia: the speed carries the wheel a few items further, then it snaps.
-    final fling = (-(d.primaryVelocity ?? 0) / 1000 * 260 / _pxPerItem).clamp(
-      -3.0,
-      3.0,
-    );
+    // Inertia: a flick carries the wheel a few items further, then it snaps.
+    final v = d.primaryVelocity ?? 0;
+    final fling = v.abs() < _minFlingSpeed
+        ? 0.0
+        : (-v * _flingSeconds / (_pxPerItem * _scale)).clamp(
+            -_maxFling,
+            _maxFling,
+          );
     _go((_c.value + fling).round());
   }
 
@@ -136,7 +173,6 @@ class _ResumeWheelState extends State<ResumeWheel>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
     final cc = context.cc;
     final c = _centre;
     final order = List.generate(_n, (i) => i);
@@ -153,6 +189,9 @@ class _ResumeWheelState extends State<ResumeWheel>
         onKeyEvent: _key,
         onFocusChange: (f) => setState(() => _focused = f),
         child: GestureDetector(
+          // The scroll actions of the wheel node above step by one item; the detector's own
+          // would jump by a screenful and never snap.
+          excludeFromSemantics: true,
           onHorizontalDragStart: _turns ? (_) => _c.stop() : null,
           onHorizontalDragUpdate: _turns ? _dragUpdate : null,
           onHorizontalDragEnd: _turns ? _dragEnd : null,
@@ -171,6 +210,7 @@ class _ResumeWheelState extends State<ResumeWheel>
                 children: [
                   for (final i in order)
                     Positioned(
+                      key: ValueKey(widget.ids[i]),
                       left: geo[i].x - geo[i].d / 2,
                       top: geo[i].y - geo[i].d / 2,
                       width: geo[i].d,
@@ -189,44 +229,81 @@ class _ResumeWheelState extends State<ResumeWheel>
         ),
       ),
     );
-    final main = Column(
+    return LayoutBuilder(
+      builder: (context, box) {
+        final list = widget.list;
+        final side = list != null && box.maxWidth >= _wheelW + _gap + _listMinW;
+        _scale = math.min(1.0, (side ? _wheelW : box.maxWidth) / _wheelW);
+        final main = _main(context, wheel, c);
+        if (list == null) return main;
+        final full = list(c, _toCenter);
+        if (!side) {
+          return Column(children: [main, const SizedBox(height: _gap), full]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: _wheelW, child: main),
+            const SizedBox(width: _gap),
+            Expanded(child: full),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _main(BuildContext context, Widget wheel, int c) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final cc = context.cc;
+    final scaler = MediaQuery.textScalerOf(context);
+    final ts = text.titleMedium!;
+    final twoLines = 2 * scaler.scale(ts.fontSize ?? 16) * (ts.height ?? 1.5);
+    return Column(
       children: [
         FittedBox(fit: BoxFit.scaleDown, child: wheel),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (_turns)
-              IconButton(
-                tooltip: l.resumePrev,
-                constraints: _target48,
-                icon: const Icon(Icons.chevron_left_rounded),
-                onPressed: () => _step(-1),
-              ),
-            widget.action(c),
-            if (_turns)
-              IconButton(
-                tooltip: l.resumeNext,
-                constraints: _target48,
-                icon: const Icon(Icons.chevron_right_rounded),
-                onPressed: () => _step(1),
-              ),
-          ],
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_turns)
+                IconButton(
+                  tooltip: l.resumePrev,
+                  constraints: _target48,
+                  icon: const Icon(Icons.chevron_left_rounded),
+                  onPressed: () => _step(-1),
+                ),
+              widget.action(c),
+              if (_turns)
+                IconButton(
+                  tooltip: l.resumeNext,
+                  constraints: _target48,
+                  icon: const Icon(Icons.chevron_right_rounded),
+                  onPressed: () => _step(1),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: CcDims.gap8),
-        // The live region announces the new middle item when the wheel turns.
+        // The live region announces the new middle item once the wheel is sent there.
         Semantics(
           liveRegion: true,
           child: AnimatedSwitcher(
             duration: ccDuration(context, CcMotion.enter),
             child: Column(
-              key: ValueKey(c),
+              key: ValueKey(widget.ids[c]),
               children: [
-                Text(
-                  widget.titles[c],
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: text.titleMedium,
+                // Two lines kept free: Home below does not jump with the title.
+                ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: twoLines),
+                  child: Text(
+                    widget.titles[c],
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: ts,
+                  ),
                 ),
                 Text(
                   widget.subtitles[c],
@@ -239,16 +316,6 @@ class _ResumeWheelState extends State<ResumeWheel>
             ),
           ),
         ),
-      ],
-    );
-    final list = widget.list;
-    if (list == null) return main;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(flex: 5, child: main),
-        const SizedBox(width: CcDims.gap16),
-        Expanded(flex: 6, child: list(c, _toCenter)),
       ],
     );
   }

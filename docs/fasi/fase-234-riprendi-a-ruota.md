@@ -55,6 +55,7 @@ Rete: `resume_semantics_characterization_test.dart` (230.1), `ring_progress_test
 Sul Redmi (volume 0, `.claude/pilot.md` § Telefoni): la sensazione del trascinamento (inerzia, scatto, scorrere la Home in verticale senza muovere la ruota) e, con `spinCover` acceso, il centro che gira; TalkBack: solo controlli automatici.
 
 ## Note di deviazione
+- Su desktop stretto (colonna sotto ~548 dp, es. finestra da 1000) l'elenco completo va sotto la ruota invece che a destra: la ruota resta 332 dp perché le tessere stiano ≥ 48 dp.
 - Centro 108 dp e tessere 60 dp come nel mockup A (non 96/56 di D-725).
 - Con un numero di voci diverso la ruota tiene la posizione, non l'elemento.
 - Il tocco su una tessera laterale la porta al centro, il secondo tocco la apre.

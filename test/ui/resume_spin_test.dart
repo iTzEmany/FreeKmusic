@@ -49,11 +49,17 @@ void main() {
     expect(spinning(), findsOneWidget);
   });
 
-  testWidgets('stays still with the setting off, reduced motion or no queue', (tester) async {
+  testWidgets('stays still with the setting off', (tester) async {
     await open(tester, queue: true, spinCover: false);
     expect(spinning(), findsNothing);
+  });
+
+  testWidgets('stays still with reduced motion', (tester) async {
     await open(tester, queue: true, spinCover: true, reduce: true);
     expect(spinning(), findsNothing);
+  });
+
+  testWidgets('stays still when the middle is not the playing queue', (tester) async {
     await open(tester, queue: false, spinCover: true);
     expect(find.byType(SpinWhilePlaying), findsNothing);
   });

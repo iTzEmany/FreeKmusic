@@ -11,10 +11,14 @@ const _long = 'Long title, two lines';
 Future<void> _pump(
   WidgetTester tester, {
   int n = 5,
+  List<String>? ids,
   bool reduce = true,
+  bool withList = false,
   double scale = 1,
   double width = 400,
 }) async {
+  ids ??= [for (var i = 0; i < n; i++) 'i$i'];
+  final titles = [for (final id in ids) id == 'i0' ? _long : 'Title $id'];
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -33,8 +37,22 @@ Future<void> _pump(
       home: Scaffold(
         body: SingleChildScrollView(
           child: ResumeWheel(
-            titles: [_long, for (var i = 1; i < n; i++) 'Title $i'],
-            subtitles: [for (var i = 0; i < n; i++) 'Sub $i'],
+            ids: ids,
+            titles: titles,
+            subtitles: [for (final id in ids) 'Sub $id'],
+            list: withList
+                ? (c, goTo) => Column(
+                    key: const ValueKey('list'),
+                    children: [
+                      for (var i = 0; i < ids!.length; i++)
+                        TextButton(
+                          key: ValueKey('row-$i'),
+                          onPressed: () => goTo(i),
+                          child: Text('row ${ids[i]}'),
+                        ),
+                    ],
+                  )
+                : null,
             tile: (i, size, t, toCenter) => GestureDetector(
               key: ValueKey('tile-$i'),
               behavior: HitTestBehavior.opaque,
@@ -62,7 +80,7 @@ void main() {
       const Duration(seconds: 1),
     );
     await tester.pumpAndSettle();
-    expect(_title('Title 1'), findsOneWidget);
+    expect(_title('Title i1'), findsOneWidget);
     expect(find.text('go 1'), findsOneWidget);
   });
 
@@ -74,7 +92,7 @@ void main() {
       const Duration(milliseconds: 40),
     );
     await tester.pumpAndSettle();
-    expect(_title('Title 4'), findsOneWidget);
+    expect(_title('Title i4'), findsOneWidget);
   });
 
   testWidgets('a vertical drag does not move the wheel', (tester) async {
@@ -154,5 +172,141 @@ void main() {
     };
     expect(tops.length, 2);
     expect(p.text.style!.fontSize! * 1.3, greaterThanOrEqualTo(12));
+  });
+
+  // Animated path (reduce off): the clock is the test's own, no real waits.
+  Future<void> drag(WidgetTester tester, double dx, Duration d) async {
+    await tester.timedDrag(find.byKey(const ValueKey('tile-0')), Offset(dx, 0), d);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('animated: a drag snaps to the nearest item and a flick goes further', (
+    tester,
+  ) async {
+    await _pump(tester, reduce: false);
+    await drag(tester, -100, const Duration(seconds: 2)); // slow: 1.4 items -> 1
+    expect(find.text('go 1'), findsOneWidget);
+    await drag(tester, -35, const Duration(milliseconds: 50)); // fast flick
+    expect(find.text('go 1'), isNot(findsOneWidget));
+  });
+
+  testWidgets('a slow release never passes the nearest item', (tester) async {
+    await _pump(tester, reduce: false);
+    // 1.2 items at ~100 dp/s: it must rest on item 1, not 2.
+    await drag(tester, -84, const Duration(milliseconds: 840));
+    expect(find.text('go 1'), findsOneWidget);
+  });
+
+  testWidgets('wrap-around: past the last item comes the first', (tester) async {
+    await _pump(tester);
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.byTooltip('Next item'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('go 0'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous item'));
+    await tester.pumpAndSettle();
+    expect(find.text('go 4'), findsOneWidget);
+  });
+
+  testWidgets('three items turn and every one can come to the middle', (
+    tester,
+  ) async {
+    await _pump(tester, n: 3);
+    await tester.tap(find.byKey(const ValueKey('tile-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('go 2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tile-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('go 0'), findsOneWidget);
+  });
+
+  testWidgets('a shrinking list keeps the item in the middle, or clamps', (
+    tester,
+  ) async {
+    await _pump(tester, ids: ['a', 'b', 'c', 'd', 'e']);
+    await tester.tap(find.byTooltip('Previous item')); // wraps to 'e'
+    await tester.pumpAndSettle();
+    expect(_title('Title e'), findsOneWidget);
+    await _pump(tester, ids: ['b', 'e', 'a']); // reordered and shrunk
+    await tester.pumpAndSettle();
+    expect(_title('Title e'), findsOneWidget);
+    expect(find.text('go 1'), findsOneWidget);
+    await _pump(tester, ids: ['x', 'y', 'z']); // the centred one is gone
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('go '), findsOneWidget);
+  });
+
+  testWidgets('the title changes once the wheel is sent, not while dragging', (
+    tester,
+  ) async {
+    final sem = tester.ensureSemantics();
+    await _pump(tester, reduce: false);
+    final g = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('tile-0'))));
+    for (var i = 0; i < 8; i++) {
+      await g.moveBy(const Offset(-30, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_title(_long), findsOneWidget); // 3+ items crossed, no announcement
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(_title(_long), findsNothing);
+    final live = tester.getSemantics(find.text('Sub i3').first);
+    expect(live.flagsCollection.isLiveRegion, isTrue);
+    sem.dispose();
+  });
+
+  testWidgets('the scroll actions exist on one node and step by one item', (
+    tester,
+  ) async {
+    final sem = tester.ensureSemantics();
+    await _pump(tester);
+    final nodes = <SemanticsNode>[];
+    void walk(SemanticsNode n) {
+      if (n.getSemanticsData().hasAction(SemanticsAction.scrollLeft)) nodes.add(n);
+      n.visitChildren((c) {
+        walk(c);
+        return true;
+      });
+    }
+    walk(tester.binding.rootPipelineOwner.semanticsOwner!.rootSemanticsNode!);
+    expect(nodes, hasLength(1));
+    tester.binding.rootPipelineOwner.semanticsOwner!
+        .performAction(nodes.single.id, SemanticsAction.scrollLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('go 1'), findsOneWidget);
+    sem.dispose();
+  });
+
+  testWidgets('wide: the list sits beside the wheel when there is room', (
+    tester,
+  ) async {
+    await _pump(tester, width: 700, withList: true);
+    final list = tester.getTopLeft(find.byKey(const ValueKey('list')));
+    expect(list.dx, closeTo(332 + 16, 1)); // wheel column, gap, then the list
+    expect(list.dy, lessThan(100));
+    await tester.tap(find.byKey(const ValueKey('row-3')));
+    await tester.pumpAndSettle();
+    expect(find.text('go 3'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('wide but narrow: the list goes under the wheel, tiles stay >= 48', (
+    tester,
+  ) async {
+    await _pump(tester, width: 420, withList: true);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('list'))).dy,
+      greaterThan(tester.getBottomLeft(find.text('go 0')).dy),
+    );
+    for (var i = 1; i < 5; i++) {
+      expect(
+        tester.getSize(find.byKey(ValueKey('tile-$i'))).shortestSide,
+        greaterThanOrEqualTo(48),
+      );
+    }
   });
 }

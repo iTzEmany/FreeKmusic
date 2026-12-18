@@ -68,6 +68,7 @@ class ResumeList extends ConsumerWidget {
             list: wide
                 ? (c, goTo) => _fullList(context, slots, c, goTo)
                 : null,
+            ids: [for (final s in slots) s.id],
             titles: [for (final s in slots) s.title],
             subtitles: [for (final s in slots) s.subtitle],
             tile: (i, size, t, toCenter) =>
@@ -102,7 +103,10 @@ class ResumeList extends ConsumerWidget {
             borderRadius: BorderRadius.circular(CcDims.rCard),
             child: InkWell(
               borderRadius: BorderRadius.circular(CcDims.rCard),
-              onTap: () => goTo(i),
+              // A wheel that does not turn (1-2 items) has nothing to bring over: the row acts.
+              onTap: i == center || slots.length <= 2
+                  ? slots[i].onTap
+                  : () => goTo(i),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
@@ -181,6 +185,7 @@ class ResumeList extends ConsumerWidget {
       };
       return _Slot(
         key: key,
+        id: '${r.area.name}:${r.track?.id ?? r.entry?.id ?? r.radio?.stationId}',
         radio: r.area == ResumeArea.radio,
         areaLabel: areaLabel,
         playing: r.queueIndex != null,
@@ -331,6 +336,7 @@ class ResumeList extends ConsumerWidget {
 class _Slot {
   const _Slot({
     required this.key,
+    required this.id,
     required this.areaLabel,
     required this.title,
     required this.subtitle,
@@ -342,7 +348,7 @@ class _Slot {
   });
 
   final bool radio, playing;
-  final String key, areaLabel, title, subtitle;
+  final String key, id, areaLabel, title, subtitle;
   final Widget Function(double size, double radius) cover;
   final VoidCallback? onTap;
   final double? progress;
@@ -371,6 +377,14 @@ class _SlotButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // The cover sits inside the ring: 5 dp in from the edge.
     const inset = 5.0;
+    // Built once at the big size, scaled to the tile (no new image decode per frame).
+    const base = resumeWheelCoreSize - 2 * inset;
+    final cover = FittedBox(
+      child: SizedBox.square(
+        dimension: base,
+        child: slot.cover(base, base / 2),
+      ),
+    );
     return Semantics(
       key: ValueKey(slot.key),
       container: true,
@@ -391,9 +405,9 @@ class _SlotButton extends StatelessWidget {
                 // Only the middle one, and only the queue that plays (D-11, F-1504).
                 ? SpinWhilePlaying(
                     trackKey: slot.key,
-                    child: slot.cover(size - 2 * inset, radius - inset),
+                    child: cover,
                   )
-                : slot.cover(size - 2 * inset, radius - inset),
+                : cover,
           ),
         ),
       ),
