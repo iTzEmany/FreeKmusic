@@ -68,8 +68,9 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
 
   double _speed = 1.0;
   String? _nextPath;
+  Clip? _nextClip;
   int _prepToken = 0;
-  ({String? path, double volume, bool overlap})? _pending;
+  ({String? path, double volume, bool overlap, Clip? clip})? _pending;
 
   bool _fading = false;
   bool _swapped = false;
@@ -132,9 +133,9 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
 
   @override
   Future<void> setNext(String? path,
-      {double volume = 1.0, bool overlap = true}) async {
+      {double volume = 1.0, bool overlap = true, Clip? clip}) async {
     if (_fading) {
-      _pending = (path: path, volume: volume, overlap: overlap);
+      _pending = (path: path, volume: volume, overlap: overlap, clip: clip);
       return;
     }
     final token = ++_prepToken;
@@ -148,28 +149,29 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
       _nextPath = null;
       _skipFade = false;
       await _releaseOther();
-      await _mainGapless?.setNext(path, volume: volume, overlap: false);
+      await _mainGapless?.setNext(path, volume: volume, overlap: false, clip: clip);
       return;
     }
     await _mainGapless?.setNext(null); // a plain join must not pre-empt the fade
     final other = _other;
-    if (path == _nextPath && other != null && other.ready) {
+    if (path == _nextPath && clip == _nextClip && other != null && other.ready) {
       other.volume = volume; // same track, maybe a new volume
       return;
     }
     _nextPath = path;
+    _nextClip = clip;
     _skipFade = false;
-    await _prepareOther(path, volume, token);
+    await _prepareOther(path, volume, token, clip);
   }
 
-  Future<void> _prepareOther(String path, double volume, int token) async {
+  Future<void> _prepareOther(String path, double volume, int token, Clip? clip) async {
     final other = _other ??= _attach(_factory());
     other.ready = false;
     other.volume = volume;
     other.factor = 0;
     other.duration = null;
     try {
-      await other.backend.load(path);
+      await other.backend.load(path, clip: clip);
       if (token != _prepToken) return;
       other.apply();
       if (_speed != 1.0) await other.backend.setSpeed(_speed);
@@ -260,7 +262,8 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
     final pending = _pending;
     _pending = null;
     if (pending != null) {
-      await setNext(pending.path, volume: pending.volume, overlap: pending.overlap);
+      await setNext(pending.path,
+          volume: pending.volume, overlap: pending.overlap, clip: pending.clip);
     }
   }
 
@@ -274,6 +277,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
     final dropped = identical(_main, _in) ? _out! : _in!;
     final keepNext = !_swapped;
     final path = _nextPath;
+    final clip = _nextClip;
     final volume = dropped.volume;
     _fading = false;
     _out = _in = null;
@@ -285,22 +289,23 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
     await dropped.park();
     _pending = null;
     if (keepNext && path != null) {
-      await _prepareOther(path, volume, ++_prepToken);
+      await _prepareOther(path, volume, ++_prepToken, clip);
     }
   }
 
   // ----------------------------------------------------- the usual commands
 
   @override
-  Future<void> load(String filePath) async {
+  Future<void> load(String filePath, {Clip? clip}) async {
     await _forgetNext();
-    await _main.backend.load(filePath);
+    await _main.backend.load(filePath, clip: clip);
   }
 
   @override
-  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}}) async {
+  Future<void> loadUri(Uri uri,
+      {Map<String, String> headers = const {}, Clip? clip}) async {
     await _forgetNext();
-    await _main.backend.loadUri(uri, headers: headers);
+    await _main.backend.loadUri(uri, headers: headers, clip: clip);
   }
 
   Future<void> _forgetNext() async {

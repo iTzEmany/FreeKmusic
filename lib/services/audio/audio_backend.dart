@@ -19,16 +19,37 @@ class BackendException implements Exception {
   String toString() => 'BackendException: $message';
 }
 
+/// The part of a file that is played: from [startMs] to [endMs] (null: to the
+/// end of the file). Positions and durations the backend reports are relative
+/// to [startMs].
+class Clip {
+  const Clip({required this.startMs, this.endMs});
+
+  final int startMs;
+  final int? endMs;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Clip && other.startMs == startMs && other.endMs == endMs;
+
+  @override
+  int get hashCode => Object.hash(startMs, endMs);
+
+  @override
+  String toString() => 'Clip($startMs..$endMs)';
+}
+
 abstract class AudioBackend {
   Stream<Duration> get position;
   Stream<Duration?> get duration;
   Stream<BackendState> get state;
 
   /// Throws [BackendException] when the file cannot be played.
-  Future<void> load(String filePath);
+  Future<void> load(String filePath, {Clip? clip});
 
   /// Streams from [uri] (Jam: another device on the LAN). Same errors as [load].
-  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}});
+  Future<void> loadUri(Uri uri,
+      {Map<String, String> headers = const {}, Clip? clip});
 
   /// The «now playing» text of a live stream (ICY), null where the stream or
   /// the platform gives none.
@@ -60,7 +81,8 @@ abstract class GaplessCapable {
   /// [volume] once it is playing. A new call replaces the previous one.
   /// [overlap] says whether the two tracks may play over each other (a
   /// crossfade) or must simply follow one another.
-  Future<void> setNext(String? path, {double volume = 1.0, bool overlap = true});
+  Future<void> setNext(String? path,
+      {double volume = 1.0, bool overlap = true, Clip? clip});
 
   /// Fires when playback has moved on to the track given to [setNext].
   Stream<void> get advanced;

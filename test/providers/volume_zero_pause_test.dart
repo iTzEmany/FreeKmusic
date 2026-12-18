@@ -32,13 +32,13 @@ class _Backend extends FakeBackend {
   bool throwOnPause = false;
   bool throwOnPlay = false;
   @override
-  Future<void> load(String filePath) async {
+  Future<void> load(String filePath, {Clip? clip}) async {
     final g = gate;
     if (g != null) {
       stateC.add(BackendState.loading);
       await g.future;
     }
-    return super.load(filePath);
+    return super.load(filePath, clip: clip);
   }
 
   @override

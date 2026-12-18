@@ -721,8 +721,8 @@ class _SlowBackend extends FakeBackend {
   final String path;
   final Future<void> gate;
   @override
-  Future<void> load(String filePath) async {
+  Future<void> load(String filePath, {Clip? clip}) async {
     if (filePath == path) await gate;
-    return super.load(filePath);
+    return super.load(filePath, clip: clip);
   }
 }

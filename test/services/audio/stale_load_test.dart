@@ -5,6 +5,7 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/services/audio/audio_backend.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/audio/play_queue.dart';
@@ -24,15 +25,15 @@ class GatedBackend extends FakeBackend {
   final uriGates = <String, Completer<void>>{};
 
   @override
-  Future<void> load(String filePath) async {
+  Future<void> load(String filePath, {Clip? clip}) async {
     await fileGates[filePath]?.future;
-    return super.load(filePath);
+    return super.load(filePath, clip: clip);
   }
 
   @override
-  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}}) async {
+  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}, Clip? clip}) async {
     await uriGates[uri.toString()]?.future;
-    return super.loadUri(uri, headers: headers);
+    return super.loadUri(uri, headers: headers, clip: clip);
   }
 }
 
