@@ -5093,5 +5093,16 @@
         "type": "int"
       }
     }
+  },
+  "memoryFormatTitle": "{format} ({count, plural, one{1 track} other{{count} tracks}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

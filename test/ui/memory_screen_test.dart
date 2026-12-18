@@ -422,8 +422,8 @@ void main() {
     await h.dispose(tester);
   });
 
-  // cambia nella fase 235: a format row has no onTap.
-  testWidgets('format rows are not tappable and count hidden tracks', (tester) async {
+  // cambiato nella fase 235: a format row opens its tracks (onTap + chevron).
+  testWidgets('format rows are tappable and count hidden tracks', (tester) async {
     await open(tester, disk: memoryDisk, extraSeed: (db) async {
       // A hidden (merged-away) mp3 still takes space: the Memory row counts it.
       await (db.update(db.tracks)..where((t) => t.title.equals('Heavy 0'))).write(const TracksCompanion(ignored: Value(true)));
@@ -431,8 +431,8 @@ void main() {
     await tester.tap(find.text('Formati'));
     await tester.pump(const Duration(milliseconds: 400));
     WeightRow row(String t) => tester.widget<WeightRow>(find.ancestor(of: find.text(t), matching: find.byType(WeightRow)));
-    expect(row('FLAC').onTap, isNull);
-    expect(row('MP3').onTap, isNull);
+    expect(row('FLAC').onTap, isNotNull);
+    expect(row('MP3').onTap, isNotNull);
     expect((row('FLAC').subtitle, row('FLAC').bytes), ('1 brano', 41231686042 - 6 * 10 * mb));
     expect((row('MP3').subtitle, row('MP3').bytes), ('6 brani', 6 * 10 * mb));
     await h.dispose(tester);

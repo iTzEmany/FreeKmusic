@@ -5278,5 +5278,16 @@
         "type": "int"
       }
     }
+  },
+  "memoryFormatTitle": "{format} ({count, plural, one{1 titre} other{{count} titres}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

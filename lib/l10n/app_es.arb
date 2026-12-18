@@ -5092,5 +5092,16 @@
         "type": "int"
       }
     }
+  },
+  "memoryFormatTitle": "{format} ({count, plural, one{1 canción} other{{count} canciones}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

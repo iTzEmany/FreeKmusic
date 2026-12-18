@@ -29,6 +29,7 @@ import '../stats/stats_screen.dart' show StatsScreen, formatListened;
 import 'folder_labels.dart';
 import 'memory_app_data.dart';
 import 'memory_ring.dart';
+import 'format_tracks_screen.dart';
 import 'memory_widgets.dart';
 import 'never_played_screen.dart';
 
@@ -273,6 +274,12 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
             subtitle: l.tracksCount(g.totals.trackCount),
             bytes: g.totals.sizeBytes,
             fraction: shareOf(g.totals.sizeBytes, max),
+            trailing: Icon(Icons.chevron_right_rounded, color: context.cc.textMuted),
+            semanticLabel: g.name.toUpperCase(),
+            onTap: () => ShellNav.open<void>(
+              context,
+              FormatTracksScreen(format: g.name),
+            ),
           ),
           _Group.folders => WeightRow(
             leading: const IconBox(Icons.folder_rounded),

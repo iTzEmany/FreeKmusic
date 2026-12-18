@@ -5787,5 +5787,16 @@
         "type": "int"
       }
     }
+  },
+  "memoryFormatTitle": "{format} ({count, plural, one{1 brano} other{{count} brani}})",
+  "@memoryFormatTitle": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -15422,6 +15422,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 brano da controllare} other{{count} brani da controllare}}'**
   String lcheckEntryMeta(int count);
+
+  /// No description provided for @memoryFormatTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{format} ({count, plural, one{1 brano} other{{count} brani}})'**
+  String memoryFormatTitle(String format, int count);
 }
 
 class _AppLocalizationsDelegate
