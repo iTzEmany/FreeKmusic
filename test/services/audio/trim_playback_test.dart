@@ -9,6 +9,7 @@ import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/core/audio/audio_prefs.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/audio/play_queue.dart';
+import 'package:codecore/services/audio/player_state.dart';
 import 'package:codecore/services/audio/track_clip.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -159,7 +160,101 @@ void main() {
     expect(backend.loadClips.last, _clip);
   });
 
+  test('the full flag is forgotten when playback joins the next track by itself', () async {
+    final a = await insert('a', start: 35000, end: 230000);
+    final b = await insert('b');
+    await handler.playQueue([QueueId(a), QueueId(b)], 0);
+    await handler.setTransition(TransitionMode.gapless);
+    await handler.skipToQueueItemFull(0);
+    await pumpEventQueue();
+    backend.advance();
+    await pumpEventQueue();
+    expect(handler.currentTrack?.id, b);
+    await handler.skipToPrevious();
+    await pumpEventQueue();
+    expect(backend.loadClips.last, _clip);
+  });
+
+  test('the place saved is judged on the played part: a short part of a long file keeps none', () async {
+    final a = await insert('a', ms: 3600000, start: 600000, end: 780000);
+    await play([a]);
+    backend.stateC.add(BackendState.playing);
+    backend.posC.add(const Duration(minutes: 1));
+    await pumpEventQueue();
+    expect((await repo.getById(a))!.resumePositionMs, isNull);
+  });
+
+  test('no place within 30 s of the end of the played part', () async {
+    final a = await insert('a', ms: 3600000, start: 35000, end: 2300000);
+    await play([a]);
+    backend.stateC.add(BackendState.playing);
+    backend.posC.add(const Duration(milliseconds: 2300000 - 35000 - 10000));
+    await pumpEventQueue();
+    expect((await repo.getById(a))!.resumePositionMs, isNull);
+  });
+
+  test('a whole play of a trimmed track saves its place in the file and its position as of the part', () async {
+    final a = await insert('a', ms: 2400000, start: 35000, end: 2300000);
+    await play([a]);
+    expect(handler.wholePlayShift, Duration.zero);
+    await handler.skipToQueueItemFull(0);
+    await pumpEventQueue();
+    expect(handler.wholePlayShift, const Duration(seconds: 35));
+    backend.stateC.add(BackendState.playing);
+    backend.posC.add(const Duration(minutes: 10));
+    await pumpEventQueue();
+    expect((await repo.getById(a))!.resumePositionMs, 600000);
+  });
+
+  test('a seek to the end of an untrimmed track stays a plain seek', () async {
+    final a = await insert('a');
+    final b = await insert('b');
+    await play([a, b]);
+    backend.durC.add(const Duration(seconds: 280));
+    await pumpEventQueue();
+    await handler.seek(const Duration(seconds: 280));
+    expect(handler.currentTrack?.id, a);
+    expect(backend.seeks.single, const Duration(seconds: 280));
+  });
+
+  test('a negative seek on a trimmed track goes to its start', () async {
+    final a = await insert('a', start: 35000, end: 230000);
+    await play([a]);
+    await handler.seek(const Duration(seconds: -5));
+    expect(backend.seeks.single, Duration.zero);
+  });
+
+  test('a start past the part that plays is not used, one inside it is', () async {
+    final a = await insert('a', start: 35000, end: 230000); // part 195 s, file 280 s
+    await handler.restore([QueueId(a)], 0, const Duration(seconds: 200));
+    await pumpEventQueue();
+    expect(backend.seeks, isEmpty);
+    await handler.restore([QueueId(a)], 0, const Duration(seconds: 100));
+    await pumpEventQueue();
+    expect(backend.seeks.last, const Duration(seconds: 100));
+  });
+
+  test('length of a track that is not the current one is its own played part', () async {
+    final a = await insert('a', start: 35000, end: 230000);
+    final b = await insert('b', start: 10000, end: 70000);
+    final ps = PlayerState()
+      ..current = (await repo.getById(a))
+      ..clip = _clip;
+    expect(ps.lengthOf((await repo.getById(a))!), 195000);
+    expect(ps.lengthOf((await repo.getById(b))!), 60000);
+  });
+
+  test('a place is shown as a time of the played part', () async {
+    final t = (await repo.getById(await insert('a', ms: 2400000, start: 600000, end: 2000000, resume: 635000)))!;
+    expect(resumeInPartMs(t), 35000);
+    expect(resumeInPartMs(t.copyWith(resumePositionMs: const Value(100))), 0);
+    expect(resumeInPartMs(t.copyWith(trimStartMs: const Value(null))), 635000);
+  });
+
   test('clip helpers', () {
+    expect(inClip(const Duration(seconds: 230), _clip, 280000), Duration.zero, reason: 'at the end of the part');
+    expect(inClip(const Duration(milliseconds: 229999), _clip, 280000), const Duration(milliseconds: 194999));
+    expect(inClip(const Duration(seconds: 5), const Clip(startMs: 1000), 0), const Duration(seconds: 4), reason: 'length unknown');
     expect(inClip(const Duration(seconds: 10), _clip, 280000), Duration.zero);
     expect(inClip(const Duration(seconds: 40), _clip, 280000), const Duration(seconds: 5));
     expect(inClip(const Duration(seconds: 231), _clip, 280000), Duration.zero);

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
+import '../../services/audio/track_clip.dart' show resumeInPartMs;
 import '../../data/repositories/track_kinds.dart' show kStreamKind, TrackQueueId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';

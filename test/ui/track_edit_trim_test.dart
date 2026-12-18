@@ -116,6 +116,30 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('restore then retype the same points saves them', (tester) async {
+    await open(tester, start: 35000, end: 170000);
+    await tester.tap(find.text('Ripristina intero'));
+    await _settle(tester);
+    await tester.enterText(field('Inizio'), '0:35');
+    await tester.enterText(field('Fine'), '2:50');
+    await tester.tap(find.text('Salva'));
+    await _settle(tester);
+    final t = await row();
+    expect((t.trimStartMs, t.trimEndMs), (35000, 170000));
+    await h.dispose(tester);
+  });
+
+  testWidgets('start 0:00 and an end at the file length trim nothing', (tester) async {
+    await open(tester);
+    await tester.enterText(field('Inizio'), '0:00');
+    await tester.enterText(field('Fine'), '3:05');
+    await tester.tap(find.text('Salva'));
+    await _settle(tester);
+    final t = await row();
+    expect((t.trimStartMs, t.trimEndMs), (null, null));
+    await h.dispose(tester);
+  });
+
   testWidgets('an episode has no trim fields', (tester) async {
     tester.view.physicalSize = const Size(700, 1200);
     h = await Harness.create(tester, tracks: 1);

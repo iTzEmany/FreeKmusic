@@ -55,6 +55,7 @@ void main() {
   double vol() => fakes[0].volumes.last;
   Future<void> loadWith(Clip? clip, {int seconds = 100}) async {
     await engine.load('/m/a.mp3', clip: clip);
+    fakes[0].stateC.add(BackendState.playing);
     fakes[0].durC.add(Duration(seconds: seconds));
     await pump();
   }
@@ -150,5 +151,34 @@ void main() {
     tick(20); // whole crossfade
     expect(fakes[1].volumes.last, 1);
     expect(timers, hasLength(1));
+  });
+
+  test('loaded paused: the ramp up waits until the track plays', () async {
+    await loadWith(both);
+    fakes[0].stateC.add(BackendState.paused);
+    await pump();
+    await at(Duration.zero);
+    expect(timers, isEmpty);
+    expect(vol(), 0);
+    fakes[0].stateC.add(BackendState.playing);
+    await pump();
+    await at(const Duration(milliseconds: 100));
+    expect(timers, hasLength(1));
+  });
+
+  test('end ramp window grows with the speed; at or past the end nothing starts', () async {
+    await loadWith(const Clip(startMs: 0, endMs: 230000));
+    await engine.setSpeed(2);
+    await at(const Duration(milliseconds: 98900)); // 1.1 s left: outside the 0.5 s * 2 window
+    expect(timers, isEmpty);
+    await at(const Duration(milliseconds: 99200)); // 0.8 s left <= 1.0 s
+    expect(timers, hasLength(1));
+  });
+
+  test('a position at the end of the part starts no ramp', () async {
+    await loadWith(const Clip(startMs: 0, endMs: 230000));
+    await at(const Duration(seconds: 100));
+    await at(const Duration(seconds: 101));
+    expect(timers, isEmpty);
   });
 }

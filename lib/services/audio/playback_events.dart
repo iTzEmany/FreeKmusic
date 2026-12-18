@@ -229,6 +229,7 @@ class PlaybackEvents {
     // The gapless next track is a file: an error there is not the old address's.
     ls.url = null;
     ls.recoverOnPlay = ls.errorWhileLoading = false;
+    edit.queue.fullId = null; // «Ascolta intero» is for one play only
     ls.clip = clipOf(prepared);
     enterTrack(prepared);
     karaoke.advanced(prepared.id);

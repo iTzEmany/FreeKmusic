@@ -46,6 +46,7 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   int _loadSeq = 0;
   int _index = 0;
   String? _nextPath;
+  Clip? _nextClip;
 
   @override
   final Equalizer? equalizer;
@@ -112,7 +113,7 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
     _enqueue(() async {
       var wanted = path;
       if (wanted != null && !await File(wanted).exists()) wanted = null;
-      if (wanted == _nextPath) return;
+      if (wanted == _nextPath && (wanted == null || clip == _nextClip)) return;
       // Playback may have moved on while this edit waited: leave it to the
       // next call, which the move itself triggers.
       if (_player.currentIndex != 0) return;
@@ -123,6 +124,7 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
       if (wanted != null) {
         await _player.addAudioSource(_fileSource(wanted, clip));
         _nextPath = wanted;
+        _nextClip = clip;
       }
     });
     return _window;

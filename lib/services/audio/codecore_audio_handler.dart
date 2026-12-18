@@ -214,9 +214,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   late final _bookmarks = EpisodeBookmarks(
     current: () => _ps.current,
-    position: () => _ps.absolutePosition,
+    position: () => _ps.position,
     seeking: () => _ls.seekTo != null,
-    lengthOf: _ps.fileLengthOf,
+    lengthOf: _ps.lengthOf, offset: () => _ps.clip?.startMs ?? 0,
     setResumePosition: trackWrites.setResumePosition,
     onEpisodeHeard: onEpisodeHeard,
     onEpisodeResumed: onEpisodeResumed,
@@ -407,8 +407,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The main player's equalizer, or null where there is none.
   Equalizer? get equalizer => _backend.equalizer;
-
   Track? get currentTrack => _ps.current;
+  Duration get wholePlayShift => _ps.wholePlayShift(_queue.fullId); // see PlayerState
   Stream<Track?> get currentTrackStream => _trackController.stream;
   Stream<void> get queueChanges => _queueController.stream;
   Stream<Duration> get positionStream => _ev.positionOut.stream;

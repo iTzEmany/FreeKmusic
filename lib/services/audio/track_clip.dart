@@ -18,3 +18,9 @@ Duration inClip(Duration absolute, Clip? clip, int fileMs) {
   final length = clipLengthMs(clip, fileMs);
   return rel < 0 || (length > 0 && rel >= length) ? Duration.zero : Duration(milliseconds: rel);
 }
+
+/// The saved place of [t] as a time of the part that plays (what its row length and bar are of); 0 outside it.
+int resumeInPartMs(Track t) {
+  final rel = (t.resumePositionMs ?? 0) - (t.trimStartMs ?? 0);
+  return rel < 0 ? 0 : rel;
+}

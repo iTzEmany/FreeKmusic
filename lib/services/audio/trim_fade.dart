@@ -44,12 +44,13 @@ class TrimFade {
   }
 
   /// [length] is the played part's duration. [crossfadeNext]: the end will be
-  /// a crossfade, which wins over the trim ramp.
+  /// a crossfade, which wins over the trim ramp. [playing]: the start ramp waits for it.
   void onPosition(Duration p, Duration? length, double speed,
-      {bool crossfadeNext = false}) {
+      {bool crossfadeNext = false, bool playing = true}) {
     final clip = _clip;
     if (clip == null) return;
     if (_inPending) {
+      if (!playing) return; // loaded paused: the ramp waits for the sound
       _inPending = false;
       _ramp(0, 1, TrimFade.length, speed);
       return;

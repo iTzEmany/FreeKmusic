@@ -173,6 +173,18 @@ void main() {
       await backend.dispose();
     });
 
+    test('the same next file with another clip replaces the one in the window', () async {
+      final (backend, a, b) = await setUpBackend();
+      await backend.load(a);
+      await backend.setNext(b);
+      _inserted.clear();
+      await backend.setNext(b); // nothing changed: nothing happens
+      expect(_inserted, isEmpty);
+      await backend.setNext(b, clip: const Clip(startMs: 1000, endMs: 9000));
+      expect(_inserted.single, isA<ClippingAudioSourceMessage>());
+      await backend.dispose();
+    });
+
     test('the next track joins the window plain, or clipped', () async {
       final (backend, a, b) = await setUpBackend();
       await backend.load(a);

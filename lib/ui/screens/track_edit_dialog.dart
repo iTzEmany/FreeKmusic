@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +61,8 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
   late final _start = TextEditingController(text: _trimText(widget.track.trimStartMs));
   late final _end = TextEditingController(text: _trimText(widget.track.trimEndMs));
   bool _titleEmpty = false;
+  // What the row holds now (the widget's snapshot goes stale after «Ripristina intero»).
+  late int? _savedStart = widget.track.trimStartMs, _savedEnd = widget.track.trimEndMs;
   String? _startError, _endError;
 
   static String _trimText(int? ms) => ms == null ? '' : formatTrimTime(ms);
@@ -90,7 +93,7 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
     final l = context.l10n;
     final t = widget.track;
     int? parse(String text) => text.trim().isEmpty ? null : parseTrimTime(text);
-    final s = parse(_start.text), e = parse(_end.text);
+    var s = parse(_start.text), e = parse(_end.text);
     final badS = _start.text.trim().isNotEmpty && s == null, badE = _end.text.trim().isNotEmpty && e == null;
     if (badS || badE) {
       setState(() {
@@ -99,14 +102,23 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
       });
       return false;
     }
-    if (s == t.trimStartMs && e == t.trimEndMs) return true;
+    // Start 0 and an end at the file's length trim nothing.
+    if (s == 0) s = null;
+    if (e != null && e == t.durationMs) e = null;
+    if (s == _savedStart && e == _savedEnd) return true;
     final err = await ref.read(trackOpsProvider).setTrim(t.id, s, e);
-    if (err == null || !mounted) return true;
+    if (err == null) {
+      _savedStart = s;
+      _savedEnd = e;
+    }
+    if (err == TrimError.notFound) AppLog.w('trim: track ${t.id} is gone'); // nothing left to trim
+    if (err == null || err == TrimError.notFound || !mounted) return true;
     final msg = switch (err) {
       TrimError.negative => l.trimErrNegative,
       TrimError.pastEnd => l.trimErrPastEnd(formatDuration(t.durationMs)),
       TrimError.tooShort => l.trimErrTooShort,
       TrimError.episode => l.trimErrEpisode,
+      TrimError.notFound => '',
     };
     // The error goes on the field that causes it: a point past the end, else the end (or the start when it is alone).
     final onStart = err == TrimError.pastEnd ? (s ?? 0) > t.durationMs : e == null;
@@ -119,6 +131,7 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
 
   Future<void> _restoreWhole() async {
     await ref.read(trackOpsProvider).clearTrim([widget.track.id]);
+    _savedStart = _savedEnd = null;
     if (!mounted) return;
     setState(() {
       _start.clear();

@@ -57,6 +57,7 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
   final AudioBackend Function() _factory;
   final RampTicker _ticker;
   late final TrimFade _trim;
+  bool _mainPlaying = false;
   Clip? _plainClip; // clip of the track the backend's own gapless join leads to
   late _Side _main;
   _Side? _other;
@@ -93,12 +94,16 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
     bool isMain() => identical(side, _main);
     _subs
       ..add(b.state.listen((s) {
-        if (isMain()) _stateC.add(s);
+        if (isMain()) {
+          _mainPlaying = s == BackendState.playing;
+          _stateC.add(s);
+        }
       }))
       ..add(b.position.listen((p) {
         if (!isMain()) return;
         _positionC.add(p);
         _trim.onPosition(p, side.duration, _speed,
+            playing: _mainPlaying,
             crossfadeNext: _fading ||
                 (crossfade != null && _nextPath != null && !_skipFade));
         _onMainPosition(p);

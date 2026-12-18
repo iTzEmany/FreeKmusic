@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
+import '../../../services/audio/track_clip.dart' show resumeInPartMs;
 import '../../../data/repositories/home_sections.dart';
 import '../../../data/repositories/library_entries.dart' show AlbumEntry, PlaylistEntry;
 import '../../../data/repositories/radio_repository.dart';
@@ -279,7 +280,7 @@ class ResumeList extends ConsumerWidget {
     if (t.kind != kEpisodeKind) return l.homeMinutesLeft(_minutesLeft(t));
     return [
       if (t.artist != null) t.artist!,
-      l.resumeFrom(formatDuration(t.resumePositionMs ?? 0)),
+      l.resumeFrom(formatDuration(resumeInPartMs(t))),
       l.homeEpisodeLeft(_minutesLeft(t)),
     ].join(', ');
   }

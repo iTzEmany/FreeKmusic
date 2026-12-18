@@ -34,10 +34,10 @@ class PlayerState {
     return played > 0 ? played : (duration?.inMilliseconds ?? 0);
   }
 
-  /// Length of the whole file of [t] (the frame of a saved resume place, which is absolute).
-  int fileLengthOf(Track t) =>
-      t.durationMs > 0 ? t.durationMs : (duration?.inMilliseconds ?? 0) + (t.id == current?.id ? clip?.startMs ?? 0 : 0);
-
-  /// The player's position in the file's own timeline.
-  Duration get absolutePosition => position + Duration(milliseconds: clip?.startMs ?? 0);
+  /// How far ahead of the played part's own timeline the position is: «Ascolta intero» of a trimmed track
+  /// reports the file's time, and a restart opens the part (D-1062), so the saved position drops its start.
+  Duration wholePlayShift(int? fullId) {
+    final t = current;
+    return t != null && clip == null && fullId == t.id ? Duration(milliseconds: t.trimStartMs ?? 0) : Duration.zero;
+  }
 }
