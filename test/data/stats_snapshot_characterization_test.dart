@@ -179,6 +179,53 @@ void main() {
     expect(got.last.topTracks.map((t) => t.name), isNot(contains('Echo')));
   });
 
+  test('watchPlaysIn re-emits when the flag changes', () async {
+    final got = <int>[];
+    final sub = stats.watchPlaysIn(StatsPeriod.month(2026, 10)).listen(got.add);
+    addTearDown(() => unawaited(sub.cancel()));
+    while (got.isEmpty) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(got, [6]);
+    await setExcluded('Echo', true);
+    while (got.length < 2) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(got, [6, 5]);
+  });
+
+  test('a burst of track writes collapses into at most one more recompute', () async {
+    final got = <PeriodStats>[];
+    final sub = stats.watchPeriod(StatsPeriod.month(2026, 10)).listen(got.add);
+    addTearDown(() => unawaited(sub.cancel()));
+    while (got.isEmpty) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    await Future.wait([
+      for (var i = 0; i < 20; i++)
+        (db.update(db.tracks)..where((t) => t.id.equals(id['Echo']!)))
+            .write(TracksCompanion(title: Value('E$i'))),
+    ]);
+    for (var i = 0; i < 50; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(got.length, lessThanOrEqualTo(3));
+    expect(got.last.topTracks.map((t) => t.name), contains('E19'));
+  });
+
+  test('library sums and favourite hour skip the excluded', () async {
+    await setExcluded('Alpha', true);
+    final lib = LibraryQueries(db);
+    final album = (await lib.watchAlbums().first).firstWhere((a) => a.title == 'First');
+    expect(album.playCount, 4); // Beta only; Alpha's 5 left out
+    expect(album.trackCount, 2); // still in the library
+    final artist = (await lib.watchArtists().first).firstWhere((a) => a.name == 'Aria');
+    expect(artist.playCount, 4);
+    // Both 21:45 listens were Alpha's: the favourite hour of October moves.
+    final s = await stats.period(StatsPeriod.month(2026, 10));
+    expect(s.favouriteHour, isNot(21));
+  });
+
   group('excluded from stats (D-1047)', () {
     test('nothing excluded: October as before, Gamma out changes only Gamma', () async {
       await setExcluded('Gamma', true);

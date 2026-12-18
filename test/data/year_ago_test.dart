@@ -52,6 +52,14 @@ void main() {
     expect(g.map((e) => e.tracks.length), [5, 6]);
   });
 
+  test('an excluded track is out of the groups (D-1047)', () async {
+    final ids = await listen(5, _ms(2025, 12, 2));
+    expect(await history.yearAgo(DateTime(2026, 12, 2)), hasLength(1));
+    await (db.update(db.tracks)..where((t) => t.id.equals(ids.first)))
+        .write(const TracksCompanion(excludeFromStats: Value(true)));
+    expect(await history.yearAgo(DateTime(2026, 12, 2)), isEmpty);
+  });
+
   test('fewer than 5 tracks: no group; most played first', () async {
     await listen(4, _ms(2025, 12, 2));
     expect(await history.yearAgo(DateTime(2026, 12, 2)), isEmpty);

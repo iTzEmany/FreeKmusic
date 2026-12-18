@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
@@ -126,24 +128,48 @@ class StatsQueries {
       .customSelect(sql, variables: vars, readsFrom: {_db.plays, _db.tracks})
       .get();
 
-  /// The stats of [p], computed again whenever the history changes.
-  Stream<PeriodStats> watchPeriod(StatsPeriod p) async* {
-    yield await period(p);
-    await for (final _ in _db.tableUpdates(
-      TableUpdateQuery.onAllTables([_db.plays, _db.tracks]),
-    )) {
-      yield await period(p);
+  /// [compute] once, then again after every change to `plays` or `tracks`.
+  /// Updates that arrive while it runs collapse into one more run (no timers).
+  Stream<T> _watchRecomputed<T>(Future<T> Function() compute) {
+    late final StreamController<T> out;
+    StreamSubscription<Object?>? sub;
+    var running = false, dirty = false;
+    Future<void> run() async {
+      if (running) {
+        dirty = true;
+        return;
+      }
+      running = true;
+      try {
+        do {
+          dirty = false;
+          final v = await compute();
+          if (!out.isClosed) out.add(v);
+        } while (dirty && !out.isClosed);
+      } catch (e, st) {
+        if (!out.isClosed) out.addError(e, st);
+      } finally {
+        running = false;
+      }
     }
+
+    out = StreamController<T>(
+      onListen: () {
+        sub = _db
+            .tableUpdates(TableUpdateQuery.onAllTables([_db.plays, _db.tracks]))
+            .listen((_) => run());
+        run();
+      },
+      onCancel: () => sub?.cancel(),
+    );
+    return out.stream;
   }
 
-  Stream<int> watchPlaysIn(StatsPeriod p) async* {
-    yield await playsIn(p);
-    await for (final _ in _db.tableUpdates(
-      TableUpdateQuery.onTable(_db.plays),
-    )) {
-      yield await playsIn(p);
-    }
-  }
+  /// The stats of [p], computed again whenever the history or a track changes.
+  Stream<PeriodStats> watchPeriod(StatsPeriod p) =>
+      _watchRecomputed(() => period(p));
+
+  Stream<int> watchPlaysIn(StatsPeriod p) => _watchRecomputed(() => playsIn(p));
 
   Future<int> playsIn(StatsPeriod p) async {
     final r = await _q(
