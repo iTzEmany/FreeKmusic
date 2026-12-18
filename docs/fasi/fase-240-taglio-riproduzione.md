@@ -49,4 +49,5 @@ Tutti i comandi mirati verdi, `flutter analyze` pulito, CI verde; reviewer senza
 Sul Redmi (solo l'app, volume 0) e su Linux: tagliare un brano scaricato da YouTube, ascoltarne l'inizio e la fine, passare al brano dopo con e senza dissolvenza incrociata, chiudere e riaprire l'app (ripresa).
 
 ## Note di deviazione
-(vuoto)
+- 240.2, R140 verificato (sorgenti in `~/.pub-cache`, versioni da `pubspec.lock`): desktop = `just_audio_media_kit 2.1.0`, `lib/mediakit_player.dart:417-419` mappa `ClippingAudioSourceMessage` su `Media(uri, start:, end:)` (e 112-123 aspetta il buffer oltre `start`); `CHANGELOG.md:9` «Add ClippingAudioSource support»; README:129 «clip audio ✅». Android = `just_audio 0.10.6` (`ClippingAudioSource`, `just_audio.dart:3219`; ExoPlayer lo supporta da sempre). Non provato su telefono né con mpv reale.
+- 240.2: `bufferedPosition` non è esposto da `AudioBackend` e nessuno lo legge: nessuna correzione. Su desktop mpv lo riporta assoluto (non sottratto di `start`); da riguardare se mai verrà usato.
