@@ -50,6 +50,7 @@ Router buildSyncRouter({
   required Future<List<PlayEntry>> Function() exportPlays,
   required Future<({List<TagEntry> tags, List<TaggedTrack> tagged})> Function() exportTags,
   required Future<List<ExcludeEntry>> Function() exportExcluded,
+  Future<List<TrimEntry>> Function()? exportTrims,
   required Future<({List<TextEntry> texts, int? next})> Function(int after) exportTexts,
   required bool Function(String fingerprint) isTrusted,
   required bool Function(String fingerprint) isMine,
@@ -75,7 +76,7 @@ Router buildSyncRouter({
     if (!isMine(fp)) {
       return json(200, {
         'favorites': const [], 'streams': const [], 'tombstones': const [], 'settings': const {},
-        'plays': const [], 'tags': const [], 'tagged': const [], 'excluded': const [],
+        'plays': const [], 'tags': const [], 'tagged': const [], 'excluded': const [], 'trims': const [],
       });
     }
     final tags = await exportTags();
@@ -88,6 +89,7 @@ Router buildSyncRouter({
       'tags': [for (final t in tags.tags) t.toJson()],
       'tagged': [for (final t in tags.tagged) t.toJson()],
       'excluded': [for (final e in await exportExcluded()) e.toJson()],
+      'trims': [for (final e in await exportTrims?.call() ?? const <TrimEntry>[]) e.toJson()],
     };
     // Several MB of JSON: encoded in an isolate so the server's own thread (the UI's) does not stall.
     return Response(200, body: await _encodeOffThread(body), headers: {'content-type': 'application/json'});

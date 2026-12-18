@@ -207,6 +207,30 @@ List<ExcludeEntry> parseExcluded(Object? j) => [
 
 const kMaxExcludedTracks = 20000;
 
+/// The trim of one library track (R-384) with the moment it was last changed (D-1078 scheme of [ExcludeEntry]):
+/// newest wins, a removal (both ends null) included. Entries without a valid date are dropped: they say nothing.
+class TrimEntry {
+  const TrimEntry({required this.ref, this.startMs, this.endMs, required this.at});
+
+  final TrackRef ref;
+  final int? startMs, endMs;
+  final int at;
+
+  Map<String, Object?> toJson() => {'ref': ref.toJson(), 'trimStartMs': startMs, 'trimEndMs': endMs, 'at': at};
+
+  static TrimEntry? tryParse(Object? j) {
+    if (j is! Map) return null;
+    final ref = _ref(j['ref'], stream: false), at = sanePastDate(j['at']);
+    final s = j['trimStartMs'], e = j['trimEndMs'];
+    if (ref == null || at == null || at <= 0 || (s != null && s is! int) || (e != null && e is! int)) return null;
+    return TrimEntry(ref: ref, startMs: s as int?, endMs: e as int?, at: at);
+  }
+}
+
+List<TrimEntry> parseTrims(Object? j) => [
+  if (j is List) for (final e in j.take(kMaxExcludedTracks)) ?TrimEntry.tryParse(e),
+];
+
 /// What a device sends besides playlists and collections, or what a sync would add here (the plan keeps only the
 /// news): lyrics and curiosities, listens and tags. Merged with the rules of a backup's merge: nothing is lost.
 class TablesBundle {
@@ -216,17 +240,21 @@ class TablesBundle {
     this.tags = const [],
     this.tagged = const [],
     this.excluded = const [],
+    this.trims = const [],
   });
 
   /// Tracks excluded from or re-admitted to the statistics (v30, D-1047); last write wins ([ExcludeEntry]).
   final List<ExcludeEntry> excluded;
+
+  /// Trims set or removed on a library track, newest wins ([TrimEntry]).
+  final List<TrimEntry> trims;
   final List<TextEntry> texts;
   final List<PlayEntry> plays;
   final List<TagEntry> tags;
   final List<TaggedTrack> tagged;
 
   bool get isEmpty =>
-      texts.isEmpty && plays.isEmpty && tags.isEmpty && tagged.isEmpty && excluded.isEmpty;
+      texts.isEmpty && plays.isEmpty && tags.isEmpty && tagged.isEmpty && excluded.isEmpty && trims.isEmpty;
 
   /// How many (track, tag) pairs.
   int get taggedCount => tagged.fold(0, (n, t) => n + t.tags.length);

@@ -119,6 +119,7 @@ class SyncClient {
         tags: [for (final t in _list(body, 'tags')) ?TagEntry.tryParse(t)],
         tagged: limitTagged([for (final t in _list(body, 'tagged')) ?TaggedTrack.tryParse(t)]),
         excluded: parseExcluded(body['excluded']),
+        trims: parseTrims(body['trims']),
       ),
     );
   }

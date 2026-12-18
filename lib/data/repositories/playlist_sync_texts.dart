@@ -101,7 +101,29 @@ mixin _PlaylistSyncTexts {
         if (local != null && local.$1 != e.excluded && (e.at > local.$2 || (e.at == local.$2 && e.excluded))) excluded.add(e);
       }
     }
+    // Newest wins (TrimEntry): a strictly newer date than here (none here = -1); a trim that checkTrim refuses against
+    // the local file length is ignored, so a wrong point never reaches the player.
+    final trims = <TrimEntry>[];
+    if (remote.trims.isNotEmpty) {
+      final t = _db.tracks;
+      final here = {
+        for (final r in await (_db.selectOnly(t)..addColumns([t.id, t.durationMs, t.trimUpdatedAt, t.kind])).get())
+          r.read(t.id)!: (r.read(t.durationMs) ?? 0, r.read(t.trimUpdatedAt) ?? -1, r.read(t.kind)),
+      };
+      for (final e in remote.trims) {
+        final id = await idOf(e.ref), local = id == null ? null : here[id];
+        if (local == null || local.$3 != kMusicKind || e.at <= local.$2) continue;
+        if (e.startMs == null && e.endMs == null) {
+          trims.add(e);
+        } else if (checkTrim(e.startMs, e.endMs, local.$1) case final err?) {
+          AppLog.w('sync: trim of "${e.ref.title}" ignored ($err)');
+        } else {
+          trims.add(e);
+        }
+      }
+    }
     return TablesBundle(
+      trims: trims,
       excluded: excluded,
       texts: texts,
       plays: newPlays,
