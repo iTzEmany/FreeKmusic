@@ -97,6 +97,7 @@ class TrackUserData {
     this.coverSource = 0,
     this.coverKey,
     this.excludeFromStats = false,
+    this.excludeFromStatsAt,
   });
 
   final TrackRef ref;
@@ -137,6 +138,9 @@ class TrackUserData {
   /// Out of the statistics (v30; absent in older backups = false).
   final bool excludeFromStats;
 
+  /// When the flag last changed (epoch ms), also for a re-admitted track; null in older backups.
+  final int? excludeFromStatsAt;
+
   Map<String, Object?> toJson() => _nonNull({
         'ref': ref.toJson(),
         'favorite': favorite ? true : null,
@@ -158,6 +162,7 @@ class TrackUserData {
         'coverSource': coverSource == 0 ? null : coverSource,
         'coverKey': coverKey,
         'excludeFromStats': excludeFromStats ? true : null,
+        'excludeFromStatsAt': excludeFromStatsAt,
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
@@ -181,6 +186,7 @@ class TrackUserData {
         coverSource: switch (j['coverSource']) { final num n when n == 1 || n == 2 => n.toInt(), _ => 0 },
         coverKey: j['coverKey'] is String ? j['coverKey'] as String : null,
         excludeFromStats: j['excludeFromStats'] == true,
+        excludeFromStatsAt: sanePastDate(j['excludeFromStatsAt']),
       );
 }
 

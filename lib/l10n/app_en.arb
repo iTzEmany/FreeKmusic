@@ -5023,5 +5023,13 @@
         "type": "String"
       }
     }
+  },
+  "syncExcluded": "{n, plural, one{1 track excluded or re-admitted in the statistics} other{{n} tracks excluded or re-admitted in the statistics}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

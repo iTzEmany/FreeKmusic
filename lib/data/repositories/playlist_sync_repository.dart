@@ -225,15 +225,19 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     );
   }
 
-  /// What `GET /sync/collections` sends under `excluded`: the library tracks out of the statistics (D-1047).
-  Future<List<TrackRef>> excluded() async {
-    final ids = {
-      for (final t in await (_db.select(_db.tracks)
-            ..where((t) => t.excludeFromStats.equals(true) & t.kind.equals(kMusicKind)))
-          .get())
-        t.id,
-    };
-    return (await _refsOf(ids)).values.take(kMaxExcludedTracks).toList();
+  /// What `GET /sync/collections` sends under `excluded`: the library tracks out of the statistics, and the ones
+  /// re-admitted after a dated change (so the re-admit travels too, D-1077).
+  Future<List<ExcludeEntry>> excluded() async {
+    final rows = await (_db.select(_db.tracks)
+          ..where((t) => (t.excludeFromStats.equals(true) | t.excludeFromStatsAt.isNotNull()) & t.kind.equals(kMusicKind))
+          ..limit(kMaxExcludedTracks))
+        .get();
+    final refs = await _refsOf({for (final t in rows) t.id});
+    return [
+      for (final t in rows)
+        if (refs[t.id] case final ref?)
+          ExcludeEntry(ref: ref, excluded: t.excludeFromStats, at: t.excludeFromStatsAt ?? 0),
+    ];
   }
 
   /// This device's side of a sync besides the playlists, for [planSync]; [settings] are the allowed ones (`syncedSettings`).
@@ -390,7 +394,8 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
             UserData(createdAt: nowMs(), tracks: [
               for (final t in tables.texts)
                 TrackUserData(ref: t.ref, lyricsPlain: t.plain, lyricsSynced: t.synced, curiosities: t.curiosities),
-              for (final r in tables.excluded) TrackUserData(ref: r, excludeFromStats: true),
+              for (final e in tables.excluded)
+                TrackUserData(ref: e.ref, excludeFromStats: e.excluded, excludeFromStatsAt: e.at == 0 ? null : e.at),
             ]),
             found,
           );

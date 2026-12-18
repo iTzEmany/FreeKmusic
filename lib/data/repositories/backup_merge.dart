@@ -178,9 +178,18 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
         report.romanizations[id] = u.romanization!;
       }
       if (u.handWritten && sameText) report.handWritten.add(id);
-      // Conflict rule (also used by the sync): an exclusion is only added, never lifted by a merge; a track the user
-      // re-admitted here comes back excluded if the other side still has it excluded.
-      if (u.excludeFromStats && !t.excludeFromStats) upd = upd.copyWith(excludeFromStats: const Value(true));
+      // Conflict rule (also used by the sync, D-1077): last write wins. The side with the newer `excludeFromStatsAt`
+      // decides, a re-admit included; a missing date is older than any (a v29 backup has none and reads as «not excluded»
+      // without a date: it changes nothing; an excluded entry without a date only fills a track never dated here).
+      if (u.excludeFromStats || u.excludeFromStatsAt != null) {
+        final incoming = u.excludeFromStatsAt ?? 0, here = t.excludeFromStatsAt ?? -1;
+        if (incoming > here && u.excludeFromStats != t.excludeFromStats) {
+          upd = upd.copyWith(
+            excludeFromStats: Value(u.excludeFromStats),
+            excludeFromStatsAt: u.excludeFromStatsAt == null ? const Value.absent() : Value(u.excludeFromStatsAt),
+          );
+        }
+      }
       if (u.playCount > t.playCount) upd = upd.copyWith(playCount: Value(u.playCount));
       final last = u.lastPlayedAt;
       if (last != null && (t.lastPlayedAt == null || last > t.lastPlayedAt!)) {

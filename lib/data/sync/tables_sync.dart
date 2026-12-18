@@ -174,9 +174,35 @@ class TaggedTrack {
   }
 }
 
-/// The references of a JSON list of tracks of the library (a streamed or malformed entry is dropped).
-List<TrackRef> parseExcluded(Object? j) => [
-  if (j is List) for (final e in j.take(kMaxExcludedTracks)) ?_ref(e, stream: false),
+/// The state of «excluded from the statistics» of one library track, with the moment it was last changed (D-1077).
+/// Conflict rule: last write wins, a re-admit included; a missing date ([at] 0) is older than any. A device that
+/// sends a bare track reference (an older peer) means «excluded, no date»: it never overrides a dated change here.
+/// Only tracks of the library are synced: a saved streamed track (kind 2) has no flag on the wire.
+class ExcludeEntry {
+  const ExcludeEntry({required this.ref, required this.excluded, this.at = 0});
+
+  final TrackRef ref;
+  final bool excluded;
+  final int at;
+
+  Map<String, Object?> toJson() => {'ref': ref.toJson(), 'excluded': excluded, 'at': at};
+
+  /// Null for a malformed entry, a streamed track, or a re-admit with no date (it says nothing).
+  static ExcludeEntry? tryParse(Object? j) {
+    if (j is! Map) return null;
+    if (!j.containsKey('ref')) {
+      final r = _ref(j, stream: false); // an older peer: the bare reference
+      return r == null ? null : ExcludeEntry(ref: r, excluded: true);
+    }
+    final ref = _ref(j['ref'], stream: false);
+    if (ref == null) return null;
+    final at = sanePastDate(j['at']) ?? 0, excluded = j['excluded'] != false;
+    return !excluded && at == 0 ? null : ExcludeEntry(ref: ref, excluded: excluded, at: at);
+  }
+}
+
+List<ExcludeEntry> parseExcluded(Object? j) => [
+  if (j is List) for (final e in j.take(kMaxExcludedTracks)) ?ExcludeEntry.tryParse(e),
 ];
 
 const kMaxExcludedTracks = 20000;
@@ -192,9 +218,8 @@ class TablesBundle {
     this.excluded = const [],
   });
 
-  /// Tracks out of the statistics (v30, D-1047). Conflict rule: the union, as for a backup's merge (`mergeUserData`):
-  /// a sync only adds exclusions, so a track re-admitted on one device is excluded again while the other still has it.
-  final List<TrackRef> excluded;
+  /// Tracks excluded from or re-admitted to the statistics (v30, D-1047); last write wins ([ExcludeEntry]).
+  final List<ExcludeEntry> excluded;
   final List<TextEntry> texts;
   final List<PlayEntry> plays;
   final List<TagEntry> tags;

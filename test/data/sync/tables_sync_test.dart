@@ -204,6 +204,21 @@ void main() {
     await pc.db.close();
   });
 
+  test('excluded entries: a bare ref of an older peer means excluded with no date; hostile input is dropped (D-1077)', () {
+    const ref = TrackRef(title: 'x', relPath: 'x.mp3');
+    final got = parseExcluded([
+      ref.toJson(), // older peer
+      {'ref': ref.toJson(), 'excluded': false, 'at': 7000},
+      {'ref': ref.toJson(), 'excluded': false}, // a re-admit with no date says nothing
+      {'ref': ref.toJson(), 'excluded': true, 'at': 99999999999999999}, // impossible date: no date
+      'junk',
+      {'ref': 'junk'},
+    ]);
+    expect([for (final e in got) (e.excluded, e.at)], [(true, 0), (false, 7000), (true, 0)]);
+    expect(parseExcluded('nope'), isEmpty);
+    expect(parseExcluded([for (var i = 0; i < kMaxExcludedTracks + 5; i++) ref.toJson()]), hasLength(kMaxExcludedTracks));
+  });
+
   test('the plan keeps only what is new here: a text for an empty field, listens and tags not here, nothing for a track this library lacks', () async {
     final plan = await pc.planFrom(phone);
     final t = plan.collections.tables;

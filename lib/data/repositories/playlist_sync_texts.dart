@@ -87,13 +87,19 @@ mixin _PlaylistSyncTexts {
       ];
       if (news.isNotEmpty) tagged.add(TaggedTrack(ref: t.ref, tags: news));
     }
-    final excluded = <TrackRef>[];
-    final isExcluded = {
-      for (final t in await (_db.select(_db.tracks)..where((t) => t.excludeFromStats.equals(true))).get()) t.id,
-    };
-    for (final r in remote.excluded) {
-      final id = await idOf(r);
-      if (id != null && !isExcluded.contains(id)) excluded.add(r);
+    // Last write wins (ExcludeEntry): news only when the flag differs and the remote date is newer (none here = -1).
+    final excluded = <ExcludeEntry>[];
+    if (remote.excluded.isNotEmpty) {
+      final t = _db.tracks;
+      final here = {
+        for (final r in await (_db.selectOnly(t)..addColumns([t.id, t.excludeFromStats, t.excludeFromStatsAt])).get())
+          r.read(t.id)!: (r.read(t.excludeFromStats)!, r.read(t.excludeFromStatsAt) ?? -1),
+      };
+      for (final e in remote.excluded) {
+        final id = await idOf(e.ref);
+        final local = id == null ? null : here[id];
+        if (local != null && local.$1 != e.excluded && e.at > local.$2) excluded.add(e);
+      }
     }
     return TablesBundle(
       excluded: excluded,

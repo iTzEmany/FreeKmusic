@@ -5022,5 +5022,13 @@
         "type": "String"
       }
     }
+  },
+  "syncExcluded": "{n, plural, one{1 Titel in den Statistiken ausgeschlossen oder wieder aufgenommen} other{{n} Titel in den Statistiken ausgeschlossen oder wieder aufgenommen}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

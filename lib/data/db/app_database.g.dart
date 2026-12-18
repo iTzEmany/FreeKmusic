@@ -521,6 +521,16 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _excludeFromStatsAtMeta =
+      const VerificationMeta('excludeFromStatsAt');
+  @override
+  late final GeneratedColumn<int> excludeFromStatsAt = GeneratedColumn<int>(
+    'exclude_from_stats_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -568,6 +578,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
     videoId,
     hiddenByFolder,
     excludeFromStats,
+    excludeFromStatsAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -910,6 +921,15 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
         ),
       );
     }
+    if (data.containsKey('exclude_from_stats_at')) {
+      context.handle(
+        _excludeFromStatsAtMeta,
+        excludeFromStatsAt.isAcceptableOrUnknown(
+          data['exclude_from_stats_at']!,
+          _excludeFromStatsAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1099,6 +1119,10 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
         DriftSqlType.bool,
         data['${effectivePrefix}exclude_from_stats'],
       )!,
+      excludeFromStatsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}exclude_from_stats_at'],
+      ),
     );
   }
 
@@ -1182,6 +1206,10 @@ class Track extends DataClass implements Insertable<Track> {
 
   /// Out of the statistics and Highlights (v30, D-1047); the listens stay recorded. Travels in backups and syncs.
   final bool excludeFromStats;
+
+  /// When the flag was last changed by the user (epoch ms, also a re-admit); null = never. Last write wins in a
+  /// backup merge and a sync (D-1077).
+  final int? excludeFromStatsAt;
   const Track({
     required this.id,
     required this.path,
@@ -1228,6 +1256,7 @@ class Track extends DataClass implements Insertable<Track> {
     this.videoId,
     required this.hiddenByFolder,
     required this.excludeFromStats,
+    this.excludeFromStatsAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1325,6 +1354,9 @@ class Track extends DataClass implements Insertable<Track> {
     }
     map['hidden_by_folder'] = Variable<bool>(hiddenByFolder);
     map['exclude_from_stats'] = Variable<bool>(excludeFromStats);
+    if (!nullToAbsent || excludeFromStatsAt != null) {
+      map['exclude_from_stats_at'] = Variable<int>(excludeFromStatsAt);
+    }
     return map;
   }
 
@@ -1419,6 +1451,9 @@ class Track extends DataClass implements Insertable<Track> {
           : Value(videoId),
       hiddenByFolder: Value(hiddenByFolder),
       excludeFromStats: Value(excludeFromStats),
+      excludeFromStatsAt: excludeFromStatsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(excludeFromStatsAt),
     );
   }
 
@@ -1473,6 +1508,7 @@ class Track extends DataClass implements Insertable<Track> {
       videoId: serializer.fromJson<String?>(json['videoId']),
       hiddenByFolder: serializer.fromJson<bool>(json['hiddenByFolder']),
       excludeFromStats: serializer.fromJson<bool>(json['excludeFromStats']),
+      excludeFromStatsAt: serializer.fromJson<int?>(json['excludeFromStatsAt']),
     );
   }
   @override
@@ -1524,6 +1560,7 @@ class Track extends DataClass implements Insertable<Track> {
       'videoId': serializer.toJson<String?>(videoId),
       'hiddenByFolder': serializer.toJson<bool>(hiddenByFolder),
       'excludeFromStats': serializer.toJson<bool>(excludeFromStats),
+      'excludeFromStatsAt': serializer.toJson<int?>(excludeFromStatsAt),
     };
   }
 
@@ -1573,6 +1610,7 @@ class Track extends DataClass implements Insertable<Track> {
     Value<String?> videoId = const Value.absent(),
     bool? hiddenByFolder,
     bool? excludeFromStats,
+    Value<int?> excludeFromStatsAt = const Value.absent(),
   }) => Track(
     id: id ?? this.id,
     path: path ?? this.path,
@@ -1623,6 +1661,9 @@ class Track extends DataClass implements Insertable<Track> {
     videoId: videoId.present ? videoId.value : this.videoId,
     hiddenByFolder: hiddenByFolder ?? this.hiddenByFolder,
     excludeFromStats: excludeFromStats ?? this.excludeFromStats,
+    excludeFromStatsAt: excludeFromStatsAt.present
+        ? excludeFromStatsAt.value
+        : this.excludeFromStatsAt,
   );
   Track copyWithCompanion(TracksCompanion data) {
     return Track(
@@ -1711,6 +1752,9 @@ class Track extends DataClass implements Insertable<Track> {
       excludeFromStats: data.excludeFromStats.present
           ? data.excludeFromStats.value
           : this.excludeFromStats,
+      excludeFromStatsAt: data.excludeFromStatsAt.present
+          ? data.excludeFromStatsAt.value
+          : this.excludeFromStatsAt,
     );
   }
 
@@ -1761,7 +1805,8 @@ class Track extends DataClass implements Insertable<Track> {
           ..write('favoritedAt: $favoritedAt, ')
           ..write('videoId: $videoId, ')
           ..write('hiddenByFolder: $hiddenByFolder, ')
-          ..write('excludeFromStats: $excludeFromStats')
+          ..write('excludeFromStats: $excludeFromStats, ')
+          ..write('excludeFromStatsAt: $excludeFromStatsAt')
           ..write(')'))
         .toString();
   }
@@ -1813,6 +1858,7 @@ class Track extends DataClass implements Insertable<Track> {
     videoId,
     hiddenByFolder,
     excludeFromStats,
+    excludeFromStatsAt,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1862,7 +1908,8 @@ class Track extends DataClass implements Insertable<Track> {
           other.favoritedAt == this.favoritedAt &&
           other.videoId == this.videoId &&
           other.hiddenByFolder == this.hiddenByFolder &&
-          other.excludeFromStats == this.excludeFromStats);
+          other.excludeFromStats == this.excludeFromStats &&
+          other.excludeFromStatsAt == this.excludeFromStatsAt);
 }
 
 class TracksCompanion extends UpdateCompanion<Track> {
@@ -1911,6 +1958,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
   final Value<String?> videoId;
   final Value<bool> hiddenByFolder;
   final Value<bool> excludeFromStats;
+  final Value<int?> excludeFromStatsAt;
   const TracksCompanion({
     this.id = const Value.absent(),
     this.path = const Value.absent(),
@@ -1957,6 +2005,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     this.videoId = const Value.absent(),
     this.hiddenByFolder = const Value.absent(),
     this.excludeFromStats = const Value.absent(),
+    this.excludeFromStatsAt = const Value.absent(),
   });
   TracksCompanion.insert({
     this.id = const Value.absent(),
@@ -2004,6 +2053,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     this.videoId = const Value.absent(),
     this.hiddenByFolder = const Value.absent(),
     this.excludeFromStats = const Value.absent(),
+    this.excludeFromStatsAt = const Value.absent(),
   }) : path = Value(path),
        title = Value(title),
        albumKey = Value(albumKey),
@@ -2057,6 +2107,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     Expression<String>? videoId,
     Expression<bool>? hiddenByFolder,
     Expression<bool>? excludeFromStats,
+    Expression<int>? excludeFromStatsAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2104,6 +2155,8 @@ class TracksCompanion extends UpdateCompanion<Track> {
       if (videoId != null) 'video_id': videoId,
       if (hiddenByFolder != null) 'hidden_by_folder': hiddenByFolder,
       if (excludeFromStats != null) 'exclude_from_stats': excludeFromStats,
+      if (excludeFromStatsAt != null)
+        'exclude_from_stats_at': excludeFromStatsAt,
     });
   }
 
@@ -2153,6 +2206,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
     Value<String?>? videoId,
     Value<bool>? hiddenByFolder,
     Value<bool>? excludeFromStats,
+    Value<int?>? excludeFromStatsAt,
   }) {
     return TracksCompanion(
       id: id ?? this.id,
@@ -2200,6 +2254,7 @@ class TracksCompanion extends UpdateCompanion<Track> {
       videoId: videoId ?? this.videoId,
       hiddenByFolder: hiddenByFolder ?? this.hiddenByFolder,
       excludeFromStats: excludeFromStats ?? this.excludeFromStats,
+      excludeFromStatsAt: excludeFromStatsAt ?? this.excludeFromStatsAt,
     );
   }
 
@@ -2341,6 +2396,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
     if (excludeFromStats.present) {
       map['exclude_from_stats'] = Variable<bool>(excludeFromStats.value);
     }
+    if (excludeFromStatsAt.present) {
+      map['exclude_from_stats_at'] = Variable<int>(excludeFromStatsAt.value);
+    }
     return map;
   }
 
@@ -2391,7 +2449,8 @@ class TracksCompanion extends UpdateCompanion<Track> {
           ..write('favoritedAt: $favoritedAt, ')
           ..write('videoId: $videoId, ')
           ..write('hiddenByFolder: $hiddenByFolder, ')
-          ..write('excludeFromStats: $excludeFromStats')
+          ..write('excludeFromStats: $excludeFromStats, ')
+          ..write('excludeFromStatsAt: $excludeFromStatsAt')
           ..write(')'))
         .toString();
   }
@@ -15890,6 +15949,7 @@ typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
   Value<String?> videoId,
   Value<bool> hiddenByFolder,
   Value<bool> excludeFromStats,
+  Value<int?> excludeFromStatsAt,
 });
 typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<int> id,
@@ -15937,6 +15997,7 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<String?> videoId,
   Value<bool> hiddenByFolder,
   Value<bool> excludeFromStats,
+  Value<int?> excludeFromStatsAt,
 });
 
 final class $$TracksTableReferences
@@ -16364,6 +16425,11 @@ class $$TracksTableFilterComposer
 
   ColumnFilters<bool> get excludeFromStats => $composableBuilder(
     column: $table.excludeFromStats,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get excludeFromStatsAt => $composableBuilder(
+    column: $table.excludeFromStatsAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16851,6 +16917,11 @@ class $$TracksTableOrderingComposer
     column: $table.excludeFromStats,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get excludeFromStatsAt => $composableBuilder(
+    column: $table.excludeFromStatsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TracksTableAnnotationComposer
@@ -17034,6 +17105,11 @@ class $$TracksTableAnnotationComposer
 
   GeneratedColumn<bool> get excludeFromStats => $composableBuilder(
     column: $table.excludeFromStats,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get excludeFromStatsAt => $composableBuilder(
+    column: $table.excludeFromStatsAt,
     builder: (column) => column,
   );
 
@@ -17373,6 +17449,7 @@ class $$TracksTableTableManager
                 Value<String?> videoId = const Value.absent(),
                 Value<bool> hiddenByFolder = const Value.absent(),
                 Value<bool> excludeFromStats = const Value.absent(),
+                Value<int?> excludeFromStatsAt = const Value.absent(),
               }) => TracksCompanion(
                 id: id,
                 path: path,
@@ -17419,6 +17496,7 @@ class $$TracksTableTableManager
                 videoId: videoId,
                 hiddenByFolder: hiddenByFolder,
                 excludeFromStats: excludeFromStats,
+                excludeFromStatsAt: excludeFromStatsAt,
               ),
           createCompanionCallback:
               ({
@@ -17467,6 +17545,7 @@ class $$TracksTableTableManager
                 Value<String?> videoId = const Value.absent(),
                 Value<bool> hiddenByFolder = const Value.absent(),
                 Value<bool> excludeFromStats = const Value.absent(),
+                Value<int?> excludeFromStatsAt = const Value.absent(),
               }) => TracksCompanion.insert(
                 id: id,
                 path: path,
@@ -17513,6 +17592,7 @@ class $$TracksTableTableManager
                 videoId: videoId,
                 hiddenByFolder: hiddenByFolder,
                 excludeFromStats: excludeFromStats,
+                excludeFromStatsAt: excludeFromStatsAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

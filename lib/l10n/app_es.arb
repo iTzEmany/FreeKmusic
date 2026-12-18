@@ -5022,5 +5022,13 @@
         "type": "String"
       }
     }
+  },
+  "syncExcluded": "{n, plural, one{1 canción excluida o readmitida en las estadísticas} other{{n} canciones excluidas o readmitidas en las estadísticas}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

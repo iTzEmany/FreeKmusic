@@ -5191,5 +5191,13 @@
         "type": "String"
       }
     }
+  },
+  "syncExcluded": "{n, plural, one{1 faixa excluída ou readmitida nas estatísticas} other{{n} faixas excluídas ou readmitidas nas estatísticas}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

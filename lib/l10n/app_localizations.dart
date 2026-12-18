@@ -15375,6 +15375,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riammetti {title} nelle statistiche'**
   String statsReadmitLabel(String title);
+
+  /// No description provided for @syncExcluded.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 brano escluso o riammesso nelle statistiche} other{{n} brani esclusi o riammessi nelle statistiche}}'**
+  String syncExcluded(int n);
 }
 
 class _AppLocalizationsDelegate

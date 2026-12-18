@@ -5724,5 +5724,13 @@
         "type": "String"
       }
     }
+  },
+  "syncExcluded": "{n, plural, one{1 brano escluso o riammesso nelle statistiche} other{{n} brani esclusi o riammessi nelle statistiche}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

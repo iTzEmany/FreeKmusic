@@ -5215,5 +5215,13 @@
         "type": "String"
       }
     }
+  },
+  "syncExcluded": "{n, plural, one{1 titre exclu ou réadmis dans les statistiques} other{{n} titres exclus ou réadmis dans les statistiques}}",
+  "@syncExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

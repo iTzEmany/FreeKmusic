@@ -44,6 +44,7 @@ void main() {
     final after = await tracks(db);
     expect(await userVersion(db), kSchemaVersion);
     expect(after.map((r) => r['exclude_from_stats']), [0, 0, 0]);
+    expect(after.map((r) => r['exclude_from_stats_at']), [null, null, null]);
     expect(after.map((r) => r['play_count']), [10, 20, 30]);
     expect(after.map((r) => r['title']), ['t1', 't2', 't3']);
     expect(await db.customSelect('SELECT COUNT(*) c FROM plays').getSingle().then((r) => r.read<int>('c')), 1);

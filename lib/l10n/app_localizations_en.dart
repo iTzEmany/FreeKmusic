@@ -9955,4 +9955,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsReadmitLabel(String title) {
     return 'Include $title in statistics again';
   }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tracks excluded or re-admitted in the statistics',
+      one: '1 track excluded or re-admitted in the statistics',
+    );
+    return '$_temp0';
+  }
 }

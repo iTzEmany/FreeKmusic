@@ -331,6 +331,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 30) {
         final cols = await _columns('tracks');
         if (cols.isNotEmpty && !cols.contains('exclude_from_stats')) await m.addColumn(tracks, tracks.excludeFromStats);
+        if (cols.isNotEmpty && !cols.contains('exclude_from_stats_at')) await m.addColumn(tracks, tracks.excludeFromStatsAt);
       }
       // In the same transaction, so a migrated schema is never left with the old version (drift sets it again later).
       await customStatement('PRAGMA user_version = $to');

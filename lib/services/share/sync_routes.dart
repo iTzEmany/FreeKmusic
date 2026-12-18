@@ -49,7 +49,7 @@ Router buildSyncRouter({
   required Future<Map<String, Object>> Function() exportSettings,
   required Future<List<PlayEntry>> Function() exportPlays,
   required Future<({List<TagEntry> tags, List<TaggedTrack> tagged})> Function() exportTags,
-  Future<List<TrackRef>> Function()? exportExcluded,
+  required Future<List<ExcludeEntry>> Function() exportExcluded,
   required Future<({List<TextEntry> texts, int? next})> Function(int after) exportTexts,
   required bool Function(String fingerprint) isTrusted,
   required bool Function(String fingerprint) isMine,
@@ -87,7 +87,7 @@ Router buildSyncRouter({
       'plays': [for (final p in await exportPlays()) p.toJson()],
       'tags': [for (final t in tags.tags) t.toJson()],
       'tagged': [for (final t in tags.tagged) t.toJson()],
-      'excluded': [for (final r in await exportExcluded?.call() ?? const <TrackRef>[]) r.toJson()],
+      'excluded': [for (final e in await exportExcluded()) e.toJson()],
     };
     // Several MB of JSON: encoded in an isolate so the server's own thread (the UI's) does not stall.
     return Response(200, body: await _encodeOffThread(body), headers: {'content-type': 'application/json'});

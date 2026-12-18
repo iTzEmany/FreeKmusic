@@ -84,6 +84,10 @@ class Tracks extends Table {
 
   /// Out of the statistics and Highlights (v30, D-1047); the listens stay recorded. Travels in backups and syncs.
   BoolColumn get excludeFromStats => boolean().withDefault(const Constant(false))();
+
+  /// When the flag was last changed by the user (epoch ms, also a re-admit); null = never. Last write wins in a
+  /// backup merge and a sync (D-1077).
+  IntColumn get excludeFromStatsAt => integer().nullable()();
 }
 
 class Folders extends Table {

@@ -10035,4 +10035,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String statsReadmitLabel(String title) {
     return '$title wieder in die Statistiken aufnehmen';
   }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n Titel in den Statistiken ausgeschlossen oder wieder aufgenommen',
+      one: '1 Titel in den Statistiken ausgeschlossen oder wieder aufgenommen',
+    );
+    return '$_temp0';
+  }
 }

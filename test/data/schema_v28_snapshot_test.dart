@@ -27,7 +27,7 @@ void main() {
     expect(dump, File('test/fixtures/db/schema_v30.sql').readAsStringSync());
   });
 
-  test('v29 -> v30: only tracks changes, by the one exclude_from_stats column (D-1047)', () {
+  test('v29 -> v30: only tracks changes, by exclude_from_stats and exclude_from_stats_at (D-1047, D-1077)', () {
     final v29 = _entries(File('test/fixtures/db/schema_v29.sql').readAsStringSync());
     final v30 = _entries(File('test/fixtures/db/schema_v30.sql').readAsStringSync());
     expect(v30.keys.toSet(), v29.keys.toSet());
@@ -36,7 +36,7 @@ void main() {
       v30['-- table tracks (tracks)'],
       v29['-- table tracks (tracks)']!.replaceFirst(
         ');',
-        ', "exclude_from_stats" INTEGER NOT NULL DEFAULT 0 CHECK ("exclude_from_stats" IN (0, 1)));',
+        ', "exclude_from_stats" INTEGER NOT NULL DEFAULT 0 CHECK ("exclude_from_stats" IN (0, 1)), "exclude_from_stats_at" INTEGER NULL);',
       ),
     );
   });

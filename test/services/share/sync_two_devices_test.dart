@@ -210,7 +210,7 @@ Future<SyncPlan> _plan(_Dev me, _Dev other, {required bool mine}) async {
             plays: [for (final x in await other.sync.plays()) ?PlayEntry.tryParse(wire(x.toJson()))],
             tags: [for (final t in tags.tags) ?TagEntry.tryParse(wire(t.toJson()))],
             tagged: [for (final t in tags.tagged) ?TaggedTrack.tryParse(wire(t.toJson()))],
-            excluded: parseExcluded(wire([for (final r in await other.sync.excluded()) r.toJson()])),
+            excluded: parseExcluded(wire([for (final e in await other.sync.excluded()) e.toJson()])),
           ),
         );
   return me.sync.plan(
@@ -411,17 +411,24 @@ void main() {
     await twoRoundsThenQuiet('skewed clocks');
   });
 
-  test('the exclusion from the statistics of a track reaches the other device and is never lifted by a sync (D-1047)', () async {
-    await a.at(() async => (a.db.update(a.db.tracks)..where((t) => t.title.equals('b')))
-        .write(const TracksCompanion(excludeFromStats: Value(true))));
+  test('the exclusion from the statistics: last write wins in both directions, a re-admit included (D-1077)', () async {
+    Future<bool> flag(_Dev d, String n) async =>
+        (await (d.db.select(d.db.tracks)..where((t) => t.title.equals(n))).getSingle()).excludeFromStats;
+    Future<void> set(_Dev d, String n, bool v) => d.at(() async => d.trackWrites.setExcludeFromStats([await d.id(n)], v));
+    await set(a, 'b', true);
     expect(await _pull(b, a), isTrue);
-    expect((await (b.db.select(b.db.tracks)..where((t) => t.title.equals('b'))).getSingle()).excludeFromStats, isTrue);
-    expect((await (b.db.select(b.db.tracks)..where((t) => t.title.equals('a'))).getSingle()).excludeFromStats, isFalse);
-    // The user re-admits it on b: a pull from a (still excluded there) excludes it again, and the plan is then empty.
-    await b.at(() async => (b.db.update(b.db.tracks)..where((t) => t.title.equals('b')))
-        .write(const TracksCompanion(excludeFromStats: Value(false))));
+    expect([await flag(b, 'b'), await flag(b, 'a')], [true, false]);
+    // b re-admits it later: a pull of b from a (older exclusion) changes nothing, a pull of a from b re-admits it.
+    await set(b, 'b', false);
+    expect(await _pull(b, a), isFalse);
+    expect(await flag(b, 'b'), isFalse);
+    expect(await _pull(a, b), isTrue);
+    expect(await flag(a, 'b'), isFalse);
+    // And the other way: a excludes it again, later than b's re-admit.
+    await set(a, 'b', true);
     expect(await _pull(b, a), isTrue);
-    expect((await (b.db.select(b.db.tracks)..where((t) => t.title.equals('b'))).getSingle()).excludeFromStats, isTrue);
+    expect(await flag(b, 'b'), isTrue);
+    expect((await _plan(a, b, mine: true)).isEmpty, isTrue);
     expect((await _plan(b, a, mine: true)).isEmpty, isTrue);
   });
 
@@ -586,6 +593,7 @@ void main() {
           exportSettings: () async => syncedSettings(b.settings),
           exportPlays: b.sync.plays,
           exportTags: b.sync.tags,
+          exportExcluded: b.sync.excluded,
           exportTexts: b.sync.texts,
           isTrusted: (fp) => fp == idA.fingerprint,
           isMine: (fp) => fp == idA.fingerprint,

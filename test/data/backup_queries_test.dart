@@ -89,14 +89,17 @@ void main() {
     expect(d.imports.single.rows.single.title, 'X');
   });
 
-  test('an excluded track is exported with the flag (even with no other user data) and round-trips through JSON', () async {
+  test('an excluded or re-admitted track is exported with the flag and its date (even with no other user data) and round-trips through JSON', () async {
     final f = await db.into(db.folders).insert(FoldersCompanion.insert(path: '/m', addedAt: 1));
-    await db.into(db.tracks).insert(track('/m/x.mp3', 'X', f).copyWith(excludeFromStats: const Value(true)));
-    await db.into(db.tracks).insert(track('/m/y.mp3', 'Y', f, fav: true));
+    await db.into(db.tracks).insert(track('/m/x.mp3', 'X', f).copyWith(excludeFromStats: const Value(true), excludeFromStatsAt: const Value(50)));
+    await db.into(db.tracks).insert(track('/m/y.mp3', 'Y', f).copyWith(excludeFromStatsAt: const Value(60))); // re-admitted
+    await db.into(db.tracks).insert(track('/m/z.mp3', 'Z', f, fav: true));
     final d = await collectUserData(db);
-    expect({for (final t in d.tracks) t.ref.title: t.excludeFromStats}, {'X': true, 'Y': false});
+    expect({for (final t in d.tracks) t.ref.title: (t.excludeFromStats, t.excludeFromStatsAt)},
+        {'X': (true, 50), 'Y': (false, 60), 'Z': (false, null)});
     final back = UserData.fromJson(jsonDecode(jsonEncode(d.toJson())) as Map<String, dynamic>);
-    expect({for (final t in back.tracks) t.ref.title: t.excludeFromStats}, {'X': true, 'Y': false});
+    expect({for (final t in back.tracks) t.ref.title: (t.excludeFromStats, t.excludeFromStatsAt)},
+        {'X': (true, 50), 'Y': (false, 60), 'Z': (false, null)});
   });
 
   test('a v29 backup entry (no excludeFromStats key) reads as false', () {

@@ -10021,4 +10021,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String statsReadmitLabel(String title) {
     return 'Volver a incluir $title en las estadísticas';
   }
+
+  @override
+  String syncExcluded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n canciones excluidas o readmitidas en las estadísticas',
+      one: '1 canción excluida o readmitida en las estadísticas',
+    );
+    return '$_temp0';
+  }
 }
