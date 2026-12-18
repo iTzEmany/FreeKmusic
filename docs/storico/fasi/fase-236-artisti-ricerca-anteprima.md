@@ -7,7 +7,7 @@ Tre ritocchi di liste: Artisti uniti mostra immagine, nome, numero di profili, d
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1512, F-1513, F-1514). Closes F-1512, F-1513, F-1514.
 Decisioni: «Artisti uniti (giro-dicembre)», «Cronologia ricerca in Libreria (giro-dicembre)», «Anteprima playlist intelligente (giro-dicembre)», D-397 (playlist intelligenti esistenti invariate), D-393/D-394, D-756, D-873, D-566 (immagine artista a mano), D-355.
 Codice: `lib/ui/screens/settings/merged_artists_screen.dart`, `follow_repository.dart:123` (`watchNames`), `artist_alias_repository.dart:18, 97, 121` (+ `ArtistAliases.createdAt`, `artists.dart:26, 85, 110`), `providers/artist_merge_providers.dart:28, 42`, `ui/widgets/artist_avatar.dart`, `net_thumbnail.dart`, `artist_page_sections.dart:16` (`thumbAt`); `library_screen.dart:~345-376`, `cc_search_field.dart:18`, `search/search_screen.dart:92-108, 236-275`, `app_settings.dart:70, 191, 330`, `pref_keys.dart:113`, `library_codec.dart:20, 41`, `settings_sync.dart:65`, `test/support/settings_fixture.dart:47`; `smart/smart_playlist_editor.dart:219-262` (496 righe), `filter_counts_providers.dart:30`, `smart_filter_model.dart:179, 188-193`, `data/rules/rule_sql.dart:28`, `track_repository.dart:238, 342, 353`, `smart_filter_widgets.dart:20-59`. Area: `../architettura/libreria-e-dati.md`, `ui-e-design.md`.
-Specifica visiva: `docs/mockups/giro-dicembre/liste.html` (a Artisti uniti, b ricerca Libreria, c anteprima smart).
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/liste.html` (a Artisti uniti, b ricerca Libreria, c anteprima smart).
 Rete: 230.6 (mappa dei gruppi, chiavi dei test, `recentSearches` separata).
 
 ## Task

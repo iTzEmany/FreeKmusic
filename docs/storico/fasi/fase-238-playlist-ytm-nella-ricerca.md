@@ -7,7 +7,7 @@ Fra i risultati della ricerca online compare una riga orizzontale «Playlist» (
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1522). Closes F-1522.
 Decisioni: «Playlist YTM nella ricerca (giro-dicembre)», D-401 (righe orizzontali), D-510 (pagina playlist online), D-866 (online solo con Invio), RNF-02 (budget richieste).
 Codice: `lib/services/online/catalog/innertube_client.dart:33, 99` (`searchMusic`, filtri), `ytm_catalog.dart:48-118` (`artistsFilter`, `albumsFilter` con il commento :50-52 sulla prova dal vivo, `searchAlbums`, `searchArtists`), `ytm_album_parser.dart` (modello), `smart_search.dart:288-330` (`_openRows`, `rowsLimiter`), `smart_search_state.dart:42, 75`, `direct_search_service.dart:30`, `online_results.dart:109-115, 243-275`, `OnlineCollectionRef.youtubeListing`, `yt_dlp_process_service.dart:324`. Area: `../architettura/online.md`.
-Specifica visiva: `docs/mockups/giro-dicembre/liste.html` (riga «Playlist» fra i risultati).
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/liste.html` (riga «Playlist» fra i risultati).
 
 ## Task
 - [x] 238.1 Prova dal vivo del filtro InnerTube (F-1522)

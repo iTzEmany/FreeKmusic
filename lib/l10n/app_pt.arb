@@ -184,7 +184,7 @@
   "settingsPageNetwork": "Rede e dispositivos",
   "settingsPageBackup": "Cópia de segurança",
   "settingsPageAdvanced": "Avançado e informações",
-  "summaryLibrary": "{folders, plural, =1{1 pasta} other{{folders} pastas}}, {tracks, plural, =1{1 faixa} other{{tracks} faixas}}",
+  "summaryLibrary": "{folders, plural, =0{0 pasta} one{1 pasta} other{{folders} pastas}}, {tracks, plural, =0{0 faixa} one{1 faixa} other{{tracks} faixas}}",
   "summaryTrusted": "{count, plural, =1{1 dispositivo de confiança} other{{count} dispositivos de confiança}}",
   "summaryNormalizeOn": "normalização ativada",
   "summaryBackup": "Exportar e restaurar a biblioteca",

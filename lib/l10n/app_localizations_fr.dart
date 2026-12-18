@@ -440,12 +440,14 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$folders dossiers',
       one: '1 dossier',
+      zero: '0 dossier',
     );
     String _temp1 = intl.Intl.pluralLogic(
       tracks,
       locale: localeName,
       other: '$tracks titres',
       one: '1 titre',
+      zero: '0 titre',
     );
     return '$_temp0, $_temp1';
   }

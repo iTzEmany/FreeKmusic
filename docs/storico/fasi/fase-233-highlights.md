@@ -7,7 +7,7 @@ Le statistiche della Home («Highlights») passano da blocchi tutti uguali a una
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1505). Closes F-1505.
 Decisioni: «Mockup approvati (giro-dicembre)» (Highlights variante A, scartata la B col podio), D-687 (blocchi con intestazione dentro), `ui-e-design.md:136` (superfici piatte, niente gradienti né ombre).
 Codice: `lib/ui/screens/home/home_bottom_rows.dart:44-62, 97-137` (`_MonthBlock`, top brani), `home_row.dart:16`, `lib/providers/history_providers.dart:21, 28`, `stats_queries.dart` (`msPerBucket`), `stats_screen.dart:~225` (numero grande), `home_screen.dart` (colonne desktop). Area: `../architettura/ui-e-design.md`.
-Specifica visiva: `docs/mockups/giro-dicembre/highlights.html`, variante A (telefono e desktop a 12 colonne).
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/highlights.html`, variante A (telefono e desktop a 12 colonne).
 Rete: `resume_semantics_characterization_test.dart` e `a11y_guidelines_test.dart` (la Home non perde bersagli).
 
 ## Task

@@ -152,6 +152,10 @@ Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce onlin
 - `play()` a freddo (processo ucciso, tasto cuffie): senza coda ricorda `LoadState.playOnRestore`, e il `restore()` della coda salvata parte suonando; `pause()` lo annulla.
 - Chiusura dopo 30 minuti (solo Android, `stopServiceWhenIdle`, R-228): in pausa senza Jam e senza stream in attesa `MediaSessionPublisher` (timer di `idleParkAfter`) «parcheggia» la sessione: salva la ripresa e pubblica `idle` (il servizio si ferma, la notifica sparisce) senza toccare coda, brano e posizione; `play()` o un Jam la riattivano (`unpark`).
 
+### Equalizzatore, preset per genere e Daylist più varia (fasi 231 e 237, D-1050, D-1051)
+`EqPreset` (`core/audio/audio_prefs.dart`) ha i preset piatto, bassi, voce, acuti, una decina per genere e `custom` per ultimo; si salva per **nome** dell'enum (`eqPreset.*`), quindi i nomi sono permanenti. Un nome sconosciuto ricade su `flat`. Le curve a 10 punti (`_curves` in `equalizer.dart`) si interpolano sulle bande del dispositivo e sono un punto di partenza, non misurate; i chip stanno in `settings/eq_preset_chips.dart`. Sul computer l'equalizzatore non c'è: la schermata lo dice (`eqUnavailableDesktop`).
+`DaylistBuilder` sceglie i brani propri da un bacino di 150 con peso radice di (ascolti + 1), penalizza i brani delle ultime 5 daylist (0,002 · 0,1 · 0,3 · 0,55 · 0,8 dalla più recente), riserva una quota di «riscoperta» (brani fermi da più di 60 giorni) ed estrae i semi della radio a caso fra i primi 20; `random` e `now` sono iniettati. Senza rete la daylist non si salva e il seme viene dalla fine della fascia (D-1076). «Salva come playlist» sta in `providers/daylist_save_provider.dart`.
+
 ### Timer di spegnimento
 
 `SleepTimerNotifier` (`sleep_timer_provider.dart`): per minuti, con fade-out di 5 s in 25 passi via `setVolume` poi `pause`; oppure `startAtTrackEnd` → `handler.pauseAtTrackEnd`. Lo stream `pausedAtTrackEnd` lo azzera.
@@ -205,6 +209,8 @@ Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95
 - **Nuovo servizio in background**: provider tenuto vivo da `CodecoreApp`.
 
 ## Trappole
+- **Nomi di `EqPreset` permanenti** (fase 237): rinominarne uno fa perdere la scelta salvata; aggiungere valori è sicuro.
+- **Daylist e `recent`** (fase 231): `DaylistStore.clear()` cancella anche lo storico delle ultime daylist (lo usa Memoria); `clear(keepRecent: true)` lo lascia.
 
 - **`PlayContextKind` solo in coda (fase 142)**: l'indice è salvato (prefs `lastContextKind`, `plays.context`); un valore sconosciuto (da una versione più nuova) si legge come `library` (`PlayContextKind.fromIndex`, usata da `playContextOf` e dalla ripresa). La daylist suona con `daylist`. Un indice sconosciuto letto come `library` viene riscritto come `library.index` alla prima ripresa della coda: il tipo originale si perde.
 - **Limite errori e ripristino a freddo (fase 135)**: il limite è `>=` (prima `>` lasciava 4 errori); ogni ramo che salta o mostra un errore in `TrackLoader.loadCurrent` (anche `PlayableFinder.skipOffline`, `PlayableFinder.jumpToAvailable`, `notInLibrary`) deve rispettare `cold`, e ogni ramo che esce senza caricare deve ripubblicare `idle` (altrimenti lo spinner resta acceso).
