@@ -22,6 +22,7 @@ import 'favorite_collections_repository.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_genre_repository.dart';
 import 'track_kinds.dart';
+import 'track_trim.dart';
 import './stream_row_repository.dart';
 import './cover_rows_repository.dart';
 import './track_write_repository.dart';
@@ -189,6 +190,17 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
             excludeFromStats: Value(u.excludeFromStats),
             excludeFromStatsAt: u.excludeFromStatsAt == null ? const Value.absent() : Value(u.excludeFromStatsAt),
           );
+        }
+      }
+      // Trim: same last-write-wins as above; a removal is a trim with no points. Equal dates change nothing.
+      final tr = u.trim;
+      if (tr != null && tr.updatedAt > (t.trimUpdatedAt ?? -1)) {
+        final removal = tr.startMs == null && tr.endMs == null;
+        final err = removal ? null : t.kind == kEpisodeKind ? TrimError.episode : checkTrim(tr.startMs, tr.endMs, t.durationMs);
+        if (err != null) {
+          AppLog.w('backup: trim of "${t.title}" skipped ($err)');
+        } else {
+          upd = upd.copyWith(trimStartMs: Value(tr.startMs), trimEndMs: Value(tr.endMs), trimUpdatedAt: Value(tr.updatedAt));
         }
       }
       if (u.playCount > t.playCount) upd = upd.copyWith(playCount: Value(u.playCount));

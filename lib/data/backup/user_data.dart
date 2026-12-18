@@ -98,6 +98,7 @@ class TrackUserData {
     this.coverKey,
     this.excludeFromStats = false,
     this.excludeFromStatsAt,
+    this.trim,
   });
 
   final TrackRef ref;
@@ -138,6 +139,9 @@ class TrackUserData {
   final bool excludeFromStats;
   final int? excludeFromStatsAt;
 
+  /// The trim (v31), or its removal when both points are null; absent in older backups = nothing to say.
+  final TrackTrimData? trim;
+
   Map<String, Object?> toJson() => _nonNull({
         'ref': ref.toJson(),
         'favorite': favorite ? true : null,
@@ -160,6 +164,7 @@ class TrackUserData {
         'coverKey': coverKey,
         'excludeFromStats': excludeFromStats ? true : null,
         'excludeFromStatsAt': excludeFromStatsAt,
+        'trim': trim?.toJson(),
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
@@ -184,6 +189,25 @@ class TrackUserData {
         coverKey: j['coverKey'] is String ? j['coverKey'] as String : null,
         excludeFromStats: j['excludeFromStats'] == true,
         excludeFromStatsAt: sanePastDate(j['excludeFromStatsAt']),
+        trim: j['trim'] is Map ? TrackTrimData.fromJson(j['trim'] as Map) : null,
+      );
+}
+
+/// A track's trim as saved in a backup: [startMs]/[endMs] null = file start/end, both null = the trim was removed at
+/// [updatedAt]; the date decides the merge (D-1077 pattern).
+class TrackTrimData {
+  const TrackTrimData({this.startMs, this.endMs, required this.updatedAt});
+
+  final int? startMs, endMs;
+  final int updatedAt;
+
+  Map<String, Object?> toJson() => _nonNull({'startMs': startMs, 'endMs': endMs, 'updatedAt': updatedAt});
+
+  /// A missing or wrong date reads as 0: older than any, so it only fills a track never trimmed here.
+  factory TrackTrimData.fromJson(Map j) => TrackTrimData(
+        startMs: _finiteInt(j['startMs']),
+        endMs: _finiteInt(j['endMs']),
+        updatedAt: sanePastDate(j['updatedAt']) ?? 0,
       );
 }
 

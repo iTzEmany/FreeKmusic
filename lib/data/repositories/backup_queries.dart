@@ -49,6 +49,9 @@ Future<UserData> collectUserData(
           t.userEdited ||
           t.excludeFromStats ||
           t.excludeFromStatsAt != null ||
+          t.trimUpdatedAt != null ||
+          t.trimStartMs != null ||
+          t.trimEndMs != null ||
           hasLyrics ||
           t.playCount > 0 ||
           portable[t.id]!.credits.isNotEmpty ||
@@ -89,6 +92,9 @@ Future<UserData> collectUserData(
           coverKey: t.coverKey,
           excludeFromStats: t.excludeFromStats,
           excludeFromStatsAt: t.excludeFromStatsAt,
+          trim: t.trimUpdatedAt != null || t.trimStartMs != null || t.trimEndMs != null
+              ? TrackTrimData(startMs: t.trimStartMs, endMs: t.trimEndMs, updatedAt: t.trimUpdatedAt ?? 0)
+              : null,
         ),
       );
     }

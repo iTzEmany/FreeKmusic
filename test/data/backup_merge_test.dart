@@ -304,6 +304,54 @@ void main() {
     expect((await track('a')).excludeFromStats, isTrue);
   });
 
+  test('the trim follows the newer date, a removal included; ties, invalid points and a missing key change nothing', () async {
+    Future<void> local(String n, int? s, int? e, int? at) => (db.update(db.tracks)..where((r) => r.title.equals(n)))
+        .write(TracksCompanion(trimStartMs: Value(s), trimEndMs: Value(e), trimUpdatedAt: Value(at)));
+    final folder = (await db.select(db.folders).getSingle()).id;
+    for (final n in ['d', 'e']) {
+      await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: '/music/$n.mp3', title: n, albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
+          artist: const Value('Art'), durationMs: const Value(60000), folderId: Value(folder)));
+    }
+    await local('a', 1000, 50000, 100); // backup newer: replaces
+    await local('b', 1000, 50000, 300); // backup older: loses
+    await local('c', 1000, 50000, 100); // backup removes later: wins
+    await local('d', 1000, 50000, 100); // tie: keeps
+    await local('e', null, null, null); // never trimmed: invalid points skipped
+    await merge(UserData(createdAt: 1, tracks: [
+      TrackUserData(ref: ref('a'), trim: const TrackTrimData(startMs: 5000, updatedAt: 200)),
+      TrackUserData(ref: ref('b'), trim: const TrackTrimData(startMs: 5000, updatedAt: 200)),
+      TrackUserData(ref: ref('c'), trim: const TrackTrimData(updatedAt: 200)),
+      TrackUserData(ref: ref('d'), trim: const TrackTrimData(startMs: 5000, updatedAt: 100)),
+      TrackUserData(ref: ref('e'), trim: const TrackTrimData(startMs: 58000, updatedAt: 200)),
+    ]));
+    Future<(int?, int?, int?)> tr(String n) async {
+      final t = await track(n);
+      return (t.trimStartMs, t.trimEndMs, t.trimUpdatedAt);
+    }
+
+    expect(await tr('a'), (5000, null, 200));
+    expect(await tr('b'), (1000, 50000, 300));
+    expect(await tr('c'), (null, null, 200));
+    expect(await tr('d'), (1000, 50000, 100));
+    expect(await tr('e'), (null, null, null));
+    await merge(UserData(createdAt: 1, tracks: [TrackUserData(ref: ref('a'), favorite: true)]));
+    expect(await tr('a'), (5000, null, 200));
+  });
+
+  test('trim round-trips through collectUserData and JSON; a backup without the key reads as no trim', () async {
+    await (db.update(db.tracks)..where((r) => r.title.equals('a')))
+        .write(const TracksCompanion(trimStartMs: Value(2000), trimEndMs: Value(40000), trimUpdatedAt: Value(77)));
+    await (db.update(db.tracks)..where((r) => r.title.equals('b'))).write(const TracksCompanion(trimUpdatedAt: Value(88)));
+    final d = await collectUserData(db);
+    final back = UserData.fromJson(jsonDecode(jsonEncode(d.toJson())) as Map<String, dynamic>);
+    final byTitle = {for (final t in back.tracks) t.ref.title: t.trim};
+    expect((byTitle['a']!.startMs, byTitle['a']!.endMs, byTitle['a']!.updatedAt), (2000, 40000, 77));
+    expect((byTitle['b']!.startMs, byTitle['b']!.endMs, byTitle['b']!.updatedAt), (null, null, 88));
+    expect(TrackUserData.fromJson({'ref': ref('a').toJson(), 'favorite': true}).trim, isNull);
+    expect(const TrackUserData(ref: TrackRef(title: 't', relPath: 't', durationMs: 1)).toJson().containsKey('trim'), isFalse);
+  });
+
   test('a track the library lacks is listed as not found, and nothing is deleted', () async {
     final before = (await db.select(db.tracks).get()).length;
     final r = await merge(UserData(createdAt: 1, tracks: [
