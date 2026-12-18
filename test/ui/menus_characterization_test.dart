@@ -271,6 +271,7 @@ const _selectionMenu = [
   'Aggiungi etichetta…',
   'Rimuovi etichetta…',
   'Sposta in un nuovo album…',
+  'Salta inizio/fine…',
   'Elimina dal dispositivo',
 ];
 
