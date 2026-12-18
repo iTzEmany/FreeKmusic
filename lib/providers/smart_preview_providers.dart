@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/app_log.dart';
 import '../core/constants.dart';
 import '../data/repositories/smart_playlist_repository.dart';
 import '../data/repositories/track_repository.dart';
@@ -20,12 +21,17 @@ final smartPreviewProvider = FutureProvider.autoDispose.family<List<RulePreviewR
   await Future<void>.delayed(kInputDebounce);
   if (gone) return const [];
   final limit = k.limit;
-  return ref.read(trackRepositoryProvider).previewByRules(
-    parseRules(k.rules).expr,
-    sort: k.sort.sortOption,
-    limit: limit != null && limit < 30 ? limit : 30,
-    mostPlayed: k.sort == SmartSort.mostPlayed,
-    randomSeed: k.sort == SmartSort.random ? sessionSeed : null,
-    cards: [for (final c in k.cards.split('\n')) if (c.isNotEmpty) parseRules(c).expr],
-  );
+  try {
+    return await ref.read(trackRepositoryProvider).previewByRules(
+      parseRules(k.rules).expr,
+      sort: k.sort.sortOption,
+      limit: limit != null && limit < 30 ? limit : 30,
+      mostPlayed: k.sort == SmartSort.mostPlayed,
+      randomSeed: k.sort == SmartSort.random ? sessionSeed : null,
+      cards: [for (final c in k.cards.split('\n')) if (c.isNotEmpty) parseRules(c).expr],
+    );
+  } catch (e, st) {
+    AppLog.e('smart preview failed', e, st);
+    rethrow;
+  }
 });

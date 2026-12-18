@@ -4,22 +4,32 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/smart_playlist_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../data/rules/rule_ast.dart' show NumOp;
+import '../../../providers/device_inventory_providers.dart';
+import '../../../providers/share_providers.dart';
 import '../../../providers/smart_preview_providers.dart';
 import '../../theme/tokens.dart';
 import 'smart_filter_model.dart';
 import 'smart_filter_widgets.dart';
 
-/// What a card is called on a «Corrisponde a» chip: its field or flag, and the value if short.
-String smartCardLabel(AppLocalizations l, FilterCard c) {
+/// What a card is called on a «Corrisponde a» chip: its field or flag and what it asks for
+/// («Anno ≥ 2010»), so two cards of one field differ. A device shows its name, never its id.
+String smartCardLabel(AppLocalizations l, FilterCard c, String Function(String id) deviceName) {
   final name = c.field != null
       ? filterFieldLabel(l, c.field!)
       : filterSpecLabel(l, FilterSpec.flag(c.flag!));
+  final f = c.from.trim(), t = c.to.trim();
   final v = switch (c.kind) {
-    FilterKind.text || FilterKind.device => c.text.trim(),
+    FilterKind.text => c.text.trim(),
+    FilterKind.device => deviceName(c.text.trim()),
     FilterKind.list => c.values.join(', '),
+    FilterKind.age => '${c.recent ? '<' : '>'} $f',
+    FilterKind.number when f.isNotEmpty && t.isNotEmpty => '$f–$t',
+    FilterKind.number when f.isNotEmpty => '${switch (c.op) { NumOp.eq => '=', NumOp.gt => '>', _ => '≥' }} $f',
+    FilterKind.number when t.isNotEmpty => '${c.op == NumOp.lt ? '<' : '≤'} $t',
     _ => '',
   };
-  return '${c.exclude ? '− ' : ''}$name${v.isEmpty ? '' : ': $v'}';
+  return '${c.exclude ? '− ' : ''}$name${v.isEmpty ? '' : c.kind == FilterKind.text || c.kind == FilterKind.list || c.kind == FilterKind.device ? ': $v' : ' $v'}';
 }
 
 /// The first 30 tracks of the rule being edited, live. With [cards] (2+ complete cards of an
@@ -43,13 +53,14 @@ class SmartPreview extends ConsumerStatefulWidget {
 }
 
 class _SmartPreviewState extends ConsumerState<SmartPreview> {
-  var _open = false;
+  var _open = true;
+
+  /// The last answer, kept while a newer one is computed (no spinner on every key).
+  List<({String title, String artist, List<String> matches})>? _last;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -61,46 +72,73 @@ class _SmartPreviewState extends ConsumerState<SmartPreview> {
           trailing: Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded),
           onTap: () => setState(() => _open = !_open),
         ),
-        if (_open)
-          ref
-              .watch(smartPreviewProvider((
-                rules: widget.rules,
-                sort: widget.sort,
-                limit: widget.limit,
-                cards: [for (final c in widget.cards) ?c.toExpr()?.canonical].join('\n'),
-              )))
-              .when(
-                loading: () => Padding(
-                  padding: const EdgeInsets.all(CcDims.gap16),
-                  child: Center(
-                    child: Semantics(
-                      label: l.smartPreviewLoading,
-                      child: const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
-                    ),
-                  ),
-                ),
-                error: (_, _) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-                  child: Text(l.smartPreviewError, style: theme.bodyMedium?.copyWith(color: cc.error)),
-                ),
-                data: (rows) => rows.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-                        child: Text(l.smartPreviewEmpty, style: theme.bodyMedium),
-                      )
-                    : Column(
-                        children: [
-                          for (final r in rows)
-                            _PreviewRow(
-                              title: r.track.title,
-                              artist: r.track.artist ?? '',
-                              matches: [for (final i in r.cards) smartCardLabel(l, widget.cards[i])],
-                            ),
-                        ],
-                      ),
-              ),
+        if (_open) ..._body(context),
       ],
     );
+  }
+
+  List<Widget> _body(BuildContext context) {
+    final l = context.l10n;
+    final cc = context.cc;
+    final theme = Theme.of(context).textTheme;
+    // Only a device card needs the device lists.
+    final hasDevice = widget.cards.any((c) => c.kind == FilterKind.device);
+    final trusted = hasDevice ? ref.watch(trustedDevicesProvider) : null;
+    final inv = {
+      if (hasDevice) for (final d in ref.watch(deviceInventoriesProvider).value ?? const []) d.deviceId: d.name,
+    };
+    String deviceName(String id) => trusted?.byId(id)?.name ?? inv[id] ?? l.smartDeviceUnknown;
+    final async = ref.watch(smartPreviewProvider((
+      rules: widget.rules,
+      sort: widget.sort,
+      limit: widget.limit,
+      cards: [for (final c in widget.cards) ?c.toExpr()?.canonical].join('\n'),
+    )));
+    final rows = async.value;
+    if (rows != null) {
+      _last = [
+        for (final r in rows)
+          (
+            title: r.track.title,
+            artist: r.track.artist ?? '',
+            matches: [
+              for (final i in r.cards)
+                if (i < widget.cards.length) smartCardLabel(l, widget.cards[i], deviceName),
+            ],
+          ),
+      ];
+    }
+    if (async.hasError && rows == null) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
+          child: Text(l.smartPreviewError, style: theme.bodyMedium?.copyWith(color: cc.error)),
+        ),
+      ];
+    }
+    final last = _last;
+    if (last == null) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(CcDims.gap16),
+          child: Center(
+            child: Semantics(
+              label: l.smartPreviewLoading,
+              child: const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (last.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
+          child: Text(l.smartPreviewEmpty, style: theme.bodyMedium),
+        ),
+      ];
+    }
+    return [for (final r in last) _PreviewRow(title: r.title, artist: r.artist, matches: r.matches)];
   }
 }
 

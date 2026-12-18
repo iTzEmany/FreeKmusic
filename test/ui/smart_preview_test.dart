@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/rules/rule_ast.dart' show RuleField;
+import 'package:codecore/data/rules/rule_ast.dart' show NumOp, RuleField;
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/l10n/app_localizations.dart';
+import 'package:codecore/data/repositories/device_inventory_repository.dart' show InventoryDevice;
+import 'package:codecore/providers/device_inventory_providers.dart';
+import 'package:codecore/providers/share_providers.dart';
 import 'package:codecore/providers/smart_preview_providers.dart';
+import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/ui/screens/smart/smart_filter_model.dart';
 import 'package:codecore/ui/screens/smart/smart_preview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +45,13 @@ Track _track(int id, String title, String artist) => Track(
   playCount: 0,
 );
 
+class _Trusted extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([
+        const TrustedDevice(id: 'a', name: 'Tablet', fingerprint: 'AAAA', pairedAt: 1, mine: true),
+      ]);
+}
+
 final _jazz = FilterCard(FilterKind.text, field: RuleField.genre, text: 'jazz');
 final _rock = FilterCard(FilterKind.text, field: RuleField.genre, text: 'rock');
 
@@ -65,12 +76,10 @@ void main() {
     );
   }
 
-  Future<void> open(WidgetTester tester) async {
-    await tester.tap(find.byKey(const Key('smart-preview-toggle')));
-    await tester.pump();
-  }
+  // The preview is open from the start.
+  Future<void> open(WidgetTester tester) => tester.pump();
 
-  testWidgets('closed: nothing is computed; open: loading, then rows with the matching cards', (tester) async {
+  testWidgets('open from the start: loading, then rows with the matching cards', (tester) async {
     final done = Completer<List<RulePreviewRow>>();
     var calls = 0;
     SmartPreviewKey? key;
@@ -81,7 +90,6 @@ void main() {
         return done.future;
       }),
     ], cards: [_jazz, _rock]);
-    expect(calls, 0);
     expect(find.text('Anteprima'), findsOneWidget);
     await open(tester);
     expect(calls, 1);
@@ -96,6 +104,25 @@ void main() {
     expect(find.text('Genere: jazz'), findsNWidgets(2));
     expect(find.text('Genere: rock'), findsOneWidget);
     expect(find.bySemanticsLabel('Both, X, Corrisponde a: Genere: jazz, Genere: rock'), findsOneWidget);
+  });
+
+  testWidgets('cards of one field differ by their value, a device by its name', (tester) async {
+    final a = FilterCard(FilterKind.number, field: RuleField.year, op: NumOp.ge, from: '2010');
+    final b = FilterCard(FilterKind.number, field: RuleField.year, op: NumOp.le, to: '1980');
+    final c = FilterCard(FilterKind.number, field: RuleField.year, from: '1990', to: '1999');
+    final d = FilterCard(FilterKind.device, field: RuleField.device, text: 'a');
+    await pump(tester, [
+      trustedDevicesProvider.overrideWith(_Trusted.new),
+      deviceInventoriesProvider.overrideWith((ref) => Stream.value(const <InventoryDevice>[])),
+      smartPreviewProvider.overrideWith((ref, k) async => [(track: _track(1, 'T', 'A'), cards: [0, 1, 2, 3])]),
+    ], cards: [a, b, c, d]);
+    await open(tester);
+    await tester.pump();
+    expect(find.text('Anno ≥ 2010'), findsOneWidget);
+    expect(find.text('Anno ≤ 1980'), findsOneWidget);
+    expect(find.text('Anno 1990–1999'), findsOneWidget);
+    expect(find.text('Presente su: a'), findsNothing);
+    expect(find.text('Presente su: Tablet'), findsOneWidget);
   });
 
   testWidgets('without cards (Tutte, Avanzate, one card) there are no chips', (tester) async {

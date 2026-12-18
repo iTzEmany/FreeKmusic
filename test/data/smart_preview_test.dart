@@ -1,4 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/artist_info_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:drift/drift.dart' show Value;
@@ -43,6 +44,14 @@ void main() {
             playCount: Value(t.$6),
           ));
     }
+    // Tags, favourites and countries, so the rules above reach their tables.
+    final tag = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'chill'));
+    for (final id in [1, 5]) {
+      await db.into(db.trackTags).insert(TrackTagsCompanion.insert(trackId: id, tagId: tag));
+    }
+    await (db.update(db.tracks)..where((t) => t.id.equals(2))).write(const TracksCompanion(isFavorite: Value(true)));
+    await db.into(db.artistCountries).insert(
+        ArtistCountriesCompanion.insert(artistKey: ArtistInfoRepository.keyOf('Thelonious Monk'), country: const Value('IT'), checkedAt: 1));
   });
   tearDown(() => db.close());
 
@@ -60,7 +69,7 @@ void main() {
       ];
 
   test('same ids and order as the playlist, for several rules, sorts and limits', () async {
-    for (final rules in ['', 'queen', 'genere:rock -anno<1980', 'genere:jazz OR anno>2000']) {
+    for (final rules in ['', 'queen', 'genere:rock -anno<1980', 'genere:jazz OR anno>2000', 'tag:chill', 'preferiti', 'nazionalita:IT', 'solo-streaming', 'mai-ascoltati OR nazionalita:IT']) {
       for (final sort in SortOption.values) {
         for (final limit in [2, 30]) {
           expect(await preview(rules, sort, limit), await real(rules, sort, limit), reason: '$rules $sort $limit');
