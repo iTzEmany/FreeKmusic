@@ -10051,4 +10051,23 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.';
+
+  @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count profili',
+      one: '1 profilo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Uniti il $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Profilo sconosciuto';
 }

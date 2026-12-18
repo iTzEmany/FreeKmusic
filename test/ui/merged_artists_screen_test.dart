@@ -66,7 +66,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('the different pairs show the names known locally, the id only when none is', (tester) async {
+  testWidgets('the different pairs show the names known locally, never the raw id', (tester) async {
     final (h, _) = await open(tester, seed: (db) async {
       await db.into(db.followedArtists).insert(FollowedArtistsCompanion.insert(ytmId: 'UCx', name: 'Name X', excluded: const Value(true)));
       await db.into(db.artistLookups).insert(ArtistLookupsCompanion.insert(
@@ -75,7 +75,8 @@ void main() {
     expect(find.text('Name X'), findsOneWidget);
     expect(find.text('Name Y'), findsOneWidget);
     expect(find.text('UCx'), findsNothing);
-    expect(find.text('UCa'), findsWidgets, reason: 'no name known: the id');
+    expect(find.textContaining('UC'), findsNothing, reason: 'no raw id on screen');
+    expect(find.text('Profilo sconosciuto'), findsWidgets);
     await h.dispose(tester);
   });
 
@@ -85,6 +86,8 @@ void main() {
     });
     expect(find.text('Altro profilo di Main Name'), findsNWidgets(2));
     expect(find.text('UCb'), findsNothing);
+    expect(find.text('3 profili'), findsOneWidget);
+    expect(find.textContaining('Uniti il'), findsNWidgets(2));
     await h.dispose(tester);
   });
 
@@ -121,17 +124,26 @@ void main() {
       expect(groups, [['UCa', 'UCb', 'UCc'], ['UCm', 'UCn']]);
     });
 
-    test('watchNames: lookups first, then followed (also excluded) which win; entries without id or name left out', () async {
+    test('watchProfiles: lookups first, then followed (also excluded) which win; thumb falls back; no id or name left out', () async {
       await db.into(db.artistLookups).insert(ArtistLookupsCompanion.insert(
-          artistKey: 'k1', name: 'n1', status: 0, checkedAt: 1, ytmId: const Value('UC1'), ytmName: const Value('Lookup One')));
+          artistKey: 'k1', name: 'n1', status: 0, checkedAt: 1, ytmId: const Value('UC1'), ytmName: const Value('Lookup One'), thumbUrl: const Value('t1')));
       await db.into(db.artistLookups).insert(ArtistLookupsCompanion.insert(
           artistKey: 'k2', name: 'n2', status: 0, checkedAt: 1, ytmId: const Value('UC2'), ytmName: const Value('Lookup Two')));
       await db.into(db.artistLookups).insert(ArtistLookupsCompanion.insert(artistKey: 'k3', name: 'n3', status: 0, checkedAt: 1));
       await db.into(db.followedArtists).insert(FollowedArtistsCompanion.insert(ytmId: 'UC1', name: 'Followed One'));
       await db.into(db.followedArtists).insert(FollowedArtistsCompanion.insert(ytmId: 'UC9', name: 'Excluded Nine', excluded: const Value(true)));
-      final names = await FollowRepository(db).watchNames().first;
-      expect(names, {'UC1': 'Followed One', 'UC2': 'Lookup Two', 'UC9': 'Excluded Nine'});
-      expect(names.keys.toList(), ['UC1', 'UC2', 'UC9']);
+      final p = await FollowRepository(db).watchProfiles().first;
+      expect({for (final e in p.entries) e.key: e.value.name}, {'UC1': 'Followed One', 'UC2': 'Lookup Two', 'UC9': 'Excluded Nine'});
+      expect(p.keys.toList(), ['UC1', 'UC2', 'UC9']);
+      expect(p['UC1']!.thumbUrl, 't1');
+      expect([p['UC1']!.followed, p['UC2']!.followed, p['UC9']!.followed], [true, false, false]);
+    });
+
+    test('watchMergedAt: the merge date of each alias', () async {
+      final repo = ArtistAliasRepository(db);
+      await repo.merge('UCa', 'UCb', createdAt: 1000);
+      await repo.merge('UCa', 'UCc', createdAt: 2000);
+      expect(await repo.watchMergedAt().first, {'UCb': 1000, 'UCc': 2000});
     });
   });
 }

@@ -5097,5 +5097,22 @@
   },
   "statsExcludedScreenTitle": "Excluidas de las estadísticas",
   "statsExcludedHelp": "Estas canciones no cuentan en reproducciones, más escuchadas ni tiempo total. Siguen en la biblioteca y se reproducen como siempre.",
-  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas."
+  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.",
+  "mergedProfilesCount": "{count, plural, one{1 perfil} other{{count} perfiles}}",
+  "@mergedProfilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergedOnDate": "Unidos el {date}",
+  "@mergedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnknownProfile": "Perfil desconocido"
 }

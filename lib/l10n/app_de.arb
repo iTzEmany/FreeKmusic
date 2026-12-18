@@ -5097,5 +5097,22 @@
   },
   "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
   "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
-  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen."
+  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.",
+  "mergedProfilesCount": "{count, plural, one{1 Profil} other{{count} Profile}}",
+  "@mergedProfilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergedOnDate": "Vereint am {date}",
+  "@mergedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnknownProfile": "Unbekanntes Profil"
 }

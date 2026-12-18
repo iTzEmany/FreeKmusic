@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
+import '../../../data/repositories/follow_repository.dart' show ArtistProfile;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/artist_merge_providers.dart';
 import '../../../core/online/ytm_artist.dart';
@@ -13,6 +14,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import '../online/artist_page_screen.dart';
 import '../online/merged_profiles.dart';
+import 'merged_artist_tile.dart';
 
 /// Settings → «Artisti uniti»: the merged groups with «Separa», and the pairs
 /// marked «diversi» with «Rimuovi». Names come from what is stored locally (followed artists, lookups); no request.
@@ -35,14 +37,16 @@ class MergedArtistsScreen extends ConsumerWidget {
     final l = context.l10n;
     final groups = ref.watch(mergedGroupsProvider).value ?? const <List<String>>[];
     final pairs = ref.watch(notSamePairsProvider).value ?? const <(String, String)>[];
-    final names = ref.watch(artistNamesProvider).value ?? const <String, String>{};
-    // A merged profile with no name known locally reads as «Altro profilo di <main>»; the id is the last resort.
+    final profiles = ref.watch(artistProfilesProvider).value ?? const <String, ArtistProfile>{};
+    final mergedAt = ref.watch(mergedAtProvider).value ?? const <String, int>{};
+    final names = {for (final e in profiles.entries) e.key: e.value.name};
+    // A merged profile with no name known locally reads as «Altro profilo di <main>»; never the raw id (D-1053).
     final mainOf = {for (final g in groups) for (final id in g.skip(1)) id: g.first};
     String name(String id) {
       final known = names[id];
       if (known != null) return known;
       final main = names[mainOf[id]];
-      return main == null ? id : l.artistOtherProfileOf(main);
+      return main == null ? l.artistUnknownProfile : l.artistOtherProfileOf(main);
     }
     void open(String id) =>
         ShellNav.open<void>(context, ArtistPageScreen(artist: YtmArtistRef(id: id, name: name(id))));
@@ -65,7 +69,12 @@ class MergedArtistsScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap16, CcDims.gap8, 0),
                     child: Row(children: [
-                      Expanded(child: Text(name(g.first), style: theme.titleSmall)),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(name(g.first), style: theme.titleSmall),
+                          Text(l.mergedProfilesCount(g.length), style: theme.bodySmall),
+                        ]),
+                      ),
                       TextButton(
                         key: ValueKey('split-all-${g.first}'),
                         style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -75,20 +84,15 @@ class MergedArtistsScreen extends ConsumerWidget {
                     ]),
                   ),
                   for (final id in g)
-                    ListTile(
+                    MergedArtistTile(
                       key: ValueKey('group-row-$id'),
-                      minTileHeight: 56,
-                      title: Text(name(id)),
-                      subtitle: id == g.first ? Text(l.artistMainProfile) : null,
+                      name: name(id),
+                      profile: profiles[id],
+                      isMain: id == g.first,
+                      mergedAt: mergedAt[id],
                       onTap: () => open(id),
-                      trailing: id == g.first
-                          ? null
-                          : TextButton(
-                              key: ValueKey('separate-$id'),
-                              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                              onPressed: () => separateProfile(context, ref, id),
-                              child: Text(l.artistSeparate),
-                            ),
+                      separateKey: ValueKey('separate-$id'),
+                      onSeparate: id == g.first ? null : () => separateProfile(context, ref, id),
                     ),
                 ],
                 if (pairs.isNotEmpty) header(l.notSameTitle),

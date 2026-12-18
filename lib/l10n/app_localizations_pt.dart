@@ -10061,4 +10061,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas.';
+
+  @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perfis',
+      one: '1 perfil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Unidos em $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Perfil desconhecido';
 }
