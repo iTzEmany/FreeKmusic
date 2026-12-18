@@ -5098,5 +5098,17 @@
   },
   "statsExcludedScreenTitle": "Excluded from statistics",
   "statsExcludedHelp": "These tracks do not count in listens, most played or total time. They stay in the library and play as usual.",
-  "statsExcludedEmpty": "No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics."
+  "statsExcludedEmpty": "No tracks excluded. From a track’s ⋮ menu you can exclude it from statistics.",
+  "eqPresetRock": "Rock",
+  "eqPresetPop": "Pop",
+  "eqPresetJazz": "Jazz",
+  "eqPresetClassical": "Classical",
+  "eqPresetElectronic": "Electronic",
+  "eqPresetHiphop": "Hip-hop",
+  "eqPresetDance": "Dance",
+  "eqPresetAcoustic": "Acoustic",
+  "eqPresetPodcast": "Voice/Podcast",
+  "eqPresetBassBoost": "Bass boost",
+  "eqUnavailableDesktop": "The equalizer is not available on the computer.",
+  "shazamNote": "Here you find the tracks you share from Shazam. There is no automatic link: in Shazam tap Share and choose FreeKmusic."
 }

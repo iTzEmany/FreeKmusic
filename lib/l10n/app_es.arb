@@ -5097,5 +5097,17 @@
   },
   "statsExcludedScreenTitle": "Excluidas de las estadísticas",
   "statsExcludedHelp": "Estas canciones no cuentan en reproducciones, más escuchadas ni tiempo total. Siguen en la biblioteca y se reproducen como siempre.",
-  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas."
+  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas.",
+  "eqPresetRock": "Rock",
+  "eqPresetPop": "Pop",
+  "eqPresetJazz": "Jazz",
+  "eqPresetClassical": "Clásica",
+  "eqPresetElectronic": "Electrónica",
+  "eqPresetHiphop": "Hip-hop",
+  "eqPresetDance": "Dance",
+  "eqPresetAcoustic": "Acústica",
+  "eqPresetPodcast": "Voz/Podcast",
+  "eqPresetBassBoost": "Graves potenciados",
+  "eqUnavailableDesktop": "El ecualizador no está disponible en el ordenador.",
+  "shazamNote": "Aquí encuentras las canciones que compartes desde Shazam. No hay un enlace automático: en Shazam toca Compartir y elige FreeKmusic."
 }

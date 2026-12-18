@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/settings/settings_store.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/equalizer_providers.dart';
 import '../../../providers/settings_providers.dart';
@@ -13,6 +12,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/cc_app_bar.dart';
+import 'eq_preset_chips.dart';
 
 /// Equalizer: on/off, a preset or the user's own bands, for the speaker and
 /// for headphones separately. Only reachable where the player has one.
@@ -26,14 +26,6 @@ class EqualizerScreen extends ConsumerStatefulWidget {
 class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
   /// The output being edited; starts on the one in use.
   late OutputRoute _editing = ref.read(outputRouteProvider);
-
-  String _presetName(AppLocalizations l, EqPreset p) => switch (p) {
-        EqPreset.flat => l.eqPresetFlat,
-        EqPreset.bass => l.eqPresetBass,
-        EqPreset.voice => l.eqPresetVoice,
-        EqPreset.treble => l.eqPresetTreble,
-        EqPreset.custom => l.eqPresetCustom,
-      };
 
   void _save(EqProfile p) => ref.read(settingsProvider.notifier).update((s) =>
       _editing == OutputRoute.headphones
@@ -57,7 +49,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
 
     Widget body;
     if (eq == null) {
-      body = EmptyState(icon: Icons.equalizer, message: l.eqUnavailable);
+      body = EmptyState(icon: Icons.equalizer, message: l.eqUnavailableDesktop);
     } else {
       body = ListView(
         padding: const EdgeInsets.symmetric(vertical: CcDims.gap8).withDock(context),
@@ -90,30 +82,17 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
             child: Text(l.eqHint,
                 style: theme.bodySmall?.copyWith(color: cc.textMuted)),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-            child: Wrap(
-              spacing: CcDims.gap8,
-              runSpacing: CcDims.gap8,
-              children: [
-                for (final p in EqPreset.values)
-                  ChoiceChip(
-                    label: Text(_presetName(l, p)),
-                    selected: profile.preset == p,
-                    onSelected: (_) => bands.whenData((b) {
-                      if (b == null) return;
-                      // «Custom» starts from what the ears just heard.
-                      _save(p == EqPreset.custom
-                          ? EqProfile(
-                              preset: p,
-                              custom: profile.custom.isEmpty
-                                  ? gainsFor(profile, b)
-                                  : profile.custom)
-                          : profile.copyWith(preset: p));
-                    }),
-                  ),
-              ],
-            ),
+          EqPresetChips(
+            selected: profile.preset,
+            onSelected: (p) => bands.whenData((b) {
+              if (b == null) return;
+              // «Custom» starts from what the ears just heard.
+              _save(p == EqPreset.custom
+                  ? EqProfile(
+                      preset: p,
+                      custom: profile.custom.isEmpty ? gainsFor(profile, b) : profile.custom)
+                  : profile.copyWith(preset: p));
+            }),
           ),
           const SizedBox(height: CcDims.gap12),
           bands.when(

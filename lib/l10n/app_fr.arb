@@ -5290,5 +5290,17 @@
   },
   "statsExcludedScreenTitle": "Exclus des statistiques",
   "statsExcludedHelp": "Ces titres ne comptent pas dans les écoutes, les plus écoutés ni le temps total. Ils restent dans la bibliothèque et se lisent comme d’habitude.",
-  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques."
+  "statsExcludedEmpty": "Aucun titre exclu. Depuis le menu ⋮ d’un titre, vous pouvez l’exclure des statistiques.",
+  "eqPresetRock": "Rock",
+  "eqPresetPop": "Pop",
+  "eqPresetJazz": "Jazz",
+  "eqPresetClassical": "Classique",
+  "eqPresetElectronic": "Électronique",
+  "eqPresetHiphop": "Hip-hop",
+  "eqPresetDance": "Dance",
+  "eqPresetAcoustic": "Acoustique",
+  "eqPresetPodcast": "Voix/Podcast",
+  "eqPresetBassBoost": "Basses renforcées",
+  "eqUnavailableDesktop": "L’égaliseur n’est pas disponible sur l’ordinateur.",
+  "shazamNote": "Vous trouvez ici les titres que vous partagez depuis Shazam. Il n’y a pas de lien automatique : dans Shazam, touchez Partager et choisissez FreeKmusic."
 }

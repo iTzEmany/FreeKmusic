@@ -17,6 +17,11 @@ const _sameAsItalian = {
   'densityLarge', // es, fr and pt
   'karaokePercent', // only a placeholder and a unit
   'chartGenrePop',
+  'eqPresetRock',
+  'eqPresetPop',
+  'eqPresetJazz',
+  'eqPresetHiphop',
+  'eqPresetDance',
   'chartGenreRock',
   'chartGenreJazz',
   'chartGenreMetal',

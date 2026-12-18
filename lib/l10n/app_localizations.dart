@@ -15446,6 +15446,78 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.'**
   String get statsExcludedEmpty;
+
+  /// No description provided for @eqPresetRock.
+  ///
+  /// In it, this message translates to:
+  /// **'Rock'**
+  String get eqPresetRock;
+
+  /// No description provided for @eqPresetPop.
+  ///
+  /// In it, this message translates to:
+  /// **'Pop'**
+  String get eqPresetPop;
+
+  /// No description provided for @eqPresetJazz.
+  ///
+  /// In it, this message translates to:
+  /// **'Jazz'**
+  String get eqPresetJazz;
+
+  /// No description provided for @eqPresetClassical.
+  ///
+  /// In it, this message translates to:
+  /// **'Classica'**
+  String get eqPresetClassical;
+
+  /// No description provided for @eqPresetElectronic.
+  ///
+  /// In it, this message translates to:
+  /// **'Elettronica'**
+  String get eqPresetElectronic;
+
+  /// No description provided for @eqPresetHiphop.
+  ///
+  /// In it, this message translates to:
+  /// **'Hip-hop'**
+  String get eqPresetHiphop;
+
+  /// No description provided for @eqPresetDance.
+  ///
+  /// In it, this message translates to:
+  /// **'Dance'**
+  String get eqPresetDance;
+
+  /// No description provided for @eqPresetAcoustic.
+  ///
+  /// In it, this message translates to:
+  /// **'Acustica'**
+  String get eqPresetAcoustic;
+
+  /// No description provided for @eqPresetPodcast.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce/Podcast'**
+  String get eqPresetPodcast;
+
+  /// No description provided for @eqPresetBassBoost.
+  ///
+  /// In it, this message translates to:
+  /// **'Bassi potenziati'**
+  String get eqPresetBassBoost;
+
+  /// No description provided for @eqUnavailableDesktop.
+  ///
+  /// In it, this message translates to:
+  /// **'L’equalizzatore non è disponibile sul computer.'**
+  String get eqUnavailableDesktop;
+
+  /// No description provided for @shazamNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui trovi i brani che condividi da Shazam. Non c’è un collegamento automatico: da Shazam tocca Condividi e scegli FreeKmusic.'**
+  String get shazamNote;
 }
 
 class _AppLocalizationsDelegate

@@ -10096,4 +10096,42 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get statsExcludedEmpty =>
       'Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.';
+
+  @override
+  String get eqPresetRock => 'Rock';
+
+  @override
+  String get eqPresetPop => 'Pop';
+
+  @override
+  String get eqPresetJazz => 'Jazz';
+
+  @override
+  String get eqPresetClassical => 'Klassik';
+
+  @override
+  String get eqPresetElectronic => 'Elektronisch';
+
+  @override
+  String get eqPresetHiphop => 'Hip-Hop';
+
+  @override
+  String get eqPresetDance => 'Dance';
+
+  @override
+  String get eqPresetAcoustic => 'Akustisch';
+
+  @override
+  String get eqPresetPodcast => 'Stimme/Podcast';
+
+  @override
+  String get eqPresetBassBoost => 'Bassverstärkung';
+
+  @override
+  String get eqUnavailableDesktop =>
+      'Der Equalizer ist auf dem Computer nicht verfügbar.';
+
+  @override
+  String get shazamNote =>
+      'Hier findest du die Titel, die du aus Shazam teilst. Es gibt keine automatische Verknüpfung: Tippe in Shazam auf Teilen und wähle FreeKmusic.';
 }

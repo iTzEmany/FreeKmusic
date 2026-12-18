@@ -7,6 +7,21 @@ void main() {
   const ten = [31.0, 62.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0];
 
   group('presetGains', () {
+    test('every preset gives one in-limit value per band, for 5 and 10 bands', () {
+      const bands6 = [40.0, 90.0, 300.0, 1200.0, 5000.0, 12000.0];
+      for (final p in EqPreset.values) {
+        for (final hz in [five, ten, bands6]) {
+          final g = presetGains(p, hz, minDb: -15, maxDb: 15);
+          expect(g, hasLength(hz.length), reason: p.name);
+          expect(g.every((x) => x >= -12 && x <= 12), isTrue, reason: p.name);
+        }
+        final tight = presetGains(p, ten, minDb: -2, maxDb: 2);
+        expect(tight.every((x) => x >= -2 && x <= 2), isTrue, reason: p.name);
+      }
+      expect(presetGains(EqPreset.rock, ten).first, greaterThan(0));
+      expect(presetGains(EqPreset.bassBoost, ten).first, greaterThan(presetGains(EqPreset.bass, ten).first));
+    });
+
     test('flat is zero on every band, whatever the layout', () {
       expect(presetGains(EqPreset.flat, five), everyElement(0));
       expect(presetGains(EqPreset.flat, ten), everyElement(0));
