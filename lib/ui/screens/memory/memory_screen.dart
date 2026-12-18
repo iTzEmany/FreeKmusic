@@ -6,9 +6,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/memory_queries.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/duplicate_providers.dart';
 import '../../../providers/files_providers.dart';
-import '../../../providers/library_providers.dart';
 import '../../../providers/memory_providers.dart';
 import '../../../providers/nav_providers.dart';
 import '../../shell/shell_nav.dart';
@@ -21,7 +19,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/track_actions.dart';
-import '../../../providers/library_check_providers.dart' show LibraryCheckSection;
+import '../../../providers/library_check_providers.dart' show libraryCheckSummaryIfAny;
 import '../library/library_check_screen.dart';
 import '../library/album_detail_screen.dart';
 import '../library/favorites_screen.dart';
@@ -31,6 +29,7 @@ import '../stats/stats_screen.dart' show StatsScreen, formatListened;
 import 'folder_labels.dart';
 import 'memory_app_data.dart';
 import 'memory_ring.dart';
+import 'format_tracks_screen.dart';
 import 'memory_widgets.dart';
 import 'never_played_screen.dart';
 
@@ -271,10 +270,16 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
           ),
           _Group.formats => WeightRow(
             leading: const IconBox(Icons.audio_file_rounded),
-            title: g.name.toUpperCase(),
+            title: formatLabel(l, g.name),
             subtitle: l.tracksCount(g.totals.trackCount),
             bytes: g.totals.sizeBytes,
             fraction: shareOf(g.totals.sizeBytes, max),
+            trailing: Icon(Icons.chevron_right_rounded, color: context.cc.textMuted),
+            semanticLabel: formatLabel(l, g.name),
+            onTap: () => ShellNav.open<void>(
+              context,
+              FormatTracksScreen(format: g.name),
+            ),
           ),
           _Group.folders => WeightRow(
             leading: const IconBox(Icons.folder_rounded),
@@ -294,29 +299,16 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
                   ),
             trailing: g.path == null
                 ? null
-                : Padding(
-                    padding: const EdgeInsets.only(left: CcDims.gap8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.open_in_new_rounded,
-                          size: 18,
-                          color: context.cc.accent,
-                        ),
-                        const SizedBox(width: CcDims.gap4),
-                        Flexible(
-                          child: Text(
-                            l.memoryOpenFolder,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.labelMedium?.copyWith(
-                              color: context.cc.accent,
-                            ),
-                          ),
-                        ),
-                      ],
+                : IconButton(
+                    tooltip: l.memoryOpenFolderLabel(
+                      folderLabels(b.folders)[g.path] ?? g.name,
+                      g.path!,
                     ),
+                    icon: Icon(
+                      Icons.open_in_new_rounded,
+                      color: context.cc.accent,
+                    ),
+                    onPressed: () => _openFolder(context, g.path!),
                   ),
           ),
         },
@@ -447,11 +439,8 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
 
   List<Widget> _tools(BuildContext context) {
     final l = context.l10n;
-    final missing = ref.watch(
-      missingTracksProvider.select((m) => m.value?.length),
-    );
-    // Only a search already done; opening Memoria never starts one.
-    final dup = ref.watch(duplicateSearchProvider);
+    // Only a summary already there; opening Memoria never starts a check.
+    final summary = libraryCheckSummaryIfAny(ref);
     return [
       SectionHeader(l.memoryTools),
       LibraryShortcuts(
@@ -462,18 +451,10 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
             onTap: () => ShellNav.open<void>(context, const StatsScreen()),
           ),
           LibraryShortcut(
-            label: l.duplicatesTitle,
-            icon: Icons.content_copy_rounded,
-            meta: dup.phase == DuplicatePhase.done
-                ? l.memoryDuplicateGroups(dup.groups.length)
-                : null,
-            onTap: () => LibraryCheckScreen.open(context, ref, section: LibraryCheckSection.duplicates),
-          ),
-          LibraryShortcut(
-            label: l.missingTracksTitle,
-            icon: Icons.link_off_rounded,
-            meta: missing == null ? null : l.tracksCount(missing),
-            onTap: () => LibraryCheckScreen.open(context, ref, section: LibraryCheckSection.missing),
+            label: l.lcheckTitle,
+            icon: Icons.fact_check_outlined,
+            meta: summary == null ? null : l.lcheckEntryMeta(summary.withProblem),
+            onTap: () => LibraryCheckScreen.open(context, ref),
           ),
         ],
       ),

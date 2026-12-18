@@ -242,11 +242,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get collectionNoTracks => 'Ninguna canción';
 
   @override
-  String missingTracksCount(int count) {
-    return 'Canciones no encontradas ($count)';
-  }
-
-  @override
   String get addedToFavorites => 'Añadido a favoritos';
 
   @override
@@ -504,9 +499,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutLicenseGpl => 'Licencia: GNU GPLv3';
-
-  @override
-  String get missingTracksTitle => 'Canciones no encontradas';
 
   @override
   String get removeFromLibrary => 'Quitar de la biblioteca';
@@ -2925,10 +2917,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get duplicatesTitle => 'Duplicados';
 
   @override
-  String get duplicatesTileHint =>
-      'La misma canción en varias copias o calidades';
-
-  @override
   String get duplicatesExactBadge => 'Idénticos';
 
   @override
@@ -4286,21 +4274,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryTinyNote => 'Los datos de menos de 1 MB no se muestran.';
-
-  @override
-  String memoryDuplicateGroups(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString grupos',
-      one: '1 grupo',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get memoryTools => 'Herramientas';
@@ -6853,9 +6826,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get lyricsSyncedKept =>
       'Se conserva la versión sincronizada: vuelve a activarla desde el menú.';
-
-  @override
-  String get memoryOpenFolder => 'abrir';
 
   @override
   String memoryOpenFolderLabel(String name, String path) {
@@ -10119,4 +10089,86 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get shazamNote =>
       'Aquí encuentras las canciones que compartes desde Shazam. No hay un enlace automático: en Shazam toca Compartir y elige FreeKmusic.';
+
+  @override
+  String lcheckEntryMeta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones por revisar',
+      one: '1 canción por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perfiles',
+      one: '1 perfil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Unidos el $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Perfil desconocido';
+
+  @override
+  String get smartPreviewTitle => 'Vista previa';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Coincide con: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'Ninguna canción cumple las reglas.';
+
+  @override
+  String get smartPreviewError =>
+      'Vista previa no disponible. Revisa las reglas.';
+
+  @override
+  String get smartPreviewLoading => 'Cargando la vista previa';
+
+  @override
+  String get resumePrev => 'Elemento anterior';
+
+  @override
+  String get resumeNext => 'Elemento siguiente';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0, flechas izquierda y derecha para girar';
+  }
+
+  @override
+  String memoryFormatTitle(String format, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return '$format ($_temp0)';
+  }
+
+  @override
+  String get memoryFormatUnknown => 'Formato desconocido';
+
+  @override
+  String get memoryFormatEmpty => 'Ninguna canción en este formato';
 }

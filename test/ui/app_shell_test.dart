@@ -21,6 +21,8 @@ import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
+import 'package:codecore/providers/memory_providers.dart' show appDataUsageProvider, musicDiskSpaceProvider;
+import 'package:codecore/providers/stream_providers.dart' show streamCacheUsedProvider;
 import 'package:codecore/ui/shell/bottom_bar.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:codecore/ui/shell/desktop_sidebar.dart';
@@ -129,12 +131,17 @@ void main() {
       activityProvider.overrideWithValue(const ActivityState([
         ActivityItem(kind: ActivityKind.scan, key: 'scan', name: null),
       ], [])),
+      // Memoria's real disk reads fail here and retry, which keeps asking for frames.
+      musicDiskSpaceProvider.overrideWith((ref) async => null),
+      streamCacheUsedProvider.overrideWith((ref) async => 0),
+      appDataUsageProvider.overrideWith((ref) async => []),
     ]);
     await _settle(t);
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
     await t.tap(_bar('Memoria'));
     await _settle(t);
+    await _settle(t); // Memoria's own queries land late and ask for one more frame
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
     await t.tap(_bar('Home'));
     await _settle(t);

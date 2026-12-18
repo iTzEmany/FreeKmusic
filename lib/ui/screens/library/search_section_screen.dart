@@ -103,8 +103,9 @@ class SearchResultRow extends StatelessWidget {
 List<Widget> searchSectionRows(
   BuildContext context,
   SearchSectionKind kind,
-  LibrarySearchResults res,
-) {
+  LibrarySearchResults res, {
+  VoidCallback? onOpened, // a result row was tapped (the Library saves its search)
+}) {
   final l = context.l10n;
   switch (kind) {
     case SearchSectionKind.artists:
@@ -118,8 +119,10 @@ List<Widget> searchSectionRows(
               l.albumsCount(a.albumCount),
               l.tracksCount(a.trackCount),
             ].join(', '),
-            onTap: () =>
-                ShellNav.open<void>(context, ArtistDetailScreen(artist: a)),
+            onTap: () {
+              onOpened?.call();
+              ShellNav.open<void>(context, ArtistDetailScreen(artist: a));
+            },
             trailing: kEnableYoutube && a.name != null
                 ? _YtmArtistButton(name: a.name!, id: a.key)
                 : null,
@@ -137,8 +140,10 @@ List<Widget> searchSectionRows(
             ),
             title: a.title ?? l.unknownAlbum,
             subtitle: a.artist ?? l.unknownArtist,
-            onTap: () =>
-                ShellNav.open<void>(context, AlbumDetailScreen(album: a)),
+            onTap: () {
+              onOpened?.call();
+              ShellNav.open<void>(context, AlbumDetailScreen(album: a));
+            },
           ),
       ];
     case SearchSectionKind.playlists:
@@ -154,10 +159,13 @@ List<Widget> searchSectionRows(
             ),
             title: l.playlistLabel(p.playlist.name),
             subtitle: l.playlistCountLabel(p.trackCount),
-            onTap: () => ShellNav.open<void>(
-              context,
-              PlaylistDetailScreen(playlist: p.playlist),
-            ),
+            onTap: () {
+              onOpened?.call();
+              ShellNav.open<void>(
+                context,
+                PlaylistDetailScreen(playlist: p.playlist),
+              );
+            },
           ),
       ];
   }

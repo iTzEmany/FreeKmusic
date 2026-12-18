@@ -1,4 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/settings/settings_store.dart';
+import 'package:codecore/providers/settings_store_provider.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import '../support/library_entry_fakes.dart';
 import 'package:codecore/data/repositories/library_queries.dart' show LastPlay;
@@ -18,6 +20,7 @@ import 'package:codecore/ui/screens/home/resume_rows.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
@@ -81,9 +84,12 @@ Future<_DaylistSpy> _pumpResume(
   _Spy? spy,
 }) async {
   final daylist = _DaylistSpy();
+  SharedPreferences.setMockInitialValues({});
+  final store = await SettingsStore.open();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        settingsStoreProvider.overrideWithValue(store),
         resumableTracksProvider.overrideWith(
           (ref) => Stream.value(const <Track>[]),
         ),
@@ -279,6 +285,10 @@ void main() {
         if (n > 1) {
           final end = find.byKey(ValueKey('resume-track-${n - 1}'));
           expect(tester.getCenter(end).dy, isNot(core.dy));
+          // The first tap brings the side tile to the middle, the second resumes it.
+          await tester.tap(end);
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.pump(const Duration(milliseconds: 300));
           await tester.tap(end);
           expect(spy.played.last, [n]);
         }

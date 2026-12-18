@@ -117,6 +117,10 @@ class ArtistAliasRepository {
     return await (_db.select(_db.artistNotSame)..where((r) => r.a.equals(x) & r.b.equals(y))).getSingleOrNull() != null;
   }
 
+  /// When each alias joined its group (ms), by alias id.
+  Stream<Map<String, int>> watchMergedAt() =>
+      _db.select(_db.artistAliases).watch().map((rows) => {for (final r in rows) r.aliasId: r.createdAt});
+
   /// Emits when a profile joins or leaves a group.
   Stream<Map<String, String>> watchAliases() =>
       _db.select(_db.artistAliases).watch().map((rows) => {for (final r in rows) r.aliasId: r.mainId});

@@ -8,6 +8,9 @@ import 'package:codecore/services/online/search/query_match.dart' show MediaKind
 import 'package:codecore/services/online/search/smart_search.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/catalog/ytm_album_search.dart';
+import 'package:codecore/services/online/catalog/ytm_playlist_parser.dart';
+import 'package:codecore/providers/online_collection_providers.dart';
+import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
@@ -51,6 +54,11 @@ List<YtmAlbumHit> _albums(int n) => [
       ),
       artist: _marco,
     ),
+];
+
+List<YtmPlaylistHit> _playlists(int n) => [
+  for (var i = 0; i < n; i++)
+    (url: 'https://www.youtube.com/playlist?list=PL$i', title: 'Mix $i', author: 'Ann $i', thumbnailUrl: null),
 ];
 
 SmartResult _song(String id, String title) => SmartResult(
@@ -129,6 +137,7 @@ void main() {
     WidgetTester tester, {
     List<YtmArtistRef> artists = const [],
     List<YtmAlbumHit> albums = const [],
+    List<YtmPlaylistHit> playlists = const [],
     List<SmartResult> best = const [],
     TopCard? card,
     SearchIntent intent = SearchIntent.artistPage,
@@ -141,6 +150,7 @@ void main() {
         card: card,
         artists: artists,
         albums: albums,
+        playlists: playlists,
       ),
     );
     await _settle(tester);
@@ -307,6 +317,37 @@ void main() {
             .id,
         'UCa1',
       );
+      await h.dispose(tester);
+    });
+
+    testWidgets('the Playlist row shows title and author; empty leaves no row', (tester) async {
+      await open(tester);
+      await emit(tester, card: const TopArtist(_marco));
+      expect(find.byKey(const ValueKey('online-playlists')), findsNothing);
+      await emit(tester, card: const TopArtist(_marco), playlists: _playlists(3));
+      expect(find.byKey(const ValueKey('online-playlists')), findsOneWidget);
+      expect(find.text('Playlist'), findsOneWidget);
+      expect(find.text('Mix 1'), findsOneWidget);
+      expect(find.text('Ann 1'), findsOneWidget);
+      final size = tester.getSize(find.byKey(const ValueKey('playlist-hit-https://www.youtube.com/playlist?list=PL0')));
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(find.bySemanticsLabel('Mix 0, Ann 0'), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a tap on a playlist opens the online playlist page with its address; a failure offers a retry',
+        (tester) async {
+      await open(tester, extra: [
+        onlineCollectionProvider.overrideWith((ref, r) => Future<CollectionPage>.error(Exception('boom'))),
+      ]);
+      await emit(tester, card: const TopArtist(_marco), playlists: _playlists(3));
+      await tester.tap(find.byKey(const ValueKey('playlist-hit-https://www.youtube.com/playlist?list=PL1')));
+      await _settle(tester);
+      final screen = tester.widget<OnlinePlaylistScreen>(find.byType(OnlinePlaylistScreen));
+      expect(screen.source, const OnlineCollectionRef.youtubeListing('https://www.youtube.com/playlist?list=PL1'));
+      expect(find.byType(OutlinedButton).evaluate().length + find.byType(TextButton).evaluate().length + find.byType(FilledButton).evaluate().length,
+          greaterThan(0), reason: 'the error view has a retry button');
       await h.dispose(tester);
     });
 

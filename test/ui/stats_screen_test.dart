@@ -242,7 +242,7 @@ void main() {
 
   group('Home «Il tuo mese»', () {
     Future<void> openHome(WidgetTester tester, int listens) async {
-      tester.view.physicalSize = const Size(400, 900);
+      tester.view.physicalSize = const Size(400, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       h = await Harness.create(tester, tracks: 3);

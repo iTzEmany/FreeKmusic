@@ -72,6 +72,13 @@ final libraryCheckSummaryProvider = FutureProvider<LibraryCheckSummary>(
   (ref) => ref.watch(libraryCheckRepositoryProvider).summary(),
 );
 
+/// The summary only if a check already made one: Memoria and Settings show it
+/// as a hint and must never start the scan themselves (235.2).
+LibraryCheckSummary? libraryCheckSummaryIfAny(WidgetRef ref) =>
+    ref.read(libraryCheckSummaryProvider.exists)
+    ? ref.watch(libraryCheckSummaryProvider).value
+    : null;
+
 /// The actions of the screen. Each one only does the work; the screen calls [refresh] after it.
 class LibraryCheckActions {
   LibraryCheckActions(this._ref);

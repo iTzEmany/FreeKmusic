@@ -415,12 +415,6 @@ abstract class AppLocalizations {
   /// **'Nessun brano'**
   String get collectionNoTracks;
 
-  /// No description provided for @missingTracksCount.
-  ///
-  /// In it, this message translates to:
-  /// **'Brani non trovati ({count})'**
-  String missingTracksCount(int count);
-
   /// No description provided for @addedToFavorites.
   ///
   /// In it, this message translates to:
@@ -876,12 +870,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Licenza: GNU GPLv3'**
   String get aboutLicenseGpl;
-
-  /// No description provided for @missingTracksTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Brani non trovati'**
-  String get missingTracksTitle;
 
   /// No description provided for @removeFromLibrary.
   ///
@@ -4777,12 +4765,6 @@ abstract class AppLocalizations {
   /// **'Duplicati'**
   String get duplicatesTitle;
 
-  /// No description provided for @duplicatesTileHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Lo stesso brano in più copie o qualità'**
-  String get duplicatesTileHint;
-
   /// No description provided for @duplicatesExactBadge.
   ///
   /// In it, this message translates to:
@@ -6611,12 +6593,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I dati sotto 1 MB non sono elencati.'**
   String get memoryTinyNote;
-
-  /// No description provided for @memoryDuplicateGroups.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 gruppo} other{{count} gruppi}}'**
-  String memoryDuplicateGroups(int count);
 
   /// No description provided for @memoryTools.
   ///
@@ -10893,12 +10869,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La versione sincronizzata è conservata: riattivala dal menu.'**
   String get lyricsSyncedKept;
-
-  /// No description provided for @memoryOpenFolder.
-  ///
-  /// In it, this message translates to:
-  /// **'apri'**
-  String get memoryOpenFolder;
 
   /// No description provided for @memoryOpenFolderLabel.
   ///
@@ -15518,6 +15488,96 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Qui trovi i brani che condividi da Shazam. Non c’è un collegamento automatico: da Shazam tocca Condividi e scegli FreeKmusic.'**
   String get shazamNote;
+
+  /// No description provided for @lcheckEntryMeta.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano da controllare} other{{count} brani da controllare}}'**
+  String lcheckEntryMeta(int count);
+
+  /// No description provided for @mergedProfilesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 profilo} other{{count} profili}}'**
+  String mergedProfilesCount(int count);
+
+  /// No description provided for @mergedOnDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Uniti il {date}'**
+  String mergedOnDate(String date);
+
+  /// No description provided for @artistUnknownProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo sconosciuto'**
+  String get artistUnknownProfile;
+
+  /// No description provided for @smartPreviewTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima'**
+  String get smartPreviewTitle;
+
+  /// No description provided for @smartPreviewMatches.
+  ///
+  /// In it, this message translates to:
+  /// **'Corrisponde a: {cards}'**
+  String smartPreviewMatches(String cards);
+
+  /// No description provided for @smartPreviewEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano corrisponde alle regole.'**
+  String get smartPreviewEmpty;
+
+  /// No description provided for @smartPreviewError.
+  ///
+  /// In it, this message translates to:
+  /// **'Anteprima non disponibile. Controlla le regole.'**
+  String get smartPreviewError;
+
+  /// No description provided for @smartPreviewLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'Caricamento dell’anteprima'**
+  String get smartPreviewLoading;
+
+  /// No description provided for @resumePrev.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce precedente'**
+  String get resumePrev;
+
+  /// No description provided for @resumeNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce successiva'**
+  String get resumeNext;
+
+  /// No description provided for @resumeWheelLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 voce} other{{count} voci}}, frecce sinistra e destra per girare'**
+  String resumeWheelLabel(int count);
+
+  /// No description provided for @memoryFormatTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{format} ({count, plural, one{1 brano} other{{count} brani}})'**
+  String memoryFormatTitle(String format, int count);
+
+  /// No description provided for @memoryFormatUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato sconosciuto'**
+  String get memoryFormatUnknown;
+
+  /// No description provided for @memoryFormatEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano in questo formato'**
+  String get memoryFormatEmpty;
 }
 
 class _AppLocalizationsDelegate

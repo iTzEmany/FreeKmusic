@@ -242,11 +242,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get collectionNoTracks => 'Nenhuma faixa';
 
   @override
-  String missingTracksCount(int count) {
-    return 'Faixas não encontradas ($count)';
-  }
-
-  @override
   String get addedToFavorites => 'Adicionada aos favoritos';
 
   @override
@@ -504,9 +499,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutLicenseGpl => 'Licença: GNU GPLv3';
-
-  @override
-  String get missingTracksTitle => 'Faixas não encontradas';
 
   @override
   String get removeFromLibrary => 'Remover da biblioteca';
@@ -2924,10 +2916,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get duplicatesTitle => 'Duplicados';
 
   @override
-  String get duplicatesTileHint =>
-      'A mesma música em várias cópias ou qualidades';
-
-  @override
   String get duplicatesExactBadge => 'Idênticos';
 
   @override
@@ -4280,21 +4268,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryTinyNote => 'Dados abaixo de 1 MB não são listados.';
-
-  @override
-  String memoryDuplicateGroups(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString grupos',
-      one: '1 grupo',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get memoryTools => 'Ferramentas';
@@ -6842,9 +6815,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get lyricsSyncedKept =>
       'A versão sincronizada fica guardada: volte a ativá-la no menu.';
-
-  @override
-  String get memoryOpenFolder => 'abrir';
 
   @override
   String memoryOpenFolderLabel(String name, String path) {
@@ -10099,4 +10069,86 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get shazamNote =>
       'Aqui você encontra as músicas que compartilha do Shazam. Não há vínculo automático: no Shazam, toque em Compartilhar e escolha FreeKmusic.';
+
+  @override
+  String lcheckEntryMeta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas a verificar',
+      one: '1 faixa a verificar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedProfilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perfis',
+      one: '1 perfil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergedOnDate(String date) {
+    return 'Unidos em $date';
+  }
+
+  @override
+  String get artistUnknownProfile => 'Perfil desconhecido';
+
+  @override
+  String get smartPreviewTitle => 'Pré-visualização';
+
+  @override
+  String smartPreviewMatches(String cards) {
+    return 'Corresponde a: $cards';
+  }
+
+  @override
+  String get smartPreviewEmpty => 'Nenhuma faixa corresponde às regras.';
+
+  @override
+  String get smartPreviewError =>
+      'Pré-visualização indisponível. Verifique as regras.';
+
+  @override
+  String get smartPreviewLoading => 'A carregar a pré-visualização';
+
+  @override
+  String get resumePrev => 'Item anterior';
+
+  @override
+  String get resumeNext => 'Item seguinte';
+
+  @override
+  String resumeWheelLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens',
+      one: '1 item',
+    );
+    return '$_temp0, setas esquerda e direita para girar';
+  }
+
+  @override
+  String memoryFormatTitle(String format, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas',
+      one: '1 faixa',
+    );
+    return '$format ($_temp0)';
+  }
+
+  @override
+  String get memoryFormatUnknown => 'Formato desconhecido';
+
+  @override
+  String get memoryFormatEmpty => 'Nenhuma faixa neste formato';
 }

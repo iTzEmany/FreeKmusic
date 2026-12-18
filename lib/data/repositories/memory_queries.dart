@@ -150,6 +150,18 @@ class MemoryQueries {
       .watch()
       .map((rows) => [for (final r in rows) _db.tracks.map(r.data)]);
 
+  /// The music of one format (lower-case, as `byFormat` names it), biggest
+  /// first; same filter as `byFormat`, so the counts match the Memoria row.
+  Stream<List<Track>> watchTracksOfFormat(String format) => _db
+      .customSelect(
+        'SELECT ${lightTrackColumns(_db)} FROM tracks '
+        'WHERE $_music AND lower(format) = ? ORDER BY size_bytes DESC, id',
+        variables: [Variable.withString(format.toLowerCase())],
+        readsFrom: {_db.tracks},
+      )
+      .watch()
+      .map((rows) => [for (final r in rows) _db.tracks.map(r.data)]);
+
   Future<List<SizeGroup>> byFormat() async {
     final rows = await _db
         .customSelect(

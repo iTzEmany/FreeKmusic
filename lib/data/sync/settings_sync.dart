@@ -62,7 +62,7 @@ _Spec _whole(
 /// the storage mode, the files written to (`writeTagsToFiles`, `tagsAlsoInFile`, `writeTagsAfterDownload`), the
 /// launcher icon, the layout (`libraryGrid`), places (`radioCountry`, `radioRegion`, `chartCountry`, `radioOnlyCountry`),
 /// ids of this library (`playlistSorts`, `playlistShuffles`, `smartMixOff`) and the state of this install (`onboardingFinished`, `ytNoticeSeen`,
-/// `recentSearches`, `recordHistory`), the Offline area (`offlineAuto`, `offlineLists`, `offlineCapMb`, `offlinePlaylists`, `offlineBatteryNoticeSeen`:
+/// `recentSearches`, `recentLibrarySearches`, `recordHistory`), the Offline area (`offlineAuto`, `offlineLists`, `offlineCapMb`, `offlinePlaylists`, `offlineBatteryNoticeSeen`:
 /// storage and battery, each device decides, D-790), and `acoustId` (it sends audio fingerprints to an outside service: each device decides). A custom theme (`custom:…`) is not a valid `theme` value: its colours stay here.
 final Map<String, _Spec> _synced = {
   PrefKeys.theme: _choice((s) => s.theme, (s, v) => s.copyWith(theme: v), const [

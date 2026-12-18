@@ -50,7 +50,8 @@ String? pageTypeOf(Object? run) {
   final configs = browse?['browseEndpointContextSupportedConfigs'];
   if (configs is! Map) return null;
   final music = configs['browseEndpointContextMusicConfig'];
-  return music is Map ? music['pageType'] as String? : null;
+  final type = music is Map ? music['pageType'] : null;
+  return type is String ? type : null;
 }
 
 /// `browseId` of the page a run links to, null when it links nowhere.
