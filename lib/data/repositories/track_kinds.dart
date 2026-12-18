@@ -67,3 +67,9 @@ Expression<bool> isLibraryRow($TracksTable t, [LibraryFilter filter = LibraryFil
 /// so it never joins a local album.
 String streamAlbumKey({String? albumArtist, String? artist, String? album}) =>
     'stream|${computeAlbumKey(albumArtist: albumArtist, artist: artist, album: album, directory: '')}';
+
+/// The one condition that keeps tracks excluded from the statistics (D-1047)
+/// out of Statistics and Highlights. Not for «Riprendi» nor the Daylist.
+const statsIncludedBareSql = 'exclude_from_stats = 0';
+String statsIncludedSql([String? alias]) =>
+    alias == null ? statsIncludedBareSql : '$alias.$statsIncludedBareSql';

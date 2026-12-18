@@ -9,12 +9,6 @@ import '../../core/artist_key.dart';
 
 final _listenKinds = listenKinds.join(',');
 
-/// The one condition that keeps tracks excluded from the statistics (D-1047)
-/// out of Statistics and Highlights. Not for «Riprendi» nor the Daylist.
-const statsIncludedBareSql = 'exclude_from_stats = 0';
-String statsIncludedSql([String? alias]) =>
-    alias == null ? statsIncludedBareSql : '$alias.$statsIncludedBareSql';
-
 /// A month or a year, in local time: [start] inclusive, [end] exclusive.
 class StatsPeriod {
   const StatsPeriod._(this.start, this.end, this.isYear);

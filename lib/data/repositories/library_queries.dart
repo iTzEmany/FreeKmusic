@@ -4,7 +4,6 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import 'light_tracks.dart';
 import 'favorite_collections_repository.dart' show favoriteAlbumKey;
-import 'stats_queries.dart' show statsIncludedSql, statsIncludedBareSql;
 import 'track_kinds.dart';
 import '../db/chunked.dart';
 
