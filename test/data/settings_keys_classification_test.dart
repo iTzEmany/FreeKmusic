@@ -67,7 +67,7 @@ const _backupOnly = {
   'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
   'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
   'podcastEpisodeOrder', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
-  'radioRegion', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
+  'radioRegion', 'recentLibrarySearches', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
   'shazamPlaylistUuid', 'shufflePlus', 'storageMode',
   'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases', 'mobileData.migrated', // 185.1 (D-863)
   'streamCacheMb', 'suggestContinueHere', 'tagsAlsoInFile', 'writeTagsAfterDownload', 'writeTagsToFiles', 'ytNoticeSeen',
@@ -171,10 +171,10 @@ void main() {
       'id-bound': 18,
       'skipped-in-merge': 4,
       'volatile': 7,
-      'backup-only': 51,
+      'backup-only': 52,
       'removed': 8,
     });
-    expect(_known.length, 162);
+    expect(_known.length, 163);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -227,6 +227,6 @@ void main() {
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
     // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609) and `idPrefsImported` (F-306).
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'podcastsBackground', 'idPrefsImported', 'playbackSession'}));
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession'}));
   });
 }

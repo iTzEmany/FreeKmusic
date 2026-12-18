@@ -18,6 +18,16 @@ void main() {
 
   test('no other settings key holds a search history', () async {
     final written = await storedBy(const AppSettings(recentSearches: ['x']));
-    expect(written.keys.where((k) => k.toLowerCase().contains('search')), [PrefKeys.recentSearches]);
+    expect(written.keys.where((k) => k.toLowerCase().contains('search')), [PrefKeys.recentSearches, PrefKeys.recentLibrarySearches]);
+  });
+
+  test('Library history has its own key; the two never touch', () async {
+    final written = await storedBy(const AppSettings(recentLibrarySearches: ['a', 'b']));
+    expect(written[PrefKeys.recentLibrarySearches], ['a', 'b']);
+    expect(written[PrefKeys.recentSearches], isEmpty);
+    SharedPreferences.setMockInitialValues({for (final e in written.entries) e.key: e.value!});
+    final read = (await SettingsStore.open()).readSettings();
+    expect(read.recentLibrarySearches, ['a', 'b']);
+    expect(read.recentSearches, isEmpty);
   });
 }
