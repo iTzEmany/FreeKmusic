@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/text_utils.dart';
 import '../../../data/db/app_database.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart' show trackSearchFields;
 import '../../../providers/memory_format_providers.dart';
@@ -18,6 +19,10 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
+
+/// «MP3»; «Formato sconosciuto» for the tracks with no format.
+String formatLabel(AppLocalizations l, String format) =>
+    format.isEmpty ? l.memoryFormatUnknown : format.toUpperCase();
 
 /// Memoria → a format: its music (hidden tracks included, like the Memoria
 /// row), the biggest first, with search, selection and play.
@@ -57,8 +62,8 @@ class _FormatTracksScreenState extends ConsumerState<FormatTracksScreen> {
     );
     final extent = trackRowExtentOf(context, compact);
     final title = tracks.hasValue
-        ? l.memoryFormatTitle(format.toUpperCase(), all.length)
-        : format.toUpperCase();
+        ? l.memoryFormatTitle(formatLabel(l, format), all.length)
+        : formatLabel(l, format);
     return SelectionScope(
       listKey: key,
       visibleIds: selection.visibleIds,
@@ -92,8 +97,12 @@ class _FormatTracksScreenState extends ConsumerState<FormatTracksScreen> {
                   Expanded(
                     child: shown.isEmpty
                         ? EmptyState(
-                            icon: Icons.search_off_rounded,
-                            message: l.noResults,
+                            icon: list.isEmpty
+                                ? Icons.audio_file_rounded
+                                : Icons.search_off_rounded,
+                            message: list.isEmpty
+                                ? l.memoryFormatEmpty
+                                : l.noResults,
                           )
                         : ListView.builder(
                             padding: EdgeInsets.zero.withDock(context),

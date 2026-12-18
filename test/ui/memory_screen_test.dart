@@ -1,5 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/providers/library_check_providers.dart' show libraryCheckSummaryProvider;
 import 'package:codecore/providers/memory_providers.dart';
+import 'package:codecore/ui/screens/settings/cleanup_tiles.dart' show cleanupTiles;
 import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/providers/stream_providers.dart' show streamCacheUsedProvider;
 import 'package:codecore/services/memory/app_data.dart';
@@ -435,6 +437,38 @@ void main() {
     expect(row('MP3').onTap, isNotNull);
     expect((row('FLAC').subtitle, row('FLAC').bytes), ('1 brano', 41231686042 - 6 * 10 * mb));
     expect((row('MP3').subtitle, row('MP3').bytes), ('6 brani', 6 * 10 * mb));
+    await h.dispose(tester);
+  });
+
+  testWidgets('opening Memoria never starts the library check scan', (tester) async {
+    var scans = 0;
+    await open(tester, disk: memoryDisk, extra: [
+      libraryCheckSummaryProvider.overrideWith((ref) async {
+        scans++;
+        return (total: 1, withProblem: 0);
+      }),
+    ]);
+    expect(find.text('Controllo libreria'), findsOneWidget);
+    expect(scans, 0);
+    await h.dispose(tester);
+  });
+
+  testWidgets('opening Settings › Pulizia never starts the library check scan', (tester) async {
+    var scans = 0;
+    h = await Harness.create(tester);
+    await h.pump(
+      tester,
+      Scaffold(body: Consumer(builder: (c, r, _) => ListView(children: cleanupTiles(c, r)))),
+      extraOverrides: [
+        libraryCheckSummaryProvider.overrideWith((ref) async {
+          scans++;
+          return (total: 1, withProblem: 0);
+        }),
+      ],
+    );
+    await tester.pump();
+    expect(find.text('Controllo libreria'), findsOneWidget);
+    expect(scans, 0);
     await h.dispose(tester);
   });
 }

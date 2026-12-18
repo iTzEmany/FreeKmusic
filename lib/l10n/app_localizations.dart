@@ -15428,6 +15428,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{format} ({count, plural, one{1 brano} other{{count} brani}})'**
   String memoryFormatTitle(String format, int count);
+
+  /// No description provided for @memoryFormatUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato sconosciuto'**
+  String get memoryFormatUnknown;
+
+  /// No description provided for @memoryFormatEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano in questo formato'**
+  String get memoryFormatEmpty;
 }
 
 class _AppLocalizationsDelegate

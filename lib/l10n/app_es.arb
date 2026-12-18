@@ -5103,5 +5103,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "memoryFormatUnknown": "Formato desconocido",
+  "memoryFormatEmpty": "Ninguna canción en este formato"
 }

@@ -5289,5 +5289,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "memoryFormatUnknown": "Format inconnu",
+  "memoryFormatEmpty": "Aucun titre dans ce format"
 }

@@ -10073,4 +10073,10 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$format ($_temp0)';
   }
+
+  @override
+  String get memoryFormatUnknown => 'Formato desconocido';
+
+  @override
+  String get memoryFormatEmpty => 'Ninguna canción en este formato';
 }

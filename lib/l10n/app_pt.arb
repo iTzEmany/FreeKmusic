@@ -5265,5 +5265,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "memoryFormatUnknown": "Formato desconhecido",
+  "memoryFormatEmpty": "Nenhuma faixa neste formato"
 }

@@ -5104,5 +5104,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "memoryFormatUnknown": "Unknown format",
+  "memoryFormatEmpty": "No tracks in this format"
 }

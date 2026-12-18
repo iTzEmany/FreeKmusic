@@ -19,7 +19,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/track_actions.dart';
-import '../../../providers/library_check_providers.dart' show libraryCheckSummaryProvider;
+import '../../../providers/library_check_providers.dart' show libraryCheckSummaryIfAny;
 import '../library/library_check_screen.dart';
 import '../library/album_detail_screen.dart';
 import '../library/favorites_screen.dart';
@@ -270,12 +270,12 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
           ),
           _Group.formats => WeightRow(
             leading: const IconBox(Icons.audio_file_rounded),
-            title: g.name.toUpperCase(),
+            title: formatLabel(l, g.name),
             subtitle: l.tracksCount(g.totals.trackCount),
             bytes: g.totals.sizeBytes,
             fraction: shareOf(g.totals.sizeBytes, max),
             trailing: Icon(Icons.chevron_right_rounded, color: context.cc.textMuted),
-            semanticLabel: g.name.toUpperCase(),
+            semanticLabel: formatLabel(l, g.name),
             onTap: () => ShellNav.open<void>(
               context,
               FormatTracksScreen(format: g.name),
@@ -440,7 +440,7 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
   List<Widget> _tools(BuildContext context) {
     final l = context.l10n;
     // Only a summary already there; opening Memoria never starts a check.
-    final summary = ref.watch(libraryCheckSummaryProvider).value;
+    final summary = libraryCheckSummaryIfAny(ref);
     return [
       SectionHeader(l.memoryTools),
       LibraryShortcuts(

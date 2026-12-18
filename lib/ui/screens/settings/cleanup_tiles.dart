@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/duplicate_providers.dart';
-import '../../../providers/library_check_providers.dart' show libraryCheckSummaryProvider;
+import '../../../providers/library_check_providers.dart' show libraryCheckSummaryIfAny;
 import '../library/library_check_screen.dart';
 import '../cleanup/hidden_tracks_screen.dart';
 import 'tag_write_tiles.dart';
@@ -12,7 +12,7 @@ import 'tag_write_tiles.dart';
 List<Widget> cleanupTiles(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   final hidden = ref.watch(hiddenTracksProvider).value?.length ?? 0;
-  final summary = ref.watch(libraryCheckSummaryProvider).value;
+  final summary = libraryCheckSummaryIfAny(ref);
   void open(Widget screen) => Navigator.of(
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => screen));

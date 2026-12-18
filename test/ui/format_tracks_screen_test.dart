@@ -94,4 +94,19 @@ void main() {
     expect(c.read(selectionProvider(SelectionKey.formatOf('mp3'))).count, 2);
     await h.dispose(tester);
   });
+
+  testWidgets('a format with no tracks left says so, and an empty format is «sconosciuto»', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const FormatTracksScreen(format: ''));
+    await _settle(tester);
+    expect(find.text('Formato sconosciuto (0 brani)'), findsOneWidget);
+    expect(find.text('Nessun brano in questo formato'), findsOneWidget);
+    expect(find.text('Nessun risultato'), findsNothing);
+    await h.dispose(tester);
+  });
 }
