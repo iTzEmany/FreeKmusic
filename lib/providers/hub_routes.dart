@@ -34,6 +34,7 @@ Map<String, Handler> hubSecureRoutes({
         // With the history off here nothing is sent: the listens of this device are not recorded, nor shared.
         exportPlays: () async => read(settingsProvider).recordHistory ? sync.plays() : const [],
         exportTags: sync.tags,
+        exportExcluded: sync.excluded,
         exportTexts: sync.texts,
         isTrusted: (fp) => trusted().byFingerprint(fp) != null,
         isMine: (fp) => trusted().byFingerprint(fp)?.mine ?? false,

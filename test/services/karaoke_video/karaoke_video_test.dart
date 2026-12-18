@@ -9,7 +9,7 @@ import 'package:codecore/core/online/yt_types.dart' show YtException, YtResult;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/core/online/karaoke_video_source.dart';
 
-Track track(String path, String title) => Track(hiddenByFolder: false,
+Track track(String path, String title) => Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false,
   coverSource: 0,
   id: 1,

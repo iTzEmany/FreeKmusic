@@ -210,6 +210,7 @@ Future<SyncPlan> _plan(_Dev me, _Dev other, {required bool mine}) async {
             plays: [for (final x in await other.sync.plays()) ?PlayEntry.tryParse(wire(x.toJson()))],
             tags: [for (final t in tags.tags) ?TagEntry.tryParse(wire(t.toJson()))],
             tagged: [for (final t in tags.tagged) ?TaggedTrack.tryParse(wire(t.toJson()))],
+            excluded: parseExcluded(wire([for (final r in await other.sync.excluded()) r.toJson()])),
           ),
         );
   return me.sync.plan(
@@ -408,6 +409,20 @@ void main() {
     await a.at(() async => a.playlists.create('PLate'));
     await b.at(() async => b.playlists.create('PEarly'));
     await twoRoundsThenQuiet('skewed clocks');
+  });
+
+  test('the exclusion from the statistics of a track reaches the other device and is never lifted by a sync (D-1047)', () async {
+    await a.at(() async => (a.db.update(a.db.tracks)..where((t) => t.title.equals('b')))
+        .write(const TracksCompanion(excludeFromStats: Value(true))));
+    expect(await _pull(b, a), isTrue);
+    expect((await (b.db.select(b.db.tracks)..where((t) => t.title.equals('b'))).getSingle()).excludeFromStats, isTrue);
+    expect((await (b.db.select(b.db.tracks)..where((t) => t.title.equals('a'))).getSingle()).excludeFromStats, isFalse);
+    // The user re-admits it on b: a pull from a (still excluded there) excludes it again, and the plan is then empty.
+    await b.at(() async => (b.db.update(b.db.tracks)..where((t) => t.title.equals('b')))
+        .write(const TracksCompanion(excludeFromStats: Value(false))));
+    expect(await _pull(b, a), isTrue);
+    expect((await (b.db.select(b.db.tracks)..where((t) => t.title.equals('b'))).getSingle()).excludeFromStats, isTrue);
+    expect((await _plan(b, a, mine: true)).isEmpty, isTrue);
   });
 
   test('a device that is not «mine» gets no tombstone and no deletion, only playlists are added', () async {

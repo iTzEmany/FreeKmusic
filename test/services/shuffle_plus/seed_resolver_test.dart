@@ -13,7 +13,7 @@ import '../../support/temp_dir.dart';
 
 Track track(int id, String title,
         {String artist = 'Pink Floyd', String? genre, int ms = 335000, bool missing = false}) =>
-    Track(hiddenByFolder: false, saved: false, coverSource: 0, 
+    Track(hiddenByFolder: false, excludeFromStats: false, saved: false, coverSource: 0, 
       id: id,
       path: '/m/$id.mp3',
       title: title,

@@ -47,7 +47,7 @@ import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
-Track _stub() => const Track(hiddenByFolder: false,
+Track _stub() => const Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false, coverSource: 0, id: 1, path: '/m/1.mp3', title: 'Song', artist: 'Band', album: null, albumKey: 'k',
   durationMs: 1000, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0,
   userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0,

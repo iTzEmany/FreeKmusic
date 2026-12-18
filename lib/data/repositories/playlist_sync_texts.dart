@@ -87,7 +87,16 @@ mixin _PlaylistSyncTexts {
       ];
       if (news.isNotEmpty) tagged.add(TaggedTrack(ref: t.ref, tags: news));
     }
+    final excluded = <TrackRef>[];
+    final isExcluded = {
+      for (final t in await (_db.select(_db.tracks)..where((t) => t.excludeFromStats.equals(true))).get()) t.id,
+    };
+    for (final r in remote.excluded) {
+      final id = await idOf(r);
+      if (id != null && !isExcluded.contains(id)) excluded.add(r);
+    }
     return TablesBundle(
+      excluded: excluded,
       texts: texts,
       plays: newPlays,
       tags: [for (final t in remote.tags) if (!tagIds.containsKey(t.name.toLowerCase())) t],

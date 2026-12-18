@@ -32,7 +32,7 @@ void main() {
   }
 
   group('onUpgrade is one transaction (F-309)', () {
-    // A table with the name of a v29 index makes the last step fail after every earlier step has run.
+    // A table with the name of a v29 index makes step 29 fail after every earlier step has run (step 30 never runs).
     const blocker = 'CREATE TABLE playlist_import_items_track (x INTEGER)';
 
     test('a failure in the last step from v24 leaves the v24 schema, rows and user_version', () async {
@@ -46,7 +46,7 @@ void main() {
           r['sql'],
       ];
       expect(schema, [for (final s in (f['schema'] as List).cast<Map<String, dynamic>>()) s['sql'], blocker],
-          reason: 'steps 25..29 (video_id, offline_files, device tables, hidden_by_folder) rolled back');
+          reason: 'steps 25..30 (video_id, offline_files, device tables, hidden_by_folder, exclude_from_stats) rolled back');
       for (final table in (f['rows'] as Map<String, dynamic>).keys) {
         expect(raw.select('SELECT * FROM $table ORDER BY rowid').map((r) => {...r}).toList(), fixtureRows(f, table),
             reason: table);

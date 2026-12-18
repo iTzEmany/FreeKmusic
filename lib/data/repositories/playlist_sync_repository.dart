@@ -225,6 +225,17 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     );
   }
 
+  /// What `GET /sync/collections` sends under `excluded`: the library tracks out of the statistics (D-1047).
+  Future<List<TrackRef>> excluded() async {
+    final ids = {
+      for (final t in await (_db.select(_db.tracks)
+            ..where((t) => t.excludeFromStats.equals(true) & t.kind.equals(kMusicKind)))
+          .get())
+        t.id,
+    };
+    return (await _refsOf(ids)).values.take(kMaxExcludedTracks).toList();
+  }
+
   /// This device's side of a sync besides the playlists, for [planSync]; [settings] are the allowed ones (`syncedSettings`).
   Future<SyncSide> side({Map<String, Object> settings = const {}}) async => SyncSide(
         favorites: await favorites(),
@@ -379,6 +390,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
             UserData(createdAt: nowMs(), tracks: [
               for (final t in tables.texts)
                 TrackUserData(ref: t.ref, lyricsPlain: t.plain, lyricsSynced: t.synced, curiosities: t.curiosities),
+              for (final r in tables.excluded) TrackUserData(ref: r, excludeFromStats: true),
             ]),
             found,
           );

@@ -174,6 +174,13 @@ class TaggedTrack {
   }
 }
 
+/// The references of a JSON list of tracks of the library (a streamed or malformed entry is dropped).
+List<TrackRef> parseExcluded(Object? j) => [
+  if (j is List) for (final e in j.take(kMaxExcludedTracks)) ?_ref(e, stream: false),
+];
+
+const kMaxExcludedTracks = 20000;
+
 /// What a device sends besides playlists and collections, or what a sync would add here (the plan keeps only the
 /// news): lyrics and curiosities, listens and tags. Merged with the rules of a backup's merge: nothing is lost.
 class TablesBundle {
@@ -182,15 +189,19 @@ class TablesBundle {
     this.plays = const [],
     this.tags = const [],
     this.tagged = const [],
+    this.excluded = const [],
   });
 
+  /// Tracks out of the statistics (v30, D-1047). Conflict rule: the union, as for a backup's merge (`mergeUserData`):
+  /// a sync only adds exclusions, so a track re-admitted on one device is excluded again while the other still has it.
+  final List<TrackRef> excluded;
   final List<TextEntry> texts;
   final List<PlayEntry> plays;
   final List<TagEntry> tags;
   final List<TaggedTrack> tagged;
 
   bool get isEmpty =>
-      texts.isEmpty && plays.isEmpty && tags.isEmpty && tagged.isEmpty;
+      texts.isEmpty && plays.isEmpty && tags.isEmpty && tagged.isEmpty && excluded.isEmpty;
 
   /// How many (track, tag) pairs.
   int get taggedCount => tagged.fold(0, (n, t) => n + t.tags.length);

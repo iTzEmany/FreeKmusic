@@ -18,7 +18,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import '../support/temp_dir.dart';
 
-const _track = Track(hiddenByFolder: false,
+const _track = Track(hiddenByFolder: false, excludeFromStats: false,
   saved: false, coverSource: 0, id: 7, path: '/m/a.mp3', title: 'Sale e Vento', artist: 'Lena', album: null, albumKey: 'k',
   durationMs: 192000, format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: false, isFavorite: false, enrichStatus: 0,
   userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0, bitrateKbps: 96,

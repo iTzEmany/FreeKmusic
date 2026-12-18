@@ -96,6 +96,7 @@ class TrackUserData {
     this.genres = const [],
     this.coverSource = 0,
     this.coverKey,
+    this.excludeFromStats = false,
   });
 
   final TrackRef ref;
@@ -133,6 +134,9 @@ class TrackUserData {
   final int coverSource;
   final String? coverKey;
 
+  /// Out of the statistics (v30; absent in older backups = false).
+  final bool excludeFromStats;
+
   Map<String, Object?> toJson() => _nonNull({
         'ref': ref.toJson(),
         'favorite': favorite ? true : null,
@@ -153,6 +157,7 @@ class TrackUserData {
         'genres': genres.isEmpty ? null : genres,
         'coverSource': coverSource == 0 ? null : coverSource,
         'coverKey': coverKey,
+        'excludeFromStats': excludeFromStats ? true : null,
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
@@ -175,6 +180,7 @@ class TrackUserData {
         genres: [for (final g in (j['genres'] as List? ?? const [])) if (g is String && g.trim().isNotEmpty) g],
         coverSource: switch (j['coverSource']) { final num n when n == 1 || n == 2 => n.toInt(), _ => 0 },
         coverKey: j['coverKey'] is String ? j['coverKey'] as String : null,
+        excludeFromStats: j['excludeFromStats'] == true,
       );
 }
 

@@ -178,6 +178,9 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
         report.romanizations[id] = u.romanization!;
       }
       if (u.handWritten && sameText) report.handWritten.add(id);
+      // Conflict rule (also used by the sync): an exclusion is only added, never lifted by a merge; a track the user
+      // re-admitted here comes back excluded if the other side still has it excluded.
+      if (u.excludeFromStats && !t.excludeFromStats) upd = upd.copyWith(excludeFromStats: const Value(true));
       if (u.playCount > t.playCount) upd = upd.copyWith(playCount: Value(u.playCount));
       final last = u.lastPlayedAt;
       if (last != null && (t.lastPlayedAt == null || last > t.lastPlayedAt!)) {

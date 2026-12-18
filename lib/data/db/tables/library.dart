@@ -81,6 +81,9 @@ class Tracks extends Table {
   /// «Rimuovi cartella» hid it (v29, D-882): out of the library views until its folder is added again.
   /// Distinct from `missing` (file not found); the removal also sets `missing` so a 1.9.0 shows it as missing.
   BoolColumn get hiddenByFolder => boolean().withDefault(const Constant(false))();
+
+  /// Out of the statistics and Highlights (v30, D-1047); the listens stay recorded. Travels in backups and syncs.
+  BoolColumn get excludeFromStats => boolean().withDefault(const Constant(false))();
 }
 
 class Folders extends Table {

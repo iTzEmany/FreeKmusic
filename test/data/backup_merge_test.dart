@@ -278,6 +278,17 @@ void main() {
     expect(await db.select(db.playlistTracks).get(), hasLength(1));
   });
 
+  test('the exclusion from the statistics is only added by a merge, never lifted (D-1047)', () async {
+    await (db.update(db.tracks)..where((r) => r.title.equals('b'))).write(const TracksCompanion(excludeFromStats: Value(true)));
+    await merge(UserData(createdAt: 1, tracks: [
+      TrackUserData(ref: ref('a'), excludeFromStats: true),
+      TrackUserData(ref: ref('b')),
+    ]));
+    expect((await track('a')).excludeFromStats, isTrue);
+    expect((await track('b')).excludeFromStats, isTrue, reason: 'a backup without the flag does not re-admit');
+    expect((await track('c')).excludeFromStats, isFalse);
+  });
+
   test('a track the library lacks is listed as not found, and nothing is deleted', () async {
     final before = (await db.select(db.tracks).get()).length;
     final r = await merge(UserData(createdAt: 1, tracks: [

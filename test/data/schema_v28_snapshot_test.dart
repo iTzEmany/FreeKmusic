@@ -19,12 +19,26 @@ Map<String, String> _entries(String dump) => {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('a fresh database has exactly the v29 sqlite_master', () async {
+  test('a fresh database has exactly the v30 sqlite_master', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final dump = await dumpSqliteMaster(db);
-    expect(await userVersion(db), 29);
+    expect(await userVersion(db), 30);
     await db.close();
-    expect(dump, File('test/fixtures/db/schema_v29.sql').readAsStringSync());
+    expect(dump, File('test/fixtures/db/schema_v30.sql').readAsStringSync());
+  });
+
+  test('v29 -> v30: only tracks changes, by the one exclude_from_stats column (D-1047)', () {
+    final v29 = _entries(File('test/fixtures/db/schema_v29.sql').readAsStringSync());
+    final v30 = _entries(File('test/fixtures/db/schema_v30.sql').readAsStringSync());
+    expect(v30.keys.toSet(), v29.keys.toSet());
+    expect({for (final k in v29.keys) if (v29[k] != v30[k]) k}, {'-- table tracks (tracks)'});
+    expect(
+      v30['-- table tracks (tracks)'],
+      v29['-- table tracks (tracks)']!.replaceFirst(
+        ');',
+        ', "exclude_from_stats" INTEGER NOT NULL DEFAULT 0 CHECK ("exclude_from_stats" IN (0, 1)));',
+      ),
+    );
   });
 
   test('v28 -> v29: only tracks and plays change (one column each), three indexes and two tables (F-306) are added', () {
