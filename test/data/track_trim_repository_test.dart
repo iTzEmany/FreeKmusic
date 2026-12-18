@@ -82,4 +82,23 @@ void main() {
     final short = await add('/s.mp3', duration: 3000);
     expect(await repo.setTrim(short, null, null), isNull);
   });
+
+  test('trimMany (R-394): 4:00, 3:00, 0:20, an episode; N=15 M=10 trims two, skips two', () async {
+    final a = await add('/a.mp3'), b = await add('/b.mp3', duration: 180000), c = await add('/c.mp3', duration: 20000);
+    final e = await add('/e.mp3', kind: kEpisodeKind);
+    final r = await repo.trimMany([a, b, c, e], skipStartMs: 15000, cutEndMs: 10000);
+    expect((r.trimmed, r.skipped), (2, 2));
+    var t = await get(a);
+    expect((t.trimStartMs, t.trimEndMs, t.trimUpdatedAt), (15000, 230000, 777));
+    t = await get(b);
+    expect((t.trimStartMs, t.trimEndMs), (15000, 170000));
+    for (final id in [c, e]) {
+      t = await get(id);
+      expect((t.trimStartMs, t.trimEndMs), (null, null));
+    }
+    // Only the end: the start stays the file start.
+    await repo.trimMany([a], skipStartMs: 0, cutEndMs: 5000);
+    t = await get(a);
+    expect((t.trimStartMs, t.trimEndMs), (null, 235000));
+  });
 }

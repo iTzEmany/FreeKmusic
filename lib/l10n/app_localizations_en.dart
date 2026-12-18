@@ -10177,4 +10177,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trimOpenEditor => 'Open editor';
+
+  @override
+  String get bulkTrimEntry => 'Skip start/end…';
+
+  @override
+  String get bulkTrimClear => 'Remove trim';
+
+  @override
+  String get bulkTrimTitle => 'Skip start/end';
+
+  @override
+  String get bulkTrimSkipStart => 'Skip the first (seconds)';
+
+  @override
+  String get bulkTrimCutEnd => 'Cut the last (seconds)';
+
+  @override
+  String get bulkTrimNote =>
+      'Same for all. Tracks that would be left under 5 seconds and episodes are not touched.';
+
+  @override
+  String get bulkTrimApply => 'Apply';
+
+  @override
+  String get bulkTrimCleared => 'Trims removed';
+
+  @override
+  String bulkTrimResult(int trimmed, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trimmed,
+      locale: localeName,
+      other: '$trimmed trimmed',
+      one: '1 trimmed',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped skipped',
+      one: '1 skipped',
+    );
+    return '$_temp0, $_temp1';
+  }
 }

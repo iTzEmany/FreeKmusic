@@ -20,7 +20,7 @@ Codice: `lib/ui/widgets/track_actions/menu.dart:157`, `lib/ui/widgets/bulk_actio
   - Passi: 1) «Ascolta dall'inizio» = [inizio, inizio + 5 s], «Ascolta la fine» = [fine − 5 s, fine]; 2) il lettore principale va in pausa e resta dov'era; 3) backend chiuso alla chiusura del foglio; nessuna voce di cronologia, coda invariata.
   - Comando mirato: `flutter test test/ui/trim_preview_test.dart` + `flutter analyze`
   - Fatto quando: il criterio di R-382 è verde e coda/cronologia restano invariate nel test (R145).
-- [ ] 241.3 «Salta inizio/fine…» e «Togli taglio» in blocco
+- [x] 241.3 «Salta inizio/fine…» e «Togli taglio» in blocco
   - File: `bulk_actions.dart`, dialogo nuovo (mockup), repository di 240.1 (operazione in blocco fuori dal thread UI), ARB; test `test/ui/bulk_trim_test.dart`.
   - Passi: 1) N e M secondi uguali per tutti; 2) brani sotto i 5 s ed episodi saltati; 3) messaggio «X tagliati, Y saltati» con `showMsg`.
   - Comando mirato: `flutter test test/ui/bulk_trim_test.dart test/ui/track_row_selection_test.dart test/l10n/no_unused_keys_test.dart test/ui/no_hardcoded_strings_test.dart` + `flutter analyze`
@@ -37,3 +37,4 @@ Sul Redmi: aprire l'editor da un brano, trascinare le maniglie, provare le antep
 - Anteprima solo per brani con file (non per le righe `kStreamKind`): i pulsanti «Ascolta…» non compaiono per quelli in streaming.
 - Voce di menu solo con id > 0 e durata nota (> 0). Il pulsante «Apri editor» in «Modifica brano» salva da solo e poi ricarica i campi Inizio/Fine.
 - Le verifiche di tap target e etichette (R-400) stanno in `trim_sheet_test.dart` (guideline sul foglio aperto), non in `tap_targets_test.dart` / `a11y_guidelines_test.dart`, che coprono le schermate principali.
+- 241.3: dialogo in `bulk_trim_dialog.dart` (due campi in secondi, semplice AlertDialog: il mockup copre solo il foglio). Operazione `TrackWriteRepository.trimMany` (una transazione, il DB di drift gira già fuori dal thread UI); sostituisce un taglio esistente; episodi, durata ignota e risultati < 5 s contano come «saltati». «Togli taglio» compare solo se almeno un brano selezionato è tagliato; riusa `clearTrim`.

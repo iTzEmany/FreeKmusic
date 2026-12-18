@@ -15704,6 +15704,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Apri editor'**
   String get trimOpenEditor;
+
+  /// No description provided for @bulkTrimEntry.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta inizio/fine…'**
+  String get bulkTrimEntry;
+
+  /// No description provided for @bulkTrimClear.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli taglio'**
+  String get bulkTrimClear;
+
+  /// No description provided for @bulkTrimTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta inizio/fine'**
+  String get bulkTrimTitle;
+
+  /// No description provided for @bulkTrimSkipStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta i primi (secondi)'**
+  String get bulkTrimSkipStart;
+
+  /// No description provided for @bulkTrimCutEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli gli ultimi (secondi)'**
+  String get bulkTrimCutEnd;
+
+  /// No description provided for @bulkTrimNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Uguale per tutti. I brani che resterebbero sotto i 5 secondi e gli episodi non si toccano.'**
+  String get bulkTrimNote;
+
+  /// No description provided for @bulkTrimApply.
+  ///
+  /// In it, this message translates to:
+  /// **'Applica'**
+  String get bulkTrimApply;
+
+  /// No description provided for @bulkTrimCleared.
+  ///
+  /// In it, this message translates to:
+  /// **'Tagli rimossi'**
+  String get bulkTrimCleared;
+
+  /// No description provided for @bulkTrimResult.
+  ///
+  /// In it, this message translates to:
+  /// **'{trimmed, plural, one{1 tagliato} other{{trimmed} tagliati}}, {skipped, plural, one{1 saltato} other{{skipped} saltati}}'**
+  String bulkTrimResult(int trimmed, int skipped);
 }
 
 class _AppLocalizationsDelegate

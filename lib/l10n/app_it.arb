@@ -6516,5 +6516,24 @@
   },
   "trimPreviewStart": "Ascolta dall’inizio",
   "trimPreviewEnd": "Ascolta la fine",
-  "trimOpenEditor": "Apri editor"
+  "trimOpenEditor": "Apri editor",
+  "bulkTrimEntry": "Salta inizio/fine…",
+  "bulkTrimClear": "Togli taglio",
+  "bulkTrimTitle": "Salta inizio/fine",
+  "bulkTrimSkipStart": "Salta i primi (secondi)",
+  "bulkTrimCutEnd": "Togli gli ultimi (secondi)",
+  "bulkTrimNote": "Uguale per tutti. I brani che resterebbero sotto i 5 secondi e gli episodi non si toccano.",
+  "bulkTrimApply": "Applica",
+  "bulkTrimCleared": "Tagli rimossi",
+  "bulkTrimResult": "{trimmed, plural, one{1 tagliato} other{{trimmed} tagliati}}, {skipped, plural, one{1 saltato} other{{skipped} saltati}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  }
 }

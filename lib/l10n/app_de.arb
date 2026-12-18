@@ -5461,5 +5461,24 @@
   },
   "trimPreviewStart": "Anfang anhören",
   "trimPreviewEnd": "Ende anhören",
-  "trimOpenEditor": "Editor öffnen"
+  "trimOpenEditor": "Editor öffnen",
+  "bulkTrimEntry": "Anfang/Ende überspringen…",
+  "bulkTrimClear": "Kürzung entfernen",
+  "bulkTrimTitle": "Anfang/Ende überspringen",
+  "bulkTrimSkipStart": "Die ersten (Sekunden) überspringen",
+  "bulkTrimCutEnd": "Die letzten (Sekunden) abschneiden",
+  "bulkTrimNote": "Für alle gleich. Titel, die unter 5 Sekunden blieben, und Episoden bleiben unverändert.",
+  "bulkTrimApply": "Anwenden",
+  "bulkTrimCleared": "Kürzungen entfernt",
+  "bulkTrimResult": "{trimmed, plural, one{1 gekürzt} other{{trimmed} gekürzt}}, {skipped, plural, one{1 übersprungen} other{{skipped} übersprungen}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  }
 }

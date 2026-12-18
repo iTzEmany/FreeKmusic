@@ -5461,5 +5461,24 @@
   },
   "trimPreviewStart": "Escuchar desde el inicio",
   "trimPreviewEnd": "Escuchar el final",
-  "trimOpenEditor": "Abrir editor"
+  "trimOpenEditor": "Abrir editor",
+  "bulkTrimEntry": "Saltar inicio/final…",
+  "bulkTrimClear": "Quitar recorte",
+  "bulkTrimTitle": "Saltar inicio/final",
+  "bulkTrimSkipStart": "Saltar los primeros (segundos)",
+  "bulkTrimCutEnd": "Quitar los últimos (segundos)",
+  "bulkTrimNote": "Igual para todos. Las canciones que quedarían por debajo de 5 segundos y los episodios no se tocan.",
+  "bulkTrimApply": "Aplicar",
+  "bulkTrimCleared": "Recortes quitados",
+  "bulkTrimResult": "{trimmed, plural, one{1 recortada} other{{trimmed} recortadas}}, {skipped, plural, one{1 omitida} other{{skipped} omitidas}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  }
 }

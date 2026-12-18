@@ -5671,5 +5671,24 @@
   },
   "trimPreviewStart": "Ouvir desde o início",
   "trimPreviewEnd": "Ouvir o fim",
-  "trimOpenEditor": "Abrir editor"
+  "trimOpenEditor": "Abrir editor",
+  "bulkTrimEntry": "Pular início/fim…",
+  "bulkTrimClear": "Remover corte",
+  "bulkTrimTitle": "Pular início/fim",
+  "bulkTrimSkipStart": "Pular os primeiros (segundos)",
+  "bulkTrimCutEnd": "Cortar os últimos (segundos)",
+  "bulkTrimNote": "Igual para todos. Faixas que ficariam com menos de 5 segundos e episódios não são alterados.",
+  "bulkTrimApply": "Aplicar",
+  "bulkTrimCleared": "Cortes removidos",
+  "bulkTrimResult": "{trimmed, plural, one{1 cortada} other{{trimmed} cortadas}}, {skipped, plural, one{1 ignorada} other{{skipped} ignoradas}}",
+  "@bulkTrimResult": {
+    "placeholders": {
+      "trimmed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  }
 }
