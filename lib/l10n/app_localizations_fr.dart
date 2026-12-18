@@ -10158,6 +10158,51 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get trimSection => 'Découpe';
+
+  @override
+  String get trimStart => 'Début';
+
+  @override
+  String get trimEnd => 'Fin';
+
+  @override
+  String trimHelp(String duration) {
+    return 'Format m:ss. Vide = aucun point. Partie lue : $duration.';
+  }
+
+  @override
+  String get trimRestoreWhole => 'Rétablir en entier';
+
+  @override
+  String get trimErrFormat =>
+      'Écrivez le temps sous la forme m:ss, par exemple 3:50';
+
+  @override
+  String get trimErrNegative => 'Le temps ne peut pas être négatif';
+
+  @override
+  String trimErrPastEnd(String duration) {
+    return 'Au-delà de la fin du fichier ($duration)';
+  }
+
+  @override
+  String get trimErrTooShort => 'Il resterait moins de 5 secondes';
+
+  @override
+  String get trimErrEpisode => 'Les épisodes ne se découpent pas';
+
+  @override
+  String get trimmedLabel => 'découpé';
+
+  @override
+  String get listenWhole => 'Écouter en entier';
+
+  @override
+  String get trimDroppedNotice =>
+      'Le fichier a changé : la découpe a été retirée.';
+
+  @override
   String memoryFormatTitle(String format, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -46,6 +46,7 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   int _loadSeq = 0;
   int _index = 0;
   String? _nextPath;
+  Clip? _nextClip;
 
   @override
   final Equalizer? equalizer;
@@ -108,11 +109,11 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
 
   @override
   Future<void> setNext(String? path,
-      {double volume = 1.0, bool overlap = true}) {
+      {double volume = 1.0, bool overlap = true, Clip? clip}) {
     _enqueue(() async {
       var wanted = path;
       if (wanted != null && !await File(wanted).exists()) wanted = null;
-      if (wanted == _nextPath) return;
+      if (wanted == _nextPath && (wanted == null || clip == _nextClip)) return;
       // Playback may have moved on while this edit waited: leave it to the
       // next call, which the move itself triggers.
       if (_player.currentIndex != 0) return;
@@ -121,12 +122,24 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
       }
       _nextPath = null;
       if (wanted != null) {
-        await _player.addAudioSource(AudioSource.file(wanted));
+        await _player.addAudioSource(_fileSource(wanted, clip));
         _nextPath = wanted;
+        _nextClip = clip;
       }
     });
     return _window;
   }
+
+  // Only a clip wraps the file: a whole track keeps the plain source.
+  static AudioSource _fileSource(String path, Clip? clip) => _clipped(AudioSource.file(path), clip);
+
+  static AudioSource _clipped(UriAudioSource source, Clip? clip) => clip == null
+      ? source
+      : ClippingAudioSource(
+          child: source,
+          start: Duration(milliseconds: clip.startMs),
+          end: clip.endMs == null ? null : Duration(milliseconds: clip.endMs!),
+        );
 
   void _resetWindow() {
     _generation++;
@@ -150,13 +163,13 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   }
 
   @override
-  Future<void> load(String filePath) async {
+  Future<void> load(String filePath, {Clip? clip}) async {
     if (!await File(filePath).exists()) {
       throw const BackendException('file missing', fileMissing: true);
     }
     _resetWindow();
     try {
-      await _setSource(() => _player.setFilePath(filePath));
+      await _setSource(() => _player.setAudioSource(_fileSource(filePath, clip)));
     } on PlayerInterruptedException catch (e) {
       // Replaced by a newer load, or stopped: expected when skipping quickly.
       AppLog.d('load interrupted: $filePath (${e.message})');
@@ -171,13 +184,14 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   Future<void> loadUri(
     Uri uri, {
     Map<String, String> headers = const {},
+    Clip? clip,
   }) async {
     _resetWindow();
     try {
       // An empty (non-null) map would still start just_audio's local proxy,
       // which breaks HLS: relative segments after a redirect.
       await _setSource(() => _player.setAudioSource(
-          AudioSource.uri(uri, headers: headers.isEmpty ? null : headers)));
+          _clipped(AudioSource.uri(uri, headers: headers.isEmpty ? null : headers), clip)));
     } on PlayerInterruptedException catch (e) {
       AppLog.d('stream load interrupted: ${uri.host} (${e.message})');
       throw BackendException('load interrupted: ${e.message}', interrupted: true);

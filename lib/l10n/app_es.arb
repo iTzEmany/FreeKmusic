@@ -5378,6 +5378,33 @@
       }
     }
   },
+  "trimSection": "Recorte",
+  "trimStart": "Inicio",
+  "trimEnd": "Fin",
+  "trimHelp": "Formato m:ss. Vacío = sin punto. Parte reproducida: {duration}.",
+  "@trimHelp": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimRestoreWhole": "Restaurar completo",
+  "trimErrFormat": "Escribe el tiempo como m:ss, por ejemplo 3:50",
+  "trimErrNegative": "El tiempo no puede ser negativo",
+  "trimErrPastEnd": "Más allá del final del archivo ({duration})",
+  "@trimErrPastEnd": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimErrTooShort": "Quedarían menos de 5 segundos",
+  "trimErrEpisode": "Los episodios no se recortan",
+  "trimmedLabel": "recortado",
+  "listenWhole": "Escuchar completo",
+  "trimDroppedNotice": "El archivo cambió: se quitó el recorte.",
   "memoryFormatTitle": "{format} ({count, plural, one{1 canción} other{{count} canciones}})",
   "@memoryFormatTitle": {
     "placeholders": {

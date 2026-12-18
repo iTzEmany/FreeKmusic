@@ -40,6 +40,11 @@ class FakeBackend implements AudioBackend, GaplessCapable {
   double nextVolume = 1.0;
   bool nextOverlap = true;
   final nextCalls = <String?>[];
+  Clip? nextClip;
+
+  /// The clip each load was given, in order (null: whole track).
+  final loadClips = <Clip?>[];
+  final loadUriClips = <Clip?>[];
   final advancedC = StreamController<void>.broadcast();
 
   @override
@@ -47,7 +52,8 @@ class FakeBackend implements AudioBackend, GaplessCapable {
 
   @override
   Future<void> setNext(String? path,
-      {double volume = 1.0, bool overlap = true}) async {
+      {double volume = 1.0, bool overlap = true, Clip? clip}) async {
+    nextClip = clip;
     nextCalls.add(path);
     nextPath = path;
     nextVolume = volume;
@@ -61,7 +67,8 @@ class FakeBackend implements AudioBackend, GaplessCapable {
   }
 
   @override
-  Future<void> load(String filePath) async {
+  Future<void> load(String filePath, {Clip? clip}) async {
+    loadClips.add(clip);
     if (failing.contains(filePath)) throw const BackendException('missing', fileMissing: true);
     if (interruptedOnce.remove(filePath) || interruptedAlways.contains(filePath)) {
       throw const BackendException('load interrupted', interrupted: true);
@@ -81,7 +88,8 @@ class FakeBackend implements AudioBackend, GaplessCapable {
   final loadedUris = <({Uri uri, Map<String, String> headers})>[];
 
   @override
-  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}}) async {
+  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}, Clip? clip}) async {
+    loadUriClips.add(clip);
     if (expiring.remove(uri.toString())) {
       throw const BackendException('403', expired: true);
     }

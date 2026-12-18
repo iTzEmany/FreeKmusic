@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../../core/app_log.dart';
@@ -154,7 +155,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
         meta: collectionMeta(
           l,
           tracks: tracks.length,
-          durationMs: tracks.fold<int>(0, (sum, t) => sum + t.durationMs),
+          durationMs: tracks.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
         ),
         downloadTracks: tracks,
         offlineMark: PlaylistRef(PlaylistKind.smart, p.id).offlineMark(),

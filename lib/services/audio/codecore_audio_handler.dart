@@ -216,7 +216,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     current: () => _ps.current,
     position: () => _ps.position,
     seeking: () => _ls.seekTo != null,
-    lengthOf: _ps.lengthOf,
+    lengthOf: _ps.lengthOf, offset: () => _ps.clip?.startMs ?? 0,
     setResumePosition: trackWrites.setResumePosition,
     onEpisodeHeard: onEpisodeHeard,
     onEpisodeResumed: onEpisodeResumed,
@@ -407,8 +407,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The main player's equalizer, or null where there is none.
   Equalizer? get equalizer => _backend.equalizer;
-
   Track? get currentTrack => _ps.current;
+  Duration get wholePlayShift => _ps.wholePlayShift(_queue.fullId); // see PlayerState
   Stream<Track?> get currentTrackStream => _trackController.stream;
   Stream<void> get queueChanges => _queueController.stream;
   Stream<Duration> get positionStream => _ev.positionOut.stream;
@@ -532,7 +532,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> skipToPrevious() => _ctl.skipToPrevious();
   @override
   Future<void> skipToQueueItem(int index) => _ctl.skipToQueueItem(index);
-
+  Future<void> skipToQueueItemFull(int index) => _ctl.skipToQueueItemFull(index); // «Ascolta intero»
   Future<void> removeFromQueue(int index) => _edit.removeFromQueue(index);
   Future<void> removeTracks(Set<int> ids) => _edit.removeTracks(ids);
   int insertAt(int index, QueueId id) => _edit.insertAt(index, id);

@@ -99,6 +99,17 @@ List<TrackActionGroup> trackActions(
           ),
           onStreamRow: true,
         ),
+      // The whole file, this once (R-391).
+      if (track.trimStartMs != null || track.trimEndMs != null)
+        TrackAction(Icons.content_cut_rounded, l.listenWhole, () async {
+          final h = ref.read(audioHandlerProvider);
+          var i = h.queueIds.indexWhere((q) => q.value == track.id);
+          if (i < 0) {
+            await ctrl.playFromList([track], 0);
+            i = h.currentIndex;
+          }
+          await h.skipToQueueItemFull(i);
+        }),
       TrackAction(
         track.isFavorite
             ? Icons.favorite_rounded

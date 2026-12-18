@@ -5381,6 +5381,33 @@
       }
     }
   },
+  "trimSection": "Trim",
+  "trimStart": "Start",
+  "trimEnd": "End",
+  "trimHelp": "Format m:ss. Empty = no point. Played part: {duration}.",
+  "@trimHelp": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimRestoreWhole": "Restore whole",
+  "trimErrFormat": "Write the time as m:ss, for example 3:50",
+  "trimErrNegative": "The time cannot be negative",
+  "trimErrPastEnd": "Past the end of the file ({duration})",
+  "@trimErrPastEnd": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimErrTooShort": "Less than 5 seconds would remain",
+  "trimErrEpisode": "Episodes cannot be trimmed",
+  "trimmedLabel": "trimmed",
+  "listenWhole": "Listen to whole",
+  "trimDroppedNotice": "The file changed: the trim was removed.",
   "memoryFormatTitle": "{format} ({count, plural, one{1 track} other{{count} tracks}})",
   "@memoryFormatTitle": {
     "placeholders": {

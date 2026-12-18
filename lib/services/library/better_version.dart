@@ -15,7 +15,9 @@ import '../tags/safe_tag_writer.dart' show SafeTagWriter;
 import '../tags/tag_backups.dart' show FileStamp;
 import '../../core/tags/tag_reader.dart';
 import '../tags/tag_writer.dart';
+import '../../core/clock.dart';
 import 'app_trash.dart';
+import '../../data/repositories/trim_policy.dart';
 
 export 'app_trash.dart' show ReplaceCause, ReplaceResult;
 
@@ -215,6 +217,7 @@ class BetterVersionService {
     var rowChanged = false;
     var newWritten = false;
     var oldGone = false;
+    var trimDropped = false;
     try {
       entry = await trash.put(t);
       // Through MediaStore a file cannot be overwritten (it would be renamed «(1)»): the old one goes first.
@@ -254,6 +257,9 @@ class BetterVersionService {
           channels: Value(info.channels),
           sha256: const Value(null),
         ));
+        final drop = TrimPolicy.onDurationChanged(t, info.durationMs ?? t.durationMs, nowMs());
+        if (drop != null) await (db.update(db.tracks)..where((x) => x.id.equals(t.id))).write(drop);
+        trimDropped = drop != null;
       });
       rowChanged = true;
       if (!samePath && !await _deleteOld(oldPath)) {
@@ -269,7 +275,7 @@ class BetterVersionService {
     }
     await _dropTemp(c.tempPath);
     await _writeTags(t.id, newPath);
-    return const ReplaceResult.ok();
+    return ReplaceResult.ok(trimDropped: trimDropped);
   }
 
   Future<Track?> _rowAt(String path) =>
@@ -296,6 +302,9 @@ class BetterVersionService {
           bitDepth: Value(t.bitDepth),
           channels: Value(t.channels),
           sha256: Value(t.sha256),
+          trimStartMs: Value(t.trimStartMs),
+          trimEndMs: Value(t.trimEndMs),
+          trimUpdatedAt: Value(t.trimUpdatedAt),
         ));
       }
       if (samePath) {

@@ -16,6 +16,8 @@ import 'favorite_collections_repository.dart';
 import '../db/chunked.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
+import 'track_trim.dart';
+import 'trim_policy.dart';
 import './track_repository.dart';
 import './cover_rows_repository.dart';
 
@@ -188,6 +190,16 @@ class StreamRowRepository {
     final shadow = await streamRow(key);
     if (shadow == null || shadow.id == keepId) return null;
     await DuplicateRepository(_db).merge(keepId, [shadow.id]);
+    // The shadow's trim follows when the kept row has none and the points fit its length (R-395).
+    final keep = await _tracks.getById(keepId);
+    if (keep != null && keep.trimStartMs == null && keep.trimEndMs == null && (shadow.trimStartMs != null || shadow.trimEndMs != null)) {
+      final fits = shadow.durationMs <= 0 || keep.durationMs <= 0 || (shadow.durationMs - keep.durationMs).abs() <= TrimPolicy.toleranceMs;
+      if (fits && (keep.durationMs <= 0 || checkTrim(shadow.trimStartMs, shadow.trimEndMs, keep.durationMs) == null)) {
+        await (_db.update(_db.tracks)..where((t) => t.id.equals(keepId))).write(
+          TracksCompanion(trimStartMs: Value(shadow.trimStartMs), trimEndMs: Value(shadow.trimEndMs), trimUpdatedAt: Value(shadow.trimUpdatedAt)),
+        );
+      }
+    }
     await NotDuplicateRepository(_db).moveInto(keepId, shadow.id); // the delete below would cascade them away
     // The album's YouTube Music id: the kept row's own value wins, the shadow's fills a gap.
     final id = shadow.albumBrowseId;
@@ -214,9 +226,10 @@ class StreamRowRepository {
     final other = await _tracks.byPath(streamPathOf(newKey));
     if (other != null && other.kind != kStreamKind) return false;
     gone = await mergeStreamRow(newKey, id);
+    final hadTrim = row!.trimStartMs != null || row.trimEndMs != null;
     final keep = other != null && other.userEdited; // the existing row's hand-made metadata survives
     // Only the row's own key follows; a shared or hand-picked album key stays.
-    final albumKey = keep ? other.albumKey : (row!.albumKey == 'stream|$oldKey' ? 'stream|$newKey' : row.albumKey);
+    final albumKey = keep ? other.albumKey : (row.albumKey == 'stream|$oldKey' ? 'stream|$newKey' : row.albumKey);
     await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(
       TracksCompanion(
         path: Value(streamPathOf(newKey)),
@@ -230,11 +243,15 @@ class StreamRowRepository {
         sizeBytes: const Value(0),
         mtimeMs: const Value(0),
         missing: const Value(false),
+        // Another video: the old points would cut the wrong part.
+        trimStartMs: hadTrim ? const Value(null) : const Value.absent(),
+        trimEndMs: hadTrim ? const Value(null) : const Value.absent(),
+        trimUpdatedAt: hadTrim ? Value(nowMs()) : const Value.absent(),
       ),
     );
     // The old key is gone from here (the peer must drop it), the new one is back.
     final tomb = SyncTombstoneRepository(_db);
-    for (final (on, kind) in [(row!.saved, TombstoneKind.savedStream), (row.isFavorite, TombstoneKind.favoriteStream)]) {
+    for (final (on, kind) in [(row.saved, TombstoneKind.savedStream), (row.isFavorite, TombstoneKind.favoriteStream)]) {
       if (!on) continue;
       await tomb.record(kind, oldKey);
       await tomb.clear(kind, newKey);

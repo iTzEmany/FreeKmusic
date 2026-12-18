@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:codecore/services/audio/audio_backend.dart';
 import 'package:codecore/services/audio/crossfade_engine.dart';
 import 'package:codecore/services/audio/equalizer.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +85,33 @@ void main() {
     fakes[player].posC.add(Duration(seconds: seconds));
     await pump();
   }
+
+  test('a whole next track loads without a clip', () async {
+    await aThenB();
+    expect(fakes[1].loadClips, [null]);
+  });
+
+  test('a clipped next track (0:35-3:50) is prepared on the other player with its clip', () async {
+    await engine.load('/m/a.mp3');
+    fakes[0].durC.add(const Duration(seconds: 100));
+    await pump();
+    const clip = Clip(startMs: 35000, endMs: 230000);
+    await engine.setNext('/m/b.mp3', clip: clip);
+    expect(fakes[1].loadClips, [clip]);
+  });
+
+  test('a clipped next track on a plain join is handed to the main backend', () async {
+    await engine.load('/m/a.mp3');
+    const clip = Clip(startMs: 35000, endMs: 230000);
+    await engine.setNext('/m/b.mp3', overlap: false, clip: clip);
+    expect(fakes[0].nextClip, clip);
+  });
+
+  test('a clipped main track is loaded with its clip', () async {
+    const clip = Clip(startMs: 35000, endMs: 230000);
+    await engine.load('/m/a.mp3', clip: clip);
+    expect(fakes[0].loadClips, [clip]);
+  });
 
   test('the next track waits, silent, on the other player', () async {
     await aThenB();

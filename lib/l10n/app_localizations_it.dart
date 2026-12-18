@@ -10089,6 +10089,50 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get trimSection => 'Taglio';
+
+  @override
+  String get trimStart => 'Inizio';
+
+  @override
+  String get trimEnd => 'Fine';
+
+  @override
+  String trimHelp(String duration) {
+    return 'Formato m:ss. Vuoto = nessun punto. Parte suonata: $duration.';
+  }
+
+  @override
+  String get trimRestoreWhole => 'Ripristina intero';
+
+  @override
+  String get trimErrFormat => 'Scrivi il tempo come m:ss, per esempio 3:50';
+
+  @override
+  String get trimErrNegative => 'Il tempo non può essere negativo';
+
+  @override
+  String trimErrPastEnd(String duration) {
+    return 'Oltre la fine del file ($duration)';
+  }
+
+  @override
+  String get trimErrTooShort => 'Restano meno di 5 secondi';
+
+  @override
+  String get trimErrEpisode => 'Gli episodi non si tagliano';
+
+  @override
+  String get trimmedLabel => 'tagliato';
+
+  @override
+  String get listenWhole => 'Ascolta intero';
+
+  @override
+  String get trimDroppedNotice =>
+      'Il file è cambiato: il taglio è stato rimosso.';
+
+  @override
   String memoryFormatTitle(String format, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

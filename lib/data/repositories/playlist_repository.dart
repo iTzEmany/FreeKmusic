@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'track_trim.dart';
 import '../../core/app_log.dart';
 import '../../core/clock.dart';
 import '../../core/constants.dart' show playlistNameOrDefault;
@@ -108,7 +109,7 @@ class PlaylistRepository {
           'COALESCE(MAX(agg.plays), 0) AS plays, COALESCE(MAX(agg.dur), 0) AS duration '
           'FROM playlists p LEFT JOIN playlist_tracks pt ON pt.playlist_id = p.id '
           // One pass for plays and duration; a song added twice counts once.
-          'LEFT JOIN (SELECT d.playlist_id, SUM(t.play_count) AS plays, SUM(t.duration_ms) AS dur '
+          'LEFT JOIN (SELECT d.playlist_id, SUM(t.play_count) AS plays, SUM(${playedDurationSql('t')}) AS dur '
           'FROM (SELECT DISTINCT playlist_id, track_id FROM playlist_tracks) d '
           'JOIN tracks t ON t.id = d.track_id WHERE t.kind IN ($kMusicKind, $kEpisodeKind, $kStreamKind) GROUP BY d.playlist_id) agg '
           'ON agg.playlist_id = p.id '

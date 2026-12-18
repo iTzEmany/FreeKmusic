@@ -5378,6 +5378,33 @@
       }
     }
   },
+  "trimSection": "Kürzen",
+  "trimStart": "Anfang",
+  "trimEnd": "Ende",
+  "trimHelp": "Format m:ss. Leer = kein Punkt. Gespielter Teil: {duration}.",
+  "@trimHelp": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimRestoreWhole": "Ganz wiederherstellen",
+  "trimErrFormat": "Zeit als m:ss schreiben, zum Beispiel 3:50",
+  "trimErrNegative": "Die Zeit darf nicht negativ sein",
+  "trimErrPastEnd": "Hinter dem Dateiende ({duration})",
+  "@trimErrPastEnd": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trimErrTooShort": "Es blieben weniger als 5 Sekunden",
+  "trimErrEpisode": "Episoden lassen sich nicht kürzen",
+  "trimmedLabel": "gekürzt",
+  "listenWhole": "Ganz anhören",
+  "trimDroppedNotice": "Die Datei hat sich geändert: Die Kürzung wurde entfernt.",
   "memoryFormatTitle": "{format} ({count, plural, one{1 Titel} other{{count} Titel}})",
   "@memoryFormatTitle": {
     "placeholders": {

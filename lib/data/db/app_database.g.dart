@@ -531,6 +531,39 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _trimStartMsMeta = const VerificationMeta(
+    'trimStartMs',
+  );
+  @override
+  late final GeneratedColumn<int> trimStartMs = GeneratedColumn<int>(
+    'trim_start_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trimEndMsMeta = const VerificationMeta(
+    'trimEndMs',
+  );
+  @override
+  late final GeneratedColumn<int> trimEndMs = GeneratedColumn<int>(
+    'trim_end_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trimUpdatedAtMeta = const VerificationMeta(
+    'trimUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> trimUpdatedAt = GeneratedColumn<int>(
+    'trim_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -579,6 +612,9 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
     hiddenByFolder,
     excludeFromStats,
     excludeFromStatsAt,
+    trimStartMs,
+    trimEndMs,
+    trimUpdatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -930,6 +966,30 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
         ),
       );
     }
+    if (data.containsKey('trim_start_ms')) {
+      context.handle(
+        _trimStartMsMeta,
+        trimStartMs.isAcceptableOrUnknown(
+          data['trim_start_ms']!,
+          _trimStartMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trim_end_ms')) {
+      context.handle(
+        _trimEndMsMeta,
+        trimEndMs.isAcceptableOrUnknown(data['trim_end_ms']!, _trimEndMsMeta),
+      );
+    }
+    if (data.containsKey('trim_updated_at')) {
+      context.handle(
+        _trimUpdatedAtMeta,
+        trimUpdatedAt.isAcceptableOrUnknown(
+          data['trim_updated_at']!,
+          _trimUpdatedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1123,6 +1183,18 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, Track> {
         DriftSqlType.int,
         data['${effectivePrefix}exclude_from_stats_at'],
       ),
+      trimStartMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trim_start_ms'],
+      ),
+      trimEndMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trim_end_ms'],
+      ),
+      trimUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trim_updated_at'],
+      ),
     );
   }
 
@@ -1210,6 +1282,15 @@ class Track extends DataClass implements Insertable<Track> {
   /// When the flag was last changed by the user (epoch ms, also a re-admit); null = never. Last write wins in a
   /// backup merge and a sync (D-1077).
   final int? excludeFromStatsAt;
+
+  /// Play only from here (v31, D-1062; ms of the file); null = from the start. The file is never touched.
+  final int? trimStartMs;
+
+  /// Play only up to here (ms of the file); null = to the end of the file.
+  final int? trimEndMs;
+
+  /// When the user last changed the trim (epoch ms, also a clear); null = never.
+  final int? trimUpdatedAt;
   const Track({
     required this.id,
     required this.path,
@@ -1257,6 +1338,9 @@ class Track extends DataClass implements Insertable<Track> {
     required this.hiddenByFolder,
     required this.excludeFromStats,
     this.excludeFromStatsAt,
+    this.trimStartMs,
+    this.trimEndMs,
+    this.trimUpdatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1357,6 +1441,15 @@ class Track extends DataClass implements Insertable<Track> {
     if (!nullToAbsent || excludeFromStatsAt != null) {
       map['exclude_from_stats_at'] = Variable<int>(excludeFromStatsAt);
     }
+    if (!nullToAbsent || trimStartMs != null) {
+      map['trim_start_ms'] = Variable<int>(trimStartMs);
+    }
+    if (!nullToAbsent || trimEndMs != null) {
+      map['trim_end_ms'] = Variable<int>(trimEndMs);
+    }
+    if (!nullToAbsent || trimUpdatedAt != null) {
+      map['trim_updated_at'] = Variable<int>(trimUpdatedAt);
+    }
     return map;
   }
 
@@ -1454,6 +1547,15 @@ class Track extends DataClass implements Insertable<Track> {
       excludeFromStatsAt: excludeFromStatsAt == null && nullToAbsent
           ? const Value.absent()
           : Value(excludeFromStatsAt),
+      trimStartMs: trimStartMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trimStartMs),
+      trimEndMs: trimEndMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trimEndMs),
+      trimUpdatedAt: trimUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trimUpdatedAt),
     );
   }
 
@@ -1509,6 +1611,9 @@ class Track extends DataClass implements Insertable<Track> {
       hiddenByFolder: serializer.fromJson<bool>(json['hiddenByFolder']),
       excludeFromStats: serializer.fromJson<bool>(json['excludeFromStats']),
       excludeFromStatsAt: serializer.fromJson<int?>(json['excludeFromStatsAt']),
+      trimStartMs: serializer.fromJson<int?>(json['trimStartMs']),
+      trimEndMs: serializer.fromJson<int?>(json['trimEndMs']),
+      trimUpdatedAt: serializer.fromJson<int?>(json['trimUpdatedAt']),
     );
   }
   @override
@@ -1561,6 +1666,9 @@ class Track extends DataClass implements Insertable<Track> {
       'hiddenByFolder': serializer.toJson<bool>(hiddenByFolder),
       'excludeFromStats': serializer.toJson<bool>(excludeFromStats),
       'excludeFromStatsAt': serializer.toJson<int?>(excludeFromStatsAt),
+      'trimStartMs': serializer.toJson<int?>(trimStartMs),
+      'trimEndMs': serializer.toJson<int?>(trimEndMs),
+      'trimUpdatedAt': serializer.toJson<int?>(trimUpdatedAt),
     };
   }
 
@@ -1611,6 +1719,9 @@ class Track extends DataClass implements Insertable<Track> {
     bool? hiddenByFolder,
     bool? excludeFromStats,
     Value<int?> excludeFromStatsAt = const Value.absent(),
+    Value<int?> trimStartMs = const Value.absent(),
+    Value<int?> trimEndMs = const Value.absent(),
+    Value<int?> trimUpdatedAt = const Value.absent(),
   }) => Track(
     id: id ?? this.id,
     path: path ?? this.path,
@@ -1664,6 +1775,11 @@ class Track extends DataClass implements Insertable<Track> {
     excludeFromStatsAt: excludeFromStatsAt.present
         ? excludeFromStatsAt.value
         : this.excludeFromStatsAt,
+    trimStartMs: trimStartMs.present ? trimStartMs.value : this.trimStartMs,
+    trimEndMs: trimEndMs.present ? trimEndMs.value : this.trimEndMs,
+    trimUpdatedAt: trimUpdatedAt.present
+        ? trimUpdatedAt.value
+        : this.trimUpdatedAt,
   );
   Track copyWithCompanion(TracksCompanion data) {
     return Track(
@@ -1755,6 +1871,13 @@ class Track extends DataClass implements Insertable<Track> {
       excludeFromStatsAt: data.excludeFromStatsAt.present
           ? data.excludeFromStatsAt.value
           : this.excludeFromStatsAt,
+      trimStartMs: data.trimStartMs.present
+          ? data.trimStartMs.value
+          : this.trimStartMs,
+      trimEndMs: data.trimEndMs.present ? data.trimEndMs.value : this.trimEndMs,
+      trimUpdatedAt: data.trimUpdatedAt.present
+          ? data.trimUpdatedAt.value
+          : this.trimUpdatedAt,
     );
   }
 
@@ -1806,7 +1929,10 @@ class Track extends DataClass implements Insertable<Track> {
           ..write('videoId: $videoId, ')
           ..write('hiddenByFolder: $hiddenByFolder, ')
           ..write('excludeFromStats: $excludeFromStats, ')
-          ..write('excludeFromStatsAt: $excludeFromStatsAt')
+          ..write('excludeFromStatsAt: $excludeFromStatsAt, ')
+          ..write('trimStartMs: $trimStartMs, ')
+          ..write('trimEndMs: $trimEndMs, ')
+          ..write('trimUpdatedAt: $trimUpdatedAt')
           ..write(')'))
         .toString();
   }
@@ -1859,6 +1985,9 @@ class Track extends DataClass implements Insertable<Track> {
     hiddenByFolder,
     excludeFromStats,
     excludeFromStatsAt,
+    trimStartMs,
+    trimEndMs,
+    trimUpdatedAt,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1909,7 +2038,10 @@ class Track extends DataClass implements Insertable<Track> {
           other.videoId == this.videoId &&
           other.hiddenByFolder == this.hiddenByFolder &&
           other.excludeFromStats == this.excludeFromStats &&
-          other.excludeFromStatsAt == this.excludeFromStatsAt);
+          other.excludeFromStatsAt == this.excludeFromStatsAt &&
+          other.trimStartMs == this.trimStartMs &&
+          other.trimEndMs == this.trimEndMs &&
+          other.trimUpdatedAt == this.trimUpdatedAt);
 }
 
 class TracksCompanion extends UpdateCompanion<Track> {
@@ -1959,6 +2091,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
   final Value<bool> hiddenByFolder;
   final Value<bool> excludeFromStats;
   final Value<int?> excludeFromStatsAt;
+  final Value<int?> trimStartMs;
+  final Value<int?> trimEndMs;
+  final Value<int?> trimUpdatedAt;
   const TracksCompanion({
     this.id = const Value.absent(),
     this.path = const Value.absent(),
@@ -2006,6 +2141,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
     this.hiddenByFolder = const Value.absent(),
     this.excludeFromStats = const Value.absent(),
     this.excludeFromStatsAt = const Value.absent(),
+    this.trimStartMs = const Value.absent(),
+    this.trimEndMs = const Value.absent(),
+    this.trimUpdatedAt = const Value.absent(),
   });
   TracksCompanion.insert({
     this.id = const Value.absent(),
@@ -2054,6 +2192,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
     this.hiddenByFolder = const Value.absent(),
     this.excludeFromStats = const Value.absent(),
     this.excludeFromStatsAt = const Value.absent(),
+    this.trimStartMs = const Value.absent(),
+    this.trimEndMs = const Value.absent(),
+    this.trimUpdatedAt = const Value.absent(),
   }) : path = Value(path),
        title = Value(title),
        albumKey = Value(albumKey),
@@ -2108,6 +2249,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
     Expression<bool>? hiddenByFolder,
     Expression<bool>? excludeFromStats,
     Expression<int>? excludeFromStatsAt,
+    Expression<int>? trimStartMs,
+    Expression<int>? trimEndMs,
+    Expression<int>? trimUpdatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2157,6 +2301,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
       if (excludeFromStats != null) 'exclude_from_stats': excludeFromStats,
       if (excludeFromStatsAt != null)
         'exclude_from_stats_at': excludeFromStatsAt,
+      if (trimStartMs != null) 'trim_start_ms': trimStartMs,
+      if (trimEndMs != null) 'trim_end_ms': trimEndMs,
+      if (trimUpdatedAt != null) 'trim_updated_at': trimUpdatedAt,
     });
   }
 
@@ -2207,6 +2354,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
     Value<bool>? hiddenByFolder,
     Value<bool>? excludeFromStats,
     Value<int?>? excludeFromStatsAt,
+    Value<int?>? trimStartMs,
+    Value<int?>? trimEndMs,
+    Value<int?>? trimUpdatedAt,
   }) {
     return TracksCompanion(
       id: id ?? this.id,
@@ -2255,6 +2405,9 @@ class TracksCompanion extends UpdateCompanion<Track> {
       hiddenByFolder: hiddenByFolder ?? this.hiddenByFolder,
       excludeFromStats: excludeFromStats ?? this.excludeFromStats,
       excludeFromStatsAt: excludeFromStatsAt ?? this.excludeFromStatsAt,
+      trimStartMs: trimStartMs ?? this.trimStartMs,
+      trimEndMs: trimEndMs ?? this.trimEndMs,
+      trimUpdatedAt: trimUpdatedAt ?? this.trimUpdatedAt,
     );
   }
 
@@ -2399,6 +2552,15 @@ class TracksCompanion extends UpdateCompanion<Track> {
     if (excludeFromStatsAt.present) {
       map['exclude_from_stats_at'] = Variable<int>(excludeFromStatsAt.value);
     }
+    if (trimStartMs.present) {
+      map['trim_start_ms'] = Variable<int>(trimStartMs.value);
+    }
+    if (trimEndMs.present) {
+      map['trim_end_ms'] = Variable<int>(trimEndMs.value);
+    }
+    if (trimUpdatedAt.present) {
+      map['trim_updated_at'] = Variable<int>(trimUpdatedAt.value);
+    }
     return map;
   }
 
@@ -2450,7 +2612,10 @@ class TracksCompanion extends UpdateCompanion<Track> {
           ..write('videoId: $videoId, ')
           ..write('hiddenByFolder: $hiddenByFolder, ')
           ..write('excludeFromStats: $excludeFromStats, ')
-          ..write('excludeFromStatsAt: $excludeFromStatsAt')
+          ..write('excludeFromStatsAt: $excludeFromStatsAt, ')
+          ..write('trimStartMs: $trimStartMs, ')
+          ..write('trimEndMs: $trimEndMs, ')
+          ..write('trimUpdatedAt: $trimUpdatedAt')
           ..write(')'))
         .toString();
   }
@@ -15950,6 +16115,9 @@ typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
   Value<bool> hiddenByFolder,
   Value<bool> excludeFromStats,
   Value<int?> excludeFromStatsAt,
+  Value<int?> trimStartMs,
+  Value<int?> trimEndMs,
+  Value<int?> trimUpdatedAt,
 });
 typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<int> id,
@@ -15998,6 +16166,9 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<bool> hiddenByFolder,
   Value<bool> excludeFromStats,
   Value<int?> excludeFromStatsAt,
+  Value<int?> trimStartMs,
+  Value<int?> trimEndMs,
+  Value<int?> trimUpdatedAt,
 });
 
 final class $$TracksTableReferences
@@ -16430,6 +16601,21 @@ class $$TracksTableFilterComposer
 
   ColumnFilters<int> get excludeFromStatsAt => $composableBuilder(
     column: $table.excludeFromStatsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trimStartMs => $composableBuilder(
+    column: $table.trimStartMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trimEndMs => $composableBuilder(
+    column: $table.trimEndMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trimUpdatedAt => $composableBuilder(
+    column: $table.trimUpdatedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16922,6 +17108,21 @@ class $$TracksTableOrderingComposer
     column: $table.excludeFromStatsAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get trimStartMs => $composableBuilder(
+    column: $table.trimStartMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trimEndMs => $composableBuilder(
+    column: $table.trimEndMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trimUpdatedAt => $composableBuilder(
+    column: $table.trimUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TracksTableAnnotationComposer
@@ -17110,6 +17311,19 @@ class $$TracksTableAnnotationComposer
 
   GeneratedColumn<int> get excludeFromStatsAt => $composableBuilder(
     column: $table.excludeFromStatsAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get trimStartMs => $composableBuilder(
+    column: $table.trimStartMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get trimEndMs =>
+      $composableBuilder(column: $table.trimEndMs, builder: (column) => column);
+
+  GeneratedColumn<int> get trimUpdatedAt => $composableBuilder(
+    column: $table.trimUpdatedAt,
     builder: (column) => column,
   );
 
@@ -17450,6 +17664,9 @@ class $$TracksTableTableManager
                 Value<bool> hiddenByFolder = const Value.absent(),
                 Value<bool> excludeFromStats = const Value.absent(),
                 Value<int?> excludeFromStatsAt = const Value.absent(),
+                Value<int?> trimStartMs = const Value.absent(),
+                Value<int?> trimEndMs = const Value.absent(),
+                Value<int?> trimUpdatedAt = const Value.absent(),
               }) => TracksCompanion(
                 id: id,
                 path: path,
@@ -17497,6 +17714,9 @@ class $$TracksTableTableManager
                 hiddenByFolder: hiddenByFolder,
                 excludeFromStats: excludeFromStats,
                 excludeFromStatsAt: excludeFromStatsAt,
+                trimStartMs: trimStartMs,
+                trimEndMs: trimEndMs,
+                trimUpdatedAt: trimUpdatedAt,
               ),
           createCompanionCallback:
               ({
@@ -17546,6 +17766,9 @@ class $$TracksTableTableManager
                 Value<bool> hiddenByFolder = const Value.absent(),
                 Value<bool> excludeFromStats = const Value.absent(),
                 Value<int?> excludeFromStatsAt = const Value.absent(),
+                Value<int?> trimStartMs = const Value.absent(),
+                Value<int?> trimEndMs = const Value.absent(),
+                Value<int?> trimUpdatedAt = const Value.absent(),
               }) => TracksCompanion.insert(
                 id: id,
                 path: path,
@@ -17593,6 +17816,9 @@ class $$TracksTableTableManager
                 hiddenByFolder: hiddenByFolder,
                 excludeFromStats: excludeFromStats,
                 excludeFromStatsAt: excludeFromStatsAt,
+                trimStartMs: trimStartMs,
+                trimEndMs: trimEndMs,
+                trimUpdatedAt: trimUpdatedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

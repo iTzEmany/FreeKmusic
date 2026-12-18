@@ -15489,6 +15489,84 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 voce} other{{count} voci}}, frecce sinistra e destra per girare'**
   String resumeWheelLabel(int count);
 
+  /// No description provided for @trimSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Taglio'**
+  String get trimSection;
+
+  /// No description provided for @trimStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizio'**
+  String get trimStart;
+
+  /// No description provided for @trimEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Fine'**
+  String get trimEnd;
+
+  /// No description provided for @trimHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato m:ss. Vuoto = nessun punto. Parte suonata: {duration}.'**
+  String trimHelp(String duration);
+
+  /// No description provided for @trimRestoreWhole.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina intero'**
+  String get trimRestoreWhole;
+
+  /// No description provided for @trimErrFormat.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi il tempo come m:ss, per esempio 3:50'**
+  String get trimErrFormat;
+
+  /// No description provided for @trimErrNegative.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tempo non può essere negativo'**
+  String get trimErrNegative;
+
+  /// No description provided for @trimErrPastEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Oltre la fine del file ({duration})'**
+  String trimErrPastEnd(String duration);
+
+  /// No description provided for @trimErrTooShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Restano meno di 5 secondi'**
+  String get trimErrTooShort;
+
+  /// No description provided for @trimErrEpisode.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli episodi non si tagliano'**
+  String get trimErrEpisode;
+
+  /// No description provided for @trimmedLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'tagliato'**
+  String get trimmedLabel;
+
+  /// No description provided for @listenWhole.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta intero'**
+  String get listenWhole;
+
+  /// No description provided for @trimDroppedNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file è cambiato: il taglio è stato rimosso.'**
+  String get trimDroppedNotice;
+
   /// No description provided for @memoryFormatTitle.
   ///
   /// In it, this message translates to:

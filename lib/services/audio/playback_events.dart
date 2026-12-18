@@ -6,6 +6,7 @@ import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart';
 import 'audio_backend.dart';
+import 'track_clip.dart';
 import 'episode_bookmarks.dart';
 import 'karaoke_link.dart';
 import 'listen_tracker.dart';
@@ -117,8 +118,10 @@ class PlaybackEvents {
     }
     volume.enterTrack(track);
     ps.position = Duration.zero;
-    ps.duration = track.durationMs > 0 ? Duration(milliseconds: track.durationMs) : null;
     ps.current = track;
+    ps.clip = ls.clip;
+    final shown = ps.lengthOf(track);
+    ps.duration = shown > 0 ? Duration(milliseconds: shown) : null;
     if (ls.waitingStream) {
       positionOut.add(Duration.zero);
       durationOut.add(ps.duration);
@@ -226,6 +229,8 @@ class PlaybackEvents {
     // The gapless next track is a file: an error there is not the old address's.
     ls.url = null;
     ls.recoverOnPlay = ls.errorWhileLoading = false;
+    edit.queue.fullId = null; // «Ascolta intero» is for one play only
+    ls.clip = clipOf(prepared);
     enterTrack(prepared);
     karaoke.advanced(prepared.id);
     // An online entry joined from its cached file: plays count on its row.

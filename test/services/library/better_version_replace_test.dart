@@ -21,6 +21,13 @@ class _Reader implements TagReader {
       const TagInfo(bitrateKbps: 256, durationMs: 201000, sampleRateHz: 44100);
 }
 
+class _LongReader implements TagReader {
+  _LongReader(this.ms);
+  final int ms;
+  @override
+  Future<TagInfo> read(String path, {bool withCover = true}) async => TagInfo(bitrateKbps: 256, durationMs: ms);
+}
+
 class _FailingReader implements TagReader {
   @override
   Future<TagInfo> read(String path, {bool withCover = true}) async => throw StateError('unreadable');
@@ -86,11 +93,11 @@ void main() {
     return BetterVersionCandidate(track: track, tempPath: f.path, truncated: false, kbps: 256, format: ext);
   }
 
-  BetterVersionService svc({bool tags = false, Future<List<String>> Function(List<String>)? del}) =>
+  BetterVersionService svc({bool tags = false, Future<List<String>> Function(List<String>)? del, TagReader? reader}) =>
       BetterVersionService(
         db: db,
         youtube: _Unused(),
-        reader: _Reader(),
+        reader: reader ?? _Reader(),
         trash: AppTrash(supportDir: () async => support, db: db, clock: () => DateTime(2026, 1, 1)),
         supportDir: () async => support,
         writeTagsEnabled: () => tags,
@@ -314,5 +321,44 @@ void main() {
       expect(File(p.join(music, 'Song (1).m4a')).existsSync(), isFalse);
       expect((await row()).path, p.join(music, 'Song.mp3'));
     });
+  });
+
+  Future<void> setTrimOnRow() => (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(
+    const TracksCompanion(trimStartMs: Value(10000), trimEndMs: Value(150000), trimUpdatedAt: Value(5)),
+  );
+
+  test('trim: a +5 s file drops the points and says so', () async {
+    await setTrimOnRow();
+    final r = await svc(reader: _LongReader(205000)).replace(await candidate());
+    expect((r.ok, r.trimDropped), (true, true));
+    final t = await row();
+    expect((t.trimStartMs, t.trimEndMs, t.durationMs), (null, null, 205000));
+  });
+
+  test('trim: a +1 s file keeps the points and says nothing', () async {
+    await setTrimOnRow();
+    final r = await svc().replace(await candidate());
+    expect((r.ok, r.trimDropped), (true, false));
+    final t = await row();
+    expect((t.trimStartMs, t.trimEndMs), (10000, 150000));
+  });
+
+  test('trim: an undo after a dropped trim puts the three columns back', () async {
+    await setTrimOnRow();
+    final s = BetterVersionService(
+      db: db,
+      youtube: _Unused(),
+      reader: _LongReader(205000),
+      trash: AppTrash(supportDir: () async => support, db: db),
+      supportDir: () async => support,
+      writeTagsEnabled: () => false,
+      writeTags: (_, _) async => throw StateError('no tags'),
+      deleteOld: (_) async => const [],
+      deleteFile: (_) async => throw const FileSystemException('refused'),
+    );
+    final r = await s.replace(await candidate());
+    expect(r.cause, ReplaceCause.deleteRefused);
+    final t = await row();
+    expect((t.trimStartMs, t.trimEndMs, t.trimUpdatedAt, t.durationMs), (10000, 150000, 5, 200000));
   });
 }

@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:codecore/data/repositories/track_trim.dart';
+
 import '../../../data/db/app_database.dart';
+import '../../../services/audio/track_clip.dart' show resumeInPartMs;
 import '../../../data/repositories/home_sections.dart';
 import '../../../data/repositories/library_entries.dart' show AlbumEntry, PlaylistEntry;
 import '../../../data/repositories/radio_repository.dart';
@@ -221,7 +224,7 @@ class ResumeList extends ConsumerWidget {
         },
         progress: t == null
             ? null
-            : _fraction(t.resumePositionMs, t.durationMs),
+            : _fraction(t),
         onTap: switch (r.area) {
           ResumeArea.track || ResumeArea.podcast =>
             r.queueIndex != null ? nowTap : () => ctrl.playFromList([t!], 0),
@@ -316,20 +319,21 @@ class ResumeList extends ConsumerWidget {
     if (t.kind != kEpisodeKind) return l.homeMinutesLeft(_minutesLeft(t));
     return [
       if (t.artist != null) t.artist!,
-      l.resumeFrom(formatDuration(t.resumePositionMs ?? 0)),
+      l.resumeFrom(formatDuration(resumeInPartMs(t))),
       l.homeEpisodeLeft(_minutesLeft(t)),
     ].join(', ');
   }
 
   int _minutesLeft(Track t) {
-    final left = t.durationMs - (t.resumePositionMs ?? 0);
+    final left = (t.trimEndMs ?? t.durationMs) - (t.resumePositionMs ?? t.trimStartMs ?? 0);
     return (left / 60000).ceil().clamp(1, 1 << 30);
   }
 
-  double _fraction(int? position, int? duration) =>
-      duration == null || duration <= 0 || position == null
-      ? 0
-      : (position / duration).clamp(0.0, 1.0);
+  // The saved position is absolute in the file (D-1062): the bar runs over the played part only.
+  double _fraction(Track t) {
+    final played = playedDurationMs(t), position = t.resumePositionMs;
+    return played <= 0 || position == null ? 0 : ((position - (t.trimStartMs ?? 0)) / played).clamp(0.0, 1.0);
+  }
 }
 
 /// What one item of the ring needs: its texts, cover and tap.

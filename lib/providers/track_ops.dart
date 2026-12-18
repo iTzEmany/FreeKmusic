@@ -21,6 +21,7 @@ import 'player_streams.dart' show PlayContext;
 import 'list_shuffle_providers.dart' show libraryListKey;
 import 'settings_providers.dart';
 import 'translation_providers.dart';
+import '../data/repositories/track_trim.dart' show TrimError;
 import '../data/repositories/track_write_repository.dart';
 import '../data/repositories/lyrics_repository.dart';
 import '../data/repositories/stream_row_repository.dart';
@@ -207,6 +208,12 @@ class TrackOps {
 
   Future<void> setResumePosition(int id, int? ms) =>
       _writes.setResumePosition(id, ms);
+
+  /// Start/end of the played part (D-1062); null = saved, else why it was refused.
+  Future<TrimError?> setTrim(int id, int? start, int? end) => _writes.setTrim(id, start, end);
+
+  /// «Ripristina intero»: whole file again for [ids].
+  Future<void> clearTrim(List<int> ids) => _writes.clearTrim(ids);
 
   /// «Cronologia» wiped; returns how many plays went.
   Future<int> clearHistory() =>

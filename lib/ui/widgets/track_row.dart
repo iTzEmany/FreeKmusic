@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'dart:math' as math;
 
 
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
+import '../../services/audio/track_clip.dart' show resumeInPartMs;
 import '../../data/repositories/track_kinds.dart' show kStreamKind, TrackQueueId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
@@ -261,11 +263,12 @@ class _TrackRowState extends State<TrackRow> {
         _leading(context, cover),
         const SizedBox(width: CcDims.gap12),
         Expanded(child: titleBlock),
+        _trimMark(context),
         if (widget.variant == TrackRowVariant.album)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),
             child: Text(
-              formatDuration(t.durationMs),
+              formatDuration(playedDurationMs(t)),
               style: theme.textTheme.labelSmall?.copyWith(
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),

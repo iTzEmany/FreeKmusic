@@ -107,6 +107,18 @@ void main() {
     expect(row.msPlayed, closeTo(20000, 500), reason: '10 s + 10 s, not 110');
   });
 
+  test('a trimmed track counts as heard at half of the trimmed part, not of the file (D-1064)', () async {
+    expect(await TrackWriteRepository(db).setTrim(ids[0], 10000, 50000), isNull); // 40 s played of 200 s
+    await handler.playQueue([for (final i in ids) QueueId(i)], 0);
+    await play(0, 19);
+    await settle();
+    expect((await TrackRepository(db).getById(ids[0]))!.playCount, 0);
+    await play(20, 21); // 21 s of 40 s: past half; on the whole file it would need 100 s
+    await settle();
+    expect((await TrackRepository(db).getById(ids[0]))!.playCount, 1);
+    expect((await plays()).single.trackId, ids[0]);
+  });
+
   test('a track skipped after ten seconds leaves no row', () async {
     await handler.playQueue([for (final i in ids) QueueId(i)], 0);
     await play(0, 10);

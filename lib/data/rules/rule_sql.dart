@@ -1,4 +1,5 @@
 import '../repositories/track_kinds.dart';
+import '../repositories/track_trim.dart';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -219,7 +220,7 @@ String _number(RuleNumber e, int now, List<Variable> vars) {
     RuleField.year => 'year',
     RuleField.plays => 'play_count',
     RuleField.bitrate => 'bitrate_kbps',
-    _ => 'duration_ms', // duration: seconds in the rule, ms in the column
+    _ => playedDurationSql(), // duration: seconds in the rule, ms (trimmed, D-1064) in the column
   };
   final scale = e.field == RuleField.duration ? 1000.0 : 1.0;
   Variable v(double x) => e.field == RuleField.duration

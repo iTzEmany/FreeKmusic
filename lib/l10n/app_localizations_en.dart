@@ -10051,6 +10051,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trimSection => 'Trim';
+
+  @override
+  String get trimStart => 'Start';
+
+  @override
+  String get trimEnd => 'End';
+
+  @override
+  String trimHelp(String duration) {
+    return 'Format m:ss. Empty = no point. Played part: $duration.';
+  }
+
+  @override
+  String get trimRestoreWhole => 'Restore whole';
+
+  @override
+  String get trimErrFormat => 'Write the time as m:ss, for example 3:50';
+
+  @override
+  String get trimErrNegative => 'The time cannot be negative';
+
+  @override
+  String trimErrPastEnd(String duration) {
+    return 'Past the end of the file ($duration)';
+  }
+
+  @override
+  String get trimErrTooShort => 'Less than 5 seconds would remain';
+
+  @override
+  String get trimErrEpisode => 'Episodes cannot be trimmed';
+
+  @override
+  String get trimmedLabel => 'trimmed';
+
+  @override
+  String get listenWhole => 'Listen to whole';
+
+  @override
+  String get trimDroppedNotice => 'The file changed: the trim was removed.';
+
+  @override
   String memoryFormatTitle(String format, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

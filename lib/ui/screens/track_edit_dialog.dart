@@ -1,11 +1,18 @@
+import '../../core/app_log.dart';
 import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/text/format_utils.dart';
+import '../../core/text/trim_time.dart';
 import '../../data/db/app_database.dart';
+import '../../data/repositories/track_kinds.dart' show kEpisodeKind;
+import '../../data/repositories/track_trim.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/settings_providers.dart';
+import '../../providers/track_ops.dart';
 import '../../services/library/track_editor.dart';
 import '../../services/library/track_file_sync.dart';
 import '../../providers/tag_backup_providers.dart';
@@ -51,7 +58,17 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
     text: '${widget.track.trackNumber ?? ''}',
   );
   late final _genre = TextEditingController(text: widget.track.genre ?? '');
+  late final _start = TextEditingController(text: _trimText(widget.track.trimStartMs));
+  late final _end = TextEditingController(text: _trimText(widget.track.trimEndMs));
   bool _titleEmpty = false;
+  // What the row holds now (the widget's snapshot goes stale after «Ripristina intero»).
+  late int? _savedStart = widget.track.trimStartMs, _savedEnd = widget.track.trimEndMs;
+  String? _startError, _endError;
+
+  static String _trimText(int? ms) => ms == null ? '' : formatTrimTime(ms);
+
+  /// Episodes and not-yet-saved online songs have no trim (R-384).
+  bool get _trimmable => widget.track.kind != kEpisodeKind && widget.track.id > 0;
 
   @override
   void dispose() {
@@ -63,10 +80,64 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
       _year,
       _number,
       _genre,
+      _start,
+      _end,
     ]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Saves Inizio/Fine; false (errors shown on the fields, nothing written) when they are refused (R-383, R-384).
+  Future<bool> _saveTrim() async {
+    final l = context.l10n;
+    final t = widget.track;
+    int? parse(String text) => text.trim().isEmpty ? null : parseTrimTime(text);
+    var s = parse(_start.text), e = parse(_end.text);
+    final badS = _start.text.trim().isNotEmpty && s == null, badE = _end.text.trim().isNotEmpty && e == null;
+    if (badS || badE) {
+      setState(() {
+        _startError = badS ? l.trimErrFormat : null;
+        _endError = badE ? l.trimErrFormat : null;
+      });
+      return false;
+    }
+    // Start 0 and an end at the file's length trim nothing.
+    if (s == 0) s = null;
+    if (e != null && e == t.durationMs) e = null;
+    if (s == _savedStart && e == _savedEnd) return true;
+    final err = await ref.read(trackOpsProvider).setTrim(t.id, s, e);
+    if (err == null) {
+      _savedStart = s;
+      _savedEnd = e;
+    }
+    if (err == TrimError.notFound) AppLog.w('trim: track ${t.id} is gone'); // nothing left to trim
+    if (err == null || err == TrimError.notFound || !mounted) return true;
+    final msg = switch (err) {
+      TrimError.negative => l.trimErrNegative,
+      TrimError.pastEnd => l.trimErrPastEnd(formatDuration(t.durationMs)),
+      TrimError.tooShort => l.trimErrTooShort,
+      TrimError.episode => l.trimErrEpisode,
+      TrimError.notFound => '',
+    };
+    // The error goes on the field that causes it: a point past the end, else the end (or the start when it is alone).
+    final onStart = err == TrimError.pastEnd ? (s ?? 0) > t.durationMs : e == null;
+    setState(() {
+      _startError = onStart ? msg : null;
+      _endError = onStart ? null : msg;
+    });
+    return false;
+  }
+
+  Future<void> _restoreWhole() async {
+    await ref.read(trackOpsProvider).clearTrim([widget.track.id]);
+    _savedStart = _savedEnd = null;
+    if (!mounted) return;
+    setState(() {
+      _start.clear();
+      _end.clear();
+      _startError = _endError = null;
+    });
   }
 
   Future<void> _save() async {
@@ -74,6 +145,7 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
       setState(() => _titleEmpty = true);
       return;
     }
+    if (_trimmable && !await _saveTrim() || !mounted) return;
     final editor = ref.read(trackEditorProvider);
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
@@ -116,10 +188,12 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
     String label, {
     bool number = false,
     String? error,
+    ValueChanged<String>? onChanged,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: CcDims.gap12),
     child: TextField(
       controller: c,
+      onChanged: onChanged,
       keyboardType: number ? TextInputType.number : null,
       // 56 dp fields whose floating label clears the border (F-1418).
       decoration: InputDecoration(
@@ -131,6 +205,49 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
       ),
     ),
   );
+
+  /// Inizio/Fine (m:ss, tenths optional), the played length and «Ripristina intero».
+  List<Widget> _trimSection(AppLocalizations l) {
+    int? parse(String text) => parseTrimTime(text);
+    final s = _start.text.trim().isEmpty ? 0 : parse(_start.text);
+    final e = _end.text.trim().isEmpty ? widget.track.durationMs : parse(_end.text);
+    final played = s == null || e == null || e <= s ? null : formatDuration(e - s);
+    final hasTrim = _start.text.trim().isNotEmpty || _end.text.trim().isNotEmpty;
+    void changed(String _) => setState(() => _startError = _endError = null);
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: CcDims.gap8, bottom: CcDims.gap12),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            header: true,
+            child: Text(l.trimSection, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.cc.accent)),
+          ),
+        ),
+      ),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _field(_start, l.trimStart, error: _startError, onChanged: changed)),
+          const SizedBox(width: CcDims.gap12),
+          Expanded(child: _field(_end, l.trimEnd, error: _endError, onChanged: changed)),
+        ],
+      ),
+      if (played != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            l.trimHelp(played),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cc.textMuted),
+          ),
+        ),
+      if (hasTrim)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(onPressed: _restoreWhole, child: Text(l.trimRestoreWhole)),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -154,6 +271,7 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
           ],
         ),
         _field(_genre, l.fieldGenre),
+        if (_trimmable) ..._trimSection(l),
         if (!ref.watch(settingsProvider.select((s) => s.writeTagsToFiles)))
           Align(
             alignment: Alignment.centerLeft,

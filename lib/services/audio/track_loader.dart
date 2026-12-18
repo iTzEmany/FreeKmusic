@@ -20,6 +20,7 @@ import 'playback_failure.dart';
 import 'radio_session.dart';
 import 'resume_point.dart';
 import 'stream_loader.dart';
+import 'track_clip.dart';
 
 /// Loads the queue's current entry into the backend, in phases: choose the source, prepare the
 /// track, load the audio, start it. Knows nothing of the handler: it gets what it needs from its constructor.
@@ -227,18 +228,25 @@ class TrackLoader {
           ? plan.timingOf('track:${track.id}', 'file')
           : null,
     );
-    // A saved position past the end of the track (a stale one) is not used.
+    // The part that plays (D-1062): a whole file, a radio or a LAN entry have none. «Ascolta intero» (a flag of the
+    // queue entry, kept while it is the one loading) plays the whole file this time.
+    if (queue.fullId != plan.id) queue.fullId = null;
+    final playsClip = plan.radio == null && plan.lan == null && !plan.directUrl && queue.fullId == null;
+    final clip = playsClip ? clipOf(track) : null;
+    plan.clip = ls.clip = clip;
+    // A saved position past the end of the part that plays (a stale one) is not used.
     final startAt = plan.startAt;
+    final length = clip == null ? track.durationMs : clipLengthMs(clip, track.durationMs);
     final startOk =
         startAt != null &&
         startAt > Duration.zero &&
-        !isPastEnd(startAt, track.durationMs);
+        !isPastEnd(startAt, length);
     plan.start = startOk
         ? startAt
         : ((plan.isOnline && plan.libTrack == null) ||
                   (streamKey != null && track.kind != kEpisodeKind)
               ? null
-              : resumeStartFor(track.resumePositionMs));
+              : _resumeIn(track, clip));
     // Before the item goes out: «Caricamento…» only while waiting for the file (no awaits up to the stream branch).
     if (streamKey != null) {
       ls.waitingStream = true;
@@ -248,6 +256,14 @@ class TrackLoader {
     plan.synced = streams.syncPreparer();
     unawaited(plan.synced);
     publish(AudioProcessingState.loading);
+  }
+
+  /// The saved place (absolute, in the file's timeline) as a start in the part that plays; null when there is none or it is outside (R-390).
+  Duration? _resumeIn(Track track, Clip? clip) {
+    final saved = resumeStartFor(track.resumePositionMs);
+    if (saved == null || clip == null) return saved;
+    final start = inClip(saved, clip, track.durationMs);
+    return start > Duration.zero ? start : null;
   }
 
   /// Phase 3, load the audio into the backend from the source the plan names. False when a newer load took over.
@@ -273,7 +289,7 @@ class TrackLoader {
     } else if (plan.directUrl) {
       if (!await streams.loadDirect(track, token)) return false;
     } else {
-      await backend.load(track.path);
+      await backend.load(track.path, clip: plan.clip);
     }
     return token == ls.token;
   }
@@ -285,7 +301,7 @@ class TrackLoader {
     if (token != ls.token) return false;
     if (base != null) {
       try {
-        await backend.load(base);
+        await backend.load(base, clip: plan.clip);
         plan.baseLoaded = true;
       } on BackendException catch (e, st) {
         if (token != ls.token) return false;

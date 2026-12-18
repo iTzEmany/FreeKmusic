@@ -257,4 +257,53 @@ void main() {
     expect(File('${track.path}.restore').existsSync(), isFalse);
     expect(await trash().list(), hasLength(1));
   });
+
+  Future<AppTrashEntry> replaceAway({int newDuration = 205000, bool trimmed = true}) async {
+    if (trimmed) {
+      await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(
+        const TracksCompanion(trimStartMs: Value(10000), trimEndMs: Value(150000), trimUpdatedAt: Value(5)),
+      );
+      track = (await db.select(db.tracks).get()).single;
+    }
+    final e = await trash().put(track);
+    File(track.path).deleteSync();
+    final nu = File(p.join(music, 'Song.m4a'))..writeAsStringSync('new');
+    // what the replacement does: new file and length, the policy drops the trim
+    await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(
+      TracksCompanion(
+        path: Value(nu.path),
+        format: const Value('m4a'),
+        durationMs: Value(newDuration),
+        trimStartMs: const Value(null),
+        trimEndMs: const Value(null),
+      ),
+    );
+    return e;
+  }
+
+  test('restore gives the old file its trim back, in one write with the row', () async {
+    final e = await replaceAway();
+    expect((await trash().list()).single.meta['trimStartMs'], 10000);
+    final r = await trash().restore(e);
+    expect((r.ok, r.trimDropped), (true, false));
+    final t = (await db.select(db.tracks).get()).single;
+    expect((t.durationMs, t.trimStartMs, t.trimEndMs), (200000, 10000, 150000));
+  });
+
+  test('restore of an entry from before the trim runs the policy (+5 s on the current row drops it)', () async {
+    final e = await replaceAway(trimmed: false);
+    await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(
+      const TracksCompanion(durationMs: Value(210000), trimStartMs: Value(20000), trimEndMs: Value(100000)),
+    );
+    final meta = File(p.join(e.dir, 'meta.json'));
+    final m = jsonDecode(meta.readAsStringSync()) as Map<String, dynamic>
+      ..remove('trimStartMs')
+      ..remove('trimEndMs');
+    meta.writeAsStringSync(jsonEncode(m));
+    final old = (await trash().list()).single;
+    final r = await trash().restore(old);
+    expect((r.ok, r.trimDropped), (true, true));
+    final t = (await db.select(db.tracks).get()).single;
+    expect((t.durationMs, t.trimStartMs, t.trimEndMs), (200000, null, null));
+  });
 }

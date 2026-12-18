@@ -11,7 +11,7 @@ import 'package:codecore/data/db/chunked.dart';
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 30;
+const kSchemaVersion = 31;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
@@ -332,6 +332,13 @@ class AppDatabase extends _$AppDatabase {
         final cols = await _columns('tracks');
         if (cols.isNotEmpty && !cols.contains('exclude_from_stats')) await m.addColumn(tracks, tracks.excludeFromStats);
         if (cols.isNotEmpty && !cols.contains('exclude_from_stats_at')) await m.addColumn(tracks, tracks.excludeFromStatsAt);
+      }
+      // Additive (D-1062), repeatable: each column is checked first.
+      if (from < 31) {
+        final cols = await _columns('tracks');
+        if (cols.isNotEmpty && !cols.contains('trim_start_ms')) await m.addColumn(tracks, tracks.trimStartMs);
+        if (cols.isNotEmpty && !cols.contains('trim_end_ms')) await m.addColumn(tracks, tracks.trimEndMs);
+        if (cols.isNotEmpty && !cols.contains('trim_updated_at')) await m.addColumn(tracks, tracks.trimUpdatedAt);
       }
       // In the same transaction, so a migrated schema is never left with the old version (drift sets it again later).
       await customStatement('PRAGMA user_version = $to');

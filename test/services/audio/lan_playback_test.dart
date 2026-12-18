@@ -24,10 +24,10 @@ class _LogBackend extends FakeBackend {
   }
 
   @override
-  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}}) {
+  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}, Clip? clip}) {
     log.add('loadUri');
     if (failing.contains(uri.toString())) failedUris++;
-    return super.loadUri(uri, headers: headers);
+    return super.loadUri(uri, headers: headers, clip: clip);
   }
 }
 

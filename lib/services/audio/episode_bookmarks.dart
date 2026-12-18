@@ -17,7 +17,10 @@ class EpisodeBookmarks {
     required this.setResumePosition,
     this.onEpisodeHeard,
     this.onEpisodeResumed,
+    this.offset = _noOffset,
   });
+
+  static int _noOffset() => 0;
 
   final Track? Function() current;
   final Duration Function() position;
@@ -25,6 +28,9 @@ class EpisodeBookmarks {
   /// A seek has not landed yet: the position is not a place to keep.
   final bool Function() seeking;
   final int Function(Track) lengthOf;
+
+  /// Where [position] starts in the file (a trim's start): the place is judged on the played part, stored in the file's timeline.
+  final int Function() offset;
   final Future<void> Function(int id, int? ms) setResumePosition;
   final FutureOr<void> Function(int trackId)? onEpisodeHeard;
   final FutureOr<void> Function(int trackId)? onEpisodeResumed;
@@ -48,7 +54,8 @@ class EpisodeBookmarks {
     final length = lengthOf(t);
     final episode = t.kind == kEpisodeKind;
     if (episode && episodeHeard(position(), length)) _markHeard(t);
-    final ms = resumePointFor(position(), length, episode: episode);
+    final point = resumePointFor(position(), length, episode: episode);
+    final ms = point == null ? null : point + offset();
     if (episode && ms != null) _markResumed(t);
     if (ms == null && t.resumePositionMs == null && _saved[t.id] == null) {
       return;

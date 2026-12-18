@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -373,7 +374,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     final shuffleKey = PlaylistShuffleKey(id);
     // The mosaic follows the personal order, never the view order (D-424).
     final coverKeys = playlistCoverKeys(custom, stored.map((t) => t.coverKey));
-    final durationMs = tracks.fold<int>(0, (a, t) => a + t.durationMs);
+    final durationMs = tracks.fold<int>(0, (a, t) => a + playedDurationMs(t));
     final key = SelectionKey.playlistOf(id);
     final selection = RowSelection(
       listKey: key,

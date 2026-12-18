@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:audio_service/audio_service.dart';
 
 import '../../data/db/app_database.dart';
@@ -216,7 +217,7 @@ class MediaBrowseTree {
         title: t.title,
         artist: t.artist,
         album: t.album,
-        duration: t.durationMs > 0 ? Duration(milliseconds: t.durationMs) : null,
+        duration: playedDurationMs(t) > 0 ? Duration(milliseconds: playedDurationMs(t)) : null,
         artUri: t.coverKey == null ? null : coverUri?.call(t.coverKey!),
       );
 

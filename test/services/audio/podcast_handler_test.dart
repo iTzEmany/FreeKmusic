@@ -21,9 +21,9 @@ import 'package:codecore/data/repositories/track_write_repository.dart';
 class _SpyBackend extends FakeBackend {
   bool? playingAtLoadUri;
   @override
-  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}}) {
+  Future<void> loadUri(Uri uri, {Map<String, String> headers = const {}, Clip? clip}) {
     playingAtLoadUri = playing;
-    return super.loadUri(uri, headers: headers);
+    return super.loadUri(uri, headers: headers, clip: clip);
   }
 }
 

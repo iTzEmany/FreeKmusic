@@ -46,7 +46,7 @@ class _TrashListState extends ConsumerState<_TrashList> {
     final r = await ref.read(appTrashProvider).restore(e);
     ops.refresh(); // the row's values changed: counts, lists and this list follow
     if (mounted) setState(() => _running.remove(e.dir));
-    showMsgOn(messenger, r.ok ? l.trashRestored : l.trashRestoreFailed);
+    showMsgOn(messenger, r.ok ? (r.trimDropped ? '${l.trashRestored} ${l.trimDroppedNotice}' : l.trashRestored) : l.trashRestoreFailed);
   }
 
   @override

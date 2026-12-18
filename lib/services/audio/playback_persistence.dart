@@ -179,7 +179,7 @@ class PlaybackPersistence {
       await _store.writePlayback(SavedPlayback(
         queueIds: q.ids,
         index: q.index,
-        positionMs: onlineCurrent ? 0 : _position.inMilliseconds,
+        positionMs: onlineCurrent ? 0 : (_position - _handler.wholePlayShift).inMilliseconds.clamp(0, 1 << 40),
         volume: _volume,
         shuffle: _handler.shuffleEnabled,
         repeat: _handler.repeatMode,

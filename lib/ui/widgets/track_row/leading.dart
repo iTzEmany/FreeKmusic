@@ -19,7 +19,7 @@ extension _TrackRowLeading on _TrackRowState {
     }
     final resume = t.resumePositionMs;
     if (resume != null) {
-      parts.add(context.l10n.resumeFrom(formatDuration(resume)));
+      parts.add(context.l10n.resumeFrom(formatDuration(resumeInPartMs(t))));
     }
     if (widget.subtitleSuffix != null) parts.add(widget.subtitleSuffix!);
     return parts.join(', ');
