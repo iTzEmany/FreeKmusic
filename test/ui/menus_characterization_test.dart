@@ -257,6 +257,7 @@ const _contextMenu = [
   'Condividi',
   'Invia a un dispositivo',
   'Dettagli',
+  'Escludi dalle statistiche',
   'Mostra nella cartella',
   'Elimina dal dispositivo',
 ];
@@ -265,6 +266,7 @@ const _selectionMenu = [
   'Aggiungi in coda',
   'Aggiungi ai preferiti',
   'Aggiungi a playlist…',
+  'Escludi dalle statistiche',
   'Aggiungi etichetta…',
   'Rimuovi etichetta…',
   'Sposta in un nuovo album…',
