@@ -2,6 +2,7 @@ import '../../../core/app_log.dart';
 import '../../../core/text_utils.dart';
 import 'innertube_json.dart';
 
+final _playlistId = RegExp(r'^VL[A-Za-z0-9_-]+$');
 const _playlistType = 'MUSIC_PAGE_TYPE_PLAYLIST';
 
 /// A playlist published by a YouTube user, found by the playlists filter of
@@ -19,24 +20,29 @@ List<YtmPlaylistHit> parsePlaylistSearch(Map data) {
     return const [];
   }
   final out = <YtmPlaylistHit>[];
-  for (final item in collectRenderers(contents, 'musicResponsiveListItemRenderer')) {
+  final seen = <String>{};
+  final items = collectRenderers(contents, 'musicResponsiveListItemRenderer');
+  for (final item in items) {
     final nav = {'navigationEndpoint': item['navigationEndpoint']};
     final id = browseIdOf(nav);
-    if (pageTypeOf(nav) != _playlistType || id == null || !id.startsWith('VL') || id.length < 3) continue;
+    if (pageTypeOf(nav) != _playlistType || id == null || !_playlistId.hasMatch(id)) continue;
     final columns = [
       for (final c in item['flexColumns'] is List ? item['flexColumns'] as List : const [])
         if (c is Map && c['musicResponsiveListItemFlexColumnRenderer'] is Map)
           (c['musicResponsiveListItemFlexColumnRenderer'] as Map)['text'],
     ];
-    final title = columns.isEmpty ? '' : htmlUnescape(runsText(columns[0]));
+    final title = columns.isEmpty ? '' : htmlUnescape(runsText(columns[0])).trim();
     if (title.isEmpty) continue;
     final groups = bulletGroups(columns.length > 1 ? columns[1] : null);
+    final url = 'https://www.youtube.com/playlist?list=${id.substring(2)}';
+    if (!seen.add(url)) continue;
     out.add((
-      url: 'https://www.youtube.com/playlist?list=${id.substring(2)}',
+      url: url,
       title: title,
       author: groups.isEmpty ? '' : htmlUnescape(groupText(groups.first)),
       thumbnailUrl: pickThumbnail(item['thumbnail'], minWidth: 120),
     ));
   }
+  if (out.isEmpty && items.isNotEmpty) AppLog.w('playlist search: ${items.length} items, none a playlist (filter degraded?)');
   return out;
 }

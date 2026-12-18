@@ -64,6 +64,39 @@ void main() {
     expect(parsePlaylistSearch(broken), isEmpty);
   });
 
+  test('odd ids, non-string page types, blank titles and duplicates are skipped', () {
+    Map item(Object id, Object type, String title) => {
+          'musicResponsiveListItemRenderer': {
+            'flexColumns': [
+              {'musicResponsiveListItemFlexColumnRenderer': {'text': {'runs': [{'text': title}]}}},
+            ],
+            'navigationEndpoint': {
+              'browseEndpoint': {
+                'browseId': id,
+                'browseEndpointContextSupportedConfigs': {
+                  'browseEndpointContextMusicConfig': {'pageType': type},
+                },
+              },
+            },
+          },
+        };
+    final data = {
+      'contents': {
+        'tabbedSearchResultsRenderer': {
+          'a': [
+            item('VLPLx&list=evil', 'MUSIC_PAGE_TYPE_PLAYLIST', 'Bad id'),
+            item('VLPL1', 5, 'Number type'),
+            item('VLPL2', 'MUSIC_PAGE_TYPE_PLAYLIST', '   '),
+            item('VLPL3', 'MUSIC_PAGE_TYPE_PLAYLIST', ' Good '),
+            item('VLPL3', 'MUSIC_PAGE_TYPE_PLAYLIST', 'Same again'),
+          ],
+        },
+      },
+    };
+    final hits = parsePlaylistSearch(data);
+    expect(hits.map((h) => h.title), ['Good']);
+  });
+
   test('the catalog asks with the playlists filter and the shelf mask', () async {
     final dir = tempDir('cc_playlists_');
     final adapter = _Adapter();

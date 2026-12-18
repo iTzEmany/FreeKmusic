@@ -24,9 +24,6 @@ const _cacheLife = Duration(minutes: 10);
 const _cacheSize = 30;
 const _maxBest = 15;
 
-/// Requests of the rows: artists, albums and, in the full flavor, playlists.
-const _rowsCost = kEnableYoutube ? 3 : 2;
-
 class _Cached {
   _Cached(this.state, this.storedAt, {required this.rowsMissing});
 
@@ -50,6 +47,7 @@ class SmartSearch {
     this.cap = const Duration(milliseconds: 1500),
     this.libraryArtists,
     WindowLimiter? rowsLimiter,
+    this.playlistsRow = kEnableYoutube,
   }) : _now = now ?? DateTime.now,
        cooldown = cooldown ?? SourceCooldown(now: now),
        rowsLimiter =
@@ -62,6 +60,7 @@ class SmartSearch {
 
   /// The requests of the «Artisti», «Album» and «Playlist» rows; none left, no rows.
   final WindowLimiter rowsLimiter;
+  final bool playlistsRow; // the «Playlist» row too: full flavor only
 
   /// [libraryArtistKey] of the artists in the library, read at each search: a
   /// phrase with no artist favours their results.
@@ -291,10 +290,11 @@ class _Run {
   }
 
   /// The row requests, each one handling its own failure ([_row]).
+  int get _rowsCost => engine.playlistsRow ? 3 : 2;
   List<Future<void>> _rowCalls() => [
     _row(() => engine.catalog.searchArtists(query, hl, cancel: _token), (v) => _artists = v),
     _row(() => engine.catalog.searchAlbums(query, hl, cancel: _token), (v) => _albums = v),
-    if (kEnableYoutube)
+    if (engine.playlistsRow)
       _row(() => engine.catalog.searchPlaylists(query, hl, cancel: _token), (v) => _playlists = v),
   ];
 
@@ -547,7 +547,8 @@ class _Run {
         state.pending.length != prev.pending.length ||
         state.notices.length != prev.notices.length ||
         state.artists.length != prev.artists.length ||
-        state.albums.length != prev.albums.length;
+        state.albums.length != prev.albums.length ||
+        state.playlists.length != prev.playlists.length;
     _shown = state;
     if (changed) _emit(state);
   }
@@ -590,7 +591,7 @@ class _Run {
     final shown = _shown!;
     engine._store(
       key,
-      rowsIn ? shown : shown.copyWith(artists: const [], albums: const []),
+      rowsIn ? shown : shown.copyWith(artists: const [], albums: const [], playlists: const []),
       rowsMissing: !rowsIn,
     );
   }
