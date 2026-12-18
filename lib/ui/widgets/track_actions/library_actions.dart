@@ -213,9 +213,9 @@ List<TrackActionGroup> trackActions(
         Icons.visibility_off_outlined,
         track.excludeFromStats ? l.includeInStats : l.excludeFromStats,
         () async {
-          final value = !track.excludeFromStats;
-          final undo = await ref.read(trackOpsProvider).setExcludeFromStats([track.id], value);
-          if (outer.mounted) showUndoSnack(outer, value ? l.statsExcludedDone(1) : l.statsIncludedDone(1), undo);
+          // From the stored flag, not the Track the menu was opened with (it may be stale).
+          final r = await ref.read(trackOpsProvider).toggleExcludeFromStats(track.id);
+          if (r != null && outer.mounted) showUndoSnack(outer, r.excluded ? l.statsExcludedDone(1) : l.statsIncludedDone(1), r.undo);
         },
       ),
       if (isDesktop && track.kind != kStreamKind)

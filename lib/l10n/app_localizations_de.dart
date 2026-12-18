@@ -10047,4 +10047,15 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get statsExcludedScreenTitle => 'Aus den Statistiken ausgeschlossen';
+
+  @override
+  String get statsExcludedHelp =>
+      'Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen.';
 }

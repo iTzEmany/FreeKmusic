@@ -56,10 +56,22 @@ class TrackOps {
     );
   }
 
-  /// Leaves [ids] out of the statistics (or back in); [undo] reverts.
-  Future<Future<void> Function()> setExcludeFromStats(List<int> ids, bool value) async {
-    await _writes.setExcludeFromStats(ids, value);
-    return () => _writes.setExcludeFromStats(ids, !value);
+  /// Leaves [ids] out of the statistics (or back in). Touches only the tracks that change; [undo] puts those back.
+  Future<({int count, Future<void> Function() undo})> setExcludeFromStats(List<int> ids, bool value) async {
+    final changed = [
+      for (final t in await _repo.getByIds(ids))
+        if (t.excludeFromStats != value) t.id,
+    ];
+    await _writes.setExcludeFromStats(changed, value);
+    return (count: changed.length, undo: () => _writes.setExcludeFromStats(changed, !value));
+  }
+
+  /// Flips the exclusion of one track from its stored state; null when the row is gone.
+  Future<({bool excluded, Future<void> Function() undo})?> toggleExcludeFromStats(int id) async {
+    final fresh = await _repo.getById(id);
+    if (fresh == null) return null;
+    final r = await setExcludeFromStats([id], !fresh.excludeFromStats);
+    return (excluded: !fresh.excludeFromStats, undo: r.undo);
   }
 
   /// Flips one track from its stored state; null when the row is gone.

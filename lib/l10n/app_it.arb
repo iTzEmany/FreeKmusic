@@ -5732,5 +5732,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "statsExcludedScreenTitle": "Esclusi dalle statistiche",
+  "statsExcludedHelp": "Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.",
+  "statsExcludedEmpty": "Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche."
 }

@@ -10012,4 +10012,15 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get statsExcludedScreenTitle => 'Excluídas das estatísticas';
+
+  @override
+  String get statsExcludedHelp =>
+      'Estas faixas não contam em reproduções, mais ouvidas nem tempo total. Continuam na biblioteca e tocam como sempre.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Nenhuma faixa excluída. No menu ⋮ de uma faixa você pode excluí-la das estatísticas.';
 }

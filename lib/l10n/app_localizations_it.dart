@@ -10002,4 +10002,15 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get statsExcludedScreenTitle => 'Esclusi dalle statistiche';
+
+  @override
+  String get statsExcludedHelp =>
+      'Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.';
 }

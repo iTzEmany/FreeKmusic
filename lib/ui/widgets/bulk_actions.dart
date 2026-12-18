@@ -205,9 +205,9 @@ List<TrackActionGroup> bulkActions(
           Icons.visibility_off_outlined,
           allExcluded ? l.includeInStats : l.excludeFromStats,
           () async {
-            final undo = await ref.read(trackOpsProvider).setExcludeFromStats([for (final t in tracks) t.id], !allExcluded);
+            final r = await ref.read(trackOpsProvider).setExcludeFromStats([for (final t in tracks) t.id], !allExcluded);
             if (!outer.mounted) return;
-            showUndoSnack(outer, allExcluded ? l.statsIncludedDone(n) : l.statsExcludedDone(n), undo);
+            showUndoSnack(outer, allExcluded ? l.statsIncludedDone(r.count) : l.statsExcludedDone(r.count), r.undo);
             done();
           },
         ),

@@ -108,9 +108,16 @@ void main() {
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     expect([for (final t in rows) if (t.excludeFromStats) t.title], ['Song 1']);
     expect(find.textContaining('escluso dalle statistiche'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5)); // the snackbar covers the sheet's last rows
+    await tester.pump(const Duration(seconds: 1));
     await _openMenu(tester, 'Song 1');
     await _settle(tester);
     expect(find.text('Riammetti nelle statistiche'), findsOneWidget);
+    await tester.ensureVisible(find.text('Riammetti nelle statistiche'));
+    await tester.tap(find.text('Riammetti nelle statistiche'));
+    await _settle(tester);
+    final back = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    expect(back.where((t) => t.excludeFromStats), isEmpty);
     await h.dispose(tester);
   });
 

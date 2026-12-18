@@ -5030,5 +5030,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "statsExcludedScreenTitle": "Aus den Statistiken ausgeschlossen",
+  "statsExcludedHelp": "Diese Titel zählen nicht bei Wiedergaben, Meistgehörten und Gesamtzeit. Sie bleiben in der Bibliothek und lassen sich wie gewohnt abspielen.",
+  "statsExcludedEmpty": "Keine Titel ausgeschlossen. Im ⋮-Menü eines Titels kannst du ihn aus den Statistiken ausschließen."
 }

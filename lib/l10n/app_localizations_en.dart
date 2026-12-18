@@ -9966,4 +9966,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get statsExcludedScreenTitle => 'Excluded from statistics';
+
+  @override
+  String get statsExcludedHelp =>
+      'These tracks do not count in listens, most played or total time. They stay in the library and play as usual.';
+
+  @override
+  String get statsExcludedEmpty =>
+      'No tracks excluded. From a track\'s ⋮ menu you can exclude it from statistics.';
 }

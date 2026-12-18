@@ -5030,5 +5030,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "statsExcludedScreenTitle": "Excluidas de las estadísticas",
+  "statsExcludedHelp": "Estas canciones no cuentan en reproducciones, más escuchadas ni tiempo total. Siguen en la biblioteca y se reproducen como siempre.",
+  "statsExcludedEmpty": "Ninguna canción excluida. Desde el menú ⋮ de una canción puedes excluirla de las estadísticas."
 }

@@ -15381,6 +15381,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{n, plural, one{1 brano escluso o riammesso nelle statistiche} other{{n} brani esclusi o riammessi nelle statistiche}}'**
   String syncExcluded(int n);
+
+  /// No description provided for @statsExcludedScreenTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esclusi dalle statistiche'**
+  String get statsExcludedScreenTitle;
+
+  /// No description provided for @statsExcludedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Questi brani non contano in ascolti, più ascoltati e tempo totale. Restano nella libreria e si possono ascoltare come sempre.'**
+  String get statsExcludedHelp;
+
+  /// No description provided for @statsExcludedEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano escluso. Dal menu ⋮ di un brano puoi escluderlo dalle statistiche.'**
+  String get statsExcludedEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -176,6 +176,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                         data: (s) => const SizedBox.shrink(),
                       ),
               ),
+              Padding(padding: EdgeInsets.zero.withDock(context), child: const StatsExcludedEntry()),
             ],
           ),
       ),
@@ -295,7 +296,6 @@ class _Body extends StatelessWidget {
               : rankings;
         })(),
         const SizedBox(height: CcDims.gap24),
-        const StatsExcludedSection(),
       ],
     );
   }
