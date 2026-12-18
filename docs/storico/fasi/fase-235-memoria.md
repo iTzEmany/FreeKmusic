@@ -7,7 +7,7 @@ In Memoria: cartelle con la sola icona «Apri» in uno slot fisso, «Svuota» co
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1508, F-1509, F-1510, F-1511). Closes F-1508, F-1509, F-1510, F-1511.
 Decisioni: «Ingressi al Controllo libreria (giro-dicembre)», «Brani per formato (giro-dicembre)», «Mockup approvati (giro-dicembre)» («Svuota» testo compatto a filo destro), D-861 (Controllo libreria), D-889 (Strumenti e Statistiche in Memoria), D-873.
 Codice: `lib/ui/screens/memory/memory_screen.dart:207-262, 455-480`, `memory_widgets.dart:9-130` (`WeightRow`), `memory_app_data.dart:62-76` (`_cacheRow`), `memory/never_played_screen.dart` (modello), `memory_queries.dart:143-153` (`watchNeverPlayed`, `byFormat`), `providers/selection_providers.dart:100` (`SelectionKey`), `settings/cleanup_tiles.dart:21`, `settings_pages/library_page.dart:65`, `cleanup/hidden_tracks_screen.dart:82`, `library_island.dart:391`, `library_check_providers.dart:53, 71`, `library_check_screen.dart:22-53`. Area: `../architettura/libreria-e-dati.md`, `ui-e-design.md`.
-Specifica visiva: `docs/mockups/giro-dicembre/memoria.html`.
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/memoria.html`.
 Rete: 230.5 (`memory_screen_test.dart`, `memory_layout_test.dart`).
 
 ## Task

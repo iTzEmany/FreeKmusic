@@ -35,6 +35,7 @@ Map<String, Handler> hubSecureRoutes({
         exportPlays: () async => read(settingsProvider).recordHistory ? sync.plays() : const [],
         exportTags: sync.tags,
         exportExcluded: sync.excluded,
+        exportTrims: sync.trims,
         exportTexts: sync.texts,
         isTrusted: (fp) => trusted().byFingerprint(fp) != null,
         isMine: (fp) => trusted().byFingerprint(fp)?.mine ?? false,

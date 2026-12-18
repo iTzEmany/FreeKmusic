@@ -10190,9 +10190,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trimErrEpisode => 'Los episodios no se recortan';
 
   @override
-  String get trimErrNotFound => 'La pista cambió o ya no existe: no se guardó';
-
-  @override
   String get trimmedLabel => 'recortado';
 
   @override
@@ -10217,6 +10214,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Ninguna canción en este formato';
+
+  @override
+  String get trimErrNotFound => 'La pista cambió o ya no existe: no se guardó';
 
   @override
   String get trimMenuEntry => 'Recortar inicio/fin';
@@ -10288,5 +10288,16 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 omitida',
     );
     return '$_temp0, $_temp1';
+  }
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n recortes de canciones',
+      one: '1 recorte de canción',
+    );
+    return '$_temp0';
   }
 }

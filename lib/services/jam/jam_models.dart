@@ -1,3 +1,5 @@
+import '../audio/audio_backend.dart' show Clip;
+
 const maxJamItems = 200;
 
 /// Places the automatic fill (feeder, host seed) leaves free for hand-made adds (D-264).
@@ -35,6 +37,8 @@ class JamItem {
     this.inherited = false,
     this.suggested = false,
     this.partKey,
+    this.trimStartMs,
+    this.trimEndMs,
   });
 
   /// Assigned by the host; unique within a session.
@@ -66,6 +70,14 @@ class JamItem {
   /// sender's part. At most 64 characters.
   final String? partKey;
 
+  /// The part of the file that plays (R-398), in file milliseconds; null = from the start / to the end.
+  /// [durationMs] of a trimmed item is the length of that part, so every device shows the same timeline.
+  final int? trimStartMs, trimEndMs;
+
+  Clip? get clip => trimStartMs == null && trimEndMs == null
+      ? null
+      : Clip(startMs: trimStartMs ?? 0, endMs: trimEndMs);
+
   /// A YouTube track any output can download again by its video id.
   bool get selfFetchable => videoId != null && ref?.startsWith('yt:youtube:') == true;
 
@@ -84,6 +96,8 @@ class JamItem {
         inherited: inherited ?? this.inherited,
         suggested: suggested,
         partKey: partKey,
+        trimStartMs: trimStartMs,
+        trimEndMs: trimEndMs,
       );
 
   Map<String, Object?> toJson() => {
@@ -101,6 +115,8 @@ class JamItem {
         if (inherited) 'inh': true,
         if (suggested) 'sug': true,
         if (partKey != null) 'pk': partKey,
+        if (trimStartMs != null) 'trimStartMs': trimStartMs,
+        if (trimEndMs != null) 'trimEndMs': trimEndMs,
       };
 
   // A guest's ref/vid become a cache key and a yt-dlp URL: only plain ids pass.
@@ -121,6 +137,12 @@ class JamItem {
     String? opt(Object? v) =>
         v is String && v.isNotEmpty && v.length <= maxJamText ? v : null;
     final dur = j['dur'], size = j['size'];
+    // Tolerant: anything but a sane pair of ints means the whole track, never an error.
+    var ts = j['trimStartMs'], te = j['trimEndMs'];
+    const day = 24 * 3600 * 1000; // a point past a day is garbage (a guest's value must not overflow the player)
+    ts = ts is int && ts >= 0 && ts <= day ? ts : null;
+    te = te is int && te > 0 && te <= day ? te : null;
+    if (ts != null && te != null && te <= ts) ts = te = null;
     return JamItem(
       id: id,
       ownerDeviceId: owner,
@@ -138,6 +160,8 @@ class JamItem {
       partKey: opt(j['pk']) != null && (j['pk'] as String).length <= 64
           ? j['pk'] as String
           : null,
+      trimStartMs: ts as int?,
+      trimEndMs: te as int?,
     );
   }
 }

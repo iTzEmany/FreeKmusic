@@ -437,12 +437,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$folders pastas',
       one: '1 pasta',
+      zero: '0 pasta',
     );
     String _temp1 = intl.Intl.pluralLogic(
       tracks,
       locale: localeName,
       other: '$tracks faixas',
       one: '1 faixa',
+      zero: '0 faixa',
     );
     return '$_temp0, $_temp1';
   }
@@ -10170,9 +10172,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trimErrEpisode => 'Episódios não podem ser cortados';
 
   @override
-  String get trimErrNotFound => 'A faixa mudou ou não existe mais: não salvo';
-
-  @override
   String get trimmedLabel => 'cortado';
 
   @override
@@ -10197,6 +10196,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Nenhuma faixa neste formato';
+
+  @override
+  String get trimErrNotFound => 'A faixa mudou ou não existe mais: não salvo';
 
   @override
   String get trimMenuEntry => 'Cortar início/fim';
@@ -10270,5 +10272,16 @@ class AppLocalizationsPt extends AppLocalizations {
       zero: '0 ignoradas',
     );
     return '$_temp0, $_temp1';
+  }
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cortes de faixas',
+      one: '1 corte de faixa',
+    );
+    return '$_temp0';
   }
 }

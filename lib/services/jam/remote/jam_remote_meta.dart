@@ -26,7 +26,8 @@ class JamRemoteMeta {
       title: item.title,
       artist: item.artist,
       album: item.album,
-      durationMs: item.durationMs,
+      // The item's length is the played part's: a lookup by it would miss the song, so a trimmed item has none.
+      durationMs: item.trimStartMs != null || item.trimEndMs != null ? 0 : item.durationMs,
       format: item.ext,
     );
     Future<T?> part<T>(Future<T> Function() f) async {

@@ -5414,7 +5414,6 @@
   },
   "trimErrTooShort": "Quedarían menos de 5 segundos",
   "trimErrEpisode": "Los episodios no se recortan",
-  "trimErrNotFound": "La pista cambió o ya no existe: no se guardó",
   "trimmedLabel": "recortado",
   "listenWhole": "Escuchar completo",
   "trimDroppedNotice": "El archivo cambió: se quitó el recorte.",
@@ -5431,6 +5430,7 @@
   },
   "memoryFormatUnknown": "Formato desconocido",
   "memoryFormatEmpty": "Ninguna canción en este formato",
+  "trimErrNotFound": "La pista cambió o ya no existe: no se guardó",
   "trimMenuEntry": "Recortar inicio/fin",
   "trimSheetSubtitle": "{title}, archivo completo {duration}",
   "@trimSheetSubtitle": {
@@ -5478,6 +5478,14 @@
         "type": "int"
       },
       "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTrims": "{n, plural, one{1 recorte de canción} other{{n} recortes de canciones}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
         "type": "int"
       }
     }

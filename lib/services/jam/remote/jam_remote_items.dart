@@ -56,6 +56,7 @@ class JamRemoteItems {
       return null;
     }
     if (vid == null || !_vidRe.hasMatch(vid)) return null;
+    // No trim points: a remote guest's points are those of a local file, not of the video (documented limit).
     return jamYtItem(
       ownId: ownId,
       vid: vid,

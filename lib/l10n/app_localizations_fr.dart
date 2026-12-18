@@ -440,12 +440,14 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$folders dossiers',
       one: '1 dossier',
+      zero: '0 dossier',
     );
     String _temp1 = intl.Intl.pluralLogic(
       tracks,
       locale: localeName,
       other: '$tracks titres',
       one: '1 titre',
+      zero: '0 titre',
     );
     return '$_temp0, $_temp1';
   }
@@ -10231,10 +10233,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trimErrEpisode => 'Les épisodes ne se découpent pas';
 
   @override
-  String get trimErrNotFound =>
-      'Le titre a changé ou n’existe plus : non enregistré';
-
-  @override
   String get trimmedLabel => 'découpé';
 
   @override
@@ -10260,6 +10258,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Aucun titre dans ce format';
+
+  @override
+  String get trimErrNotFound =>
+      'Le titre a changé ou n’existe plus : non enregistré';
 
   @override
   String get trimMenuEntry => 'Couper début/fin';
@@ -10333,5 +10335,16 @@ class AppLocalizationsFr extends AppLocalizations {
       zero: '0 ignoré',
     );
     return '$_temp0, $_temp1';
+  }
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n découpes de titres',
+      one: '1 découpe de titre',
+    );
+    return '$_temp0';
   }
 }

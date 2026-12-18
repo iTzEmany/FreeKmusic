@@ -10161,10 +10161,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trimErrEpisode => 'Gli episodi non si tagliano';
 
   @override
-  String get trimErrNotFound =>
-      'Il brano è cambiato o non esiste più: non salvato';
-
-  @override
   String get trimmedLabel => 'tagliato';
 
   @override
@@ -10190,6 +10186,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Nessun brano in questo formato';
+
+  @override
+  String get trimErrNotFound =>
+      'Il brano è cambiato o non esiste più: non salvato';
 
   @override
   String get trimMenuEntry => 'Taglia inizio/fine';
@@ -10261,5 +10261,16 @@ class AppLocalizationsIt extends AppLocalizations {
       one: '1 saltato',
     );
     return '$_temp0, $_temp1';
+  }
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tagli di brani',
+      one: '1 taglio di un brano',
+    );
+    return '$_temp0';
   }
 }

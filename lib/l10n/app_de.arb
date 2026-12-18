@@ -5414,7 +5414,6 @@
   },
   "trimErrTooShort": "Es blieben weniger als 5 Sekunden",
   "trimErrEpisode": "Episoden lassen sich nicht kürzen",
-  "trimErrNotFound": "Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert",
   "trimmedLabel": "gekürzt",
   "listenWhole": "Ganz anhören",
   "trimDroppedNotice": "Die Datei hat sich geändert: Die Kürzung wurde entfernt.",
@@ -5431,6 +5430,7 @@
   },
   "memoryFormatUnknown": "Unbekanntes Format",
   "memoryFormatEmpty": "Keine Titel in diesem Format",
+  "trimErrNotFound": "Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert",
   "trimMenuEntry": "Anfang/Ende kürzen",
   "trimSheetSubtitle": "{title}, ganze Datei {duration}",
   "@trimSheetSubtitle": {
@@ -5478,6 +5478,14 @@
         "type": "int"
       },
       "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTrims": "{n, plural, one{1 Titel-Kürzung} other{{n} Titel-Kürzungen}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
         "type": "int"
       }
     }

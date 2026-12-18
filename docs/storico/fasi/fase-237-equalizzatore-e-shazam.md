@@ -7,7 +7,7 @@ L'equalizzatore ha circa 10 preset per genere accanto al personalizzato, in una 
 Piano: `../refactor/giro-dicembre/analisi.md` (F-1520, F-1521, F-1523). Closes F-1520, F-1521, F-1523.
 Decisioni: «Equalizzatore (giro-dicembre)», «Nota «Da Shazam» (giro-dicembre)» (testo e conferma di D-515), FE-049 (preset per uscita).
 Codice: `lib/core/audio/audio_prefs.dart:7` (`EqPreset`), `lib/services/audio/equalizer.dart:15, ~25-36` (`_curves`, `presetGains`), `just_audio_backend.dart:19-31, 236`, `settings_reader.dart:34` (`eqPresetPrefix`), `equalizer_screen.dart:30-112`, `piattaforme.md:144`; `shazam_providers.dart:16, 49-110` (uuid in `shazamPlaylistUuid`), `playlist_detail_screen.dart` (intestazione; stato vuoto :267-275 non adatto). Area: `../architettura/riproduzione.md`, `ui-e-design.md`.
-Specifica visiva: `docs/mockups/giro-dicembre/liste.html` (g equalizzatore, nota Shazam).
+Specifica visiva: `docs/storico/refactor/giro-dicembre/mockup/liste.html` (g equalizzatore, nota Shazam).
 Rete: 230.7 (preset salvato per nome; nomi attuali e ripiego su `flat`).
 **Attenzione**: i nomi dei valori di `EqPreset` sono permanenti (si salvano per nome): scegliere bene prima di scrivere il codice.
 

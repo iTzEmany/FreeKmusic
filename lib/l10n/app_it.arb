@@ -6469,7 +6469,6 @@
   },
   "trimErrTooShort": "Restano meno di 5 secondi",
   "trimErrEpisode": "Gli episodi non si tagliano",
-  "trimErrNotFound": "Il brano è cambiato o non esiste più: non salvato",
   "trimmedLabel": "tagliato",
   "listenWhole": "Ascolta intero",
   "trimDroppedNotice": "Il file è cambiato: il taglio è stato rimosso.",
@@ -6486,6 +6485,7 @@
   },
   "memoryFormatUnknown": "Formato sconosciuto",
   "memoryFormatEmpty": "Nessun brano in questo formato",
+  "trimErrNotFound": "Il brano è cambiato o non esiste più: non salvato",
   "trimMenuEntry": "Taglia inizio/fine",
   "trimSheetSubtitle": "{title}, file intero {duration}",
   "@trimSheetSubtitle": {
@@ -6533,6 +6533,14 @@
         "type": "int"
       },
       "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTrims": "{n, plural, one{1 taglio di un brano} other{{n} tagli di brani}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
         "type": "int"
       }
     }

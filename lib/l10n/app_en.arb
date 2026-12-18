@@ -5417,7 +5417,6 @@
   },
   "trimErrTooShort": "Less than 5 seconds would remain",
   "trimErrEpisode": "Episodes cannot be trimmed",
-  "trimErrNotFound": "The track changed or no longer exists: not saved",
   "trimmedLabel": "trimmed",
   "listenWhole": "Listen to whole",
   "trimDroppedNotice": "The file changed: the trim was removed.",
@@ -5434,6 +5433,7 @@
   },
   "memoryFormatUnknown": "Unknown format",
   "memoryFormatEmpty": "No tracks in this format",
+  "trimErrNotFound": "The track changed or no longer exists: not saved",
   "trimMenuEntry": "Trim start/end",
   "trimSheetSubtitle": "{title}, whole file {duration}",
   "@trimSheetSubtitle": {
@@ -5481,6 +5481,14 @@
         "type": "int"
       },
       "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTrims": "{n, plural, one{1 track trim} other{{n} track trims}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
         "type": "int"
       }
     }

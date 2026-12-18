@@ -10204,10 +10204,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trimErrEpisode => 'Episoden lassen sich nicht kürzen';
 
   @override
-  String get trimErrNotFound =>
-      'Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert';
-
-  @override
   String get trimmedLabel => 'gekürzt';
 
   @override
@@ -10233,6 +10229,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'Keine Titel in diesem Format';
+
+  @override
+  String get trimErrNotFound =>
+      'Der Titel wurde geändert oder existiert nicht mehr: nicht gespeichert';
 
   @override
   String get trimMenuEntry => 'Anfang/Ende kürzen';
@@ -10304,5 +10304,16 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 übersprungen',
     );
     return '$_temp0, $_temp1';
+  }
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Titel-Kürzungen',
+      one: '1 Titel-Kürzung',
+    );
+    return '$_temp0';
   }
 }

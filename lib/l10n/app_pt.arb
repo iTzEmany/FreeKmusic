@@ -184,7 +184,7 @@
   "settingsPageNetwork": "Rede e dispositivos",
   "settingsPageBackup": "Cópia de segurança",
   "settingsPageAdvanced": "Avançado e informações",
-  "summaryLibrary": "{folders, plural, =1{1 pasta} other{{folders} pastas}}, {tracks, plural, =1{1 faixa} other{{tracks} faixas}}",
+  "summaryLibrary": "{folders, plural, =0{0 pasta} one{1 pasta} other{{folders} pastas}}, {tracks, plural, =0{0 faixa} one{1 faixa} other{{tracks} faixas}}",
   "summaryTrusted": "{count, plural, =1{1 dispositivo de confiança} other{{count} dispositivos de confiança}}",
   "summaryNormalizeOn": "normalização ativada",
   "summaryBackup": "Exportar e restaurar a biblioteca",
@@ -5624,7 +5624,6 @@
   },
   "trimErrTooShort": "Restariam menos de 5 segundos",
   "trimErrEpisode": "Episódios não podem ser cortados",
-  "trimErrNotFound": "A faixa mudou ou não existe mais: não salvo",
   "trimmedLabel": "cortado",
   "listenWhole": "Ouvir inteiro",
   "trimDroppedNotice": "O arquivo mudou: o corte foi removido.",
@@ -5641,6 +5640,7 @@
   },
   "memoryFormatUnknown": "Formato desconhecido",
   "memoryFormatEmpty": "Nenhuma faixa neste formato",
+  "trimErrNotFound": "A faixa mudou ou não existe mais: não salvo",
   "trimMenuEntry": "Cortar início/fim",
   "trimSheetSubtitle": "{title}, arquivo inteiro {duration}",
   "@trimSheetSubtitle": {
@@ -5688,6 +5688,14 @@
         "type": "int"
       },
       "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTrims": "{n, plural, one{1 corte de faixa} other{{n} cortes de faixas}}",
+  "@syncTrims": {
+    "placeholders": {
+      "n": {
         "type": "int"
       }
     }

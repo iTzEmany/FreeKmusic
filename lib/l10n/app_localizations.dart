@@ -15621,12 +15621,6 @@ abstract class AppLocalizations {
   /// **'Gli episodi non si tagliano'**
   String get trimErrEpisode;
 
-  /// No description provided for @trimErrNotFound.
-  ///
-  /// In it, this message translates to:
-  /// **'Il brano è cambiato o non esiste più: non salvato'**
-  String get trimErrNotFound;
-
   /// No description provided for @trimmedLabel.
   ///
   /// In it, this message translates to:
@@ -15662,6 +15656,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun brano in questo formato'**
   String get memoryFormatEmpty;
+
+  /// No description provided for @trimErrNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brano è cambiato o non esiste più: non salvato'**
+  String get trimErrNotFound;
 
   /// No description provided for @trimMenuEntry.
   ///
@@ -15764,6 +15764,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{trimmed, plural, one{1 tagliato} other{{trimmed} tagliati}}, {skipped, plural, one{1 saltato} other{{skipped} saltati}}'**
   String bulkTrimResult(int trimmed, int skipped);
+
+  /// No description provided for @syncTrims.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 taglio di un brano} other{{n} tagli di brani}}'**
+  String syncTrims(int n);
 }
 
 class _AppLocalizationsDelegate

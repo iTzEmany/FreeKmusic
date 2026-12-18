@@ -1,12 +1,12 @@
 import '../../core/app_log.dart';
-import '../../core/clock.dart';
 import '../../core/share/track_ref.dart';
-import '../db/tables.dart' show kTombstoneMaxFuture;
 import '../repositories/favorite_collections_repository.dart'
     show favoriteAlbumKey;
 import '../../core/online/credits.dart';
 
 export '../../core/share/track_ref.dart' show TrackRef, kMaxKeyLength;
+import 'track_trim_data.dart';
+export 'track_trim_data.dart';
 
 /// A backup restore never fails for one bad entry: a malformed ref is skipped and logged (no length caps: the
 /// app wrote the backup from uncapped tags).
@@ -98,6 +98,7 @@ class TrackUserData {
     this.coverKey,
     this.excludeFromStats = false,
     this.excludeFromStatsAt,
+    this.trim,
   });
 
   final TrackRef ref;
@@ -138,6 +139,9 @@ class TrackUserData {
   final bool excludeFromStats;
   final int? excludeFromStatsAt;
 
+  /// The trim (v31), or its removal when both points are null; absent in older backups = nothing to say.
+  final TrackTrimData? trim;
+
   Map<String, Object?> toJson() => _nonNull({
         'ref': ref.toJson(),
         'favorite': favorite ? true : null,
@@ -160,6 +164,7 @@ class TrackUserData {
         'coverKey': coverKey,
         'excludeFromStats': excludeFromStats ? true : null,
         'excludeFromStatsAt': excludeFromStatsAt,
+        'trim': trim?.toJson(),
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
@@ -184,6 +189,7 @@ class TrackUserData {
         coverKey: j['coverKey'] is String ? j['coverKey'] as String : null,
         excludeFromStats: j['excludeFromStats'] == true,
         excludeFromStatsAt: sanePastDate(j['excludeFromStatsAt']),
+        trim: TrackTrimData.tryParse(j['trim']),
       );
 }
 
@@ -456,13 +462,6 @@ class ArtistImageData {
       : null;
 }
 
-/// A date from outside (epoch ms) as an int; null when it is not a finite number, is <= 0 or is more than
-/// [kTombstoneMaxFuture] ahead (a wrong clock must not win every comparison).
-int? sanePastDate(Object? v) {
-  final at = _finiteInt(v);
-  return at == null || at <= 0 || at > nowMs() + kTombstoneMaxFuture.inMilliseconds ? null : at;
-}
-
 /// A favourite album (`kind` 'album', [key] = album key) or playlist ('playlist', [key] = playlist uuid).
 class FavoriteCollectionData {
   const FavoriteCollectionData({required this.kind, required this.key, this.addedAt});
@@ -490,9 +489,6 @@ class FavoriteCollectionData {
           );
   }
 }
-
-/// A JSON number as int; anything else (wrong type, NaN, infinity) is null.
-int? _finiteInt(Object? v) => v is num && v.isFinite ? v.toInt() : null;
 
 class UserData {
   const UserData({

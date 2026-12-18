@@ -284,6 +284,29 @@ void main() {
     expect(store.readJamAside()!.queue.positionMs, 0);
   });
 
+  test('a position past the end of the trimmed part is not saved (R-390)', () async {
+    await (db.update(db.tracks)..where((t) => t.id.equals(ids[0])))
+        .write(const TracksCompanion(trimStartMs: Value(10000), trimEndMs: Value(70000)));
+    await handler.restore([QueueId(ids[0])], 0, const Duration(seconds: 30));
+    backend.posC.add(const Duration(seconds: 65)); // inside the file's length, past the 60 s part
+    backend.stateC.add(BackendState.paused);
+    await pumpEventQueue();
+    await c.read(jamProvider.notifier).debugBegin(JamRole.guest, jamState);
+    expect(store.readPlayback().positionMs, 0);
+  });
+
+  test('«Ascolta intero» of a trimmed track: the position is judged in the part\'s time (R-390)', () async {
+    await (db.update(db.tracks)..where((t) => t.id.equals(ids[0])))
+        .write(const TracksCompanion(trimStartMs: Value(10000), trimEndMs: Value(70000)));
+    await handler.restore([QueueId(ids[0])], 0, Duration.zero);
+    await handler.skipToQueueItemFull(0);
+    backend.posC.add(const Duration(seconds: 65)); // file time: 55 s into the 60 s part
+    backend.stateC.add(BackendState.paused);
+    await pumpEventQueue();
+    await c.read(jamProvider.notifier).debugBegin(JamRole.guest, jamState);
+    expect(store.readPlayback().positionMs, 55000);
+  });
+
   test('a position past the end of the track is not restored', () async {
     await handler.restore([QueueId(ids[0])], 0, const Duration(minutes: 4, seconds: 7));
     expect(backend.seeks.where((d) => d > const Duration(milliseconds: 190000)), isEmpty);

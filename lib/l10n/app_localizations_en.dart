@@ -10123,10 +10123,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trimErrEpisode => 'Episodes cannot be trimmed';
 
   @override
-  String get trimErrNotFound =>
-      'The track changed or no longer exists: not saved';
-
-  @override
   String get trimmedLabel => 'trimmed';
 
   @override
@@ -10151,6 +10147,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryFormatEmpty => 'No tracks in this format';
+
+  @override
+  String get trimErrNotFound =>
+      'The track changed or no longer exists: not saved';
 
   @override
   String get trimMenuEntry => 'Trim start/end';
@@ -10222,5 +10222,16 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 skipped',
     );
     return '$_temp0, $_temp1';
+  }
+
+  @override
+  String syncTrims(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n track trims',
+      one: '1 track trim',
+    );
+    return '$_temp0';
   }
 }

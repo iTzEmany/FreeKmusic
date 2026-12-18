@@ -28,7 +28,7 @@ Future<void> syncFlow(BuildContext context, WidgetRef ref, TrustedDevice device)
       showMsg(context, l.syncAsked(asked));
     } else if (device.mine) {
       final c = plan.collections;
-      showMsg(context, l.syncDone(written + c.additions + c.deletes.length + choice.settings.length));
+      showMsg(context, l.syncDone(written + c.additions + c.tables.trims.length + c.deletes.length + choice.settings.length));
     } else {
       showMsg(context, l.syncApplied(written));
     }
