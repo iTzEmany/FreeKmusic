@@ -30,4 +30,10 @@ void main() {
     expect(read.recentLibrarySearches, ['a', 'b']);
     expect(read.recentSearches, isEmpty);
   });
+
+  test('a history longer than 10 (hand-edited, restored) reads as 10', () async {
+    final written = await storedBy(AppSettings(recentLibrarySearches: [for (var i = 0; i < 14; i++) 'q$i']));
+    SharedPreferences.setMockInitialValues({for (final e in written.entries) e.key: e.value!});
+    expect((await SettingsStore.open()).readSettings().recentLibrarySearches, [for (var i = 0; i < 10; i++) 'q$i']);
+  });
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,32 +20,6 @@ void rememberLibrarySearch(WidgetRef ref, String q) {
   );
 }
 
-/// Calls [onTapped] when a tap (not a scroll) ends on a result.
-class TappedResults extends StatefulWidget {
-  const TappedResults({super.key, required this.onTapped, required this.child});
-
-  final VoidCallback onTapped;
-  final Widget child;
-
-  @override
-  State<TappedResults> createState() => _TappedResultsState();
-}
-
-class _TappedResultsState extends State<TappedResults> {
-  Offset? _down;
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (e) => _down = e.position,
-    onPointerUp: (e) {
-      final d = _down;
-      _down = null;
-      if (d != null && (e.position - d).distance < kTouchSlop) widget.onTapped();
-    },
-    child: widget.child,
-  );
-}
-
 /// The Library's own history, shown while the search field is empty.
 class LibraryRecentSearches extends ConsumerWidget {
   const LibraryRecentSearches({super.key, required this.onPick});
@@ -55,7 +28,7 @@ class LibraryRecentSearches extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recents = ref.watch(settingsProvider.select((s) => s.recentLibrarySearches));
+    final recents = ref.watch(settingsProvider.select((s) => s.recentLibrarySearches.take(10).toList()));
     if (recents.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
     return ListView(

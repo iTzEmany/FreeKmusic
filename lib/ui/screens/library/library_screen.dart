@@ -96,9 +96,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                 rememberLibrarySearch(ref, q);
                               },
                             )
-                          : TappedResults(
-                              onTapped: () => rememberLibrarySearch(ref, text),
-                              child: LibraryResults(
+                          : LibraryResults(
+                              onOpened: () => rememberLibrarySearch(ref, text),
                               text: text,
                               kind: _kind,
                               onOnline: () {
@@ -108,7 +107,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                 _setSearching(false);
                                 ShellNav.showSearch(context, ref);
                               },
-                            ),
                             );
 
   /// Back and Esc first leave a selection made in the results.
