@@ -1,6 +1,6 @@
 # Inventario delle funzioni
 
-Commit: 663b9780
+Commit: 61faf626
 Data: 2026-12-18
 
 Come aggiornarlo: `git diff --stat <commit sopra>..HEAD -- lib android linux windows` e per ogni schermata, chiave di `settings_store.dart` o job nuovo/tolto aggiungere/togliere la riga; gli ID FE-NN non si riusano mai (FE-235, tolta: era un doppione di FE-084) (una funzione tolta resta come «rimossa in <commit>»); poi riscrivere Commit e Data.
@@ -283,6 +283,16 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-203 | Trasloco da un altro dispositivo | `lib/ui/screens/move/move_screens.dart:166 (MoveRolesScreen)` | Sposta libreria e file fra due dispositivi | D-799 · 179 02f34e75 2026-12-03 | moveOfferSeen |
 | FE-204 | Trasloco: invio e ricezione | `lib/ui/screens/move/move_screens.dart:185 (MoveSendScreen)` | Invia (MoveSendScreen) o ricevi (MoveReceiveScreen) con avanzamento, riepilogo, ripresa | D-801 · 179 02f34e75 2026-12-03 |  |
 | FE-205 | Offerta di trasloco al primo avvio | `lib/ui/screens/move/move_screens.dart:129 (MoveOfferScreen)` | «Vieni da un altro dispositivo?» una volta | D-799 · 179 02f34e75 2026-12-03 | moveOfferSeen |
+
+## Taglio inizio e fine
+
+| ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
+|---|---|---|---|---|---|
+| FE-291 | Riproduzione col taglio e «Ascolta intero» | `lib/services/audio/trim_fade.dart:13 (TrimFade)` | Suona solo la parte fra inizio e fine (anche in streaming, nel passaggio senza pause e nella dissolvenza incrociata), con dissolvenza di 0,5 s ai punti; durata tagliata in liste, barra e notifica; «Ascolta intero» suona il file completo una sola volta | D-1062 · 240 #377 2026-12-18 |  |
+| FE-292 | Campi Inizio e Fine in «Modifica brano» | `lib/ui/screens/track_edit_dialog.dart` | Due campi m:ss (decimi facoltativi, vuoto = nessun punto) con limiti (almeno 5 s di parte suonata) e tasto che apre l'editor; il file e i suoi tag non cambiano | D-1062 · 240 #377 2026-12-18 |  |
+| FE-293 | Editor «Taglia inizio/fine» | `lib/ui/widgets/trim_sheet.dart:23 (showTrimSheet)` | Foglio con barra e due maniglie (tastiera e TalkBack ±1 s), «Ascolta dall'inizio» e «Ascolta la fine» di 5 s su un lettore separato, «Ripristina intero»; sta sopra la barra di navigazione di sistema | D-1062 · 241 #380 2026-12-18 |  |
+| FE-294 | Taglio in blocco | `lib/ui/widgets/bulk_trim_dialog.dart:8 (showBulkTrimDialog)` | Selezione multipla: «Salta inizio/fine…» (primi N s e ultimi M s) e «Togli taglio»; i brani che resterebbero sotto i 5 s e gli episodi si saltano e il messaggio finale conta tagliati e saltati | D-1062 · 241 #380 2026-12-18 |  |
+| FE-295 | Taglio in backup, sincronizzazione e Jam | `lib/data/backup/track_trim_data.dart:7 (TrackTrimData)` | Il taglio viaggia nel backup (schema 31), nella sync fra dispositivi (vince il più recente; non per i brani in streaming) e nella Jam (campi opzionali; i tagli degli ospiti remoti si scartano) | D-1062 · 242 #379 2026-12-18 |  |
 
 ## Tag e pulizia
 
