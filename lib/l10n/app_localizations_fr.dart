@@ -10147,7 +10147,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String smartPreviewMatches(String cards) {
-    return 'Correspond à : $cards';
+    return 'Correspond à : $cards';
   }
 
   @override
