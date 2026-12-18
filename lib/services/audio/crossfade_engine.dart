@@ -8,9 +8,7 @@ import 'audio_backend.dart';
 import 'equalizer.dart';
 import 'trim_fade.dart';
 
-/// Calls [onTick] every [period] until the timer is cancelled (replaced in
-/// tests by one that ticks by hand).
-typedef RampTicker = Timer Function(Duration period, void Function() onTick);
+export 'trim_fade.dart' show RampTicker;
 
 Timer _realTicker(Duration period, void Function() onTick) =>
     Timer.periodic(period, (_) => onTick());

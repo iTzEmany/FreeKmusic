@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'audio_backend.dart';
-import 'crossfade_engine.dart' show RampTicker;
+
+/// Calls [onTick] every [period] until the timer is cancelled (replaced in
+/// tests by one that ticks by hand).
+typedef RampTicker = Timer Function(Duration period, void Function() onTick);
 
 /// The 0.5 s volume ramp at the trim points (R-387): up from the start point,
 /// down before the end point. Driven by the playing position; the ramp itself
