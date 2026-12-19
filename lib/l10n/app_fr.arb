@@ -5699,5 +5699,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "highlightsSoFar": "écoutés jusqu’ici",
+  "highlightsLongestDay": "Jour le plus long\u00A0:"
 }

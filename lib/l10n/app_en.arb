@@ -5492,5 +5492,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "highlightsSoFar": "listened so far",
+  "highlightsLongestDay": "Longest day:"
 }

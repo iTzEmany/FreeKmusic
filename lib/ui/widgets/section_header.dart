@@ -11,9 +11,13 @@ class SectionHeader extends StatelessWidget {
     this.onAction,
     this.count,
     this.actionSemantics,
+    this.subtitle,
   });
 
   final String title;
+
+  /// Small muted text right after the title («Dicembre»).
+  final String? subtitle;
 
   /// Small muted text at the end of the line («12 brani»).
   final String? count;
@@ -33,8 +37,20 @@ class SectionHeader extends StatelessWidget {
         child: Row(
         children: [
           Expanded(
-            child: Text(
-              title,
+            // One text, so that the subtitle is cut before the title.
+            child: Text.rich(
+              TextSpan(
+                text: title,
+                children: [
+                  if (subtitle != null)
+                    TextSpan(
+                      text: '  $subtitle',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: context.cc.textMuted,
+                      ),
+                    ),
+                ],
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium,

@@ -6544,5 +6544,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "highlightsSoFar": "ascoltati finora",
+  "highlightsLongestDay": "Giorno più lungo:"
 }
