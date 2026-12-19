@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/providers/player_providers.dart';
@@ -107,8 +110,31 @@ void main() {
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((c) => c.painter)
         .whereType<BrokenRingPainter>()
-        .single;
+        .firstWhere((r) => r.progress > 0);
     expect(ring.progress, closeTo(60000 / track.durationMs, 1e-9));
+    await h.dispose(tester);
+  });
+
+  testWidgets('every tile wears a ring: track and dot also at progress 0', (
+    tester,
+  ) async {
+    final h = await openResume(tester);
+    final rings = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((c) => c.painter)
+        .whereType<BrokenRingPainter>()
+        .toList();
+    final cc = Theme.of(tester.element(find.byType(ResumeList))).extension<CcColors>()!;
+    expect(rings.length, greaterThan(1));
+    final centre = rings.where((r) => r.color == cc.accent).single;
+    expect(centre.track, cc.surface3);
+    final sides = rings.where((r) => r != centre);
+    expect(sides, isNotEmpty);
+    for (final r in sides) {
+      expect([r.progress, r.color, r.track], [0, cc.textFaint, cc.textFaint]);
+    }
+    // Two items sit opposite on the wheel (a = 180): ring turned by a + 180 = 360.
+    expect(rings.map((r) => r.rotation), everyElement(closeTo(2 * math.pi, 1e-9)));
     await h.dispose(tester);
   });
 

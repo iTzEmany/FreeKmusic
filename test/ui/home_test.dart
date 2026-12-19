@@ -45,7 +45,7 @@ void main() {
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((c) => c.painter)
         .whereType<BrokenRingPainter>()
-        .single;
+        .firstWhere((r) => r.progress > 0);
     expect(ring.progress, closeTo(60 / 185, 0.01));
     await h.dispose(tester);
   });

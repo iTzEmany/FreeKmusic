@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,8 +76,8 @@ class ResumeList extends ConsumerWidget {
             ids: [for (final s in slots) s.id],
             titles: [for (final s in slots) s.title],
             subtitles: [for (final s in slots) s.subtitle],
-            tile: (i, size, t, toCenter) =>
-                _tile(context, slots[i], i, size, t, toCenter),
+            tile: (i, size, t, toCenter, angle) =>
+                _tile(context, slots[i], i, size, t, toCenter, angle),
             // The middle cover already speaks for it: the button is for the eyes.
             action: (c) => ExcludeSemantics(
               child: FilledButton.icon(
@@ -261,6 +263,7 @@ class ResumeList extends ConsumerWidget {
     double size,
     double t,
     VoidCallback? toCenter,
+    double angle,
   ) {
     final core = t < .5;
     final p = s.progress;
@@ -278,20 +281,22 @@ class ResumeList extends ConsumerWidget {
             onTap: core ? s.onTap : toCenter ?? s.onTap,
           ),
         ),
-        if (core && p != null && p > 0)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                // The ring fills as the item is played; the text keeps the figure.
-                child: CustomPaint(
-                  painter: BrokenRingPainter(
-                    progress: p.clamp(0.0, 1.0),
-                    color: context.cc.accent,
-                  ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              // The ring fills as the item is played; the text keeps the figure.
+              child: CustomPaint(
+                painter: BrokenRingPainter(
+                  progress: core ? (p ?? 0).clamp(0.0, 1.0) : 0,
+                  color: core ? context.cc.accent : context.cc.textFaint,
+                  track: core ? context.cc.surface3 : context.cc.textFaint,
+                  // The break follows the tile round the wheel.
+                  rotation: (angle + 180) * math.pi / 180,
                 ),
               ),
             ),
           ),
+        ),
       ],
     );
   }
