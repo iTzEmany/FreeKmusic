@@ -292,7 +292,7 @@ JamResult applyCommand(
     case JamCommandType.end:
       if (!isHost) return const JamResult.fail(JamError.forbidden);
       return JamResult.ok(
-          s.copyWith(version: s.version + 1, ended: true, playing: false));
+          frozen().copyWith(version: s.version + 1, ended: true, playing: false)); // position frozen: the host reads where the Jam stopped
   }
 }
 

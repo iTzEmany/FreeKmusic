@@ -254,18 +254,19 @@ class JamController extends Notifier<JamUiState> {
   JamCache? get cache => _media.cache;
 
   /// The guest's own queue (or a host's shuffle mode) from before the Jam.
-  late final _local = JamLocalQueue(() => ref, () => _part.unplayed(state.jam));
+  late final _local = JamLocalQueue(() => ref, () => _part.unplayed(state.jam),
+      hostPlayed: () => _part.hostPlayed(_host?.state ?? state.jam, jamNowMs()));
 
   @visibleForTesting
   Future<void> debugFinish({bool lost = false}) => _finish(lost: lost);
 
   @visibleForTesting
-  Future<void> debugBegin(JamRole role, JamState s) => _begin(role, s);
+  Future<void> debugBegin(JamRole role, JamState s, {List<int> seed = const []}) => _begin(role, s, seed: seed);
 
   /// [seed]: the host's starting queue (library ids), the part its feeder holds.
   Future<void> _begin(JamRole role, JamState s, {List<int> seed = const []}) async {
     _seenNames.clear();
-    await (role == JamRole.guest ? _local.save() : _local.saveMode());
+    await (role == JamRole.guest ? _local.save() : _local.saveMode(seed));
     // Lost or ended while saving: _finish already tore everything down.
     if (state.phase == JamPhase.ended) return;
     final saved = _local.saved;
