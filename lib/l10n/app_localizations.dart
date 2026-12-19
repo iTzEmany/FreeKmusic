@@ -15770,6 +15770,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{n, plural, one{1 taglio di un brano} other{{n} tagli di brani}}'**
   String syncTrims(int n);
+
+  /// No description provided for @highlightsSoFar.
+  ///
+  /// In it, this message translates to:
+  /// **'ascoltati finora'**
+  String get highlightsSoFar;
+
+  /// No description provided for @highlightsLongestDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno più lungo:'**
+  String get highlightsLongestDay;
 }
 
 class _AppLocalizationsDelegate

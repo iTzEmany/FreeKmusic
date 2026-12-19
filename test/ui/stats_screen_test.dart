@@ -260,8 +260,8 @@ void main() {
 
     testWidgets('appears with ten listens in the month and opens the stats', (tester) async {
       await openHome(tester, 10);
-      expect(find.text('Il tuo mese'), findsOneWidget);
-      expect(find.textContaining('30 min'), findsOneWidget);
+      expect(find.textContaining('Il tuo mese', findRichText: true), findsOneWidget);
+      expect(find.text('30 min'), findsOneWidget);
       await tester.tap(find.text('Tutti').last); // the month block is the lowest on Home
       await _settle(tester);
       expect(find.text('Statistiche'), findsOneWidget);
@@ -270,7 +270,7 @@ void main() {
 
     testWidgets('stays hidden with fewer', (tester) async {
       await openHome(tester, 9);
-      expect(find.text('Il tuo mese'), findsNothing);
+      expect(find.textContaining('Il tuo mese', findRichText: true), findsNothing);
       await h.dispose(tester);
     });
   });

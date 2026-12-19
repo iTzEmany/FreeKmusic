@@ -10234,4 +10234,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get highlightsSoFar => 'listened so far';
+
+  @override
+  String get highlightsLongestDay => 'Longest day:';
 }

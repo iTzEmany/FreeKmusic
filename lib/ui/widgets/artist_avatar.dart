@@ -28,7 +28,7 @@ double artistHue(String? name) {
 }
 
 /// Circle with the cover of the artist's most frequent album, otherwise a
-/// monogram on a dark gradient.
+/// monogram on a flat tint.
 class ArtistAvatar extends ConsumerWidget {
   const ArtistAvatar({
     super.key,
@@ -55,24 +55,22 @@ class ArtistAvatar extends ConsumerWidget {
         child: CoverImage(coverKey: coverKey, size: size, radius: 0),
       );
     }
+    // Flat tint of the artist's hue, no gradient (ui-e-design); text tone keeps contrast.
     final hue = artistHue(name);
-    final top = HSLColor.fromAHSL(1, hue, 0.45, 0.30).toColor();
-    final bottom = HSLColor.fromAHSL(1, (hue + 20) % 360, 0.5, 0.14).toColor();
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [top, bottom],
-        ),
+        color: HSLColor.fromAHSL(1, hue, 0.38, dark ? 0.24 : 0.88).toColor(),
       ),
       child: Text(
         artistMonogram(name),
-        style: Theme.of(context).textTheme.titleSmall!.sized(size * 0.36),
+        style: Theme.of(context).textTheme.titleSmall!.sized(size * 0.36).copyWith(
+          color: HSLColor.fromAHSL(1, hue, 0.60, dark ? 0.88 : 0.25).toColor(),
+        ),
       ),
     );
   }

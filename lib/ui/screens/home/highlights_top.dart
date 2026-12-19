@@ -23,6 +23,7 @@ class HighlightsTop extends ConsumerWidget {
     if (top.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
+    final cc = context.cc;
     final ctrl = ref.read(playerControllerProvider);
     return HomeBlock(
       header: SectionHeader(l.homeTopTracks),
@@ -44,7 +45,7 @@ class HighlightsTop extends ConsumerWidget {
                 context: const PlayContext(PlayContextKind.library),
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: CcDims.gap48),
+                constraints: const BoxConstraints(minHeight: 56),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: CcDims.gap12,
@@ -53,11 +54,18 @@ class HighlightsTop extends ConsumerWidget {
                   child: Row(
                     children: [
                       SizedBox(
-                        width: CcDims.gap24,
-                        child: Text(
-                          '${i + 1}',
-                          style: theme.titleMedium,
-                          textAlign: TextAlign.center,
+                        width: 28,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${i + 1}',
+                            style: theme.headlineSmall?.copyWith(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              height: 1,
+                              color: i == 0 ? cc.accentSoft : cc.textFaint,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: CcDims.gap8),
@@ -89,13 +97,27 @@ class HighlightsTop extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: CcDims.gap8),
-                      Text(l.statsPlays(top[i].playCount), style: theme.bodyMedium),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '${top[i].playCount}',
+                            style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            // «14 ascolti» without the number, in every language.
+                            l.statsPlays(top[i].playCount).replaceFirst('${top[i].playCount}', '').trim(),
+                            style: theme.bodyMedium?.copyWith(color: cc.textMuted, fontSize: 14),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
           ),
+        const SizedBox(height: CcDims.gap8),
       ],
     );
   }
