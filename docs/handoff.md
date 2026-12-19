@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-18 · Stato: **nessun refactor aperto**; il refactor «giro-dicembre» (fasi 230–239, D-1046..D-1061, D-1076..D-1078) è chiuso e archiviato in [`storico/refactor/giro-dicembre/`](storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito» di ogni F-1501..F-1523, mockup). La feature «Taglio inizio e fine» è finita (fasi 240 #377, 241 #380, 242 #379, schema 31; due correzioni dal tablet vero: foglio sopra la barra di navigazione, «Ascolta intero» che si riarma); nessuna fase aperta. Ultimo rilascio pubblicato 1.9.0 (tag `v1.9.0`); la versione nuova non è ancora rilasciata. Schema DB 31 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Le fasi chiuse sono in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-19 · Stato: **nessun refactor aperto**; il refactor «giro-dicembre» (fasi 230–239, D-1046..D-1061, D-1076..D-1078) è chiuso e archiviato in [`storico/refactor/giro-dicembre/`](storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito» di ogni F-1501..F-1523, mockup). La feature «Taglio inizio e fine» è finita (fasi 240 #377, 241 #380, 242 #379, schema 31; due correzioni dal tablet vero: foglio sopra la barra di navigazione, «Ascolta intero» che si riarma); nessuna fase aperta. Dopo: anello di «Riprendi» (#385), coda dell'host a fine Jam (#386, D-1079), Highlights come da mockup (#387) e «I più ascoltati» del mese. Ultimo rilascio: 1.9.2 (tag `v1.9.2`, note in `release-notes/1.9.2.md`). Schema DB 31 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Le fasi chiuse sono in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente (rispetto alla 1.9.0)
 - Controllo della libreria; «Collegamento manuale» e foglio Dispositivi unico (invio, «Continua qui», Jam con la cassa, Sincronizza, Trasloco); un solo «Offline» e un solo «Usa i dati mobili» con eccezioni per funzione (181–185).
@@ -17,7 +17,6 @@ Aggiornato: 2026-12-18 · Stato: **nessun refactor aperto**; il refactor «giro-
 
 ## Tocca a te
 **Rilascio**
-- [ ] Decidere il rilascio e le note di versione (`whatsNew`): backup settimanale acceso di serie per le installazioni nuove, i limiti qui sotto, aggiornamenti firmati. Prima rileggere «Misure finali» ed «Esito» di [`storico/refactor/giro-dicembre/analisi.md`](storico/refactor/giro-dicembre/analisi.md).
 - [ ] Rileggere `README.md`, `CLAUDE.md` e `.claude/pilot.md` (istruzioni dei prossimi agenti).
 - [ ] Protezione di `master` e segreti dalle impostazioni del repo se serve un cambio (`UPDATE_SIGNING_KEY` esiste, D-900). Patch Gradle 9 di `metadata_god`: proporla all'upstream, se vuoi.
 
@@ -61,10 +60,10 @@ Aggiornato: 2026-12-18 · Stato: **nessun refactor aperto**; il refactor «giro-
 - Debiti minori per area: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md) (I-17..I-23 ancora proposte).
 
 ## Prossima sessione
-Nessuna fase aperta. Partire da [`prossimi-lavori.md`](prossimi-lavori.md) (voci della revisione d'architettura e «Dal giro-dicembre»), oppure dal rilascio 1.10.
+Nessuna fase aperta. Partire da [`prossimi-lavori.md`](prossimi-lavori.md) (voci della revisione d'architettura e «Dal giro-dicembre»), oppure dal punto 2 qui sotto.
 
 Obiettivi possibili (consigliato il primo):
 1. **Dipendenze e ultimi cicli** (consigliato): le 5 dipendenze dirette indietro e i 3 cicli di import fra file rimasti; piccolo, misurabile con `misure.md`, nessun cambio visibile.
-2. **Rilascio 1.10**: chiudere le prove sopra, note di versione, tag; i limiti di compatibilità vanno detti.
+2. **Prove dopo la 1.9.2**: chiudere le voci di «Tocca a te» e raccogliere i problemi per la versione dopo.
 3. **Debito di `prossimi-lavori.md`**: backup senza `device_inventories`/`offline_files`, raster della Libreria con la 3.50, test instabili.
 4. **Idea nuova da `ideas.md`**: voto a stelle (I-17) o cartelle escluse dalla scansione (I-18), entrambe costo S; poi `/kickoff feature I-xx`.

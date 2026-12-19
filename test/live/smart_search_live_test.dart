@@ -93,7 +93,8 @@ void main() {
     'a nonsense phrase has nothing sure',
     () async {
       final s = await search('qzxv wkjh plorb nnmqtz');
-      expect(s.noneSure, isTrue);
+      // YouTube may also answer with no rows at all.
+      expect(s.best.isEmpty || s.noneSure, isTrue);
     },
     skip: skip,
     timeout: const Timeout(Duration(minutes: 2)),
