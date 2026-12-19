@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Statistiche · tre direzioni</title>
+<style>
+@font-face{font-family:Figtree;src:url(assets/statistiche/Figtree-Variable.ttf);font-weight:300 900;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Figtree,system-ui,sans-serif;background:#0b0911;color:#eee9f6;font-size:15px;line-height:1.4}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block}
+:focus-visible{outline:2px solid #D9C8FF;outline-offset:2px}
+.num,.rk-v,.bars-read,.kv b{font-variant-numeric:tabular-nums}
+/* ---------- page chrome (not part of the app) ---------- */
+.top{position:sticky;top:0;z-index:20;background:#0b0911;border-bottom:1px solid #2a2140;display:flex;gap:16px;align-items:center;padding:8px 24px;flex-wrap:wrap}
+.top h1{font-size:18px;font-weight:700;margin-right:8px}
+.sw{display:flex;gap:4px;background:#1d1630;border-radius:12px;padding:4px}
+.sw a{min-height:48px;min-width:140px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-weight:600;color:#B3AAC2;padding:0 14px}
+.sw a[aria-current=true]{background:#F4F0FA;color:#12081F}
+.top small{color:#B3AAC2;font-size:13px}
+.dir{display:none;padding:24px}
+.dir.on{display:block}
+.intro{max-width:1100px;margin-bottom:24px}
+.intro h2{font-size:26px;font-weight:700;margin-bottom:6px}
+.intro p{color:#cfc6de;margin-bottom:4px}
+.intro b{color:#fff}
+.sec{margin:34px 0 12px;font-size:15px;font-weight:700;color:#D9C8FF;border-top:1px solid #2a2140;padding-top:14px}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.cap{font-size:12.5px;color:#B3AAC2;margin-bottom:6px}
+.frame{display:block}
+.scroll-x{overflow-x:auto;padding-bottom:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#F4F0FA;color:#12081F;padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;opacity:0;pointer-events:none;transition:opacity .15s}
+#toast.on{opacity:1}
+/* ---------- app tokens ---------- */
+.t-dark{--bg:#07050C;--s1:#120E1C;--s2:#1D1630;--s3:#2A2140;--ac:#A06BFF;--acs:#D9C8FF;--onac:#12081F;--tx:#F4F0FA;--mu:#B3AAC2;--fa:#887F99;--line:rgba(244,240,250,.10);--grid:rgba(244,240,250,.14);--bar2:rgba(160,107,255,.42);--tint:rgba(160,107,255,.14);--good:#8fe0a8;--scrim:#07050C}
+.t-light{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--ac:#6A35D8;--acs:#5B2BBE;--onac:#fff;--tx:#1B1427;--mu:#5C5170;--fa:#6D6280;--line:rgba(27,20,39,.12);--grid:rgba(27,20,39,.16);--bar2:rgba(106,53,216,.38);--tint:rgba(106,53,216,.10);--good:#1d6b3d;--scrim:#1B1427}
+.app{background:var(--bg);color:var(--tx);font-family:Figtree,system-ui,sans-serif;position:relative}
+.app .mu{color:var(--mu)}
+.phone{width:360px;border-radius:20px;overflow:hidden;border:1px solid #2a2140}
+.t-light.phone{border-color:#cfc6de}
+.desk{width:1440px;border-radius:12px;overflow:hidden;border:1px solid #2a2140;display:flex}
+/* app bar */
+.ab{height:56px;display:flex;align-items:center;gap:4px;padding:0 4px}
+.ab h3{font-size:20px;font-weight:700;flex:1}
+.ib{width:48px;height:48px;display:grid;place-items:center;border-radius:24px;color:var(--tx)}
+.ib[disabled]{color:var(--fa);opacity:.55;cursor:default}
+.ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pad{padding:0 16px}
+/* segmented */
+.seg{display:flex;background:var(--s2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:48px;border-radius:9px;font-weight:600;color:var(--mu)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--tx);color:var(--bg)}
+.per{display:flex;align-items:center;justify-content:center}
+.per b{font-size:17px;font-weight:700;flex:1;text-align:center}
+/* cards & text */
+.card{background:var(--s1);border-radius:12px;padding:16px}
+.h{font-size:17px;font-weight:700}
+.sh{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:12px}
+.sh .h{margin-right:8px}
+.more{display:inline-flex;align-items:center;min-height:48px;padding:0 4px 0 12px;color:var(--acs);font-weight:600;font-size:14px;gap:2px}
+.more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.big small{font-size:.5em;font-weight:600;color:var(--mu);letter-spacing:0}
+.delta{font-size:14px;color:var(--mu)}
+.delta b{color:var(--tx);font-weight:700}
+.kv{display:flex;align-items:center;min-height:56px;gap:12px;border-top:1px solid var(--line);width:100%;text-align:left}
+.kv:first-child{border-top:0}
+.kv span{color:var(--mu);font-size:14px;flex:0 0 112px}
+.kv b{font-weight:600;flex:1;font-size:15px}
+.kv i{font-style:normal;color:var(--mu);font-size:13px}
+.excl{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;margin-top:12px;background:var(--s1);border-radius:12px;color:var(--mu);font-weight:600;width:100%}
+.excl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* bars */
+.bars{margin:0}
+.bars-plot{position:relative;margin-left:30px}
+.bars-grid{position:absolute;inset:0;pointer-events:none}
+.bars-grid i{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}
+.bars-grid i:first-child{border-top:2px solid var(--mu)}
+.bars-grid span{position:absolute;left:-30px;width:26px;text-align:right;font-size:11.5px;color:var(--mu);transform:translateY(-50%)}
+.bars-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;align-items:end}
+.bar{position:relative;height:100%;display:flex;align-items:flex-end;padding:0}
+.bar::before{content:"";display:block;width:100%;height:var(--h);background:var(--ac);border-radius:3px 3px 0 0;min-height:0}
+.bar::after{content:"";position:absolute;inset:0 -1px}
+.bar[aria-pressed=true]::before{background:var(--tx)}
+.bar.z::before{height:0}
+.bar.future{cursor:default}
+.bar.future::before{height:3px;background:none;border-top:2px dotted var(--fa);border-radius:0}
+.bars-x{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;margin:6px 0 0 30px;font-size:11.5px;color:var(--mu)}
+.bars-x span{text-align:center;overflow:visible;white-space:nowrap;width:0;justify-self:center}
+.bars-read{display:flex;align-items:center;margin-top:6px}
+.bars-read output{flex:1;text-align:center;font-size:14px;font-weight:600}
+.bars-read output span{color:var(--mu);font-weight:500}
+.alt{margin-top:2px}
+.alt summary{min-height:48px;display:flex;align-items:center;color:var(--mu);font-size:13px;cursor:pointer}
+.alt table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+.alt td,.alt th{text-align:left;padding:5px 0;border-top:1px solid var(--line);font-weight:500}
+.alt td:last-child{text-align:right}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* hours */
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:72px;align-items:end}
+.hrs i{display:block;background:var(--bar2);border-radius:2px 2px 0 0;height:var(--h)}
+.hrs i.mx{background:var(--ac)}
+.hrs-x{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:5px;font-size:11.5px;color:var(--mu)}
+.hrs-x span{width:0;justify-self:center;white-space:nowrap}
+.hrs-n{margin-top:10px;font-size:14px}
+.hrs-n b{font-weight:700}
+/* media */
+.av{flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:700;background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 70% 86%);position:relative}
+.t-light .av{background:hsl(var(--h) 45% 86%);color:hsl(var(--h) 50% 24%)}
+.av img,.cv img{width:100%;height:100%;object-fit:cover}
+.cv{flex:none;border-radius:4px;overflow:hidden;display:grid;place-items:center;font-weight:700;background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 70% 86%)}
+.t-light .cv{background:hsl(var(--h) 45% 86%);color:hsl(var(--h) 50% 24%)}
+/* ranking row (shared, two sizes) */
+.rk{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0;position:relative;width:100%;text-align:left;border-radius:8px}
+.rk:hover{background:var(--tint)}
+.rk-n{flex:0 0 22px;text-align:center;font-weight:700;color:var(--mu);font-variant-numeric:tabular-nums}
+.rk-t{flex:1;min-width:0;display:flex;flex-direction:column;padding-bottom:4px}
+.rk-t b{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-t i{font-style:normal;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-v{flex:none;text-align:right;display:flex;flex-direction:column;min-width:64px}
+.rk-v b{font-weight:700;font-size:15px}
+.rk-v i{font-style:normal;color:var(--mu);font-size:13px}
+.rk-bar{position:absolute;left:var(--bl,34px);right:var(--br,76px);bottom:5px;height:3px;border-radius:2px;background:var(--s3)}
+.rk-bar s{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--ac);width:var(--w)}
+.rk-s{min-height:56px}
+.rk-s .rk-t b{font-size:14.5px}
+.rk-lead{min-height:96px}
+.rk-lead .rk-t b{font-size:19px;font-weight:700}
+.rk-lead .rk-t i{font-size:14px}
+.rk-flat{display:contents}
+.ln{border-top:1px solid var(--line)}
+/* empty / note / skeleton */
+.emp{border:1px dashed var(--fa);border-radius:8px;padding:14px 16px;color:var(--mu);font-size:14px;text-align:center}
+.emp b{display:block;color:var(--tx);font-size:15px;margin-bottom:2px}
+.sk{background:var(--s2);border-radius:6px;display:block}
+.sk.c{border-radius:50%}
+.note{font-size:13px;color:var(--mu);background:var(--s1);border-radius:8px;padding:12px 14px;margin-top:8px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--s2);color:var(--mu)}
+@media (prefers-reduced-motion:no-preference){#toast{transition:opacity .15s}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* ---------- A · Il podio ---------- */
+.a-hero{position:relative;height:272px;border-radius:12px;overflow:hidden;display:block;width:100%;text-align:left;background:var(--s2)}
+.a-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.a-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(7,5,12,.92) 100%)}
+.a-hero div{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;color:#F4F0FA}
+.a-hero small{display:inline-block;font-size:12.5px;font-weight:700;background:#F4F0FA;color:#12081F;border-radius:10px;padding:2px 9px;margin-bottom:6px}
+.a-hero b{display:block;font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.a-hero span{font-size:14px;color:#e4dcf2}
+.a-tot{display:flex;flex-direction:column;gap:4px;padding:14px 0 6px}
+.a-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.a-alb{display:flex;flex-direction:column;gap:2px;text-align:left;border-radius:8px;padding:0 0 4px}
+.a-alb .cv{width:100%;aspect-ratio:1;border-radius:8px;font-size:34px}
+.a-alb b{font-size:14.5px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-alb i{font-style:normal;font-size:13px;color:var(--mu)}
+.a-alb em{font-style:normal;font-size:13px;font-weight:700}
+/* ---------- B · Il registro ---------- */
+.b-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:6px}
+.b-strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px}
+.b-strip div{padding:12px 0 12px 12px;border-left:1px solid var(--line)}
+.b-strip div:first-child{border-left:0;padding-left:0}
+.b-strip b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.b-strip span{font-size:12.5px;color:var(--mu)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:48px;font-weight:600;color:var(--mu);position:relative}
+.tabs button[aria-selected=true]{color:var(--tx)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:3px;background:var(--ac);border-radius:2px}
+.tabs button em{font-style:normal;font-weight:500;color:var(--fa);margin-left:4px}
+.tbl-h{display:flex;font-size:12.5px;color:var(--mu);padding:8px 0 2px;gap:12px}
+.tbl-h span:first-child{flex:1;padding-left:34px}
+.tbl-h span{min-width:64px;text-align:right}
+.b-tb{width:100%;border-collapse:collapse}
+.b-tb th{font-size:12.5px;color:var(--mu);font-weight:500;text-align:right;padding:10px 12px 8px}
+.b-tb th:nth-child(1),.b-tb th:nth-child(2){text-align:left}
+.b-tb td{border-top:1px solid var(--line);padding:0;vertical-align:middle}
+.b-tb td.n{text-align:right;padding:0 12px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.b-tb td.n.mu{color:var(--mu);font-weight:500}
+.b-tb td.w{width:130px;padding-right:8px}
+.b-tb td.w i{display:block;height:4px;background:var(--s3);border-radius:2px;position:relative}
+.b-tb td.w i s{position:absolute;inset:0 auto 0 0;background:var(--ac);border-radius:2px;width:var(--w)}
+.b-tb a{display:flex;align-items:center;gap:12px;min-height:56px;width:100%}
+.b-tb .rkn{font-weight:700;color:var(--mu);width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.b-tb .tt{display:flex;flex-direction:column;min-width:0}
+.b-tb .tt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-tb .tt i{font-style:normal;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-tb tr:hover td{background:var(--tint)}
+/* ---------- C · Le facce ---------- */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:12px;color:var(--mu);text-align:center;padding-bottom:2px}
+.cal button,.cal span.d{min-height:48px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.15;color:var(--tx);font-variant-numeric:tabular-nums;position:relative}
+.cal button b{font-size:13px;font-weight:600}
+.cal button i{font-style:normal;color:inherit;opacity:.92;font-size:11px}
+.cal .l0{background:var(--s2);color:var(--mu)}
+.cal .l1{background:color-mix(in srgb,var(--ac) 22%,var(--s1))}
+.cal .l2{background:color-mix(in srgb,var(--ac) 42%,var(--s1))}
+.cal .l3{background:color-mix(in srgb,var(--ac) 68%,var(--s1));color:#fff}
+.t-light .cal .l3,.t-light .cal .l4{color:#fff}
+.cal .l4{background:var(--ac);color:var(--onac)}
+.cal .fut{border:1px dashed var(--fa);color:var(--fa);cursor:default}
+.cal .sel{outline:2px solid var(--tx);outline-offset:1px}
+.cal .today::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.cal-key{display:flex;gap:10px;font-size:12px;color:var(--mu);flex-wrap:wrap;margin-top:10px;align-items:center}
+.cal-key s{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:4px}
+.mos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mos a{position:relative;border-radius:12px;overflow:hidden;display:block;background:var(--s2);min-height:104px}
+.mos a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.mos a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(7,5,12,.88));}
+.mos a div{position:absolute;left:8px;right:8px;bottom:6px;z-index:1;color:#F4F0FA;line-height:1.15}
+.mos a b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:700}
+.mos a span{font-size:12px;color:#e4dcf2}
+.mos a.k1{grid-column:span 2;grid-row:span 2;min-height:216px}
+.mos a.k1 b{font-size:18px}
+.mos a.k1 span{font-size:13px}
+.mos a.no{display:grid;place-items:center}
+.mos a.no .av{width:100%;height:100%;border-radius:0;font-size:22px;position:absolute;inset:0}
+.mos a.no div{z-index:2}
+.mos a.no::after{display:none}
+.mos a.no div b,.mos a.no div span{color:var(--tx)}
+.mos .bd{position:absolute;top:6px;left:6px;z-index:2;background:#F4F0FA;color:#12081F;border-radius:9px;font-size:12px;font-weight:700;padding:1px 7px}
+.strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.strip a{flex:0 0 124px;scroll-snap-align:start;display:flex;flex-direction:column;border-radius:8px}
+.strip .cv{width:124px;height:124px;border-radius:8px;font-size:30px}
+.strip b{font-size:14px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip i{font-style:normal;color:var(--mu);font-size:13px}
+.strip em{font-style:normal;font-size:13px;font-weight:700}
+/* home highlights (small) */
+.hl{background:var(--s1);border-radius:12px;padding:12px 16px 8px}
+.hl-top{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;text-align:left}
+.hl-top .big{font-size:28px}
+.hl-mini{display:flex;align-items:flex-end;gap:2px;height:36px;flex:1;max-width:160px;margin-left:auto}
+.hl-mini i{flex:1;background:var(--ac);border-radius:2px 2px 0 0;height:var(--h);min-height:2px}
+.faces{display:flex;gap:12px;padding:6px 0 10px}
+.faces a{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;min-height:48px}
+.faces a span{font-size:12.5px;font-weight:600;max-width:68px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.faces .av{box-shadow:0 0 0 2px var(--s1),0 0 0 4px var(--ac)}
+.faces a:not(:first-child) .av{box-shadow:none}
+/* desktop shell */
+.nav{width:232px;flex:none;background:var(--bg);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.nav .lg{display:flex;align-items:center;gap:10px;padding:4px 12px 20px;font-weight:700;font-size:18px}
+.nav .lg s{width:28px;height:28px;border-radius:8px;background:var(--ac);display:grid;place-items:center;color:var(--onac);text-decoration:none}
+.lg svg{width:16px;height:16px;fill:currentColor}
+.nav a{min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:12px;color:var(--mu);font-weight:600}
+.nav a[aria-current=page]{background:var(--s2);color:var(--tx)}
+.main{flex:1;min-width:0;padding:20px 32px 32px}
+.dh{display:flex;align-items:center;gap:16px;min-height:56px;margin-bottom:12px}
+.dh h3{font-size:26px;font-weight:700;flex:1}
+.dh .seg{width:220px}
+.dh .per{width:300px}
+.cols{display:grid;gap:24px}
+.t-dark .card.up{background:var(--s1)}
+.mosw{grid-template-columns:repeat(4,1fr)}
+.mosw a{min-height:150px}.mosw a.k1{min-height:308px}
+.mosw a.k1 b{font-size:22px}
+.hw{width:724px;border-radius:20px;border:1px solid #2a2140;overflow:hidden}
+.a-alb{min-width:0}
+.rk-lead .rk-t b{font-size:17px}
+.t-light .cal .l3{background:color-mix(in srgb,var(--ac) 82%,var(--s1))}
+.mos a span.bd{font-size:12px}
+.sh .h,.more{white-space:nowrap}
+.cal [aria-pressed=true]{outline:2px solid var(--tx);outline-offset:1px}
+.mis a{min-height:150px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Statistiche · tre direzioni</h1>
+  <nav class="sw" aria-label="Direzione"><a href="#a" data-d="a">A · Il podio</a><a href="#b" data-d="b">B · Il registro</a><a href="#c" data-d="c">C · Le facce</a></nav>
+  <small>Dati inventati ma coerenti: oggi è 19 dic 2026. Foto: opere in pubblico dominio (assets/statistiche/CREDITS.md).</small>
+</div>
+<main id="root"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ================= DATA (everything below is computed from these rows) ================= */
+const IMG='assets/statistiche/';
+const MONTH={name:'dicembre 2026',days:31,today:19,startDow:1 /* 1 dic 2026 = martedì, lunedì=0 */};
+const MIN=[34,52,148,61,0,27,95,88,41,73,134,56,19,64,102,47,81,126,58]; // minuti per giorno, 1–19 dic
+const HOURS=[4,1,0,0,0,0,3,14,25,18,12,9,10,11,13,12,15,20,24,28,40,44,40,20];
+const PREV={label:'1–19 novembre',min:1192};
+const PLAYS=363, DISTINCT=118;
+const TRACKS=[
+ {n:'Notte a Zagara',a:'Elena Marchetti',al:'Lume di Sale',p:18,d:228,cv:1},
+ {n:'Ferro e Seta',a:'Matteo Vanni',al:'Cinque Stagioni Mancate',p:16,d:252,cv:2},
+ {n:'Carta da Zucchero',a:'Noor Haddad',al:'Sabbia Tonda',p:15,d:211,cv:3},
+ {n:'Dove finisce il mare',a:'Elena Marchetti',al:'Lume di Sale',p:14,d:245,cv:1},
+ {n:'Adagio per un giorno storto',a:'Quartetto Lumen',al:'Stanze',p:12,d:320,cv:4},
+ {n:'Pioggia di ottobre',a:'Ilaria Fontana',al:'Piccole Tempeste',p:11,d:192,cv:5},
+ {n:'Mezzanotte a Monfalcone',a:'Matteo Vanni',al:'Cinque Stagioni Mancate',p:11,d:237,cv:2},
+ {n:'Tre minuti di luce',a:'Davide Serra',al:'Fuori Stagione',p:10,d:183,cv:0},
+ {n:'Lampada',a:'Sofia Brandt',al:'Vento Basso',p:9,d:171,cv:0},
+ {n:'Sabbia Tonda',a:'Noor Haddad',al:'Sabbia Tonda',p:9,d:264,cv:3}];
+// img = foto dell'artista scaricata da YouTube Music; cov = copertina dell'album più presente (fallback); nessuna = monogramma
+const ARTISTS=[
+ {n:'Elena Marchetti',p:61,k:14,img:5},{n:'Matteo Vanni',p:49,k:11,img:3},{n:'Noor Haddad',p:42,k:9,img:4},
+ {n:'Quartetto Lumen',p:33,k:7,img:8},{n:'Ilaria Fontana',p:29,k:8,cov:5},{n:'Davide Serra',p:24,k:6,img:1},
+ {n:'Sofia Brandt',p:21,k:7,img:6},{n:'Mara Voss',p:17,k:5,img:7},{n:'Giulia Ferri',p:14,k:4,img:2},{n:'Tobia Rinaldi',p:11,k:3}];
+const ALBUMS=[
+ {n:'Lume di Sale',a:'Elena Marchetti',p:44,cv:1},{n:'Cinque Stagioni Mancate',a:'Matteo Vanni',p:38,cv:2},
+ {n:'Sabbia Tonda',a:'Noor Haddad',p:35,cv:3},{n:'Stanze',a:'Quartetto Lumen',p:27,cv:4},
+ {n:'Piccole Tempeste',a:'Ilaria Fontana',p:22,cv:5},{n:'Fuori Stagione',a:'Davide Serra',p:19,cv:0},
+ {n:'Vento Basso',a:'Sofia Brandt',p:17,cv:0},{n:'Cartoline dal Lago',a:'Mara Voss',p:14,cv:0},
+ {n:'Ossa di Seppia',a:'Giulia Ferri',p:12,cv:0},{n:'Stanze Vuote',a:'Tobia Rinaldi',p:9,cv:0}];
+const FIRST={t:'Notte a Zagara',day:'1 dic'}, LONGEST={day:'3 dic',min:148};
+// time listened per item: plays × average length × 0.92 (what was really heard)
+const mins=(p,s)=>Math.round(p*s/60*.92);
+TRACKS.forEach(t=>t.m=mins(t.p,t.d)); ARTISTS.forEach(a=>a.m=mins(a.p,225)); ALBUMS.forEach(a=>a.m=mins(a.p,230));
+const TOTAL=MIN.reduce((s,x)=>s+x,0);
+/* assertions: the figures that must agree */
+console.assert(HOURS.reduce((s,x)=>s+x,0)===PLAYS,'hours sum to plays');
+console.assert(TOTAL===1306,'month total');
+console.assert(ARTISTS.reduce((s,x)=>s+x.p,0)<=PLAYS && ALBUMS.reduce((s,x)=>s+x.p,0)<=PLAYS && TRACKS.reduce((s,x)=>s+x.p,0)<=PLAYS,'top-10 within plays');
+console.assert(ARTISTS.reduce((s,a)=>s+a.k,0)<=DISTINCT,'artist tracks within distinct');
+ARTISTS.forEach(a=>console.assert(TRACKS.filter(t=>t.a===a.n).reduce((s,t)=>s+t.p,0)<=a.p,a.n));
+ALBUMS.forEach(al=>console.assert(TRACKS.filter(t=>t.al===al.n).reduce((s,t)=>s+t.p,0)<=al.p,al.n));
+console.assert(Math.max(...MIN)===LONGEST.min && MIN[2]===LONGEST.min,'longest day');
+console.assert(TOTAL-PREV.min===114,'delta vs previous');
+console.assert(ARTISTS.every(a=>a.m<=TOTAL));
+/* ================= helpers ================= */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${m} min`};
+const durP=(m,u)=>{const h=Math.floor(m/60),r=m%60;return h?`<span>${h}</span><small> h </small><span>${String(r).padStart(2,'0')}</span><small> min</small>`:`<span>${m}</small><small> min</small>`};
+const bigDur=m=>{const h=Math.floor(m/60),r=m%60;return h?`${h}<small> h </small>${r}<small> min</small>`:`${m}<small> min</small>`};
+const asc=n=>n===1?'1 ascolto':`${n} ascolti`;
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const ini=s=>s.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const DAYNAME=d=>`${d} dic`;
+const I={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ next:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+ chev:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'};
+/* media: foto → copertina → monogramma */
+function artistAv(a,px,extra=''){
+  const st=`width:${px}px;height:${px}px;--h:${hue(a.n)};font-size:${Math.round(px*.36)}px`;
+  if(a.img)return `<span class="av ${extra}" style="${st}"><img src="${IMG}artist-${a.img}.jpg" alt=""></span>`;
+  if(a.cov)return `<span class="av ${extra}" style="${st}"><img src="${IMG}cover-${a.cov}.jpg" alt=""></span>`;
+  return `<span class="av ${extra}" style="${st}">${ini(a.n)}</span>`;
+}
+function cover(o,px){
+  const st=`width:${px}px;height:${px}px;--h:${hue(o.n)};font-size:${Math.round(px*.34)}px`;
+  return o.cv?`<span class="cv" style="${st}"><img src="${IMG}cover-${o.cv}.jpg" alt=""></span>`:`<span class="cv" style="${st}">${ini(o.n)}</span>`;
+}
+const GO={t:'Si apre il brano e si ascolta',a:'Si apre la pagina dell’artista',al:'Si apre la pagina dell’album'};
+/* THE shared ranking row (Statistiche and Home Highlights use this one) */
+function rk(kind,it,rank,o={}){
+  const max=o.max||1, size=o.size||'m', px=size==='s'?40:o.lead?72:48;
+  const media=kind==='a'?artistAv(it,px):cover(it,px);
+  const sub=kind==='t'?it.a:kind==='a'?`${it.k} brani diversi`:it.a;
+  const val=o.time===false?`<b>${it.p}</b><i>ascolti</i>`:`<b>${asc(it.p)}</b><i>${dur(it.m)}</i>`;
+  const left=22+12+px+12, right=(o.time===false?64:92)+12;
+  const bar=o.bar===false?'':`<span class="rk-bar" style="--w:${(it.p/max*100).toFixed(1)}%;--bl:${left}px;--br:${right}px" aria-hidden="true"><s></s></span>`;
+  const lab=`${rank}, ${it.n}, ${sub}, ${asc(it.p)}, ${dur(it.m)}`;
+  return `<a class="rk rk-${size} ${o.lead?'rk-lead':''}" href="#" data-go="${GO[kind]}" aria-label="${esc(lab)}"><span class="rk-n" aria-hidden="true">${rank}</span>${media}<span class="rk-t" aria-hidden="true"><b>${esc(it.n)}</b><i>${esc(sub)}</i></span><span class="rk-v" aria-hidden="true">${val}</span>${bar}</a>`;
+}
+const rows=(kind,list,from,to,o={})=>{const max=(kind==='t'?TRACKS:kind==='a'?ARTISTS:ALBUMS)[0].p;return list.slice(from,to).map((it,i)=>rk(kind,it,from+i+1,{max,...o})).join('')};
+/* bars (days) – one real component, three directions use it at different heights */
+let _bid=0;
+function bars(h,o={}){
+  const id='b'+(_bid++), n=MONTH.days, sel=o.sel??MONTH.today, mins=o.min||MIN, max=180;
+  let cols='',tbl='';
+  for(let d=1;d<=n;d++){
+    if(d>MONTH.today){cols+=`<span class="bar future" aria-hidden="true"></span>`;continue}
+    const v=mins[d-1]??0;
+    cols+=`<button class="bar ${v===0?'z':''}" data-bar="${d}" data-v="${v}" aria-pressed="${d===sel}" aria-label="${DAYNAME(d)}, ${dur(v)}" style="--h:${(v/max*100).toFixed(1)}%"></button>`;
+    tbl+=`<tr><th scope="row">${DAYNAME(d)}</th><td>${dur(v)}</td></tr>`;
+  }
+  const xl=[1,8,15,22,29].map(d=>`<span style="grid-column:${d}">${d}</span>`).join('');
+  const total=mins.reduce((s,x)=>s+x,0), nz=mins.filter(x=>x>0).length, mx=Math.max(...mins), lg=mins.indexOf(mx)+1;
+  const sv=mins[sel-1]??0;
+  return `<figure class="bars" data-chart="${id}" aria-labelledby="${id}c">
+   <figcaption id="${id}c" class="sr">Ascolto per giorno, ${MONTH.name}: ${dur(total)} in ${nz} giorni su ${MONTH.today}${nz?`. Il giorno più lungo è il ${lg} dic con ${dur(mx)}`:''}${nz<MONTH.today?`; ${MONTH.today-nz} giorni senza ascolto`:''}.</figcaption>
+   <div class="bars-plot" style="height:${h}px"><div class="bars-grid"><i style="bottom:0"><span>0</span></i><i style="bottom:33.33%"><span>1 h</span></i><i style="bottom:66.66%"><span>2 h</span></i><i style="bottom:100%"><span>3 h</span></i></div><div class="bars-cols" style="--n:${n}">${cols}</div></div>
+   <div class="bars-x" style="--n:${n}" aria-hidden="true">${xl}</div>
+   <div class="bars-read"><button class="ib" data-step="-1" aria-label="Giorno prima">${I.prev}</button><output aria-live="polite">${DAYNAME(sel)}${sel===MONTH.today?' (oggi)':''}, ${dur(sv)}</output><button class="ib" data-step="1" aria-label="Giorno dopo">${I.next}</button></div>
+   <details class="alt"><summary>Vedi i dati come tabella</summary><table><tbody>${tbl}</tbody></table></details></figure>`;
+}
+function hours(h=72){
+  const mx=Math.max(...HOURS), im=HOURS.indexOf(mx);
+  const b=HOURS.map((v,i)=>`<i class="${i===im?'mx':''}" style="--h:${Math.max(v/mx*100,v?4:0)}%"></i>`).join('');
+  const x=[0,6,12,18,23].map(i=>`<span style="grid-column:${i+1}">${String(i).padStart(2,'0')}</span>`).join('');
+  return `<div role="img" aria-label="Ascolti per ora del giorno. L’ora con più ascolti è ${im}:00–${im+1}:00, con ${mx} ascolti su ${PLAYS}."><div class="hrs" style="height:${h}px">${b}</div><div class="hrs-x">${x}</div></div><p class="hrs-n"><b>21:00–22:00</b> <span class="mu">· ${asc(mx)}, più di ogni altra ora</span></p>`;
+}
+const seg=(a,b,sel=0)=>`<div class="seg" role="group" aria-label="Periodo"><button aria-pressed="${sel===0}">${a}</button><button aria-pressed="${sel===1}">${b}</button></div>`;
+const per=(t=MONTH.name)=>`<div class="per"><button class="ib" aria-label="Periodo precedente">${I.prev}</button><b>${t}</b><button class="ib" aria-label="Periodo successivo (non c’è: è il periodo in corso)" disabled>${I.next}</button></div>`;
+const ab=(t='Statistiche')=>`<div class="ab"><button class="ib" aria-label="Indietro">${I.back}</button><h3>${t}</h3></div>`;
+const more=(label,sr)=>`<a class="more" href="#" data-go="Si apre l’elenco completo, 10 righe" aria-label="${sr||label}">${label}${I.chev}</a>`;
+const sec=(t,m)=>`<div class="sh"><h4 class="h">${t}</h4>${m||''}</div>`;
+const excl=(n=3)=>`<a class="excl" href="#" data-go="Si apre l’elenco con «Riammetti»"><span>Esclusi dalle statistiche (${n})</span>${I.chev.replace('<svg','<svg')}</a>`;
+const kv=(k,v,s,go)=>`<${go?'a href="#" data-go="'+go+'"':'div'} class="kv"><span>${k}</span><b>${v}</b>${s?`<i>${s}</i>`:''}</${go?'a':'div'}>`;
+const deltaLine=()=>`<p class="delta"><b>+${dur(TOTAL-PREV.min)}</b> rispetto a ${PREV.label} (${dur(PREV.min)})</p>`;
+const sk=(w,h,c)=>`<span class="sk ${c?'c':''}" style="width:${w};height:${h}px"></span>`;
+const skRows=(n,ph=48,circle)=>Array.from({length:n},()=>`<div style="display:flex;gap:12px;align-items:center;min-height:60px">${sk('22px',16)}${sk(ph+'px',ph,circle)}<div style="flex:1;display:flex;flex-direction:column;gap:6px">${sk('62%',15)}${sk('40%',12)}</div>${sk('56px',28)}</div>`).join('');
+/* ================= shared pieces for states ================= */
+const ZERO=Array(19).fill(0), FEWMIN=[...Array(18).fill(0),12];
+const FEW=[{n:'Notte a Zagara',a:'Elena Marchetti',p:1,m:4,cv:1},{n:'Carta da Zucchero',a:'Noor Haddad',p:1,m:4,cv:3},{n:'Ferro e Seta',a:'Matteo Vanni',p:1,m:4,cv:2}];
+const fewNote=`<div class="note">Con meno di 10 ascolti si vedono solo il tempo e i brani. Artisti, album e ore compaiono da 10 ascolti in su.</div>`;
+const emptyBox=`<div class="emp"><b>Nessun ascolto in questo periodo.</b>Ascolta un brano e torna qui.</div>`;
+const frame=(cls,th,inner,extra='')=>`<div class="app ${cls} t-${th}" ${extra}>${inner}</div>`;
+const col=(cap,html)=>`<div><div class="cap">${cap}</div>${html}</div>`;
+const exclList=th=>frame('phone',th,`${ab('Esclusi dalle statistiche')}<div class="pad" style="padding-bottom:16px"><p class="delta" style="margin:4px 0 8px">3 brani non contano negli ascolti, nei tempi e nelle classifiche.</p>${TRACKS.slice(7,10).map(t=>`<div class="rk rk-m" style="gap:12px">${cover(t,48)}<span class="rk-t"><b>${esc(t.n)}</b><i>${esc(t.a)}</i></span><button class="more" style="border:1px solid var(--grid);border-radius:12px;padding:0 14px;min-height:48px;flex:none" data-go="Riammesso. Compare «Annulla» per 4 secondi">Riammetti</button></div>`).join('')}</div>`);
+function missRows(th){ // photo → cover → monogram, as the ranking rows show them
+  const [e,i,t]=[ARTISTS[0],ARTISTS[4],ARTISTS[9]];
+  return frame('phone',th,`<div class="pad" style="padding-top:12px;padding-bottom:12px">
+   <div class="cap" style="margin:0">1 · Foto dell’artista (scaricata da YouTube Music)</div>${rk('a',e,1,{max:61})}
+   <div class="cap" style="margin:8px 0 0">2 · Niente foto: copertina dell’album più ascoltato</div>${rk('a',i,5,{max:61})}
+   <div class="cap" style="margin:8px 0 0">3 · Né foto né copertina: iniziali su tinta</div>${rk('a',t,10,{max:61})}
+   <div class="cap" style="margin:8px 0 0">Album senza copertina: iniziali su tinta</div>${rk('al',ALBUMS[9],10,{max:44})}</div>`);
+}
+/* ================= A · IL PODIO ================= */
+const A={
+ hero(a){const bg=a.img?`<img src="${IMG}artist-${a.img}.jpg" alt="">`:a.cov?`<img src="${IMG}cover-${a.cov}.jpg" alt="">`:`<span class="av" style="position:absolute;inset:0;border-radius:0;width:100%;height:100%;font-size:72px;place-items:start end;padding:16px 22px;--h:${hue(a.n)}">${ini(a.n)}</span>`;
+  return `<a class="a-hero" href="#" data-go="${GO.a}" aria-label="1, ${esc(a.n)}, artista del mese, ${asc(a.p)}, ${dur(a.m)}">${bg}<div><small>1 · Artista del mese</small><b>${esc(a.n)}</b><span>${asc(a.p)} · ${dur(a.m)}</span></div></a>`},
+ head:()=>`${ab()}<div class="pad">${seg('Mese','Anno')}<div style="height:4px"></div>${per()}</div>`,
+ phone(mode,th){
+  let b=A.head();
+  if(mode==='load')return frame('phone',th,b+`<div class="pad">${sk('100%',272)}<div style="padding:14px 0 6px;display:flex;flex-direction:column;gap:8px">${sk('64%',38)}${sk('52%',15)}</div>${sk('100%',200)}<div style="height:12px"></div>${skRows(3,48,true)}</div>`);
+  if(mode==='empty')return frame('phone',th,b+`<div class="pad"><div class="a-tot"><div class="big">0<small> min</small></div><p class="delta">0 ascolti</p></div><div class="card">${bars(120,{min:ZERO,sel:19})}</div><div style="height:12px"></div>${emptyBox}${excl(0).replace('Esclusi dalle statistiche (0)','Esclusi dalle statistiche (0)')}</div>`);
+  if(mode==='few')return frame('phone',th,b+`<div class="pad"><div class="a-tot"><div class="big">12<small> min</small></div><p class="delta">3 ascolti, 3 brani diversi</p></div><div class="card">${bars(120,{min:FEWMIN,sel:19})}</div>${sec('Brani ascoltati')}${FEW.map((t,i)=>rk('t',t,i+1,{bar:false})).join('')}${fewNote}${excl()}<div style="height:16px"></div></div>`);
+  const top=ARTISTS[0];
+  return frame('phone',th,b+`<div class="pad" style="padding-bottom:20px">
+   <div style="height:10px"></div>${A.hero(top)}
+   <div class="a-tot"><div class="big">${bigDur(TOTAL)}</div><p class="delta">${asc(PLAYS)}, ${DISTINCT} brani diversi</p>${deltaLine()}</div>
+   <div class="card">${bars(150)}</div>
+   <div class="card" style="margin-top:12px;padding:0 16px">${kv('Ora preferita','21:00–22:00',asc(44))}${kv('Giorno più lungo',LONGEST.day,dur(LONGEST.min))}${kv('Primo ascolto',FIRST.t,FIRST.day,GO.t)}</div>
+   ${sec('Artisti più ascoltati',more('Mostra tutti','Mostra tutti gli artisti, 10'))}${rows('a',ARTISTS,1,5)}
+   ${sec('Brani più ascoltati',more('Mostra tutti','Mostra tutti i brani, 10'))}${rk('t',TRACKS[0],1,{lead:true,max:18})}${rows('t',TRACKS,1,5)}
+   ${sec('Album più ascoltati',more('Mostra tutti','Mostra tutti gli album, 10'))}<div class="a-grid2">${ALBUMS.slice(0,4).map((al,i)=>`<a class="a-alb" href="#" data-go="${GO.al}" aria-label="${i+1}, ${esc(al.n)}, ${esc(al.a)}, ${asc(al.p)}, ${dur(al.m)}">${cover(al,160)}<b>${esc(al.n)}</b><i>${esc(al.a)}</i><em>${asc(al.p)} · ${dur(al.m)}</em></a>`).join('')}</div>
+   ${sec('A che ora ascolti')}<div class="card">${hours(72)}</div>${excl()}</div>`);
+ },
+ desk(th){
+  const top=ARTISTS[0];
+  return frame('desk',th,`${nav('Memoria')}<div class="main"><div class="dh"><h3>Statistiche</h3><div class="seg" style="width:220px">${seg('Mese','Anno').replace(/^<div class="seg"[^>]*>|<\/div>$/g,'')}</div><div class="per" style="width:300px">${per().replace(/^<div class="per">|<\/div>$/g,'')}</div></div>
+   <div class="cols" style="grid-template-columns:400px 1fr;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">${A.hero(top).replace('class="a-hero"','class="a-hero" style="height:400px"')}<div class="a-tot" style="padding-top:6px"><div class="big" style="font-size:44px">${bigDur(TOTAL)}</div><p class="delta">${asc(PLAYS)}, ${DISTINCT} brani diversi</p>${deltaLine()}</div><div class="card" style="padding:0 16px">${kv('Ora preferita','21:00–22:00',asc(44))}${kv('Giorno più lungo',LONGEST.day,dur(LONGEST.min))}${kv('Primo ascolto',FIRST.t,FIRST.day,GO.t)}</div><div class="card">${sec('A che ora ascolti').replace('margin-top:12px','')}${hours(96)}</div>${excl()}</div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+     <div class="card">${bars(190)}</div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px"><div class="card">${sec('Artisti più ascoltati',more('Mostra tutti'))}${rows('a',ARTISTS,1,6)}</div><div class="card">${sec('Brani più ascoltati',more('Mostra tutti'))}${rows('t',TRACKS,0,5)}</div></div>
+     <div class="card">${sec('Album più ascoltati',more('Mostra tutti'))}<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">${ALBUMS.slice(0,5).map((al,i)=>`<a class="a-alb" href="#" data-go="${GO.al}" aria-label="${i+1}, ${esc(al.n)}, ${asc(al.p)}">${cover(al,120).replace('width:120px;height:120px','width:100%;aspect-ratio:1')}<b>${esc(al.n)}</b><i>${esc(al.a)}</i><em>${asc(al.p)}</em></a>`).join('')}</div></div>
+    </div></div></div>`);
+ },
+ home(th,wide){
+  const top=ARTISTS[0];
+  const month=`<a class="hl-top" href="#" data-go="Si apre Statistiche" aria-label="Dicembre 2026, ${dur(TOTAL)}, apri le statistiche"><div><div class="mu" style="font-size:13px">Dicembre</div><div class="big">${bigDur(TOTAL)}</div></div><div class="hl-mini" aria-hidden="true">${MIN.map(v=>`<i style="--h:${v/148*100}%"></i>`).join('')}</div></a><p class="delta" style="padding-bottom:8px">+${dur(TOTAL-PREV.min)} rispetto a ${PREV.label}</p>`;
+  const hero=`<a class="a-hero" href="#" data-go="${GO.a}" style="height:132px" aria-label="${esc(top.n)}, artista del mese">${`<img src="${IMG}artist-${top.img}.jpg" alt="">`}<div><small>Artista del mese</small><b style="font-size:20px">${esc(top.n)}</b><span>${asc(top.p)}</span></div></a>`;
+  const list=`${sec('I più ascoltati',more('Tutti','Apri le statistiche'))}${rows('t',TRACKS,0,3,{size:'s',time:false,bar:false})}`;
+  return frame(wide?'hw':'phone',th,`<div style="padding:12px;${wide?'width:700px':''}"><div class="hl"><div style="${wide?'display:grid;grid-template-columns:1fr 1fr;gap:20px':''}"><div>${month}${hero}</div><div>${list}</div></div></div></div>`);
+ },
+ miss(th){
+  const mk=a=>A.hero(a).replace('class="a-hero"','class="a-hero" style="height:160px"');
+  return frame('phone',th,`<div class="pad" style="padding-top:12px;padding-bottom:12px"><div class="cap" style="margin:0 0 6px">Primo posto senza foto: copertina dell’album</div>${mk(ARTISTS[4])}<div class="cap" style="margin:12px 0 6px">Né foto né copertina: iniziali</div>${mk(ARTISTS[9])}</div>`);
+ }
+};
+function nav(cur){return `<aside class="nav"><div class="lg"><s><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v12.3A3.5 3.5 0 1 0 11 18.5V8h6V3z"/></svg></s>FreeKmusic</div>${['Home','Cerca','Libreria','Memoria'].map(x=>`<a href="#" ${x===cur?'aria-current="page"':''}>${x}</a>`).join('')}<a href="#" style="margin-top:auto">Impostazioni</a></aside>`}
+/* ================= B · IL REGISTRO ================= */
+const B={
+ phone(mode,th){
+  const head=`${ab()}<div class="pad">${seg('Mese','Anno')}${per()}`;
+  if(mode==='load')return frame('phone',th,head+`<div class="b-head">${sk('58%',40)}${sk('30%',32)}</div><div style="height:14px"></div>${sk('100%',64)}<div style="height:12px"></div>${sk('100%',160)}<div style="height:14px"></div>${sk('100%',48)}${skRows(4)}</div>`);
+  if(mode==='empty')return frame('phone',th,head+`<div class="b-head"><div class="big">0<small> min</small></div></div><p class="delta">0 ascolti</p><div style="height:12px"></div>${bars(120,{min:ZERO,sel:19})}<div style="height:8px"></div>${emptyBox}${excl(0)}<div style="height:16px"></div></div>`);
+  if(mode==='few')return frame('phone',th,head+`<div class="b-head"><div class="big">12<small> min</small></div></div><p class="delta">3 ascolti, 3 brani diversi</p><div style="height:12px"></div>${bars(120,{min:FEWMIN,sel:19})}${sec('Brani ascoltati')}${FEW.map((t,i)=>rk('t',t,i+1,{bar:false})).join('')}${fewNote}${excl()}<div style="height:16px"></div></div>`);
+  const tab=(k,l,n,sel)=>`<button role="tab" data-tab="${k}" aria-selected="${sel}">${l}<em>${n}</em></button>`;
+  return frame('phone',th,head+`
+   <div class="b-head"><div><div class="big">${bigDur(TOTAL)}</div></div><div style="text-align:right"><div style="font-weight:700;font-size:16px">+${dur(TOTAL-PREV.min)}</div><div class="delta" style="font-size:12.5px">rispetto a ${PREV.label}</div></div></div>
+   <div class="b-strip"><div><b>${PLAYS}</b><span>ascolti</span></div><div><b>${DISTINCT}</b><span>brani diversi</span></div><div><b>21:00</b><span>ora preferita</span></div></div>
+   <div style="height:14px"></div>${bars(150)}
+   <div class="tabs" role="tablist" aria-label="Classifica" style="margin-top:10px">${tab('a','Artisti',10,true)}${tab('t','Brani',10,false)}${tab('al','Album',10,false)}</div>
+   <div data-panel="a">${rows('a',ARTISTS,0,5)}${more('Mostra tutti (10)')}</div>
+   <div data-panel="t" hidden>${rows('t',TRACKS,0,5)}${more('Mostra tutti (10)')}</div>
+   <div data-panel="al" hidden>${rows('al',ALBUMS,0,5)}${more('Mostra tutti (10)')}</div>
+   ${sec('A che ora ascolti')}${hours(64)}
+   <div class="card" style="padding:0 16px;margin-top:14px">${kv('Giorno più lungo',LONGEST.day,dur(LONGEST.min))}${kv('Primo ascolto',FIRST.t,FIRST.day,GO.t)}</div>${excl()}<div style="height:16px"></div></div>`);
+ },
+ desk(th){
+  const colm=(t,kind,list)=>`<div class="card">${sec(t,more('Mostra tutti'))}${rows(kind,list,0,10,{time:true})}</div>`;
+  return frame('desk',th,`<div style="width:100%;display:flex;flex-direction:column"><div style="height:64px;display:flex;align-items:center;gap:8px;padding:0 24px;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-right:24px"><span class="lg" style="width:28px;height:28px;border-radius:8px;background:var(--ac);color:var(--onac);display:grid;place-items:center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v12.3A3.5 3.5 0 1 0 11 18.5V8h6V3z"/></svg></span>FreeKmusic</div>${['Home','Cerca','Libreria','Memoria'].map(x=>`<a href="#" class="ib" style="width:auto;padding:0 16px;border-radius:12px;font-weight:600;${x==='Memoria'?'background:var(--s2)':'color:var(--mu)'}">${x}</a>`).join('')}</div>
+  <div class="main" style="padding:20px 32px 32px"><div class="dh"><h3>Statistiche</h3><div class="seg" style="width:220px">${seg('Mese','Anno').replace(/^<div class="seg"[^>]*>|<\/div>$/g,'')}</div><div class="per" style="width:300px">${per().replace(/^<div class="per">|<\/div>$/g,'')}</div></div>
+   <div class="b-strip" style="grid-template-columns:1.5fr repeat(5,1fr);margin:0 0 20px"><div style="padding-left:0"><span>Tempo ascoltato</span><b style="font-size:38px;line-height:1.1">${bigDur(TOTAL).replace(/<small>/g,'<small style="font-size:18px;color:var(--mu)">')}</b><span><b style="display:inline;font-size:14px">+${dur(TOTAL-PREV.min)}</b> rispetto a ${PREV.label}</span></div><div><span>Ascolti</span><b>${PLAYS}</b></div><div><span>Brani diversi</span><b>${DISTINCT}</b></div><div><span>Ora preferita</span><b>21:00–22:00</b></div><div><span>Giorno più lungo</span><b>${LONGEST.day}</b><span>${dur(LONGEST.min)}</span></div><div><span>Primo ascolto</span><b style="font-size:17px;line-height:1.3">${FIRST.t}</b><span>${FIRST.day}</span></div></div>
+   <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:24px"><div class="card">${sec('Ascolto per giorno')}${bars(180)}</div><div class="card">${sec('Ascolti per ora')}${hours(250)}</div></div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">${colm('Artisti','a',ARTISTS)}${colm('Brani','t',TRACKS)}${colm('Album','al',ALBUMS)}</div>${excl()}</div></div>`);
+ },
+ home(th,wide){
+  const month=`<a class="hl-top" href="#" data-go="Si apre Statistiche" aria-label="Dicembre 2026, ${dur(TOTAL)}, apri le statistiche"><div><div class="mu" style="font-size:13px">Dicembre</div><div class="big">${bigDur(TOTAL)}</div></div><div class="hl-mini" aria-hidden="true">${MIN.map(v=>`<i style="--h:${v/148*100}%"></i>`).join('')}</div></a><p class="delta" style="padding-bottom:6px">+${dur(TOTAL-PREV.min)} rispetto a ${PREV.label}</p>`;
+  const tabs=`<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Brani</button><button role="tab" aria-selected="false">Artisti</button></div>${rows('t',TRACKS,0,3,{size:'s',time:true,bar:false})}${more('Tutte le statistiche','Apri le statistiche')}`;
+  return frame(wide?'hw':'phone',th,`<div style="padding:12px;${wide?'width:700px':''}"><div class="hl"><div style="${wide?'display:grid;grid-template-columns:1fr 1fr;gap:20px':''}"><div>${month}</div><div>${tabs}</div></div></div></div>`);
+ },
+ miss(th){return missRows(th)}
+};
+/* ================= C · LE FACCE ================= */
+const WD=['L','M','M','G','V','S','D'];
+const lvl=v=>v===0?0:v<30?1:v<60?2:v<120?3:4;
+function calendar(o={}){
+  const mins=o.min||MIN, sel=o.sel??3;
+  let c=WD.map(d=>`<span class="wd" aria-hidden="true">${d}</span>`).join('')+'<span></span>'.repeat(MONTH.startDow);
+  for(let d=1;d<=MONTH.days;d++){
+    if(d>MONTH.today){c+=`<span class="d fut" aria-hidden="true"><b>${d}</b></span>`;continue}
+    const v=mins[d-1];
+    c+=`<button class="l${lvl(v)} ${d===MONTH.today?'today':''}" data-day="${d}" data-v="${v}" aria-pressed="${d===sel}" aria-label="${DAYNAME(d)}, ${dur(v)}${d===MONTH.today?' (oggi)':''}"><b>${d}</b><i>${v===0?'0':v<60?v+'m':Math.floor(v/60)+'h'+String(v%60).padStart(2,'0')}</i></button>`;
+  }
+  const v=mins[sel-1];
+  return `<figure class="calw" data-cal><figcaption class="sr">Calendario di dicembre 2026: ogni giorno mostra il tempo ascoltato. Il giorno più lungo è il ${LONGEST.day} con ${dur(LONGEST.min)}.</figcaption><div class="cal">${c}</div>
+  <div class="cal-key" aria-hidden="true"><span><s style="background:var(--s2)"></s>0</span><span><s class="l1" style="background:color-mix(in srgb,var(--ac) 22%,var(--s1))"></s>fino a 29 min</span><span><s style="background:color-mix(in srgb,var(--ac) 42%,var(--s1))"></s>30–59</span><span><s style="background:color-mix(in srgb,var(--ac) 68%,var(--s1))"></s>1–2 h</span><span><s style="background:var(--ac)"></s>2 h o più</span></div>
+  <div class="bars-read"><output aria-live="polite" style="text-align:left;padding-top:6px">${DAYNAME(sel)}, ${dur(v)}</output></div></figure>`;
+}
+function mosaic(list,n=8,cls=''){
+  const t=list.slice(0,n);
+  return `<div class="mos ${cls}">${t.map((a,i)=>{
+    const media=a.img?`<img src="${IMG}artist-${a.img}.jpg" alt="">`:a.cov?`<img src="${IMG}cover-${a.cov}.jpg" alt="">`:`<span class="av" style="--h:${hue(a.n)}">${ini(a.n)}</span>`;
+    return `<a class="${i===0?'k1':''} ${(!a.img&&!a.cov)?'no':''}" href="#" data-go="${GO.a}" aria-label="${i+1}, ${esc(a.n)}, ${asc(a.p)}, ${dur(a.m)}">${media}<span class="bd" aria-hidden="true">${i+1}</span><div aria-hidden="true"><b>${esc(a.n)}</b><span>${asc(a.p)}${i<3?' · '+dur(a.m):''}</span></div></a>`}).join('')}</div>`;
+}
+const C={
+ head:()=>`${ab()}<div class="pad">${per()}`,
+ phone(mode,th){
+  const head=`${ab()}<div class="pad">${seg('Mese','Anno')}${per()}`;
+  if(mode==='load')return frame('phone',th,head+`<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0 12px">${sk('62%',38)}${sk('50%',15)}</div>${sk('100%',330)}<div style="height:14px"></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${sk('100%',168).replace('width:100%','width:100%;grid-column:span 2;grid-row:span 2')}${sk('100%',78)}${sk('100%',78)}${sk('100%',78)}${sk('100%',78)}</div><div style="height:12px"></div>${skRows(3)}</div>`);
+  if(mode==='empty')return frame('phone',th,head+`<div style="padding:6px 0 12px"><div class="big">0<small> min</small></div><p class="delta">0 ascolti</p></div>${calendar({min:ZERO,sel:19})}<div style="height:12px"></div>${emptyBox}${excl(0)}<div style="height:16px"></div></div>`);
+  if(mode==='few')return frame('phone',th,head+`<div style="padding:6px 0 12px"><div class="big">12<small> min</small></div><p class="delta">3 ascolti, 3 brani diversi</p></div>${calendar({min:FEWMIN,sel:19})}${sec('Brani ascoltati')}${FEW.map((t,i)=>rk('t',t,i+1,{bar:false})).join('')}${fewNote}${excl()}<div style="height:16px"></div></div>`);
+  return frame('phone',th,head+`
+   <div style="padding:8px 0 12px"><div class="big">${bigDur(TOTAL)}</div><p class="delta" style="margin-top:4px">${asc(PLAYS)}, ${DISTINCT} brani diversi</p>${deltaLine()}</div>
+   <div class="card">${sec('Giorno per giorno').replace('margin-top:12px','')}${calendar()}</div>
+   ${sec('Le voci del mese',more('Mostra tutti','Mostra tutti gli artisti, 10'))}${mosaic(ARTISTS,9)}
+   ${sec('Brani più ascoltati',more('Mostra tutti','Mostra tutti i brani, 10'))}${rows('t',TRACKS,0,5)}
+   ${sec('Album più ascoltati',more('Mostra tutti','Mostra tutti gli album, 10'))}<div class="strip">${ALBUMS.slice(0,6).map((al,i)=>`<a href="#" data-go="${GO.al}" aria-label="${i+1}, ${esc(al.n)}, ${esc(al.a)}, ${asc(al.p)}">${cover(al,124)}<b>${esc(al.n)}</b><i>${esc(al.a)}</i><em>${asc(al.p)}</em></a>`).join('')}</div>
+   ${sec('A che ora ascolti')}<div class="card">${hours(64)}</div>
+   <div class="card" style="padding:0 16px;margin-top:12px">${kv('Giorno più lungo',LONGEST.day,dur(LONGEST.min))}${kv('Primo ascolto',FIRST.t,FIRST.day,GO.t)}</div>${excl()}<div style="height:16px"></div></div>`);
+ },
+ desk(th){
+  return frame('desk',th,`${nav('Memoria')}<div class="main"><div class="dh"><h3>Statistiche</h3><div class="seg" style="width:220px">${seg('Mese','Anno').replace(/^<div class="seg"[^>]*>|<\/div>$/g,'')}</div><div class="per" style="width:300px">${per().replace(/^<div class="per">|<\/div>$/g,'')}</div></div>
+   <div class="cols" style="grid-template-columns:480px 1fr;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:16px"><div><div class="big" style="font-size:46px">${bigDur(TOTAL)}</div><p class="delta" style="margin-top:4px">${asc(PLAYS)}, ${DISTINCT} brani diversi</p>${deltaLine()}</div><div class="card">${calendar()}</div><div class="card">${sec('A che ora ascolti').replace('margin-top:12px','')}${hours(88)}</div><div class="card" style="padding:0 16px">${kv('Giorno più lungo',LONGEST.day,dur(LONGEST.min))}${kv('Primo ascolto',FIRST.t,FIRST.day,GO.t)}</div></div>
+    <div style="display:flex;flex-direction:column;gap:16px"><div class="card">${sec('Le voci del mese',more('Mostra tutti')).replace('margin-top:12px','')}${mosaic(ARTISTS,9,'mosw')}</div>
+     <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start"><div class="card">${sec('Brani più ascoltati',more('Mostra tutti'))}${rows('t',TRACKS,0,6)}</div><div class="card">${sec('Album più ascoltati',more('Mostra tutti'))}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${ALBUMS.slice(0,4).map((al,i)=>`<a class="a-alb" href="#" data-go="${GO.al}" aria-label="${i+1}, ${esc(al.n)}, ${asc(al.p)}">${cover(al,120).replace('width:120px;height:120px','width:100%;aspect-ratio:1')}<b>${esc(al.n)}</b><em>${asc(al.p)}</em></a>`).join('')}</div></div></div>${excl()}</div></div></div>`);
+ },
+ home(th,wide){
+  const month=`<a class="hl-top" href="#" data-go="Si apre Statistiche" aria-label="Dicembre 2026, ${dur(TOTAL)}, apri le statistiche"><div><div class="mu" style="font-size:13px">Dicembre</div><div class="big">${bigDur(TOTAL)}</div></div><div class="hl-mini" aria-hidden="true">${MIN.map(v=>`<i style="--h:${v/148*100}%"></i>`).join('')}</div></a><p class="delta">+${dur(TOTAL-PREV.min)} rispetto a ${PREV.label}</p>`;
+  const faces=`${sec('Artisti del mese',more('Tutti','Apri le statistiche'))}<div class="faces">${ARTISTS.slice(0,4).map((a,i)=>`<a href="#" data-go="${GO.a}" aria-label="${i+1}, ${esc(a.n)}, ${asc(a.p)}">${artistAv(a,60)}<span>${esc(a.n.split(' ')[0])}</span></a>`).join('')}</div>`;
+  const list=`${sec('I più ascoltati')}${rows('t',TRACKS,0,3,{size:'s',time:false,bar:false})}`;
+  return frame(wide?'hw':'phone',th,`<div style="padding:12px;${wide?'width:700px':''}"><div class="hl"><div style="${wide?'display:grid;grid-template-columns:1fr 1fr;gap:20px':''}"><div>${month}${faces}</div><div>${list}</div></div></div></div>`);
+ },
+ miss(th){
+  const [e,i,t]=[ARTISTS[1],ARTISTS[4],ARTISTS[9]];
+  return frame('phone',th,`<div class="pad" style="padding-top:12px;padding-bottom:14px"><div class="cap" style="margin:0 0 6px">Foto · copertina dell’album · iniziali</div><div class="mos mis">${[e,i,t].map(a=>mosaic([a],1).replace('class="mos "','class="mos" style="display:contents"').replace('class="k1','class="')).join('')}</div></div>`);
+ }
+};
+/* ================= page assembly ================= */
+const DIRS={
+ a:{t:'A · Il podio',idea:'Il primo posto ha la faccia grande: l’artista del mese apre la pagina, poi il tempo, le barre e le classifiche una dopo l’altra.',trade:'Scelta forte e immediata, ma la pagina resta lunga (cinque righe per classifica) e tutto dipende da avere una buona foto al primo posto.',R:A,intro2:'Domanda: «Chi ho ascoltato di più questo mese?»'},
+ b:{t:'B · Il registro',idea:'Prima i numeri, poi una sola classifica alla volta: Artisti | Brani | Album a schede su telefono, tre colonne da 10 righe su PC.',trade:'Il più corto e preciso da leggere, ma le foto sono piccole (48 dp) e si vede una classifica sola per volta sul telefono.',R:B,intro2:'Domanda: «Quanto ho ascoltato e che cosa conta di più?»'},
+ c:{t:'C · Le facce',idea:'Il mese è un calendario di giorni colorati e un mosaico di foto: gli artisti sono volti da toccare, non righe.',trade:'Il più riconoscibile e diverso da Memoria, ma più nuovo da costruire (calendario e mosaico) e il mosaico vuole foto per quasi tutti.',R:C,intro2:'Domanda: «Com’è andato il mese, giorno per giorno e voce per voce?»'}
+};
+function build(k){
+  const d=DIRS[k],R=d.R;
+  const phones=th=>R.phone('full',th);
+  return `<section class="dir" id="dir-${k}" aria-label="${d.t}">
+  <div class="intro"><h2>${d.t}</h2><p><b>Idea.</b> ${d.idea}</p><p><b>Compromesso.</b> ${d.trade}</p><p><b>${d.intro2.split(':')[0]}:</b> ${d.intro2.split(': ')[1]} Entrate: Memoria › Strumenti › Statistiche, un tocco su Highlights. Ogni riga si tocca (brano: suona; artista e album: aprono la loro pagina); «Esclusi dalle statistiche» resta in fondo. Prova: tocca una barra o un giorno, una riga, «Esclusi».</p></div>
+  <h3 class="sec" style="margin-top:0">Telefono · 360 px · scheda intera, tema scuro (principale) e chiaro</h3>
+  <div class="row">${col('Scuro',phones('dark'))}${col('Chiaro',phones('light'))}</div>
+  <h3 class="sec">PC · 1440 px</h3>
+  <div class="scroll-x">${col('Scuro',R.desk('dark'))}</div>
+  <h3 class="sec">Piccola, per Home › Highlights (stesse righe della classifica, grandezza «s»)</h3>
+  <div class="row">${col('Telefono · scuro',R.home('dark',false))}${col('Telefono · chiaro',R.home('light',false))}${col('PC · larghezza 700 px · scuro',R.home('dark',true))}</div>
+  <h3 class="sec">Stati · tema scuro</h3>
+  <div class="row">${col('Nessun dato',R.phone('empty','dark'))}${col('Pochi dati (3 ascolti)',R.phone('few','dark'))}${col('Caricamento',R.phone('load','dark'))}${col('Foto mancante: foto › copertina › iniziali',R.miss('dark'))}${col('Elenco «Esclusi dalle statistiche»',exclList('dark'))}</div>
+  <h3 class="sec">Stati · tema chiaro (nessun dato, pochi dati)</h3>
+  <div class="row">${col('Nessun dato',R.phone('empty','light'))}${col('Pochi dati',R.phone('few','light'))}${col('Foto mancante',R.miss('light'))}</div>
+  </section>`;
+}
+document.getElementById('root').innerHTML=['a','b','c'].map(build).join('');
+/* ================= interaction ================= */
+const show=()=>{const k=(location.hash||'#a').slice(1);const key=['a','b','c'].includes(k)?k:'a';document.querySelectorAll('.dir').forEach(s=>s.classList.toggle('on',s.id==='dir-'+key));document.querySelectorAll('.sw a').forEach(a=>a.setAttribute('aria-current',a.dataset.d===key));document.title='Statistiche · '+DIRS[key].t};
+addEventListener('hashchange',show);show();
+let tt;const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
+const setBar=(fig,d)=>{const bs=[...fig.querySelectorAll('[data-bar]')];bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.bar==d));const b=bs.find(b=>b.dataset.bar==d);if(!b)return;fig.querySelector('output').innerHTML=b.getAttribute('aria-label').replace(/^(\d+ dic)/,'$1')+(d==MONTH.today?'':'');fig.dataset.sel=d};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();toast(g.dataset.go);return}
+  const a=e.target.closest('a[href="#"]');if(a){e.preventDefault();return}
+  const b=e.target.closest('[data-bar]');if(b){setBar(b.closest('figure'),+b.dataset.bar);return}
+  const s=e.target.closest('[data-step]');if(s){const f=s.closest('figure');const cur=+(f.dataset.sel||MONTH.today);const n=Math.min(MONTH.today,Math.max(1,cur+ +s.dataset.step));setBar(f,n);return}
+  const c=e.target.closest('[data-day]');if(c){const f=c.closest('figure');f.querySelectorAll('[data-day]').forEach(x=>x.setAttribute('aria-pressed',x===c));f.querySelector('output').textContent=c.getAttribute('aria-label');return}
+  const t=e.target.closest('[data-tab]');if(t){const r=t.closest('.app');r.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));r.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t.dataset.tab);return}
+  const sg=e.target.closest('.seg button');if(sg){sg.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===sg));toast('Qui cambia il periodo (Mese | Anno)')}
+});
+</script>
+</body>
+</html>

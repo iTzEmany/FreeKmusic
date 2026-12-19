@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-19 · Stato: **nessun refactor aperto**; il refactor «giro-dicembre» (fasi 230–239, D-1046..D-1061, D-1076..D-1078) è chiuso e archiviato in [`storico/refactor/giro-dicembre/`](storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito» di ogni F-1501..F-1523, mockup). La feature «Taglio inizio e fine» è finita (fasi 240 #377, 241 #380, 242 #379, schema 31; due correzioni dal tablet vero: foglio sopra la barra di navigazione, «Ascolta intero» che si riarma); nessuna fase aperta. Dopo: anello di «Riprendi» (#385), coda dell'host a fine Jam (#386, D-1079), Highlights come da mockup (#387) e «I più ascoltati» del mese. Ultimo rilascio: 1.9.2 (tag `v1.9.2`, note in `release-notes/1.9.2.md`). Schema DB 31 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Le fasi chiuse sono in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-20 · Stato: **refactor «giro-natale» pianificato** (fasi 243–258, D-1081..D-1114, nessuna iniziata; [`refactor/giro-natale/analisi.md`](refactor/giro-natale/analisi.md)); il refactor «giro-dicembre» (fasi 230–239, D-1046..D-1061, D-1076..D-1078) è chiuso e archiviato in [`storico/refactor/giro-dicembre/`](storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito» di ogni F-1501..F-1523, mockup). La feature «Taglio inizio e fine» è finita (fasi 240 #377, 241 #380, 242 #379, schema 31; due correzioni dal tablet vero: foglio sopra la barra di navigazione, «Ascolta intero» che si riarma); nessuna fase aperta. Dopo: anello di «Riprendi» (#385), coda dell'host a fine Jam (#386, D-1079), Highlights come da mockup (#387) e «I più ascoltati» del mese. Ultimo rilascio: 1.9.2 (tag `v1.9.2`, note in `release-notes/1.9.2.md`). Schema DB 31 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Le fasi chiuse sono in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente (rispetto alla 1.9.0)
 - Controllo della libreria; «Collegamento manuale» e foglio Dispositivi unico (invio, «Continua qui», Jam con la cassa, Sincronizza, Trasloco); un solo «Offline» e un solo «Usa i dati mobili» con eccezioni per funzione (181–185).
@@ -60,10 +60,17 @@ Aggiornato: 2026-12-19 · Stato: **nessun refactor aperto**; il refactor «giro-
 - Debiti minori per area: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md) (I-17..I-23 ancora proposte).
 
 ## Prossima sessione
-Nessuna fase aperta. Partire da [`prossimi-lavori.md`](prossimi-lavori.md) (voci della revisione d'architettura e «Dal giro-dicembre»), oppure dal punto 2 qui sotto.
+Chat nuova nella cartella del progetto, con:
 
-Obiettivi possibili (consigliato il primo):
-1. **Dipendenze e ultimi cicli** (consigliato): le 5 dipendenze dirette indietro e i 3 cicli di import fra file rimasti; piccolo, misurabile con `misure.md`, nessun cambio visibile.
-2. **Prove dopo la 1.9.2**: chiudere le voci di «Tocca a te» e raccogliere i problemi per la versione dopo.
-3. **Debito di `prossimi-lavori.md`**: backup senza `device_inventories`/`offline_files`, raster della Libreria con la 3.50, test instabili.
-4. **Idea nuova da `ideas.md`**: voto a stelle (I-17) o cartelle escluse dalla scansione (I-18), entrambe costo S; poi `/kickoff feature I-xx`.
+```
+/pilot phase 243
+```
+
+Fase 243 (test di sicurezza e misure «prima»): nessun cambio al codice dell'app; le misure sul Redmi vanno prese **prima** di ogni altra fase. Poi le fasi in ordine, elenco in [`fasi/README.md`](fasi/README.md).
+
+Da sapere per «giro-natale»:
+- Reperti, scelte, obiettivo, rete e soglie: [`refactor/giro-natale/analisi.md`](refactor/giro-natale/analisi.md); voci e albero delle Impostazioni: [`refactor/giro-natale/impostazioni.md`](refactor/giro-natale/impostazioni.md); richiesta originale: [`refactor/giro-natale/richiesta.md`](refactor/giro-natale/richiesta.md).
+- Mockup approvati in [`mockups/giro-natale/`](mockups/giro-natale/): `player-scelto.html`, `jam-condivisione.html` (richieste A), `sfondi.html` (tutte e otto le versioni), `statistiche.html` (A), `impostazioni.html` (B), `libreria-memoria.html` (solo parti b e c).
+- **La Libreria non si tocca** («Tutto» compreso): l'utente la vuole rifare del tutto in un lavoro a parte (`/refactor ui flows Libreria`).
+
+Altri obiettivi possibili, dopo: dipendenze e ultimi cicli di import; prove di «Tocca a te»; debito di [`prossimi-lavori.md`](prossimi-lavori.md); idee I-17 o I-18 di [`ideas.md`](ideas.md).

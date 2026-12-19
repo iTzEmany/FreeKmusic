@@ -234,3 +234,6 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - La durata ascoltata è calcolata in 5 punti: un solo helper.
 - `riproduzione-e-coda.md` (~287, ~300) non allineato al codice.
 - Primo import di `drift` in `lib/ui`: `track_edit_dialog.dart` (~149).
+
+## Dal giro-natale (19/12)
+- **Libreria da rifare del tutto** (visione nuova dell'utente, da raccogliere): i reperti F-1598..F-1601 su «Tutto», ultima scheda e ricerca sono in [`refactor/giro-natale/analisi.md`](refactor/giro-natale/analisi.md); `mockups/giro-natale/libreria-memoria.html` parte a è solo una proposta superata.

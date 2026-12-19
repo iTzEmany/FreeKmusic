@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Impostazioni, due direzioni</title>
+<style>
+@font-face{font-family:Figtree;src:url(assets/player/Figtree-Variable.ttf);font-weight:300 900;font-display:block}
+*{box-sizing:border-box;margin:0}
+html{background:#0a0810;color:#F4F0FA;font:400 14px/1.4 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}
+input{font:inherit;color:inherit}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #6A35D8;border-radius:8px}
+.light :focus-visible{outline-color:#1B1427;box-shadow:0 0 0 5px #fff}
+
+/* page chrome */
+.top{position:sticky;top:0;z-index:50;background:#0a0810ee;border-bottom:1px solid #2A2140;padding:10px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.top h1{font:800 18px Figtree;letter-spacing:-.01em}
+.dirs{display:flex;gap:4px;background:#120E1C;border-radius:999px;padding:4px}
+.dirs a{min-height:48px;min-width:110px;display:grid;place-items:center;border-radius:999px;color:#B3AAC2;text-decoration:none;font-weight:700;padding:0 18px}
+.dirs a[aria-current=true]{background:#F4F0FA;color:#12081F}
+.wrap{max-width:1560px;margin:0 auto;padding:24px}
+h2{font:800 22px Figtree;margin:36px 0 6px}
+.lead{color:#B3AAC2;max-width:84ch;margin-bottom:12px}
+.lead strong{color:#F4F0FA}
+.row3{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{display:flex;flex-direction:column;gap:8px}
+figcaption{color:#B3AAC2;font-size:13px;max-width:360px}
+figcaption b{color:#F4F0FA}
+figure.wide figcaption{max-width:none}figure.wide{width:100%;max-width:1180px}.desk .split,.desk .dsk{min-width:900px}.wrap{padding:24px}@media(max-width:420px){.wrap{padding:16px}.phone{width:calc(100vw - 32px)}}
+.dir{display:none}.dir.on{display:block}
+.trade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px 32px;margin:8px 0 8px;max-width:1100px}
+.trade p{color:#B3AAC2}.trade b{color:#F4F0FA}
+
+/* tokens: CcColors notte / chiaro */
+.scr{--bg:#07050C;--s1:#120E1C;--s2:#1D1630;--s3:#2A2140;--ac:#A06BFF;--acs:#D9C8FF;--onac:#12081F;--tx:#F4F0FA;--mu:#B3AAC2;--fa:#887F99;--err:#FF9AA8;--line:#2A2140;--hit:#3b2a63}
+.scr.light{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--ac:#6A35D8;--acs:#5B2BBE;--onac:#fff;--tx:#1B1427;--mu:#5C5170;--fa:#6D6280;--err:#8E1020;--line:#DAD1EB;--hit:#E1D3FA}
+.scr{position:relative;overflow:hidden;background:var(--bg);color:var(--tx);isolation:isolate;display:flex;flex-direction:column;font-feature-settings:"tnum"}
+.phone{width:360px;height:720px;border-radius:28px;border:1px solid #2A2140;flex:none}
+.desk{width:100%;max-width:1180px;overflow:auto!important;height:720px;border-radius:14px;border:1px solid #8880a066}
+.sb{height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:700}
+.sb i{display:inline-block;width:18px;height:9px;border-radius:2px;border:1.5px solid currentColor;position:relative}
+.sb i::after{content:"";position:absolute;inset:1px 4px 1px 1px;background:currentColor;border-radius:1px}
+.ibt{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+.ibt:hover{background:color-mix(in oklab,var(--tx),transparent 90%)}
+.bar{height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 4px}
+.bar.nb{padding-left:16px}
+.bar .ttl{font:800 22px/1.15 Figtree;letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{flex:1;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--s3) transparent}
+.sc.ft{padding-bottom:24px}
+
+/* search: pill, only for searches */
+.sf{margin:4px 16px 8px;height:48px;border-radius:999px;background:var(--s2);display:flex;align-items:center;gap:8px;padding:0 4px 0 16px;color:var(--mu);border:2px solid transparent;flex:none}
+.sf:focus-within{border-color:var(--ac);background:var(--s1)}
+.sf input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);height:44px;font-size:16px}
+.sf input::placeholder{color:var(--mu);opacity:1}
+.sf input::-webkit-search-cancel-button{display:none}
+.sf .x{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.sf:focus-within :focus-visible{outline:0;box-shadow:none}
+
+/* rows */
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;width:100%;text-align:left;position:relative}
+.row:hover{background:color-mix(in oklab,var(--tx),transparent 94%)}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:600;font-size:16px;line-height:1.25}
+.row .tx small{display:block;color:var(--mu);font-size:14px;line-height:1.3;margin-top:2px}
+.row .val{color:var(--mu);font-size:14px;text-align:right;max-width:46%}
+.row .val.ok{color:var(--tx);font-weight:600}
+.row .chev{color:var(--mu);width:20px;height:20px}
+.row .act{color:var(--acs);font-weight:700;padding:0 4px;min-height:48px;display:grid;place-items:center}
+.row.sel{background:var(--s2)}
+.row.hl,.res .row.hl{animation:hl 2.6s ease-out}
+@keyframes hl{0%,55%{background:color-mix(in oklab,var(--ac),transparent 62%);box-shadow:inset 3px 0 0 var(--ac)}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:var(--s3);color:var(--tx);font-size:12px;font-weight:600;margin-left:6px;vertical-align:1px}
+mark{background:none;color:var(--acs);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--fa);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;left:5px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--fa);transition:transform .15s,width .15s,height .15s,left .15s,top .15s}
+[aria-checked=true] .sw{background:var(--ac);border-color:var(--ac)}
+[aria-checked=true] .sw::after{background:var(--onac);width:22px;height:22px;left:23px;top:2px}
+.light [aria-checked=true] .sw::after{left:22px}
+.ic{width:24px;height:24px;color:var(--mu);flex:none}
+.note{margin:8px 16px 4px;padding:14px 16px;border-radius:12px;background:var(--s2);display:flex;gap:12px;color:var(--tx)}
+.note svg{color:var(--acs);margin-top:1px}
+.note p{font-size:14px;line-height:1.4}.note p+p{margin-top:6px;color:var(--mu)}
+.btn{min-height:48px;padding:0 18px;border-radius:24px;background:var(--ac);color:var(--onac);font-weight:700;display:inline-flex;align-items:center;margin-top:10px}
+.btn.alt{background:transparent;border:1.5px solid var(--fa);color:var(--tx)}
+.empty{padding:32px 24px;text-align:center;color:var(--mu)}
+.empty h3{color:var(--tx);font:700 18px Figtree;margin-bottom:6px}
+.empty .sg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sg button{min-height:48px;padding:0 16px;border-radius:24px;border:1.5px solid var(--fa);color:var(--tx);font-weight:600}
+.cnt{padding:8px 16px 4px;color:var(--mu);font-size:14px}
+.rad{width:24px;height:24px;border-radius:50%;border:2px solid var(--fa);flex:none;position:relative}
+[aria-checked=true] .rad{border-color:var(--ac)}
+[aria-checked=true] .rad::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--ac)}
+
+/* ----- direction A: flat list ----- */
+.A .gh{padding:20px 16px 4px;color:var(--acs);font-size:13px;font-weight:700}
+.A .sec{margin-top:6px}
+.A .sec>h3{padding:18px 16px 4px;color:var(--acs);font-size:13px;font-weight:700}
+.A .sec .row+.row::before{content:"";position:absolute;left:54px;right:0;top:0;height:1px;background:var(--line)}
+.A .sec.nolead .row+.row::before{left:16px}
+.A .more{margin:20px 0 0;border-top:1px solid var(--line)}
+.A .res .row .tx small{font-size:13px}
+.A .ibody .row .ic{color:var(--mu)}
+
+/* ----- direction B: tiles and cards ----- */
+.B .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px 24px}
+.B .tile{background:var(--s1);border-radius:12px;padding:14px;min-height:112px;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);text-align:left}
+.B .tile:hover{background:var(--s2)}
+.B .tile.sel{background:var(--s2);border-color:var(--ac)}
+.B .tile .ic{color:var(--acs);margin-bottom:8px}
+.B .tile b{font-size:16px;font-weight:700;line-height:1.2}
+.B .tile small{color:var(--mu);font-size:13px;line-height:1.3}
+.B .tile.full{grid-column:1/-1;min-height:84px}
+.B .sec{padding:0 16px;margin-top:18px;scroll-margin-top:60px}
+.B .sec>h3{font-size:15px;font-weight:700;padding:0 4px 8px}
+.B .card{background:var(--s1);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.B .card .row+.row::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--line)}
+.B .rail{display:flex;gap:8px;overflow:auto;padding:4px 16px 6px;flex:none;scrollbar-width:none}
+.B .rail button{flex:none;min-height:48px;padding:0 16px;border-radius:8px;background:var(--s2);font-weight:600;display:grid;place-items:center}
+.B .rail button[aria-current=true]{background:var(--tx);color:var(--bg)}
+.B .gp{display:flex;align-items:center;gap:10px;padding:18px 20px 8px;font-weight:700;font-size:15px}
+.B .gp .ic{color:var(--acs)}
+.B .res .card{margin:0 16px}
+.B .more{margin:22px 16px 0;background:var(--s1);border:1px dashed var(--fa);border-radius:12px;padding:6px 0}
+.B .more .row .tx small{margin-top:6px}
+.B .pv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.B .pv span{background:var(--s3);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;color:var(--tx)}
+
+/* split (desktop) */
+.split{flex:1;display:grid;grid-template-columns:372px 1fr;min-height:0}
+.split>.l{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.split>.r{display:flex;flex-direction:column;min-height:0}
+.split .r .in{max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;min-height:0;flex:1}
+.B.desk .split{grid-template-columns:440px 1fr}
+.sheetbg{position:absolute;inset:0;background:#000a;z-index:5;display:flex;align-items:flex-end}
+.sheet{background:var(--s1);border-radius:16px 16px 0 0;width:100%;padding:8px 0 16px;max-height:92%;overflow:auto}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--fa);margin:4px auto 8px}
+.sheet h3{font:800 18px Figtree;padding:4px 16px 6px}
+.desk .sb{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.row.hl{animation:none;background:color-mix(in oklab,var(--ac),transparent 70%);box-shadow:inset 3px 0 0 var(--ac)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Impostazioni · due direzioni</h1>
+  <nav class="dirs" aria-label="Direzione">
+    <a href="#a" id="la">A · Elenco</a><a href="#b" id="lb">B · Schede</a>
+  </nav>
+</header>
+<main class="wrap" id="app"></main>
+
+<script>
+/* ---------- icons ---------- */
+const P={
+ search:"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+ chev:"M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+ back:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+ close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+ pal:"M12 3a9 9 0 000 18c1.1 0 2-.9 2-2 0-.52-.2-.98-.52-1.33-.31-.35-.48-.8-.48-1.27 0-1.1.9-2 2-2h2.35A4.65 4.65 0 0023 11.75C23 6.92 18.04 3 12 3zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z",
+ vol:"M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z",
+ folder:"M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
+ dl:"M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+ clock:"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z",
+ wifi:"M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z",
+ bak:"M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z",
+ info:"M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
+ kb:"M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"};
+const ic=(k,c="ic")=>`<svg class="${c} i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+
+/* ---------- data: the real entries (docs/refactor/giro-natale/impostazioni.md) ---------- */
+const PAGES=[
+ {k:'asp',n:'Aspetto',i:'pal',g:0},{k:'rip',n:'Riproduzione',i:'vol',g:0},
+ {k:'lib',n:'Libreria e memoria',i:'folder',g:1},{k:'onl',n:'Online e download',i:'dl',g:1},{k:'day',n:'Daylist',i:'clock',g:1},
+ {k:'rete',n:'Rete e dispositivi',i:'wifi',g:2},{k:'bak',n:'Backup',i:'bak',g:2},
+ {k:'inf',n:'Informazioni e aiuto',i:'info',g:3},{k:'sco',n:'Scorciatoie',i:'kb',g:3,pc:1}];
+const GROUPS=['Aspetto e suono','Musica','Dispositivi','Dati e informazioni'];
+const AV={av1:['asp','Aspetto: altre opzioni'],av2:['rip','Riproduzione: altre opzioni'],av3:['lib','Gestione file e importazione'],av4:['lib','Offline'],
+ av5:['rete','Dati mobili: eccezioni'],av6:['onl','Dati dei brani online'],av7:['onl','Nuove uscite e podcast'],av8:['onl','Download da YouTube'],av9:['rete','Collegamenti avanzati'],avd:['day','Daylist: altre opzioni']};
+const PG=Object.fromEntries(PAGES.map(p=>[p.k,p]));
+const E=[];const ST={};
+function e(id,p,sec,l,t,v,d,syn,cond,av){E.push({id,p,sec,l,t,v,d:d||'',syn:syn||'',cond:cond||'',av:av||''});if(t==='s')ST[id]=!!v;}
+// t: s switch (v on/off) · c choice (v = value text) · n navigation · a action (v = button text) · i info
+// Aspetto
+e('A1','asp','Tema e colori','Tema','c','Scuro','','scuro chiaro notte nero modalità scura');
+e('A5','asp','Tema e colori',"Colore d'accento",'c','Viola','','colore tinta evidenziare');
+e('A8','asp','Testo e lingua','Dimensione testo','c','Normale','','testo grande caratteri ingrandire leggere meglio font');
+e('A12','asp','Testo e lingua','Lingua','c','Italiano','','italiano inglese idioma');
+e('A10','asp','Movimento','Animazioni ridotte','s',false,'','movimento effetti fermare animazioni');
+e('A6','asp','Barre e icona','Barre sfocate','s',true,'Dock e intestazioni con effetto vetro','trasparenza vetro sfocatura effetto','','av1');
+e('A7','asp','Barre e icona',"L'icona dell'app cambia colore",'s',true,'Segue il tema, se il launcher lo permette','icona launcher schermata home','Android','av1');
+e('A9','asp','Elenchi','Elenchi più stretti','s',false,'Righe senza sottotitolo','righe spazi più brani insieme densità compatta','','av1');
+e('A11','asp','Elenchi','Copertina che ruota','s',false,'Nel player, come un disco','disco giradischi rotazione','','av1');
+e('A2','asp','Temi tuoi','Crea un tema tuo','a','Crea','','colori personalizza creare tema mio','','av1');
+e('A3','asp','Temi tuoi','Temi personalizzati','n','2 temi','Modifica, duplica, esporta, elimina','copia salva file cancella tema cambia colori','','av1');
+e('A4','asp','Temi tuoi','Importa tema','a','Importa','','carica tema apri file tema','','av1');
+// Riproduzione
+e('R1','rip','Suono','Equalizzatore','n','Spento','','bassi alti suono preset');
+e('R13','rip','Suono','Stesso volume per tutti i brani','s',true,'Livella i brani registrati più forti','normalizza livellare brani troppo forti replaygain');
+e('R2','rip','Tra un brano e l\'altro','Passaggio tra i brani','c','Dissolvenza','Normale, senza pause o dissolvenza','sfumare crossfade pause gapless');
+e('R3','rip','Tra un brano e l\'altro','Durata della dissolvenza','c','6 secondi','','secondi sfumatura');
+e('R15','rip','Cuffie e Bluetooth','Riparti quando collego le cuffie','n','2 dispositivi','Scegli quali dispositivi Bluetooth','cuffie auto bluetooth riprendere cassa','Android');
+e('R16','rip','Cuffie e Bluetooth','Riprendi da solo','s',false,'Senza chiedere conferma','automatico bluetooth conferma cuffie','Android');
+e('R10','rip','Player','Mostra il karaoke','s',true,'Il pulsante del microfono nel player','microfono cantare voce','Android');
+e('I1','rip','Sul computer','Chiudendo la finestra la musica continua','s',true,'L\'app resta nella barra di sistema','pc computer tray sottofondo chiudere finestra','PC');
+e('R4','rip','Tra un brano e l\'altro','Non sfumare nello stesso album','s',true,'','album senza sovrapporre','','av2');
+e('R6','rip','Casuale+','Casuale+: ogni quanti brani','c','Ogni 5 brani','Si attiva dal pulsante casuale. Con i dati mobili spenti non cerca suggeriti. Consumo stimato: circa 2 MB all\'ora.','suggeriti consigli mix shuffle casuale','','av2');
+e('R9','rip','Brani esclusi','Brani e artisti esclusi','n','4 esclusi','Quelli che hai segnato «Non mi piace»','blocca escludi non voglio più non mi piace','','av2');
+e('R11','rip','Cronologia','Ricorda cosa ascolto','s',true,'Serve a cronologia e statistiche','storia ascolti privacy statistiche','','av2');
+e('R12','rip','Cronologia','Dopo un\'azione mostra «Annulla»','s',true,'','undo avviso rimettere a posto','','av2');
+e('R14','rip','Volume','Metti in pausa a volume zero','s',false,'','muto silenzio volume zero','','av2');
+e('I5','rip','Volume','Rimetti velocità, ritardo e karaoke come all\'inizio','a','Ripristina','','reset velocità ritardo reimposta','','av2');
+// Libreria e memoria
+e('L1','lib','Cartelle','Permesso di leggere l\'audio','a','Concedi','Serve per vedere la musica del telefono','permessi accesso non vedo la musica','Android');
+e('L2','lib','Cartelle','Cartelle scansionate','n','3 cartelle','','cartella musica percorso togliere cartella');
+e('L3','lib','Cartelle','Aggiungi cartella','a','Aggiungi','','nuova cartella scheda sd');
+e('L4','lib','Cartelle','Cerca nuovi brani','a','Cerca','','aggiorna riscansiona scansione brani mancanti');
+e('L5','lib','Streaming','Dove tieni la musica','c','Telefono e streaming','','streaming scaricare occupare spazio');
+e('L6','lib','Streaming','Spazio per lo streaming','c','500 MB','','cache memoria liberare');
+e('L12','lib','Streaming','Qualità streaming','c','Alta','','audio qualità risparmiare dati');
+e('L13','lib','Spazio e controlli','Libera spazio','n','Memoria','Vedi cosa occupa spazio','memoria piena pulizia cancellare');
+e('L14','lib','Spazio e controlli','Controllo libreria','n','','Duplicati, errori, brani senza copertina','duplicati errori brani senza copertina');
+e('L15','lib','Gestione file','Brani nascosti','n','3 brani','','nascosti rimossi ripristina brano','','av3');
+e('L16','lib','Gestione file','Salva le modifiche dentro i file musicali','s',true,'','tag titolo artista id3 scrivere','','av3');
+e('L17','lib','Gestione file','Scrivi i tag nei file scaricati','s',true,'','tag download metadati','','av3');
+e('L18','lib','Gestione file','Copie dei file prima della modifica','n','36 MB','','backup tag ripristina originale annulla modifica','','av3');
+e('I2','lib','Importazione','Importazione: quando fidarsi senza chiedere','c','da 90%','','import soglia abbinare brani sicuro','','av3');
+e('I3','lib','Importazione','Importazione: quando chiedere conferma','c','da 70%','','import da verificare soglia','','av3');
+e('I4','lib','Importazione','Valori predefiniti dell\'importazione','a','Ripristina','','reimposta reset','','av3');
+e('L7','lib','Offline','Scarica da solo i brani delle liste','s',false,'','senza rete in aereo viaggio offline','','av4');
+e('L8','lib','Offline','Liste da tenere offline','n','Preferiti, Daylist','','preferiti liste ultimi 50','','av4');
+e('L9','lib','Offline','Spazio per l\'Offline','c','2 GB','','memoria limite','','av4');
+e('L10','lib','Offline','Scarica ora','a','Scarica','','scarica subito','','av4');
+e('L11','lib','Offline','Offline: 240 MB','a','Svuota','','cancella offline libera spazio','','av4');
+// Online e download
+e('O1','onl','Dati dei brani','Completa i dati di tutti i brani','a','Avvia','Copertine, testi e dettagli. Circa 12 minuti.','copertine testi metadati scarica info arricchisci');
+e('O3','onl','Dati dei brani','Completa da solo i brani nuovi','s',true,'','copertine info automatico arricchimento');
+e('O4','onl','Dati dei brani','Testi automatici','s',true,'','parole lyrics canzone');
+e('O2','onl','Classifiche','Paese delle classifiche','c','Italia','','top hit nazione regione');
+e('O13','onl','Download','Dove salvare i download','c','Memoria interna','','cartella scheda sd memoria interna');
+e('O14','onl','Download','Qualità dei download','c','Originale','Un\'unica scelta per qualità e formato','qualità kbps dimensione file mp3 m4a formato');
+e('O5','onl','Dati online','Curiosità automatiche','s',true,'','wikipedia storie sapere','','av6');
+e('O6','onl','Dati online','Copertine e numeri di traccia da Deezer','s',true,'','deezer copertine album','','av6');
+e('O7','onl','Dati online','Riconosci i brani dal suono','s',false,'','acoustid shazam brano sconosciuto impronta','','av6');
+e('O8','onl','Dati online','Autori e produttori dei brani','s',true,'','crediti compositore produttore','','av6');
+e('O11','onl','Dati online','Artisti uniti','n','2 gruppi','','doppioni artisti separa profili','','av6');
+e('O23','onl','Dati online','Traduzioni e dizionari scaricati','n','48 MB','','traduzione cinese karaoke modelli','','av6');
+e('O9','onl','Nuove uscite','Segui in automatico i più ascoltati','s',true,'','artisti seguire novità','','av7');
+e('O10','onl','Nuove uscite','Notifiche delle nuove uscite','s',true,'','avvisi album nuovi notifica','','av7');
+e('O12','onl','Podcast','Aggiorna i podcast in background','s',true,'','episodi nuovi puntate','','av7');
+e('O15','onl','Programma di download','Programma di download','i','yt-dlp 2026.11.30','','yt-dlp aggiornare non scarica','','av8');
+e('O16','onl','Programma di download','Download contemporanei','c','2','','insieme velocità quanti per volta','','av8');
+e('O18','onl','Programma di download','Limite di velocità','c','Nessuno','','banda rallentare kb/s','','av8');
+e('O19','onl','Programma di download','Svuota cache ricerche','a','Svuota','','cancella ricerche risultati salvati','','av8');
+// Daylist
+e('O20','day','Fasce del giorno','Fasce del giorno','n','8 su 8 attive','Ogni fascia ha il suo genere e umore','playlist del giorno mattina sera');
+e('O21','day','Altre opzioni','Genere e umore','n','','','umore generi tabella','','avd');
+e('O22','day','Altre opzioni','Ripristina i valori di serie','a','Ripristina','','reimposta daylist','','avd');
+// Rete e dispositivi
+e('N1','rete','Dati mobili','Usa i dati mobili','s',true,'Se lo spegni, l\'app usa solo il Wi-Fi','4g 5g wifi risparmio dati giga traffico','Android');
+e('N6','rete','Altri dispositivi','Dispositivi','n','Invia, Continua qui, Jam','','altro telefono inviare brani sincronizzare jam');
+e('N8','rete','Altri dispositivi','Suggerisci di continuare qui','s',true,'','continua sull\'altro telefono riprendi');
+e('N13','rete','Altri dispositivi','Nome del dispositivo','c','Il mio telefono','','nome telefono come mi vedono');
+e('N2','rete','Eccezioni','Pre-carica i brani in coda','s',false,'','anticipare brani giga dati mobili','Android','av5');
+e('N3','rete','Eccezioni','Completa i dati anche con i dati mobili','s',false,'Copertine e testi','copertine testi giga dati mobili','Android','av5');
+e('N4','rete','Eccezioni','Suggeriti, Casuale+ e Daylist','s',false,'','consigli mix giga dati mobili','Android','av5');
+e('N5','rete','Eccezioni','Nuove uscite','s',false,'','novità artisti giga dati mobili','Android','av5');
+e('N7','rete','Collegamento','Collega a mano con indirizzo e PIN','n','','','ip pin codice ricevere','','av9');
+e('N9','rete','Collegamento','Jam via internet','n','1 server','','jam amici lontani server broker','','av9');
+e('N10','rete','Jam','Cerca Jam vicine (Bluetooth)','s',true,'','jam vicine bluetooth','','av9');
+e('N11','rete','Jam','Accetta gli amici senza chiedere','s',false,'','amici jam ingresso','','av9');
+e('N12','rete','Questo dispositivo','Codice di controllo di questo dispositivo','i','4F2A 9C71','','impronta abbinamento verifica','','av9');
+e('N14','rete','Dispositivi','Dispositivi abbinati','n','3','','fidati revoca abbinati','','av9');
+e('N15','rete','Dispositivi','Dispositivi bloccati','n','nessuno','','bloccati sblocca','','av9');
+e('N16','rete','Dispositivi','Jam sulla cassa','n','','','cassa bluetooth altoparlante','Android','av9');
+// Backup
+e('B1','bak','Copia di sicurezza','Backup automatico','s',true,'Ogni settimana, nella cartella Backup','copia di sicurezza salvataggio cartella');
+e('B2','bak','Copia di sicurezza','Crea backup','a','Crea','','salva libreria esporta tutto');
+e('B3','bak','Copia di sicurezza','Ripristina da backup','a','Ripristina','','recupera nuovo telefono importa');
+e('B4','bak','Playlist','Esporta playlist','a','Esporta','','file playlist m3u');
+e('B5','bak','Playlist','Importa playlist (CSV)','a','Importa','','spotify csv carica playlist');
+e('B6','bak','Altro dispositivo','Sposta tutto su un altro dispositivo','n','','','trasloco cambio telefono trasferire');
+// Informazioni
+e('I6','inf','Versione','Versione','i','1.9.2','','numero versione');
+e('I10','inf','Versione','Novità della versione','n','','','cosa cambia changelog');
+e('I9','inf','Versione','Controlla aggiornamenti','a','Controlla','','nuova versione aggiorna app');
+e('I11','inf','Versione','Controlla all\'avvio','s',true,'','aggiornamenti automatici');
+e('I7','inf','Versione','Licenze','n','','','licenza open source gpl');
+e('I8','inf','Versione','CC-CEDICT','i','Dizionario cinese','','dizionario cinese');
+e('I12','inf','Aiuto','Salva il registro degli errori','a','Salva','','log errori diagnostica esporta');
+e('I13','inf','Aiuto','Segnala un problema','n','','','bug errore contattare');
+e('S1','sco','Tastiera','Elenco delle scorciatoie da tastiera','i','solo lettura','Spazio: play e pausa · Ctrl+F: cerca · Ctrl+Frecce: brano successivo','tasti comandi tastiera pc computer','PC');
+E.forEach((x,i)=>x.o=i);
+const SUM={asp:()=>'Scuro · Viola · Testo normale',rip:()=>'Dissolvenza · Stesso volume',lib:()=>'3 cartelle · 4.218 brani',onl:()=>'Download: originale · Italia',day:()=>'8 fasce attive',
+ rete:()=>ST.N1?'Dati mobili accesi · 3 dispositivi':'Solo Wi-Fi · 3 dispositivi',bak:()=>'Ultimo backup: ieri',inf:()=>'Versione 1.9.2',sco:()=>'Tasti rapidi (solo computer)'};
+const DL=[['Originale','Tieni il file com\'è su YouTube Music, senza convertirlo. Qualità migliore, file più grandi.'],
+ ['M4A','Converte in M4A. Buona qualità, file medi, si apre quasi ovunque.'],
+ ['MP3 alta','Converte in MP3 con qualità alta. Si apre su qualsiasi lettore; file un po\' più grandi di M4A.'],
+ ['MP3 leggera','Converte in MP3 con qualità più bassa. File piccoli: con buone cuffie la differenza si sente.'],
+ ['Risparmia spazio','Il file più piccolo possibile. Va bene per ascoltare, non per conservare la musica.']];
+
+/* ---------- search ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function search(q){
+ const T=norm(q).split(/\s+/).filter(Boolean);if(!T.length)return[];
+ const out=[];
+ for(const x of E){
+  const lab=norm(x.l),syn=norm(x.syn),oth=norm(x.d+' '+PG[x.p].n+' '+x.sec+' '+(x.av?AV[x.av][1]:''));
+  let sc=0,via=null;
+  for(const t of T){
+   const w=s=>s.split(/[\s,'’:()·«»/+-]+/);
+   const m=(s,pre)=>pre?w(s).some(a=>a.startsWith(t)):(t.length>2?s.includes(t):w(s).some(a=>a.startsWith(t)));
+   let s=0;
+   if(w(lab).some(a=>a.startsWith(t)))s=4;else if(t.length>2&&lab.includes(t))s=3;
+   else if(m(syn,true)){s=2.5;via=via||t}else if(m(oth,true)){s=1}
+   if(!s){sc=0;break}sc+=s;
+  }
+  if(sc)out.push({x,sc,via:via&&!T.every(t=>w2(lab).some(a=>a.startsWith(t)))?via:null});
+ }
+ return out.sort((a,b)=>b.sc-a.sc||a.x.o-b.x.o);
+}
+const w2=s=>s.split(/[\s,'’:()·«»/+-]+/);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function markUp(label,q){
+ const T=norm(q).split(/\s+/).filter(Boolean);let L=norm(label),res='',i=0;
+ // normalisation keeps length for Italian text (NFD removes combining marks one for one with precomposed letters)
+ if(L.length!==label.length)return esc(label);
+ const hits=[];for(const t of T){let k=L.indexOf(t);while(k>=0&&t){hits.push([k,k+t.length]);k=L.indexOf(t,k+t.length)}}
+ hits.sort((a,b)=>a[0]-b[0]);
+ for(const[s,e2]of hits){if(s<i)continue;res+=esc(label.slice(i,s))+'<mark>'+esc(label.slice(s,e2))+'</mark>';i=e2}
+ return res+esc(label.slice(i));
+}
+const condChip=c=>c==='PC'?'<span class="chip">Solo PC</span>':c==='Android'?'<span class="chip">Solo Android</span>':'';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- one mini app per frame ---------- */
+function mount(root,o){
+ const dir=o.dir,split=!!o.split;
+ const S={p:o.p||null,adv:o.adv||null,q:o.q||'',choice:!!o.choice,hl:null,rail:null};
+ const advOf=p=>Object.keys(AV).filter(k=>AV[k][0]===p);
+ const entriesOf=(p,av)=>E.filter(x=>x.p===p&&(av?x.av===av:!x.av));
+ function row(x,extra=''){
+  const id=`data-id="${x.id}"`;const cc='';
+  const tx=`<span class="tx"><b>${esc(x.l)}${cc}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span>`;
+  if(x.t==='s'){
+   if(x.av==='av5'&&ST.N1)return `<div class="row" ${id}>${tx}<span class="val ok">Già consentito</span></div>`;
+   return `<button class="row" role="switch" aria-checked="${ST[x.id]}" ${id}>${tx}<span class="sw"></span></button>`;}
+  if(x.t==='a')return `<div class="row" ${id}>${tx}<button class="act" data-act="${x.id}">${esc(x.v)}</button></div>`;
+  if(x.t==='i')return `<div class="row" ${id}>${tx}<span class="val">${esc(x.v)}</span></div>`;
+  return `<button class="row" ${id} ${x.id==='O14'?'data-open="dl"':''}>${tx}${x.v?`<span class="val">${esc(x.v)}</span>`:''}${ic('chev','chev')}</button>`;
+ }
+ function sections(list,lead){
+  const secs=[];for(const x of list){let s=secs.find(a=>a.n===x.sec);if(!s)secs.push(s={n:x.sec,r:[]});s.r.push(x)}
+  return secs;
+ }
+ function pageBody(p,av){
+  const list=entriesOf(p,av);const secs=sections(list);
+  let h='';
+  if(dir==='b'&&!av&&secs.length>1)h+=`<div class="rail" role="tablist" aria-label="Sezioni della pagina">${secs.map((s,i)=>`<button data-rail="${i}" ${i===0?'aria-current="true"':''}>${esc(s.n)}</button>`).join('')}</div>`;
+  h+=`<div class="sc ft ${dir==='a'?'':'psc'}">`;
+  if(p==='rete'&&av==='av5')h+=av5note();
+  secs.forEach((s,i)=>{
+   const sh=(av&&secs.length===1)?'':`<h3>${esc(s.n)}</h3>`;
+   if(dir==='a')h+=`<section class="sec nolead" data-sec="${i}">${sh}${s.r.map(x=>row(x)).join('')}</section>`;
+   else h+=`<section class="sec" data-sec="${i}">${sh}<div class="card">${s.r.map(x=>row(x)).join('')}</div></section>`;
+  });
+  if(p==='sco')h+=`<div class="cnt" style="padding:16px">Disponibile solo su computer. Le scorciatoie non si possono cambiare.</div>`;
+  if(!av){const a=advOf(p);if(a.length){
+    const all=E.filter(x=>x.p===p&&x.av);const names=all.slice(0,3).map(x=>x.l);
+    const dep=p==='rete'&&ST.N1?' Le eccezioni dei dati mobili non servono ora.':'';
+    const tgt=a.length===1?a[0]:'list';
+    if(dir==='a')h+=`<div class="more"><button class="row" data-adv="${tgt}"><span class="tx"><b>Altre opzioni</b><small>${all.length} impostazioni · ${esc(names.slice(0,2).join(', '))}…${dep}</small></span>${ic('chev','chev')}</button></div>`;
+    else h+=`<div class="more"><button class="row" data-adv="${tgt}"><span class="tx"><b>Altre opzioni</b><small>${all.length} impostazioni che servono di rado.${dep}</small><span class="pv">${names.map(n=>`<span>${esc(n)}</span>`).join('')}<span>+${all.length-names.length}</span></span></span>${ic('chev','chev')}</button></div>`;
+  }}
+  return h+'</div>';
+ }
+ function av5note(){
+  if(ST.N1)return `<div class="note">${ic('info','i')}<div><p>Queste eccezioni servono solo quando i dati mobili sono spenti.</p><p>Ora sono accesi: tutte le funzioni qui sotto possono già usarli, quindi non c'è niente da scegliere.</p><button class="btn" data-turnoff>Spegni i dati mobili</button></div></div>`;
+  return `<div class="note">${ic('info','i')}<div><p>I dati mobili sono spenti. Scegli cosa può usarli lo stesso.</p><p>Riaccendendoli, le eccezioni non servono più.</p><button class="btn alt" data-turnon>Riaccendi i dati mobili</button></div></div>`;
+ }
+ function dlChoice(){
+  const cur=ST.DL||0;
+  const rows=DL.map((d,i)=>`<button class="row" role="radio" aria-checked="${i===cur}" data-dl="${i}"><span class="rad"></span><span class="tx"><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('');
+  return rows+`<div class="cnt" style="padding:12px 16px 4px">Vale per tutti i download. Prima c'erano due scelte, «Qualità» e «Formato», che si contraddicevano.</div>`;
+ }
+ function appbar(title,back){return `<div class="bar ${back?'':'nb'}">${back?`<button class="ibt" data-back aria-label="Indietro">${ic('back')}</button>`:''}<div class="ttl" role="heading" aria-level="2">${esc(title)}</div></div>`;}
+ function pageView(p,fromSplit){
+  const pg=PG[p];
+  if(S.choice&&dir==='a')return appbar('Qualità dei download',true)+`<div class="sc">${dlChoice()}</div>`;
+  if(S.adv==='list'){return appbar(pg.n+': altre opzioni',true)+`<div class="sc">`+advOf(p).map(a=>`<button class="row" data-adv="${a}"><span class="tx"><b>${esc(AV[a][1])}</b><small>${E.filter(x=>x.av===a).length} impostazioni</small></span>${ic('chev','chev')}</button>`).join('')+`</div>`;}
+  if(S.adv)return appbar(AV[S.adv][1],true)+pageBody(p,S.adv);
+  return appbar(pg.n,!fromSplit)+pageBody(p,null);
+ }
+ function sheetHtml(){
+  if(!(S.choice&&dir==='b'))return '';
+  return `<div class="sheetbg" data-close><div class="sheet" role="dialog" aria-label="Qualità dei download"><div class="grab"></div><h3>Qualità dei download</h3>${dlChoice()}</div></div>`;
+ }
+ function indexList(sel){
+  if(dir==='a'){
+   let h='';GROUPS.forEach((g,gi)=>{h+=`<div class="gh">${g}</div>`+PAGES.filter(p=>p.g===gi).map(p=>`<button class="row ${sel===p.k?'sel':''}" data-p="${p.k}">${ic(p.i)}<span class="tx"><b>${p.n}${p.pc?'<span class="chip">Solo PC</span>':''}</b><small>${esc(SUM[p.k]())}</small></span>${ic('chev','chev')}</button>`).join('')});
+   return h;}
+  return `<div class="tiles">`+PAGES.map((p,i)=>`<button class="tile ${sel===p.k?'sel':''} ${i===PAGES.length-1?'full':''}" data-p="${p.k}">${ic(p.i)}<b>${p.n}${p.pc?'<span class="chip">Solo PC</span>':''}</b><small>${esc(SUM[p.k]())}</small></button>`).join('')+`</div>`;
+ }
+ function resultsHtml(q){
+  const r=search(q);
+  if(!r.length)return `<div class="empty"><h3>Nessuna impostazione trovata</h3><p>Per «${esc(q)}» non c'è niente. Prova con una parola più semplice.</p><div class="sg"><button data-q="suono">suono</button><button data-q="download">download</button><button data-q="rete">rete</button></div></div>`;
+  const path=x=>`${PG[x.p].n} › ${x.av?'Altre opzioni › ':''}${x.sec}`;
+  const item=({x,via})=>`<button class="row" data-jump="${x.id}"><span class="tx"><b>${markUp(x.l,q)}${condChip(x.cond)}</b><small>${esc(path(x))}${via?` · trovato come «${esc(via)}»`:''}</small></span>${ic('chev','chev')}</button>`;
+  const cnt=`<div class="cnt" role="status">${r.length} ${r.length===1?'risultato':'risultati'}</div>`;
+  if(dir==='a')return cnt+r.map(item).join('');
+  const by={};r.forEach(a=>(by[a.x.p]=by[a.x.p]||[]).push(a));
+  return cnt+PAGES.filter(p=>by[p.k]).map(p=>`<div class="gp">${ic(p.i)}${p.n}</div><div class="card">${by[p.k].map(item).join('')}</div>`).join('');
+ }
+ function searchBox(){return `<div class="sf" role="search">${ic('search')}<input type="search" value="${esc(S.q)}" placeholder="Cerca nelle impostazioni" aria-label="Cerca nelle impostazioni" autocomplete="off" enterkeyhint="search">${S.q?`<button class="x" data-clear aria-label="Cancella">${ic('close')}</button>`:''}</div>`;}
+ function indexBody(sel){return S.q.trim()?`<div class="res">${resultsHtml(S.q)}</div>`:indexList(sel);}
+ function draw(keepFocus){
+  const sel=split?(S.p||'rip'):S.p;
+  const sb=split?'':`<div class="sb"><span>9:41</span><i></i></div>`;
+  let h=sb;
+  const left=()=>appbar('Impostazioni',false)+searchBox()+`<div class="sc ibody">${indexBody(sel)}</div>`;
+  if(split){h+=`<div class="split"><div class="l">${left()}</div><div class="r"><div class="in">${pageView(sel,!S.adv&&!S.choice)}</div></div></div>`;}
+  else h+=S.p?pageView(S.p,false):left();
+  h+=sheetHtml();
+  root.className=root.className.replace(/\b(A|B)\b/g,'').trim()+' '+dir.toUpperCase();
+  root.innerHTML=h;
+  if(keepFocus){const i=root.querySelector('input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  if(S.hl){jump();}
+ }
+ function jump(){
+  const id=S.hl;S.hl=null;const el=root.querySelector(`[data-id="${id}"]`);if(!el)return;
+  const sc=el.closest('.sc');if(sc){const r=el.getBoundingClientRect(),c=sc.getBoundingClientRect();sc.scrollTo({top:sc.scrollTop+(r.top-c.top)-c.height/2+r.height/2,behavior:reduced?'auto':'smooth'});}
+  el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2700);
+ }
+ function updateResults(){
+  const b=root.querySelector('.ibody');b.innerHTML=indexBody(split?(S.p||'rip'):S.p);
+  const sf=root.querySelector('.sf');const has=!!sf.querySelector('.x');
+  if(!!S.q!==has){const x=sf.querySelector('.x');if(x)x.remove();else{sf.insertAdjacentHTML('beforeend',`<button class="x" data-clear aria-label="Cancella">${ic('close')}</button>`)}}
+ }
+ root.addEventListener('input',ev=>{if(ev.target.matches('.sf input')){S.q=ev.target.value;updateResults()}});
+ root.addEventListener('click',ev=>{
+  const t=ev.target.closest('button,[data-close]');if(!t)return;
+  if(t.matches('[data-close]')&&ev.target!==t)return;
+  const d=t.dataset;
+  if(d.p){S.p=d.p;S.adv=null;S.choice=false;draw();return}
+  if(d.jump){const x=E.find(a=>a.id===d.jump);S.p=x.p;S.adv=x.av||null;S.choice=false;S.hl=x.id;draw();return}
+  if('back' in d){if(S.choice)S.choice=false;else if(S.adv==='list'||S.adv&&advOf(S.p).length===1)S.adv=null;else if(S.adv)S.adv=advOf(S.p).length>1?'list':null;else S.p=null;if(split&&!S.p)S.p=null;draw();return}
+  if(d.adv){S.adv=d.adv;draw();return}
+  if('open' in d){S.choice=true;draw();return}
+  if('close' in d){S.choice=false;draw();return}
+  if(d.dl!==undefined){ST.DL=+d.dl;const x=E.find(a=>a.id==='O14');x.v=DL[+d.dl][0];draw();return}
+  if('clear' in d){S.q='';draw(true);return}
+  if(d.q){S.q=d.q;draw(true);return}
+  if('turnoff' in d||'turnon' in d){ST.N1=('turnon' in d);draw();return}
+  if('rail' in d){const s=root.querySelector(`[data-sec="${d.rail}"]`);const sc=s.closest('.sc')||root.querySelector('.psc');root.querySelectorAll('.rail button').forEach(b=>b.removeAttribute('aria-current'));t.setAttribute('aria-current','true');const top=s.offsetTop-sc.offsetTop;sc.scrollTo({top:Math.max(0,top-8),behavior:reduced?'auto':'smooth'});return}
+  if(t.getAttribute('role')==='switch'){const id=t.closest('[data-id]').dataset.id;ST[id]=!ST[id];
+   if(id==='N1'){root.dispatchEvent(new CustomEvent('n1',{bubbles:true}));}
+   t.setAttribute('aria-checked',ST[id]);return}
+ });
+ document.addEventListener('n1',()=>{});
+ draw();
+ return {draw,S};
+}
+
+/* ---------- page ---------- */
+const app=document.getElementById('app');
+const FR=[];
+function frame(cls,o,cap){const f=document.createElement('figure');f.innerHTML=`<div class="scr ${cls}"></div><figcaption>${cap}</figcaption>`;const root=f.firstChild;FR.push([root,o]);return f;}
+function build(dir){
+ const sec=document.createElement('section');sec.className='dir';sec.id='d'+dir.toUpperCase();
+ const A=dir==='a';
+ sec.innerHTML=`<h2>${A?'A · Un elenco, come le impostazioni di sistema':'B · Schede e pannelli, con la pagina divisa in sezioni'}</h2>
+ <p class="lead">${A?
+ '<strong>Indice:</strong> elenco unico in 4 gruppi, una riga per pagina con il riepilogo di come è impostata. <strong>Pagina:</strong> righe piatte divise da una linea, titoli di sezione in viola chiaro. <strong>Altre opzioni:</strong> una riga in fondo, con il numero di voci. <strong>Scelta unica:</strong> pagina intera.'
+ :'<strong>Indice:</strong> 9 schede a griglia (2 colonne), ognuna col suo riepilogo, senza gruppi. <strong>Pagina:</strong> sezioni in pannelli, con una riga di sezioni in cima per saltare. <strong>Altre opzioni:</strong> un riquadro tratteggiato che mostra già cosa c\'è dentro. <strong>Scelta unica:</strong> foglio dal basso, la pagina resta dietro. Il risultato della ricerca è raggruppato per pagina.'}
+ Le voci solo Android o solo PC compaiono nell'app solo sul dispositivo giusto; qui le mostro tutte per provare la ricerca. Prova la ricerca scrivendo, per esempio, <em>cuffie</em>, <em>pc</em>, <em>caratteri</em>, <em>giga</em>: il tocco su un risultato apre la pagina, scorre alla voce e la illumina.</p><div class="row3" data-ph></div><h2 style="font-size:17px;margin-top:28px">Computer: indice e pagina affiancati</h2><div class="row3" data-dk></div>`;
+ const ph=sec.querySelector('[data-ph]'),dk=sec.querySelector('[data-dk]');
+ const R=(cls,o,cap)=>frame('phone '+cls+' '+dir.toUpperCase(),{dir,...o},cap);
+ ph.append(
+  R('',{},'<b>1 · Indice</b> con il campo di ricerca in cima. Su telefono 8 pagine: «Scorciatoie» esiste solo su computer.'),
+  R('',{q:'cuffie'},'<b>2 · Ricerca «cuffie»</b>, dal vivo. Ogni risultato dice pagina e sezione; tocca per saltare alla voce.'),
+  R('',{q:'televisore'},'<b>3 · Niente trovato</b>: lo dice, e propone tre parole che portano da qualche parte.'),
+  R('',{p:'rip'},'<b>4 · Pagina Riproduzione</b>: solo le voci essenziali; in fondo «Altre opzioni».'),
+  R('',{p:'rip',adv:'av2'},'<b>5 · Una schermata avanzata</b> (Riproduzione: altre opzioni, 7 voci).'),
+  R('',{p:'onl',choice:true},'<b>6 · Scelta unica per i download</b>: cinque voci, ognuna dice cosa succede.'),
+  R('',{p:'rete',adv:'av5'},'<b>7 · Voce che dipende da un\'altra</b>: le eccezioni dei dati mobili spiegano perché non servono ora, e dicono cosa fare. Prova «Spegni i dati mobili».'),
+  R('light',{p:'rip'},'<b>8 · Chiaro</b>: la stessa pagina Riproduzione.'),
+  R('light',{q:'giga'},'<b>9 · Chiaro, ricerca «giga»</b>: trova «Usa i dati mobili» e le quattro eccezioni.')
+ );
+ const D=(cls,o,cap)=>{const f=frame('desk '+cls+' '+dir.toUpperCase(),{dir,split:true,...o},cap);f.classList.add('wide');return f};
+ dk.append(D('',{p:'rip'},'<b>Computer, scuro.</b> L\'indice resta a sinistra: ricerca e pagine non fanno perdere il posto. Il tocco su un risultato cambia solo la pagina a destra.'),
+  D('light',{p:'asp',q:'caratteri'},'<b>Computer, chiaro, ricerca «caratteri».</b>'));
+ return sec;
+}
+['a','b'].forEach(d=>app.append(build(d)));
+FR.forEach(([r,o])=>mount(r,o));
+function route(){const b=location.hash==='#b'?'b':'a';document.getElementById('dA').classList.toggle('on',b==='a');document.getElementById('dB').classList.toggle('on',b==='b');
+ document.getElementById('la').setAttribute('aria-current',b==='a');document.getElementById('lb').setAttribute('aria-current',b==='b');}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
