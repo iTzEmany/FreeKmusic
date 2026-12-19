@@ -1,6 +1,27 @@
 # Fasi aperte
 
-**Nessun refactor aperto.** Il refactor «giro-dicembre» (fasi 230–239) è chiuso in [`../storico/refactor/giro-dicembre/`](../storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito», mockup); «audit-completo» (fasi 181–229) in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le fasi in [`../storico/fasi/`](../storico/fasi/). La feature «Taglio inizio e fine» (fasi 240–242) è chiusa: [`../feature/feature-taglio.md`](../feature/feature-taglio.md), fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
+**Refactor «giro-natale» aperto** (fasi 243–258, una PR per fase, in ordine): piano in [`../refactor/giro-natale/analisi.md`](../refactor/giro-natale/analisi.md), mockup approvati in [`../mockups/giro-natale/`](../mockups/giro-natale/).
+
+| Fase | Contenuto |
+|---|---|
+| 243 | Test di sicurezza e misure «prima» sul Redmi |
+| 244 | Link: playlist e brano ascoltabili, formato nuovo, pagina web |
+| 245 | File .m3u8 con tutti i dati, aperto e importato con un tocco |
+| 246 | Crediti sincronizzati, traduzioni salvate, copertine dei brani in streaming |
+| 247 | Anello di «Riprendi», meno lavoro in background |
+| 248 | Player: bordo del testo e quattro pannelli nuovi |
+| 249 | Barre di frequenza |
+| 250 | Jam: stesso player di quello normale |
+| 251 | Jam: casuale, ripeti, cuore, cronologia, equalizzatore, traduzione, timer |
+| 252 | Jam: richieste d'ingresso |
+| 253 | Sfondi a colori ed editor del tema |
+| 254 | Caselle di testo e Memoria |
+| 255 | Statistiche, foto degli artisti, Highlights |
+| 256 | Impostazioni: pagine, nomi, scelta unica per i download |
+| 257 | Impostazioni: ricerca con salto alla voce |
+| 258 | Misure «dopo», documenti, chiusura |
+
+Il refactor «giro-dicembre» (fasi 230–239) è chiuso in [`../storico/refactor/giro-dicembre/`](../storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito», mockup); «audit-completo» (fasi 181–229) in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le fasi in [`../storico/fasi/`](../storico/fasi/). La feature «Taglio inizio e fine» (fasi 240–242) è chiusa: [`../feature/feature-taglio.md`](../feature/feature-taglio.md), fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
 
 Qui vivono le fasi **non ancora chiuse**, una per file: `fase-N-<nome>.md` (N = numero successivo all'ultima in [`../storico/README.md`](../storico/README.md); lettera finale per le sotto-fasi, come `69a`). Quando una fase è chiusa (PR fusa) si sposta con `git mv` in `../storico/fasi/` e si aggiunge la riga alla tabella dello storico.
 

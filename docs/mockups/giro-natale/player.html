@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="it" data-bars="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Player, tre direzioni</title>
+<style>
+@font-face{font-family:Figtree;src:url(assets/player/Figtree-Variable.ttf);font-weight:300 900;font-display:block}
+*{box-sizing:border-box;margin:0}
+html{background:#0a0810;color:#F4F0FA;font:400 14px/1.4 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #6A35D8;border-radius:8px}
+.light :focus-visible{outline-color:#1B1427;box-shadow:0 0 0 5px #fff}
+
+/* ---------- page chrome ---------- */
+.top{position:sticky;top:0;z-index:50;background:#0a0810ee;backdrop-filter:blur(8px);border-bottom:1px solid #2A2140;padding:10px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.top h1{font:800 18px Figtree;letter-spacing:-.01em;margin-right:8px}
+.dirs{display:flex;gap:4px;background:#120E1C;border-radius:999px;padding:4px}
+.dirs a{min-height:48px;min-width:96px;display:grid;place-items:center;border-radius:999px;color:#B3AAC2;text-decoration:none;font-weight:700;padding:0 18px}
+.dirs a[aria-current=true]{background:#F4F0FA;color:#12081F}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.tg{min-height:48px;padding:0 16px;border-radius:999px;background:#1D1630;display:inline-flex;align-items:center;gap:10px;font-weight:600;color:#F4F0FA}
+.tg b{width:36px;height:20px;border-radius:10px;background:#443a5c;position:relative;flex:none;transition:background .15s}
+.tg b::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.tg[aria-pressed=true] b{background:#A06BFF}.tg[aria-pressed=true] b::after{transform:translateX(16px)}
+.wrap{max-width:1600px;margin:0 auto;padding:24px}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-bottom:8px}
+.intro p{color:#B3AAC2;max-width:60ch}.intro strong{color:#F4F0FA}
+h2{font:800 22px Figtree;margin:40px 0 6px}
+.lead{color:#B3AAC2;max-width:80ch;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{display:flex;flex-direction:column;gap:8px}
+figcaption{color:#B3AAC2;font-size:13px;max-width:360px}
+figcaption b{color:#F4F0FA}
+.deskwrap{width:100%}
+.deskwrap figcaption{max-width:none}
+.legendbox{max-width:360px;color:#B3AAC2;font-size:13px}.legendbox li{margin:0 0 6px 18px}
+
+/* ---------- tokens: the real CcColors notte / chiaro ---------- */
+.scr{--bg:#07050C;--s1:#120E1C;--s2:#1D1630;--s3:#2A2140;--ac:#A06BFF;--acs:#D9C8FF;--onac:#12081F;--tx:#F4F0FA;--mu:#B3AAC2;--fa:#887F99;--err:#FF9AA8;
+  --tint:#111b2b;--page:var(--tint);--l1:color-mix(in oklab,var(--page),#fff 7%);--l2:color-mix(in oklab,var(--page),#fff 13%);--line:color-mix(in oklab,var(--page),#fff 16%);
+  --npsec:color-mix(in oklab,var(--mu),var(--tx) 40%);--scrim:#000a}
+.scr.light{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--ac:#6A35D8;--acs:#5B2BBE;--onac:#fff;--tx:#1B1427;--mu:#5C5170;--fa:#6D6280;--err:#8E1020;
+  --tint:#e2ebf6;--l1:color-mix(in oklab,var(--page),#000 5%);--l2:color-mix(in oklab,var(--page),#000 10%);--line:color-mix(in oklab,var(--page),#000 16%);--scrim:#1b142744}
+.scr{position:relative;overflow:hidden;background:var(--page);color:var(--tx);isolation:isolate;font-feature-settings:"tnum"}
+.phone{width:360px;border-radius:28px;box-shadow:0 0 0 1px #2A2140;flex:none}
+.phone.h800{height:800px}.phone.h640{height:640px}.phone.h520{height:600px}.static .sh{transition:none!important}
+.sb{height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:700;color:var(--tx);position:relative;z-index:3}
+.sb i{display:inline-block;width:18px;height:9px;border-radius:2px;border:1.5px solid currentColor;position:relative}
+.sb i::after{content:"";position:absolute;inset:1px 4px 1px 1px;background:currentColor;border-radius:1px}
+.np{position:absolute;inset:24px 0 0;display:flex;flex-direction:column}
+.cov{background-size:cover;background-position:center;background-color:var(--s3)}
+.ib{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none;position:relative}
+.ib:hover{background:color-mix(in oklab,var(--tx),transparent 90%)}
+.ib.on{color:var(--ac)}.light .ib.on{color:var(--acs)}
+.ib .dt{position:absolute;bottom:7px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--ac);opacity:0}.ib.on .dt{opacity:1}
+.txt{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border-radius:24px;color:var(--mu);font-weight:600;font-size:14px}
+.txt:hover{background:color-mix(in oklab,var(--tx),transparent 92%)}
+.txt.on{color:var(--acs);background:color-mix(in oklab,var(--ac),transparent 84%)}
+.txt svg.i{width:20px;height:20px}
+.play{width:64px;height:64px;border-radius:50%;background:var(--tx);color:var(--page);display:grid;place-items:center;flex:none}
+.play svg.i{width:34px;height:34px}
+.tm{font-size:12px;font-weight:500;color:var(--npsec);font-variant-numeric:tabular-nums}
+.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ring path{fill:none;stroke-linecap:round;stroke-width:2.6}
+.ring .trk{stroke:color-mix(in oklab,var(--tx),transparent 78%)}.ring .prg{stroke:var(--ac)}.light .ring .prg{stroke:var(--acs)}
+.ring circle{fill:var(--ac)}.light .ring circle{fill:var(--acs)}
+.cz{position:relative;flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.cz canvas.bars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cover{position:relative;width:var(--D);height:var(--D);flex:none}
+.cover .img{position:absolute;border-radius:50%;inset:var(--ins,12px)}
+.cover.sq{border-radius:12px}.cover.sq .img{border-radius:12px;inset:0}
+.ttl{font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art{color:var(--npsec);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:24px;background:var(--l2);color:var(--tx);font-weight:600;font-size:14px}
+.chip svg.i{width:18px;height:18px}
+.hide640{display:flex}.h640 .hide640{display:none}
+[data-bars=off] canvas.bars{display:none}
+
+/* ---------- lyrics edge ---------- */
+.edge{position:relative;display:block;width:100%;height:24px;flex:none}
+.edge::before{content:"";position:absolute;inset:-26px 0 0}
+.edge i{position:absolute;left:50%;margin-left:-16px;width:32px;height:4px;border-radius:2px;background:var(--npsec)}
+.rm-off .edge{animation:nudge 2.4s 1s 2 ease-in-out}
+@keyframes nudge{50%{transform:translateY(-5px)}}
+
+/* ---------- panel shells (layer) ---------- */
+.layer{position:absolute;inset:0;z-index:20;pointer-events:none;visibility:hidden}
+.layer.open{pointer-events:auto;visibility:visible}
+.layer .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0}
+.layer.open .scrim{opacity:1}
+.sh{display:flex;flex-direction:column;min-height:0;color:var(--tx)}
+.sh .body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.sh .hd{display:flex;align-items:center;flex:none;height:64px;gap:4px}
+.sh .hd h3{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.sh .hd small{display:block;font-size:12px;font-weight:500;color:var(--npsec);margin-top:1px}
+.sh .hd .t{flex:1;min-width:0}
+.sh .acts{display:flex;gap:4px;flex:none;align-items:center;min-height:48px;padding:0 8px;overflow-x:auto;scrollbar-width:none}
+.sh .acts .txt{flex:none}
+.sh .tabs{display:flex;flex:none}
+.sh .tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-weight:600;font-size:13px;color:var(--npsec)}
+.sh .tabs button svg.i{width:20px;height:20px}
+.sh .tabs [aria-selected=true]{color:var(--tx)}
+.grab{width:100%;height:20px;display:grid;place-items:center;flex:none}
+.grab i{width:36px;height:4px;border-radius:2px;background:var(--npsec)}
+
+/* A: sheet */
+.dir-a .layer .sh{position:absolute;left:0;right:0;bottom:0;top:36px;background:var(--l1);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px #0006;transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.dir-a .layer.open .sh{transform:none}
+.dir-a .sh .hd{padding:0 4px 0 20px}
+.dir-a .sh .tabs{margin:0 16px 4px;background:var(--page);border-radius:24px;padding:0}
+.dir-a .sh .tabs button{flex:1;border-radius:24px}
+.dir-a .sh .tabs [aria-selected=true]{background:var(--l2)}
+.dir-a .sh .acts{padding:0 12px}
+.dir-a .sh .body{padding:4px 20px 28px}
+.dir-a.desk .sh,.dir-a .sh.docked{position:relative;top:auto;transform:none;border-radius:20px;box-shadow:none;height:100%}
+/* B: page */
+.dir-b .layer .sh{position:absolute;inset:24px 0 0;background:var(--page);transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.dir-b .layer.open .sh{transform:none}
+.dir-b .layer .scrim{display:none}
+.dir-b .sh .hd{height:56px;padding:0 4px}
+.dir-b .sh .hd .t{text-align:center}
+.dir-b .sh .tabs{border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto;scrollbar-width:none}
+.dir-b .sh .tabs button{flex:1;position:relative;padding:0 8px}
+.dir-b .sh .tabs [aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:2px 2px 0 0;background:var(--ac)}
+.dir-b .sh .acts{border-bottom:1px solid var(--line);padding:0 16px}
+.dir-b .sh .body{padding:0 16px 28px}
+.dir-b.desk .sh,.dir-b .sh.docked{position:relative;inset:auto;transform:none;height:100%;border-left:1px solid var(--line)}
+/* C: floating card with bottom tab bar */
+.dir-c .layer .sh{position:absolute;left:8px;right:8px;top:48px;bottom:8px;background:linear-gradient(180deg,var(--l2),var(--l1) 45%);border-radius:24px;transform:translateY(110%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 40px #0008}
+.dir-c .layer.open .sh{transform:none}
+.dir-c .sh .hd{padding:0 6px 0 20px;height:72px}
+.dir-c .sh .hd h3{font-size:24px;font-weight:800}
+.dir-c .sh .acts{padding:0 10px}
+.dir-c .sh .body{padding:6px 18px 12px}
+.dir-c .sh .tabs{border-top:1px solid var(--line);flex-direction:row;padding:6px 6px 8px}
+.dir-c .sh .tabs button{flex:1;flex-direction:column;gap:2px;min-height:56px;border-radius:16px;font-size:12px}
+.dir-c .sh .tabs [aria-selected=true]{background:color-mix(in oklab,var(--ac),transparent 82%);color:var(--tx)}
+.dir-c .sh .tabs [aria-selected=true] svg{color:var(--ac)}.light.dir-c .sh .tabs [aria-selected=true] svg{color:var(--acs)}
+.dir-c.desk .sh,.dir-c .sh.docked{position:relative;inset:auto;transform:none;height:100%;box-shadow:none}
+
+/* panel bodies */
+.sec{font-size:13px;font-weight:700;color:var(--npsec);margin:18px 0 6px;display:flex;align-items:center;gap:8px;min-height:32px}
+.sec .n{font-weight:500;font-variant-numeric:tabular-nums}
+.sec .sp{flex:1}
+.mini{display:flex;align-items:center;gap:12px;min-height:56px;margin:2px 0 6px}
+.mini .cov{width:48px;height:48px;border-radius:8px;flex:none}
+.mini b{display:block;font-weight:700}.mini span{color:var(--npsec);font-size:13px}
+.ly{list-style:none;padding:0;margin:4px 0}
+.ly li{display:block;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;margin:2px 0;cursor:pointer;color:var(--mu);transition:color .2s,background .2s}
+.ly li:hover{background:color-mix(in oklab,var(--tx),transparent 94%)}
+.ly .jp{font-size:19px;font-weight:600;line-height:1.35;display:block;font-family:Figtree,"Noto Sans CJK JP","Hiragino Sans","Yu Gothic",sans-serif}
+.ly .ro,.ly .it{display:block;font-size:14px;line-height:1.35;margin-top:2px}
+.ly .ro{font-style:italic}
+.ly .it{color:var(--npsec)}
+.ly li.cur{color:var(--tx)}
+.ly li.cur .jp{font-weight:800}
+.ly li.cur .it{color:var(--acs)}
+.dir-a .ly li{text-align:center}
+.dir-a .ly li.cur{background:var(--l2)}
+.dir-b .ly li{border-radius:0;padding:10px 0 10px 16px;border-left:3px solid transparent;margin:0}
+.dir-b .ly li.cur{border-left-color:var(--ac);background:none}
+.dir-b .ly .jp{font-size:20px}.dir-b .ly li:not(.cur) .jp{font-weight:500}
+.dir-c .ly li{padding:8px 14px;border-radius:16px}
+.dir-c .ly li.cur{background:color-mix(in oklab,var(--ac),transparent 82%)}
+.dir-c .ly .jp{font-size:17px}
+.note{display:flex;gap:10px;align-items:flex-start;color:var(--npsec);font-size:13px;padding:10px 12px;border-radius:12px;background:var(--page)}
+.note svg.i{width:20px;height:20px;margin-top:1px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:24px;background:var(--ac);color:var(--onac);font-weight:700}
+.btn2{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;background:var(--tx);color:var(--page);font-weight:700}
+.btn3{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:24px;border:1.5px solid var(--line);color:var(--tx);font-weight:700}
+.state{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:28px 4px;color:var(--mu)}
+.state .big{display:grid;place-items:center;color:var(--npsec)}.state .big svg{width:32px!important;height:32px!important}
+.state h4{font-size:17px;font-weight:700;color:var(--tx)}
+.state.err .big{color:var(--err)}
+.dir-a .state{align-items:center;text-align:center}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ac);animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;min-height:48px;border-radius:12px;background:var(--tx);color:var(--page);display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;font-weight:600;z-index:5;font-size:14px}
+.toast span{flex:1}.toast button{min-height:48px;padding:0 12px;font-weight:800;color:#5B2BBE}.light .toast button{color:#D9C8FF}
+.menu{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--s2);border-radius:16px 16px 0 0;padding:6px 8px 16px;box-shadow:0 -10px 30px #0008}
+.light .menu{background:var(--bg)}
+.menu .mh{padding:6px 12px 2px;font-size:13px;font-weight:700;color:var(--npsec)}
+.menu button{display:flex;gap:16px;align-items:center;width:100%;min-height:52px;padding:0 12px;border-radius:12px;font-weight:600}
+.menu button.dg{color:var(--err)}
+.menu button em{margin-left:auto;font-style:normal;font-size:12px;color:var(--npsec);font-weight:500}
+.menu hr{border:0;height:1px;background:var(--line);margin:4px 12px}
+.menu .scr-back{position:absolute}
+
+.kv{margin:4px 0}
+.kv .r{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;border-bottom:1px solid var(--line)}
+.kv dt{color:var(--npsec);font-size:13px}.kv dd{font-weight:600;text-align:right}
+.ppl{list-style:none;padding:0}
+.ppl li{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;cursor:pointer}
+.ppl .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;color:#12081F}
+.ppl b{display:block;font-weight:600}.ppl span{display:block;color:var(--npsec);font-size:13px}
+.ppl li>svg{margin-left:auto;color:var(--npsec)}
+.fact{margin:4px 0 8px}
+.fact p{font-size:15px;line-height:1.5;color:var(--tx);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.fact.open p{-webkit-line-clamp:unset;display:block}
+.fact .meta{display:flex;flex-wrap:wrap;gap:0 4px;margin-top:4px;align-items:center}
+.src{font-size:12px;color:var(--npsec);font-weight:600;padding:0 8px}
+.cover-line{display:flex;gap:12px;align-items:center;min-height:56px;padding:6px 12px;border-radius:12px;background:var(--page);margin-top:6px}
+.cover-line svg.i{color:var(--ac)}
+.dir-b .cover-line{background:none;padding:6px 0;border-bottom:1px solid var(--line);border-radius:0}
+
+.qr{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0 8px 0;position:relative;cursor:pointer;background:inherit}
+.qr .cov{width:48px;height:48px;border-radius:6px;flex:none;position:relative}
+.qr .x{flex:1;min-width:0}
+.qr b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr span.a{display:block;color:var(--npsec);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr .lib{font-size:11px;font-weight:700;color:var(--acs);background:color-mix(in oklab,var(--ac),transparent 82%);padding:2px 8px;border-radius:10px;margin-left:6px;white-space:nowrap}
+.qr .h{width:48px;height:48px;display:grid;place-items:center;color:var(--npsec);flex:none;cursor:grab;touch-action:none}
+.qr .num{width:24px;text-align:center;font-weight:700;color:var(--npsec);font-variant-numeric:tabular-nums}
+.qr.now b{color:var(--acs)}
+.eq{position:absolute;inset:0;border-radius:6px;background:#000a;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px 0}
+.eq i{width:4px;background:#fff;border-radius:2px;height:8px;animation:eqb .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+body.rm .eq i{animation:none}
+@keyframes eqb{to{height:22px}}
+.swipe{position:relative;overflow:hidden;border-radius:8px}
+.swipe .del{position:absolute;right:0;top:0;bottom:0;width:104px;background:#b01b33;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700}
+.swipe .qr{transform:translateX(-40px);background:var(--l1)}
+.dir-b .swipe .qr{background:var(--page)}
+.banner{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 12px;border-radius:12px;background:var(--page);color:var(--npsec);font-size:13px;margin:6px 0}
+.skl{height:64px;display:flex;align-items:center;gap:12px}.skl i{display:block;background:var(--l2);border-radius:6px}
+.skl .a{width:48px;height:48px}.skl .b{flex:1;height:34px;border-radius:8px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--l2);color:var(--npsec);margin-left:6px}
+.dir-b .sec{margin-top:22px}
+.dir-b .qr{border-bottom:1px solid var(--line)}
+
+
+/* ---------- direction A: Corona ---------- */
+.dir-a{--halo:44px;--ins:12px}
+.h640.dir-a{--halo:30px;--ins:9px}
+.dir-a .cover{--D:min(100cqw - 2*var(--halo),100cqh - 2*var(--halo))}
+.dir-a .tb{display:flex;align-items:center;height:56px;padding:0 4px;flex:none}
+.dir-a .tb .c{flex:1;text-align:center;min-width:0}
+.dir-a .tb small{display:block;font-size:12px;color:var(--npsec);font-weight:500}.dir-a .tb b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dir-a .tr{display:flex;align-items:center;padding:0 4px 0 24px;flex:none;min-height:60px}
+.dir-a .tr .x{flex:1;min-width:0}.dir-a .tr .ttl{font-size:23px}.dir-a .tr .art{font-size:15px}
+.dir-a .times{display:flex;justify-content:space-between;padding:2px 28px 0;flex:none;height:20px}
+.dir-a .ctl{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 0;flex:none;height:76px}
+.dir-a .ext{display:flex;justify-content:space-between;align-items:center;padding:0 8px;flex:none;height:52px}
+.dir-a .resume{margin:0 auto 4px;flex:none}
+.dir-a .edgew{padding:28px 8px 0;flex:none}
+.dir-a .edge{height:24px;background:var(--l1);border-radius:16px 16px 0 0;margin:0 0}
+.dir-a .edge i{top:8px}
+
+/* ---------- direction B: Orizzonte ---------- */
+.dir-b{--ins:11px}
+.dir-b .cover{--D:min(100cqw - 64px,100cqh - 12px)}
+.dir-b .tb{display:flex;align-items:center;height:52px;padding:0 4px;flex:none}
+.dir-b .tb .sp{flex:1}
+.dir-b .ctxl{font-size:12px;color:var(--npsec);text-align:center;padding:2px 0 0;font-weight:500;flex:none;min-height:18px}
+.dir-b .ctxl b{color:var(--tx);font-weight:700}
+.dir-b .tr{display:flex;align-items:flex-start;padding:0 8px 0 20px;flex:none;gap:4px}
+.dir-b .tr .x{flex:1;min-width:0;padding-top:2px}
+.dir-b .tr .ttl{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.025em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dir-b .tr .art{font-size:16px;margin-top:2px}
+.dir-b .dock{margin:8px 8px 0;border-radius:28px;background:var(--l1);padding:8px 8px 4px;flex:none}
+.dir-b .dock .times{display:flex;justify-content:space-between;padding:2px 14px 0}
+.dir-b .ctl{display:flex;justify-content:space-between;align-items:center;height:76px;padding:0 6px}
+.dir-b .ext{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:2px 0}
+.dir-b .ext .txt{flex:1;justify-content:center;border-radius:20px;padding:0 4px}
+.dir-b .edgew{padding:28px 8px 0;flex:none}
+.dir-b .edge{height:22px}
+.dir-b .edge::after{content:"";position:absolute;left:50%;top:0;width:72px;margin-left:-36px;height:22px;background:var(--l1);border-radius:0 0 14px 14px;opacity:0}
+.dir-b .edge i{top:9px;width:44px;margin-left:-22px}
+.dir-b .edge{background:var(--l1);border-radius:20px 20px 0 0}
+.dir-b .play{border-radius:50%;width:68px;height:68px;background:var(--ac);color:var(--onac)}
+.light.dir-b .play{background:var(--acs)}
+.dir-b .resume{margin:0 0 6px 20px;flex:none;align-self:flex-start}
+
+/* ---------- direction C: Cornice ---------- */
+.dir-c{--ins:7px}
+.dir-c .cover{--D:min(100cqw - 48px,100cqh - 4px)}
+.dir-c .cz::after{content:"";position:absolute;left:50%;top:50%;width:var(--D);height:var(--D);margin:calc(var(--D) / -2) 0 0 calc(var(--D) / -2);border-radius:50%;background:radial-gradient(circle,transparent 58%,color-mix(in oklab,var(--ac),transparent 82%) 100%);filter:blur(22px);z-index:-1;pointer-events:none}
+.dir-c .tb{display:flex;align-items:center;height:56px;padding:0 4px;flex:none}
+.dir-c .tb .c{flex:1;display:flex;justify-content:center}
+.dir-c .tb .c span{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--l1);font-size:13px;font-weight:600;max-width:210px}
+.dir-c .tb .c span em{font-style:normal;color:var(--npsec);font-weight:500}
+.dir-c .tr{display:flex;align-items:center;justify-content:center;gap:2px;flex:none;padding:0 8px;text-align:center;min-height:62px}
+.dir-c .tr .x{min-width:0;flex:0 1 auto;max-width:270px}
+.dir-c .tr .ttl{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.dir-c .tr .art{font-size:15px}
+.dir-c .times{display:flex;justify-content:center;gap:6px;height:22px;align-items:center;flex:none}
+.dir-c .ctl{display:flex;justify-content:center;align-items:center;gap:10px;height:84px;flex:none}
+.dir-c .play{width:76px;height:76px;border-radius:28px;background:linear-gradient(145deg,var(--acs),var(--ac));color:var(--onac)}
+.light.dir-c .play{background:linear-gradient(145deg,#8a5ef0,var(--acs))}
+.dir-c .play svg.i{width:38px;height:38px}
+.dir-c .ctl .ib{width:56px;height:56px}
+.dir-c .ext{display:flex;justify-content:space-between;padding:0 8px;flex:none}
+.dir-c .ext .txt{flex-direction:column;gap:0;min-height:56px;flex:1;justify-content:center;font-size:12px;padding:0 2px;border-radius:16px}
+.dir-c .ext .txt svg.i{width:22px;height:22px}
+.dir-c .edgew{padding:30px 8px 0;flex:none}
+.dir-c .edge{height:24px;background:linear-gradient(180deg,var(--l2),var(--l1));border-radius:20px 20px 0 0;box-shadow:inset 0 2px 0 color-mix(in oklab,var(--ac),transparent 55%)}
+.dir-c .edge i{top:9px;width:40px;margin-left:-20px;background:var(--acs)}
+.dir-c .resume{margin:0 auto 4px;flex:none}
+
+/* ---------- desktop 1440 ---------- */
+.desk{width:1440px;height:900px;border-radius:12px;box-shadow:0 0 0 1px #2A2140;display:grid;grid-template-columns:1fr 560px;grid-template-rows:56px 1fr;--page:var(--tint)}
+.desk .dtop{grid-column:1/3;display:flex;align-items:center;padding:0 16px;gap:8px}
+.desk .dtop .c{flex:1;text-align:center}.desk .dtop small{display:block;font-size:12px;color:var(--npsec)}.desk .dtop b{font-weight:600}
+.desk .dl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 48px 32px;min-width:0}
+.desk .dr{padding:0 24px 24px 0;min-height:0;display:flex;flex-direction:column}
+.dir-b.desk .dr{padding:0;border-left:0}
+.desk .cz{flex:none;width:100%;height:480px;display:grid;place-items:center}
+.desk .cover.sq{--D:360px}
+.desk .meta{width:100%;max-width:560px;margin-top:6px}
+.desk .tr{display:flex;align-items:center;padding:0}
+.desk .tr .x{flex:1;min-width:0}.desk .ttl{font-size:30px}.desk .art{font-size:17px}
+.dseek{display:flex;align-items:center;gap:12px;margin:10px 0 2px}
+.dseek .bar{flex:1;height:48px;display:flex;align-items:center;cursor:pointer}
+.dseek .bar i{display:block;width:100%;height:4px;border-radius:2px;background:color-mix(in oklab,var(--tx),transparent 78%);position:relative}
+.dseek .bar i b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ac)}
+.light .dseek .bar i b{background:var(--acs)}
+.dseek .bar i b::after{content:"";position:absolute;right:-7px;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--tx)}
+.desk .ctl{display:flex;justify-content:center;gap:20px;align-items:center;height:84px}
+.desk .ext{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.desk .vol{display:flex;align-items:center;gap:6px;color:var(--mu)}
+.desk .vol .bar{width:110px;height:48px;display:flex;align-items:center}.desk .vol .bar i{display:block;height:4px;width:100%;border-radius:2px;background:color-mix(in oklab,var(--tx),transparent 78%);position:relative}
+.desk .vol .bar i b{position:absolute;left:0;top:0;bottom:0;width:62%;background:var(--tx);border-radius:2px}
+.desk .layer{display:none}
+.desk .dr .sh{height:100%}
+.dir-a.desk .dl .ttl{font-size:28px}
+.dir-b.desk .tr .ttl{font-size:34px;-webkit-line-clamp:1}
+.dir-b.desk .dock{background:none;margin:0;padding:0}
+.dir-c.desk .tr{justify-content:center;text-align:center}
+.dir-c.desk .dseek{justify-content:center}
+.desk .cover.sq .ring{display:none}
+
+.hint{font-size:12px;color:#887F99;margin-top:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.dir-c .cz canvas.bars{z-index:2}
+.dir-a .sh.docked{background:var(--l1)}
+.dir-c .sh.docked{background:linear-gradient(180deg,var(--l2),var(--l1) 45%)}
+.desk .sh.docked .grab{display:none}
+.dir-b.desk .cz{margin-bottom:14px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.toc a{min-height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:24px;background:#120E1C;color:#D9C8FF;text-decoration:none;font-weight:600}
+section{scroll-margin-top:96px}
+.swipe .del{width:80px;flex-direction:column;gap:2px;font-size:12px}
+.swipe .qr{transform:translateX(-80px)!important}
+</style>
+</head>
+<body data-bars="on">
+<header class="top">
+  <h1>FreeKmusic · Player</h1>
+  <nav class="dirs" aria-label="Direzione"><a href="#a" data-d="a">A · Corona</a><a href="#b" data-d="b">B · Orizzonte</a><a href="#c" data-d="c">C · Cornice</a></nav>
+  <div class="tools" role="group" aria-label="Prova">
+    <button class="tg" data-g="play" aria-pressed="true"><b></b>Riproduzione</button>
+    <button class="tg" data-g="bars" aria-pressed="true"><b></b>Barre</button>
+    <button class="tg" data-g="rm" aria-pressed="false"><b></b>Riduci animazioni</button>
+  </div>
+</header>
+<main class="wrap" id="stage"></main>
+<script>
+'use strict';
+/* ===== sample data (invented artists, titles and lyrics) ===== */
+const TR = {title: 'Hoshi no kaerimichi', art: 'Mizuki Aoyama', alb: 'Correnti notturne', dur: 227, cov: 1};
+const LY = [
+  ['夜の駅に 風が吹いて', 'Yoru no eki ni kaze ga fuite', 'Sulla stazione di notte soffia il vento'],
+  ['君の声が まだ残ってる', 'Kimi no koe ga mada nokotteru', 'La tua voce è ancora qui'],
+  ['星の帰り道を 歩こう', 'Hoshi no kaerimichi o arukou', 'Camminiamo sulla strada del ritorno delle stelle'],
+  ['ゆっくり 灯りをたどって', 'Yukkuri akari o tadotte', 'Piano, seguendo le luci'],
+  ['明日もまた会えるかな', 'Ashita mo mata aeru kana', 'Ci rivedremo anche domani?'],
+  ['小さな嘘も 光になる', 'Chiisana uso mo hikari ni naru', 'Anche le piccole bugie diventano luce'],
+  ['夢の続きを 話そうよ', 'Yume no tsuzuki o hanasou yo', 'Parliamo del seguito del sogno'],
+  ['波の音に 溶けていく', 'Nami no oto ni tokete yuku', 'Mi sciolgo nel suono delle onde'],
+  ['風の中で 名前を呼んだ', 'Kaze no naka de namae o yonda', 'Ho chiamato il tuo nome nel vento'],
+  ['遠い街の 窓の灯り', 'Tooi machi no mado no akari', 'Le luci alle finestre di una città lontana'],
+  ['眠らない 海のそばで', 'Nemuranai umi no soba de', 'Accanto al mare che non dorme'],
+  ['また明日 星を数えよう', 'Mata ashita hoshi o kazoeyou', 'Domani contiamo ancora le stelle'],
+];
+const LYT = LY.map((_, i) => 18 + 7.5 * i);
+const S = {t: 58, playing: true, bars: true, shuf: false, rep: 0, fav: true, rm: matchMedia('(prefers-reduced-motion: reduce)').matches};
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const lyIdx = t => { let k = -1; LYT.forEach((x, i) => { if (t >= x) k = i; }); return k; };
+const TINTS = {1: ['#111b2b', '#e2ebf6']};
+
+/* ===== icons (Material-style paths, 24px) ===== */
+const P = {
+  down: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z', up: 'M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z', right: 'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z', back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  more: 'M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z',
+  heart: 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z',
+  heartF: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  shuf: 'M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z',
+  prev: 'M6 6h2v12H6zm3.5 6 8.5 6V6z', next: 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z', play: 'M8 5v14l11-7z', pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+  rep: 'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z', rep1: 'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z',
+  dev: 'M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z',
+  bed: 'M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z',
+  queue: 'M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z',
+  close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  tr: 'M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z',
+  copy: 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
+  search: 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  del: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  sched: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+  refresh: 'M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+  off: 'M19.35 10.04A7.49 7.49 0 0012 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46a5.497 5.497 0 018.05 4.87v.5h1.5a2.5 2.5 0 011.02 4.78l1.45 1.45C22.82 17.44 24 15.8 24 14c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74A5.97 5.97 0 000 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z',
+  grip: 'M4 9h16v2H4zm0 4h16v2H4z', mic: 'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
+  link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
+  info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
+  per: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+  lyr: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z',
+  bulb: 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+  note: 'M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z',
+  hist: 'M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
+  clr: 'M5 13h14v-2H5v2zm-2 4h14v-2H3v2zM7 7v2h14V7H7z', sync: 'M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0020 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 004 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z',
+  rom: 'M9.93 13.5h4.14L12 7.98zM20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4.05 16.5-1.14-3H9.17l-1.12 3H5.96l5.11-13h1.86l5.11 13h-2.09z',
+  vol: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z',
+};
+const I = (n, s) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s ? ` style="width:${s}px;height:${s}px"` : ''}><path d="${P[n]}"/></svg>`;
+const ib = (ic, label, act, cls = '', extra = '') => `<button class="ib ${cls}" data-act="${act}" aria-label="${label}" title="${label}" ${extra}>${I(ic)}<i class="dt"></i></button>`;
+const tx = (ic, label, act, extra = '') => `<button class="txt" data-act="${act}" ${extra}>${I(ic)}<span>${label}</span></button>`;
+const PANELS = [['lyrics', 'Testo', 'lyr'], ['trivia', 'Curiosità', 'bulb'], ['credits', 'Crediti', 'per'], ['queue', 'Coda', 'queue']];
+const covUrl = n => `background-image:url(assets/player/cover${n}.jpg)`;
+
+/* ===== frequency table: 24 bands, 10 frames/s, whole track (a plausible test pattern, not a real analysis) ===== */
+const NB = 24, FPS = 10, NF = TR.dur * FPS + 2;
+const TAB = (() => {
+  let s = 20261219; const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const lat = Array.from({length: NB}, () => Array.from({length: Math.ceil(TR.dur * 4) + 3}, rnd));
+  const a = new Uint8Array(NF * NB);
+  for (let f = 0; f < NF; f++) {
+    const t = f / FPS, beat = (t / 0.625) % 1, kick = Math.exp(-beat * 5.5), hat = Math.exp(-((t / 0.3125) % 1) * 7);
+    const env = 0.62 + 0.28 * Math.sin(t / 9) * Math.sin(t / 23 + 1) + (t > 18 && t < 100 ? 0.08 : 0) - (t < 6 || t > 215 ? 0.35 : 0);
+    for (let b = 0; b < NB; b++) {
+      const x = t * 4, i = Math.floor(x), fr = x - i, n = lat[b][i] * (1 - fr) + lat[b][i + 1] * fr;
+      const tilt = 1 - 0.55 * b / NB, low = b < 7 ? kick : 0.25 * kick, high = b > 15 ? hat * 0.8 : 0.1 * hat;
+      a[f * NB + b] = Math.max(0, Math.min(255, 255 * Math.max(0.03, env * (tilt * (0.25 + 0.5 * low) + 0.3 * n * tilt + 0.35 * high)))) | 0;
+    }
+  }
+  return a;
+})();
+const cur = new Float32Array(NB), VV = new Float32Array(NB);
+function sampleBands(dt) {
+  const f = Math.max(0, S.t * FPS), i = Math.min(NF - 2, Math.floor(f)), fr = f - i, k = fr * fr * (3 - 2 * fr);
+  for (let b = 0; b < NB; b++) {
+    const tgt = S.playing ? (TAB[i * NB + b] * (1 - k) + TAB[(i + 1) * NB + b] * k) / 255 : 0.04;
+    const a = tgt > cur[b] ? 1 - Math.exp(-dt * 28) : 1 - Math.exp(-dt * (S.playing ? 9 : 5));
+    cur[b] += (tgt - cur[b]) * a; VV[b] = cur[b];
+  }
+}
+
+/* ===== bar shapes: three different ideas ===== */
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, Math.max(h, 0.1), r); c.fill(); };
+function perim(g, k, n) { // point + outward normal on the square, mirrored left-right; k = 0..n-1 from top-left clockwise
+  const s = (k + 0.5) / n, p = s * 4, side = Math.floor(p), u = p - side, b = g.box;
+  if (side === 0) return [b.x + u * b.w, b.y, 0, -1];
+  if (side === 1) return [b.x + b.w, b.y + u * b.h, 1, 0];
+  if (side === 2) return [b.x + b.w - u * b.w, b.y + b.h, 0, 1];
+  return [b.x, b.y + b.h - u * b.h, -1, 0];
+}
+const bandOf = s => Math.min(NB - 1, Math.round(Math.abs(s - 0.5) * 2 * (NB - 1))); // bass at the bottom centre, treble at the top
+function drawBars(cv) {
+  const g = cv._g, c = cv._c, v = VV; if (!g) return;
+  c.setTransform(cv._d, 0, 0, cv._d, 0, 0); c.clearRect(0, 0, g.w, g.h);
+  const col = g.light ? '106,53,216' : '160,107,255', soft = g.light ? '91,43,190' : '217,200,255';
+  if (g.dir === 'a') { // Corona: spokes that grow outwards from the ring
+    c.lineCap = 'round'; c.lineWidth = g.sq ? 5 : 3.4;
+    const n = g.sq ? 48 : 60;
+    for (let k = 0; k < n; k++) {
+      const s = (k + 0.5) / n, val = v[bandOf(s)], len = 3 + val * (g.halo - 14);
+      let x0, y0, nx, ny;
+      if (g.sq) { [x0, y0, nx, ny] = perim(g, k, n); x0 += nx * 12; y0 += ny * 12; } else { const a = s * 2 * Math.PI, r = g.R + 8; nx = Math.sin(a); ny = -Math.cos(a); x0 = g.cx + nx * r; y0 = g.cy + ny * r; }
+      c.strokeStyle = `rgba(${col},${0.45 + 0.55 * val})`; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + nx * len, y0 + ny * len); c.stroke();
+    }
+  } else if (g.dir === 'b') { // Orizzonte: a skyline behind the cover, edge to edge
+    const n = NB, pitch = g.w / n, bw = pitch * 0.58, base = g.h - 4, mx = g.h * 0.62;
+    const gr = c.createLinearGradient(0, base - mx, 0, base); gr.addColorStop(0, `rgba(${col},.18)`); gr.addColorStop(1, `rgba(${col},.85)`); c.fillStyle = gr;
+    for (let b = 0; b < n; b++) { const h = 6 + v[b] * (mx - 6); rr(c, b * pitch + (pitch - bw) / 2, base - h, bw, h, bw / 2); }
+  } else { // Cornice: ticks standing on the border of the cover, growing inwards
+    const n = g.sq ? 48 : 60; c.lineCap = 'round'; c.lineWidth = g.sq ? 5 : 3.2;
+    if (g.sq) {
+      const b = g.box, t = 40; c.save(); c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 12); c.clip();
+      for (const [x, y, w, h, x2, y2, w2, h2] of [[b.x, b.y, b.w, t, b.x, b.y + t, b.w, 0], [b.x, b.y + b.h - t, b.w, t, 0, 0, 0, 0]]) { const gr = c.createLinearGradient(0, y === b.y ? b.y : b.y + b.h, 0, y === b.y ? b.y + t : b.y + b.h - t); gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(x, y, w, h); }
+      for (const [x, y, w, h, hz] of [[b.x, b.y, t, b.h, 1], [b.x + b.w - t, b.y, t, b.h, 0]]) { const gr = c.createLinearGradient(hz ? b.x : b.x + b.w, 0, hz ? b.x + t : b.x + b.w - t, 0); gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(x, y, w, h); }
+      c.restore();
+    } else { const gr = c.createRadialGradient(g.cx, g.cy, g.R - 38, g.cx, g.cy, g.R); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.62)'); c.fillStyle = gr; c.beginPath(); c.arc(g.cx, g.cy, g.R - 8, 0, 7); c.fill(); }
+    for (let k = 0; k < n; k++) {
+      const s = (k + 0.5) / n, val = v[bandOf(s)], len = 3 + val * 26; let x0, y0, nx, ny;
+      if (g.sq) { [x0, y0, nx, ny] = perim(g, k, n); x0 -= nx * 7; y0 -= ny * 7; nx = -nx; ny = -ny; } else { const a = s * 2 * Math.PI, r = g.R - 9; nx = -Math.sin(a); ny = Math.cos(a); x0 = g.cx - nx * r; y0 = g.cy - ny * r; }
+      c.strokeStyle = `rgba(255,255,255,${0.55 + 0.45 * val})`; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + nx * len, y0 + ny * len); c.stroke();
+    }
+  }
+}
+function geom(cv) {
+  const fr = cv.closest('.scr'), zr = cv.getBoundingClientRect(), cover = cv.parentElement.querySelector('.cover'); if (!cover || !zr.width) return;
+  const sc = cv.offsetWidth / zr.width, cr = cover.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  cv._d = d; cv.width = cv.offsetWidth * d; cv.height = cv.offsetHeight * d; cv._c = cv.getContext('2d');
+  const x = (cr.left - zr.left) * sc, y = (cr.top - zr.top) * sc, w = cr.width * sc, h = cr.height * sc, sq = cover.classList.contains('sq');
+  cv._g = {w: cv.offsetWidth, h: cv.offsetHeight, cx: x + w / 2, cy: y + h / 2, R: w / 2 - (sq ? 0 : 1), box: {x, y, w, h}, sq, dir: fr.dataset.dir, light: fr.classList.contains('light'), halo: parseFloat(getComputedStyle(fr).getPropertyValue('--halo')) || (sq ? 56 : 40)};
+}
+
+/* ===== ring (a broken ring: a gap at the top, the dot sits in the gap) ===== */
+const RR = 96, GH = (6.8 + 6 + 2.6) / RR / 2, FULL = 2 * Math.PI - 2 * GH;
+const pt = a => [(100 + RR * Math.cos(a)).toFixed(2), (100 + RR * Math.sin(a)).toFixed(2)];
+function ringD(p) { if (p <= 0) return ''; const s = -Math.PI / 2 + GH, e = s + FULL * p, [x0, y0] = pt(s), [x1, y1] = pt(e); return `M${x0} ${y0}A${RR} ${RR} 0 ${FULL * p > Math.PI ? 1 : 0} 1 ${x1} ${y1}`; }
+const TRK = ringD(1 - 1e-6);
+
+/* ===== panel bodies ===== */
+const QR = (c, t, a, o = {}) => `<div class="qr${o.now ? ' now' : ''}" data-act="jump" role="button" tabindex="0" aria-label="Salta a ${t}"><div class="cov" style="${covUrl(c)}">${o.now ? '<div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}</div>${o.num ? `<span class="num">${o.num}</span>` : ''}<div class="x"><b>${t}</b><span class="a">${a}${o.lib ? '<span class="lib">In libreria</span>' : ''}${o.rep ? '<span class="tag">Ripetuto</span>' : ''}</span></div><span class="h" role="img" aria-label="Trascina per spostare">${I('grip')}</span></div>`;
+const SKL = n => Array.from({length: n}, () => '<div class="skl" aria-hidden="true"><i class="a"></i><i class="b"></i></div>').join('');
+const people = [['Mizuki Aoyama', 'Testo, musica, voce', '#c8b3ff'], ['Ren Takagi', 'Musica, produzione', '#9fd8e8'], ['Sofia Ferrante', 'Produzione, cori', '#ffc9a8'], ['Haruto Mori', 'Chitarra', '#b8e6b0'], ['Quartetto Lanterna', 'Archi', '#ffd98a'], ['Daniele Costa', 'Mixaggio', '#f5b3c8'], ['Yuna Hoshino', 'Masterizzazione', '#a8d0ff'], ['Elia Cattaneo', 'Registrazione', '#e0c3a3']];
+const BODY = {
+  lyrics(state) {
+    const head = `<div class="mini"><div class="cov" style="${covUrl(1)}"></div><div style="flex:1;min-width:0"><b>${TR.title}</b><span>${TR.art}</span></div><button class="chip" data-act="noop" aria-pressed="false">${I('mic')}Karaoke</button></div>`;
+    if (state === 'empty') return head + `<div class="state"><div class="big">${I('lyr', 24)}</div><h4>Nessun testo per questo brano</h4><p>Puoi cercarlo online o scriverlo tu.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pill" data-act="search">${I('search', 20)}Cerca testo</button><button class="btn3" data-act="noop">${I('edit', 20)}Scrivi</button></div></div>`;
+    if (state === 'searching') return head + `<div class="state" role="status"><div class="spin"></div><h4>Cerco il testo…</h4><p>Controllo tre fonti. Di solito basta qualche secondo.</p><button class="btn3" data-act="noop">Annulla</button></div>`;
+    if (state === 'error') return head + `<div class="state err" role="alert"><div class="big">${I('off', 24)}</div><h4>Servizio non disponibile</h4><p>Non riesco a cercare il testo adesso. Controlla la connessione e riprova.</p><button class="pill" data-act="search">${I('refresh', 20)}Riprova</button></div>`;
+    if (state === 'instr') return head + `<div class="state"><div class="big">${I('note', 24)}</div><h4>Brano strumentale</h4><p>Non c’è nulla da cantare qui.</p><button class="btn3" data-act="noop">${I('edit', 20)}Scrivi comunque un testo</button></div>`;
+    const plain = state === 'plain', n = LY.map((l, i) => `<li ${plain ? '' : `data-t="${LYT[i]}" role="button" tabindex="0" aria-label="Vai a ${fmt(LYT[i])}: ${l[2]}"`}><span class="jp" lang="ja">${l[0]}</span><span class="ro">${l[1]}</span><span class="it">${l[2]}</span></li>`).join('');
+    return head + (plain ? `<div class="note">${I('info')}<span>Questo testo non è sincronizzato: scorri tu mentre ascolti.</span></div>` : `<div class="note">${I('rom')}<span>Traslitterazione e traduzione sotto ogni riga. Tocca una riga per andare a quel punto.</span></div>`) + `<ul class="ly" aria-label="Testo">${n}</ul>`;
+  },
+  trivia(state) {
+    if (state === 'never') return `<div class="state"><div class="big">${I('bulb', 24)}</div><h4>Curiosità non ancora cercate</h4><p>Cerco una storia sul brano e su chi l’ha scritto.</p><button class="pill" data-act="noop">${I('search', 20)}Cerca curiosità</button></div>`;
+    if (state === 'loading') return `<div class="state" role="status"><div class="spin"></div><h4>Cerco curiosità…</h4><p>Guardo Wikipedia, Discogs e YouTube Music.</p></div>`;
+    if (state === 'none') return `<div class="state"><div class="big">${I('info', 24)}</div><h4>Nessuna curiosità trovata</h4><p>Non ho trovato nulla né sul brano né su Mizuki Aoyama.</p><button class="btn3" data-act="noop">${I('refresh', 20)}Cerca ancora</button></div>`;
+    if (state === 'err') return `<div class="state err" role="alert"><div class="big">${I('off', 24)}</div><h4>Servizio non disponibile</h4><p>Non riesco a raggiungere le fonti. Riprova tra poco.</p><button class="pill" data-act="noop">${I('refresh', 20)}Riprova</button></div>`;
+    return `<div class="cover-line">${I('note')}<span>Cover di <b>«Notte di porto»</b>, Marea Alta (2011)</span></div>
+    <div class="sec">Sul brano</div><div class="fact" data-fact><p>«Hoshi no kaerimichi» è il secondo singolo dell’album «Correnti notturne». Mizuki Aoyama l’ha scritto in una sola notte, camminando dalla stazione fino a casa. La registrazione conserva in apertura il rumore del treno, catturato con un telefono. Il ritornello ripete «mata ashita», di nuovo domani, come una piccola promessa. Nei concerti il pubblico accende le luci dei telefoni all’ultimo ritornello.</p>
+    <div class="meta"><button class="txt" data-act="more">${I('down', 20)}<span>Mostra tutto</span></button><button class="txt" data-act="noop">${I('link')}<span>Copia link</span></button><span class="src">Fonte: Wikipedia</span></div></div>
+    <div class="sec">Sull’artista</div><div class="fact open" data-fact><p lang="en">Mizuki Aoyama is a singer-songwriter from Fukuoka, active since 2019. She has released three albums on the independent label Nastro Records and often works with producer Ren Takagi. She plays guitar and piano and writes all of her own lyrics.</p>
+    <div class="meta"><button class="txt" data-act="noop">${I('tr')}<span>Traduci</span></button><button class="txt" data-act="more">${I('up', 20)}<span>Mostra meno</span></button><button class="txt" data-act="noop">${I('link')}<span>Copia link</span></button><span class="src">Fonte: Discogs</span></div></div>`;
+  },
+  credits(state) {
+    if (state === 'loading') return `<div class="state" role="status"><div class="spin"></div><h4>Aggiorno i crediti…</h4></div>` + SKL(4);
+    if (state === 'err') return `<div class="state err" role="alert"><div class="big">${I('off', 24)}</div><h4>Aggiornamento non riuscito</h4><p>I crediti già salvati restano qui sotto. Riprova quando c’è rete.</p><button class="pill" data-act="noop">${I('refresh', 20)}Riprova</button></div>`;
+    return `<dl class="kv"><div class="r"><dt>Tempo</dt><dd>96 battiti al minuto</dd></div><div class="r"><dt>Etichetta</dt><dd>Nastro Records</dd></div><div class="r"><dt>Copyright</dt><dd>© 2025 Nastro Records</dd></div><div class="r"><dt>Uscita digitale</dt><dd>14 mar 2025</dd></div><div class="r"><dt>Uscita fisica</dt><dd>28 apr 2025</dd></div><div class="r"><dt>Tipo</dt><dd>Album</dd></div><div class="r"><dt>Classifica</dt><dd>12º in Giappone</dd></div><div class="r"><dt>Ascoltatori</dt><dd>48 mila fan</dd></div><div class="r"><dt>Contenuto</dt><dd>Non esplicito</dd></div></dl>
+    <div class="sec">Persone<span class="sp"></span><span class="n">11</span></div><ul class="ppl">${people.map(p => `<li role="button" tabindex="0" aria-label="${p[0]}, ${p[1]}: apri la pagina artista"><span class="av" style="background:${p[2]}">${p[0][0]}</span><div><b>${p[0]}</b><span>${p[1]}</span></div>${I('right')}</li>`).join('')}</ul><button class="btn3" data-act="noop" style="margin:6px 0 4px">Mostra tutti (11)</button>`;
+  },
+  queue(state) {
+    if (state === 'empty') return `<div class="state"><div class="big">${I('queue', 24)}</div><h4>La coda è vuota</h4><p>Aggiungi brani dalla libreria o da un album.</p><button class="pill" data-act="noop">${I('search', 20)}Cerca brani</button></div>`;
+    const off = state === 'offline';
+    return (off ? `<div class="banner" role="status">${I('off', 20)}<span>Senza rete: 7 brani su 16 disponibili</span></div>` : '') +
+    `<div class="sec">In riproduzione</div>${QR(1, TR.title, TR.art, {now: true})}
+    <div class="sec">Prossimi in coda<span class="sp"></span><span class="n">3</span></div>${QR(4, 'Sera sul molo', 'Marea Alta', {num: 1, lib: 1})}${QR(2, 'Neon e pioggia', 'Kenji Ōta', {num: 2})}${QR(3, 'Casa di vetro', 'Ilaria Bellandi', {num: 3, lib: 1})}
+    <div class="sec">Seguono<span class="tag">Casuale</span><span class="sp"></span><span class="n">12</span></div>
+    ${off ? '' : `<div class="swipe"><div class="del" aria-hidden="true">${I('del', 20)}Rimuovi</div>${QR(5, 'Ritorno a Sud', 'Marea Alta')}</div>`}${off ? QR(5, 'Ritorno a Sud', 'Marea Alta', {lib: 1}) : ''}${QR(3, 'Mille finestre', 'Lumen Club', {lib: 1})}${QR(2, 'Cartolina da Osaka', 'Mizuki Aoyama', {rep: 1})}${QR(4, 'Onde corte', 'Nastro Dorato')}
+    <div class="sec">Simili a «${TR.title}»<span class="sp"></span><span class="n">18, di cui 4 in libreria</span></div>${QR(2, 'Yoru no machi', 'Aoi Sakamoto', {lib: 1})}${QR(5, 'Luna sul binario', 'Rio Fukuda')}<div class="state" role="status" style="flex-direction:row;padding:10px 4px;align-items:center"><div class="spin" style="width:20px;height:20px;border-width:2px"></div><span>Cerco altri brani simili…</span></div>${SKL(1)}`;
+  },
+};
+const ACTS = {
+  lyrics: s => s === 'menu' || ['empty', 'searching', 'error', 'instr'].includes(s) ? tx('tr', 'Traduci', 'noop') + tx('copy', 'Copia', 'noop') + tx('more', 'Altro', 'lymenu') : tx('tr', 'Traduci', 'noop') + tx('copy', 'Copia', 'noop') + tx('more', 'Altro', 'lymenu'),
+  trivia: () => tx('refresh', 'Aggiorna', 'noop'),
+  credits: () => tx('refresh', 'Aggiorna', 'noop'),
+  queue: () => tx('clr', 'Svuota', 'noop') + tx('hist', 'Suggeriti recenti', 'noop'),
+};
+const SUB = {lyrics: s => s === 'plain' ? 'Senza sincronia' : 'Sincronizzato · giapponese', trivia: () => 'Wikipedia · Discogs', credits: () => '11 persone', queue: () => '16 brani · 1 h 02 min'};
+function menuHtml() {
+  return `<div class="menu" role="menu" aria-label="Altro sul testo"><div class="mh">Testo</div>
+  <button role="menuitem" data-act="noop">${I('edit')}Modifica o scrivi il testo</button><button role="menuitem" data-act="noop">${I('sync')}Sincronia<em>Accesa</em></button><button class="dg" role="menuitem" data-act="noop">${I('del')}Elimina il testo<em>Puoi annullare</em></button><hr>
+  <div class="mh">Traslitterazione</div><button role="menuitem" data-act="noop">${I('rom')}Traslitterazione<em>Accesa</em></button><button role="menuitem" data-act="noop">${I('edit')}Modifica la traslitterazione</button><button class="dg" role="menuitem" data-act="noop">${I('del')}Elimina la traslitterazione</button></div>`;
+}
+function shell(d, tab, state = 'ok', o = {}) {
+  const t = PANELS.find(p => p[0] === tab);
+  const tabs = `<div class="tabs" role="tablist" aria-label="Pannelli">${PANELS.map(p => `<button role="tab" data-tab="${p[0]}" aria-selected="${p[0] === tab}">${I(p[2])}<span>${p[1]}</span></button>`).join('')}</div>`;
+  const left = d === 'b' ? ib('back', 'Indietro', 'close') : '';
+  const right = d === 'b' ? '<span style="width:48px;flex:none"></span>' : ib('close', 'Chiudi', 'close');
+  const hd = `<div class="hd">${left}<div class="t"><h3 role="heading" aria-level="2">${t[1]}</h3><small>${SUB[tab](state)}</small></div>${right}</div>`;
+  const acts = `<div class="acts" role="toolbar" aria-label="Azioni di ${t[1]}">${ACTS[tab](state)}</div>`;
+  const body = `<div class="body" data-body>${BODY[tab](state)}</div>`;
+  const extra = (state === 'menu' ? menuHtml() : '') + (state === 'edited' ? `<div class="toast" role="status"><span>Testo sincronizzato mantenuto</span></div>` : '') + (state === 'deleted' ? `<div class="toast" role="status"><span>Testo eliminato</span><button data-act="noop">Annulla</button></div>` : '');
+  const grab = d === 'a' && !o.docked ? `<div class="grab" data-act="close" aria-hidden="true"><i></i></div>` : '';
+  return `<section class="sh${o.docked ? ' docked' : ''}" data-tab="${tab}" data-state="${state}" aria-label="${t[1]}">${grab}${hd}${d === 'c' ? acts + body + tabs : tabs + acts + body}${extra}</section>`;
+}
+/* ===== player screens ===== */
+const ring = () => `<svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><path class="trk" d="${TRK}"/><path class="prg" d=""/><circle cx="100" cy="4" r="3.4"/></svg>`;
+const coverEl = (sq, live = true) => `<div class="cover${sq ? ' sq' : ''}" ${sq ? '' : `role="slider" tabindex="0" aria-label="Posizione nel brano" aria-valuemin="0" aria-valuemax="${TR.dur}" data-slider`}><div class="img cov" style="${covUrl(TR.cov)}"></div>${sq ? '' : ring()}</div>`;
+const czone = sq => `<div class="cz"><canvas class="bars" aria-hidden="true"></canvas>${coverEl(sq)}</div>`;
+const heart = () => ib('heart', 'Aggiungi ai preferiti', 'fav', 'on');
+const times = (cls = '') => `<div class="times ${cls}"><span class="tm" data-cur>0:00</span><span class="tm" data-left>0:00</span></div>`;
+const shufB = () => ib('shuf', 'Casuale', 'shuf', 'on'), repB = () => ib('rep', 'Ripeti', 'rep', 'on');
+const playB = () => `<button class="play" data-act="play" aria-label="Pausa">${I('pause')}</button>`;
+const prevB = () => ib('prev', 'Brano precedente', 'noop').replace('class="ib ', 'class="ib big '), nextB = () => ib('next', 'Brano successivo', 'noop');
+const ctl = () => `<div class="ctl">${shufB()}${prevB()}${playB()}${nextB()}${repB()}</div>`;
+const resume = () => `<button class="chip resume hide640" data-act="noop">${I('hist')}Riprendi da 12:40</button>`;
+const edge = () => `<div class="edgew"><button class="edge" data-open="lyrics" data-edge aria-label="Testo del brano: apri"><i></i></button></div>`;
+const sleepB = (lab) => lab ? tx('bed', 'Timer', 'noop') : ib('bed', 'Timer di spegnimento', 'noop');
+function player(d) {
+  if (d === 'a') return `<div class="np"><div class="tb">${ib('down', 'Chiudi il player', 'noop')}<div class="c"><small>Riproduzione da</small><b>${TR.alb}</b></div>${ib('more', 'Altre azioni', 'noop')}</div>${czone()}
+  <div class="tr"><div class="x"><div class="ttl">${TR.title}</div><div class="art">${TR.art}</div></div>${heart()}</div>${times()}${resume()}${ctl()}
+  <div class="ext">${tx('dev', 'Dispositivi', 'noop')}${ib('mic', 'Karaoke', 'noop')}${sleepB()}${tx('queue', 'Coda', 'noop', 'data-open="queue"')}</div>${edge()}</div>`;
+  if (d === 'b') return `<div class="np"><div class="tb">${ib('down', 'Chiudi il player', 'noop')}<span class="sp"></span>${ib('more', 'Altre azioni', 'noop')}</div>
+  <div class="tr"><div class="x"><div class="ttl">${TR.title}</div><div class="art">${TR.art}</div></div>${heart()}</div>${czone()}<div class="ctxl">Riproduzione da <b>${TR.alb}</b></div>${resume()}
+  <div class="dock">${times()}${ctl()}<div class="ext">${tx('dev', 'Dispositivi', 'noop')}${tx('mic', 'Karaoke', 'noop')}${tx('bed', 'Timer', 'noop')}${tx('queue', 'Coda', 'noop', 'data-open="queue"')}</div></div>${edge()}</div>`;
+  return `<div class="np"><div class="tb">${ib('down', 'Chiudi il player', 'noop')}<div class="c"><span><em>Da</em> ${TR.alb}</span></div>${ib('more', 'Altre azioni', 'noop')}</div>${czone()}
+  <div class="tr"><div class="x"><div class="ttl">${TR.title}</div><div class="art">${TR.art}</div></div>${heart()}</div>${times()}${resume()}
+  <div class="ctl">${prevB()}${playB()}${nextB()}</div>
+  <div class="ext"><button class="txt" data-act="shuf">${I('shuf')}<span>Casuale</span></button><button class="txt" data-act="rep">${I('rep')}<span>Ripeti</span></button>${tx('dev', 'Dispositivi', 'noop')}${tx('mic', 'Karaoke', 'noop')}${tx('bed', 'Timer', 'noop')}${tx('queue', 'Coda', 'noop', 'data-open="queue"')}</div>${edge()}</div>`;
+}
+function deskPlayer(d) {
+  const vol = `<div class="vol">${I('vol')}<div class="bar"><i><b></b></i></div></div>`;
+  const seek = `<div class="dseek"><span class="tm" data-cur>0:00</span><div class="bar" role="slider" tabindex="0" aria-label="Posizione nel brano" aria-valuemin="0" aria-valuemax="${TR.dur}" data-dslider><i><b data-fill></b></i></div><span class="tm" data-left>0:00</span></div>`;
+  const ex = `<div class="ext">${tx('dev', 'Dispositivi', 'noop')}${tx('mic', 'Karaoke', 'noop')}${tx('bed', 'Timer', 'noop')}${vol}</div>`;
+  const cs = ctl();
+  return `<div class="dtop">${ib('down', 'Chiudi il player', 'noop')}<div class="c"><small>Riproduzione da</small><b>${TR.alb}</b></div>${ib('more', 'Altre azioni', 'noop')}</div>
+  <div class="dl"><div class="cz"><canvas class="bars" aria-hidden="true"></canvas>${coverEl(true)}</div><div class="meta"><div class="tr"><div class="x"><div class="ttl">${TR.title}</div><div class="art">${TR.art}</div></div>${heart()}</div>
+  <div class="dock">${seek}${cs}${ex}</div></div></div>`;
+}
+
+/* ===== frames ===== */
+let FR = [];
+function frame(o) {
+  const {d, theme = 'dark', kind = 'player', h = 800, cap = '', tab = 'lyrics', state = 'ok', live = false} = o;
+  const f = document.createElement('figure'); f.dataset.fr = '';
+  const cls = `scr phone dir-${d} ${theme} h${h}${live ? '' : ' static'}`;
+  let inner = '';
+  if (kind === 'player') inner = `<div class="sb"><span>9:41</span><i></i></div>${player(d)}<div class="layer" aria-hidden="true"><div class="scrim" data-act="close"></div>${shell(d, 'lyrics')}</div>`;
+  else if (kind === 'panel') inner = `<div class="sb"><span>9:41</span><i></i></div><div class="layer open">${shell(d, tab, state)}</div>`;
+  else if (kind === 'zone') inner = '';
+  f.innerHTML = `<figcaption>${cap}</figcaption>`;
+  const s = document.createElement('div'); s.className = cls; s.dataset.dir = d; s.dataset.kind = kind; s.style.setProperty('--tint', theme === 'light' ? TINTS[1][1] : TINTS[1][0]); s.innerHTML = inner; f.append(s);
+  return f;
+}
+function zoneFrame(d, sq, cap) {
+  const f = document.createElement('figure'), s = document.createElement('div');
+  s.className = `scr dir-${d} dark static zonef${sq ? ' sqz' : ''}`; s.dataset.dir = d; s.style.setProperty('--tint', TINTS[1][0]);
+  s.style.cssText += sq ? ';width:520px;height:520px;border-radius:16px;--halo:56px' : ';width:360px;height:420px;border-radius:28px;--halo:44px';
+  s.innerHTML = `<div class="np" style="inset:0;display:flex">${czone(sq)}</div>`;
+  if (sq) s.querySelector('.cover').style.setProperty('--D', '340px');
+  f.innerHTML = `<figcaption>${cap}</figcaption>`; f.append(s); return f;
+}
+function deskFrame(d) {
+  const f = document.createElement('figure'); f.className = 'deskwrap';
+  f.innerHTML = `<figcaption><b>Desktop 1440 × 900.</b> Copertina quadrata con barra lineare; il pannello sta a destra, accanto al player. Cambia pannello con le schede: è lo stesso involucro del telefono.</figcaption><div class="deskbox"><div class="scr desk dir-${d} dark" data-dir="${d}" data-kind="desk" style="--tint:${TINTS[1][0]}"><div style="display:contents">${deskPlayer(d)}</div><div class="dr">${shell(d, 'lyrics', 'ok', {docked: true})}</div></div></div>`;
+  return f;
+}
+const NOTES = {
+  a: ['Corona', 'La copertina tonda resta al centro con il suo anello spezzato; le barre sono raggi che crescono fuori dall’anello. I pannelli salgono dal basso come un foglio, con le schede in alto.', 'Le barre tolgono 44 dp per lato: la copertina scende a 272 dp su 800 e a circa 240 su 640. Il foglio copre quasi tutto il player.'],
+  b: ['Orizzonte', 'Titolo grande in alto, copertina con una “skyline” di barre dietro, da un bordo all’altro; i controlli stanno in una scheda unica in basso. I pannelli sono pagine intere con le schede sottolineate.', 'Le barre dietro la copertina si vedono solo ai lati e in basso: sono lette come sfondo, non come anello. La pagina intera nasconde il player mentre leggi il testo.'],
+  c: ['Cornice', 'Le barre stanno sul bordo della copertina e crescono verso l’interno, sopra uno sfumato scuro. Tasto play grande, tutto centrato; i pannelli sono una scheda che fluttua con la barra delle schede in basso, sotto il pollice.', 'Le barre coprono la fascia esterna dell’immagine (circa 12 % della copertina). Cinque tasti con etichetta sotto devono restare larghi 56 dp: a 360 dp di larghezza non c’è spazio per altro.'],
+};
+function render(d) {
+  FR.forEach(x => x.cv && x.cv.forEach(c => c._ro && c._ro.disconnect())); FR = [];
+  const m = document.getElementById('stage'), n = NOTES[d]; m.innerHTML = '';
+  const sec = (id, title, lead, items, extraClass = '') => { const s = document.createElement('section'); s.id = 'sec-' + id; s.innerHTML = `<h2>${title}</h2><p class="lead">${lead}</p><div class="row ${extraClass}"></div>`; const r = s.querySelector('.row'); items.forEach(i => r.append(i)); m.append(s); };
+  const intro = document.createElement('div'); intro.className = 'intro'; intro.innerHTML = `<p><strong>Direzione ${d.toUpperCase()}: ${n[0]}.</strong> ${n[1]}</p><p><strong>Il compromesso.</strong> ${n[2]}</p>`; m.append(intro);
+  const toc = document.createElement('nav'); toc.className = 'toc'; toc.setAttribute('aria-label', 'Sezioni'); toc.innerHTML = [['p', '1 · Player'], ['b', '2 · Barre'], ['s', '3 · Pannelli'], ['t', 'Stati'], ['d', '4 · Desktop']].map(x => `<a href="#sec-${x[0]}" data-sec>${x[1]}</a>`).join(''); m.append(toc);
+  sec('p', '1. Player sul telefono', 'Tutti i controlli di oggi ci sono: indietro, da dove suona, altre azioni, copertina con anello (anche per spostarsi nel brano), titolo, cuore, casuale, ripeti, Dispositivi, Karaoke, Timer, Coda e «Riprendi da…». Sotto i controlli si vede solo il bordo della scheda del testo (24 dp, nessuna riga): tocca il bordo o trascinalo in su per aprirlo.', [
+    frame({d, kind: 'player', h: 800, live: true, cap: '<b>360 × 800, scuro.</b> Prova: tocca il bordo in basso, «Coda», gli interruttori in alto.'}),
+    frame({d, kind: 'player', h: 640, live: true, cap: '<b>360 × 640.</b> Stessi controlli; «Riprendi da…» compare solo se c’è un punto da riprendere e qui lascia posto alla copertina.'}),
+    frame({d, kind: 'player', h: 800, theme: 'light', live: true, cap: '<b>360 × 800, tema chiaro.</b> Le barre usano l’accento chiaro (#6A35D8).'}),
+  ]);
+  const barNote = {a: 'Raggi fuori dall’anello: 60 raggi, ognuno legge una delle 24 bande (bassi in basso, acuti in alto, speculare a destra e a sinistra). Sul desktop seguono i quattro lati del quadrato.', b: 'Skyline: 24 barre larghe quanto lo schermo, dietro la copertina (bassi a sinistra). Sul desktop sta dietro la copertina quadrata, sulla larghezza della colonna.', c: 'Tacche sul bordo: 60 tacche che partono dall’anello e crescono verso il centro, su uno sfumato scuro che le rende leggibili su qualunque copertina. Sul desktop corrono lungo i quattro bordi.'}[d];
+  const lg = document.createElement('div'); lg.className = 'legendbox'; lg.innerHTML = `<p><b style="color:#F4F0FA">${barNote}</b></p><ul style="margin-top:10px"><li>Dati: tabella di prova di 24 bande × 10 quadri al secondo, interpolata a 30 fps (quella vera verrà dall’analisi salvata del file).</li><li>Seguono play e pausa: in pausa le barre scendono e restano basse.</li><li>L’anello di avanzamento e il pallino restano sempre in primo piano.</li><li>Con «Riduci animazioni» le barre restano ferme.</li><li>Brani solo in streaming: nessuna barra.</li></ul>`;
+  sec('b', '2. Barre di frequenza', 'Barre animate con requestAnimationFrame, accese o spente dall’interruttore «Barre» in alto, che segue «Riproduzione / Pausa».', [
+    zoneFrame(d, false, '<b>Telefono, ingrandito.</b> Copertina tonda con anello.'), zoneFrame(d, true, '<b>Desktop, copertina quadrata.</b> Niente anello: l’avanzamento è la barra lineare sotto.'), lg]);
+  sec('s', '3. I quattro pannelli', 'Un solo involucro per tutti: stessa testata (titolo, riga di sotto, chiudi), stessa riga di azioni, stessi spazi, stesso gesto per chiudere (' + ({a: 'trascina il foglio verso il basso, tocca fuori o «Chiudi»', b: 'freccia indietro o scorrimento verso destra', c: 'trascina la scheda verso il basso, tocca fuori o «Chiudi»'})[d] + ').', [
+    frame({d, kind: 'panel', tab: 'lyrics', cap: '<b>Testo.</b> Riga attuale in evidenza che avanza; traslitterazione e traduzione sotto.'}), frame({d, kind: 'panel', tab: 'trivia', cap: '<b>Curiosità.</b> Cover, «Sul brano» e «Sull’artista».'}),
+    frame({d, kind: 'panel', tab: 'credits', cap: '<b>Crediti.</b> Dettagli e persone per ruolo (8 poi «Mostra tutti»).'}), frame({d, kind: 'panel', tab: 'queue', cap: '<b>Coda.</b> In riproduzione, prossimi, seguono (una riga scorsa per rimuovere), simili. Maniglie da 48 dp.'})]);
+  const st = (tab, state, t) => frame({d, kind: 'panel', tab, state, h: 520, cap: `<b>${t}</b>`});
+  sec('t', 'Stati dei pannelli', 'Vuoto, ricerca in corso, errore e le azioni del menu «Altro» del testo.', [
+    frame({d, kind: 'panel', tab: 'lyrics', state: 'menu', h: 800, cap: '<b>Testo: menu «Altro».</b> Modifica o scrivi, sincronia, elimina (con annulla), traslitterazione.'}),
+    st('lyrics', 'empty', 'Testo: vuoto, con «Cerca testo»'), st('lyrics', 'searching', 'Testo: ricerca in corso'), st('lyrics', 'error', 'Testo: errore'), st('lyrics', 'instr', 'Testo: brano strumentale'), st('lyrics', 'plain', 'Testo: senza sincronia'), st('lyrics', 'edited', 'Testo: dopo una modifica'), st('lyrics', 'deleted', 'Testo: eliminato, con annulla'),
+    st('trivia', 'never', 'Curiosità: mai cercate'), st('trivia', 'loading', 'Curiosità: in corso'), st('trivia', 'none', 'Curiosità: nessun risultato'), st('trivia', 'err', 'Curiosità: servizio non disponibile'),
+    st('credits', 'loading', 'Crediti: aggiornamento'), st('credits', 'err', 'Crediti: aggiornamento non riuscito'), st('queue', 'offline', 'Coda: senza rete'), st('queue', 'empty', 'Coda: vuota')]);
+  sec('d', '4. Desktop', 'Player e pannello affiancati, a grandezza reale (1440 px), ridotti per stare nella pagina.', [deskFrame(d)]);
+  FR = [...m.querySelectorAll('.scr')]; FR.forEach(initFrame); fitDesk(); document.title = `FreeKmusic · Player, direzione ${d.toUpperCase()}`;
+}
+function fitDesk() { document.querySelectorAll('.deskbox').forEach(b => { const w = b.parentElement.clientWidth, z = Math.min(1, w / 1440); b.style.zoom = z; }); }
+
+/* ===== per-frame wiring ===== */
+function initFrame(s) {
+  s.cv = [...s.querySelectorAll('canvas.bars')];
+  s.cv.forEach(c => { c._ro = new ResizeObserver(() => geom(c)); c._ro.observe(c); new IntersectionObserver(e => { c._vis = e[0].isIntersecting; }).observe(c); });
+  s.rings = [...s.querySelectorAll('.ring .prg')]; s.curEls = [...s.querySelectorAll('[data-cur]')]; s.leftEls = [...s.querySelectorAll('[data-left]')]; s.fill = s.querySelector('[data-fill]'); s.slider = s.querySelector('[data-slider]');
+  s.bodies = [...s.querySelectorAll('[data-body]')]; s.lastIdx = -2;
+  s.querySelectorAll('[data-state=menu]').forEach(x => 0);
+}
+function updUI(force) {
+  const p = S.t / TR.dur, idx = lyIdx(S.t);
+  FR.forEach(s => {
+    s.rings.forEach(r => r.setAttribute('d', ringD(p)));
+    s.curEls.forEach(e => e.textContent = fmt(S.t)); s.leftEls.forEach(e => e.textContent = '-' + fmt(TR.dur - S.t));
+    if (s.fill) s.fill.style.width = (p * 100) + '%';
+    if (s.slider) { s.slider.setAttribute('aria-valuenow', Math.floor(S.t)); s.slider.setAttribute('aria-valuetext', fmt(S.t) + ' di ' + fmt(TR.dur)); }
+    if (idx !== s.lastIdx || force) {
+      s.lastIdx = idx;
+      s.querySelectorAll('.ly').forEach(ul => { [...ul.children].forEach((li, i) => { if (li.dataset.t) { li.classList.toggle('cur', i === idx); if (i === idx) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); } }); const li = ul.children[Math.max(idx, 0)], bd = ul.closest('[data-body]'); if (li && bd && li.dataset.t) { const br = bd.getBoundingClientRect(), lr = li.getBoundingClientRect(), k = br.height / bd.offsetHeight || 1, y = bd.scrollTop + (lr.top - br.top) / k - bd.clientHeight / 2 + li.offsetHeight / 2; try { bd.scrollTo({top: Math.max(0, y), behavior: force || S.rm ? 'auto' : 'smooth'}); } catch (e) { bd.scrollTop = y; } } });
+    }
+  });
+}
+function syncBtns() {
+  document.querySelectorAll('[data-act=play]').forEach(b => { b.innerHTML = I(S.playing ? 'pause' : 'play'); b.setAttribute('aria-label', S.playing ? 'Pausa' : 'Riproduci'); });
+  document.querySelectorAll('[data-act=shuf]').forEach(b => { b.classList.toggle('on', S.shuf); b.setAttribute('aria-pressed', S.shuf); });
+  document.querySelectorAll('[data-act=rep]').forEach(b => { b.classList.toggle('on', S.rep > 0); b.setAttribute('aria-label', ['Ripeti: no', 'Ripeti: tutto', 'Ripeti: un brano'][S.rep]); const ic = b.querySelector('svg path'); if (ic) ic.setAttribute('d', P[S.rep === 2 ? 'rep1' : 'rep']); });
+  document.querySelectorAll('[data-act=fav]').forEach(b => { b.classList.toggle('on', S.fav); b.setAttribute('aria-pressed', S.fav); b.setAttribute('aria-label', S.fav ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'); b.querySelector('path').setAttribute('d', P[S.fav ? 'heartF' : 'heart']); });
+  document.querySelectorAll('[data-g]').forEach(b => { const k = b.dataset.g; b.setAttribute('aria-pressed', String(k === 'play' ? S.playing : k === 'bars' ? S.bars : S.rm)); });
+  document.body.dataset.bars = S.bars ? 'on' : 'off'; document.body.classList.toggle('rm', S.rm); document.body.classList.toggle('rm-off', !S.rm);
+}
+
+/* ===== loop ===== */
+let last = performance.now(), acc = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (S.playing && !S.rm) { S.t = (S.t + dt) % TR.dur; }
+  else if (S.playing && S.rm) S.t = (S.t + dt) % TR.dur;
+  acc += dt; if (acc > 0.1) { acc = 0; updUI(); }
+  if (S.bars) { if (S.rm) { for (let b = 0; b < NB; b++) VV[b] = 0.2 + 0.25 * Math.abs(Math.sin(b * 0.7)); } else sampleBands(dt); FR.forEach(s => s.cv.forEach(c => { if (c._vis !== false) drawBars(c); })); }
+  requestAnimationFrame(loop);
+}
+
+/* ===== events ===== */
+function openLayer(s, tab) { const l = s.querySelector('.layer'); if (!l) return; swapTab(l.querySelector('.sh'), tab); l.classList.add('open'); l.setAttribute('aria-hidden', 'false'); const t = l.querySelector('[role=tab][aria-selected=true]'); t && t.focus({preventScroll: true}); }
+function closeLayer(s) { const l = s.querySelector('.layer'); if (!l || s.dataset.kind === 'panel') return; l.classList.remove('open'); l.setAttribute('aria-hidden', 'true'); const e = s.querySelector('[data-edge]'); e && e.focus({preventScroll: true}); }
+function swapTab(sh, tab, state = 'ok') { const d = sh.closest('.scr').dataset.dir, docked = sh.classList.contains('docked'), tmp = document.createElement('div'); tmp.innerHTML = shell(d, tab, state, {docked}); sh.replaceWith(tmp.firstElementChild); const s = document.querySelector('.scr'); FR = [...document.querySelectorAll('#stage .scr')]; FR.forEach(x => { x.bodies = [...x.querySelectorAll('[data-body]')]; }); syncBtns(); updUI(true); }
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-g]'); if (g) { const k = g.dataset.g; if (k === 'play') S.playing = !S.playing; else if (k === 'bars') S.bars = !S.bars; else S.rm = !S.rm; syncBtns(); return; }
+  const s = e.target.closest('.scr'); if (!s) return;
+  const op = e.target.closest('[data-open]'); if (op) { openLayer(s, op.dataset.open); return; }
+  const tab = e.target.closest('[role=tab]'); if (tab) { const sh = tab.closest('.sh'); swapTab(sh, tab.dataset.tab, sh.dataset.state === 'menu' ? 'ok' : 'ok'); const nt = document.querySelector(`.scr[data-kind="${s.dataset.kind}"] [data-tab="${tab.dataset.tab}"][role=tab]`); return; }
+  const a = e.target.closest('[data-act]'); const li = e.target.closest('.ly li[data-t]');
+  if (li && !a) { S.t = +li.dataset.t + 0.01; updUI(true); return; }
+  if (!a) return; const k = a.dataset.act;
+  if (k === 'play') S.playing = !S.playing; else if (k === 'shuf') S.shuf = !S.shuf; else if (k === 'rep') S.rep = (S.rep + 1) % 3; else if (k === 'fav') S.fav = !S.fav;
+  else if (k === 'close') closeLayer(s);
+  else if (k === 'lymenu') { const sh = a.closest('.sh'); const m = sh.querySelector('.menu'); if (m) m.remove(); else sh.insertAdjacentHTML('beforeend', menuHtml()); }
+  else if (k === 'more') { const f = a.closest('[data-fact]'); f.classList.toggle('open'); const open = f.classList.contains('open'); a.innerHTML = I(open ? 'up' : 'down', 20) + `<span>${open ? 'Mostra meno' : 'Mostra tutto'}</span>`; }
+  else if (k === 'search') { const sh = a.closest('.sh'); swapTab(sh, 'lyrics', 'searching'); }
+  syncBtns();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.scr[data-kind=player] .layer.open').forEach(l => closeLayer(l.closest('.scr')));
+  const sl = e.target.closest && e.target.closest('[data-slider],[data-dslider]'); if (sl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { S.t = Math.max(0, Math.min(TR.dur - 1, S.t + (e.key === 'ArrowRight' ? 5 : -5))); updUI(true); e.preventDefault(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][tabindex]')) { e.target.click(); e.preventDefault(); }
+});
+let drag = null;
+document.addEventListener('pointerdown', e => { const ed = e.target.closest('[data-edge]'); if (ed) drag = {y: e.clientY, s: ed.closest('.scr')}; const gr = e.target.closest('.grab,.hd'); if (gr && gr.closest('.layer')) drag = {y: e.clientY, s: gr.closest('.scr'), close: true, x: e.clientX}; });
+document.addEventListener('pointerup', e => { if (!drag) return; const dy = e.clientY - drag.y, dx = (e.clientX - (drag.x ?? e.clientX)); if (!drag.close && dy < -20) openLayer(drag.s, 'lyrics'); else if (drag.close && (dy > 40 || (drag.s.classList.contains('dir-b') && dx > 60))) closeLayer(drag.s); drag = null; });
+addEventListener('resize', fitDesk);
+function route() { const h = (location.hash || '#a').slice(1); if (h.startsWith('sec-')) return; const d = ['a', 'b', 'c'].includes(h) ? h : 'a'; document.querySelectorAll('.dirs a').forEach(a => a.setAttribute('aria-current', String(a.dataset.d === d))); document.body.dataset.d = d; render(d); syncBtns(); updUI(true); }
+addEventListener('hashchange', route);
+document.addEventListener('DOMContentLoaded', () => { route(); requestAnimationFrame(t => { last = t; loop(t); }); });
+</script>
+</body>
+</html>
