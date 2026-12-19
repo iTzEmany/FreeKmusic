@@ -90,33 +90,7 @@ class HighlightsMonth extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text.rich(
-                      TextSpan(
-                        style: theme.displaySmall?.copyWith(
-                          fontSize: 48,
-                          fontWeight: FontWeight.w800,
-                          height: 1,
-                        ),
-                        // Digits big, the unit words («h», «min») small and muted.
-                        children: [
-                          for (final m in RegExp(r'\d+|\D+').allMatches(time))
-                            TextSpan(
-                              text: m[0],
-                              style: RegExp(r'\d').hasMatch(m[0]!)
-                                  ? null
-                                  : TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w600,
-                                      color: cc.textMuted,
-                                    ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  _BigTime(time),
                   Padding(
                     padding: const EdgeInsets.only(top: CcDims.gap4),
                     child: Text(l.highlightsSoFar, style: muted),
@@ -128,7 +102,7 @@ class HighlightsMonth extends ConsumerWidget {
                       child: Row(
                         children: [
                           if (delta == null)
-                            const SizedBox(height: 20)
+                            const SizedBox(height: CcDims.gap20)
                           else
                             Icon(
                               diff > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
@@ -196,6 +170,43 @@ class HighlightsMonth extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// «42 h 18 min»: digits big, the unit words small and muted.
+class _BigTime extends StatelessWidget {
+  const _BigTime(this.time);
+
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text.rich(
+        TextSpan(
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(
+            fontSize: 48,
+            fontWeight: FontWeight.w800,
+            height: 1,
+          ),
+          children: [
+            for (final m in RegExp(r'\d+|\D+').allMatches(time))
+              TextSpan(
+                text: m[0],
+                style: RegExp(r'\d').hasMatch(m[0]!)
+                    ? null
+                    : TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: context.cc.textMuted,
+                      ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
