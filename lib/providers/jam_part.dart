@@ -6,6 +6,7 @@ import '../data/db/app_database.dart';
 import '../data/repositories/library_queries.dart';
 import '../data/repositories/track_kinds.dart';
 import '../data/repositories/track_repository.dart';
+import '../services/audio/resume_point.dart' show isPastEnd;
 import '../services/audio/track_clip.dart';
 import '../services/jam/jam_models.dart';
 import '../services/jam/jam_part_feeder.dart';
@@ -73,6 +74,8 @@ class JamPart {
   // Played in this Jam: the host trims old entries, so the state alone forgets them.
   final _playedIds = <int>{};
   final _playedKeys = <String>{};
+  final _playedParts = <String>{}; // part keys of our items played (by occurrence, not by id)
+  final _seenParts = <String>{}; // part keys of our items that were ever in the Jam
 
   /// Our part worked out when the guest presses «Esci», before the host drops our tracks.
   List<int>? exitPart;
@@ -90,6 +93,8 @@ class JamPart {
     _genres = null;
     _playedIds.clear();
     _playedKeys.clear();
+    _playedParts.clear();
+    _seenParts.clear();
     feeder = JamPartFeeder(
       ownId: ownId(),
       part: jamPartKeys(ids),
@@ -116,6 +121,8 @@ class JamPart {
     _genres = null;
     _playedIds.clear();
     _playedKeys.clear();
+    _playedParts.clear();
+    _seenParts.clear();
     exitPart = null;
     _remote = false;
   }
@@ -167,12 +174,30 @@ class JamPart {
   /// Remembers what [s] has played; called on every state, as the host trims old entries.
   void notePlayed(JamState s) {
     final own = ownId();
+    for (final i in s.items) {
+      if (i.ownerDeviceId == own) _seenParts.addAll([?i.partKey]);
+    }
     for (final i in s.items.take(s.currentIndex + 1)) {
       if (i.ownerDeviceId == own) {
         _playedIds.addAll([?int.tryParse(i.ref ?? '')]);
+        _playedParts.addAll([?i.partKey]);
       }
       _playedKeys.add(suggestionKey(i.title, i.artist));
     }
+  }
+
+  /// What a host's Jam played of its own seed (part keys), at [nowMs]. The Jam's current item
+  /// counts as played only when heard to its end; else it is [partial], with its [position].
+  ({Set<String> keys, Set<String> entered, String? partial, Duration position}) hostPlayed(JamState? js, int nowMs) {
+    final keys = {..._playedParts};
+    // In the Jam, or still waiting to go in; a seed track the Jam never accepted is in neither.
+    final entered = {..._seenParts, if (js?.mode == JamMode.together) ...?feeder?.unsent};
+    final i = js == null || js.currentIndex < 0 || js.currentIndex >= js.items.length ? null : js.items[js.currentIndex];
+    final k = i?.ownerDeviceId == ownId() ? i?.partKey : null;
+    if (i == null || k == null) return (keys: keys, entered: entered, partial: null, position: Duration.zero);
+    final pos = Duration(milliseconds: js!.positionAtTime(nowMs));
+    if (isPastEnd(pos, i.durationMs)) return (keys: keys..add(k), entered: entered, partial: null, position: Duration.zero);
+    return (keys: keys..remove(k), entered: entered, partial: k, position: pos);
   }
 
   /// A track for a part that ran out: by the genres of our queue from before, none played in this Jam.

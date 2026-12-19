@@ -96,6 +96,7 @@ class JamAdds {
       final item = await _part.itemOfTrack(t, partKey: keys?[n], inherited: inherited, remote: remote);
       if (item == null) {
         if (remote) lastNotFound++;
+        if (keys != null) _part.feeder?.forget(keys[n]); // never in the Jam: no restart point waits for it
         continue;
       }
       final err = await _send(JamCommand.add(item));

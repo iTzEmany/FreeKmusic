@@ -18,6 +18,8 @@ import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/audio/playback_persistence.dart';
 import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/services/jam/jam_part_feeder.dart' show jamPartKeys;
+import 'package:codecore/services/jam/jam_state.dart' show applyCommand;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -369,5 +371,169 @@ void main() {
     jam.debugState(together([other], 0)); // late, without our tracks
     expect(identical(c.read(jamProvider).jam, shown), isTrue);
     await ending;
+  });
+
+  // ---- a host's own tracks played in the Jam count as listened ----
+
+  /// The host's Jam over the seed [seed] (library ids, as the seed gives them), at item [cur].
+  JamState hostJam(List<int> seed, int cur, {int pos = 0, JamMode mode = JamMode.host}) {
+    final keys = jamPartKeys(seed);
+    return JamState(
+        version: 2,
+        hostDeviceId: 'h',
+        outputDeviceId: 'h',
+        mode: mode,
+        items: [
+          for (final (n, id) in seed.indexed)
+            JamItem(id: n + 1, ownerDeviceId: '', title: 't$id', ext: 'mp3', ref: '$id', partKey: keys[n], durationMs: 190000),
+        ],
+        currentIndex: cur,
+        positionMs: pos);
+  }
+
+  Future<void> hostJamUntil(List<int> seed, int cur, {int pos = 0, JamMode mode = JamMode.host}) async {
+    final jam = c.read(jamProvider.notifier);
+    await jam.debugBegin(JamRole.host, hostJam(seed, 0, mode: mode), seed: seed);
+    jam.debugState(hostJam(seed, cur, pos: pos, mode: mode));
+    await jam.debugFinish();
+    await pumpEventQueue();
+  }
+
+  test('host: played tracks stay before the current one, the queue goes on at the first not played, paused', () async {
+    await startIn(ShuffleMode.off); // queue [0,1,2], on 1; the Jam plays 1, 2, 0
+    await hostJamUntil([ids[1], ids[2], ids[0]], 2); // 1 and 2 played, 0 current, never started
+    expect(handler.queueIds, [ids[0], ids[1], ids[2]]);
+    expect(handler.currentIndex, 0);
+    expect(handler.isPlaying, false);
+    expect(store.readPlayback().queueIds, [ids[0], ids[1], ids[2]]);
+    expect(store.readPlayback().index, 0);
+    expect(store.readPlayback().positionMs, 0);
+  });
+
+  test('host: nothing of ours played, the queue is as before', () async {
+    await startIn(ShuffleMode.off);
+    await hostJamUntil([ids[1], ids[2], ids[0]], 0);
+    expect(handler.currentIndex, 1);
+    expect(backend.seeks.last, const Duration(minutes: 1));
+  });
+
+  test('host: the current track partly played resumes at the Jam position', () async {
+    await startIn(ShuffleMode.off);
+    await hostJamUntil([ids[1], ids[2], ids[0]], 1, pos: 30000);
+    expect(handler.currentIndex, 2);
+    expect(backend.seeks.last, const Duration(seconds: 30));
+  });
+
+  test('host: a current track heard to its end counts as played', () async {
+    await startIn(ShuffleMode.off);
+    await hostJamUntil([ids[1], ids[2], ids[0]], 1, pos: 190000);
+    expect(handler.currentIndex, 0);
+  });
+
+  test('host: all played is the state of a queue that reached its end', () async {
+    await startIn(ShuffleMode.off);
+    await hostJamUntil([ids[1], ids[2], ids[0]], 2, pos: 190000);
+    expect(handler.queueIds, [ids[0], ids[1], ids[2]]);
+    expect(handler.currentIndex, 2);
+  });
+
+  test('host: the same track twice is matched by occurrence', () async {
+    await handler.restore([QueueId(ids[0]), QueueId(ids[1]), QueueId(ids[0])], 0, Duration.zero);
+    await pumpEventQueue();
+    await hostJamUntil([ids[0], ids[1], ids[0]], 1); // the first 0 played, 1 current
+    expect(handler.currentIndex, 1);
+    c.read(jamProvider.notifier).reset();
+    await handler.restore([QueueId(ids[0]), QueueId(ids[1]), QueueId(ids[0])], 0, Duration.zero);
+    await hostJamUntil([ids[0], ids[1], ids[0]], 2); // 0 and 1 played
+    expect(handler.currentIndex, 2);
+  });
+
+  test('host: a streamed entry between played tracks is not skipped', () async {
+    final stream = const QueueId(-7);
+    await handler.restore([QueueId(ids[0]), stream, QueueId(ids[1])], 0, Duration.zero);
+    await pumpEventQueue();
+    final queue = List.of(handler.queueIds);
+    await hostJamUntil([ids[0], ids[1]], 1); // 0 played, 1 current
+    expect(handler.queueIds, queue);
+    expect(handler.currentIndex, 1); // the stream, which the Jam never had
+  });
+
+  test('host: «Coda insieme» keeps the mode and moves the queue too', () async {
+    await startIn(ShuffleMode.shuffle);
+    await hostJamUntil([ids[1], ids[2], ids[0]], 2, mode: JamMode.together);
+    expect(mode(), ShuffleMode.shuffle);
+    expect(handler.currentIndex, 0);
+    expect(store.readPlayback().index, 0);
+    expect(store.readPlayback().shuffle, true);
+  });
+
+  /// The host's Jam playing, then ended by the real end command [afterMs] later.
+  JamState endedAfter(List<int> seed, int cur, int afterMs) {
+    final playing = hostJam(seed, cur).copyWith(playing: true, positionMs: 0, positionAt: 1000);
+    return applyCommand(playing, const JamCommand.end(), from: 'h', nowMs: 1000 + afterMs).state!;
+  }
+
+  Future<void> endWith(List<int> seed, JamState ended) async {
+    final jam = c.read(jamProvider.notifier);
+    await jam.debugBegin(JamRole.host, hostJam(seed, 0), seed: seed);
+    jam.debugState(ended);
+    await pumpEventQueue();
+  }
+
+  test('host: «Termina» while playing resumes where the Jam stopped, not at the last seek', () async {
+    await startIn(ShuffleMode.off);
+    final seed = [ids[1], ids[2], ids[0]];
+    await endWith(seed, endedAfter(seed, 1, 30000));
+    expect(handler.currentIndex, 2);
+    expect(backend.seeks.last, const Duration(seconds: 30));
+    expect(store.readPlayback().index, 2);
+  });
+
+  test('host: «Termina» with the current track run to its end counts it as played', () async {
+    await startIn(ShuffleMode.off);
+    final seed = [ids[1], ids[2], ids[0]];
+    await endWith(seed, endedAfter(seed, 1, 190000));
+    expect(handler.currentIndex, 0);
+  });
+
+  test('host: a partial track after a streamed entry resumes on itself', () async {
+    await handler.restore([const QueueId(-7), QueueId(ids[0]), QueueId(ids[1])], 0, Duration.zero);
+    await pumpEventQueue();
+    await hostJamUntil([ids[0], ids[1]], 0, pos: 30000);
+    expect(handler.currentIndex, 1);
+    expect(backend.seeks.last, const Duration(seconds: 30));
+  });
+
+  test('host: the «play next» block still ahead is kept, what was played of it is not', () async {
+    await handler.restore([for (final i in ids) QueueId(i)], 0, Duration.zero, userAhead: 2);
+    await pumpEventQueue();
+    await hostJamUntil(ids, 1); // 0 played, 1 (first of the block) never started
+    expect(handler.currentIndex, 1);
+    expect(handler.userAhead, 1);
+  });
+
+  test('host: a seed track the Jam never took does not hold the restart point back', () async {
+    await handler.restore([for (final i in ids.take(3)) QueueId(i)], 0, Duration.zero);
+    await pumpEventQueue();
+    final seed = ids.take(3).toList();
+    final all = hostJam(seed, 0);
+    final jam = c.read(jamProvider.notifier);
+    // Track 1 was refused: the Jam holds only 0 and 2, now on 2 at 30 s.
+    final held = all.copyWith(items: [all.items[0], all.items[2]]);
+    await jam.debugBegin(JamRole.host, held, seed: seed);
+    jam.debugState(held.copyWith(currentIndex: 1, positionMs: 30000));
+    await jam.debugFinish();
+    await pumpEventQueue();
+    expect(handler.currentIndex, 2);
+    expect(backend.seeks.last, const Duration(seconds: 30));
+  });
+
+  test('host: shuffle on, current track not the first', () async {
+    await startIn(ShuffleMode.shuffle); // on index 1
+    await hostJamUntil([ids[1], ids[2], ids[0]], 1);
+    expect(mode(), ShuffleMode.shuffle);
+    expect(handler.currentIndex, 2);
+    expect(store.readPlayback().index, 2);
+    expect(store.readPlayback().queueIds, before);
   });
 }
