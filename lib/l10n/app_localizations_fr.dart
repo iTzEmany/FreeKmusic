@@ -10475,5 +10475,5 @@ class AppLocalizationsFr extends AppLocalizations {
   String get highlightsSoFar => 'écoutés jusqu’ici';
 
   @override
-  String get highlightsLongestDay => 'Jour le plus long :';
+  String get highlightsLongestDay => 'Jour le plus long :';
 }
