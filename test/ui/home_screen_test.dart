@@ -1,4 +1,6 @@
 import 'package:codecore/core/audio/queue_id.dart';
+import 'package:codecore/core/clock.dart';
+import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/services/radio/radio_catalog.dart' show RadioList;
 import 'package:codecore/data/repositories/track_repository.dart' show SortOption, TrackRepository;
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
@@ -384,6 +386,8 @@ void main() {
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    nowMsOverride = () => DateTime(2026, 12, 15, 9).millisecondsSinceEpoch;
+    addTearDown(() => nowMsOverride = null);
     final h = await Harness.create(tester, tracks: 4);
     final plays = {'Song 3': 9, 'Song 1': 5, 'Song 0': 2, 'Song 2': 1};
     await tester.runAsync(() async {
@@ -396,6 +400,16 @@ void main() {
             lastPlayedAt: const Value(1000),
           ),
         );
+      }
+      // This month's listens (the ranking): 9, 5, 2 and 1, on the 1st at noon.
+      final rows = await h.db.select(h.db.tracks).get();
+      final repo = PlayHistoryRepository(h.db);
+      var n = 0;
+      for (final e in plays.entries) {
+        final id = rows.firstWhere((t) => t.title == e.key).id;
+        for (var k = 0; k < e.value; k++) {
+          await repo.start(id, DateTime(2026, 12, 1, 12, n++).millisecondsSinceEpoch, msPlayed: 60000);
+        }
       }
       // Song 2 is also left in the middle.
       await (h.db.update(h.db.tracks)..where((t) => t.title.equals('Song 2')))
@@ -425,12 +439,12 @@ void main() {
   testWidgets('the blocks have no dividers and merge each row', (tester) async {
     final handle = tester.ensureSemantics();
     final h = await openRanked(tester);
-    expect(find.byType(HomeBlock), findsNWidgets(4));
+    expect(find.byType(HomeBlock), findsNWidgets(6)); // month, ranking, artists, rediscover + 2
     expect(find.byType(Divider), findsNothing);
     expect(
       find.descendant(
         of: find.byType(HomeBlock),
-        matching: find.text('I più ascoltati'),
+        matching: find.text('I più ascoltati  Dicembre', findRichText: true),
       ),
       findsOneWidget,
     );
@@ -439,11 +453,11 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('«I più ascoltati» lists the top 3 by plays, most played first', (
+  testWidgets('«I più ascoltati» lists the month\'s top 3, most listened first', (
     tester,
   ) async {
     final h = await openRanked(tester);
-    final header = y(tester, find.text('I più ascoltati'));
+    final header = y(tester, find.text('I più ascoltati  Dicembre', findRichText: true));
     final rediscover = y(tester, find.text('Da riscoprire'));
     double row(String title) => tester
         .getTopLeft(

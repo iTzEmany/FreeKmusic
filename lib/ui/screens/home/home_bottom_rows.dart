@@ -59,23 +59,23 @@ class HomeBottomRows extends ConsumerWidget {
     ];
     const lead = [HighlightsMonth(), HighlightsTop(), HighlightsArtists()];
     if (!wide) return Column(children: [...lead, ...rest]);
-    // Desktop: the month and the ranking side by side (7 + 5), the rest below.
+    // Desktop: the month and the ranking side by side (7 + 5), the rest below;
+    // both are hidden together under ten listens in the month.
     final hasMonth = monthStats(ref) != null;
     return Column(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (hasMonth) ...const [
+        if (hasMonth)
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Expanded(
                 flex: 7,
                 child: Column(children: [HighlightsMonth(), HighlightsArtists()]),
               ),
               SizedBox(width: CcDims.gap32),
+              Expanded(flex: 5, child: HighlightsTop()),
             ],
-            const Expanded(flex: 5, child: HighlightsTop()),
-          ],
-        ),
+          ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

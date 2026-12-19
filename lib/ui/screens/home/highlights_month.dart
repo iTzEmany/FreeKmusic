@@ -25,6 +25,12 @@ PeriodStats? monthStats(WidgetRef ref) {
   return s == null || s.isEmpty ? null : s;
 }
 
+/// «Dicembre»: the capitalised name of the current month, by the app clock.
+String monthTitle(String locale) {
+  final name = DateFormat.MMMM(locale).format(DateTime.fromMillisecondsSinceEpoch(nowMs()));
+  return name[0].toUpperCase() + name.substring(1);
+}
+
 void _openStats(BuildContext context) =>
     ShellNav.open<void>(context, const StatsScreen());
 
@@ -55,7 +61,6 @@ class HighlightsMonth extends ConsumerWidget {
     final cc = context.cc;
     final locale = l.localeName;
     final days = month.msPerBucket;
-    final monthName = DateFormat.MMMM(locale).format(today);
     final longest = days.isEmpty ? 0 : days.reduce(math.max);
     String day(int d) => DateFormat.MMMd(locale).format(DateTime(today.year, today.month, d));
     final muted = theme.bodyMedium?.copyWith(color: cc.textMuted, fontSize: 14);
@@ -69,7 +74,7 @@ class HighlightsMonth extends ConsumerWidget {
     return HomeBlock(
       header: SectionHeader(
         l.statsYourMonth,
-        subtitle: monthName[0].toUpperCase() + monthName.substring(1),
+        subtitle: monthTitle(locale),
         actionLabel: l.showAll,
         onAction: () => _openStats(context),
       ),
