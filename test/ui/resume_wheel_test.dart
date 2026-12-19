@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 // The test font is as wide as it is tall: this wraps on 2 lines at 360 dp, font 1.3.
 const _long = 'Long title, two lines';
 
+/// Last angle given to each tile; cleared by [_pump].
+final _angles = <int, double>{};
+
 Future<void> _pump(
   WidgetTester tester, {
   int n = 5,
@@ -17,6 +20,7 @@ Future<void> _pump(
   double scale = 1,
   double width = 400,
 }) async {
+  _angles.clear();
   ids ??= [for (var i = 0; i < n; i++) 'i$i'];
   final titles = [for (final id in ids) id == 'i0' ? _long : 'Title $id'];
   tester.view.physicalSize = Size(width, 900);
@@ -53,12 +57,15 @@ Future<void> _pump(
                     ],
                   )
                 : null,
-            tile: (i, size, t, toCenter) => GestureDetector(
-              key: ValueKey('tile-$i'),
-              behavior: HitTestBehavior.opaque,
-              onTap: toCenter,
-              child: SizedBox(width: size, height: size),
-            ),
+            tile: (i, size, t, toCenter, angle) {
+              _angles[i] = angle;
+              return GestureDetector(
+                key: ValueKey('tile-$i'),
+                behavior: HitTestBehavior.opaque,
+                onTap: toCenter,
+                child: SizedBox(width: size, height: size),
+              );
+            },
             action: (c) => Text('go $c'),
           ),
         ),
@@ -71,6 +78,11 @@ Future<void> _pump(
 Finder _title(String s) => find.text(s);
 
 void main() {
+  testWidgets('each tile gets its own angle on the wheel', (tester) async {
+    await _pump(tester);
+    expect(_angles, {0: 180, 1: 72, 2: 144, 3: 216, 4: 288});
+  });
+
   testWidgets('dragging by one tile centers the next item', (tester) async {
     await _pump(tester);
     expect(_title(_long), findsOneWidget);

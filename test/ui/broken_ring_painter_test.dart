@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 class _Rec implements Canvas {
   final arcs = <(double, double)>[];
   final dots = <(Offset, double)>[];
+  final turns = <double>[];
+
+  @override
+  void rotate(double radians) => turns.add(radians);
 
   @override
   void drawArc(Rect r, double s, double sw, bool c, Paint p) => arcs.add((s, sw));
@@ -46,11 +50,29 @@ void main() {
     expect(empty.dots, isEmpty);
   });
 
+  test('track mode: full track, arc on top, dot also at progress 0', () {
+    final r = (size.width - 3) / 2;
+    final gh = 5.5 / r;
+    for (final prog in [0.0, 0.5]) {
+      final rec = _Rec();
+      BrokenRingPainter(progress: prog, color: Colors.red, track: Colors.blue, rotation: 1)
+          .paint(rec, size);
+      expect(rec.arcs.first.$1, closeTo(-math.pi / 2 + gh, 1e-9));
+      expect(rec.arcs.first.$2, closeTo(2 * math.pi - 2 * gh, 1e-9));
+      expect(rec.arcs.length, prog > 0 ? 2 : 1);
+      if (prog > 0) expect(rec.arcs.last.$2, closeTo((2 * math.pi - 2 * gh) * prog, 1e-9));
+      expect(rec.dots.single.$2, 2.5);
+      expect(rec.turns, [1]);
+    }
+  });
+
   test('shouldRepaint on any parameter', () {
     const a = BrokenRingPainter(progress: 1, color: Colors.red);
     expect(a.shouldRepaint(const BrokenRingPainter(progress: 1, color: Colors.red)), isFalse);
     expect(a.shouldRepaint(const BrokenRingPainter(progress: 0.5, color: Colors.red)), isTrue);
     expect(a.shouldRepaint(const BrokenRingPainter(progress: 1, color: Colors.blue)), isTrue);
     expect(a.shouldRepaint(const BrokenRingPainter(progress: 1, color: Colors.red, gapAngle: 1)), isTrue);
+    expect(a.shouldRepaint(const BrokenRingPainter(progress: 1, color: Colors.red, track: Colors.blue)), isTrue);
+    expect(a.shouldRepaint(const BrokenRingPainter(progress: 1, color: Colors.red, rotation: 1)), isTrue);
   });
 }

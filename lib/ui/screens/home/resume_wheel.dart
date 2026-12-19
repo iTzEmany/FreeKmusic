@@ -8,12 +8,13 @@ import '../../theme/tokens.dart';
 
 /// Builds the tile of item [i]: [size] is its diameter now, [t] runs from 0 (centre) to 1
 /// (on the arc); [toCenter] brings it to the middle (null when the wheel does not turn
-/// or the tile is the middle one).
+/// or the tile is the middle one); [angle] is its position on the wheel in degrees.
 typedef WheelTile = Widget Function(
   int i,
   double size,
   double t,
   VoidCallback? toCenter,
+  double angle,
 );
 
 /// «Riprendi» as a wheel (D-1059): the item in the middle is big, the others sit on an
@@ -220,6 +221,7 @@ class _ResumeWheelState extends State<ResumeWheel>
                         geo[i].d,
                         geo[i].t,
                         _turns && geo[i].t >= .5 ? () => _toCenter(i) : null,
+                        geo[i].a,
                       ),
                     ),
                 ],
@@ -322,7 +324,7 @@ class _ResumeWheelState extends State<ResumeWheel>
 
   /// Where item [i] sits: the middle (t 0) blends into the arc (t 1), which runs
   /// from the first item round to the last, a step of 360/n each.
-  ({double x, double y, double d, double t}) _geometry(int i) {
+  ({double x, double y, double d, double t, double a}) _geometry(int i) {
     final step = 360.0 / _n;
     final p = (i - _c.value) % _n;
     final double t, a;
@@ -342,6 +344,7 @@ class _ResumeWheelState extends State<ResumeWheel>
       y: _cy + _r * math.cos(rad) * t,
       d: _lerp(_coreSize, _tileSize, t),
       t: t,
+      a: a,
     );
   }
 
