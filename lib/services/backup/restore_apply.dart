@@ -48,6 +48,7 @@ Future<bool> applyPendingRestore({
   File? dislikesFile,
   File? daylistFile,
   File? romanizationCacheFile,
+  File? translationCacheFile,
 }) async {
   final stagedDb = File(p.join(staging.path, _stagedDb));
   final applied = File(p.join(staging.path, _dbAppliedMarker));
@@ -98,6 +99,7 @@ Future<bool> applyPendingRestore({
       dislikesFile: dislikesFile,
       daylistFile: daylistFile,
       romanizationCacheFile: romanizationCacheFile,
+      translationCacheFile: translationCacheFile,
     );
     _quietDelete(staging);
     AppLog.i('restore applied; the previous database is in ${backup.path}');
@@ -152,6 +154,7 @@ Future<void> _finishRestore({
   File? dislikesFile,
   File? daylistFile,
   File? romanizationCacheFile,
+  File? translationCacheFile,
 }) async {
   final doneFile = File(p.join(staging.path, 'finish-done'));
   final done = <String>{if (doneFile.existsSync()) ...doneFile.readAsLinesSync()};
@@ -216,7 +219,7 @@ Future<void> _finishRestore({
   });
   // Both are keyed by track id, and ids are reassigned by the restored database.
   await step('id-caches', () {
-    for (final f in [daylistFile, romanizationCacheFile]) {
+    for (final f in [daylistFile, romanizationCacheFile, translationCacheFile]) {
       if (f == null || !f.existsSync()) continue;
       try {
         f.deleteSync();

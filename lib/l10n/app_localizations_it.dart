@@ -10497,4 +10497,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sharedFileEmpty => 'Il file non contiene brani';
+
+  @override
+  String get translateSaved => 'Traduzione salvata';
+
+  @override
+  String get translateAgain => 'Traduci di nuovo';
 }

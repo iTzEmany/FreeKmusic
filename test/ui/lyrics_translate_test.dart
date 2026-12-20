@@ -1,4 +1,6 @@
 import 'package:codecore/core/audio/queue_id.dart';
+import 'package:codecore/providers/translation_cache_providers.dart';
+import 'package:codecore/services/lyrics/translation_cache.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/translation_providers.dart';
@@ -43,6 +45,22 @@ class FakeTranslator implements LyricsTranslator {
   @override
   Future<void> close() async => closed = true;
 }
+
+/// In memory: a real file and isolate never complete under the widget tester's fake clock.
+class _MemCache extends TranslationCache {
+  _MemCache() : super(file: () async => throw StateError('memory only'));
+
+  final saved = <String, CachedTranslation>{};
+
+  @override
+  Future<CachedTranslation?> get(int trackId, String to, List<String> source) async => saved['$trackId|$to'];
+
+  @override
+  Future<void> put(int trackId, String to, List<String> source, {required bool synced, required List<String> lines}) async =>
+      saved['$trackId|$to'] = CachedTranslation(synced: synced, lines: lines);
+}
+
+TranslationCache freshCache() => _MemCache();
 
 void main() {
   group('translateKeepingLayout', () {
@@ -128,7 +146,10 @@ void main() {
     await h.pump(
       tester,
       const LyricsScreen(),
-      extraOverrides: [lyricsTranslatorProvider.overrideWithValue(fake)],
+      extraOverrides: [
+        lyricsTranslatorProvider.overrideWithValue(fake),
+        translationCacheProvider.overrideWithValue(freshCache()),
+      ],
     );
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byIcon(Icons.g_translate_rounded));
@@ -163,7 +184,10 @@ void main() {
     await h.pump(
       tester,
       const LyricsScreen(),
-      extraOverrides: [lyricsTranslatorProvider.overrideWithValue(fake)],
+      extraOverrides: [
+        lyricsTranslatorProvider.overrideWithValue(fake),
+        translationCacheProvider.overrideWithValue(freshCache()),
+      ],
     );
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byIcon(Icons.g_translate_rounded));
@@ -182,6 +206,79 @@ void main() {
     expect(find.text('[it] Hello there'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  Future<(Harness, FakeTranslator)> savedHarness(WidgetTester tester, {FakeTranslator? fake}) async {
+    tester.view.physicalSize = const Size(500, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    fake ??= FakeTranslator();
+    final cache = _MemCache();
+    final h = await Harness.create(tester, tracks: 1);
+    late int id;
+    await tester.runAsync(() async {
+      await (h.db.update(h.db.tracks)).write(const TracksCompanion(lyricsPlain: Value('Hello')));
+      id = (await h.db.select(h.db.tracks).get()).single.id;
+      await h.handler.playQueue([QueueId(id)], 0);
+      // The first translation, saved earlier (wrong source language, say).
+      await cache.put(id, 'it', ['Hello'], synced: false, lines: ['OLD']);
+    });
+    await h.pump(
+      tester,
+      const LyricsScreen(),
+      extraOverrides: [
+        lyricsTranslatorProvider.overrideWithValue(fake),
+        translationCacheProvider.overrideWithValue(cache),
+      ],
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byIcon(Icons.g_translate_rounded));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    return (h, fake);
+  }
+
+  testWidgets('a saved translation shows at once; «translate again» asks and replaces it', (tester) async {
+    final (h, fake) = await savedHarness(tester);
+    expect(find.text('OLD'), findsOneWidget);
+    expect(find.text('Traduzione salvata'), findsOneWidget);
+    expect(fake.calls, isEmpty);
+    await tester.tap(find.text('Traduci di nuovo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(FilledButton, 'Traduci'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('[it] Hello'), findsOneWidget);
+    expect(find.text('OLD'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('cancelling the source dialog keeps the saved translation', (tester) async {
+    final (h, fake) = await savedHarness(tester);
+    await tester.tap(find.text('Traduci di nuovo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(TextButton, 'Annulla'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('OLD'), findsOneWidget);
+    expect(fake.calls, isEmpty);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a failed new translation keeps the saved one', (tester) async {
+    final (h, _) = await savedHarness(tester, fake: _FailingTranslator());
+    await tester.tap(find.text('Traduci di nuovo'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(FilledButton, 'Traduci'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('OLD'), findsOneWidget);
+    await h.dispose(tester);
+  });
+}
+
+class _FailingTranslator extends FakeTranslator {
+  @override
+  Future<List<String>> translateLines(List<String> lines, {required String from, required String to}) async =>
+      throw StateError('no');
 }
 
 class _ShortTranslator extends FakeTranslator {

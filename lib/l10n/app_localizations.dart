@@ -16058,6 +16058,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il file non contiene brani'**
   String get sharedFileEmpty;
+
+  /// No description provided for @translateSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Traduzione salvata'**
+  String get translateSaved;
+
+  /// No description provided for @translateAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Traduci di nuovo'**
+  String get translateAgain;
 }
 
 class _AppLocalizationsDelegate

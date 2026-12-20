@@ -33,14 +33,34 @@ String _lastSource = 'en';
 Future<void> runTranslateFlow(
   BuildContext context,
   WidgetRef ref,
-  Track track,
-) async {
+  Track track, {
+  bool skipSaved = false,
+}) async {
+  if (!context.mounted) return;
   final translator = ref.read(lyricsTranslatorProvider);
   final data = lyricsLinesOf(track);
   if (translator == null || data == null) return;
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final target = ref.read(settingsProvider).language;
+  // A translation saved for this very text shows at once; the message offers
+  // asking again (the source language may have been the wrong one).
+  if (!skipSaved &&
+      await ref
+          .read(lyricsTranslationProvider.notifier)
+          .showSaved(trackId: track.id, lines: data.lines, to: target)) {
+    showMsgOn(
+      messenger,
+      l.translateSaved,
+      action: SnackBarAction(
+        label: l.translateAgain,
+        onPressed: () => runTranslateFlow(context, ref, track, skipSaved: true),
+      ),
+      persist: true,
+    );
+    return;
+  }
+  if (!context.mounted) return;
   final from = await showDialog<String>(
     context: context,
     builder: (_) => _SourceDialog(initial: _lastSource, target: target),

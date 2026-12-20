@@ -1,8 +1,15 @@
-// Flipped by F-1538 (fase 246)
+import 'dart:async';
+import 'dart:io';
+
+import 'package:codecore/providers/translation_cache_providers.dart';
 import 'package:codecore/providers/translation_providers.dart';
+import 'package:codecore/services/lyrics/translation_cache.dart';
 import 'package:codecore/services/lyrics/lyrics_translator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import '../support/temp_dir.dart';
 
 class _Translator implements LyricsTranslator {
   int calls = 0;
@@ -27,13 +34,20 @@ void main() {
   late _Translator translator;
   setUp(() {
     translator = _Translator();
-    c = ProviderContainer(overrides: [lyricsTranslatorProvider.overrideWithValue(translator)]);
+    final file = File(p.join(tempDir('trclear_').path, 'translation_cache.json'));
+    c = ProviderContainer(overrides: [
+      lyricsTranslatorProvider.overrideWithValue(translator),
+      translationCacheProvider.overrideWithValue(TranslationCache(file: () async => file)),
+    ]);
     addTearDown(c.dispose);
   });
 
   Future<void> translate(int id) => c.read(lyricsTranslationProvider.notifier).translate(trackId: id, synced: false, lines: ['ciao'], from: 'it', to: 'en');
 
-  test('one translation is held in memory only, for the last track translated', () async {
+  Future<bool> showSaved(int id, {List<String> lines = const ['ciao']}) =>
+      c.read(lyricsTranslationProvider.notifier).showSaved(trackId: id, lines: lines, to: 'en');
+
+  test('one translation is shown at a time, for the last track translated', () async {
     expect(c.read(lyricsTranslationProvider), isNull);
     await translate(1);
     expect(c.read(lyricsTranslationProvider)!.lines, ['CIAO']);
@@ -52,10 +66,55 @@ void main() {
     expect(c.read(lyricsTranslationProvider), isNull);
   });
 
-  test('nothing is saved: going back to a track translated before asks the translator again', () async {
+  test('a translation is saved: going back to a track shows it without the translator', () async {
     await translate(1);
     await translate(2);
-    await translate(1);
-    expect(translator.calls, 3);
+    expect(c.read(lyricsTranslationProvider)!.trackId, 2);
+    expect(await showSaved(1), isTrue);
+    expect(c.read(lyricsTranslationProvider)!.trackId, 1);
+    expect(c.read(lyricsTranslationProvider)!.lines, ['CIAO']);
+    expect(translator.calls, 2);
   });
+
+  test('clearFor and clear leave the saved translation; a changed text finds nothing', () async {
+    await translate(1);
+    c.read(lyricsTranslationProvider.notifier).clearFor(1);
+    expect(c.read(lyricsTranslationProvider), isNull);
+    expect(await showSaved(1, lines: ['ciao!']), isFalse);
+    expect(c.read(lyricsTranslationProvider), isNull);
+    expect(await showSaved(1), isFalse, reason: 'the changed text dropped the entry');
+  });
+
+  test('a saved translation loaded for a track is held for that track only', () async {
+    await translate(1);
+    c.read(lyricsTranslationProvider.notifier).clear();
+    expect(await showSaved(1), isTrue);
+    // The screen shows it only where trackId matches (lyrics_view): never for track 2.
+    expect(c.read(lyricsTranslationProvider)!.trackId, 1);
+    expect(c.read(lyricsTranslationProvider)!.trackId == 2, isFalse);
+  });
+
+  test('an answer that arrives for another track is saved under its own track', () async {
+    final late = Completer<List<String>>();
+    final slow = _Slow(late.future);
+    final file = File(p.join(tempDir('trlate_').path, 'c.json'));
+    final c2 = ProviderContainer(overrides: [
+      lyricsTranslatorProvider.overrideWithValue(slow),
+      translationCacheProvider.overrideWithValue(TranslationCache(file: () async => file)),
+    ]);
+    addTearDown(c2.dispose);
+    final n = c2.read(lyricsTranslationProvider.notifier);
+    final pending = n.translate(trackId: 7, synced: false, lines: ['ciao'], from: 'it', to: 'en');
+    late.complete(['HELLO']);
+    await pending;
+    expect(await TranslationCache(file: () async => file).get(7, 'en', ['ciao']), isNotNull);
+    expect(await TranslationCache(file: () async => file).get(8, 'en', ['ciao']), isNull);
+  });
+}
+
+class _Slow extends _Translator {
+  _Slow(this.out);
+  final Future<List<String>> out;
+  @override
+  Future<List<String>> translateLines(List<String> lines, {required String from, required String to}) => out;
 }

@@ -1,10 +1,6 @@
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 
-import '../../core/app_log.dart';
-import '../../core/files/atomic_file.dart';
+import 'json_entry_store.dart';
 
 /// How long a «no transliteration» answer is believed before asking again.
 const kRomanizationRetryAfter = Duration(days: 30);
@@ -23,67 +19,34 @@ class CachedRomanization {
 typedef _Entry = ({String? lrc, int at, String? key});
 
 /// Transliterated LRCs found online (D-458): one JSON file in the data folder
-/// (never in the backup, the text is fetched again when missing). Writes are
-/// atomic (`.tmp` + rename) and one at a time; the JSON work runs in an
-/// isolate. An entry remembers the title and artist it was asked with: if they
-/// change it counts as unknown.
+/// (never in the backup, the text is fetched again when missing); the file
+/// work is [JsonEntryStore]'s. An entry remembers the title and artist it was
+/// asked with: if they change it counts as unknown.
 class RomanizationCache {
   RomanizationCache({
-    required this.file,
+    required Future<File> Function() file,
     DateTime Function()? now,
-    this.liveIds,
-  }) : _now = now ?? DateTime.now;
+    Future<Set<int>> Function()? liveIds,
+  }) : _now = now ?? DateTime.now,
+       _store = JsonEntryStore<_Entry>(
+         label: 'romanization',
+         file: file,
+         liveIds: liveIds,
+         parse: _parse,
+         dump: _dump,
+       );
 
-  /// Resolved lazily: the data folder is only known asynchronously.
-  final Future<File> Function() file;
-
-  /// Ids of the tracks that exist; on the first load the entries of the others go.
-  final Future<Set<int>> Function()? liveIds;
+  final JsonEntryStore<_Entry> _store;
   final DateTime Function() _now;
 
-  Map<int, _Entry>? _entries;
-  Future<void> _writing = Future.value();
-
-  Future<Map<int, _Entry>> _load() async {
-    final cached = _entries;
-    if (cached != null) return cached;
-    var out = <int, _Entry>{};
-    var pruned = false;
-    try {
-      final f = await file();
-      if (await f.exists()) {
-        final raw = await f.readAsString();
-        out = await Isolate.run(() => _decode(raw));
-      }
-    } on Object catch (e, st) {
-      AppLog.w('romanization cache unreadable, starting empty', e, st);
-      out = {};
-    }
-    try {
-      final live = out.isEmpty ? null : await liveIds?.call();
-      // An empty set is not believed (a library not loaded yet): nothing is pruned.
-      if (live != null && live.isNotEmpty) {
-        final before = out.length;
-        out.removeWhere((id, _) => !live.contains(id));
-        pruned = out.length != before;
-      }
-    } on Object catch (e, st) {
-      AppLog.w('romanization cache not pruned', e, st);
-    }
-    final loaded = _entries ??= out;
-    if (pruned) await _flush();
-    return loaded;
-  }
-
-  static Map<int, _Entry> _decode(String raw) {
-    final out = <int, _Entry>{};
-    final json = jsonDecode(raw);
+  static Map<String, _Entry> _parse(Object? json) {
+    final out = <String, _Entry>{};
     if (json is! Map) return out;
     for (final e in json.entries) {
       final id = int.tryParse('${e.key}');
       final v = e.value;
       if (id == null || v is! Map || v['at'] is! int) continue;
-      out[id] = (
+      out['$id'] = (
         lrc: v['lrc'] is String ? v['lrc'] as String : null,
         at: v['at'] as int,
         key: v['k'] is String ? v['k'] as String : null,
@@ -92,10 +55,19 @@ class RomanizationCache {
     return out;
   }
 
+  static Object? _dump(Map<String, _Entry> entries) => {
+    for (final e in entries.entries)
+      e.key: {
+        if (e.value.lrc != null) 'lrc': e.value.lrc,
+        'at': e.value.at,
+        if (e.value.key != null) 'k': e.value.key,
+      },
+  };
+
   /// The entry of [trackId] asked with [key] (title and artist); null when
   /// there is none, [key] changed, or a «none» is old enough to ask again.
   Future<CachedRomanization?> get(int trackId, {String? key}) async {
-    final e = (await _load())[trackId];
+    final e = (await _store.load())['$trackId'];
     if (e == null || e.key != key) return null;
     final age = Duration(milliseconds: _now().millisecondsSinceEpoch - e.at);
     // A stamp in the future (clock set back) is as good as expired.
@@ -106,35 +78,9 @@ class RomanizationCache {
   }
 
   /// Stores [lrc] for [trackId]; null records «none» with today's date.
-  Future<void> put(int trackId, String? lrc, {String? key}) async {
-    (await _load())[trackId] = (
-      lrc: lrc,
-      at: _now().millisecondsSinceEpoch,
-      key: key,
-    );
-    await _flush();
-  }
-
-  Future<void> _flush() {
-    final data = {
-      for (final e in _entries!.entries)
-        '${e.key}': {
-          if (e.value.lrc != null) 'lrc': e.value.lrc,
-          'at': e.value.at,
-          if (e.value.key != null) 'k': e.value.key,
-        },
-    };
-    return _writing = _writing.then((_) => _write(data));
-  }
-
-  Future<void> _write(Map<String, Object?> data) async {
-    try {
-      final json = await Isolate.run(() => jsonEncode(data));
-      final f = await file();
-      await f.parent.create(recursive: true);
-      await writeAtomic(f, utf8.encode(json));
-    } on Object catch (e, st) {
-      AppLog.w('romanization cache not saved', e, st);
-    }
-  }
+  Future<void> put(int trackId, String? lrc, {String? key}) => _store.put('$trackId', (
+    lrc: lrc,
+    at: _now().millisecondsSinceEpoch,
+    key: key,
+  ));
 }

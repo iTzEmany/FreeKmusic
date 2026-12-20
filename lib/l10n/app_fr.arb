@@ -5864,5 +5864,7 @@
   },
   "sharedFileOpen": "Ouvrir",
   "sharedFileUnreadable": "Ce fichier est illisible",
-  "sharedFileEmpty": "Le fichier ne contient aucun titre"
+  "sharedFileEmpty": "Le fichier ne contient aucun titre",
+  "translateSaved": "Traduction enregistrée",
+  "translateAgain": "Traduire à nouveau"
 }

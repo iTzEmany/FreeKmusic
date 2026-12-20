@@ -450,6 +450,42 @@ void main() {
     );
 
     test(
+      'translation_cache.json is never in a backup; a full restore removes it and works without it',
+      () async {
+        final zip = await makeBackup(['n1']);
+        final names = ZipDecoder().decodeBytes(zip.readAsBytesSync()).files.map((f) => f.name);
+        expect(names, isNot(contains('translation_cache.json')));
+        final live = File(p.join(dir.path, 'live', 'translation_cache.json'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('{"v":1,"e":{}}');
+        await stageFullRestore(zip, staging);
+        expect(
+          await applyPendingRestore(
+            dbFile: dbFile,
+            staging: staging,
+            prefs: prefs,
+            coversDir: covers,
+            schemaVersion: schema,
+            translationCacheFile: live,
+          ),
+          isTrue,
+        );
+        expect(live.existsSync(), isFalse);
+        expect(
+          await applyPendingRestore(
+            dbFile: dbFile,
+            staging: staging,
+            prefs: prefs,
+            coversDir: covers,
+            schemaVersion: schema,
+            translationCacheFile: File(p.join(dir.path, 'live', 'absent.json')),
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
       'a backup without dislikes.json leaves the current choices alone',
       () async {
         final live = File(p.join(dir.path, 'live', 'dislikes.json'))

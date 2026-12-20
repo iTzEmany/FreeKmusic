@@ -5657,5 +5657,7 @@
   },
   "sharedFileOpen": "Open",
   "sharedFileUnreadable": "This file cannot be read",
-  "sharedFileEmpty": "The file has no tracks"
+  "sharedFileEmpty": "The file has no tracks",
+  "translateSaved": "Saved translation",
+  "translateAgain": "Translate again"
 }

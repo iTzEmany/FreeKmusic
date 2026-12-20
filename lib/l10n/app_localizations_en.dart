@@ -10458,4 +10458,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedFileEmpty => 'The file has no tracks';
+
+  @override
+  String get translateSaved => 'Saved translation';
+
+  @override
+  String get translateAgain => 'Translate again';
 }
