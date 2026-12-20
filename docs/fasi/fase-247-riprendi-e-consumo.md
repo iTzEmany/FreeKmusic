@@ -43,7 +43,7 @@ Regole che proteggono i dati: lo stato salvato della riproduzione (`writePlaybac
   - Fatto quando: con cache vuota nessun timer periodico è vivo; dopo una scrittura lo è.
 - [ ] 247.7 Prova sul Redmi: guardie di consumo e recupero (F-1654, F-1656, F-1657, F-1658)
   - File: `../refactor/giro-natale/misure.md` (sezione «dopo 247»).
-  - Passi: 1) con APK `.perf` da questo ramo: `scripts/perf_background.py 8bbad1cd --label dopo-247` e confronto con la base di 243.7 (S1/S2/S3), `dumpsys` di servizi, allarmi, wakelock senza voci nuove (F-1656/F-1657 confermati); 2) opzionale S4: una Jam in pausa a schermo spento per 5 min (F-1654), solo dispositivi di prova (D-91); 3) `adb shell am kill` dell'app in riproduzione: riaprendo, coda e posizione tornano entro 15 s (F-1658); 4) regole telefono di `.claude/pilot.md`, volume 0.
+  - Passi: 1) con APK `.perf` da questo ramo: `scripts/perf_background.py 8bbad1cd --label dopo-247`, più S2 con `--no-enrich --label dopo-247-senza-arricchimento`, e confronto con la base di 243.7 in `misure.md` (S1, S3 e S2 senza arricchimento), `dumpsys` di servizi, allarmi, wakelock senza voci nuove (F-1656/F-1657 confermati); 2) opzionale S4: una Jam in pausa a schermo spento per 5 min (F-1654), solo dispositivi di prova (D-91); 3) `adb shell am kill` dell'app in riproduzione: riaprendo, coda e posizione tornano entro 15 s (F-1658); 4) regole telefono di `.claude/pilot.md`, volume 0.
   - Comando mirato: nessuno (misura)
   - Fatto quando: CPU, PSS e mAh stimati in background non superano la mediana base oltre la sola oscillazione dei due giri della base; tabella aggiunta in `misure.md`.
 - [ ] 247.8 Documenti
@@ -58,3 +58,4 @@ Provare «Riprendi» a mano su un album e su una playlist (l'anello cresce); cop
 
 ## Note di deviazione
 (vuoto)
+- Dalla misura di 243.7: in pausa a schermo spento l'arricchimento continua a riprovare servizi che scadono e porta la CPU da 0,5 % a 1,2–3,8 %. Non è in nessun task: da proporre all'utente come riga F- nuova, non da aggiungere da soli.
