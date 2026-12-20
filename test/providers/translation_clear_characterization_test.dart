@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Translator implements LyricsTranslator {
+  int calls = 0;
   @override
   Future<bool> isModelReady(String lang) async => true;
   @override
@@ -12,15 +13,21 @@ class _Translator implements LyricsTranslator {
   @override
   Future<void> downloadModel(String lang) async {}
   @override
-  Future<List<String>> translateLines(List<String> lines, {required String from, required String to}) async => [for (final l in lines) l.toUpperCase()];
+  Future<List<String>> translateLines(List<String> lines, {required String from, required String to}) async {
+    calls++;
+    return [for (final l in lines) l.toUpperCase()];
+  }
+
   @override
   Future<void> close() async {}
 }
 
 void main() {
   late ProviderContainer c;
+  late _Translator translator;
   setUp(() {
-    c = ProviderContainer(overrides: [lyricsTranslatorProvider.overrideWithValue(_Translator())]);
+    translator = _Translator();
+    c = ProviderContainer(overrides: [lyricsTranslatorProvider.overrideWithValue(translator)]);
     addTearDown(c.dispose);
   });
 
@@ -45,9 +52,10 @@ void main() {
     expect(c.read(lyricsTranslationProvider), isNull);
   });
 
-  test('a track change alone does not clear it: nothing but clearFor/clear does (no cache keyed by text)', () async {
+  test('nothing is saved: going back to a track translated before asks the translator again', () async {
     await translate(1);
+    await translate(2);
     await translate(1);
-    expect(c.read(lyricsTranslationProvider)!.trackId, 1);
+    expect(translator.calls, 3);
   });
 }
