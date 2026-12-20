@@ -368,6 +368,27 @@ void main() {
     }, hasLength(kTextsPerPage + 5));
   });
 
+  test('a page with room for one row still sends the credits-only rows', () async {
+    final big = _Device('/m', [for (var i = 0; i < kTextsPerPage - 1; i++) 't$i', 'c0', 'c1']);
+    addTearDown(big.db.close);
+    await big.seed();
+    for (var i = 0; i < kTextsPerPage - 1; i++) {
+      await big.lyrics('t$i', plain: 'w$i');
+    }
+    for (final n in ['c0', 'c1']) {
+      await CreditsRepository(big.db).saveCredits(await big.id(n), [
+        TrackCreditsCompanion.insert(trackId: 0, name: 'Ann', nameKey: 'ann', role: 'producer', source: 'deezer'),
+      ]);
+    }
+    final first = await big.sync.texts(0);
+    expect(first.texts, hasLength(kTextsPerPage));
+    expect(first.texts.last.ref.title, 'c0');
+    expect(first.next, isNotNull);
+    final second = await big.sync.texts(first.next!);
+    expect([for (final t in second.texts) t.ref.title], ['c1']);
+    expect(second.next, isNull);
+  });
+
   test('with the history off here no listen is kept by the plan, the rest stays', () async {
     final tables = await pc.sync.newTables(await phone.sent(), await pc.sync.resolver(), plays: false);
     expect(tables.plays, isEmpty);
