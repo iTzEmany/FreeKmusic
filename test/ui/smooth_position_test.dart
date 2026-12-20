@@ -136,4 +136,20 @@ void main() {
     expect(p.value, const Duration(seconds: 22));
     await end(tester);
   });
+
+  // Flipped by F-1650 (fase 247): the timer stops when the app is in the background.
+  testWidgets('app in the background (paused, hidden): the timer keeps ticking 10 times a second', (tester) async {
+    await pump(tester);
+    p.update(const Duration(seconds: 5), playing: true);
+    seen.clear();
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+      seen.clear();
+      await tester.pump(const Duration(seconds: 1));
+      expect(seen, hasLength(10), reason: s.name);
+    }
+    expect(p.value, const Duration(seconds: 8));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await end(tester);
+  });
 }
