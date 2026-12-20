@@ -16,6 +16,7 @@ Output: build/perf/background-<label>.json and .md (rewritten after every run). 
 installed APK the rest is a few minutes. PERF_UNLOCK (see perf_device.py) unlocks the phone after screen-off.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -184,6 +185,33 @@ class AppDied(RuntimeError):
     pass
 
 
+class WrongState(RuntimeError):
+    """The scenario is not what it claims (music, screen, foreground): the run must not enter the median."""
+
+
+def state_errors(power, activities, media, paused, screen_off, pkg=PKG):
+    out = []
+    m = re.search(r'^\s*mWakefulness=(\w+)', power, re.M)
+    if not m or (m.group(1) == 'Awake') == screen_off:
+        out.append(f'screen {m.group(1) if m else "unknown"}, expected {"off" if screen_off else "on"}')
+    front = any(pkg + '/' in l for l in activities.splitlines() if 'mResumedActivity' in l)
+    if paused and front:
+        out.append('app in front, expected in background')
+    if not screen_off and not front:
+        out.append('app not in front')
+    state, want = playback_state(media, pkg), 2 if paused else 3
+    if state != want:
+        out.append(f'playback state {state}, expected {want}')
+    return out
+
+
+def check_state(dev, when, paused, screen_off):
+    errs = state_errors(dev.sh('dumpsys power', check=False), dev.sh('dumpsys activity activities', check=False),
+                        dev.sh('dumpsys media_session', check=False), paused, screen_off)
+    if errs:
+        raise WrongState(f'{when}: ' + '; '.join(errs))
+
+
 def pid_of(dev):
     out = dev.sh(f'pidof {PKG}', check=False).strip().split()
     return out[0] if out else None
@@ -220,9 +248,10 @@ def measure(dev, name, scale, wake, sleep=time.sleep, setup=None):
     sleep(2)
     dev.sh(f'am start -W -n {ACTIVITY}')
     sleep(3)
-    notes = []
     if setup:
-        notes = setup(name) or []
+        setup(name)
+    sleep(2)  # the screen goes Awake -> Dozing -> Asleep
+    check_state(dev, 'start', paused, screen_off)
     uid = app_uid(dev.sh(f'pm list packages -U {PKG}'))
     if not uid:
         raise RuntimeError(f'uid of {PKG} not found')
@@ -232,26 +261,26 @@ def measure(dev, name, scale, wake, sleep=time.sleep, setup=None):
         raise AppDied('app not running at the start of the scenario')
     t0, ticks0, tasks0 = read_stats(dev, pid)
     end = t0 + dur
-    run = {'scenario': name, 'seconds': dur, 'pid': pid, 'notes': notes, 'mid': None}
+    run = {'scenario': name, 'seconds': dur, 'pid': pid, 'mid': None}
     sleep(max(0, t0 + dur / 2 - time.monotonic()))
     check_pid(dev, pid, 'mid-scenario')
+    check_state(dev, 'mid-scenario', paused, screen_off)
     if not light:
         run['mid'] = dumps(dev, uid)
     sleep(max(0, end - time.monotonic()))
     t1, ticks1, tasks1 = read_stats(dev, pid)
+    # Right after the CPU window: the dumps below cost energy too and must stay out of the mAh.
+    stats = '' if light else dev.sh(f'dumpsys batterystats {PKG}')
     check_pid(dev, pid, 'at the end')
+    check_state(dev, 'at the end', paused, screen_off)
     secs = t1 - t0
     run['measured_seconds'] = round(secs, 1)
     run['cpu_pct'] = round(cpu_pct(ticks0, ticks1, secs), 3)
     run['threads'] = hot_threads(tasks0, tasks1, secs)
     run['meminfo'] = parse_meminfo(dev.sh(f'dumpsys meminfo {PKG}'))
-    # Music that stopped by itself (volume 0, end of queue) would make S1 a second S2.
-    state, want = playback_state(dev.sh('dumpsys media_session', check=False)), 2 if paused else 3
-    if state != want:
-        notes.append(f'playback state at the end {state}, expected {want}')
     if not light:
         run['end'] = dumps(dev, uid)
-        run['battery'] = parse_batterystats(dev.sh(f'dumpsys batterystats {PKG}'), uid)
+        run['battery'] = parse_batterystats(stats, uid)
     return run
 
 
@@ -278,7 +307,8 @@ def metrics(r):
 def render_md(data):
     out = [f"# Background consumption «{data['label']}»", '',
            f"Phone {data['device']}, package {PKG}, scale {data['scale']}. mAh are estimates from the power profile "
-           '(relative comparison only). Spread >= 10 % = not conclusive: repeat.', '']
+           '(relative comparison only). Spread >= 10 % = not conclusive: repeat.',
+           'Environment: ' + ', '.join(f'{k} {v}' for k, v in data.get('env', {}).items()), '']
     for name in SCENARIOS:
         runs = [r for r in data['runs'] if r['scenario'] == name]
         if not runs:
@@ -289,21 +319,22 @@ def render_md(data):
         if cols:
             out += ['| run | ' + ' | '.join(cols) + ' |', '|---|' + '---|' * len(cols)]
             ms = [metrics(r) for r in ok]
-            for i, m in enumerate(ms, 1):
+            for i, m in zip([r.get('run', n) for n, r in enumerate(ok, 1)], ms):
                 out.append(f'| {i} | ' + ' | '.join(fmt(m[c]) for c in cols) + ' |')
             out.append('| median | ' + ' | '.join(fmt(med([m[c] for m in ms])) for c in cols) + ' |')
             if len(ms) > 1:
                 out.append('| difference | ' + ' | '.join(
                     fmt(abs(ms[0][c] - ms[1][c]) if None not in (ms[0][c], ms[1][c]) else None) for c in cols) + ' |')
                 out.append('| spread % | ' + ' | '.join(fmt(spread_pct([m[c] for m in ms]), 1) for c in cols) + ' |')
-                sp = spread_pct([m['cpu %'] for m in ms])
-                if sp is not None and sp >= 10:
-                    out.append(f'\nCPU spread {sp:.1f} % >= 10 %: **not conclusive**, repeat the scenario.')
+                for c in ('cpu %', 'PSS MB', 'mAh est.'):
+                    sp = spread_pct([m[c] for m in ms])
+                    if sp is not None and sp >= 10:
+                        out.append(f'\n{c} spread {sp:.1f} % >= 10 %: **not conclusive**, repeat the scenario.')
+        if len(ok) < SCENARIOS[name][1]:
+            out.append(f'\n{len(ok)} valid runs of {SCENARIOS[name][1]}: **not conclusive**, repeat the scenario.')
         for i, r in enumerate(runs, 1):
             if r.get('error'):
-                out.append(f'\nRun {i} FAILED: {r["error"]}')
-            for n in r.get('notes', []):
-                out.append(f'\nRun {i} note: {n}')
+                out.append(f'\nRun {r.get("run", i)} FAILED: {r["error"]}')
         if ok:
             r = ok[-1]
             out += ['', 'Hottest threads (last run): ' + ', '.join(f"{t['thread']} {t['cpu']}%" for t in r['threads'])]
@@ -359,6 +390,13 @@ def selftest():
           f'    package={PKG}\n      flags=7\n      state=PlaybackState {{state=3, position=1}}\n')
     assert playback_state(ms) == 3 and playback_state('') is None
     assert playback_state(f'    package={PKG}\n      state=null\n    package=b\n      state=PlaybackState {{state=3}}') is None
+    home, front = '  mResumedActivity: x com.miui.home/.L t1', f'  mResumedActivity: x {PKG}/a.Main t2'
+    play, stop = (f'package={PKG}\nstate=PlaybackState {{state={n}}}' for n in (3, 2))
+    assert state_errors('mWakefulness=Asleep', front, play, False, True) == []
+    assert state_errors('mWakefulness=Dozing', home, stop, True, True) == []
+    assert state_errors('mWakefulness=Awake', front, play, False, False) == []
+    assert len(state_errors('mWakefulness=Awake', front, play, True, True)) == 3
+    assert len(state_errors('', home, stop, False, False)) == 3
     assert spread_pct([10, 11]) == (1 / 10.5 * 100) and spread_pct([1]) is None
     # restore: an absent setting is deleted (never written as «null»), battery reset, one failure does not stop the rest
     class Fake:
@@ -390,6 +428,10 @@ def selftest():
                 return stat
             if cmd.startswith('pm list'):
                 return f'package:{PKG} uid:10226'
+            if cmd == 'dumpsys power':
+                return '  mWakefulness=Dozing\n'
+            if cmd == 'dumpsys media_session':
+                return f'  package={PKG}\n  state=PlaybackState {{state=2}}\n'
             return ''
     clock = [1000.0]
     real_mono = time.monotonic
@@ -406,7 +448,10 @@ def selftest():
         {'scenario': 'S2', 'cpu_pct': 1.0, 'threads': [], 'meminfo': {'pss': 2048}, 'battery': {'mah': 0.1, 'wakelocks': []}},
         {'scenario': 'S2', 'cpu_pct': 1.5, 'threads': [], 'meminfo': {'pss': 2048}, 'battery': {'mah': 0.1}},
         {'scenario': 'S2', 'error': 'app pid changed'}]})
-    assert 'not conclusive' in md and 'FAILED' in md
+    assert 'cpu % spread 40.0 %' in md and 'Run 3 FAILED' in md
+    md = render_md({'label': 'x', 'device': 'd', 'scale': 1, 'runs': [{'scenario': 'S2', 'run': 1, 'error': 'boom'},
+        {'scenario': 'S2', 'run': 2, 'cpu_pct': 1.0, 'threads': [], 'meminfo': {'pss': 2048}}]})
+    assert '1 valid runs of 2' in md and '| 2 | 1.00' in md and 'Run 1 FAILED' in md
     print('selftest ok')
 
 
@@ -455,8 +500,7 @@ def main():
 
     def setup(name):
         """Starts playback from the library, then shapes the state the scenario needs."""
-        _, _, playing, paused, screen_off, light = SCENARIOS[name]
-        notes = []
+        _, _, _, paused, _, light = SCENARIOS[name]
         dev.tap(r'^Libreria$', cls='Button', last=True)
         dev.tap(r'^Tutto$')
         dev.top()
@@ -466,10 +510,6 @@ def main():
         if paused:
             dev.sh('input keyevent KEYCODE_MEDIA_PAUSE', check=False)
             time.sleep(1)
-        want = 2 if paused else 3
-        got = playback_state(dev.adb('shell', 'dumpsys media_session', check=False))
-        if got != want:
-            notes.append(f'playback state {got}, expected {want}')
         if light:
             tap_mini()
             dev.sh('settings put system screen_brightness_mode 0')
@@ -480,7 +520,6 @@ def main():
                 dev.adb('shell', 'input keyevent KEYCODE_HOME')  # app in background
                 time.sleep(1)
             dev.adb('shell', 'input keyevent KEYCODE_SLEEP')  # raw adb: the app is no longer in front
-        return notes
 
     try:
         saved = save_state(dev)
@@ -493,7 +532,10 @@ def main():
             subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/perf_library.py')], cwd=ROOT, check=True)
         print(dev.adb('install', '-r', apk).strip().splitlines()[-1])
         dev.sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS', check=False)
-        data['model'] = dev.sh('getprop ro.product.model').strip()
+        with open(apk, 'rb') as f:
+            sha = hashlib.file_digest(f, 'sha256').hexdigest()[:16]
+        data['env'] = {'model': dev.sh('getprop ro.product.model').strip(), 'apk': sha,
+                       'android': dev.sh('getprop ro.build.version.incremental').strip()}
         dev.sh('media volume --stream 3 --set 0', check=False)
         dev.sh('settings put global stay_on_while_plugged_in 0')
         dev.sh('dumpsys battery unplug')
@@ -510,15 +552,18 @@ def main():
             scan = wait_for(dev, 'scan', 900)
             wait_for(dev, 'heavyColumns', 300)
             print(f'scan: {scan["tracks"]} tracks in {scan["ms"] / 1000:.1f} s')
+        data['env']['music files'] = dev.sh(f'find {REMOTE}/Music -type f | wc -l').strip()
         # S0 warm-up, discarded: S1's shape with a 2 min duration.
         SCENARIOS['S0'] = (WARMUP_MIN, 1, True, False, True, False)
         try:
             measure(dev, 'S0', args.scale, wake, setup=setup)
         except Exception as e:  # the warm-up is discarded, but say why it failed
+            data['warmup_error'] = str(e)
             print(f'warm-up failed (discarded): {e}', file=sys.stderr)
         for name in names:
             for i in range(SCENARIOS[name][1]):
-                run = {'scenario': name, 'run': i + 1}
+                b = dev.sh('dumpsys battery', check=False)
+                run = {'scenario': name, 'run': i + 1, 'battery_start': re.findall(r'(level|temperature): (\d+)', b)}
                 try:
                     run.update(measure(dev, name, args.scale, wake, setup=setup))
                 except Exception as e:  # recorded; the next run goes on
@@ -537,6 +582,8 @@ def main():
             data['restore_errors'] = errs
             for m in errs:
                 print(f'restore failed: {m}', file=sys.stderr)
+            if errs:
+                print(f'by hand: adb -s {args.device} shell dumpsys battery reset; settings to put back: {saved}', file=sys.stderr)
         if data['runs'] or data.get('fatal'):
             print('written', write_outputs(data, outdir) + '.md')
 
