@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/core/clock.dart';
+import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/data/sync/collection_sync.dart';
 import 'package:codecore/services/share/device_identity.dart';
@@ -383,9 +384,44 @@ void main() {
       expect(capped.tables.texts, hasLength(3), reason: 'the reading stops at the text that reaches 15 characters (7 each)');
     });
 
-    test('hostile input is dropped: a streamed track with a text, huge texts, impossible dates, bad names', () {
+    test('a repeated reference is read once; credits and details count in the characters kept', () async {
+      textsOf = (after) async => (texts: [text(1), text(1), text(2)], next: null);
+      final side = await client(idA).collections('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint, mine: true);
+      expect([for (final t in side.tables.texts) t.ref.title], ['t1', 't2']);
+      TextEntry credited(int i) => TextEntry(
+        ref: TrackRef(title: 'c$i', relPath: 'c$i.mp3'),
+        credits: [for (var k = 0; k < 20; k++) TrackCredit('N$k', 'writer', 'deezer')],
+      );
+      textsOf = (after) async => (texts: [for (var i = 0; i < 50; i++) credited(i)], next: null);
+      final capped = await client(idA).collections('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint, mine: true, maxTextChars: 500);
+      expect(capped.tables.texts.length, lessThan(5), reason: 'about 250 characters of credits each');
+      // The same reference on the next page is dropped too.
+      textsOf = (after) async => after == 0 ? (texts: [text(1)], next: 5) : (texts: [text(1), text(3)], next: null);
+      final two = await client(idA).collections('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint, mine: true);
+      expect([for (final t in two.tables.texts) t.ref.title], ['t1', 't3']);
+    });
+
+    test('the entry of a stream this sync saves skips the filter of the page (its row is not here yet)', () async {
+      const key = 'youtube:dQw4w9WgXcQ';
+      textsOf = (after) async => (
+        texts: [text(1), const TextEntry(ref: TrackRef(title: 's', streamKey: key), plain: 'sw'), const TextEntry(ref: TrackRef(title: 'o', streamKey: 'youtube:aaaaaaaaaaa'), plain: 'ow')],
+        next: null,
+      );
+      final side = await client(idA).collections(
+        '127.0.0.1',
+        nodeB.tlsPort!,
+        pin: idB.fingerprint,
+        mine: true,
+        keepTexts: (page) async => [for (final t in page) if (t.ref.streamKey == null) t],
+      );
+      expect({for (final t in side.tables.texts) t.ref.title}, {'t1', 's'});
+    });
+
+    test('hostile input is dropped: a malformed streamed key, huge texts, impossible dates, bad names', () {
       final ref = {'title': 'x', 'relPath': 'x.mp3'};
-      expect(TextEntry.tryParse({'ref': {'title': 'x', 'streamKey': 'youtube:dQw4w9WgXcQ'}, 'plain': 'a'}), isNull);
+      expect(TextEntry.tryParse({'ref': {'title': 'x', 'streamKey': 'youtube:dQw4w9WgXcQ'}, 'plain': 'a'})!.ref.streamKey, 'youtube:dQw4w9WgXcQ');
+      expect(TextEntry.tryParse({'ref': {'title': 'x', 'streamKey': '../x'}, 'plain': 'a'}), isNull);
+      expect(TextEntry.tryParse({'ref': {'title': 'x', 'streamKey': 'nosuch:dQw4w9WgXcQ'}, 'plain': 'a'}), isNull);
       expect(TextEntry.tryParse({'ref': ref, 'plain': 'a' * (kMaxTextLength + 1)}), isNull);
       expect(TextEntry.tryParse({'ref': ref, 'plain': '  '}), isNull, reason: 'blank is no text');
       expect(TextEntry.tryParse({'ref': ref, 'plain': 'a', 'synced': 'b' * (kMaxTextLength + 1)})!.synced, isNull);

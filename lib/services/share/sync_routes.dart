@@ -120,7 +120,8 @@ Router buildSyncRouter({
     if (body is! Map) return json(400, {'error': 'bad request'});
     final after = body['after'];
     final page = isMine(fp) ? await exportTexts(after is int && after > 0 ? after : 0) : (texts: const <TextEntry>[], next: null);
-    return json(200, {'texts': [for (final t in page.texts) t.toJson()], 'next': page.next});
+    final out = {'texts': [for (final t in page.texts) t.toJson()], 'next': page.next};
+    return Response(200, body: await _encodeOffThread(out), headers: {'content-type': 'application/json'});
   });
 
   router.post('/want', (Request r) async {

@@ -10,12 +10,15 @@ import '../backup/user_data.dart';
 import '../sync/collection_sync.dart';
 import '../sync/playlist_sync.dart';
 import '../sync/tables_sync.dart';
+import '../sync/track_meta.dart' show kMaxMetaCredits;
+import '../../core/online/credits.dart' show TrackCredit, TrackDetails;
 import '../../core/online/yt_types.dart' show YtResult;
 import 'stream_key.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show TombstoneKind, kTombstoneKinds;
 import 'backup_merge.dart' show mergeUserData;
 import 'backup_merge_tables.dart' show mergeTablesData;
+import 'credits_repository.dart';
 import 'backup_queries.dart' show trackRefFor, trackRefOf;
 import 'favorite_collections_repository.dart';
 import 'hidden_playlists.dart';
@@ -295,7 +298,10 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
         streams: side.streams,
         tombstones: side.tombstones,
         settings: side.settings,
-        tables: mine ? await newTables(side.tables, resolver, plays: history) : const TablesBundle(),
+        tables: mine ? await newTables(side.tables, resolver, plays: history, incoming: {
+          for (final e in side.streams)
+            if (e.saved || e.favorite) e.key,
+        }) : const TablesBundle(),
       ),
       mine: mine,
       hasFile: await _noRow(hasFile),
@@ -417,7 +423,16 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
             _db,
             UserData(createdAt: nowMs(), tracks: [
               for (final t in tables.texts)
-                TrackUserData(ref: t.ref, lyricsPlain: t.plain, lyricsSynced: t.synced, curiosities: t.curiosities),
+                // A streamed row that is not here is never made by a text: only a row already here is filled.
+                if (t.ref.streamKey == null || await idOf(t.ref) != null)
+                  TrackUserData(
+                    ref: t.ref,
+                    lyricsPlain: t.plain,
+                    lyricsSynced: t.synced,
+                    curiosities: t.curiosities,
+                    credits: t.credits,
+                    details: t.details,
+                  ),
               for (final e in tables.excluded)
                 TrackUserData(ref: e.ref, excludeFromStats: e.excluded, excludeFromStatsAt: e.at == 0 ? null : e.at),
             ]),

@@ -1,3 +1,5 @@
+import 'dart:convert' show jsonEncode;
+
 import '../../core/app_log.dart';
 import '../../data/backup/user_data.dart';
 import '../../data/sync/collection_sync.dart';
@@ -108,13 +110,14 @@ class SyncClient {
       AppLog.w('sync: the other device is of an older version, only the playlists are synced');
       return const SyncSide();
     }
+    final streams = [for (final s in _list(body, 'streams')) ?StreamEntry.tryParse(s)];
     return SyncSide(
       favorites: [for (final f in _list(body, 'favorites')) ?FavoriteCollectionData.tryParse(f)],
-      streams: [for (final s in _list(body, 'streams')) ?StreamEntry.tryParse(s)],
+      streams: streams,
       tombstones: latestTombstones(_list(body, 'tombstones')),
       settings: parseSyncedSettings(body['settings']),
       tables: TablesBundle(
-        texts: await _texts(host, tlsPort, pin, keepTexts, maxTextChars),
+        texts: await _texts(host, tlsPort, pin, keepTexts, maxTextChars, {for (final s in streams) if (s.saved || s.favorite) s.key}),
         plays: [for (final p in _list(body, 'plays')) ?PlayEntry.tryParse(p)],
         tags: [for (final t in _list(body, 'tags')) ?TagEntry.tryParse(t)],
         tagged: limitTagged([for (final t in _list(body, 'tagged')) ?TaggedTrack.tryParse(t)]),
@@ -160,15 +163,28 @@ class SyncClient {
     String pin,
     Future<List<TextEntry>> Function(List<TextEntry> page)? keep,
     int maxChars,
+    Set<String> incoming,
   ) async {
     final out = <TextEntry>[];
+    final seen = <String>{}; // a repeated reference is read once: a hostile peer cannot make this device hold it again
     var after = 0, chars = 0;
     for (var pages = 0; pages < kMaxSyncItems ~/ kTextsPerPage && chars < maxChars; pages++) {
       final body = await _reply(() => _client.securePost(host, tlsPort, '/sync/texts', {'after': after}, pin: pin));
-      var page = [for (final t in _list(body, 'texts', kTextsPerPage)) ?TextEntry.tryParse(t)];
-      if (keep != null) page = await keep(page);
+      var page = [
+        for (final t in _list(body, 'texts', kTextsPerPage))
+          if (TextEntry.tryParse(t) case final e? when seen.add(refKey(e.ref))) e,
+      ];
+      // A stream this same sync brings has no row yet: its entry passes, the plan filters it once the rows are known.
+      if (keep != null) {
+        final fresh = [for (final e in page) if (incoming.contains(e.ref.streamKey)) e];
+        page = [...fresh, ...await keep([for (final e in page) if (!incoming.contains(e.ref.streamKey)) e])];
+      }
       for (final t in page) {
         chars += (t.plain?.length ?? 0) + (t.synced?.length ?? 0) + (t.curiosities?.length ?? 0);
+        for (final c in t.credits) {
+          chars += c.name.length + c.role.length + c.source.length;
+        }
+        if (t.details != null) chars += jsonEncode(t.details!.toJson()).length;
         out.add(t);
         if (chars >= maxChars) break;
       }

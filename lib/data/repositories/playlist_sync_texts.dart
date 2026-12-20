@@ -4,25 +4,50 @@ part of 'playlist_sync_repository.dart';
 mixin _PlaylistSyncTexts {
   AppDatabase get _db;
 
-  /// What `POST /sync/texts` sends: a page of library tracks (kind 0) with lyrics or curiosities, after id [after];
-  /// `next` is the last id of a full page, null when it was the last one.
+  /// What `POST /sync/texts` sends: a page of rows with lyrics, curiosities, credits or details: library tracks (kind 0)
+  /// and saved streamed ones (kind 2, `saved = 1`). Rows with a text come first, by id; then the rows with only credits
+  /// or details, by id, their cursor being [kCreditsOnlyBase] + id, so [after] and `next` stay plain growing integers
+  /// (a 1.9.0 client stops when `next` does not grow) and a request from 0 gives it every text in the pages it had.
+  /// `next` is null when it was the last page. Credits come two queries per page, not one per track.
   Future<({List<TextEntry> texts, int? next})> texts(int after) async {
-    final rows = await (_db.select(_db.tracks)
-          ..where((t) =>
-              t.id.isBiggerThanValue(after) &
-              t.kind.equals(kMusicKind) &
-              (t.lyricsPlain.isNotNull() | t.lyricsSynced.isNotNull() | t.curiosities.isNotNull()))
+    final t = _db.tracks, c = _db.trackCredits, e = _db.trackEnrich;
+    final hasText = t.lyricsPlain.isNotNull() | t.lyricsSynced.isNotNull() | t.curiosities.isNotNull();
+    final hasExtra = t.id.isInQuery(_db.selectOnly(c)..addColumns([c.trackId])) |
+        t.id.isInQuery(_db.selectOnly(e)..addColumns([e.trackId])..where(e.details.isNotNull()));
+    final kinds = t.kind.equals(kMusicKind) | (t.kind.equals(kStreamKind) & t.saved.equals(true));
+    Future<List<Track>> page(int afterId, Expression<bool> cond, int limit) => (_db.select(t)
+          ..where((t) => t.id.isBiggerThanValue(afterId) & kinds & cond)
           ..orderBy([(t) => OrderingTerm.asc(t.id)])
-          ..limit(kTextsPerPage))
+          ..limit(limit))
         .get();
+    final tail = after >= kCreditsOnlyBase;
+    final first = tail ? <Track>[] : await page(after, hasText, kTextsPerPage);
+    final room = kTextsPerPage - first.length;
+    final second = room > 0 ? await page(tail ? after - kCreditsOnlyBase : 0, hasText.not() & hasExtra, room) : <Track>[];
     final folders = {for (final f in await _db.select(_db.folders).get()) f.id: f.path};
+    final rows = [...first, ...second];
+    final portable = await CreditsRepository(_db).portableOfMany([for (final r in rows) r.id]);
     return (
-      texts: [
-        for (final t in rows)
-          TextEntry(ref: trackRefFor(t, folders), plain: t.lyricsPlain, synced: t.lyricsSynced, curiosities: t.curiosities),
-      ],
-      next: rows.length == kTextsPerPage ? rows.last.id : null,
+      texts: [for (final r in rows) ?_entryOf(r, folders, portable[r.id]!)],
+      next: room == 0
+          ? first.last.id
+          : second.length == room
+              ? kCreditsOnlyBase + second.last.id
+              : null,
     );
+  }
+
+  /// Null when the row has nothing to send.
+  TextEntry? _entryOf(Track r, Map<int, String> folders, ({List<TrackCredit> credits, TrackDetails? details}) p) {
+    final e = TextEntry(
+      ref: trackRefFor(r, folders),
+      plain: r.lyricsPlain,
+      synced: r.lyricsSynced,
+      curiosities: r.curiosities,
+      credits: p.credits.take(kMaxMetaCredits).toList(),
+      details: p.details,
+    );
+    return e.plain == null && e.synced == null && e.curiosities == null && e.credits.isEmpty && e.details == null ? null : e;
   }
 
   /// The id here of a track reference (null: not here), asked once per distinct track.
@@ -36,7 +61,9 @@ mixin _PlaylistSyncTexts {
     };
   }
 
-  Future<List<TextEntry>> _newTexts(List<TextEntry> remote, Future<int?> Function(TrackRef) idOf) async {
+  /// [incoming]: stream keys this same plan saves or hearts: their row is made by the apply before the texts, so a
+  /// text for one is kept although no row is here yet. Each kept entry is cut to the fields this device lacks.
+  Future<List<TextEntry>> _newTexts(List<TextEntry> remote, Future<int?> Function(TrackRef) idOf, [Set<String> incoming = const {}]) async {
     final ids = [for (final e in remote) await idOf(e.ref)];
     final here = <int, Track>{};
     final wanted = {...ids.whereType<int>()}.toList();
@@ -46,14 +73,26 @@ mixin _PlaylistSyncTexts {
       }
     }
     bool blank(String? s) => s == null || s.trim().isEmpty;
-    return [
-      for (var i = 0; i < remote.length; i++)
-        if (here[ids[i]] case final t?)
-          if ((blank(t.lyricsPlain) && remote[i].plain != null) ||
-              (blank(t.lyricsSynced) && remote[i].synced != null) ||
-              (blank(t.curiosities) && remote[i].curiosities != null))
-            remote[i],
-    ];
+    final mine = await CreditsRepository(_db).portableOfMany(wanted);
+    final out = <TextEntry>[];
+    for (var i = 0; i < remote.length; i++) {
+      final r = remote[i], t = here[ids[i]];
+      if (t == null) {
+        if (ids[i] == null && incoming.contains(r.ref.streamKey)) out.add(r);
+        continue;
+      }
+      final m = mine[t.id]!;
+      final e = TextEntry(
+        ref: r.ref,
+        plain: blank(t.lyricsPlain) ? r.plain : null,
+        synced: blank(t.lyricsSynced) ? r.synced : null,
+        curiosities: blank(t.curiosities) ? r.curiosities : null,
+        credits: m.credits.isEmpty ? r.credits : const [],
+        details: m.details == null ? r.details : null,
+      );
+      if (e.plain != null || e.synced != null || e.curiosities != null || e.credits.isNotEmpty || e.details != null) out.add(e);
+    }
+    return out;
   }
 
   /// The texts of [remote] that fill a field empty here (a text for a track this library lacks is left out): the
@@ -65,10 +104,11 @@ mixin _PlaylistSyncTexts {
   /// (same track and moment), a tag not here, a tag of a track not here yet, a text for a field that is empty here. A
   /// track this library does not have is left out. [plays] false (the history is off here): no listen is kept. Only
   /// so the plan shows what would change; the merge decides.
-  Future<TablesBundle> newTables(TablesBundle remote, TrackResolver resolver, {bool plays = true}) async {
+  Future<TablesBundle> newTables(TablesBundle remote, TrackResolver resolver,
+      {bool plays = true, Set<String> incoming = const {}}) async {
     if (remote.isEmpty) return remote;
     final idOf = _lookup(resolver);
-    final texts = await _newTexts(remote.texts, idOf);
+    final texts = await _newTexts(remote.texts, idOf, incoming);
     final seen = {for (final r in await _db.select(_db.plays).get()) (r.trackId, r.playedAt)};
     final newPlays = <PlayEntry>[];
     for (final p in plays ? remote.plays : const <PlayEntry>[]) {
