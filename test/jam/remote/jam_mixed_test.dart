@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart';
 
 import 'fakes.dart';
+import '../../support/wait_until.dart';
 
 const brokerA = BrokerEntry(host: 'a.net', port: 8883);
 const brokerB = BrokerEntry(host: 'b.net', port: 8883);
@@ -273,7 +274,8 @@ void main() {
       ownDeviceId: 'rem-1',
       ownName: 'Name',
     );
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    // The guest derives the key from the code with the real, slow pwhash: wait for its request, not for a time.
+    await waitUntil(() => host.requests.isNotEmpty);
     await pump();
     host.accept(host.requests.values.single.id);
     expect(await drive(f, g), JamJoinOutcome.accepted);

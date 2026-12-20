@@ -27,7 +27,7 @@ test-fixed-wait test/jam/jam_edge_test.dart 1
 test-fixed-wait test/jam/jam_integration_test.dart 2
 test-fixed-wait test/jam/jam_output_test.dart 6
 test-fixed-wait test/jam/remote/jam_bridge_host_test.dart 1
-test-fixed-wait test/jam/remote/jam_mixed_test.dart 2
+test-fixed-wait test/jam/remote/jam_mixed_test.dart 1
 test-fixed-wait test/providers/artist_merge_providers_test.dart 2
 test-fixed-wait test/providers/chinese_dictionary_providers_test.dart 5
 test-fixed-wait test/providers/genre_mix_provider_test.dart 2
