@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Podcast e Radio salvati (Libreria)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* pieces missing from base.css (this file only) */
+.ent{margin:8px 16px;display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 8px 6px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);width:calc(100% - 32px)}
+.ent .ic{color:var(--acs)}.ent b{flex:1;font-weight:600;font-size:calc(15*var(--u));overflow-wrap:anywhere;line-height:1.25}
+.ent .n{color:var(--mu);font-weight:600;font-size:calc(14*var(--u))}.ent .cv{color:var(--mu)}
+.ci{text-align:left;position:relative;min-width:0}.cw{position:relative;display:block}
+.bd,.pill{min-width:28px;height:28px;border-radius:14px;background:var(--ac);color:var(--onac);font-weight:800;font-size:calc(13*var(--u));display:inline-grid;place-items:center;padding:0 8px;flex:none}
+.bd{position:absolute;top:6px;right:6px}
+.ci small.er,.row small.er{color:var(--err);font-weight:600;display:flex;gap:4px;align-items:center}
+.live{color:var(--acs);font-weight:700}
+svg.i.f{fill:currentColor}
+.seg button{min-height:48px;line-height:1.2}.x2 .seg{flex-direction:column}
+.ag.d{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));padding:8px 24px 24px}
+.shelf.d{padding:0 24px 8px}
+.row .t small.sub2{margin-top:2px}
+.row.dim{opacity:1}.row.dim .t b{color:var(--mu)}
+.banner{margin:4px 16px 8px;padding:12px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.banner .ic{color:var(--acs);margin-top:1px}.banner.e .ic{color:var(--err)}
+.banner b{display:block;font-weight:700}.banner small{display:block;color:var(--mu);margin-top:2px;font-size:calc(13*var(--u))}
+.banner .btn{margin-top:8px}
+.fld{margin:8px 16px;min-height:48px;border-radius:12px;background:var(--s2);display:flex;align-items:center;gap:8px;padding:0 4px 0 14px;color:var(--mu);border:2px solid var(--ac)}
+.fld input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);height:44px;font-size:calc(15*var(--u))}
+.fld.bad{border-color:var(--err)}
+.hint{margin:0 16px 4px;color:var(--mu);font-size:calc(13*var(--u))}.hint.e{color:var(--err);font-weight:600}
+.sheet .btns{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 0;justify-content:flex-end}
+.dimb{opacity:.45}.x2 .g2{grid-template-columns:1fr}
+.shot{margin-bottom:24px}
+.tag{display:inline-block;font-weight:800;font-size:12px;border:1px solid #887F99;color:#B3AAC2;border-radius:6px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+body.comp .top,body.comp .intro,body.comp section.only-full{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Libreria · Podcast e Radio salvati · Scelta</h1>
+  <nav class="dirs" aria-label="Sezioni"><a href="#varianti">Scelta</a><a href="#stati">Stati</a><a href="#ordina">Ordina per</a><a href="#contrasti">Contrasti</a></nav>
+</header>
+<main class="wrap" id="app"></main>
+<script src="base.js"></script>
+<script>
+const {ic,ibt,ph,sh,row,gb,card,shelf,sf,sortbar,sortSheet,sheet,opt,empty,btn,scan,phone,desk,covers:C,cov}=FK;
+Object.assign(FK.P,{
+ refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
+ drag:'<path d="M5 8h14M5 12h14M5 16h14"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ wifioff:'<path d="M3 3l18 18M8.5 8.8A10 10 0 0 0 3 12M12 8a10 10 0 0 1 9 4M8 15.5a6 6 0 0 1 4-1.5M12 19h.01"/>',
+ dlq:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'});
+
+/* ---------- data (invented, plausible) ---------- */
+const SH=[['Storie di Tramontana','Marta Lenzi',3,0],['La fisica nel bar','Paolo Redi',2,5],['Cronache dal garage','Officina Tre',0,2],['Sera in cucina','Anna e Luca',4,4],['Passi di montagna','CAI Lombardia',0,1],['Pagina quattro','Redazione Libri',2,3],['Voci dal porto','Radio Molo',1,6],['Il mondo in dieci minuti','Giulia Serra',0,7],['Lunedì letterario','Teatro Piccolo',0,8]];
+const EP=[['La fisica del caffè','La fisica nel bar','oggi · 32 min',1],['Il faro di Punta Rossa','Storie di Tramontana','oggi · 41 min',0],['Pasta e fagioli, la versione di nonna','Sera in cucina','ieri · 27 min',3],['Rifugi chiusi a dicembre','Passi di montagna','ieri · 19 min',4],['Il romanzo che non finisce','Pagina quattro','2 dic · 52 min',5]];
+const sub=n=>n>0?`${n} da ascoltare`:'Tutto ascoltato';
+const showTile=(s,mode)=>`<button class="ci"><span class="cw">${cov(C[s[3]],'','width:100%;aspect-ratio:1;border-radius:8px')}${s[2]&&mode!='err'?`<i class="bd" aria-label="${s[2]} da ascoltare">${s[2]}</i>`:''}</span><b>${s[0]}</b>${mode=='err'&&s[3]==2?`<small class="er">${ic('alert','s')}Feed non raggiungibile</small>`:`<small>${s[1]}</small>`}</button>`;
+const showRow=(s,mode)=>`<div class="row"><span class="cover" style="background-image:url(${C[s[3]]});width:var(--rc);height:var(--rc);border-radius:4px"></span><div class="t"><b>${s[0]}</b>${mode=='err'&&s[3]==2?`<small class="er">${ic('alert','s')}Feed non raggiungibile</small>`:`<small>${s[1]} · ${sub(s[2])}</small>`}</div>${s[2]&&mode!='err'?`<span class="pill" aria-label="${s[2]} da ascoltare">${s[2]}</span>`:''}<span class="tail">${ic('chev','s')}</span></div>`;
+const epRow=(e,heart)=>row({c:C[(e[3]+2)%10],t:e[0],s:e[1]+' · '+e[2],tail:heart?'':'play'}).replace('</div></div>',heart?`</div><span class="tail" style="color:var(--acs)">${ic('heart').replace('class="i ','class="i f ')}</span></div>`:'</div></div>');
+const entry=(i,l,n,fill)=>`<button class="ent"><span class="ic">${ic(i).replace('class="i ',fill?'class="i f ':'class="i ')}</span><b>${l}</b><span class="n">${n}</span><span class="cv">${ic('chev','s')}</span></button>`;
+
+/* ---------- STATIONS ---------- */
+const ST=[['Radio Luna Napoli','Pop · Napoli','Elisa — Luce',6],['Radio Rock Italia','Rock · Roma','Afterhours — Hai paura del buio?',1],['Jazz 24','Jazz · Milano','',2],['Notte Classica FM','Classica · Torino','Bach — Suite n. 3',3],['Radio Ponente','Pop · Genova','',4],['Radio Molo','Cantautori · Bari','Daniele Silvestri — Stadera',7],['Onda Folk','Folk · Cagliari','',8]];
+const stSub=(s,off)=>off?`<span>Senza rete</span>`:s[2]?`<span class="live">In onda</span> · ${s[2]}`:s[1];
+const stRow=(s,h,off)=>`<div class="row ${off?'dim':''}">${cov(C[s[3]])}<div class="t"><b>${s[0]}</b><small>${stSub(s,off)}</small></div>${h?`<span class="tail" aria-label="Trascina per riordinare">${ic('drag')}</span>`:''}</div>`;
+const stTile=(s,off)=>`<button class="ci"><span class="cw">${cov(C[s[3]],'','width:100%;aspect-ratio:1;border-radius:8px')}</span><b>${s[0]}</b><small>${off?'Senza rete':s[2]?`<span class="live">In onda</span> ${s[2]}`:s[1]}</small></button>`;
+
+/* ---------- headers ---------- */
+const pHead=(dis)=>ph('Podcast',ibt('refresh','Aggiorna',dis?'dimb':'')+ibt('plus','Aggiungi per indirizzo'));
+const rHead=ph('Radio',ibt('plus','Aggiungi per indirizzo'));
+const pSearch=sf('Cerca podcast'),rSearch=sf('Cerca radio');
+
+/* ---------- variants ---------- */
+const V={
+ A:{name:'Una pagina a sezioni',
+  pro:'Tutto in vista: nuovi episodi in fila, «Mi piacciono» a un tocco, poi i podcast; niente schede da scoprire.',
+  con:'Pagina lunga e con tre cose diverse una sopra l’altra; a 200% i nuovi episodi scorrono di lato e restano pochi.',
+  rpro:'Elenco semplice, riordino con la maniglia quando l’ordine è «Il mio ordine».',rcon:'Il brano in onda occupa la seconda riga e si taglia se il titolo è lungo.',
+  pod:(m)=>pSearch+sh('Nuovi da ascoltare','12','Tutti')+shelf(EP.map(e=>card(C[(e[3]+2)%10],e[0],e[1])).join(''))+entry('heart','Episodi che mi piacciono','8')+sortbar('9 podcast','Titolo A–Z')+`<div class="ag">${SH.map(s=>showTile(s,m)).join('')}</div>`,
+  podD:()=>pSearch+sh('Nuovi da ascoltare','12','Tutti')+`<div class="shelf d">${EP.map(e=>card(C[(e[3]+2)%10],e[0],e[1])).join('')}</div>`+entry('heart','Episodi che mi piacciono','8')+sortbar('9 podcast','Titolo A–Z')+`<div class="ag d">${SH.map(s=>showTile(s)).join('')}</div>`,
+  rad:(off)=>rSearch+sortbar('14 radio','Il mio ordine')+ST.map(s=>stRow(s,!off,off)).join(''),
+  radD:()=>rSearch+sortbar('14 radio','Il mio ordine')+ST.map(s=>stRow(s,1)).join('')},
+ B:{name:'Tre schede dentro la pagina',
+  pro:'Una cosa per volta, ogni scheda è corta e ha il suo conteggio; «Nuovi» e «Mi piacciono» sono a un tocco sempre nello stesso punto.',
+  con:'I nuovi episodi non si vedono finché non si tocca la scheda; a 200% le tre schede si impilano e mangiano mezza schermata.',
+  rpro:'Griglia di logo: si riconoscono a colpo d’occhio e il brano in onda ha due righe.',rcon:'Riordinare in una griglia è scomodo: serve la modalità «Riordina» a parte.',
+  tabs:(i)=>`<div class="seg" role="tablist" aria-label="Podcast">${['Seguiti · 9','Nuovi · 12','Mi piacciono · 8'].map((t,k)=>`<button role="tab" aria-pressed="${k==i}">${t}</button>`).join('')}</div>`,
+  pod(i){const bodies=[sortbar('9 podcast','Titolo A–Z')+SH.map(s=>showRow(s)).join(''),sortbar('12 episodi','Più recenti')+sh('Oggi').replace('class="sh"','class="sh lab"')+EP.slice(0,2).map(e=>epRow(e)).join('')+sh('Ieri').replace('class="sh"','class="sh lab"')+EP.slice(2,4).map(e=>epRow(e)).join('')+sh('Prima').replace('class="sh"','class="sh lab"')+epRow(EP[4]),sortbar('8 episodi','Data del cuore')+EP.map(e=>epRow(e,1)).join('')];return pSearch+this.tabs(i)+bodies[i]},
+  podD:()=>V.B.pod(0),
+  rad:(off)=>rSearch+sortbar('14 radio','Nome A–Z')+`<div class="ag">${ST.map(s=>stTile(s,off)).join('')}</div>`,
+  radD:()=>rSearch+sortbar('14 radio','Nome A–Z')+`<div class="ag d">${ST.map(s=>stTile(s)).join('')}</div>`},
+ C:{name:'Due porte in cima, poi l’elenco',
+  pro:'«Nuovi» e «Mi piacciono» sono porte grandi come in Libreria, l’elenco dei podcast resta corto e allineato.',
+  con:'Un tocco in più per vedere i nuovi episodi; l’elenco ha il conteggio solo come numero.',
+  rpro:'«In onda ora» in testa: chi apre la Radio vede subito cosa suona; le altre sono righe compatte.',rcon:'Due gruppi: una stazione con brano noto compare in alto e di nuovo sotto.',
+  doors:()=>`<div class="g2">${gb({i:'play',l:'Nuovi da ascoltare',s:'12 episodi'})}${gb({i:'heart',l:'Mi piacciono',s:'8 episodi'})}</div>`,
+  pod(){return this.doors()+pSearch+sortbar('9 podcast','Ultimo episodio')+SH.map(s=>showRow(s)).join('')},
+  podD(){return this.doors()+pSearch+sortbar('9 podcast','Ultimo episodio')+SH.map(s=>showRow(s)).join('')},
+  rad:(off)=>rSearch+sh('In onda ora','4')+ST.filter(s=>s[2]).map(s=>`<div class="row">${cov(C[s[3]])}<div class="t"><b>${s[2]}</b><small>${off?'Senza rete':s[0]}</small></div><span class="tail">${ic('play')}</span></div>`).join('')+sortbar('14 radio','Il mio ordine')+ST.map(s=>`<div class="row"><div class="t"><b>${s[0]}</b><small>${s[1]}</small></div><span class="tail" aria-label="Trascina per riordinare">${ic('drag')}</span></div>`).join(''),
+  radD(){return this.rad()}}
+};
+const WHEN=["appare quando non segui ancora nessun podcast: il pulsante porta a Cerca", "appare se il database non risponde", "appare quando due indirizzi di feed non rispondono: il resto della pagina funziona", "appare mentre «Aggiorna» controlla i podcast uno per uno", "appare senza rete: ultimi dati salvati, gli episodi scaricati si ascoltano", "appare scrivendo un nome che non c’è tra i podcast che segui", "appare toccando «Episodi che mi piacciono»: comprende anche i podcast non più seguiti", "appare finché non hai messo un cuore a nessun episodio", "appare toccando «+» in testata", "appare quando l’indirizzo scritto non è un feed", "appare quando non hai salvato nessuna radio", "appare se il database non risponde", "appare senza rete: l’elenco resta, i brani in onda no", "appare scrivendo un nome che non c’è tra le radio salvate", "appare toccando «+» in testata della Radio", "appare trascinando una radio con la maniglia (solo con «Il mio ordine»)"];
+const pw={A:1136,B:1136,C:960};
+const podFrames=(k,H=1000)=>{const v=V[k],o=i=>({head:pHead(),body:v.pod(i)});
+ const bs=k=='B'?[0,1,2]:[0,0,0];
+ return {dark:phone({...o(bs[0]),h:H}),light:phone({...o(bs[1]),theme:'light',h:H}),x2:phone({...o(bs[2]),x2:1,h:H}),desk:desk({head:pHead(),body:v.podD(),pw:pw[k],h:900})}};
+const radFrames=(k,H=800)=>{const v=V[k];
+ return {dark:phone({head:rHead,body:v.rad(),h:H}),light:phone({head:rHead,body:v.rad(),theme:'light',h:H}),x2:phone({head:rHead,body:v.rad(),x2:1,h:H}),desk:desk({head:rHead,body:v.radD(),pw:k=='B'?1136:960,h:720})}};
+const cap={A:['Podcast, scuro','Podcast, chiaro','Podcast, 200%'],B:['Scheda «Seguiti», scuro','Scheda «Nuovi», chiaro','Scheda «Mi piacciono», 200%'],C:['Podcast, scuro','Podcast, chiaro','Podcast, 200%']};
+const fig=(h,c)=>`<figure>${h}<figcaption>${c}</figcaption></figure>`;
+const vcard=k=>{const v=V[k];return `<div class="vcard"><div class="lab" style="font-weight:800;font-size:15px"><span style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#A06BFF;color:#12081F;margin-right:8px">${k}</span>${v.name}</div><p><b>Podcast, vantaggio:</b> ${v.pro}</p><p><b>Costo:</b> ${v.con}</p><p><b>Radio, vantaggio:</b> ${v.rpro}</p><p><b>Costo:</b> ${v.rcon}</p></div>`};
+const PF={A:podFrames('A'),B:podFrames('B'),C:podFrames('C')},RF={A:radFrames('A'),B:radFrames('B'),C:radFrames('C')};
+
+/* ---------- states (structure of variant A) ---------- */
+const pPh=(b,o={})=>phone({head:pHead(o.dis),body:b,h:800,...o.p}),rPh=(b,o={})=>phone({head:rHead,body:b,h:800,...o.p});
+const podEmpty=b=>empty({i:'mic',t:'Non segui ancora nessun podcast',h:'Cercali per nome o per categoria, oppure aggiungi un programma con l’indirizzo del suo feed.',btns:btn('Cerca podcast','','search')+btn('Aggiungi per indirizzo','s','link')});
+const radEmpty=empty({i:'radio',t:'Nessuna radio salvata',h:'Trova una radio per nome, genere o vicino a te e salvala col cuore: comparirà qui.',btns:btn('Cerca radio','','search')+btn('Aggiungi per indirizzo','s','link')});
+const addSheet=(what,bad)=>sheet('Aggiungi per indirizzo',`<p class="hint" style="margin-top:0">${what}</p><div class="fld ${bad?'bad':''}">${ic('link','s')}<input value="${bad?'sito.it/podcast':'https://esempio.it/storie/feed.xml'}" aria-label="Indirizzo"></div>${bad?`<p class="hint e">${ic('alert','s')} Non è un indirizzo di feed. Controlla che inizi con https://</p>`:''}<div class="btns">${btn('Annulla','t')}${btn('Aggiungi')}</div>`);
+const banner=(i,t,s,b,e)=>`<div class="banner ${e?'e':''}" role="status">${ic(i)}<div><b>${t}</b><small>${s}</small>${b?btn(b,'s'):''}</div></div>`;
+const states=[
+ ['Podcast · vuoto',pPh(podEmpty(),{dis:1})],
+ ['Podcast · errore di lettura',pPh(empty({i:'alert',t:'Non riesco a leggere i tuoi podcast',h:'Il database non risponde. Il problema è nel Registro.',btns:btn('Riprova')+btn('Apri il Registro','s')}),{dis:1})],
+ ['Podcast · due non si aggiornano',pPh(banner('alert','2 podcast non si aggiornano','Il loro indirizzo non risponde. Gli episodi che hai già restano.','Riprova',1)+pSearch+sortbar('9 podcast','Titolo A–Z')+`<div class="ag">${SH.slice(0,4).map(s=>showTile(s,'err')).join('')}</div>`)],
+ ['Podcast · aggiornamento in corso',pPh(scan('Aggiorno i podcast','4 di 9 · Sera in cucina',44)+pSearch+sortbar('9 podcast','Titolo A–Z')+`<div class="ag">${SH.slice(0,4).map(s=>showTile(s)).join('')}</div>`)],
+ ['Podcast · offline',pPh(banner('wifioff','Sei offline','Vedi gli ultimi dati salvati. Gli episodi scaricati si ascoltano; per aggiornare serve la rete.')+pSearch+sortbar('9 podcast','Titolo A–Z')+`<div class="ag">${SH.slice(0,4).map(s=>showTile(s)).join('')}</div>`,{dis:1})],
+ ['Podcast · ricerca senza risultati',pPh(sf('Cerca podcast','Tramon')+empty({i:'search',t:'Nessun podcast seguito con «Tramon»',h:'Cerco solo tra i podcast che segui. Per trovarne di nuovi usa Cerca.',btns:btn('Cerca «Tramon» in Podcast','','search')}))],
+ ['Podcast · «Episodi che mi piacciono»',phone({head:ph('Episodi che mi piacciono'),body:sf('Cerca tra gli episodi')+sortbar('8 episodi','Data del cuore')+EP.slice(0,4).map(e=>epRow(e,1)).join('')+`<div class="row">${cov(C[9])}<div class="t"><b>Quando il vento cambia</b><small>Podcast che non segui più · 12 nov</small></div><span class="tail" style="color:var(--acs)">${ic('heart').replace('class="i ','class="i f ')}</span></div>`,h:800})],
+ ['«Mi piacciono» · vuoto',phone({head:ph('Episodi che mi piacciono'),body:empty({i:'heart',t:'Nessun episodio con il cuore',h:'Tocca il cuore su un episodio: lo ritrovi qui, anche se poi smetti di seguire il podcast.',btns:btn('Cerca podcast','','search')}),h:800})],
+ ['Podcast · «Aggiungi per indirizzo»',phone({head:pHead(),body:V.A.pod(),overlay:addSheet('Incolla l’indirizzo del feed (RSS) del podcast.'),h:800})],
+ ['Podcast · indirizzo non valido',phone({head:pHead(),body:V.A.pod(),overlay:addSheet('Incolla l’indirizzo del feed (RSS) del podcast.',1),h:800})],
+ ['Radio · vuota',rPh(radEmpty)],
+ ['Radio · errore di lettura',rPh(empty({i:'alert',t:'Non riesco a leggere le radio',h:'Il database non risponde. Il problema è nel Registro.',btns:btn('Riprova')+btn('Apri il Registro','s')}))],
+ ['Radio · offline',rPh(banner('wifioff','Sei offline','Le radio si ascoltano solo con la rete. L’elenco resta, i brani in onda no.')+V.A.rad(1))],
+ ['Radio · ricerca senza risultati',rPh(sf('Cerca radio','jazz fm')+empty({i:'search',t:'Nessuna radio salvata con «jazz fm»',h:'Cerco solo tra le radio salvate. Per trovarne di nuove usa Cerca.',btns:btn('Cerca «jazz fm» in Radio','','search')}))],
+ ['Radio · «Aggiungi per indirizzo»',phone({head:rHead,body:V.A.rad(),overlay:addSheet('Incolla l’indirizzo del flusso (anche .pls o .m3u).'),h:800})],
+ ['Radio · riordino in corso',phone({head:rHead,body:rSearch+sortbar('14 radio','Il mio ordine')+`<div class="row hl">${cov(C[3])}<div class="t"><b>Notte Classica FM</b><small>Spostata dal 4° al 2° posto</small></div><span class="tail">${ic('drag')}</span></div>`+[ST[0],ST[1],ST[2]].map(s=>stRow(s,1)).join(''),h:800})]
+];
+const sortP=phone({head:pHead(),body:V.A.pod(),overlay:sortSheet(['Titolo','Ultimo episodio','Da ascoltare','Data in cui ho iniziato a seguire','Autore'],1,1),h:800}),
+ sortR=phone({head:rHead,body:V.A.rad(),overlay:sortSheet(['Il mio ordine','Nome','Paese','Genere','Ultima volta ascoltata'],0),theme:'light',h:800});
+
+/* ---------- contrasts (colours used here) ---------- */
+const TH={dark:{bg:'#07050C',s1:'#120E1C',s2:'#1D1630',tx:'#F4F0FA',mu:'#B3AAC2',acs:'#D9C8FF',ac:'#A06BFF',onac:'#12081F',err:'#FF9AA8'},light:{bg:'#FAF8FD',s1:'#F2EEF9',s2:'#E9E3F4',tx:'#1B1427',mu:'#5C5170',acs:'#5B2BBE',ac:'#6A35D8',onac:'#ffffff',err:'#8E1020'}};
+const pairs=[['acs','bg','«In onda», link'],['mu','s1','sottotitoli su banner'],['err','bg','«Feed non raggiungibile»'],['err','s1','errore su banner'],['onac','ac','numero sul bollino'],['mu','s2','segnaposto del campo']];
+const ctab=`<table class="ct"><tr><th>Coppia</th><th>Scuro</th><th>Chiaro</th></tr>${pairs.map(([a,b,n])=>`<tr><td>${n} (${a}/${b})</td>${['dark','light'].map(t=>{const r=FK.contrast(TH[t][a],TH[t][b]);return `<td class="n ${r>=4.5?'pass':'failt'}">${r.toFixed(2)}:1</td>`}).join('')}</tr>`).join('')}</table>`;
+
+/* ---------- page ---------- */
+const q=new URLSearchParams(location.search),comp=q.get('v'),app=document.getElementById('app');
+if(comp=='stati'){document.body.classList.add('comp');app.innerHTML=`<div class="flex">${states.slice(0,9).map((s,i)=>FK.fig(s[1],s[0],WHEN[i])).join('')}</div>`}
+else if(comp=='stati2'){document.body.classList.add('comp');app.innerHTML=`<div class="flex">${states.slice(9).map((s,i)=>FK.fig(s[1],s[0],WHEN[i+9])).join('')}${FK.fig(sortP,'Ordina per · Podcast','appare toccando «Ordina per»')}${FK.fig(sortR,'Ordina per · Radio, chiaro','appare toccando «Ordina per»')}</div>`}
+else if(comp){document.body.classList.add('comp');const p=PF[comp],r=RF[comp];
+ app.innerHTML=`<h2 style="margin:0 0 12px">Variante ${comp} · ${V[comp].name}</h2><div class="flex">${fig(p.dark,cap[comp][0])}${fig(p.light,cap[comp][1])}${fig(p.x2,cap[comp][2])}</div><div style="height:12px"></div><div class="flex">${fig(r.dark,'Radio, scuro')}${fig(r.light,'Radio, chiaro')}${fig(r.x2,'Radio, 200%')}</div><div style="height:12px"></div>${fig(p.desk,'Computer · Podcast')}<div style="height:12px"></div>${fig(r.desk,'Computer · Radio')}`;
+}else{
+const p=PF.A,r=RF.A;
+app.innerHTML=`<section class="intro">${FK.idx(['varianti','stati','ordina','contrasti'])}<h2 style="margin-top:0">Podcast e Radio in Libreria: solo ciò che hai salvato</h2>
+<p class="lead">Aperte dai pulsanti <b>Podcast</b> e <b>Radio</b> della Libreria. Qui c’è solo ciò che segui o hai salvato; scoperta, classifiche e categorie stanno in <b>Cerca › Podcast</b> e <b>Cerca › Radio</b>. Stesso scheletro di ogni pagina della Libreria (titolo 24, campo di ricerca sotto la testata, riga col conteggio e «Ordina per», copertine da 48). In testata: «Aggiorna» (solo Podcast; le radio si aggiornano da sole all’apertura) e «Aggiungi per indirizzo». I podcast usano «Segui».</p></section>
+<section id="varianti"><h2>Scelta · una pagina a sezioni</h2>
+<div class="flex">${FK.fig(p.dark,'Podcast, scuro','Appare toccando «Podcast» nella Libreria: nuovi episodi, «Episodi che mi piacciono», poi i podcast.')}${FK.fig(p.light,'Podcast, chiaro','Stessa pagina nel tema chiaro.')}${FK.fig(p.x2,'Podcast, 200%','I nuovi episodi scorrono di lato e il campo va a capo senza tagliare il testo.')}</div><div style="height:16px"></div>
+<div class="flex">${FK.fig(r.dark,'Radio, scuro','Appare toccando «Radio» nella Libreria: elenco con maniglia di riordino.')}${FK.fig(r.light,'Radio, chiaro','Stessa pagina nel tema chiaro.')}${FK.fig(r.x2,'Radio, 200%','Il brano in onda va a capo; niente testo tagliato.')}</div><div style="height:16px"></div>
+${FK.fig(p.desk,'Computer · Podcast','Appare su Windows e Linux: contenuto largo 1136.')}<div style="height:16px"></div>${FK.fig(r.desk,'Computer · Radio','Appare su Windows e Linux: elenco largo 960.')}</section>
+<section id="stati"><h2>Stati</h2>
+<div class="flex">${states.map((s,i)=>FK.fig(s[1],s[0],WHEN[i])).join('')}</div></section>
+<section id="ordina"><h2>«Ordina per»</h2><p class="lead">Lo stesso foglio di tutta la Libreria, con i criteri del contenuto. Radio: «Il mio ordine» abilita le maniglie di riordino; con gli altri criteri le maniglie spariscono.</p><div class="flex">${FK.fig(sortP,'Podcast · «Ultimo episodio», decrescente','Appare toccando «Ordina per» nella pagina Podcast.')}${FK.fig(sortR,'Radio · «Il mio ordine» (chiaro)','Appare toccando «Ordina per» nella pagina Radio.')}</div></section>
+<section id="contrasti"><h2>Contrasti (calcolati qui)</h2>${ctab}</section>
+${FK.disc([['?v=B','variante B (tre schede)'],['?v=C','variante C (due porte)']])}`;}
+document.title='ready';
+</script>
+</body>
+</html>
