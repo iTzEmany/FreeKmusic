@@ -71,6 +71,7 @@ Fase 243 (test di sicurezza e misure «prima»): nessun cambio al codice dell'ap
 Da sapere per «giro-natale»:
 - Reperti, scelte, obiettivo, rete e soglie: [`refactor/giro-natale/analisi.md`](refactor/giro-natale/analisi.md); voci e albero delle Impostazioni: [`refactor/giro-natale/impostazioni.md`](refactor/giro-natale/impostazioni.md); richiesta originale: [`refactor/giro-natale/richiesta.md`](refactor/giro-natale/richiesta.md).
 - Mockup approvati in [`mockups/giro-natale/`](mockups/giro-natale/): `player-scelto.html`, `jam-condivisione.html` (richieste A), `sfondi.html` (tutte e otto le versioni), `statistiche.html` (A), `impostazioni.html` (B), `libreria-memoria.html` (solo parti b e c).
-- **La Libreria non si tocca** («Tutto» compreso): l'utente la vuole rifare del tutto in un lavoro a parte (`/refactor ui flows Libreria`).
+- **La Libreria non si tocca** nelle fasi 243-258 (solo l'icona Registro esce dalla testata, 256.8): il lavoro a parte è scritto in [`refactor/libreria-e-ricerca/richiesta.md`](refactor/libreria-e-ricerca/richiesta.md), da pianificare con `/refactor`; le sue fasi vanno dopo la 258.
+- Dal 20/12 Impostazioni è la quarta scheda della barra al posto di Memoria; Memoria e Registro sono schede delle Impostazioni (task 256.8, mockup `impostazioni.html` aggiornato).
 
 Altri obiettivi possibili, dopo: dipendenze e ultimi cicli di import; prove di «Tocca a te»; debito di [`prossimi-lavori.md`](prossimi-lavori.md); idee I-17 o I-18 di [`ideas.md`](ideas.md).

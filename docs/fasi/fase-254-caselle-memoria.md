@@ -1,7 +1,7 @@
 # Fase 254 — Caselle di testo e Memoria
 
 ## Obiettivo
-Le caselle di testo (nome, titolo, anno, indirizzo…) hanno angoli da 12 e un bordo; solo le ricerche restano a pillola con la lente. In Memoria la dimensione finisce sempre sul bordo destro di ogni riga e le azioni («Svuota», «Apri») stanno sotto la dimensione. Resta fuori: la Libreria (rimandata), qualunque altra schermata.
+Le caselle di testo (nome, titolo, anno, indirizzo…) hanno angoli da 12 e un bordo; solo le ricerche restano a pillola con la lente. In Memoria la dimensione finisce sempre sul bordo destro di ogni riga e le azioni («Svuota», «Apri») stanno sotto la dimensione. Resta fuori: la Libreria (rimandata), qualunque altra schermata. Da dove si apre Memoria cambia nella fase 256 («Barra in basso: Impostazioni al posto di Memoria (giro-natale)»): qui la schermata resta una scheda della barra.
 
 ## Riferimenti
 Chiude F-1602, F-1603, F-1604, F-1605, F-1606, F-1607. (F-1608, inventario di Statistiche, è della fase 255.) Piano: `../refactor/giro-natale/analisi.md` (§15 Caselle di testo, §16 Memoria, «Rete» n. 8).

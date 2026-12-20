@@ -38,20 +38,20 @@ Legenda livello: E = essenziale · A = avanzata · U = da unire · T = da toglie
 | R14 | Riproduzione | Metti in pausa quando il volume è a zero | `pauseOnZeroVolume` | interruttore | A | AV2 | — | muto, silenzio, volume zero |
 | R15 | Riproduzione | Riprendi quando si collega: un interruttore per dispositivo Bluetooth (Android) | `resumeDevices` | interruttore (per dispositivo) | E | Riproduzione | Riparti quando collego le cuffie | cuffie, auto, bluetooth, riprendere |
 | R16 | Riproduzione | Riprendi da solo (Android) | resumeAuto (ipotesi sulla chiave) | interruttore | E | Riproduzione | — | automatico, bluetooth, conferma |
-| L1 | Libreria | Avviso «Senza il permesso di leggere l'audio…» + Concedi (se manca) | permesso audio | azione | E | Libreria e memoria | — | permessi, accesso, non vedo la musica |
-| L2 | Libreria | Cartelle scansionate, ognuna con Rimuovi | `folders` (DB) | azione | E | Libreria e memoria | — | cartella musica, percorso, togliere cartella |
-| L3 | Libreria | Aggiungi cartella | azione | azione | E | Libreria e memoria | — | nuova cartella, scheda sd |
-| L4 | Libreria | Riscansiona ora | azione | azione | E | Libreria e memoria | Cerca nuovi brani | aggiorna, scansione, brani mancanti |
-| L5 | Libreria › Memoria e streaming | Dove tieni la musica (full) | `storageMode` | scelta | E | Libreria e memoria | — | streaming, scaricare, occupare spazio |
-| L6 | Libreria › Memoria e streaming | Spazio per lo streaming | `streamCacheMb` | scelta (cursore) | E | Libreria e memoria | — | cache, memoria, liberare |
+| L1 | Libreria | Avviso «Senza il permesso di leggere l'audio…» + Concedi (se manca) | permesso audio | azione | E | Libreria | — | permessi, accesso, non vedo la musica |
+| L2 | Libreria | Cartelle scansionate, ognuna con Rimuovi | `folders` (DB) | azione | E | Libreria | — | cartella musica, percorso, togliere cartella |
+| L3 | Libreria | Aggiungi cartella | azione | azione | E | Libreria | — | nuova cartella, scheda sd |
+| L4 | Libreria | Riscansiona ora | azione | azione | E | Libreria | Cerca nuovi brani | aggiorna, scansione, brani mancanti |
+| L5 | Libreria › Memoria e streaming | Dove tieni la musica (full) | `storageMode` | scelta | E | Libreria | — | streaming, scaricare, occupare spazio |
+| L6 | Libreria › Memoria e streaming | Spazio per lo streaming | `streamCacheMb` | scelta (cursore) | E | Libreria | — | cache, memoria, liberare |
 | L7 | Libreria › Memoria e streaming | Offline automatico | offline* (ipotesi sulla chiave) | interruttore | A | AV4 | Scarica da solo i brani delle liste | senza rete, in aereo, viaggio |
 | L8 | Libreria › Memoria e streaming | Liste da tenere offline: Preferiti · Daylist · Ultimi 50 | `offlineLists` | 3 caselle | A | AV4 | — | preferiti, liste |
 | L9 | Libreria › Memoria e streaming | Spazio per l'Offline | `offlineCapMb` | scelta (cursore) | A | AV4 | — | memoria, limite |
 | L10 | Libreria › Memoria e streaming | Scarica ora | azione | azione | A | AV4 | — | scarica subito |
 | L11 | Libreria › Memoria e streaming | «Offline: N MB» + Svuota | azione | azione | A | AV4 | — | cancella offline, libera spazio |
-| L12 | Libreria › Memoria e streaming | Qualità streaming | `streamQuality` | scelta | E | Libreria e memoria | — | audio, qualità, risparmiare dati |
-| L13 | Libreria › Memoria e streaming | Libera spazio | pagina | pagina | E | Libreria e memoria | — | memoria piena, pulizia, cancellare |
-| L14 | Libreria › Pulizia libreria | Controllo libreria | pagina | pagina | E | Libreria e memoria | — | duplicati, errori, brani senza copertina |
+| L12 | Libreria › Memoria e streaming | Qualità streaming | `streamQuality` | scelta | E | Libreria | — | audio, qualità, risparmiare dati |
+| L13 | Libreria › Memoria e streaming | Libera spazio | pagina | pagina | E | Libreria | — | memoria piena, pulizia, cancellare |
+| L14 | Libreria › Pulizia libreria | Controllo libreria | pagina | pagina | E | Libreria | — | duplicati, errori, brani senza copertina |
 | L15 | Libreria › Pulizia libreria | Brani nascosti | pagina | pagina | A | AV3 | — | nascosti, rimossi, ripristina brano |
 | L16 | Libreria › Pulizia libreria | Scrivi le modifiche nei file | `writeTagsToFiles` | interruttore | A | AV3 | Salva le modifiche dentro i file musicali | tag, titolo, artista, id3 |
 | L17 | Libreria › Pulizia libreria | Scrivi i tag nei file scaricati | `writeTagsAfterDownload` | interruttore | A | AV3 | — | tag, download, metadati |
@@ -123,13 +123,15 @@ Ogni pagina mostra **solo le voci essenziali**; in fondo una riga «Altre opzion
 **Indice** (gruppi: Aspetto e suono · Musica · Dispositivi · Dati e informazioni)
 1. **Aspetto**: A1 Tema, A5 Colore d'accento, A8 Dimensione testo, A10 Animazioni ridotte, A12 Lingua → «Altre opzioni» = AV1.
 2. **Riproduzione**: R1 Equalizzatore, R2 Tra un brano e l'altro, R3 Durata dissolvenza, R13 Stesso volume, R10 Karaoke (Android), R15 e R16 Riparti con le cuffie (Android), I1 Chiudendo la finestra (PC) → AV2.
-3. **Libreria e memoria**: L1 permesso, L2 Cartelle, L3 Aggiungi, L4 Cerca nuovi brani, L5 Dove tieni la musica (full), L6 Spazio streaming, L12 Qualità streaming, L13 Libera spazio, L14 Controllo libreria → AV3 (Gestione file) e AV4 (Offline).
+3. **Libreria** (ex «Libreria e memoria»: dal 20/12 Memoria ha la sua scheda): L1 permesso, L2 Cartelle, L3 Aggiungi, L4 Cerca nuovi brani, L5 Dove tieni la musica (full), L6 Spazio streaming, L12 Qualità streaming, L13 Libera spazio, L14 Controllo libreria → AV3 (Gestione file) e AV4 (Offline).
 4. **Online e download**: O1, O3, O4, O2, O13, O14 (Qualità download, da unire con O17) → AV6, AV7, AV8 (full).
 5. **Daylist** (pagina propria, già prevista in `SettingsPage.daylist`): O20; O21 e O22 dentro «Altre opzioni».
 6. **Rete e dispositivi**: N1 Usa i dati mobili (Android), N6 Dispositivi, N8 Continua qui, N13 Nome dispositivo → AV5 (solo Android), AV9.
 7. **Backup**: B1…B6.
 8. **Informazioni e aiuto** (ex «Avanzate e info»): I6…I13.
 9. **Scorciatoie** (PC): S1.
+
+In più, dal 20/12, due schede senza voci proprie che aprono schermate esistenti: **Memoria** (dopo Libreria; non è più nella barra in basso) e **Registro** (dopo Informazioni e aiuto; non è più nelle testate di Home e Libreria). L'indice ha quindi 11 schede, 10 su telefono; i conti delle 105 righe non cambiano. Impostazioni è la quarta scheda della barra.
 
 **Schermate avanzate** (voci per schermata)
 - **AV1 Aspetto: altre opzioni** (7): A6, A7 (Android), A9, A11, A2, A3, A4.

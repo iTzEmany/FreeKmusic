@@ -244,7 +244,8 @@ Dati salvati toccati: nessuno in questa scansione; la misura usa l'app `.perf` (
 Diagnosi confermata dall'utente il 2026-12-19. Dettaglio nelle righe «giro-natale» di `docs/decisioni.md`.
 - **Scelti**: tutti i reperti tranne quelli della Libreria, con la soluzione delle righe di `decisioni.md`. Esito dei `[chiedere]`: F-1525 elenco; F-1527 pagina del brano (punto 2); F-1529 FK3; F-1530 .m3u8 arricchito; F-1535 anche streaming salvati; F-1552 tutti; F-1553 solo se uscita; F-1554 salvata per i propri, a fine Jam per gli altri; F-1555 propri e YouTube; F-1556 righe locali; F-1557 solo il proprio telefono; F-1561 elenco; F-1572 brano raggiunto sul totale; F-1573 nessun bordo sotto 560 dp; F-1582 un tocco; F-1586 senza barre; F-1588 24×10; F-1595 con tinta spenta; F-1603 raggio 12; F-1606 sotto la dimensione; F-1609 foto da YouTube Music; F-1614 stessi componenti; F-1623 ARB; F-1624 risultato che apre il punto d'uso; F-1627 una scelta; F-1633 «Casuale+»; F-1635 separati; F-1653 30 s; F-1659 al primo ascolto.
 - **Decisi con i mockup**: F-1589 raggi sui quattro lati della copertina quadrata; F-1594 immagine precalcolata.
-- **Rinviati**: F-1597..F-1601 (Libreria, «Tutto»), perché l'utente vuole rifarla del tutto in un lavoro a parte.
+- **Rinviati**: F-1597..F-1601 (Libreria, «Tutto»), perché l'utente vuole rifarla del tutto in un lavoro a parte (richiesta del 2026-12-20: `docs/refactor/libreria-e-ricerca/richiesta.md`).
+- **Aggiunti il 2026-12-20**: Impostazioni nella barra in basso al posto di Memoria, Memoria e Registro come schede delle Impostazioni (task 256.8; righe «Barra in basso…», «Registro…», «Impostazioni: schede…» di `decisioni.md`).
 - **Da non toccare**: riga «Vincoli di giro-natale».
 - **Ambizione**: ridisegno di pannelli del player, Statistiche e Impostazioni; player unico per la Jam; ritocchi altrove.
 
