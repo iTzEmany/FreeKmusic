@@ -79,10 +79,10 @@ class JsonEntryStore<E> {
   }
 
   /// Drops the oldest entries over [maxEntries]; true when any went.
-  bool _trim(Map<String, E> m) {
+  bool _trim(Map<String, E> m, [String? keep]) {
     final max = maxEntries, at = atOf;
     if (max == null || at == null || m.length <= max) return false;
-    final byAge = m.keys.toList()..sort((a, b) => at(m[a] as E).compareTo(at(m[b] as E)));
+    final byAge = m.keys.where((k) => k != keep).toList()..sort((a, b) => at(m[a] as E).compareTo(at(m[b] as E)));
     for (final k in byAge.take(m.length - max)) {
       m.remove(k);
     }
@@ -92,7 +92,7 @@ class JsonEntryStore<E> {
   Future<void> put(String key, E entry) async {
     final m = await load();
     m[key] = entry;
-    _trim(m);
+    _trim(m, key); // the entry just written stays even when the clock went back
     await flush();
   }
 

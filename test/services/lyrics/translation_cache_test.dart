@@ -105,4 +105,60 @@ void main() {
     expect((await open().get(1, 'en', src, synced: false))!.lines, ['x', 'y']);
     expect(await open().get(1, 'en', src, synced: true), isNull);
   });
+
+  Map<String, dynamic> stored() => (jsonDecode(file.readAsStringSync()) as Map)['e'] as Map<String, dynamic>;
+  void seed(int n, {int at = 1}) {
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync(jsonEncode({
+      'v': kTranslationCacheVersion,
+      'e': {for (var i = 1; i <= n; i++) '$i|en': {'l': ['x'], 's': false, 'h': 'h', 'at': at + i}},
+    }));
+  }
+
+  test('the entry just put survives the cap even when the clock went back', () async {
+    seed(kTranslationCacheMax, at: 1000000);
+    now = DateTime.fromMillisecondsSinceEpoch(10);
+    final c = open();
+    await save(c, 99999);
+    expect(stored(), hasLength(kTranslationCacheMax));
+    expect(stored().containsKey('99999|en'), isTrue);
+    expect(await c.get(99999, 'en', src, synced: true), isNotNull);
+  });
+
+  test('cap boundary: exactly the cap keeps all, one more drops exactly one', () async {
+    seed(kTranslationCacheMax - 1);
+    await save(open(), 5000);
+    expect(stored(), hasLength(kTranslationCacheMax));
+    expect(stored().containsKey('1|en'), isTrue);
+    await save(open(), 5001);
+    expect(stored(), hasLength(kTranslationCacheMax));
+    expect(stored().containsKey('1|en'), isFalse);
+    expect(stored().containsKey('2|en'), isTrue);
+  });
+
+  test('one entry with a non-bool s is skipped, the others stay', () async {
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync(jsonEncode({
+      'v': kTranslationCacheVersion,
+      'e': {
+        '1|en': {'l': ['x'], 's': 'yes', 'h': 'h', 'at': 1},
+        '2|en': {'l': ['x'], 's': false, 'h': 'h', 'at': 2},
+      },
+    }));
+    await save(open(), 3);
+    expect(stored().keys.toSet(), {'2|en', '3|en'});
+  });
+
+  test('a lines-count mismatch drops the entry; a put between get and its removal is kept', () async {
+    await save(open(), 1);
+    final c = open();
+    expect(await c.get(1, 'en', ['ciao'], synced: true), isNull);
+    expect(await open().get(1, 'en', src, synced: true), isNull);
+    // The race: a get that finds a stale entry and a put for the same key at once; the newer entry stays.
+    await save(c, 2, source: ['a']);
+    final stale = c.get(2, 'en', ['changed'], synced: true);
+    final fresh = c.put(2, 'en', ['changed'], synced: true, lines: ['NEW']);
+    await Future.wait([stale, fresh]);
+    expect((await open().get(2, 'en', ['changed'], synced: true))!.lines, ['NEW']);
+  });
 }
