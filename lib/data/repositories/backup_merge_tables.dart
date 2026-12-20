@@ -246,7 +246,7 @@ Future<void> _covers(
     final r = wanted[t.id]!;
     await (db.update(db.tracks)..where((x) => x.id.equals(t.id))).write(TracksCompanion(
       coverKey: Value(r['cover_key'] as String?),
-      hasCover: const Value(true),
+      hasCover: Value((r['has_cover'] as int? ?? 1) != 0), // a stream's thumbnail stays one
       coverSource: Value((r['cover_source'] as int?) ?? 0),
     ));
     report.coversLinked++;

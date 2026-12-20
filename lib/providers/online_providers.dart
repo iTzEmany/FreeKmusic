@@ -48,6 +48,7 @@ import 'ytm_catalog_providers.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
 import 'settings_providers.dart';
+import '../core/network_kind.dart' show NetworkProbe;
 import 'player_streams.dart' show audioHandlerProvider;
 import 'tag_backup_providers.dart' show tagWritableProvider;
 import 'youtube_providers.dart' show downloadIndexProvider, innerTubeClientProvider, resolveDownloadFolder;
@@ -179,8 +180,11 @@ final metadataResolverProvider = Provider(
   ),
 );
 
-final coverFetcherProvider = Provider(
-  (ref) => CoverFetcher(
+/// Reads the network kind once per cover (never listens): `networkProbeProvider` lives in a file that would close an import cycle.
+final coverNetworkProvider = Provider<NetworkProbe>((ref) => NetworkProbe());
+
+final coverFetcherProvider = Provider((ref) {
+  final fetcher = CoverFetcher(
     covers: ref.watch(coverStoreProvider),
     web: ref.watch(webClientProvider),
     coverRows: ref.watch(coverRowsRepositoryProvider),
@@ -188,8 +192,17 @@ final coverFetcherProvider = Provider(
     deezer: ref.watch(deezerClientProvider),
     useDeezer: () => ref.read(settingsProvider).deezerMeta,
     limiter: ref.watch(enrichLimiterProvider),
-  ),
-);
+  );
+  // The saved streams (data layer) download their cover through it; the repository starts no network by itself.
+  ref.read(streamRowRepositoryProvider).coverFetch = (url, albumKeyNow) async {
+    // Same rule as the bulk enrichment (enrich_completer_providers): not offline, not on mobile data without
+    // «mobileEnrich». Nothing is asked then; the enrichment fills the cover later.
+    final net = await ref.read(coverNetworkProvider).current();
+    if (!net.online || (net.metered && !ref.read(settingsProvider).mobileEnrich)) return null;
+    return fetcher.fetchStreamCover(url, albumKeyNow);
+  };
+  return fetcher;
+});
 
 final creditsEnricherProvider = Provider(
   (ref) => CreditsEnricher(
@@ -481,7 +494,7 @@ final downloadTaggerProvider = Provider<DownloadTagger>((ref) {
         (await resolveDownloadFolder(ref.read(folderRepositoryProvider), location: ref.read(settingsProvider).downloadLocation))?.$1.path,
     enabled: () => ref.read(settingsProvider).writeTagsAfterDownload,
     coverOf: (t) async {
-      final f = t.coverKey == null ? null : covers.fileFor(t.coverKey!);
+      final f = t.coverKey == null || !t.hasCover ? null : covers.fileFor(t.coverKey!); // never a stream's thumbnail
       if (f == null) return null;
       final png = f.path.toLowerCase().endsWith('.png');
       return TagCover(await f.readAsBytes(), png ? 'image/png' : 'image/jpeg');

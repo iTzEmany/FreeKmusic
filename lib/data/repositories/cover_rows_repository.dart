@@ -97,33 +97,35 @@ class CoverRowsRepository {
     }
     final auto = await _autoCoverOf(album);
     return row.copyWith(
-      hasCover: Value(auto != null),
-      coverKey: Value(auto),
+      hasCover: Value(auto?.hasCover ?? false),
+      coverKey: Value(auto?.coverKey),
       coverSource: const Value(0),
     );
   }
 
-  Future<String?> _autoCoverOf(String albumKey) async =>
-      (await (_db.select(_db.tracks)
-                ..where(
-                  (t) =>
-                      t.albumKey.equals(albumKey) &
-                      t.coverSource.equals(0) &
-                      t.coverKey.isNotNull(),
-                )
-                ..limit(1))
-              .getSingleOrNull())
-          ?.coverKey;
+  /// A row of the album with an automatic cover, a real one (`hasCover`) before a stream's thumbnail.
+  Future<Track?> _autoCoverOf(String albumKey) =>
+      (_db.select(_db.tracks)
+            ..where(
+              (t) =>
+                  t.albumKey.equals(albumKey) &
+                  t.coverSource.equals(0) &
+                  t.coverKey.isNotNull(),
+            )
+            ..orderBy([(t) => OrderingTerm.desc(t.hasCover)])
+            ..limit(1))
+          .getSingleOrNull();
 
   /// [before] (a row with a hand-picked album cover) now has album key [newKey]: it
   /// leaves that cover behind and takes the one of the new album.
   Future<void> settleMovedCover(Track before, String newKey) async {
     if (before.coverSource != 1 || before.albumKey == newKey) return;
     final manual = await albumManualRow(newKey, exceptId: before.id);
-    final key = manual?.coverKey ?? await _autoCoverOf(newKey);
+    final auto = manual == null ? await _autoCoverOf(newKey) : null;
+    final key = manual?.coverKey ?? auto?.coverKey;
     await (_db.update(_db.tracks)..where((t) => t.id.equals(before.id))).write(
       TracksCompanion(
-        hasCover: Value(key != null),
+        hasCover: Value(manual?.coverKey != null || (auto?.hasCover ?? false)), // a thumbnail is not a cover
         coverKey: Value(key),
         coverSource: Value(manual?.coverKey != null ? 1 : 0),
       ),

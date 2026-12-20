@@ -40,7 +40,7 @@ Future<bool> showAlbumMergeDialog(
     albumArtist: done.artist,
     cover: main.coverKey == null
         ? null
-        : (hasCover: true, coverKey: main.coverKey),
+        : (hasCover: tracks.any((t) => t.coverKey == main.coverKey && t.hasCover), coverKey: main.coverKey), // a thumbnail stays one
   );
   final outcome = await editor.writeToFiles(
     tracks,

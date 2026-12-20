@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
@@ -21,6 +22,13 @@ import 'trim_policy.dart';
 import './track_repository.dart';
 import './cover_rows_repository.dart';
 
+/// Gets what a saved stream shows for its thumbnail [url]: a `coverKey` and whether it is the album's real cover
+/// (`real`; a thumbnail is not: the row keeps `hasCover` false so the enrichment still asks for the large one),
+/// or null (set from outside: a repository starts no network call of its own, so `services/` supplies this one).
+/// [albumKeyNow] is the album key the row has now, or null when the row no longer wants a cover: the function
+/// asks it before and after the download and saves under the last answer.
+typedef StreamCoverFetch = Future<({String key, bool real})?> Function(String url, Future<String?> Function() albumKeyNow);
+
 /// The streamed-track shadow rows (`kind = 2`) of `tracks`: cache, save, promote, demote, merge, rekey and ingest.
 class StreamRowRepository {
   StreamRowRepository(this._db) : _tracks = TrackRepository(_db), _covers = CoverRowsRepository(_db);
@@ -28,6 +36,88 @@ class StreamRowRepository {
   final AppDatabase _db;
   final TrackRepository _tracks;
   final CoverRowsRepository _covers;
+
+  /// How saved streams get their cover; null = none is downloaded (tests, sync and backup merge, which
+  /// build their own repository: a stream that arrives from outside has no thumbnail and waits for the enrichment).
+  StreamCoverFetch? coverFetch;
+
+  /// At most this many thumbnails download at once (a whole playlist saved together).
+  static const maxCoverDownloads = 3;
+  final _coverJobs = <String, Future<void>>{};
+  final _albumTurn = <String, Future<void>>{};
+  final _coverWaiting = Queue<Completer<void>>();
+  var _coverRunning = 0;
+
+  /// Completes when the cover downloads started so far are over (tests, shutdown).
+  Future<void> get coverDownloadsDone async {
+    while (_coverJobs.isNotEmpty) {
+      await Future.wait(_coverJobs.values.toList());
+    }
+  }
+
+  /// After the save has committed (never inside its transaction): downloads the thumbnail of [r] in the
+  /// background, one job per track key and one at a time per album. Nothing here delays or fails the save; a
+  /// failure is logged and the row stays as it is (the enrichment looks for the cover later).
+  void _fetchCover(YtResult r) {
+    final url = r.thumbnailUrl;
+    final fetch = coverFetch;
+    if (fetch == null || url == null || url.isEmpty) return;
+    final key = r.indexKey;
+    if (_coverJobs.containsKey(key)) return;
+    _coverJobs[key] = _downloadCover(key, url, fetch)
+        .catchError((Object e, StackTrace st) => AppLog.w('cover of $key failed', e, st))
+        .whenComplete(() {
+          _coverJobs.remove(key); // a block: returning the removed future would make it wait for itself
+        });
+  }
+
+  Future<void> _downloadCover(String key, String url, StreamCoverFetch fetch) async {
+    final first = await streamRow(key);
+    if (first == null || !_wantsCover(first)) return;
+    // The file is per album: the tracks of one album take their turns, so the first one's file serves the rest.
+    final prev = _albumTurn[first.albumKey] ?? Future<void>.value();
+    final run = prev.then((_) => _downloadInTurn(first.id, url, fetch));
+    final safe = run.then<void>((_) {}, onError: (Object _) {}); // the failure goes to this job's caller only
+    _albumTurn[first.albumKey] = safe;
+    try {
+      await run;
+    } finally {
+      if (identical(_albumTurn[first.albumKey], safe)) _albumTurn.remove(first.albumKey);
+    }
+  }
+
+  bool _wantsCover(Track t) => t.kind == kStreamKind && t.coverKey == null && t.coverSource == 0;
+
+  Future<void> _downloadInTurn(int id, String url, StreamCoverFetch fetch) async {
+    if (_coverRunning >= maxCoverDownloads) {
+      final turn = Completer<void>();
+      _coverWaiting.add(turn);
+      await turn.future;
+    } else {
+      _coverRunning++;
+    }
+    try {
+      String? used; // the album key of the last answer: the file was saved under it
+      Future<String?> albumNow() async {
+        final row = await _tracks.getById(id); // by id: the key may have changed (import tags, rekey, edit)
+        return used = row != null && _wantsCover(row) ? row.albumKey : null;
+      }
+
+      final got = await fetch(url, albumNow);
+      final album = used;
+      if (got == null || album == null) return;
+      // Rows of that album still bare and automatic get the file; a hand-picked or existing cover stays.
+      await (_db.update(_db.tracks)
+            ..where((t) => t.albumKey.equals(album) & t.coverKey.isNull() & t.coverSource.equals(0)))
+          .write(TracksCompanion(hasCover: Value(got.real), coverKey: Value(got.key)));
+    } finally {
+      if (_coverWaiting.isEmpty) {
+        _coverRunning--;
+      } else {
+        _coverWaiting.removeFirst().complete(); // the slot passes on
+      }
+    }
+  }
 
   /// The shadow rows (`kind = 2`) among [ids], as list rows; other ids are skipped.
   Future<List<Track>> streamRowsAmong(List<int> ids) => inChunks(
@@ -93,7 +183,7 @@ class StreamRowRepository {
 
   /// Turns the shadow row of [key] into a library track at [path] (R-10): `kind = 0`,
   /// real path and [folderId] (so the scan finds it by path and skips it), and the
-  /// `albumKey` a scanned file there would get. Plays, text and cover stay.
+  /// `albumKey` a scanned file there would get. Plays, text and cover stay (a thumbnail does not: it is no cover of a file).
   /// Returns the updated row, or null when there is no shadow row.
   Future<Track?> promoteStreamRow(
     String key,
@@ -122,6 +212,7 @@ class StreamRowRepository {
         ),
         missing: const Value(false),
         saved: const Value(false),
+        coverKey: row.hasCover || row.coverSource > 0 ? const Value.absent() : const Value(null),
       ),
     );
     return _tracks.getById(row.id);
@@ -359,7 +450,13 @@ class StreamRowRepository {
   /// Saves the streamed track [r] to the library: its shadow row (created when missing)
   /// becomes `saved`, grouped with the other saved tracks of its album (never a local one).
   /// Returns its id, or null when the row at that path is not a shadow row (an episode).
-  Future<int?> saveStream(YtResult r) => _db.transaction(() async {
+  Future<int?> saveStream(YtResult r) async {
+    final id = await _db.transaction(() => _saveStreamIn(r));
+    if (id != null) _fetchCover(r);
+    return id;
+  }
+
+  Future<int?> _saveStreamIn(YtResult r) async {
     final id = await ensureStreamRow(r);
     final row = (await _tracks.getById(id))!;
     if (row.kind != kStreamKind) {
@@ -396,21 +493,29 @@ class StreamRowRepository {
     await SyncTombstoneRepository(_db).clear(TombstoneKind.savedStream, r.indexKey);
     await _covers.settleMovedCover(row, key);
     return id;
-  });
+  }
 
   /// The one door for a streamed track that arrives from outside (LAN sync, offer, backup merge): nothing
   /// is written when a file of it is already here ([hasFile], by key) or when what the user deleted here
   /// (the `savedStream` tombstone, or `favoriteStream` when not [save]) is at least as recent as the
   /// arrival [at] (epoch ms; 0 = unknown, older than any deletion; a tie keeps the arrival). With [save] the row is
   /// saved and, if it was not before, dated [date] (default [at]); otherwise it is only created (the caller hearts it).
-  /// Returns the row id, or null when nothing was written.
+  /// Returns the row id, or null when nothing was written. Limit: a stream that arrives from outside has no
+  /// thumbnail (`streamResultOf` sets none) and sync and backup merge use a repository without [coverFetch]:
+  /// its cover comes from the enrichment; only a caller that has both gets one downloaded.
   Future<int?> ingestStream(
     YtResult r, {
     required int at,
     int? date,
     bool save = true,
     bool Function(String key)? hasFile,
-  }) => _db.transaction(() async {
+  }) async {
+    final id = await _db.transaction(() => _ingestIn(r, at: at, date: date, save: save, hasFile: hasFile));
+    if (id != null && save) _fetchCover(r);
+    return id;
+  }
+
+  Future<int?> _ingestIn(YtResult r, {required int at, int? date, required bool save, bool Function(String key)? hasFile}) async {
     final key = r.indexKey;
     if (hasFile?.call(key) ?? false) return null;
     final gone = await SyncTombstoneRepository(_db).deletedAt(
@@ -423,7 +528,7 @@ class StreamRowRepository {
       return (await _tracks.getById(id))?.kind == kStreamKind ? id : null;
     }
     final wasSaved = (await streamRow(key))?.saved ?? false;
-    final id = await saveStream(r);
+    final id = await _saveStreamIn(r);
     final when = date ?? at;
     if (id != null && !wasSaved && when > 0) {
       await (_db.update(_db.tracks)..where((t) => t.id.equals(id))).write(
@@ -431,7 +536,7 @@ class StreamRowRepository {
       );
     }
     return id;
-  });
+  }
 
   TracksCompanion _streamRow(
     String key,
