@@ -122,6 +122,7 @@ class DioWebClient implements WebClient {
           options: Options(responseType: ResponseType.bytes));
       _checkRateLimit(res.statusCode);
       final data = res.data;
+      if (res.realUri.scheme != 'https') return null; // a redirect to plain http is no answer
       if (res.statusCode == 404 || res.statusCode == 410 || (data != null && data.length > maxBytes)) {
         return null;
       }

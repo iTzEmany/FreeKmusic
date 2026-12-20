@@ -30,7 +30,7 @@ class _Web implements WebClient {
   @override
   Future<List<int>?> getBytes(String url, {int maxBytes = 0, CancelToken? cancel}) async {
     urls.add(url);
-    return [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 1, 2, 3];
+    return [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 1, 2, 3, ...List.filled(100, 0)];
   }
 
   @override

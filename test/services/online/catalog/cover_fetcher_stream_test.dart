@@ -31,8 +31,8 @@ class _Web implements WebClient {
 }
 
 /// The first bytes of a JPEG (what the fetcher checks) and of a PNG.
-List<int> jpeg() => [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46, 0, 1, 2, 3];
-List<int> png() => [0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0, 0, 13];
+List<int> jpeg() => [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46, 0, 1, 2, 3, ...List.filled(100, 0)];
+List<int> png() => [0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, ...List.filled(100, 0)];
 
 const _ok = 'https://i.ytimg.com/vi/x/hq.jpg';
 
@@ -65,11 +65,20 @@ void main() {
     final w = _Web(png());
     final f = fetcher(w);
     expect(store.fileFor((await f.fetchStreamCover(_ok, album('stream|p')))!.key)!.path, endsWith('.png'));
-    for (final bad in [[...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBPVP8X'.codeUnits, 10, 0], [0xFF, 0xD8], List.filled(20, 7)]) {
+    for (final bad in [[...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBPVP8X'.codeUnits, 10, 0], [0xFF, 0xD8], [0xFF, 0xD8, 0xFF, 0xE0], [0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10], List.filled(200, 7)]) {
       w.bytes = bad;
       expect(await f.fetchStreamCover(_ok, album('stream|w')), isNull);
     }
     expect(store.fileFor(thumbOf('stream|w')), isNull);
+  });
+
+  test('hosts: a suffix of a name is not the host, an empty label is refused', () {
+    bool ok(String u) => CoverFetcher.pictureHost(Uri.parse(u));
+    expect(ok('https://i1.sndcdn.com/x'), isTrue);
+    expect(ok('https://lh3.googleusercontent.com/x'), isTrue);
+    for (final bad in ['https://evilsndcdn.com/x', 'https://.sndcdn.com/x', 'https://sndcdn.com/x', 'https://evilytimg.com/x', 'https://x.i.ytimg.com/x', 'https://evilggpht.com/x']) {
+      expect(ok(bad), isFalse, reason: bad);
+    }
   });
 
   test('a Google picture is asked for at 544 px', () async {
