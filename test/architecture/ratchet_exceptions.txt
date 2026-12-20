@@ -66,7 +66,6 @@ test-fixed-wait test/services/share/continue_routes_test.dart 1
 test-fixed-wait test/services/share/move_routes_test.dart 1
 test-fixed-wait test/services/share/move_serving_test.dart 1
 test-fixed-wait test/services/share/offers_test.dart 1
-test-fixed-wait test/services/share/pairing_test.dart 3
 test-fixed-wait test/services/shuffle_plus/shuffle_plus_source_change_test.dart 1
 test-fixed-wait test/services/stream/stream_enrich_trigger_provider_test.dart 3
 test-fixed-wait test/services/tags/genre_reread_test.dart 2

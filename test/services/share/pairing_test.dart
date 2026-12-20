@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/services/share/device_identity.dart';
@@ -9,6 +10,7 @@ import 'package:codecore/services/share/pairing_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/temp_dir.dart';
+import '../../support/wait_until.dart';
 
 void main() {
   late DeviceIdentity idA, idB;
@@ -40,6 +42,10 @@ void main() {
   });
   tearDown(() => nodeB.stop());
 
+  /// The PIN sent by A has reached B and was right: only now the person at B can answer. Waited for, not timed.
+  Future<void> pinProven(String id) =>
+      waitUntil(() => server.requests[id]?.state == PairState.pinOk, reason: 'the PIN is proven');
+
   Future<PairedPeer> run(Future<String?> Function(String, int?) askPin) =>
       client.pair('127.0.0.1', nodeB.tlsPort!, ownId: 'dev-a', ownName: 'Telefono di A', askPin: askPin);
 
@@ -60,8 +66,8 @@ void main() {
       final req = shown.single;
       expect(req.fingerprint, idA.fingerprint, reason: 'proven by the signature, shown on the other screen');
       expect(req.pin, matches(RegExp(r'^\d{6}$')));
-      // The person at B taps «Conferma» a moment after A sends the PIN.
-      Future<void>.delayed(const Duration(milliseconds: 100), () => server.accept(req.id));
+      // The person at B taps «Conferma» after A sends the PIN.
+      unawaited(pinProven(req.id).then((_) => server.accept(req.id)));
       return req.pin;
     });
     final peer = await future;
@@ -71,9 +77,12 @@ void main() {
   });
 
   test('without the confirmation of the person at B nothing is paired', () async {
-    final future = run((_, _) async => shown.single.pin);
-    // Nobody confirms; the person says no.
-    Future<void>.delayed(const Duration(milliseconds: 150), () => server.reject(shown.single.id));
+    final future = run((_, _) async {
+      final req = shown.single;
+      // Nobody confirms; the person says no.
+      unawaited(pinProven(req.id).then((_) => server.reject(req.id)));
+      return req.pin;
+    });
     await expectLater(future, throwsA(isA<PairingException>().having((e) => e.error, 'error', PairingError.rejected)));
     expect(paired, isEmpty);
     expect(server.accept(shown.single.id), isFalse);
@@ -101,7 +110,7 @@ void main() {
       asked++;
       final req = shown.single;
       if (asked == 1) return req.pin == '999999' ? '111111' : '999999';
-      Future<void>.delayed(const Duration(milliseconds: 50), () => server.accept(req.id));
+      unawaited(pinProven(req.id).then((_) => server.accept(req.id)));
       return req.pin;
     });
     expect(asked, 2);
