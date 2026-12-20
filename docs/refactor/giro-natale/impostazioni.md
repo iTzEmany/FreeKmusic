@@ -38,6 +38,7 @@ Legenda livello: E = essenziale · A = avanzata · U = da unire · T = da toglie
 | R14 | Riproduzione | Metti in pausa quando il volume è a zero | `pauseOnZeroVolume` | interruttore | A | AV2 | — | muto, silenzio, volume zero |
 | R15 | Riproduzione | Riprendi quando si collega: un interruttore per dispositivo Bluetooth (Android) | `resumeDevices` | interruttore (per dispositivo) | E | Riproduzione | Riparti quando collego le cuffie | cuffie, auto, bluetooth, riprendere |
 | R16 | Riproduzione | Riprendi da solo (Android) | resumeAuto (ipotesi sulla chiave) | interruttore | E | Riproduzione | — | automatico, bluetooth, conferma |
+| R17 | Riproduzione | Ferma la musica quando chiudo l'app (Android, nuova) | `stopOnTaskRemoved` | interruttore | E | Riproduzione | — | recenti, chiudere, sottofondo, spegnere |
 | L1 | Libreria | Avviso «Senza il permesso di leggere l'audio…» + Concedi (se manca) | permesso audio | azione | E | Libreria | — | permessi, accesso, non vedo la musica |
 | L2 | Libreria | Cartelle scansionate, ognuna con Rimuovi | `folders` (DB) | azione | E | Libreria | — | cartella musica, percorso, togliere cartella |
 | L3 | Libreria | Aggiungi cartella | azione | azione | E | Libreria | — | nuova cartella, scheda sd |
@@ -122,7 +123,7 @@ Ogni pagina mostra **solo le voci essenziali**; in fondo una riga «Altre opzion
 
 **Indice** (gruppi: Aspetto e suono · Musica · Dispositivi · Dati e informazioni)
 1. **Aspetto**: A1 Tema, A5 Colore d'accento, A8 Dimensione testo, A10 Animazioni ridotte, A12 Lingua → «Altre opzioni» = AV1.
-2. **Riproduzione**: R1 Equalizzatore, R2 Tra un brano e l'altro, R3 Durata dissolvenza, R13 Stesso volume, R10 Karaoke (Android), R15 e R16 Riparti con le cuffie (Android), I1 Chiudendo la finestra (PC) → AV2.
+2. **Riproduzione**: R1 Equalizzatore, R2 Tra un brano e l'altro, R3 Durata dissolvenza, R13 Stesso volume, R10 Karaoke (Android), R15 e R16 Riparti con le cuffie (Android), R17 Ferma la musica quando chiudo l'app (Android), I1 Chiudendo la finestra (PC) → AV2.
 3. **Libreria** (ex «Libreria e memoria»: dal 20/12 Memoria ha la sua scheda): L1 permesso, L2 Cartelle, L3 Aggiungi, L4 Cerca nuovi brani, L5 Dove tieni la musica (full), L6 Spazio streaming, L12 Qualità streaming, L13 Libera spazio, L14 Controllo libreria → AV3 (Gestione file) e AV4 (Offline).
 4. **Online e download**: O1, O3, O4, O2, O13, O14 (Qualità download, da unire con O17) → AV6, AV7, AV8 (full).
 5. **Daylist** (pagina propria, già prevista in `SettingsPage.daylist`): O20; O21 e O22 dentro «Altre opzioni».

@@ -53,6 +53,12 @@ Regole: file ≤ 600 righe e `build` ≤ 150 (le pagine si dividono per pagina);
   - Comando mirato: `flutter test test/ui/app_shell_test.dart test/ui/shell_tabs_test.dart test/ui/shell_keys_test.dart test/ui/home_screen_test.dart test/ui/library_screen_test.dart test/ui/memory_screen_test.dart test/ui/memory_layout_test.dart test/ui/settings_index_test.dart test/ui/activity_log_screen_test.dart` + `flutter analyze`
   - Fatto quando: quattro schede Home, Cerca, Libreria, Impostazioni; Memoria si apre dall'indice e mostra i dati al primo tocco; Registro non compare nelle testate di Home e Libreria e si apre dall'indice; `grep -rn "NavTab.memory" lib test` vuoto; in Controllo libreria il pulsante si chiama «Secondo parere» in tutte le 6 lingue e nessun testo dice «Registro» lì.
 
+- [ ] 256.9 «Ferma la musica quando chiudo l'app» (Android, richiesta dell'utente del 20/12)
+  - File: `pref_keys.dart`, `app_settings.dart` e il codec della riproduzione, `settings_sync.dart` (come `pauseOnZeroVolume`), `codecore_audio_handler.dart` (600 righe: prima si divide, regola 8 di `CODING_STANDARDS.md`), registro delle voci (R17), ARB in 6 lingue, test.
+  - Passi: 1) chiave nuova `stopOnTaskRemoved`, spenta di serie, assente nelle preferenze e nei backup vecchi = spenta; 2) il gestore audio ridefinisce `onTaskRemoved` (oggi vuoto in `audio_service`): acceso = `stop()`, che salva la posizione; spento = nessun effetto; 3) in Jam `stop()` mette solo in pausa; `ReceiveService` e `ImportService` non cambiano; 4) voce in Riproduzione dopo R16, solo Android. Non è nel mockup `impostazioni.html`: aggiunta voluta dall'utente, con lo stesso stile delle altre righe.
+  - Comando mirato: i test nuovi più `flutter test test/data/settings_prefs_fixture_test.dart test/ui/settings_index_test.dart`
+  - Fatto quando: test con interruttore acceso, spento e in Jam; sul Redmi, acceso: tolta l'app dai recenti la musica si ferma, la notifica sparisce e alla riapertura si riprende dal punto giusto; spento: la musica continua.
+
 ## Criteri di fine fase
 `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart`; `flutter gen-l10n && flutter test test/l10n test/ui/no_hardcoded_strings_test.dart`; `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart test/ui/theme_contrast_test.dart test/ui/text_scale_2x_test.dart`; `flutter test test/data test/services/backup test/services/online/ytdlp` (preferenze, sync, backup, argomenti); `flutter test test/data/migration_chain_test.dart` (schema 31); CI verde.
 
