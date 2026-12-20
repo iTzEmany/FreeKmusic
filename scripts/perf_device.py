@@ -74,23 +74,26 @@ class Device:
     def now_ms(self):
         return int(self.sh('date +%s%3N').strip())
 
-    def nodes(self):
+    def ui_xml(self):
         for _ in range(5):
             self.sh('rm -f /sdcard/cc_perf_ui.xml', check=False)
             self.sh('uiautomator dump /sdcard/cc_perf_ui.xml', check=False)
             raw = self.sh('cat /sdcard/cc_perf_ui.xml', check=False)
             if raw.strip().startswith('<?xml'):
                 self.sh('rm -f /sdcard/cc_perf_ui.xml', check=False)
-                out = []
-                for n in ET.fromstring(raw).iter('node'):
-                    label = (n.get('content-desc') or n.get('text') or '').strip()
-                    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds', ''))
-                    if m:
-                        x1, y1, x2, y2 = map(int, m.groups())
-                        out.append((label, n.get('class', ''), (x1 + x2) // 2, (y1 + y2) // 2))
-                return out
+                return raw
             time.sleep(0.8)
         raise RuntimeError('uiautomator dump failed')
+
+    def nodes(self):
+        out = []
+        for n in ET.fromstring(self.ui_xml()).iter('node'):
+            label = (n.get('content-desc') or n.get('text') or '').strip()
+            m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds', ''))
+            if m:
+                x1, y1, x2, y2 = map(int, m.groups())
+                out.append((label, n.get('class', ''), (x1 + x2) // 2, (y1 + y2) // 2))
+        return out
 
     def tap(self, pattern, cls=None, last=False):
         rx = re.compile(pattern)

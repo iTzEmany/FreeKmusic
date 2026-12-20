@@ -25,6 +25,7 @@ import statistics
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from perf_device import Device, build, PKG, ROOT, REMOTE, ACTIVITY, wait_for
@@ -284,6 +285,12 @@ def measure(dev, name, scale, wake, sleep=time.sleep, setup=None):
     return run
 
 
+def switch_is_off(xml, label):
+    """True only when the switch called [label] is in the uiautomator dump and not checked."""
+    return any((n.get('content-desc') or n.get('text') or '').startswith(label) and n.get('checked') == 'false'
+               for n in ET.fromstring(xml).iter('node') if 'Switch' in n.get('class', ''))
+
+
 # ---------- report ----------
 
 def med(vals):
@@ -364,6 +371,9 @@ def write_outputs(data, outdir):
 
 def selftest():
     stat = '1234 (com.freekmusic (x)) S 1 2 3 4 5 6 7 8 9 10 111 22 0 0 20 0 30 0 1 2'
+    sw = '<h><node class="android.widget.Switch" content-desc="Crediti e dettagli&#10;x" checked="%s"/></h>'
+    assert switch_is_off(sw % 'false', 'Crediti e dettagli') and not switch_is_off(sw % 'true', 'Crediti e dettagli')
+    assert not switch_is_off('<h/>', 'Crediti e dettagli')
     assert parse_stat(stat) == ('com.freekmusic (x)', 133), parse_stat(stat)
     tasks = parse_task_stats(stat + '\n77 (raster) S 1 2 3 4 5 6 7 8 9 10 5 5 0 0\n')
     assert tasks[77] == ('raster', 10) and len(tasks) == 2
@@ -463,6 +473,8 @@ def main():
     ap.add_argument('--no-push', action='store_true', help='keep the perf app data (library already scanned)')
     ap.add_argument('--scenarios', default='S1,S2,S3')
     ap.add_argument('--scale', type=float, default=1.0, help='1 = protocol minutes, 0.1 for a short try')
+    ap.add_argument('--no-enrich', action='store_true',
+                    help='turn background enrichment and credits off in the app at every start: its network retries make S2 noisy')
     ap.add_argument('--selftest', action='store_true')
     args = ap.parse_args()
     if args.selftest:
@@ -498,9 +510,26 @@ def main():
         dev.sh(f'input tap {x // 2} {y}')
         time.sleep(1.5)
 
+    def enrich_off():
+        """The perf build turns both switches on at every start: they go off after it, in the app's own settings."""
+        dev.tap(r'^Impostazioni$')
+        dev.tap(r'^Online e download')
+        for label in ('Arricchimento automatico', 'Crediti e dettagli'):
+            dev.tap(rf'^{label}', cls='Switch')
+            if not switch_is_off(dev.ui_xml(), label):
+                raise RuntimeError(f'«{label}» is still on')
+            dev.sh('input swipe 540 1500 540 700 600')  # the next switch comes out from behind the dock
+            time.sleep(1)
+        dev.sh('input keyevent KEYCODE_BACK')
+        time.sleep(1)
+        dev.sh('input keyevent KEYCODE_BACK')
+        time.sleep(1)
+
     def setup(name):
         """Starts playback from the library, then shapes the state the scenario needs."""
         _, _, _, paused, _, light = SCENARIOS[name]
+        if args.no_enrich:
+            enrich_off()
         dev.tap(r'^Libreria$', cls='Button', last=True)
         dev.tap(r'^Tutto$')
         dev.top()
@@ -534,7 +563,7 @@ def main():
         dev.sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS', check=False)
         with open(apk, 'rb') as f:
             sha = hashlib.file_digest(f, 'sha256').hexdigest()[:16]
-        data['env'] = {'model': dev.sh('getprop ro.product.model').strip(), 'apk': sha,
+        data['env'] = {'enrichment': 'off' if args.no_enrich else 'on', 'model': dev.sh('getprop ro.product.model').strip(), 'apk': sha,
                        'android': dev.sh('getprop ro.build.version.incremental').strip()}
         dev.sh('media volume --stream 3 --set 0', check=False)
         dev.sh('settings put global stay_on_while_plugged_in 0')
