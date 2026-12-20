@@ -6,6 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/wait_until.dart';
 
 void main() {
+  // Flipped by F-1653 (fase 247): 30 s with the screen off.
+  test('the beacon goes out every 2 s by default and a peer lives 7 s, whatever the screen does', () {
+    final d = LanDiscovery(deviceId: 'd', deviceName: 'D');
+    expect(d.interval, const Duration(seconds: 2));
+    expect(d.peerTtl, const Duration(seconds: 7));
+  });
 
   test('jam name in the beacon reaches Peer.jamName and goes away with it', () async {
     LanDiscovery mk(String id, int port, int to) => LanDiscovery(
