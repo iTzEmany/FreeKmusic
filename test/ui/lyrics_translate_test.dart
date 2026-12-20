@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/translation_cache_providers.dart';
 import 'package:codecore/services/lyrics/translation_cache.dart';
@@ -53,7 +54,7 @@ class _MemCache extends TranslationCache {
   final saved = <String, CachedTranslation>{};
 
   @override
-  Future<CachedTranslation?> get(int trackId, String to, List<String> source) async => saved['$trackId|$to'];
+  Future<CachedTranslation?> get(int trackId, String to, List<String> source, {required bool synced}) async => saved['$trackId|$to'];
 
   @override
   Future<void> put(int trackId, String to, List<String> source, {required bool synced, required List<String> lines}) async =>
@@ -273,6 +274,137 @@ void main() {
     expect(find.text('OLD'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  // Two tracks with lyrics, the first one with a saved translation. The lyrics
+  // page sits on a route so it can be closed; the messenger is the app's.
+  Future<(Harness, List<int>)> twoTracks(WidgetTester tester, _MemCache cache) async {
+    tester.view.physicalSize = const Size(500, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 2);
+    late List<int> ids;
+    await tester.runAsync(() async {
+      await (h.db.update(h.db.tracks)).write(const TracksCompanion(lyricsPlain: Value('Hello')));
+      ids = [for (final r in await h.db.select(h.db.tracks).get()) r.id];
+      await h.handler.playQueue([for (final i in ids) QueueId(i)], 0);
+      await cache.put(ids.first, 'it', ['Hello'], synced: false, lines: ['OLD']);
+    });
+    await h.pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (c) => TextButton(
+            onPressed: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => const LyricsScreen())),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+      extraOverrides: [
+        lyricsTranslatorProvider.overrideWithValue(FakeTranslator()),
+        translationCacheProvider.overrideWithValue(cache),
+      ],
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    return (h, ids);
+  }
+
+  Future<void> tapTranslate(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.g_translate_rounded));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('the saved message goes away when the track changes', (tester) async {
+    final (h, _) = await twoTracks(tester, _MemCache());
+    await tapTranslate(tester);
+    expect(find.text('Traduzione salvata'), findsOneWidget);
+    expect(find.text('Song 0'), findsOneWidget);
+    await tester.runAsync(h.handler.skipToNext);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300)); // the hide animation starts one frame late
+    expect(find.text('Song 1'), findsOneWidget);
+    expect(find.text('Traduzione salvata'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the saved message goes away when the lyrics page closes', (tester) async {
+    final (h, _) = await twoTracks(tester, _MemCache());
+    await tapTranslate(tester);
+    expect(find.text('Traduzione salvata'), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    // The route leaves, then the hide animation runs: each starts one frame late.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    expect(find.text('Traduzione salvata'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a message of something else is not removed when the page closes', (tester) async {
+    final (h, _) = await twoTracks(tester, _MemCache());
+    await tapTranslate(tester);
+    ScaffoldMessenger.of(tester.element(find.byType(LyricsScreen)))
+      ..clearSnackBars()
+      ..showSnackBar(const SnackBar(content: Text('other'), duration: Duration(hours: 1)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    // The route leaves, then the hide animation runs: each starts one frame late.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    expect(find.text('other'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a second tap while the saved translation is looked up does nothing: one dialog', (tester) async {
+    final cache = _GateCache()..gate = Completer<void>();
+    final (h, _) = await twoTracks(tester, cache);
+    await tester.tap(find.byIcon(Icons.g_translate_rounded));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.byIcon(Icons.g_translate_rounded));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(cache.gets, 1);
+    cache.gate!.complete();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AlertDialog), findsNothing, reason: 'the saved one showed instead');
+    expect(find.text('Traduzione salvata'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a track change while the saved one loads changes nothing on screen', (tester) async {
+    final cache = _GateCache()..gate = Completer<void>();
+    final (h, _) = await twoTracks(tester, cache);
+    await tester.tap(find.byIcon(Icons.g_translate_rounded));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.runAsync(h.handler.skipToNext);
+    await tester.pump(const Duration(milliseconds: 300));
+    cache.gate!.complete();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Traduzione salvata'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('OLD'), findsNothing);
+    await h.dispose(tester);
+  });
+}
+
+/// A saved entry per track; [get] waits for [gate] when there is one.
+class _GateCache extends _MemCache {
+  Completer<void>? gate;
+  int gets = 0;
+
+  @override
+  Future<CachedTranslation?> get(int trackId, String to, List<String> source, {required bool synced}) async {
+    gets++;
+    await gate?.future;
+    return saved['$trackId|$to'];
+  }
+
 }
 
 class _FailingTranslator extends FakeTranslator {

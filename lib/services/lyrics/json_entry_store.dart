@@ -58,7 +58,8 @@ class JsonEntryStore<E> {
         out = parse(await _decode(raw));
       }
     } on Object catch (e, st) {
-      AppLog.w('$label cache unreadable, starting empty', e, st);
+      // Type only: a FormatException prints a piece of the file (lyrics).
+      AppLog.w('$label cache unreadable (${e.runtimeType}), starting empty', null, st);
       out = {};
     }
     try {
@@ -95,8 +96,12 @@ class JsonEntryStore<E> {
     await flush();
   }
 
-  Future<void> remove(String key) async {
-    if ((await load()).remove(key) != null) await flush();
+  /// Drops [key]; with [only], just when the entry is still that very object
+  /// (a newer put for the key is kept).
+  Future<void> remove(String key, {E? only}) async {
+    final m = await load();
+    if (only != null && !identical(m[key], only)) return;
+    if (m.remove(key) != null) await flush();
   }
 
   Future<void> flush() {

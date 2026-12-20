@@ -45,7 +45,7 @@ void main() {
   Future<void> translate(int id) => c.read(lyricsTranslationProvider.notifier).translate(trackId: id, synced: false, lines: ['ciao'], from: 'it', to: 'en');
 
   Future<bool> showSaved(int id, {List<String> lines = const ['ciao']}) =>
-      c.read(lyricsTranslationProvider.notifier).showSaved(trackId: id, lines: lines, to: 'en');
+      c.read(lyricsTranslationProvider.notifier).showSaved(trackId: id, lines: lines, synced: false, to: 'en');
 
   test('one translation is shown at a time, for the last track translated', () async {
     expect(c.read(lyricsTranslationProvider), isNull);
@@ -107,9 +107,47 @@ void main() {
     final pending = n.translate(trackId: 7, synced: false, lines: ['ciao'], from: 'it', to: 'en');
     late.complete(['HELLO']);
     await pending;
-    expect(await TranslationCache(file: () async => file).get(7, 'en', ['ciao']), isNotNull);
-    expect(await TranslationCache(file: () async => file).get(8, 'en', ['ciao']), isNull);
+    expect(await n.showSaved(trackId: 7, lines: ['ciao'], synced: false, to: 'en'), isTrue);
+    expect(await TranslationCache(file: () async => file).get(7, 'en', ['ciao'], synced: false), isNotNull);
+    expect(await TranslationCache(file: () async => file).get(8, 'en', ['ciao'], synced: false), isNull);
   });
+
+  test('a translation done is a success even when the save hangs and the notifier is disposed', () async {
+    final late = Completer<List<String>>();
+    final hang = _HangingCache();
+    final c2 = ProviderContainer(overrides: [
+      lyricsTranslatorProvider.overrideWithValue(_Slow(late.future)),
+      translationCacheProvider.overrideWithValue(hang),
+    ]);
+    final n = c2.read(lyricsTranslationProvider.notifier);
+    final pending = n.translate(trackId: 1, synced: false, lines: ['ciao'], from: 'it', to: 'en');
+    c2.dispose();
+    late.complete(['HELLO']);
+    expect(await pending, isTrue);
+    hang.release.complete();
+  });
+
+  test('showSaved does nothing when the track is no longer wanted', () async {
+    await translate(1);
+    c.read(lyricsTranslationProvider.notifier).clear();
+    final shown = await c.read(lyricsTranslationProvider.notifier).showSaved(
+      trackId: 1,
+      lines: ['ciao'],
+      synced: false,
+      to: 'en',
+      stillWanted: () => false,
+    );
+    expect(shown, isFalse);
+    expect(c.read(lyricsTranslationProvider), isNull);
+  });
+}
+
+class _HangingCache extends TranslationCache {
+  _HangingCache() : super(file: () async => throw StateError('memory only'));
+  final release = Completer<void>();
+  @override
+  Future<void> put(int trackId, String to, List<String> source, {required bool synced, required List<String> lines}) =>
+      release.future;
 }
 
 class _Slow extends _Translator {

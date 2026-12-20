@@ -31,30 +31,30 @@ void main() {
   test('a saved translation is read back by a new instance; the tmp file is gone', () async {
     await save(open(), 1);
     expect(File('${file.path}.tmp').existsSync(), isFalse);
-    final got = await open().get(1, 'en', src);
+    final got = await open().get(1, 'en', src, synced: true);
     expect(got!.lines, ['CIAO', 'MONDO']);
     expect(got.synced, isTrue);
-    expect(await open().get(1, 'de', src), isNull, reason: 'other target language');
-    expect(await open().get(2, 'en', src), isNull);
+    expect(await open().get(1, 'de', src, synced: true), isNull, reason: 'other target language');
+    expect(await open().get(2, 'en', src, synced: true), isNull);
   });
 
   test('a changed source text drops the entry, also on disk', () async {
     await save(open(), 1);
     final c = open();
-    expect(await c.get(1, 'en', ['ciao', 'mondo!']), isNull);
-    expect(await c.get(1, 'en', src), isNull);
-    expect(await open().get(1, 'en', src), isNull);
+    expect(await c.get(1, 'en', ['ciao', 'mondo!'], synced: true), isNull);
+    expect(await c.get(1, 'en', src, synced: true), isNull);
+    expect(await open().get(1, 'en', src, synced: true), isNull);
   });
 
   test('missing, corrupt, other-version or wrong-shape file is an empty cache', () async {
-    expect(await open().get(1, 'en', src), isNull);
+    expect(await open().get(1, 'en', src, synced: true), isNull);
     for (final raw in ['{not json', '[]', '{"v":99,"e":{"1|en":{"l":["x"],"s":true,"h":"h","at":1}}}', '{"v":1,"e":{"1|en":{"l":[1]}}}']) {
       file.parent.createSync(recursive: true);
       file.writeAsStringSync(raw);
       final c = open();
-      expect(await c.get(1, 'en', src), isNull, reason: raw);
+      expect(await c.get(1, 'en', src, synced: true), isNull, reason: raw);
       await save(c, 1); // and it still works afterwards
-      expect(await open().get(1, 'en', src), isNotNull);
+      expect(await open().get(1, 'en', src, synced: true), isNotNull);
     }
   });
 
@@ -63,11 +63,11 @@ void main() {
     await save(c, 1);
     await save(c, 2);
     live = {};
-    expect(await open().get(1, 'en', src), isNotNull);
+    expect(await open().get(1, 'en', src, synced: true), isNotNull);
     live = {2};
     final pruned = open();
-    expect(await pruned.get(1, 'en', src), isNull);
-    expect(await pruned.get(2, 'en', src), isNotNull);
+    expect(await pruned.get(1, 'en', src, synced: true), isNull);
+    expect(await pruned.get(2, 'en', src, synced: true), isNotNull);
     expect((jsonDecode(file.readAsStringSync()) as Map)['e'], hasLength(1));
   });
 
@@ -93,7 +93,16 @@ void main() {
     await Future.wait([for (var i = 1; i <= 5; i++) save(c, i)]);
     final again = open();
     for (var i = 1; i <= 5; i++) {
-      expect(await again.get(i, 'en', src), isNotNull);
+      expect(await again.get(i, 'en', src, synced: true), isNotNull);
     }
+  });
+
+  test('synced is part of the match: lines for timed text are not shown for plain text', () async {
+    await save(open(), 1); // synced: true
+    final c = open();
+    expect(await c.get(1, 'en', src, synced: false), isNull);
+    await c.put(1, 'en', src, synced: false, lines: ['x', 'y']);
+    expect((await open().get(1, 'en', src, synced: false))!.lines, ['x', 'y']);
+    expect(await open().get(1, 'en', src, synced: true), isNull);
   });
 }

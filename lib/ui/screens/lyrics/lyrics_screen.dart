@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,16 +106,74 @@ class LyricsScreen extends ConsumerWidget {
 }
 
 /// «Traduci» (Android only): opens the flow, or removes an active translation.
-class _TranslateButton extends ConsumerWidget {
+class _TranslateButton extends ConsumerStatefulWidget {
   const _TranslateButton({required this.track});
 
   final Track track;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TranslateButton> createState() => _TranslateButtonState();
+}
+
+class _TranslateButtonState extends ConsumerState<_TranslateButton> {
+  bool _busy = false;
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _msg;
+  ScaffoldMessengerState? _messenger;
+
+  Future<void> _run({bool skipSaved = false}) async {
+    if (_busy) return;
+    _busy = true;
+    final id = widget.track.id;
+    try {
+      await runTranslateFlow(
+        context,
+        ref,
+        widget.track,
+        skipSaved: skipSaved,
+        isCurrent: () => mounted && widget.track.id == id,
+        onSavedMessage: (c) {
+          _msg = c;
+          _messenger = ScaffoldMessenger.maybeOf(context);
+          c.closed.then((_) {
+            if (identical(_msg, c)) _msg = null;
+          });
+        },
+        again: () => _run(skipSaved: true),
+      );
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// Removes our own «saved» message, never another one. After the frame: the
+  /// messenger cannot rebuild while this widget is being rebuilt or removed.
+  void _closeMsg() {
+    final c = _msg;
+    if (c == null) return;
+    scheduleMicrotask(() {
+      if (!identical(_msg, c) || _messenger?.mounted != true) return; // closed, replaced or gone
+      _msg = null;
+      c.close();
+    });
+  }
+
+  @override
+  void didUpdateWidget(_TranslateButton old) {
+    super.didUpdateWidget(old);
+    if (old.track.id != widget.track.id) _closeMsg();
+  }
+
+  @override
+  void dispose() {
+    _closeMsg();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final active = ref.watch(
-      lyricsTranslationProvider.select((t) => t?.trackId == track.id),
+      lyricsTranslationProvider.select((t) => t?.trackId == widget.track.id),
     );
     return IconButton(
       tooltip: active ? l.translateRemove : l.translateLyrics,
@@ -123,7 +183,7 @@ class _TranslateButton extends ConsumerWidget {
       ),
       onPressed: () => active
           ? ref.read(lyricsTranslationProvider.notifier).clear()
-          : runTranslateFlow(context, ref, track),
+          : _run(),
     );
   }
 }

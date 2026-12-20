@@ -91,18 +91,19 @@ class TranslationCache {
   };
 
   /// The saved translation of [trackId] into [to], when it was made from
-  /// exactly [source]; an entry made from another text is dropped.
+  /// exactly [source] in the same [synced] form; an entry made from another text is dropped.
   Future<CachedTranslation?> get(
     int trackId,
     String to,
-    List<String> source,
-  ) async {
+    List<String> source, {
+    required bool synced,
+  }) async {
     final key = _key(trackId, to);
     final e = (await _store.load())[key];
     if (e == null) return null;
     final hash = await _hash(source);
-    if (e.hash != hash || e.lines.length != source.length) {
-      await _store.remove(key);
+    if (e.hash != hash || e.lines.length != source.length || e.synced != synced) {
+      await _store.remove(key, only: e);
       return null;
     }
     return CachedTranslation(synced: e.synced, lines: e.lines);

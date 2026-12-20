@@ -30,13 +30,20 @@ String _lastSource = 'en';
 
 /// Pick the lyrics language, download the missing models (asking first) and
 /// translate. Needs a translator: callers check the provider is not null.
+/// [isCurrent] says the page still shows [track] (checked after every wait: a
+/// changed track or a closed page ends the flow quietly); [onSavedMessage]
+/// gets the controller of the «saved» message so the page can remove it;
+/// [again] runs the flow again without the saved one (the message action).
 Future<void> runTranslateFlow(
   BuildContext context,
   WidgetRef ref,
   Track track, {
+  required bool Function() isCurrent,
+  required void Function(ScaffoldFeatureController<SnackBar, SnackBarClosedReason>) onSavedMessage,
+  required VoidCallback again,
   bool skipSaved = false,
 }) async {
-  if (!context.mounted) return;
+  if (!context.mounted || !isCurrent()) return;
   final translator = ref.read(lyricsTranslatorProvider);
   final data = lyricsLinesOf(track);
   if (translator == null || data == null) return;
@@ -48,24 +55,34 @@ Future<void> runTranslateFlow(
   if (!skipSaved &&
       await ref
           .read(lyricsTranslationProvider.notifier)
-          .showSaved(trackId: track.id, lines: data.lines, to: target)) {
-    showMsgOn(
-      messenger,
-      l.translateSaved,
-      action: SnackBarAction(
-        label: l.translateAgain,
-        onPressed: () => runTranslateFlow(context, ref, track, skipSaved: true),
+          .showSaved(
+            trackId: track.id,
+            lines: data.lines,
+            synced: data.synced,
+            to: target,
+            stillWanted: () => context.mounted && isCurrent(),
+          )) {
+    onSavedMessage(
+      showSnackOn(
+        messenger,
+        l.translateSaved,
+        action: SnackBarAction(
+          label: l.translateAgain,
+          onPressed: () {
+            if (context.mounted && isCurrent()) again();
+          },
+        ),
+        persist: true,
       ),
-      persist: true,
     );
     return;
   }
-  if (!context.mounted) return;
+  if (!context.mounted || !isCurrent()) return;
   final from = await showDialog<String>(
     context: context,
     builder: (_) => _SourceDialog(initial: _lastSource, target: target),
   );
-  if (from == null || !context.mounted) return;
+  if (from == null || !context.mounted || !isCurrent()) return;
   _lastSource = from;
   if (from == target) {
     showMsgOn(messenger, l.translateSameLanguage);
