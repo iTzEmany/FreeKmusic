@@ -236,4 +236,4 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Primo import di `drift` in `lib/ui`: `track_edit_dialog.dart` (~149).
 
 ## Dal giro-natale (19/12)
-- **Libreria da rifare del tutto** (visione nuova dell'utente, da raccogliere): i reperti F-1598..F-1601 su «Tutto», ultima scheda e ricerca sono in [`refactor/giro-natale/analisi.md`](refactor/giro-natale/analisi.md); `mockups/giro-natale/libreria-memoria.html` parte a è solo una proposta superata.
+- **Libreria, Cerca, Cronologia e Registro da rifare**: richiesta scritta in [`refactor/libreria-e-ricerca/richiesta.md`](refactor/libreria-e-ricerca/richiesta.md), da pianificare con `/refactor`; riprende F-1598..F-1601 di [`refactor/giro-natale/analisi.md`](refactor/giro-natale/analisi.md).

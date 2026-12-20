@@ -129,6 +129,10 @@ mark{background:none;color:var(--acs);font-weight:800;text-decoration:underline;
 .B .pv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .B .pv span{background:var(--s3);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;color:var(--tx)}
 
+.B .tabs{height:64px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--s1);border-top:1px solid var(--line)}
+.B .tabs span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--mu)}
+.B .tabs .on{color:var(--acs);font-weight:700}
+
 /* split (desktop) */
 .split{flex:1;display:grid;grid-template-columns:372px 1fr;min-height:0}
 .split>.l{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
@@ -155,6 +159,11 @@ mark{background:none;color:var(--acs);font-weight:800;text-decoration:underline;
 <script>
 /* ---------- icons ---------- */
 const P={
+ home:"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
+ libr:"M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5a2.5 2.5 0 11-2.5-2.5c.57 0 1.08.19 1.5.51V5h4v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z",
+ gear:"M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7 7 0 00-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84a.47.47 0 00-.47.41l-.36 2.54a7.4 7.4 0 00-1.62.94l-2.39-.96a.48.48 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58a6.6 6.6 0 000 1.88l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7 7 0 001.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 00-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 110-7.2 3.6 3.6 0 010 7.2z",
+ disk:"M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z",
+ list:"M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z",
  search:"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
  chev:"M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
  back:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
@@ -173,9 +182,9 @@ const ic=(k,c="ic")=>`<svg class="${c} i" viewBox="0 0 24 24" aria-hidden="true"
 /* ---------- data: the real entries (docs/refactor/giro-natale/impostazioni.md) ---------- */
 const PAGES=[
  {k:'asp',n:'Aspetto',i:'pal',g:0},{k:'rip',n:'Riproduzione',i:'vol',g:0},
- {k:'lib',n:'Libreria e memoria',i:'folder',g:1},{k:'onl',n:'Online e download',i:'dl',g:1},{k:'day',n:'Daylist',i:'clock',g:1},
+ {k:'lib',n:'Libreria',i:'folder',g:1},{k:'mem',n:'Memoria',i:'disk',g:1},{k:'onl',n:'Online e download',i:'dl',g:1},{k:'day',n:'Daylist',i:'clock',g:1},
  {k:'rete',n:'Rete e dispositivi',i:'wifi',g:2},{k:'bak',n:'Backup',i:'bak',g:2},
- {k:'inf',n:'Informazioni e aiuto',i:'info',g:3},{k:'sco',n:'Scorciatoie',i:'kb',g:3,pc:1}];
+ {k:'inf',n:'Informazioni e aiuto',i:'info',g:3},{k:'reg',n:'Registro',i:'list',g:3},{k:'sco',n:'Scorciatoie',i:'kb',g:3,pc:1}];
 const GROUPS=['Aspetto e suono','Musica','Dispositivi','Dati e informazioni'];
 const AV={av1:['asp','Aspetto: altre opzioni'],av2:['rip','Riproduzione: altre opzioni'],av3:['lib','Gestione file e importazione'],av4:['lib','Offline'],
  av5:['rete','Dati mobili: eccezioni'],av6:['onl','Dati dei brani online'],av7:['onl','Nuove uscite e podcast'],av8:['onl','Download da YouTube'],av9:['rete','Collegamenti avanzati'],avd:['day','Daylist: altre opzioni']};
@@ -212,7 +221,7 @@ e('R11','rip','Cronologia','Ricorda cosa ascolto','s',true,'Serve a cronologia e
 e('R12','rip','Cronologia','Dopo un\'azione mostra «Annulla»','s',true,'','undo avviso rimettere a posto','','av2');
 e('R14','rip','Volume','Metti in pausa a volume zero','s',false,'','muto silenzio volume zero','','av2');
 e('I5','rip','Volume','Rimetti velocità, ritardo e karaoke come all\'inizio','a','Ripristina','','reset velocità ritardo reimposta','','av2');
-// Libreria e memoria
+// Libreria
 e('L1','lib','Cartelle','Permesso di leggere l\'audio','a','Concedi','Serve per vedere la musica del telefono','permessi accesso non vedo la musica','Android');
 e('L2','lib','Cartelle','Cartelle scansionate','n','3 cartelle','','cartella musica percorso togliere cartella');
 e('L3','lib','Cartelle','Aggiungi cartella','a','Aggiungi','','nuova cartella scheda sd');
@@ -293,7 +302,7 @@ e('I12','inf','Aiuto','Salva il registro degli errori','a','Salva','','log error
 e('I13','inf','Aiuto','Segnala un problema','n','','','bug errore contattare');
 e('S1','sco','Tastiera','Elenco delle scorciatoie da tastiera','i','solo lettura','Spazio: play e pausa · Ctrl+F: cerca · Ctrl+Frecce: brano successivo','tasti comandi tastiera pc computer','PC');
 E.forEach((x,i)=>x.o=i);
-const SUM={asp:()=>'Scuro · Viola · Testo normale',rip:()=>'Dissolvenza · Stesso volume',lib:()=>'3 cartelle · 4.218 brani',onl:()=>'Download: originale · Italia',day:()=>'8 fasce attive',
+const SUM={asp:()=>'Scuro · Viola · Testo normale',rip:()=>'Dissolvenza · Stesso volume',lib:()=>'3 cartelle · 4.218 brani',mem:()=>'23,4 GB di musica',reg:()=>'Ultima voce: oggi, 9:12',onl:()=>'Download: originale · Italia',day:()=>'8 fasce attive',
  rete:()=>ST.N1?'Dati mobili accesi · 3 dispositivi':'Solo Wi-Fi · 3 dispositivi',bak:()=>'Ultimo backup: ieri',inf:()=>'Versione 1.9.2',sco:()=>'Tasti rapidi (solo computer)'};
 const DL=[['Originale','Tieni il file com\'è su YouTube Music, senza convertirlo. Qualità migliore, file più grandi.'],
  ['M4A','Converte in M4A. Buona qualità, file medi, si apre quasi ovunque.'],
@@ -366,6 +375,8 @@ function mount(root,o){
    if(dir==='a')h+=`<section class="sec nolead" data-sec="${i}">${sh}${s.r.map(x=>row(x)).join('')}</section>`;
    else h+=`<section class="sec" data-sec="${i}">${sh}<div class="card">${s.r.map(x=>row(x)).join('')}</div></section>`;
   });
+  if(p==='mem')h+=`<div class="cnt" style="padding:16px">Apre la schermata Memoria (mockup libreria-memoria.html, parte c), con la freccia per tornare qui.</div>`;
+  if(p==='reg')h+=`<div class="cnt" style="padding:16px">Apre la schermata Registro. Il suo nuovo aspetto è nel refactor della Libreria.</div>`;
   if(p==='sco')h+=`<div class="cnt" style="padding:16px">Disponibile solo su computer. Le scorciatoie non si possono cambiare.</div>`;
   if(!av){const a=advOf(p);if(a.length){
     const all=E.filter(x=>x.p===p&&x.av);const names=all.slice(0,3).map(x=>x.l);
@@ -413,6 +424,7 @@ function mount(root,o){
   const by={};r.forEach(a=>(by[a.x.p]=by[a.x.p]||[]).push(a));
   return cnt+PAGES.filter(p=>by[p.k]).map(p=>`<div class="gp">${ic(p.i)}${p.n}</div><div class="card">${by[p.k].map(item).join('')}</div>`).join('');
  }
+ function tabs(){return `<div class="tabs" aria-label="Barra in basso">${[['home','Home'],['search','Cerca'],['libr','Libreria'],['gear','Impostazioni']].map(([i,n],k)=>`<span ${k===3?'class="on" aria-current="page"':''}>${ic(i)}${n}</span>`).join('')}</div>`;}
  function searchBox(){return `<div class="sf" role="search">${ic('search')}<input type="search" value="${esc(S.q)}" placeholder="Cerca nelle impostazioni" aria-label="Cerca nelle impostazioni" autocomplete="off" enterkeyhint="search">${S.q?`<button class="x" data-clear aria-label="Cancella">${ic('close')}</button>`:''}</div>`;}
  function indexBody(sel){return S.q.trim()?`<div class="res">${resultsHtml(S.q)}</div>`:indexList(sel);}
  function draw(keepFocus){
@@ -421,7 +433,7 @@ function mount(root,o){
   let h=sb;
   const left=()=>appbar('Impostazioni',false)+searchBox()+`<div class="sc ibody">${indexBody(sel)}</div>`;
   if(split){h+=`<div class="split"><div class="l">${left()}</div><div class="r"><div class="in">${pageView(sel,!S.adv&&!S.choice)}</div></div></div>`;}
-  else h+=S.p?pageView(S.p,false):left();
+  else h+=(S.p?pageView(S.p,false):left())+(dir==='b'?tabs():'');
   h+=sheetHtml();
   root.className=root.className.replace(/\b(A|B)\b/g,'').trim()+' '+dir.toUpperCase();
   root.innerHTML=h;
@@ -473,12 +485,12 @@ function build(dir){
  sec.innerHTML=`<h2>${A?'A · Un elenco, come le impostazioni di sistema':'B · Schede e pannelli, con la pagina divisa in sezioni'}</h2>
  <p class="lead">${A?
  '<strong>Indice:</strong> elenco unico in 4 gruppi, una riga per pagina con il riepilogo di come è impostata. <strong>Pagina:</strong> righe piatte divise da una linea, titoli di sezione in viola chiaro. <strong>Altre opzioni:</strong> una riga in fondo, con il numero di voci. <strong>Scelta unica:</strong> pagina intera.'
- :'<strong>Indice:</strong> 9 schede a griglia (2 colonne), ognuna col suo riepilogo, senza gruppi. <strong>Pagina:</strong> sezioni in pannelli, con una riga di sezioni in cima per saltare. <strong>Altre opzioni:</strong> un riquadro tratteggiato che mostra già cosa c\'è dentro. <strong>Scelta unica:</strong> foglio dal basso, la pagina resta dietro. Il risultato della ricerca è raggruppato per pagina.'}
+ :'<strong>Indice:</strong> 11 schede a griglia (2 colonne), 10 su telefono; Memoria e Registro aprono la loro schermata, ognuna col suo riepilogo, senza gruppi. <strong>Pagina:</strong> sezioni in pannelli, con una riga di sezioni in cima per saltare. <strong>Altre opzioni:</strong> un riquadro tratteggiato che mostra già cosa c\'è dentro. <strong>Scelta unica:</strong> foglio dal basso, la pagina resta dietro. Il risultato della ricerca è raggruppato per pagina.'}
  Le voci solo Android o solo PC compaiono nell'app solo sul dispositivo giusto; qui le mostro tutte per provare la ricerca. Prova la ricerca scrivendo, per esempio, <em>cuffie</em>, <em>pc</em>, <em>caratteri</em>, <em>giga</em>: il tocco su un risultato apre la pagina, scorre alla voce e la illumina.</p><div class="row3" data-ph></div><h2 style="font-size:17px;margin-top:28px">Computer: indice e pagina affiancati</h2><div class="row3" data-dk></div>`;
  const ph=sec.querySelector('[data-ph]'),dk=sec.querySelector('[data-dk]');
  const R=(cls,o,cap)=>frame('phone '+cls+' '+dir.toUpperCase(),{dir,...o},cap);
  ph.append(
-  R('',{},'<b>1 · Indice</b> con il campo di ricerca in cima. Su telefono 8 pagine: «Scorciatoie» esiste solo su computer.'),
+  R('',{},'<b>1 · Indice</b> con il campo di ricerca in cima. Impostazioni è la quarta scheda della barra in basso. Su telefono 10 schede: «Scorciatoie» esiste solo su computer.'),
   R('',{q:'cuffie'},'<b>2 · Ricerca «cuffie»</b>, dal vivo. Ogni risultato dice pagina e sezione; tocca per saltare alla voce.'),
   R('',{q:'televisore'},'<b>3 · Niente trovato</b>: lo dice, e propone tre parole che portano da qualche parte.'),
   R('',{p:'rip'},'<b>4 · Pagina Riproduzione</b>: solo le voci essenziali; in fondo «Altre opzioni».'),
