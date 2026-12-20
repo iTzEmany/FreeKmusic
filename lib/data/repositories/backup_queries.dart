@@ -90,6 +90,7 @@ Future<UserData> collectUserData(
           genres: genresOf[t.id] ?? const [],
           coverSource: t.coverKey == null ? 0 : t.coverSource,
           coverKey: t.coverKey,
+          hasCover: t.hasCover,
           excludeFromStats: t.excludeFromStats,
           excludeFromStatsAt: t.excludeFromStatsAt,
           trim: t.trimUpdatedAt != null || t.trimStartMs != null || t.trimEndMs != null
