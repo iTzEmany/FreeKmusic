@@ -11,12 +11,12 @@ Regola dei test: ogni test crea la sua cartella temporanea e chiude tutto prima 
 Il file di test sta nella cartella del codice che pinna (`test/services/share/`, `test/data/sync/`, `test/ui/`, `test/jam/`, `test/providers/`).
 
 ## Task
-- [ ] 243.1 Link e m3u8 di oggi (F-1524..F-1533)
+- [x] 243.1 Link e m3u8 di oggi (F-1524..F-1533)
   - File: `test/services/online/ytdlp/share_links_characterization_test.dart`, `test/services/share/share_m3u8_characterization_test.dart`, `test/services/share/fk_old_vectors_test.dart`, `test/fixtures/share/fk_old.txt`.
   - Passi: 1) `classifyYoutubeUrl` su 10 URL (watch, music.youtube.com/watch oggi `other`, playlist, browse, youtu.be, host ostile) e `routeSharedText` con solo un link; 2) byte esatti di `shareM3u8Body` per 3 brani (id, riga-ricerca, titolo con virgola e accento) e `readM3u` sul file prodotto (pinna cosa fa con le righe http); 3) con uno script usa-e-getta fuori dal repo (`encodeShareFragment`) genera 4 link veri FK1/FK2 (id, righe-ricerca, unicode) in `fk_old.txt`, mai rigenerati; il test li decodifica con id, titolo e righe attese.
   - Comando mirato: `flutter test test/services/online/ytdlp test/services/share/share_links_characterization_test.dart test/services/share/share_m3u8_characterization_test.dart test/services/share/fk_old_vectors_test.dart && node --test test/site`
   - Fatto quando: verdi su `master`; ribaltati da F-1526 (244), F-1530/F-1533 (245).
-- [ ] 243.2 Sync, traduzione, streaming di oggi (F-1534..F-1539)
+- [x] 243.2 Sync, traduzione, streaming di oggi (F-1534..F-1539)
   - File: `test/data/sync/text_entry_wire_characterization_test.dart`, `test/data/stream_row_persistence_characterization_test.dart`, `test/providers/translation_clear_characterization_test.dart`.
   - Passi: 1) `TextEntry` con soli plain/synced/curiosities (fixture `wire/1.9.0/sync/texts.json`), voce con tre testi vuoti scartata (`tables_sync.dart:85`), `texts()` filtra `kind==0` (`playlist_sync_texts.dart:13`); 2) `saveStream`, riapri il DB: colonne presenti, `coverKey` vuoto senza arricchimento; 3) `LyricsTranslationNotifier`: `clearFor` al cambio brano.
   - Comando mirato: `flutter test test/data/sync test/data/stream_row_persistence_characterization_test.dart test/providers/translation_clear_characterization_test.dart`
@@ -36,7 +36,7 @@ Il file di test sta nella cartella del codice che pinna (`test/services/share/`,
   - Passi: come «Rete» punti 7-10: decode/ri-encode identici; raggio 999 e i 6 override; `ArtistAvatar` ignora `artistKey`; tabella completa quality × format → argomenti yt-dlp ed estensione (oracolo della scelta unica, incluso MP3 192 + Alta); elenco pagina › gruppo › titolo con `debugIsDesktopOverride`; 4 eccezioni dati mobili.
   - Comando mirato: `flutter test` sui cinque file + `test/ui/settings_index_test.dart`
   - Fatto quando: verdi; `custom_theme_json_compat_test` resta vero dopo il giro, gli altri sono ribaltati da 253-256.
-- [ ] 243.6 `scripts/perf_background.py` (F-1663)
+- [x] 243.6 `scripts/perf_background.py` (F-1663)
   - File: `scripts/perf_background.py` (nuovo), niente altro.
   - Passi: 1) `from perf_device import Device, build, PKG`; argomenti `device`, `--label`, `--apk`, `--no-push`, `--scenarios S1,S2,S3`, `--scale` (1 = minuti del protocollo, 0.1 per la prova); `--selftest` esegue assert sui parser con testi `dumpsys` incollati nel file; 2) prima: annota `stay_on_while_plugged_in`, `screen_off_timeout`, luminosità, mette `stay_on 0`, `dumpsys battery unplug`; alla fine (anche su errore, `try/finally`) `battery reset` e i tre valori; 3) ogni giro: `batterystats --reset`; `/proc/<pid>/stat` e `/proc/<pid>/task/*/stat` (CPU % e thread più caldi) a inizio e fine; a metà e fine `dumpsys activity services`, `alarm`, `jobscheduler`, `power` (wakelock) filtrati su `freekmusic`; a fine `meminfo` (PSS, Java/Native/Graphics) e `batterystats` (righe «Estimated power use», `cpu=`, `wake=`, `wifi=`, «partial wake locks»); 4) S0 riscaldamento 2 min scartato; S1 suono con schermo spento 2×10 min, S2 pausa in background schermo spento 2×8, S3 player aperto luminosità minima 1×5 (solo CPU e PSS); `am force-stop` + `am start` prima di ogni scenario; volume 0; 5) scrive `build/perf/background-<label>.json` e `.md` (mediana, differenza fra i due giri, spread %); errori con messaggio, mai traceback muto.
   - Comando mirato: `python3 scripts/perf_background.py --selftest && python3 scripts/perf_background.py 8bbad1cd --label prova --scale 0.1 --scenarios S2`
@@ -54,4 +54,6 @@ Il file di test sta nella cartella del codice che pinna (`test/services/share/`,
 Lasciare il Redmi fermo, in Wi-Fi e senza chiamate per circa 50 minuti della misura (7); nessuna altra azione.
 
 ## Note di deviazione
-(vuoto)
+- 243.1: con Node 24 `node --test test/site` fallisce (prende la cartella per un modulo): si usa `node --test test/site/*.test.mjs`. `readM3u` riconosce già le righe `music.youtube.com/watch?v=`; le righe-ricerca restano senza indirizzo.
+- 243.2: `clearFor` non scatta al cambio di brano ma quando cambia il testo del brano (`track_ops.dart`); la copertina di una riga in streaming è `null`, non vuota. I test fissano questo.
+- 243.6: la prova breve sul Redmi ha trovato due errori di lettura, corretti: i mAh erano quelli della prima app dell'elenco, e i blocchi di risveglio non si vedevano perché `dumpsys power` riporta il numero utente e non il nome del pacchetto. Aggiunto il controllo che la riproduzione sia ancora nello stato atteso a fine giro.
