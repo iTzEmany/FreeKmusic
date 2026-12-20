@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Registro (cosa ha fatto l’app)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* pieces missing from base.css (this file only) */
+.gh{position:sticky;top:0;z-index:3;background:var(--bg);min-height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);width:100%;margin-top:0}
+.gh b{flex:1;font-weight:700;font-size:calc(15*var(--u));overflow-wrap:anywhere}.gh small{color:var(--mu);font-size:calc(13*var(--u))}
+.gh.bad b{color:var(--tx)}
+.lead2{padding:0 16px 4px;color:var(--mu);font-size:calc(13*var(--u))}
+.rg{position:relative;padding:4px 16px}
+.rg+.rg::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--line)}
+.rm{display:flex;gap:12px;align-items:flex-start;width:100%;padding:8px 0;min-height:64px}
+.ti{width:40px;height:40px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--acs)}
+.rm .t{flex:1;min-width:0;overflow-wrap:anywhere}.rm .t b{display:block;font-weight:600;font-size:calc(15*var(--u));line-height:1.25}
+.rm .t small{display:block;color:var(--mu);font-size:calc(13*var(--u));margin-top:1px;line-height:1.3}
+.rm .cv{width:32px;height:40px;display:grid;place-items:center;color:var(--mu);flex:none}
+.st{font-weight:700;display:inline-flex;gap:4px;align-items:center;vertical-align:bottom;white-space:nowrap}.st svg{width:16px;height:16px}
+.st.e{color:var(--err)}.st.o{color:var(--ok)}.st.w{color:var(--tx)}
+.ra{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 8px 52px}
+.ra .btn{min-height:48px;padding:4px 18px}
+.rg.sub{padding-left:44px}.rg.sub+.rg.sub::before{left:44px}
+.todo{margin:4px 16px 8px;padding:6px 4px 6px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--ac);display:flex;align-items:center;gap:12px;min-height:56px;width:calc(100% - 32px)}
+.todo .ic{color:var(--acs)}.todo span.t{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}.todo small{display:block;color:var(--mu);font-weight:500;font-size:calc(13*var(--u))}
+.link{margin:0 16px 4px;min-height:48px;display:flex;align-items:center;gap:8px;color:var(--acs);font-weight:700;width:calc(100% - 32px)}
+.note{padding:8px 16px 16px;color:var(--mu);font-size:calc(13*var(--u))}
+.kv{padding:8px 16px}.kv small{display:block;color:var(--mu);font-size:calc(13*var(--u))}.kv b{display:block;font-weight:600;font-size:calc(15*var(--u));overflow-wrap:anywhere}
+.kv.hd{padding-top:12px}.kv.hd b{font-size:calc(18*var(--u));font-weight:800}
+.tech{margin:4px 16px 8px;padding:10px 12px;border-radius:8px;background:var(--s1);border:1px solid var(--line);font:500 calc(12*var(--u))/1.4 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--mu);user-select:text}
+.btns2{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px}
+.sk .ti{background:var(--s2)}.sk b,.sk small{display:block;border-radius:4px;background:var(--s2);color:transparent;height:12px;margin:5px 0}.sk small{width:55%}
+.spin{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;color:var(--mu);font-weight:600}
+.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.dlgbg{position:absolute;inset:0;background:#000b;z-index:20;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--s1);border-radius:16px;padding:20px 20px 12px;width:100%;max-width:420px}
+.dlg h3{font-weight:800;font-size:calc(18*var(--u));margin-bottom:8px}.dlg p{color:var(--mu);font-size:calc(14*var(--u));margin-bottom:8px}
+.dlg .btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}
+.btn.d{background:var(--err);color:var(--bg)}
+.seg button{min-height:48px}.x2 .g2{grid-template-columns:1fr}
+.dsplit{display:grid;grid-template-columns:1fr 400px;min-height:0;flex:1;height:100%}.dsplit>div{overflow:auto;min-height:0}.dsplit>div:last-child{border-left:1px solid var(--line);background:var(--s1)}
+.ent{margin:8px 16px;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 8px 8px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);width:calc(100% - 32px)}
+.ent .ic{color:var(--acs)}.ent .tx{flex:1;min-width:0}.ent b{display:block;font-weight:600;font-size:calc(15*var(--u))}.ent small{display:block;color:var(--mu);font-size:calc(13*var(--u))}.ent .cv{color:var(--mu)}
+.pbar4{height:4px;border-radius:2px;background:var(--s3);margin-top:8px;overflow:hidden}.pbar4 i{display:block;height:100%;background:var(--ac)}
+.lay{position:absolute;inset:0;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--tx);opacity:0;z-index:30;pointer-events:none}
+.lab{font-weight:800;font-size:15px;margin-bottom:2px}.lab span.k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#A06BFF;color:#12081F;margin-right:8px}
+.namebox{display:flex;flex-direction:column;gap:6px;width:320px}
+body.comp .top,body.comp .intro,body.comp section.only-full{display:none}
+body.mot{background:#000}body.mot .wrap{padding:0}body.mot .top,body.mot .intro,body.mot section.only-full{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Impostazioni · Registro · Scelta</h1>
+  <nav class="dirs" aria-label="Sezioni"><a href="#nome">Nome</a><a href="#varianti">Scelta</a><a href="#dettaglio">Dettagli</a><a href="#stati">Stati</a><a href="#movimenti">Movimenti</a><a href="#contrasti">Contrasti</a></nav>
+</header>
+<main class="wrap" id="app"></main>
+<script src="base.js"></script>
+<script>
+const {ic,ibt,ph,sh,sf,sheet,empty,btn,chips,gb,sortbar,covers:C,cov}=FK;
+/* the Registro lives in Impostazioni: light the Impostazioni tab (bottom bar and sidebar) */
+const phone=o=>FK.phone({on:3,...o}),desk=o=>FK.desk({on:3,...o});
+Object.assign(FK.P,{
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+ warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ wifioff:'<path d="M3 3l18 18M8.5 8.8A10 10 0 0 0 3 12M12 8a10 10 0 0 1 9 4M8 15.5a6 6 0 0 1 4-1.5M12 19h.01"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ chevd:'<path d="M6 9l6 6 6-6"/>',spin:'<path d="M12 3a9 9 0 1 0 9 9"/>',
+ undo:'<path d="M9 7L4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 0 12" transform="translate(0 -5)"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>'});
+
+/* ---------- row model: one row = outcome + object + short cause + action (F-1857) ---------- */
+const ST={ok:['check','Fatto','o'],err:['alert','Non riuscito','e'],stop:['stop','Fermato','w'],run:['clock','In corso','w'],warn:['warn','Con avviso','w']};
+const ro=o=>`<div class="rg ${o.sub?'sub':''}" ${o.id?`id="${o.id}"`:''}><button class="rm"><span class="ti">${ic(o.i)}</span><span class="t"><b>${o.t}</b><small><span class="st ${ST[o.k][2]}">${ic(ST[o.k][0],'s')}${o.sw||ST[o.k][1]}</span>${o.s?' · '+o.s:''}${o.m?' · '+o.m:''}</small></span>${o.go?`<span class="cv">${ic('chev','s')}</span>`:''}</button>${o.a?`<div class="ra">${o.a}</div>`:''}</div>`;
+const RT=btn('Riprova','s'),RIP=btn('Ripristina','s'),OPEN=btn('Apri il brano','s');
+const DL={i:'dl',k:'err',t:'Luce (Tramonti a nord est) · Elisa',s:'connessione interrotta',m:'21:12',go:1,a:RT+OPEN,id:'rDl'};
+const BAD=[DL,
+ {i:'csv',k:'warn',t:'Importazione «Playlist da Spotify.csv»',s:'28 brani su 240 non trovati',sw:'Parziale',m:'20:40',go:1},
+ {i:'play',k:'err',t:'Anima latina · Lucio Battisti',s:'file non trovato',m:'19:55',go:1,a:OPEN},
+ {i:'radio',k:'warn',t:'Radio controllate',s:'Jazz 24 non risponde',sw:'1 non risponde',m:'03:00',go:1}];
+const OKT=[
+ {i:'mic',k:'ok',t:'Podcast aggiornati',s:'9 controllati, 4 nuovi episodi',m:'07:30',go:1},
+ {i:'smart',k:'ok',t:'Secondo parere su 38 brani',s:'31 confermati, 7 da rivedere',m:'07:12',go:1,id:'rSp'},
+ {i:'folder',k:'ok',t:'Scansione della musica',s:'4.218 brani, 3 nuovi',m:'07:00',go:1},
+ {i:'export',k:'ok',t:'Backup automatico',s:'18,4 MB',m:'03:00',go:1},
+ {i:'note',k:'ok',t:'Titolo corretto · «Luce» → «Luce (Tramonti a nord est)»',s:'',m:'ieri 22:10',a:RIP}];
+const OKY=[
+ {i:'genre',k:'ok',t:'Giro di arricchimento',s:'412 brani controllati, 36 completati',m:'ieri 04:00',go:1,id:'rGiro'},
+ {i:'link',k:'ok',t:'yt-dlp aggiornato alla 2026.12.01',s:'',m:'ieri 03:00'},
+ {i:'album',k:'ok',t:'Doppioni cercati',s:'12 gruppi trovati',m:'ieri 02:30',go:1},
+ {i:'csv',k:'stop',t:'Importazione «Rock anni 90.csv»',s:'120 su 240, fermata da te',m:'ieri 21:40',go:1}];
+const ros=a=>a.map(ro).join('');
+const gh=(t,s,c='')=>`<div class="gh ${c}"><b>${t}</b><small>${s}</small></div>`;
+const todo=(n=4)=>`<button class="todo"><span class="ic">${ic('note')}</span><span class="t">${n} correzioni da confermare<small>Proposte dell’app: da rivedere, non sono nel Registro</small></span><span class="cv" style="color:var(--mu)">${ic('chev','s')}</span></button>`;
+const run1=`<button class="link">${ic('clock','s')}1 importazione in corso · apri Attività${ic('chev','s')}</button>`;
+const lead=`<p class="lead2">Cosa ha fatto l’app, negli ultimi 30 giorni.</p>`;
+const head=ph('Registro',ibt('trash','Svuota il Registro'));
+const noteEnd=`<p class="note">Il Registro tiene gli ultimi 30 giorni. Gli ascolti non ci sono: stanno in Cronologia.</p>`;
+
+/* ---------- variants ---------- */
+const AREA=['Tutto','Brani','Online','Sistema'];
+const JOBS=[['dl','Download','23 in 30 giorni · 1 non riuscito'],['csv','Importazioni','4 · 1 parziale, 1 fermata'],['note','Correzioni','9 · 1 da ripristinare'],['folder','Scansioni','30 · tutte fatte'],['genre','Giro di arricchimento','8 · tutti fatti'],['smart','Secondo parere','3 · tutti fatti'],['mic','Podcast','30 · tutti fatti'],['radio','Radio','30 · 1 con avviso'],['export','Backup automatico','30 · tutti fatti'],['link','Aggiornamenti yt-dlp','2 · fatti']];
+const jobRow=j=>`<div class="rg"><button class="rm"><span class="ti">${ic(j[0])}</span><span class="t"><b>${j[1]}</b><small>${j[2]}</small></span><span class="cv">${ic('chev','s')}</span></button></div>`;
+const V={
+ A:{name:'Da guardare in cima, poi i giorni',
+  pro:'Chi apre il Registro vede subito cosa è andato storto e può riprovare lì; il resto è un diario a giorni senza rumore. Le categorie sono tre e giuste (Brani, Online, Sistema).',
+  con:'Una voce «da guardare» sparisce dal posto cronologico: per sapere quando è successo si legge l’ora; la lista è più lunga di una sezione.',
+  p:()=>lead+todo()+run1+chips(AREA,0)+gh('Da guardare','4','bad')+ros(BAD)+gh('Oggi','5 voci')+ros(OKT)+gh('Ieri','4 voci')+ros(OKY)+noteEnd,
+  d:()=>V.A.p()},
+ B:{name:'Diario unico con filtri per esito',
+  pro:'Un solo elenco a giorni, nell’ordine in cui è successo, con i filtri Da guardare / Fatto / In corso: il più vicino a oggi e il più semplice da costruire.',
+  con:'Gli errori restano sparsi tra le righe riuscite: con 30 giorni di voci vanno cercati col filtro; l’area è un filtro in più dietro un foglio.',
+  p:()=>lead+todo()+run1+chips(['Tutto 48','Da guardare 4','Fatto 43','In corso 1'],0)+`<div class="sortbar"><span>48 voci</span><button class="sortbtn" aria-haspopup="dialog">${ic('sort','s')}<span><small>Area</small> Tutte</span></button></div>`+gh('Oggi','9 voci')+ros([DL,BAD[1],BAD[2],OKT[0],OKT[1],BAD[3],OKT[2],OKT[3]])+gh('Ieri','4 voci')+ros([OKT[4],...OKY]),
+  d:()=>V.B.p()},
+ C:{name:'Per tipo di lavoro',
+  pro:'Il Registro diventa una mappa dei lavori dell’app: per ognuno si vede se l’ultimo giro è andato bene e si entra nel suo storico; in cima solo ciò che va guardato.',
+  con:'Un livello in più (tipo › voci) e il diario cronologico unico non esiste: «cosa è successo ieri» richiede di aprire più tipi.',
+  p:()=>lead+todo()+run1+gh('Da guardare','4','bad')+ros(BAD)+gh('Per tipo di lavoro','10')+JOBS.map(jobRow).join('')+noteEnd,
+  d:()=>V.C.p()}
+};
+const fig=(h,c)=>`<figure>${h}<figcaption>${c}</figcaption></figure>`;
+const P=o=>phone({head,h:1000,...o});
+/* ---------- details (same style as a row: icon, outcome, cause, action) ---------- */
+const kv=(k,v,c='')=>`<div class="kv ${c}"><small>${k}</small><b>${v}</b></div>`;
+const tech=`<div class="tech">DownloadError: connection reset by peer (after 38%, 1.2 MB of 3.2 MB)\nsource: yt-dlp 2026.12.01 · attempt 1 of 1 · id e4Qz7w…</div>`;
+const dtlDl=(st)=>`<div class="kv hd"><small>Download</small><b>Luce (Tramonti a nord est) · Elisa</b></div><div class="rg"><div class="rm" style="min-height:0"><span class="t"><small><span class="st ${st=='ok'?'o':st=='run'?'w':'e'}">${ic(st=='ok'?'check':st=='run'?'clock':'alert','s')}${st=='ok'?'Scaricato':st=='run'?'Riprovo…':'Non riuscito'}</span> · oggi 21:12</small></span></div></div>${st=='run'?`<div class="kv"><small>Riprovo</small><div class="pbar4"><i style="width:38%"></i></div></div>`:''}${kv('Cosa è successo','La connessione si è interrotta dopo il 38%.')}${kv('Cosa fare','Controlla la connessione e riprova. Se succede ancora, prova con un altro Wi-Fi.')}<div class="btns2">${st=='ok'?btn('Apri il brano'):btn(st=='run'?'Riprovo…':'Riprova','',st=='run'?'spin':'refresh')+btn('Apri il brano','s')}</div>${kv('Dettaglio tecnico','')}${tech}<button class="link">${ic('alert','s')}Segnala un problema</button>`;
+const dtlSp=`${kv('Secondo parere','38 brani controllati','hd')}${kv('Esito','31 confermati · 7 da rivedere')}${kv('Quando','oggi 07:12 · 2 min')}<div class="gh" style="position:static;margin-top:8px"><b>Da rivedere</b><small>7</small></div>${[['Lunapark','Calibro 35','titolo diverso in 2 fonti',6],['Blu notte','Marta Stella','anno diverso (2019 / 2020)',5],['Tempesta','Elisa','artista da controllare',7]].map(x=>`<div class="row">${cov(C[x[3]])}<div class="t"><b>${x[0]}</b><small>${x[1]} · ${x[2]}</small></div><span class="tail">${ic('chev','s')}</span></div>`).join('')}<div class="btns2">${btn('Vedi i 7 brani')}</div>`;
+const dtlGiro=`${kv('Giro di arricchimento','412 brani controllati','hd')}${kv('Esito','36 completati · 5 non riusciti · 371 già completi')}${kv('Quando','ieri 04:00 · 14 min')}${kv('Cosa ha aggiunto','21 copertine · 9 anni · 6 generi')}<div class="gh" style="position:static;margin-top:8px"><b>Non riusciti</b><small>5</small></div>${[['Anima latina','Lucio Battisti','nessuna fonte risponde',0],['Stadera','Daniele Silvestri','rallentato da YouTube',4]].map(x=>`<div class="row">${cov(C[x[3]])}<div class="t"><b>${x[0]}</b><small>${x[1]} · ${x[2]}</small></div></div>`).join('')}<div class="btns2">${btn('Riprova i 5','s','refresh')+btn('Vedi i brani','s')}</div>`;
+const dph=(t,b,o={})=>phone({head:ph(t),body:b,h:800,...o});
+const panel=(b)=>`<div class="ph" style="min-height:56px;padding-left:16px"><div class="ttl" style="font-size:18px">Dettaglio</div></div>${b}`;
+const dsplit=(list,det)=>`<div class="dsplit"><div>${list}</div><div>${panel(det)}</div></div>`;
+
+/* ---------- frames ---------- */
+const FRAMES=k=>{const v=V[k];
+ const mid=k=='C'?dph('Download',lead+gh('Oggi','1 voce')+ros([DL])+gh('Ieri','3 voci')+ros([{i:'dl',k:'ok',t:'5 download completati',s:'12,4 MB',m:'ieri',go:1},{i:'dl',k:'ok',t:'Parole di burro · Carmen Consoli',s:'',m:'ieri 18:02'},{i:'dl',k:'ok',t:'Paranoid Android · Radiohead',s:'',m:'ieri 17:40'}])+gh('Martedì 15 dicembre','2 voci')+ros([{i:'dl',k:'ok',t:'Hai paura del buio? · Afterhours',s:'',m:'08:15'},{i:'dl',k:'err',t:'Blu notte · Marta Stella',s:'spazio insufficiente sul telefono',m:'07:50',go:1,a:RT}])+noteEnd,{theme:'light',h:1000}):P({body:v.p(),theme:'light'});
+ const x2=P({body:v.p(),x2:1});
+ return {dark:P({body:v.p()}),light:mid,x2,desk:desk({head,pw:1136,h:800,body:dsplit(v.d(),dtlDl())})}};
+const CAPS={A:['Scuro','Chiaro','200%'],B:['Scuro','Chiaro','200%'],C:['Mappa dei lavori · scuro','Storico di un tipo (Download) · chiaro','Mappa · 200%']};
+const FR={A:FRAMES('A'),B:FRAMES('B'),C:FRAMES('C')};
+const vcard=k=>{const v=V[k];return `<div class="vcard"><div class="lab"><span class="k">${k}</span>${v.name}</div><p><b>Vantaggio:</b> ${v.pro}</p><p><b>Costo:</b> ${v.con}</p></div>`};
+
+/* ---------- name ---------- */
+const nameCard=(n,s)=>`<div class="namebox"><div class="scr phone" style="--h:150px;width:320px;height:auto;border-radius:16px"><div class="sh lab" style="margin-top:8px"><h3>Impostazioni › Strumenti</h3></div><button class="ent"><span class="ic">${ic('hist')}</span><span class="tx"><b>${n}</b><small>${s}</small></span><span class="cv">${ic('chev','s')}</span></button></div></div>`;
+const names=`<div class="flex">${[['Registro','Cosa ha fatto l’app · 4 da guardare','È già il nome che si usa, è corto, in tutte le sei lingue c’è una parola equivalente («Log», «Registre»…) e non si confonde con Cronologia (gli ascolti).'],['Diario dell’app','Cosa ha fatto negli ultimi 30 giorni','Più chiaro per chi non è tecnico, ma «diario» suona come Cronologia e cambia il nome in 6 lingue e nella guida.'],['Attività svolte','Cosa ha fatto l’app · 4 da guardare','Si confonde col foglio «Attività» (i lavori in corso), proprio quello da cui escono i comandi.']].map(x=>`<div class="vcard">${nameCard(x[0],x[1])}<p>${x[2]}</p></div>`).join('')}</div>`;
+
+/* ---------- states ---------- */
+const skel=n=>Array.from({length:n},()=>`<div class="rg sk"><div class="rm"><span class="ti"></span><span class="t"><b></b><small></small></span></div></div>`).join('');
+const clearDlg=`<div class="dlgbg"><div class="dlg" role="alertdialog" aria-label="Svuotare il Registro?"><h3>Svuotare il Registro?</h3><p>Si cancellano tutte le voci degli ultimi 30 giorni. Perdi anche «Ripristina» delle correzioni di titolo e artista.</p><p>I download in corso e le correzioni in attesa non cambiano.</p><div class="btns">${btn('Annulla','t')}${btn('Svuota il Registro','d')}</div></div></div>`;
+const CAT=gh('Download','')+ros([
+ {i:'dl',k:'ok',t:'5 download completati',s:'12,4 MB',m:'oggi',go:1,a:`<button class="btn t" aria-expanded="false">${ic('chevd','s')}Mostra i brani</button>`},
+ {i:'dl',k:'err',t:'Stadera · Daniele Silvestri',s:'file già in uso da un altro programma',m:'21:02',go:1,a:RT},
+ {i:'dl',k:'err',t:'Lunapark · Calibro 35',s:'causa non registrata (voce di una versione vecchia)',m:'12 dic',go:1},
+ {i:'csv',k:'run',t:'Importazione «Rock anni 90.csv»',s:'120 su 240',go:1},
+ {i:'csv',k:'warn',t:'Importazione «Dance 2000.csv»',s:'YouTube risponde piano, rallentata',sw:'Con avviso',m:'ieri',go:1},
+ {i:'csv',k:'warn',t:'Importazione «Cantautori.csv»',s:'nessuna fonte risponde',sw:'Fermata',m:'ieri',go:1,a:btn('Riprova','s')},
+ {i:'note',k:'ok',t:'Titolo corretto · «Luce» → «Luce (Tramonti…)»',s:'',m:'ieri 22:10',a:RIP},
+ {i:'note',k:'warn',t:'Artista corretto · «E. Elisa» → «Elisa»',s:'il file non si è aggiornato: è in sola lettura',sw:'Fatto con avviso',m:'ieri',go:1,a:btn('Come risolvere','s')},
+ {i:'note',k:'ok',t:'Correzione ripristinata · «Luce»',s:'',sw:'Ripristinata',m:'ieri 22:40'},
+ {i:'alert',k:'warn',t:'Attività sconosciuta',s:'scritta da una versione più nuova dell’app',sw:'Non riconosciuta',m:'11 dic'}]);
+const stRows=(o)=>P({body:o});
+const PS=o=>P({h:680,...o});
+const STATES=[
+ ['Vuoto',PS({body:empty({i:'hist',t:'Ancora niente da mostrare',h:'Qui compaiono scansioni, download, aggiornamenti, backup e correzioni, per 30 giorni.',btns:''})}).replace('<button class="ibt"','<button class="ibt dimb"')],
+ ['Primo caricamento',PS({body:lead+chips(AREA,0)+gh('Oggi','…')+skel(7)})],
+ ['Carico altre voci (50 per volta)',PS({body:lead+chips(AREA,0)+gh('Ieri','4 voci')+ros(OKY)+skel(2)+`<div class="spin" role="status">${ic('spin')}Carico altre voci…</div>`})],
+ ['Errore di lettura',PS({body:empty({i:'alert',t:'Non riesco a leggere il Registro',h:'Il database non risponde. Il problema è stato annotato nel registro tecnico.',btns:btn('Riprova')+btn('Esporta il registro tecnico','s')})})],
+ ['Solo cose riuscite (niente «Da guardare»)',PS({body:lead+chips(AREA,0)+gh('Oggi','4 voci')+ros(OKT.slice(0,4))+noteEnd})],
+ ['Tutto fermato o fallito',PS({body:lead+run1+chips(AREA,0)+gh('Da guardare','3','bad')+ros([BAD[0],OKY[3],{...BAD[1],k:'stop',sw:'Fermata'}])})],
+ ['Filtro senza risultati',PS({body:lead+chips(AREA,2)+empty({i:'search',t:'Niente in «Online»',h:'Negli ultimi 30 giorni non c’è nessuna voce di questo tipo.',btns:btn('Mostra tutto','s')})})],
+ ['Catalogo delle righe (chiaro)',PS({body:CAT,theme:'light',h:1700})],
+ ['Svuota il Registro · conferma',PS({body:V.A.p(),overlay:clearDlg})],
+ ['Dettaglio · download non riuscito',dph('Download non riuscito',dtlDl())],
+ ['Dettaglio · riprovo… (scuro)',dph('Download non riuscito',dtlDl('run'))],
+ ['Dettaglio · Secondo parere',dph('Secondo parere',dtlSp,{theme:'light'})],
+ ['Dettaglio · Giro di arricchimento',dph('Giro di arricchimento',dtlGiro)],
+ ['Dettaglio · download senza causa nota (voce vecchia)',dph('Download non riuscito',`${kv('Download','Lunapark · Calibro 35','hd')}${kv('Quando','12 dicembre 14:20')}${kv('Cosa è successo','Non è stata registrata la causa: la voce è di una versione vecchia dell’app.')}<div class="btns2">${btn('Cerca il brano','s','search')}</div>${kv('Dettaglio tecnico','non disponibile')}<button class="link">${ic('alert','s')}Segnala un problema</button>`)],
+ ['Dettaglio · 200%',dph('Download non riuscito',dtlDl(),{x2:1})]
+];
+
+/* ---------- motion ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,EZ='cubic-bezier(.2,0,0,1)';
+function mk(dur){const list=[];let raf=0;const o={list,a(el,kf,at,d,ez=EZ,fill='both'){const an=el.animate(kf,{delay:at,duration:RM?1:d,fill,easing:ez});an.pause();list.push(an);return an},seek(t){list.forEach(x=>x.currentTime=t)},play(){cancelAnimationFrame(raf);const t0=performance.now();const f=n=>{const t=Math.min(n-t0,dur);o.seek(t);if(t<dur)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}};return o}
+const tapEl=(r,el)=>{const a=r.getBoundingClientRect(),b=el.getBoundingClientRect();return {x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
+const TAP=[{opacity:0,transform:'scale(.6)'},{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.2)'}];
+const mkTap=(m,r,tap,el,at)=>{const p=tapEl(r,el);tap.style.left=p.x+'px';tap.style.top=p.y+'px';m.a(tap,TAP,at,300,'linear')};
+const flip=(m,fn)=>m.list.push({set currentTime(t){fn(t)}});
+const scenes={
+ dettaglio:{dur:6400,build(){
+   const l1=`<div class="lay l1">${head}<div class="sc">${V.A.p()}</div></div>`;
+   const l2=`<div class="lay l2">${ph('Download non riuscito')}<div class="sc" id="dbody">${dtlDl()}</div></div>`;
+   return phone({head:'',body:l1+l2+'<span class="tap"></span><span class="tap"></span>',h:800,id:'sc-dett'})},
+  run(m,r){const taps=r.querySelectorAll('.tap'),l2=r.querySelector('.l2'),row=r.querySelector('#rDl .rm');
+   const body=r.querySelector('#dbody');const st=body.querySelector('.rg .st'),stT=st.parentElement,btnR=body.querySelector('.btns2 .btn');
+   const orig=stT.innerHTML,origB=btnR.innerHTML,rowSmall=r.querySelector('#rDl small');const origRow=rowSmall.innerHTML;
+   mkTap(m,r,taps[0],row,700);
+   m.a(l2,[{transform:'translateX(100%)'},{transform:'translateX(0)'}],900,250);
+   const p=(()=>{l2.style.transform='translateX(0)';const q=tapEl(r,btnR);l2.style.transform='';return q})();taps[1].style.left=p.x+'px';taps[1].style.top=p.y+'px';
+   m.a(taps[1],TAP,2600,300,'linear');
+   const okS=`<span class="st o">${ic('check','s')}Scaricato</span> · oggi 21:12`,runS=`<span class="st w">${ic('clock','s')}Riprovo…</span> · oggi 21:12`;
+   flip(m,t=>{stT.innerHTML=t>=3900?okS:t>=2800?runS:orig;btnR.innerHTML=t>=2800?`${ic('spin')}${t>=3900?'Apri il brano':'Riprovo…'}`:origB;rowSmall.innerHTML=t>=4700?`<span class="st o">${ic('check','s')}Fatto</span> · riuscito al secondo tentativo · 21:12`:origRow});
+   m.a(l2,[{transform:'translateX(0)'},{transform:'translateX(100%)'}],4700,250,EZ,'forwards');
+  }}
+};
+const mdesc={dettaglio:['Una riga si apre sul suo dettaglio','La pagina entra da destra in 250 ms, «Riprova» passa a «Riprovo…» con l’avanzamento e poi a «Scaricato»; tornando indietro la riga dice «Fatto». Su computer lo stesso dettaglio sta nel pannello a destra, senza spostamento.']};
+const insts={};
+function setup(name,root){const sc=scenes[name];const m=mk(sc.dur);sc.run(m,root);insts[name]={m,sc};return m}
+
+/* ---------- contrasts ---------- */
+const TH={dark:{bg:'#07050C',s1:'#120E1C',s2:'#1D1630',tx:'#F4F0FA',mu:'#B3AAC2',acs:'#D9C8FF',ac:'#A06BFF',onac:'#12081F',err:'#FF9AA8',ok:'#8FE3B0'},light:{bg:'#FAF8FD',s1:'#F2EEF9',s2:'#E9E3F4',tx:'#1B1427',mu:'#5C5170',acs:'#5B2BBE',ac:'#6A35D8',onac:'#ffffff',err:'#8E1020',ok:'#0F6B3A'}};
+const pairs=[['err','bg','«Non riuscito»'],['ok','bg','«Fatto»'],['mu','bg','causa e ora'],['acs','s2','icona del tipo'],['acs','bg','«Segnala un problema»'],['err','s1','errore su pannello'],['ok','s1','«Fatto» su pannello'],['bg','err','«Svuota», sul rosso']];
+const ctab=`<table class="ct"><tr><th>Coppia</th><th>Scuro</th><th>Chiaro</th></tr>${pairs.map(([a,b,n])=>`<tr><td>${n} (${a}/${b})</td>${['dark','light'].map(t=>{const rr=FK.contrast(TH[t][a],TH[t][b]);return `<td class="n ${rr>=4.5?'pass':'failt'}">${rr.toFixed(2)}:1</td>`}).join('')}</tr>`).join('')}</table><p class="lead" style="margin-top:8px">L’esito non è mai solo colore: ogni stato ha una forma (segno di spunta, cerchio con «!», triangolo, quadrato, orologio) e una parola.</p>`;
+
+const WHEN=["appare finché non c’è nessuna voce negli ultimi 30 giorni (icona di svuotamento spenta)", "appare aprendo il Registro, finché le voci non sono lette", "appare scorrendo fino in fondo: le voci arrivano 50 per volta", "appare se il database non risponde", "appare quando negli ultimi 30 giorni è andato tutto bene: manca la sezione «Da guardare»", "appare quando tutto ciò che è successo oggi è fallito o fermato", "appare scegliendo un’area (qui «Online») senza voci", "appare come riferimento: tutte le forme di riga che il Registro può mostrare (tema chiaro)", "appare toccando il cestino in testata", "appare toccando una riga di download non riuscito", "appare dopo «Riprova»: avanzamento in corso (tema scuro)", "appare toccando la riga «Secondo parere» (tema chiaro)", "appare toccando la riga «Giro di arricchimento»", "appare toccando un download di una versione vecchia dell’app, senza causa registrata", "appare con il testo al 200%: azioni a capo, niente testo tagliato"];
+/* ---------- page ---------- */
+const q=new URLSearchParams(location.search),mode=q.get('m'),comp=q.get('v'),app=document.getElementById('app');
+if(mode){document.body.classList.add('mot');app.innerHTML=scenes[mode].build();const r=app.firstElementChild;document.fonts.ready.then(()=>{const m=setup(mode,r);m.seek(+q.get('t')||0);document.title='ready';window.__seek=t=>insts[mode].m.seek(t)});window.__dur=scenes[mode].dur;}
+else if(comp=='stati'||comp=='stati2'||comp=='stati3'){document.body.classList.add('comp');const o=comp=='stati'?0:comp=='stati2'?7:9,L=comp=='stati'?STATES.slice(0,7):comp=='stati2'?STATES.slice(7,9):STATES.slice(9);app.innerHTML=`<div class="flex">${L.map((s,i)=>FK.fig(s[1],s[0],WHEN[i+o])).join('')}</div>`;document.title='ready'}
+else if(comp=='nome'){document.body.classList.add('comp');app.innerHTML=names;document.title='ready'}
+else if(comp){document.body.classList.add('comp');const f=FR[comp],c=CAPS[comp];app.innerHTML=`<h2 style="margin:0 0 12px">Variante ${comp} · ${V[comp].name}</h2><div class="flex">${fig(f.dark,c[0])}${fig(f.light,c[1])}${fig(f.x2,c[2])}</div><div style="height:16px"></div>${fig(f.desk,'Computer 1280: elenco e pannello del dettaglio')}`;document.title='ready'}
+else{
+const f=FR.A;
+app.innerHTML=`<section class="intro">${FK.idx(['nome','varianti','dettaglio','stati','movimenti','contrasti'])}<h2 style="margin-top:0">Registro: la lista di ciò che l’app ha fatto</h2>
+<p class="lead">Si apre da una scheda delle Impostazioni (Impostazioni › Strumenti); per questo la barra in basso e la barra laterale evidenziano <b>Impostazioni</b>. Tre cose: <b>categorie giuste</b> (Brani, Online, Sistema, con icona per tipo e filtro per area), <b>download falliti con causa e «Riprova»</b>, e <b>«Da confermare»</b> separato dalla storia (riquadro d’azione sopra l’elenco, non una voce). I comandi delle importazioni in corso stanno solo in Attività: qui un rimando. <b>Secondo parere</b> e <b>Giro di arricchimento</b> sono il dettaglio di una riga. Una riga = <b>esito + oggetto + causa breve + azione</b>.</p></section>
+<section id="nome"><h2>Il nome</h2><div class="flex"><div class="vcard">${nameCard('Registro','Cosa ha fatto l’app · 4 da guardare')}<p>«Registro»: corto, una parola equivalente in tutte e sei le lingue, non si confonde con Cronologia (gli ascolti).</p></div></div></section>
+<section id="varianti"><h2>Scelta · da guardare in cima, poi i giorni</h2><div class="flex">${FK.fig(f.dark,'Scuro','appare aprendo il Registro: riquadro «correzioni da confermare», eventuale importazione in corso, filtri per area, «Da guardare» e poi i giorni')}${FK.fig(f.light,'Chiaro','stessa schermata nel tema chiaro')}${FK.fig(f.x2,'200%','righe e azioni vanno a capo; niente testo tagliato')}</div><div style="height:16px"></div>${FK.fig(f.desk,'Computer 1280: elenco e pannello del dettaglio','appare su Windows e Linux: toccando una riga il dettaglio si apre a destra, senza cambiare pagina')}</section>
+<section id="dettaglio"><h2>Dettagli di una riga</h2><div class="flex">${STATES.slice(9).map((s,i)=>FK.fig(s[1],s[0],WHEN[i+9])).join('')}</div></section>
+<section id="stati"><h2>Stati</h2><div class="flex">${STATES.slice(0,9).map((s,i)=>FK.fig(s[1],s[0],WHEN[i])).join('')}</div></section>
+<section id="movimenti"><h2>Movimento (150–300 ms)</h2><p class="lead">Con «Riduci animazioni» attivo il passaggio è istantaneo.</p><div class="flex">${Object.keys(scenes).map(k=>`<div class="vcard"><div class="lab">${mdesc[k][0]}</div><p>${mdesc[k][1]}</p><div id="mw-${k}">${scenes[k].build()}</div><div><button class="pbtn" data-play="${k}">Riproduci</button></div></div>`).join('')}</div></section>
+<section id="contrasti"><h2>Contrasti (calcolati qui)</h2>${ctab}</section>
+${FK.disc([['?v=B','variante B (diario unico)'],['?v=C','variante C (per tipo)'],['?v=nome','altri nomi']])}`;
+document.fonts.ready.then(()=>{for(const k of Object.keys(scenes)){const root=document.querySelector('#mw-'+k).firstElementChild;const m=setup(k,root);m.seek(0)}document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>insts[b.dataset.play].m.play());document.title='ready'});}
+</script>
+</body>
+</html>

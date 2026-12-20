@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Cronologia: giorni, settimane, mesi</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* pieces missing from base.css (this file only) */
+.gh{position:sticky;top:0;z-index:3;background:var(--bg);min-height:48px;display:flex;align-items:center;gap:8px;padding:0 4px 0 16px;border-bottom:1px solid var(--line);width:100%}
+.gh .tt{flex:1;min-width:0}.gh b{display:block;font-weight:700;font-size:calc(15*var(--u));line-height:1.2;overflow-wrap:anywhere}
+.gh small{display:block;color:var(--mu);font-size:calc(13*var(--u))}
+.gh .cv{width:48px;height:48px;display:grid;place-items:center;color:var(--mu);flex:none;transition:transform .2s}
+.gh.open .cv{transform:rotate(180deg)}
+.gh.sub{padding-left:32px;position:static;background:var(--s1)}
+.gh.fl{background:var(--hit)}
+.gbody{overflow:hidden}
+.x3{flex:none;min-width:36px;height:28px;border-radius:14px;background:var(--s3);color:var(--tx);font-weight:700;font-size:calc(13*var(--u));display:inline-grid;place-items:center;padding:0 8px}
+.lnk{min-height:48px;display:flex;align-items:center;gap:6px;padding:0 16px;color:var(--acs);font-weight:700;width:100%}
+.lnk.sub{padding-left:32px}
+.mc{display:flex;align-items:center;gap:12px;margin:8px 16px;padding:12px 8px 12px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);min-height:72px;width:calc(100% - 32px)}
+.mc .tt{flex:1;min-width:0}.mc b{display:block;font-weight:700;font-size:calc(17*var(--u));overflow-wrap:anywhere}.mc small{display:block;color:var(--mu);font-size:calc(13*var(--u))}
+.mc .bars{display:flex;align-items:flex-end;gap:3px;height:32px;flex:none}.mc .bars i{width:6px;background:var(--acs);border-radius:2px}
+.mc.sel{border-color:var(--ac);background:var(--s2)}
+.mc .cv{color:var(--mu);width:32px;display:grid;place-items:center;flex:none}
+.wk{margin:8px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);overflow:hidden}
+.wk>b{display:block;padding:10px 16px 0;font-weight:700;font-size:calc(15*var(--u))}.wk>small{display:block;padding:0 16px 4px;color:var(--mu);font-size:calc(13*var(--u))}
+.dr{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px 0 16px;width:100%;position:relative}
+.dr+.dr::before,.wk>small+.dr::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.dr span.d{flex:1;min-width:0;overflow-wrap:anywhere}.dr small{color:var(--mu);font-size:calc(13*var(--u))}
+.dr .cv{color:var(--mu);width:32px;display:grid;place-items:center}
+/* calendar (variant B) */
+.cal{margin:4px 8px 0;flex:none}
+.cal .ct{display:flex;align-items:center;min-height:48px}
+.cal .ct button.m{flex:1;min-height:48px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:calc(17*var(--u));padding-left:8px}
+.cal .wd,.cal .gr{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal .wd span{text-align:center;color:var(--mu);font-weight:700;font-size:calc(12*var(--u));padding:2px 0}
+.cd{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;margin:0;border:1px solid var(--bg);font-weight:600;font-size:calc(14*var(--u));position:relative;font-feature-settings:"tnum"}
+.cd i{display:flex;gap:2px;height:4px}.cd i s{width:4px;height:4px;border-radius:1px;background:currentColor;opacity:.25;text-decoration:none}.cd i s.f{opacity:1}
+.cd.l1{background:var(--h1)}.cd.l2{background:var(--h2)}.cd.l3{background:var(--h3);color:var(--t3)}.cd.l4{background:var(--h4);color:var(--t4)}
+.cd.off{color:var(--fa)}.cd.today b{text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.cd.sel{outline:2px solid var(--tx);outline-offset:-1px}
+.scr{--h1:#2A2140;--h2:#44307A;--h3:#7A4BD0;--t3:#fff;--h4:#A06BFF;--t4:#12081F}
+.scr.light{--h1:#E1D3FA;--h2:#C7ADF5;--h3:#9B73EA;--t3:#1B1427;--h4:#6A35D8;--t4:#fff}
+.leg{display:flex;align-items:center;gap:6px;padding:4px 12px 8px;color:var(--mu);font-size:calc(12*var(--u));flex-wrap:wrap}
+.leg span.sw{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+.strip .gr{grid-template-columns:repeat(7,1fr)}
+/* snackbar + dialog */
+.snack{position:absolute;left:8px;right:8px;bottom:136px;z-index:15;background:var(--tx);color:var(--bg);border-radius:12px;display:flex;align-items:center;gap:8px;padding:6px 4px 6px 16px;min-height:56px}
+.desk .snack{left:260px;right:auto;width:420px;bottom:96px}
+.snack span{flex:1;min-width:0;font-weight:600;font-size:calc(14*var(--u));line-height:1.25}.snack small{display:block;font-weight:500;opacity:.85;font-size:calc(12*var(--u))}
+.snack button{min-height:48px;padding:0 14px;font-weight:800;color:var(--ac);border-radius:8px}
+.scr:not(.light) .snack button{color:#5B2BBE}
+.dlgbg{position:absolute;inset:0;background:#000b;z-index:20;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--s1);border-radius:16px;padding:20px 20px 12px;width:100%;max-width:420px}
+.dlg h3{font-weight:800;font-size:calc(18*var(--u));margin-bottom:8px}.dlg p{color:var(--mu);font-size:calc(14*var(--u));margin-bottom:8px}
+.dlg .btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}
+.btn.d{background:var(--err);color:var(--bg)}
+.sk .cover{background:var(--s2)}.sk b,.sk small{display:block;border-radius:4px;background:var(--s2);color:transparent;height:12px;margin:4px 0}.sk small{width:55%}
+.spin{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;color:var(--mu);font-weight:600}
+.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.seg button{min-height:48px}.x2 .seg{flex-direction:column}
+.x2 .g2{grid-template-columns:1fr}
+.lay{position:absolute;inset:0;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--tx);opacity:0;z-index:30;pointer-events:none}
+.lab{font-weight:800;font-size:15px;margin-bottom:2px}.lab span.k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#A06BFF;color:#12081F;margin-right:8px}
+.dsplit{display:grid;grid-template-columns:340px 1fr;min-height:0;flex:1}.dsplit>div:first-child{border-right:1px solid var(--line);overflow:auto}
+body.comp .top,body.comp .intro,body.comp section.only-full{display:none}
+body.mot{background:#000}body.mot .wrap{padding:0}body.mot .top,body.mot .intro,body.mot section.only-full{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Libreria · Cronologia · Scelta</h1>
+  <nav class="dirs" aria-label="Sezioni"><a href="#varianti">Scelta</a><a href="#stati">Stati</a><a href="#azioni">Azioni</a><a href="#movimenti">Movimenti</a><a href="#contrasti">Contrasti</a></nav>
+</header>
+<main class="wrap" id="app"></main>
+<script src="base.js"></script>
+<script>
+const {ic,ibt,ph,sh,row,sf,sheet,opt,empty,btn,phone,desk,covers:C,cov}=FK;
+Object.assign(FK.P,{
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+ chevd:'<path d="M6 9l6 6 6-6"/>',
+ chevu:'<path d="M6 15l6-6 6 6"/>',
+ spin:'<path d="M12 3a9 9 0 1 0 9 9"/>',
+ queue:'<path d="M4 7h11M4 12h11M4 17h6"/><path d="M18 14v6M15 17h6"/>',
+ stat:'<path d="M5 20V11M12 20V5M19 20v-6"/>'});
+
+/* ---------- data (invented; December 2026, today = Sunday 20) ---------- */
+const fmt=n=>{const m=Math.round(n*3.8),h=Math.floor(m/60);return h?`${h} h ${String(m%60).padStart(2,'0')} min`:`${m} min`};
+const asc=n=>`${n.toLocaleString('it-IT')} ${n==1?'ascolto':'ascolti'}`;
+const PLAYS={1:12,2:9,3:0,4:15,5:22,6:30,7:8,8:11,9:0,10:14,11:19,12:26,13:7,14:10,15:17,16:12,17:6,18:9,19:22,20:14};
+const DN={20:'domenica',19:'sabato',18:'venerdì',17:'giovedì',16:'mercoledì',15:'martedì',14:'lunedì'};
+const dayLabel=d=>d==20?'Oggi':d==19?'Ieri':`${DN[d][0].toUpperCase()+DN[d].slice(1)} ${d} dicembre`;
+const T=[['Luce (Tramonti a nord est)','Elisa',2],['Stadera','Daniele Silvestri',4],['Anima latina','Lucio Battisti',0],['Hai paura del buio?','Afterhours',1],['Lunapark','Calibro 35',6],['Blu notte','Marta Stella',5],['Tempesta','Elisa',7],['Parole di burro','Carmen Consoli',3],['Paranoid Android','Radiohead',8],['Lunedì','Ghemon',9]];
+const R={20:[[0,'21:48',3],[1,'21:20',1],[2,'20:55',1],[3,'18:02',1]],19:[[4,'23:12',1],[5,'22:40',2],[6,'19:31',1]],18:[[7,'08:15',1],[8,'07:50',1]],17:[[9,'22:05',1],[1,'21:40',1]],16:[[2,'18:20',1],[3,'12:10',1]],15:[[7,'08:15',1],[8,'07:50',1],[5,'07:31',1]],14:[[4,'22:30',1],[0,'21:50',1]]};
+const hrow=(r,o={})=>{const t=T[r[0]];return `<div class="row ${o.hl?'hl':''}">${cov(C[t[2]])}<div class="t"><b>${o.mk?t[0].replace(o.mk,m=>`<mark>${m}</mark>`):t[0]}</b><small>${t[1]} · ${o.day?o.day+' ':''}${r[1]}</small></div>${r[2]>1?`<span class="x3" aria-label="${r[2]} volte di fila">× ${r[2]}</span>`:''}<button class="tail" aria-label="Altre azioni">${ic('more')}</button></div>`};
+const dayRows=(d,o)=>R[d].map(r=>hrow(r,o)).join('');
+const gh=(t,s,o={})=>`<${o.btn?'button':'div'} class="gh ${o.open?'open':''} ${o.cls||''}" ${o.btn?`aria-expanded="${!!o.open}"`:''}><span class="tt"><b>${t}</b><small>${s}</small></span>${o.btn?`<span class="cv">${ic('chevd')}</span>`:''}</${o.btn?'button':'div'}>`;
+const dayGroup=d=>gh(dayLabel(d),`${asc(PLAYS[d])} · ${fmt(PLAYS[d])}`)+dayRows(d);
+const WEEKS=[['Questa settimana','14–20 dic',90,[20,19,18,17,16,15,14]],['7–13 dicembre','',85,[]],['1–6 dicembre','',88,[]],['23–29 novembre','',96,[]],['16–22 novembre','',101,[]]];
+const MONTHS=[['Dicembre 2026',263,[88,85,90]],['Novembre 2026',402,[96,101,98,107]],['Ottobre 2026',388,[90,95,100,103]],['Settembre 2026',441,[110,105,112,114]],['Agosto 2026',215,[50,60,55,50]],['Luglio 2026',297,[70,75,72,80]],['Giugno 2026',356,[88,90,92,86]],['Maggio 2026',330,[80,85,82,83]],['Aprile 2026',312,[75,80,78,79]],['Marzo 2026',388,[90,98,100,100]]];
+const bars=a=>`<span class="bars" aria-hidden="true">${a.map(v=>`<i style="height:${Math.round(v/115*32)}px"></i>`).join('')}</span>`;
+const mCard=(m,sel)=>`<button class="mc ${sel?'sel':''}"><span class="tt"><b>${m[0]}</b><small>${asc(m[1])} · ${fmt(m[1])}</small></span>${bars(m[2])}<span class="cv">${ic('chev','s')}</span></button>`;
+const searchF=(v)=>sf('Cerca nella cronologia',v||'');
+const head=ph('Cronologia',ibt('trash','Svuota cronologia'));
+const seg=i=>`<div class="seg" role="group" aria-label="Raggruppa per">${['Giorni','Settimane','Mesi'].map((t,k)=>`<button aria-pressed="${k==i}">${t}</button>`).join('')}</div>`;
+
+/* ---------- variant A: list + Giorni/Settimane/Mesi switch, collapsible groups ---------- */
+const aDays=()=>searchF()+seg(0)+[20,19,18,17,16,15,14].map(dayGroup).join('');
+const wkBody=(w,open)=>{ // week group, rows carry the weekday
+ return gh(w[0],`${w[1]?w[1]+' · ':''}${asc(w[2])} · ${fmt(w[2])}`,{btn:1,open})+(open?`<div class="gbody">${[20,19,18].map(d=>R[d].map(r=>hrow(r,{day:DN[d].slice(0,3)})).join('')).join('')}<button class="lnk">Altri 83 ascolti${ic('chev','s')}</button></div>`:'');};
+const aWeeks=()=>searchF()+seg(1)+WEEKS.map((w,i)=>wkBody(w,i==0)).join('');
+const aMonths=()=>searchF()+seg(2)+gh(MONTHS[0][0],`${asc(263)} · ${fmt(263)}`,{btn:1,open:1})+`<div class="gbody"><button class="lnk">${ic('stat','s')}Vedi statistiche di dicembre</button>${gh('14–20 dic',`${asc(90)} · ${fmt(90)}`,{btn:1,open:1,cls:'sub'})}${[20,19].map(d=>R[d].slice(0,2).map(r=>hrow(r,{day:DN[d].slice(0,3)})).join('')).join('')}${gh('7–13 dic',`${asc(85)} · ${fmt(85)}`,{btn:1,cls:'sub'})}${gh('1–6 dic',`${asc(88)} · ${fmt(88)}`,{btn:1,cls:'sub'})}</div>`+MONTHS.slice(1,9).map(m=>gh(m[0],`${asc(m[1])} · ${fmt(m[1])}`,{btn:1})).join('')+gh(MONTHS[9][0],`${asc(388)} · ${fmt(388)}`,{btn:1,cls:'fl'});
+
+/* ---------- variant B: calendar on top, intensity = plays ---------- */
+const lvl=n=>n==0?0:n<=8?1:n<=14?2:n<=20?3:4;
+const dots=l=>`<i aria-hidden="true">${[1,2,3,4].map(k=>`<s class="${k<=l?'f':''}"></s>`).join('')}</i>`;
+const cell=(d,sel)=>{if(d==null)return '<span></span>';const n=PLAYS[d]??null,off=n==null,l=off?0:lvl(n);return `<button class="cd l${l} ${off?'off':''} ${d==20?'today':''} ${sel==d?'sel':''}" aria-label="${d} dicembre, ${off?'nessun ascolto ancora':asc(n)}" ${off?'disabled':''}><b>${d}</b>${off?'<i></i>':dots(l)}</button>`};
+const wdRow=`<div class="wd" aria-hidden="true">${'LMMGVSD'.split('').map(x=>`<span>${x}</span>`).join('')}</div>`;
+const calFull=(sel)=>{const g=[null,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,null,null,null,null];return `<div class="cal"><div class="ct"><button class="m" aria-haspopup="dialog">Dicembre 2026${ic('chevd','s')}</button>${ibt('back','Mese prima')}${ibt('chev','Mese dopo','dimb')}</div>${wdRow}<div class="gr">${g.slice(0,35).map(d=>cell(d,sel)).join('')}</div><div class="leg">Meno<span class="sw" style="background:var(--h1)"></span><span class="sw" style="background:var(--h2)"></span><span class="sw" style="background:var(--h3)"></span><span class="sw" style="background:var(--h4)"></span>Più ascolti (anche i puntini sotto il numero)</div></div>`};
+const calStrip=(sel)=>`<div class="cal strip"><div class="ct"><button class="m" aria-haspopup="dialog">14–20 dicembre${ic('chevd','s')}</button>${ibt('chevd','Apri il calendario')}</div><div class="gr">${[14,15,16,17,18,19,20].map(d=>cell(d,sel)).join('')}</div></div>`;
+const bList=(from)=>[20,19,18,17,16,15,14].filter(d=>d<=from).map(dayGroup).join('');
+const bBody=(sel,strip)=>searchF()+(strip?calStrip(sel):calFull(sel))+bList(20);
+
+/* ---------- variant C: months as cards, then weeks with days, then the day ---------- */
+const cMonths=()=>searchF()+MONTHS.map((m,i)=>mCard(m,i==0)).join('');
+const WK=[['14–20 dicembre',90,[20,19,18,17,16,15,14]],['7–13 dicembre',85,[13,12,11,10,9,8,7]],['1–6 dicembre',88,[6,5,4,3,2,1]]];
+const dname=d=>{const n=((d-14)%7+7)%7;return ['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][n]};
+const dBtn=d=>`<button class="dr"><span class="d">${dname(d)[0].toUpperCase()+dname(d).slice(1)} ${d}</span><small>${PLAYS[d]?asc(PLAYS[d])+' · '+fmt(PLAYS[d]):'Nessun ascolto'}</small><span class="cv">${ic('chev','s')}</span></button>`;
+const cMonth=(first)=>`<button class="lnk">${ic('stat','s')}Vedi statistiche di dicembre</button>`+WK.slice(0,first||3).map(w=>`<div class="wk"><b>${w[0]}</b><small>${asc(w[1])} · ${fmt(w[1])}</small>${w[2].map(dBtn).join('')}</div>`).join('');
+const cDay=`<div class="sh lab" style="margin-top:0"><h3>${asc(17)} · ${fmt(17)}</h3></div>`+['Parole di burro|Carmen Consoli|3|08:15','Paranoid Android|Radiohead|8|07:50','Blu notte|Marta Stella|5|07:31'].map((x,i)=>{const p=x.split('|');return `<div class="row">${cov(C[p[2]])}<div class="t"><b>${p[0]}</b><small>${p[1]} · ${p[3]}</small></div><button class="tail" aria-label="Altre azioni">${ic('more')}</button></div>`}).join('')+Array.from({length:6},(_,i)=>hrow(R[18][i%2])).join('');
+
+/* ---------- March 2026 (after the jump): calendar + list ---------- */
+const MAR=[[31,'Martedì',[[1,'22:10',1],[4,'18:30',1],[0,'12:05',2]]],[30,'Lunedì',[[7,'08:20',1],[8,'07:55',1]]],[29,'Domenica',[[3,'21:15',1],[5,'20:40',1],[2,'19:02',1]]],[28,'Sabato',[[6,'23:00',1],[9,'18:44',1]]]];
+const marList=()=>MAR.map(([d,n,rows])=>{const c=rows.reduce((a,r)=>a+r[2],0);return gh(`${n} ${d} marzo`,`${asc(c)} · ${fmt(c)}`)+rows.map(r=>hrow(r)).join('')}).join('');
+const LVM=d=>d==null?0:[0,3,5,8,12,9,0,14,16,2,6,10,15,18,0,7,4,11,13,17,19,6,1,12,14,5,8,10,16,9,3][d-1]||0;
+const calMar=()=>{const g=[null,null,null,null,null,null,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,null,null,null,null];return `<div class="cal"><div class="ct"><button class="m" aria-haspopup="dialog">Marzo 2026${ic('chevd','s')}</button>${ibt('back','Mese prima')}${ibt('chev','Mese dopo')}</div>${wdRow}<div class="gr">${g.slice(0,42).map(d=>d==null?'<span></span>':`<button class="cd l${lvl(LVM(d))}" id="m${d}"><b>${d}</b>${dots(lvl(LVM(d)))}</button>`).join('')}</div></div>`};
+const noDay=`${gh('Giovedì 3 dicembre','Nessun ascolto')}<div class="spin" style="font-weight:500;justify-content:flex-start;padding:0 16px">Quel giorno non hai ascoltato niente.</div>`;
+
+/* ---------- frames ---------- */
+const P=(o)=>phone({head,h:800,...o});
+const V={
+ A:{name:'Elenco con intestazioni fisse e interruttore',
+  pro:'Un solo elenco e un solo gesto: si scorre come oggi e un tocco cambia la scala; «marzo» = Mesi › Marzo (2 tocchi), «martedì scorso» = Giorni e scorrere una settimana.',
+  con:'Settimane e mesi nascondono i brani finché non si apre il gruppo; per un giorno preciso serve contare nella lista, nessuna panoramica dei giorni pieni o vuoti.',
+  fr:(H)=>({dark:P({body:aDays(),h:H,id:'sA1'}),light:P({body:aWeeks(),theme:'light',h:H}),x2:P({body:aMonths(),x2:1,h:H}),desk:desk({head,body:aWeeks(),pw:960,h:760})}),
+  caps:['Giorni · scuro (intestazione «Oggi» fissa)','Settimane · chiaro (gruppi apribili)','Mesi · 200% (dicembre aperto, con «Vedi statistiche»)']},
+ B:{name:'Calendario in testa, intensità = ascolti',
+  pro:'«Martedì scorso» è un tocco sul 15; il calendario mostra subito giorni pieni e vuoti e il titolo del mese apre un elenco dei 12 mesi (marzo = 2 tocchi).',
+  con:'Il calendario prende 340 px (scorrendo diventa una striscia di una settimana) e va costruito a mano; l’intensità si legge dal colore e dai puntini.',
+  fr:(H)=>({dark:P({body:bBody(15),h:H}),light:P({body:bBody(15,1),theme:'light',h:H}),x2:P({body:bBody(15),x2:1,h:H}),desk:desk({head,pw:1136,h:760,body:`<div class="dsplit"><div>${searchF()}${calFull(15)}</div><div style="overflow:auto">${bList(20)}</div></div>`})}),
+  caps:['Calendario aperto · scuro (15 scelto)','Striscia della settimana · chiaro (dopo aver scorso)','Calendario · 200%']},
+ C:{name:'Mesi come schede, poi settimane e giorni',
+  pro:'Una scala per schermata, tocchi grandi e niente elenco infinito: mese › giorno in 2 tocchi, dicembre in 1 solo («martedì scorso»: mese, giorno).',
+  con:'Più schermate da attraversare e nessuna vista continua: per passare al giorno dopo si torna indietro; la ricerca resta una vista a parte.',
+  fr:(H)=>({dark:P({body:cMonths(),h:H}),light:phone({head:ph('Dicembre 2026'),body:cMonth(),theme:'light',h:H}),x2:phone({head:ph('Martedì 15 dicembre'),body:cDay,x2:1,h:H}),desk:desk({head,pw:1136,h:760,body:`<div class="dsplit"><div>${cMonths()}</div><div style="overflow:auto">${cMonth(2)}</div></div>`})}),
+  caps:['Mesi · scuro','Dicembre: settimane e giorni · chiaro','Un giorno · 200%']}
+};
+const fig=(h,c)=>`<figure>${h}<figcaption>${c}</figcaption></figure>`;
+const vcard=k=>{const v=V[k];return `<div class="vcard"><div class="lab"><span class="k">${k}</span>${v.name}</div><p><b>Vantaggio:</b> ${v.pro}</p><p><b>Costo:</b> ${v.con}</p></div>`};
+const FR={A:V.A.fr(800),B:V.B.fr(800),C:V.C.fr(800)};
+
+/* ---------- states / actions (shared by the three variants; drawn with A) ---------- */
+const skel=n=>Array.from({length:n},()=>`<div class="row sk"><span class="cover"></span><div class="t"><b></b><small></small></div></div>`).join('');
+const optI=(i,l,s)=>`<button class="opt">${ic(i)}<span>${l}${s?`<small>${s}</small>`:''}</span></button>`;
+const rowSheet=(grp)=>sheet(grp?'Luce (Tramonti a nord est) · × 3':'Stadera',optI('play','Riproduci da qui')+optI('queue','Aggiungi alla coda')+(grp?optI('trash','Togli un ascolto dalla cronologia','Esce anche dalle statistiche')+optI('trash','Togli tutti e 3 gli ascolti','Escono anche dalle statistiche'):optI('trash','Togli dalla cronologia','Esce anche dalle statistiche')));
+const snack=(t,s)=>`<div class="snack" role="status"><span>${t}<small>${s}</small></span><button>Annulla</button></div>`;
+const clearDlg=`<div class="dlgbg"><div class="dlg" role="alertdialog" aria-label="Svuotare la cronologia?"><h3>Svuotare la cronologia?</h3><p>Si cancellano tutti i 4.812 ascolti. Spariscono anche dalle statistiche e da «I più ascoltati».</p><p>Vale solo su questo dispositivo: sugli altri la cronologia resta. Non si può annullare.</p><div class="btns">${btn('Annulla','t')}${btn('Svuota cronologia','d')}</div></div></div>`;
+const monthSheet=sheet('Vai a un mese',`<div class="seg" style="justify-content:space-between;margin:0 16px 8px">${ibt('back','Anno prima')}<b style="align-self:center">2026</b>${ibt('chev','Anno dopo','dimb')}</div><div class="g2" style="grid-template-columns:repeat(3,1fr)">${['Gen 276','Feb 301','Mar 388','Apr 312','Mag 330','Giu 356','Lug 297','Ago 215','Set 441','Ott 388','Nov 402','Dic 263'].map((x,i)=>`<button class="gb" style="min-height:64px;${i==2?'border-color:var(--ac);background:var(--s2)':''}"><b>${x.split(' ')[0]}</b><small>${x.split(' ')[1]}</small></button>`).join('')}</div>`);
+const ST=[
+ ['Vuota',P({body:empty({i:'hist',t:'La cronologia è vuota',h:'I brani che ascolti compaiono qui, divisi per giorno. Podcast e radio non ci sono.',btns:btn('Apri i tuoi brani')}),p:0}),'appare finché non hai ascoltato nessun brano'],
+ ['Ricerca con risultati',P({body:searchF('luce')+gh('Oggi','2 trovati')+hrow([0,'21:48',3],{mk:'Luce'})+gh('Sabato 12 dicembre','1 trovato')+hrow([0,'19:02',1],{mk:'Luce'})+gh('Mercoledì 2 dicembre','1 trovato')+hrow([0,'08:40',1],{mk:'Luce'})}),'appare scrivendo nel campo: il calendario si nasconde e restano i giorni con un risultato'],
+ ['Ricerca senza risultati',P({body:searchF('xyzq')+empty({i:'search',t:'Nessun ascolto con «xyzq»',h:'Cerco nel titolo, nell’artista e nell’album dei brani ascoltati.',btns:btn('Cancella la ricerca','s')})}),'appare quando nessun ascolto corrisponde alla ricerca'],
+ ['Primo caricamento',P({body:searchF()+calFull(null)+gh('Oggi','…')+skel(7)}),'appare aprendo la pagina, finché gli ascolti non sono letti'],
+ ['Carico altri ascolti (in fondo)',P({body:searchF()+calStrip(null)+gh('Martedì 1 dicembre','12 ascolti · 46 min')+dayRows(14)+dayRows(15)+skel(2)+`<div class="spin" role="status">${ic('spin')}Carico altri ascolti…</div>`}),'appare scorrendo fino in fondo: il calendario è già una striscia e arrivano altri giorni'],
+ ['Elenco finito',P({body:searchF()+calStrip(null)+gh('Domenica 3 gennaio','4 ascolti · 15 min')+dayRows(14)+`<div class="spin" style="font-weight:500">Questi sono tutti gli ascolti</div>`}),'appare quando il primo ascolto di sempre è stato raggiunto'],
+ ['Giorno senza ascolti',P({body:searchF()+calFull(3)+noDay}),'appare toccando un giorno del calendario senza ascolti (qui il 3)'],
+ ['Dopo il salto a un mese',P({body:searchF()+calMar()+marList()}),'appare dopo aver scelto marzo nel foglio dei mesi: calendario e elenco sotto mostrano marzo'],
+ ['Vai a un mese',P({body:bBody(15),overlay:monthSheet}),'appare toccando il titolo del mese sopra il calendario'],
+ ['Errore di lettura',P({body:empty({i:'alert',t:'Non riesco a leggere la cronologia',h:'Il database non risponde. Il problema è nel Registro.',btns:btn('Riprova')+btn('Apri il Registro','s')})}),'appare se il database non risponde'],
+ ['Menu di una riga',P({body:bBody(null),overlay:rowSheet(0)}),'appare toccando «⋮» su un ascolto'],
+ ['Menu di una riga «× 3»',P({body:bBody(null),overlay:rowSheet(1),theme:'light'}),'appare toccando «⋮» su un brano ascoltato 3 volte di fila (tema chiaro): si toglie uno o tutti'],
+ ['Ascolto tolto · Annulla',P({body:searchF()+calStrip(null)+gh('Oggi',`${asc(13)} · ${fmt(13)}`)+hrow(R[20][0])+hrow(R[20][2])+hrow(R[20][3]),overlay:snack('Ascolto tolto dalla cronologia','Esce anche dalle statistiche')}),'appare dopo «Togli dalla cronologia»: «Annulla» riporta la riga'],
+ ['Svuota cronologia · conferma',P({body:bBody(null),overlay:clearDlg}),'appare toccando il cestino in testata']
+];
+const clearD=desk({head,pw:1136,h:760,body:`<div class="dsplit"><div>${searchF()}${calFull(15)}</div><div style="overflow:auto">${bList(20)}</div></div>`,overlay:clearDlg});
+
+/* ---------- motion (Web Animations, paused, seekable: ?m=name&t=ms) ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,EZ='cubic-bezier(.2,0,0,1)';
+function mk(dur){const list=[];let raf=0;const o={list,a(el,kf,at,d,ez=EZ,fill='both'){const an=el.animate(kf,{delay:at,duration:RM?1:d,fill,easing:ez});an.pause();list.push(an);return an},seek(t){list.forEach(x=>x.currentTime=t)},play(){cancelAnimationFrame(raf);const t0=performance.now();const f=n=>{const t=Math.min(n-t0,dur);o.seek(t);if(t<dur)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}};return o}
+const tapEl=(r,el)=>{const a=r.getBoundingClientRect(),b=el.getBoundingClientRect();return {x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
+const TAP=[{opacity:0,transform:'scale(.6)'},{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.2)'}];
+const mkTap=(m,r,tap,el,at)=>{const p=tapEl(r,el);tap.style.left=p.x+'px';tap.style.top=p.y+'px';m.a(tap,TAP,at,300,'linear')};
+const mkTapMulti=(r,n)=>Array.from({length:n},()=>{const t=document.createElement('span');t.className='tap';r.appendChild(t);return t});
+const flip=(m,fn)=>m.list.push({set currentTime(t){fn(t)}});
+const setH=(el)=>{el.style.maxHeight='none';const h=el.scrollHeight;return h};
+const scenes={
+ gruppo:{dur:6200,build(){
+   const wk=`${searchF()}<div class="segw">${seg(1)}</div><div class="v1">${WEEKS.map((w,i)=>i==1?gh(w[0],`${asc(w[2])} · ${fmt(w[2])}`,{btn:1})+`<div class="gbody" id="g1">${[16,15].map(d=>R[d].map(r=>hrow(r,{day:DN[d].slice(0,3)})).join('')).join('')}</div>`:wkBody(w,i==0&&0)).join('')}</div>`;
+   const mo=`<div class="v2" style="position:absolute;left:0;right:0;top:0;background:var(--bg)">${MONTHS.slice(0,9).map(m=>gh(m[0],`${asc(m[1])} · ${fmt(m[1])}`,{btn:1})).join('')}${gh('Marzo 2026',`${asc(388)} · ${fmt(388)}`,{btn:1,cls:'mar'})}<div class="gbody" id="g2"><button class="lnk">${ic('stat','s')}Vedi statistiche di marzo</button>${gh('23–29 mar',`${asc(100)} · ${fmt(100)}`,{btn:1,cls:'sub'})}${gh('16–22 mar',`${asc(100)} · ${fmt(100)}`,{btn:1,cls:'sub'})}${gh('9–15 mar',`${asc(98)} · ${fmt(98)}`,{btn:1,cls:'sub'})}</div></div>`;
+   return phone({head,body:`<div style="position:relative;min-height:100%"><div class="v0">${wk}</div>${mo}</div><span class="tap"></span><span class="tap"></span><span class="tap"></span>`,h:800,id:'sc-gruppo'})},
+  run(m,r){const taps=r.querySelectorAll('.tap'),g1=r.querySelector('#g1'),g2=r.querySelector('#g2'),v2=r.querySelector('.v2'),v0=r.querySelector('.v0');
+   const h1=setH(g1),h2=setH(g2);const gh1=g1.previousElementSibling,gh2=g2.previousElementSibling;
+   g1.style.maxHeight='0px';g2.style.maxHeight='0px';
+   const segB=[...r.querySelectorAll('.seg button')];
+   m.a(v2,[{opacity:0},{opacity:0}],0,1);
+   mkTap(m,r,taps[0],gh1,800);
+   m.a(g1,[{maxHeight:'0px'},{maxHeight:h1+'px'}],1000,250);
+   flip(m,t=>gh1.classList.toggle('open',t>=1000));
+   mkTap(m,r,taps[1],segB[2],2800);
+   m.a(v0,[{opacity:1},{opacity:0}],3000,200,EZ,'forwards');
+   m.a(v2,[{opacity:0},{opacity:1}],3000,200,EZ,'forwards');
+   flip(m,t=>{segB[1].setAttribute('aria-pressed',t<3000);segB[2].setAttribute('aria-pressed',t>=3000)});
+   v2.style.pointerEvents='none';
+   const tp=gh2.getBoundingClientRect();
+   /* tap position for March is taken once v2 is laid out */
+   m.a(taps[2],TAP,4200,300,'linear');
+   m.a(g2,[{maxHeight:'0px'},{maxHeight:h2+'px'}],4400,250);
+   flip(m,t=>gh2.classList.toggle('open',t>=4400));
+   requestAnimationFrame(()=>{const p=tapEl(r,gh2);taps[2].style.left=p.x+'px';taps[2].style.top=p.y+'px'});
+  }},
+ salto:{dur:6400,build(){
+   const cal=`<div class="cwrap" style="position:relative;min-height:316px"><div class="c1">${calFull(null).replace(/sel/g,'x')}</div><div class="c2" style="position:absolute;inset:0;background:var(--bg)">${calMar()}</div></div>`;
+   const lst=`<div class="lst"><div class="lstA">${bList(20)}</div><div class="lstB" style="display:none">${marList()}</div><div style="height:400px"></div></div>`;
+   const sh2=sheet('Vai a un mese',monthSheet.replace(/^<div class="sheetbg"><div class="sheet"[^>]*><div class="grab"><\/div><h3>[^<]*<\/h3>/,'').replace(/<\/div><\/div>$/,''));
+   return phone({head,body:`${searchF()}${cal}<div style="overflow:hidden;height:300px"><div class="lstw">${lst}</div></div><span class="tap"></span><span class="tap"></span><span class="tap"></span>`,overlay:`<div class="sheetbg" style="opacity:0">${sh2.replace(/^<div class="sheetbg">/,'').replace(/<\/div>$/,'')}</div>`,h:800,id:'sc-salto'})},
+  run(m,r){const taps=r.querySelectorAll('.tap'),c1=r.querySelector('.c1'),c2=r.querySelector('.c2'),lstw=r.querySelector('.lstw'),bg=r.querySelector('.sheetbg'),sheetEl=bg.firstElementChild;
+   const cells=[...c1.querySelectorAll('.cd')],c15=cells.find(c=>c.textContent.startsWith('15')),title=c1.querySelector('.m');
+   const hd=[...lstw.querySelectorAll('.gh')],hd15=hd.find(x=>x.textContent.includes('Martedì'));
+   const y=hd15.offsetTop-lstw.parentElement.offsetTop+0;const dy=lstw.querySelector('.lst').offsetTop;const off=hd15.getBoundingClientRect().top-lstw.getBoundingClientRect().top;
+   c2.style.opacity=0;
+   mkTap(m,r,taps[0],c15,700);
+   flip(m,t=>{cells.forEach(c=>c.classList.remove('sel'));if(t>=900)c15.classList.add('sel')});
+   m.a(lstw,[{transform:'translateY(0)'},{transform:`translateY(${-off}px)`}],900,260);
+   m.a(hd15,[{background:'var(--hit)'},{background:'var(--hit)'},{background:'var(--bg)'}],1150,600,'linear',);
+   mkTap(m,r,taps[1],title,3000);
+   m.a(bg,[{opacity:0},{opacity:1}],3200,200);m.a(sheetEl,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],3200,250);
+   const mar=sheetEl.querySelectorAll('.gb')[2];
+   mkTap(m,r,taps[2],mar,4300);
+   m.a(bg,[{opacity:1},{opacity:0}],4600,200,EZ,'forwards');m.a(sheetEl,[{transform:'translateY(0)'},{transform:'translateY(100%)'}],4600,200,EZ,'forwards');
+   m.a(c2,[{opacity:0},{opacity:1}],4700,150);
+   m.a(lstw,[{opacity:1},{opacity:0},{opacity:1}],4700,300,'linear');
+   m.a(lstw,[{transform:`translateY(${-off}px)`},{transform:'translateY(0)'}],4700,1,'linear');
+   const LA=lstw.querySelector('.lstA'),LB=lstw.querySelector('.lstB');flip(m,t=>{LA.style.display=t>=4850?'none':'';LB.style.display=t>=4850?'':'none'});
+  }},
+ apri:{dur:6000,build(){
+   const l1=`<div class="lay l1">${head}<div class="sc">${cMonths()}</div></div>`;
+   const l2=`<div class="lay l2">${ph('Dicembre 2026')}<div class="sc">${cMonth()}</div></div>`;
+   const l3=`<div class="lay l3">${ph('Martedì 15 dicembre')}<div class="sc">${cDay}</div></div>`;
+   return phone({head:'',body:l1+l2+l3+'<span class="tap"></span><span class="tap"></span>',h:800,id:'sc-apri'})},
+  run(m,r){const taps=r.querySelectorAll('.tap'),l2=r.querySelector('.l2'),l3=r.querySelector('.l3');
+   const card=r.querySelector('.l1 .mc'),day=[...r.querySelectorAll('.l2 .dr')].find(x=>x.textContent.includes('Martedì 15'));
+   mkTap(m,r,taps[0],card,700);
+   m.a(l2,[{transform:'translateX(100%)'},{transform:'translateX(0)'}],900,250);
+   mkTap(m,r,taps[1],day,2500);
+   m.a(l3,[{transform:'translateX(100%)'},{transform:'translateX(0)'}],2700,250);
+   m.a(l3,[{transform:'translateX(0)'},{transform:'translateX(100%)'}],4800,250,EZ,'forwards');
+  }},
+ rimuovi:{dur:7200,build(){
+   const rows=R[20].map((r,i)=>`<div class="rw" data-i="${i}" style="overflow:hidden">${hrow(r)}</div>`).join('');
+   const sh2=rowSheet(0);
+   return phone({head,body:`${searchF()}${calStrip(null)}<div class="gh"><span class="tt"><b>Oggi</b><small class="cnt">${asc(14)} · ${fmt(14)}</small></span></div>${rows}<span class="tap"></span><span class="tap"></span><span class="tap"></span>`,overlay:`<div class="sheetbg" style="opacity:0">${sh2.replace(/^<div class="sheetbg">/,'').replace(/<\/div>$/,'')}</div>${snack('Ascolto tolto dalla cronologia','Esce anche dalle statistiche').replace('class="snack"','class="snack" style="opacity:0"')}`,h:800,id:'sc-rimuovi'})},
+  run(m,r){const taps=r.querySelectorAll('.tap'),rw=r.querySelectorAll('.rw')[1],bg=r.querySelector('.sheetbg'),sheetEl=bg.firstElementChild,sn=r.querySelector('.snack'),cnt=r.querySelector('.cnt');
+   const more=rw.querySelector('.tail'),opt3=[...sheetEl.querySelectorAll('.opt')].pop(),undo=sn.querySelector('button');
+   const H=rw.offsetHeight;
+   mkTap(m,r,taps[0],more,700);
+   m.a(bg,[{opacity:0},{opacity:1}],900,200);m.a(sheetEl,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],900,250);
+   mkTap(m,r,taps[1],opt3,2100);
+   m.a(bg,[{opacity:1},{opacity:0}],2400,200,EZ,'forwards');m.a(sheetEl,[{transform:'translateY(0)'},{transform:'translateY(100%)'}],2400,200,EZ,'forwards');
+   m.a(rw,[{maxHeight:H+'px',opacity:1},{maxHeight:'0px',opacity:0}],2600,250,EZ,'forwards');
+   m.a(sn,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],2800,250);
+   flip(m,t=>{cnt.textContent=(t>=2600&&t<5200?asc(13):asc(14))+' · '+(t>=2600&&t<5200?fmt(13):fmt(14))});
+   const p=tapEl(r,undo);taps[2].style.left=p.x+'px';taps[2].style.top=p.y+'px';
+   m.a(taps[2],TAP,4900,300,'linear');
+   m.a(rw,[{maxHeight:'0px',opacity:0},{maxHeight:H+'px',opacity:1}],5200,250,EZ,'forwards');
+   m.a(sn,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(16px)'}],5200,200,EZ,'forwards');
+  }}
+};
+const mdesc={gruppo:['A · Un gruppo si apre, poi Giorni → Mesi','Il gruppo si apre in 250 ms (freccia che ruota), l’interruttore cambia scala con una dissolvenza di 200 ms, marzo si apre in 250 ms: tre tocchi.'],
+ salto:['Salto a un giorno e a un mese','Un tocco sul 15: l’elenco scorre in 260 ms e l’intestazione si illumina; il titolo del mese apre il foglio (250 ms), marzo sostituisce il calendario e l’elenco sotto mostra i giorni di marzo (150 ms).'],
+ apri:['C · Una scheda apre la sua pagina','Mese › giorno: ogni pagina entra da destra in 250 ms come in tutta la Libreria.'],
+ rimuovi:['Togliere un solo ascolto (tutte le varianti)','Menu della riga (250 ms), «Togli dalla cronologia»: la riga si chiude in 250 ms, il conteggio scende di uno e compare «Annulla»; con «Annulla» la riga ritorna.']};
+const insts={};
+function setup(name,root){const sc=scenes[name];const m=mk(sc.dur);sc.run(m,root);insts[name]={m,sc};return m}
+
+/* ---------- contrasts: heat map cells ---------- */
+const TH={dark:{bg:'#07050C',tx:'#F4F0FA',mu:'#B3AAC2',h1:'#2A2140',h2:'#44307A',h3:'#7A4BD0',t3:'#ffffff',h4:'#A06BFF',t4:'#12081F',err:'#FF9AA8',acs:'#D9C8FF',s1:'#120E1C'},light:{bg:'#FAF8FD',tx:'#1B1427',mu:'#5C5170',h1:'#E1D3FA',h2:'#C7ADF5',h3:'#9B73EA',t3:'#1B1427',h4:'#6A35D8',t4:'#ffffff',err:'#8E1020',acs:'#5B2BBE',s1:'#F2EEF9'}};
+const pairs=[['tx','h1','numero su livello 1'],['tx','h2','numero su livello 2'],['t3','h3','numero su livello 3'],['t4','h4','numero su livello 4'],['tx','bg','numero senza ascolti'],['mu','bg','sottotitolo gruppo'],['acs','bg','«Vedi statistiche»'],['err','s1','«Svuota», pulsante']];
+const ctab=`<table class="ct"><tr><th>Coppia</th><th>Scuro</th><th>Chiaro</th></tr>${pairs.map(([a,b,n])=>`<tr><td>${n} (${a}/${b})</td>${['dark','light'].map(t=>{const x=n.startsWith('«Svuota')?['bg','err']:[a,b];const rr=FK.contrast(TH[t][x[0]],TH[t][x[1]]);return `<td class="n ${rr>=4.5?'pass':'failt'}">${rr.toFixed(2)}:1</td>`}).join('')}</tr>`).join('')}</table>`;
+
+/* ---------- page ---------- */
+const q=new URLSearchParams(location.search),mode=q.get('m'),comp=q.get('v'),app=document.getElementById('app');
+const scrollTo=()=>{const s=document.querySelector('#sA1 .sc');if(s)s.scrollTop=0};
+if(mode){document.body.classList.add('mot');app.innerHTML=scenes[mode].build();const r=app.firstElementChild;document.fonts.ready.then(()=>{const m=setup(mode,r);m.seek(+q.get('t')||0);document.title='ready';window.__seek=t=>insts[mode].m.seek(t)});window.__dur=scenes[mode].dur;}
+else if(comp=='stati'||comp=='stati2'){document.body.classList.add('comp');const L=comp=='stati'?ST.slice(0,7):ST.slice(7);app.innerHTML=`<div class="flex">${L.map(s=>FK.fig(s[1],s[0],s[2])).join('')}</div>`;document.title='ready'}
+else if(comp){document.body.classList.add('comp');const f=FR[comp],c=V[comp].caps;app.innerHTML=`<h2 style="margin:0 0 12px">Variante ${comp} · ${V[comp].name}</h2><div class="flex">${fig(f.dark,c[0])}${fig(f.light,c[1])}${fig(f.x2,c[2])}</div><div style="height:16px"></div>${fig(f.desk,'Computer 1280')}`;document.title='ready'}
+else{
+const f=FR.B,c=V.B.caps,SHOWN=['salto','rimuovi'];
+app.innerHTML=`<section class="intro">${FK.idx(['varianti','stati','azioni','movimenti','contrasti'])}<h2 style="margin-top:0">Cronologia: calendario in testa, giorni sotto</h2>
+<p class="lead">Solo musica (podcast e radio non ci sono). Sotto la testata il campo di ricerca (titolo, artista, album), poi il <b>calendario</b> del mese: l’intensità del colore e i puntini dicono quanti ascolti. Ogni giorno è un gruppo «N ascolti» con il tempo; nessuna classifica (restano nelle Statistiche). Il titolo del mese apre l’elenco dei mesi. Un tocco su un brano lo riascolta; «⋮» apre il menu con <b>«Togli dalla cronologia»</b> (toglie anche il conteggio nelle statistiche, si può annullare). In testata il cestino apre la conferma di <b>«Svuota cronologia»</b>. Gli ascolti ripetuti di fila sono uniti: «× 3».</p></section>
+<section id="varianti"><h2>Scelta · calendario in testa</h2>
+<div class="flex">${FK.fig(f.dark,c[0],'appare ogni volta che si apre la Cronologia: il calendario del mese, sotto i giorni')}${FK.fig(f.light,c[1],'appare dopo aver scorso l’elenco: il calendario si riduce alla settimana')}${FK.fig(f.x2,c[2],'a 200% il campo va a capo e il calendario resta intero; la pagina scorre')}</div><div style="height:16px"></div>${FK.fig(f.desk,'Computer 1280','appare su Windows e Linux: calendario a sinistra, elenco dei giorni a destra')}</section>
+<section id="stati"><h2>Stati</h2><div class="flex">${ST.slice(0,9).map(s=>FK.fig(s[1],s[0],s[2])).join('')}</div></section>
+<section id="azioni"><h2>Azioni</h2><div class="flex">${ST.slice(9).map(s=>FK.fig(s[1],s[0],s[2])).join('')}${FK.fig(clearD,'Svuota cronologia su computer','appare toccando il cestino in testata: dice cosa si perde e che vale solo su questo dispositivo')}</div></section>
+<section id="movimenti"><h2>Movimenti (150–300 ms)</h2><p class="lead">Con «Riduci animazioni» attivo i passaggi sono istantanei.</p><div class="flex">${SHOWN.map(k=>`<div class="vcard"><div class="lab">${mdesc[k][0]}</div><p>${mdesc[k][1]}</p><div id="mw-${k}">${scenes[k].build()}</div><div><button class="pbtn" data-play="${k}">Riproduci</button></div></div>`).join('')}</div></section>
+<section id="contrasti"><h2>Contrasti (calcolati qui)</h2><p class="lead">La mappa dei colori è sempre accompagnata da puntini (1-4) e dal numero del giorno.</p>${ctab}</section>
+${FK.disc([['?v=A','variante A (elenco)'],['?v=C','variante C (mesi a schede)']])}`;
+document.fonts.ready.then(()=>{for(const k of SHOWN){const root=document.querySelector('#mw-'+k).firstElementChild;const m=setup(k,root);m.seek(0)}document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>insts[b.dataset.play].m.play());document.title='ready'});}
+</script>
+</body>
+</html>

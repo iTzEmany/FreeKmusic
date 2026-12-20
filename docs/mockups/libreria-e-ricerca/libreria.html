@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Libreria a pulsanti, ricerca e misure comuni</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* variant-specific pieces (library only) */
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 16px 8px}
+.gb.big{padding:8px;gap:6px}
+.gb.big .cover{width:100%;aspect-ratio:1;border-radius:8px}
+.gb.big b{padding:0 2px}.gb.big small{padding:0 2px 4px}
+.gb.h{flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:8px 12px}
+.gb.h .tx{display:flex;flex-direction:column;min-width:0}
+.lgrp{margin:0 16px;background:var(--s1);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lr{display:flex;align-items:center;min-height:56px;position:relative}
+.lr+.lr::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.lr .m{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 8px 6px 16px}
+.lr .m .ic{color:var(--acs)}
+.lr .m b{flex:1;font-weight:600;font-size:calc(15*var(--u));overflow-wrap:anywhere;line-height:1.25}
+.lr .n{color:var(--mu);font-size:calc(14*var(--u));font-weight:600}
+.lr .m .cv{color:var(--mu)}
+.lr .plus{width:48px;height:48px;display:grid;place-items:center;flex:none;color:var(--acs);margin-right:4px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:8px 24px 24px}
+.hero.d{gap:16px;padding:8px 24px 16px}
+.gb.big.dk{flex-direction:row;align-items:center;gap:16px;padding:12px 16px}.gb.big.dk .cover{width:96px;height:96px;aspect-ratio:auto}.gb.big.dk .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gb.big.dim b{color:var(--mu)}
+.srw{display:flex;align-items:center;gap:14px;width:calc(100% - 32px);margin:0 16px;min-height:64px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);position:relative}
+.srw .ic{color:var(--acs)}.srw .tx{flex:1;min-width:0}.srw b{display:block;font-weight:600;font-size:calc(15*var(--u));overflow-wrap:anywhere}.srw small{display:block;color:var(--mu);font-size:calc(13*var(--u))}.srw>svg:last-child{color:var(--mu)}
+.srw.hl{background:var(--hit);border-radius:12px;border-bottom-color:transparent}
+.ibt.on{background:var(--tx);color:var(--bg)}
+.sgt{color:var(--acs);font-weight:700;display:inline-flex;gap:4px;align-items:center}.sgt svg{width:16px;height:16px}
+.cpn{margin:4px 16px 8px;padding:12px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.cpn .ic{color:var(--acs)}.cpn b{display:block;font-weight:700}.cpn small{display:block;color:var(--mu);font-size:calc(13*var(--u));margin-top:2px}
+.row .tail.act{border-radius:50%}
+.g4h{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0 24px 24px}
+.dcols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:0 24px 24px}.dcols .lgrp{margin:0}
+.x2 .g2,.x2 .hero{grid-template-columns:1fr}
+.x2 .gb.big{flex-direction:row;align-items:center}.x2 .gb.big .cover{width:96px;flex:none}
+.lay{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--tx);opacity:0;z-index:30;pointer-events:none}
+.note{font-size:12px;color:var(--acs);font-weight:700}
+.lab{font-weight:800;font-size:15px;margin-bottom:2px}.lab span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#A06BFF;color:#12081F;margin-right:8px}
+.cmp{display:flex;flex-direction:column;gap:6px}
+body.comp .top,body.comp .intro,body.comp section.only-full{display:none}
+body.mot{background:#000}body.mot .wrap{padding:0}body.mot .top,body.mot .intro,body.mot section.only-full{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Libreria · Scelta</h1>
+  <nav class="dirs" aria-label="Sezioni"><a href="#varianti">Scelta</a><a href="#stati">Stati</a><a href="#album">Album e Ordina</a><a href="#altre">Altre schermate</a><a href="#lente">Lente</a><a href="#movimenti">Movimenti</a><a href="#misure">Misure comuni</a></nav>
+</header>
+<main class="wrap" id="app"></main>
+<script src="base.js"></script>
+<script>
+const {ic,ibt,job,th,ph,sh,row,gb,card,shelf,chips,sf,sortbar,sortSheet,sheet,opt,empty,btn,scan,phone,desk,fig,covers:C,arts:AR}=FK;
+Object.assign(FK.P,{
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+ restore:'<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4.5H8"/>',
+ shuffle:'<path d="M4 7h3.5c5 0 4 10 9 10H20M4 17h3.5c1.5 0 2.5-.8 3.3-2M13.2 9c.8-1.2 1.8-2 3.3-2H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 9.5 4.3 4.3 0 0 1 17 18z"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
+ shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+ devices:'<rect x="3" y="6" width="12" height="9" rx="1.5"/><rect x="17" y="9" width="4" height="9" rx="1"/><path d="M6 19h6"/>'});
+const IT={
+ fav:{i:'heart',l:'Preferiti',c:'268',s:'268 brani'},
+ all:{i:'note',l:'Tutti i brani',c:'4.218',s:'4.218 brani'},
+ pl:{i:'playlist',l:'Playlist',c:'24',s:'24 · 3 intelligenti'},
+ alb:{i:'album',l:'Album',c:'312',s:'312 album'},
+ art:{i:'person',l:'Artisti',c:'187',s:'187 artisti'},
+ fol:{i:'follow',l:'Artisti seguiti',c:'12',s:'12 artisti'},
+ gen:{i:'genre',l:'Generi',c:'41',s:'41 generi'},
+ pod:{i:'mic',l:'Podcast',c:'9',s:'9 seguiti'},
+ rad:{i:'radio',l:'Radio',c:'14',s:'14 salvate'},
+ his:{i:'hist',l:'Cronologia',c:'312',s:'312 ascolti nel mese'},
+ dlw:{i:'dl',l:'Scaricati senza playlist',c:'37',s:'37 brani'}};
+const T=k=>gb(IT[k]);
+const zero=k=>gb({...IT[k],s:'0',c:'dim'});
+const libHead=(jobs=0)=>th('Libreria',(jobs?job(jobs):'')+ibt('search','Cerca in tutta la libreria')+ibt('export','Esporta playlist')+ibt('plus','Nuova playlist'));
+/* ---- chosen variant B: three big buttons with cover + compact buttons; o = per-entry overrides (count, subtitle, z = zero) ---- */
+const info=(k,o)=>({...IT[k],...(o[k]||{})});
+const bigB=(k,src,round,d,o)=>{const x=info(k,o);return `<button class="gb big ${d?'dk':''} ${x.z?'dim':''}">${FK.cov(src,round?'round':'')}${d?'<span class="tx">':''}<b>${x.l}</b><small>${x.c}</small>${d?'</span>':''}</button>`};
+const compB=(k,o)=>{const x=info(k,o);return `<button class="gb h ${x.z?'dim':''}"><span class="ic" style="color:var(--acs)">${ic(x.i)}</span><span class="tx"><b>${x.l}</b><small>${x.s}</small></span></button>`};
+const bodyB=(o={},d=0)=>`<div class="hero ${d?'d':''}">${bigB('pl',C[0],0,d,o)}${bigB('alb',C[5],0,d,o)}${bigB('art',AR[0],1,d,o)}</div><div class="${d?'g4h':'g2'}">${['fav','fol','all','gen','pod','rad','his','dlw'].map(k=>compB(k,o)).join('')}</div>`;
+const Z=Object.fromEntries(Object.keys(IT).map(k=>[k,{c:'0',s:'0',z:1}]));
+/* ---- the three variants: body for phone (p) and desktop (d) ---- */
+const V={
+ A:{name:'Due colonne uguali',
+  order:'Preferiti · Tutti i brani · Playlist · Album · Artisti · Artisti seguiti · Generi · Podcast · Radio · Cronologia · Scaricati senza playlist',
+  pro:'Tutto pesa uguale, si impara in un colpo d’occhio e i conteggi sono subito leggibili.',
+  con:'Nessuna gerarchia: Playlist e Album valgono quanto Cronologia; al 200% diventa una colonna sola, lunga.',
+  plus:'«+» in testata (foglio: Nuova playlist, intelligente, importa CSV).',
+  p:()=>`<div class="g2">${['fav','all','pl','alb','art','fol','gen','pod','rad','his'].map(T).join('')}<div class="span2">${T('dlw')}</div></div>`,
+  d:()=>`<div class="g4">${['fav','all','pl','alb','art','fol','gen','pod','rad','his','dlw'].map(T).join('')}</div>`,pw:1136,h:900},
+ B:{name:'Tre grandi con copertina + compatti',
+  order:'Playlist · Album · Artisti (grandi) · Preferiti · Artisti seguiti · Tutti i brani · Generi · Podcast · Radio · Cronologia · Scaricati senza playlist',
+  pro:'Playlist, Album e Artisti, le porte più usate, si riconoscono dalle copertine vere e si toccano al volo.',
+  con:'Servono tre copertine da caricare; al 200% il blocco alto diventa tre righe; i compatti restano a due colonne finché il testo lo permette.',
+  plus:'«+» in testata (foglio: Nuova playlist, intelligente, importa CSV).',
+  p:()=>bodyB(),d:()=>bodyB({},1),pw:1136,h:800},
+ C:{name:'Gruppi in righe dense',
+  order:'La tua musica: Preferiti · Tutti i brani · Playlist · Album · Artisti · Artisti seguiti · Generi — Da ascoltare: Podcast · Radio · Cronologia — Altro: Scaricati senza playlist',
+  pro:'I gruppi spiegano le voci, i conteggi stanno allineati e la griglia regge il 200% senza cambiare forma.',
+  con:'È la più alta (si scorre) e la meno «a pulsanti»; Playlist e Album non risaltano.',
+  plus:'«+» in testata e un «+» sulla riga Playlist.',
+  r:(k,plus)=>`<div class="lr"><button class="m"><span class="ic">${ic(IT[k].i)}</span><b>${IT[k].l}</b><span class="n">${IT[k].c}</span><span class="cv">${ic('chev','s')}</span></button>${plus?`<button class="plus" aria-label="Nuova playlist">${ic('plus')}</button>`:''}</div>`,
+  g(t,ks){return `${sh(t).replace('class="sh"','class="sh lab"')}<div class="lgrp">${ks.map(k=>this.r(k,k=='pl')).join('')}</div>`},
+  p(){return this.g('La tua musica',['fav','all','pl','alb','art','fol','gen'])+this.g('Da ascoltare',['pod','rad','his'])+this.g('Altro',['dlw'])+'<div style="height:16px"></div>'},
+  d(){return `<div class="dcols"><div>${this.g('La tua musica',['fav','all','pl','alb','art','fol','gen'])}</div><div>${this.g('Da ascoltare',['pod','rad','his'])}${this.g('Altro',['dlw'])}</div></div>`},pw:960,h:1020}
+};
+const frames=k=>{const v=V[k],o={head:libHead(),body:v.p()};
+ return {dark:phone({...o,h:v.h}),light:phone({...o,theme:'light',h:v.h}),
+  x2:phone({...o,x2:1,h:{A:1900,B:1500,C:1100}[k],head:libHead()}),
+  desk:desk({head:th('Libreria',ibt('search','Cerca in tutta la libreria')+ibt('export','Esporta playlist')+ibt('plus','Nuova playlist')),body:v.d(),pw:v.pw,h:580})}};
+const vcard=k=>{const v=V[k];return `<div class="vcard"><div class="lab"><span>${k}</span>${v.name}</div><p><b>Vantaggio:</b> ${v.pro}</p><p><b>Costo:</b> ${v.con}</p><p><b>Ordine:</b> ${v.order}</p><p><b>Nuova playlist:</b> ${v.plus}</p></div>`};
+const fr={A:frames('A'),B:frames('B'),C:frames('C')};
+
+/* ---- states (structure of the chosen variant B) ---- */
+const firstRun=phone({head:libHead(),body:empty({i:'folderplus',t:'Nessuna cartella di musica',h:'Scegli la cartella con i tuoi brani: FreeKmusic la legge e non copia nulla.',btns:btn('Aggiungi cartella')+btn('Usa la cartella Musica','s')})+bodyB(Z),h:900});
+const noPerm=phone({head:libHead(),body:empty({i:'lock',t:'Serve il permesso di leggere la musica',h:'Senza il permesso FreeKmusic non vede i tuoi brani. Non carica nulla fuori dal telefono.',btns:btn('Consenti l’accesso')+btn('Apri le impostazioni','s')})+bodyB(Z),h:900});
+const errLib=phone({head:libHead(),body:empty({i:'alert',t:'Non riesco a leggere la libreria',h:'Il database non risponde. Il problema è stato registrato nel Registro.',btns:btn('Riprova')+btn('Apri il Registro','s')}),h:800});
+const scanO={fav:{s:'41 brani'},all:{s:'1.284 brani'},alb:{c:'98'},pl:{c:'24'},art:{c:'61'},gen:{s:'17 generi'},dlw:{s:'in calcolo…'}};
+const scanBody=`${scan('Scansione della musica','1.284 di circa 4.200 brani · Musica/Italiana',30)}${bodyB(scanO)}`;
+const scanD=phone({head:libHead(1),body:scanBody,h:960}),scanL=phone({head:libHead(1),body:scanBody,theme:'light',h:960});
+const plusSheet=phone({head:libHead(),body:bodyB(),overlay:sheet('Nuova playlist',`<button class="opt">${ic('playlist')}<span>Playlist<small>Scegli tu i brani</small></span></button><button class="opt">${ic('smart')}<span>Playlist intelligente<small>Si riempie da sola con una regola</small></span></button><button class="opt">${ic('csv')}<span>Importa da CSV<small>Da un altro servizio o da un file</small></span></button>`),h:800});
+
+/* ---- Album page ---- */
+const alb=[['Anima latina','Lucio Battisti · 1974',0],['Hai paura del buio?','Afterhours · 1997',1],['Ok Computer','Radiohead · 1997',2],['Parole di burro','Carmen Consoli · 1994',3],['Stadera','Daniele Silvestri · 2002',4],['Blu notte','Marta Stella · 2019',5],['Lunapark','Calibro 35 · 2021',6],['Tempesta','Elisa · 2016',7]];
+const yr=a=>+a[1].split('· ')[1];
+const albT=[...alb].sort((a,b)=>a[0].localeCompare(b[0],'it')),albY=[...alb].sort((a,b)=>yr(a)-yr(b));
+const albGrid=l=>l.map(a=>`<button class="gc" style="text-align:left">${FK.cov(C[a[2]])}<b>${a[0]}</b><small>${a[1]}</small></button>`).join('');
+const albBodyOf=(l,lab)=>sf('Cerca album')+chips(['Tutti','Sul dispositivo','In streaming'],0)+sortbar('312 album',lab)+`<div class="ag">${albGrid(l)}</div>`;
+const albBody=albBodyOf(albT,'Titolo A–Z');
+const albHead=ph('Album',ibt('more','Altre azioni'));
+const crit=['Titolo','Artista','Anno','Data di aggiunta','Numero di brani','Ultimo ascolto','Più ascoltati'];
+const albPage=phone({head:albHead,body:albBody,h:800}),albSheet=phone({head:albHead,body:albBody,overlay:sortSheet(crit,0),h:800}),
+ albSheetL=phone({head:albHead,body:albBodyOf(albT,'Titolo A–Z'),theme:'light',overlay:sortSheet(crit,2,1),h:800}),
+ albAfter=phone({head:albHead,body:albBodyOf(albY,'Anno, dal più vecchio'),h:800}),
+ albX2=phone({head:albHead,body:albBody,x2:1,h:1300});
+
+/* ---- Other Library screens: same skeleton (title 24, search field, filters, count + «Ordina per», rows with 48 covers) ---- */
+const TR=[['Luce (Tramonti a nord est)','Elisa',2],['Anima latina','Lucio Battisti',0],['Stadera','Daniele Silvestri',4],['Hai paura del buio?','Afterhours',1],['Tempesta','Elisa',7],['Blu notte','Marta Stella',5]];
+const trows=(l=TR)=>l.map(x=>row({c:C[x[2]],t:x[0],s:x[1],tail:'more'})).join('');
+const AN=['Afterhours','Battiato','Calibro 35','Carmen Consoli','Daniele Silvestri','Elisa','Ghemon','Lucio Battisti'];
+const arows=(l,sub)=>l.map((n,i)=>row({c:AR[i%8],t:n,s:sub(i),round:1,tail:'more'})).join('');
+const more=ibt('more','Altre azioni');
+const pgs=(title,acts,body,o={})=>phone({head:ph(title,acts),body,h:800,...o});
+const PREF=pgs('Preferiti',more,sf('Cerca nei preferiti')+sortbar('268 brani','Titolo A–Z')+trows());
+const FOL=pgs('Artisti seguiti',more,sf('Cerca tra gli artisti seguiti')+sortbar('12 artisti','Nome A–Z')+arows(AN,i=>`${40-i*4} brani · ${i%3?'nessuna novità':'1 uscita nuova'}`));
+const ARTS=pgs('Artisti',more,sf('Cerca artisti')+chips(['Tutti','Sul dispositivo','In streaming'],0)+sortbar('187 artisti','Nome A–Z')+arows(AN,i=>`${64-i*5} brani · ${3+i%4} album`));
+const PLN=[['Luglio in auto','42 brani',1],['Mattina lenta','Intelligente · 88 brani',3],['Corsa 160 bpm','31 brani',6],['Cantautori','Intelligente · 120 brani',4],['Cena con amici','57 brani',8],['Studio','64 brani',9]];
+const PLS=pgs('Playlist',ibt('plus','Nuova playlist'),sf('Cerca playlist')+chips(['Tutte','Create da te','Intelligenti'],0)+sortbar('24 playlist','Ultima modifica')+PLN.map(x=>row({c:C[x[2]],t:x[0],s:x[1],tail:'more'})).join(''));
+const GN=[['Cantautori','86 brani'],['Elettronica','54 brani'],['Indie','132 brani'],['Jazz','41 brani'],['Pop','389 brani'],['Rock','412 brani']];
+const GNS=pgs('Generi',more,sf('Cerca generi')+sortbar('41 generi','Nome A–Z')+GN.map((g,i)=>row({c:C[(i*2)%10],t:g[0],s:g[1],tail:'chev'})).join(''));
+const tg=on=>`<button class="ibt ${on?'on':''}" aria-pressed="${on}" aria-label="Casuale+">${ic('shuffle')}</button>`;
+const sug=[['Gimme Danger','Iggy Pop',3],['Come un pittore','Verdena',8],['Cold Little Heart','Michael Kiwanuka',5]];
+const genreBody=on=>sf('Cerca in Rock')+sortbar('86 brani','Titolo A–Z')+(on?`<div class="cpn" role="status">${ic('shuffle')}<div><b>Casuale+ attivo</b><small>Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.</small></div></div>`:'')+trows(TR.slice(0,5))+(on?sh('Suggeriti online','3').replace('class="sh"','class="sh lab"')+sug.map(x=>row({c:C[x[2]],t:x[0],s:`<span class="sgt">${ic('cloud','s')}Suggerito</span> · ${x[1]}`,tail:'plus'})).join(''):'');
+const GOFF=pgs('Rock',tg(0),genreBody(0)),GON=pgs('Rock',tg(1),genreBody(1),{h:1000});
+const GDESK=desk({head:ph('Rock',tg(1)),body:genreBody(1),pw:960,h:880});
+/* Impostazioni › Libreria with the Cestino row, and the Cestino page */
+const srw=(i,t,s,hl)=>`<button class="srw ${hl?'hl':''}"><span class="ic">${ic(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span>${ic('chev','s')}</button>`;
+const SETL=phone({on:3,head:ph('Libreria'),body:sh('Musica').replace('class="sh"','class="sh lab"')+srw('folder','Cartelle di musica','3 cartelle · 4.218 brani')+srw('refresh','Aggiorna la libreria','Ultima scansione oggi alle 07:00')+srw('devices','Dispositivi','2 dispositivi collegati')+srw('export','Esporta playlist','In M3U o CSV')+srw('shield','Controllo libreria','Cerca file mancanti e doppioni')+sh('Eliminati').replace('class="sh"','class="sh lab"')+srw('trash','Cestino','5 file, restano 30 giorni',1),h:800});
+const binRow=x=>`<div class="row">${FK.cov(C[x[2]])}<div class="t"><b>${x[0]}</b><small>${x[1]}</small><small>Tolto il ${x[3]} · restano ${x[4]} giorni</small></div><button class="tail act" style="color:var(--acs)" aria-label="Ripristina ${x[0]}">${ic('restore')}</button><button class="tail act" style="color:var(--err)" aria-label="Elimina per sempre ${x[0]}">${ic('trash')}</button></div>`;
+const dlg=(t,p,b)=>`<div class="dlgbg"><div class="dlg" role="alertdialog" aria-label="${t}"><h3>${t}</h3><p>${p}</p><div class="btns">${btn('Annulla','t')}${btn(b,'d')}</div></div></div>`;
+
+/* ---- Lens results ---- */
+const lensHead=`<div class="ph">${ibt('back','Indietro')}<div class="sf on" style="flex:1;margin:0 12px 0 0">${ic('search','s')}<input type="search" value="lu" aria-label="Cerca in tutta la libreria"><button class="x" aria-label="Cancella">${ic('close','s')}</button></div></div>`;
+const lensBody=
+ sh('Brani','18','Tutti')+row({c:C[2],t:'<mark>Lu</mark>ce (Tramonti a nord est)',s:'Elisa · Pipes &amp; Flowers',meta:'4:12'})+row({c:C[7],t:'<mark>Lu</mark>nedì',s:'Ghemon · Orchidee',meta:'3:38'})+row({c:C[4],t:'Fiori di <mark>lu</mark>na',s:'Marta Stella · Blu notte',meta:'3:21'})+
+ sh('Album','4','Tutti')+shelf(card(C[5],'Blu notte','Marta Stella')+card(C[6],'<mark>Lu</mark>napark','Calibro 35')+card(C[8],'<mark>Lu</mark>minal','Ghali'))+
+ sh('Artisti','6','Tutti')+shelf(card(AR[1],'<mark>Lu</mark>cio Dalla','Artista',1)+card(AR[2],'<mark>Lu</mark>ciano Ligabue','Artista',1)+card(AR[3],'<mark>Lu</mark>ca Carboni','Artista',1))+
+ sh('Playlist','3','Tutte')+shelf(card(C[1],'Luglio in auto','42 brani')+card(C[3],'<mark>Lu</mark>nedì mattina','Intelligente')+card(C[9],'<mark>Lu</mark>ngo viaggio','88 brani'))+
+ sh('Generi','2','Tutti')+chips(['<mark>Lo</mark>unge','Lo-fi'],-1)+
+ sh('Podcast','2','Tutti')+shelf(card(C[0],'<mark>Lu</mark>cy · la storia','Seguito')+card(C[4],'Il <mark>Lu</mark>nedì','Seguito'))+
+ sh('Radio','2','Tutte')+row({c:C[6],t:'Radio <mark>Lu</mark>na Napoli',s:'Pop · Napoli',tail:'heart'})+row({c:C[2],t:'Radio Rock Italia',s:'Rock · <mark>Lu</mark>nedì–venerdì',tail:'heart'})+'<div style="height:12px"></div>';
+const lensP=phone({head:lensHead,body:lensBody,h:1700}),lensL=phone({head:lensHead,body:lensBody,theme:'light',h:1700});
+
+/* ---- Misure comuni ---- */
+const rowsS=[['Anima latina','Lucio Battisti',0],['Luce','Elisa',2],['Stadera','Daniele Silvestri',4]].map(a=>row({c:C[a[2]],t:a[0],s:a[1],tail:'more'})).join('');
+const mini=(cls,pw,kind)=>{const hd=th(kind=='g'?'Album':'Cronologia',ibt('search','Cerca')+ibt('more','Altro'));
+ const body=kind=='g'?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;padding:8px 24px">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<div>${FK.cov(C[i%10],'','width:100%;aspect-ratio:1;border-radius:8px')}<b style="font-size:15px">Album ${i+1}</b></div>`).join('')}</div>`:
+  `<div>${[0,1,2,3,4,5].map(i=>row({c:C[i],t:'Brano '+(i+1),s:'Artista',meta:'3:4'+i,tail:'more'})).join('')}</div>`;
+ return `<div class="minih" ><div class="scr desk mini ${cls}" style="--pw:${pw}px;--h:560px">${FK.side()}<div class="main"><div class="sc"><span class="wlab">${pw} px</span><div class="page wbox" style="min-height:100%">${hd}${body}</div></div></div></div></div>`};
+const opt2=(t,body,note)=>`<div class="opt2"><h4>${t}</h4>${body}<p>${note}</p></div>`;
+const misure=`
+<h3 class="s">1 · Titolo di pagina: 18 px o 24 px</h3>
+<div class="opts">
+${opt2('18 px (oggi, sotto-pagine)',phone({cls:'tt18',head:ph('Playlist',ibt('more','Altro')),body:sh('Create da te','12')+rowsS,nav:false,player:false,h:300}),'Titolo e sezione hanno quasi la stessa taglia (18 contro 18): la gerarchia è piatta (F-1780).')}
+${opt2('24 px',phone({head:ph('Playlist',ibt('more','Altro')),body:sh('Create da te','12')+rowsS,nav:false,player:false,h:300}),'Il titolo si distingue dalle sezioni (18) e coincide con le testate di scheda; costa una riga in più a 200%.',1)}
+</div>
+<h3 class="s">2 · Copertina nella riga: 48 px o 56 px</h3>
+<div class="opts">
+${opt2('48 px',phone({head:'',body:rowsS+rowsS,nav:false,player:false,h:330}),'Come TrackRow; più righe per schermo, riga da 64.',1)}
+${opt2('56 px',phone({cls:'rc56',head:'',body:rowsS+rowsS,nav:false,player:false,h:330}),'Copertina più leggibile ma 6 righe invece di 7 per schermo; il 56 resta per righe a tre linee (podcast).')}
+</div>
+<h3 class="s">3 · Ricerca: sempre sotto la testata o dietro una lente</h3>
+<div class="opts">
+${opt2('Campo sempre sotto la testata (nelle liste lunghe)',phone({head:ph('Preferiti',ibt('more','Altro')),body:sf('Cerca nei preferiti')+sortbar('268 brani','Titolo A–Z')+rowsS,nav:false,player:false,h:360}),'Un tocco in meno, uguale ovunque; costa 48 px di altezza. La lente resta solo nella Libreria (cerca in tutto il salvato).',1)}
+${opt2('Dietro una lente nella testata',phone({head:ph('Preferiti',ibt('search','Cerca nei preferiti')+ibt('more','Altro')),body:sortbar('268 brani','Titolo A–Z')+rowsS,nav:false,player:false,h:360}),'Più spazio ai brani; la ricerca non si vede e costa un tocco, in Cerca serve comunque il campo fisso.')}
+</div>
+<h3 class="s">4 · Chip dei filtri: un solo stile</h3>
+<div class="opts">
+${opt2('Pillola, selezionato = pieno',phone({head:'',body:chips(['Tutti','Sul dispositivo','In streaming'],0)+chips(['Rock','Pop','Jazz','Cantautori'],1)+rowsS,nav:false,player:false,h:300}),'È lo stile del tema oggi e accorda con il campo di ricerca (pillola); vale per scelta singola e multipla.',1)}
+${opt2('Rettangolo 8 (come nelle Impostazioni approvate)',phone({head:'',body:chips(['Tutti','Sul dispositivo','In streaming'],0,'sq')+chips(['Rock','Pop','Jazz','Cantautori'],1,'sq')+rowsS,nav:false,player:false,h:300}),'Coerente con la fila di Impostazioni; sulle tessere (raggio 12) si confonde con i pulsanti.')}
+</div>
+<h3 class="s">5 · Larghezza sul computer (finestra 1920 px)</h3>
+<div class="opts">
+${opt2('Due larghezze: 1136 per le griglie, 960 per gli elenchi',mini('',1136,'g')+'<div style="height:12px"></div>'+mini('',960,'l'),'Le righe non si allungano troppo (titolo e ⋮ restano vicini); due valori da ricordare.',1)}
+${opt2('Una sola larghezza (1136)',mini('',1136,'g')+'<div style="height:12px"></div>'+mini('',1136,'l'),'Una regola sola e le pagine allineate; le righe a 1136 px sono lunghe da leggere.')}
+</div>`;
+
+const misureScelte=`<div class="opts">
+${opt2('Titolo di pagina 24 px',phone({head:ph('Playlist',ibt('more','Altro')),body:sh('Create da te','12')+rowsS,nav:false,player:false,h:300}),'Vale per ogni pagina e testata di scheda; le sezioni restano a 18.')}
+${opt2('Copertina nelle righe 48 px',phone({head:'',body:rowsS+rowsS,nav:false,player:false,h:330}),'Riga da 64 px come TrackRow; 56 solo per le righe a tre linee (podcast).')}
+${opt2('Ricerca: campo sempre visibile sotto il titolo',phone({head:ph('Preferiti',ibt('more','Altro')),body:sf('Cerca nei preferiti')+sortbar('268 brani','Titolo A–Z')+rowsS,nav:false,player:false,h:360}),'In ogni pagina con un elenco. La lente della Libreria resta solo per cercare in tutto il salvato.')}
+${opt2('Filtri: rettangolo con raggio 8',phone({head:'',body:chips(['Tutti','Sul dispositivo','In streaming'],0)+chips(['Rock','Pop','Jazz','Cantautori'],1)+rowsS,nav:false,player:false,h:300}),'Un solo stile in tutta l’app; scelto = pieno col colore del testo; area di tocco 48 px.')}
+${opt2('Computer: 1136 px per le griglie, 960 px per gli elenchi',mini('',1136,'g')+'<div style="height:12px"></div>'+mini('',960,'l'),'Finestra 1920: il contenuto sta al centro, la barra laterale è 240.')}
+</div>`;
+
+/* ---- contrasts ---- */
+const TH={dark:{bg:'#07050C',s1:'#120E1C',s2:'#1D1630',s3:'#2A2140',ac:'#A06BFF',acs:'#D9C8FF',onac:'#12081F',tx:'#F4F0FA',mu:'#B3AAC2',fa:'#887F99',hit:'#3b2a63'},light:{bg:'#FAF8FD',s1:'#F2EEF9',s2:'#E9E3F4',s3:'#DAD1EB',ac:'#6A35D8',acs:'#5B2BBE',onac:'#ffffff',tx:'#1B1427',mu:'#5C5170',fa:'#6D6280',hit:'#E1D3FA'}};
+const pairs=[['tx','bg','testo'],['tx','s1','testo su tessera'],['mu','bg','testo secondario'],['mu','s1','secondario su tessera'],['mu','s2','secondario su campo/barra'],['mu','s3','secondario su selezione'],['acs','bg','link/icona accento'],['acs','s1','accento su tessera'],['acs','s2','accento su campo'],['onac','ac','testo del pulsante'],['bg','tx','chip scelto'],['tx','hit','riga evidenziata'],['fa','bg','bordi/controlli (≥3)'],['fa','s1','bordo su tessera (≥3)']];
+const ctab=`<table class="ct"><tr><th>Coppia</th><th>Scuro</th><th>Chiaro</th></tr>${pairs.map(([a,b,n])=>{const f=t=>{const r=FK.contrast(TH[t][a],TH[t][b]),min=n.includes('≥3')?3:4.5;return `<td class="n ${r>=min?'pass':'failt'}">${r.toFixed(2)}:1</td>`};return `<tr><td>${n} (${a}/${b})</td>${f('dark')}${f('light')}</tr>`}).join('')}</table>`;
+
+/* ---- motion scenes (Web Animations, paused, seekable: ?m=name&t=ms) ---- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EZ='cubic-bezier(.2,0,0,1)';
+function mk(dur){const list=[];let raf=0;const o={list,a(el,kf,at,dur,ez=EZ,fill='both'){const d=RM?1:dur;const an=el.animate(kf,{delay:at,duration:d,fill,easing:ez});an.pause();list.push(an);return an;},seek(t){list.forEach(x=>x.currentTime=t)},play(){cancelAnimationFrame(raf);const t0=performance.now();const f=n=>{const t=Math.min(n-t0,dur);o.seek(t);if(t<dur)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}};return o}
+const tapAt=(x,y)=>`<span class="tap" style="left:${x}px;top:${y}px"></span>`;
+const scenes={
+ open:{dur:5200,build(){const l2=`<div class="lay l2">${albHead}${albBody}</div>`;
+  return phone({head:'',body:`<div class="lay l1">${libHead()}${bodyB()}</div>${l2}${tapAt(180,176)}`,h:800,id:'sc-open'})},
+  run(m,r){const l2=r.querySelector('.l2'),tap=r.querySelector('.tap');
+   m.a(l2,[{transform:'translateX(100%)'},{transform:'translateX(0)'}],1200,250);
+   m.a(tap,[{opacity:0,transform:'scale(.6)'},{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.2)'}],1000,300,'linear');
+   m.a(l2,[{transform:'translateX(0)'},{transform:'translateX(100%)'}],3600,250,EZ,'forwards');}},
+ lens:{dur:6000,build(){const sr=`<div class="lay sr">${lensHead}<div class="rs" style="overflow:hidden;height:calc(100% - 56px)">${lensBody}</div></div>`;
+  return phone({head:'',body:`<div class="lay l1">${libHead()}${bodyB()}</div>${sr}${tapAt(252,28)}`,h:800,id:'sc-lens'})},
+  run(m,r){const sr=r.querySelector('.sr'),l1=r.querySelector('.l1'),tap=r.querySelector('.tap'),inp=sr.querySelector('input'),res=sr.querySelector('.rs');
+   m.a(tap,[{opacity:0,transform:'scale(.6)'},{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.2)'}],1000,300,'linear');
+   m.a(sr,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],1300,200);
+   m.a(l1,[{opacity:1},{opacity:0}],1300,200);
+   m.a(res,[{opacity:0},{opacity:0},{opacity:1}],1300,1100,'linear'); /* results appear after typing */
+   m.list.push({set currentTime(t){inp.value=t>=2200?'lu':t>=1850?'l':''}});inp.value='';
+  }},
+ sheet:{dur:5600,build(){const s1=sortSheet(crit,0),s2=sortSheet(crit,2);const ov=`<div class="sheetbg" style="display:flex"><div class="sheet" style="padding:0;background:none;display:grid"><div style="grid-area:1/1;background:var(--s1);padding:8px 0 16px;border-radius:16px 16px 0 0" class="s1">${s1.replace(/^<div class="sheetbg"><div class="sheet"[^>]*>/,'').replace(/<\/div><\/div>$/,'')}</div><div style="grid-area:1/1;background:var(--s1);padding:8px 0 16px;border-radius:16px 16px 0 0" class="s2">${s2.replace(/^<div class="sheetbg"><div class="sheet"[^>]*>/,'').replace(/<\/div><\/div>$/,'')}</div></div></div>`;
+  return phone({head:albHead,body:albBody,overlay:ov,h:800,id:'sc-sheet'})},
+  run(m,r){const bg=r.querySelector('.sheetbg'),sh=r.querySelector('.sheet'),s2=r.querySelector('.s2');
+   m.a(bg,[{opacity:0},{opacity:1}],1000,200);m.a(sh,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],1000,250);
+   m.a(s2,[{opacity:0},{opacity:1}],2800,120);
+   m.a(sh,[{transform:'translateY(0)'},{transform:'translateY(100%)'}],3800,200,EZ,'forwards');m.a(bg,[{opacity:1},{opacity:0}],3800,200,EZ,'forwards');
+   const lab=r.querySelector('.sortbtn > span'),grid=r.querySelector('.ag'),L0='<small>Ordina per</small> Titolo A–Z',L1='<small>Ordina per</small> Anno, dal più vecchio',G0=albGrid(albT),G1=albGrid(albY);
+   m.list.push({set currentTime(t){const a=t>=4000;lab.innerHTML=a?L1:L0;grid.innerHTML=a?G1:G0}});}},
+ scan:{dur:7400,build(){const b=scan('Scansione della musica','1.284 di circa 4.200 brani · Musica/Italiana',100);
+  return phone({head:`<div class="th" id="h"><h1 class="ttl">Libreria</h1><div class="acts"><span class="jb">${job(1)}</span>${ibt('search','Cerca')}${ibt('export','Esporta playlist')}${ibt('plus','Nuova playlist')}</div></div>`,body:`<div class="sc2" style="overflow:hidden">${b}</div><div id="gr">${bodyB()}</div>`,h:800,id:'sc-scan'})},
+  run(m,r){const w=r.querySelector('.sc2'),jb=r.querySelector('.jb'),bar=r.querySelector('.bar4 i');const hh=w.scrollHeight;
+   m.a(w,[{maxHeight:'0px',opacity:0},{maxHeight:hh+'px',opacity:1}],1000,250);
+   m.a(jb,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],1000,150);
+   bar.style.width='100%';const bb=bar.animate([{transform:'scaleX(.02)'},{transform:'scaleX(1)'}],{delay:1300,duration:RM?1:4000,fill:'both',easing:'linear'});bb.pause();bar.style.transformOrigin='left';m.list.push(bb);
+   m.a(w,[{maxHeight:hh+'px',opacity:1},{maxHeight:'0px',opacity:0}],5600,250,EZ,'forwards');
+   m.a(jb,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],5600,150,EZ,'forwards');}}
+};
+const mdesc={open:['Un pulsante apre la sua schermata','Tocco sul pulsante, la pagina entra da destra in 250 ms; indietro la riporta. '],
+ lens:['La lente si apre nella ricerca','La testata lascia il posto al campo (200 ms), si digita, i risultati compaiono raggruppati. '],
+ sheet:['«Ordina per»','Il foglio sale in 250 ms, si sceglie «Anno», si chiude in 200 ms: l’etichetta diventa «Anno, dal più vecchio» e la griglia si riordina. È lo stesso foglio in ogni schermata della Libreria.'],
+ scan:['La barra della scansione','Compare spingendo giù la griglia (250 ms), avanza, poi si ritira; l’indicatore dei lavori appare in testata. ']};
+const insts={};
+function setup(name,root){const sc=scenes[name];const m=mk(sc.dur);sc.run(m,root);insts[name]={m,sc};return m}
+
+/* ---- page assembly ---- */
+const q=new URLSearchParams(location.search),mode=q.get('m'),comp=q.get('v'),app=document.getElementById('app');
+const ANCH=['varianti','stati','album','altre','lente','movimenti','contrasti','misure'];
+if(mode){document.body.classList.add('mot');app.innerHTML=scenes[mode].build();const r=app.firstElementChild;const m=setup(mode,r);document.fonts.ready.then(()=>{m.seek(+q.get('t')||0);document.title='ready'});window.__dur=scenes[mode].dur;window.__seek=t=>insts[mode].m.seek(t);}
+else if(comp=='misure'){document.body.classList.add('comp');app.innerHTML='<h2 style="margin:0 0 8px">Misure comuni · confronto delle due opzioni</h2><p class="lead">Archivio: la scelta è titolo 24, copertina 48, campo di ricerca sempre sotto il titolo, filtri rettangolari, 1136 e 960.</p>'+misure;}
+else if(comp){document.body.classList.add('comp');const f=fr[comp];
+ app.innerHTML=`<h2 style="margin:0 0 12px">Variante ${comp} · ${V[comp].name} (non scelta)</h2><div class="flex">${fig(f.dark,'Telefono, scuro')}${fig(f.light,'Telefono, chiaro')}${fig(f.x2,'Telefono, testo al 200%')}</div><div style="height:24px"></div>${fig(f.desk,'Computer 1280')}<div style="height:12px"></div>${vcard(comp)}`;}
+else{
+const f=fr.B;
+app.innerHTML=`<section class="intro"><h2 style="margin-top:0">Libreria: una griglia di pulsanti</h2>
+${FK.idx(ANCH)}
+<p class="lead">La Libreria è <b>solo una griglia di pulsanti</b> con il conteggio. In testata: titolo 24, <b>lente</b> (cerca in tutto il salvato), <b>una sola icona «Esporta playlist»</b>, <b>«+»</b> (Nuova playlist, intelligente, importa CSV) e l’indicatore dei lavori in corso (solo se qualcosa gira). Tre pulsanti grandi con copertina (Playlist, Album, Artisti), poi otto compatti: ${V.B.order.replace(/ \(grandi\)/,'')}.</p></section>
+<section id="varianti"><h2>Scelta · tre grandi con copertina</h2>
+<div class="flex">${fig(f.dark,'Telefono, scuro','Appare ogni volta che si apre la scheda Libreria.')}${fig(f.light,'Telefono, chiaro','Stessa schermata nel tema chiaro.')}${fig(f.x2,'Telefono, testo al 200%','Con il testo ingrandito i pulsanti passano a una colonna e la pagina scorre; niente testo tagliato.')}</div>
+<div style="height:24px"></div>${fig(f.desk,'Computer 1280, barra laterale 240','Appare su Windows e Linux; il contenuto largo 1136 sta al centro, i tre grandi hanno la copertina a sinistra.')}
+<h3 class="s">«Nuova playlist»: il foglio che apre il «+»</h3><div class="flex">${fig(plusSheet,'Foglio «Nuova playlist»','Appare toccando «+» in testata.')}</div></section>
+<section id="stati"><h2>Stati della pagina</h2>
+<div class="flex">${fig(firstRun,'Primo avvio','Appare finché non è stata scelta nessuna cartella di musica: i conteggi dicono 0 e il vuoto offre l’azione.')}${fig(noPerm,'Permesso negato','Appare quando il sistema non consente di leggere la musica.')}${fig(errLib,'Errore di lettura','Appare se il database della libreria non risponde.')}${fig(scanD,'Scansione in corso','Appare mentre si cerca musica nuova (primo avvio o cartella aggiunta): barra sopra i pulsanti, indicatore dei lavori (1), conteggi che crescono.')}${fig(scanL,'Scansione, tema chiaro','Come sopra, tema chiaro.')}</div></section>
+<section id="album"><h2>La pagina «Album» con campo di ricerca e «Ordina per»</h2>
+<p class="lead">Ogni pagina aperta da un pulsante ha lo stesso scheletro: testata con titolo 24, <b>campo di ricerca sempre visibile</b>, filtri, riga con il conteggio e <b>Ordina per</b>, poi il contenuto. Il foglio è uno solo, con i criteri della schermata e la direzione.</p>
+<div class="flex">${fig(albPage,'Pagina Album','Appare toccando «Album» nella Libreria.')}${fig(albSheet,'«Ordina per» aperto','Appare toccando «Ordina per» in qualunque pagina della Libreria; qui in tema scuro, criterio «Titolo».')}${fig(albSheetL,'Foglio, tema chiaro','Stesso foglio con «Anno» e direzione decrescente scelti.')}${fig(albAfter,'Dopo aver scelto «Anno»','Appare appena il foglio si chiude: l’etichetta dice «Anno, dal più vecchio» e la griglia si riordina.')}${fig(albX2,'Pagina a 200%','Il campo di ricerca va a capo invece di tagliare il testo.')}</div></section>
+<section id="altre"><h2>Altre schermate della Libreria</h2>
+<p class="lead">Stesso scheletro dell’Album: campo di ricerca e «Ordina per» in ognuna. La pagina di un <b>genere</b> mostra solo i tuoi brani; con <b>Casuale+</b> acceso compaiono anche i suggeriti online, segnati «Suggerito» (testo e icona, non solo colore). Il <b>Cestino</b> sta in Impostazioni › Libreria.</p>
+<div class="flex">${fig(PREF,'Preferiti','Appare toccando «Preferiti» nella Libreria.')}${fig(FOL,'Artisti seguiti','Appare toccando «Artisti seguiti»; la riga dice se c’è un’uscita nuova.')}${fig(ARTS,'Artisti','Appare toccando «Artisti»; i filtri sono quelli di Album.')}${fig(PLS,'Playlist','Appare toccando «Playlist»; «+» crea una nuova playlist.')}${fig(GNS,'Generi','Appare toccando «Generi»; ogni riga apre la pagina del genere.')}${fig(GOFF,'Un genere, Casuale+ spento','Appare toccando un genere: solo i brani che hai, nessun suggerimento.')}${fig(GON,'Un genere, Casuale+ acceso','Appare dopo aver toccato Casuale+ in testata: sotto i tuoi brani c’è «Suggeriti online».')}</div>
+<h3 class="s">Pagina di un genere su computer</h3>${fig(GDESK,'Rock con Casuale+ acceso, computer','Appare su Windows e Linux con la stessa struttura, contenuto largo 960.')}
+<h3 class="s">Cestino</h3>
+<p class="lead">La riga apre il foglio che c’è già nell’app: i file sostituiti da «Versione migliore», con «Ripristina» e i giorni rimasti. Cambia solo il punto d’ingresso. Le altre righe di questa pagina sono indicative: vale il mockup approvato delle Impostazioni (giro-natale).</p>
+<div class="flex">${fig(SETL,'Impostazioni › Libreria','Appare aprendo la scheda Impostazioni e poi «Libreria»: la riga «Cestino» è evidenziata.')}</div></section>
+<section id="lente"><h2>La lente: risultati raggruppati per genere di cosa</h2>
+<p class="lead">Cerca in tutto ciò che è salvato: Brani, Album, Artisti, Playlist (anche intelligenti), Generi, Podcast, Radio. Ogni gruppo ha «Tutti» per aprire l’elenco intero.</p>
+<div class="flex">${fig(lensP,'Risultati, scuro','Appare toccando la lente in testata e digitando almeno due lettere.')}${fig(lensL,'Risultati, chiaro','Stessi risultati nel tema chiaro.')}</div></section>
+<section id="movimenti"><h2>Movimenti (150–300 ms)</h2>
+<p class="lead">Con «Riduci animazioni» attivo i passaggi sono istantanei.</p>
+<div class="flex">${Object.keys(scenes).map(k=>`<div class="vcard"><div class="lab">${mdesc[k][0]}</div><p>${mdesc[k][1]}</p><div id="mw-${k}">${scenes[k].build()}</div><div><button class="pbtn" data-play="${k}">Riproduci</button></div></div>`).join('')}</div></section>
+<section id="contrasti"><h2>Contrasti (calcolati qui)</h2><p class="lead">Minimo 4,5:1 per il testo, 3:1 per bordi e controlli. Rosso = sotto soglia.</p>${ctab}</section>
+<section id="misure"><h2>Misure comuni (decise)</h2><p class="lead">Valgono per tutte le schermate: titolo 24, copertina nelle righe 48, campo di ricerca sempre visibile sotto il titolo, filtri rettangolari (raggio 8), computer 1136 per le griglie e 960 per gli elenchi.</p>${misureScelte}</section>
+${FK.disc([['?v=A','variante A'],['?v=C','variante C'],['?v=misure','confronto delle misure']])}`;
+for(const k of Object.keys(scenes)){const root=document.querySelector('#mw-'+k).firstElementChild;const m=setup(k,root);m.seek(0)}
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>insts[b.dataset.play].m.play());
+}
+</script>
+</body>
+</html>
