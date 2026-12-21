@@ -28,6 +28,8 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      // Same as the app theme: no InkSparkle (its shader asset fails to load in tests).
+      theme: ThemeData(splashFactory: InkRipple.splashFactory),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),

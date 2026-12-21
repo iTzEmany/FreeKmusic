@@ -58,3 +58,26 @@ Mediana più la differenza fra i due giri della base; S3 +15 %; frame in ritardo
 | S3 CPU, anche con barre o sfondo animato | ≤ 62,6 % |
 | Frame > 16,7 ms: In riproduzione / Lettore dal dock / Apertura player | ≤ 5,8 % / ≤ 2,0 % / ≤ 2,9 % |
 | Servizi, allarmi, wakelock | nessuno in più di quelli elencati sopra |
+
+## Risultati «dopo 247» (2026-12-21)
+APK `.perf` `--profile` costruito dal ramo `feat/247-riprendi-consumo` (sha256 `087d8f12ded6f7a8…`), stesso telefono e stesse impostazioni; libreria 3000 brani reinstallata (app disinstallata a fine prova), enrichment acceso come nella base. Comandi: `perf_background.py 8bbad1cd --label dopo-247` e `--label dopo-247-senza-arricchimento --scenarios S2 --no-enrich`.
+
+| Scenario | Base (mediana) | Dopo 247 (mediana) | Esito |
+|---|---|---|---|
+| S1 CPU % | 26,49 | 26,07 | ok |
+| S1 PSS MB | 278,2 | 280,2 (+0,7 %) | ok |
+| S1 mAh | 11,30 | 11,20 | ok |
+| S2 senza arricchimento CPU % | 0,52 | 0,46 | ok |
+| S2 senza arricchimento PSS MB | 219,0 | 226,2 (+3,3 %, spread base 0,7 %) | dentro l'oscillazione fra due giri della stessa build (fino a 15 MB, ~5 %, vista in S3) |
+| S2 senza arricchimento mAh | 0,07 | 0,08 (spread 16 %) | non concludente |
+| S2 con arricchimento CPU % / PSS / mAh | 2,47 / 247,3 / 0,30 (base non concludente) | 0,45 / 217,3 / 0,05 | migliorato, ora paragonabile a quello senza |
+| S3 CPU % (1 giro) | 54,44 | 64,52 (+18 %) | rumore: ripetuto 4 volte è uguale alla base |
+| S3 PSS MB (1 giro) | 310,4 | 350,0 (+13 %) | dentro l'oscillazione giro-giro (vedi sotto) |
+
+- **S3 ripetuto contro la base (2026-12-21)**: APK `.perf` di `origin/master` (5fee6764) e del ramo 247, alternati base/247/base/247, stesso telefono, libreria 3000 brani, `--scenarios S3`. CPU %: base 54,56 e 57,56; 247 55,92 e 54,56. PSS MB: base 267,2 e 282,3; 247 267,6 e 300,7 (Graphics 60,2 contro 70,6 nel secondo giro 247). Verdetto: la CPU è nell'oscillazione della base (i 64,5 % del primo giro erano rumore); il PSS di un giro 247 (+6 % sulla base b) sta nell'oscillazione giro-giro vista anche fra i due giri della stessa build (267 contro 282 nella base), quindi nessuna regressione provata. Thread caldi uguali (`sic.player.perf` ~26 %, `raster` ~15 %). Il +3,3 % di PSS in S2 senza arricchimento non è stato ripetuto (S2 costa ~40 minuti): resta il dubbio aperto per 247.7.
+- `dumpsys`: nessuna voce nuova. Servizi: solo `AudioService` (primo piano in S1, non in S2); allarmi: nessuno; wakelock: S1 `AudioMix` + `AudioService` come nella base (4 min 47 s su 10), S2 nessuno; jobscheduler invariato.
+- S3 è un solo giro sia nella base sia ora: non c'è oscillazione di riferimento. Differenza possibile da libreria (3300 file nel conteggio dello script contro 3000 prima) e dalla Home con «Riprendi»; da ripetere con 2 giri prima di dire se è una regressione.
+- `am kill` (F-1658): `am kill` non ferma un'app con servizio in primo piano; dopo pausa e Home il processo muore; alla riapertura (`am start -W` 0,98 s) il mini player torna in ~3,7 s con lo stesso brano e la stessa posizione. PASS (< 15 s).
+- Shuffle+ a schermo spento: 4 brani consecutivi (cambi ogni 30 s) con sessione `playing` costante, sia normale sia con `deviceidle force-idle` (stato IDLE, poi `unforce` → ACTIVE). Limite: la libreria di prova è locale, quindi brani **in streaming non precaricati** non erano disponibili: il caso di F-1877 non è stato provato dal vivo.
+- Anello «Riprendi»: sulla Home la scheda mostra il pallino a 0 in due foto a 20 s; l'elemento in riproduzione (sorgente «Tutti i brani») non è quello della scheda, quindi il riempimento dal vivo non si è potuto vedere; l'anello del mini player sì. Foto in `~/.claude/pilot/FreeKmusic-49704a/shots/247-phone/`.
+- S4 (Jam) saltato (opzionale).

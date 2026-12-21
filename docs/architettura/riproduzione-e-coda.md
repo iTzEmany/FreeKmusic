@@ -144,6 +144,8 @@ Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce onlin
 
 ### Notifica e controlli di sistema
 
+- **Sessione «playing» mentre il brano dopo si carica (fase 247.10, D-1162).** `MediaSessionPublisher` pubblica `playing: true` (con `processingState` loading/buffering) finché l'utente vuole ascoltare: backend `playing`, oppure brano in attesa dello stream o `playPending` (`LoadState`). Così `audio_service` non lascia il primo piano e non rilascia il WakeLock proprio quando serve la rete. `playPending` si imposta quando `backend.play()` è stato chiesto e non c'è ancora l'evento `playing`; si azzera con un evento non `paused`/loading/ready, `pause()`, `goIdle`, `stayStill`, un nuovo caricamento, e comunque dopo al massimo 5 s (timer a colpo singolo che chiama `republish()`), così una pausa del backend (focus perso, chiamata) non lascia la sessione `playing` senza fine. `play()` e `pause()` durante l'attesa dello stream ripubblicano.
+
 - Android: `audio_service` (canale `com.freekmusic.player.audio`), Android Auto via `MediaBrowseTree`, widget 4x1 e tile (`WidgetSync` + `PrefsWidgetBridge`).
 - Linux: `MprisControls().attach`. Windows: `SmtcControls().attach` (entrambi in `main.dart`).
 - Jam: `attachRemote(RemoteTransport?)` instrada i tasti media al Jam (`hasRemote`).
@@ -170,7 +172,7 @@ Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce onlin
 
 ### Riprese e persistenza
 
-- `PlaybackPersistence`: debounce 2 s; `savedQueue` scarta gli id online; salva `lastQueueUser`; `restore(applyPlus)`. All'avvio `restore` poi `start` (dopo il primo frame).
+- `PlaybackPersistence` (fase 247, D-1161): due timer. Un cambio di sola posizione arma il salvataggio a 15 s; un cambio di coda, brano o modalità lo porta a 2 s (se il timer lento è armato lo si accorcia). Pausa, fine riproduzione e `dispose` (se c'è una scrittura in attesa) salvano subito con `flush`, che ferma entrambi i timer e legge lo stato al momento della scrittura. Formato e chiave invariati. Con un'uscita forzata durante l'ascolto si perdono al più 15 s di posizione; `savedQueue` scarta gli id online; salva `lastQueueUser`; `restore(applyPlus)`. All'avvio `restore` poi `start` (dopo il primo frame).
 - **Sessione in una chiave (fase 191.4-191.5, F-1301, F-1300, F-1303)**: `playbackSession` è un JSON `{ids, index, positionMs, contesto…}` scritto con una sola `set`; in lettura vale la chiave nuova, se manca le 10 chiavi vecchie (tolte in una versione successiva, `kRetiredSettingKeys`; una 1.9.0 al ritorno trova l'ultima coda salvata). Una coda di sole voci online/radio **non scrive** (né coda né volume): l'ultima coda reale resta. La posizione di una voce corrente online si salva 0, così `restore()` non la applica al brano di libreria successivo (F-1300; una posizione sbagliata già salvata si ripristina male una volta). Salvataggio anche alla pausa (`flush()`) e all'uscita. `start()` parte **subito dopo** il `restore`, non prima: partendo prima, gli stati intermedi del ripristino sovrascriverebbero la sessione.
 - `resume_point.dart`: `kResumeThreshold` 20 min (sotto non si salva), `kResumeEdge` 30 s, `kResumeRewind` 5 s, `kResumeSaveEvery` 15 s, `kSeekConfirm`; funzioni `resumePointFor`, `resumeStartFor`, `isPastEnd`.
 - Posizione in `tracks.resume_position_ms`. Un episodio con posizione salvata compare in «Riprendi».
@@ -238,6 +240,8 @@ Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 - **`volume 0` e `muted` non bastano per il video: serve `aid=no`** (F-2).
 - **Test del gestore con `karaokeSource` impostato**: la finestra gapless va provata con l'hook che risponde null (il caso reale di Android).
 - **Test di cache e controller del video**: niente attese a tempo dove si può (`StreamCache.touch` usa l'orologio vero).
+
+- **`playPending` non deve sopravvivere a una pausa del backend.** Se resta vero dopo una pausa esterna, la sessione resta `playing` (servizio in primo piano, WakeLock, tasto pausa) senza che suoni nulla, e `togglePlayPause` chiede due tocchi. Vale il limite di 5 s (D-1162); un test con un backend che emette solo sui cambi (come just_audio) e un `play()` a porte chiuse copre il vuoto.
 
 ## Decisioni chiave
 

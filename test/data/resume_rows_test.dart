@@ -3,6 +3,7 @@ import 'package:codecore/data/repositories/home_sections.dart';
 import 'package:codecore/data/play_context_kind.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import '../support/library_entry_fakes.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
 Track track(int id, {int kind = 0, int? lastPlayedAt}) => Track(hiddenByFolder: false, excludeFromStats: false,
@@ -283,5 +284,47 @@ void main() {
       resumable: [track(1, lastPlayedAt: 98)],
     );
     expect(items.map((i) => i.area), [ResumeArea.daylist]);
+  });
+
+  group('progress of the ring', () {
+    test('the playing queue is index+1 over length; a playing album or playlist too', () {
+      final queue = [for (var i = 1; i <= 10; i++) track(i)];
+      final playing = recentResumeItems(current: queue[2], queue: queue, queueKind: PlayContextKind.library);
+      expect(playing.single.progress, closeTo(0.3, 1e-9));
+      final album = recentResumeItems(
+        current: queue[3],
+        queue: queue,
+        queueKind: PlayContextKind.album,
+        plays: [(kind: PlayContextKind.album, track: track(4), at: 5, name: 'k', uuid: null)],
+        entries: [entry('k', 1)],
+      );
+      expect(album.single.progress, closeTo(0.4, 1e-9));
+      expect(album.single.lastTrackId, isNull);
+    });
+
+    test('an album not playing keeps the last track to place, no progress yet', () {
+      final i = recentResumeItems(
+        plays: [(kind: PlayContextKind.album, track: track(4), at: 5, name: 'k', uuid: null)],
+        entries: [entry('k', 1)],
+      ).single;
+      expect(i.lastTrackId, 4);
+      expect(i.progress, isNull);
+      expect(i.withProgress(.4).progress, .4);
+    });
+
+    test('track and podcast: saved position over the played part; short track without a point 0; radio none', () {
+      final t = track(1).copyWith(durationMs: 1000000, resumePositionMs: const Value(250000));
+      final p = track(2, kind: 1).copyWith(durationMs: 100000, resumePositionMs: const Value(50000));
+      final short = track(3);
+      final items = recentResumeItems(
+        resumable: [t, p, short.copyWith(lastPlayedAt: const Value(3))],
+        radios: [radio(1)],
+      );
+      double? of(int id) => items.firstWhere((i) => i.track?.id == id).progress;
+      expect(of(1), closeTo(.25, 1e-9));
+      expect(of(2), closeTo(.5, 1e-9));
+      expect(of(3), 0);
+      expect(items.firstWhere((i) => i.area == ResumeArea.radio).progress, isNull);
+    });
   });
 }

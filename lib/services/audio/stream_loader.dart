@@ -112,6 +112,7 @@ class StreamLoader {
       if (pos > Duration.zero) await backend.seek(pos);
       if (token != ls.token) return;
       ls.waitingStream = false;
+      ls.playPending = ls.playWhenReady;
       if (ls.playWhenReady) {
         await backend.play();
       } else {
@@ -164,6 +165,7 @@ class StreamLoader {
     var file = began.file;
     if (file == null) {
       ls.waitingStream = false;
+      ls.playPending = ls.playWhenReady; // 247.10: no gap before `playing`
       try {
         await backend.loadUri(began.url!, headers: began.headers, clip: ls.clip);
         if (token != ls.token) return null;
@@ -192,6 +194,7 @@ class StreamLoader {
     await bindShadow(key, entryId, token);
     if (token != ls.token) return null;
     ls.waitingStream = false;
+    ls.playPending = ls.playWhenReady;
     await backend.load(ready.path, clip: ls.clip);
     return token == ls.token ? false : null;
   }

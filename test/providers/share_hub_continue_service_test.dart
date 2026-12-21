@@ -28,6 +28,7 @@ class _Service extends NoopShareNotifier {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late ProviderContainer c;
   late _Service svc;
   late ShareHubNotifier hub;

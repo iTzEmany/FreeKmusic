@@ -62,13 +62,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     StreamPreparer? preparer,
     this.onRadioStart,
     this.audioPermission,
-    DateTime Function()? clock,
+    DateTime Function()? clock, Timer Function(Duration, void Function())? pendingTimer,
     this.stopServiceWhenIdle = false,
     this.idleParkAfter = const Duration(minutes: 30),
-  }) : _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? DateTime.now, _ls = LoadState(timer: pendingTimer),
        _backend = backend,
        _window = backend is GaplessCapable ? NextWindow(_queue, backend as GaplessCapable) : null {
-    _subs
+    _ls.onPendingExpired = () => _publish(playbackState.value.processingState); _subs
       ..add(_backend.state.listen(_ev.onBackendState))
       ..add(_backend.position.listen(_ev.onBackendPosition))
       ..add(_backend.duration.listen(_ev.onBackendDuration))
@@ -204,7 +204,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   final _queueController = StreamController<void>.broadcast();
 
   final _ps = PlayerState();
-  final _ls = LoadState();
+  final LoadState _ls;
   RemoteTransport? get _remote => _link.transport;
 
   /// The listening history (`plays`) is written only while this is on.
@@ -288,7 +288,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     online: () => online, browse: () => browse, coverPathFor: (t) => coverPathFor?.call(t),
     loadingLabel: () => loadingLabel(), controlLabels: () => controlLabels(), onAir: () => _radio.onAir, current: () => _ps.current,
     duration: () => _ps.duration, position: () => _ps.position, speed: () => _ps.speed, backendState: () => _ps.backend,
-    waitingStream: () => _ls.waitingStream, loadingStream: () => loadingStream, isRadio: () => isRadio,
+    waitingStream: () => _ls.waitingStream, wantsToPlay: () => (_ls.waitingStream || _ls.playPending) && _ls.playWhenReady && !_ls.loadPaused, loadingStream: () => loadingStream, isRadio: () => isRadio,
     hasRemote: () => _remote != null, disposed: () => _disposed, saveBookmarks: () => _bookmarks.save(),
     setPlayContext: (kind, name) => setPlayContext(kind, name), playQueue: playQueue, playStations: playStations,
     stopServiceWhenIdle: stopServiceWhenIdle, idleParkAfter: idleParkAfter,
@@ -581,7 +581,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> dispose() async {
     _disposed = true;
-    _session.cancelIdleTimer();
+    _session.cancelIdleTimer(); _ls.playPending = false;
     _radio.cancelTimers();
     _listen.end();
     await _link.cancel();

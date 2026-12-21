@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show setEquals, visibleForTesting;
 
 import '../../core/app_log.dart';
 import 'net_prefix.dart';
@@ -15,6 +15,12 @@ const discoveryPort = 45671;
 /// Retries (2 ms apart) for a send that would block: none for a target that
 /// already blocked on the previous beat, so a network that never delivers
 /// broadcasts costs nothing per beat.
+/// Beacon period while the app is in the background (the beacon says so in `iv`).
+const quietInterval = Duration(seconds: 30);
+
+/// A peer is kept for this many of its own beacon periods.
+const _ivFactor = 2.5;
+
 int sendRetries(bool blockedBefore) => blockedBefore ? 0 : 50;
 
 class Peer {
@@ -56,12 +62,18 @@ class LanDiscovery {
     this.peerTtl = const Duration(seconds: 7),
     this.allowLoopback = false,
     List<({InternetAddress address, int port})>? targets,
-  }) : _fixedTargets = targets;
+    DateTime Function()? now,
+  })  : _fixedTargets = targets,
+        _now = now ?? DateTime.now,
+        _period = interval;
 
   final String deviceId, deviceName;
   final int port;
   final Duration interval, peerTtl;
   final bool allowLoopback;
+  final DateTime Function() _now;
+  Duration _period;
+  bool _quiet = false;
   final List<({InternetAddress address, int port})>? _fixedTargets;
 
   RawDatagramSocket? _socket;
@@ -76,7 +88,7 @@ class LanDiscovery {
 
   /// With [speakerJamName]: the remote Jam id, so Bluetooth and LAN show one row.
   String? speakerJamRid;
-  final _peers = <String, ({Peer peer, DateTime seen})>{};
+  final _peers = <String, ({Peer peer, DateTime seen, Duration ttl})>{};
   final _controller = StreamController<List<Peer>>.broadcast();
 
   Stream<List<Peer>> get peers => _controller.stream;
@@ -97,7 +109,13 @@ class LanDiscovery {
     _httpPort = httpPort;
     _socket = await _bind();
     _send();
-    _beat = Timer.periodic(interval, (t) async {
+    _arm();
+    AppLog.i('discovery: started on $port');
+  }
+
+  void _arm() {
+    _beat?.cancel();
+    _beat = Timer.periodic(_period, (t) async {
       if (_socket == null) {
         final s = await _bind();
         // Stopped, or an overlapping tick already bound one.
@@ -107,8 +125,37 @@ class LanDiscovery {
       _send();
       _prune();
     });
-    AppLog.i('discovery: started on $port');
   }
+
+  /// Background mode: beacon every [quietInterval] (announced in `iv`); false
+  /// goes back to [interval] with an immediate announce.
+  set quiet(bool v) {
+    if (v == _quiet) return;
+    _quiet = v;
+    _period = v ? quietInterval : interval;
+    if (_beat == null) return; // not started: start() picks the period up
+    _arm();
+    _send(); // receivers keep the old ttl until a beacon carries the new iv
+  }
+
+  @visibleForTesting
+  Duration get beatPeriod => _period;
+
+  @visibleForTesting
+  Map<String, Object?> beacon() => {
+        'm': discoveryMagic,
+        'id': deviceId,
+        'name': deviceName,
+        'port': _httpPort,
+        'tlsPort': ?_tlsPort,
+        'p': platformName,
+        // Optional: an older app ignores it and keeps its own 7 s.
+        if (_period.inSeconds > 0) 'iv': _period.inSeconds,
+        if (speakerJamName != null) 'jam': {'name': speakerJamName, 'rid': ?speakerJamRid},
+      };
+
+  @visibleForTesting
+  void handle(Datagram d) => _handle(d);
 
   // The SDK reports a failed send (e.g. no network) asynchronously and closes
   // the socket: the beat binds a new one.
@@ -192,7 +239,8 @@ class LanDiscovery {
           jamName: jn != null && jn.length > 60 ? jn.substring(0, 60) : jn,
           jamRid: jn == null ? null : rid,
         ),
-        seen: DateTime.now(),
+        seen: _now(),
+        ttl: _ttl(j['iv']),
       );
       if ((old == null || old.jamName != _peers[id]!.peer.jamName || old.jamRid != _peers[id]!.peer.jamRid) &&
           !_controller.isClosed) {
@@ -203,10 +251,20 @@ class LanDiscovery {
     }
   }
 
+  // iv comes from the network: only 1..120 s counts.
+  Duration _ttl(Object? iv) {
+    if (iv is! int || iv < 1 || iv > 120) return peerTtl;
+    final t = Duration(milliseconds: (iv * 1000 * _ivFactor).round());
+    return t > peerTtl ? t : peerTtl;
+  }
+
+  @visibleForTesting
+  void prune() => _prune();
+
   void _prune() {
-    final cutoff = DateTime.now().subtract(peerTtl);
+    final now = _now();
     final before = _peers.length;
-    _peers.removeWhere((_, v) => v.seen.isBefore(cutoff));
+    _peers.removeWhere((_, v) => now.difference(v.seen) > v.ttl);
     if (_peers.length != before && !_controller.isClosed) {
       _controller.add(current);
     }
@@ -255,15 +313,7 @@ class LanDiscovery {
   Future<void> _send() async {
     final s = _socket;
     if (s == null) return;
-    final data = utf8.encode(jsonEncode({
-      'm': discoveryMagic,
-      'id': deviceId,
-      'name': deviceName,
-      'port': _httpPort,
-      'tlsPort': ?_tlsPort,
-      'p': platformName,
-      if (speakerJamName != null) 'jam': {'name': speakerJamName, 'rid': ?speakerJamRid},
-    }));
+    final data = utf8.encode(jsonEncode(beacon()));
     for (final t in await _targets()) {
       try {
         // send() returns 0 when it would block (on Windows only one datagram

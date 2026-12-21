@@ -292,6 +292,38 @@ ORDER BY g.k COLLATE NOCASE
         );
   }
 
+  /// How many tracks of the album [albumKey] (disc, number order) come up to [trackId], itself
+  /// included; 0 when it is no longer in it. Read-only (the ring of «Riprendi»).
+  Future<int> reachedIndexInAlbum(String albumKey, int trackId) async {
+    final canon = favoriteAlbumKey(albumKey);
+    final rows = await (_db.select(_db.tracks)
+          ..where((t) => t.albumKey.isIn([canon, 'stream|$canon']) &
+              t.missing.equals(false) &
+              t.ignored.equals(false) &
+              isLibraryRow(t))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.discNumber),
+            (t) => OrderingTerm.asc(t.trackNumber),
+            (t) => OrderingTerm(expression: t.title.collate(Collate.noCase)),
+          ]))
+        .get();
+    return _placeOf([for (final t in rows) t.id], trackId);
+  }
+
+  /// As [reachedIndexInAlbum], for a playlist (position order).
+  Future<int> reachedIndexInPlaylist(int playlistId, int trackId) async {
+    final rows = await (_db.select(_db.playlistTracks)
+          ..where((t) => t.playlistId.equals(playlistId))
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
+    return _placeOf([for (final r in rows) r.trackId], trackId);
+  }
+
+  static int _placeOf(List<int> ids, int trackId) {
+    final i = ids.indexOf(trackId);
+    return i < 0 ? 0 : i + 1;
+  }
+
   /// The most played tracks (never-played ones excluded).
   Stream<List<Track>> watchTopTracks({int limit = 10}) {
     return _db

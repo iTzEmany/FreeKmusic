@@ -52,6 +52,7 @@ export 'youtube_providers.dart' show publishReceived, receiveDir;
 import 'library_providers.dart';
 import 'online_providers.dart' show afterReceive, creditsRepositoryProvider;
 import 'share_providers.dart';
+import 'share_quiet.dart';
 import 'startup_providers.dart';
 
 /// Owns the offer endpoint and the discovery beacon. It runs while someone
@@ -83,7 +84,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   StreamSubscription<List<Peer>>? _peerSub;
   StreamSubscription<void>? _changeSub;
-  Timer? _sweep;
+  QuietSweep? _sweep;
   int _users = 0;
   bool _starting = false;
   late final _parts = PlaylistParts(accept: accept, decline: decline);
@@ -392,7 +393,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         _publish();
         _maybeStop();
       });
-      _sweep = Timer.periodic(const Duration(seconds: 5), (_) {
+      _sweep = QuietSweep(onQuiet: (q) => discovery.quiet = q, tick: () {
         service.expire();
         _publish();
         _maybeStop();

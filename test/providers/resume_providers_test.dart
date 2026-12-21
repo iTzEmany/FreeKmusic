@@ -2,7 +2,8 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/home_sections.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import '../support/library_entry_fakes.dart';
-import 'package:codecore/data/repositories/library_queries.dart' show LastPlay;
+import 'package:codecore/data/repositories/library_queries.dart' show LastPlay, LibraryQueries;
+import 'package:drift/native.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
@@ -10,6 +11,7 @@ import 'package:codecore/providers/player_streams.dart' show currentTrackProvide
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/resume_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 Track track(int id) => Track(hiddenByFolder: false, excludeFromStats: false,
@@ -35,6 +37,21 @@ Track track(int id) => Track(hiddenByFolder: false, excludeFromStats: false,
 );
 
 void main() {
+  final dbs = <AppDatabase>[];
+  // The reached position of albums and playlists reads the library: an empty one is enough here.
+  Override queries() {
+    final db = AppDatabase(NativeDatabase.memory());
+    dbs.add(db);
+    return libraryQueriesProvider.overrideWithValue(LibraryQueries(db));
+  }
+
+  tearDown(() async {
+    for (final d in dbs) {
+      await d.close();
+    }
+    dbs.clear();
+  });
+
   test(
     'every play context kind has its area (radio comes from the stations)',
     () {
@@ -73,6 +90,7 @@ void main() {
     test('a play with context $raw gives ${area ?? 'no item'}', () async {
       final c = ProviderContainer(
         overrides: [
+          queries(),
           lastPlaysProvider.overrideWith(
             (ref) => Stream.value([LastPlay(raw, track(1), 5)]),
           ),
@@ -101,6 +119,7 @@ void main() {
     ProviderContainer make() {
       final c = ProviderContainer(
         overrides: [
+          queries(),
           lastPlaysProvider.overrideWith(
             (ref) => Stream.value([
               LastPlay(null, track(1), 90),
@@ -167,5 +186,48 @@ void main() {
       ResumeArea.album,
     ]);
     expect(items.map((i) => i.at), [90, 85, 80, 70, 60, 50, 40]);
+  });
+
+  test('an album played up to its 4th track of 10 fills the ring to 0.4; a track gone from it leaves 0', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final ids = <int>[];
+    for (var n = 1; n <= 10; n++) {
+      ids.add(await db.into(db.tracks).insert(TracksCompanion.insert(
+        path: '/m/$n.mp3', title: 't$n', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
+        trackNumber: Value(n),
+      )));
+    }
+    Future<double?> ring(int trackId) async {
+      final c = ProviderContainer(
+        overrides: [
+          libraryQueriesProvider.overrideWithValue(LibraryQueries(db)),
+          lastPlaysProvider.overrideWith((ref) => Stream.value([LastPlay(0, track(trackId), 5, contextName: 'X')])),
+          resumableTracksProvider.overrideWith((ref) => Stream.value(const <Track>[])),
+          savedRadiosProvider.overrideWith((ref) => Stream.value(const [])),
+          currentTrackProvider.overrideWith((ref) => Stream.value(null)),
+          queueProvider.overrideWith((ref) => Stream.value(const <Track>[])),
+          playContextProvider.overrideWithValue(null),
+          recentEntriesProvider.overrideWithValue([
+            fakeEntry(LibraryKind.album, 'k', 'X', played: 70, count: 10),
+          ]),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(resumeItemsProvider, (_, _) {});
+      await c.read(lastPlaysProvider.future);
+      await c.read(resumableTracksProvider.future);
+      await c.read(savedRadiosProvider.future);
+      await c.read(currentTrackProvider.future);
+      await c.read(queueProvider.future);
+      // The reached position is read from the database: let it come (it stays 0 for a track that is gone).
+      for (var i = 0; i < 50 && (c.read(resumeItemsProvider).single.progress ?? 0) == 0; i++) {
+        await pumpEventQueue();
+      }
+      return c.read(resumeItemsProvider).single.progress;
+    }
+
+    expect(await ring(ids[3]), closeTo(.4, 1e-9));
+    expect(await ring(9999), 0);
   });
 }

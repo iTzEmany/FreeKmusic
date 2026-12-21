@@ -7,6 +7,7 @@ import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import '../../support/fake_timers.dart';
 import '../../support/wait_until.dart';
 import '../../support/temp_dir.dart';
 
@@ -80,6 +81,66 @@ void main() {
     await make().expire();
     expect(await has('old'), isFalse);
     expect(await has('new'), isTrue);
+  });
+
+  group('the expiry timer', () {
+    const every = Duration(minutes: 2);
+    final timers = FakeTimers();
+    var ticks = 0; // expire() reads the clock once per tick
+    var at = now;
+    KaraokeVideoCache counted() => KaraokeVideoCache(
+      cache: cache,
+      source: KaraokeVideoSource((id) async => (url: Uri.parse('https://v/$id'), headers: {'h': '1'}, expires: null)),
+      dio: Dio()..httpClientAdapter = adapter,
+      timer: timers.make,
+      clock: () {
+        ticks++;
+        return at;
+      },
+    );
+    setUp(() {
+      timers.armed.clear();
+      ticks = 0;
+      at = now;
+    });
+
+    test('startExpiry ticks at once; the fired timer re-arms while videos remain', () async {
+      await put('a', const Duration(minutes: 1));
+      final c = counted();
+      addTearDown(c.dispose);
+      c.startExpiry(every: every);
+      await waitUntil(() => timers.armed.length == 1, reason: 'armed after the first tick');
+      expect(timers.armed.single.$1, every);
+      expect(ticks, 1);
+      timers.fire();
+      expect(c.expiryArmed, isFalse);
+      await waitUntil(() => timers.armed.length == 1, reason: 'armed again after a tick');
+      expect(ticks, 2);
+      expect(await has('a'), isTrue);
+    });
+
+    test('the timer that expires the last video clears its handle and is not re-armed', () async {
+      await put('a', const Duration(minutes: 1));
+      final c = counted();
+      addTearDown(c.dispose);
+      c.startExpiry(every: every);
+      await waitUntil(() => timers.armed.length == 1);
+      at = now.add(const Duration(hours: 2));
+      timers.fire();
+      await waitUntil(() async => !await has('a'), reason: 'expired by a tick of the timer');
+      await waitUntil(() => !c.expiryArmed, reason: 'no more timer');
+      expect(timers.armed, isEmpty);
+    });
+
+    test('dispose cancels the armed timer', () async {
+      await put('a', const Duration(minutes: 1));
+      final c = counted();
+      c.startExpiry(every: every);
+      await waitUntil(() => timers.armed.length == 1);
+      c.dispose();
+      expect(timers.armed, isEmpty);
+      expect(c.expiryArmed, isFalse);
+    });
   });
 
   test('a video that is playing stays, however old', () async {
@@ -241,14 +302,29 @@ void main() {
     expect(await has('k1'), isTrue);
   });
 
-  test('startExpiry deletes by itself, now and on its timer', () async {
+  test('startExpiry deletes now; with nothing left no timer stays armed', () async {
     await put('old', const Duration(minutes: 20));
-    final c = make()..startExpiry(every: const Duration(milliseconds: 30));
+    final c = make()..startExpiry(every: const Duration(hours: 1));
+    addTearDown(c.dispose);
     await waitUntil(() async => !await has('old'));
-    expect(await has('old'), isFalse);
-    await put('old2', const Duration(minutes: 20));
-    await waitUntil(() async => !await has('old2'));
-    expect(await has('old2'), isFalse);
+    await c.expiryTick();
+    expect(c.expiryArmed, isFalse);
+  });
+
+  test('a video that remains keeps the timer armed, dispose stops it', () async {
+    await put('new', const Duration(minutes: 1));
+    final c = make()..startExpiry(every: const Duration(hours: 1));
+    await waitUntil(() => c.expiryArmed);
     c.dispose();
+    expect(c.expiryArmed, isFalse);
+  });
+
+  test('a download on an empty cache arms the timer', () async {
+    final c = make()..startExpiry(every: const Duration(hours: 1));
+    addTearDown(c.dispose);
+    await c.expiryTick();
+    expect(c.expiryArmed, isFalse);
+    c.download('a', (url: Uri.parse('https://v/a'), headers: {'h': '1'}, expires: null));
+    await waitUntil(() => c.expiryArmed);
   });
 }

@@ -10,6 +10,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import '../../support/fake_timers.dart';
+import '../../support/wait_until.dart';
+
 class FakeSeparator implements Separator {
   int runs = 0;
   Object? error;
@@ -302,6 +305,100 @@ void main() {
       expect(await cache.fileFor('video:karaoke:youtube:v'), isNotNull); // a karaoke video is not a stem
       expect(s.stateOf('karaoke:old').phase, SeparationPhase.idle);
       expect(s.stateOf('karaoke:k').phase, SeparationPhase.ready);
+    });
+
+    test('expiry: no timer on an empty cache, a request arms it, the last expiry stops it', () async {
+      final now = DateTime.now();
+      final s = SeparationService(
+        cache: cache,
+        separator: sep,
+        modelsRoot: () async => root,
+        clock: () => now,
+      );
+      addTearDown(s.dispose);
+      s.startExpiry(every: const Duration(hours: 1));
+      await s.expiryTick();
+      expect(s.expiryArmed, isFalse);
+      await s.request('karaoke:k', '/in.mp3');
+      expect(s.expiryArmed, isTrue);
+    });
+
+    test('expiry: files that expired leave no timer behind', () async {
+      var now = DateTime.now();
+      final s = SeparationService(
+        cache: cache,
+        separator: sep,
+        modelsRoot: () async => root,
+        clock: () => now,
+      );
+      addTearDown(s.dispose);
+      await s.request('karaoke:k', '/in.mp3');
+      now = now.add(const Duration(hours: 2));
+      s.startExpiry(every: const Duration(hours: 1));
+      await s.expiryTick();
+      expect(await cache.fileFor('karaoke:base:k'), isNull);
+      expect(s.expiryArmed, isFalse);
+    });
+
+    group('the expiry timer', () {
+      const every = Duration(minutes: 2);
+      final timers = FakeTimers();
+      var ticks = 0; // expire() reads the clock once per tick
+      var now = DateTime.now(); // touch() stamps the real time
+      SeparationService svc() => SeparationService(
+        cache: cache,
+        separator: sep,
+        modelsRoot: () async => root,
+        timer: timers.make,
+        clock: () {
+          ticks++;
+          return now;
+        },
+      );
+      setUp(() {
+        timers.armed.clear();
+        ticks = 0;
+        now = DateTime.now();
+      });
+
+      test('startExpiry ticks at once, and the fired timer re-arms while files remain', () async {
+        final s = svc();
+        addTearDown(s.dispose);
+        await s.request('karaoke:k', '/in.mp3');
+        ticks = 0;
+        s.startExpiry(every: every);
+        await waitUntil(() => timers.armed.length == 1, reason: 'armed after the first tick');
+        expect(timers.armed.single.$1, every);
+        expect(ticks, 1);
+        timers.fire();
+        expect(s.expiryArmed, isFalse);
+        await waitUntil(() => timers.armed.length == 1, reason: 'armed again after a tick');
+        expect(ticks, 2);
+        expect(await cache.fileFor('karaoke:base:k'), isNotNull);
+      });
+
+      test('the timer that expires the last file is not re-armed, and its handle is cleared', () async {
+        final s = svc();
+        addTearDown(s.dispose);
+        await s.request('karaoke:k', '/in.mp3');
+        s.startExpiry(every: every);
+        await waitUntil(() => timers.armed.length == 1);
+        now = now.add(const Duration(hours: 2));
+        timers.fire();
+        await waitUntil(() async => await cache.fileFor('karaoke:base:k') == null, reason: 'expired by a tick of the timer');
+        await waitUntil(() => !s.expiryArmed, reason: 'no more timer');
+        expect(timers.armed, isEmpty);
+      });
+
+      test('dispose cancels the armed timer', () async {
+        final s = svc();
+        await s.request('karaoke:k', '/in.mp3');
+        s.startExpiry(every: every);
+        await waitUntil(() => timers.armed.length == 1);
+        s.dispose();
+        expect(timers.armed, isEmpty);
+        expect(s.expiryArmed, isFalse);
+      });
     });
   });
 

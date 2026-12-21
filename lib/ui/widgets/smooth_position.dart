@@ -27,7 +27,20 @@ class SmoothPosition extends ChangeNotifier
       final sw = Stopwatch()..start();
       _uptime = () => sw.elapsed;
     }
+    // Hidden or paused app: nobody sees the position, so no 10 Hz timer (F-1650).
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (s) {
+        final on = s != AppLifecycleState.hidden && s != AppLifecycleState.paused && s != AppLifecycleState.detached;
+        if (on == _foreground) return;
+        _foreground = on;
+        if (on && _enabled) _emit(); // realign with the time that passed
+        _syncTimer();
+      },
+    );
   }
+
+  late final AppLifecycleListener _lifecycle;
+  bool _foreground = true;
 
   final Duration interval;
   late final Duration Function() _uptime;
@@ -106,7 +119,7 @@ class SmoothPosition extends ChangeNotifier
   }
 
   void _syncTimer() {
-    final run = _playing && _enabled;
+    final run = _playing && _enabled && _foreground;
     if (run && _timer == null) {
       _timer = Timer.periodic(interval, (_) => _emit());
     } else if (!run) {
@@ -125,6 +138,7 @@ class SmoothPosition extends ChangeNotifier
   @override
   void dispose() {
     _timer?.cancel();
+    _lifecycle.dispose();
     _mode?.removeListener(_onMode);
     super.dispose();
   }

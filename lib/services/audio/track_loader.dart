@@ -158,6 +158,7 @@ class TrackLoader {
     ls.waitingStream = false;
     ls.loadBusy = true;
     ls.loadPaused = false;
+    ls.playPending = false;
     ls.url = null;
     ls.recoverOnPlay = ls.errorWhileLoading = false;
     ls.playWhenReady = play;
@@ -352,8 +353,10 @@ class TrackLoader {
     }
     // A backend that was playing keeps playing a newly loaded file.
     if (plan.playNow && !ls.loadPaused) {
+      ls.playPending = state() != BackendState.playing; // already playing: no event will clear it
       await backend.play();
     } else {
+      ls.playPending = false;
       await backend.pause();
     }
     windowChanged(); // the load dropped the backend's window

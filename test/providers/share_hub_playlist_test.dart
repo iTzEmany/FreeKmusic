@@ -68,6 +68,7 @@ class _BrokenPlaylists extends PlaylistRepository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late TrackRepository tracks;
   late StreamRowRepository streamRows;

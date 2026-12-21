@@ -1,9 +1,6 @@
-// Flipped by F-1570/F-1572 (fase 247)
-// Characterization test (phase 243.3): pins what the «Riprendi» ring shows as progress today.
-// The ring of the middle tile is filled from `resumePositionMs` of the item's track only:
-// album, playlist, radio and daylist have no track, so no progress; the playing queue has a
-// track, so it shows that track's resume position (0 when it has none), not index/length.
-// A side tile always draws 0. F-1570/F-1572 (queue = index/length, album/playlist = last track).
+// Flipped by F-1570/F-1572 (fase 247): the ring shows the progress the item carries (`ResumeItem.progress`):
+// queue = index/length, album/playlist = last track reached, track/podcast = resume position.
+// A side tile always draws 0; radio and daylist (not playing) have no ring fill.
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/home_sections.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
@@ -63,6 +60,8 @@ List<double> _rings(WidgetTester tester) => [
     if (c.painter is BrokenRingPainter) (c.painter! as BrokenRingPainter).progress,
 ];
 
+ResumeItem _item(ResumeArea a, Track t, {int at = 1}) => ResumeItem(a, at, track: t, progress: trackResumeFraction(t));
+
 void main() {
   const playlist = Playlist(id: 1, name: 'Mix', createdAt: 0, uuid: 'u1', updatedAt: 0);
 
@@ -88,15 +87,11 @@ void main() {
     return r;
   }
 
-  testWidgets('album, playlist, queue (no saved position), radio: the ring is empty', (tester) async {
-    expect(await ringOf(tester, (_) => [ResumeItem(ResumeArea.album, 1, entry: _album)]), [0.0]);
+  testWidgets('the ring shows the item progress; radio and daylist stay empty', (tester) async {
+    expect(await ringOf(tester, (_) => [ResumeItem(ResumeArea.album, 1, entry: _album, progress: .4)]), [closeTo(.4, 1e-9)]);
     expect(
-      await ringOf(tester, (_) => [ResumeItem(ResumeArea.playlist, 1, entry: const PlaylistEntry(PlaylistSummary(playlist, 3)))]),
+      await ringOf(tester, (_) => [ResumeItem(ResumeArea.playlist, 1, entry: const PlaylistEntry(PlaylistSummary(playlist, 3)), progress: 0)]),
       [0.0],
-    );
-    expect(
-      await ringOf(tester, (t) => [ResumeItem(ResumeArea.track, 1 << 62, track: t[0], queueIndex: 3, queueLength: 10)]),
-      [0.0], // today 3/10 does not move the ring
     );
     expect(await ringOf(tester, (_) => [ResumeItem(ResumeArea.radio, 1, radio: _radio())]), [0.0]);
     expect(await ringOf(tester, (_) => [const ResumeItem(ResumeArea.daylist, 1)]), [0.0]);
@@ -104,28 +99,24 @@ void main() {
 
   testWidgets('a track of 20 min or more and a podcast episode: progress = resumePositionMs / played part', (tester) async {
     Track longTrack(Track t) => t.copyWith(durationMs: 30 * 60000, resumePositionMs: const Value(10 * 60000));
-    final r1 = await ringOf(tester, (t) => [ResumeItem(ResumeArea.track, 1, track: longTrack(t[0]))]);
+    final r1 = await ringOf(tester, (t) => [_item(ResumeArea.track, longTrack(t[0]))]);
     expect(r1.single, closeTo(1 / 3, 1e-9));
     final r2 = await ringOf(
       tester,
-      (t) => [ResumeItem(ResumeArea.podcast, 1, track: longTrack(t[1]).copyWith(kind: 1, resumePositionMs: const Value(15 * 60000)))],
+      (t) => [_item(ResumeArea.podcast, longTrack(t[1]).copyWith(kind: 1, resumePositionMs: const Value(15 * 60000)))],
     );
     expect(r2.single, closeTo(0.5, 1e-9));
     // The saved position is absolute in the file: a trim shifts the start.
     final r3 = await ringOf(
       tester,
       (t) => [
-        ResumeItem(
-          ResumeArea.track,
-          1,
-          track: longTrack(t[2]).copyWith(trimStartMs: const Value(10 * 60000), resumePositionMs: const Value(20 * 60000)),
-        ),
+        _item(ResumeArea.track, longTrack(t[2]).copyWith(trimStartMs: const Value(10 * 60000), resumePositionMs: const Value(20 * 60000))),
       ],
     );
     expect(r3.single, closeTo(0.5, 1e-9));
   });
 
-  testWidgets('the playing queue with a track that has a saved position shows that position', (tester) async {
+  testWidgets('the playing queue 3 of 10 shows 0.3, not the track position', (tester) async {
     final r = await ringOf(
       tester,
       (t) => [
@@ -133,21 +124,22 @@ void main() {
           ResumeArea.track,
           1 << 62,
           track: t[0].copyWith(durationMs: 100000, resumePositionMs: const Value(25000)),
-          queueIndex: 3,
+          queueIndex: 2,
           queueLength: 10,
+          progress: .3,
         ),
       ],
     );
-    expect(r.single, closeTo(0.25, 1e-9)); // not 0.3 (index/length)
+    expect(r.single, closeTo(0.3, 1e-9));
   });
 
   testWidgets('side tiles draw 0 even when their item has a position', (tester) async {
     final r = await ringOf(tester, (t) {
       Track p(Track x) => x.copyWith(durationMs: 100000, resumePositionMs: const Value(50000));
       return [
-        ResumeItem(ResumeArea.track, 3, track: p(t[0])),
-        ResumeItem(ResumeArea.track, 2, track: p(t[1])),
-        ResumeItem(ResumeArea.track, 1, track: p(t[2])),
+        _item(ResumeArea.track, p(t[0]), at: 3),
+        _item(ResumeArea.track, p(t[1]), at: 2),
+        _item(ResumeArea.track, p(t[2])),
       ];
     });
     // One ring (the middle tile) is filled, every side tile draws 0.

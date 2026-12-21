@@ -175,7 +175,8 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final track = lyricsAsShown(widget.track, unsynced);
     ref.listen(positionProvider, (_, next) {
       final p = next.value;
-      if (p != null) _onPosition(p);
+      final life = WidgetsBinding.instance.lifecycleState;
+      if (p != null && (life == null || life == AppLifecycleState.resumed)) _onPosition(p);
     });
     _ensureParsed(track.lyricsSynced);
     final tr = ref.watch(lyricsTranslationProvider);

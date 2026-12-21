@@ -3,6 +3,7 @@ import '../play_context_kind.dart';
 import 'library_entries.dart';
 import 'library_queries.dart';
 import 'track_kinds.dart';
+import 'track_trim.dart' show playedDurationMs;
 
 enum Greeting { morning, afternoon, evening }
 
@@ -56,6 +57,8 @@ class ResumeItem {
     this.radio,
     this.queueIndex,
     this.queueLength,
+    this.progress,
+    this.lastTrackId,
   });
   final ResumeArea area;
   final int at;
@@ -63,6 +66,31 @@ class ResumeItem {
   final LibraryEntry? entry;
   final SavedRadio? radio;
   final int? queueIndex, queueLength;
+
+  /// How far the ring is filled (0..1); null = nothing to show (radio, daylist not playing).
+  final double? progress;
+
+  /// Album/playlist: the track of the latest play, whose place in the list gives [progress].
+  final int? lastTrackId;
+
+  ResumeItem withProgress(double p) => ResumeItem(
+    area,
+    at,
+    track: track,
+    entry: entry,
+    radio: radio,
+    queueIndex: queueIndex,
+    queueLength: queueLength,
+    progress: p,
+    lastTrackId: lastTrackId,
+  );
+}
+
+/// The played part of a track or episode, 0..1: the saved position is absolute in the file (D-1062),
+/// so a trim shifts the start. 0 without a saved point.
+double trackResumeFraction(Track t) {
+  final played = playedDurationMs(t), position = t.resumePositionMs;
+  return played <= 0 || position == null ? 0 : ((position - (t.trimStartMs ?? 0)) / played).clamp(0.0, 1.0);
 }
 
 /// The area a play context belongs to; radio is read from the stations (null). A kind this version does not know reads as the library.
@@ -100,7 +128,12 @@ List<ResumeItem> recentResumeItems({
   final best = <String, ResumeItem>{};
   void offer(ResumeItem i, String id) {
     final b = best[id];
-    if (b == null || i.at > b.at) best[id] = i;
+    if (b != null && i.at > b.at && i.entry != null && i.progress == null && i.lastTrackId == null) {
+      // The entry's own last-played time wins the order, but the play keeps the track to place.
+      best[id] = ResumeItem(i.area, i.at, entry: i.entry, progress: b.progress, lastTrackId: b.lastTrackId);
+    } else if (b == null || i.at > b.at) {
+      best[id] = i;
+    }
   }
 
   final queueArea = queueKind == PlayContextKind.radio
@@ -121,6 +154,7 @@ List<ResumeItem> recentResumeItems({
         track: current,
         queueIndex: index,
         queueLength: queue.length,
+        progress: (index + 1) / queue.length,
       ),
       playingArea == ResumeArea.daylist ? 'd' : 't${current.id}',
     );
@@ -150,7 +184,18 @@ List<ResumeItem> recentResumeItems({
     if (area == ResumeArea.album || area == ResumeArea.playlist) {
       final e = entryOf(area, play.track, play.name, play.uuid);
       if (e != null) {
-        offer(ResumeItem(area, play.at, entry: e), '${e.kind.name}${e.id}');
+        // The queue plays this entry now: its place in the queue is the ring.
+        final now = index >= 0 && play.kind == queueKind;
+        offer(
+          ResumeItem(
+            area,
+            play.at,
+            entry: e,
+            progress: now ? (index + 1) / queue.length : null,
+            lastTrackId: now ? null : play.track.id,
+          ),
+          '${e.kind.name}${e.id}',
+        );
       }
       continue;
     }
@@ -161,11 +206,17 @@ List<ResumeItem> recentResumeItems({
       continue;
     }
     if (index >= 0 && play.track.id == current!.id) continue;
-    offer(ResumeItem(area, play.at, track: play.track), 't${play.track.id}');
+    offer(
+      ResumeItem(area, play.at, track: play.track, progress: trackResumeFraction(play.track)),
+      't${play.track.id}',
+    );
   }
   for (final t in resumable) {
     if (index >= 0 && t.id == current!.id) continue;
-    offer(ResumeItem(ofTrack(t), t.lastPlayedAt ?? 0, track: t), 't${t.id}');
+    offer(
+      ResumeItem(ofTrack(t), t.lastPlayedAt ?? 0, track: t, progress: trackResumeFraction(t)),
+      't${t.id}',
+    );
   }
   for (final e in entries) {
     final at = e.lastPlayedAt;
