@@ -7,53 +7,139 @@
 <meta name="referrer" content="no-referrer">
 <title>FreeKmusic</title>
 <style>
-  :root { color-scheme: light dark; --bg:#fff; --fg:#1a1a1f; --mut:#55555f; --link:#0b57d0; --card:#f3f3f7; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14141a; --fg:#ececf1; --mut:#b4b4c0; --link:#8ab4f8; --card:#22222b; } }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
-  main { max-width:40rem; margin:0 auto; padding:1.5rem 1rem 3rem; }
-  a { color:var(--link); }
-  .btn { display:inline-block; padding:.7rem 1.2rem; border-radius:.5rem; background:var(--link); color:var(--bg); font-weight:600; text-decoration:none; }
-  .muted { color:var(--mut); }
-  ol { padding-left:1.5rem; } li { margin:.35rem 0; }
-  .card { background:var(--card); border-radius:.75rem; padding:1rem; margin:1rem 0; }
+  :root { color-scheme: light dark; --bg:#fff; --fg:#1b1923; --mut:#5a5666; --line:#e6e3ec; --ac:#5B2BBE; --card:#f5f3f9; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14121a; --fg:#ecebf1; --mut:#b3afc0; --line:#2a2733; --ac:#b99aff; --card:#1e1b26; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:40rem; margin:0 auto; padding:18px 18px 28px; }
+  a { color:var(--ac); }
+  a:focus-visible { outline:3px solid var(--fg); outline-offset:2px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1rem; }
+  .brand i { width:28px; height:28px; border-radius:8px; background:var(--ac); display:grid; place-items:center; color:var(--bg); font-style:normal; font-weight:800; font-size:15px; }
+  h1 { font-size:1.625rem; line-height:1.2; font-weight:750; letter-spacing:-.01em; margin:0; overflow-wrap:anywhere; }
+  .mt { color:var(--mut); font-size:.9375rem; margin:6px 0 0; }
+  #head { margin-top:1.5rem; }
+  #head .mt:first-child { margin:0 0 4px; }
+  #btns { display:flex; flex-direction:column; gap:10px; margin:18px 0 8px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; box-sizing:border-box; padding:0 20px; border-radius:12px; font-weight:650; font-size:1rem; text-decoration:none; text-align:center; }
+  .btn.p { background:var(--ac); color:var(--bg); }
+  .btn.s { border:1.5px solid var(--line); color:var(--fg); }
+  button.btn { font-family:inherit; background:none; cursor:pointer; }
+  .btn svg { width:20px; height:20px; fill:currentColor; flex:none; }
+  ol { list-style:none; padding:0; margin:14px 0 0; }
+  li { box-sizing:border-box; position:relative; display:grid; grid-template-columns:1.75em 1fr auto; gap:0 10px; align-items:center; min-height:56px; padding:6px 0; border-top:1px solid var(--line); }
+  li .n { color:var(--mut); font-variant-numeric:tabular-nums; text-align:right; font-size:.875rem; }
+  li .t { font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+  li .t a { color:var(--fg); text-decoration:none; }
+  li .t a::after { content:""; position:absolute; inset:0; }
+  li .a, li .d { color:var(--mut); font-size:.875rem; overflow-wrap:anywhere; }
+  li .d { font-variant-numeric:tabular-nums; }
+  .foot { margin-top:18px; padding:14px 16px; border-radius:12px; background:var(--card); color:var(--mut); font-size:.875rem; line-height:1.45; }
+  .foot a { font-weight:650; }
+  .foot.note { margin:14px 0 0; }
+  @media (min-width:600px) { main { padding:28px 48px 40px; } #head { margin-top:2.25rem; } #btns { flex-direction:row; flex-wrap:wrap; } }
 </style>
 </head>
 <body>
 <main>
-  <h1 id="title">FreeKmusic</h1>
-  <p id="kind" class="muted"></p>
-  <p id="intro">FreeKmusic è un lettore musicale gratuito per Android, Windows e Linux. Questa pagina mostra un brano, un album o una playlist condivisi con un link di FreeKmusic: aprine uno per vederne il contenuto.</p>
-  <ol id="list"></ol>
-  <p id="open" hidden><a id="openBtn" class="btn" href="#">Apri in FreeKmusic</a></p>
-  <p class="card">Non hai l'app? <a href="https://github.com/iTzEmany/FreeKmusic/releases/latest">Scarica FreeKmusic</a>.</p>
+  <div class="brand"><i aria-hidden="true">F</i>FreeKmusic</div>
+  <div id="view"></div>
 </main>
 <script type="module">
-import { decodeFragment, openAppUrl } from './fragment.js';
-const KINDS = { t: 'Brano', a: 'Album', p: 'Playlist' };
-const $ = (id) => document.getElementById(id);
-if (location.hash.length > 1) {
-  try {
-    const { kind, title, rows } = await decodeFragment(location.hash);
-    document.title = title + ' - FreeKmusic';
-    $('title').textContent = title;
-    $('kind').textContent = KINDS[kind] + ' condiviso con FreeKmusic, ' + rows.length + (rows.length === 1 ? ' brano' : ' brani');
-    $('intro').hidden = true;
-    rows.forEach((r, i) => {
-      const a = document.createElement('a');
-      // A row with an id opens the video; one without searches YouTube Music (D-713).
-      a.href = typeof r === 'string' ? 'https://music.youtube.com/watch?v=' + r : 'https://music.youtube.com/search?q=' + encodeURIComponent((r.artist + ' ' + r.title).trim());
-      a.textContent = typeof r === 'string' ? 'Brano ' + (i + 1) + ' su YouTube Music' : (r.artist ? r.artist + ' - ' : '') + r.title + ' (cerca su YouTube Music)';
-      a.rel = 'noopener noreferrer';
-      const li = document.createElement('li');
-      li.appendChild(a);
-      $('list').appendChild(li);
-    });
-    const app = openAppUrl(location.hash, navigator.userAgent);
-    if (app) { $('openBtn').href = app; $('open').hidden = false; }
-  } catch (e) {
-    $('kind').textContent = 'Il link non è valido o è incompleto.';
+import { decodeFragment, openAppUrl, RELEASE_URL } from './fragment.js';
+const KINDS = { t: 'Brano condiviso con FreeKmusic', a: 'Album condiviso con FreeKmusic', p: 'Playlist condivisa con FreeKmusic' };
+const EXT = 'M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z';
+const view = document.getElementById('view');
+// All decoded text goes through textContent; hrefs come from validated ids or encodeURIComponent.
+const el = (tag, cls, text, parent = view) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+};
+const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const link = (parent, cls, text, href, icon) => {
+  const a = el('a', cls, null, parent);
+  if (icon) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', EXT); svg.appendChild(p); a.appendChild(svg);
   }
+  a.appendChild(document.createTextNode(text));
+  a.href = href; a.rel = 'noopener noreferrer';
+  return a;
+};
+const footer = (text, linkText, gap) => {
+  const f = el('p', 'foot', text + ' ');
+  if (gap) f.style.marginTop = gap;
+  link(f, '', linkText, RELEASE_URL);
+  f.appendChild(document.createTextNode(text === 'Non hai l\u2019app?' ? ' per Android, Windows e Linux.' : ', gratis per Android, Windows e Linux.'));
+};
+const bad = () => {
+  view.textContent = '';
+  el('h1', null, 'Questo link non funziona').style.marginTop = '1.75rem';
+  el('p', 'mt', 'Il link è incompleto o troppo vecchio. Chiedi a chi te l\u2019ha mandato di condividerlo di nuovo.');
+  footer('Non hai l\u2019app?', 'Scarica FreeKmusic', '22px');
+};
+const search = (q) => 'https://music.youtube.com/search?q=' + encodeURIComponent(q.trim());
+async function show() {
+  if (location.hash.length <= 1) {
+    const h = el('div', null, null); h.id = 'head';
+    el('h1', null, 'FreeKmusic', h);
+    el('p', 'mt', 'FreeKmusic è un lettore musicale gratuito per Android, Windows e Linux. Questa pagina mostra un brano, un album o una playlist condivisi con un link di FreeKmusic: aprine uno per vederne il contenuto.', h);
+    footer('Non hai l\u2019app?', 'Scarica FreeKmusic');
+    return;
+  }
+  const { kind, title, rows } = await decodeFragment(location.hash);
+  const v3 = rows.every((r) => typeof r === 'object' && 'seconds' in r);
+  document.title = title + ' - FreeKmusic';
+  const head = el('div', null, null); head.id = 'head';
+  el('p', 'mt', KINDS[kind], head);
+  el('h1', null, title, head);
+  const secs = v3 && rows.every((r) => r.seconds != null) ? rows.reduce((s, r) => s + r.seconds, 0) : null;
+  el('p', 'mt', rows.length + (rows.length === 1 ? ' brano' : ' brani') + (secs != null ? ' \u00b7 ' + Math.max(1, Math.round(secs / 60)) + ' min' : ''), head);
+  const btns = el('div', null, null); btns.id = 'btns';
+  const app = openAppUrl(location.hash, navigator.userAgent);
+  if (app) { link(btns, 'btn p', 'Apri in FreeKmusic', app, true); link(btns, 'btn s', 'Scarica l\u2019app', RELEASE_URL); }
+  else {
+    link(btns, 'btn p', 'Scarica FreeKmusic', RELEASE_URL);
+    // No app link here (not Android): the visitor pastes this address in the search box of the app.
+    const have = el('button', 'btn s', null, btns);
+    have.type = 'button';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    const ic = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    ic.setAttribute('d', EXT); svg.appendChild(ic); have.appendChild(svg);
+    have.appendChild(document.createTextNode('Ho già l\u2019app: aprila'));
+    const said = el('p', 'foot note', null); said.setAttribute('role', 'status'); said.hidden = true;
+    have.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); said.textContent = 'Link copiato: incollalo nella ricerca di FreeKmusic.'; }
+      catch (e) { said.textContent = 'Non riesco a copiare: copia l\u2019indirizzo dalla barra del browser e incollalo nella ricerca di FreeKmusic.'; }
+      said.hidden = false;
+    });
+  }
+  if (!v3) el('p', 'foot note', 'Questo link è di una versione precedente: mostra solo i brani, senza titolo e durata.');
+  const ol = el('ol'); ol.setAttribute('aria-label', 'Brani');
+  rows.forEach((r, i) => {
+    const o = typeof r === 'string' ? { id: r, artist: '', title: '', seconds: null } : { id: null, seconds: null, ...r };
+    // A row with an id opens the video; one without searches YouTube Music (D-713).
+    const href = o.id ? 'https://music.youtube.com/watch?v=' + encodeURIComponent(o.id) : search(o.artist + ' ' + o.title);
+    const li = el('li', null, null, ol);
+    el('span', 'n', String(i + 1), li);
+    const mid = el('div', null, null, li);
+    link(el('div', 't', null, mid), '', o.title || 'Brano ' + (i + 1) + ' su YouTube Music', href);
+    if (o.artist) el('div', 'a', o.artist, mid);
+    el('span', 'd', o.seconds != null ? mmss(o.seconds) : '\u2014', li);
+  });
+  el('p', 'foot', 'Ogni brano si apre su YouTube Music. Con FreeKmusic li ascolti di seguito e salvi la playlist. ');
+  const f = view.lastChild;
+  link(f, '', 'Scarica FreeKmusic', RELEASE_URL);
+  f.appendChild(document.createTextNode(', gratis per Android, Windows e Linux.'));
 }
+try { await show(); } catch (e) { bad(); }
+// A second link pasted in this tab: show its list, not the first one.
+addEventListener('hashchange', () => location.reload());
 </script>
 </body>
 </html>

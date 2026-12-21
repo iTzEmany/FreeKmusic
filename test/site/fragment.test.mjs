@@ -20,9 +20,9 @@ test('rejects invalid payloads', async () => {
   for (const t of [
     `FK3\nt\nx\n${ID1}`, `FK1\nx\nx\n${ID1}`, `FK1\nt\n\n${ID1}`, `FK1\nt\n  \n${ID1}`, `FK1\nt\n${'x'.repeat(121)}\n${ID1}`, `FK1\nt\nx\n${ID1.slice(0, 5)}\n${ID1.slice(5)}`, `FK1\nt\nx\n${ID1}abc`,
     `FK1\nt\nx\n`, `FK1\nt\nx\nabc!efghijk`, `FK1\nt\nx\n${ID1}\nextra`,
-    `FK1\nt\nx\n${ID1.repeat(51)}`,
+    `FK1\np\nx\n${ID1.repeat(51)}`, `FK1\nt\nx\n${ID1}${ID2}`, // a track link holds exactly one row
   ]) await assert.rejects(decodeFragment(await enc(t)), t);
-  await assert.doesNotReject(decodeFragment(await enc(`FK1\nt\nx\n${ID1.repeat(50)}`)));
+  await assert.doesNotReject(decodeFragment(await enc(`FK1\np\nx\n${ID1.repeat(50)}`)));
 });
 
 test('FK2: id and search rows; empty, long and malformed rows are rejected', async () => {
@@ -81,4 +81,61 @@ test('shared vectors (positive and negative)', () => {
     if (c.error) await assert.rejects(decodeFragment(c.fragment), c.name);
     else assert.deepEqual(await decodeFragment(c.fragment), { kind: c.kind, title: c.title, rows: c.rows ?? c.ids });
   }));
+});
+
+const fk3 = (...rows) => `FK3\np\nMix\n${rows.join('\n')}`;
+const R3 = (id, sec, artist, title) => [id, sec, artist, title].join('\t');
+
+test('FK3: id and search rows with metadata', async () => {
+  const got = await decodeFragment(await enc(fk3(R3(ID1, '221', 'Oasis', 'Wonderwall'), R3(ID2, '', '', ''), R3('~', '0', 'A', '🎵 Solo'), R3('~', '86400', '', 'T'))));
+  assert.deepEqual(got.rows, [
+    { id: ID1, artist: 'Oasis', title: 'Wonderwall', seconds: 221 },
+    { id: ID2, artist: '', title: '', seconds: null },
+    { id: null, artist: 'A', title: '🎵 Solo', seconds: 0 },
+    { id: null, artist: '', title: 'T', seconds: 86400 },
+  ]);
+  for (const t of [R3(ID1, '', 'a'.repeat(60), 'b'.repeat(80)), R3(ID1, '', '🎵'.repeat(60), '🎵'.repeat(80))]) await assert.doesNotReject(decodeFragment(await enc(fk3(t))));
+  await assert.doesNotReject(decodeFragment(await enc(fk3(...Array(50).fill(R3(ID1, '1', '', ''))))));
+});
+
+test('FK3: hostile payloads are rejected', async () => {
+  const bad = [
+    [ID1], [ID1 + '\t1\ta'], [R3(ID1, '1', 'a', 'b') + '\tx'], [R3(ID1, '1', 'a', 'b') + '\t'],
+    [R3(ID1, '86401', '', '')], [R3(ID1, '-1', '', '')], [R3(ID1, '1.5', '', '')], [R3(ID1, '1e3', '', '')], [R3(ID1, ' 1', '', '')], [R3(ID1, '٣', '', '')], [R3(ID1, '9'.repeat(30), '', '')], [R3(ID1, '+1', '', '')],
+    [R3(ID1.slice(1), '', '', '')], [R3(ID1 + 'a', '', '', '')], [R3('', '', '', '')], [R3('~~', '', '', '')], [R3('a b c d e f', '', '', '')],
+    [R3(ID1, '', 'a'.repeat(61), '')], [R3(ID1, '', '', 'b'.repeat(81))], [R3(ID1, '', '🎵'.repeat(61), '')], [R3('~', '', 'A', '')], [R3('~', '', 'A', '  ')],
+    [R3(ID1, '', '', '') + '\n'], [''], ['\n' + R3(ID1, '', '', '')], Array(51).fill(R3(ID1, '', '', '')),
+  ];
+  for (const rows of bad) await assert.rejects(decodeFragment(await enc(fk3(...rows))), FragmentError, JSON.stringify(rows).slice(0, 80));
+  for (const t of ['FK3\nx\nMix\n' + R3(ID1, '', '', ''), 'FK3\np\n\n' + R3(ID1, '', '', ''), 'FK3\np\n' + 'x'.repeat(121) + '\n' + R3(ID1, '', '', ''), 'FK3\np\nMix', 'FK4\np\nMix\n' + R3(ID1, '', '', '')])
+    await assert.rejects(decodeFragment(await enc(t)), FragmentError, t);
+  // 64 KB limit on an otherwise well-formed FK3 payload
+  const head = 'FK3\np\nMix\n' + R3(ID1, '', '', '');
+  await assert.rejects(decodeFragment(await enc(head + '\n' + 'x'.repeat(65537))), /too big/);
+});
+
+test('FK1/FK2 keep their shape (no seconds key)', async () => {
+  const r = await decodeFragment(await enc(`FK2\np\nMix\n${ID1}\n~A\tB`));
+  assert.ok(r.rows.every((x) => typeof x === 'string' || !('seconds' in x)));
+});
+
+test('the page offers «Ho già l’app: aprila» outside Android, copying the link, with a status line', () => {
+  const html = readFileSync(new URL('../../docs/site/index.html', import.meta.url), 'utf8');
+  assert.match(html, /Ho già l\\u2019app: aprila/);
+  assert.match(html, /Link copiato: incollalo nella ricerca di FreeKmusic\./);
+  assert.match(html, /setAttribute\('role', 'status'\)/);
+  assert.match(html, /navigator\.clipboard\.writeText\(location\.href\)/);
+});
+
+test('titles and artists lose control, bidi and zero-width characters; a title left empty is refused', async () => {
+  const r = await decodeFragment(await enc(`FK3\np\n\u202EMix\u200B\n${R3(ID1, '', 'A\u200Bb', 'T\u0007x')}\n${R3('~', '', '\u202Ea', 'Z\u200Fz')}`));
+  assert.equal(r.title, 'Mix');
+  assert.deepEqual(r.rows.map((x) => [x.artist, x.title]), [['Ab', 'Tx'], ['a', 'Zz']]);
+  assert.equal((await decodeFragment(await enc(`FK3\np\nMix\n${R3(ID1, '', '👨\u200D👩', '')}`))).rows[0].artist, '👨\u200D👩');
+  for (const t of [`FK1\np\n\u200B\n${ID1}`, `FK2\np\nMix\n~A\t\u200B`, fk3(R3('~', '', 'A', '\u200B\u202E'))]) await assert.rejects(decodeFragment(await enc(t)), FragmentError, t);
+});
+
+test('the page shows the new list when the address changes inside the tab', () => {
+  const html = readFileSync(new URL('../../docs/site/index.html', import.meta.url), 'utf8');
+  assert.match(html, /addEventListener\('hashchange', \(\) => location\.reload\(\)\)/);
 });
