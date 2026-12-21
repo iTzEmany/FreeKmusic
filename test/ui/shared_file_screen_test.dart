@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_ytm.dart' show ytmSong;
 import '../support/shared_page_fakes.dart';
 import '../support/wait_until.dart';
 
@@ -114,6 +115,40 @@ void main() {
     expect(ts.where((x) => x.lyricsPlain != null).every(isLibraryTrack), isTrue);
     expect((await t.runAsync(() => h.db.select(h.db.playlists).get()))!.map((p) => p.name), ['Serate d’autunno']);
     sem.dispose();
+    await h.dispose(t);
+  });
+
+  testWidgets('rows already saved in the library say «In libreria», are not looked up online, and re-import adds no duplicate rows', (t) async {
+    t.view.physicalSize = const Size(400, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    yt = SharedYt();
+    net = FakeNet(true);
+    final repo = StreamRowRepository(h.db);
+    await t.runAsync(() async {
+      for (final id in ['abcdefghijk', 'lmnopqrstuv', 'wxyzabcdefg']) {
+        final key = (await repo.ensureStreamRow(ytmSong(id, 'Found $id', artist: 'A', seconds: 200)));
+        await repo.setSaved('youtube:$id', true);
+        expect(key, isPositive);
+      }
+    });
+    // Build the page again for the same file, on the DB that already holds the saved rows.
+    await h.pump(t, const SharedFileScreen(_file, fileName: 'serate.m3u8'), extraOverrides: [
+      youtubeServiceProvider.overrideWithValue(yt),
+      playerControllerProvider.overrideWithValue(SharedCtrl()),
+      networkProbeProvider.overrideWithValue(net),
+      linkOpenerProvider.overrideWithValue(FakeOpener()),
+      sharedYoutubeProvider.overrideWithValue(true),
+    ]);
+    await pumpUntil(t, () => find.text('In libreria').evaluate().length == 3);
+    expect(find.textContaining('3 sono già nella tua libreria', findRichText: true), findsOneWidget);
+    expect(yt.asked, isEmpty);
+    await t.tap(pill('Importa'));
+    await pumpUntil(t, () => find.textContaining('Playlist importata').evaluate().isNotEmpty);
+    final pls = (await t.runAsync(() => h.db.select(h.db.playlists).get()))!;
+    expect(pls, hasLength(1));
+    expect((await tracks(t)).where((x) => x.saved), hasLength(3));
     await h.dispose(t);
   });
 

@@ -4,6 +4,9 @@ import 'package:codecore/core/network_kind.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/share/share_fragment.dart';
 import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/data/db/app_database.dart' show Track;
+import 'package:codecore/data/repositories/stream_row_repository.dart' show StreamRowRepository;
+import 'package:codecore/providers/database_providers.dart' show streamRowRepositoryProvider;
 import 'package:codecore/providers/online_collection_providers.dart' show SharedRef;
 import 'package:codecore/providers/shared_lookup_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
@@ -24,6 +27,13 @@ class _Yt implements YoutubeService {
   Future<List<YtResult>> search(String query) async => throw error!;
   @override
   Future<List<YtResult>> searchSongs(String query, {int limit = 5}) async => throw error!;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _NoRows implements StreamRowRepository {
+  @override
+  Future<Track?> streamRow(String key) async => null;
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
@@ -65,6 +75,7 @@ void main() {
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(true),
       matcherOverride,
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()),
     ]);
     addTearDown(c.dispose);
     c.listen(sharedLookupProvider(page), (_, _) {});
@@ -105,6 +116,7 @@ void main() {
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(true),
       matcherOverride,
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()),
     ]);
     addTearDown(c.dispose);
     var sub = c.listen(sharedLookupProvider(page), (_, _) {});
@@ -138,6 +150,7 @@ void main() {
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(true),
       matcherOverride,
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()),
     ]);
     addTearDown(c.dispose);
     c.listen(sharedLookupProvider(page), (_, _) {});

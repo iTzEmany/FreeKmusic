@@ -234,6 +234,9 @@ class SharedLookupNotifier extends Notifier<SharedLookup> {
   Future<TrackMatch?> _look(SharedRow row, int i) async {
     final id = row.id;
     if (id != null) {
+      // A video already saved in the library is that row (its «In libreria»), with no request.
+      final own = await ref.read(streamRowRepositoryProvider).streamRow('youtube:$id');
+      if (own != null && own.saved) return TrackReadyLibrary(own);
       try {
         final r = await _matcher.budgeted(() => _yt.search('https://www.youtube.com/watch?v=$id'));
         return r.isEmpty ? const TrackNotFound() : TrackReadyOnline(r.first);
