@@ -10,6 +10,7 @@ import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/services/online/catalog/external_collection.dart' show TrackReadyLibrary;
 import 'package:codecore/ui/screens/online/shared_playlist_rows.dart' show SharedPlaylistRow;
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_kinds.dart' show isLibraryTrack;
 import 'package:codecore/data/sync/track_meta.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/issue_providers.dart' show linkOpenerProvider;
@@ -61,8 +62,8 @@ void main() {
   late SharedYt yt;
   late FakeNet net;
 
-  Future<void> open(WidgetTester t, {double scale = 1, bool youtube = true, bool online = true, bool hold = false, double height = 900}) async {
-    t.view.physicalSize = Size(400, height);
+  Future<void> open(WidgetTester t, {double scale = 1, bool youtube = true, bool online = true, bool hold = false, double height = 900, double width = 400}) async {
+    t.view.physicalSize = Size(width, height);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     h = await Harness.create(t);
@@ -109,6 +110,8 @@ void main() {
     final ts = await tracks(t);
     expect({for (final x in ts) x.lyricsPlain}, containsAll(['testo uno', 'testo due']));
     expect(ts.firstWhere((x) => x.lyricsPlain == 'testo uno').genre, 'Pop');
+    // The imported rows are library tracks, not just playlist shadow rows (245.5).
+    expect(ts.where((x) => x.lyricsPlain != null).every(isLibraryTrack), isTrue);
     expect((await t.runAsync(() => h.db.select(h.db.playlists).get()))!.map((p) => p.name), ['Serate d’autunno']);
     sem.dispose();
     await h.dispose(t);
@@ -123,6 +126,16 @@ void main() {
       await h.dispose(t);
     });
   }
+
+  testWidgets('200% text on 360 px: the title keeps a full-width line, no mid-word break', (t) async {
+    await open(t, scale: 2, width: 360);
+    await pumpUntil(t, () => find.byKey(const ValueKey('shared-row-spinner')).evaluate().isEmpty);
+    final title = t.getSize(find.text('Serate d’autunno'));
+    // «Serate d’autunno» at 46 px is ~330 px wide: it wraps only between words (each line is a whole word).
+    expect(title.width, greaterThan(250));
+    expect(t.takeException(), isNull);
+    await h.dispose(t);
+  });
 
   testWidgets('offline: list reads, Importa is off with the reason and imports nothing', (t) async {
     await open(t, online: false);

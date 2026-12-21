@@ -142,52 +142,52 @@ class SharedPlaylistHeader extends StatelessWidget {
     Widget tile(int k) => k < covers.length
         ? NetThumbnail(url: covers[k], width: tileSize, height: tileSize, radius: 0, icon: Icons.music_note_rounded)
         : SizedBox.square(dimension: tileSize);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0, CcDims.gap4, 0, CcDims.gap8),
-      child: Row(
-        crossAxisAlignment: wide ? CrossAxisAlignment.end : CrossAxisAlignment.center,
-        children: [
-          ExcludeSemantics(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: ColoredBox(
-                color: cc.surface3,
-                child: SizedBox(
-                  width: box,
-                  height: box,
-                  child: Column(
-                  children: [
-                    Row(children: [tile(0), const SizedBox(width: CcDims.gap2), tile(1)]),
-                    const SizedBox(height: CcDims.gap2),
-                    Row(children: [tile(2), const SizedBox(width: CcDims.gap2), tile(3)]),
-                  ],
-                ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: CcDims.gap14),
-          Expanded(
+    final mosaic = ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: ColoredBox(
+          color: cc.surface3,
+          child: SizedBox(
+            width: box,
+            height: box,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    fragment.title,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: sharedText(context, 23, 800, color: cc.text, height: 1.15, spacing: -0.345),
-                  ),
-                ),
-                const SizedBox(height: CcDims.gap4),
-                Text(viaLink ? '$sub\n${l.sharedViaLink}' : sub, style: sharedText(context, 13.5, 400, color: cc.npSecondary, height: 1.35)),
-                if (wide && actions != null) ...[const SizedBox(height: CcDims.gap16), actions!],
+                Row(children: [tile(0), const SizedBox(width: CcDims.gap2), tile(1)]),
+                const SizedBox(height: CcDims.gap2),
+                Row(children: [tile(2), const SizedBox(width: CcDims.gap2), tile(3)]),
               ],
             ),
           ),
-        ],
+        ),
       ),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            fragment.title,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: sharedText(context, 23, 800, color: cc.text, height: 1.15, spacing: -0.345),
+          ),
+        ),
+        const SizedBox(height: CcDims.gap4),
+        Text(viaLink ? '$sub\n${l.sharedViaLink}' : sub, style: sharedText(context, 13.5, 400, color: cc.npSecondary, height: 1.35)),
+        if (wide && actions != null) ...[const SizedBox(height: CcDims.gap16), actions!],
+      ],
+    );
+    // Large text: the title column beside the mosaic is too narrow and breaks words, so the mosaic goes above it.
+    final stacked = !wide && MediaQuery.textScalerOf(context).scale(23) >= 23 * 1.5;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, CcDims.gap4, 0, CcDims.gap8),
+      child: stacked
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [mosaic, const SizedBox(height: CcDims.gap14), text])
+          : Row(
+              crossAxisAlignment: wide ? CrossAxisAlignment.end : CrossAxisAlignment.center,
+              children: [mosaic, const SizedBox(width: CcDims.gap14), Expanded(child: text)],
+            ),
     );
   }
 }

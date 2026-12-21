@@ -27,6 +27,12 @@ Future<void> routeIncomingFile(BuildContext context, WidgetRef ref, String path)
   return openImportFile(context, ref, path);
 }
 
+/// The name of the folder holding [path] (null at a root).
+String? _folderName(String path) {
+  final n = p.basename(p.dirname(path));
+  return n.isEmpty || n == p.separator ? null : n;
+}
+
 /// Files, audio and text arriving from another app (Android intents, «Apri con»).
 void listenIncoming(BuildContext context, WidgetRef ref) {
     // A ZIP/CSV opened with Codecore from another app (Android).
@@ -46,7 +52,7 @@ void listenIncoming(BuildContext context, WidgetRef ref) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         for (final path in paths) {
           if (!context.mounted) return;
-          openSharedFile(context, ref, path).catchError((Object e, StackTrace st) {
+          openSharedFile(context, ref, path, from: _folderName(path)).catchError((Object e, StackTrace st) {
             AppLog.w('playlist file page failed', e, st);
           });
         }

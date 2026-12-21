@@ -415,6 +415,12 @@ Future<({String name, String? uuid, int id})?> saveToLibrary(
           TrackReadyOnline(:final result) => await streamRows.ensureStreamRow(result),
         },
     ];
+    // A file import (metas) saves the found rows: the playlist is the user's own copy (245.5); a link's «Salva» does not.
+    if (metas != null) {
+      for (final m in ready) {
+        if (m is TrackReadyOnline) await streamRows.setSaved(m.result.indexKey, true);
+      }
+    }
     await playlists.addStreamTracks(id, ids);
     if (metas != null) {
       var k = 0;

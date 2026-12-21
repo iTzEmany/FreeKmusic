@@ -87,6 +87,8 @@ void main() {
     );
     await t.runAsync(() => ProviderScope.containerOf(t.element(find.text('go'))).read(openFilesProvider).handle([a, b]));
     await pumpUntil(t, () => find.byType(SharedFileScreen, skipOffstage: false).evaluate().length == 2);
+    // Desktop: the chip's second line names the folder the file sits in.
+    expect(t.widgetList<SharedFileScreen>(find.byType(SharedFileScreen, skipOffstage: false)).map((w) => w.from).toSet(), {p.basename(dir.path)});
     await h.dispose(t);
   });
 }
