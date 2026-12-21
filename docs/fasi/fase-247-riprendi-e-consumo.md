@@ -71,3 +71,6 @@ Provare «Riprendi» a mano su un album e su una playlist (l'anello cresce); cop
 - L'anello vivo parte dalla base `(indice+1)/lunghezza` (D-1163).
 - Decisioni: D-1161..D-1166.
 - Dalla misura di 243.7: in pausa a schermo spento l'arricchimento continua a riprovare servizi che scadono e porta la CPU da 0,5 % a 1,2–3,8 %. L'utente ha chiesto di fermarlo in quei casi: task 247.9.
+
+## Note di deviazione (247.7, 2026-12-21)
+247.7 resta aperto: S1 e S2 (con e senza arricchimento) sono dentro la base, ma S3 è +18 % CPU e +13 % PSS (un solo giro in entrambe le misure) e S2 senza arricchimento ha PSS +3,3 % oltre l'oscillazione della base. Mancano: ripetere S3 a due giri e capire se la causa è la libreria (3300 file) o la Home; il passo 4 non ha potuto usare brani in streaming (libreria locale). Dettagli in `../refactor/giro-natale/misure.md`.
