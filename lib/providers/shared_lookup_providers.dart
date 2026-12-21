@@ -76,7 +76,25 @@ class SharedLookupNotifier extends Notifier<SharedLookup> {
       _gone = true;
       _release();
     });
+    fireAndLog(_preload(), 'shared lookup saved rows');
     return SharedLookup([for (final _ in page.fragment.rows) const TrackPending()]);
+  }
+
+  /// Every id row already saved in the library is that row at once (one local query, no request), so the page counts
+  /// them before they are scrolled into view.
+  Future<void> _preload() async {
+    final keys = [for (final r in page.fragment.rows) if (r.id != null) 'youtube:${r.id}'];
+    if (keys.isEmpty) return;
+    try {
+      final saved = await ref.read(streamRowRepositoryProvider).savedStreamRows(keys);
+      if (_gone) return;
+      for (var i = 0; i < state.matches.length; i++) {
+        final own = saved['youtube:${page.fragment.rows[i].id}'];
+        if (own != null && state.matches[i] is TrackPending) _settle(i, TrackReadyLibrary(own));
+      }
+    } on Object catch (e, st) {
+      AppLog.w('shared page: saved rows not preloaded', e, st); // the rows then look themselves up as before
+    }
   }
 
   void _release() {
@@ -190,6 +208,7 @@ class SharedLookupNotifier extends Notifier<SharedLookup> {
         return;
       }
       _netFails = 0;
+      if (state.matches[i] is! TrackPending) return; // the preload or a resolve settled it while this answer was coming
       _settle(i, m);
     } on _Unchecked {
       if (!_gone && gen == _gen) _fail(i);
@@ -234,6 +253,9 @@ class SharedLookupNotifier extends Notifier<SharedLookup> {
   Future<TrackMatch?> _look(SharedRow row, int i) async {
     final id = row.id;
     if (id != null) {
+      // A video already saved in the library is that row (its «In libreria»), with no request.
+      final own = await ref.read(streamRowRepositoryProvider).streamRow('youtube:$id');
+      if (own != null && own.saved) return TrackReadyLibrary(own);
       try {
         final r = await _matcher.budgeted(() => _yt.search('https://www.youtube.com/watch?v=$id'));
         return r.isEmpty ? const TrackNotFound() : TrackReadyOnline(r.first);

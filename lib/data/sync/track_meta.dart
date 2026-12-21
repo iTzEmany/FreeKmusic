@@ -57,7 +57,7 @@ class TrackMeta {
   final int? year, trackNumber, discNumber, enrichStatus;
   final String? isrc, lyricsPlain, lyricsSynced, youtubeId;
 
-  /// Jam info screen only: never applied to a row by the share path.
+  /// Trivia text; a received .m3u8 fills it only into an empty row (`fillEmptyFromMeta`).
   final String? curiosities;
 
   /// Credits (at most [kMaxMetaCredits]) and Deezer details of the owner.

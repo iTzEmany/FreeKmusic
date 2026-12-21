@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/share/share_fragment.dart' show SharedFragment, encodeShareFragment, kSharePageUrl;
+import '../../../data/db/app_database.dart' show Playlist;
+import '../../../data/sync/track_meta.dart' show TrackMeta;
+import '../../../l10n/l10n_ext.dart';
 import '../../theme/cover_tint.dart' show pageTintFor, fallbackPageTint, pageLayer, mutedOnLayer;
 import '../../theme/tokens.dart';
 import '../../widgets/page_frame.dart';
@@ -248,6 +251,64 @@ class SharedNote extends StatelessWidget {
                       style: TextButton.styleFrom(minimumSize: const Size(CcDims.gap48, CcDims.gap48)),
                       child: Text(action!, style: const TextStyle(decoration: TextDecoration.underline)),
                     ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What a received .m3u8 adds to the shared page (245.5): its name, where it came from ([from], may be null), and the
+/// metadata of each row ([metas], one per row, null where the file has none). «Importa» replaces «Salva».
+class SharedFileInfo {
+  const SharedFileInfo({required this.fileName, required this.metas, required this.openPlaylist, this.from, this.totalRows});
+  final String fileName;
+
+  /// Opens the imported playlist's page (given by the caller: this page cannot import the player screens).
+  final void Function(BuildContext, WidgetRef, Playlist) openPlaylist;
+  final String? from;
+  final List<TrackMeta?> metas;
+
+  /// Rows the file holds, beyond the cap on the ones shown; null = as many as shown.
+  final int? totalRows;
+
+  /// Rows whose file carries lyrics (plain or synced).
+  int get lyricsCount => metas.where((m) => (m?.lyricsPlain ?? '').isNotEmpty || (m?.lyricsSynced ?? '').isNotEmpty).length;
+}
+
+/// The chip over a received file's page (mockup `.fchip`): file icon, its name and where it came from.
+class SharedFileChip extends StatelessWidget {
+  const SharedFileChip({super.key, required this.name, this.from});
+  final String name;
+
+  /// The folder the file came from, if known.
+  final String? from;
+
+  @override
+  Widget build(BuildContext context) {
+    final cc = context.cc;
+    final fromText = from == null ? null : context.l10n.sharedFileFrom(from!);
+    return Semantics(
+      container: true,
+      label: [name, ?fromText].join(', '),
+      excludeSemantics: true,
+      child: Container(
+        margin: const EdgeInsets.only(top: CcDims.gap2, bottom: CcDims.gap8),
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap10),
+        decoration: BoxDecoration(color: cc.surface1, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          children: [
+            Icon(Icons.description_outlined, size: 24, color: cc.isLight ? cc.accent : cc.accentSoft),
+            const SizedBox(width: CcDims.gap10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: sharedText(context, 14, 700, color: cc.text, height: 1.3)),
+                  if (fromText != null) Text(fromText, style: sharedText(context, 12.5, 400, color: cc.npSecondary, height: 1.3)),
                 ],
               ),
             ),

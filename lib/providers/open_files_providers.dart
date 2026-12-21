@@ -32,6 +32,17 @@ final _portalController = Provider<StreamController<List<String>>>((ref) {
 /// Files opened through the Flatpak documents portal: not playable, the UI says what to do.
 final openPortalProvider = StreamProvider<List<String>>((ref) => ref.watch(_portalController).stream);
 
+// Not broadcast: on a cold start `OpenFiles.start` fires before the shell listens, and a
+// single-subscription controller keeps those events until the first listener (shortcut: one listener only).
+final _playlistsController = Provider<StreamController<List<String>>>((ref) {
+  final c = StreamController<List<String>>();
+  ref.onDispose(c.close);
+  return c;
+});
+
+/// .m3u/.m3u8 files opened with the app on the computer: the shell opens their page.
+final openPlaylistsProvider = StreamProvider<List<String>>((ref) => ref.watch(_playlistsController).stream);
+
 final openFilesProvider = Provider<OpenFiles>((ref) {
   final folders = ref.read(folderRepositoryProvider);
   return OpenFiles(
@@ -65,5 +76,6 @@ final openFilesProvider = Provider<OpenFiles>((ref) {
     },
     onOutside: (paths) => ref.read(_outsideController).add(paths),
     onPortal: (paths) => ref.read(_portalController).add(paths),
+    onPlaylists: (paths) => ref.read(_playlistsController).add(paths),
   );
 });

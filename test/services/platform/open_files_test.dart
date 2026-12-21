@@ -21,7 +21,7 @@ String abs(String path) => p.normalize(p.absolute(path));
 
 void main() {
   late List<List<Track>> played;
-  late List<List<String>> outside, portal;
+  late List<List<String>> outside, portal, playlists;
   late List<String> scanned, addedDirs;
   late Set<String> known;
   late OpenFiles open;
@@ -34,6 +34,7 @@ void main() {
     played = [];
     outside = [];
     portal = [];
+    playlists = [];
     scanned = [];
     addedDirs = [];
     known = {abs('/music/a.mp3')};
@@ -53,8 +54,23 @@ void main() {
       },
       onOutside: outside.add,
       onPortal: portal.add,
+      onPlaylists: playlists.add,
       exists: (path) async => !missingOnDisk.contains(path),
     );
+  });
+
+  test('playlistPaths splits playlists from audio, never mixing them', () {
+    final args = ['--flag', '/m/a.mp3', '/m/b.M3U8', 'file:///m/c.m3u', 'file:///m/d.flac', '/m/e.txt'];
+    expect(OpenFiles.playlistPaths(args), ['/m/b.M3U8', Uri.file('/m/c.m3u').toFilePath()]);
+    expect(OpenFiles.audioPaths(args), ['/m/a.mp3', Uri.file('/m/d.flac').toFilePath()]);
+  });
+
+  test('an existing .m3u8 goes to the playlist page, never to the player; a missing one is dropped', () async {
+    missingOnDisk.add(abs('/m/gone.m3u'));
+    await open.handle([abs('/m/b.m3u8'), abs('/m/gone.m3u'), '--flag']);
+    expect(playlists.single, [abs('/m/b.m3u8')]);
+    expect(played, isEmpty);
+    expect(scanned, isEmpty);
   });
 
   test('several files play in the order given, scanning the new one', () async {

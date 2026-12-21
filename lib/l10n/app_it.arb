@@ -6633,5 +6633,81 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sharedFileBar": "File ricevuto",
+  "sharedFileFrom": "File ricevuto da «{folder}»",
+  "@sharedFileFrom": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedImport": "Importa",
+  "sharedImportedBtn": "Importata",
+  "sharedFileNoteTitle": "{count, plural, one{1 brano.} other{{count} brani.}}",
+  "@sharedFileNoteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLibrary": "{count, plural, one{1 è già nella tua libreria.} other{{count} sono già nella tua libreria.}}",
+  "@sharedFileNoteLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLyrics": "Il file porta anche i testi di {count, plural, one{1 brano} other{{count} brani}}: restano con la playlist.",
+  "@sharedFileNoteLyrics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedTitle": "{found} brani su {total} pronti.",
+  "@sharedImportedTitle": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedMissing": "{count, plural, one{Uno non l’ho trovato: puoi cercarlo qui sotto.} other{{count} non li ho trovati: puoi cercarli qui sotto.}}",
+  "@sharedImportedMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedAll": "Playlist importata: {count, plural, one{1 brano} other{{count} brani}}",
+  "@sharedFileImportedAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedPartial": "Playlist importata: {found} brani su {total}",
+  "@sharedFileImportedPartial": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileOpen": "Apri",
+  "sharedFileUnreadable": "Non riesco a leggere questo file",
+  "sharedFileEmpty": "Il file non contiene brani"
 }

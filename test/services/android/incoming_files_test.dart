@@ -52,6 +52,12 @@ void main() {
     expect(await files.paths().first, '/cache/a.zip');
   });
 
+  test('a received .m3u8 arrives on paths(), not on audio()', () async {
+    path = '/cache/incoming/1/list.m3u8';
+    final files = IncomingFiles(channel: channel);
+    expect(await files.paths().first, '/cache/incoming/1/list.m3u8');
+  });
+
   test('texts shared in a row all arrive, in order', () async {
     final files = IncomingFiles(channel: channel);
     final texts = <String>[];

@@ -10608,4 +10608,93 @@ class AppLocalizationsFr extends AppLocalizations {
   String sharedRetryLabel(String title) {
     return 'Réessayer $title';
   }
+
+  @override
+  String get sharedFileBar => 'Fichier reçu';
+
+  @override
+  String sharedFileFrom(String folder) {
+    return 'Fichier reçu de « $folder »';
+  }
+
+  @override
+  String get sharedImport => 'Importer';
+
+  @override
+  String get sharedImportedBtn => 'Importée';
+
+  @override
+  String sharedFileNoteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres.',
+      one: '$count titre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sont déjà dans ta bibliothèque.',
+      one: '$count est déjà dans ta bibliothèque.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres',
+      one: '$count titre',
+    );
+    return 'Le fichier porte aussi les paroles de $_temp0 : elles restent avec la playlist.';
+  }
+
+  @override
+  String sharedImportedTitle(int found, int total) {
+    return '$found titres sur $total prêts.';
+  }
+
+  @override
+  String sharedImportedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count titres sont introuvables : tu peux les chercher ci-dessous.',
+      one: 'Un titre est introuvable : tu peux le chercher ci-dessous.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileImportedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres',
+      one: '$count titre',
+    );
+    return 'Playlist importée : $_temp0';
+  }
+
+  @override
+  String sharedFileImportedPartial(int found, int total) {
+    return 'Playlist importée : $found titres sur $total';
+  }
+
+  @override
+  String get sharedFileOpen => 'Ouvrir';
+
+  @override
+  String get sharedFileUnreadable => 'Ce fichier est illisible';
+
+  @override
+  String get sharedFileEmpty => 'Le fichier ne contient aucun titre';
 }

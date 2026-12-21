@@ -22,6 +22,7 @@ class OpenFiles {
     required this.onOutside,
     required this.onPortal,
     this.addExternal,
+    this.onPlaylists,
     Future<bool> Function(String path)? exists,
   }) : _exists = exists ?? ((path) => File(path).exists()),
        _channel = channel ?? const MethodChannel('freekmusic/window');
@@ -43,6 +44,9 @@ class OpenFiles {
 
   /// The first track plays now, the others follow in order.
   final Future<void> Function(List<Track> tracks) play;
+
+  /// Existing .m3u/.m3u8 files handed to the app: the UI opens their page (245.4).
+  final void Function(List<String> paths)? onPlaylists;
   final Future<void> Function(String dir) addFolder;
 
   /// Flatpak documents-portal files the app cannot read by folder: the UI explains.
@@ -81,6 +85,13 @@ class OpenFiles {
         path,
   ];
 
+  /// Playlist files (`.m3u`/`.m3u8`) among [raw], same rules as [audioPaths]. Entry point for the page (wave 2).
+  static List<String> playlistPaths(Iterable<String> raw) => [
+    for (final a in raw)
+      if (_toPath(a) case final path? when const {'m3u', 'm3u8'}.contains(p.extension(path).replaceFirst('.', '').toLowerCase()))
+        path,
+  ];
+
   static String? _toPath(String a) {
     if (!a.startsWith('file:')) return a;
     try {
@@ -99,6 +110,15 @@ class OpenFiles {
 
   Future<void> _handle(Iterable<String> raw) async {
     // Arguments come from outside: absolute, normalized, and only files that exist.
+    final lists = <String>[];
+    for (final path in playlistPaths(raw).map((a) => p.normalize(p.absolute(a)))) {
+      if (await _exists(path)) {
+        lists.add(path);
+      } else {
+        AppLog.w('open-with: $path does not exist');
+      }
+    }
+    if (lists.isNotEmpty) onPlaylists?.call(lists);
     final paths = <String>[];
     for (final path in audioPaths(raw).map((a) => p.normalize(p.absolute(a)))) {
       if (await _exists(path)) {

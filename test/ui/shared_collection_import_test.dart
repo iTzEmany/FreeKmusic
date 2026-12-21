@@ -164,7 +164,7 @@ void main() {
   });
 
   testWidgets('offline: the list reads, Play, Casuale and Salva are off with the reason, nothing is saved or asked', (t) async {
-    await open(t, scale: 2, online: false);
+    await open(t, scale: 2, online: false, height: 1400);
     await pumpUntil(t, () => find.textContaining('Sei offline.', findRichText: true).evaluate().isNotEmpty);
     expect(find.text('Sera sul molo'), findsOneWidget);
     expect(enabled(t, 'Riproduci'), isFalse);

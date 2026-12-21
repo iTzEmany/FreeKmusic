@@ -17,6 +17,7 @@ import java.io.File
  */
 object IncomingBridge {
     private const val MAX_BYTES = 20L * 1024 * 1024
+    private const val MAX_M3U_BYTES = 8L * 1024 * 1024
     private const val MAX_AUDIO_BYTES = 300L * 1024 * 1024
     private const val TAG = "IncomingBridge"
     private var channel: MethodChannel? = null
@@ -64,6 +65,27 @@ object IncomingBridge {
     @Suppress("DEPRECATION")
     fun handleIntent(ctx: Context, intent: Intent?) {
         if (intent == null) return
+        // A playlist file first: its MIME (audio/x-mpegurl) would otherwise take the audio branch.
+        val m3uUri: Uri? = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            else -> null
+        }
+        if (m3uUri != null && isM3u(ctx, m3uUri, intent.type)) {
+            intent.action = null // handled once
+            // Only a content:// uri is copied: this activity is exported, a file:// one is not trusted.
+            if (m3uUri.scheme == "content") {
+                copier.execute {
+                    copyToCache(ctx, m3uUri, m3u = true)?.let {
+                        pendingPath = it
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            channel?.invokeMethod("incoming", null)
+                        }
+                    }
+                }
+            }
+            return
+        }
         if (intent.action == Intent.ACTION_VIEW && intent.type?.startsWith("audio/") == true) {
             val audio = intent.data
             intent.action = null // handled once
@@ -143,6 +165,15 @@ object IncomingBridge {
         return n.endsWith(".zip") || n.endsWith(".csv")
     }
 
+    private fun isM3u(ctx: Context, uri: Uri, type: String?): Boolean {
+        val t = (type ?: "").lowercase()
+        val byMime = t.endsWith("mpegurl")
+        val n = displayName(ctx, uri).lowercase()
+        return byMime || n.endsWith(".m3u8") || n.endsWith(".m3u")
+    }
+
+    private fun isM3uName(n: String) = n.lowercase().let { it.endsWith(".m3u8") || it.endsWith(".m3u") }
+
     private fun displayName(ctx: Context, uri: Uri): String {
         var name: String? = null
         try {
@@ -155,15 +186,18 @@ object IncomingBridge {
     }
 
     // The shared name may lack an extension; Dart tells ZIP from CSV by it.
-    private fun withExtension(ctx: Context, uri: Uri, name: String): String {
+    private fun withExtension(ctx: Context, uri: Uri, name: String, m3u: Boolean): String {
         val low = name.lowercase()
-        if (low.endsWith(".zip") || low.endsWith(".csv")) return name
+        // Chosen as a playlist by the intent: it must end in .m3u/.m3u8 whatever getType says.
+        if (m3u) return if (isM3uName(low)) name else "$name.m3u8"
+        if (low.endsWith(".zip") || low.endsWith(".csv") || low.endsWith(".m3u8") || low.endsWith(".m3u")) return name
+        if (ctx.contentResolver.getType(uri)?.lowercase()?.endsWith("mpegurl") == true) return "$name.m3u8"
         return if (ctx.contentResolver.getType(uri) == "application/zip") "$name.zip" else "$name.csv"
     }
 
-    private fun copyToCache(ctx: Context, uri: Uri, audio: Boolean = false): String? {
+    private fun copyToCache(ctx: Context, uri: Uri, audio: Boolean = false, m3u: Boolean = false): String? {
         val shown = displayName(ctx, uri).substringAfterLast('/')
-        val safe = (if (audio) shown else withExtension(ctx, uri, shown))
+        val safe = (if (audio) shown else withExtension(ctx, uri, shown, m3u))
             .replace(Regex("[^A-Za-z0-9._ ()-]"), "_").take(80)
         // A new folder each time, so Dart sees every arrival as a different file
         // while the name (the playlist name in Dart) stays the shared one.
@@ -171,7 +205,7 @@ object IncomingBridge {
         // An audio copy may still be playing: it lives a day.
         val old = System.currentTimeMillis() - (if (audio) 24 else 1) * 60 * 60 * 1000
         root.listFiles()?.forEach { if (it.lastModified() < old) it.deleteRecursively() }
-        val dir = File(root, "${System.currentTimeMillis()}").apply { mkdirs() }
+        val dir = File(root, java.util.UUID.randomUUID().toString()).apply { mkdirs() }
         val out = File(dir, safe)
         return try {
             ctx.contentResolver.openInputStream(uri)?.use { input ->
@@ -182,7 +216,7 @@ object IncomingBridge {
                         val n = input.read(buf)
                         if (n < 0) break
                         total += n
-                        if (total > (if (audio) MAX_AUDIO_BYTES else MAX_BYTES)) throw java.io.IOException("file too large")
+                        if (total > (if (audio) MAX_AUDIO_BYTES else if (m3u) MAX_M3U_BYTES else MAX_BYTES)) throw java.io.IOException("file too large")
                         o.write(buf, 0, n)
                     }
                 }

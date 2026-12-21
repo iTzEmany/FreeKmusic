@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show DisplayFeatureType;
 
-import '../screens/share/pairing_dialogs.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kBackMouseButton, kForwardMouseButton;
@@ -12,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_log.dart';
 import '../../core/constants.dart' show kEnableYoutube;
 import '../../core/platform.dart';
-import '../../providers/move_providers.dart' show moveProvider, MovePhase;
 import '../../providers/library_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/settings_save.dart' show settingsSaveFailedProvider;
@@ -33,22 +31,12 @@ import '../widgets/cc_app_bar.dart' show CcAppBar;
 import '../../providers/youtube_providers.dart' show ytDlpStatusProvider;
 import '../screens/library/library_screen.dart';
 import '../screens/memory/memory_screen.dart';
-import '../screens/share/incoming_offer_dialog.dart';
-import '../../providers/jam_providers.dart';
-import '../../providers/jam_remote_providers.dart' show jamBridgeProvider;
-import '../../providers/share_hub.dart';
-import '../screens/jam/jam_request_dialog.dart';
 import '../screens/jam/speaker_notices.dart';
-import '../screens/jam/speaker_sheets.dart';
-import '../../providers/speaker_providers.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/releases/new_releases_screen.dart';
-import '../../providers/open_files_providers.dart' show openFilesProvider;
-import '../../providers/exportify_providers.dart' show incomingAudioProvider, incomingPathProvider, incomingTextProvider;
 import '../../providers/releases_providers.dart' show launchTargetProvider;
-import '../screens/import/import_flow.dart' show openImportFile;
-import '../../services/online/search/shared_text.dart';
+import 'incoming_handler.dart';
 import 'shell_nav.dart';
 import 'shortcuts_overlay.dart' show showShortcutsOverlay;
 import '../../l10n/l10n_ext.dart';
@@ -64,8 +52,6 @@ import 'side_panel.dart';
 import '../widgets/motion.dart';
 import '../widgets/playback_reason_text.dart';
 import '../widgets/show_msg.dart';
-import 'shared_collection_import.dart';
-import 'shazam_share.dart';
 
 /// Ctrl+F searches the Library when there is no online Search or it is the
 /// current tab; elsewhere it opens Search.
@@ -428,90 +414,8 @@ class AppShell extends ConsumerWidget {
         }
       });
     });
-    // A ZIP/CSV opened with Codecore from another app (Android).
-    ref.listen(incomingPathProvider, (_, next) {
-      final path = next.value;
-      if (path == null) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) openImportFile(context, ref, path);
-      });
-    });
-    // Audio opened with «Apri con» (Android): plays through OpenFiles, like on the computer.
-    ref.listen(incomingAudioProvider, (_, next) {
-      final paths = next.value;
-      if (paths == null) return;
-      ref.read(openFilesProvider).handle(paths).catchError((Object e, StackTrace st) {
-        AppLog.w('open-with audio failed', e, st);
-      });
-    });
-    // Text shared from another app: a link opens like a pasted one in Cerca.
-    ref.listen(incomingTextProvider, (_, next) {
-      final text = next.value?.text;
-      if (text == null) return;
-      final shared = routeSharedText(text);
-      final query = switch (shared) {
-        SharedLink(:final url) => url,
-        PlainShare(text: final t) => t,
-        ShazamShare() || SharedCollection() || InvalidShareLink() => '',
-      };
-      if (shared is SharedCollection || shared is InvalidShareLink) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) handleSharedPage(context, ref, shared);
-        });
-        return;
-      }
-      if (shared is ShazamShare) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) handleShazamShare(context, ref, shared);
-        });
-        return;
-      }
-      if (query.isEmpty) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) openSearchWith(context, ref, query);
-      });
-    });
-    ref.listen(shareOffersProvider, (_, next) {
-      final o = next.value;
-      if (o == null) return;
-      showDialog<void>(
-        context: context,
-        builder: (_) => IncomingOfferDialog(offer: o),
-      );
-    });
-    ref.listen(pairRequestsProvider, (_, next) {
-      final r = next.value;
-      if (r == null) return;
-      if (ref.read(moveProvider).phase == MovePhase.pairing) return; // the move screen shows this PIN
-      showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => PairRequestDialog(request: r),
-      );
-    });
-    ref.listen(jamRequestsProvider, (_, next) {
-      final r = next.value;
-      if (r == null) return;
-      showDialog<void>(
-        context: context,
-        builder: (_) => JamRequestDialog(request: r),
-      );
-    });
-    // Permission and «È una cassa?» (Android; the stream is silent elsewhere).
-    ref.listen(speakerPromptsProvider, (_, next) {
-      final p = next.value;
-      if (p != null) showSpeakerPrompt(context, p);
-    });
-    // The remote bridge's switch and the speaker's Jam live as long as the shell.
-    ref.listen(jamBridgeProvider, (_, _) {}); // keep-alive only, no rebuild
-    final speakerJam = ref.watch(speakerJamProvider);
-    ref.listen(speakerOfferProvider, (_, next) {
-      if (next.value == true) {
-        showSpeakerOffer(context, speakerJam);
-      } else {
-        closeSpeakerOffer();
-      }
-    });
+    listenIncoming(context, ref);
+    listenShellPrompts(context, ref);
   }
 }
 

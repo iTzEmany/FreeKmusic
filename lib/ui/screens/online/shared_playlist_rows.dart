@@ -109,7 +109,7 @@ class _RowBars extends ConsumerWidget {
 
 /// The top of a shared list: a 2x2 mosaic of the covers found so far, the name and «N brani · M min».
 class SharedPlaylistHeader extends StatelessWidget {
-  const SharedPlaylistHeader({super.key, required this.fragment, required this.matches, required this.linked, this.actions});
+  const SharedPlaylistHeader({super.key, required this.fragment, required this.matches, required this.linked, this.actions, this.viaLink = true});
 
   final SharedFragment fragment;
   final List<TrackMatch> matches;
@@ -119,6 +119,9 @@ class SharedPlaylistHeader extends StatelessWidget {
 
   /// Wide window only: the buttons sit beside the cover, under the text (D-721).
   final Widget? actions;
+
+  /// False for a received file: no «Condivisa con un link» line.
+  final bool viaLink;
 
   @override
   Widget build(BuildContext context) {
@@ -139,52 +142,52 @@ class SharedPlaylistHeader extends StatelessWidget {
     Widget tile(int k) => k < covers.length
         ? NetThumbnail(url: covers[k], width: tileSize, height: tileSize, radius: 0, icon: Icons.music_note_rounded)
         : SizedBox.square(dimension: tileSize);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0, CcDims.gap4, 0, CcDims.gap8),
-      child: Row(
-        crossAxisAlignment: wide ? CrossAxisAlignment.end : CrossAxisAlignment.center,
-        children: [
-          ExcludeSemantics(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: ColoredBox(
-                color: cc.surface3,
-                child: SizedBox(
-                  width: box,
-                  height: box,
-                  child: Column(
-                  children: [
-                    Row(children: [tile(0), const SizedBox(width: CcDims.gap2), tile(1)]),
-                    const SizedBox(height: CcDims.gap2),
-                    Row(children: [tile(2), const SizedBox(width: CcDims.gap2), tile(3)]),
-                  ],
-                ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: CcDims.gap14),
-          Expanded(
+    final mosaic = ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: ColoredBox(
+          color: cc.surface3,
+          child: SizedBox(
+            width: box,
+            height: box,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    fragment.title,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: sharedText(context, 23, 800, color: cc.text, height: 1.15, spacing: -0.345),
-                  ),
-                ),
-                const SizedBox(height: CcDims.gap4),
-                Text('$sub\n${l.sharedViaLink}', style: sharedText(context, 13.5, 400, color: cc.npSecondary, height: 1.35)),
-                if (wide && actions != null) ...[const SizedBox(height: CcDims.gap16), actions!],
+                Row(children: [tile(0), const SizedBox(width: CcDims.gap2), tile(1)]),
+                const SizedBox(height: CcDims.gap2),
+                Row(children: [tile(2), const SizedBox(width: CcDims.gap2), tile(3)]),
               ],
             ),
           ),
-        ],
+        ),
       ),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            fragment.title,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: sharedText(context, 23, 800, color: cc.text, height: 1.15, spacing: -0.345),
+          ),
+        ),
+        const SizedBox(height: CcDims.gap4),
+        Text(viaLink ? '$sub\n${l.sharedViaLink}' : sub, style: sharedText(context, 13.5, 400, color: cc.npSecondary, height: 1.35)),
+        if (wide && actions != null) ...[const SizedBox(height: CcDims.gap16), actions!],
+      ],
+    );
+    // Large text: the title column beside the mosaic is too narrow and breaks words, so the mosaic goes above it.
+    final stacked = !wide && MediaQuery.textScalerOf(context).scale(23) >= 23 * 1.5;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, CcDims.gap4, 0, CcDims.gap8),
+      child: stacked
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [mosaic, const SizedBox(height: CcDims.gap14), text])
+          : Row(
+              crossAxisAlignment: wide ? CrossAxisAlignment.end : CrossAxisAlignment.center,
+              children: [mosaic, const SizedBox(width: CcDims.gap14), Expanded(child: text)],
+            ),
     );
   }
 }
@@ -202,6 +205,7 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
     required this.onFind,
     this.failed = false,
     this.onRetry,
+    this.libraryTag = false,
   });
 
   final SharedRow row;
@@ -215,6 +219,9 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
   final VoidCallback onShown, onFind;
   final VoidCallback? onRetry;
   final VoidCallback? onTap;
+
+  /// A received file's page: a row already in the library says «In libreria».
+  final bool libraryTag;
 
   @override
   ConsumerState<SharedPlaylistRow> createState() => _SharedPlaylistRowState();
@@ -253,7 +260,8 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
     final dur = ms == null ? '' : formatDuration(ms);
     if (m is TrackNotFound) return _notFound(context, title, artist);
     if (widget.failed && m is TrackPending) return _unchecked(context, title, artist);
-    final label = [title, if (artist.isNotEmpty) artist, if (dur.isNotEmpty) dur].join(', ');
+    final inLib = widget.libraryTag && m is TrackReadyLibrary;
+    final label = [title, if (artist.isNotEmpty) artist, if (inLib) l.sharedInLibrary, if (dur.isNotEmpty) dur].join(', ');
     final waiting = m is TrackPending && widget.waiting;
     final key = switch (m) {
       TrackReadyOnline(:final result) => result.indexKey,
@@ -285,7 +293,7 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
                   ],
                 ),
                 const SizedBox(width: CcDims.gap12),
-                Expanded(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary)),
+                Expanded(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary, tag: inLib ? l.sharedInLibrary : null)),
                 const SizedBox(width: CcDims.gap12),
                 if (waiting)
                   const _RowSpinner()
@@ -302,13 +310,32 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
     );
   }
 
-  Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail}) {
+  Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail, String? tag}) {
     final sub = [if (artist.isNotEmpty) artist, ?tail].join(', ');
+    final cc = context.cc;
+    // At large text the status pill goes under the artist: it must never be cut («In libr…»).
+    final stack = MediaQuery.textScalerOf(context).scale(13) > 18;
+    final subText = Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4));
+    Widget pill(double left) => Container(
+      margin: EdgeInsets.only(left: left),
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
+      decoration: BoxDecoration(color: cc.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
+      child: Text(tag!, maxLines: stack ? null : 1, overflow: stack ? null : TextOverflow.ellipsis, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accent : cc.accentSoft)),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 14, 600, color: titleColor, height: 1.4)),
-        if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4)),
+        if (sub.isNotEmpty && (tag == null || !stack))
+          Row(
+            children: [
+              Flexible(child: subText),
+              if (tag != null) Flexible(child: pill(CcDims.gap6)),
+            ],
+          )
+        else if (sub.isNotEmpty)
+          subText,
+        if (tag != null && (sub.isEmpty || stack)) Align(alignment: Alignment.centerLeft, child: pill(0)),
       ],
     );
   }

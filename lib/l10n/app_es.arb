@@ -5578,5 +5578,81 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sharedFileBar": "Archivo recibido",
+  "sharedFileFrom": "Archivo recibido de «{folder}»",
+  "@sharedFileFrom": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedImport": "Importar",
+  "sharedImportedBtn": "Importada",
+  "sharedFileNoteTitle": "{count, plural, one{1 canción.} other{{count} canciones.}}",
+  "@sharedFileNoteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLibrary": "{count, plural, one{1 ya está en tu biblioteca.} other{{count} ya están en tu biblioteca.}}",
+  "@sharedFileNoteLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLyrics": "El archivo trae también la letra de {count, plural, one{1 canción} other{{count} canciones}}: se quedan con la lista.",
+  "@sharedFileNoteLyrics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedTitle": "{found} de {total} canciones listas.",
+  "@sharedImportedTitle": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedMissing": "{count, plural, one{No encontré una: puedes buscarla abajo.} other{No encontré {count}: puedes buscarlas abajo.}}",
+  "@sharedImportedMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedAll": "Lista importada: {count, plural, one{1 canción} other{{count} canciones}}",
+  "@sharedFileImportedAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedPartial": "Lista importada: {found} de {total} canciones",
+  "@sharedFileImportedPartial": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileOpen": "Abrir",
+  "sharedFileUnreadable": "No se puede leer este archivo",
+  "sharedFileEmpty": "El archivo no tiene canciones"
 }

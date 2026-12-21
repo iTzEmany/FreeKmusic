@@ -24,6 +24,9 @@ bool isVideoId(String s) => s.length == _idLen && _idChars.hasMatch(s);
 // The same set is removed by docs/site/fragment.js.
 final _unsafeChars = RegExp(r'[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069]');
 String _clean(String s) => s.replaceAll(_unsafeChars, '');
+
+/// [s] without control/bidi characters, one line, at most [max] characters (what a received .m3u8 text gets).
+String cleanShareText(String s, int max) => _clip(_clean(s), max);
 // Nothing but spaces and joiners: counts as empty.
 bool _blank(String s) => s.replaceAll(RegExp('[\u200C\u200D]'), '').trim().isEmpty;
 final _b64Body = RegExp(r'^([A-Za-z0-9_-]+)(={0,2})$');

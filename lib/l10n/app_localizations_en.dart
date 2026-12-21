@@ -10370,4 +10370,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String sharedRetryLabel(String title) {
     return 'Retry $title';
   }
+
+  @override
+  String get sharedFileBar => 'Received file';
+
+  @override
+  String sharedFileFrom(String folder) {
+    return 'File received from “$folder”';
+  }
+
+  @override
+  String get sharedImport => 'Import';
+
+  @override
+  String get sharedImportedBtn => 'Imported';
+
+  @override
+  String sharedFileNoteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks.',
+      one: '1 track.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count are already in your library.',
+      one: '1 is already in your library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+    );
+    return 'The file also carries the lyrics of $_temp0: they stay with the playlist.';
+  }
+
+  @override
+  String sharedImportedTitle(int found, int total) {
+    return '$found of $total tracks ready.';
+  }
+
+  @override
+  String sharedImportedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count were not found: you can search for them below.',
+      one: 'One was not found: you can search for it below.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileImportedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+    );
+    return 'Playlist imported: $_temp0';
+  }
+
+  @override
+  String sharedFileImportedPartial(int found, int total) {
+    return 'Playlist imported: $found of $total tracks';
+  }
+
+  @override
+  String get sharedFileOpen => 'Open';
+
+  @override
+  String get sharedFileUnreadable => 'This file cannot be read';
+
+  @override
+  String get sharedFileEmpty => 'The file has no tracks';
 }

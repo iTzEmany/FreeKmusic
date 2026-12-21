@@ -12,6 +12,10 @@ import '../l10n/l10n_for.dart';
 import '../core/app_log.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../data/db/app_database.dart' show Track;
+import '../data/sync/track_meta.dart' show TrackMeta;
+import '../data/db/chunked.dart' show inChunks;
+import 'database_providers.dart' show databaseProvider;
+import 'online_providers.dart' show creditsRepositoryProvider;
 import '../services/share/external_share.dart';
 import '../services/share/external_share_text.dart';
 import '../services/share/share_png.dart';
@@ -34,7 +38,7 @@ AppLocalizations shareL10n(Ref ref) => l10nFor(ref.read(settingsProvider).langua
 
 /// «Condividi» (D-677): the system share sheet with readable text and links, or an m3u8 above the limit (D-702).
 class ExternalShareActions {
-  ExternalShareActions(this._share, this._tempDir, {bool? canShareFiles, this.cardPainter, this.downloadedId, this.untitled, this.noQrNote})
+  ExternalShareActions(this._share, this._tempDir, {bool? canShareFiles, this.cardPainter, this.downloadedId, this.metaLoader, this.untitled, this.noQrNote})
     : _canShareFiles = canShareFiles ?? !Platform.isLinux;
 
   /// Draws the share card (D-712); null, or a failure, shares the text instead.
@@ -48,6 +52,9 @@ class ExternalShareActions {
 
   /// The video id a file was downloaded from (the download index): for files saved before the id was kept on the row.
   final Future<String?> Function(String path)? downloadedId;
+
+  /// The metadata of the rows for the file's `#FK-META` lines; null: a file without them.
+  final Future<Map<int, TrackMeta>> Function(List<Track> tracks)? metaLoader;
 
   final ExternalShare _share;
   final Future<Directory> Function() _tempDir;
@@ -70,7 +77,7 @@ class ExternalShareActions {
         if (!_canShareFiles) return await _copy(text);
         // A folder of our own: only it is emptied before a new file is written.
         final dir = await _shareDir();
-        final file = await writeShareM3u8(dir, title, tracks);
+        final file = await writeShareM3u8(dir, title, tracks, metas: await _metas(tracks));
         await _share.shareFile(file.path, text: title, origin: origin);
       } else {
         text = buildShareText(kind, title, tracks, subtitle: subtitle);
@@ -87,6 +94,15 @@ class ExternalShareActions {
       return text != null && await _copy(text);
     } finally {
       _busy = false;
+    }
+  }
+
+  Future<Map<int, TrackMeta>?> _metas(List<Track> tracks) async {
+    try {
+      return await metaLoader?.call(tracks);
+    } on Object catch (e, st) {
+      AppLog.w('share: metadata not added to the file', e, st);
+      return null;
     }
   }
 
@@ -130,6 +146,18 @@ final externalShareActionsProvider = Provider<ExternalShareActions>(
     cardPainter: ref.watch(shareCardPainterProvider),
     untitled: () => shareL10n(ref).shareUntitled,
     noQrNote: () => shareL10n(ref).shareNoQrNote,
+    metaLoader: (tracks) async {
+      final portable = await ref.read(creditsRepositoryProvider).portableOfMany([for (final t in tracks) t.id]);
+      // The page hands light rows (no lyrics, no trivia): the full ones come from the db by id.
+      final db = ref.read(databaseProvider);
+      final full = {
+        for (final r in await inChunks([for (final t in tracks) t.id], (c) => (db.select(db.tracks)..where((r) => r.id.isIn(c))).get())) r.id: r,
+      };
+      return {
+        for (final t in tracks)
+          t.id: TrackMeta.fromTrack(full[t.id] ?? t, credits: portable[t.id]?.credits ?? const [], details: portable[t.id]?.details),
+      };
+    },
     downloadedId: (path) async => (await ref.read(downloadIndexProvider.future)).idForPath(path),
   ),
 );

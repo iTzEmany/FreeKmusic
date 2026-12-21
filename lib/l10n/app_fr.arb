@@ -5788,5 +5788,81 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sharedFileBar": "Fichier reçu",
+  "sharedFileFrom": "Fichier reçu de « {folder} »",
+  "@sharedFileFrom": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedImport": "Importer",
+  "sharedImportedBtn": "Importée",
+  "sharedFileNoteTitle": "{count, plural, one{{count} titre.} other{{count} titres.}}",
+  "@sharedFileNoteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLibrary": "{count, plural, one{{count} est déjà dans ta bibliothèque.} other{{count} sont déjà dans ta bibliothèque.}}",
+  "@sharedFileNoteLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLyrics": "Le fichier porte aussi les paroles de {count, plural, one{{count} titre} other{{count} titres}} : elles restent avec la playlist.",
+  "@sharedFileNoteLyrics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedTitle": "{found} titres sur {total} prêts.",
+  "@sharedImportedTitle": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedMissing": "{count, plural, one{Un titre est introuvable : tu peux le chercher ci-dessous.} other{{count} titres sont introuvables : tu peux les chercher ci-dessous.}}",
+  "@sharedImportedMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedAll": "Playlist importée : {count, plural, one{{count} titre} other{{count} titres}}",
+  "@sharedFileImportedAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedPartial": "Playlist importée : {found} titres sur {total}",
+  "@sharedFileImportedPartial": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileOpen": "Ouvrir",
+  "sharedFileUnreadable": "Ce fichier est illisible",
+  "sharedFileEmpty": "Le fichier ne contient aucun titre"
 }

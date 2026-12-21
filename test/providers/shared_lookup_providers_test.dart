@@ -4,13 +4,16 @@ import 'package:codecore/core/network_kind.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/share/share_fragment.dart';
 import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
+import 'package:codecore/data/db/app_database.dart' show Track;
+import 'package:codecore/data/repositories/stream_row_repository.dart' show StreamRowRepository;
+import 'package:codecore/providers/database_providers.dart' show streamRowRepositoryProvider;
 import 'package:codecore/providers/online_collection_providers.dart' show SharedRef;
 import 'package:codecore/providers/shared_lookup_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/providers/smart_search_providers.dart' show collectionMatcherProvider;
 import 'package:codecore/providers/youtube_providers.dart' show youtubeServiceProvider;
 import 'package:codecore/services/online/catalog/collection_matcher.dart';
-import 'package:codecore/services/online/catalog/external_collection.dart' show TrackPending;
+import 'package:codecore/services/online/catalog/external_collection.dart' show TrackPending, TrackReadyLibrary;
 import 'package:codecore/services/online/net/request_budget.dart' show WindowLimiter;
 import 'package:codecore/services/online/net/source_cooldown.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart' show ytExceptionFromStderr;
@@ -24,6 +27,20 @@ class _Yt implements YoutubeService {
   Future<List<YtResult>> search(String query) async => throw error!;
   @override
   Future<List<YtResult>> searchSongs(String query, {int limit = 5}) async => throw error!;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _FakeTrack implements Track {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _NoRows implements StreamRowRepository {
+  @override
+  Future<Track?> streamRow(String key) async => null;
+  @override
+  Future<Map<String, Track>> savedStreamRows(List<String> keys) async => {};
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
@@ -65,6 +82,7 @@ void main() {
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(true),
       matcherOverride,
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()),
     ]);
     addTearDown(c.dispose);
     c.listen(sharedLookupProvider(page), (_, _) {});
@@ -105,6 +123,7 @@ void main() {
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(true),
       matcherOverride,
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()),
     ]);
     addTearDown(c.dispose);
     var sub = c.listen(sharedLookupProvider(page), (_, _) {});
@@ -138,6 +157,7 @@ void main() {
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(true),
       matcherOverride,
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()),
     ]);
     addTearDown(c.dispose);
     c.listen(sharedLookupProvider(page), (_, _) {});
@@ -156,17 +176,86 @@ void main() {
     expect(c.read(sharedLookupProvider(page)).failed, isEmpty);
   });
 
+  /// A one-id page whose saved-rows query is [rows]; the online lookup is held in [pending].
+  ProviderContainer preloadPage(SharedRef page, StreamRowRepository rows, List<Completer<List<YtResult>>> pending) {
+    final c = ProviderContainer(overrides: [
+      youtubeServiceProvider.overrideWithValue(_Held(pending)),
+      networkProbeProvider.overrideWithValue(_Net()),
+      sharedYoutubeProvider.overrideWithValue(true),
+      matcherOverride,
+      streamRowRepositoryProvider.overrideWithValue(rows),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(sharedLookupProvider(page), (_, _) {});
+    return c;
+  }
+
+  final onePage = SharedRef(const SharedFragment(SharedKind.playlist, 'L', [SharedRow.id('abcdefghijk')]));
+
+  test('a saved id row is the library row at once, with no request', () async {
+    final pending = <Completer<List<YtResult>>>[];
+    final c = preloadPage(onePage, _Saved({'youtube:abcdefghijk': _FakeTrack()}), pending);
+    await pumpEventQueue(times: 100);
+    expect(c.read(sharedLookupProvider(onePage)).matches[0], isA<TrackReadyLibrary>());
+    expect(pending, isEmpty);
+  });
+
+  test('a preload that fails leaves the rows to look themselves up', () async {
+    final pending = <Completer<List<YtResult>>>[];
+    final c = preloadPage(onePage, _Saved(null), pending);
+    c.read(sharedLookupProvider(onePage).notifier).want(0);
+    await pumpEventQueue(times: 100);
+    expect(c.read(sharedLookupProvider(onePage)).matches[0], isA<TrackPending>());
+    expect(pending.length, 1);
+  });
+
+  test('leaving the page during the preload is safe', () async {
+    final gate = Completer<Map<String, Track>>();
+    final c = preloadPage(onePage, _Saved(null, gate: gate), []);
+    c.dispose();
+    gate.complete({'youtube:abcdefghijk': _FakeTrack()});
+    await pumpEventQueue(times: 100);
+  });
+
+  test('a row settled as library while its online lookup is in flight stays library', () async {
+    final pending = <Completer<List<YtResult>>>[];
+    final gate = Completer<Map<String, Track>>();
+    final c = preloadPage(onePage, _Saved(null, gate: gate), pending);
+    c.read(sharedLookupProvider(onePage).notifier).want(0);
+    await pumpEventQueue(times: 100);
+    expect(pending.length, 1);
+    gate.complete({'youtube:abcdefghijk': _FakeTrack()});
+    await pumpEventQueue(times: 100);
+    expect(c.read(sharedLookupProvider(onePage)).matches[0], isA<TrackReadyLibrary>());
+    pending[0].complete(const []);
+    await pumpEventQueue(times: 100);
+    expect(c.read(sharedLookupProvider(onePage)).matches[0], isA<TrackReadyLibrary>());
+  });
+
   test('lite build: resolve() answers at once and leaves nothing waiting', () async {
     final page = SharedRef(_search(1));
     final c = ProviderContainer(overrides: [
       youtubeServiceProvider.overrideWithValue(_Yt()),
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(false),
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()), // the saved-rows preload must not open the real database
     ]);
     addTearDown(c.dispose);
     c.listen(sharedLookupProvider(page), (_, _) {});
     expect(await c.read(sharedLookupProvider(page).notifier).resolve(0), isA<TrackPending>());
   });
+}
+
+/// Saved rows [rows] (null: the query throws), answered when [gate] completes if given.
+class _Saved extends _NoRows {
+  _Saved(this.rows, {this.gate});
+  final Map<String, Track>? rows;
+  final Completer<Map<String, Track>>? gate;
+  @override
+  Future<Map<String, Track>> savedStreamRows(List<String> keys) async {
+    if (gate != null) return gate!.future;
+    return rows ?? (throw StateError('db'));
+  }
 }
 
 class _Held extends _Yt {

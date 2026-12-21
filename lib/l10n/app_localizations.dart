@@ -15974,6 +15974,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riprova {title}'**
   String sharedRetryLabel(String title);
+
+  /// No description provided for @sharedFileBar.
+  ///
+  /// In it, this message translates to:
+  /// **'File ricevuto'**
+  String get sharedFileBar;
+
+  /// No description provided for @sharedFileFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'File ricevuto da «{folder}»'**
+  String sharedFileFrom(String folder);
+
+  /// No description provided for @sharedImport.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa'**
+  String get sharedImport;
+
+  /// No description provided for @sharedImportedBtn.
+  ///
+  /// In it, this message translates to:
+  /// **'Importata'**
+  String get sharedImportedBtn;
+
+  /// No description provided for @sharedFileNoteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano.} other{{count} brani.}}'**
+  String sharedFileNoteTitle(int count);
+
+  /// No description provided for @sharedFileNoteLibrary.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 è già nella tua libreria.} other{{count} sono già nella tua libreria.}}'**
+  String sharedFileNoteLibrary(int count);
+
+  /// No description provided for @sharedFileNoteLyrics.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file porta anche i testi di {count, plural, one{1 brano} other{{count} brani}}: restano con la playlist.'**
+  String sharedFileNoteLyrics(int count);
+
+  /// No description provided for @sharedImportedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{found} brani su {total} pronti.'**
+  String sharedImportedTitle(int found, int total);
+
+  /// No description provided for @sharedImportedMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Uno non l’ho trovato: puoi cercarlo qui sotto.} other{{count} non li ho trovati: puoi cercarli qui sotto.}}'**
+  String sharedImportedMissing(int count);
+
+  /// No description provided for @sharedFileImportedAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Playlist importata: {count, plural, one{1 brano} other{{count} brani}}'**
+  String sharedFileImportedAll(int count);
+
+  /// No description provided for @sharedFileImportedPartial.
+  ///
+  /// In it, this message translates to:
+  /// **'Playlist importata: {found} brani su {total}'**
+  String sharedFileImportedPartial(int found, int total);
+
+  /// No description provided for @sharedFileOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri'**
+  String get sharedFileOpen;
+
+  /// No description provided for @sharedFileUnreadable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere questo file'**
+  String get sharedFileUnreadable;
+
+  /// No description provided for @sharedFileEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file non contiene brani'**
+  String get sharedFileEmpty;
 }
 
 class _AppLocalizationsDelegate
