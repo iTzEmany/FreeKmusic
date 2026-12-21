@@ -19,6 +19,10 @@ class LoadState {
   /// A load is under way; a pause meanwhile must stick (the old track is not the one to pause).
   bool loadBusy = false, loadPaused = false;
 
+  /// `backend.play()` was called after a load and the backend has not said `playing` yet (247.10):
+  /// the stale `paused` of the load must not publish `playing: false` in between.
+  bool playPending = false;
+
   /// A newer seek or load makes the older seek's wait give way.
   int seekGen = 0;
   bool seekHold = false;

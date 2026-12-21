@@ -136,6 +136,7 @@ class PlaybackEvents {
     final wasPlaying = ps.backend == BackendState.playing;
     final wasLive = wasPlaying || ps.backend == BackendState.loading;
     ps.backend = s;
+    if (s != BackendState.paused && s != BackendState.loading && s != BackendState.ready) ls.playPending = false;
     if (ls.waitingStream) {
       if (s != BackendState.completed) publish(AudioProcessingState.loading);
       return;

@@ -162,9 +162,12 @@ class PlayControls {
     ls.playOnRestore = false;
     if (ls.loadBusy) ls.loadPaused = true;
     final jam = remote();
-    if (jam == null) ls.playWhenReady = false;
+    if (jam == null) ls.playWhenReady = ls.playPending = false;
     // Nothing loaded: a pause must not publish a session out of nothing.
-    if ((ls.waitingStream || ps.current == null) && jam == null) return Future.value();
+    if ((ls.waitingStream || ps.current == null) && jam == null) {
+      if (ls.waitingStream) republish(); // the wanted-to-play state just ended (247.10)
+      return Future.value();
+    }
     return jam?.pause() ?? backend.pause();
   }
 

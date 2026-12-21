@@ -99,7 +99,7 @@ class LoadFailurePolicy {
   /// A load that ends with no skip and no message: logged, and the spinner stops.
   void stayStill(String why) {
     AppLog.w(why);
-    ls.waitingStream = false;
+    ls.waitingStream = ls.playPending = false;
     publish(AudioProcessingState.idle);
   }
 
@@ -170,7 +170,7 @@ class LoadFailurePolicy {
 
   Future<void> goIdle() async {
     if (disposed()) return;
-    ls.waitingStream = false;
+    ls.waitingStream = ls.playPending = false;
     unpark();
     ls.url = null;
     radio.reset();

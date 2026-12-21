@@ -288,7 +288,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     online: () => online, browse: () => browse, coverPathFor: (t) => coverPathFor?.call(t),
     loadingLabel: () => loadingLabel(), controlLabels: () => controlLabels(), onAir: () => _radio.onAir, current: () => _ps.current,
     duration: () => _ps.duration, position: () => _ps.position, speed: () => _ps.speed, backendState: () => _ps.backend,
-    waitingStream: () => _ls.waitingStream, loadingStream: () => loadingStream, isRadio: () => isRadio,
+    waitingStream: () => _ls.waitingStream, wantsToPlay: () => (_ls.waitingStream || _ls.playPending) && _ls.playWhenReady && !_ls.loadPaused, loadingStream: () => loadingStream, isRadio: () => isRadio,
     hasRemote: () => _remote != null, disposed: () => _disposed, saveBookmarks: () => _bookmarks.save(),
     setPlayContext: (kind, name) => setPlayContext(kind, name), playQueue: playQueue, playStations: playStations,
     stopServiceWhenIdle: stopServiceWhenIdle, idleParkAfter: idleParkAfter,

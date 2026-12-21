@@ -35,6 +35,7 @@ class MediaSessionPublisher {
     required this.speed,
     required this.backendState,
     required this.waitingStream,
+    required this.wantsToPlay,
     required this.loadingStream,
     required this.isRadio,
     required this.hasRemote,
@@ -63,6 +64,8 @@ class MediaSessionPublisher {
   final double Function() speed;
   final BackendState Function() backendState;
   final bool Function() waitingStream;
+  /// The user wants to listen and a stream is still loading (247.10): the session stays `playing`.
+  final bool Function() wantsToPlay;
   final bool Function() loadingStream;
   final bool Function() isRadio;
   final bool Function() hasRemote;
@@ -139,7 +142,7 @@ class MediaSessionPublisher {
     final loadingNow = loadingStream();
     final loadingChanged = loadingNow != _loadingStream;
     _loadingStream = loadingNow;
-    final playing = state == BackendState.playing;
+    final playing = state == BackendState.playing || wantsToPlay();
     final live = isRadio();
     if (playing) _parked = false;
     if (stopServiceWhenIdle &&
