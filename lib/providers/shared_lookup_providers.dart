@@ -208,6 +208,7 @@ class SharedLookupNotifier extends Notifier<SharedLookup> {
         return;
       }
       _netFails = 0;
+      if (state.matches[i] is! TrackPending) return; // the preload or a resolve settled it while this answer was coming
       _settle(i, m);
     } on _Unchecked {
       if (!_gone && gen == _gen) _fail(i);

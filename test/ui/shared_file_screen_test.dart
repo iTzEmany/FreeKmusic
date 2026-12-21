@@ -350,10 +350,7 @@ void main() {
       linkOpenerProvider.overrideWithValue(FakeOpener()),
       sharedYoutubeProvider.overrideWithValue(true),
     ]);
-    for (var i = 0; i < 10; i++) {
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
-      await t.pump();
-    }
+    await pumpUntil(t, () => find.textContaining('11 sono già nella tua libreria', findRichText: true).evaluate().isNotEmpty);
     expect(find.text('Brano 11'), findsNothing); // the last row is off screen
     expect(find.textContaining('11 sono già nella tua libreria', findRichText: true), findsOneWidget);
     expect(yt.asked.where((q) => ids.take(11).any(q.endsWith)), isEmpty);
