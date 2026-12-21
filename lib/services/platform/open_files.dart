@@ -81,6 +81,13 @@ class OpenFiles {
         path,
   ];
 
+  /// Playlist files (`.m3u`/`.m3u8`) among [raw], same rules as [audioPaths]. Entry point for the page (wave 2).
+  static List<String> playlistPaths(Iterable<String> raw) => [
+    for (final a in raw)
+      if (_toPath(a) case final path? when const {'m3u', 'm3u8'}.contains(p.extension(path).replaceFirst('.', '').toLowerCase()))
+        path,
+  ];
+
   static String? _toPath(String a) {
     if (!a.startsWith('file:')) return a;
     try {

@@ -57,6 +57,12 @@ void main() {
     );
   });
 
+  test('playlistPaths splits playlists from audio, never mixing them', () {
+    final args = ['--flag', '/m/a.mp3', '/m/b.M3U8', 'file:///m/c.m3u', 'file:///m/d.flac', '/m/e.txt'];
+    expect(OpenFiles.playlistPaths(args), ['/m/b.M3U8', '/m/c.m3u']);
+    expect(OpenFiles.audioPaths(args), ['/m/a.mp3', '/m/d.flac']);
+  });
+
   test('several files play in the order given, scanning the new one', () async {
     await open.handle([abs('/music/b.flac'), '--flag', abs('/music/a.mp3')]);
     expect(played.single.map((t) => t.path), [abs('/music/b.flac'), abs('/music/a.mp3')]);
