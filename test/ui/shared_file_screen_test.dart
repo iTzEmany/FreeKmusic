@@ -328,6 +328,38 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('saved rows are counted by the note at once, even when only 3 rows are on screen (no request for them)', (t) async {
+    t.view.physicalSize = const Size(400, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    yt = SharedYt();
+    final ids = [for (var i = 0; i < 12; i++) 'abcdefghi${String.fromCharCode(97 + i)}${String.fromCharCode(97 + i)}'];
+    final rows = [for (var i = 0; i < 12; i++) SharedM3u8Row(title: 'Brano $i', artist: 'A', seconds: 200, videoId: ids[i])];
+    final repo = StreamRowRepository(h.db);
+    await t.runAsync(() async {
+      for (final id in ids.take(11)) {
+        await repo.ensureStreamRow(ytmSong(id, 'Found $id', artist: 'A', seconds: 200));
+        await repo.setSaved('youtube:$id', true);
+      }
+    });
+    await h.pump(t, SharedFileScreen(SharedM3u8('Lista', rows), fileName: 'l.m3u8'), extraOverrides: [
+      youtubeServiceProvider.overrideWithValue(yt),
+      playerControllerProvider.overrideWithValue(SharedCtrl()),
+      networkProbeProvider.overrideWithValue(FakeNet(true)),
+      linkOpenerProvider.overrideWithValue(FakeOpener()),
+      sharedYoutubeProvider.overrideWithValue(true),
+    ]);
+    for (var i = 0; i < 10; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await t.pump();
+    }
+    expect(find.text('Brano 11'), findsNothing); // the last row is off screen
+    expect(find.textContaining('11 sono già nella tua libreria', findRichText: true), findsOneWidget);
+    expect(yt.asked.where((q) => ids.take(11).any(q.endsWith)), isEmpty);
+    await h.dispose(t);
+  });
+
   testWidgets('a file with more rows than the cap: the message counts the rows of the file', (t) async {
     t.view.physicalSize = const Size(400, 900);
     t.view.devicePixelRatio = 1;

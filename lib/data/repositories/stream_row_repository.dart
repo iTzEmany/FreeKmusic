@@ -52,6 +52,15 @@ class StreamRowRepository {
     return row != null && row.kind == kStreamKind ? row : null;
   }
 
+  /// The saved shadow rows (`kind = 2`) among the streamed [keys], by key: one query for a whole shared page.
+  Future<Map<String, Track>> savedStreamRows(List<String> keys) async {
+    final rows = await inChunks(
+      [for (final k in keys) streamPathOf(k)],
+      (c) => lightSelect(_db, _db.select(_db.tracks)..where((t) => t.path.isIn(c) & t.kind.equals(kStreamKind))).get(),
+    );
+    return {for (final r in rows) if (r.saved) ?keyOfStreamPath(r.path): r};
+  }
+
   /// Keys of the streamed tracks (shadow rows) marked as favourites: the cache evicts them last.
   Future<Set<String>> favoriteStreamKeys() async {
     final rows = await (_db.select(_db.tracks)
