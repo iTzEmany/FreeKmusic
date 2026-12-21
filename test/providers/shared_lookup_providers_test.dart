@@ -238,6 +238,7 @@ void main() {
       youtubeServiceProvider.overrideWithValue(_Yt()),
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(false),
+      streamRowRepositoryProvider.overrideWithValue(_NoRows()), // the saved-rows preload must not open the real database
     ]);
     addTearDown(c.dispose);
     c.listen(sharedLookupProvider(page), (_, _) {});
