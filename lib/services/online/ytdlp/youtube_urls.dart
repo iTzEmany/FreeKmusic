@@ -43,7 +43,8 @@ Uri? _parse(String input) {
   final music = u.host == 'music.youtube.com';
   if (!_hosts.contains(u.host) && !music) return null;
   try {
-    u.queryParameters; // lazy: a bad %-escape (`v=%FF`) throws here, not later in a caller
+    u.queryParameters; // lazy: a bad %-escape (`v=%FF`, `/%FF`) throws here, not later in a caller
+    u.pathSegments;
   } on FormatException {
     return null;
   }

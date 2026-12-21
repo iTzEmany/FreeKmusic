@@ -7,6 +7,7 @@ import '../../core/text_utils.dart' show sanitizeFileName, oneLine;
 import '../../data/db/app_database.dart' show Track;
 import '../../data/sync/track_meta.dart' show TrackMeta;
 import 'external_share_text.dart' show shareRowOf;
+import 'shared_m3u8_reader.dart' show kMaxM3u8LineChars;
 
 /// Most bytes of `#FK-META` lines in one file.
 const kMaxShareMetaBytes = 6 * 1024 * 1024;
@@ -27,11 +28,13 @@ String shareM3u8Body(String name, List<Track> tracks, {Map<int, TrackMeta>? meta
         : 'https://music.youtube.com/search?q=${Uri.encodeQueryComponent('${r.artist} ${r.title}'.trim())}';
     final secs = t.durationMs > 0 ? (t.durationMs / 1000).round() : -1;
     b.write('#EXTINF:$secs,${oneLine((t.artist ?? '').isEmpty ? t.title : '${t.artist} - ${t.title}')}\n');
+    if ((t.album ?? '').trim().isNotEmpty) b.write('#EXTALB:${oneLine(t.album!)}\n');
     final m = metas?[t.id];
-    if (m != null) {
+    if (m != null && metaBytes < kMaxShareMetaBytes) {
       // base64url has no newline, whatever the text holds.
       final line = '#FK-META:${base64Url.encode(utf8.encode(jsonEncode(m.toJson())))}\n';
-      if (metaBytes + line.length <= kMaxShareMetaBytes) {
+      // A line the reader would drop (its cap) goes unwritten: the row keeps its title without meta.
+      if (line.length <= kMaxM3u8LineChars && metaBytes + line.length <= kMaxShareMetaBytes) {
         metaBytes += line.length;
         b.write(line);
       }

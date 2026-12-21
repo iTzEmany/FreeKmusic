@@ -13,6 +13,8 @@ import '../core/app_log.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../data/db/app_database.dart' show Track;
 import '../data/sync/track_meta.dart' show TrackMeta;
+import '../data/db/chunked.dart' show inChunks;
+import 'database_providers.dart' show databaseProvider;
 import 'online_providers.dart' show creditsRepositoryProvider;
 import '../services/share/external_share.dart';
 import '../services/share/external_share_text.dart';
@@ -146,9 +148,14 @@ final externalShareActionsProvider = Provider<ExternalShareActions>(
     noQrNote: () => shareL10n(ref).shareNoQrNote,
     metaLoader: (tracks) async {
       final portable = await ref.read(creditsRepositoryProvider).portableOfMany([for (final t in tracks) t.id]);
+      // The page hands light rows (no lyrics, no trivia): the full ones come from the db by id.
+      final db = ref.read(databaseProvider);
+      final full = {
+        for (final r in await inChunks([for (final t in tracks) t.id], (c) => (db.select(db.tracks)..where((r) => r.id.isIn(c))).get())) r.id: r,
+      };
       return {
         for (final t in tracks)
-          t.id: TrackMeta.fromTrack(t, credits: portable[t.id]?.credits ?? const [], details: portable[t.id]?.details),
+          t.id: TrackMeta.fromTrack(full[t.id] ?? t, credits: portable[t.id]?.credits ?? const [], details: portable[t.id]?.details),
       };
     },
     downloadedId: (path) async => (await ref.read(downloadIndexProvider.future)).idForPath(path),
