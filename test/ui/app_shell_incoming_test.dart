@@ -38,8 +38,8 @@ void main() {
   });
 
   testWidgets('any other file goes to the import, not to the file page', (t) async {
-    final f = File(p.join(tempDir().path, 'x.zip'))..writeAsStringSync('nope');
-    final h = await boot(t, f.path);
+    // Never created: the import fails at once, so no file read is left in flight (open handle = errno 32 on Windows).
+    final h = await boot(t, p.join(tempDir().path, 'x.zip'));
     await t.tap(find.text('go'));
     await t.pump();
     expect(find.byType(SharedFileScreen), findsNothing);

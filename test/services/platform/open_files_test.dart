@@ -61,8 +61,8 @@ void main() {
 
   test('playlistPaths splits playlists from audio, never mixing them', () {
     final args = ['--flag', '/m/a.mp3', '/m/b.M3U8', 'file:///m/c.m3u', 'file:///m/d.flac', '/m/e.txt'];
-    expect(OpenFiles.playlistPaths(args), ['/m/b.M3U8', '/m/c.m3u']);
-    expect(OpenFiles.audioPaths(args), ['/m/a.mp3', '/m/d.flac']);
+    expect(OpenFiles.playlistPaths(args), ['/m/b.M3U8', Uri.file('/m/c.m3u').toFilePath()]);
+    expect(OpenFiles.audioPaths(args), ['/m/a.mp3', Uri.file('/m/d.flac').toFilePath()]);
   });
 
   test('an existing .m3u8 goes to the playlist page, never to the player; a missing one is dropped', () async {

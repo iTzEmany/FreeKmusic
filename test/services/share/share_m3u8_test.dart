@@ -8,6 +8,7 @@ import 'package:codecore/services/share/share_m3u8.dart';
 import 'package:codecore/services/share/shared_m3u8_reader.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import '../../support/temp_dir.dart';
 
@@ -73,7 +74,7 @@ void main() {
       final f = await writeShareM3u8(dir, 'Mix', [_t(1)], metas: {1: TrackMeta.fromTrack(_t(1))});
       expect(f.path, endsWith('Mix.m3u8'));
       expect(_metaLines(await f.readAsString()).length, 1);
-      expect(dir.listSync().map((e) => e.path.split('/').last), ['Mix.m3u8']);
+      expect(dir.listSync().map((e) => p.basename(e.path)), ['Mix.m3u8']);
     });
 
     test('a failing rename leaves no file', () async {
