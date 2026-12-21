@@ -12,4 +12,13 @@ void main() {
     }, (e, _) => uncaught.add(e));
     expect(uncaught, isEmpty);
   });
+
+  test('a failing Future<bool> is swallowed too', () async {
+    final uncaught = <Object>[];
+    await runZonedGuarded(() async {
+      fireAndLog(Future<bool>.error(StateError('boom')), 'test');
+      await Future<void>.delayed(Duration.zero);
+    }, (e, _) => uncaught.add(e));
+    expect(uncaught, isEmpty);
+  });
 }
