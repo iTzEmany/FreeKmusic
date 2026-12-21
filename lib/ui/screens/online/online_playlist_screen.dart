@@ -21,7 +21,7 @@ import '../../theme/tokens.dart';
 import '../search/chart_genre_labels.dart';
 import '../../widgets/track_row.dart' show TrackRow;
 import '../../widgets/cc_sheet.dart';
-import '../../widgets/collection_header.dart' show CollectionHeader, collectionActions;
+import '../../widgets/collection_header.dart' show CollectionHeader, collectionActions, sharedShufflePill;
 import '../../widgets/empty_state.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/show_msg.dart';
@@ -33,6 +33,7 @@ import 'catalog_error_view.dart';
 import 'online_list_play.dart';
 import 'online_collection_rows.dart';
 import 'online_page_frame.dart';
+import 'shared_playlist_view.dart';
 import 'online_song_row.dart';
 import '../../widgets/action_catalog.dart';
 
@@ -241,6 +242,8 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
   @override
   Widget build(BuildContext context) {
     final source = widget.source;
+    // A list from a share link has its own page (mockup 244): built at once, rows found while shown.
+    if (source is SharedRef) return SharedPlaylistView(source, play: playMixedAndOpen, shuffle: sharedShufflePill);
     if (_external) ref.listen(onlineMatchesProvider(source), (_, next) => _extendQueue(next.value));
     final page = ref.watch(onlineCollectionProvider(source));
     final live = _external ? ref.watch(onlineMatchesProvider(source)).value : null;

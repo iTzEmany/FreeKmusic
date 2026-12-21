@@ -11530,12 +11530,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 risultato} other{{count} risultati}}'**
   String resultsCount(int count);
 
-  /// No description provided for @extSaveToLibrary.
-  ///
-  /// In it, this message translates to:
-  /// **'Salva in Libreria'**
-  String get extSaveToLibrary;
-
   /// No description provided for @extSavedAs.
   ///
   /// In it, this message translates to:
@@ -11563,7 +11557,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareImportNeedsYoutube.
   ///
   /// In it, this message translates to:
-  /// **'Questa versione non può cercare i brani online'**
+  /// **'Per ascoltare serve la versione completa di FreeKmusic.'**
   String get shareImportNeedsYoutube;
 
   /// No description provided for @shareImportOffline.
@@ -15782,6 +15776,204 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Giorno più lungo:'**
   String get highlightsLongestDay;
+
+  /// No description provided for @shareNoQrNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza codice QR: l’elenco è troppo lungo per un QR leggibile. Usa il link.'**
+  String get shareNoQrNote;
+
+  /// No description provided for @sharedPlaylistBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Playlist condivisa'**
+  String get sharedPlaylistBar;
+
+  /// No description provided for @sharedTrackBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Brano condiviso'**
+  String get sharedTrackBar;
+
+  /// No description provided for @sharedViaLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Condivisa con un link'**
+  String get sharedViaLink;
+
+  /// No description provided for @sharedCountMinutes.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano} other{{count} brani}}, {minutes} min'**
+  String sharedCountMinutes(int count, int minutes);
+
+  /// No description provided for @sharedLinkingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Collego i brani a YouTube Music…'**
+  String get sharedLinkingTitle;
+
+  /// No description provided for @sharedLinkingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total}. Puoi già premere Riproduci.'**
+  String sharedLinkingBody(int done, int total);
+
+  /// No description provided for @sharedNotFoundTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano non trovato} other{{count} brani non trovati}} su YouTube Music.'**
+  String sharedNotFoundTitle(int count);
+
+  /// No description provided for @sharedNotFoundBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Restano nell’elenco: prova a cercarli uno per uno.'**
+  String get sharedNotFoundBody;
+
+  /// No description provided for @sharedOfflineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sei offline.'**
+  String get sharedOfflineTitle;
+
+  /// No description provided for @sharedOfflineListBody.
+  ///
+  /// In it, this message translates to:
+  /// **'L’elenco c’è, ma per ascoltare e salvare serve la rete.'**
+  String get sharedOfflineListBody;
+
+  /// No description provided for @sharedOfflineTrackBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo e artista ci sono, per ascoltare serve la rete.'**
+  String get sharedOfflineTrackBody;
+
+  /// No description provided for @sharedLiteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa versione non ascolta da YouTube.'**
+  String get sharedLiteTitle;
+
+  /// No description provided for @sharedLiteListBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi l’elenco e puoi copiare il link; per ascoltare serve la versione completa di FreeKmusic.'**
+  String get sharedLiteListBody;
+
+  /// No description provided for @sharedFullVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione completa'**
+  String get sharedFullVersion;
+
+  /// No description provided for @sharedNotFoundRow.
+  ///
+  /// In it, this message translates to:
+  /// **'non trovato'**
+  String get sharedNotFoundRow;
+
+  /// No description provided for @sharedFind.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca'**
+  String get sharedFind;
+
+  /// No description provided for @sharedFindLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca {title}'**
+  String sharedFindLabel(String title);
+
+  /// No description provided for @sharedUntitledRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Brano di YouTube Music'**
+  String get sharedUntitledRow;
+
+  /// No description provided for @sharedSavedBtn.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvato'**
+  String get sharedSavedBtn;
+
+  /// No description provided for @sharedSavedNoteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nei Preferiti.'**
+  String get sharedSavedNoteTitle;
+
+  /// No description provided for @sharedSavedNoteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo trovi anche offline: restano titolo, artista e copertina.'**
+  String get sharedSavedNoteBody;
+
+  /// No description provided for @sharedTrackGoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo brano non è più disponibile su YouTube Music.'**
+  String get sharedTrackGoneTitle;
+
+  /// No description provided for @sharedTrackGoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi cercare «{query}» nel catalogo.'**
+  String sharedTrackGoneBody(String query);
+
+  /// No description provided for @sharedFindCatalog.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nel catalogo'**
+  String get sharedFindCatalog;
+
+  /// No description provided for @sharedMoreOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri brani di {artist}'**
+  String sharedMoreOf(String artist);
+
+  /// No description provided for @sharedOpenYtm.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri su YouTube Music'**
+  String get sharedOpenYtm;
+
+  /// No description provided for @sharedOpenWebPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina'**
+  String get sharedOpenWebPage;
+
+  /// No description provided for @sharedInLibrary.
+  ///
+  /// In it, this message translates to:
+  /// **'In libreria'**
+  String get sharedInLibrary;
+
+  /// No description provided for @sharedCheckTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Alcuni brani non sono stati controllati.'**
+  String get sharedCheckTitle;
+
+  /// No description provided for @sharedCheckBody.
+  ///
+  /// In it, this message translates to:
+  /// **'YouTube Music non ha risposto. Riprova tra poco.'**
+  String get sharedCheckBody;
+
+  /// No description provided for @sharedCheckRow.
+  ///
+  /// In it, this message translates to:
+  /// **'da ricontrollare'**
+  String get sharedCheckRow;
+
+  /// No description provided for @sharedRetryLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova {title}'**
+  String sharedRetryLabel(String title);
 }
 
 class _AppLocalizationsDelegate

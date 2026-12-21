@@ -15,6 +15,8 @@ void main() {
     // The share card is an always-dark image drawn off screen (D-712): the notte tokens and a white QR ground, in any theme.
     'lib/ui/widgets/share_card_maker.dart',
     'lib/ui/widgets/share_card.dart',
+    // The equalizer overlay on a cover is black 67% with white bars, whatever the theme (the cover under it is any colour).
+    'lib/ui/widgets/equalizer_bars.dart',
     // The full-screen video sits on black in every theme.
     'lib/ui/screens/now_playing/karaoke_video_fullscreen.dart',
   };

@@ -7,6 +7,7 @@ import '../../providers/list_shuffle_providers.dart' show libraryListKey, listKe
 import '../../providers/shuffle_plus_providers.dart';
 import 'shuffle_plus_text.dart';
 import '../screens/now_playing/shuffle_plus_sheet.dart';
+import '../theme/cover_tint.dart' show pageLayer;
 import '../theme/tokens.dart';
 import 'motion.dart';
 import 'show_msg.dart' show CcSnackContent;
@@ -167,6 +168,7 @@ class ShufflePill extends ConsumerWidget {
     this.listKey,
     this.plus = true,
     this.iconOnly = false,
+    this.outlined = false,
   });
 
   final List<int> ids;
@@ -175,6 +177,9 @@ class ShufflePill extends ConsumerWidget {
 
   /// A 48 dp icon (collection headers) instead of the word button.
   final bool iconOnly;
+
+  /// With [iconOnly]: a 48 dp round button with a 1.5 dp outline (the CTA row of a shared page), not a bare icon.
+  final bool outlined;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -197,7 +202,7 @@ class ShufflePill extends ConsumerWidget {
     final glyph = Stack(
       clipBehavior: Clip.none,
       children: [
-        Icon(Icons.shuffle_rounded, color: color),
+        Icon(Icons.shuffle_rounded, color: color, size: outlined ? 20 : null),
         if (mode == ShuffleMode.plus)
           Positioned(
             right: -6,
@@ -230,11 +235,22 @@ class ShufflePill extends ConsumerWidget {
                   message: label,
                   child: SizedBox.square(
                     dimension: 48,
-                    child: IconButton(
-                      onPressed: cycle,
-                      style: IconButton.styleFrom(foregroundColor: color),
-                      icon: glyph,
-                    ),
+                    child: outlined
+                        ? OutlinedButton(
+                            onPressed: cycle,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: color,
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size.square(48),
+                              side: BorderSide(color: pageLayer(cc, 2), width: 1.5), // as the other pills of the row
+                            ),
+                            child: glyph,
+                          )
+                        : IconButton(
+                            onPressed: cycle,
+                            style: IconButton.styleFrom(foregroundColor: color),
+                            icon: glyph,
+                          ),
                   ),
                 )
               : OutlinedButton.icon(

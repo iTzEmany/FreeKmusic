@@ -3563,7 +3563,6 @@
   "queueBlockPosition": "Position {n} von {total}",
   "queueReorderHandle": "Zum Sortieren ziehen",
   "resultsCount": "{count, plural, one{1 Ergebnis} other{{count} Ergebnisse}}",
-  "extSaveToLibrary": "In Bibliothek speichern",
   "extSavedAs": "Gespeichert als «{name}»",
   "@extSavedAs": {
     "placeholders": {
@@ -3575,7 +3574,7 @@
   "extSaveNothing": "Noch kein Titel zum Speichern bereit",
   "shareLinkInvalid": "Dieser Freigabelink ist ungültig",
   "shareImportBusy": "Ein Import läuft bereits",
-  "shareImportNeedsYoutube": "Diese Version kann Titel nicht online suchen",
+  "shareImportNeedsYoutube": "Zum Hören brauchst du die Vollversion von FreeKmusic.",
   "shareImportOffline": "Zum Importieren der Titel ist eine Verbindung nötig",
   "shareImportNetwork": "Prüfe die Verbindung und versuche es erneut",
   "shareImportSearching": "Suche {count, plural, one{1 Titel} other{{count} Titel}}…",
@@ -5491,5 +5490,93 @@
     }
   },
   "highlightsSoFar": "bisher gehört",
-  "highlightsLongestDay": "Längster Tag:"
+  "highlightsLongestDay": "Längster Tag:",
+  "shareNoQrNote": "Kein QR-Code: Die Liste ist zu lang für einen lesbaren QR-Code. Nutze den Link.",
+  "sharedPlaylistBar": "Geteilte Playlist",
+  "sharedTrackBar": "Geteilter Titel",
+  "sharedViaLink": "Per Link geteilt",
+  "sharedCountMinutes": "{count, plural, one{1 Titel} other{{count} Titel}}, {minutes} Min.",
+  "@sharedCountMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedLinkingTitle": "Titel werden mit YouTube Music verbunden…",
+  "sharedLinkingBody": "{done} von {total}. Du kannst schon auf Abspielen tippen.",
+  "@sharedLinkingBody": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundTitle": "{count, plural, one{1 Titel nicht gefunden} other{{count} Titel nicht gefunden}} auf YouTube Music.",
+  "@sharedNotFoundTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundBody": "Sie bleiben in der Liste: such sie einzeln.",
+  "sharedOfflineTitle": "Du bist offline.",
+  "sharedOfflineListBody": "Die Liste ist da, aber zum Hören und Speichern brauchst du das Netz.",
+  "sharedOfflineTrackBody": "Titel und Künstler sind da, zum Hören brauchst du das Netz.",
+  "sharedLiteTitle": "Diese Version spielt nicht von YouTube ab.",
+  "sharedLiteListBody": "Du siehst die Liste und kannst den Link kopieren; zum Hören brauchst du die Vollversion von FreeKmusic.",
+  "sharedFullVersion": "Vollversion",
+  "sharedNotFoundRow": "nicht gefunden",
+  "sharedFind": "Suchen",
+  "sharedFindLabel": "{title} suchen",
+  "@sharedFindLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedUntitledRow": "Titel von YouTube Music",
+  "sharedSavedBtn": "Gespeichert",
+  "sharedSavedNoteTitle": "In den Favoriten.",
+  "sharedSavedNoteBody": "Du findest ihn auch offline: Titel, Künstler und Cover bleiben.",
+  "sharedTrackGoneTitle": "Dieser Titel ist auf YouTube Music nicht mehr verfügbar.",
+  "sharedTrackGoneBody": "Du kannst im Katalog nach „{query}“ suchen.",
+  "@sharedTrackGoneBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFindCatalog": "Im Katalog suchen",
+  "sharedMoreOf": "Mehr von {artist}",
+  "@sharedMoreOf": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedOpenYtm": "In YouTube Music öffnen",
+  "sharedOpenWebPage": "Seite öffnen",
+  "sharedInLibrary": "In der Mediathek",
+  "sharedCheckTitle": "Einige Titel konnten nicht geprüft werden.",
+  "sharedCheckBody": "YouTube Music hat nicht geantwortet. Versuche es gleich noch einmal.",
+  "sharedCheckRow": "noch zu prüfen",
+  "sharedRetryLabel": "{title} erneut versuchen",
+  "@sharedRetryLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

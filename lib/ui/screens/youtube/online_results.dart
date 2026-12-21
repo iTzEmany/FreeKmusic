@@ -19,9 +19,11 @@ import '../../../services/online/catalog/external_collection.dart';
 import '../../../services/online/catalog/external_links.dart';
 import '../../../services/online/search/query_intent.dart' show ClassifiedQuery, QueryKind, SearchIntent, classifyQuery;
 import '../../../services/online/search/query_match.dart' show MediaKind;
+import '../../../services/online/search/shared_text.dart' show InvalidShareLink, SharedCollection, routeSharedText;
 import '../../../services/online/search/smart_search.dart';
 import '../../../services/online/ytdlp/youtube_urls.dart';
 import '../../../core/online/ytm_artist.dart';
+import '../../../providers/shared_link_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
@@ -98,6 +100,16 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
     _linkSerial++; // a newer search drops a link still being resolved
     final q = widget.query.trim();
     if (q.isEmpty) return;
+    // A link of the share page (valid or not) opens its page; the text is never searched (D-702).
+    final shared = routeSharedText(q);
+    final open = ref.read(sharedLinkOpenerProvider);
+    if (open != null && (shared is SharedCollection || shared is InvalidShareLink)) {
+      final serial = _linkSerial;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && serial == _linkSerial) open(context, ref, shared);
+      });
+      return;
+    }
     final external = classifyQuery(q);
     if (external.kind == QueryKind.external) {
       // After the frame: this can run while the page is building, and a page

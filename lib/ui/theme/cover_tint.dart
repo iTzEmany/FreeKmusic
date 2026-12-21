@@ -1,10 +1,12 @@
 import 'dart:typed_data';
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
+import '../../core/theme/cc_colors.dart' show CcColors;
 import '../widgets/cover_image.dart';
 import 'tokens.dart';
 
@@ -32,6 +34,21 @@ Color? tintFromPixels(Uint8List rgba) {
 
 /// Highest luminance that keeps the primary text (`#F4F0FA`) at ≥ 7:1.
 const _maxHeroLuminance = 0.08;
+
+/// The muted text colour of [cc] for the shared pages: [CcColors.textMuted] pulled towards [CcColors.text] just
+/// enough to keep 4.5:1 over [layer] (the light page's tinted tiles are darker than the plain surface it was made for).
+Color mutedOnLayer(CcColors cc, Color layer) {
+  double ratio(Color a) {
+    final x = a.computeLuminance(), y = layer.computeLuminance();
+    return (x > y ? x + 0.05 : y + 0.05) / ((x > y ? y : x) + 0.05);
+  }
+
+  var c = cc.textMuted;
+  for (var t = 0.0; t <= 1 && ratio(c) < 4.5; t += 0.05) {
+    c = Color.lerp(cc.textMuted, cc.text, t)!;
+  }
+  return c;
+}
 
 /// Lowest luminance that keeps the dark text of the light theme (`#1B1427`)
 /// at ≥ 7:1.
@@ -98,3 +115,51 @@ Color resolvedHeroTint(BuildContext context, WidgetRef ref, String? coverKey) {
   final tint = ref.watch(coverTintProvider(coverKey)).value;
   return tint == null ? base : heroTint(tint, base, light: cc.isLight);
 }
+
+/// Tint of a picture on the network (a shared page has no local cover), read from a 24 px copy; null when it
+/// cannot be loaded. Tests override it.
+final urlTintProvider = FutureProvider.autoDispose.family<Color?, String>((ref, url) async {
+  final done = Completer<ui.Image?>();
+  final stream = ResizeImage(NetworkImage(url), width: 24).resolve(ImageConfiguration.empty);
+  late final ImageStreamListener l;
+  l = ImageStreamListener(
+    (info, _) {
+      if (!done.isCompleted) done.complete(info.image.clone());
+    },
+    onError: (e, st) {
+      AppLog.w('url tint failed', e, st);
+      if (!done.isCompleted) done.complete(null);
+    },
+  );
+  stream.addListener(l);
+  ref.onDispose(() => stream.removeListener(l));
+  final image = await done.future;
+  if (image == null) return null;
+  try {
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    return data == null ? null : tintFromPixels(data.buffer.asUint8List());
+  } finally {
+    image.dispose();
+  }
+});
+
+/// The page colour for [url]'s picture (`heroBase` while it is unknown), as the hero tint of the other pages.
+Color? pageTintFor(BuildContext context, WidgetRef ref, String? url) {
+  if (url == null) return null;
+  final tint = ref.watch(urlTintProvider(url)).value;
+  if (tint == null) return null;
+  final cc = context.cc;
+  return heroTint(tint, cc.heroBase, light: cc.isLight);
+}
+
+/// The page colour of a shared page that has no cover picture (yet): the mockup's `--tint` itself (#111B2B dark,
+/// #E2EBF6 light).
+Color fallbackPageTint(CcColors cc) => cc.isLight ? const Color(0xFFE2EBF6) : const Color(0xFF111B2B);
+
+/// Shared pages (mockup `--l1`, `--l2`, `--line`): the page colour mixed with white (dark) or black (light) by
+/// 7/13/16 % or 5/10/16 %, for [step] 0/1/2.
+Color pageLayer(CcColors cc, int step) {
+  final t = cc.isLight ? const [0.05, 0.10, 0.16][step] : const [0.07, 0.13, 0.16][step];
+  return Color.lerp(cc.bg, cc.isLight ? Colors.black : Colors.white, t)!;
+}
+

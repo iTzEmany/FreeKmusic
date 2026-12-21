@@ -7248,9 +7248,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get extSaveToLibrary => 'Salva in Libreria';
-
-  @override
   String extSavedAs(String name) {
     return 'Salvata come «$name»';
   }
@@ -7266,7 +7263,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareImportNeedsYoutube =>
-      'Questa versione non può cercare i brani online';
+      'Per ascoltare serve la versione completa di FreeKmusic.';
 
   @override
   String get shareImportOffline => 'Serve la connessione per importare i brani';
@@ -10279,4 +10276,137 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get highlightsLongestDay => 'Giorno più lungo:';
+
+  @override
+  String get shareNoQrNote =>
+      'Senza codice QR: l’elenco è troppo lungo per un QR leggibile. Usa il link.';
+
+  @override
+  String get sharedPlaylistBar => 'Playlist condivisa';
+
+  @override
+  String get sharedTrackBar => 'Brano condiviso';
+
+  @override
+  String get sharedViaLink => 'Condivisa con un link';
+
+  @override
+  String sharedCountMinutes(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani',
+      one: '1 brano',
+    );
+    return '$_temp0, $minutes min';
+  }
+
+  @override
+  String get sharedLinkingTitle => 'Collego i brani a YouTube Music…';
+
+  @override
+  String sharedLinkingBody(int done, int total) {
+    return '$done di $total. Puoi già premere Riproduci.';
+  }
+
+  @override
+  String sharedNotFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani non trovati',
+      one: '1 brano non trovato',
+    );
+    return '$_temp0 su YouTube Music.';
+  }
+
+  @override
+  String get sharedNotFoundBody =>
+      'Restano nell’elenco: prova a cercarli uno per uno.';
+
+  @override
+  String get sharedOfflineTitle => 'Sei offline.';
+
+  @override
+  String get sharedOfflineListBody =>
+      'L’elenco c’è, ma per ascoltare e salvare serve la rete.';
+
+  @override
+  String get sharedOfflineTrackBody =>
+      'Titolo e artista ci sono, per ascoltare serve la rete.';
+
+  @override
+  String get sharedLiteTitle => 'Questa versione non ascolta da YouTube.';
+
+  @override
+  String get sharedLiteListBody =>
+      'Vedi l’elenco e puoi copiare il link; per ascoltare serve la versione completa di FreeKmusic.';
+
+  @override
+  String get sharedFullVersion => 'Versione completa';
+
+  @override
+  String get sharedNotFoundRow => 'non trovato';
+
+  @override
+  String get sharedFind => 'Cerca';
+
+  @override
+  String sharedFindLabel(String title) {
+    return 'Cerca $title';
+  }
+
+  @override
+  String get sharedUntitledRow => 'Brano di YouTube Music';
+
+  @override
+  String get sharedSavedBtn => 'Salvato';
+
+  @override
+  String get sharedSavedNoteTitle => 'Nei Preferiti.';
+
+  @override
+  String get sharedSavedNoteBody =>
+      'Lo trovi anche offline: restano titolo, artista e copertina.';
+
+  @override
+  String get sharedTrackGoneTitle =>
+      'Questo brano non è più disponibile su YouTube Music.';
+
+  @override
+  String sharedTrackGoneBody(String query) {
+    return 'Puoi cercare «$query» nel catalogo.';
+  }
+
+  @override
+  String get sharedFindCatalog => 'Cerca nel catalogo';
+
+  @override
+  String sharedMoreOf(String artist) {
+    return 'Altri brani di $artist';
+  }
+
+  @override
+  String get sharedOpenYtm => 'Apri su YouTube Music';
+
+  @override
+  String get sharedOpenWebPage => 'Apri la pagina';
+
+  @override
+  String get sharedInLibrary => 'In libreria';
+
+  @override
+  String get sharedCheckTitle => 'Alcuni brani non sono stati controllati.';
+
+  @override
+  String get sharedCheckBody =>
+      'YouTube Music non ha risposto. Riprova tra poco.';
+
+  @override
+  String get sharedCheckRow => 'da ricontrollare';
+
+  @override
+  String sharedRetryLabel(String title) {
+    return 'Riprova $title';
+  }
 }

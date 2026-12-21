@@ -7281,9 +7281,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get extSaveToLibrary => 'In Bibliothek speichern';
-
-  @override
   String extSavedAs(String name) {
     return 'Gespeichert als «$name»';
   }
@@ -7299,7 +7296,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareImportNeedsYoutube =>
-      'Diese Version kann Titel nicht online suchen';
+      'Zum Hören brauchst du die Vollversion von FreeKmusic.';
 
   @override
   String get shareImportOffline =>
@@ -10322,4 +10319,137 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get highlightsLongestDay => 'Längster Tag:';
+
+  @override
+  String get shareNoQrNote =>
+      'Kein QR-Code: Die Liste ist zu lang für einen lesbaren QR-Code. Nutze den Link.';
+
+  @override
+  String get sharedPlaylistBar => 'Geteilte Playlist';
+
+  @override
+  String get sharedTrackBar => 'Geteilter Titel';
+
+  @override
+  String get sharedViaLink => 'Per Link geteilt';
+
+  @override
+  String sharedCountMinutes(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel',
+      one: '1 Titel',
+    );
+    return '$_temp0, $minutes Min.';
+  }
+
+  @override
+  String get sharedLinkingTitle => 'Titel werden mit YouTube Music verbunden…';
+
+  @override
+  String sharedLinkingBody(int done, int total) {
+    return '$done von $total. Du kannst schon auf Abspielen tippen.';
+  }
+
+  @override
+  String sharedNotFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel nicht gefunden',
+      one: '1 Titel nicht gefunden',
+    );
+    return '$_temp0 auf YouTube Music.';
+  }
+
+  @override
+  String get sharedNotFoundBody =>
+      'Sie bleiben in der Liste: such sie einzeln.';
+
+  @override
+  String get sharedOfflineTitle => 'Du bist offline.';
+
+  @override
+  String get sharedOfflineListBody =>
+      'Die Liste ist da, aber zum Hören und Speichern brauchst du das Netz.';
+
+  @override
+  String get sharedOfflineTrackBody =>
+      'Titel und Künstler sind da, zum Hören brauchst du das Netz.';
+
+  @override
+  String get sharedLiteTitle => 'Diese Version spielt nicht von YouTube ab.';
+
+  @override
+  String get sharedLiteListBody =>
+      'Du siehst die Liste und kannst den Link kopieren; zum Hören brauchst du die Vollversion von FreeKmusic.';
+
+  @override
+  String get sharedFullVersion => 'Vollversion';
+
+  @override
+  String get sharedNotFoundRow => 'nicht gefunden';
+
+  @override
+  String get sharedFind => 'Suchen';
+
+  @override
+  String sharedFindLabel(String title) {
+    return '$title suchen';
+  }
+
+  @override
+  String get sharedUntitledRow => 'Titel von YouTube Music';
+
+  @override
+  String get sharedSavedBtn => 'Gespeichert';
+
+  @override
+  String get sharedSavedNoteTitle => 'In den Favoriten.';
+
+  @override
+  String get sharedSavedNoteBody =>
+      'Du findest ihn auch offline: Titel, Künstler und Cover bleiben.';
+
+  @override
+  String get sharedTrackGoneTitle =>
+      'Dieser Titel ist auf YouTube Music nicht mehr verfügbar.';
+
+  @override
+  String sharedTrackGoneBody(String query) {
+    return 'Du kannst im Katalog nach „$query“ suchen.';
+  }
+
+  @override
+  String get sharedFindCatalog => 'Im Katalog suchen';
+
+  @override
+  String sharedMoreOf(String artist) {
+    return 'Mehr von $artist';
+  }
+
+  @override
+  String get sharedOpenYtm => 'In YouTube Music öffnen';
+
+  @override
+  String get sharedOpenWebPage => 'Seite öffnen';
+
+  @override
+  String get sharedInLibrary => 'In der Mediathek';
+
+  @override
+  String get sharedCheckTitle => 'Einige Titel konnten nicht geprüft werden.';
+
+  @override
+  String get sharedCheckBody =>
+      'YouTube Music hat nicht geantwortet. Versuche es gleich noch einmal.';
+
+  @override
+  String get sharedCheckRow => 'noch zu prüfen';
+
+  @override
+  String sharedRetryLabel(String title) {
+    return '$title erneut versuchen';
+  }
 }

@@ -168,7 +168,6 @@ test-fixed-wait test/ui/selection_bar_test.dart 1
 test-fixed-wait test/ui/selection_characterization_test.dart 1
 test-fixed-wait test/ui/selection_lists_test.dart 3
 test-fixed-wait test/ui/settings_and_playlists_test.dart 4
-test-fixed-wait test/ui/shared_collection_import_test.dart 4
 test-fixed-wait test/ui/shazam_no_auto_download_test.dart 1
 test-fixed-wait test/ui/sheet_over_dock_test.dart 1
 test-fixed-wait test/ui/shell_tabs_test.dart 1

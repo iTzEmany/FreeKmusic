@@ -4487,7 +4487,6 @@
       }
     }
   },
-  "extSaveToLibrary": "Salva in Libreria",
   "extSavedAs": "Salvata come «{name}»",
   "@extSavedAs": {
     "placeholders": {
@@ -4499,7 +4498,7 @@
   "extSaveNothing": "Nessun brano pronto da salvare",
   "shareLinkInvalid": "Link di condivisione non valido",
   "shareImportBusy": "Importazione già in corso",
-  "shareImportNeedsYoutube": "Questa versione non può cercare i brani online",
+  "shareImportNeedsYoutube": "Per ascoltare serve la versione completa di FreeKmusic.",
   "shareImportOffline": "Serve la connessione per importare i brani",
   "shareImportNetwork": "Controlla la connessione e riprova",
   "shareImportSearching": "Cerco {count, plural, one{1 brano} other{{count} brani}}…",
@@ -6546,5 +6545,93 @@
     }
   },
   "highlightsSoFar": "ascoltati finora",
-  "highlightsLongestDay": "Giorno più lungo:"
+  "highlightsLongestDay": "Giorno più lungo:",
+  "shareNoQrNote": "Senza codice QR: l’elenco è troppo lungo per un QR leggibile. Usa il link.",
+  "sharedPlaylistBar": "Playlist condivisa",
+  "sharedTrackBar": "Brano condiviso",
+  "sharedViaLink": "Condivisa con un link",
+  "sharedCountMinutes": "{count, plural, one{1 brano} other{{count} brani}}, {minutes} min",
+  "@sharedCountMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedLinkingTitle": "Collego i brani a YouTube Music…",
+  "sharedLinkingBody": "{done} di {total}. Puoi già premere Riproduci.",
+  "@sharedLinkingBody": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundTitle": "{count, plural, one{1 brano non trovato} other{{count} brani non trovati}} su YouTube Music.",
+  "@sharedNotFoundTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundBody": "Restano nell’elenco: prova a cercarli uno per uno.",
+  "sharedOfflineTitle": "Sei offline.",
+  "sharedOfflineListBody": "L’elenco c’è, ma per ascoltare e salvare serve la rete.",
+  "sharedOfflineTrackBody": "Titolo e artista ci sono, per ascoltare serve la rete.",
+  "sharedLiteTitle": "Questa versione non ascolta da YouTube.",
+  "sharedLiteListBody": "Vedi l’elenco e puoi copiare il link; per ascoltare serve la versione completa di FreeKmusic.",
+  "sharedFullVersion": "Versione completa",
+  "sharedNotFoundRow": "non trovato",
+  "sharedFind": "Cerca",
+  "sharedFindLabel": "Cerca {title}",
+  "@sharedFindLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedUntitledRow": "Brano di YouTube Music",
+  "sharedSavedBtn": "Salvato",
+  "sharedSavedNoteTitle": "Nei Preferiti.",
+  "sharedSavedNoteBody": "Lo trovi anche offline: restano titolo, artista e copertina.",
+  "sharedTrackGoneTitle": "Questo brano non è più disponibile su YouTube Music.",
+  "sharedTrackGoneBody": "Puoi cercare «{query}» nel catalogo.",
+  "@sharedTrackGoneBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFindCatalog": "Cerca nel catalogo",
+  "sharedMoreOf": "Altri brani di {artist}",
+  "@sharedMoreOf": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedOpenYtm": "Apri su YouTube Music",
+  "sharedOpenWebPage": "Apri la pagina",
+  "sharedInLibrary": "In libreria",
+  "sharedCheckTitle": "Alcuni brani non sono stati controllati.",
+  "sharedCheckBody": "YouTube Music non ha risposto. Riprova tra poco.",
+  "sharedCheckRow": "da ricontrollare",
+  "sharedRetryLabel": "Riprova {title}",
+  "@sharedRetryLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

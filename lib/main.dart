@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'providers/shared_link_providers.dart';
+import 'ui/shell/shared_collection_import.dart' show handleSharedPage;
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
@@ -363,6 +365,7 @@ Future<void> main(List<String> args) async {
   if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
   container = ProviderContainer(
     overrides: [
+      sharedLinkOpenerProvider.overrideWithValue((c, r, s) => fireAndLog(handleSharedPage(c, r, s), 'open shared page')),
       trayAvailableProvider.overrideWithValue(trayService?.available ?? false),
       trayServiceProvider.overrideWithValue(trayService),
       systemDeviceNameProvider.overrideWithValue(systemName),

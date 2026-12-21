@@ -3563,7 +3563,6 @@
   "queueBlockPosition": "Posición {n} de {total}",
   "queueReorderHandle": "Arrastra para reordenar",
   "resultsCount": "{count, plural, one{1 resultado} other{{count} resultados}}",
-  "extSaveToLibrary": "Guardar en la biblioteca",
   "extSavedAs": "Guardada como «{name}»",
   "@extSavedAs": {
     "placeholders": {
@@ -3575,7 +3574,7 @@
   "extSaveNothing": "Ninguna canción lista para guardar",
   "shareLinkInvalid": "Este enlace para compartir no es válido",
   "shareImportBusy": "Ya hay una importación en curso",
-  "shareImportNeedsYoutube": "Esta versión no puede buscar canciones en línea",
+  "shareImportNeedsYoutube": "Para escuchar hace falta la versión completa de FreeKmusic.",
   "shareImportOffline": "Se necesita conexión para importar las canciones",
   "shareImportNetwork": "Comprueba la conexión e inténtalo de nuevo",
   "shareImportSearching": "Busco {count, plural, one{1 canción} other{{count} canciones}}…",
@@ -5491,5 +5490,93 @@
     }
   },
   "highlightsSoFar": "escuchado hasta ahora",
-  "highlightsLongestDay": "Día más largo:"
+  "highlightsLongestDay": "Día más largo:",
+  "shareNoQrNote": "Sin código QR: la lista es demasiado larga para un QR legible. Usa el enlace.",
+  "sharedPlaylistBar": "Playlist compartida",
+  "sharedTrackBar": "Canción compartida",
+  "sharedViaLink": "Compartida con un enlace",
+  "sharedCountMinutes": "{count, plural, one{1 canción} other{{count} canciones}}, {minutes} min",
+  "@sharedCountMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedLinkingTitle": "Enlazando las canciones con YouTube Music…",
+  "sharedLinkingBody": "{done} de {total}. Ya puedes pulsar Reproducir.",
+  "@sharedLinkingBody": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundTitle": "{count, plural, one{1 canción no encontrada} other{{count} canciones no encontradas}} en YouTube Music.",
+  "@sharedNotFoundTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundBody": "Siguen en la lista: prueba a buscarlas una por una.",
+  "sharedOfflineTitle": "Estás sin conexión.",
+  "sharedOfflineListBody": "La lista está aquí, pero para escuchar y guardar hace falta red.",
+  "sharedOfflineTrackBody": "El título y el artista están, para escuchar hace falta red.",
+  "sharedLiteTitle": "Esta versión no reproduce desde YouTube.",
+  "sharedLiteListBody": "Puedes ver la lista y copiar el enlace; para escuchar hace falta la versión completa de FreeKmusic.",
+  "sharedFullVersion": "Versión completa",
+  "sharedNotFoundRow": "no encontrada",
+  "sharedFind": "Buscar",
+  "sharedFindLabel": "Buscar {title}",
+  "@sharedFindLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedUntitledRow": "Canción de YouTube Music",
+  "sharedSavedBtn": "Guardada",
+  "sharedSavedNoteTitle": "En Favoritos.",
+  "sharedSavedNoteBody": "La encuentras también sin conexión: quedan título, artista y carátula.",
+  "sharedTrackGoneTitle": "Esta canción ya no está disponible en YouTube Music.",
+  "sharedTrackGoneBody": "Puedes buscar «{query}» en el catálogo.",
+  "@sharedTrackGoneBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFindCatalog": "Buscar en el catálogo",
+  "sharedMoreOf": "Más canciones de {artist}",
+  "@sharedMoreOf": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedOpenYtm": "Abrir en YouTube Music",
+  "sharedOpenWebPage": "Abrir la página",
+  "sharedInLibrary": "En la biblioteca",
+  "sharedCheckTitle": "No se pudieron comprobar algunas canciones.",
+  "sharedCheckBody": "YouTube Music no ha respondido. Inténtalo de nuevo en un momento.",
+  "sharedCheckRow": "por comprobar",
+  "sharedRetryLabel": "Reintentar {title}",
+  "@sharedRetryLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }
