@@ -3,10 +3,20 @@ import 'dart:io';
 
 import 'package:codecore/core/text_utils.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_process_service.dart';
+import 'package:codecore/services/online/ytdlp/youtube_service.dart' show isYoutubeUrl;
 import 'package:codecore/services/online/ytdlp/youtube_urls.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('a music.youtube.com watch link is a YouTube address; a bad escape or a bare /shorts throws nothing', () {
+    expect(isYoutubeUrl('https://music.youtube.com/watch?v=dQw4w9WgXcQ'), isTrue);
+    expect(isYoutubeUrl('https://music.youtube.com/browse/UCabc'), isFalse);
+    expect(isYoutubeUrl('https://www.youtube.com/watch?v=%FF'), isTrue); // host only: the services take it as it is
+    expect(youtubeVideoId('https://www.youtube.com/shorts'), isNull);
+    expect(youtubeVideoId('https://www.youtube.com/watch?v=%FF'), isNull);
+    expect(ytmAlbumBrowseId('https://music.youtube.com/browse/MPREb_a?x=%FF'), isNull);
+  });
+
   group('classifyYoutubeUrl and listingUrl', () {
     const playlist = 'https://www.youtube.com/playlist?list=PLabc123';
     final table = <String, (YoutubeLinkKind, String?)>{
@@ -56,6 +66,18 @@ void main() {
       'https://music.youtube.com/browse/MPREb_abc-123/': (YoutubeLinkKind.album, null),
       'https://music.youtube.com/browse/UCabc': (YoutubeLinkKind.other, null),
       'https://music.youtube.com/watch?v=VID': (YoutubeLinkKind.other, null),
+      'https://music.youtube.com/watch?v=dQw4w9WgXcQ': (YoutubeLinkKind.video, null),
+      'https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=abc': (YoutubeLinkKind.video, null),
+      'https://music.youtube.com/watch/?v=dQw4w9WgXcQ': (YoutubeLinkKind.video, null),
+      'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=OLAK5uy_abc': (YoutubeLinkKind.playlist, 'https://www.youtube.com/playlist?list=OLAK5uy_abc'),
+      'https://music.youtube.com/watch?v=dQw4w9WgXcQx': (YoutubeLinkKind.other, null),
+      'https://music.youtube.com/watch': (YoutubeLinkKind.other, null),
+      'https://music.youtube.com/shorts/dQw4w9WgXcQ': (YoutubeLinkKind.other, null),
+      'https://music.youtube.com/other?v=dQw4w9WgXcQ': (YoutubeLinkKind.other, null),
+      'https://music.youtube.com.evil.net/watch?v=dQw4w9WgXcQ': (YoutubeLinkKind.other, null),
+      'https://evilmusic.youtube.com/watch?v=dQw4w9WgXcQ': (YoutubeLinkKind.other, null),
+      'https://www.youtube.com/shorts': (YoutubeLinkKind.other, null),
+      'https://www.youtube.com/watch?v=%FF': (YoutubeLinkKind.other, null),
       'https://www.youtube.com/': (YoutubeLinkKind.other, null),
       'https://www.youtube.com/@': (YoutubeLinkKind.other, null),
       'https://evil.example/playlist?list=PLabc': (YoutubeLinkKind.other, null),

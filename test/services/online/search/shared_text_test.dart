@@ -88,6 +88,25 @@ void main() {
       expect(routeSharedText('https://itzemany.github.io/FreeKmusic/#'), isA<InvalidShareLink>());
     });
 
+    test('without a scheme, with http, or inside quotes and brackets it is still ours', () {
+      const bare = 'itzemany.github.io/FreeKmusic/#';
+      for (final text in [
+        '$bare$frag',
+        'ITZEMANY.github.io/freekmusic/#$frag',
+        'http://$bare$frag',
+        '«$link»',
+        '“$link”',
+        '‘$link’',
+        '[$link]',
+        '[$bare$frag]',
+        'Guarda: «http://$bare$frag».',
+      ]) {
+        expect(routeSharedText(text), isA<SharedCollection>(), reason: text);
+      }
+      expect(routeSharedText('itzemany.github.io/FreeKmusic/#xx!!'), isA<InvalidShareLink>());
+      expect(routeSharedText('itzemany.github.io.evil.net/FreeKmusic/#$frag'), isA<PlainShare>());
+    });
+
     test('another host or path is not ours', () {
       expect(routeSharedText('https://example.com/FreeKmusic/#$frag'), isA<PlainShare>());
       expect(routeSharedText('https://itzemany.github.io/Other/#$frag'), isA<PlainShare>());
@@ -123,7 +142,6 @@ void main() {
         'https://itzemany.github.io.evil.com/FreeKmusic/#$frag',
         'https://evil.com/?u=https://itzemany.github.io/FreeKmusic/#$frag',
         'https://itzemanyXgithub.io/FreeKmusic/#$frag',
-        'http://itzemany.github.io/FreeKmusic/#$frag',
         'https://itzemany.github.io:8080/FreeKmusic/#$frag',
         'https://user@itzemany.github.io/FreeKmusic/#$frag',
         'https://itzemany.github.io/FreeKmusicOther/#$frag',
@@ -143,7 +161,13 @@ void main() {
       );
       final text = buildShareText(SharedKind.playlist, 'Mix https://youtu.be/dQw4w9WgXcQ', [t]);
       final r = routeSharedText(text) as SharedCollection;
-      expect(r.fragment.rows, [const SharedRow.id('abcdefgh0_1')]);
+      expect(r.fragment.rows, [const SharedRow.id('abcdefgh0_1', artist: 'Band', title: 'Song', seconds: 1)]);
+    });
+
+    test('a text with only a music.youtube.com/watch link is a link; a hostile host is a search', () {
+      expect(routeSharedText('https://music.youtube.com/watch?v=dQw4w9WgXcQ'), isA<SharedLink>());
+      expect(routeSharedText('Ascolta https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=x'), isA<SharedLink>());
+      expect(routeSharedText('https://music.youtube.com.evil.net/watch?v=dQw4w9WgXcQ'), isNot(isA<SharedLink>()));
     });
   });
 }

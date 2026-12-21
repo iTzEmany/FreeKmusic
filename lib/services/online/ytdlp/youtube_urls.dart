@@ -42,8 +42,15 @@ Uri? _parse(String input) {
   }
   final music = u.host == 'music.youtube.com';
   if (!_hosts.contains(u.host) && !music) return null;
+  try {
+    u.queryParameters; // lazy: a bad %-escape (`v=%FF`) throws here, not later in a caller
+  } on FormatException {
+    return null;
+  }
   return u;
 }
+
+final _videoIdShape = RegExp(r'^[A-Za-z0-9_-]{11}$');
 
 final _albumPath = RegExp(r'^/browse/(MPREb_[\w-]+)/?$');
 
@@ -60,15 +67,19 @@ YoutubeLinkKind classifyYoutubeUrl(String input) {
   if (u == null) return YoutubeLinkKind.other;
   if (_listId(u) != null) return YoutubeLinkKind.playlist;
   if (ytmAlbumBrowseId(input) != null) return YoutubeLinkKind.album;
-  // music.youtube.com is only understood for its playlists and albums.
-  if (u.host == 'music.youtube.com') return YoutubeLinkKind.other;
+  // music.youtube.com: playlists and albums above, and /watch?v=<11-char id> (F-1526); the rest is not understood.
+  if (u.host == 'music.youtube.com') {
+    final s = _segments(u);
+    final v = u.queryParameters['v'];
+    return s.length == 1 && s.first == 'watch' && v != null && _videoIdShape.hasMatch(v) ? YoutubeLinkKind.video : YoutubeLinkKind.other;
+  }
   if (u.host == 'youtu.be') {
     return _segments(u).isEmpty ? YoutubeLinkKind.other : YoutubeLinkKind.video;
   }
   if (_channelBase(u) != null) return YoutubeLinkKind.channel;
   final s = _segments(u);
   if (u.queryParameters['v'] != null ||
-      (s.isNotEmpty && const {'shorts', 'live', 'embed'}.contains(s.first))) {
+      (s.length >= 2 && const {'shorts', 'live', 'embed'}.contains(s.first))) {
     return YoutubeLinkKind.video;
   }
   return YoutubeLinkKind.other;
