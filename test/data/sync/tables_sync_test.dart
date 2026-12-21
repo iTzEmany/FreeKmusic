@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/play_context_kind.dart';
+import 'package:codecore/core/online/credits.dart';
+import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/track_trim.dart';
@@ -366,6 +368,27 @@ void main() {
     }, hasLength(kTextsPerPage + 5));
   });
 
+  test('a page with room for one row still sends the credits-only rows', () async {
+    final big = _Device('/m', [for (var i = 0; i < kTextsPerPage - 1; i++) 't$i', 'c0', 'c1']);
+    addTearDown(big.db.close);
+    await big.seed();
+    for (var i = 0; i < kTextsPerPage - 1; i++) {
+      await big.lyrics('t$i', plain: 'w$i');
+    }
+    for (final n in ['c0', 'c1']) {
+      await CreditsRepository(big.db).saveCredits(await big.id(n), [
+        TrackCreditsCompanion.insert(trackId: 0, name: 'Ann', nameKey: 'ann', role: 'producer', source: 'deezer'),
+      ]);
+    }
+    final first = await big.sync.texts(0);
+    expect(first.texts, hasLength(kTextsPerPage));
+    expect(first.texts.last.ref.title, 'c0');
+    expect(first.next, isNotNull);
+    final second = await big.sync.texts(first.next!);
+    expect([for (final t in second.texts) t.ref.title], ['c1']);
+    expect(second.next, isNull);
+  });
+
   test('with the history off here no listen is kept by the plan, the rest stays', () async {
     final tables = await pc.sync.newTables(await phone.sent(), await pc.sync.resolver(), plays: false);
     expect(tables.plays, isEmpty);
@@ -432,5 +455,86 @@ void main() {
     expect(checkTrim(9000000000000000000, null, 0), TrimError.pastEnd);
     expect(checkTrim(1000, kMaxTrimMs, 0), isNull);
     expect(checkTrim(1000, kMaxTrimMs + 1, 0), TrimError.pastEnd);
+  });
+
+  test('credits and details travel in the same round: they fill a track without any, never replace the ones here', () async {
+    TrackCreditsCompanion c(String n) =>
+        TrackCreditsCompanion.insert(trackId: 0, name: n, nameKey: n.toLowerCase(), role: 'producer', source: 'deezer');
+    await CreditsRepository(phone.db).saveCredits(await phone.id('a'), [c('Ann')]);
+    await CreditsRepository(phone.db).saveCredits(await phone.id('b'), [c('Phone')]);
+    await CreditsRepository(pc.db).saveCredits(await pc.id('b'), [c('Mine')]);
+    await CreditsRepository(phone.db).saveIfNone(await phone.id('c'), const [], const TrackDetails(label: 'L'));
+    final plan = await pc.planFrom(phone);
+    expect([for (final e in plan.collections.tables.texts) e.ref.title], ['a'], reason: 'b has credits here, c is not here');
+    await pc.apply(plan);
+    final here = CreditsRepository(pc.db);
+    expect([for (final x in (await here.portableOf(await pc.id('a'))).credits) x.name], ['Ann']);
+    expect([for (final x in (await here.portableOf(await pc.id('b'))).credits) x.name], ['Mine']);
+    expect((await pc.planFrom(phone)).collections.tables.texts, isEmpty, reason: 'a second round adds nothing');
+  });
+
+  TrackCreditsCompanion cr(String n) =>
+      TrackCreditsCompanion.insert(trackId: 0, name: n, nameKey: n.toLowerCase(), role: 'producer', source: 'deezer');
+
+  test('details travel too: they fill a track without any and never replace the ones here', () async {
+    await CreditsRepository(phone.db).saveIfNone(await phone.id('a'), const [], const TrackDetails(label: 'Phone a'));
+    await CreditsRepository(phone.db).saveIfNone(await phone.id('b'), const [], const TrackDetails(label: 'Phone b'));
+    await CreditsRepository(pc.db).saveIfNone(await pc.id('b'), const [], const TrackDetails(label: 'Mine'));
+    final plan = await pc.planFrom(phone);
+    expect([for (final e in plan.collections.tables.texts) (e.ref.title, e.details?.label)], [('a', 'Phone a')]);
+    await pc.apply(plan);
+    final here = CreditsRepository(pc.db);
+    expect((await here.portableOf(await pc.id('a'))).details?.label, 'Phone a');
+    expect((await here.portableOf(await pc.id('b'))).details?.label, 'Mine');
+  });
+
+  test('an entry kept for its credits carries nothing already filled here', () async {
+    await phone.lyrics('b', plain: 'Phone b', curiosities: 'Phone curious');
+    await CreditsRepository(phone.db).saveCredits(await phone.id('b'), [cr('Phone')]);
+    final e = (await pc.planFrom(phone)).collections.tables.texts.singleWhere((e) => e.ref.title == 'b');
+    expect((e.plain, e.curiosities, e.credits.length), (null, 'Phone curious', 1), reason: 'PC b already has its lyrics');
+    await CreditsRepository(pc.db).saveCredits(await pc.id('b'), [cr('Mine')]);
+    await phone.lyrics('b', plain: 'Phone b');
+    final again = (await pc.planFrom(phone)).collections.tables.texts.where((e) => e.ref.title == 'b');
+    expect(again, isEmpty);
+  });
+
+  Future<int> streamRow(_Device d, String key, {bool saved = true}) => d.db.into(d.db.tracks).insert(
+    TracksCompanion.insert(
+      path: 'stream:youtube:$key', title: key, albumKey: 'stream|x', format: 'mp3', sizeBytes: 1, mtimeMs: 1,
+      addedAt: 1, kind: const Value(2), saved: Value(saved),
+    ),
+  );
+
+  Future<SyncPlan> planWithStreams(_Device from, _Device to) async => to.sync.plan(
+    await from.sync.export(),
+    SyncSide(streams: await from.sync.streams(), tables: await from.sent()),
+    resolver: await to.sync.resolver(),
+    settings: const {},
+    mine: true,
+    history: true,
+  );
+
+  test('a stream saved by this same sync brings its credits in the same round; one not saved by it is left out', () async {
+    final saved = await streamRow(phone, 'abcdefghijk');
+    await CreditsRepository(phone.db).saveCredits(saved, [cr('Ann')]);
+    // Unsaved on the phone: it is not sent, so it can never come in.
+    await CreditsRepository(phone.db).saveCredits(await streamRow(phone, 'bcdefghijkl', saved: false), [cr('Bob')]);
+    final plan = await planWithStreams(phone, pc);
+    expect([for (final e in plan.collections.tables.texts) ?e.ref.streamKey], ['youtube:abcdefghijk']);
+    await pc.sync.apply(plan, applyCollections: true);
+    final rows = await (pc.db.select(pc.db.tracks)..where((t) => t.kind.equals(2))).get();
+    expect([for (final r in rows) r.path], ['stream:youtube:abcdefghijk']);
+    expect((await CreditsRepository(pc.db).portableOf(rows.single.id)).credits.single.name, 'Ann');
+  });
+
+  test('apply never makes a streamed row for a text: an entry whose row is not here is skipped', () async {
+    const entry = TextEntry(
+      ref: TrackRef(title: 'x', streamKey: 'youtube:abcdefghijk'),
+      plain: 'words',
+      credits: [],
+    );
+    await pc.sync.apply(const SyncPlan([], CollectionPlan(tables: TablesBundle(texts: [entry]))), applyCollections: true);
+    expect(await (pc.db.select(pc.db.tracks)..where((t) => t.kind.equals(2))).get(), isEmpty);
   });
 }

@@ -225,7 +225,8 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
         if (u.coverSource > 0) {
           upd = upd.copyWith(coverSource: Value(u.coverSource), coverKey: Value(ck), hasCover: const Value(true));
         } else if (t.coverKey == null && !t.hasCover) {
-          upd = upd.copyWith(coverKey: Value(ck), hasCover: const Value(true));
+          // A stream's automatic key may be a thumbnail: only the backup's own word makes it real (old backups: no).
+          upd = upd.copyWith(coverKey: Value(ck), hasCover: Value(t.kind != kStreamKind || u.hasCover));
         }
       }
       await (db.update(db.tracks)..where((r) => r.id.equals(id))).write(upd);

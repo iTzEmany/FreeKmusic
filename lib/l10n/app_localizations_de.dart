@@ -10540,4 +10540,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sharedFileEmpty => 'Die Datei enthält keine Titel';
+
+  @override
+  String get translateSaved => 'Gespeicherte Übersetzung';
+
+  @override
+  String get translateAgain => 'Erneut übersetzen';
 }

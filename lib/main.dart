@@ -46,6 +46,7 @@ import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
 import 'providers/jam_providers.dart' show jamProvider;
 import 'providers/jam_ui_models.dart' show JamRole;
+import 'providers/online_providers.dart' show coverFetcherProvider;
 import 'providers/startup_providers.dart' show startupSettledProvider;
 import 'providers/youtube_providers.dart'
     show createYtDlpService, downloadIndexProvider, ytDlpServiceProvider;
@@ -89,6 +90,7 @@ import 'services/daylist/daylist_store.dart' show DaylistStore, daylistFileName;
 import 'services/covers/cover_store.dart';
 import 'services/covers/cover_thumbnails.dart';
 import 'services/lyrics/romanization_cache.dart' show romanizationCacheFileName;
+import 'services/lyrics/translation_cache.dart' show translationCacheFileName;
 import 'services/perf/perf_probe.dart';
 import 'ui/screens/database_error_app.dart';
 import 'data/repositories/stream_row_repository.dart';
@@ -169,6 +171,9 @@ Future<void> main(List<String> args) async {
       daylistFile: File(p.join(await appSupportDir(), daylistFileName)),
       romanizationCacheFile: File(
         p.join(await appSupportDir(), romanizationCacheFileName),
+      ),
+      translationCacheFile: File(
+        p.join(await appSupportDir(), translationCacheFileName),
       ),
     ));
   await applyDeviceStartupRules(prefs, Directory(await appSupportDir()));
@@ -434,6 +439,8 @@ Future<void> main(List<String> args) async {
   mpris?.setShuffle = container.read(playerControllerProvider).setShuffleFromSystem;
   // A saved stream the video of which vanished from YouTube gets its replacement (R-242).
   handler.onStreamGone = (t) => unawaited(container.read(vanishedTracksProvider).handle(t));
+  // Plugs the cover download into the saved streams, before the first save (F-1538).
+  container.read(coverFetcherProvider);
   // The karaoke video holds the audio's start, so it is plugged in from the beginning (D-647).
   if (kEnableYoutube) container.read(karaokeVideoProvider);
   await pruneOrphanOfflineMarks(container); // the database is open here; never throws

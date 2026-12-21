@@ -6709,5 +6709,7 @@
   },
   "sharedFileOpen": "Apri",
   "sharedFileUnreadable": "Non riesco a leggere questo file",
-  "sharedFileEmpty": "Il file non contiene brani"
+  "sharedFileEmpty": "Il file non contiene brani",
+  "translateSaved": "Traduzione salvata",
+  "translateAgain": "Traduci di nuovo"
 }

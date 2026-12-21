@@ -107,7 +107,7 @@ class StreamPromoter {
     var handPicked = false;
     await _step(key, 'row', () async {
       final shadow = await streamRows.streamRow(key);
-      oldCover = shadow?.coverKey;
+      oldCover = shadow != null && shadow.hasCover ? shadow.coverKey : null; // a thumbnail is no cover of a file
       handPicked = (shadow?.coverSource ?? 0) > 0;
       final existing = await tracks.byPath(dest);
       if (existing != null) {

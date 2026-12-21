@@ -1,3 +1,10 @@
+import 'dart:io';
+
+import 'package:codecore/providers/translation_cache_providers.dart';
+import 'package:codecore/services/lyrics/translation_cache.dart';
+import 'package:path/path.dart' as p;
+
+import '../support/temp_dir.dart';
 import 'package:codecore/providers/translation_providers.dart';
 import 'package:codecore/services/lyrics/lyrics_translator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +39,11 @@ class _Translator implements LyricsTranslator {
 }
 
 ProviderContainer _container(_Translator t) {
-  final c = ProviderContainer(overrides: [lyricsTranslatorProvider.overrideWithValue(t)]);
+  final file = File(p.join(tempDir('trmodels_').path, 'translation_cache.json'));
+  final c = ProviderContainer(overrides: [
+    lyricsTranslatorProvider.overrideWithValue(t),
+    translationCacheProvider.overrideWithValue(TranslationCache(file: () async => file)),
+  ]);
   addTearDown(c.dispose);
   return c;
 }

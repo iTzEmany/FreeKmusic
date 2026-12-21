@@ -1,7 +1,9 @@
 import 'dart:convert' show jsonEncode;
 
 import '../backup/backup_db_reader.dart' show BackupDbData;
+import '../../core/online/credits.dart';
 import '../backup/user_data.dart';
+import 'track_meta.dart' show kMaxMetaCredits;
 import '../repositories/stream_key.dart' show isStreamKey;
 
 /// Longest lyrics, synced lyrics or curiosities text read from another device; a longer one is dropped.
@@ -9,6 +11,10 @@ const kMaxTextLength = 100000;
 
 /// Texts sent in one answer of `POST /sync/texts`; the caller asks again after the last track id.
 const kTextsPerPage = 200;
+
+/// Cursor of the rows that have only credits or details in `POST /sync/texts`: far above any row id, so the cursor
+/// still only grows (a 1.9.0 client stops when `next` does not).
+const kCreditsOnlyBase = 1 << 40;
 
 /// Longest list of tags of one track read from another device.
 const kMaxTagsPerTrack = 100;
@@ -52,37 +58,49 @@ String? _name(Object? v) =>
     ? v.trim()
     : null;
 
-/// Lyrics, synced lyrics and curiosities of a track of the library (no streamed track: its row is not made by a sync).
+/// Lyrics, curiosities, credits and Deezer details of a library track or of a saved streamed one (a row that is only
+/// hearted does not travel). `credits` and `details` are optional keys: a 1.9.0 device ignores them and drops an
+/// entry that has only those.
 class TextEntry {
   const TextEntry({
     required this.ref,
     this.plain,
     this.synced,
     this.curiosities,
+    this.credits = const [],
+    this.details,
   });
 
   final TrackRef ref;
   final String? plain, synced, curiosities;
+  final List<TrackCredit> credits;
+  final TrackDetails? details;
 
   Map<String, Object?> toJson() => {
     'ref': ref.toJson(),
     if (plain != null) 'plain': plain,
     if (synced != null) 'synced': synced,
     if (curiosities != null) 'curiosities': curiosities,
+    if (credits.isNotEmpty) 'credits': [for (final c in credits.take(kMaxMetaCredits)) c.toJson()],
+    if (details != null) 'details': details!.toJson(),
   };
 
-  /// Null for a malformed entry, a streamed track, or one without any text.
+  /// Null for a malformed entry, a streamed track not of the form of a stream key, or one with no text, credit or detail.
   static TextEntry? tryParse(Object? j) {
     if (j is! Map) return null;
-    final ref = _ref(j['ref'], stream: false);
+    final ref = _ref(j['ref'], stream: true);
     if (ref == null) return null;
+    final d = j['details'];
+    final details = d is Map ? TrackDetails.fromJson(d) : null;
     final e = TextEntry(
       ref: ref,
       plain: _text(j['plain']),
       synced: _text(j['synced']),
       curiosities: _text(j['curiosities']),
+      credits: parseCreditList(j['credits'], max: kMaxMetaCredits),
+      details: details != null && details.toJson().values.any((v) => v != null) ? details : null,
     );
-    return e.plain == null && e.synced == null && e.curiosities == null
+    return e.plain == null && e.synced == null && e.curiosities == null && e.credits.isEmpty && e.details == null
         ? null
         : e;
   }

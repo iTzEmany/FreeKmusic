@@ -119,6 +119,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - `albumKey` = `normalize(albumArtist ?? artist) + '|' + normalize(album)`; se l'album è vuoto o sconosciuto, `'unknown|' + normalize(dir)`.
 - `coverKey` = SHA-1 di `albumKey`. Le copertine stanno in `<appSupportDir>/covers`. `CoverStore.saveFromBytes` salva sotto `sha1(key)`, quindi una copertina manuale non ha un prefisso `manual:` nel DB.
 - `cover_source`: 0 automatica, 1 album a mano, 2 brano a mano.
+- **Brani in streaming salvati (fase 246, D-1160)**: `saveStream`/`ingestStream` scaricano la miniatura (`CoverFetcher`, fuori dalla transazione) e la salvano sotto la chiave `thumb|<albumKey>` con `hasCover` falso: la chiave vera dell'album resta libera per la copertina grande dell'arricchimento. Il backup porta `hasCover` (scritto solo se vero; i vecchi backup lo leggono falso, la copertina può essere ricercata dall'arricchimento). `translation_cache.json` (traduzioni salvate) sta in cartella dati, fuori dal backup (D-1159).
 - Immagine dell'artista scelta a mano: `CoverOps.setArtistCover`, riga di `artist_infos` con chiave `image:<artistKey>` (esclusa da biografie e Memoria); nel backup come `artistImages` di `user_data.json` (D-566).
 - Ogni scrittura che cambia `album_key` passa da `settleMovedCover`.
 

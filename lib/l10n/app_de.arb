@@ -5654,5 +5654,7 @@
   },
   "sharedFileOpen": "Öffnen",
   "sharedFileUnreadable": "Diese Datei kann nicht gelesen werden",
-  "sharedFileEmpty": "Die Datei enthält keine Titel"
+  "sharedFileEmpty": "Die Datei enthält keine Titel",
+  "translateSaved": "Gespeicherte Übersetzung",
+  "translateAgain": "Erneut übersetzen"
 }

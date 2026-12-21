@@ -272,6 +272,15 @@ void main() {
     expect(covers.fileFor(CoverStore.coverKeyFor('artist|album')), isNull);
   });
 
+  test('a thumbnail of the shadow row is not the cover of the promoted file (no album file, no key on the row)', () async {
+    final thumb = (await covers.saveFromBytes('thumb|stream|$_key', [9, 9], 'image/jpeg'))!;
+    await (db.update(db.tracks)..where((t) => t.id.equals(shadowId))).write(TracksCompanion(coverKey: Value(thumb)));
+    await promoter.promote(_r);
+    final row = (await tracks.getById(shadowId))!;
+    expect([row.coverKey, row.hasCover], [null, false]);
+    expect(covers.fileFor(CoverStore.coverKeyFor('artist|album')), isNull);
+  });
+
   test('promote with no file in the cache does nothing', () async {
     await File((await cache.fileFor(_key))!.path).delete();
     cache = StreamCache(cache.dir, freeSpace: () async => null);

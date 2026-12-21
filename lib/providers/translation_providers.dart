@@ -4,6 +4,7 @@ import '../core/app_log.dart';
 import '../core/platform.dart';
 import '../services/lyrics/lyrics_translator.dart';
 import '../services/lyrics/lyrics_translator_mlkit.dart';
+import 'translation_cache_providers.dart';
 
 /// The on-device translator, or null where there is none (everything but
 /// Android): the UI hides every translation entry then.
@@ -33,6 +34,9 @@ class LyricsTranslationNotifier extends Notifier<LyricsTranslation?> {
   @override
   LyricsTranslation? build() => null;
 
+  /// The save in progress; [showSaved] waits for it so it reads what was just made.
+  Future<void> _saving = Future.value();
+
   /// Translates [lines] and shows the result for [trackId]. Returns false on
   /// failure (logged), leaving any previous translation in place.
   Future<bool> translate({
@@ -44,6 +48,7 @@ class LyricsTranslationNotifier extends Notifier<LyricsTranslation?> {
   }) async {
     final translator = ref.read(lyricsTranslatorProvider);
     if (translator == null) return false;
+    final cache = ref.read(translationCacheProvider);
     try {
       final out = await translateKeepingLayout(
         translator,
@@ -51,14 +56,46 @@ class LyricsTranslationNotifier extends Notifier<LyricsTranslation?> {
         from: from,
         to: to,
       );
-      state = LyricsTranslation(trackId: trackId, synced: synced, lines: out);
-      // A translation can have fetched a model: the settings list re-reads.
-      ref.invalidate(translationModelsProvider);
+      // Saved under the track it was asked for, whichever one is shown now. Not
+      // awaited: saving never delays or fails the result (it logs its own errors).
+      _saving = cache
+          .put(trackId, to, lines, synced: synced, lines: out)
+          .catchError((Object e, StackTrace st) => AppLog.w('translation not saved', e, st));
+      if (ref.mounted) {
+        state = LyricsTranslation(trackId: trackId, synced: synced, lines: out);
+        // A translation can have fetched a model: the settings list re-reads.
+        ref.invalidate(translationModelsProvider);
+      }
       return true;
     } on Object catch (e, st) {
       AppLog.e('lyrics translation failed', e, st);
       return false;
     }
+  }
+
+  /// Shows the saved translation of [trackId] into [to] when there is one made
+  /// from exactly [lines] (same [synced] form). False when there is none, or
+  /// when [stillWanted] says no by the time it is read (nothing changes).
+  Future<bool> showSaved({
+    required int trackId,
+    required List<String> lines,
+    required bool synced,
+    required String to,
+    bool Function()? stillWanted,
+  }) async {
+    if (ref.read(lyricsTranslatorProvider) == null) return false;
+    await _saving;
+    if (!ref.mounted) return false;
+    final saved = await ref
+        .read(translationCacheProvider)
+        .get(trackId, to, lines, synced: synced);
+    if (saved == null || !ref.mounted || stillWanted?.call() == false) return false;
+    state = LyricsTranslation(
+      trackId: trackId,
+      synced: saved.synced,
+      lines: saved.lines,
+    );
+    return true;
   }
 
   void clear() => state = null;

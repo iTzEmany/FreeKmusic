@@ -5654,5 +5654,7 @@
   },
   "sharedFileOpen": "Abrir",
   "sharedFileUnreadable": "No se puede leer este archivo",
-  "sharedFileEmpty": "El archivo no tiene canciones"
+  "sharedFileEmpty": "El archivo no tiene canciones",
+  "translateSaved": "Traducción guardada",
+  "translateAgain": "Traducir de nuevo"
 }

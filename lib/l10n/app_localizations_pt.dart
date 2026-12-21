@@ -10657,4 +10657,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sharedFileEmpty => 'O ficheiro não tem faixas';
+
+  @override
+  String get translateSaved => 'Tradução guardada';
+
+  @override
+  String get translateAgain => 'Traduzir de novo';
 }

@@ -95,6 +95,7 @@ class TrackUserData {
     this.details,
     this.genres = const [],
     this.coverSource = 0,
+    this.hasCover = false,
     this.coverKey,
     this.excludeFromStats = false,
     this.excludeFromStatsAt,
@@ -133,6 +134,7 @@ class TrackUserData {
 
   /// Cover source (0 automatic, 1 album, 2 by hand) and its file key in the covers folder (absent = automatic).
   final int coverSource;
+  final bool hasCover; // [coverKey] is a real cover, not a stream thumbnail; absent in old backups
   final String? coverKey;
 
   /// Out of the statistics (v30; absent in older backups = false), and when it last changed (epoch ms, also on re-admit).
@@ -161,6 +163,7 @@ class TrackUserData {
         'details': details?.toJson(),
         'genres': genres.isEmpty ? null : genres,
         'coverSource': coverSource == 0 ? null : coverSource,
+        'hasCover': hasCover ? true : null,
         'coverKey': coverKey,
         'excludeFromStats': excludeFromStats ? true : null,
         'excludeFromStatsAt': excludeFromStatsAt,
@@ -187,6 +190,7 @@ class TrackUserData {
         genres: [for (final g in (j['genres'] as List? ?? const [])) if (g is String && g.trim().isNotEmpty) g],
         coverSource: switch (j['coverSource']) { final num n when n == 1 || n == 2 => n.toInt(), _ => 0 },
         coverKey: j['coverKey'] is String ? j['coverKey'] as String : null,
+        hasCover: j['hasCover'] == true,
         excludeFromStats: j['excludeFromStats'] == true,
         excludeFromStatsAt: sanePastDate(j['excludeFromStatsAt']),
         trim: TrackTrimData.tryParse(j['trim']),

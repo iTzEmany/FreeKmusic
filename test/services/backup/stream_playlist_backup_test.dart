@@ -12,6 +12,8 @@ import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:codecore/data/backup/user_data.dart';
+import 'package:codecore/services/covers/cover_store.dart';
+import 'package:codecore/services/online/catalog/cover_fetcher.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -194,6 +196,31 @@ void main() {
       for (final bad in ['a/b', 'x y', '', 'a' * 65]) {
         expect(TrackUserData.fromJson(j(bad)).albumBrowseId, isNull, reason: bad);
       }
+    });
+
+    test('a stream thumbnail key in a backup stays a thumbnail (hasCover false); the real cover key is real', () async {
+      final covers = Directory(p.join(dir.path, 'covers'))..createSync();
+      final thumb = CoverFetcher.thumbKeyOf('stream|art|alb');
+      final real = CoverStore.coverKeyFor('stream|art|alb');
+      for (final k in [thumb, real]) {
+        File(p.join(covers.path, '$k.jpg')).writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0, 0, 1, 2, 3]);
+      }
+      UserData one(String id, String key, {bool real = false}) => UserData.fromJson({
+            'format': 1,
+            'createdAt': 1,
+            'tracks': [
+              {'ref': {'streamKey': 'youtube:$id', 'title': 'T', 'artist': 'Art', 'album': 'Alb'}, 'saved': true, 'coverKey': key, 'coverSource': 0, if (real) 'hasCover': true},
+            ],
+          });
+      final here = AppDatabase(NativeDatabase.memory());
+      addTearDown(here.close);
+      final resolver = await PlaylistSyncRepository(here).resolver();
+      await mergeUserData(here, one('eeeeeeeeee1', thumb), resolver, coversDir: covers);
+      await mergeUserData(here, one('eeeeeeeeee2', real, real: true), resolver, coversDir: covers);
+      final a = (await StreamRowRepository(here).streamRow('youtube:eeeeeeeeee1'))!;
+      final b = (await StreamRowRepository(here).streamRow('youtube:eeeeeeeeee2'))!;
+      expect((a.coverKey, a.hasCover), (thumb, false));
+      expect((b.coverKey, b.hasCover), (real, true));
     });
 
     test('restore on an empty DB keeps saved rows with favourite, plays and playlist; unsaved ones stay out', () async {
