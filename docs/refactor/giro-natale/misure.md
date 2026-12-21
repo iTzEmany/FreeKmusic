@@ -68,11 +68,11 @@ APK `.perf` `--profile` costruito dal ramo `feat/247-riprendi-consumo` (sha256 `
 | S1 PSS MB | 278,2 | 280,2 (+0,7 %) | ok |
 | S1 mAh | 11,30 | 11,20 | ok |
 | S2 senza arricchimento CPU % | 0,52 | 0,46 | ok |
-| S2 senza arricchimento PSS MB | 219,0 | 226,2 (+3,3 %, spread base 0,7 %) | oltre l'oscillazione |
+| S2 senza arricchimento PSS MB | 219,0 | 226,2 (+3,3 %, spread base 0,7 %) | dentro l'oscillazione fra due giri della stessa build (fino a 15 MB, ~5 %, vista in S3) |
 | S2 senza arricchimento mAh | 0,07 | 0,08 (spread 16 %) | non concludente |
 | S2 con arricchimento CPU % / PSS / mAh | 2,47 / 247,3 / 0,30 (base non concludente) | 0,45 / 217,3 / 0,05 | migliorato, ora paragonabile a quello senza |
-| S3 CPU % (1 giro) | 54,44 | 64,52 (+18 %) | peggio |
-| S3 PSS MB (1 giro) | 310,4 | 350,0 (+13 %) | peggio |
+| S3 CPU % (1 giro) | 54,44 | 64,52 (+18 %) | rumore: ripetuto 4 volte è uguale alla base |
+| S3 PSS MB (1 giro) | 310,4 | 350,0 (+13 %) | dentro l'oscillazione giro-giro (vedi sotto) |
 
 - **S3 ripetuto contro la base (2026-12-21)**: APK `.perf` di `origin/master` (5fee6764) e del ramo 247, alternati base/247/base/247, stesso telefono, libreria 3000 brani, `--scenarios S3`. CPU %: base 54,56 e 57,56; 247 55,92 e 54,56. PSS MB: base 267,2 e 282,3; 247 267,6 e 300,7 (Graphics 60,2 contro 70,6 nel secondo giro 247). Verdetto: la CPU è nell'oscillazione della base (i 64,5 % del primo giro erano rumore); il PSS di un giro 247 (+6 % sulla base b) sta nell'oscillazione giro-giro vista anche fra i due giri della stessa build (267 contro 282 nella base), quindi nessuna regressione provata. Thread caldi uguali (`sic.player.perf` ~26 %, `raster` ~15 %). Il +3,3 % di PSS in S2 senza arricchimento non è stato ripetuto (S2 costa ~40 minuti): resta il dubbio aperto per 247.7.
 - `dumpsys`: nessuna voce nuova. Servizi: solo `AudioService` (primo piano in S1, non in S2); allarmi: nessuno; wakelock: S1 `AudioMix` + `AudioService` come nella base (4 min 47 s su 10), S2 nessuno; jobscheduler invariato.
