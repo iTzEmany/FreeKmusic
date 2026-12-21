@@ -68,7 +68,6 @@ Provare «Riprendi» a mano su un album e su una playlist (l'anello cresce); cop
 ## Note di deviazione
 - Un'app vecchia (senza `iv`) fa scadere in 7 s un dispositivo nuovo in background: l'elenco di Condividi/Jam può sfarfallare finché non sono aggiornati tutti (D-1166).
 - Il controllo orario delle uscite non è fermato in background: fuori dall'ambito.
-- I test delle scadenze del karaoke usano timer reali brevi su file veri (se il ricontrollo li mantiene).
 - L'anello vivo parte dalla base `(indice+1)/lunghezza` (D-1163).
 - Decisioni: D-1161..D-1166.
 - Dalla misura di 243.7: in pausa a schermo spento l'arricchimento continua a riprovare servizi che scadono e porta la CPU da 0,5 % a 1,2–3,8 %. L'utente ha chiesto di fermarlo in quei casi: task 247.9.
