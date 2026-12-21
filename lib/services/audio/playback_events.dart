@@ -136,7 +136,8 @@ class PlaybackEvents {
     final wasPlaying = ps.backend == BackendState.playing;
     final wasLive = wasPlaying || ps.backend == BackendState.loading;
     ps.backend = s;
-    if (s != BackendState.paused && s != BackendState.loading && s != BackendState.ready) ls.playPending = false;
+    // A `paused` outside a load is the backend giving up (focus, call, unplug), not the load's stale one.
+    if ((s != BackendState.paused && s != BackendState.loading && s != BackendState.ready) || (s == BackendState.paused && !ls.loadBusy)) ls.playPending = false;
     if (ls.waitingStream) {
       if (s != BackendState.completed) publish(AudioProcessingState.loading);
       return;

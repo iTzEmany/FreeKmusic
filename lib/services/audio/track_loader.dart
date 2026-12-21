@@ -353,7 +353,7 @@ class TrackLoader {
     }
     // A backend that was playing keeps playing a newly loaded file.
     if (plan.playNow && !ls.loadPaused) {
-      ls.playPending = true;
+      ls.playPending = state() != BackendState.playing; // already playing: no event will clear it
       await backend.play();
     } else {
       ls.playPending = false;

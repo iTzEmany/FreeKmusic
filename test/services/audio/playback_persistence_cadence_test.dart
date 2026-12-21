@@ -150,4 +150,37 @@ void main() {
     expect(s.queueIds, [1, 2, 3]);
     expect((s.index, s.positionMs, s.volume, s.shuffle, s.repeat, s.userAhead), (1, 4000, 0.5, false, PlayRepeat.off, 0));
   });
+
+  test('dispose with nothing pending writes nothing', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      await Future<void>.delayed(const Duration(seconds: 1)); // fixed wait: fake time
+    });
+    expect(w, isEmpty);
+  });
+
+  test('hold keeps the disk as it was, a timer armed before it is cancelled', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      b.posC.add(const Duration(seconds: 3)); // slow timer armed
+      await Future<void>.delayed(const Duration(seconds: 1)); // fixed wait: fake time
+      await p.hold(const Duration(seconds: 1)); // writes once, cancels the timer, then holds
+      final n = ws.length;
+      p.release(const Duration(seconds: 1));
+      await Future<void>.delayed(const Duration(seconds: 20)); // fixed wait: fake time
+      expect(ws.length, n); // no stale timer fired after the release
+    });
+    expect(w, hasLength(1));
+  });
+
+  test('after hold and release the position is saved again', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      await p.hold(Duration.zero);
+      final n = ws.length;
+      p.release(Duration.zero);
+      b.posC.add(const Duration(seconds: 8));
+      await Future<void>.delayed(const Duration(seconds: 16)); // fixed wait: fake time
+      expect(ws.length, n + 1);
+      expect(ws.last.positionMs, 8000);
+    });
+    expect(w.last.positionMs, 8000);
+  });
 }

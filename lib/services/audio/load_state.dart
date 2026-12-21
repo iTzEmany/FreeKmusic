@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../core/audio/queue_id.dart';
 import '../../core/online/yt_types.dart';
 import '../../data/db/app_database.dart';
@@ -7,6 +9,14 @@ import 'online_entries.dart';
 /// What the loading of the current entry shares between the handler, the loader and
 /// the failure policy: the token that tells a stale load, the waiting flags and the stream session.
 class LoadState {
+  LoadState({Timer Function(Duration, void Function())? timer}) : _timer = timer ?? Timer.new;
+  final Timer Function(Duration, void Function()) _timer;
+  Timer? _pendingTimer;
+
+  /// Told when [playPending] outlived its bound (the backend never said `playing` nor `paused`).
+  void Function()? onPendingExpired;
+  static const pendingBound = Duration(seconds: 5);
+
   /// Bumped by each load (and by what ends a track): a late step of an older load sees it is stale.
   int token = 0;
 
@@ -21,7 +31,23 @@ class LoadState {
 
   /// `backend.play()` was called after a load and the backend has not said `playing` yet (247.10):
   /// the stale `paused` of the load must not publish `playing: false` in between.
-  bool playPending = false;
+  bool get playPending => _playPending;
+  set playPending(bool v) {
+    _playPending = v;
+    if (!v) {
+      _pendingTimer?.cancel();
+      _pendingTimer = null;
+    } else {
+      _pendingTimer ??= _timer(pendingBound, () {
+        _pendingTimer = null;
+        if (!_playPending) return;
+        _playPending = false;
+        onPendingExpired?.call();
+      });
+    }
+  }
+
+  bool _playPending = false;
 
   /// A newer seek or load makes the older seek's wait give way.
   int seekGen = 0;

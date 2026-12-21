@@ -138,6 +138,7 @@ class PlayControls {
     }
     if (ls.waitingStream) {
       ls.playWhenReady = true;
+      republish();
       return;
     }
     if (ps.current == null || ps.backend == BackendState.idle || ps.backend == BackendState.completed) {
@@ -162,12 +163,14 @@ class PlayControls {
     ls.playOnRestore = false;
     if (ls.loadBusy) ls.loadPaused = true;
     final jam = remote();
+    final wasPending = ls.playPending;
     if (jam == null) ls.playWhenReady = ls.playPending = false;
     // Nothing loaded: a pause must not publish a session out of nothing.
     if ((ls.waitingStream || ps.current == null) && jam == null) {
       if (ls.waitingStream) republish(); // the wanted-to-play state just ended (247.10)
       return Future.value();
     }
+    if (wasPending && jam == null) republish();
     return jam?.pause() ?? backend.pause();
   }
 
