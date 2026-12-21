@@ -31,11 +31,14 @@ import 'shared_playlist_rows.dart';
 /// [play] (`playMixedAndOpen`) and [shuffle] (the shuffle pill) come from the caller: importing them here would put
 /// this page in the import cycle of the player screens.
 class SharedPlaylistView extends ConsumerStatefulWidget {
-  const SharedPlaylistView(this.source, {required this.play, required this.shuffle, super.key});
+  const SharedPlaylistView(this.source, {required this.play, required this.shuffle, this.file, super.key});
 
   final SharedRef source;
   final Future<void> Function(BuildContext, WidgetRef, List<MixItem>, {required PlayContext playContext, int? index, Object? listKey}) play;
   final Widget Function(Object listKey) shuffle;
+
+  /// A received .m3u8 (245.5): the same page with «Importa» instead of «Salva».
+  final SharedFileInfo? file;
 
   @override
   ConsumerState<SharedPlaylistView> createState() => _SharedPlaylistViewState();
@@ -47,6 +50,7 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
   bool _playing = false, _saving = false, _saved = false;
 
   SharedRef get _src => widget.source;
+  SharedFileInfo? get _file => widget.file;
   String get _listKey => 'online-collection:shared:${_src.hashCode}';
   SharedLookupNotifier get _lookup => ref.read(sharedLookupProvider(_src).notifier);
 
@@ -130,18 +134,33 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
       if (lookup.offline) return showMsgOn(messenger, l.shareImportNetwork);
       // A row that could not be checked is not a missing one: a playlist saved now would pass for the whole list.
       if (lookup.failed.isNotEmpty) return showMsgOn(messenger, l.sharedCheckTitle);
-      final saved = await saveToLibrary(ref, f.title, lookup.matches, fallback: l.newPlaylist);
+      final saved = await saveToLibrary(ref, f.title, lookup.matches, fallback: l.newPlaylist, metas: _file?.metas);
       if (saved == null) return showMsgOn(messenger, l.extSaveNothing);
       final found = lookup.matches.whereType<TrackReady>().length;
-      showMsgOn(
-        messenger,
-        found == f.rows.length
-            ? l.extSavedAs(shortTitle(saved.name))
-            : l.extSavedPartial(shortTitle(saved.name), found, f.rows.length),
-      );
+      final file = _file;
+      if (file != null) {
+        final row = await playlistRowOf(ref, saved.id);
+        showMsgOn(
+          messenger,
+          found == f.rows.length ? l.sharedFileImportedAll(found) : l.sharedFileImportedPartial(found, f.rows.length),
+          persist: true,
+          action: row == null
+              ? null
+              : SnackBarAction(label: l.sharedFileOpen, onPressed: () {
+                  if (mounted) file.openPlaylist(context, ref, row);
+                }),
+        );
+      } else {
+        showMsgOn(
+          messenger,
+          found == f.rows.length
+              ? l.extSavedAs(shortTitle(saved.name))
+              : l.extSavedPartial(shortTitle(saved.name), found, f.rows.length),
+        );
+      }
       if (mounted) setState(() => _saved = true);
     } on Object catch (e, st) {
-      AppLog.w('shared page: playlist not saved', e, st);
+      AppLog.w(_file == null ? 'shared page: playlist not saved' : 'shared file: playlist not imported', e, st);
       showMsgOn(messenger, l.loadFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -191,12 +210,13 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
     final wide = sharedWide(context);
     final covers = [for (final m in lookup.matches) if (m is TrackReadyOnline && m.result.thumbnailUrl != null) m.result.thumbnailUrl!];
     return SharedPageScaffold(
-      title: l.sharedPlaylistBar,
+      title: _file == null ? l.sharedPlaylistBar : l.sharedFileBar,
       coverUrl: off || lite || covers.isEmpty ? null : covers.first,
       actions: [IconButton(tooltip: l.moreActions, onPressed: _openMenu, icon: const Icon(Icons.more_vert_rounded))],
       slivers: [
+        if (_file case final file?) SliverToBoxAdapter(child: SharedFileChip(name: file.fileName, from: file.from)),
         SliverToBoxAdapter(
-          child: SharedPlaylistHeader(fragment: f, matches: lookup.matches, linked: !off && !lite, actions: wide ? _buttons(l, lite, off) : null),
+          child: SharedPlaylistHeader(fragment: f, matches: lookup.matches, linked: !off && !lite, viaLink: _file == null, actions: wide ? _buttons(l, lite, off) : null),
         ),
         if (!wide) SliverToBoxAdapter(child: _buttons(l, lite, off)),
         SliverToBoxAdapter(child: _note(l, lookup, lite)),
@@ -227,6 +247,7 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
             },
             onTap: lite || off ? null : () => fireAndLog(_play(row: i), 'shared row play'),
             onFind: () => _searchByHand(f.rows[i]),
+            libraryTag: _file != null,
           ),
         ),
       ],
@@ -247,29 +268,27 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
       );
     } else {
       final why = off ? l.shareImportOffline : null;
-      row = SharedCtaRow(
-        children: [
-          SharedPill(
-            label: l.play,
-            icon: Icons.play_arrow_rounded,
-            filled: true,
-            whyOff: why,
-            onPressed: off ? null : () => fireAndLog(_play(), 'shared play'),
-          ),
-          // The same control as the other collection pages: it sets the mode of the next Play, it plays nothing itself.
-          if (off)
-            SharedPill(label: l.shuffle, icon: Icons.shuffle_rounded, iconOnly: true, whyOff: why, onPressed: null)
-          else
-            widget.shuffle(_listKey),
-          SharedPill(
-            label: _saved ? l.sharedSavedBtn : l.save,
-            icon: _saved ? Icons.check_rounded : Icons.bookmark_border_rounded,
-            pressed: _saved,
-            whyOff: why,
-            onPressed: off ? null : () => fireAndLog(_save(), 'shared save'),
-          ),
-        ],
+      final file = _file != null;
+      final play = SharedPill(
+        label: l.play,
+        icon: Icons.play_arrow_rounded,
+        filled: !file || _saved,
+        whyOff: why,
+        onPressed: off ? null : () => fireAndLog(_play(), 'shared play'),
       );
+      // The same control as the other collection pages: it sets the mode of the next Play, it plays nothing itself.
+      final shuffle = off
+          ? SharedPill(label: l.shuffle, icon: Icons.shuffle_rounded, iconOnly: true, whyOff: why, onPressed: null)
+          : widget.shuffle(_listKey);
+      final save = SharedPill(
+        label: _saved ? (file ? l.sharedImportedBtn : l.sharedSavedBtn) : (file ? l.sharedImport : l.save),
+        icon: _saved ? Icons.check_rounded : (file ? Icons.download_rounded : Icons.bookmark_border_rounded),
+        filled: file && !_saved,
+        pressed: _saved,
+        whyOff: why,
+        onPressed: off ? null : () => fireAndLog(_save(), 'shared save'),
+      );
+      row = SharedCtaRow(children: file && !_saved ? [save, play] : [play, shuffle, save]);
     }
     return Padding(padding: const EdgeInsets.only(top: CcDims.gap6), child: row);
   }
@@ -309,12 +328,30 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
         onAction: _retry,
       );
     }
+    final file = _file;
+    if (file != null && _saved) {
+      final found = lookup.matches.whereType<TrackReady>().length;
+      final missing = total - found;
+      final body = [
+        if (missing > 0) l.sharedImportedMissing(missing),
+        if (file.lyricsCount > 0) l.sharedFileNoteLyrics(file.lyricsCount),
+      ].join(' ');
+      return SharedNote(icon: Icons.info_outline_rounded, title: l.sharedImportedTitle(found, total), body: body.isEmpty ? null : body);
+    }
     if (lookup.notFound > 0) {
       return SharedNote(
         icon: Icons.info_outline_rounded,
         title: l.sharedNotFoundTitle(lookup.notFound),
         body: l.sharedNotFoundBody,
       );
+    }
+    if (file != null) {
+      final inLib = lookup.matches.whereType<TrackReadyLibrary>().length;
+      final body = [
+        if (inLib > 0) l.sharedFileNoteLibrary(inLib),
+        if (file.lyricsCount > 0) l.sharedFileNoteLyrics(file.lyricsCount),
+      ].join(' ');
+      return SharedNote(icon: Icons.info_outline_rounded, title: l.sharedFileNoteTitle(total), body: body.isEmpty ? null : body);
     }
     return const SizedBox.shrink();
   }

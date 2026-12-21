@@ -5581,5 +5581,81 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sharedFileBar": "Received file",
+  "sharedFileFrom": "File received from “{folder}”",
+  "@sharedFileFrom": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedImport": "Import",
+  "sharedImportedBtn": "Imported",
+  "sharedFileNoteTitle": "{count, plural, one{1 track.} other{{count} tracks.}}",
+  "@sharedFileNoteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLibrary": "{count, plural, one{1 is already in your library.} other{{count} are already in your library.}}",
+  "@sharedFileNoteLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLyrics": "The file also carries the lyrics of {count, plural, one{1 track} other{{count} tracks}}: they stay with the playlist.",
+  "@sharedFileNoteLyrics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedTitle": "{found} of {total} tracks ready.",
+  "@sharedImportedTitle": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedMissing": "{count, plural, one{One was not found: you can search for it below.} other{{count} were not found: you can search for them below.}}",
+  "@sharedImportedMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedAll": "Playlist imported: {count, plural, one{1 track} other{{count} tracks}}",
+  "@sharedFileImportedAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedPartial": "Playlist imported: {found} of {total} tracks",
+  "@sharedFileImportedPartial": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileOpen": "Open",
+  "sharedFileUnreadable": "This file cannot be read",
+  "sharedFileEmpty": "The file has no tracks"
 }

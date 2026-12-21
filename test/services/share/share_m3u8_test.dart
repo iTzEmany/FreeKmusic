@@ -8,6 +8,8 @@ import 'package:codecore/services/share/share_m3u8.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/temp_dir.dart';
+
 Track _t(int i, {String title = 'T', String? artist = 'A'}) => Track(
   hiddenByFolder: false, excludeFromStats: false, saved: false, coverSource: 0, id: i, path: 'stream:youtube:dQw4w9WgXc$i',
   title: title, artist: artist, albumKey: 'k', durationMs: 1000, format: 'mp3', sizeBytes: 1,
@@ -53,8 +55,7 @@ void main() {
 
   group('writeShareM3u8', () {
     late Directory root;
-    setUp(() => root = Directory.systemTemp.createTempSync('m3u8_'));
-    tearDown(() => root.deleteSync(recursive: true));
+    setUp(() => root = tempDir('m3u8_'));
 
     test('writes the whole file, no temp left', () async {
       final dir = Directory('${root.path}/s');

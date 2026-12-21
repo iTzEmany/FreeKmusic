@@ -5788,5 +5788,81 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sharedFileBar": "Ficheiro recebido",
+  "sharedFileFrom": "Ficheiro recebido de «{folder}»",
+  "@sharedFileFrom": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedImport": "Importar",
+  "sharedImportedBtn": "Importada",
+  "sharedFileNoteTitle": "{count, plural, one{{count} faixa.} other{{count} faixas.}}",
+  "@sharedFileNoteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLibrary": "{count, plural, one{{count} já está na tua biblioteca.} other{{count} já estão na tua biblioteca.}}",
+  "@sharedFileNoteLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileNoteLyrics": "O ficheiro traz também a letra de {count, plural, one{{count} faixa} other{{count} faixas}}: ficam com a playlist.",
+  "@sharedFileNoteLyrics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedTitle": "{found} de {total} faixas prontas.",
+  "@sharedImportedTitle": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImportedMissing": "{count, plural, one{Uma não foi encontrada: podes procurá-la abaixo.} other{{count} não foram encontradas: podes procurá-las abaixo.}}",
+  "@sharedImportedMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedAll": "Playlist importada: {count, plural, one{{count} faixa} other{{count} faixas}}",
+  "@sharedFileImportedAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileImportedPartial": "Playlist importada: {found} de {total} faixas",
+  "@sharedFileImportedPartial": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedFileOpen": "Abrir",
+  "sharedFileUnreadable": "Não é possível ler este ficheiro",
+  "sharedFileEmpty": "O ficheiro não tem faixas"
 }

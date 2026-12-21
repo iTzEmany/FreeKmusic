@@ -1,0 +1,114 @@
+import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/sync/track_meta.dart';
+import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/providers/issue_providers.dart' show linkOpenerProvider;
+import 'package:codecore/providers/shared_lookup_providers.dart';
+import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
+import 'package:codecore/providers/youtube_providers.dart' show youtubeServiceProvider;
+import 'package:codecore/services/share/shared_m3u8_reader.dart';
+import 'package:codecore/ui/screens/online/shared_file_screen.dart';
+import 'package:codecore/ui/screens/online/shared_page_parts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/app_harness.dart';
+import '../support/shared_page_fakes.dart';
+import '../support/wait_until.dart';
+
+const _file = SharedM3u8('Serate d’autunno', [
+  SharedM3u8Row(title: 'Sera sul molo', artist: 'Marea Alta', seconds: 221, videoId: 'abcdefghijk', meta: TrackMeta(year: 2020, genre: 'Pop', lyricsPlain: 'testo uno')),
+  SharedM3u8Row(title: 'Neon e pioggia', artist: 'Kenji', seconds: 242, videoId: 'lmnopqrstuv', meta: TrackMeta(lyricsPlain: 'testo due')),
+  SharedM3u8Row(title: 'Casa di vetro', artist: 'Ilaria', seconds: 198, videoId: 'wxyzabcdefg'),
+]);
+
+void main() {
+  late Harness h;
+  late SharedYt yt;
+  late FakeNet net;
+
+  Future<void> open(WidgetTester t, {double scale = 1, bool youtube = true, bool online = true, bool hold = false, double height = 900}) async {
+    t.view.physicalSize = Size(400, height);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    yt = SharedYt();
+    if (hold) yt.hold();
+    net = FakeNet(online);
+    await h.pump(
+      t,
+      const SharedFileScreen(_file, fileName: 'serate.m3u8', from: 'Download'),
+      textScale: scale,
+      colors: CcColors.notte,
+      extraOverrides: [
+        youtubeServiceProvider.overrideWithValue(yt),
+        playerControllerProvider.overrideWithValue(SharedCtrl()),
+        networkProbeProvider.overrideWithValue(net),
+        linkOpenerProvider.overrideWithValue(FakeOpener()),
+        sharedYoutubeProvider.overrideWithValue(youtube),
+      ],
+    );
+  }
+
+  Finder pill(String label) => find.widgetWithText(SharedPill, label);
+  Future<List<Track>> tracks(WidgetTester t) => t.runAsync(() => h.db.select(h.db.tracks).get()).then((v) => v!);
+
+  testWidgets('file page: chip, bar, Importa; one tap imports, lyrics land in the rows, message says the count', (t) async {
+    final sem = t.ensureSemantics();
+    await open(t, hold: true);
+    expect(find.text('File ricevuto'), findsOneWidget);
+    expect(find.text('serate.m3u8'), findsOneWidget);
+    expect(find.text('Sera sul molo'), findsOneWidget);
+    expect(find.text('Salva'), findsNothing);
+    expect(t.getSemantics(pill('Importa')), isSemantics(label: 'Importa', isButton: true, hasEnabledState: true, isEnabled: true));
+    yt.gone.add('wxyzabcdefg');
+    await t.tap(pill('Importa'));
+    await t.pump();
+    yt.release();
+    await pumpUntil(t, () => find.textContaining('Playlist importata').evaluate().isNotEmpty);
+    expect(find.text('Playlist importata: 2 brani su 3'), findsOneWidget);
+    expect(find.text('Apri'), findsOneWidget);
+    expect(find.text('Importata'), findsOneWidget);
+    expect(find.textContaining('2 brani su 3 pronti.', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Il file porta anche i testi di 2 brani: restano con la playlist.', findRichText: true), findsOneWidget);
+    expect(find.textContaining('File ricevuto da «Download»'), findsOneWidget);
+    final ts = await tracks(t);
+    expect({for (final x in ts) x.lyricsPlain}, containsAll(['testo uno', 'testo due']));
+    expect(ts.firstWhere((x) => x.lyricsPlain == 'testo uno').genre, 'Pop');
+    expect((await t.runAsync(() => h.db.select(h.db.playlists).get()))!.map((p) => p.name), ['Serate d’autunno']);
+    sem.dispose();
+    await h.dispose(t);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('ok at ${scale * 100}% text: no overflow, targets >= 48 dp', (t) async {
+      await open(t, scale: scale);
+      await pumpUntil(t, () => find.byKey(const ValueKey('shared-row-spinner')).evaluate().isEmpty);
+      expect(t.takeException(), isNull);
+      expectTargets48(t);
+      await h.dispose(t);
+    });
+  }
+
+  testWidgets('offline: list reads, Importa is off with the reason and imports nothing', (t) async {
+    await open(t, online: false);
+    await pumpUntil(t, () => find.textContaining('Sei offline.', findRichText: true).evaluate().isNotEmpty);
+    expect(find.text('Sera sul molo'), findsOneWidget);
+    expect(t.widget<SharedPill>(pill('Importa')).onPressed, isNull);
+    expect(t.widget<SharedPill>(pill('Importa')).whyOff, isNotNull);
+    await t.tap(pill('Importa'), warnIfMissed: false);
+    await t.pump();
+    expect(yt.asked, isEmpty);
+    expect(await tracks(t), isEmpty);
+    await h.dispose(t);
+  });
+
+  testWidgets('lite build: the list and «Copia link», no Importa', (t) async {
+    await open(t, youtube: false);
+    expect(find.text('Sera sul molo'), findsOneWidget);
+    expect(pill('Importa'), findsNothing);
+    expect(pill('Copia link'), findsOneWidget);
+    expect(yt.asked, isEmpty);
+    await h.dispose(t);
+  });
+}

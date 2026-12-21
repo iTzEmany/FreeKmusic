@@ -10452,4 +10452,92 @@ class AppLocalizationsDe extends AppLocalizations {
   String sharedRetryLabel(String title) {
     return '$title erneut versuchen';
   }
+
+  @override
+  String get sharedFileBar => 'Empfangene Datei';
+
+  @override
+  String sharedFileFrom(String folder) {
+    return 'Datei empfangen aus „$folder“';
+  }
+
+  @override
+  String get sharedImport => 'Importieren';
+
+  @override
+  String get sharedImportedBtn => 'Importiert';
+
+  @override
+  String sharedFileNoteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel.',
+      one: '1 Titel.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sind schon in deiner Mediathek.',
+      one: '1 ist schon in deiner Mediathek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titeln',
+      one: '1 Titel',
+    );
+    return 'Die Datei enthält auch die Texte von $_temp0: Sie bleiben bei der Playlist.';
+  }
+
+  @override
+  String sharedImportedTitle(int found, int total) {
+    return '$found von $total Titeln bereit.';
+  }
+
+  @override
+  String sharedImportedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wurden nicht gefunden: Du kannst unten danach suchen.',
+      one: 'Einer wurde nicht gefunden: Du kannst unten danach suchen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileImportedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel',
+      one: '1 Titel',
+    );
+    return 'Playlist importiert: $_temp0';
+  }
+
+  @override
+  String sharedFileImportedPartial(int found, int total) {
+    return 'Playlist importiert: $found von $total Titeln';
+  }
+
+  @override
+  String get sharedFileOpen => 'Öffnen';
+
+  @override
+  String get sharedFileUnreadable => 'Diese Datei kann nicht gelesen werden';
+
+  @override
+  String get sharedFileEmpty => 'Die Datei enthält keine Titel';
 }

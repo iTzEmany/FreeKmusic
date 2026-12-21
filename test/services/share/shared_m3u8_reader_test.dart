@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/services/share/shared_m3u8_reader.dart';
 
+import '../../support/temp_dir.dart';
+
 String _b64(Object o) => base64Url.encode(utf8.encode(jsonEncode(o)));
 
 void main() {
@@ -77,8 +79,7 @@ void main() {
 
   group('file entry', () {
     late Directory dir;
-    setUp(() => dir = Directory.systemTemp.createTempSync('m3u8r'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    setUp(() => dir = tempDir('m3u8r'));
 
     test('reads a file, name from file name', () async {
       final f = File('${dir.path}/Road trip.m3u8')..writeAsStringSync('#EXTINF:1,A - B\n$url\n');

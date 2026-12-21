@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import 'database_providers.dart' show databaseProvider, playlistRepositoryProvider, streamRowRepositoryProvider;
+import '../data/db/app_database.dart' show Playlist;
+import '../data/sync/track_meta.dart' show TrackMeta;
+import '../services/share/shared_file_import.dart' show fillEmptyFromMeta;
 import '../services/online/catalog/catalog_cache.dart' show CatalogKind;
 import '../services/online/catalog/chart_genres.dart';
 import '../services/online/catalog/deezer_client.dart' show DeezerCollectionReader;
@@ -16,7 +19,7 @@ import '../core/share/share_fragment.dart' show SharedFragment;
 import '../services/online/search/short_link_resolver.dart';
 import '../services/online/catalog/spotify_embed_reader.dart';
 import '../core/online/yt_types.dart' show PlaylistListing;
-import 'online_providers.dart' show appleRssClientProvider, deezerClientProvider, webClientProvider;
+import 'online_providers.dart' show appleRssClientProvider, creditsRepositoryProvider, deezerClientProvider, webClientProvider;
 import 'settings_providers.dart' show settingsProvider;
 import 'smart_search_providers.dart' show collectionMatcherProvider;
 import 'ytm_catalog_providers.dart' show catalogCacheProvider;
@@ -386,14 +389,23 @@ void retryOnlineCollection(WidgetRef ref, OnlineCollectionRef r) => switch (r) {
 /// «Salva in Libreria»: a playlist called like the page (« (2)», « (3)»… if the name is
 /// taken) with the `ready` rows in page order; online rows become shadow rows, so the copy
 /// streams and no longer depends on the page (D-524). Returns the playlist name and uuid, or null
-/// when no row is ready yet (nothing is created). A blank [title] becomes [fallback].
-Future<({String name, String? uuid})?> saveToLibrary(WidgetRef ref, String title, List<TrackMatch> matches, {String fallback = 'Playlist'}) async {
+/// when no row is ready yet (nothing is created). A blank [title] becomes [fallback]. [metas] (one per match, from a
+/// received .m3u8) fill the empty fields of each found row, never what is already there.
+Future<({String name, String? uuid, int id})?> saveToLibrary(
+  WidgetRef ref,
+  String title,
+  List<TrackMatch> matches, {
+  String fallback = 'Playlist',
+  List<TrackMeta?>? metas,
+}) async {
   final ready = matches.whereType<TrackReady>().toList();
   if (ready.isEmpty) return null;
   final playlists = ref.read(playlistRepositoryProvider);
   final streamRows = ref.read(streamRowRepositoryProvider);
   final base = title.trim().isEmpty ? fallback : title.trim();
-  return ref.read(databaseProvider).transaction(() async {
+  final db = ref.read(databaseProvider);
+  final credits = ref.read(creditsRepositoryProvider);
+  return db.transaction(() async {
     final name = await playlists.freeName(base);
     final id = await playlists.create(name);
     final ids = <int>[
@@ -404,6 +416,21 @@ Future<({String name, String? uuid})?> saveToLibrary(WidgetRef ref, String title
         },
     ];
     await playlists.addStreamTracks(id, ids);
-    return (name: name, uuid: await playlists.uuidOf(id));
+    if (metas != null) {
+      var k = 0;
+      for (var i = 0; i < matches.length && k < ids.length; i++) {
+        if (matches[i] is! TrackReady) continue;
+        final m = i < metas.length ? metas[i] : null;
+        if (m != null) await fillEmptyFromMeta(db, credits, ids[k], m);
+        k++;
+      }
+    }
+    return (name: name, uuid: await playlists.uuidOf(id), id: id);
   });
+}
+
+/// The playlist row [id] (to open its page), null when it is gone.
+Future<Playlist?> playlistRowOf(WidgetRef ref, int id) {
+  final db = ref.read(databaseProvider);
+  return (db.select(db.playlists)..where((p) => p.id.equals(id))).getSingleOrNull();
 }

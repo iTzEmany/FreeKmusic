@@ -109,7 +109,7 @@ class _RowBars extends ConsumerWidget {
 
 /// The top of a shared list: a 2x2 mosaic of the covers found so far, the name and «N brani · M min».
 class SharedPlaylistHeader extends StatelessWidget {
-  const SharedPlaylistHeader({super.key, required this.fragment, required this.matches, required this.linked, this.actions});
+  const SharedPlaylistHeader({super.key, required this.fragment, required this.matches, required this.linked, this.actions, this.viaLink = true});
 
   final SharedFragment fragment;
   final List<TrackMatch> matches;
@@ -119,6 +119,9 @@ class SharedPlaylistHeader extends StatelessWidget {
 
   /// Wide window only: the buttons sit beside the cover, under the text (D-721).
   final Widget? actions;
+
+  /// False for a received file: no «Condivisa con un link» line.
+  final bool viaLink;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +181,7 @@ class SharedPlaylistHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: CcDims.gap4),
-                Text('$sub\n${l.sharedViaLink}', style: sharedText(context, 13.5, 400, color: cc.npSecondary, height: 1.35)),
+                Text(viaLink ? '$sub\n${l.sharedViaLink}' : sub, style: sharedText(context, 13.5, 400, color: cc.npSecondary, height: 1.35)),
                 if (wide && actions != null) ...[const SizedBox(height: CcDims.gap16), actions!],
               ],
             ),
@@ -202,6 +205,7 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
     required this.onFind,
     this.failed = false,
     this.onRetry,
+    this.libraryTag = false,
   });
 
   final SharedRow row;
@@ -215,6 +219,9 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
   final VoidCallback onShown, onFind;
   final VoidCallback? onRetry;
   final VoidCallback? onTap;
+
+  /// A received file's page: a row already in the library says «In libreria».
+  final bool libraryTag;
 
   @override
   ConsumerState<SharedPlaylistRow> createState() => _SharedPlaylistRowState();
@@ -253,7 +260,8 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
     final dur = ms == null ? '' : formatDuration(ms);
     if (m is TrackNotFound) return _notFound(context, title, artist);
     if (widget.failed && m is TrackPending) return _unchecked(context, title, artist);
-    final label = [title, if (artist.isNotEmpty) artist, if (dur.isNotEmpty) dur].join(', ');
+    final inLib = widget.libraryTag && m is TrackReadyLibrary;
+    final label = [title, if (artist.isNotEmpty) artist, if (inLib) l.sharedInLibrary, if (dur.isNotEmpty) dur].join(', ');
     final waiting = m is TrackPending && widget.waiting;
     final key = switch (m) {
       TrackReadyOnline(:final result) => result.indexKey,
@@ -285,7 +293,7 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
                   ],
                 ),
                 const SizedBox(width: CcDims.gap12),
-                Expanded(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary)),
+                Expanded(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary, tag: inLib ? l.sharedInLibrary : null)),
                 const SizedBox(width: CcDims.gap12),
                 if (waiting)
                   const _RowSpinner()
@@ -302,13 +310,27 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
     );
   }
 
-  Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail}) {
+  Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail, String? tag}) {
     final sub = [if (artist.isNotEmpty) artist, ?tail].join(', ');
+    final cc = context.cc;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 14, 600, color: titleColor, height: 1.4)),
-        if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4)),
+        if (sub.isNotEmpty || tag != null)
+          Row(
+            children: [
+              if (sub.isNotEmpty)
+                Flexible(child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4))),
+              if (tag != null)
+                Container(
+                  margin: EdgeInsets.only(left: sub.isEmpty ? 0 : CcDims.gap6),
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
+                  decoration: BoxDecoration(color: cc.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
+                  child: Text(tag, maxLines: 1, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accent : cc.accentSoft)),
+                ),
+            ],
+          ),
       ],
     );
   }

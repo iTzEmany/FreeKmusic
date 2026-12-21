@@ -10436,4 +10436,92 @@ class AppLocalizationsEs extends AppLocalizations {
   String sharedRetryLabel(String title) {
     return 'Reintentar $title';
   }
+
+  @override
+  String get sharedFileBar => 'Archivo recibido';
+
+  @override
+  String sharedFileFrom(String folder) {
+    return 'Archivo recibido de «$folder»';
+  }
+
+  @override
+  String get sharedImport => 'Importar';
+
+  @override
+  String get sharedImportedBtn => 'Importada';
+
+  @override
+  String sharedFileNoteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones.',
+      one: '1 canción.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ya están en tu biblioteca.',
+      one: '1 ya está en tu biblioteca.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return 'El archivo trae también la letra de $_temp0: se quedan con la lista.';
+  }
+
+  @override
+  String sharedImportedTitle(int found, int total) {
+    return '$found de $total canciones listas.';
+  }
+
+  @override
+  String sharedImportedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No encontré $count: puedes buscarlas abajo.',
+      one: 'No encontré una: puedes buscarla abajo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileImportedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return 'Lista importada: $_temp0';
+  }
+
+  @override
+  String sharedFileImportedPartial(int found, int total) {
+    return 'Lista importada: $found de $total canciones';
+  }
+
+  @override
+  String get sharedFileOpen => 'Abrir';
+
+  @override
+  String get sharedFileUnreadable => 'No se puede leer este archivo';
+
+  @override
+  String get sharedFileEmpty => 'El archivo no tiene canciones';
 }

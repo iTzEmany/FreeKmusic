@@ -10569,4 +10569,92 @@ class AppLocalizationsPt extends AppLocalizations {
   String sharedRetryLabel(String title) {
     return 'Tentar de novo $title';
   }
+
+  @override
+  String get sharedFileBar => 'Ficheiro recebido';
+
+  @override
+  String sharedFileFrom(String folder) {
+    return 'Ficheiro recebido de «$folder»';
+  }
+
+  @override
+  String get sharedImport => 'Importar';
+
+  @override
+  String get sharedImportedBtn => 'Importada';
+
+  @override
+  String sharedFileNoteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas.',
+      one: '$count faixa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count já estão na tua biblioteca.',
+      one: '$count já está na tua biblioteca.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas',
+      one: '$count faixa',
+    );
+    return 'O ficheiro traz também a letra de $_temp0: ficam com a playlist.';
+  }
+
+  @override
+  String sharedImportedTitle(int found, int total) {
+    return '$found de $total faixas prontas.';
+  }
+
+  @override
+  String sharedImportedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count não foram encontradas: podes procurá-las abaixo.',
+      one: 'Uma não foi encontrada: podes procurá-la abaixo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileImportedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas',
+      one: '$count faixa',
+    );
+    return 'Playlist importada: $_temp0';
+  }
+
+  @override
+  String sharedFileImportedPartial(int found, int total) {
+    return 'Playlist importada: $found de $total faixas';
+  }
+
+  @override
+  String get sharedFileOpen => 'Abrir';
+
+  @override
+  String get sharedFileUnreadable => 'Não é possível ler este ficheiro';
+
+  @override
+  String get sharedFileEmpty => 'O ficheiro não tem faixas';
 }

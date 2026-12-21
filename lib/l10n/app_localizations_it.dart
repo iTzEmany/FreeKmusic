@@ -10409,4 +10409,92 @@ class AppLocalizationsIt extends AppLocalizations {
   String sharedRetryLabel(String title) {
     return 'Riprova $title';
   }
+
+  @override
+  String get sharedFileBar => 'File ricevuto';
+
+  @override
+  String sharedFileFrom(String folder) {
+    return 'File ricevuto da «$folder»';
+  }
+
+  @override
+  String get sharedImport => 'Importa';
+
+  @override
+  String get sharedImportedBtn => 'Importata';
+
+  @override
+  String sharedFileNoteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani.',
+      one: '1 brano.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLibrary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sono già nella tua libreria.',
+      one: '1 è già nella tua libreria.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileNoteLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani',
+      one: '1 brano',
+    );
+    return 'Il file porta anche i testi di $_temp0: restano con la playlist.';
+  }
+
+  @override
+  String sharedImportedTitle(int found, int total) {
+    return '$found brani su $total pronti.';
+  }
+
+  @override
+  String sharedImportedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non li ho trovati: puoi cercarli qui sotto.',
+      one: 'Uno non l’ho trovato: puoi cercarlo qui sotto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedFileImportedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani',
+      one: '1 brano',
+    );
+    return 'Playlist importata: $_temp0';
+  }
+
+  @override
+  String sharedFileImportedPartial(int found, int total) {
+    return 'Playlist importata: $found brani su $total';
+  }
+
+  @override
+  String get sharedFileOpen => 'Apri';
+
+  @override
+  String get sharedFileUnreadable => 'Non riesco a leggere questo file';
+
+  @override
+  String get sharedFileEmpty => 'Il file non contiene brani';
 }
