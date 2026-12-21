@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 246 | Crediti sincronizzati, traduzioni salvate, copertine dei brani in streaming |
 | 247 | Anello di «Riprendi», meno lavoro in background |
 | 248 | Player: bordo del testo e quattro pannelli nuovi |
 | 249 | Barre di frequenza |
