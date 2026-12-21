@@ -44,23 +44,50 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('the ring walks 0 -> 0.5 -> 1 in 1 % steps, at most 100 distinct paints', (tester) async {
-    await open(tester, live: (0, 1));
+  testWidgets('the ring walks base -> base + 1/len in 1 % steps, at most 101 distinct paints', (tester) async {
+    await open(tester, live: (0, 2), base: .5);
     await tester.pump();
+    expect(painter(tester).progress, .5, reason: 'no position yet: the base (index + 1) / length');
     final seen = <double>{};
     for (var ms = 0; ms <= 100000; ms += 200) {
       await at(tester, ms);
       seen.add(painter(tester).progress);
-      if (ms == 50000) expect(painter(tester).progress, closeTo(.5, 1e-9));
+      if (ms == 0) expect(painter(tester).progress, closeTo(.5, 1e-9), reason: 'the first position does not jump back');
+      if (ms == 50000) expect(painter(tester).progress, closeTo(.75, 1e-9));
     }
     expect(painter(tester).progress, 1.0);
     expect(seen.length, lessThanOrEqualTo(101));
   });
 
-  testWidgets('index of the queue is the floor: 3rd of 10 at half track = 0.25', (tester) async {
-    await open(tester, live: (2, 10));
+  testWidgets('3rd of 10: 0.3 at the start of the track, 0.35 at half, floored to the 1 %', (tester) async {
+    await open(tester, live: (2, 10), base: .3);
+    await at(tester, 0);
+    expect(painter(tester).progress, closeTo(.3, 1e-9));
     await at(tester, 50000);
-    expect(painter(tester).progress, closeTo(.25, 1e-9));
+    expect(painter(tester).progress, closeTo(.35, 1e-9));
+    await at(tester, 99999); // 99.999 % floors to 99, never rounds up
+    expect(painter(tester).progress, closeTo(.399, 1e-9));
+  });
+
+  testWidgets('no duration yet, or an empty queue: the ring stays on its base', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          positionProvider.overrideWith((ref) => pos.stream),
+          durationProvider.overrideWith((ref) => const Stream<Duration?>.empty()),
+        ],
+        child: const SizedBox(
+          width: 100,
+          height: 100,
+          child: ResumeRingProgress(base: .3, live: (2, 10), color: Colors.red, track: Colors.grey, rotation: 0),
+        ),
+      ),
+    );
+    await at(tester, 50000);
+    expect(painter(tester).progress, .3);
+    await open(tester, live: (0, 0), base: .2); // length 0: no division
+    await at(tester, 50000);
+    expect(painter(tester).progress, .2);
   });
 
   testWidgets('a tile that does not play never rebuilds on the position', (tester) async {
@@ -72,9 +99,9 @@ void main() {
   });
 
   testWidgets('with animations disabled it still updates; no timer is left', (tester) async {
-    await open(tester, live: (0, 1), reduce: true);
+    await open(tester, live: (0, 2), base: .5, reduce: true);
     await at(tester, 30000);
-    expect(painter(tester).progress, closeTo(.3, 1e-9));
+    expect(painter(tester).progress, closeTo(.65, 1e-9));
     await tester.pumpWidget(const SizedBox());
     expect(tester.binding.transientCallbackCount, 0);
   });

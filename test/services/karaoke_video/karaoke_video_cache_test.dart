@@ -82,6 +82,58 @@ void main() {
     expect(await has('new'), isTrue);
   });
 
+  group('the expiry timer', () {
+    // Fires for real, a few ms apart: the cache is real files, which fakeAsync cannot await.
+    const every = Duration(milliseconds: 5);
+    var ticks = 0; // expire() reads the clock once per tick
+    var at = now;
+    KaraokeVideoCache counted() => KaraokeVideoCache(
+      cache: cache,
+      source: KaraokeVideoSource((id) async => (url: Uri.parse('https://v/$id'), headers: {'h': '1'}, expires: null)),
+      dio: Dio()..httpClientAdapter = adapter,
+      clock: () {
+        ticks++;
+        return at;
+      },
+    );
+    setUp(() {
+      ticks = 0;
+      at = now;
+    });
+
+    test('startExpiry ticks at once; the fired timer re-arms while videos remain', () async {
+      await put('a', const Duration(minutes: 1));
+      final c = counted();
+      addTearDown(c.dispose);
+      c.startExpiry(every: every);
+      await waitUntil(() => ticks >= 4, reason: 'the first tick and three from the timer');
+      await waitUntil(() => c.expiryArmed, reason: 'armed again after a tick');
+      expect(await has('a'), isTrue);
+    });
+
+    test('the timer that expires the last video clears its handle and is not re-armed', () async {
+      await put('a', const Duration(minutes: 1));
+      final c = counted();
+      addTearDown(c.dispose);
+      c.startExpiry(every: every);
+      await waitUntil(() => ticks >= 2);
+      at = now.add(const Duration(hours: 2));
+      await waitUntil(() async => !await has('a'), reason: 'expired by a tick of the timer');
+      await waitUntil(() => !c.expiryArmed, reason: 'no more timer');
+    });
+
+    test('dispose stops the ticks', () async {
+      await put('a', const Duration(minutes: 1));
+      final c = counted();
+      c.startExpiry(every: every);
+      await waitUntil(() => ticks >= 3);
+      c.dispose();
+      final seen = ticks;
+      await Future<void>.delayed(const Duration(milliseconds: 60)); // negative wait: nothing may tick
+      expect(ticks, seen);
+    });
+  });
+
   test('a video that is playing stays, however old', () async {
     await put('a', const Duration(hours: 2));
     final c = make();

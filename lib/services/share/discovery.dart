@@ -135,7 +135,7 @@ class LanDiscovery {
     _period = v ? quietInterval : interval;
     if (_beat == null) return; // not started: start() picks the period up
     _arm();
-    if (!v) _send();
+    _send(); // receivers keep the old ttl until a beacon carries the new iv
   }
 
   @visibleForTesting

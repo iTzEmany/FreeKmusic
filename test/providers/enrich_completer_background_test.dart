@@ -56,7 +56,8 @@ void main() {
 
   _Life life() => c.read(appLifecycleProvider.notifier) as _Life;
 
-  Future<void> quiet() => Future<void>.delayed(const Duration(milliseconds: 30)); // negative wait: nothing must happen
+  // Negative wait: nothing must happen. Turns of the event queue, no clock.
+  Future<void> quiet() => pumpEventQueue(times: 200);
 
   /// Opens the container and the start wiring; [state] is the lifecycle at the settled start.
   Future<void> open(AppLifecycleState state, {bool android = true}) async {
@@ -150,6 +151,36 @@ void main() {
     life().put(AppLifecycleState.resumed);
     await quiet();
     expect(c.read(enrichCompleterProvider).running, isFalse);
+  });
+
+  test('a manual pause survives a recheck that stops the run', () async {
+    await open(AppLifecycleState.resumed);
+    await r.add(path: '/t${n++}.mp3');
+    r.chain.hold = Completer<void>();
+    await running();
+    final notifier = c.read(enrichCompleterProvider.notifier);
+    notifier.pause();
+    life().put(AppLifecycleState.paused); // blocked now: recheck would cancel()
+    await quiet();
+    expect(c.read(enrichCompleterProvider).paused, isTrue);
+    r.chain.hold!.complete();
+    await waitUntil(() => !c.read(enrichCompleterProvider).running, timeout: const Duration(seconds: 30), reason: 'the run ends');
+    expect(c.read(enrichCompleterProvider).paused, isTrue);
+  });
+
+  test('a Play/Pause that does not change the blocked state does not ask for another round', () async {
+    await open(AppLifecycleState.resumed);
+    await r.add(path: '/t${n++}.mp3');
+    r.chain.hold = Completer<void>();
+    await running();
+    final notifier = c.read(enrichCompleterProvider.notifier);
+    await notifier.recheck(); // evaluated once: not blocked
+    playing.add(true);
+    await quiet();
+    playing.add(false);
+    await quiet();
+    expect(notifier.askedAgain, isFalse, reason: 'no flip, no second round queued behind this one');
+    r.chain.hold!.complete();
   });
 
   test('not Android: the condition is ignored', () async {

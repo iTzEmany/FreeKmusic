@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
@@ -85,6 +86,9 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
 
   Future<void>? _current;
   bool _halt = false, _again = false;
+
+  @visibleForTesting
+  bool get askedAgain => _again;
 
   EnrichCompleter? _built;
 
@@ -186,18 +190,25 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     return !(ref.read(isPlayingProvider).value ?? false);
   }
 
+  /// What the last evaluation said (by [start] or [recheck]); null before the first.
+  bool? _wasBlocked;
+
   bool _blocked(NetworkKind net) =>
-      ref.read(jamProvider).active ||
+      _wasBlocked = ref.read(jamProvider).active ||
       !net.online ||
       (net.metered && !ref.read(settingsProvider).mobileEnrich) ||
       _backgroundIdle();
 
   /// A Jam, the network, the app going to the background or «mobile data» setting changed: stops a run that may no longer go on, or starts one that may.
   Future<void> recheck() async {
-    final blocked = _blocked(await ref.read(networkProbeProvider).current());
+    final net = await ref.read(networkProbeProvider).current();
     if (!ref.mounted) return;
+    final was = _wasBlocked;
+    final blocked = _blocked(net);
+    // Only a flip matters: a Play/Pause that changed nothing must not queue another full round.
+    if (blocked == was) return;
     if (!blocked) return start();
-    if (state.running) cancel();
+    if (state.running && !state.paused) cancel(); // a pause by hand is already stopping it, and stays
   }
 
   Future<void> _go() async {

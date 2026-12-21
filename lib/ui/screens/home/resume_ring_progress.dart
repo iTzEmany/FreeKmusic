@@ -31,7 +31,7 @@ class ResumeRingProgress extends ConsumerWidget {
       final step = ref.watch(
         positionProvider.select((p) => ms <= 0 || !p.hasValue ? -1 : (p.value!.inMilliseconds * 100 / ms).clamp(0, 100).floor()),
       );
-      if (step >= 0 && l.$2 > 0) progress = (l.$1 + step / 100) / l.$2;
+      if (step >= 0 && l.$2 > 0) progress = (l.$1 + 1 + step / 100) / l.$2; // starts at the base (index + 1) / length: no jump back
     }
     return RepaintBoundary(
       child: CustomPaint(

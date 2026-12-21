@@ -122,6 +122,93 @@ void _beaconTests() {
     expect(d.current, isEmpty);
   });
 
+  test('a peer lives 2.5 beacon periods: iv=30 survives 74 s, iv=2 is kept for the 7 s floor', () {
+    final d = mk()
+      ..handle(beacon(hello('slow', iv: 30)))
+      ..handle(beacon(hello('fast', iv: 2)));
+    now = now.add(const Duration(seconds: 6));
+    d.prune();
+    expect(d.current.map((e) => e.id), ['fast', 'slow']); // 2.5 * 2 = 5 s is under the floor
+    now = now.add(const Duration(seconds: 2)); // 8 s
+    d.prune();
+    expect(d.current.map((e) => e.id), ['slow']);
+    now = now.add(const Duration(seconds: 66)); // 74 s
+    d.prune();
+    expect(d.current, hasLength(1));
+    now = now.add(const Duration(seconds: 2)); // 76 s
+    d.prune();
+    expect(d.current, isEmpty);
+  });
+
+  group('going quiet and waking (real loopback socket)', () {
+    late RawDatagramSocket rx;
+    late LanDiscovery d;
+    final ivs = <Object?>[];
+    setUp(() async {
+      ivs.clear();
+      rx = await RawDatagramSocket.bind(InternetAddress.loopbackIPv4, 0);
+      rx.listen((_) {
+        for (Datagram? g; (g = rx.receive()) != null;) {
+          ivs.add((jsonDecode(utf8.decode(g!.data)) as Map)['iv']);
+        }
+      });
+      // 100 s: no timer beat can come during the test, only the immediate sends.
+      d = LanDiscovery(
+        deviceId: 'a',
+        deviceName: 'A',
+        port: 45931,
+        interval: const Duration(seconds: 100),
+        allowLoopback: true,
+        targets: [(address: InternetAddress.loopbackIPv4, port: rx.port)],
+      );
+      await d.start(1);
+      await waitUntil(() => ivs.isNotEmpty);
+    });
+    tearDown(() async {
+      await d.dispose();
+      rx.close();
+    });
+
+    test('going quiet announces iv=30 at once, waking announces the normal period at once', () async {
+      expect(ivs, [100]);
+      d.quiet = true;
+      await waitUntil(() => ivs.length == 2);
+      expect(ivs.last, 30);
+      d.quiet = false;
+      await waitUntil(() => ivs.length == 3);
+      expect(ivs.last, 100);
+    });
+  });
+
+  test('going quiet replaces the beat timer: the old period stops', () async {
+    final rx = await RawDatagramSocket.bind(InternetAddress.loopbackIPv4, 0);
+    var n = 0;
+    rx.listen((_) {
+      while (rx.receive() != null) {
+        n++;
+      }
+    });
+    final d = LanDiscovery(
+      deviceId: 'a',
+      deviceName: 'A',
+      port: 45932,
+      interval: const Duration(milliseconds: 20),
+      allowLoopback: true,
+      targets: [(address: InternetAddress.loopbackIPv4, port: rx.port)],
+    );
+    addTearDown(() async {
+      await d.dispose();
+      rx.close();
+    });
+    await d.start(1);
+    await waitUntil(() => n >= 3, reason: 'beats at the short period');
+    d.quiet = true;
+    await Future<void>.delayed(const Duration(milliseconds: 40)); // fixed wait: the wake-up beacon and any in-flight beat land
+    final seen = n;
+    await Future<void>.delayed(const Duration(milliseconds: 120)); // negative wait: 30 s now, nothing comes
+    expect(n, seen);
+  });
+
   test('the 1.9.0 hello fixture still parses', () {
     final raw = File('test/fixtures/wire/1.9.0/lan/hello.json').readAsStringSync();
     expect((jsonDecode(raw) as Map)['app'], 'codecore');
