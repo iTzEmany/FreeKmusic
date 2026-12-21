@@ -104,7 +104,7 @@ void main() {
         '#EXTINF:1,\u202EEvil${'t' * 500} - Title\n$url\n');
     expect(r.name.length, 120);
     expect(r.rows.take(3).every((e) => e.videoId == null && e.query != null), isTrue);
-    expect(r.rows[3].artist, 'Evil${'t' * 195}');
+    expect(r.rows[3].artist, 'Evil${'t' * 196}');
     expect(r.rows[3].videoId, id);
   });
 

@@ -7,7 +7,7 @@ import '../../core/text_utils.dart' show sanitizeFileName, oneLine;
 import '../../data/db/app_database.dart' show Track;
 import '../../data/sync/track_meta.dart' show TrackMeta;
 import 'external_share_text.dart' show shareRowOf;
-import 'shared_m3u8_reader.dart' show kMaxM3u8LineChars;
+import 'shared_m3u8_reader.dart' show kMaxM3u8FileBytes, kMaxM3u8LineChars;
 
 /// Most bytes of `#FK-META` lines in one file.
 const kMaxShareMetaBytes = 6 * 1024 * 1024;
@@ -19,6 +19,10 @@ const kMaxShareMetaBytes = 6 * 1024 * 1024;
 /// `#EXTINF`, before the URL: other readers skip unknown `#` lines. Past [kMaxShareMetaBytes] of such lines
 /// the remaining rows go without. [metas] null: the plain file (the clipboard copy).
 String shareM3u8Body(String name, List<Track> tracks, {Map<int, TrackMeta>? metas}) {
+  // The whole file must stay within the reader's cap: metas get what the rows leave (and a margin).
+  final budget = metas == null
+      ? 0
+      : [kMaxShareMetaBytes, kMaxM3u8FileBytes - utf8.encode(shareM3u8Body(name, tracks)).length - 4096].reduce((a, b) => a < b ? a : b);
   final b = StringBuffer('#EXTM3U\n#PLAYLIST:${oneLine(name)}\n');
   var metaBytes = 0;
   for (final t in tracks) {
@@ -30,11 +34,11 @@ String shareM3u8Body(String name, List<Track> tracks, {Map<int, TrackMeta>? meta
     b.write('#EXTINF:$secs,${oneLine((t.artist ?? '').isEmpty ? t.title : '${t.artist} - ${t.title}')}\n');
     if ((t.album ?? '').trim().isNotEmpty) b.write('#EXTALB:${oneLine(t.album!)}\n');
     final m = metas?[t.id];
-    if (m != null && metaBytes < kMaxShareMetaBytes) {
+    if (m != null && metaBytes < budget) {
       // base64url has no newline, whatever the text holds.
       final line = '#FK-META:${base64Url.encode(utf8.encode(jsonEncode(m.toJson())))}\n';
       // A line the reader would drop (its cap) goes unwritten: the row keeps its title without meta.
-      if (line.length <= kMaxM3u8LineChars && metaBytes + line.length <= kMaxShareMetaBytes) {
+      if (line.length <= kMaxM3u8LineChars && metaBytes + line.length <= budget) {
         metaBytes += line.length;
         b.write(line);
       }

@@ -1,3 +1,10 @@
+import 'dart:async';
+
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
+
+import 'package:codecore/data/repositories/stream_row_repository.dart' show StreamRowRepository;
+import 'package:codecore/providers/database_providers.dart' show streamRowRepositoryProvider;
+import 'package:codecore/ui/screens/online/shared_playlist_view.dart' show SharedPlaylistView;
 import 'package:codecore/core/share/share_fragment.dart' show SharedRow;
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/services/online/catalog/external_collection.dart' show TrackReadyLibrary;
@@ -37,6 +44,17 @@ const _file = SharedM3u8('Serate d’autunno', [
   SharedM3u8Row(title: 'Neon e pioggia', artist: 'Kenji', seconds: 242, videoId: 'lmnopqrstuv', meta: TrackMeta(lyricsPlain: 'testo due')),
   SharedM3u8Row(title: 'Casa di vetro', artist: 'Ilaria', seconds: 198, videoId: 'wxyzabcdefg'),
 ]);
+
+class _GatedRows extends StreamRowRepository {
+  _GatedRows(super.db);
+  final entered = Completer<void>(), open = Completer<void>();
+  @override
+  Future<int> ensureStreamRow(YtResult r) async {
+    if (!entered.isCompleted) entered.complete();
+    await open.future;
+    return super.ensureStreamRow(r);
+  }
+}
 
 void main() {
   late Harness h;
@@ -154,20 +172,40 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('page closed during the import: no «loadFailed», no exception', (t) async {
-    await open(t, hold: true);
+  testWidgets('page closed during the import: the playlist is saved and the message still comes', (t) async {
+    t.view.physicalSize = const Size(400, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    yt = SharedYt();
+    final gate = _GatedRows(h.db);
+    await h.pump(
+      t,
+      const SharedFileScreen(_file, fileName: 'serate.m3u8'),
+      extraOverrides: [
+        youtubeServiceProvider.overrideWithValue(yt),
+        playerControllerProvider.overrideWithValue(SharedCtrl()),
+        networkProbeProvider.overrideWithValue(FakeNet(true)),
+        linkOpenerProvider.overrideWithValue(FakeOpener()),
+        sharedYoutubeProvider.overrideWithValue(true),
+        streamRowRepositoryProvider.overrideWithValue(gate),
+      ],
+    );
     await t.tap(pill('Importa'));
     await t.pump();
-    final nav = t.state<NavigatorState>(find.byType(Navigator));
-    nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    // The lookup is done; the save is held inside its transaction: the page is closed now.
+    await pumpUntil(t, () => gate.entered.isCompleted);
+    t.state<NavigatorState>(find.byType(Navigator)).pushReplacement(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    yt.release();
-    for (var i = 0; i < 10; i++) {
+    expect(find.byType(SharedPlaylistView), findsNothing);
+    gate.open.complete();
+    // The «searching» snackbar is still up: the result waits its turn, so time passes in fake seconds.
+    for (var i = 0; i < 40 && find.textContaining('Playlist importata').evaluate().isEmpty; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await t.pump(const Duration(seconds: 1));
     }
-    await t.pump(const Duration(milliseconds: 200));
-    expect(find.text('Non riesco a caricare i dati.'), findsNothing);
+    expect(find.text('Playlist importata: 3 brani'), findsOneWidget);
     expect(t.takeException(), isNull);
     await h.dispose(t);
   });
