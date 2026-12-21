@@ -1,22 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../providers/exportify_providers.dart' show incomingAudioProvider, incomingPathProvider, incomingTextProvider;
 import '../../providers/jam_providers.dart';
 import '../../providers/jam_remote_providers.dart' show jamBridgeProvider;
 import '../../providers/move_providers.dart' show moveProvider, MovePhase;
-import '../../providers/open_files_providers.dart' show openFilesProvider;
+import '../../providers/open_files_providers.dart' show openFilesProvider, openPlaylistsProvider;
 import '../../providers/share_hub.dart';
 import '../../providers/speaker_providers.dart';
 import '../../services/online/search/shared_text.dart';
 import '../screens/import/import_flow.dart' show openImportFile;
 import '../screens/jam/jam_request_dialog.dart';
+import '../screens/online/shared_file_screen.dart' show openSharedFile;
 import '../screens/jam/speaker_sheets.dart';
 import '../screens/share/incoming_offer_dialog.dart';
 import '../screens/share/pairing_dialogs.dart';
 import 'shared_collection_import.dart';
 import 'shazam_share.dart';
+
+/// A playlist file (.m3u/.m3u8) opens its page; any other file goes to the import.
+Future<void> routeIncomingFile(BuildContext context, WidgetRef ref, String path) {
+  final ext = p.extension(path).toLowerCase();
+  if (ext == '.m3u8' || ext == '.m3u') return openSharedFile(context, ref, path);
+  return openImportFile(context, ref, path);
+}
 
 /// Files, audio and text arriving from another app (Android intents, «Apri con»).
 void listenIncoming(BuildContext context, WidgetRef ref) {
@@ -25,7 +34,18 @@ void listenIncoming(BuildContext context, WidgetRef ref) {
       final path = next.value;
       if (path == null) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) openImportFile(context, ref, path);
+        if (context.mounted) routeIncomingFile(context, ref, path);
+      });
+    });
+    // .m3u/.m3u8 opened on the computer («Apri con», a second launch): the page of the file.
+    ref.listen(openPlaylistsProvider, (_, next) {
+      final paths = next.value;
+      if (paths == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        for (final path in paths) {
+          if (!context.mounted) return;
+          await openSharedFile(context, ref, path);
+        }
       });
     });
     // Audio opened with «Apri con» (Android): plays through OpenFiles, like on the computer.

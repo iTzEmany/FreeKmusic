@@ -17,6 +17,7 @@ import java.io.File
  */
 object IncomingBridge {
     private const val MAX_BYTES = 20L * 1024 * 1024
+    private const val MAX_M3U_BYTES = 8L * 1024 * 1024
     private const val MAX_AUDIO_BYTES = 300L * 1024 * 1024
     private const val TAG = "IncomingBridge"
     private var channel: MethodChannel? = null
@@ -64,6 +65,27 @@ object IncomingBridge {
     @Suppress("DEPRECATION")
     fun handleIntent(ctx: Context, intent: Intent?) {
         if (intent == null) return
+        // A playlist file first: its MIME (audio/x-mpegurl) would otherwise take the audio branch.
+        val m3uUri: Uri? = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            else -> null
+        }
+        if (m3uUri != null && isM3u(ctx, m3uUri, intent.type)) {
+            intent.action = null // handled once
+            // Only a content:// uri is copied: this activity is exported, a file:// one is not trusted.
+            if (m3uUri.scheme == "content") {
+                copier.execute {
+                    copyToCache(ctx, m3uUri)?.let {
+                        pendingPath = it
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            channel?.invokeMethod("incoming", null)
+                        }
+                    }
+                }
+            }
+            return
+        }
         if (intent.action == Intent.ACTION_VIEW && intent.type?.startsWith("audio/") == true) {
             val audio = intent.data
             intent.action = null // handled once
@@ -143,6 +165,15 @@ object IncomingBridge {
         return n.endsWith(".zip") || n.endsWith(".csv")
     }
 
+    private fun isM3u(ctx: Context, uri: Uri, type: String?): Boolean {
+        val t = (type ?: "").lowercase()
+        val byMime = t.endsWith("mpegurl")
+        val n = displayName(ctx, uri).lowercase()
+        return byMime || n.endsWith(".m3u8") || n.endsWith(".m3u")
+    }
+
+    private fun isM3uName(n: String) = n.lowercase().let { it.endsWith(".m3u8") || it.endsWith(".m3u") }
+
     private fun displayName(ctx: Context, uri: Uri): String {
         var name: String? = null
         try {
@@ -157,7 +188,8 @@ object IncomingBridge {
     // The shared name may lack an extension; Dart tells ZIP from CSV by it.
     private fun withExtension(ctx: Context, uri: Uri, name: String): String {
         val low = name.lowercase()
-        if (low.endsWith(".zip") || low.endsWith(".csv")) return name
+        if (low.endsWith(".zip") || low.endsWith(".csv") || low.endsWith(".m3u8") || low.endsWith(".m3u")) return name
+        if (ctx.contentResolver.getType(uri)?.lowercase()?.endsWith("mpegurl") == true) return "$name.m3u8"
         return if (ctx.contentResolver.getType(uri) == "application/zip") "$name.zip" else "$name.csv"
     }
 
@@ -182,7 +214,7 @@ object IncomingBridge {
                         val n = input.read(buf)
                         if (n < 0) break
                         total += n
-                        if (total > (if (audio) MAX_AUDIO_BYTES else MAX_BYTES)) throw java.io.IOException("file too large")
+                        if (total > (if (audio) MAX_AUDIO_BYTES else if (isM3uName(safe)) MAX_M3U_BYTES else MAX_BYTES)) throw java.io.IOException("file too large")
                         o.write(buf, 0, n)
                     }
                 }

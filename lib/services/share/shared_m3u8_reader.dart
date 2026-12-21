@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:path/path.dart' as p;
 
@@ -35,8 +36,10 @@ Future<SharedM3u8?> readSharedM3u8File(String path) async {
   try {
     final f = File(path);
     if (await f.length() > kMaxM3u8FileBytes) return null;
-    final text = utf8.decode(await f.readAsBytes(), allowMalformed: true);
-    return readSharedM3u8(p.basenameWithoutExtension(path), text);
+    final bytes = await f.readAsBytes();
+    final name = p.basenameWithoutExtension(path);
+    // Up to 8 MB: decoded and parsed off the UI isolate.
+    return await Isolate.run(() => readSharedM3u8(name, utf8.decode(bytes, allowMalformed: true)));
   } catch (e, st) {
     AppLog.w('m3u8: cannot read the file', e, st);
     return null;
