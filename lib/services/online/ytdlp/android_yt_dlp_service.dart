@@ -144,7 +144,7 @@ class AndroidYtDlpService implements YoutubeService {
       return raw ?? '{}';
     } on TimeoutException {
       await _channel.invokeMethod<void>('cancel', {'processId': processId});
-      throw const YtException(YtErrorKind.network, 'timed out');
+      throw const YtException(YtErrorKind.network, 'timed out', true);
     } on PlatformException catch (e) {
       AppLog.w('yt-dlp search failed: ${e.message}');
       throw ytExceptionFromStderr(e.message ?? '');

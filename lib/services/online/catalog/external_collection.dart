@@ -3,7 +3,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import '../../../core/import_row.dart';
 import '../../../data/db/app_database.dart' show Track;
 import 'external_links.dart';
-import '../../../core/online/yt_types.dart' show YtResult;
+import '../../../core/online/yt_types.dart' show YtErrorKind, YtResult;
 enum CollectionKind { playlist, album }
 
 /// A list of songs that lives outside the library (a YouTube playlist today;
@@ -119,8 +119,12 @@ class TrackReadyLibrary extends TrackReady {
 }
 
 class TrackNotFound extends TrackMatch {
-  const TrackNotFound({this.transient = false});
+  const TrackNotFound({this.transient = false, this.kind, this.timedOut = false});
 
   /// Failed for a passing reason (offline): not kept by the session cache.
   final bool transient;
+
+  /// Why a [transient] lookup failed: the yt-dlp error kind (null for any other error) or a timeout.
+  final YtErrorKind? kind;
+  final bool timedOut;
 }

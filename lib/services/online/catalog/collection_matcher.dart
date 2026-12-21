@@ -59,11 +59,11 @@ class CollectionMatcher {
       } on Object catch (e, st) {
         // The page was closed while the search ran: the Ref may be gone too.
         if (_cancelled) return;
-        AppLog.e('link match failed for ${tracks[i].title}', e, st);
-        // Offline or no yt-dlp: not final, a reopened page asks again.
-        final transient = e is YtException &&
-            (e.kind == YtErrorKind.network || e.kind == YtErrorKind.toolMissing);
-        yield (i, TrackNotFound(transient: transient));
+        // The row number, never the title: it is the user's listening (or hostile link text).
+        AppLog.e('link match failed for row $i', e, st);
+        // A failure says nothing about the song (offline, no or old yt-dlp, a broken answer): not final, a reopened
+        // page asks again.
+        yield (i, TrackNotFound(transient: true, kind: e is YtException ? e.kind : null, timedOut: e is TimeoutException || (e is YtException && e.timedOut)));
       }
     }
   }
@@ -81,7 +81,7 @@ class CollectionMatcher {
 
   /// [run] under the budget: waits (pause end, or a free slot) and retries when
   /// there is no budget or YouTube answers 429.
-  Future<T> _budgeted<T>(Future<T> Function() run) async {
+  Future<T> budgeted<T>(Future<T> Function() run) async {
     while (true) {
       if (_cancelled) throw const _Cancelled();
       final call = budgetedYtm(cooldown, limiter, run);
@@ -117,19 +117,19 @@ class _BudgetedYoutube implements YoutubeService {
 
   @override
   Future<List<YtResult>> search(String query) =>
-      _m._budgeted(() => _inner.search(query));
+      _m.budgeted(() => _inner.search(query));
 
   @override
   Future<List<YtResult>> searchSongs(String query, {int limit = 5}) =>
-      _m._budgeted(() => _inner.searchSongs(query, limit: limit));
+      _m.budgeted(() => _inner.searchSongs(query, limit: limit));
 
   @override
   Future<List<YtResult>> searchAlbums(String query, {int limit = 3}) =>
-      _m._budgeted(() => _inner.searchAlbums(query, limit: limit));
+      _m.budgeted(() => _inner.searchAlbums(query, limit: limit));
 
   @override
   Future<List<YtResult>> albumTracks(String albumLink) =>
-      _m._budgeted(() => _inner.albumTracks(albumLink));
+      _m.budgeted(() => _inner.albumTracks(albumLink));
 
   @override
   Future<PlaylistListing> listPlaylist(String url, {int limit = 500}) =>
