@@ -34,11 +34,10 @@ class LoadState {
   bool get playPending => _playPending;
   set playPending(bool v) {
     _playPending = v;
-    if (!v) {
-      _pendingTimer?.cancel();
-      _pendingTimer = null;
-    } else {
-      _pendingTimer ??= _timer(pendingBound, () {
+    _pendingTimer?.cancel(); // setting it again restarts the bound
+    _pendingTimer = null;
+    if (v) {
+      _pendingTimer = _timer(pendingBound, () {
         _pendingTimer = null;
         if (!_playPending) return;
         _playPending = false;

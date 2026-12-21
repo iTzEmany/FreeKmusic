@@ -146,8 +146,10 @@ void main() {
       var told = 0;
       final ls = LoadState(timer: t.make)..onPendingExpired = () => told++;
       ls.playPending = true;
+      final first = t.due.single;
       ls.playPending = true;
       expect(t.due, hasLength(1));
+      expect(t.due.single, isNot(first), reason: 'setting it again restarts the bound');
       ls.playPending = false;
       expect(t.due, isEmpty);
       ls.playPending = true;

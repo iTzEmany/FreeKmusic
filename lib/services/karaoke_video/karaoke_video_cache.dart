@@ -30,7 +30,11 @@ class KaraokeVideoCache {
     this.canPrefetch = _yes,
     this.clock = DateTime.now,
     this.lifetime = const Duration(minutes: 15),
-  }) : _dio = dio ?? newDio(receive: const Duration(seconds: 30));
+    Timer Function(Duration, void Function())? timer,
+  }) : _dio = dio ?? newDio(receive: const Duration(seconds: 30)),
+       _mkTimer = timer ?? Timer.new;
+
+  final Timer Function(Duration, void Function()) _mkTimer;
 
   final StreamCache cache;
   final KaraokeVideoSource source;
@@ -125,7 +129,7 @@ class KaraokeVideoCache {
   void _armExpiry() {
     final every = _every;
     if (every == null || _timer != null) return;
-    _timer = Timer(every, () {
+    _timer = _mkTimer(every, () {
       _timer = null;
       unawaited(_tick());
     });

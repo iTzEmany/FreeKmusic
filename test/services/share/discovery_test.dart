@@ -202,8 +202,9 @@ void _beaconTests() {
     });
     await d.start(1);
     await waitUntil(() => n >= 3, reason: 'beats at the short period');
+    final before = n;
     d.quiet = true;
-    await Future<void>.delayed(const Duration(milliseconds: 40)); // fixed wait: the wake-up beacon and any in-flight beat land
+    await waitUntil(() => n > before, reason: 'the wake-up beacon');
     final seen = n;
     await Future<void>.delayed(const Duration(milliseconds: 120)); // negative wait: 30 s now, nothing comes
     expect(n, seen);

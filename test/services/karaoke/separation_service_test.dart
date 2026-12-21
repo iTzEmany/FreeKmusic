@@ -10,6 +10,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import '../../support/fake_timers.dart';
 import '../../support/wait_until.dart';
 
 class FakeSeparator implements Separator {
@@ -339,21 +340,23 @@ void main() {
       expect(s.expiryArmed, isFalse);
     });
 
-    // The timer really fires here (a few ms): the cache is real files, which fakeAsync cannot await.
     group('the expiry timer', () {
-      const every = Duration(milliseconds: 5);
+      const every = Duration(minutes: 2);
+      final timers = FakeTimers();
       var ticks = 0; // expire() reads the clock once per tick
       var now = DateTime.now(); // touch() stamps the real time
       SeparationService svc() => SeparationService(
         cache: cache,
         separator: sep,
         modelsRoot: () async => root,
+        timer: timers.make,
         clock: () {
           ticks++;
           return now;
         },
       );
       setUp(() {
+        timers.armed.clear();
         ticks = 0;
         now = DateTime.now();
       });
@@ -364,8 +367,13 @@ void main() {
         await s.request('karaoke:k', '/in.mp3');
         ticks = 0;
         s.startExpiry(every: every);
-        await waitUntil(() => ticks >= 4, reason: 'the first tick and three from the timer');
-        await waitUntil(() => s.expiryArmed, reason: 'armed again after a tick');
+        await waitUntil(() => timers.armed.length == 1, reason: 'armed after the first tick');
+        expect(timers.armed.single.$1, every);
+        expect(ticks, 1);
+        timers.fire();
+        expect(s.expiryArmed, isFalse);
+        await waitUntil(() => timers.armed.length == 1, reason: 'armed again after a tick');
+        expect(ticks, 2);
         expect(await cache.fileFor('karaoke:base:k'), isNotNull);
       });
 
@@ -374,21 +382,22 @@ void main() {
         addTearDown(s.dispose);
         await s.request('karaoke:k', '/in.mp3');
         s.startExpiry(every: every);
-        await waitUntil(() => ticks >= 2);
+        await waitUntil(() => timers.armed.length == 1);
         now = now.add(const Duration(hours: 2));
+        timers.fire();
         await waitUntil(() async => await cache.fileFor('karaoke:base:k') == null, reason: 'expired by a tick of the timer');
         await waitUntil(() => !s.expiryArmed, reason: 'no more timer');
+        expect(timers.armed, isEmpty);
       });
 
-      test('dispose stops the ticks', () async {
+      test('dispose cancels the armed timer', () async {
         final s = svc();
         await s.request('karaoke:k', '/in.mp3');
         s.startExpiry(every: every);
-        await waitUntil(() => ticks >= 3);
+        await waitUntil(() => timers.armed.length == 1);
         s.dispose();
-        final seen = ticks;
-        await Future<void>.delayed(const Duration(milliseconds: 60)); // negative wait: nothing may tick
-        expect(ticks, seen);
+        expect(timers.armed, isEmpty);
+        expect(s.expiryArmed, isFalse);
       });
     });
   });

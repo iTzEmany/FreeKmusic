@@ -88,8 +88,12 @@ class SeparationService extends ChangeNotifier {
     this.models = spleeterModels,
     DateTime Function()? clock,
     this.idleLimit = const Duration(minutes: 15),
+    Timer Function(Duration, void Function())? timer,
   }) : _download = download ?? _dioDownload,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _timer = timer ?? Timer.new;
+
+  final Timer Function(Duration, void Function()) _timer;
 
   final StreamCache cache;
   final Separator separator;
@@ -407,7 +411,7 @@ class SeparationService extends ChangeNotifier {
   void _armExpiry() {
     final every = _expiryEvery;
     if (every == null || _expiryTimer != null) return;
-    _expiryTimer = Timer(every, () {
+    _expiryTimer = _timer(every, () {
       _expiryTimer = null;
       unawaited(_expiryTick());
     });
