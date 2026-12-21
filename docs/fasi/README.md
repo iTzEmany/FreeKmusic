@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 244 | Link: playlist e brano ascoltabili, formato nuovo, pagina web |
 | 245 | File .m3u8 con tutti i dati, aperto e importato con un tocco |
 | 246 | Crediti sincronizzati, traduzioni salvate, copertine dei brani in streaming |
 | 247 | Anello di «Riprendi», meno lavoro in background |
