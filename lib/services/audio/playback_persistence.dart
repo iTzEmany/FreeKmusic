@@ -36,14 +36,17 @@ import '../../core/audio/queue_id.dart';
   return (ids: kept, index: at.clamp(0, kept.length - 1), userAhead: ahead);
 }
 
-/// Debounced (2 s) save of queue/position/volume so playback can resume.
+/// Debounced save of queue/position/volume (2 s after a queue, track, mode or volume change; 15 s after a
+/// position-only change) so playback can resume.
 class PlaybackPersistence {
   PlaybackPersistence(this._handler, this._store);
 
   final CodecoreAudioHandler _handler;
   final SettingsStore _store;
   final List<StreamSubscription<Object?>> _subs = [];
-  Timer? _timer;
+  // Two timers, never one `??=`: a slow position save must not postpone the fast one, nor the reverse (F-1651).
+  Timer? _fast;
+  Timer? _slow;
   double _volume = 1.0;
   Duration _position = Duration.zero;
   bool _held = false;
@@ -111,7 +114,7 @@ class PlaybackPersistence {
     _subs
       ..add(_handler.positionStream.listen((p) {
         _position = p;
-        _schedule();
+        _schedule(slow: true);
       }))
       ..add(_handler.queueChanges.listen((_) => _schedule()))
       ..add(_handler.currentTrackStream.listen((_) => _schedule()))
@@ -129,11 +132,21 @@ class PlaybackPersistence {
     _schedule();
   }
 
-  void _schedule() {
-    _timer ??= Timer(const Duration(seconds: 2), () {
-      _timer = null;
-      PendingWrites.track(flush());
-    });
+  void _schedule({bool slow = false}) {
+    void due() => PendingWrites.track(flush()); // flush clears both timers
+    if (slow) {
+      _slow ??= Timer(const Duration(seconds: 15), due);
+    } else {
+      _fast ??= Timer(const Duration(seconds: 2), due);
+    }
+  }
+
+  bool get _pending => _fast != null || _slow != null;
+
+  void _cancelTimers() {
+    _fast?.cancel();
+    _slow?.cancel();
+    _fast = _slow = null;
   }
 
   /// Saves now, then keeps the disk as it is until [release]: a Jam guest's
@@ -152,6 +165,7 @@ class PlaybackPersistence {
   }
 
   Future<void> flush() async {
+    _cancelTimers(); // this write carries everything a timer was waiting for
     if (_held) return;
     try {
       final ids = _handler.queueIds, cur = _handler.currentIndex < 0 ? 0 : _handler.currentIndex;
@@ -194,9 +208,9 @@ class PlaybackPersistence {
   }
 
   Future<void> dispose() async {
-    _timer?.cancel();
     for (final s in _subs) {
       await s.cancel();
     }
+    if (_pending) await flush(); // a write still waiting is not lost
   }
 }

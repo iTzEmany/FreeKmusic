@@ -109,6 +109,29 @@ void main() {
     'kimi no koe',
   ], RomanizationSource.found);
 
+  // F-1652 (fase 247): the lyrics follow the position only while the app is in the foreground.
+  testWidgets('position in the background does no work; in the foreground the line follows', (tester) async {
+    final h = await open(tester, synced: _jaSynced);
+    List<double> alphas() => [
+      for (final w in tester.widgetList<TweenAnimationBuilder<double>>(find.byType(TweenAnimationBuilder<double>))) w.tween.end!,
+    ];
+    final b = tester.binding;
+    b.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    b.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    b.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    h.backend.posC.add(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(alphas(), isNot(contains(1.0)));
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      b.handleAppLifecycleStateChanged(s);
+    }
+    h.backend.posC.add(const Duration(seconds: 7));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(alphas(), contains(1.0));
+    await h.dispose(tester);
+  });
+
   testWidgets('karaoke on: the pill shows the level and reopens the sheet', (
     tester,
   ) async {

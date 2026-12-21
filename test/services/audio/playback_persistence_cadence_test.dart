@@ -31,50 +31,123 @@ class _CountingStore extends SettingsStore {
   }
 }
 
-void main() {
-  test('60 s of simulated playback: one write every 2 s, each with the whole queue', () {
-    final w = <SavedPlayback>[];
-    // Everything runs on the fake clock: the handler listens to the backend inside the zone, so the
-    // debounce timer of PlaybackPersistence is a fake one too.
-    fakeAsync((fa) {
-      Future<void> body() async {
-        SharedPreferences.setMockInitialValues({});
-        final store = _CountingStore(await SharedPreferences.getInstance());
-        final db = AppDatabase(NativeDatabase.memory());
-        final backend = FakeBackend();
-        final h = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
-        final ids = [
-          for (var i = 0; i < 3; i++)
-            await db.into(db.tracks).insert(TracksCompanion.insert(
-                path: '/m/$i.mp3', title: 'S$i', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: i, durationMs: const Value(600000))),
-        ];
-        await h.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
-        final p = PlaybackPersistence(h, store);
-        p.start();
-        await Future<void>.delayed(Duration.zero);
-        final before = store.writes.length;
-        for (var s = 1; s <= 60; s++) {
-          backend.posC.add(Duration(seconds: s));
-          await Future<void>.delayed(const Duration(seconds: 1)); // fixed wait: fake time
-        }
-        await Future<void>.delayed(const Duration(seconds: 2)); // fixed wait: fake time, the last debounce
-        w.addAll(store.writes.skip(before));
-        await p.dispose();
-        await h.dispose();
-        await db.close();
-      }
+/// Runs [scenario] on a fake clock against a handler with 3 tracks at index 1.
+List<SavedPlayback> run(
+  Future<void> Function(FakeAsync fa, PlaybackPersistence p, CodecoreAudioHandler h, FakeBackend b, List<int> ids, List<SavedPlayback> ws) scenario,
+) {
+  var all = <SavedPlayback>[];
+  var before = 0;
+  fakeAsync((fa) {
+    Future<void> body() async {
+      SharedPreferences.setMockInitialValues({});
+      final store = _CountingStore(await SharedPreferences.getInstance());
+      final db = AppDatabase(NativeDatabase.memory());
+      final backend = FakeBackend();
+      final h = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db), onError: (_) {});
+      final ids = [
+        for (var i = 0; i < 3; i++)
+          await db.into(db.tracks).insert(TracksCompanion.insert(
+              path: '/m/$i.mp3', title: 'S$i', albumKey: 'k', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: i, durationMs: const Value(600000))),
+      ];
+      await h.restore([for (final i in ids) QueueId(i)], 1, Duration.zero);
+      final p = PlaybackPersistence(h, store);
+      p.start();
+      await Future<void>.delayed(Duration.zero);
+      all = store.writes;
+      before = store.writes.length;
+      await scenario(fa, p, h, backend, ids, store.writes);
+      await p.dispose();
+      await h.dispose();
+      await db.close();
+    }
 
-      body();
-      for (var i = 0; i < 400; i++) {
-        fa.elapse(const Duration(milliseconds: 250));
-        fa.flushMicrotasks();
+    var done = false;
+    body().whenComplete(() => done = true);
+    for (var i = 0; i < 2000 && !done; i++) {
+      fa.elapse(const Duration(milliseconds: 100));
+      fa.flushMicrotasks();
+    }
+  });
+  return all.skip(before).toList(); // the store records a write when it starts, before its future completes
+}
+
+void main() {
+  test('60 s of position ticks every 200 ms: at most 4 writes, the queue intact', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      for (var ms = 200; ms <= 60000; ms += 200) {
+        b.posC.add(Duration(milliseconds: ms));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
       }
     });
-    // The position moves every second, the debounce turns that into one write every 2 s (F-1651).
-    expect(w, hasLength(30));
-    expect([for (final s in w) s.positionMs], [for (var s = 2; s <= 60; s += 2) s * 1000]);
-    // Each write carries the whole queue, index and context again, though only the position changed.
+    // 60 s / 15 s, plus the one at dispose for the position still waiting.
+    expect(w.length, inInclusiveRange(3, 5));
+    expect(w.sublist(0, w.length - 1).length, lessThanOrEqualTo(4));
     expect(w.every((s) => s.queueIds.length == 3 && s.index == 1), isTrue);
-    expect(w.map((s) => s.queueIds.join(',')).toSet(), {'1,2,3'});
+    expect([for (final s in w) s.positionMs], [for (final s in w) s.positionMs]..sort());
+  });
+
+  test('a stale slow timer: a track change at 10 s is written by 12.5 s, not left for the 15 s one', () {
+    var atChange = -1, inTime = -1;
+    run((fa, p, h, b, ids, ws) async {
+      b.posC.add(const Duration(seconds: 3)); // arms the slow timer (due at 15 s)
+      await Future<void>.delayed(const Duration(seconds: 10));
+      atChange = ws.length;
+      await h.skipToNext();
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      inTime = ws.length;
+    });
+    expect(inTime, atChange + 1);
+  });
+
+  test('a track change is saved within 2 s, with the new index', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      b.posC.add(const Duration(seconds: 3)); // slow timer armed
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await h.skipToNext();
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+    });
+    expect(w.first.index, 2);
+  });
+
+  test('a position tick after a track change does not delay or duplicate: one write for both', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      b.posC.add(const Duration(seconds: 3));
+      await h.skipToNext();
+      b.posC.add(const Duration(seconds: 4));
+      await Future<void>.delayed(const Duration(seconds: 20));
+    });
+    expect(w, hasLength(1)); // the fast write cleared the slow timer: nothing stale left
+    expect((w.single.index, w.single.positionMs), (2, 4000));
+  });
+
+  test('pause writes at once with the last position', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      b.posC.add(const Duration(seconds: 7));
+      await Future<void>.delayed(const Duration(seconds: 1));
+      final n = ws.length;
+      await p.flush(); // what the pause listener does
+      expect(ws.length, n + 1);
+    });
+    expect(w.first.positionMs, 7000);
+  });
+
+  test('dispose with a write pending saves it', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      b.posC.add(const Duration(seconds: 9));
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    expect(w, hasLength(1));
+    expect(w.single.positionMs, 9000);
+  });
+
+  test('saved content: same fields and values as the whole-state write of before', () {
+    final w = run((fa, p, h, b, ids, ws) async {
+      p.setVolume(0.5);
+      b.posC.add(const Duration(seconds: 4));
+      await Future<void>.delayed(const Duration(seconds: 3));
+    });
+    final s = w.first;
+    expect(s.queueIds, [1, 2, 3]);
+    expect((s.index, s.positionMs, s.volume, s.shuffle, s.repeat, s.userAhead), (1, 4000, 0.5, false, PlayRepeat.off, 0));
   });
 }

@@ -137,19 +137,40 @@ void main() {
     await end(tester);
   });
 
-  // Flipped by F-1650 (fase 247): the timer stops when the app is in the background.
-  testWidgets('app in the background (paused, hidden): the timer keeps ticking 10 times a second', (tester) async {
+  // F-1650 (fase 247): the timer stops when the app is hidden or paused.
+  testWidgets('hidden/paused: silent; resumed: ticks again from the right position', (tester) async {
     await pump(tester);
     p.update(const Duration(seconds: 5), playing: true);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     seen.clear();
-    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+    await tester.pump(const Duration(seconds: 1));
+    expect(seen, hasLength(10), reason: 'inactive still shows the screen');
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.paused]) {
       tester.binding.handleAppLifecycleStateChanged(s);
       seen.clear();
       await tester.pump(const Duration(seconds: 1));
-      expect(seen, hasLength(10), reason: s.name);
+      expect(seen, isEmpty, reason: s.name);
     }
-    expect(p.value, const Duration(seconds: 8));
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s); // the legal way back
+    }
+    final back = p.value; // the tester clock does not run while frames are off, so only the restart is checked
+    seen.clear();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(seen, hasLength(5));
+    expect(p.value, back + const Duration(milliseconds: 500));
     await end(tester);
+  });
+
+  testWidgets('dispose removes the lifecycle listener: nothing ticks, no timer left', (tester) async {
+    await pump(tester);
+    p.update(const Duration(seconds: 5), playing: true);
+    await end(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pump(const Duration(seconds: 1)); // a live listener or timer would throw or leave one pending
   });
 }
