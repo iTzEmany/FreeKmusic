@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 243 | Test di sicurezza e misure «prima» sul Redmi |
 | 244 | Link: playlist e brano ascoltabili, formato nuovo, pagina web |
 | 245 | File .m3u8 con tutti i dati, aperto e importato con un tocco |
 | 246 | Crediti sincronizzati, traduzioni salvate, copertine dei brani in streaming |

@@ -138,7 +138,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-098 | Scegli il profilo artista | `lib/ui/screens/online/artist_picker_sheet.dart:110 (MergePickerSheet)` | Unisce o separa profili dello stesso artista | 30 8fd92441 2026-10-22 |  |
 | FE-099 | Artisti uniti (impostazioni) | `lib/ui/screens/settings/merged_artists_screen.dart:19 (MergedArtistsScreen)` | Elenco delle unioni fatte, per separarle: avatar (o monogramma), numero di profili, data dell'unione, «Già seguito»; mai l'id grezzo (236) | fase 95 bdc60cb0 2026-11-06 |  |
 | FE-100 | Paese delle classifiche | `lib/ui/screens/settings/chart_country_tile.dart` | Sceglie il paese per le classifiche (automatico o fisso) | 124 3bbbb1fc 2026-11-16 | chartCountry |
-| FE-101 | Link Spotify/Deezer e raccolte condivise | `lib/ui/shell/shared_collection_import.dart` | Un link a album/playlist apre l'abbinamento e il salvataggio; non nella build lite | 112 25fad548 2026-11-10 |  |
+| FE-101 | Link Spotify/Deezer e raccolte condivise | `lib/ui/shell/shared_collection_import.dart` | Un link a album/playlist apre una pagina ascoltabile subito (Riproduci, Casuale, «Salva» solo al tocco); offline o nella build lite elenco e «Copia link» | 112 25fad548 2026-11-10 |  |
 | FE-102 | Brani da Shazam | `lib/ui/shell/shazam_share.dart` | «Condividi» da Shazam salva il brano nella playlist «Da Shazam» (senza interruttore di download, tolto in fase 182: D-867) | D-515 · 116 1fdfb083 2026-11-10 | shazamPlaylistUuid |
 | FE-289 | Nota «Da Shazam» | `lib/ui/screens/playlists/playlist_detail_screen.dart` | Nell'intestazione della playlist «Da Shazam» una nota spiega come arrivano i brani (condivisione manuale; nessun collegamento automatico, D-515) | D-1057 · 237 663b9780 2026-12-18 |  |
 | FE-103 | Avviso legale di YouTube | `lib/ui/screens/youtube/online_results.dart:374` | Nota mostrata la prima volta e icona di informazione | 32 684f6b46 2026-10-22 | ytNoticeSeen |
@@ -254,8 +254,8 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-182 | Continua qui (da un altro dispositivo) | `lib/ui/screens/devices/continue_ui.dart` | «Continua su <nome>» e «Continua qui»: porta coda e posizione | D-774 · 171 a070d03f 2026-12-01 | suggestContinueHere |
 | FE-183 | Foglio dei dispositivi (unisce le ex FE-172, FE-173, FE-174: unite in FE-183) | `lib/ui/screens/devices/devices_sheet.dart`; `lib/ui/screens/share/share_screen.dart:16 (ShareScreen)`, `lib/ui/screens/share/track_picker_screen.dart:17 (TrackPickerScreen)` | Unico punto per ciò che si fa con un altro dispositivo: invia (con scelta dei brani se non ne hai già), Continua qui, Jam, sincronizza, trasloco; Collegamento manuale (IP, PIN, QR, «Ricevi dalla rete locale») | D-774, D-864 · fase 11 eff04458 2026-10-15 | receiveFromLan, deviceName |
 | FE-184 | Suggerimento «continua qui» | `lib/ui/screens/devices/continue_ui.dart:233` | Banner quando un altro dispositivo sta suonando | D-774 · 171 a070d03f 2026-12-01 | suggestContinueHere |
-| FE-185 | Condividi (foglio di sistema e carta) | `lib/ui/widgets/share_collection.dart` | Condivide link, carta immagine e raccolte con il foglio di sistema | D-670 · 149 cfd72125 2026-11-25 |  |
-| FE-186 | Condivisione esterna in ingresso (link/testo) | `lib/services/share/external_share.dart` | Un link ricevuto da un'altra app apre l'abbinamento o la raccolta | 145 7760021d 2026-11-24 |  |
+| FE-185 | Condividi (foglio di sistema e carta) | `lib/ui/widgets/share_collection.dart` | Condivide link (FK3 con titolo, artista e durata), carta immagine e raccolte con il foglio di sistema; la pagina web legge FK1, FK2 e FK3 | D-670 · 149 cfd72125 2026-11-25 |  |
+| FE-186 | Condivisione esterna in ingresso (link/testo) | `lib/services/share/external_share.dart` | Un link ricevuto da un'altra app apre la pagina della raccolta o del brano (anche `music.youtube.com/watch`) | 145 7760021d 2026-11-24 |  |
 
 ## Jam
 
