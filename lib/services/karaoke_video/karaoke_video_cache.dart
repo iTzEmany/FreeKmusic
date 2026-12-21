@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
@@ -46,6 +47,7 @@ class KaraokeVideoCache {
   final _queued = <String>[]; // manual-queue ids, in order, each pinned
   final _tried = <String>{};
   Timer? _timer;
+  Duration? _every;
   Future<void>? _worker;
   var _again = false;
 
@@ -97,15 +99,47 @@ class KaraokeVideoCache {
     try {
       await _dio.download(s.url.toString(), part.file.path, options: Options(headers: s.headers));
       await cache.put(key, part.file, trim: trim);
+      _armExpiry();
     } finally {
       await part.abort();
     }
   }
 
-  /// Deletes the unfixed videos unused for [lifetime] now and every 2 minutes.
+  /// Deletes the unfixed videos unused for [lifetime] now and every 2 minutes while any remain (a cache write re-arms it).
   void startExpiry({Duration every = const Duration(minutes: 2)}) {
-    unawaited(expire());
-    _timer ??= Timer.periodic(every, (_) => unawaited(expire()));
+    _every = every;
+    unawaited(_tick());
+  }
+
+  @visibleForTesting
+  bool get expiryArmed => _timer != null;
+
+  @visibleForTesting
+  Future<void> expiryTick() => _tick();
+
+  Future<void> _tick() async {
+    await expire();
+    if (await _hasVideos()) _armExpiry();
+  }
+
+  void _armExpiry() {
+    final every = _every;
+    if (every == null || _timer != null) return;
+    _timer = Timer(every, () {
+      _timer = null;
+      unawaited(_tick());
+    });
+  }
+
+  Future<bool> _hasVideos() async {
+    try {
+      await for (final e in cache.dir.list()) {
+        if (e is File && p.basenameWithoutExtension(e.path).startsWith(_stemPrefix)) return true;
+      }
+    } on FileSystemException catch (e, st) {
+      if (await cache.dir.exists()) AppLog.w('karaoke video: expiry listing failed', e, st);
+    }
+    return false;
   }
 
   Future<void> expire() async {
@@ -118,6 +152,8 @@ class KaraokeVideoCache {
 
   void dispose() {
     _timer?.cancel();
+    _timer = null;
+    _every = null;
     _queued.forEach(release);
     _queued.clear();
   }

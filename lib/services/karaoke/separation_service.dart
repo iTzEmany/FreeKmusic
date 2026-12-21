@@ -104,6 +104,7 @@ class SeparationService extends ChangeNotifier {
   /// Karaoke files not used for this long are deleted (D-626).
   final Duration idleLimit;
   Timer? _expiryTimer;
+  Duration? _expiryEvery;
   final _mixGen = <String, int>{};
   Future<void> _mixChain = Future.value();
   int _mixing = 0;
@@ -208,6 +209,8 @@ class SeparationService extends ChangeNotifier {
   @override
   void dispose() {
     _expiryTimer?.cancel();
+    _expiryTimer = null;
+    _expiryEvery = null;
     stemsVersion.dispose();
     _stop();
     _disposed = true;
@@ -276,6 +279,7 @@ class SeparationService extends ChangeNotifier {
     try {
       final f = await cache.put(baseKey, base, trim: false);
       await cache.put(voiceKey, voice);
+      _armExpiry();
       return f;
     } finally {
       cache.unpin(baseKey);
@@ -348,6 +352,7 @@ class SeparationService extends ChangeNotifier {
         output: part.file.path,
       );
       final f = await cache.put(mixKey, part.file);
+      _armExpiry();
       unawaited(cache.touch(baseKey));
       unawaited(cache.touch(voiceKey));
       return MixResult(MixStatus.file, f.path);
@@ -382,10 +387,42 @@ class SeparationService extends ChangeNotifier {
     }
   }
 
-  /// Runs [expire] now and every [every] while the service lives.
+  /// Runs [expire] now, then every [every] while karaoke files remain (a cache write re-arms it).
   void startExpiry({Duration every = const Duration(minutes: 2)}) {
-    unawaited(expire());
-    _expiryTimer ??= Timer.periodic(every, (_) => unawaited(expire()));
+    _expiryEvery = every;
+    unawaited(_expiryTick());
+  }
+
+  @visibleForTesting
+  bool get expiryArmed => _expiryTimer != null;
+
+  @visibleForTesting
+  Future<void> expiryTick() => _expiryTick();
+
+  Future<void> _expiryTick() async {
+    await expire();
+    if (await _hasKaraokeFiles()) _armExpiry();
+  }
+
+  void _armExpiry() {
+    final every = _expiryEvery;
+    if (every == null || _expiryTimer != null) return;
+    _expiryTimer = Timer(every, () {
+      _expiryTimer = null;
+      unawaited(_expiryTick());
+    });
+  }
+
+  Future<bool> _hasKaraokeFiles() async {
+    try {
+      final prefix = streamFileName('karaoke:');
+      await for (final e in cache.dir.list()) {
+        if (e is File && p.basenameWithoutExtension(e.path).startsWith(prefix)) return true;
+      }
+    } on FileSystemException catch (e, st) {
+      if (await cache.dir.exists()) AppLog.w('separation: expiry listing failed', e, st);
+    }
+    return false;
   }
 
   /// True when the models are not on the device yet (the first run downloads [kKaraokeModelMegabytes] MB).

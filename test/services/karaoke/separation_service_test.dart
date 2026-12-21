@@ -303,6 +303,39 @@ void main() {
       expect(s.stateOf('karaoke:old').phase, SeparationPhase.idle);
       expect(s.stateOf('karaoke:k').phase, SeparationPhase.ready);
     });
+
+    test('expiry: no timer on an empty cache, a request arms it, the last expiry stops it', () async {
+      final now = DateTime.now();
+      final s = SeparationService(
+        cache: cache,
+        separator: sep,
+        modelsRoot: () async => root,
+        clock: () => now,
+      );
+      addTearDown(s.dispose);
+      s.startExpiry(every: const Duration(hours: 1));
+      await s.expiryTick();
+      expect(s.expiryArmed, isFalse);
+      await s.request('karaoke:k', '/in.mp3');
+      expect(s.expiryArmed, isTrue);
+    });
+
+    test('expiry: files that expired leave no timer behind', () async {
+      var now = DateTime.now();
+      final s = SeparationService(
+        cache: cache,
+        separator: sep,
+        modelsRoot: () async => root,
+        clock: () => now,
+      );
+      addTearDown(s.dispose);
+      await s.request('karaoke:k', '/in.mp3');
+      now = now.add(const Duration(hours: 2));
+      s.startExpiry(every: const Duration(hours: 1));
+      await s.expiryTick();
+      expect(await cache.fileFor('karaoke:base:k'), isNull);
+      expect(s.expiryArmed, isFalse);
+    });
   });
 
   group('model download', () {

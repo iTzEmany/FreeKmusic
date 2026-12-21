@@ -241,14 +241,29 @@ void main() {
     expect(await has('k1'), isTrue);
   });
 
-  test('startExpiry deletes by itself, now and on its timer', () async {
+  test('startExpiry deletes now; with nothing left no timer stays armed', () async {
     await put('old', const Duration(minutes: 20));
-    final c = make()..startExpiry(every: const Duration(milliseconds: 30));
+    final c = make()..startExpiry(every: const Duration(hours: 1));
+    addTearDown(c.dispose);
     await waitUntil(() async => !await has('old'));
-    expect(await has('old'), isFalse);
-    await put('old2', const Duration(minutes: 20));
-    await waitUntil(() async => !await has('old2'));
-    expect(await has('old2'), isFalse);
+    await c.expiryTick();
+    expect(c.expiryArmed, isFalse);
+  });
+
+  test('a video that remains keeps the timer armed, dispose stops it', () async {
+    await put('new', const Duration(minutes: 1));
+    final c = make()..startExpiry(every: const Duration(hours: 1));
+    await waitUntil(() => c.expiryArmed);
     c.dispose();
+    expect(c.expiryArmed, isFalse);
+  });
+
+  test('a download on an empty cache arms the timer', () async {
+    final c = make()..startExpiry(every: const Duration(hours: 1));
+    addTearDown(c.dispose);
+    await c.expiryTick();
+    expect(c.expiryArmed, isFalse);
+    c.download('a', (url: Uri.parse('https://v/a'), headers: {'h': '1'}, expires: null));
+    await waitUntil(() => c.expiryArmed);
   });
 }
