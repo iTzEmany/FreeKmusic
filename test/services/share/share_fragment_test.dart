@@ -314,8 +314,148 @@ void main() {
       expect(d.title, e['title']);
       expect(d.rows, [
         for (final r in (e['rows'] ?? e['ids']) as List)
-          r is String ? SharedRow.id(r) : SharedRow.search(r['artist'] as String, r['title'] as String),
+          if (r is String) SharedRow.id(r) else _vectorRow(r as Map),
       ]);
     }
   });
+
+  group('FK3', () {
+    const id1 = 'dQw4w9WgXcQ', id2 = 'a-b_c1234Zz';
+    String row(String id, String sec, String artist, String title) => [id, sec, artist, title].join('\t');
+    String fk3(List<String> rows, {String head = 'FK3\np\nMix'}) => _frag('$head\n${rows.join('\n')}');
+    SharedFragment frag(List<SharedRow> rows) => SharedFragment(SharedKind.playlist, 'Mix', rows);
+    final rnd = Random(9);
+    String word(int n) => String.fromCharCodes([for (var j = 0; j < n; j++) 97 + rnd.nextInt(26)]);
+
+    test('round trip: metadata, unicode, empty metadata, seconds bounds', () {
+      final rows = [
+        const SharedRow.id(id1, artist: 'Città – 日本語', title: 'Canzone 🎵', seconds: 221),
+        const SharedRow.id(id2, seconds: 0),
+        const SharedRow.id('abcdefgh0_1', title: 'Solo titolo'),
+        const SharedRow.search('Oasis', 'Wonderwall', seconds: 86400),
+        const SharedRow.search('', 'Solo', seconds: null),
+      ];
+      expect(decodeShareFragment(encodeShareFragment(frag(rows))).rows, rows);
+    });
+
+    test('an emoji on the 60/80 cut stays whole; tabs and newlines in fields become spaces', () {
+      final r = decodeShareFragment(encodeShareFragment(frag([SharedRow.id(id1, artist: '${'a' * 59}🎵🎵', title: '${'b' * 79}🎵🎵')]))).rows.single;
+      expect(r.artist, '${'a' * 59}🎵');
+      expect(r.title, '${'b' * 79}🎵');
+      final s = decodeShareFragment(encodeShareFragment(frag([const SharedRow.id(id1, artist: 'a\tb', title: 'c\nd')]))).rows.single;
+      expect((s.artist, s.title), ('a b', 'c d'));
+    });
+
+    test('out of range seconds are dropped on encode; no metadata at all stays FK1/FK2 byte for byte', () {
+      const bad = SharedRow.id(id1, seconds: 86401);
+      expect(encodeShareFragment(frag([bad])), encodeShareFragment(frag([const SharedRow.id(id1)])));
+      expect(encodeShareFragment(frag([const SharedRow.id(id1), const SharedRow.id(id2)])), _frag('FK1\np\nMix\n$id1$id2'));
+      expect(encodeShareFragment(frag([const SharedRow.id(id1), const SharedRow.search('A', 'B')])), _frag('FK2\np\nMix\n$id1\n~A\tB'));
+      expect(encodeShareFragment(frag([const SharedRow.id(id1, artist: '   ', title: '')])), _frag('FK1\np\nMix\n$id1'));
+    });
+
+    test('a link with seconds only is FK3', () {
+      final out = utf8.decode(gzip.decode(base64Url.decode(base64Url.normalize(encodeShareFragment(frag([const SharedRow.id(id1, seconds: 5)]))))));
+      expect(out, 'FK3\np\nMix\n${row(id1, '5', '', '')}');
+    });
+
+    test('FK1 and FK2 payloads decode as before, rows without metadata', () {
+      expect(decodeShareFragment(_frag('FK1\np\nMix\n$id1$id2')).rows, [const SharedRow.id(id1), const SharedRow.id(id2)]);
+      expect(decodeShareFragment(_frag('FK2\np\nMix\n$id1\n~A\tB')).rows, [const SharedRow.id(id1), const SharedRow.search('A', 'B')]);
+    });
+
+    test('hostile payloads are all ShareFragmentError', () {
+      final ok = row(id1, '1', 'a', 'b');
+      final cases = <String, List<String>>{
+        'extra field': ['$ok\tx'], 'trailing empty field': ['$ok\t'], 'three fields': ['$id1\t1\ta'], 'id only': [id1],
+        '86401': [row(id1, '86401', '', '')], 'negative': [row(id1, '-1', '', '')], 'decimal': [row(id1, '1.5', '', '')], 'exp': [row(id1, '1e3', '', '')],
+        'space': [row(id1, ' 1', '', '')], 'plus': [row(id1, '+1', '', '')], 'arabic digit': [row(id1, '٣', '', '')], '7 digits': [row(id1, '0000001', '', '')],
+        'huge': [row(id1, '9' * 30, '', '')], 'short id': [row(id1.substring(1), '', '', '')], 'long id': [row('${id1}a', '', '', '')], 'empty id': [row('', '', '', '')],
+        'artist 61': [row(id1, '', 'a' * 61, '')], 'title 81': [row(id1, '', '', 'b' * 81)], 'artist 61 emoji': [row(id1, '', '🎵' * 61, '')],
+        'search no title': [row('~', '', 'A', '')], 'search blank title': [row('~', '', 'A', '  ')], 'search U+0085 title': [row('~', '', 'A', '\u0085')],
+        'trailing newline': ['${row(id1, '', '', '')}\n'], 'empty row': [''], '51 rows': [for (var i = 0; i < 51; i++) row(id1, '', '', '')],
+      };
+      for (final e in cases.entries) {
+        expect(() => decodeShareFragment(fk3(e.value)), throwsA(isA<ShareFragmentError>()), reason: e.key);
+      }
+      for (final head in ['FK3\nx\nMix', 'FK3\np\n ', 'FK3\np\n${'x' * 121}', 'FK4\np\nMix']) {
+        expect(() => decodeShareFragment(fk3([ok], head: head)), throwsA(isA<ShareFragmentError>()), reason: head);
+      }
+      expect(() => decodeShareFragment(_frag('FK3\np\nMix')), throwsA(isA<ShareFragmentError>()));
+    });
+
+    test('64 KB: one byte over is refused, a payload of exactly 64 KB is read as far as its layout', () {
+      const head = 'FK3\np\nMix\n';
+      expect(() => decodeShareFragment(_frag(head + 'x' * (64 * 1024 - head.length + 1))), throwsA(isA<ShareFragmentError>()));
+      expect(() => decodeShareFragment(_frag(head + 'x' * (64 * 1024 - head.length))), throwsA(isA<ShareFragmentError>()));
+    });
+
+    test('a gzip bomb is a ShareFragmentError', () {
+      expect(() => decodeShareFragment(_frag('FK3\np\nMix\n${'\u0000' * (8 * 1024 * 1024)}')), throwsA(isA<ShareFragmentError>()));
+    });
+
+    test('maxLength: titles go first, last row to first, and it stops as soon as it fits', () {
+      final rows = [for (var i = 0; i < 20; i++) SharedRow.id('abcdefgh0_${i % 10}', artist: word(30), title: word(40), seconds: 100 + i)];
+      final full = encodeShareFragment(frag(rows));
+      final max = full.length - 40;
+      final out = encodeShareFragment(frag(rows), maxLength: max);
+      expect(out.length, lessThanOrEqualTo(max));
+      final d = decodeShareFragment(out).rows;
+      // Titles were dropped from the end only; every artist and every length is still there.
+      final lost = [for (var i = 0; i < d.length; i++) if (d[i].title == null) i];
+      expect(lost, isNotEmpty);
+      expect(lost, [for (var i = rows.length - lost.length; i < rows.length; i++) i]);
+      expect(d.every((r) => r.artist != null && r.seconds != null), isTrue);
+      for (final i in lost) {
+        expect(d[i], SharedRow.id(rows[i].id!, artist: rows[i].artist, seconds: rows[i].seconds));
+      }
+      // Stopped as soon as it fits: keeping the last stripped row's title would not fit.
+      final back = [for (var i = 0; i < d.length; i++) i == lost.first ? rows[i] : d[i]];
+      expect(encodeShareFragment(frag(back)).length, greaterThan(max));
+    });
+
+    test('maxLength: titles, then artists, then seconds; search rows keep everything; a long link stays long when nothing is left', () {
+      final rows = [for (var i = 0; i < 10; i++) SharedRow.id('abcdefgh0_$i', artist: word(30), title: word(40), seconds: 100 + i)];
+      final noTitles = encodeShareFragment(frag([for (final r in rows) SharedRow.id(r.id!, artist: r.artist, seconds: r.seconds)]));
+      final noArtists = encodeShareFragment(frag([for (final r in rows) SharedRow.id(r.id!, seconds: r.seconds)]));
+      final ids = encodeShareFragment(frag([for (final r in rows) SharedRow.id(r.id!)]));
+      final a = decodeShareFragment(encodeShareFragment(frag(rows), maxLength: noTitles.length)).rows;
+      expect(a.every((r) => r.title == null && r.artist != null), isTrue);
+      final b = decodeShareFragment(encodeShareFragment(frag(rows), maxLength: noArtists.length)).rows;
+      expect(b.every((r) => r.title == null && r.artist == null && r.seconds != null), isTrue);
+      expect(encodeShareFragment(frag(rows), maxLength: ids.length), ids);
+      final mixed = [...rows, SharedRow.search(word(30), word(40), seconds: 7)];
+      final m = decodeShareFragment(encodeShareFragment(frag(mixed), maxLength: 1)).rows;
+      expect(m.last, SharedRow.search(mixed.last.artist!, mixed.last.title!));
+      expect(m.first, SharedRow.id(rows.first.id!));
+      expect(encodeShareFragment(frag(rows), maxLength: 1), ids);
+    });
+
+    test('maxLength: 50 rows of 3 long fields trim to a fit', () {
+      final rows = [for (var i = 0; i < 50; i++) SharedRow.id('abcdefgh${i ~/ 10}_${i % 10}', artist: word(60), title: word(80), seconds: 200)];
+      final out = encodeShareFragment(frag(rows), maxLength: 1980);
+      final d = decodeShareFragment(out).rows;
+      expect(d, hasLength(50));
+      expect(out.length, lessThanOrEqualTo(1980));
+      expect(d.every((r) => r.title == null && r.seconds == 200), isTrue);
+      // The artists go from the last row: the ones kept are a leading run.
+      final kept = d.takeWhile((r) => r.artist != null).length;
+      expect(d.skip(kept).every((r) => r.artist == null), isTrue);
+      expect(kept, lessThan(50));
+    });
+
+    test('maxLength: search rows give up their seconds, so a list that fitted FK2 still fits', () {
+      final rows = [for (var i = 0; i < 20; i++) SharedRow.search('Artist $i', 'Title $i', seconds: 180 + i)];
+      final fk2 = encodeShareFragment(frag([for (final r in rows) SharedRow.search(r.artist!, r.title!)]));
+      expect(encodeShareFragment(frag(rows)).length, greaterThan(fk2.length));
+      expect(encodeShareFragment(frag(rows), maxLength: fk2.length), fk2);
+    });
+  });
+}
+
+SharedRow _vectorRow(Map r) {
+  if (r['id'] == null && !r.containsKey('seconds')) return SharedRow.search(r['artist'] as String, r['title'] as String);
+  final artist = r['artist'] as String, title = r['title'] as String, seconds = r['seconds'] as int?;
+  if (r['id'] == null) return SharedRow.search(artist, title, seconds: seconds);
+  return SharedRow.id(r['id'] as String, artist: artist.isEmpty ? null : artist, title: title.isEmpty ? null : title, seconds: seconds);
 }

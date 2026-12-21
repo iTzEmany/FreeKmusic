@@ -85,8 +85,21 @@ void links() {
     expect(buildShareCaption(SharedKind.playlist, 'Mix', const [], untitled: untitledShare), 'Mix');
   });
 
+  test('caption: the no-QR note is the last line, only with tracks and no QR', () {
+    final r = Random(5);
+    String word(int n) => String.fromCharCodes([for (var j = 0; j < n; j++) 97 + r.nextInt(26)]);
+    final long = [for (var i = 0; i < 20; i++) _t(i, stream: false, title: word(40))];
+    final text = buildShareCaption(SharedKind.playlist, 'Mix', long, untitled: untitledShare, noQrNote: 'NOTE');
+    expect(shareCardLink(SharedKind.playlist, 'Mix', long), isNull);
+    expect(text.split('\n').last, 'NOTE');
+    // A QR fits: no line.
+    expect(buildShareCaption(SharedKind.playlist, 'Mix', [_t(1)], untitled: untitledShare, noQrNote: 'NOTE'), isNot(contains('NOTE')));
+    // No tracks: just the name.
+    expect(buildShareCaption(SharedKind.playlist, 'Mix', const [], untitled: untitledShare, noQrNote: 'NOTE'), 'Mix');
+  });
+
   test('QR link: the page link when it fits, none above the limit or without tracks', () {
-    expect(shareCardLink(SharedKind.track, 'Song 1', [_t(1)]), shareLink(SharedKind.track, 'Song 1', [_t(1)]));
+    expect(shareCardLink(SharedKind.track, 'Song 1', [_t(1)]), shareLink(SharedKind.track, 'Song 1', [_t(1)], meta: false));
     expect(shareCardLink(SharedKind.playlist, 'Mix', const []), isNull);
     final r = Random(3); // random text does not compress
     String word(int n) => String.fromCharCodes([for (var j = 0; j < n; j++) 97 + r.nextInt(26)]);
