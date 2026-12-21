@@ -25,7 +25,7 @@ Tutto ciò che parla con altri dispositivi o esce dal dispositivo: condivisione 
 | `playlist_sync.dart` | `planSync`, `SyncPlan`, `SyncAction` | Piano puro: decide per `uuid` cosa aggiungere, sostituire o cancellare. |
 | `collection_sync.dart` | `planCollections`, `CollectionPlan`, `SyncSide`, `StreamEntry`, `kMaxSyncItems` | Piano puro di preferiti di collezione, brani in streaming salvati o col cuore, tombstone, differenze delle impostazioni (`settings`) e tabelle da unire (`tables`). |
 | `settings_sync.dart` | `syncedSettings`, `parseSyncedSettings`, `planSettings`, `applySettings`, `SettingChange` | Lista bianca delle impostazioni che viaggiano, validate per tipo e intervallo. |
-| `tables_sync.dart` | `TablesBundle`, `TextEntry`, `PlayEntry`, `TagEntry`, `TaggedTrack` | Testi (testo, sincronizzato, curiosità), ascolti, tag e brani etichettati: voci validate con `tryParse`, limiti di lunghezza e di numero. |
+| `tables_sync.dart` | `TablesBundle`, `TextEntry`, `PlayEntry`, `TagEntry`, `TaggedTrack` | Testi (testo, sincronizzato, curiosità, `credits`, `details` facoltativi; righe di soli crediti dopo i testi con cursore `1<<40`, D-1158), ascolti, tag e brani etichettati: voci validate con `tryParse`, limiti di lunghezza e di numero. |
 | `share_link.dart` | `parseShareLink` | Legge il testo di un QR. Rifiuta tutto ciò che non è rete locale con PIN a 6 cifre. |
 | `share_notifier.dart` | `ShareNotifier`, `AndroidShareNotifier` | Servizio in primo piano e notifiche (canale `codecore/share`). |
 

@@ -5,7 +5,7 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 ## Cosa c'è
 | Percorso | Contenuto |
 |---|---|
-| `fasi/` | Un file per fase (245 file): obiettivo, task, verifiche, note di deviazione. Tabella sotto. |
+| `fasi/` | Un file per fase (246 file): obiettivo, task, verifiche, note di deviazione. Tabella sotto. |
 | `13-idee-future.md` | Idee raccolte per dopo (le nuove stanno in [`../ideas.md`](../ideas.md)). |
 | `feature/` | Specifiche di feature (anche le sei della 1.9.0: azioni complete, «Continua qui», libreria e regole, offline, podcast, trasloco, con i loro mockup `mockup-*`), (requisiti R-…, rischi K-…) che hanno originato le fasi: streaming, arricchimento, riconoscimento, Jam a distanza, Jam della cassa, link e Shazam, libreria leggera, karaoke e Cerca con le classifiche (con l'analisi su Google Drive e i mockup HTML). |
 | `refactor/` | Analisi, mockup, misure e rete di sicurezza dei refactor (`ui-fluida`, `superfici-e-ricerca`, `grande-revisione` per le fasi 135-147, `giro-dicembre` per le fasi 230-239 (analisi, misure finali ed «Esito», mockup in `mockup/`), `audit-completo` per le fasi 181-229 con i suoi mockup in `mockup/`, …). |
@@ -274,3 +274,4 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 242 | [Taglio: backup, sync, Jam](fasi/fase-242-taglio-backup-sync-jam.md) | Il taglio entra nel backup (rimozione datata), nella sync tra dispositivi (vince il più recente, controllo d'altro file e ricontrollo all'applicazione, anteprima con i tagli) e nella Jam (campi opzionali, lettura tollerante); esclusi i tagli dei brani in streaming dalla sync e quelli degli ospiti remoti nella Jam |
 | 243 | [Rete di test e misure «prima»](fasi/fase-243-rete-e-misure.md) | Test che fissano il comportamento di oggi nelle aree di giro-natale (link, Jam 1.9.0, sync, player, riprendi), `perf_background.py` per le misure in sfondo e base di misura sul Redmi con `master` `afb3a046` |
 | 244 | [Link condivisi](fasi/fase-244-link-condivisi.md) | Playlist e brano ascoltabili da un link FK3 (titolo, artista, durata), pagine nell'app e sul web, «Ho già l'app: aprila», incolla nella ricerca |
+| 245 | [File .m3u8](fasi/fase-245-file-m3u8.md) | File .m3u8 arricchito (formato `#FK-META`), aperto e importato con un tocco su Android e computer, «Importa» scrive solo nei campi vuoti |
