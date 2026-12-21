@@ -20,6 +20,7 @@ import 'package:codecore/providers/youtube_providers.dart' show youtubeServicePr
 import 'package:codecore/services/share/shared_m3u8_reader.dart';
 import 'package:codecore/ui/screens/online/shared_file_screen.dart';
 import 'package:codecore/ui/screens/online/shared_page_parts.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -217,6 +218,75 @@ void main() {
     );
     expect(find.textContaining('Mediathek'), findsWidgets);
     expect(t.takeException(), isNull);
+    await h.dispose(t);
+  });
+
+  testWidgets('«In libreria» pill at 200% text on 360 px: whole text, under the artist', (t) async {
+    t.view.physicalSize = const Size(360, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    await h.pump(
+      t,
+      Scaffold(
+        body: SharedPlaylistRow(
+          row: const SharedRow.search('Una artista con un nome davvero molto molto lungo e mai finito', 'Sera sul molo', seconds: 221),
+          match: TrackReadyLibrary(_LibTrack()),
+          waiting: false,
+          libraryTag: true,
+          onShown: () {},
+          onTap: () {},
+          onFind: () {},
+        ),
+      ),
+      textScale: 2,
+    );
+    final pillText = find.text('In libreria');
+    expect(pillText, findsOneWidget);
+    expect(t.renderObject<RenderParagraph>(pillText).didExceedMaxLines, isFalse);
+    expect(t.getTopLeft(pillText).dy, greaterThan(t.getBottomLeft(find.textContaining('Una artista')).dy - 1));
+    expect(t.takeException(), isNull);
+    await h.dispose(t);
+  });
+
+  testWidgets('the «già nella tua libreria» note follows the pills while rows settle one by one', (t) async {
+    t.view.physicalSize = const Size(1200, 1400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    yt = SharedYt();
+    final ids = [for (var i = 0; i < 12; i++) 'abcdefghi${String.fromCharCode(97 + i)}${String.fromCharCode(97 + i)}'];
+    final rows = [for (var i = 0; i < 12; i++) SharedM3u8Row(title: 'Brano $i', artist: 'A', seconds: 200, videoId: ids[i])];
+    final repo = StreamRowRepository(h.db);
+    await t.runAsync(() async {
+      for (final id in ids.take(11)) {
+        await repo.ensureStreamRow(ytmSong(id, 'Found $id', artist: 'A', seconds: 200));
+        await repo.setSaved('youtube:$id', true);
+      }
+    });
+    await h.pump(t, SharedFileScreen(SharedM3u8('Lista', rows), fileName: 'l.m3u8'), extraOverrides: [
+      youtubeServiceProvider.overrideWithValue(yt),
+      playerControllerProvider.overrideWithValue(SharedCtrl()),
+      networkProbeProvider.overrideWithValue(FakeNet(true)),
+      linkOpenerProvider.overrideWithValue(FakeOpener()),
+      sharedYoutubeProvider.overrideWithValue(true),
+    ]);
+    int noteCount() {
+      final m = RegExp(r'(\d+) sono già nella tua libreria').firstMatch(
+        find.textContaining('nella tua libreria', findRichText: true).evaluate().map((e) => (e.widget as RichText).text.toPlainText()).join(' '),
+      );
+      return m == null ? -1 : int.parse(m.group(1)!);
+    }
+
+    for (var i = 0; i < 60; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await t.pump();
+      final pills = find.text('In libreria').evaluate().length;
+      final n = noteCount();
+      if (n != -1) expect(n, pills, reason: 'note and pills agree at every frame');
+    }
+    expect(find.text('In libreria'), findsNWidgets(11));
+    expect(noteCount(), 11);
     await h.dispose(t);
   });
 

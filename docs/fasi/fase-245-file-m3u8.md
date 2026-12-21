@@ -55,5 +55,7 @@ Mandare un `.m3u8` vero da un altro telefono o da un file manager e toccarlo; pr
 - Il chip del file su Android non ha la cartella d'origine (il file `content://` è copiato in cache): la seconda riga si nasconde; sul computer c'è la cartella.
 - Testata della pagina (comune a 244 e 245): con testo al 150 % o più su schermo stretto il mosaico va sopra il titolo; il mockup non dice nulla per il testo grande.
 - Testi importati: quelli semplici restano; se il file non ha testi sincronizzati l'arricchimento online può aggiungerne, e la vista mostra prima i sincronizzati. Non sono segnati `lyricsByUser` (vorrebbe dire scritti a mano).
+- Dopo «Importa» la pagina tiene la testata «File ricevuto» e il chip del file; la scheda del mockup «Dopo “Importa”» mostra «Playlist condivisa» / «Condivisa con un link» (copiata dalla scheda link della 244). La pagina del file resta con la sua origine.
+- Con testo grande la pillola «In libreria» va sotto l'artista (a capo, mai troncata); al 100 % resta accanto.
 - Il budget di `#FK-META` (6 MB) fa stare il file sotto il tetto di 8 MB del lettore; lo scrittore non limita il numero di righe, il lettore mostra il totale vero del file.
 - `pathPattern`: il glob di Android non ha `?`, due pattern separati; da riprovare sul Redmi con `cmd package query-activities` (`.m3u8` con MIME octet-stream).

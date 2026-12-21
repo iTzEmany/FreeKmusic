@@ -313,26 +313,29 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
   Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail, String? tag}) {
     final sub = [if (artist.isNotEmpty) artist, ?tail].join(', ');
     final cc = context.cc;
+    // At large text the status pill goes under the artist: it must never be cut («In libr…»).
+    final stack = MediaQuery.textScalerOf(context).scale(13) > 18;
+    final subText = Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4));
+    Widget pill(double left) => Container(
+      margin: EdgeInsets.only(left: left),
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
+      decoration: BoxDecoration(color: cc.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
+      child: Text(tag!, maxLines: stack ? null : 1, overflow: stack ? null : TextOverflow.ellipsis, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accent : cc.accentSoft)),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 14, 600, color: titleColor, height: 1.4)),
-        if (sub.isNotEmpty || tag != null)
+        if (sub.isNotEmpty && (tag == null || !stack))
           Row(
             children: [
-              if (sub.isNotEmpty)
-                Flexible(child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4))),
-              if (tag != null)
-                Flexible(
-                  child: Container(
-                  margin: EdgeInsets.only(left: sub.isEmpty ? 0 : CcDims.gap6),
-                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
-                  decoration: BoxDecoration(color: cc.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
-                  child: Text(tag, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accent : cc.accentSoft)),
-                  ),
-                ),
+              Flexible(child: subText),
+              if (tag != null) Flexible(child: pill(CcDims.gap6)),
             ],
-          ),
+          )
+        else if (sub.isNotEmpty)
+          subText,
+        if (tag != null && (sub.isEmpty || stack)) Align(alignment: Alignment.centerLeft, child: pill(0)),
       ],
     );
   }
