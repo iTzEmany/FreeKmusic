@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/core/import_row.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/library/track_matcher.dart';
@@ -231,6 +233,29 @@ void main() {
     youtube.onSearch = (_) => throw const YtException(YtErrorKind.network);
     final r = await run(build(), [time]);
     expect((r.single.$2 as TrackNotFound).transient, isTrue);
+  });
+
+  test('any failed search is a transient not-found: it says nothing about the song', () async {
+    for (final kind in [YtErrorKind.toolMissing, YtErrorKind.toolOutdated, YtErrorKind.changed, YtErrorKind.internal]) {
+      youtube.onSearch = (_) => throw YtException(kind);
+      final r = await run(build(), [time]);
+      expect((r.single.$2 as TrackNotFound).transient, isTrue, reason: '$kind');
+    }
+  });
+
+  test('a failed search says why: the yt-dlp error kind, or a timeout of its own', () async {
+    youtube.onSearch = (_) => throw const YtException(YtErrorKind.toolMissing);
+    var n = (await run(build(), [time])).single.$2 as TrackNotFound;
+    expect((n.kind, n.timedOut), (YtErrorKind.toolMissing, false));
+    youtube.onSearch = (_) => throw TimeoutException('slow');
+    n = (await run(build(), [time])).single.$2 as TrackNotFound;
+    expect((n.kind, n.timedOut, n.transient), (null, true, true));
+    youtube.onSearch = (_) => throw const YtException(YtErrorKind.network, 'timed out', true);
+    n = (await run(build(), [time])).single.$2 as TrackNotFound;
+    expect(n.timedOut, isTrue);
+    youtube.onSearch = (_) => throw StateError('broken answer');
+    n = (await run(build(), [time])).single.$2 as TrackNotFound;
+    expect((n.kind, n.timedOut, n.transient), (null, false, true));
   });
 
   test('closing the page during a wait: no further search, nothing yielded', () async {

@@ -34,7 +34,7 @@ AppLocalizations shareL10n(Ref ref) => l10nFor(ref.read(settingsProvider).langua
 
 /// «Condividi» (D-677): the system share sheet with readable text and links, or an m3u8 above the limit (D-702).
 class ExternalShareActions {
-  ExternalShareActions(this._share, this._tempDir, {bool? canShareFiles, this.cardPainter, this.downloadedId, this.untitled})
+  ExternalShareActions(this._share, this._tempDir, {bool? canShareFiles, this.cardPainter, this.downloadedId, this.untitled, this.noQrNote})
     : _canShareFiles = canShareFiles ?? !Platform.isLinux;
 
   /// Draws the share card (D-712); null, or a failure, shares the text instead.
@@ -42,6 +42,9 @@ class ExternalShareActions {
 
   /// The name of a share with no title, in the app's language (the caption); null: the fragment's own.
   final String Function()? untitled;
+
+  /// Why the card has no QR, for the caption (null: no line).
+  final String Function()? noQrNote;
 
   /// The video id a file was downloaded from (the download index): for files saved before the id was kept on the row.
   final Future<String?> Function(String path)? downloadedId;
@@ -73,7 +76,7 @@ class ExternalShareActions {
         text = buildShareText(kind, title, tracks, subtitle: subtitle);
         final png = _canShareFiles ? await _card(kind, title, subtitle, tracks) : null;
         if (png != null) {
-          await _share.shareFile(png.path, text: buildShareCaption(kind, title, tracks, untitled: untitled?.call() ?? untitledShare), origin: origin);
+          await _share.shareFile(png.path, text: buildShareCaption(kind, title, tracks, untitled: untitled?.call() ?? untitledShare, noQrNote: noQrNote?.call()), origin: origin);
         } else {
           await _share.shareText(text, subject: title, origin: origin);
         }
@@ -126,6 +129,7 @@ final externalShareActionsProvider = Provider<ExternalShareActions>(
     getTemporaryDirectory,
     cardPainter: ref.watch(shareCardPainterProvider),
     untitled: () => shareL10n(ref).shareUntitled,
+    noQrNote: () => shareL10n(ref).shareNoQrNote,
     downloadedId: (path) async => (await ref.read(downloadIndexProvider.future)).idForPath(path),
   ),
 );

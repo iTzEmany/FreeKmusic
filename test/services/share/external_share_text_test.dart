@@ -44,7 +44,7 @@ void main() {
     expect(lines[1], 'https://music.youtube.com/watch?v=abcdefgh0_1');
     expect(lines[2], startsWith('$kSharePageUrl#'));
     final f = decodeShareFragment(lines[2].substring(kSharePageUrl.length + 1));
-    expect(f.rows, [const SharedRow.id('abcdefgh0_1')]);
+    expect(f.rows, [const SharedRow.id('abcdefgh0_1', artist: 'Band', title: 'Song 1', seconds: 1)]);
   });
 
   test('album: numbered list, album link; a local row without id is a search row in the fragment', () {
@@ -52,7 +52,7 @@ void main() {
     expect(text, contains('Alb - Band\n1. Band - Song 1\n2. Band - Song 2'));
     expect(text, contains('https://music.youtube.com/browse/MPREb_x'));
     final frag = text.split('#').last;
-    expect(decodeShareFragment(frag).rows, [const SharedRow.id('abcdefgh0_1'), const SharedRow.search('Band', 'Song 2')]);
+    expect(decodeShareFragment(frag).rows, [const SharedRow.id('abcdefgh0_1', artist: 'Band', title: 'Song 1', seconds: 1), const SharedRow.search('Band', 'Song 2', seconds: 1)]);
   });
 
   test('a local row with the video id kept at download is an id row', () {
@@ -85,7 +85,7 @@ void main() {
   test('only local tracks: no YouTube Music link, but the page link with search rows', () {
     final text = buildShareText(SharedKind.playlist, 'Mix', [_t(1, stream: false)]);
     expect(text, isNot(contains('music.youtube.com')));
-    expect(decodeShareFragment(text.split('#').last).rows, [const SharedRow.search('Band', 'Song 1')]);
+    expect(decodeShareFragment(text.split('#').last).rows, [const SharedRow.search('Band', 'Song 1', seconds: 1)]);
   });
 
   test('a streamed row: the id of its address wins over an old videoId', () {
@@ -110,24 +110,55 @@ void main() {
     expect(exceedsShareLimit(wordy), isTrue);
   });
 
-  test('exceedsShareLimit: no tracks never exceeds; the link boundary is 2000 (fits) and 2001 (does not)', () {
+  test('exceedsShareLimit: no tracks never exceeds; the link boundary: 1999 fits (2000 is not reachable), 2001 does not', () {
     expect(exceedsShareLimit([]), isFalse);
-    final r = Random(5); // random text does not compress; tune two titles until the link has the wanted length
-    String word(int n) => String.fromCharCodes([for (var j = 0; j < n; j++) 97 + r.nextInt(26)]);
-    final tracks = [for (var i = 0; i < 49; i++) _t(i, stream: false).copyWith(title: word(44), artist: const Value(''))];
-    final byLen = <int, List<Track>>{};
-    for (var a = 1; a <= 80; a++) {
-      for (var b = 1; b <= 60; b++) {
-        final all = [...tracks, _t(50, stream: false).copyWith(title: word(a), artist: Value(word(b)))];
-        byLen[shareLink(SharedKind.playlist, '', all).length] = all;
-      }
+    final r = Random(5); // random text does not compress
+    String word(int n, [Random? g]) => String.fromCharCodes([for (var j = 0; j < n; j++) 97 + (g ?? r).nextInt(26)]);
+    Track last(int a, int b) => _t(50, stream: false).copyWith(title: word(a), artist: Value(word(b)));
+    List<Track> rows(int n) {
+      final g = Random(n);
+      return [for (var i = 0; i < 49; i++) _t(i, stream: false).copyWith(title: word(n, g), artist: const Value(''))];
     }
-    // Not every length is reachable (base64 steps), so take the nearest on each side of the limit.
-    final below = byLen.keys.where((l) => l <= 2000).reduce(max), above = byLen.keys.where((l) => l > 2000).reduce(min);
-    expect(below, greaterThanOrEqualTo(1999));
-    expect(above, lessThanOrEqualTo(2002));
-    expect(exceedsShareLimit(byLen[below]!), isFalse);
-    expect(exceedsShareLimit(byLen[above]!), isTrue);
+
+    int length(List<Track> all) => shareLink(SharedKind.playlist, '', all).length;
+    // 49 search rows of words long enough that the link, with a last row, is about 2000 characters (search rows
+    // only lose their seconds, so nothing more is cut); then redraw the last row until the link is 1999 and 2001 long:
+    // base64 steps make 2000 itself unreachable (the page address is 39 characters, and a fragment is never 1 mod 4),
+    // so the limit is checked from both of its neighbours.
+    var n = 20;
+    while (n < 80 && length([...rows(n), last(30, 20)]) < 1990) {
+      n++;
+    }
+    final base = rows(n);
+    final hit = <int, List<Track>>{};
+    for (var k = 0; k < 6000 && hit.length < 2; k++) {
+      final all = [...base, last(1 + k % 80, k % 61)];
+      final len = length(all);
+      if (len == 1999 || len == 2001) hit[len] = all;
+    }
+    expect(hit.keys, unorderedEquals([1999, 2001]), reason: 'rows of $n characters');
+    expect(exceedsShareLimit(hit[1999]!), isFalse);
+    expect(exceedsShareLimit(hit[2001]!), isTrue);
+  });
+
+  test('shareLink carries artist, title and seconds; the QR link and meta: false carry ids only', () {
+    final rows = decodeShareFragment(shareLink(SharedKind.playlist, 'Mix', [_t(1)]).split('#').last).rows;
+    expect(rows, [const SharedRow.id('abcdefgh0_1', artist: 'Band', title: 'Song 1', seconds: 1)]);
+    final qr = shareCardLink(SharedKind.playlist, 'Mix', [_t(1)])!;
+    expect(decodeShareFragment(qr.split('#').last).rows, [const SharedRow.id('abcdefgh0_1')]);
+  });
+
+  test('a link above 2000 characters loses titles first, from the last row, and then fits', () {
+    final r = Random(4);
+    String word(int n) => String.fromCharCodes([for (var j = 0; j < n; j++) 97 + r.nextInt(26)]);
+    final tracks = [for (var i = 0; i < 50; i++) _t(i).copyWith(title: word(80), artist: Value(word(20)))];
+    final link = shareLink(SharedKind.playlist, 'Mix', tracks);
+    expect(link.length, lessThanOrEqualTo(2000));
+    final d = decodeShareFragment(link.split('#').last).rows;
+    expect(d, hasLength(50));
+    expect(d.last.title, isNull); // 50 random 80-char titles cannot all fit: they go from the last row
+    expect(d.every((x) => x.artist != null), isTrue);
+    expect(exceedsShareLimit(tracks), isFalse);
   });
 
   test('a track share of one local row without id does not throw', () {
@@ -202,7 +233,7 @@ void main() {
       final withIndex = ExternalShareActions(fake, () async => tmp, canShareFiles: true,
           downloadedId: (path) async => path == '/m/7.mp3' ? 'dQw4w9WgXcQ' : null);
       await withIndex.share(SharedKind.playlist, 'Mix', [_t(7, stream: false)]);
-      expect(decodeShareFragment(fake.texts.single.split('#').last).rows, [const SharedRow.id('dQw4w9WgXcQ')]);
+      expect(decodeShareFragment(fake.texts.single.split('#').last).rows.single.id, 'dQw4w9WgXcQ');
     });
 
     group('clipboard', () {

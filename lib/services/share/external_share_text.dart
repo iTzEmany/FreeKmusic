@@ -7,20 +7,27 @@ const _maxListed = 10;
 
 /// The row of [t] in the shared link (D-713): its YouTube video id (from a streamed row's address, which
 /// wins as `videoId` may be old after a demote; else kept at download), else its artist + title for a search.
-/// An invalid id counts as none.
-SharedRow shareRowOf(Track t) {
+/// An invalid id counts as none. With [meta] an id row also carries the artist, title and whole seconds of the
+/// track (FK3); the QR link leaves them out.
+SharedRow shareRowOf(Track t, {bool meta = false}) {
   final id = Uri.tryParse(streamUrlOf(t) ?? '')?.queryParameters['v'] ?? t.videoId;
-  return id != null && isVideoId(id) ? SharedRow.id(id) : SharedRow.search(t.artist ?? '', t.title);
+  final seconds = meta && t.durationMs > 0 ? (t.durationMs / 1000).round() : null;
+  if (id == null || !isVideoId(id)) return SharedRow.search(t.artist ?? '', t.title, seconds: seconds);
+  return meta ? SharedRow.id(id, artist: t.artist, title: t.title, seconds: seconds) : SharedRow.id(id);
 }
 
-/// The page link the app's scanner opens (D-713): [kSharePageUrl] and the fragment of [tracks].
-String shareLink(SharedKind kind, String title, List<Track> tracks) =>
-    '$kSharePageUrl#${encodeShareFragment(SharedFragment(kind, title, [for (final t in tracks) shareRowOf(t)]))}';
+/// The page link the app's scanner opens (D-713): [kSharePageUrl] and the fragment of [tracks], with their
+/// artist, title and length (FK3) unless [meta] is false; above [_maxLinkChars] the fragment is trimmed (see [encodeShareFragment]).
+String shareLink(SharedKind kind, String title, List<Track> tracks, {bool meta = true}) =>
+    '$kSharePageUrl#${encodeShareFragment(SharedFragment(kind, title, [for (final t in tracks) shareRowOf(t, meta: meta)]), maxLength: _maxLinkChars - kSharePageUrl.length - 1)}';
 
-/// The short text sent with the share card: the name ([untitled] when it has none) and the page link (no link without tracks).
-String buildShareCaption(SharedKind kind, String title, List<Track> tracks, {required String untitled}) {
+/// The short text sent with the share card: the name ([untitled] when it has none) and the page link (no link without tracks);
+/// with tracks but no QR on the card, [noQrNote] says why as a last line.
+String buildShareCaption(SharedKind kind, String title, List<Track> tracks, {required String untitled, String? noQrNote}) {
   final name = title.trim().isEmpty ? untitled : title;
-  return tracks.isEmpty ? name : '$name\n${shareLink(kind, title, tracks)}';
+  if (tracks.isEmpty) return name;
+  final note = noQrNote != null && shareCardLink(kind, title, tracks) == null ? '\n$noQrNote' : '';
+  return '$name\n${shareLink(kind, title, tracks)}$note';
 }
 
 /// Longest link that is still shared as a link; above it an m3u8 file goes instead. Chosen so that
@@ -37,7 +44,7 @@ bool shareLinkFitsQr(String link) => link.length <= _maxQrLinkChars;
 /// The link the card's QR holds: the page link, or null when there are no tracks or it is too long for a QR.
 String? shareCardLink(SharedKind kind, String title, List<Track> tracks) {
   if (tracks.isEmpty) return null;
-  final link = shareLink(kind, title, tracks);
+  final link = shareLink(kind, title, tracks, meta: false);
   return shareLinkFitsQr(link) ? link : null;
 }
 

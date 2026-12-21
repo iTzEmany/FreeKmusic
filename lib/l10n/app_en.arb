@@ -3563,7 +3563,6 @@
   "queueBlockPosition": "Position {n} of {total}",
   "queueReorderHandle": "Drag to reorder",
   "resultsCount": "{count, plural, one{1 result} other{{count} results}}",
-  "extSaveToLibrary": "Save to Library",
   "extSavedAs": "Saved as «{name}»",
   "@extSavedAs": {
     "placeholders": {
@@ -3575,7 +3574,7 @@
   "extSaveNothing": "No track ready to save",
   "shareLinkInvalid": "This share link is not valid",
   "shareImportBusy": "An import is already running",
-  "shareImportNeedsYoutube": "This version cannot look tracks up online",
+  "shareImportNeedsYoutube": "Listening needs the full version of FreeKmusic.",
   "shareImportOffline": "A connection is needed to import the tracks",
   "shareImportNetwork": "Check your connection and try again",
   "shareImportSearching": "Looking up {count, plural, one{1 track} other{{count} tracks}}…",
@@ -5494,5 +5493,93 @@
     }
   },
   "highlightsSoFar": "listened so far",
-  "highlightsLongestDay": "Longest day:"
+  "highlightsLongestDay": "Longest day:",
+  "shareNoQrNote": "No QR code: the list is too long for a readable QR. Use the link.",
+  "sharedPlaylistBar": "Shared playlist",
+  "sharedTrackBar": "Shared track",
+  "sharedViaLink": "Shared with a link",
+  "sharedCountMinutes": "{count, plural, one{1 track} other{{count} tracks}}, {minutes} min",
+  "@sharedCountMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedLinkingTitle": "Linking the tracks to YouTube Music…",
+  "sharedLinkingBody": "{done} of {total}. You can already press Play.",
+  "@sharedLinkingBody": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundTitle": "{count, plural, one{1 track not found} other{{count} tracks not found}} on YouTube Music.",
+  "@sharedNotFoundTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundBody": "They stay in the list: try searching for them one by one.",
+  "sharedOfflineTitle": "You are offline.",
+  "sharedOfflineListBody": "The list is here, but listening and saving need the network.",
+  "sharedOfflineTrackBody": "Title and artist are here, listening needs the network.",
+  "sharedLiteTitle": "This version does not play from YouTube.",
+  "sharedLiteListBody": "You can read the list and copy the link; listening needs the full version of FreeKmusic.",
+  "sharedFullVersion": "Full version",
+  "sharedNotFoundRow": "not found",
+  "sharedFind": "Search",
+  "sharedFindLabel": "Search for {title}",
+  "@sharedFindLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedUntitledRow": "YouTube Music track",
+  "sharedSavedBtn": "Saved",
+  "sharedSavedNoteTitle": "In Favourites.",
+  "sharedSavedNoteBody": "You find it offline too: title, artist and cover stay.",
+  "sharedTrackGoneTitle": "This track is no longer available on YouTube Music.",
+  "sharedTrackGoneBody": "You can search for “{query}” in the catalogue.",
+  "@sharedTrackGoneBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFindCatalog": "Search the catalogue",
+  "sharedMoreOf": "More tracks by {artist}",
+  "@sharedMoreOf": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedOpenYtm": "Open on YouTube Music",
+  "sharedOpenWebPage": "Open the page",
+  "sharedInLibrary": "In library",
+  "sharedCheckTitle": "Some tracks could not be checked.",
+  "sharedCheckBody": "YouTube Music did not answer. Try again in a moment.",
+  "sharedCheckRow": "to check again",
+  "sharedRetryLabel": "Retry {title}",
+  "@sharedRetryLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

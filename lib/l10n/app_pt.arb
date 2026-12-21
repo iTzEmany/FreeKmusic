@@ -3773,7 +3773,6 @@
   "queueBlockPosition": "Posição {n} de {total}",
   "queueReorderHandle": "Arraste para reordenar",
   "resultsCount": "{count, plural, =0{0 resultados} one{1 resultado} other{{count} resultados}}",
-  "extSaveToLibrary": "Guardar na biblioteca",
   "extSavedAs": "Guardada como «{name}»",
   "@extSavedAs": {
     "placeholders": {
@@ -3785,7 +3784,7 @@
   "extSaveNothing": "Nenhuma música pronta para guardar",
   "shareLinkInvalid": "Este link de partilha não é válido",
   "shareImportBusy": "Já existe uma importação em curso",
-  "shareImportNeedsYoutube": "Esta versão não pode procurar músicas online",
+  "shareImportNeedsYoutube": "Para ouvir é preciso a versão completa do FreeKmusic.",
   "shareImportOffline": "É necessária ligação para importar as músicas",
   "shareImportNetwork": "Verifica a ligação e tenta de novo",
   "shareImportSearching": "A procurar {count, plural, =0{0 músicas} one{1 música} other{{count} músicas}}…",
@@ -5701,5 +5700,93 @@
     }
   },
   "highlightsSoFar": "ouvido até agora",
-  "highlightsLongestDay": "Dia mais longo:"
+  "highlightsLongestDay": "Dia mais longo:",
+  "shareNoQrNote": "Sem código QR: a lista é longa demais para um QR legível. Usa o link.",
+  "sharedPlaylistBar": "Playlist compartilhada",
+  "sharedTrackBar": "Faixa compartilhada",
+  "sharedViaLink": "Compartilhada por link",
+  "sharedCountMinutes": "{count, plural, =0{0 faixa} one{1 faixa} other{{count} faixas}}, {minutes} min",
+  "@sharedCountMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedLinkingTitle": "Vinculando as faixas ao YouTube Music…",
+  "sharedLinkingBody": "{done} de {total}. Você já pode tocar em Reproduzir.",
+  "@sharedLinkingBody": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundTitle": "{count, plural, =0{0 faixa não encontrada} one{1 faixa não encontrada} other{{count} faixas não encontradas}} no YouTube Music.",
+  "@sharedNotFoundTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedNotFoundBody": "Elas ficam na lista: tente procurá-las uma a uma.",
+  "sharedOfflineTitle": "Você está offline.",
+  "sharedOfflineListBody": "A lista está aqui, mas para ouvir e salvar é preciso rede.",
+  "sharedOfflineTrackBody": "Título e artista estão aqui, para ouvir é preciso rede.",
+  "sharedLiteTitle": "Esta versão não toca do YouTube.",
+  "sharedLiteListBody": "Você vê a lista e pode copiar o link; para ouvir é preciso a versão completa do FreeKmusic.",
+  "sharedFullVersion": "Versão completa",
+  "sharedNotFoundRow": "não encontrada",
+  "sharedFind": "Buscar",
+  "sharedFindLabel": "Buscar {title}",
+  "@sharedFindLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedUntitledRow": "Faixa do YouTube Music",
+  "sharedSavedBtn": "Salva",
+  "sharedSavedNoteTitle": "Nos Favoritos.",
+  "sharedSavedNoteBody": "Você encontra também offline: ficam título, artista e capa.",
+  "sharedTrackGoneTitle": "Esta faixa não está mais disponível no YouTube Music.",
+  "sharedTrackGoneBody": "Você pode buscar «{query}» no catálogo.",
+  "@sharedTrackGoneBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFindCatalog": "Buscar no catálogo",
+  "sharedMoreOf": "Mais faixas de {artist}",
+  "@sharedMoreOf": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedOpenYtm": "Abrir no YouTube Music",
+  "sharedOpenWebPage": "Abrir a página",
+  "sharedInLibrary": "Na biblioteca",
+  "sharedCheckTitle": "Algumas faixas não puderam ser verificadas.",
+  "sharedCheckBody": "O YouTube Music não respondeu. Tente de novo daqui a pouco.",
+  "sharedCheckRow": "a verificar de novo",
+  "sharedRetryLabel": "Tentar de novo {title}",
+  "@sharedRetryLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

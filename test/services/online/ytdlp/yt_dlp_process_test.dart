@@ -48,6 +48,9 @@ void main() {
       () {
     expect(ytExceptionFromStderr('ERROR: Video unavailable').kind,
         YtErrorKind.unavailable);
+    // Seen from yt-dlp 2026.12.12 for an id that does not exist.
+    expect(ytExceptionFromStderr('ERROR: [youtube] aB3dE5gH7jK: This video is unavailable').kind,
+        YtErrorKind.unavailable);
     expect(
         ytExceptionFromStderr(
                 'ERROR: [soundcloud] 2366118086: This video is DRM protected')

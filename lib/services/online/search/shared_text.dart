@@ -38,12 +38,13 @@ class PlainShare extends SharedText {
   final String text;
 }
 
-// The page address, scheme and host in any case. A token that starts with it (then «/», «?»,
-// «#» or the end) is ours: without a readable fragment it is an invalid link, not a search.
-final _pageBase = RegExp.escape(kSharePageUrl.substring(0, kSharePageUrl.length - 1));
-final _sharePrefix = RegExp('^$_pageBase(?=[/?#]|\$)', caseSensitive: false);
-final _sharePage = RegExp('^$_pageBase/?(?:index\\.html)?(?:\\?[^#]*)?#(.*)\$', caseSensitive: false);
-final _wrapChars = RegExp('^[.,)!(<>"\']+|[.,)!(<>"\']+\$');
+// The page address, host and path in any case, with or without http(s)://. A token that starts with it (then «/»,
+// «?», «#» or the end) is ours: without a readable fragment it is an invalid link, not a search.
+final _pageBase = RegExp.escape(kSharePageUrl.substring('https://'.length, kSharePageUrl.length - 1));
+final _sharePrefix = RegExp('^(?:https?://)?$_pageBase(?=[/?#]|\$)', caseSensitive: false);
+final _sharePage = RegExp('^(?:https?://)?$_pageBase/?(?:index\\.html)?(?:\\?[^#]*)?#(.*)\$', caseSensitive: false);
+// What a chat app or a sentence puts around a link: punctuation, quotes of every language, brackets.
+final _wrapChars = RegExp(r"""^[.,;)!(<>"'«»“”„‘’\[\]]+|[.,;)!(<>"'«»“”„‘’\[\]]+$""");
 
 SharedText? _parseSharePage(String raw) {
   final token = raw.replaceAll(_wrapChars, '');

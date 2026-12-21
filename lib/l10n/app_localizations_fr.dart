@@ -7371,9 +7371,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get extSaveToLibrary => 'Enregistrer dans la bibliothèque';
-
-  @override
   String extSavedAs(String name) {
     return 'Enregistrée sous « $name »';
   }
@@ -7389,7 +7386,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareImportNeedsYoutube =>
-      'Cette version ne peut pas chercher de titres en ligne';
+      'Pour écouter, il faut la version complète de FreeKmusic.';
 
   @override
   String get shareImportOffline =>
@@ -10476,4 +10473,139 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get highlightsLongestDay => 'Jour le plus long :';
+
+  @override
+  String get shareNoQrNote =>
+      'Pas de code QR : la liste est trop longue pour un QR lisible. Utilise le lien.';
+
+  @override
+  String get sharedPlaylistBar => 'Playlist partagée';
+
+  @override
+  String get sharedTrackBar => 'Titre partagé';
+
+  @override
+  String get sharedViaLink => 'Partagée par un lien';
+
+  @override
+  String sharedCountMinutes(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres',
+      one: '1 titre',
+      zero: '0 titre',
+    );
+    return '$_temp0, $minutes min';
+  }
+
+  @override
+  String get sharedLinkingTitle => 'Liaison des titres à YouTube Music…';
+
+  @override
+  String sharedLinkingBody(int done, int total) {
+    return '$done sur $total. Tu peux déjà appuyer sur Lecture.';
+  }
+
+  @override
+  String sharedNotFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres introuvables',
+      one: '1 titre introuvable',
+      zero: '0 titre introuvable',
+    );
+    return '$_temp0 sur YouTube Music.';
+  }
+
+  @override
+  String get sharedNotFoundBody =>
+      'Ils restent dans la liste : cherche-les un par un.';
+
+  @override
+  String get sharedOfflineTitle => 'Tu es hors ligne.';
+
+  @override
+  String get sharedOfflineListBody =>
+      'La liste est là, mais pour écouter et enregistrer il faut le réseau.';
+
+  @override
+  String get sharedOfflineTrackBody =>
+      'Le titre et l’artiste sont là, pour écouter il faut le réseau.';
+
+  @override
+  String get sharedLiteTitle => 'Cette version ne lit pas depuis YouTube.';
+
+  @override
+  String get sharedLiteListBody =>
+      'Tu vois la liste et peux copier le lien ; pour écouter il faut la version complète de FreeKmusic.';
+
+  @override
+  String get sharedFullVersion => 'Version complète';
+
+  @override
+  String get sharedNotFoundRow => 'introuvable';
+
+  @override
+  String get sharedFind => 'Chercher';
+
+  @override
+  String sharedFindLabel(String title) {
+    return 'Chercher $title';
+  }
+
+  @override
+  String get sharedUntitledRow => 'Titre de YouTube Music';
+
+  @override
+  String get sharedSavedBtn => 'Enregistré';
+
+  @override
+  String get sharedSavedNoteTitle => 'Dans les Favoris.';
+
+  @override
+  String get sharedSavedNoteBody =>
+      'Tu le retrouves aussi hors ligne : titre, artiste et pochette restent.';
+
+  @override
+  String get sharedTrackGoneTitle =>
+      'Ce titre n’est plus disponible sur YouTube Music.';
+
+  @override
+  String sharedTrackGoneBody(String query) {
+    return 'Tu peux chercher « $query » dans le catalogue.';
+  }
+
+  @override
+  String get sharedFindCatalog => 'Chercher dans le catalogue';
+
+  @override
+  String sharedMoreOf(String artist) {
+    return 'Plus de titres de $artist';
+  }
+
+  @override
+  String get sharedOpenYtm => 'Ouvrir sur YouTube Music';
+
+  @override
+  String get sharedOpenWebPage => 'Ouvrir la page';
+
+  @override
+  String get sharedInLibrary => 'Dans la bibliothèque';
+
+  @override
+  String get sharedCheckTitle => 'Certains titres n’ont pas pu être vérifiés.';
+
+  @override
+  String get sharedCheckBody =>
+      'YouTube Music n’a pas répondu. Réessaie dans un instant.';
+
+  @override
+  String get sharedCheckRow => 'à revérifier';
+
+  @override
+  String sharedRetryLabel(String title) {
+    return 'Réessayer $title';
+  }
 }

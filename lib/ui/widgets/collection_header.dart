@@ -494,3 +494,6 @@ class DiscHeader extends StatelessWidget {
     ),
   );
 }
+
+/// The 48 dp outlined shuffle pill of a shared page's action row, handed to that page by its caller (import cycles).
+Widget sharedShufflePill(Object listKey) => ShufflePill(iconOnly: true, outlined: true, listKey: listKey);

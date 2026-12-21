@@ -65,21 +65,37 @@ class CcColors extends ThemeExtension<CcColors> {
   );
 
   @override
-  CcColors copyWith({Color? bg, Color? accent}) => CcColors(
+  CcColors copyWith({Color? bg, Color? accent, Color? surface1, Color? surface2, Color? textMuted}) => CcColors(
     bg: bg ?? this.bg,
-    surface1: surface1,
-    surface2: surface2,
+    surface1: surface1 ?? this.surface1,
+    surface2: surface2 ?? this.surface2,
     surface3: surface3,
     accent: accent ?? this.accent,
     accentSoft: accentSoft,
     onAccent: onAccent,
     text: text,
-    textMuted: textMuted,
+    textMuted: textMuted ?? this.textMuted,
     textFaint: textFaint,
     heroBase: heroBase,
     error: error,
     isLight: isLight,
   );
+
+  // By value: a page that derives its own colours rebuilds a new one each frame, and the theme must not read that as a change (it would animate).
+  List<Object> get _all => [bg, surface1, surface2, surface3, accent, accentSoft, onAccent, text, textMuted, textFaint, heroBase, error, isLight];
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! CcColors) return false;
+    final a = _all, b = other._all;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(_all);
 
   @override
   CcColors lerp(ThemeExtension<CcColors>? other, double t) =>

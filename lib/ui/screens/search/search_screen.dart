@@ -10,6 +10,7 @@ import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../data/db/app_database.dart' show Track;
 import '../../../services/online/catalog/chart_genres.dart';
+import '../../../services/online/search/shared_text.dart' show InvalidShareLink, SharedCollection, routeSharedText;
 import '../../../providers/settings_providers.dart';
 import '../../../providers/ui_providers.dart';
 import '../../shell/shell_nav.dart';
@@ -94,6 +95,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _remember(String q) {
     final t = q.trim();
     if (t.isEmpty) return;
+    // A share link (up to 2000 characters, readable or not) opens its page: it is not a search to come back to.
+    final shared = routeSharedText(t);
+    if (shared is SharedCollection || shared is InvalidShareLink) return;
     ref
         .read(settingsProvider.notifier)
         .update(

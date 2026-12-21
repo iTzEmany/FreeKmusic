@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../core/text_utils.dart';
 import '../../../core/online/yt_types.dart';
 import '../search/query_cleaner.dart';
+import 'youtube_urls.dart';
 
 export '../../../core/files/unique_path.dart' show uniquePath;
 
@@ -20,7 +21,9 @@ const _youtubeHosts = {'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu
 
 bool isYoutubeUrl(String input) {
   final uri = Uri.tryParse(input.trim());
-  return uri != null && uri.hasScheme && _youtubeHosts.contains(uri.host);
+  if (uri == null || !uri.hasScheme) return false;
+  // A music.youtube.com watch link is the same video: yt-dlp takes it as it is.
+  return _youtubeHosts.contains(uri.host) || classifyYoutubeUrl(input) == YoutubeLinkKind.video;
 }
 
 /// `<artist> - <title>` sanitised; used as base name for downloads.

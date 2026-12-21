@@ -7272,9 +7272,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get extSaveToLibrary => 'Guardar en la biblioteca';
-
-  @override
   String extSavedAs(String name) {
     return 'Guardada como «$name»';
   }
@@ -7290,7 +7287,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shareImportNeedsYoutube =>
-      'Esta versión no puede buscar canciones en línea';
+      'Para escuchar hace falta la versión completa de FreeKmusic.';
 
   @override
   String get shareImportOffline =>
@@ -10306,4 +10303,137 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get highlightsLongestDay => 'Día más largo:';
+
+  @override
+  String get shareNoQrNote =>
+      'Sin código QR: la lista es demasiado larga para un QR legible. Usa el enlace.';
+
+  @override
+  String get sharedPlaylistBar => 'Playlist compartida';
+
+  @override
+  String get sharedTrackBar => 'Canción compartida';
+
+  @override
+  String get sharedViaLink => 'Compartida con un enlace';
+
+  @override
+  String sharedCountMinutes(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return '$_temp0, $minutes min';
+  }
+
+  @override
+  String get sharedLinkingTitle => 'Enlazando las canciones con YouTube Music…';
+
+  @override
+  String sharedLinkingBody(int done, int total) {
+    return '$done de $total. Ya puedes pulsar Reproducir.';
+  }
+
+  @override
+  String sharedNotFoundTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones no encontradas',
+      one: '1 canción no encontrada',
+    );
+    return '$_temp0 en YouTube Music.';
+  }
+
+  @override
+  String get sharedNotFoundBody =>
+      'Siguen en la lista: prueba a buscarlas una por una.';
+
+  @override
+  String get sharedOfflineTitle => 'Estás sin conexión.';
+
+  @override
+  String get sharedOfflineListBody =>
+      'La lista está aquí, pero para escuchar y guardar hace falta red.';
+
+  @override
+  String get sharedOfflineTrackBody =>
+      'El título y el artista están, para escuchar hace falta red.';
+
+  @override
+  String get sharedLiteTitle => 'Esta versión no reproduce desde YouTube.';
+
+  @override
+  String get sharedLiteListBody =>
+      'Puedes ver la lista y copiar el enlace; para escuchar hace falta la versión completa de FreeKmusic.';
+
+  @override
+  String get sharedFullVersion => 'Versión completa';
+
+  @override
+  String get sharedNotFoundRow => 'no encontrada';
+
+  @override
+  String get sharedFind => 'Buscar';
+
+  @override
+  String sharedFindLabel(String title) {
+    return 'Buscar $title';
+  }
+
+  @override
+  String get sharedUntitledRow => 'Canción de YouTube Music';
+
+  @override
+  String get sharedSavedBtn => 'Guardada';
+
+  @override
+  String get sharedSavedNoteTitle => 'En Favoritos.';
+
+  @override
+  String get sharedSavedNoteBody =>
+      'La encuentras también sin conexión: quedan título, artista y carátula.';
+
+  @override
+  String get sharedTrackGoneTitle =>
+      'Esta canción ya no está disponible en YouTube Music.';
+
+  @override
+  String sharedTrackGoneBody(String query) {
+    return 'Puedes buscar «$query» en el catálogo.';
+  }
+
+  @override
+  String get sharedFindCatalog => 'Buscar en el catálogo';
+
+  @override
+  String sharedMoreOf(String artist) {
+    return 'Más canciones de $artist';
+  }
+
+  @override
+  String get sharedOpenYtm => 'Abrir en YouTube Music';
+
+  @override
+  String get sharedOpenWebPage => 'Abrir la página';
+
+  @override
+  String get sharedInLibrary => 'En la biblioteca';
+
+  @override
+  String get sharedCheckTitle => 'No se pudieron comprobar algunas canciones.';
+
+  @override
+  String get sharedCheckBody =>
+      'YouTube Music no ha respondido. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get sharedCheckRow => 'por comprobar';
+
+  @override
+  String sharedRetryLabel(String title) {
+    return 'Reintentar $title';
+  }
 }

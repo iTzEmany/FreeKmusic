@@ -365,4 +365,29 @@ void main() {
     await _settle(tester);
     await h.dispose(tester);
   });
+
+  testWidgets('a pasted share link, readable or not, is not kept in the recent searches', (tester) async {
+    _size(tester, const Size(400, 900));
+    final h = await Harness.create(tester, tracks: 2);
+    await h.pump(
+      tester,
+      const SearchScreen(),
+      extraOverrides: [
+        youtubeServiceProvider.overrideWithValue(FakeYoutube()),
+        ytmCatalogProvider.overrideWithValue(FakeCatalog((_) async => null)),
+      ],
+    );
+    final c = ProviderScope.containerOf(tester.element(find.byType(SearchScreen)));
+    typeSearch(tester, 'abba');
+    await tester.pump();
+    submitSearch(tester);
+    await tester.pump();
+    typeSearch(tester, 'https://itzemany.github.io/FreeKmusic/#AAAA');
+    await tester.pump();
+    submitSearch(tester);
+    await tester.pump();
+    expect(c.read(settingsProvider).recentSearches, ['abba']);
+    await _settle(tester);
+    await h.dispose(tester);
+  });
 }

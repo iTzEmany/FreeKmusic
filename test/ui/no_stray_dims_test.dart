@@ -43,10 +43,15 @@ void main() {
     'lib/ui/screens/now_playing/stream_cards_wait.dart|Duration(seconds: 20)': (1, 'wait'),
     'lib/ui/screens/now_playing/stream_cards_wait.dart|SizedBox(height: 52)': (1, 'one-off'),
     'lib/ui/screens/now_playing/stream_cards_wait.dart|SizedBox(height: 96)': (1, 'one-off'),
+    'lib/ui/screens/online/shared_page_parts.dart|EdgeInsets.only(top: 1)': (1, 'one-off'), // optical nudge of the mockup
+    'lib/ui/screens/online/shared_playlist_rows.dart|BorderRadius.circular(14)': (1, 'shape'), // mockup mosaic cover
+    'lib/ui/screens/online/shared_playlist_rows.dart|Duration(milliseconds: 900)': (1, 'shimmer'), // mockup loading pulse
+    'lib/ui/screens/online/shared_track_screen.dart|BorderRadius.circular(11)': (1, 'shape'), // mockup cover radius
     'lib/ui/screens/settings/restore_dialog.dart|Duration(seconds: 5)': (1, 'step'),
     'lib/ui/screens/settings/update_page.dart|EdgeInsets.all(5)': (1, 'one-off'),
     'lib/ui/share/share_card_renderer.dart|Duration(seconds: 4)': (1, 'timeout'),
     'lib/ui/widgets/alpha_scroller.dart|Duration(milliseconds: 1500)': (1, 'fade'),
+    'lib/ui/widgets/equalizer_bars.dart|Duration(milliseconds: 1800)': (1, 'loop'), // mockup .eq period
     'lib/ui/widgets/preview_cover.dart|Duration(seconds: 20)': (1, 'wait'),
     'lib/ui/widgets/progress_frame.dart|Radius.circular(7)': (1, 'shape'),
     'lib/ui/widgets/ring_progress.dart|Duration(seconds: 5)': (1, 'step'),

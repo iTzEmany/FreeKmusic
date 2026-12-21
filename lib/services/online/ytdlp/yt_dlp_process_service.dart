@@ -192,6 +192,7 @@ YtException ytExceptionFromStderr(String err) {
       t.contains('playlist does not exist') ||
       t.contains('playlist is private') ||
       t.contains('video unavailable') ||
+      t.contains('video is unavailable') || // yt-dlp 2026.12.12: «[youtube] <id>: This video is unavailable»
       t.contains('not available') ||
       t.contains('sign in') ||
       t.contains('drm protected') ||
@@ -287,7 +288,7 @@ class YtDlpProcessService implements YoutubeService {
       return (code: code, out: await out, err: await err);
     } on TimeoutException {
       proc.kill(ProcessSignal.sigkill);
-      throw const YtException(YtErrorKind.network, 'search timed out');
+      throw const YtException(YtErrorKind.network, 'search timed out', true);
     }
   }
 

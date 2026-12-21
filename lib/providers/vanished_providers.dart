@@ -39,7 +39,7 @@ final vanishedTracksProvider = Provider<VanishedTracks>((ref) {
       final one = ExternalTrack(title: row.title, artists: row.artists, key: '0', durationMs: row.durationMs);
       final (_, m) = await matcher.match([one]).first;
       if (m is TrackReadyOnline) return m.result;
-      if (m is TrackNotFound && m.transient) throw const YtException(YtErrorKind.network);
+      if (m is TrackNotFound && (m.kind == YtErrorKind.network || m.kind == YtErrorKind.toolMissing)) throw const YtException(YtErrorKind.network);
       return null;
     },
     log: (row, to) => log.add(

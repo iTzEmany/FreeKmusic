@@ -1,7 +1,7 @@
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:dio/dio.dart' show CancelToken;
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
@@ -12,6 +12,7 @@ import '../services/online/catalog/deezer_client.dart' show DeezerCollectionRead
 import '../services/online/catalog/external_collection.dart';
 import '../services/online/catalog/external_links.dart';
 import '../core/online/yt_types.dart' show ytResultFromJson, ytResultToJson;
+import '../core/share/share_fragment.dart' show SharedFragment;
 import '../services/online/search/short_link_resolver.dart';
 import '../services/online/catalog/spotify_embed_reader.dart';
 import '../core/online/yt_types.dart' show PlaylistListing;
@@ -37,6 +38,24 @@ sealed class OnlineCollectionRef {
 
   /// The Top 20 of a macro-genre (Deezer chart, Apple's feed as fallback).
   const factory OnlineCollectionRef.chart(ChartGenre genre) = ChartRef;
+
+  /// A list read from a share link (D-702): the page is built at once from the fragment, no read.
+  const factory OnlineCollectionRef.shared(SharedFragment fragment) = SharedRef;
+}
+
+class SharedRef extends OnlineCollectionRef {
+  const SharedRef(this.fragment);
+  final SharedFragment fragment;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SharedRef &&
+      other.fragment.kind == fragment.kind &&
+      other.fragment.title == fragment.title &&
+      listEquals(other.fragment.rows, fragment.rows);
+
+  @override
+  int get hashCode => Object.hash(fragment.kind, fragment.title, Object.hashAll(fragment.rows));
 }
 
 class ChartRef extends OnlineCollectionRef {
@@ -140,6 +159,8 @@ final onlineCollectionProvider =
       _fromListing(url, await ref.watch(playlistListingProvider(url).future)),
     ExternalRef() => await _readExternal(ref, r),
     ChartRef() => await _readChart(ref, r),
+    // A shared page never reads this provider: it is built from its link and `sharedLookupProvider`.
+    SharedRef() => throw UnsupportedError('a shared page has no collection read'),
   },
   // A failure is shown with its own «Riprova».
   retry: (_, _) => null,
@@ -340,7 +361,7 @@ Future<bool> refreshOnlineCollection(WidgetRef ref, OnlineCollectionRef r) async
     switch (r) {
       case YoutubeListingRef(:final url):
         final _ = await ref.refresh(playlistListingProvider(url).future);
-      case ExternalRef() || ChartRef():
+      case ExternalRef() || ChartRef() || SharedRef():
         if (r is ChartRef) ref.read(chartRefetchProvider).add(r);
         // Matches already made are kept: only the unresolved rows are asked again.
         // The matches provider rebuilds by itself from the new page.
@@ -359,7 +380,7 @@ Future<bool> refreshOnlineCollection(WidgetRef ref, OnlineCollectionRef r) async
 /// «Riprova»: asks the source again (invalidating the page alone would reuse its error).
 void retryOnlineCollection(WidgetRef ref, OnlineCollectionRef r) => switch (r) {
       YoutubeListingRef(:final url) => ref.invalidate(playlistListingProvider(url)),
-      ExternalRef() || ChartRef() => {ref.invalidate(onlineCollectionProvider(r)), ref.invalidate(onlineMatchesProvider(r))},
+      ExternalRef() || ChartRef() || SharedRef() => {ref.invalidate(onlineCollectionProvider(r)), ref.invalidate(onlineMatchesProvider(r))},
     };
 
 /// «Salva in Libreria»: a playlist called like the page (« (2)», « (3)»… if the name is

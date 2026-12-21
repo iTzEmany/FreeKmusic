@@ -156,10 +156,14 @@ enum YtErrorKind {
 }
 
 class YtException implements Exception {
-  const YtException(this.kind, [this.detail]);
+  const YtException(this.kind, [this.detail, this.timedOut = false]);
 
   final YtErrorKind kind;
   final String? detail;
+
+  /// Our own timeout cancelled the request (kind [YtErrorKind.network] for the callers that retry): it says nothing
+  /// about the network, a first yt-dlp search on a phone can take minutes.
+  final bool timedOut;
 
   @override
   String toString() => 'YtException($kind, $detail)';
