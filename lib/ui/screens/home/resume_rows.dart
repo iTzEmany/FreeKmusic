@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:codecore/data/repositories/track_trim.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../services/audio/track_clip.dart' show resumeInPartMs;
@@ -19,7 +18,6 @@ import '../../../providers/player_streams.dart' show PlayContext, playContextPro
 import '../../../providers/resume_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/broken_ring_painter.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/motion.dart' show SpinWhilePlaying;
 import '../../../core/text/format_utils.dart';
@@ -30,6 +28,7 @@ import '../library/album_detail_screen.dart';
 import '../now_playing/now_playing_screen.dart' show playContextName;
 import '../playlists/playlist_detail_screen.dart';
 import 'home_row.dart';
+import 'resume_ring_progress.dart';
 import 'resume_wheel.dart';
 
 /// «Riprendi»: the latest thing played big in the middle, the others on an open arc
@@ -224,9 +223,8 @@ class ResumeList extends ConsumerWidget {
             radius: radius,
           ),
         },
-        progress: t == null
-            ? null
-            : _fraction(t),
+        progress: r.progress,
+        live: r.queueIndex == null ? null : (r.queueIndex!, r.queueLength!),
         onTap: switch (r.area) {
           ResumeArea.track || ResumeArea.podcast =>
             r.queueIndex != null ? nowTap : () => ctrl.playFromList([t!], 0),
@@ -285,14 +283,13 @@ class ResumeList extends ConsumerWidget {
           child: IgnorePointer(
             child: ExcludeSemantics(
               // The ring fills as the item is played; the text keeps the figure.
-              child: CustomPaint(
-                painter: BrokenRingPainter(
-                  progress: core ? (p ?? 0).clamp(0.0, 1.0) : 0,
-                  color: core ? context.cc.accent : context.cc.textFaint,
-                  track: core ? context.cc.surface3 : context.cc.textFaint,
-                  // The break follows the tile round the wheel.
-                  rotation: (angle + 180) * math.pi / 180,
-                ),
+              child: ResumeRingProgress(
+                base: core ? (p ?? 0) : 0,
+                live: core ? s.live : null,
+                color: core ? context.cc.accent : context.cc.textFaint,
+                track: core ? context.cc.surface3 : context.cc.textFaint,
+                // The break follows the tile round the wheel.
+                rotation: (angle + 180) * math.pi / 180,
               ),
             ),
           ),
@@ -333,12 +330,6 @@ class ResumeList extends ConsumerWidget {
     final left = (t.trimEndMs ?? t.durationMs) - (t.resumePositionMs ?? t.trimStartMs ?? 0);
     return (left / 60000).ceil().clamp(1, 1 << 30);
   }
-
-  // The saved position is absolute in the file (D-1062): the bar runs over the played part only.
-  double _fraction(Track t) {
-    final played = playedDurationMs(t), position = t.resumePositionMs;
-    return played <= 0 || position == null ? 0 : ((position - (t.trimStartMs ?? 0)) / played).clamp(0.0, 1.0);
-  }
 }
 
 /// What one item of the ring needs: its texts, cover and tap.
@@ -353,6 +344,7 @@ class _Slot {
     required this.onTap,
     this.playing = false,
     this.progress,
+    this.live,
     this.radio = false,
   });
 
@@ -361,6 +353,9 @@ class _Slot {
   final Widget Function(double size, double radius) cover;
   final VoidCallback? onTap;
   final double? progress;
+
+  /// (queue index, queue length) when the queue plays this item: the ring follows the position.
+  final (int, int)? live;
 }
 
 /// A cover that taps: at least 48 dp, read by screen readers as «lead, area, title, detail».
