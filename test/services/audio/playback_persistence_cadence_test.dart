@@ -76,7 +76,7 @@ void main() {
     final w = run((fa, p, h, b, ids, ws) async {
       for (var ms = 200; ms <= 60000; ms += 200) {
         b.posC.add(Duration(milliseconds: ms));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200)); // fixed wait: fake time
       }
     });
     // 60 s / 15 s, plus the one at dispose for the position still waiting.
@@ -90,10 +90,10 @@ void main() {
     var atChange = -1, inTime = -1;
     run((fa, p, h, b, ids, ws) async {
       b.posC.add(const Duration(seconds: 3)); // arms the slow timer (due at 15 s)
-      await Future<void>.delayed(const Duration(seconds: 10));
+      await Future<void>.delayed(const Duration(seconds: 10)); // fixed wait: fake time
       atChange = ws.length;
       await h.skipToNext();
-      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      await Future<void>.delayed(const Duration(milliseconds: 2500)); // fixed wait: fake time
       inTime = ws.length;
     });
     expect(inTime, atChange + 1);
@@ -102,9 +102,9 @@ void main() {
   test('a track change is saved within 2 s, with the new index', () {
     final w = run((fa, p, h, b, ids, ws) async {
       b.posC.add(const Duration(seconds: 3)); // slow timer armed
-      await Future<void>.delayed(const Duration(seconds: 1));
+      await Future<void>.delayed(const Duration(seconds: 1)); // fixed wait: fake time
       await h.skipToNext();
-      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      await Future<void>.delayed(const Duration(milliseconds: 2500)); // fixed wait: fake time
     });
     expect(w.first.index, 2);
   });
@@ -114,7 +114,7 @@ void main() {
       b.posC.add(const Duration(seconds: 3));
       await h.skipToNext();
       b.posC.add(const Duration(seconds: 4));
-      await Future<void>.delayed(const Duration(seconds: 20));
+      await Future<void>.delayed(const Duration(seconds: 20)); // fixed wait: fake time
     });
     expect(w, hasLength(1)); // the fast write cleared the slow timer: nothing stale left
     expect((w.single.index, w.single.positionMs), (2, 4000));
@@ -123,7 +123,7 @@ void main() {
   test('pause writes at once with the last position', () {
     final w = run((fa, p, h, b, ids, ws) async {
       b.posC.add(const Duration(seconds: 7));
-      await Future<void>.delayed(const Duration(seconds: 1));
+      await Future<void>.delayed(const Duration(seconds: 1)); // fixed wait: fake time
       final n = ws.length;
       await p.flush(); // what the pause listener does
       expect(ws.length, n + 1);
@@ -134,7 +134,7 @@ void main() {
   test('dispose with a write pending saves it', () {
     final w = run((fa, p, h, b, ids, ws) async {
       b.posC.add(const Duration(seconds: 9));
-      await Future<void>.delayed(const Duration(seconds: 1));
+      await Future<void>.delayed(const Duration(seconds: 1)); // fixed wait: fake time
     });
     expect(w, hasLength(1));
     expect(w.single.positionMs, 9000);
@@ -144,7 +144,7 @@ void main() {
     final w = run((fa, p, h, b, ids, ws) async {
       p.setVolume(0.5);
       b.posC.add(const Duration(seconds: 4));
-      await Future<void>.delayed(const Duration(seconds: 3));
+      await Future<void>.delayed(const Duration(seconds: 3)); // fixed wait: fake time
     });
     final s = w.first;
     expect(s.queueIds, [1, 2, 3]);

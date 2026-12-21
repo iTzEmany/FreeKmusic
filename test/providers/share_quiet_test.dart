@@ -1,4 +1,5 @@
 import 'package:codecore/providers/share_quiet.dart';
+// ignore: depend_on_referenced_packages -- ships with flutter_test
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

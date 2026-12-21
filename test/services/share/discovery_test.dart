@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codecore/services/share/discovery.dart';
+// ignore: depend_on_referenced_packages -- ships with flutter_test
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../support/wait_until.dart';
