@@ -1,0 +1,129 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import '../../core/app_log.dart';
+import '../../data/sync/track_meta.dart';
+import '../online/ytdlp/youtube_urls.dart' show youtubeVideoId;
+
+const kMaxM3u8FileBytes = 8 * 1024 * 1024;
+const kMaxM3u8Rows = 5000;
+const kMaxM3u8LineChars = 128 * 1024;
+const kMaxM3u8MetaBytes = 128 * 1024;
+
+class SharedM3u8Row {
+  const SharedM3u8Row({required this.title, required this.artist, this.seconds, this.videoId, this.query, this.meta});
+  final String title;
+  final String artist;
+  final int? seconds;
+  final String? videoId;
+
+  /// Set for a row without [videoId]: what to search for.
+  final String? query;
+  final TrackMeta? meta;
+}
+
+class SharedM3u8 {
+  const SharedM3u8(this.name, this.rows);
+  final String name;
+  final List<SharedM3u8Row> rows;
+}
+
+/// Reads [path] only when it is at most 8 MB (checked before reading); null when too big or unreadable.
+Future<SharedM3u8?> readSharedM3u8File(String path) async {
+  try {
+    final f = File(path);
+    if (await f.length() > kMaxM3u8FileBytes) return null;
+    final text = utf8.decode(await f.readAsBytes(), allowMalformed: true);
+    return readSharedM3u8(p.basenameWithoutExtension(path), text);
+  } catch (e, st) {
+    AppLog.w('m3u8: cannot read the file', e, st);
+    return null;
+  }
+}
+
+/// Parses a received m3u/m3u8. Hostile input: it never touches the disk, no line is ever opened as a path.
+SharedM3u8 readSharedM3u8(String name, String text) {
+  final rows = <SharedM3u8Row>[];
+  var listName = '';
+  String? extTitle, extArtist;
+  int? extSeconds;
+  var hasExt = false;
+  TrackMeta? meta;
+  var start = text.startsWith('\uFEFF') ? 1 : 0;
+  while (start <= text.length && rows.length < kMaxM3u8Rows) {
+    var end = text.indexOf('\n', start);
+    if (end < 0) end = text.length;
+    final raw = text.substring(start, end);
+    start = end + 1;
+    if (raw.length > kMaxM3u8LineChars) {
+      hasExt = false;
+      meta = null;
+      continue;
+    }
+    final line = raw.trim();
+    if (line.isEmpty) continue;
+    if (line.startsWith('#')) {
+      if (line.startsWith('#PLAYLIST:')) {
+        if (listName.isEmpty) listName = line.substring(10).trim();
+      } else if (line.startsWith('#EXTINF:')) {
+        final rest = line.substring(8);
+        final comma = rest.indexOf(',');
+        final head = comma < 0 ? rest : rest.substring(0, comma);
+        final s = int.tryParse(head.trim().split(' ').first) ?? double.tryParse(head.trim().split(' ').first)?.round();
+        extSeconds = s != null && s > 0 ? s : null;
+        final label = comma < 0 ? '' : rest.substring(comma + 1).trim();
+        final dash = label.indexOf(' - ');
+        extArtist = dash < 0 ? '' : label.substring(0, dash).trim();
+        extTitle = dash < 0 ? label : label.substring(dash + 3).trim();
+        hasExt = true;
+      } else if (line.startsWith('#FK-META:')) {
+        meta = _decodeMeta(line.substring(9).trim());
+      }
+      continue;
+    }
+    // A URL-or-path line: it closes the pending #EXTINF / #FK-META whatever it is.
+    final title = hasExt ? extTitle! : '';
+    final artist = hasExt ? extArtist! : '';
+    final label = hasExt ? (artist.isEmpty ? title : '$artist $title') : '';
+    final secs = hasExt ? extSeconds : null;
+    final m = meta;
+    hasExt = false;
+    meta = null;
+    final id = youtubeVideoId(line);
+    if (id != null) {
+      rows.add(SharedM3u8Row(title: title, artist: artist, seconds: secs, videoId: id, meta: m));
+      continue;
+    }
+    final q = _searchQuery(line) ?? (label.isEmpty ? null : label);
+    if (q == null || q.isEmpty) continue;
+    rows.add(SharedM3u8Row(
+      title: title.isEmpty ? q : title,
+      artist: artist,
+      seconds: secs,
+      query: _searchQuery(line) != null || label.isEmpty ? q : label,
+      meta: m,
+    ));
+  }
+  return SharedM3u8(listName.isNotEmpty ? listName : name, rows);
+}
+
+String? _searchQuery(String line) {
+  final u = Uri.tryParse(line);
+  if (u == null || u.scheme != 'https' || u.host != 'music.youtube.com' || u.path != '/search') return null;
+  final q = u.queryParameters['q']?.trim();
+  return q == null || q.isEmpty ? null : q;
+}
+
+TrackMeta? _decodeMeta(String b64) {
+  if (b64.isEmpty || b64.length > kMaxM3u8MetaBytes * 4 ~/ 3 + 4) return null;
+  try {
+    final bytes = base64Url.decode(base64Url.normalize(b64));
+    if (bytes.length > kMaxM3u8MetaBytes) return null;
+    return TrackMeta.tryParse(jsonDecode(utf8.decode(bytes)));
+  } catch (e) {
+    AppLog.d('m3u8: bad #FK-META, row kept without it: $e');
+    return null;
+  }
+}
