@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../core/clock.dart';
 import '../core/network_kind.dart';
+import '../core/platform.dart' show isAndroid;
 import '../data/db/app_database.dart';
 import '../services/online/enrich/recog_pass_query.dart';
 import '../services/online/enrich/enrich_completer.dart';
@@ -15,6 +17,7 @@ import 'activity_providers.dart';
 import 'database_providers.dart';
 import 'jam_providers.dart';
 import 'online_providers.dart';
+import 'player_streams.dart' show isPlayingProvider;
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 import 'user_activity_provider.dart';
@@ -60,6 +63,18 @@ class EnrichCompleterState {
     total: total ?? this.total,
   );
 }
+
+/// The app's lifecycle state (null before the first change on a host without one); the test moves it by hand.
+class AppLifecycleNotifier extends Notifier<AppLifecycleState?> {
+  @override
+  AppLifecycleState? build() {
+    final l = AppLifecycleListener(onStateChange: (s) => state = s);
+    ref.onDispose(l.dispose);
+    return WidgetsBinding.instance.lifecycleState;
+  }
+}
+
+final appLifecycleProvider = NotifierProvider<AppLifecycleNotifier, AppLifecycleState?>(AppLifecycleNotifier.new);
 
 /// Completes the library in the background while the app is open (D-102).
 /// A pause is a stop of the run: its line goes to the Registro, and «Riprendi»
@@ -162,10 +177,22 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     });
   }
 
-  bool _blocked(NetworkKind net) =>
-      ref.read(jamProvider).active || !net.online || (net.metered && !ref.read(settingsProvider).mobileEnrich);
+  /// D-1157: on Android the service leaves the foreground and the WakeLock when nothing plays, so a request
+  /// started in the background would time out. Reads the player only then (a desktop build never needs it).
+  bool _backgroundIdle() {
+    if (!isAndroid) return false;
+    final s = ref.read(appLifecycleProvider);
+    if (s != AppLifecycleState.hidden && s != AppLifecycleState.paused) return false;
+    return !(ref.read(isPlayingProvider).value ?? false);
+  }
 
-  /// A Jam, the network or «mobile data» setting changed: stops a run that may no longer go on, or starts one that may.
+  bool _blocked(NetworkKind net) =>
+      ref.read(jamProvider).active ||
+      !net.online ||
+      (net.metered && !ref.read(settingsProvider).mobileEnrich) ||
+      _backgroundIdle();
+
+  /// A Jam, the network, the app going to the background or «mobile data» setting changed: stops a run that may no longer go on, or starts one that may.
   Future<void> recheck() async {
     final blocked = _blocked(await ref.read(networkProbeProvider).current());
     if (!ref.mounted) return;

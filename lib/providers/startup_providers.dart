@@ -21,6 +21,7 @@ import 'database_providers.dart' show coverRowsRepositoryProvider, trackWriteRep
 import 'enrich_completer_providers.dart';
 import 'jam_providers.dart' show jamProvider;
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
+import 'player_streams.dart' show isPlayingProvider;
 import 'library_providers.dart' show libraryScannerProvider, scanStateProvider;
 import 'online_providers.dart' show autoParts;
 import 'settings_providers.dart';
@@ -53,6 +54,11 @@ final enrichCompleterStartProvider = Provider<void>((ref) {
   // Same triggers as the artist countries (D-683): the run leaves early on a Jam or a bad network and must come back.
   ref.listen(jamProvider.select((s) => s.active), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
   ref.listen(settingsProvider.select((s) => s.mobileEnrich), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
+  if (isAndroid) {
+    // D-1157: stops in the background with nothing playing, comes back with the app or the music.
+    ref.listen(appLifecycleProvider, (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
+    ref.listen(isPlayingProvider.select((s) => s.value), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
+  }
   final net = ref.watch(networkProbeProvider).changes.listen((_) => fireAndLog(completer.recheck(), 'enrich recheck'));
   ref.onDispose(net.cancel);
   fireAndLog(
