@@ -45,6 +45,9 @@ void main() {
     'lib/ui/screens/now_playing/stream_cards_wait.dart|SizedBox(height: 96)': (1, 'one-off'),
     'lib/ui/screens/online/shared_page_parts.dart|EdgeInsets.only(top: 1)': (1, 'one-off'), // optical nudge of the mockup
     'lib/ui/screens/online/shared_playlist_rows.dart|BorderRadius.circular(14)': (1, 'shape'), // mockup mosaic cover
+    'lib/ui/screens/online/shared_playlist_rows.dart|BorderRadius.circular(10)': (1, 'shape'), // mockup «In libreria» badge
+    'lib/ui/screens/online/shared_playlist_rows.dart|EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2)': (1, 'one-off'), // mockup badge padding
+    'lib/ui/screens/online/shared_page_parts.dart|BorderRadius.circular(14)': (1, 'shape'), // mockup file chip
     'lib/ui/screens/online/shared_playlist_rows.dart|Duration(milliseconds: 900)': (1, 'shimmer'), // mockup loading pulse
     'lib/ui/screens/online/shared_track_screen.dart|BorderRadius.circular(11)': (1, 'shape'), // mockup cover radius
     'lib/ui/screens/settings/restore_dialog.dart|Duration(seconds: 5)': (1, 'step'),
