@@ -264,13 +264,16 @@ class SharedNote extends StatelessWidget {
 /// What a received .m3u8 adds to the shared page (245.5): its name, where it came from ([from], may be null), and the
 /// metadata of each row ([metas], one per row, null where the file has none). «Importa» replaces «Salva».
 class SharedFileInfo {
-  const SharedFileInfo({required this.fileName, required this.metas, required this.openPlaylist, this.from});
+  const SharedFileInfo({required this.fileName, required this.metas, required this.openPlaylist, this.from, this.totalRows});
   final String fileName;
 
   /// Opens the imported playlist's page (given by the caller: this page cannot import the player screens).
   final void Function(BuildContext, WidgetRef, Playlist) openPlaylist;
   final String? from;
   final List<TrackMeta?> metas;
+
+  /// Rows the file holds, beyond the cap on the ones shown; null = as many as shown.
+  final int? totalRows;
 
   /// Rows whose file carries lyrics (plain or synced).
   int get lyricsCount => metas.where((m) => (m?.lyricsPlain ?? '').isNotEmpty || (m?.lyricsSynced ?? '').isNotEmpty).length;

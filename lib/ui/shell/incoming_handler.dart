@@ -41,10 +41,14 @@ void listenIncoming(BuildContext context, WidgetRef ref) {
     ref.listen(openPlaylistsProvider, (_, next) {
       final paths = next.value;
       if (paths == null) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Not awaited: openSharedFile only returns when its page is popped, which would hold back the next file.
+      // Every file gets its page, stacked in order (the last one on top).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         for (final path in paths) {
           if (!context.mounted) return;
-          await openSharedFile(context, ref, path);
+          openSharedFile(context, ref, path).catchError((Object e, StackTrace st) {
+            AppLog.w('playlist file page failed', e, st);
+          });
         }
       });
     });

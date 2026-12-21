@@ -39,6 +39,7 @@ class SharedFileScreen extends StatelessWidget {
       file: SharedFileInfo(
         fileName: fileName,
         from: from,
+        totalRows: file.totalRows,
         metas: [for (final r in file.rows) r.meta],
         openPlaylist: _openPlaylist,
       ),

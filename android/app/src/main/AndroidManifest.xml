@@ -90,6 +90,8 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:scheme="content"/>
                 <data android:scheme="file"/>
+                <!-- A host is needed: without one Android ignores every path attribute and the app would be offered for any file (content:// always has an authority) -->
+                <data android:host="*"/>
                 <data android:mimeType="*/*"/>
                 <data android:pathPattern=".*\\.m3u8?"/>
                 <data android:pathPattern=".*\\..*\\.m3u8?"/>

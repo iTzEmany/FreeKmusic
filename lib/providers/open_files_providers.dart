@@ -32,8 +32,10 @@ final _portalController = Provider<StreamController<List<String>>>((ref) {
 /// Files opened through the Flatpak documents portal: not playable, the UI says what to do.
 final openPortalProvider = StreamProvider<List<String>>((ref) => ref.watch(_portalController).stream);
 
+// Not broadcast: on a cold start `OpenFiles.start` fires before the shell listens, and a
+// single-subscription controller keeps those events until the first listener (shortcut: one listener only).
 final _playlistsController = Provider<StreamController<List<String>>>((ref) {
-  final c = StreamController<List<String>>.broadcast();
+  final c = StreamController<List<String>>();
   ref.onDispose(c.close);
   return c;
 });

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/providers/open_files_providers.dart';
 import 'package:codecore/ui/screens/online/shared_file_screen.dart';
 import 'package:codecore/ui/shell/incoming_handler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +43,50 @@ void main() {
     await t.tap(find.text('go'));
     await t.pump();
     expect(find.byType(SharedFileScreen), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('desktop cold start: a .m3u8 opened before the shell listens still opens its page', (t) async {
+    final f = File(p.join(tempDir().path, 'serate.m3u8'))
+      ..writeAsStringSync('#EXTM3U\n#EXTINF:200,Marea Alta - Sera sul molo\nhttps://youtu.be/abcdefghijk\n');
+    final h = await Harness.create(t);
+    late ProviderContainer c;
+    await h.pump(
+      t,
+      Consumer(builder: (context, ref, _) {
+        c = ProviderScope.containerOf(context);
+        return const SizedBox();
+      }),
+    );
+    // Before any listener: what OpenFiles.start(args) does in main.
+    await t.runAsync(() => c.read(openFilesProvider).handle([f.path]));
+    final seen = <List<String>>[];
+    c.listen(openPlaylistsProvider, (_, n) {
+      if (n.value != null) seen.add(n.value!);
+    });
+    await pumpUntil(t, () => seen.isNotEmpty);
+    expect(seen, [
+      [p.normalize(p.absolute(f.path))],
+    ]);
+    await h.dispose(t);
+  });
+
+  testWidgets('the openPlaylists listener opens a page for every file, without waiting for the first to close', (t) async {
+    final dir = tempDir();
+    String make(String n) => (File(p.join(dir.path, n))
+          ..writeAsStringSync('#EXTM3U\n#EXTINF:200,Marea Alta - Sera sul molo\nhttps://youtu.be/abcdefghijk\n'))
+        .path;
+    final a = make('a.m3u8'), b = make('b.m3u8');
+    final h = await Harness.create(t);
+    await h.pump(
+      t,
+      Consumer(builder: (context, ref, _) {
+        listenIncoming(context, ref);
+        return Scaffold(body: TextButton(onPressed: () => ref.read(openFilesProvider).handle([a, b]), child: const Text('go')));
+      }),
+    );
+    await t.runAsync(() => ProviderScope.containerOf(t.element(find.text('go'))).read(openFilesProvider).handle([a, b]));
+    await pumpUntil(t, () => find.byType(SharedFileScreen, skipOffstage: false).evaluate().length == 2);
     await h.dispose(t);
   });
 }

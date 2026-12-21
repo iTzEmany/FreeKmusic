@@ -138,11 +138,19 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
       if (saved == null) return showMsgOn(messenger, l.extSaveNothing);
       final found = lookup.matches.whereType<TrackReady>().length;
       final file = _file;
+      final total = file?.totalRows ?? f.rows.length;
+      if (!mounted) {
+        // The page was closed during the import: the playlist is saved, only `ref` and the action are gone.
+        return showMsgOn(
+          messenger,
+          found == total ? l.sharedFileImportedAll(found) : l.sharedFileImportedPartial(found, total),
+        );
+      }
       if (file != null) {
         final row = await playlistRowOf(ref, saved.id);
         showMsgOn(
           messenger,
-          found == f.rows.length ? l.sharedFileImportedAll(found) : l.sharedFileImportedPartial(found, f.rows.length),
+          found == total ? l.sharedFileImportedAll(found) : l.sharedFileImportedPartial(found, total),
           persist: true,
           action: row == null
               ? null

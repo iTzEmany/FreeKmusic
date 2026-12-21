@@ -323,11 +323,13 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
               if (sub.isNotEmpty)
                 Flexible(child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4))),
               if (tag != null)
-                Container(
+                Flexible(
+                  child: Container(
                   margin: EdgeInsets.only(left: sub.isEmpty ? 0 : CcDims.gap6),
                   padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
                   decoration: BoxDecoration(color: cc.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
-                  child: Text(tag, maxLines: 1, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accent : cc.accentSoft)),
+                  child: Text(tag, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accent : cc.accentSoft)),
+                  ),
                 ),
             ],
           ),

@@ -1,4 +1,7 @@
+import 'package:codecore/core/share/share_fragment.dart' show SharedRow;
 import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/services/online/catalog/external_collection.dart' show TrackReadyLibrary;
+import 'package:codecore/ui/screens/online/shared_playlist_rows.dart' show SharedPlaylistRow;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/sync/track_meta.dart';
 import 'package:codecore/providers/player_providers.dart';
@@ -15,6 +18,19 @@ import 'package:material_ui/material_ui.dart';
 import '../support/app_harness.dart';
 import '../support/shared_page_fakes.dart';
 import '../support/wait_until.dart';
+
+class _LibTrack implements Track {
+  @override
+  int get id => 1;
+  @override
+  String get title => 'Sera sul molo';
+  @override
+  String? get artist => 'Una artista con un nome davvero molto molto lungo e mai finito';
+  @override
+  int get durationMs => 221000;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
 
 const _file = SharedM3u8('Serate d’autunno', [
   SharedM3u8Row(title: 'Sera sul molo', artist: 'Marea Alta', seconds: 221, videoId: 'abcdefghijk', meta: TrackMeta(year: 2020, genre: 'Pop', lyricsPlain: 'testo uno')),
@@ -109,6 +125,76 @@ void main() {
     expect(pill('Importa'), findsNothing);
     expect(pill('Copia link'), findsOneWidget);
     expect(yt.asked, isEmpty);
+    await h.dispose(t);
+  });
+
+  testWidgets('«In libreria» tag on a long artist, German, 200% text: no overflow', (t) async {
+    t.view.physicalSize = const Size(400, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    await h.pump(
+      t,
+      Scaffold(
+        body: SharedPlaylistRow(
+          row: const SharedRow.search('Una artista con un nome davvero molto molto lungo e mai finito', 'Sera sul molo', seconds: 221),
+          match: TrackReadyLibrary(_LibTrack()),
+          waiting: false,
+          libraryTag: true,
+          onShown: () {},
+          onTap: () {},
+          onFind: () {},
+        ),
+      ),
+      locale: const Locale('de'),
+      textScale: 2,
+    );
+    expect(find.textContaining('Mediathek'), findsWidgets);
+    expect(t.takeException(), isNull);
+    await h.dispose(t);
+  });
+
+  testWidgets('page closed during the import: no «loadFailed», no exception', (t) async {
+    await open(t, hold: true);
+    await t.tap(pill('Importa'));
+    await t.pump();
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    yt.release();
+    for (var i = 0; i < 10; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    }
+    await t.pump(const Duration(milliseconds: 200));
+    expect(find.text('Non riesco a caricare i dati.'), findsNothing);
+    expect(t.takeException(), isNull);
+    await h.dispose(t);
+  });
+
+  testWidgets('a file with more rows than the cap: the message counts the rows of the file', (t) async {
+    t.view.physicalSize = const Size(400, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    h = await Harness.create(t);
+    yt = SharedYt();
+    yt.hold();
+    await h.pump(
+      t,
+      SharedFileScreen(SharedM3u8(_file.name, _file.rows, totalRows: 7), fileName: 'serate.m3u8'),
+      extraOverrides: [
+        youtubeServiceProvider.overrideWithValue(yt),
+        playerControllerProvider.overrideWithValue(SharedCtrl()),
+        networkProbeProvider.overrideWithValue(FakeNet(true)),
+        linkOpenerProvider.overrideWithValue(FakeOpener()),
+        sharedYoutubeProvider.overrideWithValue(true),
+      ],
+    );
+    await t.tap(pill('Importa'));
+    await t.pump();
+    yt.release();
+    await pumpUntil(t, () => find.textContaining('Playlist importata').evaluate().isNotEmpty);
+    expect(find.text('Playlist importata: 3 brani su 7'), findsOneWidget);
     await h.dispose(t);
   });
 }
